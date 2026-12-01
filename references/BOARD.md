@@ -17,13 +17,13 @@ Evidence labels: MEASURED (checked on the files), STATED (told by a tool or a do
 
 ### The main finding
 
-No picture shows a photograph of real tissue. All 15 hearts came back as a polished 3D medical render or silicone-model look. Lock 1 (real tissue) is not met by any picture in this round. MEASURED, by the lead and by two independent checkers.
+No picture shows a photograph of real tissue. All 15 hearts came back as a polished 3D medical render or silicone-model look. Lock 1 (real tissue) is not met by any picture in this round. MEASURED, by the lead and by three independent checkers.
 
 - Shared giveaways: vessel tubes are perfectly smooth with clean, even-walled cut ends; the surface arteries are raised round cords lying on top of the surface instead of under the skin; the fat is evenly sized bubbly lumps; there are no loose tissue tags or ragged edges; the shine reads as an even clear coat.
 - The model did not refuse and did not switch to a symbol, a cartoon or a glass heart. It softened real tissue into a clean render.
 - One retake with extra real-tissue wording (H4 Take 2) fixed the three specific faults of H4 but still came back as a 3D render. That is one attempt, not proof the model cannot do it.
 - Not tried, so UNKNOWN: a different image model, a real photograph fed in as the input, or an edit pass on a picked heart.
-- The two checkers scored the same look differently. The heart checker scored it "pass, borderline" on fact 6 for H1, H2, H3, H5, H6 and "break" only for H4. The site checker scored it "break, fact 6" on S1 to S4. The lead's call: the look shared by every picture is the softening the brief says to report plainly and show, and a retake is used only where a picture has its own fault. Under that call only H4 was retaken. Brandon can overrule this.
+- The checkers scored the same look differently. The heart checker scored it "pass, borderline" on fact 6 for H1, H2, H3, H5, H6 and "break" only for H4. The site checker and the app checker scored it "break, fact 6" on S1 to S4 and on A1 to A4. The lead's call: the look shared by every picture is the softening the brief says to report plainly and show, and a retake is used only where a picture has its own fault. Under that call only H4 was retaken. Brandon can overrule this.
 
 ### Codes: what each was asked to show, and what the check found
 
@@ -42,7 +42,7 @@ Heart facts are numbered as in the brief: 1 four chambers and large vessels from
 | S2 | Site first screen. Dark, technical, fine sans type with thin data lines. Brand name Septa. | All text spelled right, nothing missing or extra. The trace passes behind the heart. The trace's flat line starts right at the comma of "The heart," and reads as a line coming out of it. A vertical rule runs behind the first "e" of "procedure". "Twin" is drawn brighter than the other three menu words. Big tick marks are unevenly spaced in two places. A soft lighter area sits behind the heart. Heart: render look. |
 | S3 | Site first screen. Light, clinical, minimal. Brand name Myra. | All text spelled right, nothing missing or extra. No layout faults found. Heart: render look. |
 | S4 | Wildcard: heart centered with the headline split around it, the heart in front of the type. Brand name Forebeat. Why: only a live 3D heart can sit inside the type; it also shows H4's charcoal warm-and-cool light on a page. | All text spelled right. Every letter is readable. A vessel stub covers a small notch of the stem of the "b" in "before". The comma after "heart" touches the heart's edge. A grey lighter area sits behind the heart. Heart: render look. |
-| A1 | App heart workspace, Rhythm view. Dark reading-room look, dense and precise. | All asked text present and spelled right. Extra, not asked: a three-line menu icon, a panel title "Findings and Measurements", and a seventh tool icon (six asked). The trace shows about ten beats where one was asked, about 100 ms apart on its own scale, which disagrees with 833 ms and 72 bpm. "ms" is drawn apart from "800". The playhead sits on the 200 tick, just left of the spike, while the readout says 212 ms. No clear scar patch on the heart although the Scar layer is on. Most illustration-like heart of the set. |
+| A1 | App heart workspace, Rhythm view. Dark reading-room look, dense and precise. | All asked text present and spelled right. Extra, not asked: a three-line menu icon, a panel title "Findings and Measurements", and a seventh tool icon (six asked). The trace shows about ten beats where one was asked, about 100 ms apart on its own scale, which disagrees with 833 ms and 72 bpm. "ms" is drawn apart from "800". The playhead sits on the 200 tick, just left of the spike, while the readout says 212 ms. No clear scar patch on the heart although the Scar layer is on: only a faint pale area on the viewer's right wall that can be read as a highlight, and the wave does not bend around it. Most illustration-like heart of the set, with saturated orange-yellow fat, not pale. |
 | A2 | App heart workspace, Rhythm view. Dark, very little chrome, floating panels, the heart takes most of the screen. | All asked text present and spelled right. Extra, not asked: a folder icon before "Cases" and a person icon in the patient chip. The trace sits in its own card with about three beats where one was asked, and is not lined up with the scrubber. The playhead sits at about 228 ms on its own ticks while the readout says 212 ms. Scar patch is drawn. |
 | A3 | App heart workspace, Rhythm view. Light clinical look. | All asked text present and spelled right. Extra, not asked: a three-line menu icon. A second beat is drawn about 730 ms after the first on its own scale, not 833 ms. The time readout shares a row with the tick labels, right after "800 ms". Scar patch is drawn. |
 | A4 | Wildcard: light panels around a dark stage. Why: the studio-lit heart and glowing wave keep contrast while the panels stay easy to read in a bright room. | The row "QRS duration 118 ms" is drawn twice, so the table has ten rows where nine were asked. Everything else is spelled right. Extra, not asked: a three-line menu icon and a cyan outline round the stage. The "Twin ready" pill is green, a second accent color where one was asked. "ms" is drawn apart from "800". Scar patch is drawn. |
@@ -50,15 +50,15 @@ Heart facts are numbered as in the brief: 1 four chambers and large vessels from
 Notes that apply to groups:
 
 - S1 to S4: the site checker scored fact 6 as broken on all four for the render look. Same look as the H set. The left vein has a side branch with an open cut end, and the aortic arch ends in a rounded blind hook.
-- A1 to A4: the electrical wave came out as a thin glowing cyan line lying on the surface with a halo, not a broad band of light inside the muscle with a fading tail. This misses the brief's rule that data sits in the tissue. Same heart layout as the H set, tip down and toward the viewer's right, yellow fat and surface vessels present; same render look.
-- No picture has blood, hands, tools, a tray, people, a watermark or a corner mark. H and S: checked by the helpers with contrast stretched. A: checked by the lead at full size.
+- A1 to A4: the electrical wave came out as a thin glowing cyan line lying on the surface with a halo, not a broad band of light inside the muscle with a fading tail. This misses the brief's rule that data sits in the tissue. In A2, A3 and A4 the line passes above the scar and does not cross it. Same heart layout as the H set, tip down and toward the viewer's right, yellow fat and surface vessels present. The app checker scored fact 6 as broken on all four for the render look.
+- No picture has blood, hands, tools, a tray, people, a watermark or a corner mark. H and S: checked by the helpers with contrast stretched. A: checked by the lead and the app checker at full size.
 - Small text in the S and A pictures is close but not a spec. Check exact UI text against this board before using it in a build.
 
 ### Who checked what
 
 - H1 to H6 and H4 Take 2: lead at reduced and full size, plus an independent heart checker.
 - S1 to S4: lead at reduced size, plus an independent site checker at full size.
-- A1 to A4: lead, every quarter of every screen at full size. The app checker withdrew its interim notes because some of its views came back blank; nothing from those notes is used here.
+- A1 to A4: lead, every quarter of every screen at full size, plus an independent app checker whose final report agrees with the lead's reading. The app checker withdrew its interim notes because some of its views came back blank; only its final report is used here.
 - Checks were factual only: heart facts, locks, spelling, required parts. No ranking and no taste.
 
 ### Decisions log
