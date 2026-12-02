@@ -1,0 +1,31 @@
+import React from 'react';
+import {config,sections,sectionPath,screenPath,byCode,demo,word,type Section} from '../app/routes';
+import {fill,metricAt} from '../copy/record';
+import {RecordPane} from '../app/Workspace';
+import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
+import css from '../ui/room.module.css';
+
+type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:()=>void,play:()=>void};
+const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
+const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
+const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace','Read the plan','Open the platform'];
+export function Story({active,slot,open,play}:Props) {
+  const index=sections.indexOf(active);
+  return <main className={css.story}>
+    <header className={css.siteTop}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
+    <div className={css.storyBadge}><DemoChip open={open}/></div>
+    <div className={css.stickyStage}><Stage useSlot={slot} code={active.code} state={active.heartState}/></div>
+    <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} className={css.chapter} aria-labelledby={'title-'+s.code}>
+      <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
+        {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
+        <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
+        {s.code==='S-7'&&<dl className={css.numbers}>{[['slices','Scan slices'],['points','Test points'],['found','Loops found'],['lines','Treatment lines'],['after','Loops after']].map(([key,label])=><div key={key}><dt>{label}</dt><dd>{String(metricAt((s.values as Record<string,string>)[key]).value)}{key==='lines'&&<small> / {String(metricAt(s.values!.length!).value)} mm</small>}</dd></div>)}</dl>}
+        {s.code==='S-6'&&<div className={css.embedded}><small>{word('live-application')} · Flow study</small><RecordPane screen={byCode(s.opensOn!)} patient={demo}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
+        <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
+        {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}
+      </div>
+      <div className={css.chapterFoot}><span>Priorbeat <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
+    </section>)}</div>
+    <nav className={css.rail} aria-label="Story progress">{sections.map((s,i)=><a key={s.code} href={sectionPath(s.code)} aria-label={'Chapter '+(i+1)+': '+s.headline} aria-current={index===i?'step':undefined}><i/></a>)}</nav>
+  </main>;
+}
