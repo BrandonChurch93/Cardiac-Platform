@@ -22,8 +22,9 @@ describe('synthetic atlas section source and human decisions',()=>{
       const e={id:f.id,slice:f.slice,mesh:f.mesh,segments:lines.length,hash:h,proposalHash:contourId(lines.map(([a,b,c,d])=>[a+f.dx,b+f.dz,c+f.dx,d+f.dz]))};
       b=reduce(b,{type:'seen',e});b=reduce(b,{type:'decide',id:f.id,decision:f.id==='A'?'hold':f.id==='B'?'keep':'correct'});return e;});
     expect(ids.size).toBe(4);expect(images.size).toBe(4);expect(b.current!.remaining).toBe(1);expect(reduce(b,{type:'signTwin'})).toBe(b);
-    b=reduce(b,{type:'decide',id:'A',decision:'correct'});expect(reduce(b,{type:'loadTwinRecord'})).toBe(b);b=reduce(b,{type:'signTwin'});expect(b.current!.twinSign).toBe('sitting');
+    b=reduce(b,{type:'decide',id:'A',decision:'correct'});expect(reduce(b,{type:'loadTwinRecord'})).toBe(b);expect(reduce(b,{type:'signTwin'})).toBe(b);
     expect(selectedContour(b.current!.intake.decisions.B)).toBe(records[1].proposalHash);expect(selectedContour(b.current!.intake.decisions.A)).toBe(records[0].hash);
+    b=reduce(b,{type:'focusFlag',id:'B'});b=reduce(b,{type:'decide',id:'B',decision:'correct'});b=reduce(b,{type:'signTwin'});expect(b.current!.twinSign).toBe('record');expect(b.current!.intake.decisions.B.history).toEqual(['keep','correct']);
     b=reduce(b,{type:'choose',version:'v2'});b=reduce(b,{type:'signPlan'});const body=prepareHandoff(b.current!,{id:demo.id,name:demo.patient});expect(body.ok&&body.payload.twin.syntheticOutlineReview?.length).toBe(4);
     const src=section(meshes,flags[1].slice,count);expect(hash(pixels(section(meshes,flags[1].slice+1,count)))).not.toBe(hash(pixels(src)));expect(hash(pixels(section(meshes,src.index,count)))).toBe(hash(pixels(src)));
   });

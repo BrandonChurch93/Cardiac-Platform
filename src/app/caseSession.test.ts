@@ -19,7 +19,7 @@ describe('one browser document, one working copy',()=>{
     b=reduce(b,{type:'signTwin'});expect(b.current?.twin).toBe('signed');
     b=reduce(b,{type:'choose',version:'v1'});expect(reduce(b,{type:'signPlan'})).toBe(b);
     b=reduce(b,{type:'choose',version:approvedPlan});expect(prepareHandoff(b.current!,right).ok).toBe(false);
-    b=reduce(b,{type:'signPlan'});const r=prepareHandoff(b.current!,right);expect(r.ok&&r.payload.approval).toMatchObject({source:'this sitting',who:attending.name,when:null});expect(r.ok&&r.payload.twin.signoff).toMatchObject({source:'this sitting',who:attending.name,when:null});
+    b=reduce(b,{type:'signPlan'});const r=prepareHandoff(b.current!,right);expect(r.ok&&r.payload.approval).toMatchObject({source:'this sitting',who:attending.name,when:null});expect(r.ok&&r.payload.twin.signoff).toMatchObject({source:'recorded',...recordSig('twin-signed')});
   });
   it('rejects both kinds of mismatch; serializes the exact approved demo record only',()=>{
     const s=preset('HO-3');

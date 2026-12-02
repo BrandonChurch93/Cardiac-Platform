@@ -11,7 +11,7 @@ export const flags=[
 ] as const;
 export type Flag=typeof flags[number];export type Decision='correct'|'keep'|'hold';
 export type Evidence={id:string,slice:number,mesh:string,hash:string,proposalHash:string,segments:number};
-export type Reviewed={evidence:Evidence,decision:Decision};
+export type Reviewed={evidence:Evidence,decision:Decision,history:Decision[]};
 export type Intake={series:'mri'|null,slice:number,flag:string,seen:Record<string,Evidence>,decisions:Record<string,Reviewed>};
 export const makeIntake=(code:string):Intake=>({series:['TW-1','TW-2'].includes(code)?null:'mri',slice:build,flag:flags[0].id,seen:{},decisions:{}});
 export const remainingFlags=(i:Intake)=>flags.filter(f=>!i.decisions[f.id]||i.decisions[f.id].decision==='hold');

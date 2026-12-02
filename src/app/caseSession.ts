@@ -56,14 +56,15 @@ export function sessionReducer(book:Book,a:Action):Book{
     case 'focusFlag':if(current.twin==='review'&&a.id!==current.intake.flag&&flags.some(f=>f.id===a.id))next={...current,intake:{...current.intake,flag:a.id}};break;
     case 'seen':{const i=current.intake;if(current.twin==='review'&&a.e.id===i.flag&&validEvidence(a.e)&&i.seen[a.e.id]?.hash!==a.e.hash)return {...book,current:{...current,intake:{...i,seen:{...i.seen,[a.e.id]:a.e}}}};break}
     case 'decide':{const i=current.intake,e=i.seen[a.id];if(current.twin!=='review'||i.flag!==a.id||!e||!validEvidence(e))break;
-      const intake={...i,decisions:{...i.decisions,[a.id]:{decision:a.decision,evidence:e}}},left=remainingFlags(intake);
+      if(i.decisions[a.id]?.decision===a.decision)break;
+      const intake={...i,decisions:{...i.decisions,[a.id]:{decision:a.decision,evidence:e,history:[...(i.decisions[a.id]?.history??[]),a.decision]}}},left=remainingFlags(intake);
       intake.flag=left.find(f=>!intake.decisions[f.id])?.id??left.find(f=>f.id!==a.id)?.id??left[0]?.id??a.id;next={...current,intake,remaining:left.length};break}
-    case 'signTwin':if(current.twin==='review'&&current.remaining===0)next={...current,twin:'signed',twinSign:'sitting',inspectedTwinVersion:w.versions.current.twin};break;
+    case 'signTwin':
+    case 'loadTwinRecord':if(current.twin==='review'&&current.remaining===0&&flags.every(f=>current.intake.decisions[f.id]?.decision==='correct'))next={...current,twin:'signed',twinSign:'record',inspectedTwinVersion:w.versions.current.twin};break;
     case 'inspectTwin':if(current.inspectedTwinVersion!==a.version&&w.versions.twin.some(t=>t.v===a.version))next={...current,inspectedTwinVersion:a.version};break;
     case 'choose':if(current.selected!==a.version&&(a.version!=='sketch'||current.sketch))next={...current,selected:a.version,signature:null,received:false,result:null};break;
     case 'editSketch':next={...current,sketch:a.paths,selected:'sketch',signature:null,received:false,result:null};break;
     case 'signPlan':if(current.selected===approvedPlan&&current.twin==='signed'&&!current.signature)next={...current,signature:'sitting',received:false};break;
-    case 'loadTwinRecord':if(current.twin==='review'&&current.remaining===0&&flags.every(f=>current.intake.decisions[f.id]?.decision==='correct'))next={...current,twin:'signed',twinSign:'record',inspectedTwinVersion:w.versions.current.twin};break;
     case 'loadPlanRecord':if(current.twin==='signed'&&current.twinSign==='record'&&current.selected===approvedPlan&&!current.signature)next={...current,signature:'record'};break;
     case 'receive':if(!current.received&&prepareHandoff(current,a.identity).ok)next={...current,received:true,lastReceipt:{plan:current.selected as PlanVersion,signature:current.signature!}};break;
     case 'engineResult':if(current===a.from&&current.selected===a.version&&current.caseId===a.result.caseId)next={...current,result:a.result,baseline:a.version==='none'&&a.result.siteId===null?a.result:current.baseline};break;
@@ -87,7 +88,7 @@ export function prepareHandoff(s:Session,typed:Identity){
     destination:{facility:config.cases.hospital,room:w.handoff.room.value},
     identity:{name:demo.patient,caseId:demo.id},
     twin:{version:w.versions.current.twin,signoff:s.twinSign==='sitting'?{source:'this sitting',who:attending.name,what:'Signed in this sitting.',when:null}:{source:'recorded',...recordSig('twin-signed')},
-      ...(Object.keys(s.intake.decisions).length?{syntheticOutlineReview:flags.map(f=>{const r=s.intake.decisions[f.id];return {id:f.id,slice:f.slice,structure:f.label,decision:r.decision,selectedContour:selectedContour(r)}})}:{})},
+      ...(Object.keys(s.intake.decisions).length?{syntheticOutlineReview:flags.map(f=>{const r=s.intake.decisions[f.id];return {id:f.id,slice:f.slice,structure:f.label,decision:r.decision,history:r.history,selectedContour:selectedContour(r)}})}:{})},
     plan:{version:selected,provenance:'recorded demo plan',lines:plan.lines.value,lengthMm:plan.length.value,points:plan.points?.value??null,targets:plan.lineList?.map(l=>({name:l.name,location:l.place,lengthMm:l.length.value,points:l.points.value}))??null,approach:w.plans.approach.value,recordedResult:plan.result.value},
     demoSafety:{nearestArteryMm:w.safety.nearestArtery.value,breathingNerveMm:w.safety.breathingNerve.value,clot:w.safety.clot.value},
     approval:s.signature==='record'?{source:'recorded',...recordSig('plan-signed')}:{source:'this sitting',who:attending.name,what:'Signed in this sitting.',when:null},
