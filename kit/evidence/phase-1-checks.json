@@ -23,7 +23,8 @@
     },
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
-    "failed": 0
+    "failed": 0,
+    "separateVisualFaults": ["UI-002", "UI-003"]
   },
   "closeUpAssessment": "kit/evidence/phase-1-macro-03.json",
   "rejectedWiderEnvelope": {

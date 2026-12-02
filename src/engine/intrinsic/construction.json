@@ -1,0 +1,20 @@
+{
+  "id": "wren-intrinsic-lscm-v1",
+  "glbSha256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "mesh": "Fused epicardium and outflow walls",
+  "chartSize": [80,64],
+  "xyzBoundsMm": [[0,46],[-54,6],[-49,-4]],
+  "outward": [0.3,-0.4,-0.866],
+  "minFacingCosine": 0.28,
+  "localAmbiguityDepthMm": 2,
+  "originRayXY": [20,-24],
+  "originRayDirection": [0,0,1],
+  "originRayStartsAtZMm": -80,
+  "positiveUHint": [1,0,0],
+  "positiveVHint": [0,1,0],
+  "scalePinArcMm": 15,
+  "chartOrigin": [39.5,31.5],
+  "heldOutCentersFraction": [0.1,0.3,0.5,0.7,0.9],
+  "heldOutLengthsMm": [10],
+  "heldOutDirections": [[1,0],[0,1],[1,1],[1,-1]]
+}
