@@ -157,3 +157,27 @@
 @media(min-width:1440px){.workmain[data-wave]{padding-top:0}.workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}.workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}.workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}.layerWing{transform:perspective(620px) rotateY(15deg);transform-origin:left center}.workmain[data-wave] .rightWing{transform:perspective(600px) rotateY(-12deg);transform-origin:right center}.layerWing,.workmain[data-wave] .rightWing{transition:transform var(--snap) var(--ease)}.layerWing:hover,.layerWing:focus-within,.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:focus-within{transform:none}}
 @media(max-width:1439px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:16px;margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:14px}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
 @media(max-width:650px){.viewBar{margin-top:0}.workmain[data-wave] .layerWing{width:100%}.workmain[data-wave] .layers{margin:0}.findings{padding:16px;border-radius:7px}.findings dl>div{padding:7px 0}.findings dt,.findings dd{font-size:15px}.waveTransport{grid-template-columns:1fr auto;gap:6px 15px;margin-top:15px}.rate{font-size:22px}.rate small{display:inline-block;margin-left:6px}.signal{grid-column:1/-1;grid-row:2}.transportTools{grid-column:2;grid-row:1}}
+
+/* Preserve the wide K1 composition. On a phone the selected channel is the
+   first row in the sheet, not a half-visible line at the viewport edge. */
+.surface{display:contents}
+.codeStamp{white-space:nowrap}
+@media(max-width:650px){
+  .product{--safe-bottom:env(safe-area-inset-bottom,0px);--guide-reserve:0px}
+  .workmain[data-wave] .screenHead{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,.86fr);align-items:start}
+  .workmain[data-wave] .screenHead .eyebrow b{margin-inline:.2em}
+  .workmain[data-wave] .identity{text-align:right}
+  .workmain[data-wave] .wings>.stage{
+    height:clamp(110px,min(38svh,calc(100svh - 420px - var(--safe-bottom) - var(--guide-reserve))),380px);
+  }
+  .findings dl{display:flex;flex-direction:column}
+  .findings dl>div[data-highlight=true]{order:-1;background:linear-gradient(90deg,rgba(215,171,103,.12),rgba(215,171,103,.025));border-top-color:#867351}
+  .findings dl>div{break-inside:avoid}
+  .bottomline{padding-bottom:var(--safe-bottom)}
+  /* The paused or playing guide gets its own row ABOVE the safe area.
+     Its bounds and the scrolling document can never intersect. */
+  .product[data-guided]{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;min-height:0;padding-bottom:var(--safe-bottom);overflow:hidden;--guide-reserve:calc(var(--touch) + 32px)}
+  .product[data-guided]>.surface{display:block;min-height:0;overflow:auto;overscroll-behavior-y:contain;scroll-padding-block:50px 12px}
+  .product[data-guided]>.guide{position:relative;inset:auto;transform:none;margin:4px 10px 6px;width:auto;max-width:none;justify-content:space-between}
+  .product[data-guided] .bottomline{padding-bottom:0}
+}
