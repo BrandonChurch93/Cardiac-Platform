@@ -1,0 +1,717 @@
+{
+  "version": 1,
+  "baseline": {
+    "revision": "f1bb547d2c83a203fd79dd62936315ee328b6aec",
+    "configSha256": "d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94",
+    "files": {
+      "src/world/heart/cardiac-atlas.glb": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+      "src/world/heart/index.ts": "a7b6483c0fe236d6d5334316835f4ca0473f7c872e76b95942749768a60bbe66",
+      "src/world/heart/maps.ts": "79fee08557927fe1f226cd2e4f5813658b380b786d422f9f3e3b669f703393de",
+      "src/world/heart/tissue.ts": "ce918680023a38aba235f251d2631d0a328b14135ad363a164ee6f23ef507527",
+      "src/world/heart/beat.ts": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+      "src/app/Wave.tsx": "4199df0425f57a293a81602a66628f979e94abdc70258e08ddeaaaccfe13f0cf",
+      "src/copy/record.ts": "b19ef2882fe07b9b133a116bb8cbd38b8a0d38ec6c7fe59f03446ad0d3b0c416",
+      "src/ui/room.module.css": "0ec4549c04efad046ce12099534023b1f546c61ecb86f325d6a7a54caf8a30cb",
+      "src/ui/chrome.tsx": "5b013cd10d5ea1ead99c1b818bd6a6ee026acb7e6bd248eb9b3a144f6f221106",
+      "src/core/SceneCore.ts": "1d40be9329347293a4f2f27ad69b76c6ec0b26502751cda88ec971c8364490e6",
+      "src/app/Workspace.tsx": "cdc72166bd8325970d6147aa13cc678fec449b8b959ecfad9bb6236af31dda41",
+      "src/scenes/picking-study/face-painter.ts": "a33ec2dfdd6448b5ca32c46533f6125b44a44019caeeb86948e8f45c3819b114",
+      "src/scenes/picking-study/lab.ts": "96e0a4d026a8477632b680647ae8247c03971ce385acf9b2885d60444d66d3cf",
+      "tools/capture.mjs": "ac6c0e28d041b5a975e9535d152d61459870099af08eea9bcf22dc9838c205f1",
+      "src/app/CaseRail.tsx": "476419550cc2ab84b5fc6d9bf7c57e405d7dccd85d6cdc6dd31cc2866cd8a684",
+      "src/app/SessionPanels.tsx": "b8d29f5a4adfbc9fb18ccd5cf065686013bc61c92493939dcfdbbb82b481cd45",
+      "src/app/routes.ts": "d6469bda1dd7435f774605f45d1615445bbcc6df4304ab5776d5a02e2f2cbaaa",
+      "src/engine/index.mjs": "d6b8a78f84d7a644dc2eb706a39330924da377fef6dea2663e29b1856373b2e3",
+      "src/engine/worker.mjs": "b984a7cc439c4b4cf6d9c311e8dad47da26d9af77f49d9403fea1ce71901a711",
+      "src/engine/grid.mjs": "799561900145f25ed30563dfcb74a00d50cb8092e3d21fad5b0c74ffa9f5f2ce",
+      "src/engine/wall.json": "175ee87205a2acde11334ebe54438b07f833de08c79abe7e1e915a1bba6090ac",
+      "src/app/WallSketch.tsx": "caffda52247762a31d000c78d51fc988ebded4450dac215e312bf065da46ff4f",
+      "src/engine/geometry.mjs": "4c2ba8ee76f1c696d42a7d34f3e5b2dca9d10c72bc85b5a8936e5f05a8177afe",
+      "src/app/caseSession.ts": "6eb60a7e9d74e856bf088f95702957423be3e18d43d0c53dbc1a7c8d9577aedc",
+      "src/app/guideActions.ts": "ced227676bced22d16f307749a894737e915b1b3d160fa548e719114a4c9a70d",
+      "src/app/entry.tsx": "64c61e226419684419c85dccf8d2494813050d39673f7443bf4a2abdfbd58996",
+      "src/site/Story.tsx": "a8ad96b747e440fd78b8382704414f4f9051c597a8bd8814420e8b5e2c3e76ff",
+      "src/main.ts": "7584ec79c47881121ee83681f346574980cea4f9b5a38f098b9be004b1e38b3f",
+      "index.html": "1c48cec14922727efb559748a6cd79c7cecf86e2b3214ec0868aa5e6d7c63130",
+      "src/probe/entry.ts": "5cd8361a476bcf4acf385444db6864b5320630f6f31614f23c72ac4c1dc63ca8",
+      "src/probe/measure.ts": "80d2e088eec772bb11c9670a8cdc5dc614a5f57b927f7b63c66ca3da3523f4cb",
+      "src/film/timeline.ts": "1b4529a69504da99e98deec7fd036142f415d8b446d346ac00e6cb347571cd81",
+      "src/film/blocking.ts": "b2cfa7816718f7d77797d0f0dcff93fd5a0b122061f0809bc24aef3036e6d735",
+      "cut/DEFAULT-GRID.json": "df83a8d077ccb523dd07a3e6f70b0f504c71abd3c9b82794855861eb87f1fdf6",
+      "src/film/grid.py": "1285f343add0ddf4deac3a7388cf0445c25e760ef1774f2dbf3aeaa308251fac",
+      "review/working/index.html": "67f48c6d707be4305caf8666705b678f9b0a67f0c1d99c65f4dd2ffeb40a89e1"
+    }
+  },
+  "parts": [
+    {
+      "id": "heart-mesh",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/world/heart/cardiac-atlas.glb",
+        "src/world/heart/index.ts"
+      ]
+    },
+    {
+      "id": "heart-inner",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/world/heart/cardiac-atlas.glb",
+        "src/world/heart/index.ts"
+      ]
+    },
+    {
+      "id": "heart-maps",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/world/heart/maps.ts",
+        "src/world/heart/tissue.ts"
+      ]
+    },
+    {
+      "id": "heart-detail",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/world/heart/tissue.ts",
+        "src/world/heart/maps.ts"
+      ]
+    },
+    {
+      "id": "wet-layer",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/world/heart/tissue.ts",
+        "src/world/heart/maps.ts"
+      ]
+    },
+    {
+      "id": "beat",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/world/heart/beat.ts",
+        "src/world/heart/index.ts"
+      ]
+    },
+    {
+      "id": "scar",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Wave.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "wave",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Wave.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "room",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/ui/room.module.css",
+        "src/ui/chrome.tsx"
+      ]
+    },
+    {
+      "id": "glass",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/ui/room.module.css",
+        "src/ui/chrome.tsx"
+      ]
+    },
+    {
+      "id": "light",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/world/heart/index.ts"
+      ]
+    },
+    {
+      "id": "post",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/core/SceneCore.ts"
+      ]
+    },
+    {
+      "id": "text",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/ui/room.module.css"
+      ]
+    },
+    {
+      "id": "panels",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/ui/room.module.css",
+        "src/ui/chrome.tsx"
+      ]
+    },
+    {
+      "id": "shell",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/ui/room.module.css",
+        "src/ui/chrome.tsx"
+      ]
+    },
+    {
+      "id": "hairlines",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/ui/room.module.css",
+        "src/ui/chrome.tsx"
+      ]
+    },
+    {
+      "id": "pointer",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "isolated-study",
+      "files": [
+        "src/scenes/picking-study/face-painter.ts",
+        "src/scenes/picking-study/lab.ts"
+      ]
+    },
+    {
+      "id": "capture",
+      "unit": "heart",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/core/SceneCore.ts",
+        "tools/capture.mjs"
+      ]
+    },
+    {
+      "id": "cases-arc",
+      "unit": "twin",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/CaseRail.tsx",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "case-flight",
+      "unit": "twin",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "scan-stack",
+      "unit": "twin",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "assemble",
+      "unit": "twin",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "outline",
+      "unit": "twin",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "screens-in",
+      "unit": "twin",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/app/SessionPanels.tsx"
+      ]
+    },
+    {
+      "id": "screens-tw",
+      "unit": "twin",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/app/SessionPanels.tsx"
+      ]
+    },
+    {
+      "id": "layers",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/Wave.tsx"
+      ]
+    },
+    {
+      "id": "slice",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "measure",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "notes",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "flow",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "tube",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "wall",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "recorded",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "upper",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "view-switch",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/routes.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "throw",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "screens-fi",
+      "unit": "findings",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/app/Wave.tsx"
+      ]
+    },
+    {
+      "id": "engine",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/engine/index.mjs",
+        "src/engine/worker.mjs",
+        "src/engine/grid.mjs",
+        "src/engine/wall.json"
+      ]
+    },
+    {
+      "id": "pacing",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/engine/index.mjs",
+        "src/engine/worker.mjs",
+        "src/engine/grid.mjs",
+        "src/engine/wall.json"
+      ]
+    },
+    {
+      "id": "lines",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/WallSketch.tsx",
+        "src/engine/geometry.mjs"
+      ]
+    },
+    {
+      "id": "run",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/engine/index.mjs",
+        "src/engine/worker.mjs",
+        "src/engine/grid.mjs",
+        "src/engine/wall.json"
+      ]
+    },
+    {
+      "id": "split",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "safety",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "stent",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "rings",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "screen-record",
+      "files": [
+        "src/app/Workspace.tsx",
+        "src/copy/record.ts"
+      ]
+    },
+    {
+      "id": "tool-row",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "screens-pl",
+      "unit": "plan",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/caseSession.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "sheet",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/caseSession.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "dock",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/caseSession.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "export",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/caseSession.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "beads",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "screens-ho",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/caseSession.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "screens-po",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/caseSession.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "screens-sy",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/SessionPanels.tsx",
+        "src/app/caseSession.ts",
+        "src/app/Workspace.tsx"
+      ]
+    },
+    {
+      "id": "guided-case",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/app/guideActions.ts",
+        "src/app/entry.tsx",
+        "src/app/WallSketch.tsx"
+      ]
+    },
+    {
+      "id": "sound",
+      "unit": "handoff",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "site-sections",
+      "unit": "site",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/site/Story.tsx",
+        "src/app/entry.tsx"
+      ]
+    },
+    {
+      "id": "site-scroll",
+      "unit": "site",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/site/Story.tsx",
+        "src/app/entry.tsx"
+      ]
+    },
+    {
+      "id": "site-to-app",
+      "unit": "site",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/site/Story.tsx",
+        "src/app/entry.tsx"
+      ]
+    },
+    {
+      "id": "load-line",
+      "unit": "site",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "fallback-page",
+      "unit": "site",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/main.ts",
+        "index.html"
+      ]
+    },
+    {
+      "id": "probe-page",
+      "unit": "site",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "src/probe/entry.ts",
+        "src/probe/measure.ts"
+      ]
+    },
+    {
+      "id": "film-shots",
+      "unit": "film",
+      "state": "stand-in",
+      "basis": "isolated-study",
+      "files": [
+        "src/film/timeline.ts",
+        "src/film/blocking.ts"
+      ]
+    },
+    {
+      "id": "film-cut",
+      "unit": "film",
+      "state": "stand-in",
+      "basis": "isolated-study",
+      "files": [
+        "cut/DEFAULT-GRID.json",
+        "src/film/grid.py"
+      ]
+    },
+    {
+      "id": "prompt-opening",
+      "unit": "film",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "film-mix",
+      "unit": "film",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "review-page",
+      "unit": "film",
+      "state": "stand-in",
+      "basis": "study",
+      "files": [
+        "review/working/index.html"
+      ]
+    },
+    {
+      "id": "loop",
+      "unit": "loop",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    },
+    {
+      "id": "screenshot",
+      "unit": "loop",
+      "state": "stand-in",
+      "basis": "declaration",
+      "files": []
+    }
+  ]
+}

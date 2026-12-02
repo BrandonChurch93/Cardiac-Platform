@@ -25,6 +25,7 @@
     "screens": "node src/scenes/route-audit/screens.mjs",
     "guided": "node src/scenes/route-audit/guide-visitor.mjs",
     "guided:receipt": "node tools/verify-guided-receipt.mjs",
+    "parts": "node tools/parts.mjs",
     "probe": "node tools/probe.mjs",
     "typecheck": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --allowSyntheticDefaultImports --skipLibCheck --jsx react-jsx --allowJs --lib dom,dom.iterable,es2023 --types vite/client src/bootstrap.ts src/main.ts"
   },

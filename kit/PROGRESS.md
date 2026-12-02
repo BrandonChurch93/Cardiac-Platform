@@ -32,7 +32,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 09:39 MT build poll; most recent status 09:35 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 09:45 MT build poll; most recent status 09:35 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -61,7 +61,9 @@ Dec 2, 09:39 MT build poll; most recent status 09:35 MT. 0.00 quality hours used
 
 ### Parts
 
-The live fixture and its capture metadata register the Phase 1 heart as a stand-in. The screen witnesses record each panel and heart state as a study. The full `parts/PARTS.json` and full parts gate belong to Phase 2; no provisional part is counted as built or approved.
+MEASURED Dec 2, 09:48 MT: [`parts/PARTS.json`](../parts/PARTS.json) now registers all 69 configured parts in eight units as stand-ins. Its write-once baseline pins 36 distinct backing files from `f1bb547`. Ten entries have no implementation: they point to the original config declaration via their id and its hash, not to an invented asset. The remainder distinguish partial implementation, off-product studies and record-only screens. The live fixture still declares the heart as a stand-in.
+
+`npm run parts -- --phase=1 --source-proof` independently hashes original Git objects and checks current paths; the Phase 2 inventory check passes, not the Phase 2 gate. Five new adversarial tests cover duplicate/absent ids, units, invalid paths, wrong original hashes, unsupported promotions and the final-only exemptions. A `built` or `fallback` relabel is refused until per-part removal evidence can actually be verified. No complete scene, quality interval, visual acceptance or clinical result follows from this inventory.
 
 ## Sound
 
