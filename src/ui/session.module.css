@@ -56,13 +56,17 @@
   [data-screen="TW-4"] .reviewNotes>p{margin:0}
   [data-screen="TW-4"] .reviewFlow>.sliceButtons{order:-4}
   [data-screen="TW-4"] .fixtureNote{order:1}
-  dialog:has(.choiceDialog){margin:max(20px,env(safe-area-inset-top,0px)) auto auto;width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 60px);box-shadow:0 5px 16px #0007}
+  dialog:has(.choiceDialog){margin:calc(env(safe-area-inset-top,0px) + 47px) auto auto;width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 48px);box-shadow:0 2px 6px #0006}
   dialog:has(.choiceDialog[data-below]){margin:auto auto max(8px,env(safe-area-inset-bottom,0px))}
   dialog:has(.choiceDialog)::backdrop{background:rgba(8,8,7,.25)}
-  dialog:has(.choiceDialog)>div{padding:6px 12px 9px}
-  dialog:has(.choiceDialog) h2{margin:0}
-  dialog:has(.choiceDialog) p{margin:5px 0}
-  dialog:has(.choiceDialog) .choiceDialog{gap:6px;margin-top:6px}
+  dialog:has(.choiceDialog)>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:2px 12px}
+  dialog:has(.choiceDialog) header{display:contents}
+  dialog:has(.choiceDialog) header>span{grid-area:1/1}
+  dialog:has(.choiceDialog) header>button{grid-area:1/2/3/3;min-height:44px}
+  dialog:has(.choiceDialog) button:focus-visible{outline-offset:-3px}
+  dialog:has(.choiceDialog) h2{grid-area:2/1;margin:0;font-size:22px;line-height:1.15}
+  dialog:has(.choiceDialog) p{grid-column:1/-1;margin:1px 0 2px}
+  dialog:has(.choiceDialog) .choiceDialog{grid-column:1/-1;gap:6px;margin:0}
   dialog:has(.choiceDialog) .choiceDialog button{padding-inline:6px}
 }
 .sliceFrame{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:5px;background:#1a1916}.sliceFrame>div,.sliceButtons{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sliceFrame>div{color:var(--muted);font-size:12px;margin-bottom:8px}.sliceFrame strong{font-size:10px;letter-spacing:.13em;color:var(--ink)}.sliceFrame canvas{display:block;width:min(100%,250px);aspect-ratio:1;margin:auto;image-rendering:pixelated}.sliceFrame figcaption{font-size:13px;color:var(--muted);margin:7px 0}.sliceButtons{justify-content:flex-start}.sliceButtons button{border:1px solid var(--line);border-radius:4px;min-height:var(--touch);padding:6px 10px}.proposed{color:#e7a26e}.reference{color:#a9ead7}.flagLog{padding-left:21px;font-size:14px}.flagLog li{padding:4px 0}

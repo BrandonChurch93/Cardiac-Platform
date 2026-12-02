@@ -9,6 +9,8 @@ import css from '../ui/session.module.css';
 const w=config.cases.wren,m=w.scans.mri,count=m.slices.value;
 type Props={s:Session,dispatch:React.Dispatch<Action>,code:string};
 const labels={correct:'Reconstructed edge',keep:'Proposed outline',hold:'Held for recheck'};
+const proposalKey='Amber: proposed outline',referenceKey='Mint: reconstructed edge';
+const decisionHelp='“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.';
 const samples=Array.from({length:config.scanStack.fallbackSlices},(_,i)=>1+Math.round(i*(count-1)/(config.scanStack.fallbackSlices-1)));
 function Sheet({index,flag,dispatch,onReady,onPaint}:{index:number,flag?:Flag,dispatch:Props['dispatch'],onReady?:(ready:boolean)=>void,onPaint?:(n:number)=>void}){
   const [data,setData]=useState<Slice|null>(null),[error,setError]=useState(false),[layer,setLayer]=useState('both');const canvas=useRef<HTMLCanvasElement>(null);
@@ -66,6 +68,7 @@ export function TwinIntake({s,dispatch,code}:Props){
     <p>Computed from the exterior and chamber meshes at rest. Gray levels are invented, not MRI measurements.</p>
     <button data-guide-target="open-review" disabled={!ready} className={css.action} onClick={()=>dispatch({type:'openReview'})}>Open recorded review</button></>;
   const correctionOnly=flags.every(x=>s.intake.decisions[x.id]?.decision==='correct');
+  const offsetNote=`. The proposal is deliberately offset by (${f.dx}, ${f.dz}) mm in this model plane.`;
   return <div className={css.reviewFlow}><dl className={css.reviewCounts}><div><dt>Recorded accepted</dt><dd>{w.twinReview.accepted.value}</dd></div><div><dt>Still to review</dt><dd>{s.remaining}</dd></div></dl>
     {code==='TW-3'&&go('TW-4','Continue to twin review')}
     <p className={css.fixtureNote}>Four authored review fixtures. The record gives a count, not the individual slice indices or errors.</p>
@@ -78,12 +81,13 @@ export function TwinIntake({s,dispatch,code}:Props){
       <button ref={choiceTrigger} className={css.phoneAlternative} aria-label="Keep/hold alternatives" aria-haspopup="dialog" aria-expanded={alternatives} onClick={openChoices}>Keep/hold</button>
       {([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} className={css.wideAlternative} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>dispatch({type:'decide',id:f.id,decision})}>{text}</button>)}
     </div>
-    {alternatives&&<Dialog title="Other outline decisions" close={dismissChoices} describedBy="outline-choice-context outline-legend outline-decision-help">
+    {alternatives&&<Dialog title="Other outline decisions" close={dismissChoices} describedBy="outline-choice-context outline-choice-notes">
       <p id="outline-choice-context">{f.id} · Slice {f.slice} · {f.label}. Keep the proposal, or leave this outline unresolved for recheck.</p>
+      <span hidden id="outline-choice-notes">{`${proposalKey} · ${referenceKey}${offsetNote} ${decisionHelp}`}</span>
       <div data-below={choicesBelow||undefined} className={css.sliceButtons+' '+css.choiceDialog}>{([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>{dismissChoices();dispatch({type:'decide',id:f.id,decision})}}>{text}</button>)}</div>
     </Dialog>}
-    <div ref={notes} className={css.reviewNotes}><p id="outline-legend"><span className={css.proposed}>Amber: proposed outline</span>{' · '}<span className={css.reference}>Mint: reconstructed edge</span>. The proposal is deliberately offset by ({f.dx}, {f.dz}) mm in this model plane.</p>
-    <p id="outline-decision-help">“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.</p></div>
+    <div ref={notes} className={css.reviewNotes}><p id="outline-legend"><span className={css.proposed}>{proposalKey}</span>{' · '}<span className={css.reference}>{referenceKey}</span>{offsetNote}</p>
+    <p id="outline-decision-help">{decisionHelp}</p></div>
     <ReviewLog s={s}/>
     {!s.remaining&&<><p>{correctionOnly?'All four reconstructed outlines were accepted. No signature has been added.':'A shifted proposal was kept. Reinspect it before applying the recorded four-correction sign-off.'}</p>{correctionOnly&&<><p>Uses the original demo sign-off: {recordSig('twin-signed').who} · {recordSig('twin-signed').when}.</p><button data-guide-target="load-twin-record" className={css.action} onClick={()=>dispatch({type:'signTwin'})}>Sign off the twin</button></>}</>}
   </div>;
