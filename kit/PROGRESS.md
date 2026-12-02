@@ -16,6 +16,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 009, Dec 2 10:51 AM MT: four private stills — the chart's complete instruction; the two outline decisions on the short phone; the prior clipped 390 px recorded-plan row beside the separately repaired candidate; and the untouched short-phone success on that candidate. The existing 50-frame clip and [seven-phase report](evidence/Status%20009%20-%20The%20phone%20intake%20and%20handoff%20row.md) accompany them. Product intake is now integrated at `f1e0476`; the new handoff candidate is not in this report's main build. No new heart footage.
+
 Status 008, Dec 2 10:25 AM MT: four chat stills — the same phone sitting refusing a sketch and exporting recorded v2, the desktop visitor's 9 mm fictional chart run, three revisions of the phone decision area, and approved R4-F crops beside the two rejected tissue angles. Both actual JSON handoffs and the unchanged latest two-beat clip accompany the [seven-phase report](evidence/Status%20008%20-%20Two%20manual%20cases%20and%20the%20phone%20decisions.md). Sources are distinguished on each comparison; none of the UI or surface candidates is the main product. Only disposable copies shared. The original masters were checked again.
 
 Status 007, Dec 2 10:00 AM MT: four attached stills (both phone sizes at the fourth chart point, before/after fixed headers, the rejected single-host tissue study from two angles, and the separate synthetic intake branch). The unchanged two-beat clip and [seven-phase report](evidence/Status%20007%20-%20Phone%20repairs%20and%20the%20heart%20surface.md) make six attachments. All six were accepted in the planning chat and the in-app status was accepted; no push or email. Original stills/footage remain private; the intake still is not the main product and the rejected tissue is not in the 50-frame clip.
@@ -36,7 +38,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 10:43 MT build tick; Status 008 clock 10:25 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 10:51 MT Status 009; previous status 10:25 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -288,6 +290,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 009, 10:51 AM MT: the new scan intake, chart instruction, outline buttons and film compatibility are integrated. Lead replayed all 262 originals plus the numerical four-section oracle. Six phase checks pass on `f1e0476`, two are held: the downloaded-plan phone row and native heart close-up. The new handoff candidate locally fits the 44 px row, room receipt and Notifications on both phone sizes; the separate short-phone checklist link needs a swipe. Await its own whole-product checks. Four stills, unchanged two-beat clip and seven-phase report, in-app only. No stop, publication or final.
 
 Status 008 delivery confirmed: eight files accepted in the planning chat and the in-app status accepted. No push or email was requested. The actual downloadable JSON lengths/hashes and both protected original checksums reverified after attachment; subsequent work is a checkpoint, not a second status.
 
