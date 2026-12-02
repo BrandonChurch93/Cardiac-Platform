@@ -3,6 +3,7 @@ import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Scree
 import {record,signed} from '../copy/record';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport} from './Wave';
+import {CaseCard,CaseRail} from './CaseRail';
 import css from '../ui/room.module.css';
 
 type Props={screen:Screen,patient?:Case,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
@@ -26,7 +27,7 @@ function Cases({find,play}:{find:boolean,play:()=>void}) {
     <div className={css.boardHead}><div><div className={css.eyebrow}>Case directory / {config.cases.today}</div><h2>{find?'Find a case':group==='upcoming'?'Upcoming':'Finished'} <sup>{String(list.length).padStart(2,'0')}</sup></h2></div>
     {!find&&<button className={css.primary} onClick={play}><span aria-hidden="true">▷</span> {word('play-the-case')}</button>}</div>
     {find?<div className={css.filters}><label>Search cases<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, case or procedure"/></label>{[[group,setGroup,'Schedule',patients.map(p=>p.group)],[kind,setKind,'View',patients.map(p=>p.kind)],[status,setStatus,'Status',patients.map(p=>p.status)]].map(([value,setter,label,values])=><label key={String(label)}>{String(label)}<select value={String(value)} onChange={e=>(setter as (v:string)=>void)(e.target.value)}><option value="all">All</option>{[...new Set(values as string[])].map(v=><option key={v}>{v}</option>)}</select></label>)}</div>:<div className={css.tabrow}>{[...new Set(patients.map(p=>p.group))].map(g=><button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g==='upcoming'?'Upcoming':'Finished'}</button>)}<a href={screenPath('IN-3')}>Search cases <Arrow/></a></div>}
-    <div className={find?css.caseList:css.caseCards}>{list.map((p,j)=><a href={screenPath(p.opensOn,p)} key={p.slug} className={css.caseCard}><div className={css.cardMeta}><span>{p.day} · {p.time}</span><span>{String(j+1).padStart(2,'0')}</span></div><div className={css.cardMiddle}><i aria-hidden="true"/><strong>{p.patient}</strong></div><span className={css.cardProcedure}>{p.procedure}</span><div className={css.cardFoot}><span>{p.status}</span><Arrow/></div></a>)}</div>
+    {find?<div className={css.caseList}>{list.map((p,j)=><CaseCard key={p.slug} item={p} index={j}/>)}</div>:<CaseRail key={group} list={list}/>}
     {!list.length&&<p role="status">No cases match these filters. <button onClick={()=>{setGroup('all');setKind('all');setStatus('all');setQuery('')}}>Clear filters</button></p>}
   </section>;
 }
