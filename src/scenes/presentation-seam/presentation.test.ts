@@ -20,14 +20,15 @@ vi.mock('three',async original=>{
     clippingPlanes=[];xr={isPresenting:false};private target:T.WebGLRenderTarget|null=null;
     readonly lists=new WeakMap<T.Scene,{opaque:object[];transmissive:object[];transparent:object[]}>();
     renderLists={get:vi.fn((s:T.Scene)=>this.lists.get(s))};
-    passes:string[]=[];failFinal=false;atWorld:null|((cam:T.PerspectiveCamera)=>void)=null;
+    passes:string[]=[];failFinal=false;skipFinal=false;atWorld:null|((cam:T.PerspectiveCamera)=>void)=null;
     atPresent:null|(()=>void)=null;lastWorld:{projection:number[];view:number[];model:number[]}|null=null;
     setPixelRatio(){} setClearColor(){} clear(){} dispose(){}
-    getContext(){return this.gl;}getScissorTest(){return false;}getRenderTarget(){return this.target;}
+    getContext=vi.fn(()=>this.gl);getScissorTest(){return false;}getRenderTarget(){return this.target;}
     setRenderTarget(t:T.WebGLRenderTarget|null){this.target=t;}
     setSize(w:number,h:number){this.gl.drawingBufferWidth=w;this.gl.drawingBufferHeight=h;}
     render(s:T.Scene,cam:T.Camera){
       s.updateMatrixWorld(true);cam.updateMatrixWorld(true);
+      if(!this.target&&this.skipFinal)return;
       if(cam instanceof lib.PerspectiveCamera)this.atWorld?.(cam);
       const entries:T.Mesh[]=[];s.traverseVisible(o=>{if(o instanceof lib.Mesh)entries.push(o);});
       const opaque=entries.map(object=>({object,material:object.material,geometry:object.geometry,group:null}));
@@ -64,7 +65,7 @@ class Canvas extends EventTarget{
   setAttribute(){}setPointerCapture(){}
 }
 const asCanvas=(c:Canvas)=>c as unknown as HTMLCanvasElement;
-type Fake={renderLists:{get:ReturnType<typeof vi.fn>};passes:string[];failFinal:boolean;
+type Fake={renderLists:{get:ReturnType<typeof vi.fn>};getContext:ReturnType<typeof vi.fn>;passes:string[];failFinal:boolean;skipFinal:boolean;
   atWorld:null|((c:T.PerspectiveCamera)=>void);atPresent:null|(()=>void);
   lastWorld:{projection:number[];view:number[];model:number[]}};
 function setup(canvas=asCanvas(new Canvas())){
@@ -86,6 +87,7 @@ const reason=(e:Presentation,why:string)=>{expect(e).toMatchObject({kind:'unavai
 describe('real SceneCore.draw with no graphics device',()=>{
   it('does zero snapshot list reads/hash/beat accesses without subscribers; commits immutable world matrices only AFTER final pass',async()=>{
     const {core,canvas,heart,r}=setup();core.draw(6);expect(r.renderLists.get).not.toHaveBeenCalled();
+    expect(r.getContext).not.toHaveBeenCalled();
     expect(heart.presentationBeat).not.toHaveBeenCalled();expect(pending).toHaveLength(0);
     const events:Presentation[]=[],passes:string[]=[];
     const stop=observePresentation(canvas,e=>{events.push(e);passes.push(r.passes.at(-1)??'none');});
@@ -135,7 +137,9 @@ describe('real SceneCore.draw with no graphics device',()=>{
     observePresentation(canvas,e=>b.push(e));core.draw(2);await settle();core.draw(2);
     const first=ready(a.at(-1)!);r.failFinal=true;expect(()=>core.draw(3)).toThrow('fake presentation failure');
     reason(a.at(-1)!,'draw-failed');expect(a.at(-1)!.serial).toBe(first.serial);
-    reason(currentPresentation(canvas,first),'stale');r.failFinal=false;core.draw(3);
+    reason(currentPresentation(canvas,first),'stale');r.failFinal=false;r.skipFinal=true;core.draw(3);
+    reason(a.at(-1)!,'unconfirmed-composition');expect(a.at(-1)!.serial).toBe(first.serial);
+    r.skipFinal=false;core.draw(3);
     reason(a.at(-1)!,'scene-reset');reason(b.at(-1)!,'scene-reset');
     expect(b.some(e=>e.kind==='world-sample'&&e.frame===3)).toBe(false);
     r.atPresent=()=>{r.atPresent=null;core.resetPresentation();};core.draw(4);reason(b.at(-1)!,'stale');
@@ -144,9 +148,25 @@ describe('real SceneCore.draw with no graphics device',()=>{
     canvas.dispatchEvent(new Event('webglcontextrestored'));reason(b.at(-1)!,'context-restored');
     core.draw(4);const after=ready(b.at(-1)!);expect(after.generation).toBeGreaterThan(first.generation);
     const next=setup(canvas);expect(b.at(-1)!.generation).toBeGreaterThan(after.generation);
-    const seen=b.length;core.draw(99);core.dispose();expect(b).toHaveLength(seen);
+    const seen=b.length,draws=r.passes.length;core.draw(99);core.size(1,1);core.dispose();
+    expect(r.passes).toHaveLength(draws);expect(b).toHaveLength(seen);
     next.core.draw(5);await settle();next.core.draw(5);expect(ready(b.at(-1)!).serial).toBeGreaterThan(after.serial);
     next.core.dispose();reason(b.at(-1)!,'disposed');reason(currentPresentation(canvas,after),'stale');
+  });
+  it('replays a compact numerical event receipt; reentrant newer draw cannot be overtaken by an older callback',async()=>{
+    const {core,canvas,heart,r}=setup(),log:Presentation[]=[],second:Presentation[]=[];
+    core.draw(6);let reenter=false;
+    observePresentation(canvas,e=>{log.push(e);if(reenter&&e.kind==='world-sample'){reenter=false;core.azimuth=.3;core.draw(6);}});
+    observePresentation(canvas,e=>second.push(e));core.draw(6);await settle();reenter=true;core.draw(6);
+    const readyEvents=second.filter(e=>e.kind==='world-sample');
+    expect(readyEvents.map(e=>e.serial)).toEqual([4]);
+    core.size(280,490);core.draw(6);core.scene.add(heart.shell.clone());core.draw(6);r.skipFinal=true;core.draw(6);core.dispose();
+    const stable=log.map(e=>e.kind==='unavailable'?{serial:e.serial,frame:e.frame,status:e.reason}:{
+      serial:e.serial,frame:e.frame,status:e.kind,layout:e.layout,raster:e.raster,vent:e.beat.vent,atrial:e.beat.atrial,
+      projection:e.projection,view:e.view,model:e.model,mesh:e.draw.mesh,triangles:e.draw.triangles});
+    const receipt={scope:'CPU only: shipping draw/visitor seam, fake renderer and adapter; no pixels or DOM paint',base:'5ff8df071cfbf51526401d64d855c905eba6d568',
+      defaultConsumer:false,actualGpuResult:null,actualLayoutEpoch:null,events:stable};
+    await expect(JSON.stringify(receipt,(_k,v)=>typeof v==='number'?Math.round(v*1e8)/1e8:v,2)+'\n').toMatchFileSnapshot('./measured.json');
   });
 });
 

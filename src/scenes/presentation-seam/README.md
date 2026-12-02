@@ -16,7 +16,7 @@ const stop = observePresentation(canvas, event => {
 // At teardown: stop()
 ```
 
-The event identifies the canvas, renderer/context generation and presentation serial. Serial counts successfully returned draw sequences per canvas, including draws with the same logical frame. Reset/failure diagnostics do not themselves advance it. The `frame` is the frame actually submitted, not the last resize stamp or a DOM clock. A retired core cannot publish on a reused canvas. `currentPresentation(canvas, oldEvent)` explicitly returns `stale` after replacement, reparent/route reset, resize, context loss/restoration, disposal, or loss of the last observer.
+The event identifies the canvas, renderer/context generation and presentation serial. Serial counts successfully returned draw sequences per canvas, including draws with the same logical frame. Reset/failure diagnostics do not themselves advance it. The `frame` is the frame actually submitted, not the last resize stamp or a DOM clock. A retired core cannot draw, resize or publish on a reused canvas. `currentPresentation(canvas, oldEvent)` explicitly returns `stale` after replacement, reparent/route reset, resize, context loss/restoration, disposal, or loss of the last observer.
 
 For a supported single-sample world pass, matrices and the active exterior mesh's `matrixWorld` are copied just after the world-render call and before the accumulation quad, camera offset clear and final presentation. `beat.time/vent/atrial` read the values set by `fixture.update(s.t)`; BPM, strength and the five mechanics values describe the fixture's current recipe, not independently queried GPU uniforms. `raster` is drawing-buffer size, not CSS. The packet is delivered synchronously only after the final default-target render call successfully returns. Its boundary is **Three's CPU draw submission return**, not a GPU fence, swap/present timestamp, scanout, compositor result or proof of displayed pixels.
 
@@ -37,13 +37,13 @@ npm run typecheck
   src/world/heart/atlas.test.ts --maxWorkers=1
 ```
 
-On this pin: four seam tests plus five existing sampling/atlas tests passed. The fake renderer and adapter exercise the shipping SceneCore, visitor and Three camera/scene graph, the actual ordered exterior buffers and actual Web Crypto. It does not allocate WebGL, load images, run a browser or draw pixels.
+On this pin: five seam tests plus five existing sampling/atlas tests passed. The fake renderer and adapter exercise the shipping SceneCore, visitor and Three camera/scene graph, the actual ordered exterior buffers and actual Web Crypto. They do not allocate WebGL, load images, run a browser or draw pixels. `measured.json` is the reproducible compact numerical receipt (SHA-256 `0b76b2e6a833a450b08eb55d136890ac325306ed816a5a60bdea852b614bb58a`); per-run object UUIDs are not part of that snapshot.
 
 | CPU observation | Result |
 |---|---|
 | Unobserved frame, then opt-in | Zero seam list reads, beat reads or hashes before subscription. First interested draw started exactly two digests; completion emitted no event. |
 | Same frame 6, two camera positions | Serial advanced by one; view changed while frozen predecessor retained its matrix and beat. Captured a deliberately offset sample projection before its clear; listener ran after the final pass. |
 | Resize and real visitor event wiring | Key rotation at fixed frame 19 did not read the host rectangle. Route reset invalidated the packet; after a real fit the new raster was 282×439, not the old size. No event returned a CSS rectangle. |
-| Rejection and publication order | Bad accessor digest, extra visible mesh, unsupported fixture and four-sample accumulation stayed unavailable. A failed final pass produced no new successful serial. Reentrant reset, context loss/restoration, same-canvas remount and old-core disposal did not deliver an out-of-order old sample. |
+| Rejection and publication order | Bad accessor digest, extra visible mesh, unsupported fixture and four-sample accumulation stayed unavailable. Missing accumulation output is unavailable; a thrown or silently skipped final pass produced no new successful serial. A callback triggered another draw of frame 6: the second listener received serial 4, never the older serial 3 after it. Reentrant reset, context loss/restoration, same-canvas remount and old-core disposal did not revive an old sample. |
 
 On-machine follow-up is still needed to witness the real WebGL renderer's list/counters and uniform/matrix agreement across an authenticated warm draw, reduced-motion/fixed frame, orbit/resize, remount/context restoration and an actual presented frame. No physical display timing, GPU precision, pixel contents, runtime budget, FI-4/PL-2 paint synchronization or working label feed was tested here. A future host must bind case selection and a measuring/painting layout epoch to this presentation or continue to report unavailable.

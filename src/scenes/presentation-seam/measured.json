@@ -1,0 +1,243 @@
+{
+  "scope": "CPU only: shipping draw/visitor seam, fake renderer and adapter; no pixels or DOM paint",
+  "base": "5ff8df071cfbf51526401d64d855c905eba6d568",
+  "defaultConsumer": false,
+  "actualGpuResult": null,
+  "actualLayoutEpoch": null,
+  "events": [
+    {
+      "serial": 1,
+      "frame": null,
+      "status": "awaiting-draw"
+    },
+    {
+      "serial": 2,
+      "frame": 6,
+      "status": "checking-surface"
+    },
+    {
+      "serial": 3,
+      "frame": 6,
+      "status": "world-sample",
+      "layout": "unavailable",
+      "raster": [
+        640,
+        360
+      ],
+      "vent": 0.98252204,
+      "atrial": 0,
+      "projection": [
+        2.09927858,
+        0,
+        0,
+        0,
+        0,
+        3.73205081,
+        0,
+        0,
+        0,
+        0,
+        -1.00125078,
+        -1,
+        0,
+        0,
+        -2.00125078,
+        0
+      ],
+      "view": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        -341.2462189,
+        1
+      ],
+      "model": [
+        0.99938756,
+        0.03499285,
+        0,
+        0,
+        -0.03499285,
+        0.99938756,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1.7,
+        -0.9,
+        0.8,
+        1
+      ],
+      "mesh": "Fused epicardium and outflow walls",
+      "triangles": 149500
+    },
+    {
+      "serial": 4,
+      "frame": 6,
+      "status": "world-sample",
+      "layout": "unavailable",
+      "raster": [
+        640,
+        360
+      ],
+      "vent": 0.98252204,
+      "atrial": 0,
+      "projection": [
+        2.09927858,
+        0,
+        0,
+        0,
+        0,
+        3.73205081,
+        0,
+        0,
+        0,
+        0,
+        -1.00125078,
+        -1,
+        0,
+        0,
+        -2.00125078,
+        0
+      ],
+      "view": [
+        0.95533649,
+        0,
+        0.29552021,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -0.29552021,
+        0,
+        0.95533649,
+        0,
+        0,
+        0,
+        -341.2462189,
+        1
+      ],
+      "model": [
+        0.99938756,
+        0.03499285,
+        0,
+        0,
+        -0.03499285,
+        0.99938756,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1.7,
+        -0.9,
+        0.8,
+        1
+      ],
+      "mesh": "Fused epicardium and outflow walls",
+      "triangles": 149500
+    },
+    {
+      "serial": 4,
+      "frame": null,
+      "status": "resize"
+    },
+    {
+      "serial": 5,
+      "frame": 6,
+      "status": "world-sample",
+      "layout": "unavailable",
+      "raster": [
+        280,
+        490
+      ],
+      "vent": 0.98252204,
+      "atrial": 0,
+      "projection": [
+        6.53108891,
+        0,
+        0,
+        0,
+        0,
+        3.73205081,
+        0,
+        0,
+        0,
+        0,
+        -1.00125078,
+        -1,
+        0,
+        0,
+        -2.00125078,
+        0
+      ],
+      "view": [
+        0.95533649,
+        0,
+        0.29552021,
+        0,
+        0,
+        1,
+        0,
+        0,
+        -0.29552021,
+        0,
+        0.95533649,
+        0,
+        0,
+        0,
+        -341.2462189,
+        1
+      ],
+      "model": [
+        0.72288431,
+        0.02531129,
+        0,
+        0,
+        -0.02531129,
+        0.72288431,
+        0,
+        0,
+        0,
+        0,
+        0.72332731,
+        0,
+        1.7,
+        -0.9,
+        0.8,
+        1
+      ],
+      "mesh": "Fused epicardium and outflow walls",
+      "triangles": 149500
+    },
+    {
+      "serial": 6,
+      "frame": 6,
+      "status": "unsupported-draw-set"
+    },
+    {
+      "serial": 6,
+      "frame": null,
+      "status": "unconfirmed-composition"
+    },
+    {
+      "serial": 6,
+      "frame": null,
+      "status": "disposed"
+    }
+  ]
+}

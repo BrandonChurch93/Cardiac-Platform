@@ -26,7 +26,7 @@ export function mountLiveHeart(host:HTMLElement) {
     core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');
     core.draw(frame());const info=core.info();host.dataset.heartReady='true';
     host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);};
-  const beat=()=>{core.resetPresentation();core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState='study';};
+  const beat=()=>{core.setBeat(config.heart.beat.restBpm);core.resetPresentation();host.dataset.renderedState='study';};
   host.addEventListener('priorbeat:scene',beat);beat();
   const ro=new ResizeObserver(fit);ro.observe(host);
   const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;});io.observe(canvas);

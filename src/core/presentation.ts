@@ -3,7 +3,7 @@ import pin from '../engine/registration/pin.json';
 
 type Reason='not-mounted'|'awaiting-draw'|'stale'|'resize'|'scene-reset'|'context-lost'|'context-restored'|
   'disposed'|'draw-failed'|'multi-sample'|'unsupported-fixture'|'unsupported-draw-set'|'unverified-surface'|
-  'checking-surface'|'buffer-mismatch'|'snapshot-failed';
+  'checking-surface'|'buffer-mismatch'|'snapshot-failed'|'unconfirmed-composition';
 type Beat=Readonly<{time:number;vent:number;atrial:number;bpm:number;strength:number;mechanics:readonly number[]}>;
 export type PresentedFixture={presentationBeat?:(object:Object3D)=>Beat|null};
 const freeze=Object.freeze;
@@ -38,7 +38,9 @@ function invalidate(s:Slot,reason:Reason){
 export function observePresentation(canvas:HTMLCanvasElement,listener:Listener){
   const s=slot(canvas),wrapped:Listener=e=>listener(e);s.listeners.add(wrapped);
   const e=s.latest??(s.latest=packet(s,null,unavailable(s.reason)));call(wrapped,e);
-  return ()=>{s.listeners.delete(wrapped);if(!s.listeners.size){s.latest=null;if(s.owner)s.reason='awaiting-draw';}};
+  return ()=>{s.listeners.delete(wrapped);if(!s.listeners.size){
+    if(s.owner)s.reason=s.latest?.kind==='unavailable'?s.latest.reason:'awaiting-draw';s.latest=null;
+  }};
 }
 /** A retained snapshot is not a cache of the current view. Pass the object
  * received by the subscriber; a newer draw/reset/remount makes it stale. */
@@ -56,6 +58,7 @@ export class PresentationSource{
     canvas.addEventListener('webglcontextlost',this.lost);canvas.addEventListener('webglcontextrestored',this.restored);
   }
   private get active(){return this.s.owner===this.token;}
+  get ownsCanvas(){return this.active;}
   get interested(){return this.active&&!this.suspended&&this.s.listeners.size>0;}
   begin(){return this.active?++this.s.ticket:-1;}
   reset(reason:Reason){if(this.active){if(reason==='context-lost')this.suspended=true;invalidate(this.s,this.suspended?'context-lost':reason);}}

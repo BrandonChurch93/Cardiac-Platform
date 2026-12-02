@@ -53,6 +53,7 @@ export class SceneCore {
     this.presentations=new PresentationSource(canvas);
   }
   size(w:number,h:number,name='custom'){
+    if(!this.presentations.ownsCanvas)return;
     this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;
     this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
     this.camera.aspect=this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
@@ -81,6 +82,7 @@ export class SceneCore {
   }
   private drawFrame(frame:number){
     const tap=this.presentations,ticket=tap.begin(),interested=tap.interested;
+    if(ticket<0)return; // a retired renderer must not overwrite its successor's actual canvas
     let result:WorldSample|undefined;
     this.lastFrame=frame;
     const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
@@ -97,12 +99,16 @@ export class SceneCore {
       r.render(this.scene,this.camera);
       if(read)try{result=readWorldSample(r,this.scene,this.camera,this.fixture,s.t,this.w,this.h,calls,triangles);}
       catch{result=noSample('snapshot-failed');} // optional telemetry must not change the presentation
+      const beforeSum=read?r.info.render.calls:0,sumTriangles=read?r.info.render.triangles:0;
       r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);
+      if(read&&(r.info.render.calls!==beforeSum+1||r.info.render.triangles!==sumTriangles+2))result=noSample('unconfirmed-composition');
     }
+    const beforeOutput=interested?r.info.render.calls:0,outputTriangles=interested?r.info.render.triangles:0;
     this.camera.clearViewOffset();this.quad.material=this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
     if(interested&&records.length!==1)result=noSample('multi-sample');
     if(interested)try{if(r.getContext().isContextLost()){tap.reset('context-lost');return;}}
     catch{result=noSample('snapshot-failed');}
+    if(interested&&(r.info.render.calls!==beforeOutput+1||r.info.render.triangles!==outputTriangles+2)){tap.reset('unconfirmed-composition');return;}
     tap.finish(ticket,frame,result);
   }
   info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:this.sampleCount(),seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
