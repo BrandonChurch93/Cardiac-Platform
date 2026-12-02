@@ -17,7 +17,15 @@ Across the 80 new native screenshots, the [private candidate measurement](findin
 
 Next, the visitor should be able to choose “View mapped side” or “Front view” directly. The camera must not turn itself on arrival, on a seek, or when the layer is switched. That control is being built separately; it is not shown as finished in these images.
 
-At 2:33 PM MT, after this checkpoint's measurements, the manager directed a separate one-view tissue-map test on the existing closed mesh. It uses R4-F for tissue and color, never K1, and stays private. The first actual mapped view is owed beside R4-F at equal display scale, followed by the 80 mm close-up. The images here measure Wave; none is being passed off as the new tissue map. The site transition remains owed before the Phase 3 look test, and the opening page's headline/caption collision at 64 px phone scroll is now recorded for its next edit.
+## Heart-surface result added at 2:38 PM MT
+
+The manager directed a separate, one-view private test at 2:33 PM MT. The resulting material was mapped onto the existing closed mesh, not shown as a substitute 2D heart. In the attached **Tissue map study 01 — R4-F and the first mapped view**, the unchanged target is on the left and the 3D bake view on the right, with both panels 1666 × 2182 but different camera angles and light. The warm fat and fibrous muscle are more convincing, but the generated source moved the main vessel and left parts of the rim and lower edge gray. Source-to-plate overlap was 92.76%. The worker’s 98% diagnostic was not a project requirement; the visible misalignment holds this version. At 2:42 PM MT the manager directed that the tissue be retained and fitted to the mesh.
+
+The next attachment, **Tissue map study 02 — Native 80 mm diagnostic**, is a separate 1200 × 1200 native rendering of an 80 mm field; it is not an enlarged tile or a pass on the project's 4K gate. The [private trial record](private-surface-trial-01-log.md) distinguishes the image-model source, actual mesh render and diagnostic. The named fallback has started: separate fat, muscle and vessel-bed swatches, placed by masks derived from the mesh's own structure. No generated surface is cleared to ship.
+
+The site transition remains owed before the Phase 3 look test. The opening page's headline/caption collision at 64 px phone scroll is recorded for its next edit.
+
+Update, 2:42 PM MT: the camera shortcut is an extra, not a replacement for the key screen. The FI-4 opening itself must show the front crossing the facing wall as the user scrubs, with the 212 ms position beside the pale scar as in K1 and no automatic camera turn. The prior turned-view flecks did not meet that requirement.
 
 ## Phase status
 
