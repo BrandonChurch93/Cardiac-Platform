@@ -86,7 +86,7 @@ export function SessionPanel({screen}:{screen:Screen}){
     content=<><div className={css.state}>{twinLabel(s)} <b>/</b> {planLabel(s.selected)}</div>
       {code!=='HO-3'&&<Versions session={s} choose={choose}/>}
       {code==='HO-3'?<DownloadForm key={s.selected+String(s.signature)} session={s} dispatch={dispatch}/>:<>
-        {code==='HO-2'||code==='PO-1'?<Facts rows={[[ 'Demo patient',demo.patient],['Demo destination',w.handoff.room.value],...(s.selected===approvedPlan?[['Recorded approach',w.plans.approach.value] as const]:[])]}/>:null}
+        {code==='HO-2'||code==='PO-1'?<><Facts rows={[[ 'Demo patient',demo.patient],['Demo destination',w.handoff.room.value],...(s.selected===approvedPlan?[['Recorded approach',w.plans.approach.value] as const]:[])]}/>{s.sketch&&s.selected===approvedPlan&&<p>This sheet uses the recorded plan. The wall sketch is separate and cannot be signed or exported.</p>}</>:null}
         {code==='PO-1'&&s.lastReceipt&&<DockCard session={s}/>}
         {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'||code==='HO-2'}/>}
         {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
