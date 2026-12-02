@@ -3,7 +3,8 @@ from pathlib import Path
 import base64, json, hashlib, struct, re
 import numpy as np
 from scipy.spatial import ConvexHull, cKDTree
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, map_coordinates
+from union import fuse
 
 here=Path(__file__).resolve().parents[1]
 cache=Path("out/cache/atlas-heart")
@@ -59,17 +60,23 @@ def rad(d):
         out.extend(np.min(-plane[:,3]/np.maximum(.00001,dots),axis=1))
     return np.array(out)
 def sm(x):return np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
+rng=np.random.default_rng(20261201)
+fieldNoise=rng.normal(size=(72,72,72))
+def n3(p,sz,phase=0):
+    return map_coordinates(fieldNoise,((p+phase)/sz).T,order=3,mode="grid-wrap",prefilter=True)
 def fatfield(p):
     d=grooves.query(p)[0];da=arteries.query(p)[0]
-    x,y,z=p.T
-    n=np.sin(x*.31+1.4*np.sin(y*.19))*.77+np.sin(.49*y+.24*z+np.sin(x*.12))*.52+np.sin(.65*z-.28*x)*.28
-    bed=sm((10.4+1.5*n-d)/7.4)*.85+sm((4.8+.8*n-da)/4.3)*.33
-    return np.clip(bed*(.81+.17*n),0,1),n
+    wide=n3(p,10.5,23);n=n3(p,3.8,11)
+    # Interdigitated fat lobules: scale and spacing vary along fat-bearing grooves.
+    # A muted connective sheet remains between individual yellow islands.
+    bed=.89*np.exp(-(d/(8.2+1.8*np.tanh(wide)))**2)+.32*np.exp(-(da/5.1)**2)
+    lobes=np.clip(.26+.70*bed+.30*wide+.21*n,0,1.3)
+    return np.clip(bed*lobes,0,1),n
 dirs,faces=ringgrid(168,112)
 p0=center+rad(dirs)[:,None]*dirs
 fat,noise=fatfield(p0)
 distance=grooves.query(p0)[0]
-offset=(.35+.95*fat+.54*noise*fat-1.6*np.exp(-distance**2/13))
+offset=.24+1.58*fat+.92*noise*fat-1.35*np.exp(-distance**2/11)+.24*n3(p0,7.2)
 outer=p0+offset[:,None]*dirs
 meshes=[]
 def add(name,kind,p,f,fat=None):
@@ -78,10 +85,24 @@ def add(name,kind,p,f,fat=None):
     if vol<0:f=f[:,::-1]
     meshes.append((name,kind,p,f,np.zeros(len(p)) if fat is None else fat))
 add("Epicardial mantle","muscle",outer,faces,fat)
+def atrialShape(p,right):
+    v=p.copy();u=sm((v[:,1]+1)/34);h=np.maximum(v[:,1]-10,0)
+    v[:,1]-=.60*h
+    v[:,0]+=(-.23 if right else .14)*h
+    # Keep posterolateral inlet anatomy quiet; bring the actual anterior atrial
+    # appendages over the AV junction, instead of hiding them behind the mantle.
+    gate=sm((p[:,2]-(1 if right else 5))/18)*sm((p[:,1]+12)/18)
+    v[:,2]+=gate*(16.5 if right else 12.5)
+    v[:,1]+=gate*(1.8 if right else 5.2)
+    v[:,0]+=gate*(-4.2 if right else 5.8)
+    bump=n3(v,4.7,66)*.48+n3(v,2.4,8)*.16
+    v+=norm(v-np.array([-31 if right else 16,13,-16]))*(u*bump)[:,None]
+    return v
 for n,tag in [(2422,"LV"),(2423,"RV"),(2424,"RA"),(2425,"LA")]:
-    v,f=raw[n];add(tag,"cavity",transfer(v),f)
+    v,f=raw[n];v=transfer(v)
+    add(tag,"cavity",atrialShape(v,n==2424) if n in [2424,2425] else v,f)
 for n in (2438,2439):
-    v,f=raw[n];p=transfer(v);d=grooves.query(p)[0]
+    v,f=raw[n];p=atrialShape(transfer(v),n==2439);d=grooves.query(p)[0]
     add(used[n]["name"],"atrium",p,f,sm((4-d)/4)*.5)
 
 # Re-register the index's real tapered trees against the new outer surface.
@@ -92,7 +113,9 @@ for n,(p,f) in vessels.items():
     tree=cKDTree(p);near=tree.query(p,k=min(40,len(p)),distance_upper_bound=4.5)[1]
     nn=np.where(near<len(p),near,len(p));avg=np.nanmedian(np.append(delta,np.nan)[nn],axis=1)
     fade=1-sm((p[:,1]-10)/13)
-    v=p+norm(p-center)*(fade*(avg+0.60))[:,None]
+    mean=np.nanmean(np.vstack([p,[np.nan]*3])[nn],axis=1)
+    p=p+.24*(mean-p)
+    v=p+norm(p-center)*(fade*(avg+.22))[:,None]
     kind="vein" if "vein" in used[n]["name"].lower() else "artery"
     add(f"FJ{n} "+used[n]["name"],kind,v,f)
 
@@ -115,20 +138,75 @@ def stump(n,tag,z0,z1):
     for j in range(steps*2):
         inner=j>=steps;i=j if not inner else 2*steps-j-1
         z,c,r=rings[i];u=i/(steps-1)
-        rr=r-(1.4+.22*np.cos(theta*3))*(1 if inner else 0)
+        rr=r-(2.23+.40*np.cos(theta*3))*(1 if inner else 0)
         # A nonplanar, slightly rolled lip with subtle axial creases.
-        rr=rr+.24*np.sin(3*theta+u*2)+.55*np.exp(-((1-u)/.055)**2)
+        rr=rr+.58*np.sin(3*theta+u*2)+.29*np.cos(5*theta-u)+.7*np.exp(-((1-u)/.065)**2)+1.4*(1-u)**3
         zz=z+u**3*(1.1*np.sin(theta-.4)+.48*np.cos(theta*3))
         pieces.extend(np.stack([c[0]+rr*np.cos(theta),c[1]+rr*np.sin(theta),zz],axis=1))
     for j in range(steps*2):
         for i in range(sides):
             a=j*sides+i;b=j*sides+(i+1)%sides;c=((j+1)%(steps*2))*sides+i;d=((j+1)%(steps*2))*sides+(i+1)%sides
             quads.extend(((a,b,c),(b,d,c)))
-    add(tag,"outflow",transfer(np.array(pieces)),np.array(quads))
+    out=transfer(np.array(pieces)).reshape(steps*2,sides,3)
+    for j in range(len(out)):
+        u=(j if j<steps else 2*steps-j-1)/(steps-1)
+        q=out[j];centre=q.mean(0)
+        q[:,1]+=u**1.6*(.40*(q[:,0]-centre[0])-.42*(q[:,2]-centre[2]))
+        if n==3413:
+            q[:,0]-=6*u**1.1;q[:,1]+=12*u
+        else:
+            q[:,0]-=2.3*u;q[:,1]-=11*(1-u)**2+1.4*u
+    add(tag,"outflow",out.reshape(-1,3),np.array(quads))
 stump(3413,"Ascending aortic stump",1246.5,1280.35)
-stump(2966,"Pulmonary stump",1260.5,1280)
+stump(2966,"Pulmonary stump",1259.2,1280)
 
-# Sealed lumen meshes are retained but are not rendered as opaque outer tissue.
+# Fuse the registered outer components without chopping the two true lumen
+# openings. The cavity objects remain as independently selectable closed shells.
+regions={}
+fp,ff,atriumMix,trunkMix,occlusion,fnorm=fuse(meshes)
+fat,fn=fatfield(fp)
+fat*=1-.88*trunkMix
+# Contiguous fatty cuffs at the cardiac base, with varied lobules and no beading.
+rootCentre=np.array([-5.,25.,14.]);r2=np.sum(((fp-rootCentre)/[17,10,19])**2,axis=1)
+cuff=np.exp(-r2)*(.73+.22*np.tanh(n3(fp,4.2,4))+.13*np.tanh(n3(fp,2.0,12)))
+seam=fp[(atriumMix>.18)&(atriumMix<.77)&(trunkMix<.26)]
+avDist=cKDTree(seam).query(fp)[0] if len(seam) else np.ones(len(fp))*50
+av=.86*np.exp(-(avDist/(6.2+1.6*np.tanh(n3(fp,9.1,81))))**2)*(1-.65*atriumMix)
+# The transverse fat apron follows the root/AV course, not a circumferential belt.
+avPath=np.array([[-48.,-9,15],[-40,-5,24],[-32,-1,31],[-24,4,36],[-15,7,37],[-8,10,37],[0,13,35],[8,14,32],[17,14,29],[26,12,25],[34,10,17]])
+apronDist=cKDTree(np.concatenate([np.linspace(a,b,13) for a,b in zip(avPath,avPath[1:])])).query(fp)[0]
+av=np.maximum(av,.92*np.exp(-(apronDist/(8.2+1.4*np.tanh(n3(fp,7.,55))))**2))
+fat=np.clip(np.maximum.reduce([fat,cuff,av])*(1-.63*trunkMix)*(1-.34*atriumMix),0,1)
+# Continuous anisotropic fat lobules, buried together in the same outer shell.
+# Centroids come from the fat-bearing pieces of surface; neither spheres nor tubes.
+samples=np.where((fat>.38)&(trunkMix<.67))[0];lpos=[];lsize=[]
+for i in rng.permutation(samples):
+    p=fp[i];r=rng.uniform(1.7,3.8)*(.64+.55*fat[i])
+    if lpos and np.min(np.linalg.norm(np.array(lpos)-p,axis=1)-.31*np.array(lsize))<r*.87:continue
+    lpos.append(p);lsize.append(r)
+lpos=np.array(lpos);lsize=np.array(lsize)
+d,near=cKDTree(lpos).query(fp,k=6);dv=fp[:,None,:]-lpos[near]
+dist=(dv[:,:,0]**2+(.78*dv[:,:,1])**2+(1.06*dv[:,:,2])**2)/lsize[near]**2
+lob=np.max(np.exp(-1.06*dist)*(.68+.54*(lsize[near]/np.mean(lsize))),axis=1)
+fp+=fnorm*(fat*(.25+2.10*lob)+.35*cuff*n3(fp,4.7,4))[:,None]
+fat=np.clip(fat*(.56+.56*lob+.15*np.tanh(n3(fp,1.8,24))),0,1)
+regions["Fused epicardium and outflow walls"]=np.column_stack([atriumMix,trunkMix,occlusion])
+meshes=[item for item in meshes if item[1] not in ('muscle','atrium','outflow')]
+# Set a constituent vessel's centroid just beneath the fused membrane, not
+# under the original smooth hull (which would clip its course in fatty regions).
+skin=cKDTree(fp)
+for j,(name,kind,p,f,mask) in enumerate(meshes):
+    if kind not in ('vein','artery'):continue
+    tree=cKDTree(p);d,ii=tree.query(p,k=min(55,len(p)),distance_upper_bound=3.0)
+    pad=np.vstack([p,np.zeros(3)]);w=np.exp(-.53*d*d);w/=w.sum(1,keepdims=True)
+    cen=(pad[ii]*w[:,:,None]).sum(1)
+    d,ii=skin.query(cen,k=10);w=1/(.5+d)**2;w/=w.sum(1,keepdims=True)
+    surface=np.sum(fp[ii]*w[:,:,None],axis=1);normal=norm(np.sum(fnorm[ii]*w[:,:,None],axis=1))
+    signed=np.sum((cen-surface)*normal,axis=1)
+    gate=1-sm((abs(signed)-9.)/9.)
+    push=(.02-signed)*gate
+    meshes[j]=(name,kind,p+normal*push[:,None],f,mask)
+add("Fused epicardium and outflow walls","muscle",fp,ff,fat)
 visible=np.concatenate([p for _,k,p,_,_ in meshes if k!="cavity"])
 bmin=visible.min(0);bmax=visible.max(0);mid=(bmin+bmax)/2;scale=120/(bmax[1]-bmin[1])
 doc={"asset":{"version":"2.0","generator":"Cardiac Platform / atlas derivative, recipe/derive.py",
@@ -139,13 +217,22 @@ def acc(a,typ,shape,target):
     while len(blob)%4:blob.append(0)
     view=len(doc["bufferViews"]);doc["bufferViews"].append({"buffer":0,"byteOffset":len(blob),"byteLength":a.nbytes,"target":target})
     blob.extend(a.tobytes());index=len(doc["accessors"]);info={"bufferView":view,"componentType":typ,"count":len(a),"type":shape}
-    if shape=="VEC3":info.update(min=a.min(0).tolist(),max=a.max(0).tolist())
+    if shape=="VEC3" and typ==5126:info.update(min=a.min(0).tolist(),max=a.max(0).tolist())
     doc["accessors"].append(info);return index
 for name,k,p,f,mask in meshes:
-    a=acc(np.asarray((p-mid)*scale,dtype="<f4"),5126,"VEC3",34962)
+    q=(p-mid)*scale
+    tip=sm((-q[:,1]-16)/45)
+    q[:,0]=q[:,0]*(1-.20*tip)+6.0*tip
+    q[:,2]*=1-.12*tip
+    a=acc(np.asarray(q,dtype="<f4"),5126,"VEC3",34962)
     b=acc(np.asarray(mask,dtype="<f4"),5126,"SCALAR",34962)
-    i=acc(np.asarray(f.reshape(-1),dtype="<u2"),5123,"SCALAR",34963)
-    j=len(doc["meshes"]);doc["meshes"].append({"name":name,"extras":{"layer":k},"primitives":[{"attributes":{"POSITION":a,"_FAT":b},"indices":i}]})
+    wide=len(p)>65535
+    i=acc(np.asarray(f.reshape(-1),dtype="<u4" if wide else "<u2"),5125 if wide else 5123,"SCALAR",34963)
+    attrs={"POSITION":a,"_FAT":b}
+    if name in regions:
+        packed=np.column_stack([regions[name],np.ones(len(p))])
+        ix=acc(np.asarray(packed*255+.5,dtype="u1"),5121,"VEC4",34962);doc["accessors"][ix]["normalized"]=True;attrs["_REGION"]=ix
+    j=len(doc["meshes"]);doc["meshes"].append({"name":name,"extras":{"layer":k},"primitives":[{"attributes":attrs,"indices":i}]})
     doc["nodes"].append({"name":name,"mesh":j});doc["scenes"][0]["nodes"].append(j)
 doc["buffers"]=[{"byteLength":len(blob)}]
 while len(blob)%4:blob.append(0)
