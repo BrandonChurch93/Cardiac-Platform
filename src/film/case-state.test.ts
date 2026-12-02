@@ -19,8 +19,7 @@ const sha=(data:string|Uint8Array)=>createHash('sha256').update(data).digest('he
 const pins:Record<string,string>={
  'config/showcase.json':'d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94',
  'cut/DEFAULT-GRID.json':'df83a8d077ccb523dd07a3e6f70b0f504c71abd3c9b82794855861eb87f1fdf6',
- // Shared, unwrapped fractional-frame integral; both historical seek transcripts remain pinned.
- 'src/film/timeline.ts':'439e067de8fdc9b2ef89703bda2da640af469ee4d349526cd7753ec564251e87',
+ 'src/film/timeline.ts':'1b4529a69504da99e98deec7fd036142f415d8b446d346ac00e6cb347571cd81',
  'src/film/blocking.ts':'b2cfa7816718f7d77797d0f0dcff93fd5a0b122061f0809bc24aef3036e6d735',
  'src/app/routes.ts':'d6469bda1dd7435f774605f45d1615445bbcc6df4304ab5776d5a02e2f2cbaaa',
  'src/app/caseSession.ts':'c22cb0364e18f35cf7f5117260e5394c6712471b421d73fedbbe4e84a9f79476',

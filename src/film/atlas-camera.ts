@@ -18,7 +18,7 @@ export function prepareAtlasPose(host:AtlasHost,frame:number){
   const fixture=host.info().fixture;
   if(fixture.id!==state.heart.fixture)throw Error('Live-film blocking requires the current atlas fixture');
   if(fixture.filmClock!=='integrated-shutter-v1')throw Error('Film pose requires the integrated shutter atlas factory');
-  if(Math.abs(host.camera.aspect-cam.aspect)>1e-6)throw Error('Film pose must use the planned landscape aspect');
+  if(!Number.isFinite(host.camera.aspect)||Math.abs(host.camera.aspect-cam.aspect)>1e-6)throw Error('Film pose must use the planned landscape aspect');
   host.camera.fov=cam.fovDeg;
   host.camera.updateProjectionMatrix();
   host.setView({center:[...cam.targetMm],fieldWidthMm:cam.fieldWidthMm,azimuth:cam.azimuth,elevation:cam.elevation});

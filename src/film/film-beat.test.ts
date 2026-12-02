@@ -4,7 +4,8 @@ import cfg from '../../config/showcase.json';
 import {namedStream,samples} from '../core/sampling';
 import {SceneCore} from '../core/SceneCore';
 import {beatSignals} from '../world/heart/beat';
-import {filmBeatCycles,filmState} from './timeline';
+import {filmState} from './timeline';
+import {filmBeatCycles} from './beat-clock';
 import {makeFilmAtlas} from './atlas-fixture';
 
 const fps=cfg.film.fps,start=1740,stop=2100,mechanics=cfg.heart.beat;

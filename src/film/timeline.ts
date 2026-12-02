@@ -73,14 +73,8 @@ const row=(id:string)=>program.find(r=>r.id===id)!;
 const fault=row('F-09').cues[1].first, stop=grid.landmarks['wave-stops'];
 const restRate=config.cases.wren.patient.restingRate.value, fastRate=config.cases.wren.patient.badRhythmRate.value;
 // Absolute beat phase includes pre-roll only as a pose at frame zero; no prompt frames.
-// Unwrapped cycles at a fractional frame, shared with the film shutter. Allow
-// the short post-body lookahead for the atrial lead; the final resting rate holds.
-export function filmBeatCycles(f:number){
-  if(!Number.isFinite(f)||f<0)throw RangeError('Invalid film beat frame');
-  return .16+(Math.min(f,fault)*restRate+Math.max(0,Math.min(stop,f)-fault)*fastRate+
-    Math.max(0,f-stop)*restRate)/(60*fps);
-}
-const phaseAt=(f:number)=>filmBeatCycles(f)%1;
+const phaseAt=(f:number)=>(.16+(
+  Math.min(f,fault)*restRate+Math.max(0,Math.min(stop,f)-fault)*fastRate+Math.max(0,f-stop)*restRate)/(60*fps))%1;
 
 /** Pure seek. Never draws, navigates, starts a clock, creates a GL context or emits sound. */
 export function filmState(frame:number){

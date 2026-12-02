@@ -97,6 +97,7 @@ describe('silent product blocking; numeric planning data only',()=>{
       azimuth:s.camera.azimuth,elevation:s.camera.elevation}]);
     fixture='timing-target';expect(()=>prepareAtlasPose(host,150)).toThrow(/current atlas/);
     fixture='phase-1-atlas-heart';host.camera.aspect=1;expect(()=>prepareAtlasPose(host,150)).toThrow(/landscape aspect/);
+    host.camera.aspect=NaN;expect(()=>prepareAtlasPose(host,150)).toThrow(/landscape aspect/);
     expect(writes).toHaveLength(2);
   });
 });

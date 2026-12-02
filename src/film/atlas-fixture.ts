@@ -1,6 +1,6 @@
 import type {SceneCore} from '../core/SceneCore';
 import {makeAtlasHeart} from '../world/heart';
-import {filmBeatCycles} from './timeline';
+import {filmBeatCycles} from './beat-clock';
 
 /** Opt-in SceneCore factory for the silent film only. No new renderer or heart.
  * The native atlas multiplies its input seconds by a fixed reference rate.
