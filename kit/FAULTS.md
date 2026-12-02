@@ -46,3 +46,7 @@ Before `9469c5d`, after `e8dc96c`. Two new reviewers saw only neutrally named, r
 | H-007 · hard-edged fat cells and white ribbon | New, open. Lower-right tile: a polygonal network of sharp light/dark seams; lower-left tile: a broad near-white reflection ends abruptly against a smooth dark-maroon strip. Do not remove the bulk of fat or the newly visible trunk to fix this. |
 
 H-005 is still open; the matched macro field does not show both outlet mouths. The current model is not approved tissue, and the 80 mm field still fails even if the front outline meets its separate threshold.
+
+## Phone findings repair
+
+UI-001 **fixed in the independently checked first views**, product `e787892`. On the prior build, both glyph lines crossed the visible safe boundary in the actual 390 × 844 and 375 × 667 browser viewports. On the repaired build, `Channel 1` and `34 × 9 mm` are fully visible together, 115.23 and 45.95 CSS pixels respectively above the emulated safe bottom. The text is still 15 px, all ten original findings are touch-reachable, and the Model limits control opens its screen. This verifies the first selected finding, not simultaneous display of all ten rows or general physical-device performance. Negative/positive receipts: `src/scenes/route-audit/UI-001-pre-fix.md` and `src/scenes/route-audit/UI-001-e787892.md`.

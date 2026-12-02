@@ -1,0 +1,14 @@
+.panel{min-width:0}.panel h3{margin:16px 0 7px;font-size:15px;font-weight:580}
+.panel dl+dl,.panel details+dl{margin-top:9px}
+.field{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--muted)}
+.field input,.field select{min-height:var(--touch);min-width:0;width:100%;font-size:16px;color:var(--ink);padding:8px 10px}
+.panel .state{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:14px}.state b{color:var(--faint)}
+.panel .action,.tools button{min-height:var(--touch);border:1px solid var(--line);border-radius:5px;padding:8px 12px;color:var(--ink);margin:8px 0}
+.actionLink,.receipt a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent)!important}
+.receipt{display:grid;gap:4px;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}
+.receipt strong{font-size:16px;font-weight:550;color:var(--accent)}.receipt span{color:var(--muted);font-size:14px}
+.form{margin-top:15px}.form button{margin-top:5px}.alert{border-left:2px solid var(--accent);padding-left:9px;color:var(--ink)!important}
+.disclosure{margin-top:8px}.disclosure summary,.tools summary{min-height:var(--touch);cursor:pointer;line-height:1.35;padding:12px 0}
+.tools{border-top:1px solid var(--line);margin:16px 0 0;color:var(--muted);font-size:14px}.tools summary{color:var(--ink)}
+.tools summary span{color:var(--muted);padding-left:10px;font-size:13px}.tools>div{display:flex;gap:8px;flex-wrap:wrap}.tools p{max-width:65ch}
+.tools button:disabled,.panel button:disabled{opacity:.5;cursor:default}

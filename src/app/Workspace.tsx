@@ -4,6 +4,7 @@ import {record,signed} from '../copy/record';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport} from './Wave';
 import {CaseCard,CaseRail} from './CaseRail';
+import {hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import css from '../ui/room.module.css';
 
 type Props={screen:Screen,patient?:Case,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
@@ -63,12 +64,13 @@ export function Workspace({screen:s,patient:p,slot,open,play,previousStage}:Prop
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{x.name.split(': ').at(-1)}</span></a>)}</div>
         </aside>}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        <div className={css.rightWing}>{wave?<Findings patient={p!}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}</div>
+        <div className={css.rightWing}>{wave?<Findings patient={p!}/>:hasWorkingPanel(s.code)&&(p?.slug===demo.slug||s.code==='IN-4')?<SessionPanel screen={s}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}</div>
       </div>}
       {wave&&<WaveTransport/>}
       {!isList&&<div className={css.mobileViews}><button aria-expanded={details} onClick={()=>setDetails(!details)}>{details?'Hide':'Browse'} workspace views <span>{details?'−':'+'}</span></button>{details&&<nav aria-label="Other views">{groupLinks.map(x=><a key={x.code} href={target(x)}>{x.name}</a>)}</nav>}</div>}
       {!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
         <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>}
+      {p?.slug===demo.slug&&<SessionTools screen={s}/>}
     </main>
     <footer className={css.bottomline}><span><i/> Screen-flow study <b>/</b> Phase 01</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
   </>;

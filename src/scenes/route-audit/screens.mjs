@@ -7,9 +7,14 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
+import {shortPhone,startPhone,checkFold} from './phone-fold.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json')), root=resolve('dist');
 const opt=(k,d)=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3)??d;
-const out=resolve(opt('out','out/work/route-audit')), variants=Object.entries(cfg.layout.sizes);
+const focus=opt('phone-fold',''),out=resolve(opt('out','out/work/route-audit'));
+if(!['','both','short','nominal'].includes(focus))throw Error('Use --phone-fold=both, nominal or short.');
+const variants=focus?
+  [...(focus!=='short'?[['phone',cfg.layout.sizes.phone]]:[]),...(focus!=='nominal'?[['short-phone',shortPhone]]:[])]:
+  Object.entries(cfg.layout.sizes);
 const original=cfg.site.sections.map(s=>({code:s.code,path:cfg.routes.site+'#'+s.code.toLowerCase(),name:s.headline,kind:'site',state:s.heartState}));
 const targets=[...original,...cfg.screens.map(s=>({code:s.code,path:cfg.routes.app+s.address,name:s.name,kind:'app',state:s.heartState}))];
 if(!existsSync(join(root,'index.html')))throw Error('Missing local dist/index.html; run npm run build.');
@@ -34,7 +39,8 @@ await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
 const base='http://127.0.0.1:'+server.address().port;
 const rows=[],errors=[],sheets=[],selected=opt('sizes','all'),limit=Number(opt('limit',targets.length));
 const rev=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-const meta={rev,started:new Date().toISOString(),bundleSha256:digest(JSON.stringify(assets)),expected:targets.length*variants.length};
+const sequence=focus?targets.filter(t=>t.code==='FI-4'):targets;
+const meta={rev,started:new Date().toISOString(),mode:focus?'focused FI-4 '+focus:'standard 184; includes nominal FI-4 first-fold and touch checks',bundleSha256:digest(JSON.stringify(assets)),expected:sequence.length*variants.length};
 const addresses={};
 // HTTP checks exercise the address as a cold link, with assets resolved relative
 // to that very address instead of the persistent page's initial root URL.
@@ -123,7 +129,9 @@ try{
   meta.browser=browser.version();
   for(const [size,viewport] of variants){
     if(selected!=='all'&&!selected.split(',').includes(size))continue;
-    const context=await browser.newContext({viewport,deviceScaleFactor:1,reducedMotion:'reduce'}),page=await context.newPage();
+    const mobile=size==='phone'||size==='short-phone';
+    const context=await browser.newContext({viewport,screen:viewport,deviceScaleFactor:1,hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'}),page=await context.newPage();
+    const cdp=mobile?await startPhone(context,page):null;
     page.setDefaultTimeout(6000);const severity=[];
     page.on('pageerror',e=>severity.push('JS: '+e.message));
     page.on('console',m=>{if(m.type()==='error')severity.push('Console: '+m.text());});
@@ -131,17 +139,17 @@ try{
     await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==base&&!['data:','blob:','about:'].includes(u.protocol)){severity.push('Outside request: '+u.origin);return r.abort();}return r.continue();});
     mkdirSync(join(out,size),{recursive:true});
     try {
-      await page.goto(base+'/?studyFrame=19#s-1',{waitUntil:'networkidle',timeout:45000});
+      await page.goto(base+(focus?sequence[0].path+'?studyFrame=19':'/?studyFrame=19#s-1'),{waitUntil:'networkidle',timeout:45000});
       await page.locator('#priorbeat-heart[data-heart-ready="true"][data-fixture="phase-1-atlas-heart"] canvas').waitFor({state:'attached',timeout:30000});
       await page.evaluate(()=>{window.__routeAuditCanvas=document.querySelector('#priorbeat-heart canvas');});
-      for(const [i,t] of targets.slice(0,limit).entries()){
+      for(const [i,t] of sequence.slice(0,limit).entries()){
         const row={size,viewport,code:t.code,path:t.path,faults:[...addresses[t.path.split('#')[0]].failures]};rows.push(row);
         try {
           if(i>0&&t.kind==='site'){
             const link=page.locator('[data-section="'+targets[i-1].code+'"] a[href="'+t.path+'"]').last();
             await link.evaluate(a=>a.click());
           }
-          if(t.kind==='app'){
+          if(!focus&&t.kind==='app'){
             if(i===original.length)await page.locator('[data-section="'+original.at(-1).code+'"] a[href="'+cfg.routes.app+cfg.screens.find(s=>s.code==='IN-2').address+'"]').first().evaluate(a=>a.click());
             await page.getByRole('button',{name:'Screen index',exact:true}).click();
             await page.locator('dialog[open] a[href="'+t.path+'"]').evaluate(a=>a.click());
@@ -155,6 +163,7 @@ try{
           const g=await page.evaluate(geometry,{target:t,brand:cfg.brand.name,chip:cfg.cases.wording.find(w=>w.id==='demo-data').text});
           row.faults.push(...g.faults);delete g.faults;row.geometry=g;
           const png=await page.screenshot({type:'png',timeout:25000});row.png=join(size,t.code+'.png');writeFileSync(join(out,row.png),png);row.sha256=digest(png);
+          if(mobile&&t.code==='FI-4'){row.firstFold=await checkFold(page,cdp,png,viewport,cfg);row.faults.push(...row.firstFold.faults);}
           if(g.canvasBox){const b=g.canvasBox, left=Math.ceil(b.left),top=Math.ceil(b.top),width=Math.floor(b.right)-left,height=Math.floor(b.bottom)-top;
             if(width>1&&height>1){const stats=await sharp(png).extract({left,top,width,height}).resize(64,64,{fit:'fill'}).removeAlpha().raw().toBuffer();
               // Known-color range + tissue-colored texels distinguish a real atlas from plain HTML, a black canvas, or an empty room.
