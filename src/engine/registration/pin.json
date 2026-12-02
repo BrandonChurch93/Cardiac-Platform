@@ -1,0 +1,17 @@
+{
+  "space": "wren-demo-wall-mm/v1",
+  "mesh": "Fused epicardium and outflow walls",
+  "worldRevision": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+  "glbSha256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "positionsSha256": "3d48db139b7b683861565ddbf95967f6d99414d9e02f45c101315c6c5a21a997",
+  "indicesSha256": "45f55f7ca8c3abc862acdedc95b1c11af7acafbac63901a6d9cbad29028c8d21",
+  "originMm": [23.29088882424184,-20.44790302820636,-32.72636573931145],
+  "normalDirection": [0.3,-0.4,-0.866],
+  "rollDeg": 120,
+  "chartOrigin": [48,29],
+  "boundsUV": [0,0,79,63],
+  "depthBoundsMm": [-20,7],
+  "xyzBoundsMm": [[0,46],[-54,6],[-49,-4]],
+  "minFacingCosine": 0.32,
+  "binMm": 2
+}
