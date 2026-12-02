@@ -201,3 +201,189 @@ The lead's read, on the facts only and not on taste: R2-C meets the most of what
 ### Brandon's picks
 
 Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
+
+## Round 3 - Stage 2, From real tissue to a hero, plus four design options
+
+- Date: December 1, 2026.
+- Asked by: the Cardiac platform manager chat, by mail at about 6:06 PM MT, on Brandon's word. His words in that chat: "Yep, that looks super realistic! Keep going you don't have to wait on my response every time keep iterating and I'll check in shortly or if you finish, let me know. I'm also excited to see those user interface rounds." Link: https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc . The lead opened that chat's record and found these words. MEASURED
+- Standing change from those words: rounds no longer wait for Brandon's reply. The lead delivers, mails the manager one line, and waits for the manager's next prompt.
+- What Brandon has not said: he named no picture by code and locked nothing. The final heart look, the final design, the brand name, any stage move and the start of the build are still his alone.
+- Scope: Part A, seven hearts (R3-A to R3-G). Part B, four designs on the same three frames (D1 to D4, twelve pictures). Pictures only: nothing built, no code, no build plan, no kit.
+- Timebox: 60 minutes from the start of generation, for both parts. Started 6:15:15 PM MT. Deadline 7:15:15 PM MT. The last picture was back at 6:29:04 PM MT. This entry was written at 6:42 PM MT, inside the timebox. MEASURED
+- ElevenLabs: no calls. MEASURED
+- Files: `references/drafts/`, named `Cardiac Platform - Round 3 <Code> - <Width>x<Height>.png`. Two contact sheets: `Cardiac Platform - Round 3 Hearts Contact Sheet - 3960x3594.png`, with R2-C beside each new heart, and `Cardiac Platform - Round 3 Designs Contact Sheet - 3960x4292.png`. Prompts as sent, with the refused ones kept: `Cardiac Platform - Round 3 Prompts.md`.
+- Brandon's picks: pending.
+
+### The main finding
+
+No picture is real, whole, alive and premium all at once. MEASURED on the two blind counts below.
+
+- The close pictures hold. R3-E (close, premium light) and R3-F (R2-C tidied) were each called a photograph of real tissue by 3 of 3 checkers and a premium studio photograph by 3 of 3.
+- The whole hearts do not hold yet. All five (R3-A, R3-B, R3-C, R3-D, R3-G) were called a premium studio photograph by 3 of 3, but a photograph of real tissue by only 1 of 3. The same two checkers called all five a 3D render.
+- Tidying is not what costs the real read. R3-E and R3-F have tidy vessel ends, no loose membrane and no red spots, and both passed 3 of 3.
+- What differs is how much of the frame the heart gets. In the whole-heart pictures the heart covers 21 to 23 percent of the frame, about 620 by 830 pixels. In the close pictures it covers 75 to 87 percent. MEASURED. The lead's read is that the model has under a third of the pixels to draw tissue with, so the fine membrane and fiber detail goes soft and waxy. That cause is not tested. UNKNOWN
+- Premium is reached everywhere. Every new picture got 3 of 3 on the second question. The real photograph got 0 of 3.
+- The image model refused the first wording of all six words-only heart prompts. See "The refusals" below. It gave no softened or stylized picture, and the lead did not switch to one.
+- Designs: all twelve frames came back with every asked word present and spelled right, and no extra text. Only one frame, D3-F1, shows the electrical wave as light inside the muscle, which is what was asked.
+- Limits: one take each. The checkers are three AI models, not people. Brandon's eye is the test that counts.
+
+### Part A - Hearts: what was asked, the two blind counts, and the lead's check
+
+All seven are on GPT Image 2.6 Sunburst, the R2-C route. R3-A to R3-E and R3-G are words only. R3-F is an edit of the R2-C file. The Round 1 model was not used.
+
+| Code | Asked to show | Photograph of real tissue | Premium studio photograph | Lead's check at full size |
+|---|---|---|---|---|
+| R3-A | Baseline: whole heart, tip in frame down and toward the viewer's right, large vessels at the top, about 70 percent of the frame height | 1 of 3 | 3 of 3 | Whole, pure black, tip down and to the right, two tidy vessel ends, no loose membrane, no red spots. Paler than R2-C. Fat over about half. The heart is 88 percent of the frame height, not 70. |
+| R3-B | Alive: warm, deep red, full and taut, freshly wet | 1 of 3 | 3 of 3 | The warmest and wettest of the whole hearts, chambers full. Fat about a third. The heart is 87 percent of the frame height. |
+| R3-C | Premium light: one large soft light upper left, a thin edge light on the far side, deep falloff into black | 1 of 3 | 3 of 3 | Light as asked. The muscle reads pale purple-pink. Fat about a third. The heart is 91 percent of the frame height. |
+| R3-D | Calmer: fewer surface vessels, softer fat edges, still plainly real | 1 of 3 | 3 of 3 | Fewer vessels and softer fat edges, as asked. Fat over about half. One small dark fleck on the rim of the front vessel. The heart is 88 percent of the frame height. Made on the third send. |
+| R3-E | Close: edge to edge as R2-C, with the R3-C light | 3 of 3 | 3 of 3 | Close frame, soft light from the upper left, thin edge light, deep falloff. No loose membrane, no red spots. The tip is out of frame, as asked. |
+| R3-F | Edit pass on the R2-C file: tidy the cut ends, remove loose membrane and red spots, change nothing else | 3 of 3 | 3 of 3 | Vessel ends tidied, loose membrane gone, red spots gone. "Change nothing else" was not fully kept: fine detail shifted a little across the whole picture. Numbers below. |
+| R3-G | Lead's own idea: alive tissue and premium light together on the whole heart | 1 of 3 | 3 of 3 | Deep red, glossy, thin edge light on the far side. Fat about a third. The heart is 87 percent of the frame height. Made on the third send. |
+| R2-C, Round 2 (control) | | 3 of 3 | 3 of 3 | |
+| Real photograph (control) | | 3 of 3 | 0 of 3 | |
+
+- Why R3-G: the hero needs alive and premium at once, and R3-A to R3-E each change one thing.
+- Heart facts: no break in any of the seven. Each whole heart shows the two great vessels rising from the top, both atrial appendages, the ventricles, an artery in a fat-filled groove, and the tip pointing down and toward the viewer's right.
+- The fixes asked for in all six words-only pictures. Pure black background: yes in all six. No velvet and no cloth. Tidy vessel ends with no loose membrane: yes in all six. No red spots: none found at full size. Fat between a third and a half: yes by eye in all six.
+- Missed in all five whole hearts: the heart is 87 to 91 percent of the frame height. About 70 was asked. This is not a heart-facts break, so there was no retake.
+
+### The blind check
+
+- Question 1, word for word: "Is this a photograph of real tissue or a 3D render?"
+- Question 2, word for word: "Does this look like a premium studio photograph or a pathology snapshot?"
+- Three new checkers, each on a different model family: Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Carbon. STATED (the model names are the ones set when the checkers were started). None of them had seen an earlier round.
+- Each checker got the same nine pictures: the seven new ones, R2-C, and one real photograph. Files were named 01 to 09, in a different order for each checker, with no codes and no word on how any picture was made. For each picture they got two JPEG copies: the whole picture at 1376 pixels wide, and a full-size crop of its center, 1024 by 576 pixels.
+- The controls came out as they should. R2-C: 3 of 3 photograph, 3 of 3 premium studio. The real photograph: 3 of 3 photograph, 0 of 3 premium studio. MEASURED
+- On Question 2 the three checkers gave the same answer on every picture, so that count is one column.
+
+| Picture | Claude Opus 5.5 | GPT-6.2 Sol | Gemini 4 Carbon | Photograph votes | Premium studio votes |
+|---|---|---|---|---|---|
+| R3-A | Render | Photograph | Render | 1 of 3 | 3 of 3 |
+| R3-B | Render | Photograph | Render | 1 of 3 | 3 of 3 |
+| R3-C | Render | Photograph | Render | 1 of 3 | 3 of 3 |
+| R3-D | Render | Photograph | Render | 1 of 3 | 3 of 3 |
+| R3-E | Photograph | Photograph | Photograph | 3 of 3 | 3 of 3 |
+| R3-F | Photograph | Photograph | Photograph | 3 of 3 | 3 of 3 |
+| R3-G | Render | Photograph | Render | 1 of 3 | 3 of 3 |
+| R2-C, Round 2 (control) | Photograph | Photograph | Photograph | 3 of 3 | 3 of 3 |
+| Real photograph (control) | Photograph | Photograph | Photograph | 3 of 3 | 0 of 3 (all three said pathology snapshot) |
+
+The checkers' reasons on Question 1, in their words, in the order of the table columns:
+
+- R3-A: render, "a waxy, uniform sheen on the fat, and the purple-blue vessel network looks like a painted overlay"; "The center crop shows fine branching vessels and irregular creases under the wet shine."; render, "waxy fat shading, 2D texture-painted vessel lines lacking tissue depth, and a plastic-like central specular highlight".
+- R3-B: render, "uniform plastic-like wet highlights and fat lobes that look too evenly rounded and puffy"; "The center crop shows broken reflections over irregular folds and fine muscle strands."; render, "repetitive rounded fat blobs, brush-like muscle striations, and a uniform glossy clear-coat shader".
+- R3-C: render, "soft, slightly smeared fat lobules and painted-looking vessel lines without true tissue grain", and "it was a close call"; "The center crop shows uneven fat lobules with small vessels that disappear under them."; render, "clay-like auricle creases, waxy fat lacking cellular micro-texture, and flat painted-on red and blue vessel lines".
+- R3-D: render, "smooth, airbrushed-looking fat and muscle with no micro-debris, and the vessel paths are overly clean", and "it was not certain"; "The center crop shows tiny vessels fading unevenly beneath the fat."; render, "pebble-like sculpted fat lobules, waxy shading, and thin capillary lines drawn flat on the mesh surface".
+- R3-E: "fine, irregular connective-tissue fibers, uneven bluish veins, natural lobule variation and believable wet glints"; "The center crop shows wispy membrane crossing irregular blue vessels."; "Layered translucent epicardial fascia over muscle fibers, irregular fat lobules, and organic capillary branching".
+- R3-F: "irregular membrane strands, natural speckling and uneven glints, and no obvious CG tells"; "The center crop shows a wrinkled translucent membrane with fine fibers beneath it."; "Organic epicardial fat variation, layered sub-serosal veins, and delicate fibrous fascia".
+- R3-G: render, "the specular glints are sharp and repeated, the way a shader makes them"; "The center crop shows a puckered surface with fine striations and patchy reflections."; render, "waxy subsurface scattering, flat painted-on capillary lines, and a synthetic clear-coat gloss patch".
+- R2-C: "uneven, torn-looking fascia strands, natural fine blood vessels, irregular small speckles and spots"; "The center crop shows patchy discoloration and irregular strands in the wet membrane."; "Torn membranous tags around the great vessels, tiny petechial spots, and irregular adipose lobules".
+- Real photograph: "the center crop is blurry and noisy with JPEG smearing"; "The center crop is soft but shows mottled tissue and broken wet reflections."; "Raw incised dark myocardium, ragged tissue tags, and pooled bloody fluid".
+
+On Question 2 the reasons for every new picture were the same three things: the black background, the controlled light, and the deliberate framing. For the real photograph: "a casual off-center phone-camera snapshot"; "The visible cut, pale work surface, and harsh glare look clinical."; "read immediately as a bench snapshot".
+
+How to read the votes:
+
+- The split on the whole hearts is the same every time: Claude Opus 5.5 and Gemini 4 Carbon said render, GPT-6.2 Sol said photograph.
+- GPT-6.2 Sol said photograph to all nine pictures. This round's set held no picture known to be a render, so whether that checker would have said render this round was not tested. UNKNOWN. In Round 2 the same model did call three pictures renders. All seven new pictures were made by an image model from the same maker, so favor toward its own maker's pictures cannot be ruled out this round.
+- The two who said render named the same things on the whole hearts: a waxy or even shine on the fat, vessels that look painted on, fat lobes that are too evenly rounded, and vessel ends that are too smooth.
+- On the close pictures every reason given is about the tissue itself: membrane, fibers, veins, uneven fat.
+- Round 2's limit was that only reduced copies were shown. This round each checker also saw a full-size crop of the center, and the close pictures still passed.
+- Three votes per picture is a small count.
+
+### The refusals
+
+Told plainly, as the run rules ask.
+
+- First send, 6:15:15 PM MT. The image model refused all six words-only heart prompts with the message "Content blocked by OpenAI moderation". No picture came back for any of them. The edit (R3-F) and the design frame sent at the same moment went through.
+- Second wording for R3-G (6:19:45 PM) and for R3-D (6:22:38 PM): refused again, each in 0.9 seconds. A refusal that fast is the word filter reading the prompt. No picture was made or judged.
+- R3-E was then rebuilt from the Round 2 prompt that had passed in Round 2, word for word, changing only what this round asks for. It was made at 6:24:38 PM. R3-C, R3-B and R3-A were made from that accepted text by 6:25:36 PM.
+- The lead mailed the manager a mid-run note. The manager's decision, at about 6:28 PM MT: send R3-D and R3-G a third time with the passing wording, because a refusal by the word filter is a failed call and not a picture take; nothing softened or stylized; if either is refused again, stop on it. Both were made at 6:29:04 PM.
+- The manager made that call under Brandon's words to the manager chat: "if anything is blocked because you are manager I'll go with your recommendation to move it forward." The lead found those words in the manager chat's record. MEASURED
+- Which words tripped the filter is UNKNOWN. Measured on the prompt files: the words "red spots" are in all eight refused prompts and in none of the six that passed. The words "macro photograph" are in all six that passed and in none of the eight refused.
+- What the passing wording changes in the ask. "No red spots" became "The fat is clean, with no dark spots or specks on it." "Cut vessel ends tidy" became "Their open ends are tidy, slightly uneven and a little out of round, with no loose membrane on them." In R3-B and R3-G, "alive" is written as what the eye sees: "Warm, deep red, full and taut, freshly wet. The chambers are full and rounded, the walls firm, the great vessels full and round. Not pale, not grey, not washed out, not slack, not collapsed. It must not look like a preserved specimen." The words "alive", "living" and "beating" are not in the passed prompts.
+- Nothing was softened or stylized to get past the filter. Every passed prompt still asks for an unretouched photograph of a real human heart, and no picture came back stylized.
+- No design frame was refused.
+
+### Measured on the files
+
+- Heart height as a share of the frame height: R3-A 88, R3-B 87, R3-C 91, R3-D 88, R3-G 87 percent. About 70 was asked.
+- Share of the frame the heart covers: R3-A 23, R3-B 23, R3-C 22, R3-D 22, R3-G 21 percent. R3-E 75 percent. R3-F 87 percent.
+- Background: the corners read under 1 on a scale of 0 to 255 in all seven, with one exception. The lower right corner of R3-F reads 14.9 because the dim edge of the heart reaches it, as it does in R2-C (13.2).
+- R3-F against R2-C, with R3-F scaled by one pixel in width to match: the mean difference is 10.0 levels on a scale of 0 to 255, and 12.6 percent of pixels differ by more than 16 levels. In the top third, where the edits are, 24.6 percent. In the lower two thirds, 6.7 percent.
+- Color of the heart pixels, mean hue and saturation: R3-B 10 degrees and 56 percent, R3-G 11 and 56, R3-C 12 and 50, R3-D 14 and 51, R3-E 14 and 48, R3-F 14 and 54, R3-A 15 and 50. R2-C is 13 and 53. So R3-B and R3-G, the two asked to look alive, are the reddest and the most saturated.
+- Fat cover by eye: R3-A and R3-D about half, R3-E about 40 percent, R3-C, R3-G and R3-B about a third. A rough count of yellow pixels gives the same order: R3-A 31, R3-D 29, R3-E 25, R3-C 22, R3-G 19 and R3-B 16 percent. That count misses pale and pink fat, so it reads low.
+
+### Part B - Designs
+
+- Brandon's words for this part, found in the manager chat's record: "super high-end premium futuristic healthcare not current healthcare"; "interact 3-D objects throughout even just outside of the heart"; "this needs to show that there is a new standard a web development coming". MEASURED
+- Four designs, each on the same three desktop frames. F1: the heart workspace in the Rhythm view. F2: the case list. F3: the first screen of the marketing site.
+- D1 Dark instrument: near-black, hairline edges, thin type, one pale ice-white accent used only for data.
+- D2 White ceramic: a matte white surface with shallow raised and pressed shapes, graphite type, no accent color.
+- D3 Spatial: frosted glass panels floating at different depths around the heart, one amber accent.
+- D4 Object stage, the lead's own. No panels at all: numbers are joined to the tissue by hairlines, and controls are small 3D objects in the same space as the heart. Why: his words ask for 3D objects throughout, and the rules ask for no boxes.
+- Image model: GPT Image 2.6 Sunburst for all twelve. It was chosen by a test on D1-F1, the same prompt on three models. Sunburst drew every asked word right with a real-tissue heart. Nano Banana Pro drew a smooth render-look heart, added things that were not asked for (a check badge, a second "212 ms" box, play and full-screen icons) and drew the trace across only a third of the width. Seedream 5 Pro kept real tissue but got the "Lead II" label wrong, drew many beats where one was asked, left out "0.25x" and added a menu icon. MEASURED by the lead's look. The two losing test frames are in `references/drafts/` as a record.
+- Reference pictures: R2-C and R2-D went in with every frame prompt as the reference for tissue only. The heart in every frame is a placeholder. Judge the design only.
+- Placeholder brand name on every frame: Systava, one of the five names in Round 2 above. This is not a decision. Its sound-alike, Sistava, is on record there.
+- Everything on the frames is invented. The five patient names (Tobias Wren, Ines Calloway, Henrik Osei, Priya Lindqvist, Dara Whitlock) were made up by the lead and were not searched. UNKNOWN. Every app frame carries the label "Demo data".
+- Sizes: eleven frames are 1672x941. D4-F2 came back 1717x916 and is kept as returned.
+- Text check: three separate checkers, one for each of the three frames, read every word at full size from quarter crops against the list of words asked for.
+
+| Frame | Words | What the check found |
+|---|---|---|
+| D1-F1 | All right, no extra text | The wave reads mostly as a bright streak on the surface, not light from inside the muscle. The trace is wider than the scrubber track, so the two do not line up. Two outlined boxes. |
+| D1-F2 | All right, no extra text | Five full-width rows split by hairlines. The only design with truly small hearts, about 16 percent of the screen height. The five hearts are nearly the same heart in the same pose. Status is words only. |
+| D1-F3 | All right, no extra text | Heart with a pale ribbon trace around it. The ribbon runs off the bottom edge. |
+| D2-F1 | All right, no extra text | The wave looks like wet shine on the surface; the weakest of the four. The trace is white on near-white and hard to see. The scrubber shows no elapsed part. Two raised cards. |
+| D2-F2 | All right, no extra text | Five open columns, no boxes. Hearts are about 33 percent of the screen height, so mid-sized, not small. Text alignment differs from column to column. Status is words only. |
+| D2-F3 | All right, no extra text | Heart above the ceramic surface with a grey ribbon trace. Nothing broken. |
+| D3-F1 | All right, no extra text | The only frame where the wave reads as light inside the muscle, and it stops at the edge of the scar. Panels are tilted in depth, so their text slants. The heart tip overlaps the trace panel by about 15 pixels. Three panels. |
+| D3-F2 | All right, no extra text | Five boxed glass cards in one row. Text shrinks and blurs toward the far cards. The first heart is enlarged, about 34 percent of the screen height. The far hearts lean toward a painted-model look. Status is words only. |
+| D3-F3 | All right, no extra text | The last letter of "before" touches the heart. The trace merges into the rim of the button. The headline crosses empty glass panels; four panels are empty. |
+| D4-F1 | All right, no extra text | No boxes at all. "Findings" and "Measurements" have no headings by design; the values sit beside the tissue on hairlines. The wave is a glow in the upper part and a surface streak in the lower part. The trace is short, about 22 percent of the screen width. The ring playhead does not read as 212 of 833. The "Wave" layer object looks like the scrubber ring. |
+| D4-F2 | All right, no extra text | Five open columns, no boxes. The only design that shows progress per case: a ring under each heart filled in the order of the stages, from Scan received (about a quarter) to Procedure booked (full). Hearts are about 30 to 39 percent of the screen height, the first one enlarged. |
+| D4-F3 | All right, no extra text | Heart with a ring trace around it, plus a stack of scan slices and a vessel tree as side objects on a reflecting floor. Nothing broken. |
+
+- The rules, across all twelve. No icon sidebar in any. No hospital blue in any; the D1 accent measures near-white with a faint cyan tint, about RGB 224, 250, 251. No people, hands or blood in any. Units used: ms, bpm, m/s, mm and percent.
+- Boxes: D4 has none. D1 and D2 have two in F1. D3 has three panels in F1 and five cards in F2.
+- "No large heart" in the case list: kept in D1 only. D2, D3 and D4 drew mid-sized hearts, and D3 and D4 enlarged the first one.
+- Buildable in a browser: not tested. UNKNOWN. The lead's notes: D3's tilted and depth-blurred text can be done with 3D transforms but costs readability. D4's small objects need real 3D assets.
+- No frame was retaken. None of the misses is a failed call or a heart-facts break.
+
+### Decisions log
+
+- Route for hearts: GPT Image 2.6 Sunburst, words only, as the round plan set. R3-F is the one edit.
+- Retakes: R3-A, R3-B, R3-C and R3-E were sent a second time, and R3-D and R3-G a third time, each because the earlier send was refused by the word filter. A refused send is a failed call, and no picture existed to retake. No picture that came back was retaken.
+- The brief allows one retake for a failed call. R3-D and R3-G had used it on a second refusal, so a third send needed a decision. The manager made it, after the lead's mid-run note, under Brandon's words quoted above. Routine, not a change to the product.
+- The passing wording is on record in the prompts file, with every refused wording beside it.
+- R3-G is the lead's own idea and was allowed by the round plan. The manager said to send it but not to hold the delivery for it. It came back in time.
+- Frame model: chosen by the test, as described above.
+- Placeholder brand: Systava, so that all twelve frames carry the same word. Atria, Septa and Myra from Round 1 were not used because the manager's plan asked for one of the five on this board.
+- Sizes are kept as returned. Nothing was cropped, upscaled or retouched.
+- New checkers were started for this round so that none had seen an earlier one.
+- Contact sheets: on the hearts sheet each new heart sits to the right of R2-C, same tile size, plain downscales. The designs sheet is four rows by three frames.
+- Who checked what: the lead checked every heart at full size against the heart facts and the round's fixes, and measured sizes, background, color and the change in R3-F on the files. The two blind questions went to three separate checkers who were told nothing else. The words on the frames went to three more.
+
+### Open decisions for Brandon
+
+None is needed for the rounds to continue. These stay his alone:
+
+1. The final heart look.
+2. The final design.
+3. The brand name.
+4. Any stage move, and the start of the build.
+
+### The lead's read, on the facts and not on taste
+
+- Heart closest to real and premium: R3-E. It is the only words-only picture this round that all three checkers called both a photograph of real tissue and a premium studio photograph. It is a close frame, not a whole heart, and it was not asked to look alive.
+- Heart closest to whole, alive and premium: R3-G, then R3-B. Both are the reddest and most saturated on the files, and R3-G also carries the premium light. Both were called a render by two of three checkers.
+- So the gap that is left is one thing: a whole heart that keeps the real tissue of the close pictures.
+- What the lead would test next, if the manager agrees: give the whole heart the pixels. Either a tall frame that the heart fills, or the camera pulled back from R3-E by an edit, so the tissue that already passes is the starting point.
+- Design that best fits his words: D4, Object stage. It is the only design with 3D objects beyond the heart in all three frames, it has no boxes, and it is the only one that shows case progress as an object. Its faults: the trace in F1 is too short, the ring playhead does not read as a time, and its case-list hearts are not small.
+- The one piece to carry from another design: the wave in D3-F1. It is the only one that reads as light inside the muscle.
+- D1 is the closest of the four to the dark imaging software used today, which his words steer away from. D2 is the furthest from it, but its wave and trace are the hardest to see.
+
+### Brandon's picks
+
+Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
