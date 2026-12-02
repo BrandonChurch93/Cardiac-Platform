@@ -44,7 +44,7 @@ export function atlasAt(revision,frame=18){
 
 if(process.argv[1]?.endsWith('/geometry.mjs')){
   const g=atlasAt(process.argv[2]??'HEAD');
-  if(process.argv.length>=6)console.log(g.at(+process.argv[3],+process.argv[4]),g.at(+process.argv[3],+process.argv[5]));
+  if(process.argv.length>=5)console.log(g.at(+process.argv[3],+process.argv[4]));
   else{const glyph={artery:'A',vein:'V',muscle:'.',atrium:'u',outflow:'o'};
     for(let y=34;y>=-45;y-=2){
       let row='';for(let x=-44;x<=44;x+=2)row+=glyph[g.at(x,y)?.layer]??' ';
