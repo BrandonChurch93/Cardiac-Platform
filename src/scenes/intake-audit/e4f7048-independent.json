@@ -1,0 +1,1366 @@
+{
+  "product": "e4f70487d51a2f2d0c9fc602f22b576b16ed3e0d",
+  "mainIntegrated": "a78abd0739924f7eee169be5de97d37d2349b745",
+  "method": "unscaled compositor canvas screenshots decoded to raw pixel digests, native path coordinate IDs, local production build",
+  "checks": [
+    {
+      "size": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "flags": {
+        "B": {
+          "i": 142,
+          "external": "e9a97f15",
+          "paths": {
+            "#e7a26e": {
+              "id": "d65934f5",
+              "segments": 997
+            },
+            "#a9ead7": {
+              "id": "e9a97f15",
+              "segments": 997
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            250,
+            251
+          ],
+          "rgba": "56152855d9ba2bf4813bad71b2608732f43ad1b07cbf15966e30d7d840c0e9a6"
+        },
+        "A": {
+          "i": 97,
+          "external": "a7216ff5",
+          "paths": {
+            "#e7a26e": {
+              "id": "93890971",
+              "segments": 89
+            },
+            "#a9ead7": {
+              "id": "4b1f8c99",
+              "segments": 89
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            250,
+            251
+          ],
+          "rgba": "9abfd00f17737feac37706d94607fb52c27fb167601e9df35061ade5cfafe9c0"
+        },
+        "C": {
+          "i": 177,
+          "external": "35149809",
+          "paths": {
+            "#e7a26e": {
+              "id": "b0d38521",
+              "segments": 108
+            },
+            "#a9ead7": {
+              "id": "4d640331",
+              "segments": 108
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            250,
+            251
+          ],
+          "rgba": "37f4c26285b1cc3a4d832a744d57a640bf3ec2477100d8738c7400d82353da69"
+        },
+        "D": {
+          "i": 212,
+          "external": "3b051f5d",
+          "paths": {
+            "#e7a26e": {
+              "id": "f61e3b4d",
+              "segments": 1256
+            },
+            "#a9ead7": {
+              "id": "3b051f5d",
+              "segments": 1256
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            250,
+            251
+          ],
+          "rgba": "022cc635d28dc1c971344bfa10c43f227f7c682eb2fc0ac3b55979d77d750dbf"
+        }
+      },
+      "layers": [
+        [
+          "both",
+          "37f4c26285b1cc3a4d832a744d57a640bf3ec2477100d8738c7400d82353da69"
+        ],
+        [
+          "image",
+          "5a6e6a8392b8c559c7a34b495539f18e26a83bbf39c178a8f32f6912e4d638bb"
+        ],
+        [
+          "reference",
+          "ea828dbcc1c3437d7b18ecca7e979883de68510789d478d4601b7407f6c2eb99"
+        ],
+        [
+          "proposal",
+          "a81ac8af17abff069711134bb7449e232bdab7a62f648999e88d63cb5fd0b7db"
+        ],
+        [
+          "both",
+          "37f4c26285b1cc3a4d832a744d57a640bf3ec2477100d8738c7400d82353da69"
+        ]
+      ],
+      "slice": [
+        {
+          "i": 212,
+          "external": "3b051f5d",
+          "width": 176,
+          "height": 176,
+          "composited": [
+            250,
+            251
+          ],
+          "rgba": "cd1146edf63694f1fcb8a05971bcd492c5a3590784252481b92dea923a49f61a"
+        },
+        {
+          "i": 213,
+          "external": "579ce935",
+          "width": 176,
+          "height": 176,
+          "composited": [
+            250,
+            251
+          ],
+          "rgba": "aed83d6e494adfd635688810a5c78a46029eea5e3f1ff6b4416c60693127da32"
+        },
+        {
+          "i": 212,
+          "external": "3b051f5d",
+          "width": 176,
+          "height": 176,
+          "composited": [
+            250,
+            251
+          ],
+          "rgba": "cd1146edf63694f1fcb8a05971bcd492c5a3590784252481b92dea923a49f61a"
+        }
+      ],
+      "gates": [
+        {
+          "label": "B first decision",
+          "signControls": 0,
+          "remaining": "3"
+        },
+        {
+          "label": "A first decision",
+          "signControls": 0,
+          "remaining": "2"
+        },
+        {
+          "label": "C first decision",
+          "signControls": 0,
+          "remaining": "2"
+        },
+        {
+          "label": "D first decision",
+          "signControls": 0,
+          "remaining": "1"
+        },
+        {
+          "label": "C corrected, D still shifted",
+          "signControls": 0,
+          "remaining": "0"
+        },
+        {
+          "label": "all reconstructed; no implicit signature",
+          "signControls": 1,
+          "remaining": "0"
+        }
+      ],
+      "scope": {
+        "reloadFindingsDecisions": 0,
+        "directReview": {
+          "remaining": "4",
+          "decisions": 0,
+          "signControls": 0
+        },
+        "otherIntakeRoutes": [
+          {
+            "case": "c-0420",
+            "code": "TW-3",
+            "sections": 0,
+            "reviewActions": 0,
+            "seriesActions": 0,
+            "history": 0,
+            "text": "TWIN / OVERVIEW / TW-3\nBuilding the twin\nPriya Lindeskarv\nVT ablation · Building twin\nSCENE TW-3\nASSEMBLING / STAND-IN\nRECORD / TW-3\nCase listing\nProcedure\nVT ablation\nStatus\nBuilding twin\n\nThis case is listed only. The demo holds no further data for it.\n\nBrowse workspace views\n+\nCases\nReturn to cases"
+          },
+          {
+            "case": "c-0418",
+            "code": "TW-3",
+            "sections": 0,
+            "reviewActions": 0,
+            "seriesActions": 0,
+            "history": 0,
+            "text": "TWIN / OVERVIEW / TW-3\nBuilding the twin\nOdalys Brenner\nAF ablation · Building twin\nSCENE TW-3\nASSEMBLING / STAND-IN\nRECORD / TW-3\nCase listing\nProcedure\nAF ablation\nStatus\nBuilding twin\n\nThis case is listed only. The demo holds no further data for it.\n\nBrowse workspace views\n+\nCases\nReturn to cases"
+          },
+          {
+            "case": "c-0421",
+            "code": "TW-1",
+            "sections": 0,
+            "reviewActions": 0,
+            "seriesActions": 0,
+            "history": 0,
+            "text": "TWIN / OVERVIEW / TW-1\nNew scan\nDara Whitquell\nAF ablation · Scan received\nSCENE TW-1\nREST / STAND-IN\nRECORD / TW-1\nCT acquisition\nSeries\nCT with contrast\nSlices\n280\nCoverage\nwhole heart\nMotion blur\n2\nVerdict\nusable\nBrowse workspace views\n+\nCases\nReturn to cases"
+          }
+        ],
+        "captureShell": {
+          "clinicalMain": 0,
+          "sectionCanvas": 0,
+          "intakeControls": 0
+        }
+      },
+      "history": [
+        "A · Slice 97 · LV cavityReconstructed edge · 4b1f8c99",
+        "B · Slice 142 · ExteriorReconstructed edge · e9a97f15",
+        "C · Slice 177 · RV cavityHeld for recheck → Reconstructed edge · 4d640331",
+        "D · Slice 212 · ExteriorProposed outline → Reconstructed edge · 3b051f5d"
+      ],
+      "safe": [
+        "0px",
+        "0px",
+        "34px",
+        "0px"
+      ],
+      "disclaimer": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "held": [
+        "A · Slice 97 · LV cavityReconstructed edge · 4b1f8c99",
+        "B · Slice 142 · ExteriorReconstructed edge · e9a97f15",
+        "C · Slice 177 · RV cavityHeld for recheck · unresolved",
+        "D · Slice 212 · ExteriorProposed outline · f61e3b4d"
+      ],
+      "signature": "Twin v3 signed. R. Castell. Mon 16:10",
+      "sameHeart": true
+    },
+    {
+      "size": "wide",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "flags": {
+        "B": {
+          "i": 142,
+          "external": "e9a97f15",
+          "paths": {
+            "#e7a26e": {
+              "id": "d65934f5",
+              "segments": 997
+            },
+            "#a9ead7": {
+              "id": "e9a97f15",
+              "segments": 997
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            251,
+            251
+          ],
+          "rgba": "34486434f8c46d86c16765707430b981c7283ff41708018aa6d6d84f8e54c4a3"
+        },
+        "A": {
+          "i": 97,
+          "external": "a7216ff5",
+          "paths": {
+            "#e7a26e": {
+              "id": "93890971",
+              "segments": 89
+            },
+            "#a9ead7": {
+              "id": "4b1f8c99",
+              "segments": 89
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            251,
+            251
+          ],
+          "rgba": "4793a72972a6a53e3c95bcf4cdcd2e4c019c519aaab64172523e2eed03b86015"
+        },
+        "C": {
+          "i": 177,
+          "external": "35149809",
+          "paths": {
+            "#e7a26e": {
+              "id": "b0d38521",
+              "segments": 108
+            },
+            "#a9ead7": {
+              "id": "4d640331",
+              "segments": 108
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            251,
+            251
+          ],
+          "rgba": "ae14f4cb348a5c81bbab9ab1435f7a71dd3f482c2cb614fb4d5c3319652eea33"
+        },
+        "D": {
+          "i": 212,
+          "external": "3b051f5d",
+          "paths": {
+            "#e7a26e": {
+              "id": "f61e3b4d",
+              "segments": 1256
+            },
+            "#a9ead7": {
+              "id": "3b051f5d",
+              "segments": 1256
+            }
+          },
+          "width": 176,
+          "height": 176,
+          "composited": [
+            251,
+            251
+          ],
+          "rgba": "5dc5f427d5c4c76105206f8f2f000d5eac73a65a2202627af8f3e516be3cfff8"
+        }
+      },
+      "layers": [
+        [
+          "both",
+          "ae14f4cb348a5c81bbab9ab1435f7a71dd3f482c2cb614fb4d5c3319652eea33"
+        ],
+        [
+          "image",
+          "753660bbc0a8d3c1e6888fa0fa7b39784f98eee9a72a49ec1994e092ac8a80f4"
+        ],
+        [
+          "reference",
+          "c28a278d91e42a5239e14abc494d58b317d87e9204288c552d64ed79fb451c53"
+        ],
+        [
+          "proposal",
+          "677d377cf99a95aff741cb17d04f4f04249254fa7b2d9ffdc0e7468c936fbb79"
+        ],
+        [
+          "both",
+          "ae14f4cb348a5c81bbab9ab1435f7a71dd3f482c2cb614fb4d5c3319652eea33"
+        ]
+      ],
+      "slice": [
+        {
+          "i": 212,
+          "external": "3b051f5d",
+          "width": 176,
+          "height": 176,
+          "composited": [
+            251,
+            251
+          ],
+          "rgba": "2699fe8693f3dc802efdeb2a2f4bc8da975cfe7707dcd77f4da25102955d6721"
+        },
+        {
+          "i": 213,
+          "external": "579ce935",
+          "width": 176,
+          "height": 176,
+          "composited": [
+            251,
+            251
+          ],
+          "rgba": "7fcd82b5e5e991b1cf4a14e885d19e01d05063445f43954c90a803913f27559e"
+        },
+        {
+          "i": 212,
+          "external": "3b051f5d",
+          "width": 176,
+          "height": 176,
+          "composited": [
+            251,
+            251
+          ],
+          "rgba": "2699fe8693f3dc802efdeb2a2f4bc8da975cfe7707dcd77f4da25102955d6721"
+        }
+      ],
+      "gates": [
+        {
+          "label": "B first decision",
+          "signControls": 0,
+          "remaining": "3"
+        },
+        {
+          "label": "A first decision",
+          "signControls": 0,
+          "remaining": "2"
+        },
+        {
+          "label": "C first decision",
+          "signControls": 0,
+          "remaining": "2"
+        },
+        {
+          "label": "D first decision",
+          "signControls": 0,
+          "remaining": "1"
+        },
+        {
+          "label": "C corrected, D still shifted",
+          "signControls": 0,
+          "remaining": "0"
+        },
+        {
+          "label": "all reconstructed; no implicit signature",
+          "signControls": 1,
+          "remaining": "0"
+        }
+      ],
+      "scope": {
+        "reloadFindingsDecisions": 0,
+        "directReview": {
+          "remaining": "4",
+          "decisions": 0,
+          "signControls": 0
+        },
+        "otherIntakeRoutes": [
+          {
+            "case": "c-0420",
+            "code": "TW-3",
+            "sections": 0,
+            "reviewActions": 0,
+            "seriesActions": 0,
+            "history": 0,
+            "text": "TWIN / OVERVIEW / TW-3\nBuilding the twin\nPriya Lindeskarv\nVT ablation · Building twin\nWORKSPACE VIEWS\nTwin\nBuilding the twin\nSCENE TW-3\nASSEMBLING / STAND-IN\nRECORD / TW-3\nCase listing\nProcedure\nVT ablation\nStatus\nBuilding twin\n\nThis case is listed only. The demo holds no further data for it.\n\nCases\nReturn to cases"
+          },
+          {
+            "case": "c-0418",
+            "code": "TW-3",
+            "sections": 0,
+            "reviewActions": 0,
+            "seriesActions": 0,
+            "history": 0,
+            "text": "TWIN / OVERVIEW / TW-3\nBuilding the twin\nOdalys Brenner\nAF ablation · Building twin\nWORKSPACE VIEWS\nTwin\nBuilding the twin\nSCENE TW-3\nASSEMBLING / STAND-IN\nRECORD / TW-3\nCase listing\nProcedure\nAF ablation\nStatus\nBuilding twin\n\nThis case is listed only. The demo holds no further data for it.\n\nCases\nReturn to cases"
+          },
+          {
+            "case": "c-0421",
+            "code": "TW-1",
+            "sections": 0,
+            "reviewActions": 0,
+            "seriesActions": 0,
+            "history": 0,
+            "text": "TWIN / OVERVIEW / TW-1\nNew scan\nDara Whitquell\nAF ablation · Scan received\nWORKSPACE VIEWS\nTwin\nNew scan\nSCENE TW-1\nREST / STAND-IN\nRECORD / TW-1\nCT acquisition\nSeries\nCT with contrast\nSlices\n280\nCoverage\nwhole heart\nMotion blur\n2\nVerdict\nusable\nCases\nReturn to cases"
+          }
+        ],
+        "captureShell": {
+          "clinicalMain": 0,
+          "sectionCanvas": 0,
+          "intakeControls": 0
+        }
+      },
+      "history": [
+        "A · Slice 97 · LV cavityReconstructed edge · 4b1f8c99",
+        "B · Slice 142 · ExteriorReconstructed edge · e9a97f15",
+        "C · Slice 177 · RV cavityHeld for recheck → Reconstructed edge · 4d640331",
+        "D · Slice 212 · ExteriorProposed outline → Reconstructed edge · 3b051f5d"
+      ],
+      "safe": [
+        "0px",
+        "0px",
+        "0px",
+        "0px"
+      ],
+      "disclaimer": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "held": [
+        "A · Slice 97 · LV cavityReconstructed edge · 4b1f8c99",
+        "B · Slice 142 · ExteriorReconstructed edge · e9a97f15",
+        "C · Slice 177 · RV cavityHeld for recheck · unresolved",
+        "D · Slice 212 · ExteriorProposed outline · f61e3b4d"
+      ],
+      "signature": "Twin v3 signed. R. Castell. Mon 16:10",
+      "sameHeart": true
+    }
+  ],
+  "requests": [
+    [
+      "phone",
+      "GET",
+      "/app/case/c-0417/findings/",
+      "document"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/loadSlice-RyXNVQ9b.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/app/case/c-0417/findings/",
+      "document"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/app/case/c-0417/twin/review/",
+      "document"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/loadSlice-RyXNVQ9b.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/app/case/c-0420/twin/build/",
+      "document"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/app/case/c-0418/twin/build/",
+      "document"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/app/case/c-0421/twin/scan/",
+      "document"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/app/case/c-0417/twin/build/",
+      "document"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/main-zkbezXvr.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/main-hZzTcy-O.css",
+      "stylesheet"
+    ],
+    [
+      "phone",
+      "GET",
+      "/assets/proof-C5l5maRU.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/app/case/c-0417/findings/",
+      "document"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/loadSlice-RyXNVQ9b.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/app/case/c-0417/findings/",
+      "document"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/app/case/c-0417/twin/review/",
+      "document"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/loadSlice-RyXNVQ9b.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/app/case/c-0420/twin/build/",
+      "document"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/app/case/c-0418/twin/build/",
+      "document"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/app/case/c-0421/twin/scan/",
+      "document"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-PKI44AUY.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/entry-C64KYsMp.css",
+      "stylesheet"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/visitor-C20Ol0Nx.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/app/case/c-0417/twin/build/",
+      "document"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/index-DRtz1Iqq.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/main-zkbezXvr.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/SceneCore-DntCLFzZ.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/routes-CtV0FyK2.js",
+      "script"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/main-hZzTcy-O.css",
+      "stylesheet"
+    ],
+    [
+      "wide",
+      "GET",
+      "/assets/proof-C5l5maRU.js",
+      "script"
+    ]
+  ],
+  "denials": [],
+  "downloads": [],
+  "uploads": [],
+  "errors": [],
+  "images": [
+    {
+      "name": "phone-section-restored.png",
+      "sha256": "8ca7148bf4c21025ded92d092a246f9065f4239b5bd41102e72c7ab7ae356913",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "phone-findings-history.png",
+      "sha256": "9226a748f455049dd154e83d50bcd62d74eb71e487df2e3d5452040f24bffc67",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "name": "wide-C-contour.png",
+      "sha256": "44746366b6e537e797de42ac88714bce72dbad85f65a1f06c2bcdc03cc052dd1",
+      "width": 1920,
+      "height": 1080
+    }
+  ],
+  "faults": [],
+  "browser": "156.0.8078.48",
+  "passed": true
+}
