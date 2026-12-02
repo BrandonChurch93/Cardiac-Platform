@@ -28,7 +28,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 08:55 MT status; lead polled again at 08:59 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 08:55 MT status; last lead poll 09:03 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -50,7 +50,7 @@ Dec 2, 08:55 MT status; lead polled again at 08:59 MT: 0.00 quality hours used; 
 | `twin` | not started | 0 | | | | |
 | `findings` | working screen-flow stand-in; selected phone row repaired | 0 | not scored | unknown | `e787892` | UI-001 fixed on the two measured viewports; this does not approve the screen. |
 | `plan` | chart-space case solver, typed worker and offline checks integrated; no on-heart drawing yet | 0 | not scored | unknown | `162c530` | Independent foundations only. |
-| `handoff` | independent case-state and local-file work in progress | 0 | not scored | unknown | | Not an end-to-end pass. |
+| `handoff` | reversible in-tab plan, demo signature and identity-checked local file through the actual phone UI | 0 | not scored | unknown | `00b3b42` | Subset tested; not a full scan-to-handoff or visual pass. |
 | `site` | not started | 0 | | | | |
 | `film` | not started | 0 | | | | |
 | `loop` | not started | 0 | | | | |
@@ -195,12 +195,15 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 09:00–09:01 MT: `npm run enginecheck` passed 8 native tests and five full chart-space solves per fixture. Each solve used 26 invented pacing sites; the baseline/first/second plans found 3/1/0 loops. The largest of the 15 measured solver-only times was 79.731 ms in Node on Cloud; not a visitor FPS or clinical result. Typecheck, 14 product tests, production build and 51 static entry files passed. Reproduction, per-fixture hashes and timing scope: `kit/evidence/blockout-engine-01.md`. This is not a substitute for on-heart picking, the browser case flow or the missing 80 mm close-up.
 
+09:02–09:04 MT: the lead replayed a real 390 × 844 browser visitor changing a plan, going back, undoing, signing, failing each of the two identity fields separately, then downloading exactly one correct local-only demo file. The file matched the app engineer's bytes and the recorded case. A separate production-static run verified both 390 × 844 and 1920 × 1080. The in-app receipt and its cold reset worked. Typecheck, 18 product tests, production build, route-entry and local host checks passed. `kit/evidence/blockout-handoff-01.md` names tested source, steps and limitations. The later UI-to-worker wiring and whole-product screen sweep have their own pins.
+
 ## Failed QA items
 
 - Native 4K/16-sample close-ups are not acceptable. On `080b83c`, 32 mm and 64 mm exposed facets and blunt branches; on `3e3ba70`, 80 mm still exposed clipped vessels, faceted fat highlights and overly regular muscle. These are separate revisions. No passing field measured; keep `film.closeUp.minFieldMm` null and the Phase 1 gate open. Do not equate the successfully rendered file with a visually passed frame.
 - On the new `9469c5d` at the same 80 mm, the relief looks scored, fat depth is missing, and native continuity of the coronary branch is unproven. `npm run gate -- --phase=1` replayed seven independent evidence checks successfully and then returned 1 for the failed close-up. The earlier broad-band/outlet defects are closed only in the views actually rechecked. The full product gate has not passed.
 - The matched 80 mm still on `e8dc96c` also fails. See `kit/evidence/phase-1-macro-03.json`; no passing field is set. Independently reproduced mobile fault on the previous screen: 390 × 844 phone, first channel row y=830.0–862.3, clipping 18.3 px (52.3 px past the usable boundary in a 34 px bottom-inset stress test). The earlier viewport/canvas success did not cover this.
 - UI-001 was fixed on `e787892`: `Channel 1` and `34 × 9 mm` cleared the safe bottom by 115.23 CSS px at 390 × 844 and 45.95 at 375 × 667, with all ten findings still reachable and no type reduction. This closes the clipped first reading on those emulator sizes, not the visual unit or the native heart close-up.
+- After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
 
@@ -211,6 +214,7 @@ Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat c
 - `cdd401d` enabled the build and quality clock; `23380bd` recorded addendum 001; `eedba00` integrated the diagnostic renderer/fixture and independent machine receipt; `39e1e3c` recorded addendum 002; `82956e1` integrated the independent BC1/PNG test. Both manager addendum hashes were returned in mail.
 - `8e21118` preserved Status 002, the fault list, measured baseline budgets and the offline-file receipt. `a8c8849` includes five independently committed integrations: routes, native macro, two-painter readability, private device-check source and visitor budget. Each staged check and 13-test run passed. Images, videos, the generated tester and the per-host full allocation trace remain outside the public source history.
 - `88b01d1` preserved the third heart measurement, changed visitor budgets and initial phone repair. `7ad4c8f` integrated the first chart-space solver. The Status 004 evidence uses the independent negative and positive phone receipts from `08bac94`.
+- `012791a` recorded Status 004 and the expanded phone checks. `50f348f` integrated the typed background worker, CLI and the real offline `npm run enginecheck` command.
 
 ## Session log
 

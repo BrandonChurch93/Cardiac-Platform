@@ -1,15 +1,18 @@
-import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useLayoutEffect,useReducer,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {config,guide,byCode,demo,resolveRoute,screens,sections,screenPath,word,type Route,type Section} from './routes';
 import {Story} from '../site/Story';
 import {Workspace} from './Workspace';
 import {Dialog} from '../ui/chrome';
+import {CaseContext} from './SessionPanels';
+import {emptyBook,sessionReducer} from './caseSession';
 import css from '../ui/room.module.css';
 
 export type ProductHooks={onHeartMount?:(el:HTMLElement)=>void};
 export type SceneDetail={screen:string,case:string,state:string,section:string};
 const readRoute=()=>resolveRoute(location.pathname,location.hash);
 function Product({hooks}:{hooks:ProductHooks}){
+  const [book,dispatch]=useReducer(sessionReducer,undefined,()=>{const r=readRoute();return r.kind==='screen'&&r.patient?.slug===demo.slug?sessionReducer(emptyBook(),{type:'enter',code:r.screen.code}):emptyBook()});
   const [route,setRoute]=useState<Route>(readRoute),[active,setActive]=useState<Section>(()=>{const r=readRoute();return r.kind==='site'?r.section:sections[0]}),[dialog,setDialog]=useState<'index'|'demo'|null>(null);
   const [guideIndex,setGuideIndex]=useState(-1),[playing,setPlaying]=useState(false);
   const previousStage=useRef(''), anchor=useRef(''),initialFocus=useRef(true);
@@ -31,11 +34,11 @@ function Product({hooks}:{hooks:ProductHooks}){
     const url=new URL(href,location.href);rememberStage();
     if(!fromGuide){setPlaying(false);if(resolveRoute(url.pathname,url.hash).kind!=='screen')setGuideIndex(-1)}
     if(url.href!==location.href)history[replace?'replaceState':'pushState']({priorbeat:true,previousStage:previousStage.current},'',url);
-    anchor.current=url.hash||'#s-1';setRoute(readRoute());setDialog(null);
+    anchor.current=url.hash||'#s-1';const r=readRoute();if(r.kind==='screen'&&r.patient?.slug===demo.slug)dispatch({type:fromGuide?'replay':'enter',code:r.screen.code});setRoute(r);setDialog(null);
   };
   const navigate=useRef(visit);navigate.current=visit;
   useEffect(()=>{
-    const pop=()=>{setDialog(null);setPlaying(false);setGuideIndex(-1);previousStage.current=history.state?.previousStage??'';anchor.current=location.hash||'#s-1';setRoute(readRoute())};
+    const pop=()=>{setDialog(null);setPlaying(false);setGuideIndex(-1);previousStage.current=history.state?.previousStage??'';anchor.current=location.hash||'#s-1';const r=readRoute();if(r.kind==='screen'&&r.patient?.slug===demo.slug)dispatch({type:'enter',code:r.screen.code});setRoute(r)};
     window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop);
   },[]);
   useLayoutEffect(()=>{
@@ -91,12 +94,12 @@ function Product({hooks}:{hooks:ProductHooks}){
     const u=new URL(a.href);if(u.origin!==location.origin||resolveRoute(u.pathname,u.hash).kind==='unknown')return;e.preventDefault();visit(u.href);
   };
   const styles={'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px'} as React.CSSProperties;
-  return <div className={css.product} style={styles} onClick={click} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
+  return <CaseContext.Provider value={{book,dispatch}}><div className={css.product} style={styles} onClick={click} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
     <div ref={surface} className={css.surface}>
     {route.kind==='site'?<Story active={active} slot={slot} open={()=>setDialog('demo')} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')} screen={route.screen} patient={route.patient} slot={slot} open={setDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
     </div>
     {guideIndex>=0&&<aside aria-label="Guided case" className={css.guide}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span>{guide[guideIndex].step.caption}</span><small>{playing?word('take-over'):'You have control.'}</small><button onClick={()=>playing?setPlaying(false):resume()}>{playing?'Pause':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1)}}>×</button></aside>}
     {dialog&&<Dialog close={()=>setDialog(null)} title={dialog==='demo'?word('demo-data'):'Screen index'}>{dialog==='demo'?<><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
-  </div>;
+  </div></CaseContext.Provider>;
 }
 export function mountProduct(container:HTMLElement,hooks:ProductHooks={}) {const root=createRoot(container);root.render(<Product hooks={hooks}/>);return ()=>root.unmount()}
