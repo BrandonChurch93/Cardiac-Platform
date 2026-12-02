@@ -53,3 +53,13 @@ At 2:40:53 PM MT, the separately rendered tile-based fallback existed: pair `d15
 ### Manager-directed next experiments, opened 2:43 PM MT
 
 Keep the first generated tissue. Use the existing raw (no new whole-heart call) to fit the picture to the actual outline and vessel relief, extend suitable tissue over uncovered borders, and use the registered vessel mask where paint cannot align. First live deliverable: a true mesh rendering framed like R4-F with the project's wet layer and lights, at the same size as R4-F. The next movement deliverable is two beats of that actual candidate. Independent in parallel: one native square each for fat, muscle and vessel bed, R4-F alone as image input. Conservatively book the original combined sheet as take 1 for each of those three assets; one standalone square per asset is now reserved as take 2, of six allowed by `gen.maxTakesPerAsset`. A reservation is not a returned image. No third takes, changes to approved masters, public pictures, purchase, or final authorized.
+
+The [five text-only requests](tissue-map-private-requests.json) now preserve every actual submitted prompt string, including the reader-added line numbers on calls 01 and 02. `jq -j '.calls[0].prompt'` and `jq -j '.calls[1].prompt'` on that file reproduce the two exact transport digests above. The new squares were sent without line numbers. All selected `gpt_image_2_6_sunburst`; the returned model revision, provider job identifier and metered amount were not independently reported. All five are working inputs only. No raw image, private transport URL, user track or secret is part of the repository record.
+
+| Asset / take | 2 PM MT start → return, Dec 2 | Untouched PNG / SHA-256 |
+|---|---|---|
+| Fat, standalone 2/6 | 2:46:28 → 2:47:25 | 1254 × 1254 / `ed73164336f52fdc9a962680960049ecf7bc3f17a2d46a9339f8668694373d11` |
+| Muscle, standalone 2/6 | 2:47:37 → 2:48:36 | 1254 × 1254 / `50a379d26b4524b5fff0fcd3c50004bdc61f34458b5a56faf2cff2b2ad23cb84` |
+| Vessel bed, standalone 2/6 | 2:48:56 → 2:49:59 | 1254 × 1254 / `78358641cfc72f9e354abcda17ea4c67d06e56756081b58f06d96863e7f9fed5` |
+
+These are not applied to Study 05. Each was intended to represent an 18 mm patch; that is a requested scale, not a physical measurement. The fat square has joined lobules but fixed glints; the muscle has convincing grain but a distinctive pale stripe; the vessel bed has a strong fat-to-muscle gradient. None wraps seamlessly untreated. The lead retained the original private replay archive at `fd36377535f6d8393abdae06fe762f9f363cdcffb2374d8bc4df34e981ee6262` and verified all 15 manifest entries.

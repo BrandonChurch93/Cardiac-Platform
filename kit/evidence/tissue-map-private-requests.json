@@ -1,0 +1,76 @@
+{
+  "kind": "Text-only build record, not shipping permission or provider-model attestation",
+  "calls": [
+    {
+      "call": 1,
+      "asset": "plain-to-tissue plate",
+      "take": 1,
+      "modelRequested": "gpt_image_2_6_sunburst",
+      "ratio": "3:4",
+      "background": "opaque",
+      "inputSHA256": [
+        "5488f44bb7a97e8b1d7f6c3a64bb3a67bea7501eae326c2ee923e40d010a1adc",
+        "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+      ],
+      "fromMT": "2026-12-02T14:35:11-07:00",
+      "toMT": "2026-12-02T14:35:50-07:00",
+      "prompt": "     1\tEdit image 1, the neutral 3:4 portrait rendering of a closed anatomical teaching model. It is the strict structural plate for an offline 3D material bake. Return the exact same framing on pure black, with the exact same outline, size, angle, upper openings, boundaries, and location of EVERY visible vessel course, bifurcation and fine terminal branch. The gray guide traces must not move, split, grow, or disappear. Change only the material within that locked silhouette. Image 2 is a reference for tissue and color only, not for anatomy, outline, vessel layout, camera or pixel copying. Do not copy its specimen onto the plate.\n     2\t\n     3\tMake the surface read as real clean moist intact tissue: varied muted russet-red muscle with close fibrous grain, soft cream-to-amber fat in irregular joined lobules around the existing paths, and an extremely thin translucent moist membrane. Let the existing vessels read as naturally seated in the surface rather than painted stripes. Preserve the different pre-existing large vessel walls at the top. Keep the lighting flat and even for color transfer, with very soft wet highlights, no directional shadows or blown glare. Do not add blood, cut-open tissue, new anatomy, a chest, surgical setting, annotations, text, instruments, hands, labels, borders or scenery. The final image is one whole closed teaching model at the same scale on black.\n     4"
+    },
+    {
+      "call": 2,
+      "asset": "three-band material sheet",
+      "take": 1,
+      "modelRequested": "gpt_image_2_6_sunburst",
+      "ratio": "3:4",
+      "background": "opaque",
+      "inputSHA256": [
+        "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+      ],
+      "fromMT": "2026-12-02T14:38:28-07:00",
+      "toMT": "2026-12-02T14:39:08-07:00",
+      "prompt": "     1\tCreate a 3:4 portrait material contact sheet with precisely THREE equally high horizontal bands stacked top to bottom. Each band is a continuous full-bleed, flat, edge-to-edge material swatch that could extend in every direction; no gaps, lines, type, labels, frame, background or cast shadows. Image 1 is only a tissue-material and color reference. Do not copy its composition, vessel paths or outline. Do not render a whole organ or draw an anatomical map. These are three close views of the intact surface of a clean synthetic anatomical teaching model.\n     2\t\n     3\tTOP third: very close cream-to-warm-amber submembrane fat, a continuous bed of softly joined irregular translucent lobules, different sizes clustered together, fine pale connective septa in the hollows. No red channels, dots, beads or dispersed separate balls.\n     4\t\n     5\tMIDDLE third: deep quiet russet and muted maroon fibrous muscle seen through a thin, clear moist surface membrane, subtle wispy tension lines running approximately diagonally, with gentle variation in fiber width and faint fine pores. This is continuous muscle surface, not a cut cross-section. No fat, branching lines, vessel or graphic network.\n     6\t\n     7\tBOTTOM third: the close material of a smooth pliable vessel sleeve and its delicate surrounding translucent connective bed: a continuous muted plum-russet reddish surface with sparse, wispy pale fascia, very smooth at the center, with no identifiable tube, drawn vessel, vessel path, branch, catheter or crease crossing the tile. The registered mesh supplies the actual vessel shapes.\n     8\t\n     9\tUse the same soft, broad flat white illumination perpendicular to each swatch. Retain the visual clues of moisture but avoid white hotspots, dramatic shadows or directional gradients. Fine photographic material detail in natural color. Absolutely no blood, injury, incision, cut tissue, patient, procedure, room, people, instruments or text.\n    10"
+    },
+    {
+      "call": 3,
+      "asset": "fat",
+      "take": 2,
+      "modelRequested": "gpt_image_2_6_sunburst",
+      "ratio": "1:1",
+      "background": "opaque",
+      "inputSHA256": [
+        "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+      ],
+      "fromMT": "2026-12-02T14:46:28-07:00",
+      "toMT": "2026-12-02T14:47:25-07:00",
+      "prompt": "Make one native SQUARE (1:1) full-bleed photographic material sample, with a square physical field about 18 mm wide and tall, for a synthetic clean closed cardiac surface. Image 1 is the approved tissue/color/optics reference only. Record an invented continuous tiny patch seen straight on, sharply resolved from corner to corner, as if from an adjacent part of its surface. Do not depict or copy the reference composition, organ silhouette, tip, cut opening, black backdrop or panel division. The tissue continues beyond all four edges. The material is the pale amber-to-cream epicardial fat cushioned beneath the thin clear outer film, like the golden fat beside the groove in image 1. Nest many irregular low soft lobules into a continuous pad, a few merging into larger low mounds, with smaller muted forms between them; some boundaries dissolve under the membrane while a few show fine pale septal wisps. Let rusty tissue warmth show faintly through the uneven thickness at a few shallow margins. Translucence is honey-colored at depth, not shiny gold or buttery yellow plastic. Lobules are not separate beads, scales, cauliflower, pebbles, foam or a regular cellular network. No large vessel or dominant vein. Gentle neutral broad illumination, close to flat, enough to resolve shallow relief and just a few unequal, interrupted small glints; hold detail in both highlights and shadows. This will be sampled as a fine material layer under separate geometry and moving lighting. Keep all quadrants usable and comparable, with naturally uneven nonrepeating internal structure. No duplicated motif, focal center, tile borders, vignetting, typography, diagrams, blood, tools, or surgery. Return one uninterrupted material square, not a grid."
+    },
+    {
+      "call": 4,
+      "asset": "muscle",
+      "take": 2,
+      "modelRequested": "gpt_image_2_6_sunburst",
+      "ratio": "1:1",
+      "background": "opaque",
+      "inputSHA256": [
+        "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+      ],
+      "fromMT": "2026-12-02T14:47:37-07:00",
+      "toMT": "2026-12-02T14:48:36-07:00",
+      "prompt": "Make one native SQUARE (1:1) full-bleed photographic material sample, with a square physical field about 18 mm wide and tall, for a synthetic clean closed cardiac surface. Image 1 is the approved tissue/color/optics reference only. Record an invented continuous tiny patch seen straight on, sharply resolved from corner to corner, as if from an adjacent part of its surface. Do not depict or copy the reference composition, organ silhouette, tip, cut opening, black backdrop or panel division. The tissue continues beyond all four edges. The material is the muted ruddy rose, reddish umber and wine-colored ventricle surface under an intact transparent epicardium: use the muscle regions, not the yellow fat, of image 1. Very fine unequal oblique fiber bundles flow together locally, subtly changing course and disappearing into quiet smooth stretches. A handful of pale translucent connective wisps crosses them at shallower relief and goes out of sight again. Variation in color lies softly beneath the skin; the surface is continuous with delicate localized soft sheen. Nothing peeled, cut, coarsely striated or torn. Not exposed steak, rope, woodgrain, textile, parallel scratches, fingerprint whorls or hair. No prominent vessel or islands of fat. Gentle neutral broad illumination, close to flat, enough to resolve shallow relief and just a few unequal, interrupted small glints; hold detail in both highlights and shadows. This will be sampled as a fine material layer under separate geometry and moving lighting. Keep all quadrants usable and comparable, with naturally uneven nonrepeating internal structure. No duplicated motif, focal center, tile borders, vignetting, typography, diagrams, blood, tools, or surgery. Return one uninterrupted material square, not a grid."
+    },
+    {
+      "call": 5,
+      "asset": "vessel-bed",
+      "take": 2,
+      "modelRequested": "gpt_image_2_6_sunburst",
+      "ratio": "1:1",
+      "background": "opaque",
+      "inputSHA256": [
+        "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+      ],
+      "fromMT": "2026-12-02T14:48:56-07:00",
+      "toMT": "2026-12-02T14:49:59-07:00",
+      "prompt": "Make one native SQUARE (1:1) full-bleed photographic material sample, with a square physical field about 18 mm wide and tall, for a synthetic clean closed cardiac surface. Image 1 is the approved tissue/color/optics reference only. Record an invented continuous tiny patch seen straight on, sharply resolved from corner to corner, as if from an adjacent part of its surface. Do not depict or copy the reference composition, organ silhouette, tip, cut opening, black backdrop or panel division. The tissue continues beyond all four edges. The material is the quieter capillary-bearing bed just to the side of the fat-and-muscle transition in image 1, NOT the large coronary vessel itself. A few faint thread-fine dusty carmine capillary fragments live under the intact pale, slightly translucent membrane over warm muted ochre-pink and ruddy muscle. Each is almost lost in the surface; occasional tiny tapering offshoots end gradually or slip out of sight. More than three quarters of this field reads first as irregular uneven tissue rather than vessels; small pale fat flecks, its thin veils and soft muscle fibers join the neighboring materials. No trunk, no necklace of branches, no edge-to-edge vascular path, no central bifurcation, no decorative web of dark red roads. The larger anatomical route is provided later by geometry, not by this image. Gentle neutral broad illumination, close to flat, enough to resolve shallow relief and just a few unequal, interrupted small glints; hold detail in both highlights and shadows. This will be sampled as a fine material layer under separate geometry and moving lighting. Keep all quadrants usable and comparable, with naturally uneven nonrepeating internal structure. No duplicated motif, focal center, tile borders, vignetting, typography, diagrams, blood, tools, or surgery. Return one uninterrupted material square, not a grid."
+    }
+  ]
+}
