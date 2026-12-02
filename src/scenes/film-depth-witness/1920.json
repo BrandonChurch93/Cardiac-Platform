@@ -1,0 +1,48 @@
+{
+  "viewport": [
+    1920,
+    1080
+  ],
+  "indexedVertices": 74734,
+  "triangles": 149500,
+  "centreSamples": 165,
+  "finiteSupportY": -60.08575058,
+  "supportXZ": [
+    -45.974010468,
+    45.112541199,
+    -49.02161026,
+    49.802558899
+  ],
+  "releaseFrame": 720,
+  "releaseClearanceMm": 81.637271722,
+  "frame814OldMm": 0,
+  "frame814PhysicalMm": 3.445747101,
+  "lastPositiveFrame": 838,
+  "lastPositiveMm": 0.001941459,
+  "firstTouchFrame": 839,
+  "touchVertex": 25652,
+  "touchWorldMm": [
+    16.286693573,
+    -60.08575058,
+    22.926418304
+  ],
+  "face": 0,
+  "barycentricXZ": [
+    0.271959186,
+    0.044507374,
+    0.68353344
+  ],
+  "otherVerticesMinimumGapMm": 0.06061554,
+  "ringBorderBoxTopCssY": 817.64125,
+  "pointCss": [
+    979.786785196,
+    801.929934614
+  ],
+  "projectedAboveRingBoxCssPx": 15.711315386,
+  "controls": {
+    "raisedByPreviousGapFirstFrame": 838,
+    "raisedQuarterMmFirstAtOrBelow": 831,
+    "loweredQuarterMmFirstAtOrBelow": null,
+    "sameHeightSidewaysEntireMeshSeparatedXMm": 91.086551666
+  }
+}
