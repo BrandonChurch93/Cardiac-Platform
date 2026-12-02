@@ -1,0 +1,79 @@
+{
+  "status": "Private Phase 1 preview only; not music-mapped, live product footage or a final film.",
+  "mp4": "Cardiac Platform - Silent default-grid rough cut - 960x540.mp4",
+  "sha256": "af809a461aca41147f3aa329cfc98b2ea299bc70f11988f761ee017174d8f2d2",
+  "bytes": 2186889,
+  "videoCodec": "h264",
+  "dimensions": [
+    960,
+    540
+  ],
+  "decodedFrames": 2700,
+  "fps": "30/1",
+  "seconds": 90.0,
+  "audioStreams": 0,
+  "landmarkFrames": {
+    "first-frame": 0,
+    "landing": 839,
+    "wave-stops": 2100,
+    "last-frame": 2699
+  },
+  "caseShots": [
+    {
+      "moment": 1,
+      "id": "F-06",
+      "first": 840,
+      "out": 1080
+    },
+    {
+      "moment": 2,
+      "id": "F-07",
+      "first": 1080,
+      "out": 1410
+    },
+    {
+      "moment": 3,
+      "id": "F-09",
+      "first": 1680,
+      "out": 1920
+    },
+    {
+      "moment": 4,
+      "id": "F-10",
+      "first": 1920,
+      "out": 2220
+    },
+    {
+      "moment": 5,
+      "id": "F-11",
+      "first": 2220,
+      "out": 2355
+    },
+    {
+      "moment": 6,
+      "id": "F-12",
+      "first": 2355,
+      "out": 2535
+    }
+  ],
+  "proofFramesDecoded": [
+    0,
+    30,
+    225,
+    476,
+    600,
+    810,
+    839,
+    957,
+    1317,
+    1558,
+    1811,
+    2099,
+    2100,
+    2135,
+    2177,
+    2294,
+    2518,
+    2699
+  ]
+}

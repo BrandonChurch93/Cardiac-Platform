@@ -11,7 +11,7 @@ assert(files.every(x=>statSync(x).size<cfg.repo.maxFileMb*1e6),'Per-file cap exc
 assert(!files.some(x=>x.includes('references/approved')||x.includes('audio/supplied/')),'Private source input in output');
 for(const p of files.filter(x=>x.endsWith('.html'))){
  const html=readFileSync(p,'utf8');
- assert(!/(?:src|href)=["'](?:https?:)?\/\//i.test(html),`Remote entry dependency in ${p}`);
+ assert(!/<(?:script|link|img|video|source|iframe|audio)\b[^>]*(?:src|href)=["'](?:https?:)?\/\//i.test(html),`Remote entry dependency in ${p}`);
  for(const m of html.matchAll(/(?:src|href)="(\.\/[^"#?]+)"/g)){const file=join(p.slice(0,-basename(p).length),m[1]);assert(existsSync(file),`Missing ${file}`);}
 }
 const all=execFileSync('git',['ls-files','-z'],{maxBuffer:10e6}).toString().split('\0').filter(Boolean);

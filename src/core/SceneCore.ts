@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import cfg from '../../config/showcase.json';
 import {samples} from './sampling';
-type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void};
+type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void};
 type Factory=(t:typeof THREE,scene:THREE.Scene,c:typeof cfg,options:{heavy:boolean})=>Fixture;
 type Level=keyof typeof cfg.capture.tiers;
 const v=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -28,6 +28,9 @@ export class SceneCore {
   private quad:THREE.Mesh;
   private fixture:Fixture;
   private w=1;private h=1;
+  private fieldWidthMm:number|null=null;
+  private center=new THREE.Vector3();
+  private viewElevation=0;
   lastFrame=0; tier:Level='draft'; visitorTier='balanced';format='custom';diagnostic='none'; azimuth=0;
   constructor(canvas:HTMLCanvasElement,factory:Factory,heavy=false){
     this.renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
@@ -35,6 +38,7 @@ export class SceneCore {
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.AgXToneMapping;
     this.renderer.toneMappingExposure=Math.pow(2,cfg.look.grade.exposureStops);
     this.renderer.autoClear=false;
+    this.renderer.info.autoReset=false;
     this.scene.background=new THREE.Color(0x11100f);
     this.camera.position.set(0,0,290*Math.tan(35*Math.PI/360)/Math.tan(this.camera.fov*Math.PI/360));
     this.fixture=factory(THREE,this.scene,cfg,{heavy});
@@ -51,14 +55,25 @@ export class SceneCore {
     this.present.uniforms.texel.value.set(1/this.w,1/this.h);
   }
   setFormat(name:keyof typeof cfg.formats){const f=cfg.formats[name];if(!f)throw Error('Unknown format');this.size(f.width,f.height,name);}
+  setBeat(rate:number){this.fixture.setBeat?.(rate);}
+  setView(view:{fieldWidthMm?:number|null;center?:[number,number,number];azimuth?:number;elevation?:number}={}){
+    if(view.fieldWidthMm===null)this.fieldWidthMm=null;
+    else if(view.fieldWidthMm!==undefined){if(!Number.isFinite(view.fieldWidthMm)||view.fieldWidthMm<=0)throw Error('Invalid view width');this.fieldWidthMm=view.fieldWidthMm;}
+    if(view.center)this.center.fromArray(view.center);
+    if(view.azimuth!==undefined)this.azimuth=view.azimuth;
+    if(view.elevation!==undefined)this.viewElevation=view.elevation;
+    return {fieldWidthMm:this.fieldWidthMm,center:this.center.toArray(),azimuth:this.azimuth,elevation:this.viewElevation};
+  }
   setTier(name:string){if(name in cfg.capture.tiers)this.tier=name as Level;else if(cfg.perf.tiers.some(x=>x.id===name))this.visitorTier=name;else throw Error('Unknown tier');}
   draw(frame:number){
     this.lastFrame=frame;
     const records=samples(frame,cfg.capture.tiers[this.tier].samples,cfg.film.fps,cfg.capture.shutterDeg);
-    const r=this.renderer; r.setRenderTarget(this.sum);r.clear(true,false,false);
+    const r=this.renderer;r.info.reset();r.setRenderTarget(this.sum);r.clear(true,false,false);
     this.quad.material=this.accumulate;this.accumulate.uniforms.weight.value=1/records.length;
-    const z=290*Math.tan(35*Math.PI/360)/Math.tan(this.camera.fov*Math.PI/360);
-    this.camera.position.set(z*Math.sin(this.azimuth),0,z*Math.cos(this.azimuth));this.camera.lookAt(0,0,0);
+    const tangent=Math.tan(this.camera.fov*Math.PI/360);
+    const z=this.fieldWidthMm===null?290*Math.tan(35*Math.PI/360)/tangent:this.fieldWidthMm/(2*this.camera.aspect*tangent);
+    const ring=z*Math.cos(this.viewElevation);
+    this.camera.position.set(ring*Math.sin(this.azimuth),z*Math.sin(this.viewElevation),ring*Math.cos(this.azimuth)).add(this.center);this.camera.lookAt(this.center);
     for (const s of records){
       this.camera.setViewOffset(this.w,this.h,s.x,s.y,this.w,this.h);
       this.fixture.update(s.t); r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
@@ -66,7 +81,7 @@ export class SceneCore {
     }
     this.camera.clearViewOffset();this.quad.material=this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
   }
-  info(){return {phase:'ground-truth',stage:'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:cfg.capture.tiers[this.tier].samples,seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:['calibration-fixture'],fixture:this.fixture.describe()};}
+  info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:cfg.capture.tiers[this.tier].samples,seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
   caps(){
     const gl=this.renderer.getContext() as WebGL2RenderingContext,x=gl.getExtension('WEBGL_debug_renderer_info');
     return {webgl2:gl instanceof WebGL2RenderingContext,vendor:x?gl.getParameter(x.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),renderer:x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION),maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),floatColor:!!gl.getExtension('EXT_color_buffer_float'),extensions:gl.getSupportedExtensions(),shaderPrecision:gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision};

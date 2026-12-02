@@ -1,0 +1,425 @@
+{
+  "archive": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+  "etag": "\"3dc8c1d-6613cd08e6d51\"",
+  "crosswalkSHA256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea",
+  "members": [
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2422.obj",
+      "sha256": "0735f91a9dddb37d980de691d0ad3d42e900c5409d4ee85a6a5d4a9e36aede6f",
+      "name": "Cavity of left ventricle",
+      "bytes": 101937
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2423.obj",
+      "sha256": "02b6549734f519c41423cc834bf7c84da8a9d972de493b59e0e6107ecc2d9e8b",
+      "name": "Cavity of right ventricle",
+      "bytes": 113387
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2424.obj",
+      "sha256": "7795ca1b1b2cc88c28c46ed76611893824b01a02559230a2a9fac969a945a8f8",
+      "name": "Cavity of right atrium",
+      "bytes": 138862
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2425.obj",
+      "sha256": "dc0f9b4a8b98e5b097edbc87e3ce1281ef15f86e10f84f1c21a1263f4b19a3cd",
+      "name": "Cavity of left atrium",
+      "bytes": 65589
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2438.obj",
+      "sha256": "79163e67fcc59e472308bce21650f57620430e1f7965d33a27539bca295c8a8b",
+      "name": "Wall of left atrium",
+      "bytes": 509843
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2439.obj",
+      "sha256": "237fde6305844e071ed9ebe5decc7ffa512a3d6439eea650ba7d352524aca4a5",
+      "name": "Wall of right atrium",
+      "bytes": 1211448
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ3413.obj",
+      "sha256": "b2e312b3ca7ae9251e13cd043bf8e9c9c88bd1dc5786380feea9b41a7bd659c9",
+      "name": "Ascending aorta",
+      "bytes": 24451
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2966.obj",
+      "sha256": "fd73ea03c13cb244c61e4a6c7554091ddc18d647e51d023047a3b4c9a21258c8",
+      "name": "Pulmonary trunk",
+      "bytes": 89405
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2631.obj",
+      "sha256": "cfc23169e7f3f4397a6af0f020df798a0ef438ab51b9b47546895f5ae976347f",
+      "name": "Trunk of anterior interventricular branch of left coronary artery",
+      "bytes": 186804
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2632.obj",
+      "sha256": "88497668f5f26e2da7b8961f2cae0055adbbd65e43107003c4196fcaf0007a2d",
+      "name": "First right anterior branch of anterior interventricular branch of left coronary artery",
+      "bytes": 8309
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2633.obj",
+      "sha256": "c6c9be3967d595cac20a57d39004a1e043cad514582dbdbe9d1c45aa28a4a0d9",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 32575
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2634.obj",
+      "sha256": "60deb50fbc8a96aa6de8a225f73823951e25c8a93c43622eeda058e552f6eaec",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 14607
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2635.obj",
+      "sha256": "8bb0649753ce7429560ee9652b4626df931fcf1452ad22f6c3c2e5ad3c0a14e6",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 51118
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2636.obj",
+      "sha256": "17ad67234956c2e2290262b7c2cea3e693e809b8d06606a4ba3d4f0dc362230c",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 28509
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2637.obj",
+      "sha256": "3195c1245b763af99cdcea8d6bcbcfe9f277c66bf1b1951c4c615b3314b8110f",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 12869
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2638.obj",
+      "sha256": "3f40d7bf1051c87b23f55954e5cc9c16e29b2e4f54918605e47dda7873a59d02",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 22573
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2639.obj",
+      "sha256": "8d9863d16b4c1a49092d90af52fd73b73d5583017424c6f7f8a48f86300c1ae8",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 11278
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2640.obj",
+      "sha256": "b3921bc4c88bc5bd07481e31a12685f3cc2b8937efddf4cba486d7197b03e996",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 20074
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2641.obj",
+      "sha256": "32b59b8b863369ab6de9f7f2929039eff9612edcc88c7f818465ddadeb0804c9",
+      "name": "Third right anterior branch of anterior interventricular branch of left coronary artery",
+      "bytes": 31535
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2642.obj",
+      "sha256": "2267091dcc5cc1d9cba7d4ff0ee58695a1ec68bd862134413a09c90a7776edcf",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 58626
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2643.obj",
+      "sha256": "e8b32a11fe1442005a40cb523b9528e81dc047f1054df2e4177133babae71780",
+      "name": "Conus branch of anterior interventricular branch of left coronary artery",
+      "bytes": 29397
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2644.obj",
+      "sha256": "afa5faf7f386a038b25b963b45182942540ea6629d037f31fd5e45cceaa73362",
+      "name": "Conus branch of anterior interventricular branch of left coronary artery",
+      "bytes": 19820
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2645.obj",
+      "sha256": "f28e774d2720ef81fb83979e9c7af1a7fd3d9c841b6dcebe71f0d30e5d017520",
+      "name": "First right anterior branch of anterior interventricular branch of left coronary artery",
+      "bytes": 22055
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2646.obj",
+      "sha256": "7681ea58c8003de50e5cf3a9abdb73a0a309d7c179a28c332621abcd2bd3a6ee",
+      "name": "Second right anterior branch of anterior interventricular branch of left coronary artery",
+      "bytes": 30243
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2647.obj",
+      "sha256": "0513ed687d052c029bc26309f000b29d2d28c93bdc1ce96d7c4eb838f4f70a91",
+      "name": "Third right anterior branch of anterior interventricular branch of left coronary artery",
+      "bytes": 21160
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2648.obj",
+      "sha256": "a742adcea5fcc62ee5cb9aa9299ef1e5603f091564dca53e98e986c8e4b4c500",
+      "name": "Diagonal branch of anterior descending branch of left coronary artery",
+      "bytes": 19791
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2649.obj",
+      "sha256": "5f30cdd9bb189a65e54b11f65ea69b5c7812af6002a13c8f3b108af40e8fef54",
+      "name": "Circumflex branch of left coronary artery",
+      "bytes": 80796
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2650.obj",
+      "sha256": "6daad84d26a92a3212a71f3137b6e5d6416723c88bea6163a58548fb62e6a96d",
+      "name": "Circumflex branch of left coronary artery",
+      "bytes": 29581
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2651.obj",
+      "sha256": "d4fbb46e660b4cb63ae6bd7c42d0000b6bbbbbf909a05087ca6ef9165313d675",
+      "name": "Circumflex branch of left coronary artery",
+      "bytes": 37619
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2652.obj",
+      "sha256": "fb54181caa4a3e70870e41f830597cd20b533ff245300f13da0b17a579933fda",
+      "name": "Circumflex branch of left coronary artery",
+      "bytes": 22532
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2653.obj",
+      "sha256": "6dea1513bde40cc387f15dfb269e4994ba53db30e73a49601cd4a4b88113995a",
+      "name": "Circumflex branch of left coronary artery",
+      "bytes": 20723
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2654.obj",
+      "sha256": "d0a983ea6d3f5faab38ab0b064135d61141062a10c9c169d48f0ba8150ee967e",
+      "name": "Circumflex branch of left coronary artery",
+      "bytes": 13541
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2655.obj",
+      "sha256": "91cb998d2687625782b2046b2955f220677d8dc0c0402c67ecc692ac0424abae",
+      "name": "Coronary sinus",
+      "bytes": 37207
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2656.obj",
+      "sha256": "d10b4caf8290bd18ec2d9190475e257e9ab0f9be62d994bd7f246035e2d8c511",
+      "name": "Great cardiac vein",
+      "bytes": 49321
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2667.obj",
+      "sha256": "3830a5fdc11fa62bbb6735d485e4ba38221199de8bc69036f176dfa4abd2b0d4",
+      "name": "Marginal branch of right coronary artery",
+      "bytes": 25673
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2668.obj",
+      "sha256": "f1f8ff998b48608de66f336fdec1c57bef4408adec3841dac54073d9425b2617",
+      "name": "Marginal branch of right coronary artery",
+      "bytes": 16165
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2670.obj",
+      "sha256": "eb550f1dc33098bf00282c4da8611da3907d5e6cb562860c9365d3a1043d41d2",
+      "name": "Right conus artery",
+      "bytes": 28708
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2671.obj",
+      "sha256": "3fbfe5770f1d92995fc1cc2a53dd3a01bd74dcfbc0e194b7124ee3b1b5687ce5",
+      "name": "First anterior ventricular branch of right coronary artery",
+      "bytes": 31797
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2672.obj",
+      "sha256": "66678bf51d12072c694adfcbf0c695b7d9315c29e64391abca612c60bf3ffa63",
+      "name": "Marginal branch of right coronary artery",
+      "bytes": 47715
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2673.obj",
+      "sha256": "0df9e3bfeb90de9933e06b70dd81afd7ad5075504767f436f81b70c760602ec8",
+      "name": "First anterior ventricular branch of right coronary artery",
+      "bytes": 23592
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2674.obj",
+      "sha256": "1521449836b890d02a11df72658f3831ee9574e627a13b649d97362dff48d2ee",
+      "name": "Marginal branch of right coronary artery",
+      "bytes": 18571
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2675.obj",
+      "sha256": "1ba74873f18be89c173ed7b1cfec6c21160e58163f17b92c666cdff12913344e",
+      "name": "Marginal branch of right coronary artery",
+      "bytes": 14146
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2676.obj",
+      "sha256": "9dd23a11838a01272feb2e7e2d5f4b73bb89b3a56093c05a68b17ca44bb71ca7",
+      "name": "Right conus artery",
+      "bytes": 21998
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2677.obj",
+      "sha256": "2c7072cdd415e2fd2a84919e453dd433f7ce3198497c47a4abbdf8858a4a0c22",
+      "name": "First anterior ventricular branch of right coronary artery",
+      "bytes": 18484
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2692.obj",
+      "sha256": "5d86fef742559628d9b66e32c68e420da1581e40cf9c3911e763bce09b9c66cf",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 62601
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2693.obj",
+      "sha256": "520a5f06a88910731f6d27fe72f26f7812d2c5d39db20a16ba4a692b78b12f7a",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 50225
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2694.obj",
+      "sha256": "1f37adc7673cfc2e232af3b012953950ed3afef12a4288cc27ee2ee26d0ac81f",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 29783
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2695.obj",
+      "sha256": "23b8f7c9fa4435659b5560ed3a606c92add5402084734d4e79950e411bff7640",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 15717
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2696.obj",
+      "sha256": "92dc786ccc66e128d15dd5c97735fc1c2e94493412cf677bafc164b878a7b0a8",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 26140
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2697.obj",
+      "sha256": "c45572be38b21f6dd5275250756342d688e70985119bd7cf502951bc8d68e146",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 17120
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2698.obj",
+      "sha256": "96ece219d33f903621771b5a2e7dc892d57f47d4f901a3e8bc54faa4f5b2e25e",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 16973
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2699.obj",
+      "sha256": "ab9227c45e7194bc1de55ca9f50949c28cf1dbd48ce51ba3ca6134201761d675",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 10846
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2700.obj",
+      "sha256": "666863c2ca7986006cc8eb78c4551bfe3d6b443c8342472a2faebdd97de88568",
+      "name": "Posterior interventricular branch of right coronary artery",
+      "bytes": 19176
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2714.obj",
+      "sha256": "b98a19d033bb9488e08ccd423a7a31656989afbb994d2d2613e0df26c7bdbdb3",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 51051
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2715.obj",
+      "sha256": "21aa7b405005125739cbac2b4cd2f395c7b0b016451eddae191a3e13381d998f",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 16851
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2716.obj",
+      "sha256": "aff3b32c8c525d0fd7b06ec9318f6c83bc7ebb0a39045d3c4b412afdc6b35a8d",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 17338
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2717.obj",
+      "sha256": "fe301e7006023874a642f899749980a80e888921b0ac65b9fe3876b5ab637284",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 24622
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2718.obj",
+      "sha256": "7e8f47c9b9a7d2cbf96a1bb0021aa9abaf10bee7ce8391168effed26a248f0d5",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 13124
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2719.obj",
+      "sha256": "c22b8dd971afe3638357bd3237bbc2f560512b8b066fc88385e987af51b9bf5b",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 28337
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2720.obj",
+      "sha256": "29cc0ce50df02083029a72af466f6f03ca62ca2e680bd395cfe416d04fd927c8",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 22592
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2721.obj",
+      "sha256": "72419478ccd4a55915c6bd22e70426a125944361729e5eda3ff3811f31c3b80c",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 18591
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2722.obj",
+      "sha256": "ae36bd546d1ce686417d6837980115bad50fe38373c7b6a8b14f09b38c4a2273",
+      "name": "First posterior ventricular branch of right coronary artery",
+      "bytes": 23348
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2723.obj",
+      "sha256": "e242d6a52a7b376122cd57bc9eaca69fafb0bde0f23824976fe1fcd250e97075",
+      "name": "Trunk of right coronary artery",
+      "bytes": 281376
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2724.obj",
+      "sha256": "a0441e44df9ca09ac24fcb54aadc0f0b1dfc76e566d1de8e2e6db8c4fa671321",
+      "name": "Small cardiac vein",
+      "bytes": 33674
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2727.obj",
+      "sha256": "68847264c62d614ae0babe729e433ce3149ad6c8b6a2981745094916c36a8173",
+      "name": "Right marginal vein",
+      "bytes": 65120
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2728.obj",
+      "sha256": "2a7bb5abf45f99639bedb9192095b80e130258714dba9f908759d9356f25ebef",
+      "name": "Right marginal vein",
+      "bytes": 18910
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2729.obj",
+      "sha256": "0b96ea395b77470326dd12168bd1872eee05b5e5e8c38bb7bc9b1a59883dd095",
+      "name": "Right marginal vein",
+      "bytes": 15015
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2731.obj",
+      "sha256": "1f9dfe7adc6837748db914415c940d49d0b824386bdbd9819ecabdd464633782",
+      "name": "Small cardiac vein",
+      "bytes": 52610
+    },
+    {
+      "member": "partof_BP3D_4.0_obj_99/FJ2737.obj",
+      "sha256": "2f39c230b576b6064f877fea678741b99b9a7a34bcac3df5a287e0c2ca857779",
+      "name": "Trunk of left coronary artery",
+      "bytes": 12407
+    }
+  ],
+  "derivedGlbSHA256": "46772bbd59234e983ca81731f7e67ca95e4fb54e63c97e489a5d65d76f39292e",
+  "sceneUnits": "millimetres",
+  "vertexCount": 61337,
+  "triangles": 122426
+}

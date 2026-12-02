@@ -8,7 +8,7 @@
     "clock": "node tools/clock.mjs",
     "look": "node tools/look.mjs",
     "dev": "vite --host 127.0.0.1",
-    "build": "node tools/validate.mjs && vite build",
+    "build": "node tools/validate.mjs && vite build && node tools/route-files.mjs --emit && node tools/credits.mjs",
     "test": "vitest run",
     "caps": "node tools/capture.mjs caps",
     "still": "node tools/capture.mjs still",
@@ -18,7 +18,8 @@
     "review": "node tools/review.mjs",
     "keep": "node tools/keep.mjs",
     "status": "node tools/status.mjs",
-    "gate": "node tools/gate.mjs"
+    "gate": "node tools/gate.mjs",
+    "routes": "node tools/route-files.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",

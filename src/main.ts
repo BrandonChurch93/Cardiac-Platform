@@ -15,10 +15,10 @@ let cursor=0,prior:number|undefined,running=!capture&&!matchMedia('(prefers-redu
 const seek=(f:number)=>{core.draw(f);cursor=f;return core.info();};
 const ready=(async()=>{
   const source=sources['./scenes/proof/index.ts'];
-  const factory=!isTiming&&source?(await source() as any).makeProof:makeTimingFixture;
+  const factory=params.get('fixture')==='atlas'?(await import('./world/heart')).makeAtlasHeart:!isTiming&&source?(await source() as any).makeProof:makeTimingFixture;
   core=new SceneCore(canvas,factory,params.get('load')==='film');
   const fmt=params.get('format') as keyof typeof cfg.formats;
-  const size=()=>{if(capture&&fmt&&cfg.formats[fmt])core.setFormat(fmt);else{let b=canvas.parentElement!.getBoundingClientRect();const ratio=capture?1:Math.min(devicePixelRatio,1);core.size(b.width*ratio,b.height*ratio);}core.draw(Math.round(cursor));};
+  const size=()=>{if(capture&&fmt&&cfg.formats[fmt])core.setFormat(fmt);else{let b=canvas.parentElement!.getBoundingClientRect();const ratio=capture?1:Math.min(devicePixelRatio,1);core.size(b.width*ratio,b.height*ratio);}if(!(capture&&params.get('defer')==='1'))core.draw(Math.round(cursor));};
   if(params.get('tier'))core.setTier(params.get('tier')!);
   size();if(!capture)new ResizeObserver(size).observe(canvas.parentElement!);
   play.textContent=running?'Pause':'Play';play.ariaLabel=running?'Pause study':'Play study';
@@ -28,7 +28,7 @@ const ready=(async()=>{
   }
   return true;
 })().catch(err=>{fallback.hidden=false;fallback.textContent='The 3D study could not start. This prototype requires WebGL2. The reference review remains available separately.';document.documentElement.dataset.error=String(err);throw err;});
-(window as any)[cfg.capture.global]={ready,info:()=>core.info(),caps:()=>core.caps(),settle:()=>ready,render:seek,seek,setFormat:(name:keyof typeof cfg.formats)=>core.setFormat(name),setTier:(name:string)=>core.setTier(name),setDiagnostic:(name:string)=>{if(name!=='none'&&name!=='standins')throw Error('Unknown diagnostic');core.diagnostic=name;return {calibration:true,standins:['calibration-fixture']};},state:(frame:number)=>({frame,seconds:frame/cfg.film.fps,scene:'calibration'}),film:()=>({status:'planning grid only, not a film',fps:cfg.film.fps,frames:cfg.film.fps*cfg.film.length.planningSeconds,shots:cfg.film.shots}),filmState:(frame:number)=>({frame,seconds:frame/cfg.film.fps,status:'not blocked out'}),pixels:()=>canvas.toDataURL('image/png').split(',')[1]};
+(window as any)[cfg.capture.global]={ready,info:()=>core.info(),caps:()=>core.caps(),settle:()=>ready,render:seek,seek,setView:(v:Parameters<SceneCore['setView']>[0])=>core.setView(v),setFormat:(name:keyof typeof cfg.formats)=>core.setFormat(name),setTier:(name:string)=>core.setTier(name),setDiagnostic:(name:string)=>{if(name!=='none')throw Error('This capture scene has no diagnostic painter for '+name);core.diagnostic=name;return core.info().standins;},state:(frame:number)=>({frame,seconds:frame/cfg.film.fps,scene:params.get('fixture')??'proof'}),film:()=>({status:'planning grid only, not a film',fps:cfg.film.fps,frames:cfg.film.fps*cfg.film.length.planningSeconds,shots:cfg.film.shots}),filmState:(frame:number)=>({frame,seconds:frame/cfg.film.fps,status:'not blocked out'}),pixels:()=>canvas.toDataURL('image/png').split(',')[1]};
 play.onclick=()=>{running=!running;prior=undefined;play.textContent=running?'Pause':'Play';play.ariaLabel=running?'Pause study':'Play study';};
 turn.oninput=()=>{core.azimuth=Number(turn.value)*Math.PI/180;core.draw(Math.floor(cursor));};
 reset.onclick=()=>{turn.value='0';core.azimuth=0;seek(0);};

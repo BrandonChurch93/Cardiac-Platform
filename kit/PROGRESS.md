@@ -100,7 +100,7 @@ none
 
 ## Probe results
 
-none
+The private pre-integration device-test receipt is format-only. No result from Brandon’s hardware and no public test address. High and ultra at this revision share a resolution ceiling and shader workload; do not describe them as different material levels.
 
 ## Declined issues
 
@@ -134,6 +134,8 @@ none
 
 - Phase 0 closed: `proof_scene_engineer`, `asset_evidence_researcher`, `independent_capture_witness`, `demo_copy_reviewer`. The first three provided the benchmark scene, licence record and independent capture. The last checked fictional display-name collisions, not identities or clinical data. Six patient display names were changed; case IDs and measured values stayed stable. The hospital is now a showcase facility code, drug names are omitted and both comparison markers are explicitly demo-only.
 - 07:44 MT, Phase 1: `atlas_heart_engineer` owns `src/world/heart/`, branch `agent/world`; `screen_flow_engineer` owns `src/{app,ui,site,copy}/`, branch `agent/app`; `grid_cut_editor` owns `cut/` and `src/film/`, branch `agent/film`. Separate sandboxes; first source heartbeat at 15 min and at least every 15 thereafter; current assignments return what exists by 45 min. Each helper reports to this lead; nobody is publishing.
+- 07:54–07:58 MT: `hardware_probe_engineer` on `agent/probe` (`src/probe/`), `glass_type_engineer` on `agent/readability` (`src/scenes/readability/`), and the independent capture witness on `agent/route-audit` (`src/scenes/route-audit/`) take the four-tier hardware probe, two-painter readability fixture, and actual integrated-screen capture respectively. Same 15/45-minute bounds; each runs only on its separate machine. The film editor delivered the private 90 s default-grid animatic; independently checked 2,700 frames at 30 fps, 960×540, no audio. The live heart is a different output.
+- 07:59 MT: `macro_detail_examiner`, branch `agent/detail-study`, owns the isolated full-size camera-field measurement in `src/scenes/detail-study/`. One 16-sample 4K diagnostic still at a time, never a final film. Same 15/45-minute bounds.
 
 ## Rounds
 
@@ -146,6 +148,8 @@ none
 ## QA results
 
 Phase 0: build, Vitest (3 assertions grouped as 3 tests), determinism on optical target and on real calibration fixture, hostcheck, both reference hashes, two-machine PSNR and browser review controls passed at their stated scopes. Two Cloud machines rendered identical frame 19 (zero differing RGB values). See `kit/evidence/PHASE-0.md`. The review showed no horizontal overflow at 390 px and no browser page errors; it was not published.
+
+Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe now load the same registered atlas fixture. Rerunning the engineer's frame 19 on the lead machine gave zero RGB-channel differences at 960×540. Production build, physical page-file validation, hostcheck and 11 automated tests passed on the first integration. This is not a screenshot/interaction pass, not an opinion on realism, and not a Phase 1 gate. The silent rough cut has 2,700 frames at 30 fps and no audio stream. Actual screenshots, clips and the protected input PNGs are kept out of new Git evidence.
 
 ## Failed QA items
 

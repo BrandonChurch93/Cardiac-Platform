@@ -1,0 +1,74 @@
+import React,{useState} from 'react';
+import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
+import {record,signed} from '../copy/record';
+import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
+import {Layers,Findings,WaveTransport} from './Wave';
+import css from '../ui/room.module.css';
+
+type Props={screen:Screen,patient?:Case,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
+export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
+  const {title,rows,note}=record(screen.code,patient);
+  const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
+  const options=['Empty','Loading','Interrupted'];
+  return <section className={css.pane} aria-label={title}>
+    <div className={css.instrument}><span className={css.light}/><span>Record / {screen.code}</span></div>
+    <h2>{title}</h2>
+    {screen.code==='SY-1'&&note&&<p>{note}</p>}
+    {screen.code==='SY-4'?<><div className={css.chips}>{options.map((n,j)=><button key={n} aria-pressed={tab===j} onClick={()=>setTab(j)}>{n}</button>)}</div><p role="status">{['No run has been started.','The twin is being prepared.','The run stopped before it finished.'][tab]}</p>{tab===2&&<button onClick={()=>setTab(1)}>{word('run-again')}</button>}</>:<dl>{rows.map((r,j)=><div key={j}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>}
+    {screen.code!=='SY-1'&&note&&<p>{note}</p>}
+    {screen.code==='PL-2'&&patient?.data==='wren'&&<><button className={css.textLink} aria-expanded={detail} onClick={()=>setDetail(!detail)}>{detail?'Hide line detail':'Inspect the lines'} <span>{detail?'−':'+'}</span></button>{detail&&<dl>{config.cases.wren.plans.v2.lineList.map(l=><div key={l.name}><dt>{l.name}</dt><dd>{l.length.value} {l.length.unit} · {l.place}</dd></div>)}</dl>}</>}
+  </section>;
+}
+function Cases({find,play}:{find:boolean,play:()=>void}) {
+  const [query,setQuery]=useState(''),[group,setGroup]=useState(find?'all':'upcoming'),[kind,setKind]=useState('all'),[status,setStatus]=useState('all');
+  const list=patients.filter(p=>(group==='all'||group===p.group)&&(kind==='all'||kind===p.kind)&&(status==='all'||status===p.status)&&[p.patient,p.id,p.procedure,p.status].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
+  return <section className={css.caseBoard}>
+    <div className={css.boardHead}><div><div className={css.eyebrow}>Case directory / {config.cases.today}</div><h2>{find?'Find a case':group==='upcoming'?'Upcoming':'Finished'} <sup>{String(list.length).padStart(2,'0')}</sup></h2></div>
+    {!find&&<button className={css.primary} onClick={play}><span aria-hidden="true">▷</span> {word('play-the-case')}</button>}</div>
+    {find?<div className={css.filters}><label>Search cases<input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, case or procedure"/></label>{[[group,setGroup,'Schedule',patients.map(p=>p.group)],[kind,setKind,'View',patients.map(p=>p.kind)],[status,setStatus,'Status',patients.map(p=>p.status)]].map(([value,setter,label,values])=><label key={String(label)}>{String(label)}<select value={String(value)} onChange={e=>(setter as (v:string)=>void)(e.target.value)}><option value="all">All</option>{[...new Set(values as string[])].map(v=><option key={v}>{v}</option>)}</select></label>)}</div>:<div className={css.tabrow}>{[...new Set(patients.map(p=>p.group))].map(g=><button key={g} aria-pressed={group===g} onClick={()=>setGroup(g)}>{g==='upcoming'?'Upcoming':'Finished'}</button>)}<a href={screenPath('IN-3')}>Search cases <Arrow/></a></div>}
+    <div className={find?css.caseList:css.caseCards}>{list.map((p,j)=><a href={screenPath(p.opensOn,p)} key={p.slug} className={css.caseCard}><div className={css.cardMeta}><span>{p.day} · {p.time}</span><span>{String(j+1).padStart(2,'0')}</span></div><div className={css.cardMiddle}><i aria-hidden="true"/><strong>{p.patient}</strong></div><span className={css.cardProcedure}>{p.procedure}</span><div className={css.cardFoot}><span>{p.status}</span><Arrow/></div></a>)}</div>
+    {!list.length&&<p role="status">No cases match these filters. <button onClick={()=>{setGroup('all');setKind('all');setStatus('all');setQuery('')}}>Clear filters</button></p>}
+  </section>;
+}
+export function Workspace({screen:s,patient:p,slot,open,play,previousStage}:Props) {
+  const available=p?screens.filter(x=>p.screens.includes(x.code)):screens.filter(x=>!x.case);
+  const stage=(g:string)=>config.groups.find(x=>x.code===g)?.lights;
+  const lit=s.group==='SY'?previousStage||((p&&stage(byCode(p.opensOn).group))||''):stage(s.group);
+  const groupLinks=p?available.filter(x=>x.group===s.group):available;
+  const ix=available.indexOf(s),prev=available[ix-1],next=available[ix+1];
+  const target=(x:Screen)=>screenPath(x.code,x.case?p:undefined);
+  const isList=s.code==='IN-2'||s.code==='IN-3';
+  const wave=s.code==='FI-4'&&p?.data==='wren';
+  const [details,setDetails]=useState(false);
+  const navStage=[['Cases','IN'],['Twin','TW'],['Findings','FI'],['Plan','PL'],['Handoff','HO']];
+  const chosen=p??demo;
+  const head=s.name.includes(':')?s.name.split(': ')[1]:s.name;
+  const groupTitles:Record<string,string>={IN:'Workspace',TW:'Twin',FI:'Findings',PL:'Plan',HO:'Handoff',PO:'Outcome',SY:'System'};
+  return <>
+    <header className={css.topline}><Mark/><nav aria-label="Case stages">{navStage.map(([label,group])=>{
+      const link=group==='IN'?byCode('IN-2'):screens.find(x=>chosen.screens.includes(x.code)&&(x.group===group||(group==='HO'&&x.group==='PO')));
+      return link&&<a key={group} href={screenPath(link.code,link.case?chosen:undefined)} aria-current={label===lit?'step':undefined}>{label}</a>})}</nav>
+      <button className={css.indexButton} onClick={()=>open('index')} aria-haspopup="dialog"><span className={css.gridIcon} aria-hidden="true"/>Screen index</button>
+    </header>
+    <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span><DemoChip open={()=>open('demo')}/></div>
+    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined}>
+      <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'} <b>/</b> {s.code}</div>
+      <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></div>
+      {p&&<div className={css.identity}><span>{p.patient}</span><small>{p.procedure} · {p.status}</small></div>}</div>
+      {p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>}
+      {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play}/></>:
+      <div className={css.wings}>
+        {wave?<div className={css.layerWing}><Layers/></div>:<aside className={css.leftWing}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{s.view??groupTitles[s.group]}</div>
+          <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{x.name.split(': ').at(-1)}</span></a>)}</div>
+        </aside>}
+        <Stage useSlot={slot} code={s.code} state={s.heartState}/>
+        <div className={css.rightWing}>{wave?<Findings patient={p!}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}</div>
+      </div>}
+      {wave&&<WaveTransport/>}
+      {!isList&&<div className={css.mobileViews}><button aria-expanded={details} onClick={()=>setDetails(!details)}>{details?'Hide':'Browse'} workspace views <span>{details?'−':'+'}</span></button>{details&&<nav aria-label="Other views">{groupLinks.map(x=><a key={x.code} href={target(x)}>{x.name}</a>)}</nav>}</div>}
+      {!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
+        <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>}
+    </main>
+    <footer className={css.bottomline}><span><i/> Screen-flow study <b>/</b> Phase 01</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
+  </>;
+}
