@@ -19,6 +19,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 Status 012, Dec 2, 12:04:59 PM MT: Plan study 03 shows the real extra line on main; Plan study 04 shows an explicitly selected endpoint moving without creating a line on separate `61943f6`; Plan study 05 shows the working point controls in a different copy-of-v2 sitting. Camera study 01 is a source-derived crop diagram, **not** a tissue frame. Latest finished movement clip unchanged; [seven-phase status](evidence/Status%20012%20-%20One%20point%20and%20three%20crops.md). Lead matched both candidate and main fingerprints, the registered native ink, and the 11 original images in the independent point witness archive. Broader changed-bundle checks continue; no chart merge or new render.
 
+Delivery confirmed: all four native comparisons/studies, the unchanged movement clip and the seven-phase report were accepted as six chat attachments. The substantive in-app update was accepted; no email or separate push. Each attached PNG decoded to the same RGB pixels as its prepared image, and all 50 H.264 frames decoded to the same 1280 × 720 video hash `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`. Both approved masters passed SHA-256 after delivery. The subsequent manager review is a new pre-merge hold, not a second media delivery.
+
 Status 011, December 2, 11:42:31 AM MT: Handoff study 05 shows original touch, repaired first touch and keyboard focus at identical native crop coordinates. Intake study 04 shows two whole 375 × 667 screenshots at the original inspection scroll. Source bytes were checked before composition and every pasted native pixel was checked again after decoding. The latest finished two-beat clip is unchanged (decoded SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`). See the [seven-phase status](evidence/Status%20011%20-%20The%20two%20phone%20repairs.md).
 
 Delivery confirmed at 11:44 MT: both comparison plates, the unchanged movement clip and Status 011 were accepted as four chat attachments; the substantive in-app update was accepted. No push or email requested. Both approved masters passed SHA-256 after delivery, both attached images retained every decoded RGB pixel, and the delivered H.264 decoded to all 50 original 1280 × 720 frames. Integration on `main`: `d30a2eb91765b2aa9a834b093d78f9f8041d9dc9`. No public preview or new render.
@@ -51,7 +53,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 12:04:59 MT, Status 012; previous 011 at 11:42:31. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 12:11:44 PM MT, lead poll; Status 012 at 12:04:59 PM MT, previous 011 at 11:42:31 AM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the point-editor hold is local to that integration, not a build stop.
 
 ## Phases
 
@@ -143,6 +145,16 @@ none
 
 ## Notes from Brandon
 
+[Manager, Dec 2, 12:09 PM MT](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), speaking for the project:
+
+> The point-editor pictures still cut text. On plan studies 03 and 04, the line under the header is cut, and Test this sketch is cut at the bottom. Plan study 05 cuts the same header line. Fit those before the editor joins the app. The two phone repairs look fixed. The heart experiment stays out. No public page.
+
+At 12:10 PM MT he added:
+
+> One more on the same pictures. On plan study 04, the End v field sits higher than the other three. Fit that with the cut lines before the editor joins the app.
+
+Applied: `61943f6` cannot join the app. The lead inspected all three delivered originals; [UI-009/010/011](FAULTS.md#point-editor-phone-fit--december-2-1209-and-1210-pm-mt) record the actual clipping and misalignment. Both the screen owner and independent visitor have the exact three delivered PNGs. Keep the two previous phone fixes, keep the heart experiment out, and publish nothing. No new direct words from Brandon and no film approval.
+
 No new direct words from Brandon in this interval. [Manager, December 2, 09:39 MT](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), speaking for the project:
 
 > The 9:20 AM case study is with Brandon. Do not wait. Keep the sawtooth outlet and the clay patch out of the product.
@@ -214,6 +226,9 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 12:12 PM MT: the old `61943f6` candidate has completed its separate regressions, **not** visual clearance. The lead matched 6 chart, 24 header, 61 intake, 184 general route and 2 focused route originals to their raw receipts; the two guide stills and the guide receipt also matched. The [route witness](https://github.com/BrandonChurch93/Cardiac-Platform/blob/b896ee8a0c3310a68c25f4107489edf211e523a4/src/scenes/route-audit/point-route-61943f6.md) records the 90.0938-second active guided case and return. The lead rehydrated all 76 [guarded handoff witness](https://github.com/BrandonChurch93/Cardiac-Platform/blob/db66f15f2081ca0605f982b50d6db1bf3d32244c/src/scenes/manual-case-audit/signed-619/README.md) files by SHA and byte length, ran its four verifiers, and byte-compared each actual 2,335-byte valid file against its earlier original. Sketch / wrong ID / wrong surname / correct identity: 0/0/0/1 downloads at each sitting. None of those tests inspects the three defects in the delivered phone poses, and none of their positive receipts transfers to a successor build.
+- 12:09–12:10 PM MT: the screen owner is fixing all three findings on a fresh successor branch from `61943f6`. The independent point visitor is reproducing the exact delivered poses and will test the successor at 375 × 667 and 390 × 844. First checkpoint in 15 minutes; return limit 45 minutes. Keep the actual negative pictures; no crop-only repair, no point-editor merge, no simultaneous render or public page. The wider route witness is finished on the old pin; do not repeat until there is new product code.
 
 - 12:02 MT: film owner completed `7104a03` then corrected the failed native shutter join in `dc8738f`. Flat chart product candidate `61943f6` is separate from main. The lead rebuilt its 70-file fingerprint `65e4e2c1…`, reran 37 scoped UI/film tests and 13 engine tests. Independent point visitor `agent/wren-point-witness` measured both the untreated extra line (`194ee70`) and a native touch move on the candidate: 13→15 mm at two lines; corresponding fictional worker result two→three loops at 26 sites. The screen owner returned a distinct 51 mm copied-v2 case and keeps test-only work separate. The point visitor now checks the four signed real-download regressions; separate `agent/point-route-witness` rechecks actual chart/header/intake pixels before the full 184+2/guide pass on that pin. Each has a 15-minute checkpoint and a 45-minute return limit. No second renderer on a machine, no new heart or public address.
 
