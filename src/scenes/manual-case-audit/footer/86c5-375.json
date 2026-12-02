@@ -1,0 +1,1454 @@
+{
+  "appTree": "9f8fe2dd262f9e7335aefcf89f820557d4f07e23",
+  "checkout": "86c5a82bf440f4b1d8f11fc3a1e5e7892e8f6490",
+  "bundle": "bf9d0f588e63e5f2bccb99fa143a2dbe408090e0dfa86a8272e9331bda3d1996",
+  "viewport": [
+    375,
+    667
+  ],
+  "insets": [
+    20,
+    0,
+    34,
+    0
+  ],
+  "routes": [
+    "/app/",
+    "/app/case/c-0417/findings/",
+    "/app/case/c-0417/twin/scan/",
+    "/app/case/c-0417/twin/brief/",
+    "/app/case/c-0417/twin/build/",
+    "/app/case/c-0417/twin/review/",
+    "/app/case/c-0417/findings/",
+    "/app/case/c-0417/plan/start/",
+    "/app/case/c-0417/plan/draw/",
+    "/app/case/c-0417/plan/run/",
+    "/app/case/c-0417/plan/result/",
+    "/app/case/c-0417/plan/safety/",
+    "/app/case/c-0417/handoff/review/",
+    "/app/case/c-0417/handoff/plan/",
+    "/app/case/c-0417/handoff/export/",
+    "/app/case/c-0417/handoff/review/",
+    "/app/case/c-0417/handoff/plan/",
+    "/app/case/c-0417/handoff/export/",
+    "/app/notifications/",
+    "/app/case/c-0417/handoff/export/"
+  ],
+  "requests": [
+    [
+      "document",
+      "/app/"
+    ],
+    [
+      "script",
+      "/assets/index-DdgQBob1.js"
+    ],
+    [
+      "script",
+      "/assets/entry-DuQTfh7I.js"
+    ],
+    [
+      "script",
+      "/assets/rolldown-runtime-XKyaHtl9.js"
+    ],
+    [
+      "script",
+      "/assets/routes-Dz9c-CiJ.js"
+    ],
+    [
+      "stylesheet",
+      "/assets/entry-B3n3NN4I.css"
+    ],
+    [
+      "script",
+      "/assets/visitor-D3bYA4LK.js"
+    ],
+    [
+      "script",
+      "/assets/SceneCore-DCYuMif0.js"
+    ],
+    [
+      "script",
+      "/assets/heart-PGdUkMEJ.js"
+    ],
+    [
+      "script",
+      "/assets/unpack-CsX6mShX.js"
+    ],
+    [
+      "script",
+      "/assets/loadSlice-CaVgMmRC.js"
+    ],
+    [
+      "script",
+      "/assets/worker-naPIlAiX.js"
+    ],
+    [
+      "script",
+      "/assets/worker-naPIlAiX.js"
+    ]
+  ],
+  "violations": [],
+  "downloads": [
+    {
+      "name": "priorbeat-c-0417-v2-demo-handoff.json",
+      "bytes": 2335,
+      "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442"
+    }
+  ],
+  "poses": {
+    "before-valid-download": {
+      "route": "/app/case/c-0417/handoff/export/",
+      "scrollY": 697,
+      "max": 698,
+      "visualHeight": 667,
+      "safe": {
+        "Top": 20,
+        "Right": 0,
+        "Bottom": 34,
+        "Left": 0
+      },
+      "bb": {
+        "x": 0,
+        "y": 20,
+        "right": 375,
+        "bottom": 633
+      },
+      "row": {
+        "text": "Working copy Twin v3 · Plan v2",
+        "box": {
+          "x": 16,
+          "y": 553.484375,
+          "w": 343,
+          "h": 44,
+          "right": 359,
+          "bottom": 597.484375
+        },
+        "boxSafe": true,
+        "lines": [
+          {
+            "text": "Working copy",
+            "x": 30.828125,
+            "y": 564.484375,
+            "w": 90.171875,
+            "h": 19,
+            "right": 121,
+            "bottom": 583.484375,
+            "inSafe": true,
+            "onscreenInk": 402,
+            "safeInk": 402
+          },
+          {
+            "text": "Twin v3",
+            "x": 131,
+            "y": 565.484375,
+            "w": 44.328125,
+            "h": 18,
+            "right": 175.328125,
+            "bottom": 583.484375,
+            "inSafe": true,
+            "onscreenInk": 118,
+            "safeInk": 118
+          },
+          {
+            "text": "·",
+            "x": 175.328125,
+            "y": 565.484375,
+            "w": 9.53125,
+            "h": 18,
+            "right": 184.859375,
+            "bottom": 583.484375,
+            "inSafe": true,
+            "onscreenInk": 2,
+            "safeInk": 2
+          },
+          {
+            "text": "Plan v2",
+            "x": 184.859375,
+            "y": 565.484375,
+            "w": 42.296875,
+            "h": 18,
+            "right": 227.15625,
+            "bottom": 583.484375,
+            "inSafe": true,
+            "onscreenInk": 113,
+            "safeInk": 113
+          }
+        ],
+        "hits": [
+          {
+            "x": 50.300000000000004,
+            "y": 575.484375,
+            "safe": true,
+            "hit": true
+          },
+          {
+            "x": 187.5,
+            "y": 575.484375,
+            "safe": true,
+            "hit": true
+          },
+          {
+            "x": 324.7,
+            "y": 575.484375,
+            "safe": true,
+            "hit": true
+          }
+        ]
+      },
+      "open": false,
+      "controls": {
+        "submit": {
+          "text": "Download demo handoff",
+          "box": {
+            "x": 33,
+            "y": 311.890625,
+            "w": 233.796875,
+            "h": 44,
+            "right": 266.796875,
+            "bottom": 355.890625
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Download demo handoff",
+              "x": 54,
+              "y": 322.296875,
+              "w": 191.796875,
+              "h": 22,
+              "right": 245.796875,
+              "bottom": 344.296875,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 56.3796875,
+              "y": 333.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 149.8984375,
+              "y": 333.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 243.4171875,
+              "y": 333.890625,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "notifications": null,
+        "delivery": {
+          "text": "Inspect recorded delivery",
+          "box": {
+            "x": 33,
+            "y": 363.890625,
+            "w": 309,
+            "h": 45.59375,
+            "right": 342,
+            "bottom": 409.484375
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Inspect recorded delivery",
+              "x": 49.9375,
+              "y": 374.890625,
+              "w": 184.328125,
+              "h": 22,
+              "right": 234.265625,
+              "bottom": 396.890625,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 63.900000000000006,
+              "y": 386.6875,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 187.5,
+              "y": 386.6875,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 311.1,
+              "y": 386.6875,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "checklist": {
+          "text": "Room checklist",
+          "box": {
+            "x": 213.84375,
+            "y": 492.484375,
+            "w": 145.15625,
+            "h": 44,
+            "right": 359,
+            "bottom": 536.484375
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Room checklist",
+              "x": 225.84375,
+              "y": 505.0625,
+              "w": 95.15625,
+              "h": 18,
+              "right": 321,
+              "bottom": 523.0625,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 228.359375,
+              "y": 514.484375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 286.421875,
+              "y": 514.484375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 344.484375,
+              "y": 514.484375,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "drawer": {
+          "text": "Browse workspace views +",
+          "box": {
+            "x": 16,
+            "y": 434.484375,
+            "w": 343,
+            "h": 44,
+            "right": 359,
+            "bottom": 478.484375
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Browse",
+              "x": 22,
+              "y": 444.390625,
+              "w": 53.875,
+              "h": 22,
+              "right": 75.875,
+              "bottom": 466.390625,
+              "inSafe": true
+            },
+            {
+              "text": "workspace views",
+              "x": 75.875,
+              "y": 444.390625,
+              "w": 126.28125,
+              "h": 22,
+              "right": 202.15625,
+              "bottom": 466.390625,
+              "inSafe": true
+            },
+            {
+              "text": "+",
+              "x": 344.078125,
+              "y": 444.390625,
+              "w": 8.921875,
+              "h": 22,
+              "right": 353,
+              "bottom": 466.390625,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 50.300000000000004,
+              "y": 456.484375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 187.5,
+              "y": 456.484375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 324.7,
+              "y": 456.484375,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        }
+      },
+      "screenshotSha256": "c5cd6a2c9c80c6424326cba310cee1f6e80f6d6da4184464e586f2efde7c1c3f"
+    },
+    "normal-success": {
+      "route": "/app/case/c-0417/handoff/export/",
+      "scrollY": 697,
+      "max": 961,
+      "visualHeight": 667,
+      "safe": {
+        "Top": 20,
+        "Right": 0,
+        "Bottom": 34,
+        "Left": 0
+      },
+      "bb": {
+        "x": 0,
+        "y": 20,
+        "right": 375,
+        "bottom": 633
+      },
+      "row": {
+        "text": "Working copy Twin v3 · Plan v2",
+        "box": {
+          "x": 16,
+          "y": 816.34375,
+          "w": 343,
+          "h": 44,
+          "right": 359,
+          "bottom": 860.34375
+        },
+        "boxSafe": false,
+        "lines": [
+          {
+            "text": "Working copy",
+            "x": 30.828125,
+            "y": 827.34375,
+            "w": 90.171875,
+            "h": 19,
+            "right": 121,
+            "bottom": 846.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          },
+          {
+            "text": "Twin v3",
+            "x": 131,
+            "y": 828.34375,
+            "w": 44.328125,
+            "h": 18,
+            "right": 175.328125,
+            "bottom": 846.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          },
+          {
+            "text": "·",
+            "x": 175.328125,
+            "y": 828.34375,
+            "w": 9.53125,
+            "h": 18,
+            "right": 184.859375,
+            "bottom": 846.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          },
+          {
+            "text": "Plan v2",
+            "x": 184.859375,
+            "y": 828.34375,
+            "w": 42.296875,
+            "h": 18,
+            "right": 227.15625,
+            "bottom": 846.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          }
+        ],
+        "hits": [
+          {
+            "x": 50.300000000000004,
+            "y": 838.34375,
+            "safe": false,
+            "hit": false
+          },
+          {
+            "x": 187.5,
+            "y": 838.34375,
+            "safe": false,
+            "hit": false
+          },
+          {
+            "x": 324.7,
+            "y": 838.34375,
+            "safe": false,
+            "hit": false
+          }
+        ]
+      },
+      "open": false,
+      "controls": {
+        "submit": {
+          "text": "Download demo handoff",
+          "box": {
+            "x": 33,
+            "y": 311.890625,
+            "w": 233.796875,
+            "h": 44,
+            "right": 266.796875,
+            "bottom": 355.890625
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Download demo handoff",
+              "x": 54,
+              "y": 322.296875,
+              "w": 191.796875,
+              "h": 22,
+              "right": 245.796875,
+              "bottom": 344.296875,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 56.3796875,
+              "y": 333.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 149.8984375,
+              "y": 333.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 243.4171875,
+              "y": 333.890625,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "notifications": {
+          "text": "Open notifications →",
+          "box": {
+            "x": 33,
+            "y": 574.75,
+            "w": 153.671875,
+            "h": 44,
+            "right": 186.671875,
+            "bottom": 618.75
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Open notifications →",
+              "x": 33,
+              "y": 585.15625,
+              "w": 153.671875,
+              "h": 22,
+              "right": 186.671875,
+              "bottom": 607.15625,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 48.3671875,
+              "y": 596.75,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 109.8359375,
+              "y": 596.75,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 171.3046875,
+              "y": 596.75,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "delivery": {
+          "text": "Inspect recorded delivery",
+          "box": {
+            "x": 33,
+            "y": 626.75,
+            "w": 309,
+            "h": 45.59375,
+            "right": 342,
+            "bottom": 672.34375
+          },
+          "boxSafe": false,
+          "lines": [
+            {
+              "text": "Inspect recorded delivery",
+              "x": 49.9375,
+              "y": 637.75,
+              "w": 184.328125,
+              "h": 22,
+              "right": 234.265625,
+              "bottom": 659.75,
+              "inSafe": false
+            }
+          ],
+          "hits": [
+            {
+              "x": 63.900000000000006,
+              "y": 649.546875,
+              "safe": false,
+              "hit": true
+            },
+            {
+              "x": 187.5,
+              "y": 649.546875,
+              "safe": false,
+              "hit": true
+            },
+            {
+              "x": 311.1,
+              "y": 649.546875,
+              "safe": false,
+              "hit": true
+            }
+          ]
+        },
+        "checklist": {
+          "text": "Room checklist",
+          "box": {
+            "x": 213.84375,
+            "y": 755.34375,
+            "w": 145.15625,
+            "h": 44,
+            "right": 359,
+            "bottom": 799.34375
+          },
+          "boxSafe": false,
+          "lines": [
+            {
+              "text": "Room checklist",
+              "x": 225.84375,
+              "y": 767.921875,
+              "w": 95.15625,
+              "h": 18,
+              "right": 321,
+              "bottom": 785.921875,
+              "inSafe": false
+            }
+          ],
+          "hits": [
+            {
+              "x": 228.359375,
+              "y": 777.34375,
+              "safe": false,
+              "hit": false
+            },
+            {
+              "x": 286.421875,
+              "y": 777.34375,
+              "safe": false,
+              "hit": false
+            },
+            {
+              "x": 344.484375,
+              "y": 777.34375,
+              "safe": false,
+              "hit": false
+            }
+          ]
+        },
+        "drawer": {
+          "text": "Browse workspace views +",
+          "box": {
+            "x": 16,
+            "y": 697.34375,
+            "w": 343,
+            "h": 44,
+            "right": 359,
+            "bottom": 741.34375
+          },
+          "boxSafe": false,
+          "lines": [
+            {
+              "text": "Browse",
+              "x": 22,
+              "y": 707.25,
+              "w": 53.875,
+              "h": 22,
+              "right": 75.875,
+              "bottom": 729.25,
+              "inSafe": false
+            },
+            {
+              "text": "workspace views",
+              "x": 75.875,
+              "y": 707.25,
+              "w": 126.28125,
+              "h": 22,
+              "right": 202.15625,
+              "bottom": 729.25,
+              "inSafe": false
+            },
+            {
+              "text": "+",
+              "x": 344.078125,
+              "y": 707.25,
+              "w": 8.921875,
+              "h": 22,
+              "right": 353,
+              "bottom": 729.25,
+              "inSafe": false
+            }
+          ],
+          "hits": [
+            {
+              "x": 50.300000000000004,
+              "y": 719.34375,
+              "safe": false,
+              "hit": false
+            },
+            {
+              "x": 187.5,
+              "y": 719.34375,
+              "safe": false,
+              "hit": false
+            },
+            {
+              "x": 324.7,
+              "y": 719.34375,
+              "safe": false,
+              "hit": false
+            }
+          ]
+        }
+      },
+      "screenshotSha256": "8273fafe4563079dd7e9207fdeaacb2dc1898b9b4b39e55e04dc34409363d8a6"
+    },
+    "status008-center": {
+      "route": "/app/case/c-0417/handoff/export/",
+      "scrollY": 782,
+      "max": 961,
+      "visualHeight": 667,
+      "safe": {
+        "Top": 20,
+        "Right": 0,
+        "Bottom": 34,
+        "Left": 0
+      },
+      "bb": {
+        "x": 0,
+        "y": 20,
+        "right": 375,
+        "bottom": 633
+      },
+      "row": {
+        "text": "Working copy Twin v3 · Plan v2",
+        "box": {
+          "x": 16,
+          "y": 731.34375,
+          "w": 343,
+          "h": 44,
+          "right": 359,
+          "bottom": 775.34375
+        },
+        "boxSafe": false,
+        "lines": [
+          {
+            "text": "Working copy",
+            "x": 30.828125,
+            "y": 742.34375,
+            "w": 90.171875,
+            "h": 19,
+            "right": 121,
+            "bottom": 761.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          },
+          {
+            "text": "Twin v3",
+            "x": 131,
+            "y": 743.34375,
+            "w": 44.328125,
+            "h": 18,
+            "right": 175.328125,
+            "bottom": 761.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          },
+          {
+            "text": "·",
+            "x": 175.328125,
+            "y": 743.34375,
+            "w": 9.53125,
+            "h": 18,
+            "right": 184.859375,
+            "bottom": 761.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          },
+          {
+            "text": "Plan v2",
+            "x": 184.859375,
+            "y": 743.34375,
+            "w": 42.296875,
+            "h": 18,
+            "right": 227.15625,
+            "bottom": 761.34375,
+            "inSafe": false,
+            "onscreenInk": 0,
+            "safeInk": 0
+          }
+        ],
+        "hits": [
+          {
+            "x": 50.300000000000004,
+            "y": 753.34375,
+            "safe": false,
+            "hit": false
+          },
+          {
+            "x": 187.5,
+            "y": 753.34375,
+            "safe": false,
+            "hit": false
+          },
+          {
+            "x": 324.7,
+            "y": 753.34375,
+            "safe": false,
+            "hit": false
+          }
+        ]
+      },
+      "open": false,
+      "controls": {
+        "submit": {
+          "text": "Download demo handoff",
+          "box": {
+            "x": 33,
+            "y": 226.890625,
+            "w": 233.796875,
+            "h": 44,
+            "right": 266.796875,
+            "bottom": 270.890625
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Download demo handoff",
+              "x": 54,
+              "y": 237.296875,
+              "w": 191.796875,
+              "h": 22,
+              "right": 245.796875,
+              "bottom": 259.296875,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 56.3796875,
+              "y": 248.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 149.8984375,
+              "y": 248.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 243.4171875,
+              "y": 248.890625,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "notifications": {
+          "text": "Open notifications →",
+          "box": {
+            "x": 33,
+            "y": 489.75,
+            "w": 153.671875,
+            "h": 44,
+            "right": 186.671875,
+            "bottom": 533.75
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Open notifications →",
+              "x": 33,
+              "y": 500.15625,
+              "w": 153.671875,
+              "h": 22,
+              "right": 186.671875,
+              "bottom": 522.15625,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 48.3671875,
+              "y": 511.75,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 109.8359375,
+              "y": 511.75,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 171.3046875,
+              "y": 511.75,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "delivery": {
+          "text": "Inspect recorded delivery",
+          "box": {
+            "x": 33,
+            "y": 541.75,
+            "w": 309,
+            "h": 45.59375,
+            "right": 342,
+            "bottom": 587.34375
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Inspect recorded delivery",
+              "x": 49.9375,
+              "y": 552.75,
+              "w": 184.328125,
+              "h": 22,
+              "right": 234.265625,
+              "bottom": 574.75,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 63.900000000000006,
+              "y": 564.546875,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 187.5,
+              "y": 564.546875,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 311.1,
+              "y": 564.546875,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "checklist": {
+          "text": "Room checklist",
+          "box": {
+            "x": 213.84375,
+            "y": 670.34375,
+            "w": 145.15625,
+            "h": 44,
+            "right": 359,
+            "bottom": 714.34375
+          },
+          "boxSafe": false,
+          "lines": [
+            {
+              "text": "Room checklist",
+              "x": 225.84375,
+              "y": 682.921875,
+              "w": 95.15625,
+              "h": 18,
+              "right": 321,
+              "bottom": 700.921875,
+              "inSafe": false
+            }
+          ],
+          "hits": [
+            {
+              "x": 228.359375,
+              "y": 692.34375,
+              "safe": false,
+              "hit": false
+            },
+            {
+              "x": 286.421875,
+              "y": 692.34375,
+              "safe": false,
+              "hit": false
+            },
+            {
+              "x": 344.484375,
+              "y": 692.34375,
+              "safe": false,
+              "hit": false
+            }
+          ]
+        },
+        "drawer": {
+          "text": "Browse workspace views +",
+          "box": {
+            "x": 16,
+            "y": 612.34375,
+            "w": 343,
+            "h": 44,
+            "right": 359,
+            "bottom": 656.34375
+          },
+          "boxSafe": false,
+          "lines": [
+            {
+              "text": "Browse",
+              "x": 22,
+              "y": 622.25,
+              "w": 53.875,
+              "h": 22,
+              "right": 75.875,
+              "bottom": 644.25,
+              "inSafe": false
+            },
+            {
+              "text": "workspace views",
+              "x": 75.875,
+              "y": 622.25,
+              "w": 126.28125,
+              "h": 22,
+              "right": 202.15625,
+              "bottom": 644.25,
+              "inSafe": false
+            },
+            {
+              "text": "+",
+              "x": 344.078125,
+              "y": 622.25,
+              "w": 8.921875,
+              "h": 22,
+              "right": 353,
+              "bottom": 644.25,
+              "inSafe": false
+            }
+          ],
+          "hits": [
+            {
+              "x": 50.300000000000004,
+              "y": 634.34375,
+              "safe": false,
+              "hit": true
+            },
+            {
+              "x": 187.5,
+              "y": 634.34375,
+              "safe": false,
+              "hit": true
+            },
+            {
+              "x": 324.7,
+              "y": 634.34375,
+              "safe": false,
+              "hit": true
+            }
+          ]
+        }
+      },
+      "screenshotSha256": "9ec0ca0d2d23044b8d1eaf41211e3581d45ad8d6394c44979e8552c1a8617e73"
+    },
+    "natural-bottom": {
+      "route": "/app/case/c-0417/handoff/export/",
+      "scrollY": 961,
+      "max": 961,
+      "visualHeight": 667,
+      "safe": {
+        "Top": 20,
+        "Right": 0,
+        "Bottom": 34,
+        "Left": 0
+      },
+      "bb": {
+        "x": 0,
+        "y": 20,
+        "right": 375,
+        "bottom": 633
+      },
+      "row": {
+        "text": "Working copy Twin v3 · Plan v2",
+        "box": {
+          "x": 16,
+          "y": 552.34375,
+          "w": 343,
+          "h": 44,
+          "right": 359,
+          "bottom": 596.34375
+        },
+        "boxSafe": true,
+        "lines": [
+          {
+            "text": "Working copy",
+            "x": 30.828125,
+            "y": 563.34375,
+            "w": 90.171875,
+            "h": 19,
+            "right": 121,
+            "bottom": 582.34375,
+            "inSafe": true,
+            "onscreenInk": 400,
+            "safeInk": 400
+          },
+          {
+            "text": "Twin v3",
+            "x": 131,
+            "y": 564.34375,
+            "w": 44.328125,
+            "h": 18,
+            "right": 175.328125,
+            "bottom": 582.34375,
+            "inSafe": true,
+            "onscreenInk": 118,
+            "safeInk": 118
+          },
+          {
+            "text": "·",
+            "x": 175.328125,
+            "y": 564.34375,
+            "w": 9.53125,
+            "h": 18,
+            "right": 184.859375,
+            "bottom": 582.34375,
+            "inSafe": true,
+            "onscreenInk": 2,
+            "safeInk": 2
+          },
+          {
+            "text": "Plan v2",
+            "x": 184.859375,
+            "y": 564.34375,
+            "w": 42.296875,
+            "h": 18,
+            "right": 227.15625,
+            "bottom": 582.34375,
+            "inSafe": true,
+            "onscreenInk": 113,
+            "safeInk": 113
+          }
+        ],
+        "hits": [
+          {
+            "x": 50.300000000000004,
+            "y": 574.34375,
+            "safe": true,
+            "hit": true
+          },
+          {
+            "x": 187.5,
+            "y": 574.34375,
+            "safe": true,
+            "hit": true
+          },
+          {
+            "x": 324.7,
+            "y": 574.34375,
+            "safe": true,
+            "hit": true
+          }
+        ]
+      },
+      "open": false,
+      "controls": {
+        "submit": {
+          "text": "Download demo handoff",
+          "box": {
+            "x": 33,
+            "y": 47.890625,
+            "w": 233.796875,
+            "h": 44,
+            "right": 266.796875,
+            "bottom": 91.890625
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Download demo handoff",
+              "x": 54,
+              "y": 58.296875,
+              "w": 191.796875,
+              "h": 22,
+              "right": 245.796875,
+              "bottom": 80.296875,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 56.3796875,
+              "y": 69.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 149.8984375,
+              "y": 69.890625,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 243.4171875,
+              "y": 69.890625,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "notifications": {
+          "text": "Open notifications →",
+          "box": {
+            "x": 33,
+            "y": 310.75,
+            "w": 153.671875,
+            "h": 44,
+            "right": 186.671875,
+            "bottom": 354.75
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Open notifications →",
+              "x": 33,
+              "y": 321.15625,
+              "w": 153.671875,
+              "h": 22,
+              "right": 186.671875,
+              "bottom": 343.15625,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 48.3671875,
+              "y": 332.75,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 109.8359375,
+              "y": 332.75,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 171.3046875,
+              "y": 332.75,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "delivery": {
+          "text": "Inspect recorded delivery",
+          "box": {
+            "x": 33,
+            "y": 362.75,
+            "w": 309,
+            "h": 45.59375,
+            "right": 342,
+            "bottom": 408.34375
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Inspect recorded delivery",
+              "x": 49.9375,
+              "y": 373.75,
+              "w": 184.328125,
+              "h": 22,
+              "right": 234.265625,
+              "bottom": 395.75,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 63.900000000000006,
+              "y": 385.546875,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 187.5,
+              "y": 385.546875,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 311.1,
+              "y": 385.546875,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "checklist": {
+          "text": "Room checklist",
+          "box": {
+            "x": 213.84375,
+            "y": 491.34375,
+            "w": 145.15625,
+            "h": 44,
+            "right": 359,
+            "bottom": 535.34375
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Room checklist",
+              "x": 225.84375,
+              "y": 503.921875,
+              "w": 95.15625,
+              "h": 18,
+              "right": 321,
+              "bottom": 521.921875,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 228.359375,
+              "y": 513.34375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 286.421875,
+              "y": 513.34375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 344.484375,
+              "y": 513.34375,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        },
+        "drawer": {
+          "text": "Browse workspace views +",
+          "box": {
+            "x": 16,
+            "y": 433.34375,
+            "w": 343,
+            "h": 44,
+            "right": 359,
+            "bottom": 477.34375
+          },
+          "boxSafe": true,
+          "lines": [
+            {
+              "text": "Browse",
+              "x": 22,
+              "y": 443.25,
+              "w": 53.875,
+              "h": 22,
+              "right": 75.875,
+              "bottom": 465.25,
+              "inSafe": true
+            },
+            {
+              "text": "workspace views",
+              "x": 75.875,
+              "y": 443.25,
+              "w": 126.28125,
+              "h": 22,
+              "right": 202.15625,
+              "bottom": 465.25,
+              "inSafe": true
+            },
+            {
+              "text": "+",
+              "x": 344.078125,
+              "y": 443.25,
+              "w": 8.921875,
+              "h": 22,
+              "right": 353,
+              "bottom": 465.25,
+              "inSafe": true
+            }
+          ],
+          "hits": [
+            {
+              "x": 50.300000000000004,
+              "y": 455.34375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 187.5,
+              "y": 455.34375,
+              "safe": true,
+              "hit": true
+            },
+            {
+              "x": 324.7,
+              "y": 455.34375,
+              "safe": true,
+              "hit": true
+            }
+          ]
+        }
+      },
+      "screenshotSha256": "5fab5c3a6d2a1b6f706960fe4e971a2c0069cd6532a4d2825cc0e2470f1225a8"
+    }
+  },
+  "checks": {
+    "atMax": true,
+    "receiptRestored": true
+  },
+  "touch": [
+    {
+      "at": "native-row-center",
+      "point": {
+        "x": 187.5,
+        "y": 574.34375,
+        "safe": true,
+        "hit": true
+      },
+      "opened": true
+    },
+    {
+      "at": "native-row-center",
+      "closed": true
+    }
+  ]
+}
