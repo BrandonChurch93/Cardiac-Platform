@@ -1,0 +1,252 @@
+{
+  "product": "e296b86764d9491a31f6548abb65cf432a8618ac",
+  "bundle": "34b5e7e5a34d82f4ca344766a4f8bd3e02e6a11acf0cfd0496fe674ff3207b5e",
+  "verified": true,
+  "scope": "Two manual chooser-to-recorded-plan local exports. Neither is an export of the visitor-drawn sketch, a clinical finding, a full gate, or a hosted result.",
+  "records": [
+    {
+      "size": "phone",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "journalSha256": "27dcff9261b712026752bbe22be87d36c2a603e044117b981791a2c8ff76118d",
+      "originalFile": {
+        "name": "priorbeat-c-0417-v2-demo-handoff.json",
+        "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442",
+        "bytes": 2335
+      },
+      "trueRoutes": [
+        "/app/",
+        "/app/case/c-0417/findings/",
+        "/app/case/c-0417/twin/scan/",
+        "/app/case/c-0417/twin/brief/",
+        "/app/case/c-0417/twin/build/",
+        "/app/case/c-0417/twin/review/",
+        "/app/case/c-0417/findings/",
+        "/app/case/c-0417/plan/start/",
+        "/app/case/c-0417/plan/draw/",
+        "/app/case/c-0417/plan/run/",
+        "/app/case/c-0417/plan/result/",
+        "/app/case/c-0417/plan/safety/",
+        "/app/case/c-0417/handoff/review/",
+        "/app/case/c-0417/handoff/plan/",
+        "/app/case/c-0417/handoff/export/",
+        "/app/case/c-0417/handoff/review/",
+        "/app/case/c-0417/handoff/plan/",
+        "/app/case/c-0417/handoff/export/",
+        "/app/notifications/"
+      ],
+      "workerPaths": [
+        "/assets/worker-naPIlAiX.js",
+        "/assets/worker-naPIlAiX.js"
+      ],
+      "study": "Pacing\nAll sites\nSites tested\n26\nLoops found\n1\nLines\n2\nLength\n16.899494936611667 mm\nPoints\n7\nLoop 3 · 452 ms",
+      "firstRefusal": "Only the approved recorded version can be signed for handoff.",
+      "transferRefusal": "A wall sketch cannot be signed or exported. Select the approved recorded plan for handoff.",
+      "sameSittingContours": [
+        {
+          "id": "A",
+          "slice": 97,
+          "structure": "LV cavity",
+          "decision": "correct",
+          "history": [
+            "hold",
+            "correct"
+          ],
+          "selectedContour": "4b1f8c99"
+        },
+        {
+          "id": "B",
+          "slice": 142,
+          "structure": "Exterior",
+          "decision": "correct",
+          "history": [
+            "keep",
+            "correct"
+          ],
+          "selectedContour": "e9a97f15"
+        },
+        {
+          "id": "C",
+          "slice": 177,
+          "structure": "RV cavity",
+          "decision": "correct",
+          "history": [
+            "correct"
+          ],
+          "selectedContour": "4d640331"
+        },
+        {
+          "id": "D",
+          "slice": 212,
+          "structure": "Exterior",
+          "decision": "correct",
+          "history": [
+            "correct",
+            "keep",
+            "correct"
+          ],
+          "selectedContour": "3b051f5d"
+        }
+      ],
+      "approval": {
+        "source": "this sitting",
+        "who": "A. Lund",
+        "what": "Signed in this sitting.",
+        "when": null
+      },
+      "selectedPlan": {
+        "version": "v2",
+        "provenance": "recorded demo plan",
+        "lines": 2,
+        "lengthMm": 46,
+        "points": 14
+      },
+      "downloads": 1,
+      "externalRequests": 0,
+      "documentRequests": [
+        [
+          "GET",
+          "/app/",
+          "document"
+        ]
+      ],
+      "wrongIdentityRefusals": 2,
+      "sameHeart": true,
+      "shots": [
+        {
+          "file": "phone-findings.png",
+          "sha256": "eeda5569f86ab04cf91c55478af3d57e61b6c1afbb9ee48ccc769d20bf0dc252"
+        },
+        {
+          "file": "phone-sketch-refusal.png",
+          "sha256": "11a3ed16e3d4c5a2b038cbc1fe49e4fec8030289d1b4d6e6e85e2992dee8192d"
+        },
+        {
+          "file": "phone-local-receipt.png",
+          "sha256": "c0ed6b6fa5cdc6512fbac2eaa8e7ffe956ca14d3b6ad28a432a307cf44543dff"
+        }
+      ]
+    },
+    {
+      "size": "wide",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "journalSha256": "c8635780a44d6f99d3c8c4c299a7b2d0a4b2f3b348d701bf75c1ebf4885c2af5",
+      "originalFile": {
+        "name": "priorbeat-c-0417-v2-demo-handoff.json",
+        "sha256": "180b16f170c0e51b36c91c719e6ee66fa6ad7da89b6f4d41f573e9fcec49d64b",
+        "bytes": 2296
+      },
+      "trueRoutes": [
+        "/app/",
+        "/app/case/c-0417/findings/",
+        "/app/case/c-0417/twin/scan/",
+        "/app/case/c-0417/twin/brief/",
+        "/app/case/c-0417/twin/build/",
+        "/app/case/c-0417/twin/review/",
+        "/app/case/c-0417/findings/",
+        "/app/case/c-0417/plan/start/",
+        "/app/case/c-0417/plan/draw/",
+        "/app/case/c-0417/plan/run/",
+        "/app/case/c-0417/plan/result/",
+        "/app/case/c-0417/plan/safety/",
+        "/app/case/c-0417/handoff/review/",
+        "/app/case/c-0417/handoff/plan/",
+        "/app/case/c-0417/handoff/export/",
+        "/app/case/c-0417/handoff/review/",
+        "/app/case/c-0417/handoff/plan/",
+        "/app/case/c-0417/handoff/export/",
+        "/app/notifications/"
+      ],
+      "workerPaths": [
+        "/assets/worker-naPIlAiX.js",
+        "/assets/worker-naPIlAiX.js"
+      ],
+      "study": "Pacing\nAll sites\nSites tested\n26\nLoops found\n1\nLines\n2\nLength\n9 mm\nPoints\n5\nLoop 3 · 452 ms",
+      "firstRefusal": "Only the approved recorded version can be signed for handoff.",
+      "transferRefusal": "A wall sketch cannot be signed or exported. Select the approved recorded plan for handoff.",
+      "sameSittingContours": [
+        {
+          "id": "A",
+          "slice": 97,
+          "structure": "LV cavity",
+          "decision": "correct",
+          "history": [
+            "correct"
+          ],
+          "selectedContour": "4b1f8c99"
+        },
+        {
+          "id": "B",
+          "slice": 142,
+          "structure": "Exterior",
+          "decision": "correct",
+          "history": [
+            "hold",
+            "correct"
+          ],
+          "selectedContour": "e9a97f15"
+        },
+        {
+          "id": "C",
+          "slice": 177,
+          "structure": "RV cavity",
+          "decision": "correct",
+          "history": [
+            "keep",
+            "correct"
+          ],
+          "selectedContour": "4d640331"
+        },
+        {
+          "id": "D",
+          "slice": 212,
+          "structure": "Exterior",
+          "decision": "correct",
+          "history": [
+            "correct"
+          ],
+          "selectedContour": "3b051f5d"
+        }
+      ],
+      "approval": {
+        "source": "this sitting",
+        "who": "A. Lund",
+        "what": "Signed in this sitting.",
+        "when": null
+      },
+      "selectedPlan": {
+        "version": "v2",
+        "provenance": "recorded demo plan",
+        "lines": 2,
+        "lengthMm": 46,
+        "points": 14
+      },
+      "downloads": 1,
+      "externalRequests": 0,
+      "documentRequests": [
+        [
+          "GET",
+          "/app/",
+          "document"
+        ]
+      ],
+      "wrongIdentityRefusals": 2,
+      "sameHeart": true,
+      "shots": [
+        {
+          "file": "wide-computed.png",
+          "sha256": "19a76a4166d66ad6d4c5b17348586051f13ee536e071ac7739dec6b88d714717"
+        },
+        {
+          "file": "wide-local-receipt.png",
+          "sha256": "f6e6830b690b0a4ee12857e7c1c1602e9180e88337a66e1bbc0f24af32f4a41a"
+        }
+      ]
+    }
+  ]
+}

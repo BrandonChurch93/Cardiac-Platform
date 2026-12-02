@@ -1,0 +1,2573 @@
+{
+  "pin": "e296b86764d9491a31f6548abb65cf432a8618ac",
+  "bundle": "34b5e7e5a34d82f4ca344766a4f8bd3e02e6a11acf0cfd0496fe674ff3207b5e",
+  "size": "phone",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "actions": [
+    {
+      "cmd": [
+        "link",
+        "Tobias Vellquern"
+      ],
+      "screen": "FI-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Review this case’s scan series"
+      ],
+      "screen": "TW-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Start new MRI intake in this tab"
+      ],
+      "screen": "TW-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Read case brief"
+      ],
+      "screen": "TW-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Reconstruct a synthetic slice"
+      ],
+      "screen": "TW-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Next slice"
+      ],
+      "screen": "TW-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Open recorded review"
+      ],
+      "screen": "TW-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Continue to twin review"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "TWIN / OVERVIEW / TW-4\nTwin review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE TW-4\nOUTLINE / STAND-IN\nWORKING COPY / TW-4\nTwin review\nRecorded accepted\n138\nStill to review\n4\n\nFour authored review fixtures. The record gives a count, not the individual slice indices or errors.\n\nInspect flagged outline\nA · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior\nAtlas section\nSYNTHETIC\nSlice 97 / 320 · rest plane y -23.87 mm\nOutline display\nCompare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only\n\nAmber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (-2.5, 0) mm in this model plane.\n\n“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.\n\nReview next flagged item\nKeep proposed outline\nHold for recheck\nBrowse workspace views\n+\nBuilding the twin\nCase home\nWorking copy Review open · No plan"
+    },
+    {
+      "cmd": [
+        "button",
+        "Hold for recheck"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Keep proposed outline"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Review next flagged item"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Review next flagged item"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "summary",
+        "Outline decisions from this sitting"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "firstReview"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "TWIN / OVERVIEW / TW-4\nTwin review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE TW-4\nOUTLINE / STAND-IN\nWORKING COPY / TW-4\nTwin review\nRecorded accepted\n138\nStill to review\n1\n\nFour authored review fixtures. The record gives a count, not the individual slice indices or errors.\n\nInspect flagged outline\nA · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior\nAtlas section\nSYNTHETIC\nSlice 97 / 320 · rest plane y -23.87 mm\nOutline display\nCompare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only\n\nAmber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (-2.5, 0) mm in this model plane.\n\n“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.\n\nReview next flagged item\nKeep proposed outline\nHold for recheck\nOutline decisions from this sitting\nA · Slice 97 · LV cavity\nHeld for recheck · unresolved\nB · Slice 142 · Exterior\nProposed outline · d65934f5\nC · Slice 177 · RV cavity\nReconstructed edge · 4d640331\nD · Slice 212 · Exterior\nReconstructed edge · 3b051f5d\nBrowse workspace views\n+\nBuilding the twin\nCase home\nWorking copy Review open · No plan"
+    },
+    {
+      "cmd": [
+        "select",
+        "Inspect flagged outline",
+        "D"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Keep proposed outline"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "select",
+        "Inspect flagged outline",
+        "A"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Review next flagged item"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "select",
+        "Inspect flagged outline",
+        "B"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Review next flagged item"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "shiftedOutstanding"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "select",
+        "Inspect flagged outline",
+        "D"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Review next flagged item"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "unsigned"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "TWIN / OVERVIEW / TW-4\nTwin review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE TW-4\nOUTLINE / STAND-IN\nWORKING COPY / TW-4\nTwin review\nRecorded accepted\n138\nStill to review\n0\n\nFour authored review fixtures. The record gives a count, not the individual slice indices or errors.\n\nInspect flagged outline\nA · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior\nAtlas section\nSYNTHETIC\nSlice 212 / 320 · rest plane y 19.28 mm\nOutline display\nCompare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only\n\nAmber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (-1, -2) mm in this model plane.\n\n“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.\n\nReview next flagged item\nKeep proposed outline\nHold for recheck\nOutline decisions from this sitting\nA · Slice 97 · LV cavity\nHeld for recheck → Reconstructed edge · 4b1f8c99\nB · Slice 142 · Exterior\nProposed outline → Reconstructed edge · e9a97f15\nC · Slice 177 · RV cavity\nReconstructed edge · 4d640331\nD · Slice 212 · Exterior\nReconstructed edge → Proposed outline → Reconstructed edge · 3b051f5d\n\nAll four reconstructed outlines were accepted. No signature has been added.\n\nUses the original demo sign-off: R. Castell · Mon 16:10.\n\nSign off the twin\nBrowse workspace views\n+\nBuilding the twin\nCase home\nWorking copy Review open · No plan"
+    },
+    {
+      "cmd": [
+        "button",
+        "Sign off the twin"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "twinSign"
+      ],
+      "screen": "TW-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Open findings"
+      ],
+      "screen": "FI-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "summary",
+        "Outline decisions from this sitting"
+      ],
+      "screen": "FI-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "findings"
+      ],
+      "screen": "FI-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "shot",
+        "findings",
+        "Outline decisions from this sitting"
+      ],
+      "screen": "FI-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Plan"
+      ],
+      "screen": "PL-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "PLAN / RHYTHM / PL-1\nStart the fault\nTobias Vellquern\nVT ablation · Twin ready\nSCENE PL-1\nPACING / STAND-IN\nWORKING COPY / PL-1\nPacing study\nTwin v3\n/\nNo plan\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\n\nNo treatment lines are selected in this working copy.\n\nLocal wall study\n\nNo-cut baseline · invented wall coordinates, not a patient simulation.\n\nPacing sites\nAll sites\nSite 1\nSite 2\nSite 3\nSite 4\nSite 5\nSite 6\nSite 7\nSite 8\nSite 9\nSite 10\nSite 11\nSite 12\nSite 13\nSite 14\nSite 15\nSite 16\nSite 17\nSite 18\nSite 19\nSite 20\nSite 21\nSite 22\nSite 23\nSite 24\nSite 25\nSite 26\nRun local study\n\nNo calculation saved for this selection.\n\nBrowse workspace views\n+\nStructure: measure and notes\nDraw the treatment\nWorking copy Twin v3 · No plan"
+    },
+    {
+      "cmd": [
+        "button",
+        "Run local study"
+      ],
+      "screen": "PL-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "wait",
+        "Last completed calculation"
+      ],
+      "screen": "PL-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "baseline"
+      ],
+      "screen": "PL-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Draw the treatment"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Open wall chart"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Make an editable sketch"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "fill",
+        "Start u",
+        "42"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "fill",
+        "Start v",
+        "41"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "fill",
+        "End u",
+        "42"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "fill",
+        "End v",
+        "48"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Add line to sketch"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "chart",
+        [
+          17,
+          24
+        ]
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "chart",
+        [
+          24,
+          31
+        ]
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "chart"
+      ],
+      "screen": "PL-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "PLAN / RHYTHM / PL-2\nDraw the treatment\nTobias Vellquern\nVT ablation · Twin ready\nSCENE PL-2\nLINES / STAND-IN\nWORKING COPY / PL-2\nTreatment lines\nTwin v3\n/\nWall sketch\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\n\nUser sketch · 2 lines. No recorded plan values apply.\n\nRecorded lines and editable sketches use wall-chart coordinates. They are not drawn on the 3D heart.\n\nWall-chart sketch\nClose wall chart\n\nA flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.\n\nStart u (mm)\nStart v (mm)\nEnd u (mm)\nEnd v (mm)\n\nTap the start and end on the chart, or enter both points above. Only this sketch changes.\n\nAdd line to sketchRemove last line\n\nLine added to the sketch.\n\nTest this sketch →\nBrowse workspace views\n+\nStart the fault\nRun it\nWorking copy Twin v3 · Wall sketch"
+    },
+    {
+      "cmd": [
+        "link",
+        "Test this sketch"
+      ],
+      "screen": "PL-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Run local study"
+      ],
+      "screen": "PL-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "wait",
+        "Last completed calculation"
+      ],
+      "screen": "PL-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Before and after"
+      ],
+      "screen": "PL-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "result"
+      ],
+      "screen": "PL-4",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "PLAN / RHYTHM / PL-4\nBefore and after\nTobias Vellquern\nVT ablation · Twin ready\nSCENE PL-4\nSPLIT / STAND-IN\nWORKING COPY / PL-4\nBefore and after\nTwin v3\n/\nWall sketch\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\n\nUser sketch · 2 lines. No recorded plan values apply.\n\nLocal wall study\n\nWall sketch · invented wall coordinates, not a patient simulation.\n\nBefore · 3 loops from 26 sites in the completed no-cut calculation.\n\nLast completed calculation\nPacing\nAll sites\nSites tested\n26\nLoops found\n1\nLines\n2\nLength\n16.899494936611667 mm\nPoints\n7\nLoop 3 · 452 ms\n\nComputed from the selected coordinates by the local demo worker.\n\nBrowse workspace views\n+\nRun it\nSafety check\nWorking copy Twin v3 · Wall sketch"
+    },
+    {
+      "cmd": [
+        "link",
+        "Safety check"
+      ],
+      "screen": "PL-5",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Team review"
+      ],
+      "screen": "HO-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "sketchTeamReview"
+      ],
+      "screen": "HO-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "HANDOFF / OVERVIEW / HO-1\nTeam review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-1\nNOTES / STAND-IN\nWORKING COPY / HO-1\nTeam review\nTwin v3\n/\nWall sketch\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\n\nUser sketch · 2 lines. No recorded plan values apply.\n\nNot signed.\n\nOnly the approved recorded version can be signed for handoff.\n\nBrowse workspace views\n+\nSafety check\nOne-page plan\nWorking copy Twin v3 · Wall sketch"
+    },
+    {
+      "cmd": [
+        "link",
+        "One-page plan"
+      ],
+      "screen": "HO-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Export"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "sketchRefusal"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "HANDOFF / OVERVIEW / HO-3\nExport\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-3\nSENT / STAND-IN\nWORKING COPY / HO-3\nExport handoff\nTwin v3\n/\nWall sketch\n\nUse the invented identifiers below, never real patient details. This writes a demo JSON file on this device; no room system is contacted.\n\nDemo patient\nTobias Vellquern\nCase ID\nC-0417\nDestination\nRoom 2\nApproval\nNot signed.\n\nA wall sketch cannot be signed or exported. Select the approved recorded plan for handoff.\n\nReview the plan →\nInspect recorded delivery\nBrowse workspace views\n+\nOne-page plan\nRoom checklist\nWorking copy Twin v3 · Wall sketch"
+    },
+    {
+      "cmd": [
+        "shot",
+        "sketch-refusal",
+        "A wall sketch cannot be signed or exported"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Review the plan"
+      ],
+      "screen": "HO-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "select",
+        "Working plan version",
+        "v2"
+      ],
+      "screen": "HO-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "HANDOFF / OVERVIEW / HO-1\nTeam review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-1\nNOTES / STAND-IN\nWORKING COPY / HO-1\nTeam review\nTwin v3\n/\nPlan v2\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\nLines\n2\nLength\n46 mm\nPoints\n14\nRecorded result\n0 loops\n\nNot signed.\n\nSign this plan in this sitting\nBrowse workspace views\n+\nSafety check\nOne-page plan\nWorking copy Twin v3 · Plan v2"
+    },
+    {
+      "cmd": [
+        "button",
+        "Sign this plan in this sitting"
+      ],
+      "screen": "HO-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "localSign"
+      ],
+      "screen": "HO-1",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "One-page plan"
+      ],
+      "screen": "HO-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "recordedSheet"
+      ],
+      "screen": "HO-2",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "link",
+        "Export"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "HANDOFF / OVERVIEW / HO-3\nExport\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-3\nSENT / STAND-IN\nWORKING COPY / HO-3\nExport handoff\nTwin v3\n/\nPlan v2\n\nUse the invented identifiers below, never real patient details. This writes a demo JSON file on this device; no room system is contacted.\n\nDemo patient\nTobias Vellquern\nCase ID\nC-0417\nDestination\nRoom 2\nApproval\nSigned in this sitting. A. Lund.\nConfirm demo patient name\nConfirm demo case ID\nDownload demo handoff\nInspect recorded delivery\nBrowse workspace views\n+\nOne-page plan\nRoom checklist\nWorking copy Twin v3 · Plan v2"
+    },
+    {
+      "cmd": [
+        "fill",
+        "Confirm demo patient name",
+        "Tobias Vellquern"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "fill",
+        "Confirm demo case ID",
+        "C-0418"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Download demo handoff"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "wrongID"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "fill",
+        "Confirm demo patient name",
+        "Tobias Invented"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "fill",
+        "Confirm demo case ID",
+        "C-0417"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Download demo handoff"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "wrongSurname"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "text"
+      ],
+      "text": "HANDOFF / OVERVIEW / HO-3\nExport\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-3\nSENT / STAND-IN\nWORKING COPY / HO-3\nExport handoff\nTwin v3\n/\nPlan v2\n\nUse the invented identifiers below, never real patient details. This writes a demo JSON file on this device; no room system is contacted.\n\nDemo patient\nTobias Vellquern\nCase ID\nC-0417\nDestination\nRoom 2\nApproval\nSigned in this sitting. A. Lund.\nConfirm demo patient name\nConfirm demo case ID\nDownload demo handoff\n\nName or case ID does not match the demo record. Nothing was downloaded.\n\nInspect recorded delivery\nBrowse workspace views\n+\nOne-page plan\nRoom checklist\nWorking copy Twin v3 · Plan v2"
+    },
+    {
+      "cmd": [
+        "fill",
+        "Confirm demo patient name",
+        "Tobias Vellquern"
+      ],
+      "screen": "HO-3",
+      "downloads": 0
+    },
+    {
+      "cmd": [
+        "button",
+        "Download demo handoff"
+      ],
+      "screen": "HO-3",
+      "downloads": 1
+    },
+    {
+      "cmd": [
+        "wait",
+        "Local demo dock"
+      ],
+      "screen": "HO-3",
+      "downloads": 1
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "dock"
+      ],
+      "screen": "HO-3",
+      "downloads": 1
+    },
+    {
+      "cmd": [
+        "shot",
+        "local-receipt",
+        "Local demo dock"
+      ],
+      "screen": "HO-3",
+      "downloads": 1
+    },
+    {
+      "cmd": [
+        "link",
+        "Open notifications"
+      ],
+      "screen": "IN-4",
+      "downloads": 1
+    },
+    {
+      "cmd": [
+        "snapshot",
+        "notices"
+      ],
+      "screen": "IN-4",
+      "downloads": 1
+    }
+  ],
+  "routes": [
+    "/app/",
+    "/app/case/c-0417/findings/",
+    "/app/case/c-0417/twin/scan/",
+    "/app/case/c-0417/twin/brief/",
+    "/app/case/c-0417/twin/build/",
+    "/app/case/c-0417/twin/review/",
+    "/app/case/c-0417/findings/",
+    "/app/case/c-0417/plan/start/",
+    "/app/case/c-0417/plan/draw/",
+    "/app/case/c-0417/plan/run/",
+    "/app/case/c-0417/plan/result/",
+    "/app/case/c-0417/plan/safety/",
+    "/app/case/c-0417/handoff/review/",
+    "/app/case/c-0417/handoff/plan/",
+    "/app/case/c-0417/handoff/export/",
+    "/app/case/c-0417/handoff/review/",
+    "/app/case/c-0417/handoff/plan/",
+    "/app/case/c-0417/handoff/export/",
+    "/app/notifications/"
+  ],
+  "requests": [
+    [
+      "GET",
+      "/app/",
+      "document"
+    ],
+    [
+      "GET",
+      "/assets/index-Cr_Ckxll.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/entry-D5S_Kymp.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/rolldown-runtime-XKyaHtl9.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/routes-Ck8dCKfm.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/entry-DYk_7cDo.css",
+      "stylesheet"
+    ],
+    [
+      "GET",
+      "/assets/visitor-Cv2fNF2Q.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/SceneCore-Dxk7H9S-.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/heart-PGdUkMEJ.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/unpack-CsX6mShX.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/loadSlice-BySPYkDB.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/worker-naPIlAiX.js",
+      "script"
+    ],
+    [
+      "GET",
+      "/assets/worker-naPIlAiX.js",
+      "script"
+    ]
+  ],
+  "workers": [
+    "/assets/worker-naPIlAiX.js",
+    "/assets/worker-naPIlAiX.js"
+  ],
+  "downloads": [
+    {
+      "name": "priorbeat-c-0417-v2-demo-handoff.json",
+      "bytes": 2335,
+      "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442",
+      "content": {
+        "schema": "priorbeat.demo-handoff/1",
+        "disclaimer": "A design showcase. Every patient and number is invented. Not a medical device.",
+        "destination": {
+          "facility": "Showcase facility PB-00",
+          "room": "Room 2"
+        },
+        "identity": {
+          "name": "Tobias Vellquern",
+          "caseId": "C-0417"
+        },
+        "twin": {
+          "version": "v3",
+          "signoff": {
+            "source": "recorded",
+            "id": "twin-signed",
+            "what": "Twin v3 signed",
+            "who": "R. Castell",
+            "when": "Mon 16:10"
+          },
+          "syntheticOutlineReview": [
+            {
+              "id": "A",
+              "slice": 97,
+              "structure": "LV cavity",
+              "decision": "correct",
+              "history": [
+                "hold",
+                "correct"
+              ],
+              "selectedContour": "4b1f8c99"
+            },
+            {
+              "id": "B",
+              "slice": 142,
+              "structure": "Exterior",
+              "decision": "correct",
+              "history": [
+                "keep",
+                "correct"
+              ],
+              "selectedContour": "e9a97f15"
+            },
+            {
+              "id": "C",
+              "slice": 177,
+              "structure": "RV cavity",
+              "decision": "correct",
+              "history": [
+                "correct"
+              ],
+              "selectedContour": "4d640331"
+            },
+            {
+              "id": "D",
+              "slice": 212,
+              "structure": "Exterior",
+              "decision": "correct",
+              "history": [
+                "correct",
+                "keep",
+                "correct"
+              ],
+              "selectedContour": "3b051f5d"
+            }
+          ]
+        },
+        "plan": {
+          "version": "v2",
+          "provenance": "recorded demo plan",
+          "lines": 2,
+          "lengthMm": 46,
+          "points": 14,
+          "targets": [
+            {
+              "name": "Line 1",
+              "location": "at the channel's entrance",
+              "lengthMm": 28,
+              "points": 8
+            },
+            {
+              "name": "Line 2",
+              "location": "at its exit",
+              "lengthMm": 18,
+              "points": 6
+            }
+          ],
+          "approach": "inside the chamber",
+          "recordedResult": "0 loops"
+        },
+        "demoSafety": {
+          "nearestArteryMm": 11,
+          "breathingNerveMm": 23,
+          "clot": "no clot"
+        },
+        "approval": {
+          "source": "this sitting",
+          "who": "A. Lund",
+          "what": "Signed in this sitting.",
+          "when": null
+        },
+        "transfer": {
+          "mode": "local demo download; no network transmission",
+          "receivedBy": "Room 2",
+          "by": "A. Lund",
+          "recordedTime": null
+        }
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "phone-findings.png",
+      "sha256": "eeda5569f86ab04cf91c55478af3d57e61b6c1afbb9ee48ccc769d20bf0dc252"
+    },
+    {
+      "file": "phone-sketch-refusal.png",
+      "sha256": "11a3ed16e3d4c5a2b038cbc1fe49e4fec8030289d1b4d6e6e85e2992dee8192d"
+    },
+    {
+      "file": "phone-local-receipt.png",
+      "sha256": "c0ed6b6fa5cdc6512fbac2eaa8e7ffe956ca14d3b6ad28a432a307cf44543dff"
+    }
+  ],
+  "external": [],
+  "errors": [],
+  "browser": "156.0.8078.48",
+  "emptyContext": {
+    "cookies": [],
+    "origins": []
+  },
+  "firstReview": {
+    "screen": "TW-4",
+    "path": "/app/case/c-0417/twin/review/",
+    "text": "TWIN / OVERVIEW / TW-4\nTwin review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE TW-4\nOUTLINE / STAND-IN\nWORKING COPY / TW-4\nTwin review\nRecorded accepted\n138\nStill to review\n1\n\nFour authored review fixtures. The record gives a count, not the individual slice indices or errors.\n\nInspect flagged outline\nA · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior\nAtlas section\nSYNTHETIC\nSlice 97 / 320 · rest plane y -23.87 mm\nOutline display\nCompare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only\n\nAmber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (-2.5, 0) mm in this model plane.\n\n“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.\n\nReview next flagged item\nKeep proposed outline\nHold for recheck\nOutline decisions from this sitting\nA · Slice 97 · LV cavity\nHeld for recheck · unresolved\nB · Slice 142 · Exterior\nProposed outline · d65934f5\nC · Slice 177 · RV cavity\nReconstructed edge · 4d640331\nD · Slice 212 · Exterior\nReconstructed edge · 3b051f5d\nBrowse workspace views\n+\nBuilding the twin\nCase home\nWorking copy Review open · No plan",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "A · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior",
+        "",
+        "A"
+      ],
+      [
+        "SELECT",
+        "Compare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only",
+        "",
+        "both"
+      ],
+      [
+        "BUTTON",
+        "Review next flagged item",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Keep proposed outline",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Hold for recheck",
+        "",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Outline decisions from this sitting",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Building the twin",
+        "/app/case/c-0417/twin/build/",
+        ""
+      ],
+      [
+        "A",
+        "Case home",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Review open · No plan",
+        "",
+        ""
+      ]
+    ]
+  },
+  "shiftedOutstanding": {
+    "screen": "TW-4",
+    "path": "/app/case/c-0417/twin/review/",
+    "text": "TWIN / OVERVIEW / TW-4\nTwin review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE TW-4\nOUTLINE / STAND-IN\nWORKING COPY / TW-4\nTwin review\nRecorded accepted\n138\nStill to review\n0\n\nFour authored review fixtures. The record gives a count, not the individual slice indices or errors.\n\nInspect flagged outline\nA · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior\nAtlas section\nSYNTHETIC\nSlice 142 / 320 · rest plane y -6.99 mm\nOutline display\nCompare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only\n\nAmber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (0, 2) mm in this model plane.\n\n“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.\n\nReview next flagged item\nKeep proposed outline\nHold for recheck\nOutline decisions from this sitting\nA · Slice 97 · LV cavity\nHeld for recheck → Reconstructed edge · 4b1f8c99\nB · Slice 142 · Exterior\nProposed outline → Reconstructed edge · e9a97f15\nC · Slice 177 · RV cavity\nReconstructed edge · 4d640331\nD · Slice 212 · Exterior\nReconstructed edge → Proposed outline · f61e3b4d\n\nA shifted proposal was kept. Reinspect it before applying the recorded four-correction sign-off.\n\nBrowse workspace views\n+\nBuilding the twin\nCase home\nWorking copy Review open · No plan",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "A · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior",
+        "",
+        "B"
+      ],
+      [
+        "SELECT",
+        "Compare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only",
+        "",
+        "both"
+      ],
+      [
+        "BUTTON",
+        "Review next flagged item",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Keep proposed outline",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Hold for recheck",
+        "",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Outline decisions from this sitting",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Building the twin",
+        "/app/case/c-0417/twin/build/",
+        ""
+      ],
+      [
+        "A",
+        "Case home",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Review open · No plan",
+        "",
+        ""
+      ]
+    ]
+  },
+  "unsigned": {
+    "screen": "TW-4",
+    "path": "/app/case/c-0417/twin/review/",
+    "text": "TWIN / OVERVIEW / TW-4\nTwin review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE TW-4\nOUTLINE / STAND-IN\nWORKING COPY / TW-4\nTwin review\nRecorded accepted\n138\nStill to review\n0\n\nFour authored review fixtures. The record gives a count, not the individual slice indices or errors.\n\nInspect flagged outline\nA · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior\nAtlas section\nSYNTHETIC\nSlice 212 / 320 · rest plane y 19.28 mm\nOutline display\nCompare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only\n\nAmber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (-1, -2) mm in this model plane.\n\n“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.\n\nReview next flagged item\nKeep proposed outline\nHold for recheck\nOutline decisions from this sitting\nA · Slice 97 · LV cavity\nHeld for recheck → Reconstructed edge · 4b1f8c99\nB · Slice 142 · Exterior\nProposed outline → Reconstructed edge · e9a97f15\nC · Slice 177 · RV cavity\nReconstructed edge · 4d640331\nD · Slice 212 · Exterior\nReconstructed edge → Proposed outline → Reconstructed edge · 3b051f5d\n\nAll four reconstructed outlines were accepted. No signature has been added.\n\nUses the original demo sign-off: R. Castell · Mon 16:10.\n\nSign off the twin\nBrowse workspace views\n+\nBuilding the twin\nCase home\nWorking copy Review open · No plan",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "A · Slice 97 · LV cavity\nB · Slice 142 · Exterior\nC · Slice 177 · RV cavity\nD · Slice 212 · Exterior",
+        "",
+        "D"
+      ],
+      [
+        "SELECT",
+        "Compare both outlines\nReconstructed edge only\nProposed outline only\nGrayscale section only",
+        "",
+        "both"
+      ],
+      [
+        "BUTTON",
+        "Review next flagged item",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Keep proposed outline",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Hold for recheck",
+        "",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Outline decisions from this sitting",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Sign off the twin",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Building the twin",
+        "/app/case/c-0417/twin/build/",
+        ""
+      ],
+      [
+        "A",
+        "Case home",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Review open · No plan",
+        "",
+        ""
+      ]
+    ]
+  },
+  "twinSign": {
+    "screen": "TW-4",
+    "path": "/app/case/c-0417/twin/review/",
+    "text": "TWIN / OVERVIEW / TW-4\nTwin review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE TW-4\nOUTLINE / STAND-IN\nWORKING COPY / TW-4\nTwin review\n\nTwin v3 signed. R. Castell. Mon 16:10\n\nOutline decisions from this sitting\nOpen findings →\nBrowse workspace views\n+\nBuilding the twin\nCase home\nWorking copy Twin v3 · No plan",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Outline decisions from this sitting",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Open findings →",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Building the twin",
+        "/app/case/c-0417/twin/build/",
+        ""
+      ],
+      [
+        "A",
+        "Case home",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · No plan",
+        "",
+        ""
+      ]
+    ]
+  },
+  "findings": {
+    "screen": "FI-1",
+    "path": "/app/case/c-0417/findings/",
+    "text": "FINDINGS / OVERVIEW / FI-1\nCase home\nTobias Vellquern\nVT ablation · Twin ready\nRhythm\nFlow\nStructure\nSCENE FI-1\nREST / STAND-IN\nRECORD / FI-1\nKey findings\nPumping strength\n32%\nScar\n30 g / 14%\nChannels\n3\nThinnest wall\n2.1 mm\nLowest flow score\n0.84\nOutline decisions from this sitting\nA · Slice 97 · LV cavity\nHeld for recheck → Reconstructed edge · 4b1f8c99\nB · Slice 142 · Exterior\nProposed outline → Reconstructed edge · e9a97f15\nC · Slice 177 · RV cavity\nReconstructed edge · 4d640331\nD · Slice 212 · Exterior\nReconstructed edge → Proposed outline → Reconstructed edge · 3b051f5d\nReview this case’s scan series →\nBrowse workspace views\n+\nTwin review\nRhythm: scar\nWorking copy Twin v3 · No plan",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Rhythm",
+        "/app/case/c-0417/findings/rhythm/wave/",
+        ""
+      ],
+      [
+        "A",
+        "Flow",
+        "/app/case/c-0417/findings/flow/map/",
+        ""
+      ],
+      [
+        "A",
+        "Structure",
+        "/app/case/c-0417/findings/structure/slice/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Outline decisions from this sitting",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Review this case’s scan series →",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Twin review",
+        "/app/case/c-0417/twin/review/",
+        ""
+      ],
+      [
+        "A",
+        "Rhythm: scar",
+        "/app/case/c-0417/findings/rhythm/scar/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · No plan",
+        "",
+        ""
+      ]
+    ]
+  },
+  "baseline": {
+    "screen": "PL-1",
+    "path": "/app/case/c-0417/plan/start/",
+    "text": "PLAN / RHYTHM / PL-1\nStart the fault\nTobias Vellquern\nVT ablation · Twin ready\nSCENE PL-1\nPACING / STAND-IN\nWORKING COPY / PL-1\nPacing study\nTwin v3\n/\nNo plan\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\n\nNo treatment lines are selected in this working copy.\n\nLocal wall study\n\nNo-cut baseline · invented wall coordinates, not a patient simulation.\n\nPacing sites\nAll sites\nSite 1\nSite 2\nSite 3\nSite 4\nSite 5\nSite 6\nSite 7\nSite 8\nSite 9\nSite 10\nSite 11\nSite 12\nSite 13\nSite 14\nSite 15\nSite 16\nSite 17\nSite 18\nSite 19\nSite 20\nSite 21\nSite 22\nSite 23\nSite 24\nSite 25\nSite 26\nRun local study\nLast completed calculation\nPacing\nAll sites\nSites tested\n26\nLoops found\n3\nLines\n0\nLength\n0 mm\nPoints\n0\nLoop 1 · 410 ms\nLoop 2 · 365 ms\nLoop 3 · 452 ms\n\nComputed from the selected coordinates by the local demo worker.\n\nBrowse workspace views\n+\nStructure: measure and notes\nDraw the treatment\nWorking copy Twin v3 · No plan",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "No plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version",
+        "",
+        "none"
+      ],
+      [
+        "SELECT",
+        "All sites\nSite 1\nSite 2\nSite 3\nSite 4\nSite 5\nSite 6\nSite 7\nSite 8\nSite 9\nSite 10\nSite 11\nSite 12\nSite 13\nSite 14\nSite 15\nSite 16\nSite 17\nSite 18\nSite 19\nSite 20\nSite 21\nSite 2",
+        "",
+        "all"
+      ],
+      [
+        "BUTTON",
+        "Run local study",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Structure: measure and notes",
+        "/app/case/c-0417/findings/structure/measure/",
+        ""
+      ],
+      [
+        "A",
+        "Draw the treatment",
+        "/app/case/c-0417/plan/draw/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · No plan",
+        "",
+        ""
+      ]
+    ]
+  },
+  "chart": {
+    "screen": "PL-2",
+    "path": "/app/case/c-0417/plan/draw/",
+    "text": "PLAN / RHYTHM / PL-2\nDraw the treatment\nTobias Vellquern\nVT ablation · Twin ready\nSCENE PL-2\nLINES / STAND-IN\nWORKING COPY / PL-2\nTreatment lines\nTwin v3\n/\nWall sketch\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\n\nUser sketch · 2 lines. No recorded plan values apply.\n\nRecorded lines and editable sketches use wall-chart coordinates. They are not drawn on the 3D heart.\n\nWall-chart sketch\nClose wall chart\n\nA flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.\n\nStart u (mm)\nStart v (mm)\nEnd u (mm)\nEnd v (mm)\n\nTap the start and end on the chart, or enter both points above. Only this sketch changes.\n\nAdd line to sketchRemove last line\n\nLine added to the sketch.\n\nTest this sketch →\nBrowse workspace views\n+\nStart the fault\nRun it\nWorking copy Twin v3 · Wall sketch",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "No plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only",
+        "",
+        "sketch"
+      ],
+      [
+        "BUTTON",
+        "Close wall chart",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "Start u (mm)",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "Start v (mm)",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "End u (mm)",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "End v (mm)",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Add line to sketch",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Remove last line",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Test this sketch →",
+        "/app/case/c-0417/plan/run/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Start the fault",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Run it",
+        "/app/case/c-0417/plan/run/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Wall sketch",
+        "",
+        ""
+      ]
+    ]
+  },
+  "result": {
+    "screen": "PL-4",
+    "path": "/app/case/c-0417/plan/result/",
+    "text": "PLAN / RHYTHM / PL-4\nBefore and after\nTobias Vellquern\nVT ablation · Twin ready\nSCENE PL-4\nSPLIT / STAND-IN\nWORKING COPY / PL-4\nBefore and after\nTwin v3\n/\nWall sketch\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\n\nUser sketch · 2 lines. No recorded plan values apply.\n\nLocal wall study\n\nWall sketch · invented wall coordinates, not a patient simulation.\n\nBefore · 3 loops from 26 sites in the completed no-cut calculation.\n\nLast completed calculation\nPacing\nAll sites\nSites tested\n26\nLoops found\n1\nLines\n2\nLength\n16.899494936611667 mm\nPoints\n7\nLoop 3 · 452 ms\n\nComputed from the selected coordinates by the local demo worker.\n\nBrowse workspace views\n+\nRun it\nSafety check\nWorking copy Twin v3 · Wall sketch",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "No plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only",
+        "",
+        "sketch"
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Run it",
+        "/app/case/c-0417/plan/run/",
+        ""
+      ],
+      [
+        "A",
+        "Safety check",
+        "/app/case/c-0417/plan/safety/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Wall sketch",
+        "",
+        ""
+      ]
+    ]
+  },
+  "sketchTeamReview": {
+    "screen": "HO-1",
+    "path": "/app/case/c-0417/handoff/review/",
+    "text": "HANDOFF / OVERVIEW / HO-1\nTeam review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-1\nNOTES / STAND-IN\nWORKING COPY / HO-1\nTeam review\nTwin v3\n/\nWall sketch\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\n\nUser sketch · 2 lines. No recorded plan values apply.\n\nNot signed.\n\nOnly the approved recorded version can be signed for handoff.\n\nBrowse workspace views\n+\nSafety check\nOne-page plan\nWorking copy Twin v3 · Wall sketch",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "No plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only",
+        "",
+        "sketch"
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Safety check",
+        "/app/case/c-0417/plan/safety/",
+        ""
+      ],
+      [
+        "A",
+        "One-page plan",
+        "/app/case/c-0417/handoff/plan/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Wall sketch",
+        "",
+        ""
+      ]
+    ]
+  },
+  "sketchRefusal": {
+    "screen": "HO-3",
+    "path": "/app/case/c-0417/handoff/export/",
+    "text": "HANDOFF / OVERVIEW / HO-3\nExport\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-3\nSENT / STAND-IN\nWORKING COPY / HO-3\nExport handoff\nTwin v3\n/\nWall sketch\n\nUse the invented identifiers below, never real patient details. This writes a demo JSON file on this device; no room system is contacted.\n\nDemo patient\nTobias Vellquern\nCase ID\nC-0417\nDestination\nRoom 2\nApproval\nNot signed.\n\nA wall sketch cannot be signed or exported. Select the approved recorded plan for handoff.\n\nReview the plan →\nInspect recorded delivery\nBrowse workspace views\n+\nOne-page plan\nRoom checklist\nWorking copy Twin v3 · Wall sketch",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Review the plan →",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Inspect recorded delivery",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "One-page plan",
+        "/app/case/c-0417/handoff/plan/",
+        ""
+      ],
+      [
+        "A",
+        "Room checklist",
+        "/app/case/c-0417/handoff/room/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Wall sketch",
+        "",
+        ""
+      ]
+    ]
+  },
+  "localSign": {
+    "screen": "HO-1",
+    "path": "/app/case/c-0417/handoff/review/",
+    "text": "HANDOFF / OVERVIEW / HO-1\nTeam review\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-1\nNOTES / STAND-IN\nWORKING COPY / HO-1\nTeam review\nTwin v3\n/\nPlan v2\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\nLines\n2\nLength\n46 mm\nPoints\n14\nRecorded result\n0 loops\n\nSigned in this sitting. A. Lund.\n\nBrowse workspace views\n+\nSafety check\nOne-page plan\nWorking copy Twin v3 · Plan v2",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "No plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only",
+        "",
+        "v2"
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Safety check",
+        "/app/case/c-0417/plan/safety/",
+        ""
+      ],
+      [
+        "A",
+        "One-page plan",
+        "/app/case/c-0417/handoff/plan/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Plan v2",
+        "",
+        ""
+      ]
+    ]
+  },
+  "recordedSheet": {
+    "screen": "HO-2",
+    "path": "/app/case/c-0417/handoff/plan/",
+    "text": "HANDOFF / OVERVIEW / HO-2\nOne-page plan\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-2\nSHEET / STAND-IN\nWORKING COPY / HO-2\nOne-page plan\nTwin v3\n/\nPlan v2\nWorking plan version\nNo plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only\nDemo patient\nTobias Vellquern\nDemo destination\nRoom 2\nRecorded approach\ninside the chamber\n\nThis sheet uses the recorded plan. The wall sketch is separate and cannot be signed or exported.\n\nLines\n2\nLength\n46 mm\nPoints\n14\nRecorded result\n0 loops\nInspect the lines\n\nSigned in this sitting. A. Lund.\n\nBrowse workspace views\n+\nTeam review\nExport\nWorking copy Twin v3 · Plan v2",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "SELECT",
+        "No plan selected\nPlan v1 — recorded comparison\nPlan v2 — recorded approved version\nWall sketch — this sitting only",
+        "",
+        "v2"
+      ],
+      [
+        "SUMMARY",
+        "Inspect the lines",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Team review",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "A",
+        "Export",
+        "/app/case/c-0417/handoff/export/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Plan v2",
+        "",
+        ""
+      ]
+    ]
+  },
+  "wrongID": {
+    "screen": "HO-3",
+    "path": "/app/case/c-0417/handoff/export/",
+    "text": "HANDOFF / OVERVIEW / HO-3\nExport\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-3\nSENT / STAND-IN\nWORKING COPY / HO-3\nExport handoff\nTwin v3\n/\nPlan v2\n\nUse the invented identifiers below, never real patient details. This writes a demo JSON file on this device; no room system is contacted.\n\nDemo patient\nTobias Vellquern\nCase ID\nC-0417\nDestination\nRoom 2\nApproval\nSigned in this sitting. A. Lund.\nConfirm demo patient name\nConfirm demo case ID\nDownload demo handoff\n\nName or case ID does not match the demo record. Nothing was downloaded.\n\nInspect recorded delivery\nBrowse workspace views\n+\nOne-page plan\nRoom checklist\nWorking copy Twin v3 · Plan v2",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "Confirm demo patient name",
+        "",
+        "Tobias Vellquern"
+      ],
+      [
+        "INPUT",
+        "Confirm demo case ID",
+        "",
+        "C-0418"
+      ],
+      [
+        "BUTTON",
+        "Download demo handoff",
+        "",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Inspect recorded delivery",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "One-page plan",
+        "/app/case/c-0417/handoff/plan/",
+        ""
+      ],
+      [
+        "A",
+        "Room checklist",
+        "/app/case/c-0417/handoff/room/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Plan v2",
+        "",
+        ""
+      ]
+    ]
+  },
+  "wrongSurname": {
+    "screen": "HO-3",
+    "path": "/app/case/c-0417/handoff/export/",
+    "text": "HANDOFF / OVERVIEW / HO-3\nExport\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-3\nSENT / STAND-IN\nWORKING COPY / HO-3\nExport handoff\nTwin v3\n/\nPlan v2\n\nUse the invented identifiers below, never real patient details. This writes a demo JSON file on this device; no room system is contacted.\n\nDemo patient\nTobias Vellquern\nCase ID\nC-0417\nDestination\nRoom 2\nApproval\nSigned in this sitting. A. Lund.\nConfirm demo patient name\nConfirm demo case ID\nDownload demo handoff\n\nName or case ID does not match the demo record. Nothing was downloaded.\n\nInspect recorded delivery\nBrowse workspace views\n+\nOne-page plan\nRoom checklist\nWorking copy Twin v3 · Plan v2",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "Confirm demo patient name",
+        "",
+        "Tobias Invented"
+      ],
+      [
+        "INPUT",
+        "Confirm demo case ID",
+        "",
+        "C-0417"
+      ],
+      [
+        "BUTTON",
+        "Download demo handoff",
+        "",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Inspect recorded delivery",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "One-page plan",
+        "/app/case/c-0417/handoff/plan/",
+        ""
+      ],
+      [
+        "A",
+        "Room checklist",
+        "/app/case/c-0417/handoff/room/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Plan v2",
+        "",
+        ""
+      ]
+    ]
+  },
+  "dock": {
+    "screen": "HO-3",
+    "path": "/app/case/c-0417/handoff/export/",
+    "text": "HANDOFF / OVERVIEW / HO-3\nExport\nTobias Vellquern\nVT ablation · Twin ready\nSCENE HO-3\nSENT / STAND-IN\nWORKING COPY / HO-3\nExport handoff\nTwin v3\n/\nPlan v2\n\nUse the invented identifiers below, never real patient details. This writes a demo JSON file on this device; no room system is contacted.\n\nDemo patient\nTobias Vellquern\nCase ID\nC-0417\nDestination\nRoom 2\nApproval\nSigned in this sitting. A. Lund.\nConfirm demo patient name\nConfirm demo case ID\nDownload demo handoff\nReceived by Room 2\nLocal demo dock · Plan v2, Twin v3\nCase\nC-0417\nLines\n2\nLength\n46 mm\nPoints\n14\nOpen notifications →\nInspect recorded delivery\nBrowse workspace views\n+\nOne-page plan\nRoom checklist\nWorking copy Twin v3 · Plan v2",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "Confirm demo patient name",
+        "",
+        ""
+      ],
+      [
+        "INPUT",
+        "Confirm demo case ID",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Download demo handoff",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Open notifications →",
+        "/app/notifications/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Inspect recorded delivery",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "One-page plan",
+        "/app/case/c-0417/handoff/plan/",
+        ""
+      ],
+      [
+        "A",
+        "Room checklist",
+        "/app/case/c-0417/handoff/room/",
+        ""
+      ],
+      [
+        "SUMMARY",
+        "Working copy Twin v3 · Plan v2",
+        "",
+        ""
+      ]
+    ]
+  },
+  "notices": {
+    "screen": "IN-4",
+    "path": "/app/notifications/",
+    "text": "WORKSPACE / OVERVIEW / IN-4\nNotifications\nSCENE IN-4\nREST / STAND-IN\nWORKING COPY / IN-4\nActivity feed\nRecorded notices\nTwin\nTwin ready\nPlan\nPlan needs your sign-off\nIn this sitting\nReceived by Room 2\nLocal demo download · Plan v2\nOpen the handoff →\nBrowse workspace views\n+\nFind a case\nSettings and team",
+    "controls": [
+      [
+        "A",
+        "Priorbeat home",
+        "/#s-1",
+        ""
+      ],
+      [
+        "A",
+        "Cases",
+        "/app/cases/",
+        ""
+      ],
+      [
+        "A",
+        "Twin",
+        "/app/case/c-0417/twin/scan/",
+        ""
+      ],
+      [
+        "A",
+        "Findings",
+        "/app/case/c-0417/findings/",
+        ""
+      ],
+      [
+        "A",
+        "Plan",
+        "/app/case/c-0417/plan/start/",
+        ""
+      ],
+      [
+        "A",
+        "Handoff",
+        "/app/case/c-0417/handoff/review/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Screen index",
+        "",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Demo data",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Open the handoff →",
+        "/app/case/c-0417/handoff/export/",
+        ""
+      ],
+      [
+        "BUTTON",
+        "Browse workspace views\n+",
+        "",
+        ""
+      ],
+      [
+        "A",
+        "Find a case",
+        "/app/cases/find/",
+        ""
+      ],
+      [
+        "A",
+        "Settings and team",
+        "/app/settings/",
+        ""
+      ]
+    ]
+  },
+  "sameHeart": true
+}
