@@ -1,0 +1,3078 @@
+{
+  "pin": "e5cc656b554c5466933d2f0bf7bb491d867d1153",
+  "bundle": "4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90",
+  "masters": [
+    {
+      "name": "Cardiac Platform - Round 4 R4-F - 1666x2182.png",
+      "sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+    },
+    {
+      "name": "Cardiac Platform - Round 5 K1 - 1672x941.png",
+      "sha256": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    }
+  ],
+  "browser": "156.0.8078.48",
+  "fixture": {
+    "id": "C-0417",
+    "slug": "c-0417",
+    "data": "wren",
+    "patient": "Tobias Vellquern",
+    "opensOn": "FI-1"
+  },
+  "method": "Top-left viewport CSS pixels, rect [x,y,width,height], DPR 1. No bitmap capture or silhouette/contact-point measurement.",
+  "runs": [
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "errors": [],
+      "source": {
+        "url": "/app/cases/",
+        "viewport": {
+          "inner": [
+            1920,
+            1080
+          ],
+          "visual": [
+            1920,
+            1080,
+            0,
+            0,
+            1
+          ],
+          "document": [
+            1920,
+            1080,
+            1920,
+            1080
+          ],
+          "dpr": 1,
+          "scroll": [
+            0,
+            0
+          ]
+        },
+        "fonts": "loaded",
+        "fontFaces": [],
+        "stableEqualRafIntervals": 6,
+        "selectors": {
+          "card": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"]",
+          "row": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > div[aria-hidden=\"true\"]",
+          "emblem": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > div[aria-hidden=\"true\"] > i",
+          "rail": "main[data-screen=\"IN-2\"] [aria-label=\"Case gallery\"]",
+          "directoryCanvas": "main[data-screen=\"IN-2\"] figure #priorbeat-heart canvas"
+        },
+        "boxes": {
+          "card": {
+            "tag": "A",
+            "cls": "_caseCard_10gsk_78",
+            "rect": [
+              74.953125,
+              441.578125,
+              325,
+              221.4375
+            ],
+            "visibleRect": [
+              74.953125,
+              441.578125,
+              325,
+              221.4375
+            ],
+            "clientRect": [
+              75.953125,
+              442.578125,
+              323,
+              219
+            ],
+            "center": [
+              237.453125,
+              552.296875
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_caseRail_10gsk_139",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1206,
+                  241
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1080
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "325px",
+              "height": "221.438px",
+              "min-width": "0px",
+              "min-height": "44px",
+              "padding": "21.12px",
+              "border": "1px solid rgb(156, 135, 103)",
+              "border-radius": "8px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "162.5px 110.719px",
+              "flex": "0 0 clamp(175px, 32%, 325px)",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "radial-gradient(at 75% 14%, rgb(57, 52, 43) 0%, rgb(41, 38, 32) 36%, rgb(33, 31, 26) 72%, rgb(30, 29, 25))",
+              "box-shadow": "rgba(248, 240, 221, 0.13) 1px 1px 1px 0px inset",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "row": {
+            "tag": "DIV",
+            "cls": "_cardEmblem_10gsk_145",
+            "rect": [
+              97.0625,
+              479.625,
+              280.78125,
+              66
+            ],
+            "visibleRect": [
+              97.0625,
+              479.625,
+              280.78125,
+              66
+            ],
+            "clientRect": [
+              97.0625,
+              479.625,
+              281,
+              66
+            ],
+            "center": [
+              237.453125,
+              512.625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_caseRail_10gsk_139",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1206,
+                  241
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1080
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "280.781px",
+              "height": "66px",
+              "min-width": "auto",
+              "min-height": "auto",
+              "padding": "0px",
+              "border": "0px none rgb(188, 184, 174)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "140.391px 33px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "11px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "emblem": {
+            "tag": "I",
+            "cls": "",
+            "rect": [
+              97.0625,
+              495.125,
+              35,
+              35
+            ],
+            "visibleRect": [
+              97.0625,
+              495.125,
+              35,
+              35
+            ],
+            "clientRect": [
+              98.0625,
+              496.125,
+              33,
+              33
+            ],
+            "center": [
+              114.5625,
+              512.625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_caseRail_10gsk_139",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1206,
+                  241
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1080
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "35px",
+              "height": "35px",
+              "min-width": "auto",
+              "min-height": "auto",
+              "padding": "0px",
+              "border": "1px solid rgb(130, 114, 83)",
+              "border-radius": "50%",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "17.5px 17.5px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "rgb(48, 44, 37) 0px 0px 0px 4px inset, rgb(101, 91, 75) 0px 0px 0px 5px inset",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "11px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "rail": {
+            "tag": "DIV",
+            "cls": "_caseRail_10gsk_139",
+            "rect": [
+              72.953125,
+              433.578125,
+              1206.375,
+              241.4375
+            ],
+            "visibleRect": [
+              72.953125,
+              433.578125,
+              1206.375,
+              241.4375
+            ],
+            "clientRect": [
+              72.953125,
+              433.578125,
+              1206,
+              241
+            ],
+            "center": [
+              676.140625,
+              554.296875
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1080
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "1206.38px",
+              "height": "241.438px",
+              "min-width": "0px",
+              "min-height": "0px",
+              "padding": "8px 2px 12px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "auto",
+              "overflow-y": "auto",
+              "transform": "none",
+              "transform-origin": "603.188px 120.719px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Case gallery",
+            "dataset": {}
+          },
+          "directoryCanvas": {
+            "tag": "CANVAS",
+            "cls": "",
+            "rect": [
+              1344.015625,
+              176,
+              499.1875,
+              576.546875
+            ],
+            "visibleRect": [
+              1344.015625,
+              176,
+              499,
+              576.546875
+            ],
+            "clientRect": [
+              1344.015625,
+              176,
+              499,
+              577
+            ],
+            "center": [
+              1593.609375,
+              464.2734375
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_heart_10gsk_59",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  499,
+                  577
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1080
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "499.188px",
+              "height": "576.547px",
+              "min-width": "auto",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "clip",
+              "overflow-y": "clip",
+              "transform": "none",
+              "transform-origin": "249.594px 288.273px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Atlas-derived beating heart. Drag to turn the study.",
+            "dataset": {
+              "engine": "three.js r187"
+            }
+          }
+        },
+        "allCanvases": [
+          {
+            "rect": [
+              1344.015625,
+              176,
+              499.1875,
+              576.546875
+            ],
+            "host": "priorbeat-heart",
+            "screen": "IN-2",
+            "width": 499,
+            "height": 577
+          }
+        ],
+        "atlasReady": "true",
+        "link": {
+          "text": "THU · 07:30\n01\nRHYTHM\nTobias Vellquern\nVT ablation\nTwin ready",
+          "href": "/app/case/c-0417/findings/",
+          "strong": "Tobias Vellquern",
+          "outerHTML": "<a href=\"/app/case/c-0417/findings/\" draggable=\"false\" class=\"_caseCard_10gsk_78\"><div class=\"_cardMeta_10gsk_35\"><span>Thu · 07:30</span><span>01</span></div><div class=\"_cardEmblem_10gsk_145\" aria-hidden=\"true\"><i></i><span>rhythm</span></div><div class=\"_cardMiddle_10gsk_82\"><i aria-hidden=\"true\"></i><strong>Tobias Vellquern</strong></div><span class=\"_cardProcedure_10gsk_85\">VT ablation</span><div class=\"_cardFoot_10gsk_81\"><span>Twin ready</span><svg aria-hidden=\"true\" class=\"_arrow_10gsk_16\" viewBox=\"0 0 24 24\"><path d=\"M4 12h15m-6-6 6 6-6 6\"></path></svg></div></a>",
+          "atlasInCard": 0,
+          "svgInCard": [
+            "<svg aria-hidden=\"true\" class=\"_arrow_10gsk_16\" viewBox=\"0 0 24 24\"><path d=\"M4 12h15m-6-6 6 6-6 6\"></path></svg>"
+          ],
+          "containsDirectoryCanvas": false
+        },
+        "pseudo": {
+          "before": {
+            "display": "block",
+            "position": "absolute",
+            "box-sizing": "border-box",
+            "width": "13px",
+            "height": "13px",
+            "min-width": "0px",
+            "min-height": "0px",
+            "padding": "0px",
+            "border": "1px solid rgb(180, 151, 109)",
+            "border-radius": "0px",
+            "clip": "auto",
+            "clip-path": "none",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)",
+            "transform-origin": "6.5px 6.5px",
+            "flex": "0 1 auto",
+            "grid-template-columns": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "content": "\"\"",
+            "inset": "10px",
+            "background-image": "none",
+            "box-shadow": "none",
+            "object-fit": "fill",
+            "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "font-size": "11px"
+          },
+          "after": {
+            "display": "block",
+            "position": "absolute",
+            "box-sizing": "border-box",
+            "width": "29px",
+            "height": "1px",
+            "min-width": "0px",
+            "min-height": "0px",
+            "padding": "0px",
+            "border": "",
+            "border-radius": "0px",
+            "clip": "auto",
+            "clip-path": "none",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.866025, -0.5, 0.5, 0.866025, 0, 0)",
+            "transform-origin": "14.5px 0.5px",
+            "flex": "0 1 auto",
+            "grid-template-columns": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "content": "\"\"",
+            "inset": "16.5px 2px 15.5px",
+            "background-image": "none",
+            "box-shadow": "none",
+            "object-fit": "fill",
+            "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "font-size": "11px"
+          }
+        },
+        "atlasDistinct": true
+      },
+      "generated": [
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"]",
+          "tag": "A",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "radial-gradient(at 75% 14%, rgb(57, 52, 43) 0%, rgb(41, 38, 32) 36%, rgb(33, 31, 26) 72%, rgb(30, 29, 25))",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "221.438px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "325px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(1)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "280.781px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(1) > :nth-child(1)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "76px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(1) > :nth-child(2)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "15.4531px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "relative",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "66px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "280.781px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(1)",
+          "tag": "I",
+          "pseudo": null,
+          "props": {
+            "position": "relative",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "35px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "35px"
+          },
+          "model": {
+            "content": [
+              98.0625,
+              496.125,
+              131.0625,
+              496.125,
+              131.0625,
+              529.125,
+              98.0625,
+              529.125
+            ],
+            "padding": [
+              98.0625,
+              496.125,
+              131.0625,
+              496.125,
+              131.0625,
+              529.125,
+              98.0625,
+              529.125
+            ],
+            "border": [
+              97.0625,
+              495.125,
+              132.0625,
+              495.125,
+              132.0625,
+              530.125,
+              97.0625,
+              530.125
+            ],
+            "margin": [
+              97.0625,
+              495.125,
+              132.0625,
+              495.125,
+              132.0625,
+              530.125,
+              97.0625,
+              530.125
+            ],
+            "width": 35,
+            "height": 35
+          }
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(1)::before",
+          "tag": "::before",
+          "pseudo": "before",
+          "props": {
+            "position": "absolute",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "\"\"",
+            "display": "block",
+            "height": "13px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)",
+            "visibility": "visible",
+            "width": "13px"
+          },
+          "model": {
+            "content": [
+              114.5625,
+              504.8468322753906,
+              122.3406753540039,
+              512.625,
+              114.5625,
+              520.4031982421875,
+              106.7843246459961,
+              512.625
+            ],
+            "padding": [
+              114.5625,
+              504.8468322753906,
+              122.3406753540039,
+              512.625,
+              114.5625,
+              520.4031982421875,
+              106.7843246459961,
+              512.625
+            ],
+            "border": [
+              114.5625,
+              503.4326171875,
+              123.75489044189453,
+              512.625,
+              114.5625,
+              521.8173828125,
+              105.37010955810547,
+              512.625
+            ],
+            "margin": [
+              114.5625,
+              503.4326171875,
+              123.75489044189453,
+              512.625,
+              114.5625,
+              521.8173828125,
+              105.37010955810547,
+              512.625
+            ],
+            "width": 13,
+            "height": 13
+          }
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(1)::after",
+          "tag": "::after",
+          "pseudo": "after",
+          "props": {
+            "position": "absolute",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "\"\"",
+            "display": "block",
+            "height": "1px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.866025, -0.5, 0.5, 0.866025, 0, 0)",
+            "visibility": "visible",
+            "width": "29px"
+          },
+          "model": {
+            "content": [
+              102.25513458251953,
+              520.8079833984375,
+              127.369873046875,
+              506.3080139160156,
+              127.369873046875,
+              506.3080139160156,
+              102.25513458251953,
+              520.8079833984375
+            ],
+            "padding": [
+              102.25513458251953,
+              520.8079833984375,
+              127.369873046875,
+              506.3080139160156,
+              127.369873046875,
+              506.3080139160156,
+              102.25513458251953,
+              520.8079833984375
+            ],
+            "border": [
+              101.75513458251953,
+              519.9420166015625,
+              126.869873046875,
+              505.4419860839844,
+              127.369873046875,
+              506.3080139160156,
+              102.25513458251953,
+              520.8079833984375
+            ],
+            "margin": [
+              101.75513458251953,
+              519.9420166015625,
+              126.869873046875,
+              505.4419860839844,
+              127.369873046875,
+              506.3080139160156,
+              102.25513458251953,
+              520.8079833984375
+            ],
+            "width": 29,
+            "height": 1
+          }
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(2)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "52.0781px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(3)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "29.4375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "280.781px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(3) > :nth-child(1)",
+          "tag": "I",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "none",
+            "height": "12px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "12px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(3) > :nth-child(2)",
+          "tag": "STRONG",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "29.4375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "184.922px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(4)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "18.8438px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "280.781px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "31px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "280.781px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5) > :nth-child(1)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "18.8438px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "63.9219px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5) > :nth-child(2)",
+          "tag": "svg",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "20px",
+            "mask-image": "none",
+            "overflow-x": "hidden",
+            "overflow-y": "hidden",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "16px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5) > :nth-child(2) > :nth-child(1)",
+          "tag": "path",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "inline",
+            "height": "auto",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "auto"
+          },
+          "model": null
+        }
+      ],
+      "click": {
+        "trusted": true,
+        "client": [
+          237,
+          552
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "railLeft": 0,
+        "href": "/app/case/c-0417/findings/"
+      },
+      "destination": {
+        "url": "/app/case/c-0417/findings/",
+        "viewport": {
+          "inner": [
+            1920,
+            1080
+          ],
+          "visual": [
+            1920,
+            1080,
+            0,
+            0,
+            1
+          ],
+          "document": [
+            1920,
+            1080,
+            1920,
+            1133
+          ],
+          "dpr": 1,
+          "scroll": [
+            0,
+            0
+          ]
+        },
+        "fonts": "loaded",
+        "fontFaces": [],
+        "stableEqualRafIntervals": 6,
+        "selectors": {
+          "figure": "main[data-screen=\"FI-1\"] figure:has(#priorbeat-heart)",
+          "slot": "main[data-screen=\"FI-1\"] figure > div:has(> #priorbeat-heart)",
+          "atlas": "main[data-screen=\"FI-1\"] figure #priorbeat-heart",
+          "canvas": "main[data-screen=\"FI-1\"] figure #priorbeat-heart canvas",
+          "caption": "main[data-screen=\"FI-1\"] figure:has(#priorbeat-heart) > figcaption"
+        },
+        "boxes": {
+          "figure": {
+            "tag": "FIGURE",
+            "cls": "_stage_10gsk_29",
+            "rect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              604.796875
+            ],
+            "visibleRect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              604.796875
+            ],
+            "clientRect": [
+              432.265625,
+              319.78125,
+              987,
+              605
+            ],
+            "center": [
+              925.75,
+              622.1796875
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1133
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "986.969px",
+              "height": "604.797px",
+              "min-width": "0px",
+              "min-height": "300px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "493.484px 302.398px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Heart workspace, rest",
+            "dataset": {}
+          },
+          "slot": {
+            "tag": "DIV",
+            "cls": "_stageSlot_10gsk_56",
+            "rect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              565.75
+            ],
+            "visibleRect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              565.75
+            ],
+            "clientRect": [
+              432.265625,
+              319.78125,
+              987,
+              566
+            ],
+            "center": [
+              925.75,
+              602.65625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1133
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "986.969px",
+              "height": "565.75px",
+              "min-width": "auto",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "493.484px 282.875px",
+              "flex": "1 1 0%",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "atlas": {
+            "tag": "DIV",
+            "cls": "_heart_10gsk_59",
+            "rect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              565.75
+            ],
+            "visibleRect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              565.75
+            ],
+            "clientRect": [
+              432.265625,
+              319.78125,
+              987,
+              566
+            ],
+            "center": [
+              925.75,
+              602.65625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1133
+                ]
+              }
+            ],
+            "css": {
+              "display": "grid",
+              "position": "absolute",
+              "box-sizing": "border-box",
+              "width": "986.969px",
+              "height": "565.75px",
+              "min-width": "0px",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "hidden",
+              "overflow-y": "hidden",
+              "transform": "none",
+              "transform-origin": "493.484px 282.875px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "986.969px",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Persistent three-dimensional heart study",
+            "dataset": {
+              "screen": "FI-1",
+              "case": "c-0417",
+              "heartState": "rest",
+              "section": "",
+              "renderedState": "study",
+              "heartReady": "true",
+              "fixture": "phase-1-atlas-heart",
+              "frame": "53",
+              "triangles": "149500"
+            }
+          },
+          "canvas": {
+            "tag": "CANVAS",
+            "cls": "",
+            "rect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              565.75
+            ],
+            "visibleRect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              565.75
+            ],
+            "clientRect": [
+              432.265625,
+              319.78125,
+              987,
+              566
+            ],
+            "center": [
+              925.75,
+              602.65625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_heart_10gsk_59",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  987,
+                  566
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1133
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "986.969px",
+              "height": "565.75px",
+              "min-width": "auto",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "clip",
+              "overflow-y": "clip",
+              "transform": "none",
+              "transform-origin": "493.484px 282.875px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Atlas-derived beating heart. Drag to turn the study.",
+            "dataset": {
+              "engine": "three.js r187"
+            }
+          },
+          "caption": {
+            "tag": "FIGCAPTION",
+            "cls": "",
+            "rect": [
+              432.265625,
+              885.53125,
+              986.96875,
+              39.046875
+            ],
+            "visibleRect": [
+              432.265625,
+              885.53125,
+              986.96875,
+              39.046875
+            ],
+            "clientRect": [
+              432.265625,
+              886.53125,
+              987,
+              38
+            ],
+            "center": [
+              925.75,
+              905.0546875
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1920,
+                  1133
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "986.969px",
+              "height": "39.0469px",
+              "min-width": "auto",
+              "min-height": "auto",
+              "padding": "9px 6px",
+              "border": "",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "493.484px 19.5234px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "13.824px"
+            },
+            "aria": null,
+            "dataset": {}
+          }
+        },
+        "allCanvases": [
+          {
+            "rect": [
+              432.265625,
+              319.78125,
+              986.96875,
+              565.75
+            ],
+            "host": "priorbeat-heart",
+            "screen": "FI-1",
+            "width": 987,
+            "height": 566
+          }
+        ],
+        "atlasReady": "true",
+        "canvasBitmap": [
+          987,
+          566
+        ],
+        "sameCanvas": true,
+        "slotIsAtlasParent": true,
+        "figureCaption": "SCENE FI-1\nREST / STAND-IN",
+        "heading": "Case home"
+      },
+      "passed": true
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "errors": [],
+      "source": {
+        "url": "/app/cases/",
+        "viewport": {
+          "inner": [
+            1280,
+            720
+          ],
+          "visual": [
+            1280,
+            720,
+            0,
+            0,
+            1
+          ],
+          "document": [
+            1280,
+            720,
+            1280,
+            749
+          ],
+          "dpr": 1,
+          "scroll": [
+            0,
+            0
+          ]
+        },
+        "fonts": "loaded",
+        "fontFaces": [],
+        "stableEqualRafIntervals": 6,
+        "selectors": {
+          "card": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"]",
+          "row": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > div[aria-hidden=\"true\"]",
+          "emblem": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > div[aria-hidden=\"true\"] > i",
+          "rail": "main[data-screen=\"IN-2\"] [aria-label=\"Case gallery\"]",
+          "directoryCanvas": "main[data-screen=\"IN-2\"] figure #priorbeat-heart canvas"
+        },
+        "boxes": {
+          "card": {
+            "tag": "A",
+            "cls": "_caseCard_10gsk_78",
+            "rect": [
+              50.625,
+              383.53125,
+              256.078125,
+              197.5625
+            ],
+            "visibleRect": [
+              50.625,
+              383.53125,
+              256.078125,
+              197.5625
+            ],
+            "clientRect": [
+              51.625,
+              384.53125,
+              254,
+              196
+            ],
+            "center": [
+              178.6640625,
+              482.3125
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_caseRail_10gsk_139",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  804,
+                  218
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  749
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "256.078px",
+              "height": "197.562px",
+              "min-width": "0px",
+              "min-height": "44px",
+              "padding": "14.08px",
+              "border": "1px solid rgb(156, 135, 103)",
+              "border-radius": "8px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "128.039px 98.7812px",
+              "flex": "0 0 clamp(175px, 32%, 325px)",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "radial-gradient(at 75% 14%, rgb(57, 52, 43) 0%, rgb(41, 38, 32) 36%, rgb(33, 31, 26) 72%, rgb(30, 29, 25))",
+              "box-shadow": "rgba(248, 240, 221, 0.13) 1px 1px 1px 0px inset",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "row": {
+            "tag": "DIV",
+            "cls": "_cardEmblem_10gsk_145",
+            "rect": [
+              65.703125,
+              414.546875,
+              225.921875,
+              66
+            ],
+            "visibleRect": [
+              65.703125,
+              414.546875,
+              225.921875,
+              66
+            ],
+            "clientRect": [
+              65.703125,
+              414.546875,
+              226,
+              66
+            ],
+            "center": [
+              178.6640625,
+              447.546875
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_caseRail_10gsk_139",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  804,
+                  218
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  749
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "225.922px",
+              "height": "66px",
+              "min-width": "auto",
+              "min-height": "auto",
+              "padding": "0px",
+              "border": "0px none rgb(188, 184, 174)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "112.961px 33px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "11px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "emblem": {
+            "tag": "I",
+            "cls": "",
+            "rect": [
+              65.703125,
+              430.046875,
+              35,
+              35
+            ],
+            "visibleRect": [
+              65.703125,
+              430.046875,
+              35,
+              35
+            ],
+            "clientRect": [
+              66.703125,
+              431.046875,
+              33,
+              33
+            ],
+            "center": [
+              83.203125,
+              447.546875
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_caseRail_10gsk_139",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  804,
+                  218
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  749
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "35px",
+              "height": "35px",
+              "min-width": "auto",
+              "min-height": "auto",
+              "padding": "0px",
+              "border": "1px solid rgb(130, 114, 83)",
+              "border-radius": "50%",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "17.5px 17.5px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "rgb(48, 44, 37) 0px 0px 0px 4px inset, rgb(101, 91, 75) 0px 0px 0px 5px inset",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "11px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "rail": {
+            "tag": "DIV",
+            "cls": "_caseRail_10gsk_139",
+            "rect": [
+              48.625,
+              375.53125,
+              804.265625,
+              217.5625
+            ],
+            "visibleRect": [
+              48.625,
+              375.53125,
+              804.265625,
+              217.5625
+            ],
+            "clientRect": [
+              48.625,
+              375.53125,
+              804,
+              218
+            ],
+            "center": [
+              450.7578125,
+              484.3125
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  749
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "804.266px",
+              "height": "217.562px",
+              "min-width": "0px",
+              "min-height": "0px",
+              "padding": "8px 2px 12px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "auto",
+              "overflow-y": "auto",
+              "transform": "none",
+              "transform-origin": "402.133px 108.781px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Case gallery",
+            "dataset": {}
+          },
+          "directoryCanvas": {
+            "tag": "CANVAS",
+            "cls": "",
+            "rect": [
+              896.015625,
+              176,
+              332.796875,
+              376.890625
+            ],
+            "visibleRect": [
+              896.015625,
+              176,
+              332.796875,
+              376.890625
+            ],
+            "clientRect": [
+              896.015625,
+              176,
+              333,
+              377
+            ],
+            "center": [
+              1062.4140625,
+              364.4453125
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_heart_10gsk_59",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  333,
+                  377
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  749
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "332.797px",
+              "height": "376.891px",
+              "min-width": "auto",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "clip",
+              "overflow-y": "clip",
+              "transform": "none",
+              "transform-origin": "166.398px 188.445px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Atlas-derived beating heart. Drag to turn the study.",
+            "dataset": {
+              "engine": "three.js r187"
+            }
+          }
+        },
+        "allCanvases": [
+          {
+            "rect": [
+              896.015625,
+              176,
+              332.796875,
+              376.890625
+            ],
+            "host": "priorbeat-heart",
+            "screen": "IN-2",
+            "width": 333,
+            "height": 377
+          }
+        ],
+        "atlasReady": "true",
+        "link": {
+          "text": "THU · 07:30\n01\nRHYTHM\nTobias Vellquern\nVT ablation\nTwin ready",
+          "href": "/app/case/c-0417/findings/",
+          "strong": "Tobias Vellquern",
+          "outerHTML": "<a href=\"/app/case/c-0417/findings/\" draggable=\"false\" class=\"_caseCard_10gsk_78\"><div class=\"_cardMeta_10gsk_35\"><span>Thu · 07:30</span><span>01</span></div><div class=\"_cardEmblem_10gsk_145\" aria-hidden=\"true\"><i></i><span>rhythm</span></div><div class=\"_cardMiddle_10gsk_82\"><i aria-hidden=\"true\"></i><strong>Tobias Vellquern</strong></div><span class=\"_cardProcedure_10gsk_85\">VT ablation</span><div class=\"_cardFoot_10gsk_81\"><span>Twin ready</span><svg aria-hidden=\"true\" class=\"_arrow_10gsk_16\" viewBox=\"0 0 24 24\"><path d=\"M4 12h15m-6-6 6 6-6 6\"></path></svg></div></a>",
+          "atlasInCard": 0,
+          "svgInCard": [
+            "<svg aria-hidden=\"true\" class=\"_arrow_10gsk_16\" viewBox=\"0 0 24 24\"><path d=\"M4 12h15m-6-6 6 6-6 6\"></path></svg>"
+          ],
+          "containsDirectoryCanvas": false
+        },
+        "pseudo": {
+          "before": {
+            "display": "block",
+            "position": "absolute",
+            "box-sizing": "border-box",
+            "width": "13px",
+            "height": "13px",
+            "min-width": "0px",
+            "min-height": "0px",
+            "padding": "0px",
+            "border": "1px solid rgb(180, 151, 109)",
+            "border-radius": "0px",
+            "clip": "auto",
+            "clip-path": "none",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)",
+            "transform-origin": "6.5px 6.5px",
+            "flex": "0 1 auto",
+            "grid-template-columns": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "content": "\"\"",
+            "inset": "10px",
+            "background-image": "none",
+            "box-shadow": "none",
+            "object-fit": "fill",
+            "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "font-size": "11px"
+          },
+          "after": {
+            "display": "block",
+            "position": "absolute",
+            "box-sizing": "border-box",
+            "width": "29px",
+            "height": "1px",
+            "min-width": "0px",
+            "min-height": "0px",
+            "padding": "0px",
+            "border": "",
+            "border-radius": "0px",
+            "clip": "auto",
+            "clip-path": "none",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.866025, -0.5, 0.5, 0.866025, 0, 0)",
+            "transform-origin": "14.5px 0.5px",
+            "flex": "0 1 auto",
+            "grid-template-columns": "none",
+            "visibility": "visible",
+            "opacity": "1",
+            "content": "\"\"",
+            "inset": "16.5px 2px 15.5px",
+            "background-image": "none",
+            "box-shadow": "none",
+            "object-fit": "fill",
+            "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+            "font-size": "11px"
+          }
+        },
+        "atlasDistinct": true
+      },
+      "generated": [
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"]",
+          "tag": "A",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "radial-gradient(at 75% 14%, rgb(57, 52, 43) 0%, rgb(41, 38, 32) 36%, rgb(33, 31, 26) 72%, rgb(30, 29, 25))",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "197.562px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "256.078px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(1)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "225.922px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(1) > :nth-child(1)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "76px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(1) > :nth-child(2)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "15.4531px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "relative",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "66px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "225.922px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(1)",
+          "tag": "I",
+          "pseudo": null,
+          "props": {
+            "position": "relative",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "35px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "35px"
+          },
+          "model": {
+            "content": [
+              66.703125,
+              431.046875,
+              99.703125,
+              431.046875,
+              99.703125,
+              464.046875,
+              66.703125,
+              464.046875
+            ],
+            "padding": [
+              66.703125,
+              431.046875,
+              99.703125,
+              431.046875,
+              99.703125,
+              464.046875,
+              66.703125,
+              464.046875
+            ],
+            "border": [
+              65.703125,
+              430.046875,
+              100.703125,
+              430.046875,
+              100.703125,
+              465.046875,
+              65.703125,
+              465.046875
+            ],
+            "margin": [
+              65.703125,
+              430.046875,
+              100.703125,
+              430.046875,
+              100.703125,
+              465.046875,
+              65.703125,
+              465.046875
+            ],
+            "width": 35,
+            "height": 35
+          }
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(1)::before",
+          "tag": "::before",
+          "pseudo": "before",
+          "props": {
+            "position": "absolute",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "\"\"",
+            "display": "block",
+            "height": "13px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)",
+            "visibility": "visible",
+            "width": "13px"
+          },
+          "model": {
+            "content": [
+              83.203125,
+              439.7687072753906,
+              90.9813003540039,
+              447.546875,
+              83.203125,
+              455.3250427246094,
+              75.4249496459961,
+              447.546875
+            ],
+            "padding": [
+              83.203125,
+              439.7687072753906,
+              90.9813003540039,
+              447.546875,
+              83.203125,
+              455.3250427246094,
+              75.4249496459961,
+              447.546875
+            ],
+            "border": [
+              83.203125,
+              438.3544921875,
+              92.39551544189453,
+              447.546875,
+              83.203125,
+              456.7392578125,
+              74.01073455810547,
+              447.546875
+            ],
+            "margin": [
+              83.203125,
+              438.3544921875,
+              92.39551544189453,
+              447.546875,
+              83.203125,
+              456.7392578125,
+              74.01073455810547,
+              447.546875
+            ],
+            "width": 13,
+            "height": 13
+          }
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(1)::after",
+          "tag": "::after",
+          "pseudo": "after",
+          "props": {
+            "position": "absolute",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "\"\"",
+            "display": "block",
+            "height": "1px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "matrix(0.866025, -0.5, 0.5, 0.866025, 0, 0)",
+            "visibility": "visible",
+            "width": "29px"
+          },
+          "model": {
+            "content": [
+              70.89575958251953,
+              455.7298889160156,
+              96.010498046875,
+              441.2298889160156,
+              96.010498046875,
+              441.2298889160156,
+              70.89575958251953,
+              455.7298889160156
+            ],
+            "padding": [
+              70.89575958251953,
+              455.7298889160156,
+              96.010498046875,
+              441.2298889160156,
+              96.010498046875,
+              441.2298889160156,
+              70.89575958251953,
+              455.7298889160156
+            ],
+            "border": [
+              70.39575958251953,
+              454.8638610839844,
+              95.510498046875,
+              440.3638610839844,
+              96.010498046875,
+              441.2298889160156,
+              70.89575958251953,
+              455.7298889160156
+            ],
+            "margin": [
+              70.39575958251953,
+              454.8638610839844,
+              95.510498046875,
+              440.3638610839844,
+              96.010498046875,
+              441.2298889160156,
+              70.89575958251953,
+              455.7298889160156
+            ],
+            "width": 29,
+            "height": 1
+          }
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(2) > :nth-child(2)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "15.9375px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "52.0781px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(3)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "19.625px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "225.922px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(3) > :nth-child(1)",
+          "tag": "I",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "none",
+            "height": "12px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "12px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(3) > :nth-child(2)",
+          "tag": "STRONG",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "19.625px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "123.156px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(4)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "18.8438px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "225.922px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5)",
+          "tag": "DIV",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "flex",
+            "height": "31px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "225.922px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5) > :nth-child(1)",
+          "tag": "SPAN",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "18.8438px",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "63.9219px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5) > :nth-child(2)",
+          "tag": "svg",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "block",
+            "height": "20px",
+            "mask-image": "none",
+            "overflow-x": "hidden",
+            "overflow-y": "hidden",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "16px"
+          },
+          "model": null
+        },
+        {
+          "path": "main[data-screen=\"IN-2\"] [role=\"region\"][aria-label=\"Case gallery\"] a[href=\"/app/case/c-0417/findings/\"] > :nth-child(5) > :nth-child(2) > :nth-child(1)",
+          "tag": "path",
+          "pseudo": null,
+          "props": {
+            "position": "static",
+            "background-image": "none",
+            "clip-path": "none",
+            "content": "normal",
+            "display": "inline",
+            "height": "auto",
+            "mask-image": "none",
+            "overflow-x": "visible",
+            "overflow-y": "visible",
+            "transform": "none",
+            "visibility": "visible",
+            "width": "auto"
+          },
+          "model": null
+        }
+      ],
+      "click": {
+        "trusted": true,
+        "client": [
+          178,
+          482
+        ],
+        "scroll": [
+          0,
+          0
+        ],
+        "railLeft": 0,
+        "href": "/app/case/c-0417/findings/"
+      },
+      "destination": {
+        "url": "/app/case/c-0417/findings/",
+        "viewport": {
+          "inner": [
+            1280,
+            720
+          ],
+          "visual": [
+            1280,
+            720,
+            0,
+            0,
+            1
+          ],
+          "document": [
+            1280,
+            720,
+            1280,
+            935
+          ],
+          "dpr": 1,
+          "scroll": [
+            0,
+            0
+          ]
+        },
+        "fonts": "loaded",
+        "fontFaces": [],
+        "stableEqualRafIntervals": 6,
+        "selectors": {
+          "figure": "main[data-screen=\"FI-1\"] figure:has(#priorbeat-heart)",
+          "slot": "main[data-screen=\"FI-1\"] figure > div:has(> #priorbeat-heart)",
+          "atlas": "main[data-screen=\"FI-1\"] figure #priorbeat-heart",
+          "canvas": "main[data-screen=\"FI-1\"] figure #priorbeat-heart canvas",
+          "caption": "main[data-screen=\"FI-1\"] figure:has(#priorbeat-heart) > figcaption"
+        },
+        "boxes": {
+          "figure": {
+            "tag": "FIGURE",
+            "cls": "_stage_10gsk_29",
+            "rect": [
+              48.625,
+              278.296875,
+              777.40625,
+              403.1875
+            ],
+            "visibleRect": [
+              48.625,
+              278.296875,
+              777.40625,
+              403.1875
+            ],
+            "clientRect": [
+              48.625,
+              278.296875,
+              777,
+              403
+            ],
+            "center": [
+              437.328125,
+              479.890625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  935
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "777.406px",
+              "height": "403.188px",
+              "min-width": "0px",
+              "min-height": "300px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "388.703px 201.594px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Heart workspace, rest",
+            "dataset": {}
+          },
+          "slot": {
+            "tag": "DIV",
+            "cls": "_stageSlot_10gsk_56",
+            "rect": [
+              48.625,
+              278.296875,
+              777.40625,
+              369.6875
+            ],
+            "visibleRect": [
+              48.625,
+              278.296875,
+              777.40625,
+              369.6875
+            ],
+            "clientRect": [
+              48.625,
+              278.296875,
+              777,
+              370
+            ],
+            "center": [
+              437.328125,
+              463.140625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  935
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "relative",
+              "box-sizing": "border-box",
+              "width": "777.406px",
+              "height": "369.688px",
+              "min-width": "auto",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "388.703px 184.844px",
+              "flex": "1 1 0%",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": null,
+            "dataset": {}
+          },
+          "atlas": {
+            "tag": "DIV",
+            "cls": "_heart_10gsk_59",
+            "rect": [
+              48.625,
+              278.296875,
+              777.40625,
+              369.6875
+            ],
+            "visibleRect": [
+              48.625,
+              278.296875,
+              777.40625,
+              369.6875
+            ],
+            "clientRect": [
+              48.625,
+              278.296875,
+              777,
+              370
+            ],
+            "center": [
+              437.328125,
+              463.140625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  935
+                ]
+              }
+            ],
+            "css": {
+              "display": "grid",
+              "position": "absolute",
+              "box-sizing": "border-box",
+              "width": "777.406px",
+              "height": "369.688px",
+              "min-width": "0px",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "hidden",
+              "overflow-y": "hidden",
+              "transform": "none",
+              "transform-origin": "388.703px 184.844px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "777.406px",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "0px",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Persistent three-dimensional heart study",
+            "dataset": {
+              "screen": "FI-1",
+              "case": "c-0417",
+              "heartState": "rest",
+              "section": "",
+              "renderedState": "study",
+              "heartReady": "true",
+              "fixture": "phase-1-atlas-heart",
+              "frame": "31",
+              "triangles": "149500"
+            }
+          },
+          "canvas": {
+            "tag": "CANVAS",
+            "cls": "",
+            "rect": [
+              48.625,
+              278.296875,
+              777.40625,
+              369.6875
+            ],
+            "visibleRect": [
+              48.625,
+              278.296875,
+              777,
+              369.6875
+            ],
+            "clientRect": [
+              48.625,
+              278.296875,
+              777,
+              370
+            ],
+            "center": [
+              437.328125,
+              463.140625
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_heart_10gsk_59",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  777,
+                  370
+                ]
+              },
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  935
+                ]
+              }
+            ],
+            "css": {
+              "display": "block",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "777.406px",
+              "height": "369.688px",
+              "min-width": "auto",
+              "min-height": "0px",
+              "padding": "0px",
+              "border": "0px none rgb(243, 240, 233)",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "clip",
+              "overflow-y": "clip",
+              "transform": "none",
+              "transform-origin": "388.703px 184.844px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "16px"
+            },
+            "aria": "Atlas-derived beating heart. Drag to turn the study.",
+            "dataset": {
+              "engine": "three.js r187"
+            }
+          },
+          "caption": {
+            "tag": "FIGCAPTION",
+            "cls": "",
+            "rect": [
+              48.625,
+              647.984375,
+              777.40625,
+              33.5
+            ],
+            "visibleRect": [
+              48.625,
+              647.984375,
+              777.40625,
+              33.5
+            ],
+            "clientRect": [
+              48.625,
+              648.984375,
+              777,
+              33
+            ],
+            "center": [
+              437.328125,
+              664.734375
+            ],
+            "centerHitInside": true,
+            "scroll": [
+              0,
+              0
+            ],
+            "clipping": [
+              {
+                "tag": "DIV",
+                "cls": "_product_10gsk_1",
+                "scroll": [
+                  0,
+                  0
+                ],
+                "client": [
+                  1280,
+                  935
+                ]
+              }
+            ],
+            "css": {
+              "display": "flex",
+              "position": "static",
+              "box-sizing": "border-box",
+              "width": "777.406px",
+              "height": "33.5px",
+              "min-width": "auto",
+              "min-height": "auto",
+              "padding": "9px 6px",
+              "border": "",
+              "border-radius": "0px",
+              "clip": "auto",
+              "clip-path": "none",
+              "mask-image": "none",
+              "overflow-x": "visible",
+              "overflow-y": "visible",
+              "transform": "none",
+              "transform-origin": "388.703px 16.75px",
+              "flex": "0 1 auto",
+              "grid-template-columns": "none",
+              "visibility": "visible",
+              "opacity": "1",
+              "content": "normal",
+              "inset": "auto",
+              "background-image": "none",
+              "box-shadow": "none",
+              "object-fit": "fill",
+              "font-family": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+              "font-size": "10px"
+            },
+            "aria": null,
+            "dataset": {}
+          }
+        },
+        "allCanvases": [
+          {
+            "rect": [
+              48.625,
+              278.296875,
+              777.40625,
+              369.6875
+            ],
+            "host": "priorbeat-heart",
+            "screen": "FI-1",
+            "width": 777,
+            "height": 370
+          }
+        ],
+        "atlasReady": "true",
+        "canvasBitmap": [
+          777,
+          370
+        ],
+        "sameCanvas": true,
+        "slotIsAtlasParent": true,
+        "figureCaption": "SCENE FI-1\nREST / STAND-IN",
+        "heading": "Case home"
+      },
+      "passed": true
+    }
+  ],
+  "passed": true
+}
