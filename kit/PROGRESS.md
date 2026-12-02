@@ -17,7 +17,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
-Status 022, Dec 2, 3:58 PM MT: [A thinner wave and a clearer phone opening](evidence/Status%20022%20-%20A%20thinner%20wave%20and%20a%20clearer%20phone%20opening.md). Four private stills: Tissue map study 10 (R4-F / 09 / 10 on the **old** fitted heart), Findings study 08 (K1 / old / new / off, desktop and phone), Site transition study 04 (same-scroll phone caption) and 05 (cold desktop heart alone, matched repeat landings and settled card). Latest motion is still the silent 50-frame Heart study 07; no new movement render. Status 022 does not claim either new bare-geometry light or a new tissue take.
+Status 022, Dec 2, 3:58 PM MT clock, with evidence through 4:05: [The third heart shape missed; the fallback has started](evidence/Status%20022%20-%20A%20thinner%20wave%20and%20a%20clearer%20phone%20opening.md). Four private stills: Heart shape 14 (B/B2), Tissue map 10 (R4-F / 09 / 10 on the earlier fitted heart), Findings 08 (K1 / previous / revised / off on desktop and phone) and Site transitions 04/05 (same-scroll phone caption, first and repeat desktop travel). Shape 15 ZIP contains native A/B/B2/C/D and test receipts. Latest finished movement is the unchanged silent 50-frame Heart 07. The third shell failed; the fallback has a frozen, verified ortho guide but no evaluated material result.
 
 Status 021's six files were attached by 3:38 PM MT. The four preserved PNGs match the chat copies' decoded pixels; Sheet A's full ten-view source is unchanged in the upper 3200 × 1410 area, with the measurement table beneath it. B and both C files match their full native source pixels. The 50 decoded RGB video frames hash to `e61220661004ab13ccd56ac0288eb419ea2929f797a538c0a02c9dc2bc0f77c5`. The attached report matches the file at `198d1b0` (`1301e5d6…`). The substantive in-app notice was accepted without push or email. Use the actual 3:38 PM delivery, not only the 3:32 phase clock, for the next minimum interval.
 
@@ -90,6 +90,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 ## Clock
 
 3:58:05 PM MT Status 022; previous non-status poll at 3:52:38 PM MT. Both approved masters reverified. 0.00/36.00 quality hours, 18.00 reserved; no placeholder-free unit, score or lowest. Build active.
+
+4:06 PM MT non-status poll during 022 delivery. Both approved originals verified. The measured third-shell edge failure and all four independent D returns are preserved. Construction-2 guide `f7c3058e…` and first raw tissue input `f578d711…` received, not a relit or registered pass; no second image call. Quality unchanged.
 
 Last tick of `npm run clock`.
 
@@ -562,7 +564,7 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
-Status 022, December 2, 3:58 PM MT. Old heart only: narrowed Wave still forks; wet light shifts the lower muscle toward R4-F but the front glints go too fine. The site phone caption clears the heading; first-visit desktop directory and phone travel subtitle remain unresolved. Construction 3 running. Phase 1 seven/eight; no fresh tissue, registration, publicity, final or audio.
+Status 022, December 2, 3:58 PM MT clock; 4:05 PM MT evidence. Construction 3 missed overlap (95.57% vs 97%), closed skin (535 bad edges), and the native edge gate (two real silhouette witnesses 0.797/0.650 px vs <0.5). Two/three front readers named the dark diagonal first; all saw it at native size; the unlabelled rear read as a heart. One manager alert triggered the already-counted fallback on construction 2, not a fourth shell. Its first verified guide is `f7c3058e…`. The earlier Wave narrowed but still forks; relit muscle moved toward R4-F but remains too dry in front. Phone caption fixed at 375/390; moving text overlaps and cold desktop travel remain open. No shipping, case re-registration, final or audio.
 
 Status 021, December 2, 3:32 PM MT. The right lobe's return/drop is now 41/43 px versus 43/47 in R4-F; body depth is closer through the middle, still low near the tip. Three fresh B readers first see the stepped body. Actual 4K geometry leaves straight rim/lobe edges; the back outlet height is worse. Phase 1 seven/eight, Phase 2 private, 3–6 pending. Latest A/B/C and native tiles, unchanged earlier two-beat clip and [report](evidence/Status%20021%20-%20The%20right%20lobe%20improved%2C%20the%20body%20still%20looks%20stepped.md). No direct decision from Brandon needed; the actionable line before any third construction went to the manager. Neither a final nor a global stop.
 
