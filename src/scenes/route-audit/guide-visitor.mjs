@@ -29,6 +29,9 @@ try{
     const scan=()=>{
       const m=document.querySelector('main[data-screen]'),dock=document.querySelector('aside[aria-label="Guided case"]');if(!dock||!m){if(r.started&&!r.ended)r.ended=performance.now();return;}if(!r.started)r.started=performance.now();
       const code=m.dataset.screen;if(r.routes.at(-1)?.code!==code)r.routes.push({code,path:location.pathname,ms:performance.now()});
+      const observation=r.pointEditor??={pl2Samples:0,closedTriggerSamples:0,openSamples:0};
+      if(code==='PL-2'){observation.pl2Samples++;if([...m.querySelectorAll('button')].some(b=>b.textContent==='Edit existing point'))observation.closedTriggerSamples++;}
+      if(m.querySelector('section[aria-label="Edit sketch control point"]'))observation.openSamples++;
       mark(r.captions,dock.querySelector('span')?.firstChild?.textContent);
       const arrow=dock.previousElementSibling;if(arrow?.style.opacity==='1')mark(r.positions,arrow.style.transform);
       const aim=m.querySelector('[data-guide-active]');if(aim)mark(r.aims,code+':'+(aim.getAttribute('data-guide-target')??aim.tagName));
@@ -58,6 +61,7 @@ try{
   await at('PL-4');await page.locator('[data-computed-study]').waitFor();await page.locator('[data-guide-active][data-guide-target="computed-before"]').waitFor();const beforeAfter=await page.screenshot({path:join(out,'phone-guided-before-after.png')});r.pictures.push({label:'Native guided PL-4 before/after',file:'phone-guided-before-after.png',sha256:hash(beforeAfter),width:beforeAfter.readUInt32BE(16),height:beforeAfter.readUInt32BE(20)});
   await at('HO-3');await guide.waitFor({state:'detached',timeout:20000});r.hostElapsedMs=(await now())-start;
   r.obs=await page.evaluate(()=>window.__observed);const o=r.obs;r.elapsedMs=o.ended-o.started;r.activeMs=r.elapsedMs-r.takeover.pausedMs;
+  assert(o.pointEditor.pl2Samples>0&&o.pointEditor.closedTriggerSamples>0&&o.pointEditor.openSamples===0,'Playback must leave the point editor closed');
   assert.deepEqual(o.routes.map(s=>s.code),cfg.guidedCase.steps.flatMap(s=>s.screens));for(const s of o.routes)assert.equal(s.path,path(s.code));
   assert.deepEqual(o.captions,cfg.guidedCase.steps.map(s=>s.caption));assert(Math.abs(r.activeMs-1000*cfg.guidedCase.seconds)<=cfg.guidedCase.toleranceSeconds*1000);
   assert.deepEqual(o.pointers.map(p=>p.uv),wall.planPaths.v2.flat());assert.deepEqual(o.lines,wall.planPaths.v2);assert(o.positions.length>4);
