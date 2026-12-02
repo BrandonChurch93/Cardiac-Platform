@@ -83,7 +83,16 @@ try{
   t.chart=await p.evaluate(measure);await shot('guide-fourth-point-natural');assert.equal(t.chart.route,'PL-2');assert.equal(t.chart.strokes.length,2);
   const fieldEntries=Object.entries(t.chart.fields);if(fieldEntries.length!==4||fieldEntries.some(([,v])=>!v.label.clear||!v.input.clear))t.faults.push('guide: chart state does not expose all four whole coordinate labels and controls clear of the dock/scrollport');
   if(t.chart.strokes.some(s=>s.coverage.some(c=>!c.chartHit||!c.safe||c.dockHit)))t.faults.push('guide: chart stroke obstructed or outside safe content');
-  await p.keyboard.press('Tab');await p.getByRole('button',{name:'Resume',exact:true}).waitFor();await bar('guide','main section h3:has(+ button[data-guide-target="close-chart"])');
+  if(op('interact','')==='true'){
+   const guide=p.getByRole('complementary',{name:'Guided case',exact:true});t.stepControls={before:await guide.getByRole('button').allTextContents(),caption:await guide.locator('span').first().innerText()};t.edits=[];
+   for(const [k,v] of [['Start u','12'],['Start v','13'],['End u','14'],['End v','15']]){const loc=p.getByLabel(k+' (mm)',{exact:true}),b=await loc.boundingBox(),before=(await p.evaluate(measure)).scroll;
+    await p.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);const focused=await loc.evaluate(e=>document.activeElement===e);if(focused){await p.keyboard.press('ControlOrMeta+a');await p.keyboard.type(v);}
+    const state=await p.evaluate(measure),value=await loc.inputValue();t.edits.push({k,before,after:state.scroll,focused,value,expected:v});
+    if(!focused||value!==v||before!==t.chart.scroll||state.scroll!==before)t.faults.push(k+': could not tap and edit at natural pose without scroll');}
+   const post=await p.evaluate(measure);assert.deepEqual(post.strokes.map(s=>s.points),t.chart.strokes.map(s=>s.points));
+   t.stepControls.after=await guide.getByRole('button').allTextContents();assert(await guide.getByRole('button',{name:'Exit guided case'}).isVisible());await shot('guide-typed-four-fields');
+  }else await p.keyboard.press('Tab');
+  await p.getByRole('button',{name:'Resume',exact:true}).waitFor();await bar('guide','main section h3:has(+ button[data-guide-target="close-chart"])');
   // Normal touch takeover: gather which real coordinates can be inspected later;
   // reachability alone never erases a failure of the natural two-stroke pose.
   const input=p.getByLabel('Start u (mm)',{exact:true});if(await input.count()){await input.scrollIntoViewIfNeeded();await settled(p);t.afterTakeover=await p.evaluate(measure);await shot('guide-takeover-fields');}
