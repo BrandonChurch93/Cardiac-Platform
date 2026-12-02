@@ -53,7 +53,7 @@ export function Workspace({screen:s,patient:p,slot,open,play,previousStage}:Prop
     </header>
     <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span><DemoChip open={()=>open('demo')}/></div>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined}>
-      <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'} <b>/</b> {s.code}</div>
+      <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'} <b>/</b> <span className={css.codeStamp}>{s.code}</span></div>
       <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></div>
       {p&&<div className={css.identity}><span>{p.patient}</span><small>{p.procedure} · {p.status}</small></div>}</div>
       {p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>}
