@@ -16,6 +16,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 006, Dec 2 09:35 MT: prepared four images (the two original in-guide 390 × 844 phone views; matched current/rejected outlet comparison; developer-only foreground vessel pointer study), the unchanged 50-frame heart clip, and [the seven-phase report](evidence/Status%20006%20-%20Guided%20case%20on%20a%20phone.md). Product keeps the current heart. `6b590b3` is not merged.
+
 Status 005 delivered in this chat at 09:20 MT. Seven attachments: the desktop one-loop and zero-loop plan results, paired native phone refusal/receipt, both views of the rejected geometric tissue patch, the actual 1,349-byte local demo handoff, the unchanged latest two-beat clip, and `kit/evidence/Status 005 - Working plans and local handoff.md`. Copies only, no publication. In-app status accepted; no email or push. Both protected masters reverified after attachment. The product still uses `e8dc96c` heart geometry/material; no candidate patch was promoted.
 
 Status 004 delivered directly in this chat at 08:55 MT: Heart study 03 (silent two-beat clip, same-height R4-F comparison, four native detail crops, comparison ZIP), Workspace study 04 (phone FI-4), Site opening study 04 (wide S-1), and `kit/evidence/Status 004 - Raised vessel and phone findings.md`. Seven attachments; the in-app status was accepted, without email or push. Only disposable copies were shared. Both protected masters passed their SHA-256 checks again after delivery. The original MP4 and the attached copy decode to the same 50 frames (raw video SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`); the ZIP retains the original MP4 bytes. No change to the separate 90 s default-grid edit.
@@ -30,7 +32,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 09:25 MT build poll; most recent delivered status 09:20 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 09:35 MT status tick. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -38,7 +40,7 @@ Dec 2, 09:25 MT build poll; most recent delivered status 09:20 MT. 0.00 quality 
 | --- | --- | --- | --- |
 | 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | Both approved pictures, a test still, full-size still and the render-time estimate; no address per 002 | done |
 | 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, hardware probe (address only if authorized), all 38 screens as stand-ins, a rough cut | in progress |
-| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough and film blockout; no public address under 002 | independent foundations under way; gate pending |
+| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough and film blockout; no public address under 002 | production guided walkthrough independently completed on phone; manual intake, blockout and full gate unfinished |
 | 3 | The look sample: the heart on the key screen, taken to the bar | The key screen beside both approved pictures, with a clip | pending |
 | 4 | The remaining units: twin, findings, plan, handoff, site, the silent film, the loop | Each part's screenshots as it lands, the silent film, the loop | pending |
 | 5 | One whole product, then the freeze | The live address, and a low-resolution preview of the film on his track | pending |
@@ -163,6 +165,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
+- 09:30–09:35 MT: independent capture returned its completed 90-second visitor, two phone stills, two private layout reports and immutable checker `61e882b`. Fresh product pin `49e8afa`, lead product integration `3181958`; worker UI and GLSL atlas unchanged by verification code. `screen_flow_engineer` now owns a separate fictional intake/outline slice, no real scans, public release or full screen sweep (first proof due 09:49 MT, return by 45m). `6b590b3` outlet candidate is held off main: lead matched the raw front crops against the pair and verified the oblique crop/hash on the same candidate; pronounced angular defects persist in both views. No full-size capture.
+
 - 09:25–09:26 MT: `agent/macro-envelope@b06d62e` returned and is held; lead replayed its CPU calculation byte-for-byte. `agent/picking-study@301f72a` returned; fixture-only evidence under lead review. The separate capture witness has 184 changed-guide screenshots and two phone folds; a full timed visitor is still required. Its two original older `80c3eef` report files were returned from the lead's verified private copies after the witness lost its loose working images. Do not claim all old loose PNGs survive. New tasks: `atlas_heart_engineer` on clean `agent/outlet-form` for H-005 only (cheap local upper crops; no material swap or native/clip render); `asset_evidence_researcher` on licence/provenance only (no photos acquired); `case_map_engineer` on a separately pinned intrinsic map (no plan-fitted constants). First progress is due 09:39, 09:39, 09:41 MT respectively, with 45-minute return bounds.
 
 - Phase 0 closed: `proof_scene_engineer`, `asset_evidence_researcher`, `independent_capture_witness`, `demo_copy_reviewer`. The first three provided the benchmark scene, licence record and independent capture. The last checked fictional display-name collisions, not identities or clinical data. Six patient display names were changed; case IDs and measured values stayed stable. The hospital is now a showcase facility code, drug names are omitted and both comparison markers are explicitly demo-only.
@@ -198,6 +202,8 @@ none
 
 ## QA results
 
+- 09:30–09:35 MT: `49e8afa` guided product passed an independent, ordinary-clock 390 × 844 visitor: 12 real paths, four captions, 90.2318 seconds active, two workers, all four drawn endpoints, no download, restored case/plan/canvas. Two incomplete earlier harness attempts are separately recorded, not product failures or passes. Lead regenerated the same 68-file static fingerprint, `7def3680…`, checked the returned original JSON and both screenshot hashes and replayed the actual route, worker, chart, takeover and restore fields using `npm run guided:receipt`; no second lead renderer. `npm run guided` runs the real browser on a changed production build when needed. The new bundle also passed 184/184 plus 2/2 focused checks; the fresh JSONs and both checker hashes are bound to `kit/evidence/phase-1-checks.json`, not inherited from the earlier build. 29/29 Vitest plus typecheck and production build passed. Full manual intake, on-heart drawing and final appearance are not verified.
+
 - 09:29 MT, MEASURED: accepted `301f72a` only as a developer fixture. Its receipt, 19 trusted mouse inputs, visibility controls, GLB and four exact PNG hashes checked on the lead without a second renderer. A native vessel in front of the mapped wall rejects the chart; background is not a site. See [the pointer proof and its limits](evidence/blockout-pointer-03.md). This is not a product surface editor. Six of 26 sites currently map and neither physical plan path meets the chart's length tolerance.
 
 Phase 0: build, Vitest (3 assertions grouped as 3 tests), determinism on optical target and on real calibration fixture, hostcheck, both reference hashes, two-machine PSNR and browser review controls passed at their stated scopes. Two Cloud machines rendered identical frame 19 (zero differing RGB values). See `kit/evidence/PHASE-0.md`. The review showed no horizontal overflow at 390 px and no browser page errors; it was not published.
@@ -232,6 +238,8 @@ Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through t
 Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat clip, R4-F comparison, native four-crop detail, comparison archive, corrected phone, desktop and seven-phase status. The phone repair passed both named sizes, all ten findings remained reachable, and the expanded sweep passed 184/184 captures. Part of the branch is visibly raised; native tissue still fails. Phase 0 complete, Phase 1 active, independent blockout foundations under way; no later gate green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours used, 18 reserved. No decision or device code requested. No public address, new musical cut, final render or ElevenLabs use. The film needs Brandon's track and exact opening text; stop if the track is still absent after all independent work is done.
 
 ## Push log
+
+- `bcbbba8` verified the finite camera bound; `04760c2` accepted only the off-product, occlusion-safe pointer study; `3181958` integrated the independently exercised guided product. The adjacent witness integration uses `61e882b`. No private screenshots, specimen model from the rights search, guide JSON or video are committed.
 
 - `a1caf5d` integrated the production worker and lead proof; `6af6acf` the 2,700-frame silent timing getter; `836e8c1` the measured partial rest-surface map. The Status 005 integration pins `74a5693` for the layout replay on app `80c3eef`; the additional handoff harness and receipt come from `406d5bb`. The original 184 captures, all downloads and all new media remain off the public remote.
 - `cdd401d` enabled the build and quality clock; `23380bd` recorded addendum 001; `eedba00` integrated the diagnostic renderer/fixture and independent machine receipt; `39e1e3c` recorded addendum 002; `82956e1` integrated the independent BC1/PNG test. Both manager addendum hashes were returned in mail.

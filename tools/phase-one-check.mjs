@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {decodeProbeCode} from '../src/probe/code.js';
+import {staticFingerprint} from './static-fingerprint.mjs';
 
 const json=p=>JSON.parse(readFileSync(p,'utf8'));
 const string=p=>readFileSync(p,'utf8');
@@ -76,7 +77,14 @@ export function checkPhaseOne(){
     // Keep an independently witnessed red->green receipt as well as a nominal page count.
     const fold=s.phoneRegression;assert(fold&&receipt.includes(fold.sha256)&&receipt.includes(fold.standardPhoneSha256),'Missing independent phone regression');
     assert.equal(git('diff','--name-only',s.source,'--',...surfaceInputs,'src/app','src/ui','src/copy','src/site'),'','Heart or screen source changed; re-audit the rendered routes');
-    const replay=s.geometryReplay,base=`out/work/phase-1-evidence/${s.source.slice(0,7)}`;
+    const replay=s.geometryReplay,base=`out/work/phase-1-evidence/${s.source.slice(0,7)}`,fresh=s.freshCapture;
+    if(fresh){
+      for(const h of Object.values(fresh))assert(receipt.includes(h),'Missing changed-input witness provenance');
+      assert.equal(sha('src/scenes/route-audit/screens.mjs'),fresh.checkerSha256);
+      assert.equal(sha('src/scenes/route-audit/phone-fold.mjs'),fresh.foldCheckerSha256);
+      assert.equal(staticFingerprint(),fresh.bundleSha256,'The actual built product differs from the native screen witness');
+      assert(existsSync(`${base}-layout.json`)&&existsSync(`${base}-phone-checked.json`),'Restore both original private reports');
+    }
     if(replay){
       for(const h of [replay.standardRawSha256,replay.focusedRawSha256,replay.checkerSha256,replay.foldCheckerSha256])assert(receipt.includes(h),'Missing replay provenance in published text receipt');
       assert.equal(sha('src/scenes/route-audit/screens.mjs'),replay.checkerSha256);
@@ -96,6 +104,7 @@ export function checkPhaseOne(){
     const raw=`out/work/phase-1-evidence/${s.source.slice(0,7)}-layout.json`;
     if(existsSync(raw)){
       assert.equal(sha(raw),s.reportSha256);const a=json(raw);assert.equal(a.rev,s.source);assert(a.passed);
+      if(fresh){assert.equal(a.bundleSha256,fresh.bundleSha256);assert(!a.provenance,'Fresh screen sweep must not be a geometry replay');}
       if(replay)checkReplay(a,'layout',replay.standardRawSha256,replay.standardRawClean);
       assert.deepEqual(a.errors,[]);assert.equal(a.clean,n);assert.equal(new Set(a.rows.map(x=>x.sha256)).size,n);
       const observed=new Set(a.rows.filter(x=>x.faults.length===0).map(x=>`${x.size}/${x.code}`));
@@ -106,6 +115,7 @@ export function checkPhaseOne(){
     const checks=`out/work/phase-1-evidence/${s.source.slice(0,7)}-phone-checked.json`;
     if(existsSync(checks)){
       assert.equal(sha(checks),fold.sha256);const p=json(checks);
+      if(fresh){assert.equal(p.bundleSha256,fresh.bundleSha256);assert(!p.provenance,'Focused phone proof must be newly captured');}
       if(replay)checkReplay(p,'phone',replay.focusedRawSha256,replay.focusedRawClean);
       assert.equal(p.rev,s.source);assert(p.passed);assert.deepEqual(p.errors,[]);assert.equal(p.rows.length,2);
       assert.deepEqual(p.rows.map(r=>r.firstFold.layout),fold.viewports);
