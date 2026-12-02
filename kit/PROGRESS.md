@@ -19,6 +19,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 Status 011, December 2, 11:42:31 AM MT: Handoff study 05 shows original touch, repaired first touch and keyboard focus at identical native crop coordinates. Intake study 04 shows two whole 375 × 667 screenshots at the original inspection scroll. Source bytes were checked before composition and every pasted native pixel was checked again after decoding. The latest finished two-beat clip is unchanged (decoded SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`). See the [seven-phase status](evidence/Status%20011%20-%20The%20two%20phone%20repairs.md).
 
+Delivery confirmed at 11:44 MT: both comparison plates, the unchanged movement clip and Status 011 were accepted as four chat attachments; the substantive in-app update was accepted. No push or email requested. Both approved masters passed SHA-256 after delivery, both attached images retained every decoded RGB pixel, and the delivered H.264 decoded to all 50 original 1280 × 720 frames. Integration on `main`: `d30a2eb91765b2aa9a834b093d78f9f8041d9dc9`. No public preview or new render.
+
 Status 010, Dec 2 11:17:51 AM MT: two private native comparisons — the Download button immediately after a real tap, after its tint settles and in keyboard focus; and the same short-phone intake with the choice closed and open. The latter marks the safe bottom and identifies the missing legend explanation. The attached [seven-phase report](evidence/Status%20010%20-%20What%20the%20short%20phone%20actually%20showed.md) and unchanged 50-frame clip distinguish these two confirmed defects from the integrated row repair. No new render.
 
 Delivery confirmation, 11:19 MT: four attachments and one substantive in-app notification were accepted. No push or email requested. Both protected masters reverified after attachment; the attached video decodes to the same 50 frames, SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`. Later local candidate checks are not another status or a public preview.
@@ -47,7 +49,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 11:42:31 MT, lead status 011; previous status 010 at 11:17:51. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 11:47:32 MT, lead poll; last status 011 at 11:42:31, previous 010 at 11:17:51. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -205,6 +207,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 11:47 MT: independent selection study `37e681b` left **off main**. Lead checked the exact detached commit, replayed 19 study/app-state tests and five registration tests, passed strict TypeScript and matched the full existing registration JSON byte-for-byte; study receipt `406ab4cb…`. Two recorded plans expose six/four authored chart vertices, the existing sketch fixture two. A chosen plan is **not** a chosen vertex: without explicit input the study refuses `vertex-not-selected`. No live label/inner-wall correspondence. Next real, independent Phase 2 floor step assigned to the film owner: implement the portfolio loop camera/beat blockout from `card` and the loop rule, source + CPU only, on its own branch; check periodic boundary, adjacent motion and three crops. First branch checkpoint within 15 minutes; return what exists by the 45-minute limit. No browser, footage, public page, parallel render, rejected material or quality billing.
 
 - 11:42 MT: screen owner and film proof finished on `6bb95bd`/`542f433`; manual witness `df1c384`, route/guide witness `91e1b2d`, native-original rechecker `3afc061` and both file-only readers finished. For the passive draw-boundary side study `c8c2dd9`, lead replayed 10/10 CPU tests plus 5/5 registration tests and both typechecks. No live presentation, body target or label is proven; runtime changes are **not merged**. The frame/scene owner is next on `agent/selected-chart-token`, using explicit chart addresses and typed rejection for absent selection, on an independent source branch. Check that work within its 15-minute heartbeat / 45-minute return limit. No renderer or public page.
 
