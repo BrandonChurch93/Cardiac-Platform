@@ -10,16 +10,19 @@ for(const t of r.runs){
  const dir=join(dirname(f),String(t.w));
  for(const s of t.shots)assert.equal(h(read(join(dir,s.name+'.png'))),s.sha);
  for(const n of t.notes){
+  const page=t.poses[n.pose==='matched'?'TW4-status007-canvas-center':'TW4-natural-B-actions'],actualSafe=page.safe,header=page.header;
   const shots=Object.fromEntries(['closed','open','reference','return'].map((v,i)=>{const name='note-'+n.pose+'-'+v,sha=t.shots.find(s=>s.name===name).sha;assert.equal(n.hashes[i],sha);return [v,{name,sha}]}));
   const states=Object.fromEntries(['closed','open','returned'].map(s=>[s,Object.fromEntries(['legend','help'].map(k=>[k,n[s][k].map(({line,top,bottom,expected,visible,covered,outside,beyondScreen,weakOrDifferent,complete})=>({line,top,bottom,expected,visible,covered,outside,beyondScreen,weakOrDifferent,complete}))]))]));
   if(strict){
    assert(t.finalAtlas&&t.trials.length===4&&t.trials.every(a=>a.changed&&a.samples.every(s=>s.focused&&!s.disabled)));
    for(const st of Object.values(states))for(const p of Object.values(st))assert(p.every(l=>l.complete&&l.covered===0&&l.outside===0));
+   for(const st of Object.values(states))for(const p of Object.values(st))assert(p.every(l=>l.top>=actualSafe.t&&l.bottom<=actualSafe.b),'Whole original note ranges must fit the actual page header/safe bottom');
+   if(n.ax){assert(n.axOK&&n.ax.name==='Other outline decisions');assert(n.text.every(txt=>n.ax.description.includes(txt)));assert(n.chip.box.t>=t.insets[0]&&n.chip.box.b<=t.h-t.insets[1]);for(const st of [n.chip.closed,n.chip.open])assert(st.every(l=>l.complete&&l.outside===0&&l.covered===0));assert(n.dialog.t>=header.b&&n.dialog.b<=t.h-t.insets[1]);}
    assert.equal(n.canvas.r-n.canvas.l,250);assert.equal(n.canvas.b-n.canvas.t,250);
    for(const s of ['closed','open'])assert(n.outlines[s].amber>=24&&n.outlines[s].mint>=24&&n.outlines[s].gray>=200);
    if(n.pose==='matched'){assert.equal(n.scroll,t.w===375?606:584);assert(n.canvas.t>=n.safe.t&&n.canvas.b<=n.safe.b);assert.equal(n.outlines.open.uncovered,n.outlines.closed.uncovered);}
   }
-  rows.push({size:[t.w,t.h],pose:n.pose,scroll:n.scroll,safe:n.safe,canvas:n.canvas,dialog:n.dialog,backdrop:n.backdrop,text:n.text,outlines:n.outlines,states,shots});
+  rows.push({size:[t.w,t.h],pose:n.pose,scroll:n.scroll,safe:actualSafe,header,canvas:n.canvas,dialog:n.dialog,backdrop:n.backdrop,chip:n.chip,ax:n.ax,axOK:n.axOK,text:n.text,outlines:n.outlines,states,shots});
  }
 }
 if(strict){assert.equal(rows.length,4);assert(r.passed);}
