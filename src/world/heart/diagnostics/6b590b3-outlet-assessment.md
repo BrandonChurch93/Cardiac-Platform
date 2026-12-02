@@ -1,0 +1,19 @@
+# H-005 — bounded source and matched upper study, no acceptance
+
+The front view on isolated visual pin 6b590b3705391864c0a08454ea7e0ca619e1e0fc shows a better sloped upper/aortic profile but not a satisfactory pulmonary mouth. Compared with R4-F, the rear return remains too smooth; the foreground opening looks scooped and the near lip has conspicuous triangular teeth in both frontal and oblique views. Do not promote or close H-005 from this evidence. No score, full-frame native image, film, public deliverable or phase decision.
+
+The main baseline is 2a0b02cc95d106cac57e968debfe8de1de819f14. Baseline/candidate front settings: same product fixture, rig, frame 18, four samples, 720 × 368 localized framebuffer, 88 mm horizontal field at target, centre (−1,39,7) mm, +Z. Counter-view changes only azimuth to 0.39 and elevation to 0.27 radians on the candidate. The privately delivered three-way comparison uses a proportional visualization of R4-F's rectangle (250,45,1020,700), and the identical (58,0,536,368) crop of each front render. The image is a shape reference, not a registered or physically scaled measurement. Neither reference was altered or put in a product or commit.
+
+| Fused-mesh measure, rest mm | Rear/aortic baseline → candidate | Foreground/pulmonary baseline → candidate |
+|---|---:|---:|
+| Projected equivalent aperture diameter in x/z | 17.55 → 17.95 | 22.77 → 19.24 |
+| Outer lip height excursion along y | 16.10 → 8.60 | 22.78 → 15.17 |
+| Median lip chord (P10–P90), candidate | 1.44 (1.12–2.06) | 1.22 (0.82–2.53) |
+| Median inner return path over eight native station intervals | 9.69 → 9.20 | 4.81 → 5.12 |
+| Median signed return depth along the best-fit aperture normal over those intervals | 8.21 → 8.96 | 2.39 → 3.47 |
+
+These are equivalent dimensions of the tracked fused surfaces. They are not values taken from a photograph or evidence about valve depth or chamber communication. The pulmonary merged-front correspondence is less reliable (~1.90 mm p90 distance to native cage vs ~0.43 mm in the aorta). A few actual ray probes across the failed near edge help distinguish it from pigment: at adjacent pixel centres (375,242)/(376,242), front intersections advance from 63.764 to 74.177 mm along their rays (faces 23824/5074); at (394,294)/(395,294), from 59.902 to 75.577 mm (faces 287/2479). The width and curvature of these edges require an actual geometric solution; these spot checks are not a full visibility audit.
+
+All 65 other meshes, every index, all coronary/fat/tissue attributes and the fields are byte-identical to main; the only altered accessors are the exterior position and normal arrays. No rest positions at or below y=15 mm changed. Exterior topology remains 149,500 triangles; all five verified closed surfaces have opposite-oriented incidence two on each edge. Among 21,352 affected faces against all faces, a strict nonadjacent/noncoplanar transverse intersection check falls from three inherited crossing pairs at the pulmonary base to none. It is not a comprehensive global exact-intersection/tangency proof. Five beat samples retain positive signed volume and the point field repeats with zero measured periodic error. An offline reconstruction reproduced the exact candidate GLB and packed payload.
+
+The new GLB SHA-256 is `48ed307ef9ea5ebe893456a6498797af5e1a27032ae93891d44031fd0cbce8bf`. The unmodified registration reader explicitly refused it with “Atlas GLB does not match registration pin.” Existing chart, hero, native and device receipts are not transferable. The sparse world checkout omitted the checked-in timeline grid; validating the same visual revision from a clean private copy with its tracked grid present yielded 27/27 unit tests, a passing typecheck and a successful production build. These checks are not a public release or a substitute for re-registration. Keep main held.
