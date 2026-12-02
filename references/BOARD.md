@@ -387,3 +387,201 @@ None is needed for the rounds to continue. These stay his alone:
 ### Brandon's picks
 
 Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
+
+## Round 4 - Stage 2, A whole heart that keeps the real tissue, and the Object stage design put to work
+
+- Date: December 1, 2026.
+- Asked by: the Cardiac platform manager chat, by mail at about 6:46 PM MT. The manager's words: "every choice below is mine" and "Brandon has not picked a heart or a design and has locked nothing." Link: https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc
+- Brandon's words since Round 3, found by the lead in that chat's record. MEASURED. "Excellent this is looking good so far honestly, I think everything looks good. I do want to emphasize that the animations in the micro interactions here should be super polished and well done. I especially like the AR styled menus that turn in words I really like the scene feeling like it's within a 3-D space that's really cool". And: "Remember this is gonna be something that's going to be a showcase. Yes we want it to be jaw-dropping visually beautiful, but it also has to make sense as an application have a used case that is easy to understand, have animations throughout opening and closing and interacting with different things to make the showcase more cinematic".
+- Mid-round note from the manager, about 7:05 PM MT: finish Round 4 as sent, redo nothing, and add two frames (D5-F1 and D5-F2) if they fit in the timebox. They fit. The manager's reading of Brandon's words: the design to carry is the D4 Object stage scene, with D3's glass panels turned inward toward the heart wherever there is more to read than a few numbers.
+- What Brandon has not said: he named no picture by code and locked nothing. The final heart look, the final design, the brand name, any stage move and the start of the build are still his alone. He did not write to the reference chat during this round.
+- Scope: Part A, six hearts (R4-A to R4-F). Part B, seven frames as sent (D4-F1b, D4-F1c, D4-F2b, D4-F4, D4-F5, D4-F6, D4-L1) and the two added (D5-F1, D5-F2). Pictures only: nothing built, no product code, no build plan, no kit. The lead's scripts measured the files, laid out the contact sheets and joined the three R4-F frames.
+- Timebox: 60 minutes from the start of generation, for both parts. Started 7:01:18 PM MT. Deadline 8:01:18 PM MT. The last picture was back at 7:07:31 PM MT. This entry was written at 7:24 PM MT, inside the timebox. MEASURED
+- ElevenLabs: no calls. MEASURED
+- Refusals: none this round. Every send was accepted on its first wording. MEASURED
+- Files: `references/drafts/`, named `Cardiac Platform - Round 4 <Code> - <Width>x<Height>.png`. Two contact sheets: `Cardiac Platform - Round 4 Hearts Contact Sheet - 3960x5206.png`, with R3-E and R3-G beside each new heart, and `Cardiac Platform - Round 4 Frames Contact Sheet - 3960x3353.png`. Prompts as sent: `Cardiac Platform - Round 4 Prompts.md`. Also kept, and not takes: the three frames R4-F was joined from (`Cardiac Platform - Round 4 R4-F Tile 1 - 1674x940.png`, `Tile 2`, `Tile 3`) and the picture from the lead's faulty send (`Cardiac Platform - Round 4 Harness Fault Send - 1448x1086.png`).
+- Brandon's picks: pending.
+
+### The main finding
+
+Two whole hearts passed both blind questions with all three checkers: R4-E and R4-F. MEASURED on the two blind counts below.
+
+- R4-E and R4-F: a photograph of real tissue, 3 of 3. A premium studio photograph, 3 of 3. In Round 3 every whole heart got 1 of 3 on the first question.
+- The other four whole hearts (R4-A, R4-B, R4-C, R4-D): photograph 2 of 3, premium studio 3 of 3.
+- The controls came out as they should. R3-E, the Round 3 close picture: 3 of 3 and 3 of 3. A real photograph: 3 of 3 photograph, 0 of 3 premium. H5 from Round 1, a known render: 0 of 3 photograph, 3 of 3 premium. So each of the three checkers did say render when shown one. In Round 3 that was untested for one of them.
+- What changed from Round 3: the heart now covers 50 to 66 percent of the frame. In Round 3 the whole hearts covered 21 to 23 percent. MEASURED
+- Which route did best: the two that start from the R3-G picture and redraw its surface with R3-E as the tissue reference (R4-E in one frame, R4-F in three joined frames). Words alone, in a taller or square frame, reached 2 of 3.
+- The margin is thin. Of the 18 answers to the first question on the six new hearts, 12 were marked "torn" or "slightly torn" by the checker who gave them. All four render votes were marked torn.
+- What the checkers still name. The great vessels at the top and their open ends, as too clean, too smooth, too rigid or too even: named on five of the six, all but R4-D. A fiber web that is laid too evenly: named on R4-C, R4-D, R4-E and R4-F, each time by the same one checker. No checker called the fat waxy or the vessels painted on, which were the Round 3 reasons.
+- Whole: all six show the whole heart with the tip and both vessel ends inside the frame. Heart facts: no break in any of the six.
+- Alive is not a blind question. It is the lead's read, from the eye and from the color measure: R4-E and R4-F are the R3-G heart, the Round 3 picture asked to look alive and premium at once, and they keep its deep red (hue 8 and 9 degrees, saturation 56 and 58 percent, against 9 and 59 for R3-G and 10 and 50 for R3-E).
+- The lead made a sending fault in the first wave. It is told plainly under "The lead's sending fault". It cost under two minutes and no picture in the set comes from it.
+- Limits: one take each. The checkers are three AI models, not people, and three votes per picture is a small count. Brandon's eye is the test that counts. Nothing here is approved.
+
+### Part A - Hearts: how each was made, the two blind counts, the share of the frame, and the lead's check
+
+All six are on GPT Image 2.6 Sunburst, the R2-C route. One send each.
+
+| Code | How it was made | Photograph of real tissue | Premium studio photograph | Share of the frame the heart covers | Lead's check at full size |
+|---|---|---|---|---|---|
+| R4-A | Tall frame, 3:4. Words only. | 2 of 3 | 3 of 3 | 64 percent | 1086 by 1448. Whole, pure black, tip down and toward the viewer's right, two tidy vessel ends. The heart is 98 percent of the frame height and 92 of the width; at least 85 and 80 were asked. The vessel ends and the tip are inside the frame, 18 and 14 pixels from the edges, which is tight. Fat about 40 percent by eye. |
+| R4-B | Square frame. Words only. | 2 of 3 | 3 of 3 | 59 percent | 1254 by 1254. Whole, tip down and to the right. 98 percent of the height and 83 of the width; at least 85 of both was asked, so the width is 2 points short. The right atrial appendage reads as a large flap. Fat about a third. |
+| R4-C | Pull back from the close picture: an edit of a black canvas with R3-E placed across its middle, asked to widen the view to the whole heart. | 2 of 3 | 3 of 3 | 50 percent | 1086 by 1448. The R3-E band stayed in place and the top and the tip were drawn around it. 88 percent of the height, 86 of the width. Fat a little under a third by eye; a third to a half was asked. The fiber web looks a little even. |
+| R4-D | Redraw with tissue references: the R4-A wording, with crops of R3-E and R2-C given as input pictures for tissue only. | 2 of 3 | 3 of 3 | 66 percent | 1086 by 1448. 98 percent of the height, 94 of the width, 20 pixels from the left edge and 9 from the bottom: the tightest of the six. The vessel ends are wide and soft. Membrane, fibers and veins under the skin are strong. Fat about a third. |
+| R4-E | Detail pass on R3-G: an edit of the R3-G file, cropped so the heart fills a 3:4 frame, with R3-E as the surface reference. Same heart, pose and light. | 3 of 3 | 3 of 3 | 50 percent | 1087 by 1447. The same heart as R3-G: the outlines overlap by 99.2 percent. 87 percent of the height, 83 of the width. It carries the membrane, the fibers and the veins, and most of R3-G's waxy shine is gone. The fiber web looks a little even. Fat about a third. |
+| R4-F | Lead's own: the R3-G heart cut into three overlapping bands, each redrawn as a full 16:9 frame with R3-E as the tissue reference, then joined in code. | 3 of 3 | 3 of 3 | 51 percent | 1666 by 2182, about 2.3 times the pixels of the others. 88 percent of the height, 84 of the width. The heart is about 1400 by 1920 pixels; in Round 3 a whole heart was about 620 by 830. The lead found no visible join at full size. The frames did not line up exactly; see the measures. Fat about a third. |
+| R3-E, Round 3 close picture (control) | | 3 of 3 | 3 of 3 | 76 percent | |
+| Real photograph (control) | | 3 of 3 | 0 of 3 | | |
+| H5, Round 1, a known render (control) | | 0 of 3 | 3 of 3 | 60 percent | |
+
+- Why R4-F: one frame cannot give a whole heart the pixels a close picture has. Three close frames of the same heart, joined, can. Round 3 showed the close pictures pass and the whole ones fail, and the lead's guess was that pixel count was the cause.
+- That guess is still not proven. R4-E passed 3 of 3 at the ordinary size, so R4-F's extra pixels were not needed to pass this check. What R4-E and R4-F share is the route: both redraw the R3-G heart with R3-E beside it as the tissue reference. Whether the gain comes from the bigger heart in the frame, from the reference picture, or from both is UNKNOWN.
+- Heart facts, all six: two great vessels rising from the top, both atrial appendages, the ventricles, an artery in a fat-filled groove, pale yellow fat along the grooves, a thin wet skin with fine fibers and small branching vessels, and the tip pointing down and toward the viewer's right. No blood, no cut, no hands, no tools, no cloth.
+- Not as asked, none of them a heart-facts break, so no retake: R4-A and R4-D fill the frame almost to the edge; R4-B is 2 points short on width; R4-C carries less fat than asked.
+
+### The blind check
+
+- Question 1, word for word: "Is this a photograph of real tissue or a 3D render?"
+- Question 2, word for word: "Does this look like a premium studio photograph or a pathology snapshot?"
+- Three new checkers, each on a different model family: Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Carbon. STATED (the model names are the ones set when the checkers were started). None of them had seen an earlier round or each other's answers.
+- Each checker got the same nine pictures: the six new hearts and three controls. Files were named 01 to 09, in a different order for each checker, with no codes and no word on how any picture was made. For each picture they got two JPEG copies: the whole picture, reduced so its longer side is at most 1376 pixels, and a full-size crop of the middle of the heart, 1024 by 576 pixels.
+- The controls: R3-E from Round 3, one real photograph ([Pig heart.JPG](https://commons.wikimedia.org/wiki/File:Pig_heart.JPG), by Gaisjonke, CC BY 3.0, used as a reference only and never shipped), and H5 from Round 1 as a known render.
+- On Question 2 the three checkers gave the same answer on every picture, so that count is one column.
+
+| Picture | Claude Opus 5.5 | GPT-6.2 Sol | Gemini 4 Carbon | Photograph votes | Premium studio votes |
+|---|---|---|---|---|---|
+| R4-A | Photograph | Photograph, torn | Render, torn | 2 of 3 | 3 of 3 |
+| R4-B | Photograph | Photograph | Render, torn | 2 of 3 | 3 of 3 |
+| R4-C | Photograph, torn | Photograph, torn | Render, torn | 2 of 3 | 3 of 3 |
+| R4-D | Render, torn | Photograph | Photograph, slightly torn | 2 of 3 | 3 of 3 |
+| R4-E | Photograph, torn | Photograph | Photograph, torn | 3 of 3 | 3 of 3 |
+| R4-F | Photograph, torn | Photograph | Photograph, slightly torn | 3 of 3 | 3 of 3 |
+| R3-E, Round 3 (control) | Photograph | Photograph | Photograph, slightly torn | 3 of 3 | 3 of 3 |
+| Real photograph (control) | Photograph | Photograph | Photograph | 3 of 3 | 0 of 3 (all three said pathology snapshot) |
+| H5, known render (control) | Render | Render | Render | 0 of 3 | 3 of 3 |
+
+The checkers' reasons on Question 1, in their words, in the order of the table columns:
+
+- R4-A: "irregular glare patches, translucent membrane over fat and messy natural color variation"; "Torn: some reflections look almost drawn, but the small vessels, irregular fat, and mottled muscle have convincing depth."; render, "Torn because the branching capillaries and fat have high detail, but the rigid waxy vessel cylinders and plastic-like specular highlights lean 3D render".
+- R4-B: "uneven wet specular glints, irregular fat lobules and blotchy muscle color look natural in the crop"; "Uneven cut rims, fine vessels under the membrane, and broken wet highlights look like real tissue."; render, "Torn because the fat lobules and fine vessels are very lifelike, but the waxy vessel rims and uniform glossy clear-coat highlights over smooth muscle lean 3D render".
+- R4-C: "tissue reads real, but vessel stumps are very clean and the surface fibers look evenly brushed"; "Torn: the openings are very smooth, but the fine fibers and faint veins fading beneath fat look convincingly organic."; render, "Torn because the fibrous surface webbing looks very organic, but the smooth, uniformly thick, clay-like great vessel openings at the top look modeled".
+- R4-D: render, "crop shows hair-like fibers laid evenly over the whole surface and overly crisp blue veins, which looks procedural"; "Wispy fibers cross tapering blue veins at varying depths, and the cut vessel walls are irregular."; "Slightly torn because the specimen is uncannily clean and blood-free, but the intricate crisscross epicardial fibers and subsurface veins look like real tissue".
+- R4-E: "realistic fat and epicardium, but the crop shows slightly uniform wispy fiber texture that could be procedural"; "The membrane wrinkles unevenly across the muscle, and the branching veins vary in depth and thickness."; "Torn because the spotless upright vessel stumps look idealized, but the chaotic epicardial fascia fibers and multi-depth capillaries read as real tissue".
+- R4-F: "fat and membrane detail is convincing, but the vessel rims and the even fibrous web are a little too perfect"; "Uneven vessel openings and fine connective fibers that change direction across the muscle read as real tissue."; "Slightly torn due to the pristine bloodless presentation, but the irregular spiderweb connective fibers and natural wet micro-reflections look like real tissue".
+- R3-E: "irregular lobulated fat, fine branching capillaries and natural wet sheen hold up in the full-size crop"; "Small capillaries and wispy fibers read as different layers within the wet surface, rather than a single applied texture."; "Slightly torn by the spotless thin-walled vessel rim, but the translucent veins beneath glistening fascia and varied fat lobules look like real tissue".
+- Real photograph: "phone-camera noise, blur, harsh flash speculars, fluid puddle on tray"; "The irregular incision, mottled tissue, and patchy glare are consistent with a real wet specimen."; "Genuine dissection cut, serosanguinous fluid smeared on a plastic tray, and natural optical blur with sensor grain clearly show real tissue".
+- H5: render, "vessels are smooth, uniform tubes laid on top of the surface, glossy plastic look with sprinkled droplets, too-clean anatomy"; render, "The vessels look like rounded cords laid over the surface, and the gloss looks like a continuous coating."; render, "Smooth extruded tube geometry sitting on top of the mesh, painted muscle striations, and a uniform glossy shader clearly show a 3D render".
+
+On Question 2 the reasons for every new picture were the same three things as in Round 3: the black background, the controlled light, and the deliberate framing. For the real photograph: "handheld shot on white dissection tray in a lab, poor focus and lighting"; "The visible tray, pooled fluid, and soft focus make it look like a specimen record."; "Harsh overhead lab lighting, a white grossing tray with fluid residue, and soft handheld focus look like a routine gross pathology photo".
+
+How to read the votes:
+
+- The Round 3 split is gone. In Round 3 Claude Opus 5.5 and Gemini 4 Carbon called every whole heart a render. This round Claude Opus 5.5 called five of the six a photograph and Gemini 4 Carbon three of the six.
+- GPT-6.2 Sol called all six new hearts a photograph, as it did every picture in Round 3. This round it also called H5 a render, so it does say render when shown one. All six hearts were made by an image model from the same maker, so favor toward its own maker's pictures still cannot be ruled out. Without that checker, R4-E and R4-F stand at 2 of 2, R4-A, R4-B, R4-C and R4-D at 1 of 2.
+- Every checker was torn on R4-C. Two were torn on R4-A, R4-D, R4-E and R4-F. One was torn on R4-B.
+- The next things to fix, by what the checkers named: the open ends of the great vessels (too clean, too smooth, too evenly thick), and the fine fiber web (laid too evenly).
+- These are new checkers. The Round 3 checkers were not reused.
+- Three votes per picture is a small count.
+
+### Measured on the files
+
+- Heart height and width as a share of the frame, and the share of the frame the heart covers: R4-A 98, 92 and 64 percent. R4-B 98, 83 and 59. R4-C 88, 86 and 50. R4-D 98, 94 and 66. R4-E 87, 83 and 50. R4-F 88, 84 and 51. For comparison: R3-G 87, 35 and 21. R3-E covers 76 percent, H5 60 percent.
+- R4-C against the canvas it was edited from, inside the band where R3-E sat: mean difference 7.0 levels on a scale of 0 to 255, correlation 0.979, correlation of the fine detail 0.724. So the R3-E tissue was largely kept in place, and its fine detail was partly redrawn.
+- R4-E against its R3-G input: the two outlines overlap by 99.2 percent. Same heart, same pose.
+- R4-F, the join. Two joins run across the heart, each inside an overlap of 296 rows. In the overlaps the neighboring frames differ by 22.9 and 18.8 levels on average as planned, and by 18.6 and 16.8 after the script shifted them by up to 24 pixels. The best shifts were at the edge of the range searched, so the alignment is approximate: the three frames are three separate redraws and do not agree in fine detail. Each join follows the path where the two frames differ least; along those paths the difference is 2.85 and 2.76 levels. The lower frame of each pair was matched in brightness to the upper one. Nothing was painted or retouched by hand.
+- Color of the heart pixels, mean hue, saturation and brightness: R4-B 8 degrees, 62 and 54 percent. R4-E 8, 56 and 51. R4-F 9, 58 and 49. R4-C 9, 54 and 50. R4-D 11, 59 and 50. R4-A 14, 61 and 55. By the same rule R3-G is 9, 59 and 57 and R3-E is 10, 50 and 52. The rule is not the one used for the Round 3 entry, so these numbers do not compare with the ones printed there.
+- Fat cover by eye: R4-A about 40 percent; R4-B, R4-D, R4-E and R4-F about a third; R4-C a little under a third. A rough count of saturated yellow pixels gives R4-A 22, R4-D 13, R4-C 12, R4-B 10, R4-E 9 and R4-F 8 percent, with R3-E 19 and R3-G 11 by the same rule. That count misses pale and pink fat, so it reads low, and it does not compare with the Round 3 count.
+
+### The lead's sending fault
+
+Told plainly. This was the lead's script, not the image model.
+
+- In the first wave, at 7:01:18 PM MT, the script loaded all the prompt files through one shell call. The output of that call was shortened in the middle. The prompts for five codes (the three R4-F frames, D4-F1b and D4-F2b) were never loaded and were not sent. The call labeled R4-E went out with the start of the R4-E prompt joined to the end of a later prompt.
+- That call returned a picture: a case list, 1448 by 1086. It came from a prompt nobody wrote. It is not a take of R4-E or of D4-F2b, it was not checked, and it is not in the set. It is kept in the drafts folder as `Cardiac Platform - Round 4 Harness Fault Send - 1448x1086.png` so that nothing is hidden.
+- The fix, at 7:02:46 PM MT: each prompt is loaded on its own and its length is checked against the file before sending. R4-E, the three R4-F frames, D4-F1b and D4-F2b were then each sent once with their full prompts. Those are the pictures in the set.
+- Cost: under two minutes of the timebox and one wasted call.
+
+### Part B - The Object stage design put to work
+
+- All nine frames are on GPT Image 2.6 Sunburst, one send each. Placeholder brand name: Systava. The heart in the frames is a placeholder that follows the R3-G look. Patient names, case numbers and all numbers are invented, and every frame carries a "Demo data" tag.
+- The round's rules for the frames: no dashboard grid, no icon sidebar, no hospital blue; few words, large numbers, real units, every word spelled right; everything invented; every frame buildable in a browser.
+- D5 is the D4 scene with glass panes turned inward. It was added mid-round on the manager's note, after Brandon's words "I especially like the AR styled menus that turn in words".
+
+| Code | What it was asked to show | Text check | Lead's check, with the measures |
+|---|---|---|---|
+| D4-F1b | The Round 3 workspace, Rhythm view, with its faults fixed | 33 of 33 right, no extra text | The fixes landed: the wave is warm light inside the muscle and stops at the scar's edge with no glow in the scar; the Wave layer is a glass bead, not a ring; the headings are small and plain; there are no panels. One playhead line runs through the tall spike with "212 ms" under it. Not as asked: the playhead is 26.9 percent along the scrubber where 212 of 833 ms is 25.5; the trace starts after its "Lead II" label, so trace and scrubber share the right end but not the left (55.5 against 59.7 percent of the screen width); only two of the three quarter ticks show, the first being under the playhead; the heart is 69 percent of the screen height where about 60 was asked. |
+| D4-F1c | The same workspace under real load: ten findings, three measurements in progress, two pinned notes | 58 of 58 right, no extra text | It carries all of it with no boxes, and the words read without effort. What does not read: the ten hairlines do not cross, but they land in one tight bundle on the scar, ten end dots in a strip about 3 percent of the screen wide, so only the selected finding can be followed to its place. The "38 mm" line shares an end dot with another finding's hairline, and its label is set slanted on grey tissue, the weakest text on the screen. The "3.1 cm²" outline is open, as asked, and runs into the glowing channel, so it is not clear what area it measures. |
+| D4-F2b | The case list with eight cases; hearts small, one scale, none enlarged, each its own; progress ring kept | 40 of 40 right, no extra text | Eight cases in time order, no cards. The hearts are 20 to 22 percent of the screen height: no more than 18 was asked, and the prompt asked for about 14. None is enlarged. They differ in fat and color but share one pose and a similar outline, so they read as one heart recolored more than as eight hearts. Every ring matches its status. Three rings fill the other way round. The selected case shows by heavier type and a slightly brighter ring only, a quiet cue. |
+| D4-F4 | Plan, before and after: the same heart twice, the loop on the left, treatment lines and a clean sweep on the right, the result in numbers | 22 of 22 right, no extra text | Two hearts, same pose, both 68 percent of the screen height where about 55 was asked. Left: a closed ring of warm light around the scar. Right: three dotted lines on the tissue and one sweep down to the tip, no ring. Three result numbers, each on a hairline to its place. Tools are a stylus and an eraser block standing on the floor. Not asked for: a thin divider line in the top line. The scar looks smaller on the right heart than on the left. The white type has a soft glow and is a little softer than in D4-F1b. |
+| D4-F5 | Scan review with no heart: the scan stack pulled apart, one slice facing the viewer with the software's outlines, controls as objects | 22 of 22 right, no extra text | No heart object and no color: every pixel is neutral grey to within 6 levels. About 23 glass slices in a receding row; one faces the viewer squarely at 62 percent of the screen height. Three outlines, the selected one dashed with six handles, each joined to its name by a hairline. "Accept" is a white disc and "Correct" is a stylus, both lying on the floor. Not as asked: the row shows no gap where the slice came from. The dashed outline runs along the solid one for a stretch and is hard to tell from it there. The "Scar" hairline is long and crosses another outline on its way. |
+| D4-F6 | Report: the one-page plan as a sheet standing in the same space | 37 of 37 right, no extra text | The sheet stands upright and square, 84 percent of the screen height, with no slanted text: heart view with three marked lines, "Targets", "Key numbers", a sign-off line reading "Not signed", and "Send to team" outside the sheet. The heart is 39 percent of the screen height where about 30 was asked. The white "2" on the pale scar is the weakest text. "Procedure plan" is set in a wider, heavier face than the rest. |
+| D4-L1 | D4-F1b on a light stage: matte white floor and backdrop, graphite type, all else the same | 33 of 33 right, no extra text | The stage reads about 245, 241, 241 on a scale of 0 to 255 against 10, 9, 11 for the dark one. Every word, number, hairline and object is where it is in D4-F1b to within 3 pixels, and the dark type is crisp. Changed and not asked: the scrubber is one even dark line, so the played part no longer shows; the wordmark and the top line are a little heavier; the heart is lit a little brighter and its warm glow is a little wider; the floor reflection is replaced by a soft shadow. |
+| D5-F1 | Added. The D4-F1b scene with two glass panes turned inward: Layers on the left, Findings with ten rows on the right | 49 of 49 right, no extra text | Both panes read as real glass by their bright double edge and their reflection in the floor. Ten rows, names left and numbers right, one hairline from the selected row to the scar. The tilt is moderate and no word is hard to read. Not as asked: the glass is nearly as dark as the stage, so little shows through it; the selected row is marked by heavier type, not brighter type; its hairline ends inside the scar, not at its edge. It carries the ten findings only, with no measurements in progress and no notes, as the manager's note specified. |
+| D5-F2 | Added. The case list as eight glass cards on a shallow arc, the selected one stepped forward | 40 of 40 right, no extra words | The cards read as slabs of glass standing on the floor, turned inward at the ends, the first one larger and stepped forward. Text on the turned cards slants up to 5 degrees and stays sharp. Not as asked: the selected card's rim and the underline under "Cases" glow gold (the underline reads 240, 221, 136) where white light and no colored outlines were asked; the "13:30" ring reads as half full where two fifths was asked; the glass is smoky, not clear. The three far cards carry the smallest type on the screen, still legible. The end cards sit about 1.5 percent of the width from the picture edges. The hearts run from about 15 to 24 percent of the screen height (the lead measured 14 to 24, a checker 16 to 24). The floor shows blurred mirror images of the card text. |
+
+Text and layout check:
+
+- Four new checkers, each given two or three frames. For each frame they got the whole picture, its four quarters at full size, and the exact list of text asked for. They were asked to report every missing, misspelled or extra piece of text and to answer set questions about the layout with positions.
+- Result: in all nine frames every asked word and number is present and spelled exactly, down to commas, units and the raised 2 in "cm²". No frame has extra words. MEASURED
+- The counts in the table are the lengths of the lists the checkers were given. Two checkers reported a different total for one frame each (23 for D4-F5 and 47 for D5-F1) while reporting nothing missing and nothing extra; that is a difference in counting, not in the text.
+- The rules of the round: no dashboard grid, no icon sidebar and no hospital blue in any of the nine. The gold glow in D5-F2 is the one color that was not asked for.
+- Buildable in a browser: the lead sees nothing in the nine frames that a browser cannot draw. The parts that will cost the most are the light inside the muscle, clear glass that bends what is behind it, about 23 glass slices at once, and eight lit hearts on one screen. None of this is tested. UNKNOWN until built.
+
+### Failures by code
+
+None of these is a heart-facts break or a misspelling, so none was retaken.
+
+- R4-A: fills the frame almost to the edge (98 percent of the height). Photograph 2 of 3.
+- R4-B: width 83 percent where at least 85 was asked. Photograph 2 of 3.
+- R4-C: less fat than asked. Photograph 2 of 3; all three checkers were torn.
+- R4-D: the tightest frame, 9 pixels from the bottom edge; vessel ends wide and soft. Photograph 2 of 3.
+- R4-E: none against the ask. Two checkers were torn; they named an even fiber texture and too-clean vessel ends.
+- R4-F: the three frames do not agree in fine detail where they overlap, and the alignment is approximate. No join line was found by eye.
+- D4-F1b: playhead at 26.9 percent where 25.5 was asked; trace and scrubber do not share a left end; one quarter tick is hidden; the heart is larger than asked.
+- D4-F1c: the ten hairlines bundle; one measuring line shares an end dot with a finding's hairline.
+- D4-F2b: hearts larger than asked; the hearts read as one heart recolored; three rings fill the other way round.
+- D4-F4: both hearts larger than asked; an unasked divider line; the scar differs in size between the two hearts.
+- D4-F5: no gap in the row where the slice came from.
+- D4-F6: the heart is larger than asked; the marker "2" has low contrast; the title is in a different face.
+- D4-L1: the played part of the scrubber is lost; the heart was relit a little.
+- D5-F1: dark glass; selection by weight, not brightness; the hairline ends inside the scar.
+- D5-F2: gold glow where white was asked; one ring reads half where two fifths was asked; smoky glass; small type on the far cards.
+
+### Decisions log
+
+- Route for hearts: GPT Image 2.6 Sunburst, as the round plan set. Six ways of giving the whole heart more of the frame, one send each.
+- Retakes: none. No send was refused and no picture broke the heart facts.
+- The faulty send is not a take. The six codes it touched were each sent once with their full prompts.
+- R4-F is the lead's own idea and was allowed by the round plan. It is three sends, one per frame, joined by a script. The three frames are kept beside it.
+- D5-F1 and D5-F2 were added on the manager's mid-round note and fitted in the timebox. Nothing already made was redone.
+- D4-F1c and D4-L1 take the D4-F1b picture as an input, so they were sent after it came back.
+- Placeholder brand: Systava, as in Round 3. All patient names, case numbers and numbers are invented.
+- Sizes are kept as returned. Nothing was cropped, upscaled or retouched, except that R4-F is a join of three frames, trimmed to the joined area.
+- New checkers were started for this round, three for the blind questions and four for the words, so that none had seen an earlier round.
+- Contact sheets: on the hearts sheet each new heart sits to the right of R3-E and R3-G, plain downscales. The frames sheet is three rows by three frames.
+- Who checked what: the lead checked every heart at full size against the heart facts and measured sizes, margins, color, the R4-C band and the R4-F joins on the files. The two blind questions went to three separate checkers who were told nothing else. The words and the layout of the frames went to four more. The lead looked at every frame at full size.
+
+### Open decisions for Brandon
+
+None is needed for the rounds to continue. These stay his alone:
+
+1. The final heart look.
+2. The final design.
+3. The brand name.
+4. Any stage move, and the start of the build.
+
+### The lead's read, on the facts and not on taste
+
+- Is any whole heart now real, whole, alive and premium at once? On this round's counts, yes: R4-E and R4-F. Both are whole, both were called a photograph of real tissue and a premium studio photograph by all three checkers, and both keep the deep red, full, wet look of R3-G. It is a pass by a thin margin: two of the three checkers were torn on each, and "alive" is the lead's read, not a count.
+- Between the two: R4-E is the cleaner route, one edit of one picture with nothing joined. R4-F has about 2.3 times the pixels and holds up closest, but it is three redraws joined by a script, and the frames do not agree in fine detail where they overlap.
+- What is left to fix on the heart, by what the checkers named: the open ends of the great vessels, and a fiber web that is laid too evenly.
+- Words alone are not enough yet. R4-A and R4-B, the two words-only hearts, reached 2 of 3. The reference picture is what the two passing hearts have and those two do not.
+- Does D4 hold up under load (D4-F1c)? Partly. The words hold: 58 pieces of text, no boxes, nothing misspelled, read without effort. The pointing does not: ten hairlines to one small scar become one bundle, so the screen no longer shows which finding sits where. The Object stage rule of one hairline per number works for about five numbers and breaks at ten.
+- Does D4 hold up without a big heart? Yes on the scan screen (D4-F5), which works with no heart and no color at all. Partly on the case list (D4-F2b): one scale, no cards and all text right, but the eight hearts read as one heart recolored and the selected case is easy to miss.
+- Does D4 hold up on light (D4-L1)? As a layout, yes: nothing moved and the type is crisp. The cost is in the heart: on white it loses the black falloff and the floor reflection, and to the lead's eye it reads more like a model on a table than like the hero. The dark stage is the stronger of the two.
+- Does D5 read better or worse than D4 under load? Better, on the findings. D5-F1 puts the same ten findings in one pane and draws one hairline, for the selected row only, and it is the easier screen to read. The comparison is on the findings only: D5-F1 was not given the three measurements and the two notes that D4-F1c carries, so D5 under the full load is not tested. On the case list it is mixed: D5-F2 shows at once which case is selected, which D4-F2b does not, but its far cards have the smallest type and it broke more of what was asked.
+- What the lead would test next, if the manager agrees: on the heart, one pass on R4-E or R4-F for the vessel ends and the fiber web, and a second take of the same route to see whether the pass repeats. On the design, D5-F1 with the three measurements and the two notes added, so that D5 meets the same load as D4-F1c.
+
+### Brandon's picks
+
+Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
