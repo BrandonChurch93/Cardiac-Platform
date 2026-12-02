@@ -1,0 +1,127 @@
+{
+  "independentWinding": {
+    "daughter": {
+      "0.005": {
+        "faceNormalProbes": 204,
+        "independentInside": 102,
+        "ambiguous": 0,
+        "insideNonzero": 0,
+        "maxInside": 0.0
+      },
+      "0.025": {
+        "faceNormalProbes": 204,
+        "independentInside": 102,
+        "ambiguous": 0,
+        "insideNonzero": 0,
+        "maxInside": 0.0
+      },
+      "0.06": {
+        "faceNormalProbes": 204,
+        "independentInside": 102,
+        "ambiguous": 0,
+        "insideNonzero": 0,
+        "maxInside": 0.0
+      }
+    },
+    "parent": {
+      "0.005": {
+        "faceNormalProbes": 394,
+        "independentInside": 191,
+        "ambiguous": 0,
+        "insideNonzero": 0,
+        "maxInside": 0.0
+      },
+      "0.025": {
+        "faceNormalProbes": 394,
+        "independentInside": 179,
+        "ambiguous": 0,
+        "insideNonzero": 0,
+        "maxInside": 0.0
+      },
+      "0.06": {
+        "faceNormalProbes": 394,
+        "independentInside": 159,
+        "ambiguous": 0,
+        "insideNonzero": 0,
+        "maxInside": 0.0
+      }
+    }
+  },
+  "canonicalSmoothing": {
+    "maxNativeVertexNormalComponentDiscrepancy": 0.00010861655625971078,
+    "filteredNormalTurnP5P50P75P95Max": [
+      0.5236136957123351,
+      1.8367343360343535,
+      2.579973617665699,
+      3.822350162341224,
+      4.303003407934179
+    ],
+    "lightResults": [
+      {
+        "view": 0,
+        "light": 0,
+        "pairs": 280,
+        "rmsGradientDelta": 0.03933013432751007,
+        "angleToCentralSpecularHalfVectorDegP5P50P75P95Max": [
+          5.95335111551221,
+          23.625193030816643,
+          34.93068093513831,
+          98.39574136050419,
+          101.88634189737854
+        ]
+      },
+      {
+        "view": 0,
+        "light": 1,
+        "pairs": 280,
+        "rmsGradientDelta": 0.02103805802872065,
+        "angleToCentralSpecularHalfVectorDegP5P50P75P95Max": [
+          11.958393872113977,
+          31.818658693656683,
+          37.76008735705689,
+          56.81458583159545,
+          60.235482410529606
+        ]
+      },
+      {
+        "view": 1,
+        "light": 0,
+        "pairs": 280,
+        "rmsGradientDelta": 0.08177729686428566,
+        "angleToCentralSpecularHalfVectorDegP5P50P75P95Max": [
+          6.736118205302876,
+          22.456699982946507,
+          32.45776746870455,
+          84.15968056407763,
+          86.62310949578627
+        ]
+      },
+      {
+        "view": 1,
+        "light": 1,
+        "pairs": 280,
+        "rmsGradientDelta": 0.004645773235197602,
+        "angleToCentralSpecularHalfVectorDegP5P50P75P95Max": [
+          23.0779001722563,
+          44.686305590663395,
+          51.29047415631645,
+          58.58837762425818,
+          61.456258313770036
+        ]
+      }
+    ],
+    "detachedDiscriminator": {
+      "independentInteriorRays": 609,
+      "twoFrontInterfacesSeparatedOnRays": 609,
+      "gapMmMinMax": [
+        0.11999999999999966,
+        0.12000000000000033
+      ],
+      "projectedShiftAgainstHostWorldMmFrontOblique": [
+        0.07422705376055236,
+        0.047750249921944724
+      ],
+      "identicalFaceNormalControl": true
+    }
+  }
+}

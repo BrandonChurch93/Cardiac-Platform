@@ -1,0 +1,508 @@
+{
+  "inputGLB": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "inputPosition": "3d48db139b7b683861565ddbf95967f6d99414d9e02f45c101315c6c5a21a997",
+  "inputIndices": "45f55f7ca8c3abc862acdedc95b1c11af7acafbac63901a6d9cbad29028c8d21",
+  "approvedHashOnly": {
+    "Cardiac Platform - Round 4 R4-F - 1666x2182.png": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "Cardiac Platform - Round 5 K1 - 1672x941.png": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+  },
+  "grid": [
+    {
+      "phase": 0,
+      "largeComponents": [
+        {
+          "volumeMm3": 0.827549,
+          "ids": [
+            1
+          ],
+          "coreMm": [
+            4.5,
+            -0.44499999999999185,
+            0.24500000000000943
+          ]
+        },
+        {
+          "volumeMm3": 0.485649,
+          "ids": [
+            4
+          ],
+          "coreMm": [
+            4.829999999999998,
+            0.545000000000011,
+            0.6850000000000107
+          ]
+        },
+        {
+          "volumeMm3": 1.976868,
+          "ids": [
+            2
+          ],
+          "coreMm": [
+            5.874999999999993,
+            -0.9399999999999933,
+            -0.5249999999999928
+          ]
+        },
+        {
+          "volumeMm3": 0.417268,
+          "ids": [
+            7
+          ],
+          "coreMm": [
+            5.874999999999993,
+            0.4350000000000107,
+            -0.029999999999991367
+          ]
+        },
+        {
+          "volumeMm3": 0.618582,
+          "ids": [
+            5
+          ],
+          "coreMm": [
+            7.139999999999986,
+            0.545000000000011,
+            -0.19499999999999185
+          ]
+        },
+        {
+          "volumeMm3": 0.911569,
+          "ids": [
+            3
+          ],
+          "coreMm": [
+            7.854999999999983,
+            -1.6549999999999954,
+            -0.9649999999999941
+          ]
+        },
+        {
+          "volumeMm3": 0.467015,
+          "ids": [
+            6
+          ],
+          "coreMm": [
+            8.734999999999978,
+            -0.499999999999992,
+            -1.1299999999999946
+          ]
+        }
+      ],
+      "allComponentCount": 9
+    },
+    {
+      "phase": 0.5,
+      "largeComponents": [
+        {
+          "volumeMm3": 0.786288,
+          "ids": [
+            1
+          ],
+          "coreMm": [
+            4.5275,
+            -0.47249999999999215,
+            0.21750000000000913
+          ]
+        },
+        {
+          "volumeMm3": 0.467015,
+          "ids": [
+            4
+          ],
+          "coreMm": [
+            4.857499999999998,
+            0.5175000000000107,
+            0.7125000000000106
+          ]
+        },
+        {
+          "volumeMm3": 1.984355,
+          "ids": [
+            2
+          ],
+          "coreMm": [
+            5.847499999999993,
+            -0.9674999999999936,
+            -0.5524999999999931
+          ]
+        },
+        {
+          "volumeMm3": 0.417102,
+          "ids": [
+            7
+          ],
+          "coreMm": [
+            5.737499999999994,
+            0.5175000000000107,
+            0.05250000000000865
+          ]
+        },
+        {
+          "volumeMm3": 0.62191,
+          "ids": [
+            5
+          ],
+          "coreMm": [
+            6.782499999999988,
+            0.7375000000000114,
+            -0.002499999999991509
+          ]
+        },
+        {
+          "volumeMm3": 0.894598,
+          "ids": [
+            3
+          ],
+          "coreMm": [
+            7.8824999999999825,
+            -1.6824999999999957,
+            -0.9924999999999944
+          ]
+        },
+        {
+          "volumeMm3": 0.453039,
+          "ids": [
+            6
+          ],
+          "coreMm": [
+            8.652499999999979,
+            -0.47249999999999215,
+            -1.1024999999999947
+          ]
+        }
+      ],
+      "allComponentCount": 11
+    }
+  ],
+  "matched": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "persistence": [
+    {
+      "id": 1,
+      "triplanarNinePointAgreement": [
+        9,
+        9,
+        9
+      ],
+      "views": [
+        {
+          "roofMm": 0.9195623905289544,
+          "foremost": 1,
+          "sameForemost": true,
+          "targetSamples": 25
+        },
+        {
+          "roofMm": 1.0821213027010823,
+          "foremost": 1,
+          "sameForemost": true,
+          "targetSamples": 30
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "triplanarNinePointAgreement": [
+        9,
+        9,
+        9
+      ],
+      "views": [
+        {
+          "roofMm": 0.6721349206955043,
+          "foremost": 4,
+          "sameForemost": true,
+          "targetSamples": 17
+        },
+        {
+          "roofMm": 0.5726625694724895,
+          "foremost": 4,
+          "sameForemost": true,
+          "targetSamples": 15
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "triplanarNinePointAgreement": [
+        9,
+        9,
+        9
+      ],
+      "views": [
+        {
+          "roofMm": 0.7058901973525831,
+          "foremost": 2,
+          "sameForemost": true,
+          "targetSamples": 20
+        },
+        {
+          "roofMm": 1.3468954509974476,
+          "foremost": 2,
+          "sameForemost": true,
+          "targetSamples": 36
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "triplanarNinePointAgreement": [
+        9,
+        9,
+        9
+      ],
+      "views": [
+        {
+          "roofMm": 0.8436092029858064,
+          "foremost": 5,
+          "sameForemost": false,
+          "targetSamples": 8
+        },
+        {
+          "roofMm": 1.0846437139921443,
+          "foremost": 5,
+          "sameForemost": false,
+          "targetSamples": 12
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "triplanarNinePointAgreement": [
+        9,
+        9,
+        9
+      ],
+      "views": [
+        {
+          "roofMm": 0.5495212821559841,
+          "foremost": 5,
+          "sameForemost": true,
+          "targetSamples": 11
+        },
+        {
+          "roofMm": 0.6247839422993895,
+          "foremost": 5,
+          "sameForemost": true,
+          "targetSamples": 12
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "triplanarNinePointAgreement": [
+        9,
+        9,
+        9
+      ],
+      "views": [
+        {
+          "roofMm": 0.6610368497748024,
+          "foremost": 3,
+          "sameForemost": true,
+          "targetSamples": 16
+        },
+        {
+          "roofMm": 0.6542143887738939,
+          "foremost": 3,
+          "sameForemost": true,
+          "targetSamples": 16
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "triplanarNinePointAgreement": [
+        9,
+        9,
+        9
+      ],
+      "views": [
+        {
+          "roofMm": 0.4477783096369248,
+          "foremost": 6,
+          "sameForemost": true,
+          "targetSamples": 7
+        },
+        {
+          "roofMm": 0.6903998680784607,
+          "foremost": 6,
+          "sameForemost": true,
+          "targetSamples": 16
+        }
+      ]
+    }
+  ],
+  "unseen": {
+    "plane": "x=6.91-.37y+.29z",
+    "labelIDs": [
+      5,
+      7
+    ],
+    "sectionSampleCounts": [
+      282,
+      104
+    ],
+    "septalSamples": 1333
+  },
+  "boundary": {
+    "0.005": {
+      "aboveRoof": [
+        26000,
+        0.0
+      ],
+      "daughter": {
+        "rays": 4046,
+        "forbiddenTests": 8092,
+        "maxAfterExactClip": 0.0,
+        "rawNonzeroBeforeExactClip": 2033,
+        "allowedNonzeroJustAbove": 1527
+      },
+      "parent": {
+        "rays": 7069,
+        "forbiddenTests": 14138,
+        "maxAfterExactClip": 0.0,
+        "rawNonzeroBeforeExactClip": 445,
+        "allowedNonzeroJustAbove": 317
+      }
+    },
+    "0.025": {
+      "aboveRoof": [
+        26000,
+        0.0
+      ],
+      "daughter": {
+        "rays": 4016,
+        "forbiddenTests": 8032,
+        "maxAfterExactClip": 0.0,
+        "rawNonzeroBeforeExactClip": 2079,
+        "allowedNonzeroJustAbove": 1521
+      },
+      "parent": {
+        "rays": 6472,
+        "forbiddenTests": 12944,
+        "maxAfterExactClip": 0.0,
+        "rawNonzeroBeforeExactClip": 369,
+        "allowedNonzeroJustAbove": 213
+      }
+    },
+    "0.06": {
+      "aboveRoof": [
+        26000,
+        0.0
+      ],
+      "daughter": {
+        "rays": 3946,
+        "forbiddenTests": 7892,
+        "maxAfterExactClip": 0.0,
+        "rawNonzeroBeforeExactClip": 2281,
+        "allowedNonzeroJustAbove": 1505
+      },
+      "parent": {
+        "rays": 5602,
+        "forbiddenTests": 11204,
+        "maxAfterExactClip": 0.0,
+        "rawNonzeroBeforeExactClip": 157,
+        "allowedNonzeroJustAbove": 89
+      }
+    }
+  },
+  "geometry": {
+    "groups": {
+      "canonical": {
+        "chartXSlab": [
+          4.5,
+          8.75
+        ],
+        "minimumUnsignedSurfaceDistanceMm": 0.15226096863200309,
+        "clippedVesselTriangles": 74,
+        "candidateTrianglePairs": 38800,
+        "intersectionWitnessCount": 0,
+        "intersectionChartXExtent": null
+      },
+      "experiment": {
+        "chartXSlab": [
+          4.5,
+          8.75
+        ],
+        "minimumUnsignedSurfaceDistanceMm": 0.23084688580048215,
+        "clippedVesselTriangles": 74,
+        "candidateTrianglePairs": 38409,
+        "intersectionWitnessCount": 0,
+        "intersectionChartXExtent": null
+      }
+    },
+    "totalTris": 149500,
+    "localFaces": 203,
+    "localEdgePairs": 280,
+    "editedVertices": 246,
+    "drawTriangleDelta": 0,
+    "wetBoundaryMeshes": 1,
+    "actualFaceTurnDegP5P50P75P95Max": [
+      0.5276865947256885,
+      2.9852210063558187,
+      5.028855062380224,
+      8.789753844664688,
+      11.992069858014352
+    ],
+    "displacementMmP5P50P75P95Max": [
+      0.014783889416118818,
+      0.06729209619324392,
+      0.08399467268809976,
+      0.13798359968364016,
+      0.17043051555792607
+    ],
+    "faceTurnsOver90": 0,
+    "seamEdges": 112,
+    "seamDihedralP95BeforeAfter": [
+      45.14735316274711,
+      44.88293235516406
+    ],
+    "experimentalPositionSHA256": "35723f823fbb8caef0ee2e8881bd5e5c760861cd4c13b31561ba3b39caa40fad",
+    "lights": [
+      {
+        "view": 0,
+        "light": 0,
+        "pairs": 280,
+        "rmsGradientDeltaVsPaint": 0.04639802800333275,
+        "maxIntensityDeltaVsDetached": 2.1371793224034263e-15,
+        "fractionDeltaOverPoint015": 0.36428571428571427
+      },
+      {
+        "view": 0,
+        "light": 1,
+        "pairs": 280,
+        "rmsGradientDeltaVsPaint": 0.027691432420615922,
+        "maxIntensityDeltaVsDetached": 2.3869795029440866e-15,
+        "fractionDeltaOverPoint015": 0.21428571428571427
+      },
+      {
+        "view": 1,
+        "light": 0,
+        "pairs": 280,
+        "rmsGradientDeltaVsPaint": 0.1391687251422404,
+        "maxIntensityDeltaVsDetached": 3.1363800445660672e-15,
+        "fractionDeltaOverPoint015": 0.36428571428571427
+      },
+      {
+        "view": 1,
+        "light": 1,
+        "pairs": 280,
+        "rmsGradientDeltaVsPaint": 0.011957269682885671,
+        "maxIntensityDeltaVsDetached": 8.326672684688674e-17,
+        "fractionDeltaOverPoint015": 0.17142857142857143
+      }
+    ],
+    "detachedControl": {
+      "secondaryDisconnectedMesh": true,
+      "unpairedPatchEdges": 49,
+      "explicitVerticalGapMm": 0.12
+    }
+  }
+}
