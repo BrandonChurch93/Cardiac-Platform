@@ -1,4 +1,4 @@
-import React,{createContext,useContext,useState} from 'react';
+import React,{createContext,useContext,useEffect,useRef,useState} from 'react';
 import {config,demo,screenPath,word,type Screen} from './routes';
 import {approvedPlan,attending,emptyBook,exportBlock,planLabel,prepareHandoff,receivedLabel,recordSig,signatureText,versions,workingPlan,type Action,type Book,type PlanSelection,type Session} from './caseSession';
 import css from '../ui/session.module.css';
@@ -32,6 +32,9 @@ function PlanFacts({session:s,detail=false}:{session:Session,detail?:boolean}){
 }
 function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispatch<Action>}){
   const [name,setName]=useState(''),[id,setId]=useState(''),[error,setError]=useState('');
+  const [contact,setContact]=useState(false),release=useRef<number|undefined>(undefined);
+  const endContact=()=>{clearTimeout(release.current);setContact(false)};
+  useEffect(()=>()=>clearTimeout(release.current),[]);
   const blocked=exportBlock(s);
   const submit=(e:React.FormEvent)=>{e.preventDefault();const result=prepareHandoff(s,{name,id});
     if(!result.ok){setError(result.reason);return}
@@ -46,7 +49,10 @@ function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispa
     {blocked?<><p role="status">{blocked}</p><a className={css.actionLink} href={screenPath('HO-1',demo)}>Review the plan →</a></>:<form className={css.form} onSubmit={submit} autoComplete="off">
       <label className={css.field}>Confirm demo patient name<input type="text" autoComplete="off" spellCheck={false} value={name} onChange={e=>{setName(e.target.value);setError('')}} required/></label>
       <label className={css.field}>Confirm demo case ID<input type="text" autoComplete="off" spellCheck={false} value={id} onChange={e=>{setId(e.target.value);setError('')}} required/></label>
-      <button className={room.primary} type="submit">Download demo handoff</button>
+      <button className={room.primary+' '+css.handoffDownload} type="submit" data-contact={contact||undefined}
+        onPointerDown={e=>{if(e.button===0){clearTimeout(release.current);setContact(true)}}}
+        onPointerUp={()=>{clearTimeout(release.current);release.current=window.setTimeout(endContact,config.motion.tokens['S-snap'].aboutMs)}}
+        onPointerLeave={e=>{if(e.buttons)endContact()}} onPointerCancel={endContact} onBlur={endContact}>Download demo handoff</button>
     </form>}
     {error&&<p role="alert" className={css.alert}>{error}</p>}
     {s.received&&<><DockCard session={s}/><a className={css.actionLink} href={screenPath('IN-4')}>Open notifications →</a></>}

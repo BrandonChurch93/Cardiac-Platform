@@ -47,6 +47,12 @@ Before `9469c5d`, after `e8dc96c`. Two new reviewers saw only neutrally named, r
 
 H-005 is still open; the matched macro field does not show both outlet mouths. The current model is not approved tissue, and the 80 mm field still fails even if the front outline meets its separate threshold.
 
+## Manager’s two 10:51 phone findings · closure at 11:42 MT
+
+UI-007 is fixed on the inspected short and regular phone browser sizes. The fresh file-only reader found no rectangular paint outside the repaired pill and distinguished the bright gold keyboard outline from the pressed rim. The separate [manual input record](https://github.com/BrandonChurch93/Cardiac-Platform/blob/df1c384900a8931bab4bd7813a3084253a905008/src/scenes/manual-case-audit/pill/DOCK.md) supplies the actions the stills cannot establish: first touch, held touch, real Tab and Space, disclosure and navigation. The old orange/blue comparison is preserved. The restored 2,335-byte signed file and complete working-copy row were rechecked separately.
+
+UI-008 is fixed on the pictured short phone and in the two-size regression. A fresh reader inspected six unlabeled native pictures, could read the full chip, offset and signing help in each open example, and saw both previously visible contours preserved in the matched pairs. At short scroll 717 the two underlying, inactive triggers are partly hidden; the actual modal choices remain clear. `tools/verify-dock-intake.mjs` measures the 60 primary originals and all eight real decision/history changes. The additional trusted Close visit returned 650→611→650; 480 immediate after-close pixels changed inside the opener, none beyond it. This is not a claim of whole-screen equality on dismissal. See the [complete native record](https://github.com/BrandonChurch93/Cardiac-Platform/blob/91e1b2d4692fd3a52e0926c67ce414d741f2ab39/src/scenes/route-audit/phone-surface-note-6bb95bd.md). The earlier eb60, 327 and cb42 failures remain in the record. No heart fault is closed here.
+
 ## Phone findings repair
 
 The [manager's December 2, 09:39 MT note](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) added two separate visible faults. Neither cancelled the existing first-channel fix, the guide's measured timing or the arithmetic; the 184-view sweep did not test these pixels. They remained open until the targeted native evidence below, without interrupting the heart repair.

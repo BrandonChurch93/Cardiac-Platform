@@ -8,31 +8,27 @@
     "route": "live, provisional. No rating or hardware answer is required to continue; the manager handles any feedback."
   },
   "screens": {
-    "source": "cf4a014d4e8a75129a09bac41cd06b0087cc62ce",
-    "receipt": "kit/evidence/phase-1-handoff-clearance.md",
-    "reportSha256": "0ea2370f4be6e4bfe9e041c3b52ed1168c80b659b1f297a2119d6b25608293a2",
+    "source": "6bb95bd6cd96046abea969e9e097a576d85ac525",
+    "receipt": "src/scenes/route-audit/phone-surface-note-6bb95bd.md",
+    "reportSha256": "39a4d034ce0ed25cf51a2416ed1a81b429518cb31d14079f8ac1c89861f0303b",
     "freshCapture": {
-      "bundleSha256": "d2a335c2fe7397cd1b6993fac8ec11e34a79dfebaafe88af9a0930c8b4393e6e",
+      "bundleSha256": "9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455",
       "checkerSha256": "ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040",
       "foldCheckerSha256": "608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3"
     },
     "phoneRegression": {
-      "sha256": "05b1082ab18d8d5af5496bfd27e02547c4cb70c450abe4d7ef26236c2adcc6d0",
+      "sha256": "7e28d5cf4dcc944cc57fe41352c34e74dfb0c527c201f9471aea9f01222df77b",
       "standardPhoneSha256": "495b18012ce12cc6958bea8543db8dea57ef28a02b5c93c90ed06f6c906405a3",
       "viewports": [[390,844],[375,667]]
     },
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0,
-    "separateVisualFaults": ["UI-007","UI-008"],
-    "openRequiredPhoneEvidence": [
-      {"fault":"UI-007","reason":"The original post-download phone state paints a rectangular tint past the rounded Download button. Require matched real submit/touch and keyboard-focus checks; a delayed screenshot alone is insufficient."},
-      {"fault":"UI-008","reason":"The note under the amber/mint outline legend is cut in both actual short-phone intake panels (B/142, closed and dialog open). Require the complete explanation in those matching views and an independent two-phone check; visibility of the action buttons alone is insufficient."}
-    ],
-    "intakeClearance": true,
-    "handoffClearance": true,
+    "separateVisualFaults": [],
+    "openRequiredPhoneEvidence": [],
+    "dockClearance": "kit/evidence/phase-1-dock-inputs.json",
     "guidedReceipt": {
-      "rawSha256": "67aeb84b555b41b8c6e285094e21d9d290b5b389fb8d6e2e66951e78bb6d3449",
+      "rawSha256": "9d32d4f732897eb8ae26fb247de0c88b92d6bf6da2f7410dabf4526abadd88dc",
       "checkerSha256": "e44ddbd35e9ac02aa1fe73ec846d4aaeefbb21dbfac3452d6ecd719fcdba6c03"
     }
   },
@@ -56,5 +52,5 @@
     "qualification": "One fresh visual reviewer transcribed all labels and values in each of four native stills, without OCR, prompting or zoom. This is not a human or physical-device test.",
     "scope": "Resting widest and flat phone, browser text and live SDF. No evidence here of perfect reading at stronger angles or during playback."
   },
-  "status": "kit/evidence/Status 009 - The phone intake and handoff row.md"
+  "status": "kit/evidence/Status 011 - The two phone repairs.md"
 }

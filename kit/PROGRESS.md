@@ -6,7 +6,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 - Build: in progress
 - Phase: 1 — The heart test and the rough cut
-- Current gate: the complete handoff row remains verified. Two additional visible faults reported at 11:09 MT reopen the screen check; the native heart close-up is separately held. The rejected heart experiment is not in the product.
+- Current gate: seven of eight on the integrated `6bb95bd` phone build with `542f433` film proof. The two faults from the 10:51 phone pictures are fixed in the tested views. Only the native 80 mm heart close-up is held; the rejected experiment is not in the product.
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -16,6 +16,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+Status 011, December 2, 11:42:31 AM MT: Handoff study 05 shows original touch, repaired first touch and keyboard focus at identical native crop coordinates. Intake study 04 shows two whole 375 × 667 screenshots at the original inspection scroll. Source bytes were checked before composition and every pasted native pixel was checked again after decoding. The latest finished two-beat clip is unchanged (decoded SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`). See the [seven-phase status](evidence/Status%20011%20-%20The%20two%20phone%20repairs.md).
 
 Status 010, Dec 2 11:17:51 AM MT: two private native comparisons — the Download button immediately after a real tap, after its tint settles and in keyboard focus; and the same short-phone intake with the choice closed and open. The latter marks the safe bottom and identifies the missing legend explanation. The attached [seven-phase report](evidence/Status%20010%20-%20What%20the%20short%20phone%20actually%20showed.md) and unchanged 50-frame clip distinguish these two confirmed defects from the integrated row repair. No new render.
 
@@ -45,7 +47,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 11:27:21 MT, lead poll; last status 11:17:51 MT (010). 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 11:42:31 MT, lead status 011; previous status 010 at 11:17:51. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -195,12 +197,16 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 11:42 MT: final phone × film integration completed locally. `npm run build`, host preflight, 53/53 unit tests, both typechecks and the 70-file bundle fingerprint passed. The lead ran the actual gate: seven `VERIFIED` lines, one `HOLD`, exit 1. Its screen validator replays 307 original layout/intake/guide PNGs plus the separate 112 source-file checks in the before/after download matrix. The unmodified 86c5/cf4a historical profiles still have their original hashes. No capture job is running on the lead machine.
+
 - COMPLETED: one serial `npm run heartpack` (08:08–08:10 MT). Direct 1280×720 four-sample review; actual 652×543 balanced site canvas. Tissue-height registration: 489 px at review and 369 px on the balanced still. All 50 frames encoded at 30 fps/72 bpm, two full beats. Private media delivered; `out/kept/phase-1-heart/` is the public text-only receipt.
 - COMPLETED: separate-machine, single changed-input jobs for `9469c5d`: one 4K native still at 80 mm, one 184-frame layout sweep, one four-tier software workload capture, and one 50-frame four-sample heartpack. Current clip SHA `1add5d0d3871bcd06a9b160a71ece7fe3f5963d3ffdac950ab4811f75ba98c97`; the lead checked that ffprobe counted all 50 frames and ffmpeg decoded the clip with `-xerror`. No parallel render on the lead machine, no additional 4K image on the unchanged pin, no final render.
 - COMPLETED: one new 4K/16 frame from the changed `e8dc96c` mesh in the world sandbox; one separate, serial, four-sample two-beat clip on the lead machine, integrated pin `e57abc8`, SHA `94b9ab8dd1a1484247ce62363532c0c67c69abac876f0a5f09bcb303ad3ad06c`. One renderer per machine, 50 decoded frames, no soundtrack. Lead re-extracted the eight matched crops from both full native images and replicated the front outline count: 167,886 intersection / 195,338 union = 0.85946. It is one front mask at frame 19, not a tissue score.
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 11:42 MT: screen owner and film proof finished on `6bb95bd`/`542f433`; manual witness `df1c384`, route/guide witness `91e1b2d`, native-original rechecker `3afc061` and both file-only readers finished. For the passive draw-boundary side study `c8c2dd9`, lead replayed 10/10 CPU tests plus 5/5 registration tests and both typechecks. No live presentation, body target or label is proven; runtime changes are **not merged**. The frame/scene owner is next on `agent/selected-chart-token`, using explicit chart addresses and typed rejection for absent selection, on an independent source branch. Check that work within its 15-minute heartbeat / 45-minute return limit. No renderer or public page.
 
 - 11:22–11:28 MT: first UI successor `327bc26` remains frozen off main. Its two matched note paragraphs and handoff press pass, but its modal hides the Demo data chip. Second pin `cb42e8d` restores the chip and exposes the notes to the native accessibility tree; at short scroll 717 the modal covers already-visible contour pixels. No broad/guide run on either pin. UI owner is correcting placement using actual panel geometry. A modal may cover its inert openers at an intermediate scroll; never its real choices, the text/contours being reviewed or the original data flag. The independent manual visitor and route/AX visitor each preserve their own pins. Film owner is independently checking source wiring and frozen seek results before rebinding the strict intake-source test; it may not be made green by blindly updating a hash.
 - 11:23 MT: `agent/projection-study@ffdfd2e` completed without producing a picture. The lead reproduced all 13 numerical tests against original archived picking evidence `bbf93dcc…`, its `8f11376c…` measurement record, and strict TypeScript. Eleven nearest-face matches on model fixture samples do not supply a current on-screen anchor. On separate `agent/presentation-snapshot`, the owner now implements the missing optional per-successful-draw data handoff on the actual SceneCore/visitor path; unchanged heart, no product merge, no render, no UI layout claim. The separate branch gets a 15-minute checkpoint and a 45-minute return limit.
@@ -314,6 +320,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 011 at 11:42:31 MT: the original paired phone repair is in the build. Four final manual visits with one valid local file per visit, 184/184 native layouts and both focused phones, and the 90.1544-second, 12-route guide verified. Seven of eight Phase 1 lines, no native 80 mm pass. Two new stills, unchanged clip, phase report. No decision now; no stop, public page, final or audio spend.
 
 Post-010 lead checkpoint, 11:28 MT; not a new delivery: candidate `327bc26` rebuilt to 70 files / 7,860,490 bytes (`2f2b18e1…`); both TypeScript checks and hosting preflight passed. 42 of 43 tests passed; the changed source legitimately tripped the film guard. The independent [native handoff record](https://github.com/BrandonChurch93/Cardiac-Platform/blob/ea9dd556ee84ea689655756472f0bb3543a92fcf/src/scenes/manual-case-audit/pill/README.md) and `tools/replay-download-press.mjs` checked 32 registered before/after state pairs, 112 native screenshots and all eight one-file visits. Old→new: 189→0 deeply exterior pixels on each short phone, 188→0 at 390, no old/new rectangle on desktop. Held contact still changes more than 7,500 interior pixels in each cell. The 52 original intake images check out; all 48 reported text lines have over 97% measured ink and zero unsafe or covered samples. The lead independently reproduced the [separate chip red](https://github.com/BrandonChurch93/Cardiac-Platform/blob/67c18202afde8d7ade780f57fe9a3ab38e06bb90/src/scenes/route-audit/phone-surface-note-327bc26.md) byte-for-byte: both matched modal pictures cover 368 of 446 strong chip glyph samples. `cb42e8d` rebuilds to 70 files / 7,861,408 bytes (`a3d68c91…`). Its header and AX improvements are retained on that branch, not main: at the reported scroll 717 the native dialog still covers the already visible amber and mint boundaries. No new heart image or site. Both original Phase 1 holds remain.
 

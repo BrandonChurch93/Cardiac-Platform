@@ -1,0 +1,12 @@
+import assert from'node:assert/strict';import{readFileSync}from'node:fs';
+const cells=['375-no-preference','375-reduce','390-reduce','1920-reduce'];
+for(const cell of cells){const r=JSON.parse(readFileSync(new URL('./dock-'+cell+'.json',import.meta.url))),v=r.visitor,s=r.pixel.states,mobile=v.viewport[0]<600;
+ assert.equal(v.checkout,'6bb95bd6cd96046abea969e9e097a576d85ac525');assert.equal(v.bundle,'9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455');
+ assert.deepEqual(v.violations,[]);assert.equal(v.pillFileCount,1);assert.deepEqual(v.downloads,[{name:'priorbeat-c-0417-v2-demo-handoff.json',bytes:2335,sha256:'ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442'}]);assert(v.touch[0].opened&&v.touch[1].closed&&v.checks.receiptRestored);
+ for(const ref of [r.cross,r.vs327,r.vsCb42]){assert.equal(ref.candidate,v.checkout);assert.equal(ref.candidateBundle,v.bundle);assert.equal(ref.route,'/app/case/c-0417/handoff/export/');assert(Object.values(ref.states).every(q=>q.sameRect));}
+ for(const name of ['ordinary-immediate','held-immediate','held-eight-paints','ordinary-settled','release-cancelled']){const q=s[name];assert.equal(q.groups.allUnpaintedCapsuleCorners.maxDelta,0);assert.equal(q.groups.surroundingPanel.maxDelta,0);assert(q.neighborMismatch.absoluteMax<3);if(name.startsWith('held'))assert(q.groups.pillInterior.changed8>8000)}
+ for(const name of ['keyboard-focus','keyboard-space-down']){const q=s[name];assert(q.focusVisible);assert(q.outlineContrast.every(k=>k.columns===k.columns3to1&&k.minStrongPixels>=2));assert.equal(q.groups.exteriorBeyondFocusRing.maxDelta,0);}
+ assert(s['keyboard-space-down'].active&&s['keyboard-space-down'].groups.pillInterior.changed8>8000);assert(!s['ordinary-immediate'].focusVisible);
+ if(mobile){assert.deepEqual(v.insets,[20,0,34,0]);assert(s['ordinary-immediate'].active);assert(s['ordinary-immediate'].groups.pillInterior.changed8>8000);const n=r.cross.states['ordinary-immediate'];assert.equal(n.oldUnpaintedOver8,s['ordinary-immediate'].groups.allUnpaintedCapsuleCorners.samples);for(const ref of [r.vs327,r.vsCb42])for(const name of ['ordinary-immediate','held-eight-paints','keyboard-focus','keyboard-space-down'])assert.equal(ref.states[name].fullScreenChangedPixels,0)}
+ console.log(cell,'verified: same visitor and file; registered tap, held contact, keyboard-visible focus, actual disclosure and return');
+}

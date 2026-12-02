@@ -152,6 +152,10 @@
 @media(max-width:650px){.caseRail .caseCard{flex-basis:76%;min-height:195px}.cardEmblem{height:52px}.directoryStage:has(+.caseBoard .caseRail){height:150px;top:auto}}
 .topline nav a,.siteTop nav a,.guide button{min-width:var(--touch);justify-content:center}
 .context{position:sticky;top:0;z-index:3;background:#141311;isolation:isolate}
+@media(max-width:650px){
+  .product:has(main[data-screen="TW-4"]) .context{top:env(safe-area-inset-top,0px)}
+  .product:has(main[data-screen="TW-4"]) .context::before{content:"";position:absolute;inset:auto 0 100%;height:env(safe-area-inset-top,0px);background:var(--bg);pointer-events:none}
+}
 @media(min-width:1440px){.product:has(.workmain[data-wave]) .topline{min-height:54px}.product:has(.workmain[data-wave]) .context{min-height:44px}.workmain[data-wave] .screenHead{height:48px}.workmain[data-wave] .wings{min-height:clamp(580px,70svh,1150px)!important}}
 @media(max-width:650px){.stickyStage .stage{align-self:flex-end}.story:not([data-active-section="S-1"]) .stickyStage .stage{height:calc(100% - 14px)}.story:not([data-active-section="S-1"]) .storyBadge{top:8px}.topline nav a,.siteTop nav a{justify-content:flex-start}}
 @media(min-width:1440px){.workmain[data-wave]{padding-top:0}.workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}.workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}.workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}.layerWing{transform:perspective(620px) rotateY(15deg);transform-origin:left center}.workmain[data-wave] .rightWing{transform:perspective(600px) rotateY(-12deg);transform-origin:right center}.layerWing,.workmain[data-wave] .rightWing{transition:transform var(--snap) var(--ease)}.layerWing:hover,.layerWing:focus-within,.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:focus-within{transform:none}}

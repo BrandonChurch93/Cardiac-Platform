@@ -133,12 +133,26 @@ export function checkPhaseOne(){
       execFileSync(process.execPath,['tools/verify-guided-receipt.mjs'],{stdio:'inherit'});
     }
     if(s.handoffClearance)execFileSync(process.execPath,['tools/replay-handoff-row.mjs'],{stdio:'inherit'});
+    if(s.dockClearance){
+      // The former --handoff profile is deliberately pinned to cf4a014. It
+      // remains reproducible; it is not evidence for the changed product.
+      assert(!s.intakeClearance&&!s.handoffClearance&&!s.targetedPhone);
+      const inputs=json(s.dockClearance),root='out/work/phase-2-evidence/phone-paint',dock=join(root,'dock-6bb95bd');
+      assert.equal(inputs.revision,s.source);assert.equal(inputs.bundle,fresh.bundleSha256);assert.equal(inputs.broad,s.reportSha256);
+      assert.equal(inputs.fold,fold.sha256);assert.equal(inputs.guide,s.guidedReceipt.rawSha256);
+      const run=(script,...args)=>execFileSync(process.execPath,[script,...args],{stdio:'inherit'});
+      run('tools/verify-dock-intake.mjs',join(dock,'intake'));
+      run('tools/replay-dock-regressions.mjs','.',dock);
+      run('tools/verify-guided-receipt.mjs',join(dock,'guide'));
+      run('src/scenes/manual-case-audit/pill/verify-dock.mjs');
+      run('tools/replay-download-press.mjs',join(dock,'pill'),'.','6bb9','df1c384900a8931bab4bd7813a3084253a905008','dock',join(root,'first-327bc26/pill'));
+    }
     // Historical green geometry/field checks are useful but cannot certify
     // text they never inspected. Keep the screen gate red on a witnessed miss.
     const outstanding=s.openRequiredPhoneEvidence??[];
     for(const f of outstanding)assert(open.includes(f.fault)&&f.reason,'Untracked required phone check');
     assert(!outstanding.length,outstanding.map(f=>`${f.fault}: ${f.reason}`).join(' / '));
-    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone||s.handoffClearance?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}${s.handoffClearance?'; signed local download and complete working-copy row independently verified on both phones (the short checklist still scrolls)':''}`;
+    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone||s.handoffClearance||s.dockClearance?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}${s.handoffClearance||s.dockClearance?'; signed local download and complete working-copy row independently verified on both phones (the short checklist still scrolls)':''}${s.dockClearance?'; native touch/keyboard press, outline note, both contours, active dialog controls and real-time guide rechecked on this bundle':''}`;
   });
   line('grid edit is available on the local review',()=>{
     const g=json(kept('grid','encoded-grid.json'));assert.equal(g.audioStreams,0);

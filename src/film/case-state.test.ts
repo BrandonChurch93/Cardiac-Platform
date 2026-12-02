@@ -1,4 +1,4 @@
-import {describe,expect,it} from 'vitest';
+import {describe,expect,it,vi} from 'vitest';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -6,6 +6,10 @@ import {pathToFileURL} from 'node:url';
 import {Worker} from 'node:worker_threads';
 import type {Result} from '../engine/index.mjs';
 import {createFilmCaseStudy} from './case-state';
+import {deriveFilmIntakeEvidence} from './intake-preflight';
+import {approvedPlan,emptyBook,prepareHandoff,preset,sessionReducer as reduce} from '../app/caseSession';
+import {demo} from '../app/routes';
+import * as slicer from '../app/sliceMesh';
 
 const atlasPath='src/world/heart/cardiac-atlas.glb',atlas=readFileSync(atlasPath);
 const seek=await createFilmCaseStudy(atlas),s=(f:number,lane?:'keep-visitor-sketch')=>seek(f,lane).workspace!;
@@ -21,7 +25,7 @@ const pins:Record<string,string>={
  'src/app/caseSession.ts':'c22cb0364e18f35cf7f5117260e5394c6712471b421d73fedbbe4e84a9f79476',
  'src/app/intake.ts':'c4a65f920bf568aa1879a2559a083aea6c4275cf63e8cd9c0f610f565c028a53',
  'src/app/sliceMesh.ts':'279eeb7ba62d8d78e86556b2a21b8752625e0d167c8e070c113c4eac383141d0',
- 'src/app/TwinIntake.tsx':'b071439cfdc316ae68c37189e33de3d19ece8f02010ce1e1889ccb2d00c8e99b',
+ 'src/app/TwinIntake.tsx':'4ee9ff3964a39d985258659ebd6c4de1b979fd16ca8de580b093bf786cb83953',
  [atlasPath]:'923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc',
  'src/app/guideActions.ts':'ced227676bced22d16f307749a894737e915b1b3d160fa548e719114a4c9a70d',
  'src/copy/record.ts':'b19ef2882fe07b9b133a116bb8cbd38b8a0d38ec6c7fe59f03446ad0d3b0c416',
@@ -60,6 +64,67 @@ async function worker(strokes:number[][][]):Promise<Result>{
   }finally{await thread.terminate();}
 }
 describe('frame-seekable fictional case: no browser or renderer',()=>{
+  it('matches the pre-presentation-change transcript for every seek in both lanes',()=>{
+    const transcript=(lane:'recorded-replay'|'keep-visitor-sketch')=>{
+      const digest=createHash('sha256');
+      for(let f=0;f<2700;f++)digest.update(JSON.stringify(seek(f,lane))+'\n');
+      return digest.digest('hex');
+    };
+    expect([transcript('recorded-replay'),transcript('keep-visitor-sketch')]).toEqual([
+      'f52a12e83958ebc77b299a48d44c141315c5f723c23c2cd236b6ef44e4a064e6',
+      'ad88f4b541cb457181d3702b39fc6433d20e5911297638645b02ac8f9ff951fe']);
+  });
+  it('keeps actual hold/keep/correct history, signatures and identity-gated payload independent of contact styling',async()=>{
+    const {evidence}=await deriveFilmIntakeEvidence(atlas),[a,b]=evidence;
+    let book=reduce(reduce(emptyBook(),{type:'enter',code:'TW-3'}),{type:'openReview'});
+    const act=(action:Parameters<typeof reduce>[1])=>{book=reduce(book,action)};
+    const refused=(action:Parameters<typeof reduce>[1])=>expect(reduce(book,action)).toBe(book);
+    refused({type:'decide',id:a.id,decision:'correct'});refused({type:'seen',e:b});
+    act({type:'seen',e:a});refused({type:'decide',id:b.id,decision:'correct'});
+    act({type:'decide',id:a.id,decision:'hold'});refused({type:'loadTwinRecord'});
+    expect(book.current!.remaining).toBe(4);
+    for(const e of evidence.slice(1)){act({type:'seen',e});act({type:'decide',id:e.id,decision:'correct'})}
+    expect(book.current!.remaining).toBe(1);
+    act({type:'decide',id:a.id,decision:'keep'});expect(book.current!.remaining).toBe(0);
+    refused({type:'loadTwinRecord'}); // zero remaining with a kept proposal is not four corrections
+    act({type:'decide',id:a.id,decision:'correct'});
+    expect(book.current!.intake.decisions[a.id]).toEqual({evidence:a,decision:'correct',history:['hold','keep','correct']});
+    act({type:'loadTwinRecord'});act({type:'choose',version:approvedPlan});
+    const identity={name:demo.patient,id:demo.id};
+    const cold=prepareHandoff(preset('HO-3'),identity);
+    if(!cold.ok)throw Error('Missing cold recorded handoff');
+    expect([Buffer.byteLength(cold.body),sha(cold.body)]).toEqual([
+      1401,'a9cd6771f475077b03b956a975b3b0c744481c83ef366e7b234d153818d29fdd']);
+    expect(prepareHandoff(book.current!,identity).ok).toBe(false);act({type:'loadPlanRecord'});
+    expect(prepareHandoff(book.current!,{...identity,id:'wrong'}).ok).toBe(false);
+    const prepared=prepareHandoff(book.current!,identity);expect(prepared.ok).toBe(true);
+    if(!prepared.ok)throw Error('Missing in-memory record');
+    expect(book.current).toMatchObject({twinSign:'record',signature:'record',received:false,lastReceipt:null});
+    expect([Buffer.byteLength(prepared.body),sha(prepared.body)]).toEqual([
+      2324,'b29e3cb468c3ad95690594badaaac1c12570404212eacb8bc4e67e4ab8d24ec8']);
+    act({type:'editSketch',paths:[]});expect(prepareHandoff(book.current!,identity).ok).toBe(false);
+  });
+  it('rejects a complete substitute contour receipt and an equal-length synthetic byte stream',async()=>{
+    const {evidence}=await deriveFilmIntakeEvidence(atlas);
+    const altered=evidence.map(e=>({...e,segments:e.segments+1}));
+    for(const fake of [evidence,altered,new Uint8Array(atlas.length)])
+      await expect(createFilmCaseStudy(fake as Uint8Array)).rejects.toThrow(/GLB/);
+  });
+  it('refuses manufactured geometry even after the original atlas SHA passes',async()=>{
+    // Both substitutions pass the intake reducer's shape check. The film guard
+    // must compare actual contour results against its independent crossing oracle.
+    const section=slicer.section;
+    for(const mode of ['offset','substitute'] as const){
+      const hook=vi.spyOn(slicer,'section').mockImplementationOnce((...args)=>{
+        const s=section(...args),lv=s.lines.LV;
+        const lines=mode==='substitute'?[[0,0,1,1] as slicer.Segment]:
+          lv.map(([a,b,c,d]):slicer.Segment=>[a+.25,b,c+.25,d]);
+        return {...s,lines:{...s.lines,LV:lines}};
+      });
+      try{await expect(createFilmCaseStudy(atlas)).rejects.toThrow('Changed numeric contour or proposal for A')}
+      finally{hook.mockRestore()}
+    }
+  });
   it('pins inputs without regenerating expected hashes',()=>{
     for(const [path,digest] of Object.entries(pins))expect(sha(readFileSync(path)),path).toBe(digest);
   });
