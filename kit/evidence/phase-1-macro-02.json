@@ -1,0 +1,12 @@
+{
+  "revision": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
+  "receipt": "../../src/world/heart/diagnostics/9469c5d-native.json",
+  "assessment": "../../src/world/heart/diagnostics/9469c5d-assessment.md",
+  "capturesOnThisRevision": 1,
+  "visualResult": "fail",
+  "narrowestPassingMm": null,
+  "nativeFieldMm": 80,
+  "maker": "The curved strands are now visible but the surface looks like scratched leather, not a thin wet membrane. Fat and the large vessel read chiefly as colors.",
+  "freshCheck": "An independent visual reader found dashed pixel-size glints on glossy scored hide. A second reader confirmed that the earlier squared interrupted branch is no longer visible as such, but could not trace a replacement branch or a lobular bed. This is not a successful repair of vessel continuity.",
+  "qualification": "No normal-speed behavior, physical performance, anatomical or clinical validation, formal numerical score, or final-film permission is implied."
+}

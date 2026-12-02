@@ -10,4 +10,17 @@ Phase 1 heart test 01. Source `3e3ba70`, neutral pack manifest on `a7cc796`. Thr
 
 Motion: the width narrows, a projecting fold descends, and the tip shifts sideways around frame 6 (0.20 s). The broad pose returns by roughly frame 12–15. All reviewers could locate the changing silhouette; none claimed to observe cadence, normal-speed smoothness or the loop seam.
 
-The same native plates are in the private chat pack. Supporting machine receipts are kept in the repo, not the pictures. No fault has been closed; only a fresh before/after check, or Brandon's words as provided in the house rules, can close one.
+The same native plates are in the private chat pack. Supporting machine receipts are kept in the repo, not the pictures. At the end of test 01 all three faults were open.
+
+## Repair check 02
+
+Before: `3e3ba70`; after: `9469c5d`. Separate observers received neutral image files only. The matched native field was 80 mm across, frame 18, 3840 × 2160 at 16 samples; the view and x/y anchor were held and the new surface depth was remeasured. These are findings at the specified locations and sizes, not an overall score or an opinion on other views.
+
+| Fault | Updated state and evidence |
+|---|---|
+| H-001 · combed wall and bead chain | Fixed at the checked view. A fresh reader saw the repetitive bands and hard-edged pale beads disappear in the after, at phone width and native view. The lighter band remains spatially distinct; this does not prove lobular fat relief at macro scale. |
+| H-002 · broken outlet groove | Fixed at the checked native upper crop. A separate reader no longer saw the repeated light/dark steps down the groove or under the right outlet lip. A few pale flecks remain, without forming the old chain. |
+| H-003 · clipped raised branches and faceted bed | Open. The exact squared fragment and polygon-like flash are absent, but no replacement raised branch or lobular bed can be followed across that spot. Hiding a vessel is not proof of repairing its path. |
+| H-004 · scored, speckling membrane | New, open. At frame 18 the paired native crops, especially the lower-left highlight, show crowded incised lines and hard, dash-like glints. One independent reader and the maker both described scored hide; do not infer motion shimmer from stills. |
+
+The revised study still fails the full-size tissue check. Outline intersection-over-union by the same method is 0.81123 against the configured 0.85 target; it is a shape measurement, not a visual score. Machine and private-plate provenance: `kit/evidence/phase-1-macro-02.json` and `src/world/heart/diagnostics/9469c5d-assessment.md`.

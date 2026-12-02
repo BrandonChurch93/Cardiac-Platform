@@ -10,8 +10,8 @@
     "buildTeamDone": false,
     "check": "not reached"
   },
-  "lastTickAt": "2026-12-02T15:28:40.322Z",
-  "lastStatusAt": "2026-12-02T15:15:10.744Z",
+  "lastTickAt": "2026-12-02T15:35:59.461Z",
+  "lastStatusAt": "2026-12-02T15:35:59.461Z",
   "log": [
     {
       "at": "2026-12-02T14:21:00.723Z",
@@ -78,11 +78,17 @@
       "event": "--phase=1",
       "phase": "1",
       "running": false
+    },
+    {
+      "at": "2026-12-02T15:35:59.461Z",
+      "event": "--phase=1 --status",
+      "phase": "1",
+      "running": false
     }
   ],
   "buildHoursByPhase": {
     "0": 0.2972625,
-    "1": 0.5164491666666666
+    "1": 0.6384322222222222
   },
   "phase": "1"
 }

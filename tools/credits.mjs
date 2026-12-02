@@ -17,6 +17,13 @@ for(const name of names){
   if(!file)throw Error('Find full notice for '+name);
   pkgNotices.push(name+' '+version+'\n'+readFileSync(root+'/'+file,'utf8'));
 }
+// The product now imports the fflate decoder bundled in three/examples. Its
+// own MIT notice is distinct from the main three.js licence.
+const bundledDecoder='src/world/heart/FFLATE-LICENSE.txt';
+if(existsSync('src/world/heart/maps.ts')){
+  if(!existsSync(bundledDecoder))throw Error('Missing redistribution notice for the bundled field decoder');
+  pkgNotices.push(readFileSync(bundledDecoder,'utf8'));
+}
 writeFileSync(out+'/notices.txt',pkgNotices.join('\n\n-----------------\n\n'));
 const font='src/scenes/readability/font/OFL.txt';
 if(existsSync(font))writeFileSync(out+'/font-license.txt',readFileSync(font));

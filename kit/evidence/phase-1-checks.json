@@ -8,18 +8,26 @@
     "route": "live, waiting for Brandon's number"
   },
   "screens": {
-    "source": "3e3ba702298010525553dad407c85830ef10765c",
-    "reportSha256": "25f1bda33207e2bcc48588067102bbefe80630e1d78f224331044a681695a04a",
+    "source": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
+    "reportSha256": "e9c093483848d2380b15618ce86d49601b94296866e950fda73b1578c04e210c",
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0
   },
-  "closeUpAssessment": "src/scenes/detail-study/receipts/assessment-3e3ba70.json",
+  "closeUpAssessment": "kit/evidence/phase-1-macro-02.json",
+  "visitorBudgetReceipt": "src/scenes/visitor-budget/receipt-9469c5d.json",
+  "visitorBudgetReceiptSha256": "bf94e27ad42a183a7f8e3128acaea70ba439dd7c358524e17d82ed43a68470e7",
+  "currentMovingStudy": {
+    "revision": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
+    "receipt": "out/kept/phase-1-repair-02/9469c5d-heartpack.json",
+    "clipSha256": "1add5d0d3871bcd06a9b160a71ece7fe3f5963d3ffdac950ab4811f75ba98c97",
+    "archiveSha256": "a4e50550c1c81526fc9a33a2cf9e341b0955892fdd2223b1161c2f47c3d5842b"
+  },
   "reading": {
     "blindFixedPlates": 4,
     "matchedStringsPerPlate": 22,
     "qualification": "One fresh visual reviewer transcribed all labels and values in each of four native stills, without OCR, prompting or zoom. This is not a human or physical-device test.",
     "scope": "Resting widest and flat phone, browser text and live SDF. No evidence here of perfect reading at stronger angles or during playback."
   },
-  "status": "kit/evidence/Status 002 - First moving heart.md"
+  "status": "kit/evidence/Status 003 - Revised moving heart.md"
 }

@@ -16,6 +16,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 003 delivered at 08:35 MT: the new clip from `9469c5d`, same-height R4-F comparison, native four-crop detail, current wide S-1 and phone FI-4, both-tiers comparison archive, and `kit/evidence/Status 003 - Revised moving heart.md`. Four screenshots, one new MP4. The 90 s default-grid film outline delivered earlier has not been rerendered. Both protected masters reverified after attachment; private media stay outside the source repo.
+
 Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat clip; R4-F and the current heart at equal size (target left); both tiers' whole/upper/lower private pack; desktop S-1 and phone FI-4; separate 90 s default-grid film outline and 13-shot index. See `kit/evidence/Status 002 - First moving heart.md`. At 08:18 one offline browser tester was attached in this chat; at 08:19 the manager independently confirmed the file and took responsibility for forwarding it. No hardware result is assumed.
 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
@@ -24,7 +26,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 08:19 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 08:35 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -42,7 +44,7 @@ Dec 2, 08:19 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the fin
 
 | Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| `heart` | first fault review complete; tissue remains a stand-in | 1 | not scored | unknown | `3e3ba70` | three independent fault reports; targeted physical repair next |
+| `heart` | second fault check complete; tissue remains a stand-in | 2 | not scored | unknown | `9469c5d` | two original artifacts fixed in matched pictures, vessel continuity not demonstrated, scored membrane newly open; regional geometry/material repair underway |
 | `twin` | not started | 0 | | | | |
 | `findings` | not started | 0 | | | | |
 | `plan` | not started | 0 | | | | |
@@ -53,9 +55,7 @@ Dec 2, 08:19 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the fin
 
 ### Parts
 
-Parts not built yet, with state and why.
-
-none
+The live fixture and its capture metadata register the Phase 1 heart as a stand-in. The screen witnesses record each panel and heart state as a study. The full `parts/PARTS.json` and full parts gate belong to Phase 2; no provisional part is counted as built or approved.
 
 ## Sound
 
@@ -84,6 +84,8 @@ Full diagnostic workload at 2,050,478 triangles and three 4096² tissue maps; ac
 
 Phase 1 / heart test 01. Pin `3e3ba702298010525553dad407c85830ef10765c` (world `8c5f572`, pixels unchanged from `2fbd940`). All three fresh critics returned; independent reports agree on three issues in `kit/FAULTS.md`. No critic perceived normal-speed playback. The comparison sets are absent, so this is a fault-finding pass only.
 
+Phase 1 / repair check 02. Pin `9469c5d541de7ce4381c76aed4270a8991e29a8f`. Two separate one-location before/after readers closed H-001 and H-002 at the checked view. Two further independent readers examined the native macro, including H-003's missing depth and the new incised surface. No new normal-speed judgment or numerical score. The full-size camera field remains unapproved.
+
 ## Look lock
 
 none
@@ -102,6 +104,8 @@ none
 - 08:19 MT: replace the generic visitor budgets with measured-data-derived ceilings, including cold environment setup, not just warm draw batches. `out/kept/phase-1-budgets/visitor-allocation.json` is the independent raw receipt for `5392a02`. Warm draw calls were 64/64/127/253; cold adds 42. Warm triangles were 113,618 / 113,618 / 227,234 / 454,466; cold adds 504. The budget permits ~25% draw headroom over cold and ~25% triangle headroom; wide memory limits are explicit-payload projections plus margin, not measurements of physical VRAM. Shared source still uses one atlas and does not drop a pass. These are baseline budgets for this asset; remeasure after the tissue or pass chain changes.
 - 08:25 MT: one fresh reader transcribed all 22 labels/values in each of four native-size panel crops, without zoom or OCR. The photos came directly from the prior reading evidence; SHA-256 for each was verified. The correct entries included 21 g, the isolated 3, 34 × 9 mm, 0.29 m/s and 2.1 mm. Resting wide and flat phone by both painters only; this does not establish human reading speed, physical-phone readability or moving-panel legibility. In the 20 rendered settings, whole-panel OCR recognized 353/440 strings vs. 414/440 when the same cells were isolated. Use the gentler approved 0.92 ratio at rest, keep phone text flat, and reserve the steeper angles for non-reading states.
 - 08:26 MT: `npm run gate -- --phase 1` now replays pin-specific renderer, screen, text, budget, probe and edit evidence without launching a renderer; it fails closed on the native close-up. No config-only positive field can clear the visual check. The independent panel study, held gate and completed jobs did not grant a score or pass.
+- 08:29–08:33 MT: measured the changed subject, not a second run on the old one. Full native field failed, and dedicated readers found the previously clipped branch had disappeared instead of becoming continuously raised. The new asset drew 81,904 visible triangles (one mesh in the normal whole view); hidden coronary and chamber meshes were not submitted. Cold draw calls by tier: 45/45/47/51. Warm: 3/3/5/9. Under identical accounting the wide all-frame budgets are now 60/60/60/64 calls, 110k/110k/210k/420k triangles and 104/200/332/332 decimal MB. The latter are padded allowances, not measured GPU memory. The original trace is preserved as failed on its old visibility preflight; two independent replays on the actual source and an empty native-GL mip check validated the same corrected receipt. `src/scenes/visitor-budget/receipt-9469c5d.json`.
+- Never reissue the earlier private Mac tester as if it contained this revision. It measures the exact specimen in its private signed-off file. Do not change it, send another file or ask Brandon to run it without a fresh manager decision.
 
 ## Notes from Brandon
 
@@ -113,6 +117,8 @@ Actual signed-out loopback `/probe/` on `080b83c`: Cloud SOFTWARE format check `
 
 On `5392a02` (1/1/2/4 real samples), isolated allocation-witness 411×256 to 822×513 had a Cloud code of `P1-150.95.39.21-86`; separate offline-file control run was `P1-206.139.52.29-66` at different buffer sizes. Both are software mechanics checks, not hardware results. Setup draws include environment convolution. A texture object count is not VRAM.
 
+On `9469c5d`, the 360 warm frames produced Cloud code `P1-153.99.38.21-69`. Code and explicit image storage are software measurements, not Mac results. The 1536 × 768 field uses eleven native mip levels; correcting a four-byte instrumentation overcount changes no rounded budget. The main-tree checker and witnesses produced the same SHA-256 `bf94e27ad42a183a7f8e3128acaea70ba439dd7c358524e17d82ed43a68470e7` from private raw SHA `aa3b6cff0db189ee4c579fe3cc83f4adbb91bd2faf70b66e34ac3ce2e1bf1345`.
+
 ## Declined issues
 
 none
@@ -122,6 +128,7 @@ none
 - Not scored: comparison sets missing. No lowest unit established. Released visual quality is unproven; the calibration surface has uniform grooves, beaded fat and straight outlet lips. No stand-in may ship.
 - Unmeasured hard transfer ceiling/phone playback, visitor GPU FPS, compression of an actual production map, 4K scale of the final film and public hosting. Results proven up to the exact samples are in the Phase 0 evidence. Addendum 002 forbids public hosting until Brandon answers, so no publication was attempted.
 - Track and exact prompt are missing. If the track has not arrived when all other work is done the build stops there, not complete. A With Prompt cut is not rendered without his exact text.
+- New heart chunk at this revision is 6.47 MB uncompressed; Vite's gzip estimate for that chunk alone is 4.56 MB. The first download on a published host has not been measured. Do not infer the configured first-paint limit from either number.
 
 ## Review items not done
 
@@ -140,6 +147,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 ## Running jobs
 
 - COMPLETED: one serial `npm run heartpack` (08:08–08:10 MT). Direct 1280×720 four-sample review; actual 652×543 balanced site canvas. Tissue-height registration: 489 px at review and 369 px on the balanced still. All 50 frames encoded at 30 fps/72 bpm, two full beats. Private media delivered; `out/kept/phase-1-heart/` is the public text-only receipt.
+- COMPLETED: separate-machine, single changed-input jobs for `9469c5d`: one 4K native still at 80 mm, one 184-frame layout sweep, one four-tier software workload capture, and one 50-frame four-sample heartpack. Current clip SHA `1add5d0d3871bcd06a9b160a71ece7fe3f5963d3ffdac950ab4811f75ba98c97`; the lead checked that ffprobe counted all 50 frames and ffmpeg decoded the clip with `-xerror`. No parallel render on the lead machine, no additional 4K image on the unchanged pin, no final render.
 
 ## Running agents
 
@@ -150,12 +158,14 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - 08:09 MT: `proof_scene_engineer` writes the standalone texture/draw telemetry in its separate worktree, `agent/visitor-budget`, but shares the lead machine and is not authorized to render here. `visitor_budget_witness` owns physical execution in a separate sandbox, one render at a time. Same 15-minute source heartbeat and 45-minute assignment bound.
 - 08:12–08:13 MT: `still_motion_observer`, `form_motion_observer`, and `detail_motion_observer` worked in three fresh independent sandboxes with anonymous files only; all finished. Site/app, both-painter, initial macro and screen-sweep engineers finished. The probe engineer delivered the private HTML, attached at 08:18; no duplication. The independent budget witness and the telemetry engineer finished at 08:19. At 08:16 the world engineer began one material/geometry repair on the carried H-001–003 evidence (15-minute heartbeat, 45-minute limit), with the original judged revision frozen.
 - 08:25 MT: `glass_type_engineer` supplied exact existing rest crops and `panel_reading_observer` completed a private blind transcription. Neither started a render. 08:26–08:28: a revised mesh and integral membrane were pushed to `agent/world@9469c5d`. That engineer is running one matched full-size diagnostic on its own machine. Independent route and visitor-budget workers are rechecking only the changed surface at the exact pin in separate sandboxes. Same 15/45-minute bounds. No render is running on the lead machine.
+- 08:32 MT: second diagnostic/capture jobs above and the four fresh fault readers completed. `atlas_heart_engineer` has the next materially different world treatment on its existing branch, started 08:30–08:31 MT. Preserve geometry and beat facts, regain irregular raised coronary and fat relief, and reduce uniform incised glints; first changed low-cost still/source within 15 minutes, return what exists within 45. Only one matched native still after a genuine change. This is build work with stand-ins, not a new scored round until the candidate is pinned by the lead.
 
 ## Rounds
 
 - STARTED 08:08 MT: Phase 1 heart test 01, first real atlas, source `3e3ba70`. Committed/pushed before judging or sending files to fresh critics. All parts stay registered as stand-ins. Awaiting measured pack, two-beat clip and three independent fault lists. No earlier calibration or agent work-in-progress is this round.
 - ENDED 08:13 MT: three of three identified parallel pink bands and pasted-on pale fat at 390-pixel whole-pair width; all three identified stepped outlet highlights and abruptly cut branches at full detail. No numerical score. Actual delivery clip `253deae83b4b7d81301c398762656a951bfe3b10598d607baf2e250505ec684c`; kept receipt in `out/kept/phase-1-heart/`. Route: live, waiting for Brandon's number. Frame-sheet motion only for the reviewers.
 - STARTED 08:28 MT: heart repair check 02. Frozen before `3e3ba70`; candidate `9469c5d541de7ce4381c76aed4270a8991e29a8f`. This entry is committed before commissioning another moving comparison or asking fresh fault readers. Match light, view, time and size. The full-size camera stays at 80 mm, x=4, y=−5, frame 18; the revised outer wall requires a new measured Z intersection. Do not equate fewer ridges with convincing native tissue; no fault is closed.
+- ENDED 08:32 MT: two named faults fixed in the reviewed places (H-001 and H-002); H-003 remains open and H-004 is new. See `kit/FAULTS.md`. Native membrane still failed, current min field is null. The 20 distinct frozen-frame hashes within the 50-frame two-beat sequence and successful decode prove a moving file, not a subjective motion verdict. No numerical score. A positive opinion of a crop does not approve the whole heart, product, or film.
 
 ## Final scores
 
@@ -170,10 +180,11 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 ## Failed QA items
 
 - Native 4K/16-sample close-ups are not acceptable. On `080b83c`, 32 mm and 64 mm exposed facets and blunt branches; on `3e3ba70`, 80 mm still exposed clipped vessels, faceted fat highlights and overly regular muscle. These are separate revisions. No passing field measured; keep `film.closeUp.minFieldMm` null and the Phase 1 gate open. Do not equate the successfully rendered file with a visually passed frame.
+- On the new `9469c5d` at the same 80 mm, the relief looks scored, fat depth is missing, and native continuity of the coronary branch is unproven. `npm run gate -- --phase=1` replayed seven independent evidence checks successfully and then returned 1 for the failed close-up. The earlier broad-band/outlet defects are closed only in the views actually rechecked. The full product gate has not passed.
 
 ## Last report block
 
-Status 002, Dec 2 08:14 MT (delivered 08:15). Phase 0 complete, Phase 1 active. Four visual files and two separate MP4s, full comparison archive and the complete seven-phase table attached in chat. MEASURED: 184 distinct screenshots passed the stated machine layout checks. First native close-up on the fused atlas failed; no approved minimum field. Not scored: comparison sets missing; no lowest unit; 0.00/36.00 quality hours, 18 reserved; no ElevenLabs calls. Requested Brandon's 1–10 on the two-beat moving heart. No URL under 002; his track and exact opening text are still needed; the build stops if the track has not arrived after all independent work is done.
+Status 003, Dec 2 08:35 MT, delivered with revised two-beat clip, matched R4-F, native-crop detail, desktop and phone, complete comparison archive and the seven-phase table. Two original view-specific artifacts fixed. All 184 revised layout captures passed; the 80 mm/4K surface did not. Phase 0 complete, Phase 1 active; no later phase green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours, 18 reserved; no ElevenLabs calls or credits. Asked for the 1–10 judgment on the moving heart, not the Mac result or film approval. The older 90-second timing edit remains separate. No public page or final render. Track and exact opening text outstanding; stop if the track is still absent after all independent work is done.
 
 ## Push log
 
