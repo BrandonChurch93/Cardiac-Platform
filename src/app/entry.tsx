@@ -6,7 +6,8 @@ import {Story} from '../site/Story';
 import {Workspace} from './Workspace';
 import {Dialog} from '../ui/chrome';
 import {CaseContext,SessionTools} from './SessionPanels';
-import {emptyBook,sessionReducer,type Book} from './caseSession';
+import {emptyBook,type Book} from './caseSession';
+import {wallBookReducer} from './wallPoint';
 import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
 import css from '../ui/room.module.css';
 
@@ -17,7 +18,7 @@ const phoneQuery='(max-width:650px)';
 const phoneSnapshot=()=>window.matchMedia(phoneQuery).matches;
 const watchPhone=(notify:()=>void)=>{const m=window.matchMedia(phoneQuery);m.addEventListener('change',notify);return()=>m.removeEventListener('change',notify)};
 function Product({hooks}:{hooks:ProductHooks}){
-  const [book,dispatch]=useReducer(sessionReducer,undefined,()=>{const r=readRoute();return r.kind==='screen'&&r.patient?.slug===demo.slug?sessionReducer(emptyBook(),{type:'enter',code:r.screen.code}):emptyBook()});
+  const [book,dispatch]=useReducer(wallBookReducer,undefined,()=>{const r=readRoute();return r.kind==='screen'&&r.patient?.slug===demo.slug?wallBookReducer(emptyBook(),{type:'enter',code:r.screen.code}):emptyBook()});
   const [route,setRoute]=useState<Route>(readRoute),[active,setActive]=useState<Section>(()=>{const r=readRoute();return r.kind==='site'?r.section:sections[0]}),[dialog,setDialog]=useState<'index'|'demo'|null>(null);
   const [guideIndex,setGuideIndex]=useState(-1),[playing,setPlaying]=useState(false);
   const phone=useSyncExternalStore(watchPhone,phoneSnapshot);
@@ -43,11 +44,11 @@ function Product({hooks}:{hooks:ProductHooks}){
     const url=new URL(href,location.href);rememberStage();
     if(!fromGuide){setPlaying(false);if(resolveRoute(url.pathname,url.hash).kind!=='screen')setGuideIndex(-1)}
     if(url.href!==location.href)history[replace?'replaceState':'pushState']({priorbeat:true,previousStage:previousStage.current},'',url);
-    anchor.current=url.hash||'#s-1';const r=readRoute();if(r.kind==='screen'&&r.patient?.slug===demo.slug)dispatch({type:'enter',code:r.screen.code});setRoute(r);setDialog(null);
+    anchor.current=url.hash||'#s-1';const r=readRoute();dispatch(r.kind==='screen'&&r.patient?.slug===demo.slug?{type:'enter',code:r.screen.code}:{type:'leaveCaseScreen'});setRoute(r);setDialog(null);
   };
   const navigate=useRef(visit);navigate.current=visit;
   useEffect(()=>{
-    const pop=()=>{setDialog(null);setPlaying(false);setGuideIndex(-1);previousStage.current=history.state?.previousStage??'';anchor.current=location.hash||'#s-1';const r=readRoute();if(r.kind==='screen'&&r.patient?.slug===demo.slug)dispatch({type:'enter',code:r.screen.code});setRoute(r)};
+    const pop=()=>{setDialog(null);setPlaying(false);setGuideIndex(-1);previousStage.current=history.state?.previousStage??'';anchor.current=location.hash||'#s-1';const r=readRoute();dispatch(r.kind==='screen'&&r.patient?.slug===demo.slug?{type:'enter',code:r.screen.code}:{type:'leaveCaseScreen'});setRoute(r)};
     window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop);
   },[]);
   useLayoutEffect(()=>{
@@ -143,7 +144,7 @@ function Product({hooks}:{hooks:ProductHooks}){
     const u=new URL(a.href);if(u.origin!==location.origin||resolveRoute(u.pathname,u.hash).kind==='unknown')return;e.preventDefault();visit(u.href);
   };
   const styles={'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px'} as React.CSSProperties;
-  return <CaseContext.Provider value={{book,dispatch,restoreBeforeGuide:origin.current?restoreBeforeGuide:undefined}}><div className={css.product} style={styles} onClick={click} data-handoff-tools={handoffTools?'true':undefined} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
+  return <CaseContext.Provider value={{book,dispatch,phoneChart:phone&&guideIndex<0,restoreBeforeGuide:origin.current?restoreBeforeGuide:undefined}}><div className={css.product} style={styles} onClick={click} data-handoff-tools={handoffTools?'true':undefined} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
     <div ref={surface} className={css.surface}>
     {route.kind==='site'?<Story active={active} slot={slot} open={()=>setDialog('demo')} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')+restart} screen={route.screen} patient={route.patient} dockedTools={!!handoffTools} slot={slot} open={setDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
     </div>

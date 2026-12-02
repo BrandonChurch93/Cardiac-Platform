@@ -5,6 +5,7 @@ import type {Progress} from '../engine/index.mjs';
 import {demo,screenPath} from './routes';
 import {planLabel,type Action,type Session} from './caseSession';
 import css from '../ui/session.module.css';
+import {validSketch} from './wallPoint';
 
 const sites=pacingSites();
 export function LocalStudy({session:s,code,dispatch}:{session:Session,code:string,dispatch:React.Dispatch<Action>}){
@@ -21,7 +22,9 @@ export function LocalStudy({session:s,code,dispatch}:{session:Session,code:strin
     setPhase('running');showProgress(null);
     const siteId=site==='all'?null:Number(site);
     try{
-      const r=await runInWorker({caseId:s.caseId,paths:s.selected==='sketch'?(s.sketch??[]):fixturePaths(s.selected==='none'?'baseline':s.selected),
+      const paths=s.selected==='sketch'?(s.sketch??[]):fixturePaths(s.selected==='none'?'baseline':s.selected);
+      if(!validSketch(paths))throw new Error('Invalid flat wall path');
+      const r=await runInWorker({caseId:s.caseId,paths,
         options:{siteId},signal:controller.signal,onProgress:p=>{if(active.current===controller)showProgress(p)}});
       if(active.current!==controller||controller.signal.aborted)return;
       active.current=null;setPhase('idle');

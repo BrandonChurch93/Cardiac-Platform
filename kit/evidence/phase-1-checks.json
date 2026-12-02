@@ -1,4 +1,5 @@
 {
+  "activeScreenReceipt": "kit/evidence/phase-1-first-copy-inputs.json",
   "packSha256": "80e591396a657a24b05004921b8073d65d9cdbc7279ef7a569ffc6902a5a3f41",
   "heartTest": {
     "source": "3e3ba702298010525553dad407c85830ef10765c",
