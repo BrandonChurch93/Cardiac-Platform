@@ -1,14 +1,16 @@
-import React,{useState} from 'react';
+import React,{useContext,useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {record,signed} from '../copy/record';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport} from './Wave';
 import {CaseCard,CaseRail} from './CaseRail';
-import {hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
+import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
+import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
 
 type Props={screen:Screen,patient?:Case,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
 export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
+  const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
   const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
   const options=['Empty','Loading','Interrupted'];
@@ -18,6 +20,7 @@ export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
     {screen.code==='SY-4'?<><div className={css.chips}>{options.map((n,j)=><button key={n} aria-pressed={tab===j} onClick={()=>setTab(j)}>{n}</button>)}</div><p role="status">{['No run has been started.','The twin is being prepared.','The run stopped before it finished.'][tab]}</p>{tab===2&&<button onClick={()=>setTab(1)}>{word('run-again')}</button>}</>:<dl>{rows.map((r,j)=><div key={j}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>}
     {screen.code!=='SY-1'&&note&&<p>{note}</p>}
+    {screen.code==='FI-1'&&patient?.slug===demo.slug&&<>{book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a></>}
     {screen.code==='PL-2'&&patient?.data==='wren'&&<><button className={css.textLink} aria-expanded={detail} onClick={()=>setDetail(!detail)}>{detail?'Hide line detail':'Inspect the lines'} <span>{detail?'−':'+'}</span></button>{detail&&<dl>{config.cases.wren.plans.v2.lineList.map(l=><div key={l.name}><dt>{l.name}</dt><dd>{l.length.value} {l.length.unit} · {l.place}</dd></div>)}</dl>}</>}
   </section>;
 }
