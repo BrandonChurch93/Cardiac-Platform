@@ -10,7 +10,7 @@ for(const t of r.runs){
  const dir=join(dirname(f),String(t.w));
  for(const s of t.shots)assert.equal(h(read(join(dir,s.name+'.png'))),s.sha);
  for(const n of t.notes){
-  const page=t.poses[n.pose==='matched'?'TW4-status007-canvas-center':n.pose==='ordinary-717'?'TW4-short-717':'TW4-natural-B-actions'],actualSafe=page.safe,header=page.header;
+  const page=t.poses[n.pose==='matched'?'TW4-status007-canvas-center':n.pose==='ordinary-717'?'TW4-short-717':n.pose==='collision-650'?'TW4-short-650':'TW4-natural-B-actions'],actualSafe=page.safe,header=page.header;
   const shots=Object.fromEntries(['closed','open','reference','return'].map((v,i)=>{const name='note-'+n.pose+'-'+v,sha=t.shots.find(s=>s.name===name).sha;assert.equal(n.hashes[i],sha);return [v,{name,sha}]}));
   const states=Object.fromEntries(['closed','open','returned'].map(s=>[s,Object.fromEntries(['legend','help'].map(k=>[k,n[s][k].map(({line,top,bottom,expected,visible,covered,outside,beyondScreen,weakOrDifferent,complete})=>({line,top,bottom,expected,visible,covered,outside,beyondScreen,weakOrDifferent,complete}))]))]));
   if(strict){
@@ -22,8 +22,8 @@ for(const t of r.runs){
    for(const s of ['closed','open'])assert(n.outlines[s].amber>=24&&n.outlines[s].mint>=24&&n.outlines[s].gray>=200);
    if(n.pose==='matched'){assert.equal(n.scroll,t.w===375?606:584);assert(n.canvas.t>=n.safe.t&&n.canvas.b<=n.safe.b);assert.equal(n.outlines.open.uncovered,n.outlines.closed.uncovered);}
   }
-  rows.push({size:[t.w,t.h],pose:n.pose,scroll:n.scroll,safe:actualSafe,header,canvas:n.canvas,dialog:n.dialog,backdrop:n.backdrop,chip:n.chip,ax:n.ax,axOK:n.axOK,text:n.text,outlines:n.outlines,states,shots});
+  rows.push({size:[t.w,t.h],pose:n.pose,scroll:n.scroll,openScroll:n.openScroll,dismissScroll:n.dismissScroll,coverage:n.coverage,occludedActions:n.occludedActions,safe:actualSafe,header,canvas:n.canvas,dialog:n.dialog,backdrop:n.backdrop,chip:n.chip,ax:n.ax,axOK:n.axOK,text:n.text,outlines:n.outlines,states,shots});
  }
 }
-if(strict){assert(rows.length===4||rows.length===5);assert(r.passed);}
+if(strict){assert([4,5,6].includes(rows.length));assert(r.passed);}
 console.log(JSON.stringify({rev:r.rev,bundle:r.bundle,raw:h(raw),measured:r.measured,passed:r.passed,rows},null,2));
