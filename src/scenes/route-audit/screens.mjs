@@ -36,6 +36,21 @@ const base='http://127.0.0.1:'+server.address().port;
 const rows=[],errors=[],sheets=[],selected=opt('sizes','all'),limit=Number(opt('limit',targets.length));
 const rev=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const meta={rev,started:new Date().toISOString(),bundleSha256:digest(JSON.stringify(assets)),expected:targets.length*variants.length};
+const addresses={};
+// HTTP checks exercise the address as a cold link, with assets resolved relative
+// to that very address instead of the persistent page's initial root URL.
+for(const p of appPaths){
+  const res=await fetch(base+p),html=await res.text();
+  const refs=Array.from(html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)=["']([^"']+)["']/gi),m=>m[1]);
+  const deps=[],failures=[];
+  if(!res.ok||!refs.length)failures.push('No local HTML entry assets ('+res.status+')');
+  for(const a of refs){
+    const url=new URL(a,base+p);if(url.origin!==base){failures.push('Outside entry dependency '+url.origin);continue;}
+    const r=await fetch(url,{method:'HEAD'});deps.push([url.pathname,r.status]);if(!r.ok)failures.push('Missing entry dependency '+url.pathname);
+  }
+  addresses[p]={http:res.status,physicalIndex:existsSync(resolve(root,'.'+p,'index.html')),deps,failures};
+}
+meta.addresses=addresses;
 function save(){
   const n=rows.filter(r=>r.png).length,clean=rows.filter(r=>!r.faults.length&&r.png).length;
   const status={...meta,at:new Date().toISOString(),expected:meta.expected,attempted:rows.length,captured:n,clean,
@@ -120,7 +135,7 @@ try{
       await page.locator('#priorbeat-heart[data-heart-ready="true"][data-fixture="phase-1-atlas-heart"] canvas').waitFor({state:'attached',timeout:30000});
       await page.evaluate(()=>{window.__routeAuditCanvas=document.querySelector('#priorbeat-heart canvas');});
       for(const [i,t] of targets.slice(0,limit).entries()){
-        const row={size,viewport,code:t.code,path:t.path,faults:[]};rows.push(row);
+        const row={size,viewport,code:t.code,path:t.path,faults:[...addresses[t.path.split('#')[0]].failures]};rows.push(row);
         try {
           if(i>0&&t.kind==='site'){
             const link=page.locator('[data-section="'+targets[i-1].code+'"] a[href="'+t.path+'"]').last();
