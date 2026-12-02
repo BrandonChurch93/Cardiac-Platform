@@ -1,6 +1,6 @@
 # What PL-2 selects
 
-On source base `1a10a7d830feca9eb4025ee4f554cd35b19f287f`, the product selects **a plan or a sketch, not a vertex**. Consequently the answer to “where is the currently selected PL-2 point?” is normally `vertex-not-selected`, even when every vertex of the selected plan has a registered exterior counterpart. This module is a dormant CPU study. No product file imports it.
+The product selects **a plan or a sketch, not a vertex**. Consequently the answer to “where is the currently selected PL-2 point?” is normally `vertex-not-selected`, even when every vertex of the selected plan has a registered exterior counterpart. Traced on `1a10a7d830feca9eb4025ee4f554cd35b19f287f`; verified again on this branch's main parent `d30a2eb91765b2aa9a834b093d78f9f8041d9dc9`. Its incoming phone changes do not alter the route book, chart, registration, or PL-2 panel selection. This is a dormant CPU study; no product file imports it.
 
 ## Read the state before reading geometry
 
@@ -40,4 +40,4 @@ node src/engine/registration/check.mjs | diff -u src/engine/registration/measure
 node --test src/engine/surface.node-test.mjs
 ```
 
-CI replays the committed JSON without updating it. The separate registration check compares the engine's full public measurement record, not just these selected paths. No private inputs are required.
+CI replays the committed JSON (SHA-256 `406ab4cb0c701e5f55da42e0cea5a0f376caca61e36ee6a11c912553e665e089`) without updating it. The separate registration check compares the engine's full public measurement record, not just these selected paths. No private inputs are required.

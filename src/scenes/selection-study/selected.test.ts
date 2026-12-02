@@ -89,6 +89,10 @@ describe('current PL-2 plan is not a selected vertex',()=>{
     expect(resolvePL2(view(book,s),a,registration)).toEqual({ok:false,reason:'stale-or-foreign-vertex'});
     for (const ref of [a,b]) {const result=resolvePL2(s,ref,registration);expect(result.ok&&result.vertex===ref).toBe(true);}
   });
+  it('does not renew an old identity if a caller replaces the session on the same book object',()=>{
+    const b=enter(),s=ready(view(b));b.current={...b.current!};
+    expect(resolvePL2(view(b,s),s.vertices[0],registration)).toEqual({ok:false,reason:'stale-or-foreign-vertex'});
+  });
 });
 
 describe('exact registered rest exterior only',()=>{

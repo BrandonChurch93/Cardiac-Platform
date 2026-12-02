@@ -46,7 +46,7 @@ type StateMiss = Miss<'not-pl2'|'wrong-case'|'missing-session'|'no-plan-selected
 export type Observation = Readonly<{ok:true;selection:Identity;vertices:readonly Vertex[]}> | StateMiss;
 type Target = ChartToken | StateMiss | RegistrationMiss | Miss<'missing-observation'|'vertex-not-selected'|'stale-or-foreign-vertex'>
   | Readonly<{ok:false;reason:'unregistered-vertex';detail:Failure['reason']}>;
-type Source = Readonly<{route:Route;book:Book;members:ReadonlySet<Vertex>}>;
+type Source = Readonly<{route:Route;book:Book;session:NonNullable<Book['current']>;members:ReadonlySet<Vertex>}>;
 const inventory = new WeakMap<object,Source>();
 
 /** Reduce committed route/book observations in order. Only the immediately
@@ -78,14 +78,14 @@ export function observePL2(route:Route,book:Book,previous:Observation|null=null)
   }
   if (previous?.ok) {
     const source=inventory.get(previous);
-    if (source?.route===route && source.book===book && previous.selection.version===version &&
+    if (source?.route===route && source.book===book && source.session===session && previous.selection.version===version &&
         vertices.length===previous.vertices.length && vertices.every((v,i)=>{
           const p=previous.vertices[i];
           return p.pathIndex===v.pathIndex && p.vertexIndex===v.vertexIndex && p.uv[0]===v.uv[0] && p.uv[1]===v.uv[1];
         })) return previous;
   }
   const view=Object.freeze({ok:true as const,selection,vertices:Object.freeze(vertices)});
-  inventory.set(view,{route,book,members:new Set(vertices)});
+  inventory.set(view,{route,book,session,members:new Set(vertices)});
   return view;
 }
 
