@@ -1,0 +1,698 @@
+{
+  "bundle": "b6b8b38e86b29271f3ccdd7c7088b6c6939e9726db3e419eb0d2c2d4bac23015",
+  "rows": [
+    {
+      "width": 375,
+      "height": 667,
+      "method": "touch",
+      "pre": {
+        "trusted": true,
+        "y": 722,
+        "max": 722,
+        "rect": [
+          33,
+          323.1875,
+          140.71875,
+          44
+        ],
+        "focus": true
+      },
+      "keyBefore": {
+        "scroll": 0,
+        "port": [
+          297.75,
+          574
+        ],
+        "lines": [
+          {
+            "x": 29,
+            "y": 401.75,
+            "bottom": 419.75,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 420.59375,
+            "bottom": 438.59375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 439.4375,
+            "bottom": 457.4375,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyAfter": {
+        "scroll": 0,
+        "port": [
+          297.75,
+          574
+        ],
+        "lines": [
+          {
+            "x": 29,
+            "y": 401.75,
+            "bottom": 419.75,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 420.59375,
+            "bottom": 438.59375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 439.4375,
+            "bottom": 457.4375,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyText": "A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.",
+      "demo": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "chipAfterDialog": false,
+      "actualFocusAfterDialog": [
+        "BODY",
+        null
+      ],
+      "post": {
+        "y": 722,
+        "max": 722,
+        "rect": [
+          33,
+          323.1875,
+          140.71875,
+          44
+        ],
+        "focus": true,
+        "hit": true
+      }
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "method": "keyboard",
+      "pre": {
+        "trusted": true,
+        "y": 722,
+        "max": 722,
+        "rect": [
+          33,
+          323.1875,
+          140.71875,
+          44
+        ],
+        "focus": true
+      },
+      "keyBefore": {
+        "scroll": 0,
+        "port": [
+          297.75,
+          574
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 566.28125,
+            "bottom": 584.28125,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 585.125,
+            "bottom": 603.125,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 603.96875,
+            "bottom": 621.96875,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 622.8125,
+            "bottom": 640.8125,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 641.65625,
+            "bottom": 659.65625,
+            "hit": false,
+            "inside": false
+          }
+        ]
+      },
+      "keyAfter": {
+        "scroll": 93,
+        "port": [
+          297.75,
+          574
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 473.28125,
+            "bottom": 491.28125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 492.125,
+            "bottom": 510.125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 510.96875,
+            "bottom": 528.96875,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 529.8125,
+            "bottom": 547.8125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 548.65625,
+            "bottom": 566.65625,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyText": "A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.",
+      "chipOutline": "rgb(231, 188, 119) solid 2px",
+      "demo": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "chipAfterDialog": false,
+      "actualFocusAfterDialog": [
+        "BODY",
+        null
+      ],
+      "post": {
+        "y": 514,
+        "max": 514,
+        "rect": [
+          33,
+          356.0625,
+          140.71875,
+          44
+        ],
+        "focus": true,
+        "hit": true
+      }
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "method": "keyboard-existing",
+      "pre": {
+        "trusted": true,
+        "y": 514,
+        "max": 514,
+        "rect": [
+          33,
+          356.0625,
+          140.71875,
+          44
+        ],
+        "focus": true
+      },
+      "keyBefore": {
+        "scroll": 0,
+        "port": [
+          297.75,
+          574
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 566.28125,
+            "bottom": 584.28125,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 585.125,
+            "bottom": 603.125,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 603.96875,
+            "bottom": 621.96875,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 622.8125,
+            "bottom": 640.8125,
+            "hit": false,
+            "inside": false
+          },
+          {
+            "x": 187.140625,
+            "y": 641.65625,
+            "bottom": 659.65625,
+            "hit": false,
+            "inside": false
+          }
+        ]
+      },
+      "keyAfter": {
+        "scroll": 93,
+        "port": [
+          297.75,
+          574
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 473.28125,
+            "bottom": 491.28125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 492.125,
+            "bottom": 510.125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 510.96875,
+            "bottom": 528.96875,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 529.8125,
+            "bottom": 547.8125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 548.65625,
+            "bottom": 566.65625,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyText": "A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.",
+      "chipOutline": "rgb(231, 188, 119) solid 2px",
+      "demo": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "chipAfterDialog": false,
+      "actualFocusAfterDialog": [
+        "BODY",
+        null
+      ],
+      "post": {
+        "y": 514,
+        "max": 514,
+        "rect": [
+          33,
+          356.0625,
+          140.71875,
+          44
+        ],
+        "focus": true,
+        "hit": true
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "touch",
+      "pre": {
+        "trusted": true,
+        "y": 615,
+        "max": 615,
+        "rect": [
+          33,
+          497.453125,
+          140.71875,
+          44
+        ],
+        "focus": true
+      },
+      "keyBefore": {
+        "scroll": 0,
+        "port": [
+          332.265625,
+          751
+        ],
+        "lines": [
+          {
+            "x": 29,
+            "y": 436.265625,
+            "bottom": 454.265625,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 455.109375,
+            "bottom": 473.109375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 473.953125,
+            "bottom": 491.953125,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyAfter": {
+        "scroll": 0,
+        "port": [
+          332.265625,
+          751
+        ],
+        "lines": [
+          {
+            "x": 29,
+            "y": 436.265625,
+            "bottom": 454.265625,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 455.109375,
+            "bottom": 473.109375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 29,
+            "y": 473.953125,
+            "bottom": 491.953125,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyText": "A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.",
+      "demo": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "chipAfterDialog": false,
+      "actualFocusAfterDialog": [
+        "BODY",
+        null
+      ],
+      "post": {
+        "y": 615,
+        "max": 615,
+        "rect": [
+          33,
+          497.453125,
+          140.71875,
+          44
+        ],
+        "focus": true,
+        "hit": true
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "keyboard",
+      "pre": {
+        "trusted": true,
+        "y": 542,
+        "max": 615,
+        "rect": [
+          33,
+          570.453125,
+          140.71875,
+          44
+        ],
+        "focus": true
+      },
+      "keyBefore": {
+        "scroll": 0,
+        "port": [
+          332.265625,
+          751
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 600.796875,
+            "bottom": 618.796875,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 619.640625,
+            "bottom": 637.640625,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 638.484375,
+            "bottom": 656.484375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 657.328125,
+            "bottom": 675.328125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 676.171875,
+            "bottom": 694.171875,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyAfter": {
+        "scroll": 0,
+        "port": [
+          332.265625,
+          751
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 600.796875,
+            "bottom": 618.796875,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 619.640625,
+            "bottom": 637.640625,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 638.484375,
+            "bottom": 656.484375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 657.328125,
+            "bottom": 675.328125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 676.171875,
+            "bottom": 694.171875,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyText": "A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.",
+      "chipOutline": "rgb(231, 188, 119) solid 2px",
+      "demo": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "chipAfterDialog": false,
+      "actualFocusAfterDialog": [
+        "BODY",
+        null
+      ],
+      "post": {
+        "y": 407,
+        "max": 407,
+        "rect": [
+          33,
+          530.328125,
+          140.71875,
+          44
+        ],
+        "focus": true,
+        "hit": true
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "keyboard-existing",
+      "pre": {
+        "trusted": true,
+        "y": 407,
+        "max": 407,
+        "rect": [
+          33,
+          530.328125,
+          140.71875,
+          44
+        ],
+        "focus": true
+      },
+      "keyBefore": {
+        "scroll": 0,
+        "port": [
+          332.265625,
+          751
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 600.796875,
+            "bottom": 618.796875,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 619.640625,
+            "bottom": 637.640625,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 638.484375,
+            "bottom": 656.484375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 657.328125,
+            "bottom": 675.328125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 676.171875,
+            "bottom": 694.171875,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyAfter": {
+        "scroll": 0,
+        "port": [
+          332.265625,
+          751
+        ],
+        "lines": [
+          {
+            "x": 187.140625,
+            "y": 600.796875,
+            "bottom": 618.796875,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 619.640625,
+            "bottom": 637.640625,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 638.484375,
+            "bottom": 656.484375,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 657.328125,
+            "bottom": 675.328125,
+            "hit": true,
+            "inside": true
+          },
+          {
+            "x": 187.140625,
+            "y": 676.171875,
+            "bottom": 694.171875,
+            "hit": true,
+            "inside": true
+          }
+        ]
+      },
+      "keyText": "A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.",
+      "chipOutline": "rgb(231, 188, 119) solid 2px",
+      "demo": "PRIORBEAT / WORKSPACE\nClose ×\nDemo data\n\nA design showcase. Every patient and number is invented. Not a medical device.\n\nThis is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.\n\nCredits and licences\n→",
+      "chipAfterDialog": false,
+      "actualFocusAfterDialog": [
+        "BODY",
+        null
+      ],
+      "post": {
+        "y": 407,
+        "max": 407,
+        "rect": [
+          33,
+          530.328125,
+          140.71875,
+          44
+        ],
+        "focus": true,
+        "hit": true
+      }
+    }
+  ],
+  "complete": true
+}

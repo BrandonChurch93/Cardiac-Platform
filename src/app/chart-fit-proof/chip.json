@@ -1,0 +1,1641 @@
+{
+  "bundles": {
+    "61943f6": "65e4e2c1c1fa11aeb64ff2823199fc833961350d7eeae163cdd2455587256d5c",
+    "ecb81c4": "b6b8b38e86b29271f3ccdd7c7088b6c6939e9726db3e419eb0d2c2d4bac23015"
+  },
+  "rows": [
+    {
+      "version": "61943f6",
+      "width": 375,
+      "height": 667,
+      "workspace": false,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 375,
+      "height": 667,
+      "workspace": false,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 375,
+      "height": 667,
+      "workspace": false,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 119
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 375,
+      "height": 667,
+      "workspace": true,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 11,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 77
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 375,
+      "height": 667,
+      "workspace": true,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 77
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 375,
+      "height": 667,
+      "workspace": true,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 23
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 11,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 23
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 77
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 390,
+      "height": 844,
+      "workspace": false,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 390,
+      "height": 844,
+      "workspace": false,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 390,
+      "height": 844,
+      "workspace": false,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 119
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 390,
+      "height": 844,
+      "workspace": true,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 23
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 11,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 23
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 390,
+      "height": 844,
+      "workspace": true,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "61943f6",
+      "width": 390,
+      "height": 844,
+      "workspace": true,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 23
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 23
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 11,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 23
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 23
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 375,
+      "height": 667,
+      "workspace": false,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 375,
+      "height": 667,
+      "workspace": false,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 375,
+      "height": 667,
+      "workspace": false,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 119
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 23
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 375,
+      "height": 667,
+      "workspace": true,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 43
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "BUTTON",
+        "name": "Demo data",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 0,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 43
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 303,
+          "y": 207
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 43
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 375,
+      "height": 667,
+      "workspace": true,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "BUTTON",
+        "name": "Demo data",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 0,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 43
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 375,
+      "height": 667,
+      "workspace": true,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 43
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 43
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "BUTTON",
+        "name": "Demo data",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 0,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 43
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 303,
+          "y": 43
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 303,
+          "y": 43
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 390,
+      "height": 844,
+      "workspace": false,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 390,
+      "height": 844,
+      "workspace": false,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 390,
+      "height": 844,
+      "workspace": false,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 119
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "A",
+        "name": "Priorbeat home",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 10,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 119
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 119
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 390,
+      "height": 844,
+      "workspace": true,
+      "method": "touch",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 43
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "BUTTON",
+        "name": "Demo data",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 0,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 43
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Close dialog",
+          "dialog": true,
+          "x": 318,
+          "y": 307
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 43
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 390,
+      "height": 844,
+      "workspace": true,
+      "method": "keyboard",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "BUTTON",
+        "name": "Demo data",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 0,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 43
+        }
+      ]
+    },
+    {
+      "version": "ecb81c4",
+      "width": 390,
+      "height": 844,
+      "workspace": true,
+      "method": "backdrop",
+      "modalFocus": {
+        "tag": "BUTTON",
+        "name": "Close dialog",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "backdropTarget": "DIALOG",
+      "dismissed": true,
+      "after": {
+        "tag": "BODY",
+        "name": "PriorbeatCasesTwinFindingsPlanHandoffScreen indexShowca",
+        "visible": false,
+        "outline": "rgb(243, 240, 233) none 3px"
+      },
+      "eventsOnDismiss": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 43
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 43
+        }
+      ],
+      "routeAfter": "/app/case/c-0417/plan/draw/",
+      "nextTab": {
+        "tag": "BUTTON",
+        "name": "Demo data",
+        "visible": true,
+        "outline": "rgb(231, 188, 119) solid 2px"
+      },
+      "tabsBackToChip": 0,
+      "freshTapReopens": true,
+      "eventsAfterFreshTap": [
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 43
+        },
+        {
+          "target": "DIALOG",
+          "control": "DIALOG",
+          "name": "Demo data",
+          "dialog": true,
+          "x": 318,
+          "y": 43
+        },
+        {
+          "target": "BUTTON",
+          "control": "BUTTON",
+          "name": "Demo data",
+          "dialog": false,
+          "x": 318,
+          "y": 43
+        }
+      ]
+    }
+  ],
+  "complete": true
+}

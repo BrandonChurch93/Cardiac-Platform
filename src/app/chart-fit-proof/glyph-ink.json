@@ -1,0 +1,306 @@
+{
+  "pin": "ecb81c4f5d29b990511d409eb3e17b521eb1ab75",
+  "bundle": "b6b8b38e86b29271f3ccdd7c7088b6c6939e9726db3e419eb0d2c2d4bac23015",
+  "frames": {
+    "375-authored-before": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1817,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 476,
+        "minGlyphPixels": 13,
+        "inkY": [
+          599,
+          610
+        ],
+        "missing": 0
+      }
+    },
+    "375-added-not-moved": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1817,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 476,
+        "minGlyphPixels": 13,
+        "inkY": [
+          599,
+          610
+        ],
+        "missing": 0
+      }
+    },
+    "375-after-native-move": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1817,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 476,
+        "minGlyphPixels": 13,
+        "inkY": [
+          599,
+          610
+        ],
+        "missing": 0
+      }
+    },
+    "375-end-v-filled": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1817,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 476,
+        "minGlyphPixels": 13,
+        "inkY": [
+          599,
+          610
+        ],
+        "missing": 0
+      },
+      "numberInk": [
+        [
+          364,
+          375
+        ],
+        [
+          364,
+          375
+        ],
+        [
+          364,
+          375
+        ],
+        [
+          364,
+          375
+        ]
+      ]
+    },
+    "375-v2-copy-drag": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1817,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 476,
+        "minGlyphPixels": 13,
+        "inkY": [
+          599,
+          610
+        ],
+        "missing": 0
+      }
+    },
+    "375-v2-copy-keyboard-focus": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1817,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 476,
+        "minGlyphPixels": 13,
+        "inkY": [
+          599,
+          610
+        ],
+        "missing": 0
+      }
+    },
+    "390-authored-before": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1823,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 477,
+        "minGlyphPixels": 13,
+        "inkY": [
+          776,
+          787
+        ],
+        "missing": 0
+      }
+    },
+    "390-added-not-moved": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1823,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 477,
+        "minGlyphPixels": 13,
+        "inkY": [
+          776,
+          787
+        ],
+        "missing": 0
+      }
+    },
+    "390-after-native-move": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1823,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 477,
+        "minGlyphPixels": 13,
+        "inkY": [
+          776,
+          787
+        ],
+        "missing": 0
+      }
+    },
+    "390-end-v-filled": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1823,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 477,
+        "minGlyphPixels": 13,
+        "inkY": [
+          776,
+          787
+        ],
+        "missing": 0
+      },
+      "numberInk": [
+        [
+          399,
+          410
+        ],
+        [
+          399,
+          410
+        ],
+        [
+          399,
+          410
+        ],
+        [
+          399,
+          410
+        ]
+      ]
+    },
+    "390-v2-copy-drag": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1823,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 477,
+        "minGlyphPixels": 13,
+        "inkY": [
+          776,
+          787
+        ],
+        "missing": 0
+      }
+    },
+    "390-v2-copy-keyboard-focus": {
+      "note": {
+        "nonspace": 85,
+        "painted": 1823,
+        "minGlyphPixels": 3,
+        "inkY": [
+          78,
+          109
+        ],
+        "missing": 0
+      },
+      "action": {
+        "nonspace": 15,
+        "painted": 477,
+        "minGlyphPixels": 13,
+        "inkY": [
+          776,
+          787
+        ],
+        "missing": 0
+      }
+    }
+  }
+}
