@@ -26,8 +26,8 @@ export function record(code:string,p?:Case):{title:string,rows:Row[],note?:strin
     case 'TW-3':return result('Twin assembly',[row('Source series',w.scans.mri.type),row('Source slices',w.scans.mri.slices),row('Recorded slice',w.twinBuild.slice)]);
     case 'TW-4':return result('Outline review',[row('Review slice',w.twinReview.slice),row('Accepted',w.twinReview.accepted),row('To review',w.twinReview.toReview),row('Scar confidence',w.twinReview.scarConfidence)]);
     case 'FI-1':return result('Key findings',w.keyFindings.map(k=>row(k.label,k.values.map(x=>display(metricAt(x))).join(' / '))));
-    case 'FI-2':return result('Tissue composition',[row('Dense scar',w.scar.denseScar),row('Border zone',w.scar.borderZone),row('Healthy muscle',w.scar.healthyMuscle)]);
-    case 'FI-3':return result('Channel dimensions',w.channels.map(k=>row(k.name,[display(k.length),display(k.width)].join(' × '))));
+    case 'FI-2':return result('Tissue composition',[row('Dense scar',w.scar.denseScar),row('Border zone',w.scar.borderZone),row('Healthy muscle',w.scar.healthyMuscle)],'Composition from the recorded demo case, not measured on this heart.');
+    case 'FI-3':return result('Channel dimensions',w.channels.map(k=>row(k.name,[display(k.length),display(k.width)].join(' × '))),'Recorded channel dimensions. These rows are not registered markers on the 3D heart.');
     case 'FI-4':return result('Conduction velocity',[row('Healthy muscle',w.speeds.healthyMuscle),row(w.channels[0].name,w.speeds.channel1),row('Channel entrance',w.speeds.channel1Entrance)]);
     case 'FI-5':return result('Wall thickness',[row('Thinnest wall',w.wall.thinnest),row('Healthy wall',w.wall.healthyWall),row('Area under 3 mm',w.wall.under3mmArea)]);
     case 'FI-6':return result('Device events',w.deviceLog.map(e=>row(e.date+' · '+e.time,e.rate+' '+e.unit+' · '+e.event)));

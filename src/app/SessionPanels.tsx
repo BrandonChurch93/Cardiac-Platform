@@ -7,10 +7,10 @@ import {LocalStudy} from './LocalStudy';
 import {WallSketch} from './WallSketch';
 
 const w=config.cases.wren;
-export const CaseContext=createContext<{book:Book,dispatch:React.Dispatch<Action>}>({book:emptyBook(),dispatch:()=>{}});
+export const CaseContext=createContext<{book:Book,dispatch:React.Dispatch<Action>,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
 const twinLabel=(s:Session)=>s.twin==='signed'?'Twin '+w.versions.current.twin:s.twin==='review'?'Review open':'Scan received';
 function Versions({session:s,choose}:{session:Session,choose:(v:PlanSelection)=>void}){
-  return <label className={css.field}>Working plan version<select value={s.selected} onChange={e=>choose(e.target.value as PlanSelection)}><option value="none">No plan selected</option>{versions.map(v=><option key={v} value={v}>Plan {v} — recorded {v===approvedPlan?'approved version':'comparison'}</option>)}{s.sketch&&<option value="sketch">Wall sketch — this sitting only</option>}</select></label>;
+  return <label className={css.field}>Working plan version<select data-guide-target="plan-version" value={s.selected} onChange={e=>choose(e.target.value as PlanSelection)}><option value="none">No plan selected</option>{versions.map(v=><option key={v} value={v}>Plan {v} — recorded {v===approvedPlan?'approved version':'comparison'}</option>)}{s.sketch&&<option value="sketch">Wall sketch — this sitting only</option>}</select></label>;
 }
 function Facts({rows}:{rows:(readonly [string,string|number])[]}){
   return <dl>{rows.map(([key,val],i)=><div key={i}><dt>{key}</dt><dd>{val}</dd></div>)}</dl>;
@@ -26,7 +26,7 @@ function PlanFacts({session:s,detail=false}:{session:Session,detail?:boolean}){
   const p=workingPlan(s);
   return !p?<p>{s.selected==='sketch'?'User sketch · '+s.sketch!.length+' lines. No recorded plan values apply.':'No treatment lines are selected in this working copy.'}</p>:<>
     <Facts rows={[[ 'Lines',p.lines.value],['Length',p.length.value+' '+p.length.unit],['Points',p.points?.value??'Not in record'],['Recorded result',p.result.value]]}/>
-    {detail&&p.lineList&&<details className={css.disclosure}><summary>Inspect the lines</summary><Facts rows={p.lineList.map(l=>[l.name,l.length.value+' '+l.length.unit+' · '+l.points.value+' points · '+l.place])}/></details>}
+    {detail&&p.lineList&&<details className={css.disclosure}><summary data-guide-target="inspect-lines">Inspect the lines</summary><Facts rows={p.lineList.map(l=>[l.name,l.length.value+' '+l.length.unit+' · '+l.points.value+' points · '+l.place])}/></details>}
   </>;
 }
 function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispatch<Action>}){
@@ -52,11 +52,12 @@ function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispa
   </>;
 }
 export function SessionTools({screen}:{screen:Screen}){
-  const {book,dispatch}=useContext(CaseContext);if(!book.current)return null;const s=book.current;
+  const {book,dispatch,restoreBeforeGuide}=useContext(CaseContext);if(!book.current)return null;const s=book.current;
   return <details className={css.tools}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
     <p>This copy stays in this tab as you move between screens. Opening an address in a new tab or reloading it starts that screen’s recorded preset.</p>
     <div><button onClick={()=>dispatch({type:'restore',code:screen.code})}>Restore {screen.code} starting state</button><button disabled={!book.past.length} onClick={()=>dispatch({type:'undo'})}>Undo change</button><button disabled={!book.future.length} onClick={()=>dispatch({type:'redo'})}>Redo change</button></div>
     <p>Restoring or undoing changes the working copy only. It cannot remove a file already downloaded.</p>
+    {restoreBeforeGuide&&<button onClick={restoreBeforeGuide}>Restore the session from before playback</button>}
   </details>;
 }
 export const hasWorkingPanel=(code:string)=>['TW-3','TW-4','PL-1','PL-2','PL-3','PL-4','PL-5','HO-1','HO-2','HO-3','PO-1','SY-2','IN-4'].includes(code);
@@ -73,8 +74,8 @@ export function SessionPanel({screen}:{screen:Screen}){
     title=code==='TW-3'?'Review preparation':'Twin review';
     const review=w.twinReview,accepted=review.accepted.value+review.toReview.value-s.remaining,sign=recordSig('twin-signed');
     content=<><Facts rows={s.twin==='scan'?[[ 'Working twin',twinLabel(s)],['Source slices',w.scans.mri.slices.value],['Review','Not started']]:[[ 'Working twin',twinLabel(s)],['Source slices',w.scans.mri.slices.value],['Reviewed',accepted],['Still to review',s.remaining]]}/>
-      {s.twin==='scan'?<button className={css.action} onClick={()=>dispatch({type:'openReview'})}>Open recorded review</button>:s.twin==='review'&&s.remaining>0?<button className={css.action} onClick={()=>dispatch({type:'reviewOne'})}>Review next flagged item</button>:s.twin==='review'?<button className={css.action} onClick={()=>dispatch({type:'signTwin'})}>Sign off the twin</button>:<p role="status">{s.twinSign==='sitting'?'Twin signed in this sitting. '+attending.name+'.':[sign.what,sign.who,sign.when].join('. ')}</p>}
-      <p>Review counters follow the invented scan record. This control does not generate a clinical model.</p></>;
+      {s.twin==='scan'?<button data-guide-target="open-review" className={css.action} onClick={()=>dispatch({type:'openReview'})}>Open recorded review</button>:s.twin==='review'&&s.remaining>0?<button data-guide-target="review-item" className={css.action} onClick={()=>dispatch({type:'reviewOne'})}>Review next flagged item</button>:s.twin==='review'?<><button className={css.action} onClick={()=>dispatch({type:'signTwin'})}>Sign off the twin</button><button data-guide-target="load-twin-record" className={css.action} onClick={()=>dispatch({type:'loadTwinRecord'})}>Use recorded twin sign-off</button></>:<p role="status">{s.twinSign==='sitting'?'Twin signed in this sitting. '+attending.name+'.':[sign.what,sign.who,sign.when].join('. ')}</p>}
+      <p>These are the invented scan’s recorded review counts. No scan reconstruction is shown here.</p></>;
   }else if(code==='SY-2'){
     title='Version history';const t=w.versions.twin.find(v=>v.v===s.inspectedTwinVersion)!;
     content=<><label className={css.field}>Inspect recorded twin version<select value={s.inspectedTwinVersion} onChange={e=>dispatch({type:'inspectTwin',version:e.target.value})}>{w.versions.twin.map(v=><option key={v.v} value={v.v}>Twin {v.v}</option>)}</select></label><p>{t.what} · {t.when}</p>
@@ -89,13 +90,14 @@ export function SessionPanel({screen}:{screen:Screen}){
         {code==='PO-1'&&s.lastReceipt&&<DockCard session={s}/>}
         {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'||code==='HO-2'}/>}
         {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
-        {code==='PL-2'&&<WallSketch session={s} dispatch={dispatch}/>}
+        {code==='PL-2'&&<><p>Recorded lines and editable sketches use wall-chart coordinates. They are not drawn on the 3D heart.</p><WallSketch session={s} dispatch={dispatch}/></>}
         {(code==='PL-2'||code==='PL-5')&&s.selected===approvedPlan?<p>{word('through-the-wall')}</p>:null}
         {['HO-1','HO-2','PO-1'].includes(code)&&<><p role="status">{signatureText(s)}</p>
+          {code==='HO-2'&&s.selected===approvedPlan&&s.twinSign==='record'&&!s.signature&&<button data-guide-target="load-plan-record" className={css.action} onClick={()=>dispatch({type:'loadPlanRecord'})}>Use recorded team sign-off</button>}
           {code==='HO-1'&&s.twin==='signed'&&s.selected===approvedPlan&&!s.signature&&<button className={css.action} onClick={()=>dispatch({type:'signPlan'})}>Sign this plan in this sitting</button>}
           {code==='HO-1'&&s.twin!=='signed'&&<a className={css.actionLink} href={screenPath('TW-4',demo)}>Review and sign the twin →</a>}
           {code==='HO-1'&&s.selected!==approvedPlan&&<p>Only the approved recorded version can be signed for handoff.</p>}</>}
-      </>}</>;
+      </>}{code==='HO-3'&&<details className={css.disclosure}><summary data-guide-target="recorded-delivery">Inspect recorded delivery</summary><p>{recordSig('plan-confirmed').what} · {recordSig('plan-confirmed').who} · {recordSig('plan-confirmed').when}</p><p>{recordSig('plan-signed').what} · {recordSig('plan-signed').who} · {recordSig('plan-signed').when}</p><p>{receivedLabel()} · {w.handoff.sent.value}</p><p>Historical demo record only. Playback does not fill the form, create a file or send anything.</p></details>}</>;
   }
   return <section className={room.pane+' '+css.panel} aria-label={title}><div className={room.instrument}><span className={room.light}/>Working copy / {code}</div><h2>{title}</h2>{content}</section>;
 }
