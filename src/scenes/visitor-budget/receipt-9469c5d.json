@@ -1,0 +1,230 @@
+{
+  "subject": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
+  "rawSha256": "aa3b6cff0db189ee4c579fe3cc83f4adbb91bd2faf70b66e34ac3ce2e1bf1345",
+  "originalRunnerPassing": false,
+  "offlineValidation": "PASS",
+  "distTreeSha256": "b12802e0ad8b8576444c5a47478a95e0c4d3f12c8feb73a048e9ee42161ae161",
+  "route": "/probe/",
+  "chromium": "156.0.8078.48",
+  "viewport": {
+    "width": 832,
+    "height": 840
+  },
+  "stageCss": {
+    "x": 41.59375,
+    "y": 329.84375,
+    "width": 411.046875,
+    "height": 256.890625
+  },
+  "deviceScaleFactor": 2,
+  "framesRequested": 90,
+  "softwareRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "originalRunnerVisiblePreflight": 113638,
+  "sceneSourceSha256": "e48687029abe54ff5ac56cbf4821dc41a883539739f47a6a39aa0514892792c3",
+  "atlasSha256": "30e6159357fc84488e5070e9406ed73db8ff499cdc0577dbf0c51c876dc70aa6",
+  "hidden": [
+    "cavity",
+    "artery",
+    "vein"
+  ],
+  "layerCounts": {
+    "cavity": {
+      "primitives": 4,
+      "triangles": 6948
+    },
+    "artery": {
+      "primitives": 55,
+      "triangles": 27972
+    },
+    "vein": {
+      "primitives": 6,
+      "triangles": 3762
+    },
+    "muscle": {
+      "primitives": 1,
+      "triangles": 81904
+    }
+  },
+  "visible": {
+    "calls": 1,
+    "triangles": 81904
+  },
+  "fields": [
+    {
+      "name": "membrane",
+      "sha256": "d8a95248cf8513ff08037f216d8d34d01cd62d7897fb3050e45723e062248e3a",
+      "width": 1024,
+      "height": 1024,
+      "format": "RGBA8",
+      "bytes": 5592404,
+      "levels": 11
+    },
+    {
+      "name": "vascular",
+      "sha256": "d45617286700f77dc5c2be85f4a72ed43baae209ea9024e963b23bc0e1a777ea",
+      "width": 1536,
+      "height": 768,
+      "format": "RGBA8",
+      "bytes": 6291448,
+      "levels": 11
+    }
+  ],
+  "code": "P1-153.99.38.21-69",
+  "ui": [
+    "Low: setup + first frame 2167 ms; 90 warm frames in 5.89 s; 95th percentile 79.9 ms; 1 sample/frame, 81,904 specimen triangles.",
+    "Balanced: setup + first frame 2141 ms; 90 warm frames in 9.12 s; 95th percentile 117.4 ms; 1 sample/frame, 81,904 specimen triangles.",
+    "High: setup + first frame 2376 ms; 90 warm frames in 23.68 s; 95th percentile 392.6 ms; 2 samples/frame, 81,904 specimen triangles.",
+    "Ultra: setup + first frame 2560 ms; 90 warm frames in 43.10 s; 95th percentile 621.8 ms; 4 samples/frame, 81,904 specimen triangles."
+  ],
+  "results": [
+    {
+      "tier": "low",
+      "samples": 1,
+      "backing": [
+        411,
+        256
+      ],
+      "warmScene": {
+        "calls": 1,
+        "triangles": 81904
+      },
+      "warmPost": {
+        "calls": 2,
+        "triangles": 4
+      },
+      "warm": {
+        "calls": 3,
+        "triangles": 81908
+      },
+      "cold": {
+        "calls": 45,
+        "triangles": 82412
+      },
+      "rawCounterPeakBytes": 22529636,
+      "probeOvercountBytes": 4,
+      "textureImageBytes": 22213984,
+      "depthRenderbufferBytes": 315648,
+      "explicitPeakBytes": 22529632,
+      "defaultNominalBytes": 736512,
+      "fixedBytes": 20530528,
+      "suggested": {
+        "warmMaxCalls": 4,
+        "allFrameMaxCalls": 60,
+        "maxTriangles": 110000,
+        "maxTextureMb": 104
+      }
+    },
+    {
+      "tier": "balanced",
+      "samples": 1,
+      "backing": [
+        616,
+        385
+      ],
+      "warmScene": {
+        "calls": 1,
+        "triangles": 81904
+      },
+      "warmPost": {
+        "calls": 2,
+        "triangles": 4
+      },
+      "warm": {
+        "calls": 3,
+        "triangles": 81908
+      },
+      "cold": {
+        "calls": 45,
+        "triangles": 82412
+      },
+      "rawCounterPeakBytes": 25036572,
+      "probeOvercountBytes": 4,
+      "textureImageBytes": 24325088,
+      "depthRenderbufferBytes": 711480,
+      "explicitPeakBytes": 25036568,
+      "defaultNominalBytes": 1660120,
+      "fixedBytes": 20530528,
+      "suggested": {
+        "warmMaxCalls": 4,
+        "allFrameMaxCalls": 60,
+        "maxTriangles": 110000,
+        "maxTextureMb": 200
+      }
+    },
+    {
+      "tier": "high",
+      "samples": 2,
+      "backing": [
+        822,
+        513
+      ],
+      "warmScene": {
+        "calls": 2,
+        "triangles": 163808
+      },
+      "warmPost": {
+        "calls": 3,
+        "triangles": 6
+      },
+      "warm": {
+        "calls": 5,
+        "triangles": 163814
+      },
+      "cold": {
+        "calls": 47,
+        "triangles": 164318
+      },
+      "rawCounterPeakBytes": 28542566,
+      "probeOvercountBytes": 4,
+      "textureImageBytes": 27277504,
+      "depthRenderbufferBytes": 1265058,
+      "explicitPeakBytes": 28542562,
+      "defaultNominalBytes": 2951802,
+      "fixedBytes": 20530528,
+      "suggested": {
+        "warmMaxCalls": 8,
+        "allFrameMaxCalls": 60,
+        "maxTriangles": 210000,
+        "maxTextureMb": 332
+      }
+    },
+    {
+      "tier": "ultra",
+      "samples": 4,
+      "backing": [
+        822,
+        513
+      ],
+      "warmScene": {
+        "calls": 4,
+        "triangles": 327616
+      },
+      "warmPost": {
+        "calls": 5,
+        "triangles": 10
+      },
+      "warm": {
+        "calls": 9,
+        "triangles": 327626
+      },
+      "cold": {
+        "calls": 51,
+        "triangles": 328130
+      },
+      "rawCounterPeakBytes": 28542566,
+      "probeOvercountBytes": 4,
+      "textureImageBytes": 27277504,
+      "depthRenderbufferBytes": 1265058,
+      "explicitPeakBytes": 28542562,
+      "defaultNominalBytes": 2951802,
+      "fixedBytes": 20530528,
+      "suggested": {
+        "warmMaxCalls": 12,
+        "allFrameMaxCalls": 64,
+        "maxTriangles": 420000,
+        "maxTextureMb": 332
+      }
+    }
+  ],
+  "limitation": "Logical WebGL payload, not physical GPU residency; exact raw trace unmodified. Image budget is a projection for wide DPR caps."
+}

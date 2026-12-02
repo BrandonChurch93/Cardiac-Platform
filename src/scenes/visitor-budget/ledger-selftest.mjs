@@ -33,5 +33,8 @@ gl.drawElements(gl.TRIANGLES,12,0,0);gl.drawArraysInstanced(gl.TRIANGLES,0,6,3);
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.drawArrays(gl.TRIANGLES,0,6);gl.readPixels(0,0,1,1,0,0);
 const s=snap();assert.equal(s.frames,1);assert.deepEqual(s.cold,{f1:{calls:2,triangles:10},default:{calls:1,triangles:2}});
 assert.equal(s.peakBytes,1051);assert.equal(s.resources.filter(x=>x.deleted).length,2);assert.deepEqual(s.issues,[]);
+const npot={};gl.bindTexture(gl.TEXTURE_2D,npot);
+gl.texStorage2D(gl.TEXTURE_2D,Math.log2(1536)+1,gl.RGBA8,1536,768);
+const np=snap().resources.find(x=>x.width===1536);assert.equal(np.images,11);assert.equal(np.bytes,6291448);
 gl.compressedTexImage3D();assert.equal(snap().issues.length,1);
 console.log('PASS: actual ledger implementation, 3D, arrays, cube faces, mutable mips, depth x samples, deletion high-water, FBOs, weighted draws, unsupported-format refusal.');

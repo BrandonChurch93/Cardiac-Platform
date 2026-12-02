@@ -91,6 +91,9 @@ export function installVisitorLedger(){
     };
     function immutable([t,levels,f,w,h,d=1]){
       const r=stored(tex(t),tname(t));if(!r)return;r.immutable=true;
+      // WebGL's GLsizei is an integer. Three passes log2(maxDimension)+1, which is
+      // fractional on NPOT fields. Account for the native conversion, not the JS input.
+      levels=Math.trunc(levels);
       for(let l=0;l<levels;l++){
         for(let face=0;face<(t===G.TEXTURE_CUBE_MAP?6:1);face++)put(r,(t===G.TEXTURE_CUBE_MAP?G.TEXTURE_CUBE_MAP_POSITIVE_X+face:t)+':'+l,w,h,d,f);
         w=Math.max(1,w>>1);h=Math.max(1,h>>1);if(t===G.TEXTURE_3D)d=Math.max(1,d>>1);
