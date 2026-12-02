@@ -17,6 +17,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 018, Dec 2, 2:32 PM MT: [Wave on the mapped side of the heart](evidence/Status%20018%20-%20Wave%20on%20the%20mapped%20side%20of%20the%20heart.md). Findings studies 01–03 show the old control, the two new desktop time positions and the phone front/back comparison. Latest finished video remains the 50-frame silent Heart study 03. This is the ordinary, private `fd396e0` visitor, not a component-only demonstration or a public release.
+
 Status 017, Dec 2, 2:07 PM MT: [The case directory with and without 3D](evidence/Status%20017%20-%20The%20case%20directory%20with%20and%20without%203D.md). Directory study 02 shows the working fallback; site transition studies 01–03 show a complete phone visit, the old/new headline comparison, and the desktop card crossing in private work. The original, unchanged 50-frame Heart study 03 accompanies them. Seven of eight on `8c275a7`; the remaining hold is tissue, not the gallery.
 
 Delivery confirmed Dec 2, 2:09 PM MT. Six chat attachments and the in-app status were accepted; no separate push or email. Four decoded RGB SHA prefixes in the order directory/transition 01/02/03: `3680bd63`, `0535c8eb`, `5184d42f`, `4c5c7093`, each identical to its original. The report at `a3abb6c` matched the attachment byte-for-byte (`20405244…`); all 50 H.264 frames decoded at 1280 × 720 to `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`. Both approved masters passed after sharing. The private evidence receipt is in `refs/private/cardio/m8-wren-final`; no private transition code or originals were sent to origin. The retired, clean Phase 0 worktree now omits its duplicate draft references via reversible sparse checkout; both masters and every original in the main repository remain intact. Free space recovered above the 3 GB floor.
@@ -75,7 +77,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 2:07 PM MT, Status 017; Status 016 was at 1:40:34 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
+Dec 2, 2:32 PM MT, Status 018 (clock tick 2:31:59 PM MT); Status 017 was at 2:07:51 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
 
 ## Phases
 
@@ -121,7 +123,9 @@ MEASURED: a separate sandbox cloned the repo, checked both approved hashes and p
 
 ## Tool record
 
-The full line-by-line MEASURED/STATED/UNKNOWN baseline and the remaining uncertainties are in `kit/evidence/PHASE-0.md`. Source and licence evidence is in `ASSETS.md` and `kit/evidence/asset-verification.md`. No external model, image, sound, or paid generation call for the build. `npm run caps`, `still`, `budget`, `look`, `clock`, `status`, `keep`, `review`, `hostcheck`, `test`, `build` and `determinism` exist. BC1 and a forced PNG fallback rendered correctly in software. Vercel is not connected here. No public page was made.
+The full line-by-line MEASURED/STATED/UNKNOWN baseline and the remaining uncertainties are in `kit/evidence/PHASE-0.md`. Source and licence evidence is in `ASSETS.md` and `kit/evidence/asset-verification.md`. Phase 0 made no external model, image, sound, or paid generation call for the build. This is a historical fact, not a standing ban on the kit's private tissue-map route. `npm run caps`, `still`, `budget`, `look`, `clock`, `status`, `keep`, `review`, `hostcheck`, `test`, `build` and `determinism` exist. BC1 and a forced PNG fallback rendered correctly in software. Vercel is not connected here. No public page was made.
+
+Private heart surface, attempt 1 (December 2, 2:33 PM MT): separately assigned. The [manager's decision](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) authorizes the built-in image call for one fixed-view bake, with the plain, evenly lit mesh as the structure and R4-F as the tissue/color reference; K1 must not be used. The requested receipt for **each** model call is its exact submitted prompt, actual tool-returned model, Mountain start/end times, input and output SHA-256 (or no file/actual rejection). A dispatched assignment is not a completed or free generation. STATED by the manager: the work is in Brandon's account in Perplexity's own organization. Actual plan tier is UNKNOWN; shipping generated pictures is still withheld until Brandon's words and link. No new paid service or ElevenLabs use.
 
 ## Pinned versions
 
@@ -145,6 +149,8 @@ none
 
 ## Decisions made by the Builder
 
+- December 2, 2:33 PM MT, manager ruling: start the kit's planned one-view material route now in parallel with Phase 2, on a dedicated local branch and worker. If the generated picture does not hold contour and vessel position, use the named generated fat/muscle/vessel-bed tile fallback and actual groove/curvature masks; no replacement heart or silent stylization. First real reprojected view goes beside R4-F at equal display scale, pass or fail, then the native 80 mm close-up. No whole-reference texture, K1 input, blood, cut-open heart, public source/picture/page, or commercial-rights claim. Raise a future departure from the kit to the manager as soon as it is proposed. Notify the manager once the mapped view really exists.
+- Same ruling: the private opening-to-cases transition stays parked **today**, not cancelled. It is owed before the Phase 3 look sample. Keep the first card's readable words out of the landing path (e.g. hold the time, label and destination until the heart lands), then repeat ordinary-speed desktop/phone observation with the same independent witness. On the next opening-page edit also repair the headline/stage-caption and intro-label collision at the ordinary 64 px phone scroll; test intermediate scrolls, not just page top. No deployment.
 - 2:13 PM MT: the working gallery and safe focus cue may stay in `main` (`8c275a7`); the separate S-1 departure may not. Lead ran the compact private reconstruction (71 original entries / 45 stage-alignment checks), then restored all six immutable native packets and independently recreated the complete receipt from 675 physical files (34 finished visits, two excluded setups). The reconstructed SHA `2f50c9ee394ffc6abf12e109e1cc2fcb001264f89f8438e4361981b42ba43a9f` and separately derived moving-label sample match exactly. No fourth attempt, M8 source push, film frame, phase promotion or new status. The site source, witness and original pictures remain private.
 
 - Status 016: keep `694d4c6` frozen off main. Lead restored the two actual desktop/phone originals, verified their exact card crops, rebuilt its 70-file output to the owner's digest `3406b531…` and ran its core contracts on a sparse checkout without rendering. A separate ordinary visitor also measured the real click/tap source, persistent stage, normal versus reduced motion, eight routes, input at a gallery endpoint and retained text-only links when WebGL is unavailable. One PNG encode is not proof of one browser decode. The same atlas is intentional: no eight independent anatomies, new organ, depth arc or new F-05 registration. Finish the separate TW-4 cue, replay the combined build before considering a merge, and never reuse a green screen receipt under a changed bundle.
@@ -246,6 +252,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 2:31 PM MT: the [private end-to-end wave measurement](evidence/findings-wave-private-fd396e0.md) is verified. The lead reproduced the 80-original / 96-comparison archive, native on/off/time differences for both widths, unchanged front and late views, five matched full screenshots per viewport, and the four-tier resource receipt. A separate still reader independently described small gold flecks without magnification. This is not a broad wave, K1 acceptance, a physical-device test or a product-main change.
+
+  2:30 PM MT: start the **explicit camera-choice follow-up only** from frozen `fd396e0`. The app owner adds a touch/keyboard “View mapped side”/“Front view” action; the core owner handles this request only on real Wren FI-4. Preexisting manual rotation must not be changed by entry, a seek or a toggle. A preset must not leak into unrelated routes. First private source due 2:42 PM, bounded return 3:15 PM MT. Native verification required before any proposed integration. No fourth M8 trial or lighting through occluded anatomy.
+
 - 2:25 PM MT, private Findings candidate: app `c02a1bd` and world `01c7d8c` were verified as separate immediate children of `8c275a7`, without the held site transition. The lead joined the real controls to the core at `5e6f97b`, then joined the exterior field at `fd396e0f137fa5e0dfdb9bdac9280786ceccca0c`. Neither source nor imagery is on origin. Reproduction pin: 70-file tree `58c1291d747d6ed0c2f3294a0fdf8763402ea6cbe063c8bbb4c563b390ce652e`; private static archive `e9c4f452b21ff8a04148e8d035f133c5646a90f6f043557d93543a776dc1ff47`; incremental Git bundle `087ab2db9fe105e88748c4a56485ad4ccd8561d0c87246cb57c6525c68d68e45`. Original product still `3c6e23c1…`. The lead's complete combined run passed 100 tests, both type checks, the 13 engine checks and the static build. The bake reproduced 1,039 chart centers with valid exterior arrivals (61.674–321.743 ms). All 26 rows in the producer's supplied receipt match the displayed time/switch and real Wren host. None of those results proves what a visitor can see.
 
   Two distinct native checks began at 2:24 PM MT in isolated sandboxes: `case_map_engineer` compares real Wave/seeking at rest and after an ordinary turn against the accepted product, desktop first, then phone; `visitor_budget_witness` checks the four tiers and the difference between probe and real FI-4 resources. Native originals expected for the first size at 2:30–2:32 PM, first resource checkpoint at 2:38 PM, both bounded by 3:09 PM MT. The original source owners have returned. No second render on the lead machine, deployment, audio, final, new tissue treatment or phase promotion.
@@ -268,6 +278,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 2:33 PM MT: dedicated private heart-map worker `atlas_heart_engineer` restarted on the accepted closed exterior, from `8c275a7`, separately from the Findings changes. Its first output is one fixed bake view, not a final or quality-clock session. First checkpoint by 2:48 PM, bounded return 3:18 PM; report earlier on model dispatch, first real mapped output, or a genuine blocker. The two FI-4 view-action owners continue separately.
+
+- 2:32 PM MT: `case_map_engineer`, `visitor_budget_witness` and the separate picture reader have returned their checks on `fd396e0`; no renderer is running on the lead for this work. `screen_flow_engineer` (app only) and `proof_scene_engineer` (visitor core only) now own the two explicit-camera-choice halves. No new visual field or camera movement on entry is authorized by this task.
 
 - 2:25 PM MT: active FI-4 checks on exact `fd396e0` are the independent ordinary visitor and tier/resource witness, not the original authors. All three source contributions are separately pinned and have returned. The old native matrix is frozen. No fourth M8 work or origin push of any FI-4 implementation branch; checkpointing records does not publish the candidate.
 
@@ -379,6 +393,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Rounds
 
+- 2:33 PM MT: planned, generated surface-map route, trial 1 of the kit's `tries.limit`. Separate from the three earlier hand-built material attempts. One view only initially; existing rejected geometry/material stays out. Counted at start, before claiming any generated/map output. Shipping remains unauthorized.
+
 - STARTED 08:08 MT: Phase 1 heart test 01, first real atlas, source `3e3ba70`. Committed/pushed before judging or sending files to fresh critics. All parts stay registered as stand-ins. Awaiting measured pack, two-beat clip and three independent fault lists. No earlier calibration or agent work-in-progress is this round.
 - ENDED 08:13 MT: three of three identified parallel pink bands and pasted-on pale fat at 390-pixel whole-pair width; all three identified stepped outlet highlights and abruptly cut branches at full detail. No numerical score. Actual delivery clip `253deae83b4b7d81301c398762656a951bfe3b10598d607baf2e250505ec684c`; kept receipt in `out/kept/phase-1-heart/`. Route: live, waiting for Brandon's number. Frame-sheet motion only for the reviewers.
 - STARTED 08:28 MT: heart repair check 02. Frozen before `3e3ba70`; candidate `9469c5d541de7ce4381c76aed4270a8991e29a8f`. This entry is committed before commissioning another moving comparison or asking fresh fault readers. Match light, view, time and size. The full-size camera stays at 80 mm, x=4, y=−5, frame 18; the revised outer wall requires a new measured Z intersection. Do not equate fewer ridges with convincing native tissue; no fault is closed.
@@ -435,6 +451,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 018, Dec 2, 2:32 PM MT: the actual private Wave switch now changes separate mapped patches at two positions and exactly restores the original when off. The opening front shows neither tested patch; no shortcut to the mapped side yet. Three native visual studies, the latest unchanged 50-frame silent clip, and the seven-phase report. No decision needed; the build continues privately.
 
 Status 017, Dec 2, 2:07 PM MT: the working gallery and safe keyboard cue are integrated. The private site transition no longer shows old and new words together in the independent native sample, but its heart crosses first-card labels in travel; it is withheld. Four pictures, the unchanged 50-frame clip and the seven-phase report. No decision needed; the build continues elsewhere.
 
