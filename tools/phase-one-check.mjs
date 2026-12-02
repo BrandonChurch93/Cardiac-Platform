@@ -76,9 +76,27 @@ export function checkPhaseOne(){
     // Keep an independently witnessed red->green receipt as well as a nominal page count.
     const fold=s.phoneRegression;assert(fold&&receipt.includes(fold.sha256)&&receipt.includes(fold.standardPhoneSha256),'Missing independent phone regression');
     assert.equal(git('diff','--name-only',s.source,'--',...surfaceInputs,'src/app','src/ui','src/copy','src/site'),'','Heart or screen source changed; re-audit the rendered routes');
+    const replay=s.geometryReplay,base=`out/work/phase-1-evidence/${s.source.slice(0,7)}`;
+    if(replay){
+      for(const h of [replay.standardRawSha256,replay.focusedRawSha256,replay.checkerSha256,replay.foldCheckerSha256])assert(receipt.includes(h),'Missing replay provenance in published text receipt');
+      assert.equal(sha('src/scenes/route-audit/screens.mjs'),replay.checkerSha256);
+      assert.equal(sha('src/scenes/route-audit/phone-fold.mjs'),replay.foldCheckerSha256);
+    }
+    // A changed checker may reuse the native files, but may neither replace them
+    // nor erase the first checker’s failures. Check the original and the replay.
+    const checkReplay=(a,suffix,originalHash,clean)=>{
+      if(!replay)return;
+      const path=`${base}-${suffix}-original.json`;assert.equal(sha(path),originalHash);
+      const o=json(path);assert.equal(o.rev,s.source);assert.equal(o.clean,clean);
+      assert.equal(a.bundleSha256,o.bundleSha256);assert.equal(a.browser,o.browser);
+      assert.deepEqual(a.provenance,{rawAuditSha256:originalHash,rawClean:clean,retainedPngs:o.rows.length,newPngs:0,checkerSha256:replay.checkerSha256,foldCheckerSha256:replay.foldCheckerSha256});
+      assert.deepEqual(a.disclosureControl,{open:[['Summary text','Summary cover'],['Body text','Body cover']],closed:[['Summary text','Summary cover']]});
+      assert.deepEqual(a.rows.map(r=>[r.size,r.code,r.sha256,r.originalFaults]),o.rows.map(r=>[r.size,r.code,r.sha256,r.faults]));
+    };
     const raw=`out/work/phase-1-evidence/${s.source.slice(0,7)}-layout.json`;
     if(existsSync(raw)){
       assert.equal(sha(raw),s.reportSha256);const a=json(raw);assert.equal(a.rev,s.source);assert(a.passed);
+      if(replay)checkReplay(a,'layout',replay.standardRawSha256,replay.standardRawClean);
       assert.deepEqual(a.errors,[]);assert.equal(a.clean,n);assert.equal(new Set(a.rows.map(x=>x.sha256)).size,n);
       const observed=new Set(a.rows.filter(x=>x.faults.length===0).map(x=>`${x.size}/${x.code}`));
       for(const size of Object.keys(cfg.layout.sizes))for(const {code} of [...cfg.screens,...cfg.site.sections])assert(observed.has(`${size}/${code}`));
@@ -88,6 +106,7 @@ export function checkPhaseOne(){
     const checks=`out/work/phase-1-evidence/${s.source.slice(0,7)}-phone-checked.json`;
     if(existsSync(checks)){
       assert.equal(sha(checks),fold.sha256);const p=json(checks);
+      if(replay)checkReplay(p,'phone',replay.focusedRawSha256,replay.focusedRawClean);
       assert.equal(p.rev,s.source);assert(p.passed);assert.deepEqual(p.errors,[]);assert.equal(p.rows.length,2);
       assert.deepEqual(p.rows.map(r=>r.firstFold.layout),fold.viewports);
       p.rows.forEach(checkPhone);
