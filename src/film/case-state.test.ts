@@ -7,16 +7,22 @@ import {Worker} from 'node:worker_threads';
 import type {Result} from '../engine/index.mjs';
 import {createFilmCaseStudy} from './case-state';
 
-const seek=createFilmCaseStudy(),s=(f:number,lane?:'keep-visitor-sketch')=>seek(f,lane).workspace!;
+const atlasPath='src/world/heart/cardiac-atlas.glb',atlas=readFileSync(atlasPath);
+const seek=await createFilmCaseStudy(atlas),s=(f:number,lane?:'keep-visitor-sketch')=>seek(f,lane).workspace!;
 const sha=(data:string|Uint8Array)=>createHash('sha256').update(data).digest('hex');
-// Observed SHA-256 on independent source base 0e159e4; do not generate or update on a test run.
+// Retained source oracles from 0e159e4; the frozen 86c5a82 reducer replaces
+// the old 6eb60a7e... (see cut/CASE-STATE.md). Never regenerate at test time.
 const pins:Record<string,string>={
  'config/showcase.json':'d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94',
  'cut/DEFAULT-GRID.json':'df83a8d077ccb523dd07a3e6f70b0f504c71abd3c9b82794855861eb87f1fdf6',
  'src/film/timeline.ts':'1b4529a69504da99e98deec7fd036142f415d8b446d346ac00e6cb347571cd81',
  'src/film/blocking.ts':'b2cfa7816718f7d77797d0f0dcff93fd5a0b122061f0809bc24aef3036e6d735',
  'src/app/routes.ts':'d6469bda1dd7435f774605f45d1615445bbcc6df4304ab5776d5a02e2f2cbaaa',
- 'src/app/caseSession.ts':'6eb60a7e9d74e856bf088f95702957423be3e18d43d0c53dbc1a7c8d9577aedc',
+ 'src/app/caseSession.ts':'c22cb0364e18f35cf7f5117260e5394c6712471b421d73fedbbe4e84a9f79476',
+ 'src/app/intake.ts':'c4a65f920bf568aa1879a2559a083aea6c4275cf63e8cd9c0f610f565c028a53',
+ 'src/app/sliceMesh.ts':'279eeb7ba62d8d78e86556b2a21b8752625e0d167c8e070c113c4eac383141d0',
+ 'src/app/TwinIntake.tsx':'b071439cfdc316ae68c37189e33de3d19ece8f02010ce1e1889ccb2d00c8e99b',
+ [atlasPath]:'923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc',
  'src/app/guideActions.ts':'ced227676bced22d16f307749a894737e915b1b3d160fa548e719114a4c9a70d',
  'src/copy/record.ts':'b19ef2882fe07b9b133a116bb8cbd38b8a0d38ec6c7fe59f03446ad0d3b0c416',
  'src/engine/README.md':'d04d7d9c9b7bc130fe845880cf5ca9cbd1844e8e8e4d0ae5d9bcfaea5bedb740',
@@ -56,6 +62,32 @@ async function worker(strokes:number[][][]):Promise<Result>{
 describe('frame-seekable fictional case: no browser or renderer',()=>{
   it('pins inputs without regenerating expected hashes',()=>{
     for(const [path,digest] of Object.entries(pins))expect(sha(readFileSync(path)),path).toBe(digest);
+  });
+  it('refuses missing, truncated, substituted and changed inputs before preparation',async()=>{
+    const changed=new Uint8Array(atlas);changed[changed.length-1]^=1;
+    for(const bad of [undefined,atlas.subarray(0,-1),{id:'A',hash:'4b1f8c99'},changed])
+      await expect(createFilmCaseStudy(bad as Uint8Array)).rejects.toThrow(/GLB/);
+  });
+  it('rehearses only a measured, focused decision; numeric evidence never attests to paint',()=>{
+    // Independent crossing witness: python3 src/film/intake-oracle.py.
+    const exterior='Fused epicardium and outflow walls';
+    const golden=[
+      {id:'A',slice:97,mesh:'LV',segments:89,hash:'4b1f8c99',proposalHash:'93890971'},
+      {id:'B',slice:142,mesh:exterior,segments:997,hash:'e9a97f15',proposalHash:'d65934f5'},
+      {id:'C',slice:177,mesh:'RV',segments:108,hash:'4d640331',proposalHash:'b0d38521'},
+      {id:'D',slice:212,mesh:exterior,segments:1256,hash:'3b051f5d',proposalHash:'f61e3b4d'}
+    ];
+    for(const [i,e] of golden.entries()){
+      const f=[998,1010,1023,1035][i];
+      expect(s(f-1).twin.intake.simulatedSeen[e.id]).toBeUndefined();
+      expect(s(f).twin).toMatchObject({stage:'review',unreviewed:4-i,signoff:null,intake:{
+        simulatedFocusedFlag:e.id,simulatedSeen:{[e.id]:e},filmPaintVerified:false,actualReviewActions:0}});
+      expect(s(f).twin.intake.simulatedDecisions[e.id]).toBeUndefined();
+      expect(s(f+1).twin).toMatchObject({unreviewed:3-i,signoff:null,intake:{simulatedDecisions:{
+        [e.id]:{decision:'correct',history:['correct'],evidence:e}}}});
+      expect(seek(f).missing).toContain('film-intake-painter-and-on-screen-review-witness');
+    }
+    expect(s(2534,'keep-visitor-sketch').twin.intake).toEqual(s(2219).twin.intake);
   });
   it('checks two actual sequential worker runs against independent frozen bytes and visible metrics',async()=>{
     const cases=[

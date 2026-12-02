@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {config,demo,guide} from './routes';
 import {approvedPlan,emptyBook,prepareHandoff,recordSig,sessionReducer as reduce,type ResultSummary,type PlanSelection} from './caseSession';
 import {cuesFor,tape} from './guideActions';
+import {flags} from './intake';
 const w=config.cases.wren;
 describe('guided case choreography and provenance',()=>{
   it('only enables visible case controls; each cue has a unique in-screen time and no form submission',()=>{
@@ -17,7 +18,7 @@ describe('guided case choreography and provenance',()=>{
     const earlier=reduce(reduce(emptyBook(),{type:'enter',code:'PL-2'}),{type:'choose',version:'v1'});
     let b=reduce(earlier,{type:'replay',code:'TW-3'});
     expect(reduce(b,{type:'loadTwinRecord'})).toBe(b);b=reduce(b,{type:'openReview'});
-    for(let i=0;i<w.twinReview.toReview.value;i++)b=reduce(b,{type:'reviewOne'});
+    for(const f of flags){b=reduce(b,{type:'seen',e:{id:f.id,slice:f.slice,mesh:f.mesh,segments:1,hash:'12345678',proposalHash:'87654321'}});b=reduce(b,{type:'decide',id:f.id,decision:'correct'})}
     b=reduce(b,{type:'loadTwinRecord'});expect(b.current!.twinSign).toBe('record');expect(reduce(b,{type:'loadPlanRecord'})).toBe(b);
     const completed=(version:PlanSelection,loops:string[])=>{const from=b.current!;
       const result:ResultSummary={caseId:demo.slug,version:'test',space:'test only',lineCount:0,lengthMm:0,pointCount:0,tested:1,siteId:null,loops:loops.map(name=>({name,ms:1}))};

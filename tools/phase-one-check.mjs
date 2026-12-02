@@ -128,6 +128,10 @@ export function checkPhaseOne(){
       execFileSync(process.execPath,['tools/verify-phone-chrome.mjs'],{stdio:'inherit'});
       execFileSync(process.execPath,['tools/verify-guided-receipt.mjs'],{stdio:'inherit'});
     }
+    if(s.intakeClearance){
+      execFileSync(process.execPath,['tools/replay-intake-clearance.mjs'],{stdio:'inherit'});
+      execFileSync(process.execPath,['tools/verify-guided-receipt.mjs'],{stdio:'inherit'});
+    }
     // Historical green geometry/field checks are useful but cannot certify
     // text they never inspected. Keep the screen gate red on a witnessed miss.
     const outstanding=s.openRequiredPhoneEvidence??[];

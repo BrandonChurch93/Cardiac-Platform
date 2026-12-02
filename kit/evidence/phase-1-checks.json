@@ -8,29 +8,29 @@
     "route": "live, provisional. No rating or hardware answer is required to continue; the manager handles any feedback."
   },
   "screens": {
-    "source": "ca16c76dc8fb4dc6974c7b51f0a0ccc69c93f7a5",
-    "receipt": "kit/evidence/phase-1-phone-chrome.md",
-    "reportSha256": "6cb27e2595415b58ee18d3d8d044c9ffbd294466ad1c5bfa339595fc2e72e75c",
+    "source": "86c5a82bf440f4b1d8f11fc3a1e5e7892e8f6490",
+    "receipt": "kit/evidence/phase-1-intake-clearance.md",
+    "reportSha256": "e85c4c812ace93f471aad631e60e19232aee0b08527bc9ffe315c6f3637848be",
     "freshCapture": {
-      "bundleSha256": "cec183722d27b5bccce905d916db1b05b45d96ee03814ed4e098f31f77b4047d",
+      "bundleSha256": "bf9d0f588e63e5f2bccb99fa143a2dbe408090e0dfa86a8272e9331bda3d1996",
       "checkerSha256": "ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040",
       "foldCheckerSha256": "608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3"
     },
     "phoneRegression": {
-      "sha256": "9b8c311a069b7c0751931b5e4d08f75445b73ad8811bf31eade593fe26edb5eb",
+      "sha256": "eea51bd8fc1f2f0dd700379a20436ab1acf77c6f7c7a7ee2b00f66e1db25a401",
       "standardPhoneSha256": "495b18012ce12cc6958bea8543db8dea57ef28a02b5c93c90ed06f6c906405a3",
       "viewports": [[390,844],[375,667]]
     },
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0,
-    "separateVisualFaults": ["UI-004"],
+    "separateVisualFaults": ["UI-006"],
     "openRequiredPhoneEvidence": [
-      {"fault":"UI-004","reason":"The original 390 px fourth-point helper sentence is cut below the four accessible fields. Full helper, fields and lines have not been independently cleared together."}
+      {"fault":"UI-006","reason":"The signed, downloaded recorded-plan phone view cuts through the Working copy / Twin v3 / Plan v2 disclosure. A guided case intentionally performs no download; neither it nor the cold route sweep tests this state. Require the complete row and its touch target in the true post-download case and the delivered receipt-framing pose."}
     ],
-    "targetedPhone": "kit/evidence/phone-chrome.json",
+    "intakeClearance": true,
     "guidedReceipt": {
-      "rawSha256": "b91264407d6cd1668d48a8b303b1ff63aea476663aca95837e12013b6419d4b8",
+      "rawSha256": "739b2b13770980ee38ffc8501bfb1ade1bbbd11e5954dc85688ff3c3e003033f",
       "checkerSha256": "e44ddbd35e9ac02aa1fe73ec846d4aaeefbb21dbfac3452d6ecd719fcdba6c03"
     }
   },
