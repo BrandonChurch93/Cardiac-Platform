@@ -133,6 +133,7 @@ describe('fail-closed route and frame transport',()=>{
     sameFailure(verified.sample(f.stamp,{...s,vent:s.vent+.1}),'stale');
     sameFailure(verified.sample(f.stamp,{...s,model:new Matrix4().makeScale(-1,1,1).toArray()}),'unsupported-sample');
     sameFailure(verified.sample(f.stamp,{...s,projection:[NaN]}),'invalid-input');
+    sameFailure(verified.sample(f.stamp,{...s,raster:[s.raster[0],s.raster[1]+1]}),'stale');
     sameFailure(verified.sample(f.stamp,{...s,visibleMeshes:[registrationPin.mesh,'Vein']}),'wrong-surface');
     sameFailure(verified.sample(f.stamp,{...s,visibleMeshes:[]}),'wrong-surface');
     sameFailure(p.locate(f.stamp,null),'missing-input');
@@ -162,6 +163,15 @@ describe('fail-closed route and frame transport',()=>{
   it('reports absent geometric coverage and behind-camera target without returning a box/dot',()=>{
     const f=fixture({world:new Matrix4().makeTranslation(0,0,900)}),p=prepare(f);
     sameFailure(p.silhouette(f.stamp),'outside-view');
+    sameFailure(p.locate(f.stamp,target(f.stamp,end0)),'outside-view');
+  });
+  it('handles a tall fractional CSS canvas and rejects a registered target beyond its near plane',()=>{
+    const rect={left:-41.375,top:117.125,width:173.25,height:514.5};
+    const f=fixture({rect,dpr:1.25,pose:'patch-facing',patchNormal:reg.frame.norm,
+      near:244,far:300}),p=prepare(f),b=yes(p.silhouette(f.stamp));
+    expect(b.partial).toBeGreaterThan(0);
+    expect(b.left).toBeGreaterThanOrEqual(rect.left-1e-8);
+    expect(b.bottom).toBeLessThanOrEqual(rect.top+rect.height+1e-8);
     sameFailure(p.locate(f.stamp,target(f.stamp,end0)),'outside-view');
   });
   it('freezes copied matrices and stamps; reusing the producer arrays does not change results',()=>{

@@ -92,6 +92,9 @@ export async function verifyExterior(input:{positions:Float32Array;indices:Uint3
     if(p[0]<=0||p[5]<=0||p[11]!==-1||p[15]!==0||p[10]>=-1||p[14]>=0||
       [1,2,3,4,6,7,12,13].some(i=>p[i]!==0))
       return fail('unsupported-sample','not standard WebGL finite forward-depth perspective');
+    const aspect=s.raster[0]/s.raster[1];
+    if(Math.abs(p[5]/p[0]-aspect)>1e-10*Math.max(1,aspect))
+      return fail('stale','projection aspect and full drawing-buffer aspect disagree');
     const P=new Matrix4().fromArray(p),V=new Matrix4().fromArray(s.view),M=new Matrix4().fromArray(s.model);
     if(!(V.determinant()>0&&M.determinant()>0))return fail('unsupported-sample','singular or reflected transform');
     if(!finite(s.mechanics,5)||!s.mechanics.every((x,i)=>Math.abs(x-mechanics[i])<1e-10))
@@ -103,6 +106,8 @@ export async function verifyExterior(input:{positions:Float32Array;indices:Uint3
       return fail('stale','supplied signal does not match this sample time/rate/strength');
 
     const mvp=P.clone().multiply(V).multiply(M),inverse=mvp.clone().invert();
+    if(!finite(mvp.elements,16)||!finite(inverse.elements,16)||mvp.determinant()===0)
+      return fail('invalid-input','degenerate combined transform');
     const deformed=new Float64Array(pos.length),v=new Vector3();
     for(let i=0;i<pos.length;i+=3){
       v.fromArray(pos,i);deformPoint(v,bc,beat,v);v.toArray(deformed,i);

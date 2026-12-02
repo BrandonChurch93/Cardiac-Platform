@@ -1,0 +1,336 @@
+{
+  "source": "5a4eab95d929e62b11229e75678a2994f954ee40",
+  "scope": "offline-fixture only; no product view or anatomical landmark",
+  "geometry": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "originalIndexedTriangles": 149500,
+  "vertices": 74734,
+  "viewportInput": {
+    "source": "separate archived PL-2 wide CSS canvas at frame 19 and DPR 1; NOT a pose capture",
+    "traceSha256": "2fab6b41b4a985c158086ff6534e44a767902840c61499ec1276ef014a9a772f"
+  },
+  "noTransportControls": {
+    "FI-4": {
+      "ok": false,
+      "reason": "missing-input",
+      "detail": "no same-presentation sample"
+    },
+    "PL-2": {
+      "ok": false,
+      "reason": "missing-input",
+      "detail": "no same-presentation sample"
+    }
+  },
+  "findingExample": {
+    "ok": false,
+    "reason": "unregistered",
+    "detail": "no authored FI-4 row-to-triangle binding"
+  },
+  "shots": [
+    {
+      "pose": "home reconstruction, NOT a visitor observation",
+      "frame": 19,
+      "t": 0.63333333,
+      "vent": 0,
+      "atrial": 0,
+      "glRaster": [
+        987,
+        700
+      ],
+      "cssContentBox": {
+        "left": 432.265625,
+        "top": 267.78125,
+        "width": 986.96875,
+        "height": 699.84375
+      },
+      "worldFromLocal": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "viewFromWorld": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        -341.2462189,
+        1
+      ],
+      "projection": [
+        2.64684454,
+        0,
+        0,
+        0,
+        0,
+        3.73205081,
+        0,
+        0,
+        0,
+        0,
+        -1.00125078,
+        -1,
+        0,
+        0,
+        -2.00125078,
+        0
+      ],
+      "envelopeCss": [
+        742.58040623,
+        389.10270424,
+        1105.72844133,
+        865.27348186
+      ],
+      "envelopeFaces": 72015,
+      "partiallyClippedFaces": 0,
+      "endpoints": [
+        {
+          "line": 0,
+          "vertex": 0,
+          "chartMm": [
+            34,
+            22
+          ],
+          "registeredFace": 75758,
+          "status": "occluded",
+          "detail": "nearer-front-face",
+          "firstHit": 65499
+        },
+        {
+          "line": 0,
+          "vertex": 1,
+          "chartMm": [
+            34,
+            50
+          ],
+          "registeredFace": 37379,
+          "status": "occluded",
+          "detail": "nearer-front-face",
+          "firstHit": 58629
+        },
+        {
+          "line": 1,
+          "vertex": 0,
+          "chartMm": [
+            64,
+            17
+          ],
+          "registeredFace": 29080,
+          "status": "occluded",
+          "detail": "nearer-front-face",
+          "firstHit": 62802
+        },
+        {
+          "line": 1,
+          "vertex": 1,
+          "chartMm": [
+            64,
+            35
+          ],
+          "registeredFace": 9041,
+          "status": "occluded",
+          "detail": "nearer-front-face",
+          "firstHit": 93875
+        }
+      ]
+    },
+    {
+      "pose": "patch-facing control with deliberate nonidentity model",
+      "frame": 6,
+      "t": 0.2,
+      "vent": 0.79943794,
+      "atrial": 0,
+      "glRaster": [
+        987,
+        700
+      ],
+      "cssContentBox": {
+        "left": 432.265625,
+        "top": 267.78125,
+        "width": 986.96875,
+        "height": 699.84375
+      },
+      "worldFromLocal": [
+        0.93641975,
+        0.03062661,
+        0.07602668,
+        0,
+        -0.03557856,
+        1.01900219,
+        0.02772558,
+        0,
+        -0.08391043,
+        -0.03139454,
+        1.04617084,
+        0,
+        1.7,
+        -0.9,
+        0.8,
+        1
+      ],
+      "viewFromWorld": [
+        -0.94490821,
+        0.13093704,
+        0.3000066,
+        0,
+        0,
+        0.9165113,
+        -0.4000088,
+        0,
+        -0.32733541,
+        -0.3779716,
+        -0.86601905,
+        0,
+        0,
+        1.8330226,
+        -252.8000176,
+        1
+      ],
+      "projection": [
+        2.64684454,
+        0,
+        0,
+        0,
+        0,
+        3.73205081,
+        0,
+        0,
+        0,
+        0,
+        -1.00125078,
+        -1,
+        0,
+        0,
+        -2.00125078,
+        0
+      ],
+      "envelopeCss": [
+        681.61227699,
+        368.25253541,
+        1154.45882154,
+        948.45964604
+      ],
+      "envelopeFaces": 63002,
+      "partiallyClippedFaces": 0,
+      "endpoints": [
+        {
+          "line": 0,
+          "vertex": 0,
+          "chartMm": [
+            34,
+            22
+          ],
+          "registeredFace": 75758,
+          "status": "visible",
+          "firstHit": 75758,
+          "world": [
+            11.42130587,
+            -32.38038208,
+            -30.58015919
+          ],
+          "raster": [
+            488.63373309,
+            442.02254299
+          ],
+          "clientCss": [
+            920.88388716,
+            709.70512725
+          ]
+        },
+        {
+          "line": 0,
+          "vertex": 1,
+          "chartMm": [
+            34,
+            50
+          ],
+          "registeredFace": 37379,
+          "status": "visible",
+          "firstHit": 37379,
+          "world": [
+            29.51087946,
+            -42.40287702,
+            -16.82765705
+          ],
+          "raster": [
+            355.89497438,
+            514.83767191
+          ],
+          "clientCss": [
+            788.14933118,
+            782.50400279
+          ]
+        },
+        {
+          "line": 1,
+          "vertex": 0,
+          "chartMm": [
+            64,
+            17
+          ],
+          "registeredFace": 29080,
+          "status": "visible",
+          "firstHit": 29080,
+          "world": [
+            25.87939452,
+            -9.37691711,
+            -34.9244202
+          ],
+          "raster": [
+            412.90334745,
+            289.17035796
+          ],
+          "clientCss": [
+            845.15589927,
+            556.88706101
+          ]
+        },
+        {
+          "line": 1,
+          "vertex": 1,
+          "chartMm": [
+            64,
+            35
+          ],
+          "registeredFace": 9041,
+          "status": "visible",
+          "firstHit": 9041,
+          "world": [
+            36.93459601,
+            -16.9003944,
+            -27.95535781
+          ],
+          "raster": [
+            333.90826112,
+            339.17797892
+          ],
+          "clientCss": [
+            766.16331405,
+            606.88351955
+          ]
+        }
+      ]
+    }
+  ]
+}
