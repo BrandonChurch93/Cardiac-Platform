@@ -6,10 +6,10 @@ from itertools import product, permutations
 from pathlib import Path
 import subprocess,struct
 
-def simplify(v,f,limit):
+def simplify(v,f,limit,tolerance=.003):
     a=np.asarray(v,dtype='<f4');b=np.asarray(f,dtype='<u4')
     stream=struct.pack('<2I',len(a),len(b))+a.tobytes()+b.tobytes()
-    out=subprocess.check_output(['node',str(Path(__file__).with_name('decimate.mjs')),str(limit)],input=stream)
+    out=subprocess.check_output(['node',str(Path(__file__).with_name('decimate.mjs')),str(limit),str(tolerance)],input=stream)
     idx=np.frombuffer(out,dtype='<u4').reshape(-1,3)
     _,ids,count=np.unique(np.sort(idx,axis=1),axis=0,return_inverse=True,return_counts=True)
     # Opposite triangles of a collapsed thin fold cancel rather than remaining
