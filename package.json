@@ -1,0 +1,11 @@
+{
+  "name": "cardiac-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cardiac Platform — an invented Priorbeat design showcase.",
+  "scripts": {
+    "clock": "node tools/clock.mjs",
+    "look": "node tools/look.mjs"
+  }
+}

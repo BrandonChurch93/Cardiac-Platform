@@ -4,19 +4,19 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
-- Build: not started
-- Phase: none
+- Build: in progress
+- Phase: 0 — Ground truth
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
-- Shared rules: `kit/shared/` copied from `studio-workflow` at commit: `f3d58b2b2908e0f5203ea423ada4687ccb104ec0` (copied by the planner on Dec 1, 2026, with `PERPLEXITY-FACTS.md` added; Phase 0 refreshes it)
+- Shared rules: `kit/shared/` refreshed from `studio-workflow` main at `f3d58b2b2908e0f5203ea423ada4687ccb104ec0` on Dec 2. MEASURED: no `anchors/` or `SENT-BACK.md` in that revision. Partner notified; **not scored: comparison sets missing**.
 - Review page: none
 - Live address: none
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
 
-none
+Opening status: attached both untouched approved PNGs named in the manifest, not product screenshots. MEASURED: both SHA-256 values match. The calibration still and the live preview follow when captured.
 
 ## Clock
 
@@ -28,7 +28,7 @@ none
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
 | --- | --- | --- | --- |
-| 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | First status with the two approved pictures, a test still and the render-time estimate | pending |
+| 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | First status with the two approved pictures, a test still and the render-time estimate | in progress |
 | 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, a page to open on his MacBook Pro, all 38 screens as stand-ins, a rough cut | pending |
 | 2 | The whole product working end to end on stand-ins | A preview address where one case works start to finish, and a blockout of the film | pending |
 | 3 | The look sample: the heart on the key screen, taken to the bar | The key screen beside both approved pictures, with a clip | pending |
@@ -124,7 +124,7 @@ none
 
 ## Running agents
 
-none
+- Started 07:18 MT: `proof_scene_engineer`, shared machine, `agent/proof-scene`; calibration geometry/material workload only. `asset_evidence_researcher`, read-only source evidence. `independent_capture_witness`, separate sandbox, `agent/ground-witness`; handoff and independent capture. Heartbeat 15 minutes; each assignment capped at 45 minutes.
 
 ## Rounds
 
@@ -152,7 +152,8 @@ none
 
 ## Session log
 
-none
+- Dec 2, 07:16 MT. The manager's separate BUILD MODE message started the build on `ef43fa596f99c30b0cba1a9788c480e79ea99803`. Multi-agent; Cloud; 4K only; no track or prompt yet; ElevenLabs zero; 36 quality hours; only review is the whole film on Brandon's track before the 4K render. Do not change the chat title. On a stop tell the manager at once. The plan commit alone did not authorize a start.
+- 07:19 MT: loaded and checked the kit in order. Both approved files verified; refreshed shared rules, notified Partner of missing comparison sets, and began Phase 0. No quality time started.
 
 ## Planner's record
 

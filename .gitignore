@@ -1,0 +1,14 @@
+node_modules/
+dist/
+audio/supplied/
+out/work/
+out/cache/
+out/chunks/
+*.tmp
+*.log
+.vercel/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
