@@ -17,6 +17,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 016, Dec 2, 1:40:34 PM MT: Case directory study 01 shows the first genuine miniatures, captured from the existing atlas, on the separate gallery build; Phone study 06 shows the repaired PL-2 and still-open TW-4 keyboard cues on main; Guided case 02 and Handoff study 06 separate watching a fictional case from deliberately signing a local file. Four native-pixel studies, the same finished two-beat clip, and the [seven-phase report](evidence/Status%20016%20-%20Shared%20hearts%20in%20the%20case%20directory.md). Visitor repair merge `ed11692`; gallery `694d4c6` not merged. No public address or film render.
+
+Before dispatch at 1:42 PM MT the lead independently restored the gallery's complete new-route and no-WebGL evidence (`1dca6cd`). The additional native lower crop of Phone study 06 shows the genuine outline-ring candidate `3a82540` received after the status tick, not today's main. The independent manual and broad/timed visitors have the same immutable successor pin for further checks. No new status or gate was declared.
+
 Status 015, Dec 2, 1:17:12 PM MT: the attached Keyboard study 01 shows the real loss and return of focus; Phone study 05 shows the genuine 375-wide scrolled top-inset failure and its separate branch repair; Workspace study 05 shows the entire notice over a live draft at 390; Film study 01 places the actual directory emblem next to the destination workspace, not a film frame. The same finished 50-frame heart study accompanies the [seven-phase report](evidence/Status%20015%20-%20Returning%20to%20the%20sketch%20and%20clearing%20the%20phone%20edge.md). No change to the live visitor; the latest film source and tests are on main. No review or global blocker.
 
 Delivery confirmed at 1:20 PM MT: all six chat files and the substantive in-app update were accepted, with no email or separate push. The four attached PNGs decoded to the same RGB pixels as their originals; film/keyboard/safe-area/notice RGB SHA prefixes `30212732`, `b2998dcd`, `fc630553`, `68890721`. The report matched the source bytes (`7750b663…`). All 50 H.264 frames decoded at 1280 × 720 to `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`; both protected masters passed again. Report commit `e36ee93` on remote main. This confirmation is not a second status.
@@ -65,7 +69,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 1:21:17 PM MT, lead poll; Status 015 was at 1:17:12 PM MT and Status 014 at 12:52:42 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
+Dec 2, 1:40:34 PM MT, Status 016; Status 015 was at 1:17:12 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
 
 ## Phases
 
@@ -134,6 +138,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- Status 016: keep `694d4c6` frozen off main. Lead restored the two actual desktop/phone originals, verified their exact card crops, rebuilt its 70-file output to the owner's digest `3406b531…` and ran its core contracts on a sparse checkout without rendering. A separate ordinary visitor also measured the real click/tap source, persistent stage, normal versus reduced motion, eight routes, input at a gallery endpoint and retained text-only links when WebGL is unavailable. One PNG encode is not proof of one browser decode. The same atlas is intentional: no eight independent anatomies, new organ, depth arc or new F-05 registration. Finish the separate TW-4 cue, replay the combined build before considering a merge, and never reuse a green screen receipt under a changed bundle.
 
 - 1:39 PM MT: integrate `852b2f0` only after the combined checkout rebuilt to 70 byte-identical static files, the strictly pinned 483-image suite verified and the gate returned seven VERIFIED plus its original 80 mm HOLD. Four separate manual file journeys and the natural guide pass; see [native reconstruction](evidence/safe-disclosure-native-852b2f0.md). A genuine combined-suite failure (79/80) exposed a film witness which authenticated all contemporary phone CSS as a prerequisite for its historical geometry. Keep its original full CSS and original native endpoints immutable, explicitly check today's ring declaration against the old one and add a numerical moved-ring negative control, without asserting a new live layout. Final suite: 81 tests, 13 engine tests, application and scoped film types pass; no frame was drawn. Film geometry checks at `998d26f` still do not describe the new gallery source.
 
