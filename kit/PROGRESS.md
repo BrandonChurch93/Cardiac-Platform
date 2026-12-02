@@ -22,7 +22,7 @@ Opening status: attached both untouched approved PNGs named in the manifest, not
 
 Last tick of `npm run clock`.
 
-none
+Dec 2, 07:26 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. Build clock only. The 15-minute source-thread heartbeat was paused during the file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -62,7 +62,9 @@ none
 
 ## Workspace record
 
-none
+MEASURED: Linux 6.1.155 x86_64; `nproc` = 2, approximately 8 GB RAM; Node 20.20.2, npm 10.8.2, bundled Chromium 156.0.8078.48; FFmpeg 8.0.1. The separate witness has a different kernel boot fingerprint. `gh repo view` reports PUBLIC. Vercel connector discovery reports DISCONNECTED; no Vercel authentication was attempted.
+
+MEASURED: a separate sandbox cloned the repo, checked both approved hashes and pushed its own `agent/ground-witness` branch at `6e49723cca798a7d1c27cb28aae952585f28cf75`. A 3840×2160 PNG (70,685 B) and silent MP4 (7,640 B) arrived in agent mail; both file hashes matched the sender's values. This proves these sizes, not a transfer ceiling. The recipient of a chat attachment can keep the original file size; this is separate from the inline vision view. STATED by the witness: for near-16:9 images the inline view retained 1430×804 and downscaled 1432×805; a 1072-square PNG retained its size. Use exact-size crops. Phone playback remains UNKNOWN.
 
 ## Tool record
 
@@ -86,7 +88,10 @@ none
 
 ## Decisions made by the Builder
 
-none
+- MEASURED: the heart on K1 occupies 639 of 941 vertical pixels (top row 67 to row 705 inclusive). Largest connected warm-tissue region in x=555–1092, y=54–715; red/green thresholds 14, 20 and 26 gave the same height, checked against the opened image. `checks.heartFill.share = 639/941`. This measures the drawing, not geometry.
+- At 07:25 MT `npm run build` refused both working-copy reference hashes following chat attachment. `origin/main`, both Git blobs and the independent worktree still matched. Both local PNGs had a new 12,733-byte `caBX` metadata chunk (+12,745 file bytes); decoded RGBA pixels were identical. No altered reference was staged or committed. STOP sent to manager immediately; agents and heartbeat held. At 07:26 MT the manager explicitly authorized restoring exactly these two files from `origin/main`, sharing disposable copies only, and resuming. `git restore --source=origin/main --worktree` on only those files, both manifest entries OK, zero reference diff. Build resumed; direct attachment of a protected or tracked master is prohibited. Copy to `out/work/delivery/` first and recheck originals after delivery.
+- Partner sent proposed kit mends at 07:24 MT. They are proposals, not build instructions; the manager authors addenda. No gate, score, budget or final release was changed on their basis.
+- 07:27 MT: received `001-partner-check.md` from the manager and recorded it verbatim. Phase 0 working previews authorized; no new paid service; actual names/drugs/demo thresholds must clear preflight. Failed gates stay failed; no premature complete/final. Numeric judgments wait for the comparison sets and Brandon's eye. Quality or film approval, budgets, visibility changes, freeze as his approval and final portfolio page require Brandon's own words. The track wait and exact prompt are disclosed in statuses. All later clauses will be applied by their named phase.
 
 ## Notes from Brandon
 
