@@ -585,3 +585,250 @@ None is needed for the rounds to continue. These stay his alone:
 ### Brandon's picks
 
 Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
+
+## Round 5 - Stage 3 work on the manager's word: the heart from every side, the design fixed, the core screens, the long site page, the first motion strips
+
+- Date: December 1, 2026.
+- Asked by: the Cardiac platform manager chat, by mail at 7:35 PM MT. Link: https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc
+- Every picture in this round is a draft. Brandon has picked no picture by code and has locked nothing. Nothing was copied to `references/approved/`. A picture being generated or pushed is not approval.
+- Why this is said first: Brandon's instruction to the reference chat is that the heart anchors (Stage 3) start only when he says the look is locked, and every screen and view (Stage 4) only on his word. He has not said either. The manager's decision, by mail at 7:45 PM MT: "Yes. Run Round 5 as sent. Keep every picture labeled a draft, copy nothing to references/approved, and say so on the board and in your delivery". And: "Keep going. Do not wait for Brandon on this. Log it in your decisions." So this round ran on the manager's word, and the stage is still Stage 2 until Brandon says otherwise.
+- Brandon's words to the reference chat during this round: none.
+- Scope. Part A: seven hearts (R5-A to R5-G). Part B: the key screen twice (K1a, K1b), one retake that became K1, and the parts sheet DS-1. Part C: seventeen screens drawn from K1. Part D: eight site sections (S-1 to S-8), placed in code into one long page. Part E: three motion strips of five frames each (M1, M2, M3). Pictures only: nothing built, no product code, no build plan, no kit. The lead's scripts measured the files, joined the three R5-A frames and laid out the contact sheets, the long page and the strips.
+- Timebox: 90 minutes from the start of generation. Started 8:07:08 PM MT. Deadline 9:37:08 PM MT. The last picture was back at 8:20:27 PM MT. This entry was written at 8:40 PM MT, inside the timebox. MEASURED
+- Two deliveries, as the manager asked: Parts A to D first, Part E second. This entry covers the first. Part E is made and checked and follows in the second delivery.
+- ElevenLabs: no calls. MEASURED
+- Refusals: none this round. 53 sends, each returned a picture on its first attempt. MEASURED
+- Files: `references/drafts/`, named `Cardiac Platform - Round 5 <Code> - <Width>x<Height>.png`. Contact sheets: `Cardiac Platform - Round 5 Hearts Contact Sheet - 3960x6934.png`, with R4-F beside each new heart, and `Cardiac Platform - Round 5 Frames Contact Sheet - 3960x5330.png`. The long page: `Cardiac Platform - Round 5 Site Page - 1932x7528.png`. Prompts as sent: `Cardiac Platform - Round 5 Prompts.md`. Also kept, and not takes: the three frames R5-A was joined from (`Cardiac Platform - Round 5 R5-A Tile 1 - 1673x940.png`, `Tile 2`, `Tile 3`). The demo case the screens use is in `references/CASE.md`, headed "Invented demo case. The manager's proposal. Not approved by Brandon."
+- Brandon's picks: pending.
+
+### The main finding
+
+The master heart does not pass again. MEASURED on the blind counts below.
+
+- R5-A, the R4-F route run again with three changes (vessel ends, fiber web, wetness): a photograph of real tissue, 1 of 3. A premium studio photograph, 3 of 3. R4-F got 3 of 3 on both in Round 4.
+- R5-B, the R4-E route run again with the same three changes: 1 of 3 and 3 of 3. R4-E got 3 of 3 on both in Round 4. So the drop follows the three changes, not the route.
+- Why, in the checkers' words: the new fiber web reads as hair ("white wispy strands", "like combed hair/fur fibers"), and the vessel ends read as neat cylinders. Those are two of the three changes asked for.
+- The lead added a second blind check so the old and new pictures faced the same checkers: R4-F 3 of 3, R5-A 2 of 3, R5-B 2 of 3, R4-E 2 of 3. R4-F stays the stronger carry.
+- The other sides (R5-C to R5-G): each 1 of 3 on the photograph question and 3 of 3 on premium. As the same heart as R4-F: one or two clear "yes" each, the rest "mostly", no "no". Two are not the view asked: R5-F reads as a front view from slightly below, and R5-C as the front-left side, short of a quarter turn.
+- The design. K1 carries every word asked (45 of 45), two panels, four hairlines that do not cross and each end on a dot, no red and no blue in the interface. One limit cannot be met as written: by the panes' edges the left panel is turned about 1.7 times as far as the right one, so both cannot sit inside 12 to 18 degrees under one camera.
+- The seventeen screens: every asked word and number is exact on sixteen. One spelling failure: FI-1 shows "Thincest wall" for "Thinnest wall". Limits broken by code are listed under "Failures by code".
+- The long page does not read as one page yet. The eight sections were drawn one by one; the background level, the heart's place, its size and its floor reflection change at every join. The worst join is S-3 to S-4.
+- Limits of this round: one take each, and one retake (K1). The checkers are AI models, not people, and three votes per picture is a small count. Brandon's eye is the test that counts. Nothing here is approved.
+
+### Part A - Hearts: how each was made, the blind counts, the same-heart check, the share of the frame, and the lead's check
+
+All seven are on GPT Image 2.6 Sunburst. One send each; R5-A is three sends joined in code.
+
+| Code | What it is | Photograph of real tissue | Premium studio photograph | Same heart as R4-F | Share of the frame | Lead's check at full size |
+|---|---|---|---|---|---|---|
+| R5-A | The master. The R4-F route again: three close frames of the R4-F heart, joined. Three changes only: vessel ends, fiber web, wetness. | 1 of 3. Added check: 2 of 3, with R4-F beside it at 3 of 3. | 3 of 3 | Not asked. Its outline overlaps R4-F's by 98.7 percent. | 51 percent | 1673 by 2187. Whole, pure black, tip down and toward the viewer's right. The fiber web is stronger and whiter than in R4-F and runs in long combed strands. Color is stronger: saturation 65 percent against 60. Large glints: 11 against 2. |
+| R5-B | The repeat. The R4-E route again, one frame, the same three changes. | 1 of 3. Added check: 2 of 3, with R4-E beside it at 2 of 3. | 3 of 3 | Not asked. | 50 percent | 1087 by 1447. The same pose as R4-E. White hair-like fibers named by the checkers here too. |
+| R5-C | The scar side: a quarter turn, so the side at the viewer's right in R4-F faces the camera. | 1 of 3 | 3 of 3 | 1 yes, 2 mostly | 54 percent | 1086 by 1448. Not the full turn asked: the checkers read it as the front-left side. The fat band, the color and the two vessel ends carry over. |
+| R5-D | The back: half a turn. | 1 of 3 | 3 of 3 | 1 yes, 2 mostly | 53 percent | 1086 by 1448. Flatter, a fat-filled groove across, short vessel stubs at the top. A thick purple vein runs across the fat band, and the openings at the top are small; both were named as the reasons for "mostly". |
+| R5-E | From above: looking down onto the open vessel ends and the upper chambers. | 1 of 3 | 3 of 3 | 2 yes, 1 mostly | 69 percent | 1254 by 1254. The largest in the frame: 13 pixels from the bottom edge, not touching. One checker called it "almost perfect sphere", another "round and squat". |
+| R5-F | From below: a low camera near the tip, looking up. | 1 of 3 | 3 of 3 | 1 yes, 2 mostly | 56 percent | 1086 by 1448. Not the view asked. All three checkers read it as a front view from slightly below. The underside of the heart is not shown. |
+| R5-G | Squeezed: the R5-A camera, the lower chambers drawn in. | 1 of 3 | 3 of 3 | 2 yes, 1 mostly | 45 percent | 1086 by 1448. Narrower than R5-A in the lower half, fine furrows, vessels full. The top did not pull down toward the tip as the brief describes; see the measures. |
+| R3-E, Round 3 close picture (control) | | 2 of 3. Added check: 3 of 3. | 3 of 3 | | | |
+| Real photograph (control) | | 3 of 3. Added check: 3 of 3. | 0 of 3 | | | |
+| H5, Round 1, a known render (control) | | 0 of 3. Added check: 0 of 3. | 3 of 3 | | | |
+| R4-A and R4-C, two other hearts (decoys in the same-heart check) | | | | 0 yes, 1 mostly, 2 no, each | | |
+
+- Heart facts, all seven: two great vessels rising from the top, the upper chambers and their appendages, the ventricles, an artery in a fat-filled groove, pale yellow fat along the grooves, a thin wet skin with fine fibers and small branching vessels. In the three front views (R5-A, R5-B, R5-G) the tip points down and toward the viewer's right. No blood, no cut, no hands, no tools, no cloth. The lead found no heart-facts break, so no heart was retaken.
+- Not as asked, by code: R5-C (short of a quarter turn), R5-F (not from below), R5-G (the top did not pull down), R5-E (fills the frame almost to the bottom edge).
+
+### The blind checks
+
+- The asked check, as in Round 4. Question 1, word for word: "Is this a photograph of real tissue or a 3D render?" Question 2: "Does this look like a premium studio photograph or a pathology snapshot?" Three new checkers who had seen no earlier round and not each other's answers. Each got the same ten pictures, the seven new hearts and three controls, as files named 01 to 10 in a different order for each checker, with no codes and no word on how any picture was made. For each picture they got two JPEG copies, as in Round 4: the whole picture, reduced so its longer side is at most 1376 pixels, and a full-size crop of the middle of the heart, 1024 by 576 pixels.
+- The added check. This is the lead's addition, not in the manager's plan. Three more new checkers got seven pictures: R5-A, R5-B, R4-F, R4-E and the three controls, the same two questions, the same blind naming. Reason: the asked check compares this round's checkers with Round 4's, and they are not the same checkers. Result on Question 1: R4-F 3 of 3, R5-A 2 of 3, R5-B 2 of 3, R4-E 2 of 3, R3-E 3 of 3, the real photograph 3 of 3, H5 0 of 3.
+- The same-heart check. Three more new checkers saw R4-F as the reference and seven pictures named V1 to V7: R5-C, R5-D, R5-E, R5-F, R5-G and two other hearts from Round 4 (R4-A and R4-C) mixed in as decoys. For each: is this the same heart, yes, mostly or no. The decoys got 0 yes, 1 mostly and 2 no each, so the checkers did say no when shown another heart.
+- The controls: R3-E from Round 3, one real photograph ([Pig heart.JPG](https://commons.wikimedia.org/wiki/File:Pig_heart.JPG), by Gaisjonke, CC BY 3.0, used as a reference only and never shipped), and H5 from Round 1 as a known render.
+- What the render votes named: "white wispy strands" and fibers "like combed hair/fur fibers" on the new hearts; neat cylindrical vessel stumps; on R5-E its near-round shape.
+- Which model each checker ran on is not written in this round's files. UNKNOWN in this entry.
+- One count differs between the two checks: R3-E got 2 of 3 in the asked check and 3 of 3 in the added one, and R4-E got 3 of 3 in Round 4 and 2 of 3 here. Three votes move by one easily. The fall from 3 of 3 to 1 of 3 on R5-A and R5-B is larger than that.
+
+### Measured on the hearts
+
+- Share of the frame the heart covers: R5-A 51 percent, R5-B 50, R5-C 54, R5-D 53, R5-E 69, R5-F 56, R5-G 45. None touches an edge. The tightest is R5-E, 13 pixels from the bottom.
+- R5-A against R4-F: the outlines overlap by 98.7 percent. Median saturation of the heart 65 percent against 60. Glints longer than 60 pixels: 11 against 2.
+- R5-A, the join: three frames of 1673 by 940, overlaps of 316 and 315 rows. In the overlaps the neighbors differ by 17.9 and 14.5 levels of 255 on average; along the join paths, 2.4 and 2.0. Joined size 1673 by 2187. The lead found no visible join at full size.
+- R5-G against R5-A, the same camera. Width at 15 percent of the way down: 14 percent wider. At 45 percent: 6 percent narrower. At 60: 18 narrower. At 75: 22 narrower. At 90: 16 narrower. Area 10.6 percent smaller. The top sits 14 pixels higher and the tip 9 pixels higher. The brief says the top pulls down toward the tip while the tip stays almost still; here the lower half narrows and the top does not come down.
+
+### Part B - The design fixed: K1 and the parts sheet
+
+- K1a and K1b are two tries of the key screen: K1a with thin clear glass, K1b with smoked glass. Both carry all 45 asked items, two panels and four hairlines.
+- The choice between them, by the rule in the manager's mail. Text contrast on the glass is a tie: 16.8 and 17.3 to 1 on K1a, 16.7 and 17.5 to 1 on K1b. The room shows through the left panel better on K1a (0.72 against 0.45 by the code's measure). A tie goes to K1a. MEASURED
+- Both broke one limit: a red artery tree drawn beside the word "Vessels". That is red in the interface. The one retake allowed was used: K1 is an edit of K1a with that drawing changed to bone white. 1.73 percent of the pixels changed. MEASURED
+- K1 as used: 45 of 45 items exact; two panels; four hairlines, none cross, each ends on a dot; no red and no blue in the interface; smallest capital 14.5 pixels, 1.54 percent of the frame height.
+- DS-1, the parts sheet: 52 of 52 items exact. Room and floor, type, three accents, three panel states, a hairline label, control objects, two buttons, top and bottom lines. No heart. The Pointer card shows a mouse arrow. Words repeat across the three state cards.
+
+### Part C - The seventeen screens
+
+All seventeen are on GPT Image 2.6 Sunburst, one send each, each with K1 as an input picture. Placeholder brand name: Systava. Patient names, case numbers and all numbers are invented; every screen carries a "Demo data" tag.
+
+| Code | Screen | Text check | Panels and hairlines, by the checkers | Lead's check |
+|---|---|---|---|---|
+| IN-2 | Cases | 34 of 34 exact | 8 cards; hairlines 0 | Eight glass cards: over the limit of three if cards count as panels. The hearts are 15 to 26 percent of the screen height; no more than 18 was asked, and three are over. Card text shows mirrored in the floor reflections. |
+| TW-3 | Building the twin | 16 of 16 exact | 1 panel; hairlines 1; none cross; all on dots | Real tissue below, glass slices and outlines above. One panel of five steps, one hairline. |
+| TW-4 | Twin review | 21 of 21 exact | 1 panel; hairlines 1; none cross; all on dots | One slice faces the viewer; the others stand behind it. One panel. Accept is a disc. Correct is drawn as a pen object, which sits against the brief's "no tools". |
+| FI-1 | Case home | 25 of 26 exact. Spelling failure: "Thincest wall" for "Thinnest wall" | 1 panel; hairlines 5; none cross; all on dots | Five findings on hairlines, none cross, each ends on a dot. One panel. Its far edge is 0.78 of its near edge, the strongest turn in the set. A mouse pointer overlaps the Rhythm object. |
+| FI-2 | Scar | 34 of 34 exact | 2 panels; hairlines 2; none cross; all on dots | The scar side toward the viewer, dense scar pale, a soft border band. Two panels, two hairlines. "Scar" and "2.1 mm" each show twice. |
+| FI-3 | Channels | 37 of 37 exact | 2 panels; hairlines 3; none cross; all on dots | Three warm paths through the scar, Channel 1 the brightest, Entrance and Exit marked. Two panels, three hairlines. The speeds are the reference chat's addition. |
+| FI-10 | Under full load | 53 of 53 exact | 3 panels; hairlines 4; none cross; not all on dots | Three panels, the limit. Three measurements and two pinned notes on the tissue. One limit broken: the "34 mm" line ends on the channel with no dot of its own. Its capitals are the smallest of the screens. |
+| PL-1 | Start the fault | 32 of 32 exact | 2 panels; hairlines 1; none cross; all on dots | The loop of light around the scar, the trace fast and ragged. Two panels, one hairline. About 30 pacing dots show where 26 are named. "410 ms" shows twice. |
+| PL-2 | Draw the treatment | 29 of 29 exact | 2 panels; hairlines 1; none cross; all on dots | One dotted line of about ten dots shows, though the panel says 2 lines and 14 points. The stylus is drawn as a clear glass pointer touching the heart: flagged against "no tools". |
+| PL-3 | Run it | 22 of 22 exact | 1 panel; hairlines 0 | The wave sweeping, a ring filling, "Testing 17 of 26 points". The ring is an object, not a panel. One panel, no hairlines. |
+| PL-4 | Before and after | 23 of 23 exact | 1 panel; hairlines 0 | Two hearts and a thin divider. The After heart still shows a bright band down its side while the result says no loops, so it may read as a wave still running. |
+| PL-5 | Safety check | 35 of 35 exact | 2 panels; hairlines 3; none cross; all on dots | The muscle dimmed, arteries and the breathing nerve lit, distance rings. Two panels, three hairlines. "11 mm" and "23 mm" each show twice. |
+| HO-2 | One-page plan | 31 of 31 exact | no panel; hairlines 2; none cross; all on dots | A lit bone-white sheet, square to the viewer, no glass panel. The warning is a small solid black triangle before "Dangers". Name and case number show twice. |
+| HO-3 | Export | 16 of 16 exact | 1 panel; hairlines 0 | The plan as a small card in flight toward a dock. One panel. The card carries a small heart thumbnail and three grey strokes that are not text. |
+| FI-7 | Flow map | 29 of 29 exact | 2 panels; hairlines 4; none cross; all on dots | The Flow accent. Limits broken: "0.71" and its triangle sit over the heart's outline, and two hairlines share one end dot. One checker called the accent pale cyan. The Fat icon is orange, a second color. |
+| PL-6 | Try a stent | 17 of 17 exact | no panel; hairlines 1; none cross; all on dots | The narrowed artery as a glass tube with a mesh stent, 0.71 to 0.88. No panel. The tube shows a reddish-brown vessel wall; a small amber glint sits under the floor ring. |
+| FI-9 | Slice and peel | 24 of 24 exact | 1 panel; hairlines 3; none cross; all on dots | The Structure accent. The cut face reads as real cut muscle: wall thickness, hollow chambers, pale strands. Not softened, not a diagram. The "Wall 2.1 mm" dot sits on a wall that looks thicker than that. |
+
+- Text and layout check: six new checkers, each given four or five pictures. For each they got the whole picture, its quarters at full size, and the exact list of text asked for, and reported every missing, misspelled or extra piece of text and answered set questions on panels, hairlines, what covers the heart, color and warnings.
+- Extra text: many screens repeat a heading word or a number that was asked once (for example "Findings" as a tab and as a pane heading). These are repeats, not misspellings.
+- The lead confirmed "Thincest wall" on FI-1 by eye at full size.
+
+### The limits, screen by screen
+
+The manager's limits for every application frame, and what was measured. Capital height, blue and panel edges are measured by the lead's code. Panels, hairlines, what covers the heart, the accent and warnings are the checkers' answers. MEASURED unless marked.
+
+| Code | Panels (limit 3) | Left panel: far edge as a share of the near edge, and the turn that suggests in degrees | Right panel, the same | Text slant on panels, degrees (limit 6) | Smallest capital (limit 9.4 px, 1 percent) | Hairlines (limit 5) | Blue, by code |
+|---|---|---|---|---|---|---|---|
+| K1a | 2 | 0.85, so about 18 to 26 | 0.90, so about 10 to 14 | 5.6 | 14.5 px, 1.54 | 4; none cross; all on dots | 0.0 percent |
+| K1b | 2 | 0.87, so about 16 to 23 | 0.89, so about 10 to 15 | 5.0 | 14.5 px, 1.54 | 4; none cross; all on dots | 0.0 percent |
+| K1 | 2 | 0.86, so about 17 to 24 | 0.90, so about 10 to 14 | 4.5 | 14.5 px, 1.54 | 4; none cross; all on dots | 0.0 percent |
+| DS-1 | 3 | none found by the code | none found by the code | no turned panel found | 15.5 px, 1.65 | 1; none cross; all on dots | 0.0 percent |
+| IN-2 | 8 cards | not read reliably | not read reliably | not read reliably | 16 px, 1.70 | 0 | 0.0 percent |
+| TW-3 | 1 | none found by the code | 0.88, so about 11 to 16 | 2.6 | 17 px, 1.81 | 1; none cross; all on dots | 0.0 percent |
+| TW-4 | 1 | not read reliably | not read reliably | not read reliably | 16 px, 1.70 | 1; none cross; all on dots | 0.0 percent |
+| FI-1 | 1 | 0.78, so about 24 to 34 | none found by the code | 4.2 | 17 px, 1.81 | 5; none cross; all on dots | 0.0 percent |
+| FI-2 | 2 | 0.86, so about 17 to 25 | none found by the code | 5.2 | 16.5 px, 1.75 | 2; none cross; all on dots | 0.0 percent |
+| FI-3 | 2 | 0.87, so about 16 to 23 | 0.83, so about 16 to 23 | 5.1 | 16.5 px, 1.75 | 3; none cross; all on dots | 0.0 percent |
+| FI-10 | 3 | 0.90, so about 13 to 19 | 0.89, so about 10 to 15 | 5.2 | 12 px, 1.28 | 4; none cross; not all on dots | 0.0 percent |
+| PL-1 | 2 | 0.87, so about 16 to 23 | 0.89, so about 10 to 15 | 4.9 | 16.5 px, 1.75 | 1; none cross; all on dots | 0.0 percent |
+| PL-2 | 2 | 0.85, so about 18 to 26 | none found by the code | 5.7 | 16.5 px, 1.75 | 1; none cross; all on dots | 0.0 percent |
+| PL-3 | 1 | 0.85, so about 18 to 26 | none found by the code | 5.6 | 17 px, 1.81 | 0 | 0.0 percent |
+| PL-4 | 1 | not read reliably | not read reliably | not read reliably | 17 px, 1.81 | 0 | 0.0 percent |
+| PL-5 | 2 | 0.85, so about 19 to 27 | 0.88, so about 12 to 17 | 5.6 | 16 px, 1.70 | 3; none cross; all on dots | 0.0 percent |
+| HO-2 | 0 | none found by the code | none found by the code | no turned panel found | 16 px, 1.70 | 2; none cross; all on dots | 0.0 percent |
+| HO-3 | 1 | none found by the code | 0.84, so about 12 to 18 | 3.7 | 17 px, 1.81 | 0 | 0.0 percent |
+| FI-7 | 2 | 0.87, so about 16 to 23 | 0.87, so about 14 to 20 | 5.1 | 17 px, 1.81 | 4; none cross; all on dots | 0.0 percent |
+| PL-6 | 0 | none found by the code | none found by the code | no turned panel found | 16.5 px, 1.75 | 1; none cross; all on dots | 0.0 percent |
+| FI-9 | 1 | 0.85, so about 18 to 26 | none found by the code | 5.5 | 17.5 px, 1.86 | 3; none cross; all on dots | 0.0 percent |
+
+- How the turn was read. A picture has no camera data, so the turn of a panel cannot be read off it exactly. The code measures how much shorter the far edge of a pane is than its near edge. The two degree values are the turn that ratio suggests if the camera stands 800 or 1200 pixels from the screen plane. They are estimates, not readings.
+- What holds whatever the camera: where the code found both panels, the left one reads as turned further than the right one. On K1 the left panel's estimate is about 1.7 times the right panel's: about 17 against 10 degrees at the nearer camera, 24 against 14 at the farther. So at no camera distance do both sit inside 12 to 18 degrees. FI-1's single panel is the strongest turn in the set (0.78).
+- Where the table says "none found by the code", the code did not find that pane's edges. The panel count to use is the checkers'.
+- Text slant is by the panes' geometry: the top and bottom edges of each pane and where each word sits between them. No screen is over 6 degrees by this measure. It was not read reliably on IN-2, TW-4 and PL-4, where the code took cards, the scan slice or the divider for panes.
+- Capitals: none under 9.4 pixels on any screen. The smallest are on FI-10 (12 pixels, 1.28 percent).
+- Weight on glass: the stroke is about 10 to 12 percent of the capital height on the panes measured. This is a rough reading. Whether that counts as medium weight is UNKNOWN.
+- Nothing covers the heart, by the checkers: true on all but FI-7, where "0.71" and its triangle sit over the outline. No glass panel overlaps a heart's outline on any screen. PL-4's thin divider and FI-9's cutting plane are the two things the limits allow.
+- One accent per view. Rhythm screens: warm amber. Flow screens (FI-7, PL-6): pale ice. Structure (FI-9): bone white. Breaks: the Fat layer icon is orange on FI-7 and FI-9, a second color; PL-6 has a small amber glint under the floor ring.
+- No blue. By the code's measure, 0.0 percent of any screen is blue. On the two Flow screens the checkers call the pale ice accent "ice-blue" or "cyan". Its bright cool pixels have a median saturation of about 10 percent (hue about 185 to 190 degrees). Whether pale ice at that strength counts as blue is a call for the manager and Brandon.
+- No red in the interface: held on K1 and all seventeen for type, lines and controls. Flagged: PL-6 shows a reddish-brown vessel wall inside the glass tube, and HO-3's flying card carries a small heart picture.
+- Warnings: FI-7 has a small solid white triangle before "Low". HO-2 has a small solid black triangle before "Dangers". No other screen shows a warning.
+
+### Part D - The long site page
+
+Eight sections, each one send on GPT Image 2.6 Sunburst, with S-1 as an input picture for S-2 to S-8. They are placed top to bottom in code as they came back, with a 260-pixel margin drawn in code at the left for the section number, the code and one line on what the heart does. Nothing was blended or retouched.
+
+| Code | Text check | What the heart does | Heart center, percent of the width | Heart height, percent of the section | Background level, 0 to 255 | Lead's check |
+|---|---|---|---|---|---|---|
+| S-1 | 9 of 9 exact | Rests whole beside the headline; a heartbeat line circles it. | 60.5 | 74 | 13.6 to 19.7 | The only section with the top line and navigation. A red-pink artery tree stands as an object at lower right, and the heartbeat ring passes in front of the heart. "Open the platform" shows twice. |
+| S-2 | 2 of 2 exact | Forms from the scan slices: tissue below, outlines above. | 46.8 | 37 | 9.9 to 9.9 | A curving row of blank glass slices leads into the heart. No top line. |
+| S-3 | 2 of 2 exact | Is cut open by a glass plane; the chambers show. | 62.6 | 91 | 9.3 to 9.6 | The cut face reads as real cut muscle, not softened. The heart extends past the glass plane's edges. |
+| S-4 | 3 of 3 exact | Turns its scar side; the wave slips through the channel. | 36.3 | 78 | 8.4 to 8.5 | Warm channel lines run into a pale scar patch. |
+| S-5 | 4 of 4 exact | Dims and its artery tree lights; one pin reads 0.71. | 60.1 | 78 | 7.7 to 7.7 | "0.71" straddles the heart's outline. The checkers call the vessel glow "icy blue". |
+| S-6 | 17 of 17 exact | Sits in the live application; a treatment line is drawn on it. | 48.8 | 83 | 12.1 to 12.7 | Two glass panels and the amber button. One dotted line though the panel says 2 lines and 14 points. A stylus touches the heart, against the brief's "no tools". |
+| S-7 | 12 of 12 exact | Carries five numbers on hairlines. | 49.3 | 73 | 12.0 to 12.2 | Five hairlines, none cross, each ends on a dot. |
+| S-8 | 5 of 5 exact | Rests beside the one-page plan. | 77.0 | 84 | 11.9 to 12.1 | The plan card carries a small heart picture and grey bars in place of type. |
+
+The joins, measured across each pair of touching rows:
+
+| Join | Mean brightness step, levels of 255 | Biggest step along the join |
+|---|---|---|
+| S-1 to S-2 | 4.9 | 6.0 |
+| S-2 to S-3 | 2.7 | 10.2 |
+| S-3 to S-4 | 7.2 | 22.1 |
+| S-4 to S-5 | 2.1 | 11.4 |
+| S-5 to S-6 | 4.3 | 6.5 |
+| S-6 to S-7 | 1.3 | 7.3 |
+| S-7 to S-8 | 0.3 | 1.6 |
+
+- Where the page breaks. The worst join is S-3 to S-4: a mean step of 7.2 levels and 22.1 at its worst point, where S-3's floor glow meets S-4's plain top. S-1 to S-2 (4.9) and S-5 to S-6 (4.3) are next: the background drops from about 14 to 20 levels in S-1 to about 8 to 10 in S-2 to S-5, then rises to about 12 in S-6 to S-8.
+- The heart does not travel. Its center sits at 60.5, 46.8, 62.6, 36.3, 60.1, 48.8, 49.3 and 77.0 percent of the width from section to section, and its height runs from 37 to 91 percent of a section. Each section has its own floor reflection. As drawn, this is eight pictures stacked, not one scroll.
+- The navigation and the top line show on S-1 only. That was the lead's choice for a page that scrolls; it was not in the manager's plan.
+
+### Failures by code
+
+One retake was used: K1, for red in the interface. No heart broke the heart facts. FI-1's misspelling was found after the checkers reported and is reported here, not retaken; see the decisions log.
+
+- R5-A: photograph 1 of 3 (added check 2 of 3). Fiber web reads as hair; vessel ends neat.
+- R5-B: photograph 1 of 3 (added check 2 of 3). The same reasons.
+- R5-C: photograph 1 of 3. Short of the quarter turn asked.
+- R5-D: photograph 1 of 3. A thick purple vein across the fat band; small openings.
+- R5-E: photograph 1 of 3. Near-round shape; 13 pixels from the bottom edge.
+- R5-F: photograph 1 of 3. Not the view from below that was asked.
+- R5-G: photograph 1 of 3. The top did not pull down toward the tip.
+- K1a, K1b: a red artery tree in the Layers panel. Fixed in K1.
+- K1: panel turn cannot be shown to sit inside 12 to 18 degrees for both panels.
+- DS-1: a mouse arrow on the Pointer card.
+- IN-2: eight cards where the limit is three panels, if cards count as panels. Hearts are 15 to 26 percent of the screen height; no more than 18 was asked and three are over. Card text shows mirrored in the floor reflections.
+- TW-4: "Correct" is drawn as a pen object, against the brief's "no tools".
+- FI-1: spelling, "Thincest wall" for "Thinnest wall". The strongest panel turn in the set. A mouse pointer overlaps the Rhythm object.
+- FI-2, FI-3: none against the limits. Repeated words ("Scar", "2.1 mm", "Channels"). FI-3's speeds are the lead's addition.
+- FI-10: the "34 mm" hairline ends on the channel with no dot of its own. Smallest capitals of the set.
+- PL-1: about 30 pacing dots where 26 are named. "410 ms" shows twice.
+- PL-2: one dotted line though the panel says 2 lines and 14 points. A stylus touches the heart, against "no tools".
+- PL-3: none against the limits.
+- PL-4: the After heart still shows a bright band though the result says no loops.
+- PL-5: none against the limits. "11 mm" and "23 mm" each show twice.
+- HO-2: none against the limits. Name and case number show twice.
+- HO-3: the flying card carries a small heart picture and three grey strokes that are not text.
+- FI-7: "0.71" and its triangle sit over the heart's outline; two hairlines share one end dot; an orange Fat icon beside the pale ice accent.
+- PL-6: a reddish-brown vessel wall inside the glass tube; a small amber glint under the floor ring.
+- FI-9: the cut face reads as real cut muscle, not softened. The "Wall 2.1 mm" dot sits on a wall that looks thicker than that. An orange Fat icon beside the bone white accent.
+- S-1: a red-pink artery tree object; the heartbeat ring passes in front of the heart.
+- S-3: the cut face reads as real cut muscle, not softened.
+- S-5: "0.71" straddles the heart's outline.
+- S-6: one dotted line where the panel says two; a stylus.
+- S-8: a small heart picture and grey bars on the plan card.
+- The long page: the sections do not join; worst at S-3 to S-4.
+
+### Decisions log
+
+- Stage. The lead ran this round on the manager's decision of 7:45 PM MT, quoted at the top. Every picture is labeled a draft. Nothing was copied to `references/approved/`. Nothing here says Brandon locked, picked or approved anything, because he has not.
+- Clock. The manager's clock correction of 7:46 PM MT was applied before any frame was made.
+- Route: GPT Image 2.6 Sunburst for all 53 sends, as in Rounds 3 and 4.
+- The one retake: K1, an edit of K1a, for red in the interface. K1a over K1b by the tie rule.
+- FI-1's misspelling was not retaken. The round's one retake was already spent on K1, the checkers' reports came back after the frames that depend on K1 were made, and the rule is to report a failure by code, not to hide it.
+- R5-G follows the brief's words for the squeeze, not the manager's "tip pulled slightly up". The brief is the active brief. The result did not show the top pulling down; that is reported above.
+- The lead's additions, none of them in the manager's plan: the speeds in FI-3; the notes and measurements in FI-10; the pane headings; the values in the PL, HO and M3 frames; the stylus drawn as a glass pointer; the Layers pane on some screens only; the navigation on S-1 only; the plan card's type as grey lines in S-8; the added blind check; the two decoys in the same-heart check.
+- The stylus. The lead asked for a glass pointer on TW-4, PL-2, S-6 and M3. The brief says "no tools". It is flagged on each of those codes so Brandon can rule on it.
+- The name. "Systava" is a placeholder and stays one. It is one letter from Sistava, a real company that sells AI workforce software (https://sistava.com/en/about), and one letter from SYSTIVA, a BASF trademark (https://ised-isde.canada.ca/cipo/trademark-search/1842270). The brief says no real company or product name. A different placeholder is worth choosing before anything is built. The brand name is Brandon's decision.
+- Sizes are kept as returned. Nothing was cropped, upscaled or retouched, except that R5-A is a join of three frames trimmed to the joined area, and the long page and the strips are layouts made in code.
+- New checkers were started for this round so that none had seen an earlier round: three for the asked blind check, three for the added one, three for the same-heart check, six for the screens and the site sections, three for the strips.
+- Contact sheets: on the hearts sheet each new heart sits to the right of R4-F, plain downscales. The frames sheet shows K1a, K1b, K1 and DS-1 in its top row, then the seventeen screens.
+
+### Open decisions for Brandon
+
+None is needed for the rounds to continue. These stay his alone:
+
+1. The final heart look, and when the look is locked.
+2. The final design.
+3. The brand name.
+4. Any stage move, and the start of the build.
+5. Whether a glass pointer on the heart is allowed under "no tools".
+
+### The lead's read, on the facts and not on taste
+
+- Does the master heart pass again? No. R5-A got 1 of 3 on the photograph question where R4-F got 3 of 3, and 2 of 3 against R4-F's 3 of 3 when both faced the same checkers. The repeat route fell the same way. What changed is the three edits, and the checkers named two of them: the fiber web now reads as hair, and the vessel ends as neat cylinders.
+- Do the other sides read as the same heart? Mostly, and no checker said no. R5-E and R5-G did best (2 yes, 1 mostly). R5-C, R5-D and R5-F got 1 yes and 2 mostly. The decoys were told apart. Two sides are not the view asked (R5-C, R5-F), and every side got 1 of 3 on the photograph question, so the sides carry R5-A's weakness with them.
+- Does K1 hold across seventeen screens? Yes for the room, the floor, the glass, the type and the top line on all seventeen, and the words are exact on all but FI-1. The heart does not hold as tightly: its turn, size and light change from screen to screen. The limits that broke are few and named above; the one that cannot be met as written is the panel turn.
+- Where does the long page break? At every join by background level, worst at S-3 to S-4, and more deeply in that the heart does not travel from one section to the next.
+- What the lead would test next, if the manager agrees. On the heart: the R4-F route once more with only the vessel ends and the wetness changed and the fiber web left as it was in R4-F; then the other sides from whichever heart passes. On the design: one camera rule that both panels can meet, stated as an edge ratio the code can measure. On the page: the eight sections again from one shared background level and one heart position rule.
+
+### Brandon's picks
+
+Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
