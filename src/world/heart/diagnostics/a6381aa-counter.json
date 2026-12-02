@@ -1,0 +1,80 @@
+{
+  "width": 536,
+  "height": 400,
+  "cameraDirection": [
+    -0.6530231484483391,
+    -0.09795347226725086,
+    0.75097662071559
+  ],
+  "projection": "orthographic",
+  "fieldWidthMm": 14.6,
+  "trianglesRenderedPerSurfacePass": {
+    "host": 9471,
+    "lobules": 4200,
+    "branch": 1650,
+    "membrane": 2184
+  },
+  "materials": {
+    "host": {
+      "roughness": 0.49,
+      "clearcoat": 0.34,
+      "opacity": 1,
+      "castShadow": true,
+      "receiveShadow": true
+    },
+    "lobules": {
+      "roughness": 0.39,
+      "clearcoat": 0.34,
+      "opacity": 1,
+      "castShadow": true,
+      "receiveShadow": true
+    },
+    "branch": {
+      "roughness": 0.36,
+      "clearcoat": 0.56,
+      "opacity": 1,
+      "castShadow": true,
+      "receiveShadow": true
+    },
+    "membrane": {
+      "roughness": 0.26,
+      "clearcoat": 0.93,
+      "opacity": 0.19,
+      "castShadow": false,
+      "receiveShadow": true
+    }
+  },
+  "shadows": "1024 PCF, key single light; translucent film does not cast opaque shadow",
+  "keyDirection": [
+    0.8513182560890002,
+    -0.27717338570339545,
+    0.4454572270233141
+  ],
+  "keyIntensity": 2.95,
+  "timeSec": 0.26666666666666666,
+  "beatSignal": {
+    "vent": 0.9170634625314594,
+    "atrial": 3.4739004007774633e-26
+  },
+  "anchorRest": [
+    16.924888610839844,
+    -14.553712844848633,
+    49.325904846191406
+  ],
+  "anchorAtTime": [
+    17.21762227701629,
+    -22.582257306179688,
+    45.51659469246098
+  ],
+  "target": [
+    14.232114070862027,
+    -22.378876734369456,
+    45.294017016576035
+  ],
+  "productImports": [],
+  "sha256": "cad5406f0eb8966d1e08bfc8ed6a6cfd700dc4fe3c8807e720e1fcfd5a469c80",
+  "mode": "counter",
+  "source": "a6381aa403c1d5475b9d571f4f1400da33919a09",
+  "errors": [],
+  "seconds": 2.3588010919999998
+}
