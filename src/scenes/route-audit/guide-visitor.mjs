@@ -8,7 +8,7 @@ import {createHash,randomInt} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 const cfg=JSON.parse(readFileSync('config/showcase.json')),wall=JSON.parse(readFileSync('src/engine/wall.json')),w=cfg.cases.wren,rev=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address;
-const out=resolve('out/work/guide-visitor-'+rev.slice(0,7)+'-standard'),downloads=join(out,'downloads');mkdirSync(downloads,{recursive:true});
+const out=resolve('out/work/guide-visitor-'+rev.slice(0,7)+'-native'),downloads=join(out,'downloads');mkdirSync(downloads,{recursive:true});
 const server=await preview({logLevel:'error',preview:{host:'127.0.0.1',port:0}}),base='http://127.0.0.1:'+server.httpServer.address().port;
 const hash=b=>createHash('sha256').update(b).digest('hex'),r={rev,started:new Date().toISOString(),viewport:cfg.layout.sizes.phone,errors:[],outside:[],requestsOtherThanRead:[],downloads:[],workers:[],pictures:[],passed:false};
 let browser,page;
@@ -27,7 +27,7 @@ try{
     const r=window.__observed={routes:[],captions:[],pointers:[],actions:[],lines:[],results:{},positions:[],seenNonempty:[],submits:0,deliveryOpen:false,twinRecord:[],planRecord:[],review:[],aims:[]};
     const mark=(a,v)=>{if(v!==undefined&&a.at(-1)!==v)a.push(v);};
     const scan=()=>{
-      const m=document.querySelector('main[data-screen]'),dock=document.querySelector('aside[aria-label="Guided case"]');if(!dock||!m)return;
+      const m=document.querySelector('main[data-screen]'),dock=document.querySelector('aside[aria-label="Guided case"]');if(!dock||!m){if(r.started&&!r.ended)r.ended=performance.now();return;}if(!r.started)r.started=performance.now();
       const code=m.dataset.screen;if(r.routes.at(-1)?.code!==code)r.routes.push({code,path:location.pathname,ms:performance.now()});
       mark(r.captions,dock.querySelector('span')?.firstChild?.textContent);
       const arrow=dock.previousElementSibling;if(arrow?.style.opacity==='1')mark(r.positions,arrow.style.transform);
@@ -53,11 +53,11 @@ try{
   const paused=await page.evaluate(()=>({code:document.querySelector('main').dataset.screen,aims:document.querySelectorAll('[data-guide-active]').length,actions:window.__observed.actions.length}));
   await page.waitForTimeout(700);assert.deepEqual(await page.evaluate(()=>({code:document.querySelector('main').dataset.screen,aims:document.querySelectorAll('[data-guide-active]').length,actions:window.__observed.actions.length})),paused);assert.equal(paused.aims,0);
   await resume.focus();await page.keyboard.press('Enter');await guide.getByRole('button',{name:'Pause'}).waitFor();r.takeover={code:chosen,key:'Tab',resume:'Enter on focused Resume',pausedMs:(await now())-begin,paused};
-  await at('PL-2');await page.locator('svg[data-guide-target="wall-chart"] polyline:nth-of-type(2)').waitFor();
+  await at('PL-2');await page.waitForFunction(expected=>JSON.stringify([...document.querySelectorAll('svg[data-guide-target="wall-chart"] polyline')].map(e=>e.getAttribute('points').split(' ').map(pt=>pt.split(',').map(Number))))===JSON.stringify(expected),wall.planPaths.v2,{timeout:15000});
   const b=await page.screenshot({path:join(out,'phone-guided-chart.png')});r.pictures.push({label:'Native PL-2 chart, two guide strokes',file:'phone-guided-chart.png',sha256:hash(b),width:b.readUInt32BE(16),height:b.readUInt32BE(20)});
   await at('PL-4');await page.locator('[data-computed-study]').waitFor();await page.locator('[data-guide-active][data-guide-target="computed-before"]').waitFor();const beforeAfter=await page.screenshot({path:join(out,'phone-guided-before-after.png')});r.pictures.push({label:'Native guided PL-4 before/after',file:'phone-guided-before-after.png',sha256:hash(beforeAfter),width:beforeAfter.readUInt32BE(16),height:beforeAfter.readUInt32BE(20)});
-  await at('HO-3');await guide.waitFor({state:'detached',timeout:20000});r.elapsedMs=(await now())-start;r.activeMs=r.elapsedMs-r.takeover.pausedMs;
-  r.obs=await page.evaluate(()=>window.__observed);const o=r.obs;
+  await at('HO-3');await guide.waitFor({state:'detached',timeout:20000});r.hostElapsedMs=(await now())-start;
+  r.obs=await page.evaluate(()=>window.__observed);const o=r.obs;r.elapsedMs=o.ended-o.started;r.activeMs=r.elapsedMs-r.takeover.pausedMs;
   assert.deepEqual(o.routes.map(s=>s.code),cfg.guidedCase.steps.flatMap(s=>s.screens));for(const s of o.routes)assert.equal(s.path,path(s.code));
   assert.deepEqual(o.captions,cfg.guidedCase.steps.map(s=>s.caption));assert(Math.abs(r.activeMs-1000*cfg.guidedCase.seconds)<=cfg.guidedCase.toleranceSeconds*1000);
   assert.deepEqual(o.pointers.map(p=>p.uv),wall.planPaths.v2.flat());assert.deepEqual(o.lines,wall.planPaths.v2);assert(o.positions.length>4);
