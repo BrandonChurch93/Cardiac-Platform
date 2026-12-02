@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "at": "2026-12-02T14:34:03.236Z",
+  "chromium": "156.0.8078.48",
+  "probeSha256": "a5f92a1fd1eeca01ff8bd457f8d5d3229cb53ef3634bced1754c95e91975d1e6",
+  "width": 4,
+  "height": 4,
+  "pngSha256": "4a05b877bd92579cafdb3ff2e698359261141076e7e68ef562b75714581c3773",
+  "expectedRawSha256": "93bc4bdbb759ee1b59aac4810bcedd4158d71d3246e7ab7b3782e5dff9b6818f",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "results": [
+    {
+      "forceFallback": false,
+      "upload": "compressedTexImage2D / linear BC1 RGB (COMPRESSED_RGB_S3TC_DXT1_EXT)",
+      "firstRow": [
+        255,
+        0,
+        0,
+        255,
+        255,
+        0,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255
+      ],
+      "matchedPixels": 16,
+      "actualRawSha256": "93bc4bdbb759ee1b59aac4810bcedd4158d71d3246e7ab7b3782e5dff9b6818f"
+    },
+    {
+      "forceFallback": true,
+      "upload": "PNG / browser Image.decode / texImage2D / RGBA8",
+      "firstRow": [
+        255,
+        0,
+        0,
+        255,
+        255,
+        0,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255,
+        0,
+        255
+      ],
+      "matchedPixels": 16,
+      "actualRawSha256": "93bc4bdbb759ee1b59aac4810bcedd4158d71d3246e7ab7b3782e5dff9b6818f"
+    }
+  ],
+  "scope": "Raw linear BC1 and decoded PNG sample exactly under SwiftShader; does not test a KTX2 container, Basis transcoder, or production materials."
+}
