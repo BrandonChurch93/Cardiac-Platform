@@ -7,6 +7,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 from union import fuse
 from vasculature import bake
 from emboss import sculpt
+from outlets import lumen, audit as auditoutlets
 from packgeometry import pack as packgeometry
 
 here=Path(__file__).resolve().parents[1]
@@ -122,6 +123,7 @@ for n,(p,f) in vessels.items():
     kind="vein" if "vein" in used[n]["name"].lower() else "artery"
     add(f"FJ{n} "+used[n]["name"],kind,v,f)
 
+outletWalls={}
 def stump(n,tag,z0,z1):
     v,f=raw[n];pieces=[];quads=[];steps=33;sides=80
     rings=[]
@@ -137,29 +139,9 @@ def stump(n,tag,z0,z1):
         theta=np.arange(sides)*np.pi*2/sides
         r=np.interp(theta,aa[order],np.linalg.norm(rel,axis=1)[order],period=2*np.pi)
         rings.append((z,c,r))
-    theta=np.arange(sides)*2*np.pi/sides
-    for j in range(steps*2):
-        inner=j>=steps;i=j if not inner else 2*steps-j-1
-        z,c,r=rings[i];u=i/(steps-1)
-        rr=r-(2.23+.40*np.cos(theta*3))*(1 if inner else 0)
-        # A nonplanar, slightly rolled lip with subtle axial creases.
-        rr=rr+.58*np.sin(3*theta+u*2)+.29*np.cos(5*theta-u)+.7*np.exp(-((1-u)/.065)**2)+1.4*(1-u)**3
-        zz=z+u**3*(1.1*np.sin(theta-.4)+.48*np.cos(theta*3))
-        pieces.extend(np.stack([c[0]+rr*np.cos(theta),c[1]+rr*np.sin(theta),zz],axis=1))
-    for j in range(steps*2):
-        for i in range(sides):
-            a=j*sides+i;b=j*sides+(i+1)%sides;c=((j+1)%(steps*2))*sides+i;d=((j+1)%(steps*2))*sides+(i+1)%sides
-            quads.extend(((a,b,c),(b,d,c)))
-    out=transfer(np.array(pieces)).reshape(steps*2,sides,3)
-    for j in range(len(out)):
-        u=(j if j<steps else 2*steps-j-1)/(steps-1)
-        q=out[j];centre=q.mean(0)
-        q[:,1]+=u**1.6*(.40*(q[:,0]-centre[0])-.42*(q[:,2]-centre[2]))
-        if n==3413:
-            q[:,0]-=6*u**1.1;q[:,1]+=12*u
-        else:
-            q[:,0]-=2.3*u;q[:,1]-=11*(1-u)**2+1.4*u
-    add(tag,"outflow",out.reshape(-1,3),np.array(quads))
+    out,faces,exterior,interior=lumen(rings,transfer,n==3413)
+    outletWalls[tag]=(exterior,interior)
+    add(tag,'outflow',out,faces)
 stump(3413,"Ascending aortic stump",1246.5,1280.35)
 stump(2966,"Pulmonary stump",1259.2,1280)
 
@@ -188,25 +170,33 @@ for i in rng.permutation(samples):
     if lpos and np.min(np.linalg.norm(np.array(lpos)-p,axis=1)-.31*np.array(lsize))<r*.87:continue
     lpos.append(p);lsize.append(r)
 lpos=np.array(lpos);lsize=np.array(lsize)
-d,near=cKDTree(lpos).query(fp,k=6);dv=fp[:,None,:]-lpos[near]
-dist=((.87*dv[:,:,0]+.18*dv[:,:,1])**2+(.71*dv[:,:,1]-.13*dv[:,:,0])**2+(.96*dv[:,:,2])**2)/lsize[near]**2
-lob=np.max(np.exp(-1.06*dist)*(.68+.54*(lsize[near]/np.mean(lsize))),axis=1)
+d,near=cKDTree(lpos).query(fp,k=12);dv=fp[:,None,:]-lpos[near]
+# Independent soft 3D lipid deposits have unequal axes, spacing, orientations
+# and depths. Their individual densities add and saturate, never compete for
+# a nearest-cell boundary. Smaller deposits sit inside selected larger beds.
+long=norm(rng.normal(size=lpos.shape)+np.array([.1,1.3,0.]));sca=rng.uniform(.55,1.45,len(lpos))
+axial=np.sum(dv*long[near],axis=2);trans=np.maximum(0,(dv*dv).sum(2)-axial**2)
+dist=(trans+(.55*axial)**2)/(lsize[near]**2)
+fertile=rng.random(len(lpos))>.45
+mass=np.sum(sca[near]*(.22+1.12*fertile[near])*np.exp(-2.2*dist),axis=1)
+second=lpos+rng.normal(0,.84,lpos.shape)
+ds,nb=cKDTree(second).query(fp,k=8)
+more=np.sum((.22+.38*sca[nb])*np.exp(-(ds/np.maximum(1.,.48*lsize[nb]))**2),axis=1)
+lob=1-np.exp(-(.82*mass+.63*more))
 tree=cKDTree(fp);d,ix=tree.query(fp,k=18);w=np.exp(-.18*d*d);w/=w.sum(1,keepdims=True)
 bed=.53*fat+.47*np.sum(w*fat[ix],axis=1)
 # Adipose is laid as shallow lenticular pads in a shared membrane. Fatty
 # septa bridge lobules; rounded tops never poke out as a chain of capsules.
 # Separate coalescing lobules from the sheet: irregular broad fat pillows,
 # bounded by shallow pinched septa, rather than a chain of independent spheres.
-second=np.partition(np.exp(-1.06*dist),-2,axis=1)[:,-2:]
-cleft=np.exp(-((second[:,1]-second[:,0])/.16)**2)*np.minimum(1,second[:,0]*3.)
 clusters=sm((bed-.17)/.54)
-crest=np.clip(.57*lob+.23+.22*np.tanh(n3(fp,6.2,47))-.25*cleft,.03,1.15)
-fp+=fnorm*(clusters*(.48+1.75*crest)+.18*cuff*n3(fp,4.7,4))[:,None]
-fat=np.clip((.65*clusters+.35*bed)*(.48+.42*crest-.17*cleft+.16*np.tanh(n3(fp,5.3,24))),0,1)
+crest=np.clip(.13+.89*lob+.15*np.tanh(n3(fp,6.2,47)),.03,1.10)
+fp+=fnorm*(clusters*(.38+2.70*crest)+.15*cuff*n3(fp,4.7,4))[:,None]
+fat=np.clip((.61*clusters+.39*bed)*(.39+.61*crest+.19*np.tanh(n3(fp,5.3,24))),0,1)
 luminal=np.zeros(len(fp))
 for name,k,p,f,_ in meshes:
     if k!='outflow':continue
-    annulus=p.reshape(66,80,3);outer=annulus[:33];inside=annulus[33:]
+    outer,inside=outletWalls[name]
     dout=cKDTree(outer.reshape(-1,3)).query(fp)[0];din,inn=cKDTree(inside.reshape(-1,3)).query(fp)
     depth=(inn//80)/32.;proximity=1-sm((din-1.6)/4.3)
     luminal=np.maximum(luminal,sm((dout-din+.24)/1.50)*sm((depth+.035)/.37)*proximity)
@@ -236,7 +226,7 @@ def positions(p):
     # structure through the same smooth rest-space change.
     lateral=sm((abs(q[:,0])-13.)/17.)
     shoulder=sm((q[:,1]+5.)/20.)*np.exp(-((q[:,1]-18.)/19.)**2)
-    q[:,1]+=(3.0+9.4*sm((-q[:,0]-4.)/19.))*lateral*shoulder
+    q[:,1]+=(3.0+2.3*sm((-q[:,0]-4.)/19.))*lateral*shoulder
     q[:,0]-=4.5*sm((q[:,0]-13.)/17.)*shoulder
     lower=np.exp(-((q[:,1]+35.)/16.)**2)
     q[:,0]-=5.1*sm((-q[:,0]-.2)/19.)*lower
@@ -267,6 +257,12 @@ def shadingNormals(p,f):
         n=norm(.42*n+.58*s/count[:,None])
     return n
 shading=shadingNormals(q,converted[-1][3])
+# Within soft adipose, estimate smoothly varying normals across geometric
+# support. Protect luminal walls and the actual contact ridges from bleeding.
+dn,ii=cKDTree(q).query(q,k=18);cs=np.maximum(0,np.sum(shading[ii]*shading[:,None,:],axis=2))
+wn=np.exp(-(dn/1.05)**2)*cs**7;wn/=np.maximum(1e-8,wn.sum(1,keepdims=True))
+mix=(.62*fat*(1.-np.max(cap[:,:3],axis=1))*(1-regions[outerName][:,1]))[:,None]
+shading=norm((1-mix)*shading+mix*np.sum(wn[:,:,None]*shading[ii],axis=1))
 doc={"asset":{"version":"2.0","generator":"Cardiac Platform / atlas derivative, recipe/derive.py",
               "copyright":"BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"},
      "scene":0,"scenes":[{"nodes":[]}],"nodes":[],"meshes":[],"buffers":[],"bufferViews":[],"accessors":[]}
@@ -301,4 +297,7 @@ manifest={"archive":"https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/
 (here/"atlas-members.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
 (here/"cardiac-atlas.glb").write_bytes(glb)
 (here/"geometry.field").write_bytes(packgeometry(glb))
+(here/"outlet-audit.json").write_text(json.dumps({"glbSha256":manifest["derivedGlbSHA256"],
+    "method":"On the final indexed shell: +Z ray triangle parity at each transformed source-derived lumen center and four half-radius quadrants. Counts sample local void, not anatomical throughput or continuous patency.",
+    "outlets":auditoutlets(outletWalls,positions,converted[-1][2],converted[-1][3])},indent=2)+"\n")
 print("Derived GLB:",len(glb),"bytes",manifest["derivedGlbSHA256"],"meshes",len(meshes),"triangles",manifest["triangles"])

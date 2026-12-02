@@ -53,14 +53,17 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       float fine=grain(q*4.92);
       vec3 wall=normalize(p-vec3(0.,-13.,0.));vec2 chart=vec2(atan(wall.z,wall.x)/6.28318531+.5,asin(clamp(wall.y,-1.,1.))/3.14159265+.5);
       vec4 vessel=texture2D(heartTree,chart)*(1.-smoothstep(.12,.72,hR.y));
-      float sept=(.68*fabric.b+.32*micro.b)*smoothstep(.22,.78,hFat);
-      float fat=smoothstep(.12,.95,hFat+.15*(mid-.5)+.07*(fleck-.5)-.11*sept);
+      float lipidDepth=(.70*fabric.b+.30*fascia.b-.48)*smoothstep(.12,.82,hFat);
+      float fat=smoothstep(.12,.95,hFat+.15*(mid-.5)+.07*(fleck-.5)+.17*lipidDepth);
       vec3 native=mix(vec3(.067,.009,.017),vec3(.261,.038,.030),smoothstep(.13,.86,broad));
       native=mix(native,vec3(.136,.023,.039),hR.x*.64);
-      native=mix(native,mix(vec3(.206,.055,.051),vec3(.350,.109,.072),broad),hR.y*.89);
+      float axialStroma=grain(vec3(q.x*.32,q.y*.067,q.z*.28)+vec3(3.1*mid,1.8,broad));
+      vec3 adventitia=mix(vec3(.156,.040,.045),vec3(.365,.112,.071),.65*broad+.35*axialStroma);
+      adventitia=mix(adventitia,vec3(.12,.026,.037),smoothstep(.66,.86,axialStroma)*(.18+.21*mid));
+      native=mix(native,adventitia,hR.y*.89);
       vec3 muscle=native*mix(.74,1.24,mid);
       muscle+=vec3(.021,.010,.009)*(fleck-.50);
-      vec3 lipid=mix(vec3(.30,.122,.041),vec3(.68,.402,.146),smoothstep(.14,.81,.56*mid+.24*fleck+.20*hFat));
+      vec3 lipid=mix(vec3(.296,.125,.043),vec3(.64,.385,.158),smoothstep(.14,.81,.44*mid+.19*fleck+.27*hFat+.28*lipidDepth));
       vec3 flesh=mix(muscle,lipid,fat);
       flesh=mix(flesh,vec3(.210,.077,.061),.14*vessel.b);
       flesh=mix(flesh,vec3(.212,.022,.031),vessel.r*.53);
@@ -70,24 +73,24 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
       flesh*=1.-.24*hC.b;
       // One translucent connective film crosses adipose, arteries and muscle.
       // Short overlapping strands scatter a warm neutral tint without a painted net.
-      float veil=clamp(.65*fabric.g+.41*fascia.g+.15*micro.g,0.,1.);
-      float yarn=clamp(.65*fabric.r+.29*fascia.r+.16*micro.r,0.,1.);
-      float collagen=(.135*veil+.29*yarn)*(.49+.51*mid);
+      float veil=clamp(.51*fabric.g+.44*fascia.g+.14*micro.g,0.,1.);
+      float yarn=clamp(.78*fabric.r+.37*fascia.r+.24*micro.r,0.,1.);
+      float collagen=(.075*veil+.26*yarn)*(.56+.44*mid);
       flesh=mix(flesh,vec3(.52,.285,.207),collagen);
-      flesh=mix(flesh,vec3(.31,.145,.076),sept*.28);
+      flesh+=vec3(.060,.034,.017)*lipidDepth;
       flesh=mix(flesh,vec3(.068,.015,.022),hR.w*.73);
       diffuseColor.rgb=flesh*(1.-.61*hR.z)*(1.-.24*hR.w);
       float wet=smoothstep(.23,.72,.51*mid+.21*fleck+.14*veil+.08*fat+.12*hC.a);
       // The clear interstitial film remains smooth over under-surface fibres.
       // Relief is driven by actual lipid septa, attached fascial fans and broad film pooling.
-      float relief=.009*yarn+.078*veil+.046*mid+.012*fleck+.0025*fine-.08*sept+.042*vessel.a;
+      float relief=.009*yarn+.052*veil+.051*mid+.012*fleck+.003*fine+.061*lipidDepth+.036*vessel.a;
       `);
     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
       roughnessFactor=.28+.23*(1.-wet)+.025*fat;`);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=microNormal(-vViewPosition,normal,relief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.079*veil+.064*mid+.018*fleck+.0025*fine-.019*sept);`);
+      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,.028*veil+.058*mid+.017*fleck+.003*fine+.029*lipidDepth);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
       material.clearcoat=(.22+.72*wet)*(1.-.48*hR.z);material.clearcoatRoughness=.072+.21*(1.-wet);
       material.specularColor*=(.73+.33*wet)*(1.-.48*hR.z);`);

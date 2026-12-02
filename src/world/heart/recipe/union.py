@@ -185,7 +185,11 @@ def fuse(parts):
         anchor=np.median(anterior,axis=0);rightHeart=anchor[0]<0
         axes=[(origin[j]+np.arange(shape[j])*step-anchor[j]) for j in range(3)]
         expo=(axes[0][:,None,None]/16.)**2+(axes[1][None,:,None]/13.)**2+(axes[2][None,None,:]/19.)**2
-        atr-=np.asarray((4.1 if rightHeart else 2.8)*np.exp(-.60*expo),dtype='f4')
+        pocket=np.asarray(np.exp(-.60*expo),dtype='f4')
+        if rightHeart:
+            drift=nd.shift(atr,(1.8/step,-4.0/step,3.8/step),order=1,mode='nearest',prefilter=False)
+            atr+=pocket*(softmin(atr,drift,3.1)-atr)
+        atr-=np.asarray((3.75 if rightHeart else 2.8)*pocket,dtype='f4')
     trunk=np.minimum.reduce([outlet_distance(p,f,origin,step,shape) for _,k,p,f,_ in parts if k=='outflow'])
     field=softmin(softmin(wall,atr,3.8),trunk,4.7)
     grid,f=tetra_surface(field);p=origin+grid*step

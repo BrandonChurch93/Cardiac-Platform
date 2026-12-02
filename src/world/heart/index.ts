@@ -69,7 +69,7 @@ export function makeAtlasHeart(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{
     describe(){return {id:'phase-1-atlas-heart',provenance:'BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation',
       demo:true,heavy,aspect,heartLengthMm:cfg.heart.lengthMm,triangles:visibleTriangles,
       trianglesIncludingCavities:data.reduce((a,x)=>a+x.g.index!.count/3,0),chamberCount:cavities.children.length,
-      restBpm:bpm,drawnLayers:['continuous epicardium with geometry-fitted tapered coronary crests','irregular adipose lobules and local fascial fans'],isolatableCoronaryMeshes:vessels.children.length,closedCavities:['LV','RV','RA','LA'],
+      restBpm:bpm,drawnLayers:['transported asymmetric hollow outflows and tapered coronary crests','soft superposed 3D adipose deposits and directionally transported stroma'],isolatableCoronaryMeshes:vessels.children.length,closedCavities:['LV','RV','RA','LA'],
       standin:true,qualityQualification:'Unjudged Phase 1 work, without thickness or clinical validation'};},
     dispose(){if(disposed)return;disposed=true;scene.remove(root);if(scene.environment===env)scene.environment=oldEnv;
       data.forEach(a=>a.g.dispose());mat.forEach(m=>m.dispose());env.dispose();volume.dispose();fields.membrane.dispose();fields.vascular.dispose();}

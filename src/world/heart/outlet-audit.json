@@ -1,0 +1,62 @@
+{
+  "glbSha256": "b1e521ab55868fa3110649519b756fec8f7a647041fdd6b44f908387029d0e94",
+  "method": "On the final indexed shell: +Z ray triangle parity at each transformed source-derived lumen center and four half-radius quadrants. Counts sample local void, not anatomical throughput or continuous patency.",
+  "outlets": {
+    "Ascending aortic stump": {
+      "designRimThicknessMmMinMedianMax": [
+        1.5864,
+        2.1703,
+        2.5369
+      ],
+      "designMouthCenterMm": [
+        -3.4087,
+        53.601,
+        10.2865
+      ],
+      "testedStationsOf32": [
+        19,
+        22,
+        25,
+        28,
+        30,
+        32
+      ],
+      "voidSamplesOfFiveOnFinalShellAtEachStation": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "Pulmonary stump": {
+      "designRimThicknessMmMinMedianMax": [
+        1.3581,
+        1.7472,
+        1.9314
+      ],
+      "designMouthCenterMm": [
+        13.3069,
+        33.633,
+        26.2214
+      ],
+      "testedStationsOf32": [
+        19,
+        22,
+        25,
+        28,
+        30,
+        32
+      ],
+      "voidSamplesOfFiveOnFinalShellAtEachStation": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
+    }
+  }
+}
