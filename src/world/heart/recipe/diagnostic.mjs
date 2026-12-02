@@ -24,7 +24,7 @@ const attr=i=>{const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],n=a.type
 const geom=new T.BufferGeometry(),pr=shell.primitives[0];geom.setAttribute('position',attr(pr.attributes.POSITION));geom.setIndex(attr(pr.indices));
 const target=new T.Mesh(geom,new T.MeshBasicMaterial({side:T.FrontSide}));target.updateMatrixWorld(true);
 const hit=new T.Raycaster(new T.Vector3(4,-5,1000),new T.Vector3(0,0,-1)).intersectObject(target)[0];
-assert(hit);const anchor=hit.point.toArray(),frame=18,priorZ=44.78085495548055;
+assert(hit);const anchor=hit.point.toArray(),frame=18,originalZ=44.78085495548055,priorZ=46.8074055650975;
 const phases=[frame-.25,frame+.25].map(f=>f/cfg.film.fps*cfg.heart.beat.restBpm/60);
 assert(phases[0]>.53&&phases[1]+cfg.heart.beat.upperLeadMs*cfg.heart.beat.restBpm/60000<1);
 const server=await preview({logLevel:'error',preview:{host:'127.0.0.1',port:0,open:false}}),origin='http://127.0.0.1:'+server.httpServer.address().port;
@@ -42,7 +42,7 @@ try{
  const boxes=[[880,848],[1696,856],[2372,456],[2132,1320]].map(([left,top])=>({left,top,width:448,height:448}));
  const tiles=await Promise.all(boxes.map(s=>sharp(bytes).extract(s).png().toBuffer()));const sheet=await sharp({create:{width:904,height:904,channels:3,background:'#191919'}}).composite(tiles.map((input,i)=>({input,left:i%2*456,top:(i>>1)*456}))).png().toBuffer();
  mkdirSync(out,{mode:0o700});writeFileSync(join(out,'still.png'),bytes);writeFileSync(join(out,'native-crops.png'),sheet);
- const receipt={revision:rev,glbSha256:hash,scope:'Private non-final still diagnostic; no score or accepted field width',priorAnchor:[4,-5,priorZ],newRayHit:anchor,newZMinusPreviousMm:anchor[2]-priorZ,triangle:hit.faceIndex,
+ const receipt={revision:rev,glbSha256:hash,scope:'Private non-final still diagnostic; no score or accepted field width',originalAnchor:[4,-5,originalZ],priorAnchor:[4,-5,priorZ],newRayHit:anchor,newZMinusPreviousMm:anchor[2]-priorZ,newZMinusOriginalMm:anchor[2]-originalZ,triangle:hit.faceIndex,
   method:'Front side of sole visible indexed fused membrane on +Z ray during verified rest interval; four chambers and 61 isolatable vessel meshes excluded.',phases,mmPerPixelAtTarget:80/3840,view:res.view,info:res.info,
   browser:browser.version(),renderer:res.caps.renderer,seconds:secs,errors,boxes,nativeCropSheetSha256:sha(sheet),pngSha256:sha(bytes)};
  writeFileSync(join(out,'capture.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify({rev,anchor,secs,hash,sha:sha(sheet),out}));

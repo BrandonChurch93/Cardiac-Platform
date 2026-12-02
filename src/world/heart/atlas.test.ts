@@ -4,6 +4,7 @@ import {describe,expect,it} from 'vitest';
 import {Vector3} from 'three';
 import {beatSignals,deformPoint} from './beat';
 import cfg from '../../../config/showcase.json';
+import {unpackGeometry} from './unpack';
 import provenance from './atlas-members.json';
 const blob=readFileSync('src/world/heart/cardiac-atlas.glb');
 const jl=blob.readUInt32LE(12),doc=JSON.parse(blob.toString('utf8',20,20+jl)),start=28+jl;
@@ -35,5 +36,17 @@ describe('registered atlas and time function',()=>{
     expect(a.distanceTo(p)).toBeGreaterThan(7);
     expect(beatSignals(0,c).atrial).toBeGreaterThan(.9);expect(beatSignals(0,c).vent).toBe(0);
     expect(deformPoint(p,c,beatSignals(t+60/c.restBpm,c)).distanceTo(a)).toBeLessThan(1e-8);
+  });
+  it('budgets an indexed exterior and stores both coronary crests and their contact band',()=>{
+    expect(createHash('sha256').update(unpackGeometry(readFileSync('src/world/heart/geometry.field'))).digest('hex')).toBe(provenance.derivedGlbSHA256);
+    const shell=doc.meshes.find((m:any)=>m.extras.layer==='muscle'),primitive=shell.primitives[0];
+    expect(indices(shell).length/3).toBeLessThan(150000);
+    const access=doc.accessors[primitive.attributes._CROWN],position=doc.accessors[primitive.attributes.POSITION];
+    expect(access.count).toBe(position.count);expect(access.type).toBe('VEC4');expect(access.normalized).toBe(true);
+    const view=doc.bufferViews[access.bufferView],field=blob.subarray(start+view.byteOffset,start+view.byteOffset+view.byteLength);
+    const counts=[0,0,0,0];
+    for(let i=0;i<field.length;i++) if(field[i]>110)counts[i%4]++;
+    expect(counts.every(n=>n>80)).toBe(true);
+    expect(doc.meshes.filter((m:any)=>['artery','vein'].includes(m.extras.layer))).toHaveLength(61);
   });
 });
