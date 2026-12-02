@@ -23,10 +23,16 @@ const row=p.locator('summary').filter({hasText:'Working copy'}),screenshot=async
  R.poses[label]={...m,screenshotSha256:sha(png)};save();console.log(label,JSON.stringify({y:m.scrollY,max:m.max,row:m.row.box,ink:m.row.lines.map(l=>[l.text,l.onscreenInk,l.safeInk]),safe:m.row.boxSafe}))};
 const swipe=async()=>{if(!mobile){await p.mouse.wheel(0,height);return}const x=width*.84,ys=[.76,.66,.55,.44,.33,.23];await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:height*ys[0]}]});for(const y of ys.slice(1)){await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:height*y}]});await p.evaluate(()=>new Promise(requestAnimationFrame))}await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
 try{await p.goto(base+'/app/');await p.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor();let submits=0;
- for(const {cmd} of source.actions){const [v,a,b]=cmd;if(['text','snapshot'].includes(v))continue;if(v==='link'&&a==='Open notifications')break;
+ for(const {cmd} of source.actions){const [v,a,b]=cmd;if(v==='text'||v==='snapshot'&&!process.env.GUARD_COUNTS)continue;if(v==='link'&&a==='Open notifications')break;
  if(v==='button'&&a==='Download demo handoff'&&++submits===3)await screenshot('before-valid-download');
  if(v==='link'||v==='button'){if(v==='button'&&['Hold for recheck','Keep proposed outline'].includes(a)&&await button('Keep/hold alternatives').isVisible()){await act(await visible(button('Keep/hold alternatives')))}await act(await visible(v==='link'?link(a):button(a)));if(process.env.PILL&&v==='button'&&a==='Download demo handoff'&&submits===3){await inspectPill({p,cd,mobile,R,dir,downloaded:()=>downloaded});save()}}
  else if(v==='summary')await act(await visible(p.locator('summary').filter({hasText:a})));
+ else if(v==='snapshot'&&process.env.GUARD_COUNTS&&['sketchRefusal','wrongID','wrongSurname','dock'].includes(a)){
+  await downloaded;const alert=await p.getByRole('alert').allTextContents(),dock=await p.getByRole('complementary',{name:'Local room dock'}).count(),downloadButton=await button('Download demo handoff').count();const fields=await p.locator('form input').evaluateAll(nodes=>nodes.map(e=>e.value));R.guardSamples??={};R.guardSamples[a]={alert,dock,downloadButton,fields,downloads:R.downloads.length,route:new URL(p.url()).pathname};
+  if(a==='sketchRefusal'){assert.equal(downloadButton,0);assert.equal(dock,0);assert.equal(R.downloads.length,0);assert(await p.getByText('A wall sketch cannot be signed or exported.',{exact:false}).isVisible())}
+  if(a==='wrongID'||a==='wrongSurname'){assert.deepEqual(alert,['Name or case ID does not match the demo record. Nothing was downloaded.']);assert.equal(dock,0);assert.equal(downloadButton,1);assert.equal(R.downloads.length,0)}
+  if(a==='dock'){assert.equal(dock,1);assert.equal(R.downloads.length,1)}save();
+ }
  else if(v==='select')await p.getByLabel(a).selectOption(b);else if(v==='fill')await p.getByLabel(a).fill(b);
  else if(v==='chart'){const el=p.getByRole('img',{name:/Invented wall chart/});await el.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));const pt=await el.evaluate((e,uv)=>{const a=new DOMPoint(...uv).matrixTransform(e.getScreenCTM());return [a.x,a.y]},a);if(mobile)await p.touchscreen.tap(...pt);else await p.mouse.click(...pt)}
  else if(v==='wait')await p.getByText(a,{exact:false}).first().waitFor({timeout:30000});

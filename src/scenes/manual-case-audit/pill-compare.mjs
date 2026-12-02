@@ -6,8 +6,10 @@ import assert from 'node:assert/strict';import sharp from 'sharp';
 const [oldDir,newDir]=process.argv.slice(2),read=(d,n)=>JSON.parse(readFileSync(join(d,n))),sha=b=>createHash('sha256').update(b).digest('hex');
 const [old,now]=[oldDir,newDir].map(d=>read(d,'receipt.json')),[op,np]=[oldDir,newDir].map(d=>read(d,'pixel-receipt.json'));
 const pair={old:old.checkout,candidate:now.checkout,oldBundle:old.bundle,candidateBundle:now.bundle,viewport:now.viewport,motion:now.reducedMotion,states:{}};
-for(const key of ['viewport','insets','reducedMotion','routes','downloads','pillFileCount','checks','violations'])assert.deepEqual(now[key],old[key],key);
-assert(!('failure' in old)&&!('failure' in now));assert.equal(old.downloads.length,1);assert.equal(now.downloads.length,1);assert.deepEqual(now.touch,old.touch);
+for(const key of ['viewport','insets','reducedMotion','downloads','pillFileCount','violations'])assert.deepEqual(now[key],old[key],key);
+if(process.env.EXTRA_RETURN_CHECKS){assert.deepEqual(now.routes.slice(0,old.routes.length),old.routes);for(const [k,v] of Object.entries(old.checks))assert.deepEqual(now.checks[k],v,k);assert.deepEqual(now.touch.slice(0,old.touch.length),old.touch);pair.addedReturnDrills={routes:now.routes.slice(old.routes.length),touch:now.touch.slice(old.touch.length),checks:Object.fromEntries(Object.entries(now.checks).filter(([k])=>!(k in old.checks)))}}
+else{for(const k of ['routes','touch','checks'])assert.deepEqual(now[k],old[k],k)}
+assert(!('failure' in old)&&!('failure' in now));assert.equal(old.downloads.length,1);assert.equal(now.downloads.length,1);
 for(const [dir,r] of [[oldDir,old],[newDir,now]])assert.equal(sha(readFileSync(join(dir,r.downloads[0].name))),r.downloads[0].sha256);
 pair.file=now.downloads[0];pair.route=now.routes.at(-1);pair.touch=now.touch;
 for(const [name,state] of Object.entries(now.pill)){
