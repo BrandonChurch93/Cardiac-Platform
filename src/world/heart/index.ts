@@ -48,7 +48,7 @@ export function makeAtlasHeart(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{
     if(a.layer!=='cavity')visibleTriangles+=a.g.index!.count/3;
   }
   for(const [name,v] of Object.entries(atlasLight)){
-    const l=new T.DirectionalLight(v.color,v.intensity);l.name=name;l.position.set(...v.position);rig.add(l);
+    const l=new T.DirectionalLight(v.color,v.intensity);l.name=name;l.position.fromArray(v.position);rig.add(l);
   }
   rig.add(new T.HemisphereLight(0xfff6ef,0x57474b,.30));scene.add(root);
   let aspect=16/9,time=0,bpm=cfg.heart.beat.restBpm,pumping=cfg.heart.beat.referencePumpingStrength;
