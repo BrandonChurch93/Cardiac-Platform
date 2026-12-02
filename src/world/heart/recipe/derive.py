@@ -5,6 +5,7 @@ import numpy as np
 from scipy.spatial import ConvexHull, cKDTree
 from scipy.ndimage import gaussian_filter, map_coordinates
 from union import fuse
+from vasculature import bake
 
 here=Path(__file__).resolve().parents[1]
 cache=Path("out/cache/atlas-heart")
@@ -76,7 +77,7 @@ dirs,faces=ringgrid(168,112)
 p0=center+rad(dirs)[:,None]*dirs
 fat,noise=fatfield(p0)
 distance=grooves.query(p0)[0]
-offset=.24+1.58*fat+.92*noise*fat-1.35*np.exp(-distance**2/11)+.24*n3(p0,7.2)
+offset=.24+.50*fat+.21*noise*fat-.85*np.exp(-distance**2/11)+.14*n3(p0,7.2)
 outer=p0+offset[:,None]*dirs
 meshes=[]
 def add(name,kind,p,f,fat=None):
@@ -188,9 +189,20 @@ lpos=np.array(lpos);lsize=np.array(lsize)
 d,near=cKDTree(lpos).query(fp,k=6);dv=fp[:,None,:]-lpos[near]
 dist=(dv[:,:,0]**2+(.78*dv[:,:,1])**2+(1.06*dv[:,:,2])**2)/lsize[near]**2
 lob=np.max(np.exp(-1.06*dist)*(.68+.54*(lsize[near]/np.mean(lsize))),axis=1)
-fp+=fnorm*(fat*(.25+2.10*lob)+.35*cuff*n3(fp,4.7,4))[:,None]
-fat=np.clip(fat*(.56+.56*lob+.15*np.tanh(n3(fp,1.8,24))),0,1)
-regions["Fused epicardium and outflow walls"]=np.column_stack([atriumMix,trunkMix,occlusion])
+tree=cKDTree(fp);d,ix=tree.query(fp,k=18);w=np.exp(-.18*d*d);w/=w.sum(1,keepdims=True)
+bed=.53*fat+.47*np.sum(w*fat[ix],axis=1)
+# Adipose is laid as shallow lenticular pads in a shared membrane. Fatty
+# septa bridge lobules; rounded tops never poke out as a chain of capsules.
+fp+=fnorm*(bed*(.32+.62*lob)+.17*cuff*n3(fp,4.7,4))[:,None]
+fat=np.clip(bed*(.76+.18*lob+.12*np.tanh(n3(fp,2.4,24))),0,1)
+luminal=np.zeros(len(fp))
+for name,k,p,f,_ in meshes:
+    if k!='outflow':continue
+    annulus=p.reshape(66,80,3);outer=annulus[:33];inside=annulus[33:]
+    dout=cKDTree(outer.reshape(-1,3)).query(fp)[0];din,inn=cKDTree(inside.reshape(-1,3)).query(fp)
+    depth=(inn//80)/32.;proximity=1-sm((din-1.6)/4.3)
+    luminal=np.maximum(luminal,sm((dout-din+.24)/1.50)*sm((depth+.035)/.37)*proximity)
+regions["Fused epicardium and outflow walls"]=np.column_stack([atriumMix,trunkMix,occlusion,luminal])
 meshes=[item for item in meshes if item[1] not in ('muscle','atrium','outflow')]
 # Set a constituent vessel's centroid just beneath the fused membrane, not
 # under the original smooth hull (which would clip its course in fatty regions).
@@ -209,6 +221,29 @@ for j,(name,kind,p,f,mask) in enumerate(meshes):
 add("Fused epicardium and outflow walls","muscle",fp,ff,fat)
 visible=np.concatenate([p for _,k,p,_,_ in meshes if k!="cavity"])
 bmin=visible.min(0);bmax=visible.max(0);mid=(bmin+bmax)/2;scale=120/(bmax[1]-bmin[1])
+def positions(p):
+    q=(p-mid)*scale;tip=sm((-q[:,1]-16)/45)
+    q[:,0]=q[:,0]*(1-.20*tip)+6.0*tip;q[:,2]*=1-.12*tip
+    return q
+converted=[(name,k,positions(p),f,m) for name,k,p,f,m in meshes]
+q=converted[-1][2]
+subdermal=bake(q,fnorm,converted,np.array([0.,-13.,0.]),None,(1536,768))
+q+=fnorm*(.62*subdermal)[:,None]
+def shadingNormals(p,f):
+    # A two-ring anatomical normal field rather than a triangle-by-triangle
+    # wet highlight; preserve geometric structure and physical cut lips.
+    tri=np.cross(p[f[:,1]]-p[f[:,0]],p[f[:,2]]-p[f[:,0]])
+    n=np.zeros_like(p)
+    for k in range(3):np.add.at(n,f[:,k],tri)
+    n=norm(n)
+    for _ in range(3):
+        s=n.copy();count=np.ones(len(p))
+        for i,j in [(0,1),(1,2),(2,0),(1,0),(2,1),(0,2)]:
+            a,b=f[:,i],f[:,j];w=np.maximum(0,(n[a]*n[b]).sum(1))**5
+            np.add.at(s,a,n[b]*w[:,None]);np.add.at(count,a,w)
+        n=norm(.42*n+.58*s/count[:,None])
+    return n
+shading=shadingNormals(q,converted[-1][3])
 doc={"asset":{"version":"2.0","generator":"Cardiac Platform / atlas derivative, recipe/derive.py",
               "copyright":"BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International"},
      "scene":0,"scenes":[{"nodes":[]}],"nodes":[],"meshes":[],"buffers":[],"bufferViews":[],"accessors":[]}
@@ -219,18 +254,15 @@ def acc(a,typ,shape,target):
     blob.extend(a.tobytes());index=len(doc["accessors"]);info={"bufferView":view,"componentType":typ,"count":len(a),"type":shape}
     if shape=="VEC3" and typ==5126:info.update(min=a.min(0).tolist(),max=a.max(0).tolist())
     doc["accessors"].append(info);return index
-for name,k,p,f,mask in meshes:
-    q=(p-mid)*scale
-    tip=sm((-q[:,1]-16)/45)
-    q[:,0]=q[:,0]*(1-.20*tip)+6.0*tip
-    q[:,2]*=1-.12*tip
+for name,k,q,f,mask in converted:
     a=acc(np.asarray(q,dtype="<f4"),5126,"VEC3",34962)
     b=acc(np.asarray(mask,dtype="<f4"),5126,"SCALAR",34962)
-    wide=len(p)>65535
+    wide=len(q)>65535
     i=acc(np.asarray(f.reshape(-1),dtype="<u4" if wide else "<u2"),5125 if wide else 5123,"SCALAR",34963)
     attrs={"POSITION":a,"_FAT":b}
     if name in regions:
-        packed=np.column_stack([regions[name],np.ones(len(p))])
+        attrs["NORMAL"]=acc(np.asarray(shading,dtype="<f4"),5126,"VEC3",34962)
+        packed=regions[name]
         ix=acc(np.asarray(packed*255+.5,dtype="u1"),5121,"VEC4",34962);doc["accessors"][ix]["normalized"]=True;attrs["_REGION"]=ix
     j=len(doc["meshes"]);doc["meshes"].append({"name":name,"extras":{"layer":k},"primitives":[{"attributes":attrs,"indices":i}]})
     doc["nodes"].append({"name":name,"mesh":j});doc["scenes"][0]["nodes"].append(j)

@@ -14,7 +14,7 @@ const bodyColor={
   muscle:[.193,.025,.040],atrium:[.141,.021,.045],vein:[.083,.028,.054],
   artery:[.176,.028,.036],outflow:[.33,.092,.075],cavity:[.13,.027,.039]
 } as const;
-export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,signal:Three.Vector2,c:BeatConfig,heavy:boolean){
+export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{membrane:Three.Texture;vascular:Three.Texture},signal:Three.Vector2,c:BeatConfig,heavy:boolean){
   const m=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.48,metalness:0,
     clearcoat:.56,clearcoatRoughness:.22,ior:1.38,specularIntensity:.73});
   m.name='Epicardial study / '+layer;
@@ -23,49 +23,67 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,signal:Three
     s.uniforms.heartMechanics={value:new T.Vector4(c.tipTurnDeg*Math.PI/180,c.baseTurnDeg*Math.PI/180,c.longAxisShortening,c.ringToTipMm.septum)};
     s.uniforms.heartSideMm={value:c.ringToTipMm.sideWall};
     s.uniforms.heartNoise={value:volume};s.uniforms.heartBase={value:new T.Vector3(...(bodyColor[layer as keyof typeof bodyColor]??bodyColor.muscle))};
-    s.vertexShader=beatGLSL+'\nattribute float fatWeight;attribute vec4 tissueRegion;varying vec4 hR;varying float hFat;varying vec3 hRest;\n'+s.vertexShader;
+    s.uniforms.heartLamina={value:fields.membrane};s.uniforms.heartTree={value:fields.vascular};
+    s.vertexShader=beatGLSL+'\nattribute float fatWeight;attribute vec4 tissueRegion;varying vec4 hR;varying float hFat;varying vec3 hRest;varying vec3 hRestN;\n'+s.vertexShader;
     s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-    hFat=fatWeight;hRest=position;hR=tissueRegion;
+    hFat=fatWeight;hRest=position;hR=tissueRegion;hRestN=normal;
     vec3 P0=heartDeform(position);
     vec3 hx=heartDeform(position+vec3(.05,0,0))-P0,hy=heartDeform(position+vec3(0,.05,0))-P0,hz=heartDeform(position+vec3(0,0,.05))-P0;
     objectNormal=normalize(objectNormal.x*cross(hy,hz)+objectNormal.y*cross(hz,hx)+objectNormal.z*cross(hx,hy));`);
     s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=P0;');
-    s.fragmentShader=`precision highp sampler3D;uniform sampler3D heartNoise;uniform vec3 heartBase;varying vec4 hR;varying float hFat;varying vec3 hRest;
+    s.fragmentShader=`precision highp sampler3D;uniform sampler3D heartNoise;uniform sampler2D heartLamina;uniform sampler2D heartTree;
+    uniform vec3 heartBase;varying vec4 hR;varying float hFat;varying vec3 hRest;varying vec3 hRestN;
     float grain(vec3 p){vec3 i=floor(p),f=fract(p);return texture(heartNoise,(i+f*f*(3.-2.*f)+.5)/48.).r;}
+    vec3 sheet(vec3 q,vec3 w){return texture2D(heartLamina,q.yz+vec2(.17,.57)).rgb*w.x+
+      texture2D(heartLamina,q.xz+vec2(.69,.24)).rgb*w.y+texture2D(heartLamina,q.xy).rgb*w.z;}
     vec3 microNormal(vec3 pos,vec3 n,float h){
       vec3 tx=dFdx(pos),ty=dFdy(pos),a=cross(ty,n),b=cross(n,tx);
       float det=dot(tx,a);return normalize(abs(det)*n-sign(det)*(dFdx(h)*a+dFdy(h)*b));
     }
     `+s.fragmentShader;
     s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      vec3 p=hRest;float broad=grain(p*.083), mid=grain(p*.215+vec3(3.7,0.,0.)), fleck=grain(p*.65);
-      vec3 q=p+vec3(5.2*broad+1.1*mid+2.*sin(p.y*.057+p.z*.021),2.7*mid+.9*sin(p.x*.095),3.7*broad);
-      float k=.44+.36*tanh(p.y*.045)+.23*sin(p.z*.041)-hR.y*.94,cc=cos(k),ss=sin(k);
-      vec3 oriented=vec3(cc*q.x+ss*q.y,-ss*q.x+cc*q.y,q.z);
-      float ridge=grain(oriented*vec3(.09,.87,.36));
-      float fibre=grain(oriented*vec3(.13,1.72,.69))+.31*grain(oriented*vec3(.34,2.43,.84));
-      float fine=grain(q*1.68+vec3(mid)),wet=smoothstep(.21,.83,.50*mid+.33*fleck+.17*fine);
-      float fat=smoothstep(.075,.96,hFat+(.29*mid+.20*fleck-.245));
-      vec3 native=mix(heartBase,vec3(.118,.014,.032),hR.x);
-      native=mix(native,vec3(.306,.081,.064),hR.y);
-      vec3 muscle=native*mix(.48,1.35,broad)*mix(.71,1.25,mid);
-      muscle+=vec3(.070,.016,.024)*(fibre-.65)+vec3(.030,-.004,-.006)*(fleck-.5);
-      float fascicle=smoothstep(.50,.90,ridge)*smoothstep(.19,.62,mid);
-      muscle=mix(muscle,vec3(.277,.080,.094),.32*fascicle);
-      float membrane=pow(clamp((fibre-.53)*1.5,0.,1.),2.)*(.25+.75*mid);
-      muscle=mix(muscle,vec3(.325,.145,.153),membrane*.21);
-      vec3 lipid=mix(vec3(.283,.120,.052),vec3(.607,.331,.143),.51*mid+.49*fleck);
-      diffuseColor.rgb=mix(muscle,lipid,fat)*(1.-.63*hR.z);
-      float relief=(.094*fibre+.033*fine+.145*mid+.15*ridge)*(1.-.57*fat)+fat*(.27*fleck+.14*mid);
+      vec3 p=hRest;float broad=grain(p*.087);float mid=grain(p*.237+vec3(1.7,3.8,0.));float fleck=grain(p*.91);
+      vec3 q=p+vec3(3.1*grain(p*.078+vec3(9.,0.,0.)),2.7*grain(p*.102+vec3(0.,6.,0.)),3.3*broad);
+      vec3 w=pow(abs(normalize(hRestN)),vec3(3.5));w/=max(.001,w.x+w.y+w.z);
+      float curl=.37*sin(q.y*.048+q.z*.032)+.23*sin(q.x*.096-q.y*.044)-hR.y*.72;
+      vec3 fcoord=vec3(q.x*cos(curl)+q.y*sin(curl),-q.x*sin(curl)+q.y*cos(curl),q.z);
+      vec3 fabric=sheet(fcoord/24.1,w);
+      vec3 micro=sheet((vec3(.76*q.x-.65*q.y,.65*q.x+.76*q.y,q.z)+vec3(13.,6.,8.))/9.65,w);
+      vec3 fascia=sheet((fcoord+vec3(12.1,4.7,6.8)+2.*vec3(mid,broad,fleck))/60.8,w);
+      float fine=grain(q*8.92),strands=.68*fabric.r+.32*micro.r;
+      vec3 wall=normalize(p-vec3(0.,-13.,0.));vec2 chart=vec2(atan(wall.z,wall.x)/6.28318531+.5,asin(clamp(wall.y,-1.,1.))/3.14159265+.5);
+      vec4 vessel=texture2D(heartTree,chart)*(1.-smoothstep(.12,.72,hR.y));
+      float sept=(.66*fabric.b+.34*micro.b)*smoothstep(.22,.78,hFat);
+      float fat=smoothstep(.045,.99,hFat+.14*(mid-.5)+.07*(fleck-.5)-.16*sept);
+      vec3 native=mix(vec3(.106,.021,.028),vec3(.252,.043,.039),smoothstep(.15,.83,broad));
+      native=mix(native,vec3(.136,.023,.039),hR.x*.64);
+      native=mix(native,mix(vec3(.206,.055,.051),vec3(.350,.109,.072),broad),hR.y*.89);
+      vec3 muscle=native*mix(.74,1.24,mid);
+      muscle+=vec3(.021,.010,.009)*(fleck-.50);
+      vec3 lipid=mix(vec3(.257,.109,.048),vec3(.515,.283,.125),.54*mid+.46*fleck);
+      vec3 flesh=mix(muscle,lipid,fat);
+      flesh=mix(flesh,vec3(.210,.077,.061),.14*vessel.b);
+      flesh=mix(flesh,vec3(.175,.025,.030),vessel.r*.83);
+      flesh=mix(flesh,vec3(.086,.042,.058),vessel.g*.86);
+      // One translucent connective film crosses adipose, arteries and muscle.
+      // Short overlapping strands scatter a warm neutral tint without a painted net.
+      float collagen=(.27*fabric.r+.32*fabric.g+.16*micro.r+.12*micro.g+.29*fascia.g+.19*fascia.r)*(.53+.47*mid);
+      flesh=mix(flesh,vec3(.422,.207,.178),collagen*(.84+.16*fat));
+      flesh=mix(flesh,vec3(.337,.162,.083),sept*.15);
+      flesh=mix(flesh,vec3(.068,.015,.022),hR.w*.73);
+      diffuseColor.rgb=flesh*(1.-.61*hR.z)*(1.-.24*hR.w);
+      float wet=smoothstep(.15,.87,.34*mid+.25*fleck+.24*fabric.g+.17*micro.r);
+      float relief=.060*fabric.r+.054*fabric.g+.038*fascia.r+.078*fascia.g+.013*micro.r+.012*micro.g+.008*fine
+        +.038*fleck+.035*mid-.060*sept+.24*vessel.a;
       `);
     s.fragmentShader=s.fragmentShader.replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-      roughnessFactor=.36+.23*(1.-wet)+.08*fat;`);
+      roughnessFactor=.34+.22*(1.-wet)+.035*fat;`);
     s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal=microNormal(-vViewPosition,normal,relief);`);
     s.fragmentShader=s.fragmentShader.replace('#include <clearcoat_normal_fragment_maps>',`#include <clearcoat_normal_fragment_maps>
-      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,relief*.71+.035*fleck);`);
+      clearcoatNormal=microNormal(-vViewPosition,clearcoatNormal,relief*.45+.011*fleck+.006*fine);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
-      material.clearcoat=(.19+.57*wet)*(1.-.48*hR.z);material.clearcoatRoughness=.115+.23*(1.-wet);
+      material.clearcoat=(.36+.56*wet)*(1.-.48*hR.z);material.clearcoatRoughness=.085+.15*(1.-wet);
       material.specularColor*=(.73+.33*wet)*(1.-.48*hR.z);`);
     s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
       float edge=pow(1.-abs(dot(normal,normalize(vViewPosition))),1.8);

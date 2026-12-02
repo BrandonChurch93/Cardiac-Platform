@@ -39,7 +39,16 @@ def simplify(v,f,limit):
                 new=len(points);points.append(v[vi])
                 for j in g:f[j,f[j]==vi]=new
             first=False
-    return np.asarray(points),f
+    points=np.asarray(points)
+    # The reference shell contained two four-triangle extraction remnants.
+    # Keep only the connected registered specimen, never detached field specks.
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    a=f[:,[0,1,2]].ravel();b=f[:,[1,2,0]].ravel()
+    _,labels=connected_components(coo_matrix((np.ones(len(a)),(a,b)),shape=(len(points),len(points))),directed=False)
+    sel=np.bincount(labels[f[:,0]]).argmax();subset=f[labels[f[:,0]]==sel]
+    keep,indices=np.unique(subset,return_inverse=True)
+    return points[keep],indices.reshape(-1,3)
 
 def tetra_surface(field):
     """Conforming six-tetrahedra lattice; avoids the four-incident dual edges that a
@@ -128,6 +137,28 @@ def softmin(a,b,k):
     h=np.maximum(0,k-np.abs(a-b))/k
     return np.minimum(a,b)-.25*k*h*h
 
+def outlet_distance(p,f,origin,step,shape):
+    """Signed closest-triangle distance in the thin wall, not stair-steps from
+    the voxel parity scan. Parity is retained for the far distance only."""
+    solid=raster(p,f,origin,step,shape);m=sdf(solid,step,.45);cells=np.argwhere(abs(m)<4.)
+    tri=p[f];a=tri[:,0];ab=tri[:,1]-a;ac=tri[:,2]-a
+    no=np.cross(ab,ac);no/=np.maximum(np.linalg.norm(no,axis=1,keepdims=True),1e-14)
+    tree=cKDTree(tri.mean(1))
+    for i in range(0,len(cells),900):
+        ij=cells[i:i+900];xyz=origin+ij*step
+        _,idx=tree.query(xyz,k=14);q=xyz[:,None,:];tt=tri[idx];n=no[idx];A=tt[:,:,0];V=tt[:,:,1]-A;W=tt[:,:,2]-A
+        vd=lambda v,w:np.sum(v*w,axis=2)
+        ds=vd(q-A,n);pg=q-ds[:,:,None]*n
+        u=vd(V,V);v=vd(V,W);w=vd(W,W);x=vd(pg-A,V);y=vd(pg-A,W);det=np.maximum(u*w-v*v,1e-12)
+        b1=(w*x-v*y)/det;b2=(u*y-v*x)/det
+        best=np.where((b1>=0)&(b2>=0)&(b1+b2<=1),abs(ds),1e6)
+        for j,k in [(0,1),(1,2),(2,0)]:
+            p0=tt[:,:,j];e=tt[:,:,k]-p0;h=np.clip(vd(q-p0,e)/np.maximum(vd(e,e),1e-10),0,1)
+            dist=np.linalg.norm(q-p0-e*h[:,:,None],axis=2);best=np.minimum(best,dist)
+        s=np.argmin(best,axis=1);row=np.arange(len(ij));exact=best[row,s]*np.where(solid[tuple(ij.T)],-1.,1.)
+        old=m[tuple(ij.T)];k=np.clip((4.-abs(old))/1.5,0,1);m[tuple(ij.T)]=(1-k)*old+k*exact
+    return nd.gaussian_filter(m,.41/step)
+
 def fuse(parts):
     step=.89
     pp=np.vstack([p for _,_,p,_,_ in parts]);origin=np.floor(pp.min(0))-4
@@ -143,7 +174,8 @@ def fuse(parts):
     atrium=nd.binary_closing(groups['atrium'],iterations=2)
     atrium=nd.binary_fill_holes(atrium)
     wall=sdf(groups['muscle'],step,1.04)
-    atr=sdf(atrium,step,1.05);trunk=sdf(groups['outflow'],step,.49)
+    atr=sdf(atrium,step,1.05)
+    trunk=np.minimum.reduce([outlet_distance(p,f,origin,step,shape) for _,k,p,f,_ in parts if k=='outflow'])
     field=softmin(softmin(wall,atr,3.8),trunk,4.7)
     grid,f=tetra_surface(field);p=origin+grid*step
     sample=lambda a,g:nd.map_coordinates(a,g.T,order=1,mode='nearest')
