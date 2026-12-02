@@ -1,0 +1,133 @@
+{
+  "inputGLB": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "canonicalModelChanged": false,
+  "experimentalRegistration": "Different vertex positions and indices; old registration must reject. No canonical asset or chart pin changed.",
+  "nativeJoinGapMm": 0.20109537674928485,
+  "buriedJoinGapMm": 0.0,
+  "substrate": "FJ2631 parent / FJ2645 first right anterior branch, hidden supporting volumes; one indexed exterior",
+  "gridStepMm": 0.09,
+  "admmIterations": 180,
+  "primalMaxResidualMm": 0.0015742172324891834,
+  "displacementMm": [
+    -1.1430055107859367,
+    0.8238226895585039
+  ],
+  "nativeTriangles": 149500,
+  "experimentalTriangles": 163054,
+  "nativeVertices": 74734,
+  "experimentalVertices": 81511,
+  "localDrawTriangles": 18961,
+  "unchangedNativeVertices": 73284,
+  "seamEdges": 549,
+  "seamNormalSlotsPerVertex": 1,
+  "unpairedEdges": 0,
+  "normalTurnSeamDegreesP50P95Max": [
+    2.46402567835048,
+    10.261676379545912,
+    32.90808061063766
+  ],
+  "originalNormalTurnSameEdgesDegreesP50P95Max": [
+    2.1829879674340753,
+    10.452628660811436,
+    32.3780310557617
+  ],
+  "normalTurnInteriorDegreesP50P95Max": [
+    1.1681189118878814,
+    8.051232460035582,
+    22.62638925169948
+  ],
+  "unmodifiedVertexNormalMaxAbsoluteDifference": 0.0,
+  "centerRestMm": [
+    15.244167909709809,
+    -12.848544381912617,
+    46.23391046914462
+  ],
+  "chartOriginMm": [
+    20.568766352361422,
+    -9.032675948983444,
+    41.82824935949188
+  ],
+  "chartBasis": [
+    [
+      -0.5930810098127848,
+      0.6800226409282011,
+      0.43107321858406067
+    ],
+    [
+      -0.516971593222788,
+      -0.7320857680024115,
+      0.4436110854148865
+    ],
+    [
+      0.6172481572270102,
+      0.04024470292291755,
+      0.7857385277748108
+    ]
+  ],
+  "transects": [
+    {
+      "sMm": 5.004924412907092,
+      "nativeRadiusMm": 0.4243742929013883,
+      "axisSkinAboveCrownMm": 0.269925197118846,
+      "skinOverBedRangeMm": [
+        0.09409299795513262,
+        0.6945793313784191
+      ],
+      "skinOverCrossSectionMinMm": 0.26265542156488564,
+      "fieldBloodSignal": 0.6582879508268399
+    },
+    {
+      "sMm": 6.63918544569308,
+      "nativeRadiusMm": 0.36257224456947634,
+      "axisSkinAboveCrownMm": 0.12567727695969333,
+      "skinOverBedRangeMm": [
+        0.05406371009050662,
+        0.6700016096780675
+      ],
+      "skinOverCrossSectionMinMm": 0.12567727695969333,
+      "fieldBloodSignal": 0.518532923676446
+    },
+    {
+      "sMm": 8.545823317276733,
+      "nativeRadiusMm": 0.3275271204771744,
+      "axisSkinAboveCrownMm": 0.7531405431961713,
+      "skinOverBedRangeMm": [
+        0.018373435868667798,
+        0.11364575308996316
+      ],
+      "skinOverCrossSectionMinMm": 0.7531405431961713,
+      "fieldBloodSignal": 0.09561230274912841
+    },
+    {
+      "sMm": 10.452461188860388,
+      "nativeRadiusMm": 0.3333246117416694,
+      "axisSkinAboveCrownMm": 0.1222847922278415,
+      "skinOverBedRangeMm": [
+        0.04524127078099016,
+        0.3492702137511041
+      ],
+      "skinOverCrossSectionMinMm": 0.1222847922278415,
+      "fieldBloodSignal": 0.49683665107759123
+    },
+    {
+      "sMm": 12.052675116796669,
+      "nativeRadiusMm": 0.3121855432634838,
+      "axisSkinAboveCrownMm": 0.1295891163964743,
+      "skinOverBedRangeMm": [
+        0.05433819534049755,
+        0.36652450039408735
+      ],
+      "skinOverCrossSectionMinMm": 0.1295891163964743,
+      "fieldBloodSignal": 0.4686059267941146
+    }
+  ],
+  "minAxisClearanceMm": 0.11562095172583803,
+  "maxAxisClearanceMm": 0.7531405431961713,
+  "bothCourseCrossSectionSamples": 3675,
+  "minBothCourseCrossSectionSkinCoverMm": 0.11492766237888863,
+  "signedManifoldEdgeIncidence": true,
+  "connectedExteriorComponents": 1,
+  "fullExperimentalPositionSHA256": "6ab930b6a4ce3a6225f51c2c0a095a88bd97bfe2508d32f8f5c19475a78cc9e8",
+  "fullExperimentalIndexSHA256": "8915398c43b639a6b8b9f37a2a28bb69bab867c78a9ce615173ca9d42e8ff4d3",
+  "meshPayloadSHA256": "4b79ddbe3e714a98350f925a75b5f0771d09c4aa5c46ae3314ffc6e973a59da0"
+}
