@@ -4,8 +4,12 @@ import {createHash} from 'node:crypto';
 import {existsSync, readFileSync} from 'node:fs';
 
 const argv = process.argv.slice(2);
-const phase = argv.find(x => x.startsWith('--phase='))?.split('=')[1] ?? argv[argv.indexOf('--phase') + 1];
-assert.equal(phase, '0', 'Only the ground-truth gate is implemented. No later phase can be passed by this script.');
+const phase = argv.find(x => x.startsWith('--phase='))?.split('=')[1] ?? (argv.includes('--phase') ? argv[argv.indexOf('--phase') + 1] : undefined);
+if (phase === '1') {
+  const {checkPhaseOne}=await import('./phase-one-check.mjs');
+  process.exitCode=checkPhaseOne() ? 0 : 1;
+} else {
+assert.equal(phase, '0', 'Only Phase 0 and Phase 1 gates are implemented. No later phase can pass here.');
 const run = (file, args) => execFileSync(file, args, {stdio:'inherit'});
 const read = p => JSON.parse(readFileSync(p, 'utf8'));
 const path = 'out/kept/phase-0/';
@@ -29,3 +33,4 @@ assert(times.every(t=>t.measures.length>=2 && t.measures.every(m=>m.seconds>0)))
 assert(read(path+'caps.json').caps.webgl2);
 for(const p of ['kit/shared/HOUSE-RULES.md','kit/shared/quality-bar.md','kit/evidence/PHASE-0.md','kit/evidence/asset-verification.md','ASSETS.md','kit/addenda/002-partner-check-clarifications.md','review/working/index.html']) assert(existsSync(p),p);
 console.log('PASS: Phase 0 machine checks and retained receipts. Publication withheld under 002; comparison scale unavailable. No claim about the production look or any later gate.');
+}

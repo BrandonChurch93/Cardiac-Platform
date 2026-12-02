@@ -1,0 +1,25 @@
+{
+  "packSha256": "80e591396a657a24b05004921b8073d65d9cdbc7279ef7a569ffc6902a5a3f41",
+  "heartTest": {
+    "source": "3e3ba702298010525553dad407c85830ef10765c",
+    "freshReaders": 3,
+    "faults": ["H-001", "H-002", "H-003"],
+    "motionEvidence": "Ordered frames, not normal-speed playback.",
+    "route": "live, waiting for Brandon's number"
+  },
+  "screens": {
+    "source": "3e3ba702298010525553dad407c85830ef10765c",
+    "reportSha256": "25f1bda33207e2bcc48588067102bbefe80630e1d78f224331044a681695a04a",
+    "uniqueCaptures": 184,
+    "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
+    "failed": 0
+  },
+  "closeUpAssessment": "src/scenes/detail-study/receipts/assessment-3e3ba70.json",
+  "reading": {
+    "blindFixedPlates": 4,
+    "matchedStringsPerPlate": 22,
+    "qualification": "One fresh visual reviewer transcribed all labels and values in each of four native stills, without OCR, prompting or zoom. This is not a human or physical-device test.",
+    "scope": "Resting widest and flat phone, browser text and live SDF. No evidence here of perfect reading at stronger angles or during playback."
+  },
+  "status": "kit/evidence/Status 002 - First moving heart.md"
+}
