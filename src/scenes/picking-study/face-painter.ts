@@ -10,20 +10,24 @@ type Layer={source:SurfaceMesh,proxy:T.Mesh<T.BufferGeometry,T.RawShaderMaterial
  * registration values are modified. Only this diagnostic pays the unindex cost. */
 export function facePainter(renderer:T.WebGLRenderer,organ:T.Group,c:BeatConfig,w:number,h:number){
   const scene=new T.Scene(),layers:Layer[]=[],signal=new T.Vector2(),gl=renderer.getContext();
+  if(!gl.getExtension("EXT_color_buffer_float"))throw Error("GPU position witness needs a float render target");
   const idMat=(base:number,side:T.Side)=>new T.RawShaderMaterial({
     glslVersion:T.GLSL3,side,blending:T.NoBlending,toneMapped:false,depthTest:true,depthWrite:true,
     uniforms:{heartSignal:{value:signal},heartMechanics:{value:new T.Vector4(c.tipTurnDeg*Math.PI/180,c.baseTurnDeg*Math.PI/180,c.longAxisShortening,c.ringToTipMm.septum)},heartSideMm:{value:c.ringToTipMm.sideWall},baseId:{value:base}},
     vertexShader:`precision highp float;precision highp int;
-      uniform mat4 projectionMatrix,modelViewMatrix;in vec3 position;uniform int baseId;flat out int triangleId;
+      uniform mat4 projectionMatrix,modelViewMatrix;in vec3 position;uniform int baseId;flat out int triangleId;out vec3 localDeformed;
       ${beatGLSL}
-      void main(){triangleId=baseId+gl_VertexID/3;gl_Position=projectionMatrix*modelViewMatrix*vec4(heartDeform(position),1.0);}`,
-    fragmentShader:`precision highp float;precision highp int;flat in int triangleId;out vec4 outId;
-      void main(){outId=vec4(float(triangleId&255),float((triangleId>>8)&255),float((triangleId>>16)&255),255.)/255.;}`
+      void main(){triangleId=baseId+gl_VertexID/3;localDeformed=heartDeform(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(localDeformed,1.0);}`,
+    fragmentShader:`precision highp float;precision highp int;flat in int triangleId;in vec3 localDeformed;
+      layout(location=0) out vec4 outId;layout(location=1) out vec4 outLocal;
+      void main(){outId=vec4(float(triangleId&255),float((triangleId>>8)&255),float((triangleId>>16)&255),255.)/255.;outLocal=vec4(localDeformed,1.);}`
   });
   let base=1;organ.traverse(obj=>{
     if(!(obj instanceof T.Mesh))return;
     const source=obj as SurfaceMesh,g=source.geometry,p=g.getAttribute("position"),idx=g.getIndex();
-    if(!idx||Array.isArray(source.material)||source.material.transparent||!source.material.depthWrite)
+    if(!idx||Array.isArray(source.material)||source.material.transparent||!source.material.depthWrite||!source.material.depthTest
+      ||source.material.alphaTest>0||source.material.opacity!==1||source.material.clippingPlanes?.length||source.material.polygonOffset
+      ||("wireframe" in source.material&&source.material.wireframe))
       throw Error("Unsupported rendering primitive; refusing picking approximation.");
     if(g.drawRange.start!==0||g.drawRange.count<idx.count||g.groups.length)throw Error("Unsupported partial draw");
     const faces=idx.count/3,positions=new Float32Array(idx.count*3);
@@ -35,7 +39,8 @@ export function facePainter(renderer:T.WebGLRenderer,organ:T.Group,c:BeatConfig,
   });
   if(base>=2**24)throw Error("24-bit primitive IDs exhausted.");
   const target=new T.WebGLRenderTarget(w,h,{format:T.RGBAFormat,type:T.UnsignedByteType,
-    colorSpace:T.NoColorSpace,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,samples:0});
+    colorSpace:T.NoColorSpace,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthBuffer:true,samples:0,count:2});
+  target.textures[1].type=T.FloatType;target.textures[1].internalFormat="RGBA32F";
   const live=(obj:T.Object3D)=>{for(let p:T.Object3D|null=obj;p;p=p.parent)if(!p.visible)return false;return true};
   function draw(camera:T.PerspectiveCamera,t:number){
     const s=beatSignals(t,c);signal.set(s.vent,s.atrial);
@@ -53,7 +58,9 @@ export function facePainter(renderer:T.WebGLRenderer,organ:T.Group,c:BeatConfig,
     const id=rgb[0]+(rgb[1]<<8)+(rgb[2]<<16);if(!id)return null;
     const layer=layers.find(l=>id>=l.base&&id<l.base+l.faces);
     if(!layer||!layer.proxy.visible)throw Error("Invalid GPU face code "+id);
-    return {layer,face:id-layer.base,id};
+    const local=new Float32Array(4);renderer.readRenderTargetPixels(target,x,h-1-y,1,1,local,undefined,1);
+    if(local[3]!==1||!local.every(Number.isFinite))throw Error("Invalid GPU position witness");
+    return {layer,face:id-layer.base,id,gpuLocal:[local[0],local[1],local[2]] as Vec};
   }
   const cachePose=(l:Layer,t:number)=>{
     if(l.cacheTime===t)return;
@@ -91,5 +98,10 @@ export function facePainter(renderer:T.WebGLRenderer,organ:T.Group,c:BeatConfig,
     }
     return {best,triangles,intersections};
   }
-  return {draw,decode,mirrorHit,nearest,visible:()=>layers.filter(l=>l.proxy.visible).map(l=>({mesh:l.source.name,triangles:l.faces}))};
+  function idImage(){
+    const raw=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(target,0,0,w,h,raw);
+    return (x:number,y:number)=>{const j=4*((h-1-y)*w+x);return raw[j]+(raw[j+1]<<8)+(raw[j+2]<<16)};
+  }
+  return {draw,decode,mirrorHit,nearest,idImage,baseFor:(mesh:SurfaceMesh)=>layers.find(l=>l.source===mesh)!.base,
+    visible:()=>layers.filter(l=>l.proxy.visible).map(l=>({mesh:l.source.name,triangles:l.faces}))};
 }
