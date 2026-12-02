@@ -24,3 +24,12 @@ Before: `3e3ba70`; after: `9469c5d`. Separate observers received neutral image f
 | H-004 · scored, speckling membrane | New, open. At frame 18 the paired native crops, especially the lower-left highlight, show crowded incised lines and hard, dash-like glints. One independent reader and the maker both described scored hide; do not infer motion shimmer from stills. |
 
 The revised study still fails the full-size tissue check. Outline intersection-over-union by the same method is 0.81123 against the configured 0.85 target; it is a shape measurement, not a visual score. Machine and private-plate provenance: `kit/evidence/phase-1-macro-02.json` and `src/world/heart/diagnostics/9469c5d-assessment.md`.
+
+## Manager's review of Study 02 · December 2, 08:42 MT
+
+The [manager's review](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) is his own judgment, not a score or a quotation from Brandon. He separately reported the following alongside the still-open H-003 and H-004:
+
+| Fault | Location and evidence | State |
+|---|---|---|
+| H-005 · cut-tube outlets | Study 02, whole-heart view: “The openings still look like cut tubes.” This is a shape/material defect, not the previously repaired broken highlight between them. | Open; retain tissue depth and asymmetric lips, inspect against R4-F. |
+| UI-001 · first channel reading clipped | Workspace study 03, 390 × 844 phone, FI-4 Findings, initial viewport: “the bottom row, Channel 1, is cut off.” Case values beyond the fold may scroll, but the first channel reading needs to be visibly complete, label and value together. | Open; route geometry and live-canvas presence alone did not catch it. |

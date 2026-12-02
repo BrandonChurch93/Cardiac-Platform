@@ -6,6 +6,8 @@ from scipy.spatial import ConvexHull, cKDTree
 from scipy.ndimage import gaussian_filter, map_coordinates
 from union import fuse
 from vasculature import bake
+from emboss import sculpt
+from packgeometry import pack as packgeometry
 
 here=Path(__file__).resolve().parents[1]
 cache=Path("out/cache/atlas-heart")
@@ -94,7 +96,7 @@ def atrialShape(p,right):
     # appendages over the AV junction, instead of hiding them behind the mantle.
     gate=sm((p[:,2]-(1 if right else 5))/18)*sm((p[:,1]+12)/18)
     v[:,2]+=gate*(16.5 if right else 12.5)
-    v[:,1]+=gate*(1.8 if right else 5.2)
+    v[:,1]+=gate*(6.1 if right else 6.8)
     v[:,0]+=gate*(-4.2 if right else 5.8)
     bump=n3(v,4.7,66)*.48+n3(v,2.4,8)*.16
     v+=norm(v-np.array([-31 if right else 16,13,-16]))*(u*bump)[:,None]
@@ -182,19 +184,25 @@ fat=np.clip(np.maximum.reduce([fat,cuff,av])*(1-.63*trunkMix)*(1-.34*atriumMix),
 # Centroids come from the fat-bearing pieces of surface; neither spheres nor tubes.
 samples=np.where((fat>.38)&(trunkMix<.67))[0];lpos=[];lsize=[]
 for i in rng.permutation(samples):
-    p=fp[i];r=rng.uniform(1.7,3.8)*(.64+.55*fat[i])
+    p=fp[i];r=rng.uniform(2.4,6.1)*(.68+.55*fat[i])
     if lpos and np.min(np.linalg.norm(np.array(lpos)-p,axis=1)-.31*np.array(lsize))<r*.87:continue
     lpos.append(p);lsize.append(r)
 lpos=np.array(lpos);lsize=np.array(lsize)
 d,near=cKDTree(lpos).query(fp,k=6);dv=fp[:,None,:]-lpos[near]
-dist=(dv[:,:,0]**2+(.78*dv[:,:,1])**2+(1.06*dv[:,:,2])**2)/lsize[near]**2
+dist=((.87*dv[:,:,0]+.18*dv[:,:,1])**2+(.71*dv[:,:,1]-.13*dv[:,:,0])**2+(.96*dv[:,:,2])**2)/lsize[near]**2
 lob=np.max(np.exp(-1.06*dist)*(.68+.54*(lsize[near]/np.mean(lsize))),axis=1)
 tree=cKDTree(fp);d,ix=tree.query(fp,k=18);w=np.exp(-.18*d*d);w/=w.sum(1,keepdims=True)
 bed=.53*fat+.47*np.sum(w*fat[ix],axis=1)
 # Adipose is laid as shallow lenticular pads in a shared membrane. Fatty
 # septa bridge lobules; rounded tops never poke out as a chain of capsules.
-fp+=fnorm*(bed*(.32+.62*lob)+.17*cuff*n3(fp,4.7,4))[:,None]
-fat=np.clip(bed*(.76+.18*lob+.12*np.tanh(n3(fp,2.4,24))),0,1)
+# Separate coalescing lobules from the sheet: irregular broad fat pillows,
+# bounded by shallow pinched septa, rather than a chain of independent spheres.
+second=np.partition(np.exp(-1.06*dist),-2,axis=1)[:,-2:]
+cleft=np.exp(-((second[:,1]-second[:,0])/.16)**2)*np.minimum(1,second[:,0]*3.)
+clusters=sm((bed-.17)/.54)
+crest=np.clip(.57*lob+.23+.22*np.tanh(n3(fp,6.2,47))-.25*cleft,.03,1.15)
+fp+=fnorm*(clusters*(.48+1.75*crest)+.18*cuff*n3(fp,4.7,4))[:,None]
+fat=np.clip((.65*clusters+.35*bed)*(.48+.42*crest-.17*cleft+.16*np.tanh(n3(fp,5.3,24))),0,1)
 luminal=np.zeros(len(fp))
 for name,k,p,f,_ in meshes:
     if k!='outflow':continue
@@ -223,12 +231,27 @@ visible=np.concatenate([p for _,k,p,_,_ in meshes if k!="cavity"])
 bmin=visible.min(0);bmax=visible.max(0);mid=(bmin+bmax)/2;scale=120/(bmax[1]-bmin[1])
 def positions(p):
     q=(p-mid)*scale;tip=sm((-q[:,1]-16)/45)
-    q[:,0]=q[:,0]*(1-.20*tip)+6.0*tip;q[:,2]*=1-.12*tip
+    # Give the compressed lateral atrial shoulders their own superior volume
+    # without lengthening either open outlet. Carry every registered internal
+    # structure through the same smooth rest-space change.
+    lateral=sm((abs(q[:,0])-13.)/17.)
+    shoulder=sm((q[:,1]+5.)/20.)*np.exp(-((q[:,1]-18.)/19.)**2)
+    q[:,1]+=(3.0+9.4*sm((-q[:,0]-4.)/19.))*lateral*shoulder
+    q[:,0]-=4.5*sm((q[:,0]-13.)/17.)*shoulder
+    lower=np.exp(-((q[:,1]+35.)/16.)**2)
+    q[:,0]-=5.1*sm((-q[:,0]-.2)/19.)*lower
+    # The seated great vessels share a gentle inclination with the cardiac
+    # base; offset tapers smoothly and does not change the viewing direction.
+    q[:,0]-=6.8*sm((q[:,1]-1.)/41.)
+    q[:,0]=q[:,0]*(1-.17*tip)+6.0*tip;q[:,2]*=1-.10*tip
     return q
 converted=[(name,k,positions(p),f,m) for name,k,p,f,m in meshes]
 q=converted[-1][2]
 subdermal=bake(q,fnorm,converted,np.array([0.,-13.,0.]),None,(1536,768))
-q+=fnorm*(.62*subdermal)[:,None]
+q+=fnorm*(.21*subdermal)[:,None]
+outerName=converted[-1][0]
+q,ff,fat,regions[outerName],cap=sculpt(q,converted[-1][3],fnorm,converted[-1][4],regions[outerName],converted[:-1])
+converted[-1]=(outerName,'muscle',q,ff,fat)
 def shadingNormals(p,f):
     # A two-ring anatomical normal field rather than a triangle-by-triangle
     # wet highlight; preserve geometric structure and physical cut lips.
@@ -261,6 +284,7 @@ for name,k,q,f,mask in converted:
     i=acc(np.asarray(f.reshape(-1),dtype="<u4" if wide else "<u2"),5125 if wide else 5123,"SCALAR",34963)
     attrs={"POSITION":a,"_FAT":b}
     if name in regions:
+        ix=acc(np.asarray(np.clip(cap,0,1)*255+.5,dtype="u1"),5121,"VEC4",34962);doc["accessors"][ix]["normalized"]=True;attrs["_CROWN"]=ix
         attrs["NORMAL"]=acc(np.asarray(shading,dtype="<f4"),5126,"VEC3",34962)
         packed=regions[name]
         ix=acc(np.asarray(packed*255+.5,dtype="u1"),5121,"VEC4",34962);doc["accessors"][ix]["normalized"]=True;attrs["_REGION"]=ix
@@ -273,7 +297,8 @@ jj+=b" "*((-len(jj))%4);glb=struct.pack("<4sII",b"glTF",2,28+len(jj)+len(blob))+
 manifest={"archive":"https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
           "etag":'"3dc8c1d-6613cd08e6d51"',"crosswalkSHA256":hashlib.sha256((cache/"crosswalk.tsv").read_bytes()).hexdigest(),
           "members":list(used.values()),"derivedGlbSHA256":hashlib.sha256(glb).hexdigest(),"sceneUnits":"millimetres",
-          "vertexCount":sum(len(p) for _,_,p,_,_ in meshes),"triangles":sum(len(f) for _,_,_,f,_ in meshes)}
+          "vertexCount":sum(len(p) for _,_,p,_,_ in converted),"triangles":sum(len(f) for _,_,_,f,_ in converted)}
 (here/"atlas-members.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
 (here/"cardiac-atlas.glb").write_bytes(glb)
+(here/"geometry.field").write_bytes(packgeometry(glb))
 print("Derived GLB:",len(glb),"bytes",manifest["derivedGlbSHA256"],"meshes",len(meshes),"triangles",manifest["triangles"])
