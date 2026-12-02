@@ -8,12 +8,20 @@
     "route": "live, provisional. No rating or hardware answer is required to continue; the manager handles any feedback."
   },
   "screens": {
-    "source": "e787892b663c557b4627593f07b631e19f3e66bb",
-    "receipt": "src/scenes/route-audit/UI-001-e787892.md",
-    "reportSha256": "74052695c4fe2c3d84924b6458635219fe576d91b43b6d2586c5a3efc9726fd3",
+    "source": "80c3eef5da4abb5a8faff97bfe51c234c510602d",
+    "receipt": "src/scenes/route-audit/80c3eef-worker-and-routes.md",
+    "reportSha256": "e982223abfe1911504ae3421cfc9ac3231d9c4b5dc792a750406bf515547a8f4",
+    "geometryReplay": {
+      "checkerSha256": "ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040",
+      "foldCheckerSha256": "608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3",
+      "standardRawSha256": "a2a1b8d8f9a5863edbd3188cd35b7cb2ebe2e60c0f7460cc73403a3dc6fc7554",
+      "focusedRawSha256": "ea0c56a575b3300af085f0c327b5b4cb792249e393f661da32991e350907e661",
+      "standardRawClean": 181,
+      "focusedRawClean": 2
+    },
     "phoneRegression": {
-      "sha256": "2058bdbf008c65a79a4699c10ba24d5e24e1cee9269f9b421649a66044dc3b71",
-      "standardPhoneSha256": "8c8dd007dbde5480d30381499be834215caa647241cbee0b86d2308ddcd264d1",
+      "sha256": "3d3fe6ebee3aa14400a769292d70b1cd7715ee1ba7691e0801870a75e117682a",
+      "standardPhoneSha256": "5768478b750c1348cd8c912ad3bf414b1749ed2d741eed00f2921491cbf3b6c1",
       "viewports": [[390,844],[375,667]]
     },
     "uniqueCaptures": 184,
@@ -21,6 +29,11 @@
     "failed": 0
   },
   "closeUpAssessment": "kit/evidence/phase-1-macro-03.json",
+  "rejectedWiderEnvelope": {
+    "specimen": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+    "receipt": "src/scenes/detail-study/receipts/envelope-e8dc96c.json",
+    "sha256": "966c51cd243f0d90d3a466f31554aa37cd051a177759689268ff7eb1aeb4befc"
+  },
   "visitorBudgetReceipt": "src/scenes/visitor-budget/receipt-e57abc85.json",
   "visitorBudgetReceiptSha256": "24c32e138eb6b85fe35e2f80f8e82d6869f0de00c78dc098f88560df3fee8a16",
   "currentMovingStudy": {
@@ -35,5 +48,5 @@
     "qualification": "One fresh visual reviewer transcribed all labels and values in each of four native stills, without OCR, prompting or zoom. This is not a human or physical-device test.",
     "scope": "Resting widest and flat phone, browser text and live SDF. No evidence here of perfect reading at stronger angles or during playback."
   },
-  "status": "kit/evidence/Status 004 - Raised vessel and phone findings.md"
+  "status": "kit/evidence/Status 005 - Working plans and local handoff.md"
 }

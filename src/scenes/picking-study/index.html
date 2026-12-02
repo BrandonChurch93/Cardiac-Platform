@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<title>Surface registration | Local diagnostic</title><style>
+*{box-sizing:border-box}body{margin:0;background:#141312;color:#ede9e2;font:16px/1.45 system-ui,sans-serif}
+main{width:min(840px,100%);margin:0 auto;padding:16px}h1{font-size:clamp(22px,3vw,34px);line-height:1.12;margin:3px 0 8px}p{margin:6px 0;color:#cbcac5}small{color:#dcb88a}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{background:#24221e;color:#eee9df;padding:8px 13px;border:1px solid #6f675e;border-radius:4px;cursor:pointer}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#151312}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#e8c99c}
+.stage{position:relative}#cursor{display:none;pointer-events:none;position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;border:1px solid #fff9;border-radius:100%;box-shadow:0 0 0 1px #14131280}
+</style></head><body><main><small>Local diagnostic · Demo data</small><h1>Surface registration</h1>
+<p>Click the visible specimen to inspect its front-most triangle. This is a geometric test on an invented case, not a medical tool.</p>
+<nav><button id="step">Step beat</button><button id="orbit">Rotate view</button><button id="reset">Reset</button></nav>
+<div class="stage"><canvas width="720" height="536" aria-label="Atlas mesh, click to identify one visible triangle"></canvas><i id="cursor" aria-hidden="true"></i></div><pre id="report" aria-live="polite">Checking geometry pin…</pre>
+</main><script type="module" src="./lab.ts"></script></body></html>
