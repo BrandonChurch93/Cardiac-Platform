@@ -148,8 +148,22 @@ export function checkPhaseOne(){
     assert.equal(p.revision,a.revision);assert.equal(p.info.samples,cfg.capture.tiers.final.samples);
     const image=p.image??{width:p.info.width,height:p.info.height,sha256:p.pngSha256};
     assert.match(image.sha256,/^[a-f0-9]{64}$/);assert.deepEqual([image.width,image.height],[cfg.formats.final.width,cfg.formats.final.height]);
+    let wider='';
+    if(a.visualResult!=='pass'&&log.rejectedWiderEnvelope){
+      const e=log.rejectedWiderEnvelope, r=json(e.receipt);
+      assert.equal(sha(e.receipt),e.sha256,'Wider camera receipt changed');
+      assert.equal(r.specimen,e.specimen);
+      // Only explain this hold using the matching geometry. A future native
+      // pass is not gated by a negative camera study on an earlier specimen.
+      if(r.glbSha===p.glbSha256&&r.glbSha===sha('src/world/heart/cardiac-atlas.glb')){
+        assert(r.widths.every(w=>w>p.view.fieldWidthMm));
+        assert.equal(r.search.coarseFull+r.search.refineFull+r.search.deepFull,0);
+        assert.equal(r.finalists.length,0);
+        wider=` No wider tissue-only candidate in ${r.search.coarsePoses} coarse and ${r.search.refinePoses} refined camera evaluations; a finite geometry test, not a render.`;
+      }
+    }
     assert(a.visualResult==='pass'&&Number.isFinite(a.narrowestPassingMm)&&a.narrowestPassingMm>0,
-      `No passing field: last inspected ${p.view.fieldWidthMm} mm / ${image.width}×${image.height} / ${p.info.samples} samples. ${a.visualResult}.`);
+      `No passing field: last inspected ${p.view.fieldWidthMm} mm / ${image.width}×${image.height} / ${p.info.samples} samples. ${a.visualResult}.${wider}`);
     assert.equal(cfg.film.closeUp.minFieldMm,a.narrowestPassingMm);assert.equal(p.view.fieldWidthMm,a.narrowestPassingMm);
     assert.equal(sha('src/world/heart/cardiac-atlas.glb'),p.glbSha256);assert.deepEqual(p.errors,[]);
     assert.equal(git('diff','--name-only',a.revision,'--',...surfaceInputs,'src/core','src/main.ts'),'','Heart or capture code changed since the macro witness');

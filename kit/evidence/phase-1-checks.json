@@ -29,6 +29,11 @@
     "failed": 0
   },
   "closeUpAssessment": "kit/evidence/phase-1-macro-03.json",
+  "rejectedWiderEnvelope": {
+    "specimen": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+    "receipt": "src/scenes/detail-study/receipts/envelope-e8dc96c.json",
+    "sha256": "966c51cd243f0d90d3a466f31554aa37cd051a177759689268ff7eb1aeb4befc"
+  },
   "visitorBudgetReceipt": "src/scenes/visitor-budget/receipt-e57abc85.json",
   "visitorBudgetReceiptSha256": "24c32e138eb6b85fe35e2f80f8e82d6869f0de00c78dc098f88560df3fee8a16",
   "currentMovingStudy": {
