@@ -5,6 +5,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
+- **Current manager direction, Dec 2 4:43 PM MT:** [map repaired construction 3 now; repair its light leak in parallel](evidence/2026-12-02-1643-map-construction-three.md). It passed the kit shape test. Its leak does **not** prevent the pair or drop it at 5:05. Its own fixed-view material sources, actual mapped front/+32°/rear and fair C2 comparison are required; **mapped C3 due 5:25 PM MT**. No timed C2-only formal try at 6:20. The 4:34–38 mapping hold recorded below is superseded, not erased.
 - Current measured checkpoint, 4:34 PM MT: [the third skin is closed and the second base has real mapped sides and rear](evidence/2026-12-02-1634-repaired-skin-and-mapped-rear.md). Construction 3’s new outline is 98.23% and the exterior/four chamber non-two counts are all zero, but thin arcs are visible in overhead B2; its maps are still held. The one requested manager line was queued at 4:33. No new kit try, score, approval, final or public page.
 - Current direction, Dec 2 4:20 PM MT: [repair and compare the two mapped bases inside general-fallback try 1/3](evidence/2026-12-02-1620-side-by-side-base-decision.md). Construction 3 is **not parked**. Its 95.57% passes the kit's 85% outline rule; 97% was the manager's stricter target. Pre-repair wall closure still fails. The whole-program try, the shape repair and the material-revision numbers are distinct.
 - Phase: 1 — The heart test and the rough cut
@@ -98,6 +99,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+4:43 PM MT non-status lead poll. Build remains active; 0.00/36.00 quality hours, 18.00 reserved for the finished film, no lowest or comparison-set score. No final, public page or audio.
 
 4:31 PM MT non-status lead poll after delivery. Both approved originals and the actual clip pixels reverified. 0.00/36.00 quality hours, not running; 18.00 reserved for the finished film. Build active.
 
@@ -194,6 +197,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- Dec 2, 4:43 PM MT. Apply the [manager's ready-base correction](evidence/2026-12-02-1643-map-construction-three.md). Pre-count four C3 guide-specific one-take colour views and one matched C3 material integration inside try 1. Set a 5:25 PM MT hard return for native front/turn/rear, ahead of the pair reading and separate formal heart test. Keep C2 and C3 both in play, the 17-ray correction bounded at 5:05, and the single manager notice pending actual C3 maps.
 
 - 4:20–4:22 PM MT: adopted the manager's [corrected threshold, count, scope and fallback order](evidence/2026-12-02-1620-side-by-side-base-decision.md). Neither mapped study has been through the formal three-reader heart test: try 1/3, zero complete. No new loft; repair the retained third source on its own branch alongside mapped second. One manager message only once the repaired B and B2 exist. If repair misses 5:05 PM MT, construction 2 carries try 1. Hard return for try 1 at 6:20 PM MT. No change to release states or case numbers.
 
@@ -373,6 +378,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+4:43 PM MT update: `multiview_surface_artist` receives the frozen repaired C3 (`f639b0cd` field; physical units/bare B anchor) and handles its four private geometry guides and one source per view. `micro_tissue_artist` integrates those sources on C3 with C2's material recipe/identical capture setup; both have a **5:25 PM MT hard return** for the three real mapped views. `atlas_heart_engineer` transfers the frozen geometry immediately while the local inner-shaft repair continues separately to 5:05. `mapped_pack_engineer` verified one nonjudged actual frame at both technical levels on its independent host; no full sequence or formal review before selection. `screen_flow_engineer` keeps floor/reflection room and controls in the private wide remedy; `proof_scene_engineer` completed the offline reader.
 
 4:34 PM MT: `multiview_surface_artist` finished all three capped sources at 4:30. `micro_tissue_artist` returned genuine front/±32°/rear frames at 4:30–31; transfer packet pending. `atlas_heart_engineer` returned native repaired B/B2 with measured 98.23% and five zero edge counts; investigate outlet arcs and the full wall/cut before mapping. `proof_scene_engineer` has a first opt-in negative CPU replay; tests pending. `screen_flow_engineer` has a real wide FI-4 framing candidate; controls and nonwide proof pending. `mapped_pack_engineer` is allocated the one pre-counted source-only/CPU-preflight adapter for a real selected-carrier heart test. No raw image or private field is pushed.
 
@@ -557,6 +564,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 none
 
 ## QA results
+
+- 4:43 PM MT: source-only merge `fe8ea6a` independently passed 16/16 native-reader tests with both real historical corpora, the new full 63-PNG acquisition, and no skipped tests. Default on merge: 0 observed/1,672 unproven, exit 1. Explicit historical binding `c6f9fde`: 18 failed/0 passed/1,654 unproven, 21 visits, exit 1. Passing the same receipt to the full merge SHA correctly returns 2, zero credited observations. Product Vitest 83/83 passed serially on unchanged limits; initial two-worker stage-depth timeout retained. Nothing about the public-facing product or its visual gate changed.
 
 - 11:04 MT, MEASURED: integrated product matches all 70 independent bundle files (`d2a335c2…`), 43/43 product tests pass, app and film type checks pass and local host preflight passes. The Phase 1 gate returned seven VERIFIED lines and the single expected HOLD (native 80 mm, 3840 × 2160 at 16 samples). The screen gate now requires the actual post-download case as well as the cold routes and the guide. It refuses to certify an older bundle. See [the receipt and checksums](evidence/phase-1-handoff-clearance.md).
 
