@@ -322,6 +322,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+4:38 PM MT, pre-count before dispatch: the returned 17-ray witness identifies a true pulmonary shaft light leak on repaired construction 3. One local inner-wall correction only, within the original timebox; preserve frozen B/B2 and field `f639b0cd`, no fourth construction or formal try. Native B/B2 and registered wall/cut/17-ray evidence or measured miss due at the same **5:05 PM MT**. Source replay/measurement for construction 2 and its private heartpack preparation continue.
+
 4:34 PM MT: one private heart-test adapter preparation pre-counted, first actual code/proof checkpoint 4:49, hard return 5:19 PM MT. Requires separate hardware/sandbox or no capture; the lead hosts no render. Source-scoped preparation may overlap the existing 5:05 geometry return, but must reject the old atlas and must not start a judged pack before the true carrier has been selected. Try 1 remains due 6:20 PM MT.
 
 - 4:13 PM MT: construction 3 parked, exact independent D transcriptions returned. Private source `3b8798f4` is preserved above `3307d5d` without pushing either branch. Five transfer pieces individually hashed; frozen geometry archive `ef066387…`, derived operands `e7e08153…`, original atlas pack `5b506c7e…`, native archive `80a3ffb2…`. Both single ZIPs passed CRC. Complete dormant worktree `86a1d6b` now omits only its 293 clean, committed reference-draft files via a reversible sparse-checkout; main retains them and the approved references stayed verified in both checkouts. This restored the disk reserve without deleting any result.
