@@ -24,8 +24,11 @@
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0,
-    "separateVisualFaults": [],
-    "openRequiredPhoneEvidence": [],
+    "separateVisualFaults": ["UI-007","UI-008"],
+    "openRequiredPhoneEvidence": [
+      {"fault":"UI-007","reason":"The original post-download phone state paints a rectangular tint past the rounded Download button. Require matched real submit/touch and keyboard-focus checks; a delayed screenshot alone is insufficient."},
+      {"fault":"UI-008","reason":"The note under the amber/mint outline legend is cut in both actual short-phone intake panels (B/142, closed and dialog open). Require the complete explanation in those matching views and an independent two-phone check; visibility of the action buttons alone is insufficient."}
+    ],
     "intakeClearance": true,
     "handoffClearance": true,
     "guidedReceipt": {

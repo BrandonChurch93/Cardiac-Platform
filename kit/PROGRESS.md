@@ -6,7 +6,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 - Build: in progress
 - Phase: 1 — The heart test and the rough cut
-- Current gate: seven verified, one held. Since Status 009 the downloaded-plan phone row is integrated and independently checked. The native heart close-up is still the failed line; the experiment stays out.
+- Current gate: the complete handoff row remains verified. Two additional visible faults reported at 11:09 MT reopen the screen check; the native heart close-up is separately held. The rejected heart experiment is not in the product.
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -41,7 +41,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 11:06 MT non-status lead poll; last status 10:51:26 MT (009). 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 11:14 MT non-status lead poll; last status 10:51:26 MT (009). 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -152,6 +152,8 @@ The original fourth-point image on main and the new combined branch's independen
 
 The [manager's 10:39 AM MT direction](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) is logged with its original clipping evidence in `kit/FAULTS.md`, UI-006. He instructed the Builder to fit the recorded-plan row, keep the heart experiment out, require both scan-intake buttons to fit before integration, and publish no public page. Both phone changes are now independently tested on the same product. The tissue and publication holds are unchanged; there was no stop.
 
+11:09 AM MT, [manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc): “The 10:51 phone pictures are not fully clean. On the short phone after download, the Download button sits on a dark rectangle that sticks past the pill. On the intake study, the note under the legend is still cut on both panels. Fit those, then keep going. The heart experiment stays out. No public page.” Both observations are visible on the originals, and the screen gate holds them separately as UI-007/008. No review stop.
+
 ## Probe results
 
 Actual signed-out loopback `/probe/` on `080b83c`: Cloud SOFTWARE format check `P1-173.108.74.73-86` = 17.3 / 10.8 / 7.4 / 7.3 fps across four levels. 390×844 CSS at DPR2: 351×197, 526×296, 702×394, 702×394 buffers; 90 timed frames per level. Zero requests after disconnect. High/ultra on that pin had identical workloads; do not compare this code to later sampling. `out/kept/phase-1-probe/` holds the signed-out machine receipt. No Mac result or public address.
@@ -195,6 +197,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 11:09–11:13 MT: `agent/phone-surface-notes` owns the two product fixes from `eb60c14`; `agent/phone-pill-witness` owns independent manual red/green touch, accessible focus and one-download checks; `agent/phone-note-witness` owns independent full legend/offset ink, genuine atlas/choice/guide/header regressions. All have 15-minute checkpoints and a 45-minute cap, private native captures only, one renderer per machine. The numerical projection study remains independent. No one is changing the heart or publishing.
 
 - 11:04 MT, completed: independent layout/guide witness `ec900125`, manual visitor `84875d8`, and separate file-only disclosure reader. On the rebuilt `cf4a014` product the lead checked all 254 targeted/broad/fold/guide PNGs and all 42 manual PNGs. The older `86c5a82` 262-file proof still replays on its own build. See [the integrated handoff receipt](evidence/phase-1-handoff-clearance.md).
 - 11:06 MT: `agent/spatial-layout@4fc37ae` returned a numerical panel/leader proposal and measured traces, with no live import. Lead independently ran all 22 scoped tests, read all eight original route/viewport tuples, verified trace `2fab6b41b4a985c158086ff6534e44a767902840c61499ec1276ef014a9a772f` and reproduced its older `bf9d0f58…` static bundle. All eight real FI-4/PL-2 starter poses on that build lack same-frame registered landmarks and paint measurements. Their correct outcome is unavailable, not passed. No merge or layout gate; no new renderer used by lead.
@@ -288,6 +292,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 09:14 MT: on the same product and browser the repaired checker remeasured all 184 live layouts, plus both phone folds. All passed, with no new PNG. The original 181/184 result and all seven flagged text intersections are retained. The corrected test still detects a visible open body overlap and the visible closed summary overlap. The original and replay receipts are hash-linked, not substituted for one another. The live tessellated fat/vessel/membrane experiment `a6381aa` was inspected from both sides at 536 × 400. It makes shadows but looks like attached clay and a separate strip, not a continuous wet organ. The material trial is ended and not merged; no scored round, 4K frame or new clip. Approvals and product heart source are unchanged.
 
 ## Failed QA items
+
+- 11:14 MT: reran the Phase 1 gate on `eb60c14`. Six lines verify; the screen sweep stays held on new UI-007/008 and the native 80 mm close-up stays held separately. In the actual 375 success visit the transient is visible while touched; after the paint settles it vanishes without moving the control or losing focus. Keyboard focus has its own amber ring. The 375 paired intake really is cut in both panels, at the same scroll 606. The 390 offset sentence already fits at the matched inspection pose; its separate action help continues below the fold. A visual failure on two pictured panels is not a failure on two device sizes. No earlier file or result was rewritten.
 
 - 09:42 MT: the private CC0 source proposed for a tissue trial was rejected before relighting. The reported numerical patch audit is pinned on `agent/material-source@0f3fb02`; lead verified the report and its local density figures, not a rendered comparison. No asset was incorporated or displayed. The original, continuous tissue-bed work remains active on its own clean branch.
 
