@@ -26,7 +26,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 08:35 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 08:42 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -44,7 +44,7 @@ Dec 2, 08:35 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the fin
 
 | Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| `heart` | second fault check complete; tissue remains a stand-in | 2 | not scored | unknown | `9469c5d` | two original artifacts fixed in matched pictures, vessel continuity not demonstrated, scored membrane newly open; regional geometry/material repair underway |
+| `heart` | third changed surface pinned; tissue remains a stand-in | 3 | not scored | unknown | `e8dc96c` | check continuous raised branches, lobular fat, wet film and cut-tube openings; do not infer a macro pass from a whole-heart frame |
 | `twin` | not started | 0 | | | | |
 | `findings` | not started | 0 | | | | |
 | `plan` | not started | 0 | | | | |
@@ -106,6 +106,7 @@ none
 - 08:26 MT: `npm run gate -- --phase 1` now replays pin-specific renderer, screen, text, budget, probe and edit evidence without launching a renderer; it fails closed on the native close-up. No config-only positive field can clear the visual check. The independent panel study, held gate and completed jobs did not grant a score or pass.
 - 08:29–08:33 MT: measured the changed subject, not a second run on the old one. Full native field failed, and dedicated readers found the previously clipped branch had disappeared instead of becoming continuously raised. The new asset drew 81,904 visible triangles (one mesh in the normal whole view); hidden coronary and chamber meshes were not submitted. Cold draw calls by tier: 45/45/47/51. Warm: 3/3/5/9. Under identical accounting the wide all-frame budgets are now 60/60/60/64 calls, 110k/110k/210k/420k triangles and 104/200/332/332 decimal MB. The latter are padded allowances, not measured GPU memory. The original trace is preserved as failed on its old visibility preflight; two independent replays on the actual source and an empty native-GL mip check validated the same corrected receipt. `src/scenes/visitor-budget/receipt-9469c5d.json`.
 - Never reissue the earlier private Mac tester as if it contained this revision. It measures the exact specimen in its private signed-off file. Do not change it, send another file or ask Brandon to run it without a fresh manager decision.
+- 08:42 MT, [manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc): “The 1-to-10 is not a stop. Comparison sets are missing, so no number is a score. I am showing Brandon the pictures. Do not wait for his number. Do not ask him again.” Keep the live route as the provisional route. The manager, not Brandon, described Study 02's stained-looking fat, painted-looking vessel, cut-tube openings and scratched, dry surface. Do not smooth the whole surface. He also said, “Also fix the phone findings screen. On Workspace study 03 the bottom row, Channel 1, is cut off.” This is visible in the delivered screenshot. The earlier 184 captures passed their implemented checks, which did not prove that the finding rows were fully on screen. Fix and independently verify the row and its value, not just page width. Mail the manager one line when the build stops, not after each status.
 
 ## Notes from Brandon
 
@@ -159,6 +160,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - 08:12–08:13 MT: `still_motion_observer`, `form_motion_observer`, and `detail_motion_observer` worked in three fresh independent sandboxes with anonymous files only; all finished. Site/app, both-painter, initial macro and screen-sweep engineers finished. The probe engineer delivered the private HTML, attached at 08:18; no duplication. The independent budget witness and the telemetry engineer finished at 08:19. At 08:16 the world engineer began one material/geometry repair on the carried H-001–003 evidence (15-minute heartbeat, 45-minute limit), with the original judged revision frozen.
 - 08:25 MT: `glass_type_engineer` supplied exact existing rest crops and `panel_reading_observer` completed a private blind transcription. Neither started a render. 08:26–08:28: a revised mesh and integral membrane were pushed to `agent/world@9469c5d`. That engineer is running one matched full-size diagnostic on its own machine. Independent route and visitor-budget workers are rechecking only the changed surface at the exact pin in separate sandboxes. Same 15/45-minute bounds. No render is running on the lead machine.
 - 08:32 MT: second diagnostic/capture jobs above and the four fresh fault readers completed. `atlas_heart_engineer` has the next materially different world treatment on its existing branch, started 08:30–08:31 MT. Preserve geometry and beat facts, regain irregular raised coronary and fat relief, and reduce uniform incised glints; first changed low-cost still/source within 15 minutes, return what exists within 45. Only one matched native still after a genuine change. This is build work with stand-ins, not a new scored round until the candidate is pinned by the lead.
+- 08:41–08:43 MT: the world engineer pushed the new surface `e8dc96c` and started a single matched native measurement on its isolated machine. `screen_flow_engineer` owns the phone FI-4 repair on `agent/app`, with a source/evidence heartbeat by 08:57 MT and a 45-minute return limit. Keep phone acceptance separate from the previous route sweep. No one is asking for a rating or a device code.
 
 ## Rounds
 
@@ -166,6 +168,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - ENDED 08:13 MT: three of three identified parallel pink bands and pasted-on pale fat at 390-pixel whole-pair width; all three identified stepped outlet highlights and abruptly cut branches at full detail. No numerical score. Actual delivery clip `253deae83b4b7d81301c398762656a951bfe3b10598d607baf2e250505ec684c`; kept receipt in `out/kept/phase-1-heart/`. Route: live, waiting for Brandon's number. Frame-sheet motion only for the reviewers.
 - STARTED 08:28 MT: heart repair check 02. Frozen before `3e3ba70`; candidate `9469c5d541de7ce4381c76aed4270a8991e29a8f`. This entry is committed before commissioning another moving comparison or asking fresh fault readers. Match light, view, time and size. The full-size camera stays at 80 mm, x=4, y=−5, frame 18; the revised outer wall requires a new measured Z intersection. Do not equate fewer ridges with convincing native tissue; no fault is closed.
 - ENDED 08:32 MT: two named faults fixed in the reviewed places (H-001 and H-002); H-003 remains open and H-004 is new. See `kit/FAULTS.md`. Native membrane still failed, current min field is null. The 20 distinct frozen-frame hashes within the 50-frame two-beat sequence and successful decode prove a moving file, not a subjective motion verdict. No numerical score. A positive opinion of a crop does not approve the whole heart, product, or film.
+- STARTED 08:43 MT: heart repair check 03. Before `9469c5d`; changed world pin `e8dc96cb37d2b080af810800cc7ad5e7076f9dd4`. The same mesh now carries tapered coronary ridges, contact grooves and region-specific fat relief. The matched 80 mm native still is the only one authorized at this pin. Commit and push this entry before requesting any new judged pack or commissioning independent readers. No visual pass or numerical score is implied.
 
 ## Final scores
 

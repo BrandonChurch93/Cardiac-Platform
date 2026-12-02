@@ -175,6 +175,17 @@ def fuse(parts):
     atrium=nd.binary_fill_holes(atrium)
     wall=sdf(groups['muscle'],step,1.04)
     atr=sdf(atrium,step,1.05)
+    # Give the underfilled anterior auricular pockets a soft body, not a
+    # pointed upper flap. Anchors are measured solely on the atlas atrial
+    # wall vertices before fusion; no raster/reference outline is sampled.
+    for _,kind,q,_,_ in parts:
+        if kind!='atrium':continue
+        anterior=q[q[:,2]>np.percentile(q[:,2],72)]
+        if len(anterior)<3:continue
+        anchor=np.median(anterior,axis=0);rightHeart=anchor[0]<0
+        axes=[(origin[j]+np.arange(shape[j])*step-anchor[j]) for j in range(3)]
+        expo=(axes[0][:,None,None]/16.)**2+(axes[1][None,:,None]/13.)**2+(axes[2][None,None,:]/19.)**2
+        atr-=np.asarray((4.1 if rightHeart else 2.8)*np.exp(-.60*expo),dtype='f4')
     trunk=np.minimum.reduce([outlet_distance(p,f,origin,step,shape) for _,k,p,f,_ in parts if k=='outflow'])
     field=softmin(softmin(wall,atr,3.8),trunk,4.7)
     grid,f=tetra_surface(field);p=origin+grid*step
