@@ -1,0 +1,39 @@
+{
+  "measurement": "Phase 1 production atlas, physical visitor probe",
+  "productCommit": "5392a0205c37d42106b9c92e7516ea277bafb459",
+  "instrumentCommit": "65f87cd99ba63b03750e5cf23d5ce450ea2818d1",
+  "isolatedWitnessRawReceiptSha256": "bb187f1ca7cf070b2bf8f4a6757f7be5778972dc706df91b3d41b098833aab6e",
+  "builtDistTreeSha256": "316322ee0a3a7eb137c9c14811537736a877d06837f7249dad168648bfc1ed73",
+  "inputAtlasSha256": "4562c2989dd5db5b0c2fa0849b8fa2423ecc023cd6e5f86ef6c966184dc24d75",
+  "route": "/probe/",
+  "completedMountain": "2026-12-02T08:16:47-07:00",
+  "chromium": "156.0.8078.48",
+  "renderPath": "WebGL 2, ANGLE / Vulkan / SwiftShader software, one serial context per tier",
+  "cssViewport": [832, 840],
+  "cssStage": [411.046875, 256.890625],
+  "deviceScaleFactor": 2,
+  "defaultColorBits": [8, 8, 8, 8],
+  "defaultDepthBits": 24,
+  "defaultStencilBits": 0,
+  "defaultMsaaSamples": 0,
+  "completedFramesPerTier": {"setup": 1, "warm": 90},
+  "independentAtlasPreflight": {"visiblePrimitives": 62, "visibleTriangles": 113614, "hiddenChamberTriangles": 6948, "storedTriangles": 120562},
+  "resourceFixedBytesPerTier": {
+    "cubeRGBA16F256NineMipsSixFaces": 4194288,
+    "cubeRGBA16F256SixMipsSixFaces": 4193280,
+    "environmentSourceRGBA16F192x96": 147456,
+    "volumeR848x48x48": 110592,
+    "lutRG16F16x16": 1024,
+    "rendererFallback2D_3D_array_cube": 36,
+    "total": 8646676
+  },
+  "tierFields": ["id", "samples", "width", "height", "warmSceneCalls", "warmSceneTriangles", "warmPassCalls", "warmPassTriangles", "warmAllCalls", "warmAllTriangles", "coldAllCalls", "coldAllTriangles", "texBytesAtPeak", "depthRenderbufferBytes", "combinedImageHighWaterBytes", "defaultNominalBytesExcluded"],
+  "tiers": [
+    ["low", 1, 411, 256, 62, 113614, 2, 4, 64, 113618, 106, 114122, 10330132, 315648, 10645780, 736512],
+    ["balanced", 1, 616, 385, 62, 113614, 2, 4, 64, 113618, 106, 114122, 12441236, 711480, 13152716, 1660120],
+    ["high", 2, 822, 513, 124, 227228, 3, 6, 127, 227234, 169, 227738, 15393652, 1265058, 16658710, 2951802],
+    ["ultra", 4, 822, 513, 248, 454456, 5, 10, 253, 454466, 295, 454970, 15393652, 1265058, 16658710, 2951802]
+  ],
+  "clear": {"browserErrors": 0, "externalRequests": 0, "unknownGlEvents": 0},
+  "cloudCodeFormatWitnessOnly": "P1-150.95.39.21-86"
+}
