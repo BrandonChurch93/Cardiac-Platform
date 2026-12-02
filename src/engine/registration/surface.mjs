@@ -38,6 +38,7 @@ export async function registerExterior({positions,indices}){
     for(let y=binY(loY);y<=binY(hiY);y++)for(let x=binX(loX);x<=binX(hiX);x++)bins[y*cols+x].push(f);
   }
   const out=(x,y)=>x<x0-eps||x>x1+eps||y<y0-eps||y>y1+eps;
+  const issued=new WeakSet();
   function faceHit(f,x,y){
     const indices=ids(f),[a,c,d]=indices.map(i=>3*i);
     const dx1=projected[c]-projected[a],dy1=projected[c+1]-projected[a+1],dx2=projected[d]-projected[a],dy2=projected[d+1]-projected[a+1];
@@ -61,14 +62,17 @@ export async function registerExterior({positions,indices}){
     // sheet in the actual patch slab may be silently sorted away.
     const top=hits.filter(p=>Math.abs(p.depth-h.depth)<=hitMm);
     if(hits.some(p=>p.depth>=lo&&h.depth-p.depth>hitMm))return no('ambiguous-sheet');
-    const sharedOnEdge=(a,b)=>a.faceIndex===b.faceIndex||a.indices.some((idx,i)=>
-      a.bary[i]>eps&&b.indices.some((j,k)=>j===idx&&b.bary[k]>eps));
+    const sharedOnEdge=(a,b)=>{if(a.faceIndex===b.faceIndex)return true;
+      const ai=a.indices.filter((_,i)=>a.bary[i]>eps),bi=b.indices.filter((_,i)=>b.bary[i]>eps);
+      return ai.length>0&&ai.length<=2&&ai.length===bi.length&&ai.every(i=>bi.includes(i));};
     if(top.some(p=>!sharedOnEdge(h,p)))return no('ambiguous-sheet');
     if(top.some(p=>p.facing<=0))return no('back-face');
     if(top.some(p=>p.facing<pin.minFacingCosine))return no('grazing-face');
     top.sort((a,b)=>a.faceIndex-b.faceIndex);
     const {faceIndex,indices,bary,rest}=top[0];
-    return {ok:true,faceIndex,indices,bary,rest,uv:[x,y],equivalentFaces:top.map(p=>p.faceIndex)};
+    const answer=Object.freeze({ok:true,faceIndex,indices:Object.freeze(indices),bary:Object.freeze(bary),
+      rest:Object.freeze(rest),uv:Object.freeze([x,y]),equivalentFaces:Object.freeze(top.map(p=>p.faceIndex))});
+    issued.add(answer);return answer;
   }
   function fromRest(p){
     if(!valid(p,3))return no('invalid-rest');
@@ -82,16 +86,26 @@ export async function registerExterior({positions,indices}){
     if(dot(n,norm)<=0)return no('back-face');
     const a=fromRest(mix3(vs,bary));return a.ok&&!a.equivalentFaces.includes(faceIndex)?no('different-face'):a;
   }
+  function fromDeformedFace(faceIndex,point,vertices,rayDirection){
+    if(!isFace(faceIndex)||!valid(point,3)||!valid(rayDirection,3)||!Array.isArray(vertices)||
+      vertices.length!==3||!vertices.every(p=>valid(p,3))||Math.hypot(...rayDirection)<1e-12)return no('invalid-hit');
+    const [a,b,c]=vertices,e=sub(b,a),f=sub(c,a),n=cross(e,f),n2=dot(n,n);
+    if(n2<=1e-20)return no('degenerate-face');
+    if(dot(n,rayDirection)>=0)return no('back-face');
+    const d=sub(point,a),w1=dot(cross(d,f),n)/n2,w2=dot(cross(e,d),n)/n2,bary=[1-w1-w2,w1,w2];
+    if(Math.hypot(...sub(point,mix3(vertices,bary)))>hitMm)return no('not-on-surface');
+    return fromFace(faceIndex,bary);
+  }
   function attached(anchor,deformOrVertices){
     if(!anchor?.ok)throw Error('Expected a valid rest anchor');
-    const check=fromFace(anchor.faceIndex,anchor.bary);if(!check.ok)throw Error('Invalid rest anchor');
+    if(!issued.has(anchor))throw Error('Restore saved anchors with fromFace before using this registration');
     const ii=ids(anchor.faceIndex),vs=typeof deformOrVertices==='function'
       ? ii.map(i=>deformOrVertices(vertex(i),i)) : deformOrVertices;
     if(!Array.isArray(vs)||vs.length!==3||!vs.every(p=>valid(p,3)))throw Error('Expected three finite deformed triangle vertices');
     return mix3(vs,anchor.bary);
   }
   function measureStroke(path){
-    if(!Array.isArray(path)||path.length<2||path.length>512||path.some(p=>!valid(p,2)))throw Error('Expected a finite wall polyline');
+    if(!Array.isArray(path)||path.length<2||path.length>512||path.some(p=>!valid(p,2)||p.some(n=>Math.abs(n)>1e6)))throw Error('Expected a finite wall polyline');
     let chartMm=0,coveredChartMm=0,coveredSurfaceMm=0,maxLocalStretch=0;const rejected=new Set(),faces=new Set();
     for(let k=1;k<path.length;k++){
       const a=path[k-1],z=path[k],dx=z[0]-a[0],dy=z[1]-a[1],L=Math.hypot(dx,dy);chartMm+=L;
@@ -144,6 +158,6 @@ export async function registerExterior({positions,indices}){
     return {complete,chartMm,coveredChartMm,coveredSurfaceMm,surfaceMm:complete?coveredSurfaceMm:null,
       deltaMm:complete?coveredSurfaceMm-chartMm:null,maxLocalStretch,faces:faces.size,reasons:[...rejected].sort()};
   }
-  return {toSurface:resolve,fromRest,fromFace,attached,measureStroke,frame:{origin:[...pin.originMm],u,v,norm},
+  return {toSurface:resolve,fromRest,fromFace,fromDeformedFace,attached,measureStroke,frame:{origin:[...pin.originMm],u:[...u],v:[...v],norm:[...norm]},
     mesh:pin.mesh,glbSha256:pin.glbSha256,boundsUV:[...pin.boundsUV]};
 }

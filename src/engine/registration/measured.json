@@ -1,0 +1,234 @@
+{
+  "pin": {
+    "mesh": "Fused epicardium and outflow walls",
+    "space": "wren-demo-wall-mm/v1",
+    "glbSha256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "positionsSha256": "3d48db139b7b683861565ddbf95967f6d99414d9e02f45c101315c6c5a21a997",
+    "indicesSha256": "45f55f7ca8c3abc862acdedc95b1c11af7acafbac63901a6d9cbad29028c8d21"
+  },
+  "vertices": 74734,
+  "triangles": 149500,
+  "frame": {
+    "origin": [
+      23.29088882424184,
+      -20.44790302820636,
+      -32.72636573931145
+    ],
+    "u": [
+      0.5858489127744725,
+      0.7937220670786909,
+      -0.16366530369415092
+    ],
+    "v": [
+      0.7528459943618753,
+      -0.4582556490896281,
+      0.4724665796124871
+    ],
+    "norm": [
+      0.30000660021780795,
+      -0.40000880029041064,
+      -0.866019052628739
+    ]
+  },
+  "validated": "Integer cell centres only; fractional hits must still resolve. These are geometric, not clinical or live-view checks.",
+  "chartCentres": 5120,
+  "counts": {
+    "ray-miss": 260,
+    "outside-patch": 2106,
+    "ambiguous-sheet": 45,
+    "accepted": 2703,
+    "grazing-face": 6
+  },
+  "example": {
+    "ray-miss": [
+      0,
+      0
+    ],
+    "outside-patch": [
+      1,
+      0
+    ],
+    "ambiguous-sheet": [
+      49,
+      0
+    ],
+    "accepted": [
+      51,
+      0
+    ],
+    "grazing-face": [
+      32,
+      18
+    ]
+  },
+  "maskSha256": "d99b0adcfb568a13e8471b879992e250b85fbcd9efa2d5920acba7d425bf0141",
+  "pacingSitesMapped": [
+    14,
+    15,
+    18,
+    19,
+    22,
+    23
+  ],
+  "pacingSitesRejected": [
+    {
+      "id": 0,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 1,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 2,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 3,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 4,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 5,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 6,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 7,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 8,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 9,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 10,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 11,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 12,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 13,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 16,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 17,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 20,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 21,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 24,
+      "reason": "outside-patch"
+    },
+    {
+      "id": 25,
+      "reason": "outside-patch"
+    }
+  ],
+  "maxChartRoundTripMm": 1.5888218580782548e-14,
+  "maxRestRoundTripMm": 4.2372720236999453e-14,
+  "maxTriangleErrorMm": 0,
+  "caseLengthToleranceMm": 0.5,
+  "fixtures": {
+    "v1": {
+      "complete": true,
+      "chartMm": 61,
+      "surfaceMm": 63.66975862621344,
+      "deltaMm": 2.6697586262134365,
+      "withinCaseLengthTolerance": false,
+      "lines": [
+        {
+          "complete": true,
+          "chartMm": 18,
+          "coveredChartMm": 17.999999999999996,
+          "coveredSurfaceMm": 19.24542006040998,
+          "surfaceMm": 19.24542006040998,
+          "deltaMm": 1.2454200604099803,
+          "maxLocalStretch": 1.789813397905193,
+          "faces": 68,
+          "reasons": []
+        },
+        {
+          "complete": true,
+          "chartMm": 19,
+          "coveredChartMm": 18.999999999999993,
+          "coveredSurfaceMm": 19.193727790750287,
+          "surfaceMm": 19.193727790750287,
+          "deltaMm": 0.19372779075028745,
+          "maxLocalStretch": 1.0315891820271597,
+          "faces": 45,
+          "reasons": []
+        },
+        {
+          "complete": true,
+          "chartMm": 24,
+          "coveredChartMm": 24.000000000000007,
+          "coveredSurfaceMm": 25.23061077505317,
+          "surfaceMm": 25.23061077505317,
+          "deltaMm": 1.2306107750531687,
+          "maxLocalStretch": 1.7788082371034961,
+          "faces": 57,
+          "reasons": []
+        }
+      ]
+    },
+    "v2": {
+      "complete": true,
+      "chartMm": 46,
+      "surfaceMm": 47.14639365007987,
+      "deltaMm": 1.1463936500798724,
+      "withinCaseLengthTolerance": false,
+      "lines": [
+        {
+          "complete": true,
+          "chartMm": 28,
+          "coveredChartMm": 28.000000000000018,
+          "coveredSurfaceMm": 28.945843262035144,
+          "surfaceMm": 28.945843262035144,
+          "deltaMm": 0.9458432620351438,
+          "maxLocalStretch": 1.1563170731742565,
+          "faces": 84,
+          "reasons": []
+        },
+        {
+          "complete": true,
+          "chartMm": 18,
+          "coveredChartMm": 18.000000000000004,
+          "coveredSurfaceMm": 18.20055038804473,
+          "surfaceMm": 18.20055038804473,
+          "deltaMm": 0.20055038804472858,
+          "maxLocalStretch": 1.0798621317125376,
+          "faces": 46,
+          "reasons": []
+        }
+      ]
+    }
+  }
+}

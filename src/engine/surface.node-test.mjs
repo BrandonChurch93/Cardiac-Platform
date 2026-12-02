@@ -51,6 +51,13 @@ test('barycentric anchor follows actual three deformed vertices, not deformation
   const deform=([x,y,z])=>[x+0.002*y*y,y+.001*x*x,z+.003*x*y];
   const deformed=rest.map(deform),p=reg.attached(h,deform),q=reg.attached(h,deformed);
   assert.deepEqual(p,q);assert.ok(Math.hypot(...p.map((v,k)=>v-deform(h.rest)[k]))>1e-7);
+  const ray=reg.frame.norm.map(v=>-v),inverse=reg.fromDeformedFace(h.faceIndex,p,deformed,ray);
+  assert.ok(inverse.ok);assert.equal(inverse.faceIndex,h.faceIndex);
+  assert.ok(Math.hypot(...inverse.uv.map((v,k)=>v-h.uv[k]))<1e-10);
+  assert.equal(reg.fromDeformedFace(h.faceIndex,p,deformed,reg.frame.norm).reason,'back-face');
+  assert.equal(reg.fromDeformedFace(h.faceIndex,p,[p,p,p],ray).reason,'degenerate-face');
+  assert.equal(reg.fromDeformedFace(h.faceIndex,p.map((v,k)=>v+reg.frame.norm[k]),deformed,ray).reason,'not-on-surface');
+  assert.throws(()=>reg.attached(structuredClone(h),deform),/Restore/);
   assert.ok(Math.hypot(...reg.attached(h,rest).map((v,k)=>v-h.rest[k]))<1e-12);
   assert.throws(()=>reg.attached(h,[[1,2,3]]));assert.throws(()=>reg.attached({ok:false},deform));
 });
