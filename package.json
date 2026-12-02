@@ -6,6 +6,33 @@
   "description": "Cardiac Platform — an invented Priorbeat design showcase.",
   "scripts": {
     "clock": "node tools/clock.mjs",
-    "look": "node tools/look.mjs"
+    "look": "node tools/look.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "node tools/validate.mjs && vite build",
+    "test": "vitest run",
+    "caps": "node tools/capture.mjs caps",
+    "still": "node tools/capture.mjs still",
+    "determinism": "node tools/capture.mjs determinism",
+    "budget": "node tools/capture.mjs budget",
+    "hostcheck": "node tools/hostcheck.mjs",
+    "review": "node tools/review.mjs"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.187.0",
+    "troika-three-text": "0.54.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.187.0",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.59.1",
+    "sharp": "0.35.6",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "4.1.12"
   }
 }

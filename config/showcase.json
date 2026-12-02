@@ -5465,7 +5465,7 @@
   "checks": {
     "measureToleranceMm": 0.5,
     "heartFill": {
-      "share": null,
+      "share": 0.6790648246546227,
       "tolerance": 0.05
     },
     "loopSeam": {
