@@ -17,6 +17,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 010, Dec 2 11:17:51 AM MT: two private native comparisons — the Download button immediately after a real tap, after its tint settles and in keyboard focus; and the same short-phone intake with the choice closed and open. The latter marks the safe bottom and identifies the missing legend explanation. The attached [seven-phase report](evidence/Status%20010%20-%20What%20the%20short%20phone%20actually%20showed.md) and unchanged 50-frame clip distinguish these two confirmed defects from the integrated row repair. No new render.
+
 Status 009, Dec 2 10:51 AM MT: four private stills — the chart's complete instruction; the two outline decisions on the short phone; the prior clipped 390 px recorded-plan row beside the separately repaired candidate; and the untouched short-phone success on that candidate. The existing 50-frame clip and [seven-phase report](evidence/Status%20009%20-%20The%20phone%20intake%20and%20handoff%20row.md) accompany them. Product intake is now integrated at `f1e0476`; the new handoff candidate is not in this report's main build. No new heart footage.
 
 Delivery confirmation, 10:52 MT: six attachments in the planning chat and the in-app status. No custom push or email. The delivered H.264 file decodes to the same 50 frames at 1280 × 720, raw video SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`. Both protected masters reverified. The later integration uses the same pictured product and is a build checkpoint, not a second media delivery.
@@ -41,7 +43,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 11:14 MT non-status lead poll; last status 10:51:26 MT (009). 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 11:17:51 MT, Status 010. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -307,6 +309,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 010, 11:17:51 MT: the recorded-plan row is integrated and its interaction checks stand. Fresh touch produced the same 250,125 decoded pixels as the original short-phone success; the rectangle is transient touch feedback, not keyboard focus. Both short-phone intake panels cut the actual offset explanation. On main, six Phase 1 checks verify; the screen sweep and native 80 mm close-up remain held. Two evidence plates, unchanged two-beat clip and seven-phase report. No decision, stop, public page, new render or audio spend.
 
 Post-009 checkpoint, 11:06 MT, not another status: the repair pictured at 10:51 has now joined the app after the complete regression replay. Seven verified, one hold; Phase 1 is not complete. The side-branch layout solver refuses missing anatomical points as intended. No new picture, video, audio spend, public address, manager stop line or request for Brandon.
 
