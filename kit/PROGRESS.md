@@ -17,6 +17,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 021, December 2, 3:32 PM MT clock. Heart shape studies 10 (A, unchanged construction 1 in ten views), 11 (B, second construction against actual R4-F under one upper-left light), 12 (C, unaltered 3840 × 2160 close-up) and 13 (C, verified native edge crops), plus the latest earlier movement, Heart study 07. [The right lobe improved, the body still looks stepped](evidence/Status%20021%20-%20The%20right%20lobe%20improved%2C%20the%20body%20still%20looks%20stepped.md). All three fresh B readers now see the flank bands first, not the tubes or lobes. Native evidence still fails the rim profile and 4K edge. No plate, new construction or case approval follows.
+
 Closing evidence after 020: Sheet A (Heart shape study 10) is attached, ten real 640 px views of unchanged construction 1 plus the three depth comparisons; the manager’s one line was queued at 3:25 PM MT, `728abf15-1e3b-50a6-a59b-1cb86a32000e`. Sheet B (Heart shape study 11) arrived at 3:27 PM MT: unchanged R4-F on the left, actual construction 2 under a single upper-left key on the right, no fill. Source-pair SHA `d9bef22fd3db457689f4d7a0d50a863e81a8f7e285ec46733c938e365f3c5213`; its left half is pixel-identical to the approved master. Three fresh B readers are commissioned only after the count below is pushed. Neither attachment changes a tissue/film approval.
 
 Status 020, Dec 2, 3:14 PM MT clock; material, visitor and manager evidence through 3:19 PM. [The outline holds, the form does not](evidence/Status%20020%20-%20The%20outline%20holds%2C%20the%20form%20does%20not.md). Heart shape studies 08 (whole native pair) and 09 (three native forms), Findings study 07 (K1 and the actual emissive old-mesh visitor at 212 ms), Tissue map study 09 (newest isolated light on the old form, with unchanged native patch coordinates). Heart study 07 remains the earlier fitted two-beat clip and is not new mesh or new lighting. The 3:19 manager sequence below supersedes the earlier next-step order.
@@ -84,6 +86,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 ## Clock
 
 Last tick of `npm run clock`.
+
+3:32:03 PM MT, Status 021. 0.00 of 36.00 quality hours used; 36.00 remaining, 18.00 reserved. All scenes still have stand-ins; the build clock does not consume quality hours. More than ten minutes elapsed from the 3:21:30 PM MT six-file delivery of Status 020. New A/B/C and the fresh B round are substantive changes.
 
 3:25:39 PM MT non-status lead poll: still 0.00/36.00 hours used, 18.00 reserved. Status 020's six files and requested in-app notice were accepted; all four decoded pictures, 50 decoded video frames, report bytes and both approved masters were checked again. The later A attachment also matched every original display pixel. The 15-minute build heartbeat remains active.
 
@@ -166,6 +170,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 3:29–3:35 PM MT: distinguish the manager's reader test from shape approval. All three independently named the flank bands first on B, but the too-high back outlet and exposed straight edges in C are real. No new tissue or third construction on the strength of the mask overlap. No attempt to retune lighting to hide the orientation changes. Studies use neutral geometry and private sources, not a site product or F-01 field.
 
 - December 2, 2:33 PM MT, manager ruling: start the kit's planned one-view material route now in parallel with Phase 2, on a dedicated local branch and worker. If the generated picture does not hold contour and vessel position, use the named generated fat/muscle/vessel-bed tile fallback and actual groove/curvature masks; no replacement heart or silent stylization. First real reprojected view goes beside R4-F at equal display scale, pass or fail, then the native 80 mm close-up. No whole-reference texture, K1 input, blood, cut-open heart, public source/picture/page, or commercial-rights claim. Raise a future departure from the kit to the manager as soon as it is proposed. Notify the manager once the mapped view really exists.
 - Same ruling: the private opening-to-cases transition stays parked **today**, not cancelled. It is owed before the Phase 3 look sample. Keep the first card's readable words out of the landing path (e.g. hold the time, label and destination until the heart lands), then repeat ordinary-speed desktop/phone observation with the same independent witness. On the next opening-page edit also repair the headline/stage-caption and intro-label collision at the ordinary 64 px phone scroll; test intermediate scrolls, not just page top. No deployment.
@@ -284,6 +290,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 3:33 PM MT: second construction complete as a diagnostic only; owner parked, no active renderer. Private B source `2fe4cff`, C/receipts `3307d5d` (parent `439b67f`), B/C field SHA `03933bc653e42517202ec711ee5c15f540452628c2a2b284e1fc389c800507bf`; archive `41adddb9…`, portable GLB `43c726dc…`, source bundle `f781071f…`. All 21 archive digests checked. Keep pre-A edits distinct from the resumed B/C; in particular, the pre-hold builder's mesh is **not** the one in B or C. Independently checked 15 geometry streams, all five topologies, 606 raster samples, 69 specified contour locations and nine projected C edges. Do not fetch this local private ref to the public remote. The native macro is still held; unrelated authorized work need not stop.
+
 - 3:25–3:28 PM MT: A shows the first loft is flatter in the middle and near the tip under both section definitions. Construction 2 resumed under the manager’s full form brief, **not construction 3**. B now has a genuine single-light frame. C is a separate gray 3840 × 2160 close-up edge test, not a widened whole look, a judged 80 mm tissue frame, or a shot in the film. There is no approved F-01 field. One structural diagnostic at fixed 48 mm horizontal field and 15° lens covers the front outlet and curled lobe; actual film-detail mesh count and untreated native edges are required. No final permission or public preview. Checkpoint 3:37 PM, hard return 4:07 PM MT.
 
 - 3:19 PM MT: the owner confirms the previously counted 2/3 source edits and numerical build had begun; no trial-2 pixels existed. Work preserved and frozen on receipt of the newer A-first direction. A uses immutable construction 1 `439b67f` and its `58de75ae…` field. Numerical replay of the archived first construction matched all 15 GLB streams, connected components, directed edge pairs and positive volume. Independent optical-build result and limits are in Status 020. Nothing rendered on the lead.
@@ -320,6 +328,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 3:28–3:33 PM MT: `plane_reader`, `profile_reader`, `relief_reader` returned separately on B, phone before native; `atlas_heart_engineer` returned the complete immutable B/C handback and parked. No numerical score. A line `728abf15…` announced A, `9a96930c…` announced B, and the one pre-third failure line `cb68114b-03db-542a-8bdf-1fc4531b67db` was queued at 3:30 PM MT. Do not send duplicate acknowledgements or infer manager review from delivery. See the [phase report](evidence/Status%20021%20-%20The%20right%20lobe%20improved%2C%20the%20body%20still%20looks%20stepped.md).
 
 - 3:19 PM MT: all three fresh form readers returned separately. `atlas_heart_engineer` now assembles A from frozen construction 1 only; checkpoint 3:29 PM MT, bounded return 3:58 PM MT. `micro_tissue_artist` returned its only combined new native still, from the older mesh, and preserves the diagnostic/source. `case_map_engineer` and `independent_capture_witness` returned on the fixed `2056035` optical pin, without changing any case number. Main branch has no new product or geometry. The case registration and new plate remain held.
 
@@ -445,6 +455,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Rounds
 
+- 3:29 PM MT: the fresh B round counted in `9afa737` returned, still within construction 2 of 3. All three saw a stepped banded lower body first at 390 px; native readings were the lower outlet lip, a pointed branch shadow, and the taller outlet lip respectively. These are first impressions, not three scores or proof that lobes/tubes pass. No construction 3 counted here.
+
 - 3:28 PM MT, counted at start before dispatch: **construction 2, single-key form check B**, one round, no implementation try. Three new independent readers (`plane_reader`, `profile_reader`, `relief_reader`) receive the same two originals as one paired image, `d9bef22f…5213`, without prior diagnoses. Whole pair at 390 px first, then native detail; report the first form mismatch only if one is apparent. No material complaint, number or signoff. First replies by 3:38 PM, bounded return 4:08 PM MT. New tissue requires A/B/C seen by the manager and the specified three-reader result. The next geometry try needs the manager if tube/lobe forms remain wrong.
 
 - 3:15 PM MT, counted before commissioning: cross-section construction **2/3**, private, changing the local form rather than reworking the body outline. Construction 1’s three fresh readers independently identified the same blunt viewer-right tab and deep notch first at 390 px total. At native size the rolled mouths are too regular and the left flap lacks a tucked free edge. Preserve the lower body and tip, tuck the right tip down and back into its shoulder, soften the underside and make the short second rise legible. Local native rechecks, a new untextured fixed-camera pair and a new phone-first reading are required. No new base plate, texture take, raking pair or 80 mm render. Independent visitor replay of the already-counted emission material is a measurement of that fixed build, not a second treatment.
@@ -521,6 +533,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 021, December 2, 3:32 PM MT. The right lobe's return/drop is now 41/43 px versus 43/47 in R4-F; body depth is closer through the middle, still low near the tip. Three fresh B readers first see the stepped body. Actual 4K geometry leaves straight rim/lobe edges; the back outlet height is worse. Phase 1 seven/eight, Phase 2 private, 3–6 pending. Latest A/B/C and native tiles, unchanged earlier two-beat clip and [report](evidence/Status%20021%20-%20The%20right%20lobe%20improved%2C%20the%20body%20still%20looks%20stepped.md). No direct decision from Brandon needed; the actionable line before any third construction went to the manager. Neither a final nor a global stop.
 
 Status 020, December 2, 3:14 PM MT clock. Outer form matched, inner forms held by three independent phone views and the manager; A-first ten-view depth comparison on construction 1. Old-mesh optics: real front is too broad; tissue seam removed locally, gloss and shadow still wrong. Seven/eight in Phase 1, Phase 2 private, 3–6 pending. Latest four still studies, unchanged 50-frame earlier clip, and [phase report](evidence/Status%20020%20-%20The%20outline%20holds%2C%20the%20form%20does%20not.md). No decision, stop, public page or audio spend.
 
