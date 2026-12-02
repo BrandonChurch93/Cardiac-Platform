@@ -1,0 +1,67 @@
+{
+  "view": {
+    "fieldWidthMm": 88,
+    "center": [
+      -1,
+      39,
+      7
+    ],
+    "azimuth": 0,
+    "elevation": 0
+  },
+  "info": {
+    "phase": "heart-test",
+    "stage": "atlas-derived study (not accepted)",
+    "fps": 30,
+    "frame": 18,
+    "format": "private-upper-root-crop",
+    "width": 720,
+    "height": 368,
+    "tier": "review",
+    "visitorTier": "balanced",
+    "samples": 4,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "first-atlas-study"
+    ],
+    "gpuCalls": 51,
+    "gpuTriangles": 598514,
+    "gpuTextures": 9,
+    "fixture": {
+      "id": "phase-1-atlas-heart",
+      "provenance": "BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation",
+      "demo": true,
+      "heavy": false,
+      "aspect": 1.9565217391304348,
+      "heartLengthMm": 120,
+      "triangles": 149500,
+      "trianglesIncludingCavities": 188182,
+      "chamberCount": 4,
+      "restBpm": 72,
+      "drawnLayers": [
+        "continuous epicardium with geometry-fitted tapered coronary crests",
+        "irregular adipose lobules and local fascial fans"
+      ],
+      "isolatableCoronaryMeshes": 61,
+      "closedCavities": [
+        "LV",
+        "RV",
+        "RA",
+        "LA"
+      ],
+      "standin": true,
+      "qualityQualification": "Unjudged Phase 1 work, without thickness or clinical validation"
+    }
+  },
+  "scope": "upper crop only",
+  "revision": "2a0b02cc95d106cac57e968debfe8de1de819f14",
+  "model": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "sha256": "44f9b1feee7d392a0346c7473c56b18f184e56fa2dcfffd51f245172e2808458",
+  "angle": "front",
+  "errors": []
+}

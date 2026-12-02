@@ -1,0 +1,37 @@
+{
+  "baseline": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "candidate": "48ed307ef9ea5ebe893456a6498797af5e1a27032ae93891d44031fd0cbce8bf",
+  "allVerifiedAttributesIdenticalExcept": [
+    "exterior.POSITION",
+    "exterior.NORMAL"
+  ],
+  "signedEdgeIncidence": {
+    "LV": true,
+    "RV": true,
+    "RA": true,
+    "LA": true,
+    "Fused epicardium and outflow walls": true
+  },
+  "changedTriangleSet": 21352,
+  "oldStrictCrossingPairs": 3,
+  "candidateStrictCrossingPairs": 0,
+  "newStrictCrossingPairs": 0,
+  "newPairExamples": [],
+  "removedStrictCrossingPairs": 3,
+  "localTest": "affected vs all, no shared-index pairs; two-sided strict segment/triangle crossings, excluding coplanar or boundary tangency",
+  "beatSamplesSec": [
+    0,
+    0.1,
+    0.23,
+    0.38,
+    0.6
+  ],
+  "posedExteriorVolumesMm3": [
+    357353.5967293621,
+    325666.4890046571,
+    296913.33515921707,
+    346164.93654523994,
+    364958.65495009086
+  ],
+  "maxPeriodRecoveryErrorMm": 0.0
+}

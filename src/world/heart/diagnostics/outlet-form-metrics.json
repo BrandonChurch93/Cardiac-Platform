@@ -1,0 +1,121 @@
+{
+  "baseRevision": "2a0b02cc95d106cac57e968debfe8de1de819f14",
+  "baselineModelSHA256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "chartRegistration": "INVALID on candidate. Do not alter chart pin; require separate re-registration and asset/budget receipts.",
+  "outlets": {
+    "aorta": {
+      "baseline": {
+        "apertureProjectedEquivalentDiameterXZMm": 17.549587785956447,
+        "apertureProjectedWidthXMm": 18.085310711426278,
+        "outerLipHeightSpanYMm": 16.101860989426953,
+        "lipThicknessChordP10P50P90Mm": [
+          1.2317763474106833,
+          1.5719283002965927,
+          1.924693367923801
+        ],
+        "interiorReturnPathP10P50P90Mm": [
+          7.4094069237153315,
+          9.692691376185312,
+          12.110756247194207
+        ],
+        "outerRimCentroidMm": [
+          -9.747293678222809,
+          51.82128906240301,
+          8.27362604240094
+        ]
+      },
+      "candidate": {
+        "apertureProjectedEquivalentDiameterXZMm": 17.95196830822828,
+        "apertureProjectedWidthXMm": 19.351645016695493,
+        "outerLipHeightSpanYMm": 8.595382427064095,
+        "lipThicknessChordP10P50P90Mm": [
+          1.1154992611060963,
+          1.4440918151079276,
+          2.0607674184731155
+        ],
+        "interiorReturnPathP10P50P90Mm": [
+          8.580868674769524,
+          9.199564885729245,
+          10.356206372920393
+        ],
+        "outerRimCentroidMm": [
+          -11.581682139112527,
+          51.03399643210958,
+          8.980882969537499
+        ]
+      },
+      "medianSourceToFusedCorrespondenceMm": 0.0288589868228134,
+      "p90SourceToFusedCorrespondenceMm": 0.42521906220314426
+    },
+    "pulmonary": {
+      "baseline": {
+        "apertureProjectedEquivalentDiameterXZMm": 22.766224947187528,
+        "apertureProjectedWidthXMm": 21.575771672624217,
+        "outerLipHeightSpanYMm": 22.77997320463586,
+        "lipThicknessChordP10P50P90Mm": [
+          1.0650133877526766,
+          1.4320461382166405,
+          2.231003219424907
+        ],
+        "interiorReturnPathP10P50P90Mm": [
+          3.2336528894989005,
+          4.807384114240083,
+          8.045068469497215
+        ],
+        "outerRimCentroidMm": [
+          9.141356274378571,
+          33.96437413472502,
+          19.078100654215156
+        ]
+      },
+      "candidate": {
+        "apertureProjectedEquivalentDiameterXZMm": 19.243211667683724,
+        "apertureProjectedWidthXMm": 18.59957070120571,
+        "outerLipHeightSpanYMm": 15.173764848133835,
+        "lipThicknessChordP10P50P90Mm": [
+          0.8168050577460321,
+          1.2154681267298586,
+          2.529483282862392
+        ],
+        "interiorReturnPathP10P50P90Mm": [
+          4.176267995607203,
+          5.1245874053275635,
+          5.633142264689009
+        ],
+        "outerRimCentroidMm": [
+          9.268471533424458,
+          37.478731760064775,
+          22.71232655930678
+        ]
+      },
+      "medianSourceToFusedCorrespondenceMm": 0.1699692209443921,
+      "p90SourceToFusedCorrespondenceMm": 1.8986998126317778
+    }
+  },
+  "changedVertices": 10338,
+  "changedFaces": 21352,
+  "changedRestYMinMaxMm": [
+    15.008892059326172,
+    60.0
+  ],
+  "maxMoveMm": 9.92933322298774,
+  "minChangedAreaRatio": 0.24050628054835116,
+  "minChangedFaceNormalDot": -0.8992644525091424,
+  "numChangedFaceNormalRotationsBeyond90": 8,
+  "coronaryPositiveMaskMoved": 0,
+  "localInheritedCrossingRepair": {
+    "witnesses": [
+      39008,
+      60187,
+      13576,
+      48162,
+      60206
+    ],
+    "vertices": 52,
+    "maxAdditionalMoveMm": 1.1017223207102356
+  },
+  "inputLVFitMaxErrorMm": 1.9565686955047568e-06,
+  "visibleTriangles": 149500,
+  "unchangedVendorMeshes": 65,
+  "candidateModelSHA256": "48ed307ef9ea5ebe893456a6498797af5e1a27032ae93891d44031fd0cbce8bf"
+}
