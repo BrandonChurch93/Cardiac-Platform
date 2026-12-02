@@ -5,6 +5,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
+- Current measured checkpoint, 4:34 PM MT: [the third skin is closed and the second base has real mapped sides and rear](evidence/2026-12-02-1634-repaired-skin-and-mapped-rear.md). Construction 3’s new outline is 98.23% and the exterior/four chamber non-two counts are all zero, but thin arcs are visible in overhead B2; its maps are still held. The one requested manager line was queued at 4:33. No new kit try, score, approval, final or public page.
 - Current direction, Dec 2 4:20 PM MT: [repair and compare the two mapped bases inside general-fallback try 1/3](evidence/2026-12-02-1620-side-by-side-base-decision.md). Construction 3 is **not parked**. Its 95.57% passes the kit's 85% outline rule; 97% was the manager's stricter target. Pre-repair wall closure still fails. The whole-program try, the shape repair and the material-revision numbers are distinct.
 - Phase: 1 — The heart test and the rough cut
 - Current gate: seven of eight on the integrated `3a82540` visitor (merge `8c275a7`). All eight case links work with or without WebGL, the tested outline-review cue clears the phone inset, and all four visitor tiers have fresh measurements. The only Phase 1 hold is the native 80 mm tissue detail. Neither the rejected surface nor the private site departure is in the product.
@@ -17,6 +18,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+Status 023 was attached and its substantive in-app update accepted by 4:30 PM MT. Post-share, the lead decoded all four PNGs against the native originals, compared the attached Markdown against the committed report, decoded the unchanged silent 416 × 546 MP4 to all 50 frames at 30 fps (RGB SHA-256 `e61220661004ab13ccd56ac0288eb419ea2929f797a538c0a02c9dc2bc0f77c5`), and rechecked both approved files. Subsequent repaired B/B2, multi-view rear and initial wide framing originals are a new working checkpoint, not a replacement for the pictured build or a second status.
 
 December 2, 4:27 PM MT — [Status 023: Quieter flank seams and an undersized wide heart](evidence/Status%20023%20-%20Quieter%20flank%20seams%20and%20an%20undersized%20wide%20heart.md). Four current originals/comparisons: mapped construction 2 beside R4-F, both flank turns before/after, and ordinary wide/phone FI-4. The latest finished two-beat clip is unchanged and does not show the new material. No public media.
 
@@ -95,6 +98,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+4:31 PM MT non-status lead poll after delivery. Both approved originals and the actual clip pixels reverified. 0.00/36.00 quality hours, not running; 18.00 reserved for the finished film. Build active.
 
 4:27 PM MT Status 023. Both approved masters reverified. Material study 2 and a fresh 21-visit layout receipt are build evidence, not placeholder-free work. Lead clock paused: 0.00/36.00 quality hours, 18.00 reserved; no score or lowest scene.
 
@@ -317,6 +322,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+4:34 PM MT: one private heart-test adapter preparation pre-counted, first actual code/proof checkpoint 4:49, hard return 5:19 PM MT. Requires separate hardware/sandbox or no capture; the lead hosts no render. Source-scoped preparation may overlap the existing 5:05 geometry return, but must reject the old atlas and must not start a judged pack before the true carrier has been selected. Try 1 remains due 6:20 PM MT.
+
 - 4:13 PM MT: construction 3 parked, exact independent D transcriptions returned. Private source `3b8798f4` is preserved above `3307d5d` without pushing either branch. Five transfer pieces individually hashed; frozen geometry archive `ef066387…`, derived operands `e7e08153…`, original atlas pack `5b506c7e…`, native archive `80a3ffb2…`. Both single ZIPs passed CRC. Complete dormant worktree `86a1d6b` now omits only its 293 clean, committed reference-draft files via a reversible sparse-checkout; main retains them and the approved references stayed verified in both checkouts. This restored the disk reserve without deleting any result.
 - 4:08–4:13 PM MT: first actual material fallback completed privately on construction 2. Input GLB `43c726dc…`, result GLB `044c7f4d…`, replay archive `6bfea00b…`, native reference/result pair `099a3227…`. The lead decoded both halves against their originals, verified all 829,368 ordered outer triangles, all outer positions/normals, four unmodified chamber meshes and the three embedded maps on every exterior primitive. On fixed-camera relight the mask is identical and 1,643,983 / 1,885,307 foreground pixels change ≥8/255 in at least one channel (87.20%); a real 32° orbit changes silhouette overlap to 0.88046. These prove surface response, **not appearance acceptance**. The first 375,941 faces have direct front material; the other 453,427 reuse a small generic patch. The right flank visibly stretches sideways and shows an abrupt join; central course/dry fine grain do not match R4-F. Four independent reader originals were also rechecked word for word. No native 80 mm pass, case change or promotion.
 - M8 owner froze private source `c49cccd` with evidence-only follow-up `5439304`. Independent full archive `ce61baae…` (38 visits and 1,632 PNGs), selected originals `54759229…`, scalar archive `01e4b689…`; the three archive hashes were checked by the lead. Twenty-four real first-card activations succeeded on the two frozen builds, all four widths. The moved phone caption is genuinely improved. A cold desktop heart-only picture and crossings on phone in both directions still withhold the candidate; no merge. No further site attempt at this checkpoint.
@@ -364,6 +371,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+4:34 PM MT: `multiview_surface_artist` finished all three capped sources at 4:30. `micro_tissue_artist` returned genuine front/±32°/rear frames at 4:30–31; transfer packet pending. `atlas_heart_engineer` returned native repaired B/B2 with measured 98.23% and five zero edge counts; investigate outlet arcs and the full wall/cut before mapping. `proof_scene_engineer` has a first opt-in negative CPU replay; tests pending. `screen_flow_engineer` has a real wide FI-4 framing candidate; controls and nonwide proof pending. `mapped_pack_engineer` is allocated the one pre-counted source-only/CPU-preflight adapter for a real selected-carrier heart test. No raw image or private field is pushed.
 
 4:27 PM MT: `micro_tissue_artist` returned material study 2 (inside try 1); retain the owner for the real fixed-view integration as the three sources land. `multiview_surface_artist` returned three frozen-camera guides and their matrices at 4:26, before the three normally metered colour inputs. `atlas_heart_engineer` remains on the original construction 3; no repaired B/B2 pair claimed. Lead independently checked the full 63-PNG layout acquisition on `c6f9fde`. Pre-count two bounded private Phase 2 follow-ups: (1) source-only reader for this pinned negative receipt, no default credit or private screenshots on main; (2) first wide-stage framing repair on Findings and Plan, with side-by-side native ordinary desktop evidence and a nonwide regression check. First checks 4:43 PM MT; hard returns 5:12 PM MT. A changed product pin always needs newly acquired images. No parallel render on the lead machine.
 
