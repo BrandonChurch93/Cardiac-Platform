@@ -52,3 +52,25 @@ await plate('Film study 01 - The card and the stage',840,720,
   text(24,662,'The geometry test aligns the model with the workspace camera. It does not show')+
   text(24,688,'a heart leaving the card, striking a floor, or a finished transition.'),
   [input,stage]);
+// Paired native resting screenshots on the exact same scrolled page. The
+// two rulers are in the margins, never over the visitor pixels.
+const safe='out/work/phase-2-evidence/dialog-852b2f0/owner';
+const dirs=['demo-safe-baseline-cnI7SZ','demo-safe-fixed-CI8Wm0'];
+const rows=dirs.map(d=>JSON.parse(read(join(safe,d,'audit.json'))).rows.find(
+  r=>r.width===375&&r.name==='scrolled20'));
+const pair=JSON.parse(read(join(safe,dirs[1],'comparison.json'))).find(r=>r.width===375&&r.name==='scrolled20');
+assert.deepEqual(rows.map(r=>[r.top,r.touch.scroll,r.touch.box[1],r.touch.box[3]]),[[20,260,.5,44],[20,260,20.5,44]]);
+assert.deepEqual(pair.labelInk.map(r=>[r.count,r.unsafe,...r.rows]),[[236,42,16,26],[236,0,36,46]]);
+const scale=x=>`<path d="M${x},139h5m-2.5,0v20m-2.5,0h5" fill="none" stroke="#dcba7b" stroke-width="1.5"/>`;
+await plate('Phone study 05 - The top safe area',822,505,
+  label(24,26,'CARDIAC PLATFORM  /  PHONE STUDY 05')+title('Keeping Demo data below the top safe area')+
+  text(24,93,'Same scroll position on a 375 × 667 phone. The gold brackets mark the top 20 pixels.')+
+  label(24,124,'BEFORE  /  FOCUS REPAIR ALONE')+label(423,124,'AFTER  /  SAFE-AREA CANDIDATE')+
+  scale(13)+scale(412)+
+  text(24,421,'Before: 42 of 236 sampled label pixels sat inside the top inset. After: none did.')+
+  text(24,449,'The target is still 44 pixels tall. The card and heart are not used to measure clearance.')+
+  text(24,478,'Native Chromium phone emulation; the browser does not draw a physical notch.',14),
+  await Promise.all(dirs.map((d,i)=>tile(join(safe,d,'375/scrolled20-touch.png'),
+    ['4cbcc46edff08aa9cdaf406bc825f16fb3702fc1300fee7ab0db6527577ffd59',
+     '91d444e25c98f27bde5b72236f172ae7401f6ac7a4701ba231228f1aa0a7f996'][i],
+    i?423:24,139,{left:0,top:0,width:375,height:250}))));
