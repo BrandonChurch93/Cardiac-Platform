@@ -1,0 +1,13 @@
+{
+  "revision": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+  "receipt": "../../src/world/heart/diagnostics/e8dc96c-native.json",
+  "assessment": "../../src/world/heart/diagnostics/e8dc96c-assessment.md",
+  "capturesOnThisRevision": 1,
+  "visualResult": "fail",
+  "narrowestPassingMm": null,
+  "nativeFieldMm": 80,
+  "freshCheck": "At the specified spot the new raised flank and dark contact edge can be followed for part of its course, but not confidently through the lower notch. The original crowded scratch grain is gone in the four inspected crops. Foliage-like returning fibre lines, polygonal seams across the fat and an abrupt near-white reflection remain. Both outlet mouths are outside this full-size crop's evidentiary scope.",
+  "matchedRawVerification": "out/kept/phase-1-repair-03/e8dc96c-native-pair.json",
+  "outlineReplay": "out/kept/phase-1-repair-03/e8dc96c-outline.json",
+  "qualification": "The standalone front silhouette now exceeds the configured 0.85 overlap. Neither that result, one visible flank nor additional triangles proves credible native tissue or gives film permission."
+}

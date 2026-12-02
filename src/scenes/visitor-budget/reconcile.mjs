@@ -5,6 +5,7 @@ import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {inflateSync} from 'node:zlib';
 import {reviewedVisibility} from './visibility.mjs';
+import {versionedInputs} from './inputs.mjs';
 
 // Reconcile an already-completed browser capture; never opens a browser or edits its
 // raw receipt. The reviewed source hash fixes the visibility policy, not the reported
@@ -65,23 +66,34 @@ const results=r.rows.map((v,i)=>{
       // The immutable-call wrapper in 65f87cd iterated raw JS (11.58496...) instead
       // of the GLsizei that WebGL actually received (11). It added exactly one extra
       // 1x1 RGBA8 to its own counter. The original trace is preserved verbatim.
-      assert.equal(sourceHash,'e48687029abe54ff5ac56cbf4821dc41a883539739f47a6a39aa0514892792c3');
+      assert.equal(hash(raw),'aa3b6cff0db189ee4c579fe3cc83f4adbb91bd2faf70b66e34ac3ce2e1bf1345','Legacy correction permitted ONLY on the original archived witness raw');
       assert.equal(f.name,'vascular');assert.equal(f.width,1536);assert.equal(f.height,768);
       assert.equal(z.images,Math.ceil(Math.log2(f.width)+1));assert.equal(z.images,f.levels+1);
       assert.equal(z.bytes,f.bytes+4);probeOvercountBytes+=4;
     }
   }
   const nativePeak=v.peakBytes-probeOvercountBytes;
+  if(r.ledgerRevision==='native-level-query-v1'){
+    assert.equal(probeOvercountBytes,0);assert.equal(r.passing,true);
+    assert.deepEqual(r.inputPreflight,versionedInputs(r.subject));
+    for(const f of v.nativeTissueFields){
+      const record=live.find(x=>x.id===f.textureId);assert(record);assert.equal(record.nativeImmutableLevels,f.expectedLevels);
+      assert.equal(record.images,f.nativeImmutableLevels);assert.equal(record.atPeakBytes??record.bytes,f.expectedMipBytes);
+    }
+    assert.equal(v.nativeTissueFields.length,fields.length);
+  }
   const nbytes=targets.reduce((s,z)=>s+z.bytes,0),fixedBytes=nativePeak-nbytes;assert.equal(nbytes,19*pixels);
   const wide=cfg.layout.sizes.wide,widePixels=Math.floor(wide.width*ratio)*Math.floor(wide.height*ratio);
   return {tier:v.tier,samples:n,backing:[v.width,v.height],warmScene:{calls:n*scene.calls,triangles:n*scene.triangles},
     warmPost:{calls:n+1,triangles:2*(n+1)},warm,cold,rawCounterPeakBytes:v.peakBytes,probeOvercountBytes,textureImageBytes:nativePeak-depth,depthRenderbufferBytes:depth,
     explicitPeakBytes:nativePeak,defaultNominalBytes:pixels*(v.defaultBits.colorBits.reduce((a,z)=>a+z,0)+v.defaultBits.depth+v.defaultBits.stencil)/8*Math.max(1,v.defaultBits.samples),fixedBytes,
+    ...(r.ledgerRevision?{nativeTissueFields:v.nativeTissueFields}:{}),
     suggested:{warmMaxCalls:ceil(1.25*warm.calls,4),allFrameMaxCalls:ceil(1.25*cold.calls,4),maxTriangles:ceil(1.25*cold.triangles,10000),
       maxTextureMb:ceil(1.30*(fixedBytes+28*widePixels)/1e6,4)}};
 });
 const reconciled={subject:r.subject,rawSha256:hash(raw),originalRunnerPassing:r.passing,offlineValidation:'PASS',distTreeSha256:r.distTreeSha256,
   route:r.route,chromium:r.chromium,viewport:r.viewport,stageCss:r.stageCss,deviceScaleFactor:r.deviceScaleFactor,framesRequested:r.framesRequested,softwareRenderer:r.rows[0].renderer,
   originalRunnerVisiblePreflight:r.atlasPreflight.visibleTriangles,sceneSourceSha256:sourceHash,atlasSha256:hash(b),hidden:policy.hidden,layerCounts:groups,visible:scene,fields,
+  ...(r.ledgerRevision?{ledgerRevision:r.ledgerRevision,productionPackedGeometry:r.inputPreflight.packed}:{}),
   code:r.code,ui:r.ui,results,limitation:'Logical WebGL payload, not physical GPU residency; exact raw trace unmodified. Image budget is a projection for wide DPR caps.'};
 writeFileSync(output,JSON.stringify(reconciled,null,2)+'\n');console.log(JSON.stringify({subject:r.subject,rawSha256:hash(raw),visible:scene,fields,results},null,2));

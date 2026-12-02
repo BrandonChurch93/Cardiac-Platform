@@ -1,0 +1,112 @@
+{
+  "checks": [
+    {
+      "revision": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
+      "mesh": "30e6159357fc84488e5070e9406ed73db8ff499cdc0577dbf0c51c876dc70aa6",
+      "image": "fc96f7ad1ea6530fd609f08e2c3e201a190b2603963b0e0bd340d7c5ed6d1540",
+      "view": {
+        "fieldWidthMm": 80,
+        "center": [
+          4,
+          -5,
+          46.8074055650975
+        ],
+        "azimuth": 0,
+        "elevation": 0
+      },
+      "frame": 18,
+      "samples": 16,
+      "size": [
+        3840,
+        2160
+      ],
+      "boxes": [
+        {
+          "left": 880,
+          "top": 848,
+          "width": 448,
+          "height": 448
+        },
+        {
+          "left": 1696,
+          "top": 856,
+          "width": 448,
+          "height": 448
+        },
+        {
+          "left": 2372,
+          "top": 456,
+          "width": 448,
+          "height": 448
+        },
+        {
+          "left": 2132,
+          "top": 1320,
+          "width": 448,
+          "height": 448
+        }
+      ],
+      "cropSha256Rgba": [
+        "512a6c00ca9c8d10c70372c77baa957841dd94a8c27f3170e4164db678a8bef6",
+        "7f7a5fad01940e31a983bc03203a0643be3d436234518d373aaf8318de85cc26",
+        "b557f35ef92371536d701bfac558c72442c6a17d52225f52649ada793a8ef28d",
+        "cd10ce70eb2665b5f34799a2f3c85fb4316d2d9f146899e2f5eabd748932b0c9"
+      ]
+    },
+    {
+      "revision": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+      "mesh": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+      "image": "298ef7ba5bb3c705b094492895b78bc41f2ec7add77d17dedbe3f201c5477b9f",
+      "view": {
+        "fieldWidthMm": 80,
+        "center": [
+          4,
+          -5,
+          46.02387211944642
+        ],
+        "azimuth": 0,
+        "elevation": 0
+      },
+      "frame": 18,
+      "samples": 16,
+      "size": [
+        3840,
+        2160
+      ],
+      "boxes": [
+        {
+          "left": 880,
+          "top": 848,
+          "width": 448,
+          "height": 448
+        },
+        {
+          "left": 1696,
+          "top": 856,
+          "width": 448,
+          "height": 448
+        },
+        {
+          "left": 2372,
+          "top": 456,
+          "width": 448,
+          "height": 448
+        },
+        {
+          "left": 2132,
+          "top": 1320,
+          "width": 448,
+          "height": 448
+        }
+      ],
+      "cropSha256Rgba": [
+        "01bf21a8dbab3a121b2e8e1416659218e40bbe3cad0f5769dd8270994509fe35",
+        "36014f425ead967cf6dfffb1753d65b4d4ed0a31564c6d6c7bef7acb6d1d4ea8",
+        "bb92d7d467a699ebf1bb4e3718484a6c33a67ade3bc4535416b0cf7b01e5de98",
+        "5c34fbf0486c214ad0a89c61c796c41ebc781e856ae736f0330fd4673b2b487c"
+      ]
+    }
+  ],
+  "depthChangeMm": -0.7835334456510736,
+  "qualification": "Matched changed geometry, native capture settings and exact crop pixels; not a visual or phase pass."
+}

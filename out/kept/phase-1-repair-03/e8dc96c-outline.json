@@ -1,0 +1,25 @@
+{
+  "reference": {
+    "sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "bboxXYXYInclusive": [
+      136,
+      148,
+      1531,
+      2068
+    ],
+    "widthOn600Canvas": 436
+  },
+  "study": {
+    "sha256": "12dfb813bfaec9ab6b0eff508dc2dde6098e0c213850dc698651f393a35c0f01",
+    "bboxXYXYInclusive": [
+      452,
+      125,
+      824,
+      614
+    ],
+    "widthOn600Canvas": 457
+  },
+  "intersection": 167886,
+  "union": 195338,
+  "iou": 0.8594641083660117
+}

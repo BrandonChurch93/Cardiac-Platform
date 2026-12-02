@@ -5,7 +5,7 @@
     "freshReaders": 3,
     "faults": ["H-001", "H-002", "H-003"],
     "motionEvidence": "Ordered frames, not normal-speed playback.",
-    "route": "live, waiting for Brandon's number"
+    "route": "live, provisional. No rating or hardware answer is required to continue; the manager handles any feedback."
   },
   "screens": {
     "source": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
@@ -14,14 +14,14 @@
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0
   },
-  "closeUpAssessment": "kit/evidence/phase-1-macro-02.json",
-  "visitorBudgetReceipt": "src/scenes/visitor-budget/receipt-9469c5d.json",
-  "visitorBudgetReceiptSha256": "bf94e27ad42a183a7f8e3128acaea70ba439dd7c358524e17d82ed43a68470e7",
+  "closeUpAssessment": "kit/evidence/phase-1-macro-03.json",
+  "visitorBudgetReceipt": "src/scenes/visitor-budget/receipt-e57abc85.json",
+  "visitorBudgetReceiptSha256": "24c32e138eb6b85fe35e2f80f8e82d6869f0de00c78dc098f88560df3fee8a16",
   "currentMovingStudy": {
-    "revision": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
-    "receipt": "out/kept/phase-1-repair-02/9469c5d-heartpack.json",
-    "clipSha256": "1add5d0d3871bcd06a9b160a71ece7fe3f5963d3ffdac950ab4811f75ba98c97",
-    "archiveSha256": "a4e50550c1c81526fc9a33a2cf9e341b0955892fdd2223b1161c2f47c3d5842b"
+    "revision": "e57abc85d1a37190312d12d2a2afc7122f7101ae",
+    "receipt": "out/kept/phase-1-repair-03/e57abc8-heartpack.json",
+    "clipSha256": "94b9ab8dd1a1484247ce62363532c0c67c69abac876f0a5f09bcb303ad3ad06c",
+    "archiveSha256": "725953edb4610e1cd033f49acb1646f407885e52943695261eb446b99463fb4f"
   },
   "reading": {
     "blindFixedPlates": 4,

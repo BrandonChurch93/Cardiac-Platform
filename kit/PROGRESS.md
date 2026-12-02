@@ -26,7 +26,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 08:42 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 08:48 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -44,7 +44,7 @@ Dec 2, 08:42 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the fin
 
 | Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| `heart` | third changed surface pinned; tissue remains a stand-in | 3 | not scored | unknown | `e8dc96c` | check continuous raised branches, lobular fat, wet film and cut-tube openings; do not infer a macro pass from a whole-heart frame |
+| `heart` | third changed surface inspected; tissue remains a stand-in | 3 | not scored | unknown | `e8dc96c` | part of the raised vessel is now traceable, but the fat has angular edges, fibres repeat, and the outlet shape remains wrong. Native close-up still fails. |
 | `twin` | not started | 0 | | | | |
 | `findings` | not started | 0 | | | | |
 | `plan` | not started | 0 | | | | |
@@ -86,6 +86,8 @@ Phase 1 / heart test 01. Pin `3e3ba702298010525553dad407c85830ef10765c` (world `
 
 Phase 1 / repair check 02. Pin `9469c5d541de7ce4381c76aed4270a8991e29a8f`. Two separate one-location before/after readers closed H-001 and H-002 at the checked view. Two further independent readers examined the native macro, including H-003's missing depth and the new incised surface. No new normal-speed judgment or numerical score. The full-size camera field remains unapproved.
 
+Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutral-file readers examined (1) the exact lower-right course and (2) the four matched surface tiles. H-004's old scratch pattern is no longer present in the inspected native areas, H-003 is still open, H-005 remains open, H-006/007 record the replacement faults. No numerical score. No request for a rating.
+
 ## Look lock
 
 none
@@ -120,6 +122,8 @@ On `5392a02` (1/1/2/4 real samples), isolated allocation-witness 411×256 to 822
 
 On `9469c5d`, the 360 warm frames produced Cloud code `P1-153.99.38.21-69`. Code and explicit image storage are software measurements, not Mac results. The 1536 × 768 field uses eleven native mip levels; correcting a four-byte instrumentation overcount changes no rounded budget. The main-tree checker and witnesses produced the same SHA-256 `bf94e27ad42a183a7f8e3128acaea70ba439dd7c358524e17d82ed43a68470e7` from private raw SHA `aa3b6cff0db189ee4c579fe3cc83f4adbb91bd2faf70b66e34ac3ce2e1bf1345`.
 
+On `e57abc8` (world `e8dc96c`), the independent 360-frame software run returned `P1-116.78.31.17-73`. The visible outside mesh has 149,500 triangles. The warmed four-tier totals were 3 / 3 / 5 / 9 calls and 149,504 / 149,504 / 299,006 / 598,010 triangles; the first draw added 42 calls and 504 triangles. Both fields' 11 actual mip levels were queried in each context. Cold-derived caps are 60/190,000/104, 60/190,000/200, 60/380,000/332 and 64/750,000/332 (calls/triangles/decimal MB); the padded memory figures are not measured VRAM. Source and data replayed from the unmodified private raw SHA `688b756ca4d76a9d37864883ffdfcbad935f805a037ce44731aa1fa35809e5ef`, producing the identical public compact SHA `24c32e138eb6b85fe35e2f80f8e82d6869f0de00c78dc098f88560df3fee8a16`. No Mac result or new tester.
+
 ## Declined issues
 
 none
@@ -149,6 +153,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 - COMPLETED: one serial `npm run heartpack` (08:08–08:10 MT). Direct 1280×720 four-sample review; actual 652×543 balanced site canvas. Tissue-height registration: 489 px at review and 369 px on the balanced still. All 50 frames encoded at 30 fps/72 bpm, two full beats. Private media delivered; `out/kept/phase-1-heart/` is the public text-only receipt.
 - COMPLETED: separate-machine, single changed-input jobs for `9469c5d`: one 4K native still at 80 mm, one 184-frame layout sweep, one four-tier software workload capture, and one 50-frame four-sample heartpack. Current clip SHA `1add5d0d3871bcd06a9b160a71ece7fe3f5963d3ffdac950ab4811f75ba98c97`; the lead checked that ffprobe counted all 50 frames and ffmpeg decoded the clip with `-xerror`. No parallel render on the lead machine, no additional 4K image on the unchanged pin, no final render.
+- COMPLETED: one new 4K/16 frame from the changed `e8dc96c` mesh in the world sandbox; one separate, serial, four-sample two-beat clip on the lead machine, integrated pin `e57abc8`, SHA `94b9ab8dd1a1484247ce62363532c0c67c69abac876f0a5f09bcb303ad3ad06c`. One renderer per machine, 50 decoded frames, no soundtrack. Lead re-extracted the eight matched crops from both full native images and replicated the front outline count: 167,886 intersection / 195,338 union = 0.85946. It is one front mask at frame 19, not a tissue score.
 
 ## Running agents
 
@@ -161,6 +166,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - 08:25 MT: `glass_type_engineer` supplied exact existing rest crops and `panel_reading_observer` completed a private blind transcription. Neither started a render. 08:26–08:28: a revised mesh and integral membrane were pushed to `agent/world@9469c5d`. That engineer is running one matched full-size diagnostic on its own machine. Independent route and visitor-budget workers are rechecking only the changed surface at the exact pin in separate sandboxes. Same 15/45-minute bounds. No render is running on the lead machine.
 - 08:32 MT: second diagnostic/capture jobs above and the four fresh fault readers completed. `atlas_heart_engineer` has the next materially different world treatment on its existing branch, started 08:30–08:31 MT. Preserve geometry and beat facts, regain irregular raised coronary and fat relief, and reduce uniform incised glints; first changed low-cost still/source within 15 minutes, return what exists within 45. Only one matched native still after a genuine change. This is build work with stand-ins, not a new scored round until the candidate is pinned by the lead.
 - 08:41–08:43 MT: the world engineer pushed the new surface `e8dc96c` and started a single matched native measurement on its isolated machine. `screen_flow_engineer` owns the phone FI-4 repair on `agent/app`, with a source/evidence heartbeat by 08:57 MT and a 45-minute return limit. Keep phone acceptance separate from the previous route sweep. No one is asking for a rating or a device code.
+- 08:44–08:46 MT: the separate visitor-budget witness and instrumentation engineer are measuring the new 149,500-triangle outside surface in four real tiers. The route auditor is first reproducing the missing row on old code, then must verify the combined fixed address on short and regular phones and sweep it at all four sizes. `case_map_engineer`, branch `agent/engine`, owns independent fictional case-engine construction/tests so the visual gate does not stall unrelated work; first source by 08:59, return by 45 min. No phase gate has been promoted. The world engineer is now building different outlet geometry, branching flow fibres and rounded overlapping lobes, cheap whole and native-density small regions first; not authorized to make another 4K frame or a new clip without a lead decision. The two dedicated native readers returned separately.
 
 ## Rounds
 
@@ -169,6 +175,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - STARTED 08:28 MT: heart repair check 02. Frozen before `3e3ba70`; candidate `9469c5d541de7ce4381c76aed4270a8991e29a8f`. This entry is committed before commissioning another moving comparison or asking fresh fault readers. Match light, view, time and size. The full-size camera stays at 80 mm, x=4, y=−5, frame 18; the revised outer wall requires a new measured Z intersection. Do not equate fewer ridges with convincing native tissue; no fault is closed.
 - ENDED 08:32 MT: two named faults fixed in the reviewed places (H-001 and H-002); H-003 remains open and H-004 is new. See `kit/FAULTS.md`. Native membrane still failed, current min field is null. The 20 distinct frozen-frame hashes within the 50-frame two-beat sequence and successful decode prove a moving file, not a subjective motion verdict. No numerical score. A positive opinion of a crop does not approve the whole heart, product, or film.
 - STARTED 08:43 MT: heart repair check 03. Before `9469c5d`; changed world pin `e8dc96cb37d2b080af810800cc7ad5e7076f9dd4`. The same mesh now carries tapered coronary ridges, contact grooves and region-specific fat relief. The matched 80 mm native still is the only one authorized at this pin. Commit and push this entry before requesting any new judged pack or commissioning independent readers. No visual pass or numerical score is implied.
+- ENDED 08:48 MT: registered two-beat pack and two independent spot checks. The old scratched-hide pattern was removed, but repeated leaf-shaped fibre paths, angular seams on fat and a broad hard reflection replace it. One local trunk flank now stands above the bed; its full lower connection is still unproven. Keep the 80 mm field failed. Next work changes the actual outlet shape and regional material construction, not a global smoothing or re-render of this pin.
 
 ## Final scores
 
@@ -184,6 +191,7 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 - Native 4K/16-sample close-ups are not acceptable. On `080b83c`, 32 mm and 64 mm exposed facets and blunt branches; on `3e3ba70`, 80 mm still exposed clipped vessels, faceted fat highlights and overly regular muscle. These are separate revisions. No passing field measured; keep `film.closeUp.minFieldMm` null and the Phase 1 gate open. Do not equate the successfully rendered file with a visually passed frame.
 - On the new `9469c5d` at the same 80 mm, the relief looks scored, fat depth is missing, and native continuity of the coronary branch is unproven. `npm run gate -- --phase=1` replayed seven independent evidence checks successfully and then returned 1 for the failed close-up. The earlier broad-band/outlet defects are closed only in the views actually rechecked. The full product gate has not passed.
+- The matched 80 mm still on `e8dc96c` also fails. See `kit/evidence/phase-1-macro-03.json`; no passing field is set. Independently reproduced mobile fault on the previous screen: 390 × 844 phone, first channel row y=830.0–862.3, clipping 18.3 px (52.3 px past the usable boundary in a 34 px bottom-inset stress test). The earlier viewport/canvas success did not cover this.
 
 ## Last report block
 

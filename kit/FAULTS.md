@@ -33,3 +33,16 @@ The [manager's review](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41
 |---|---|---|
 | H-005 · cut-tube outlets | Study 02, whole-heart view: “The openings still look like cut tubes.” This is a shape/material defect, not the previously repaired broken highlight between them. | Open; retain tissue depth and asymmetric lips, inspect against R4-F. |
 | UI-001 · first channel reading clipped | Workspace study 03, 390 × 844 phone, FI-4 Findings, initial viewport: “the bottom row, Channel 1, is cut off.” Case values beyond the fold may scroll, but the first channel reading needs to be visibly complete, label and value together. | Open; route geometry and live-canvas presence alone did not catch it. |
+
+## Heart repair check 03
+
+Before `9469c5d`, after `e8dc96c`. Two new reviewers saw only neutrally named, registered native-pixel crops. They independently answered one question each. Both stills use an 80 mm field at frame 18; the two front-surface intersection depths differ. No judgment of normal-speed motion is inferred.
+
+| Fault | Updated state and evidence |
+|---|---|
+| H-003 · clipped raised branches and faceted bed | Partial improvement, still open. In crop 4 a reviewer could follow a rounded red flank into a shadow and thin light rim, from about (439,223) down to (385,350). It becomes ambiguous at the notch near (375,365); a complete branching course and natural-looking fat bed are not verified. |
+| H-004 · scored, speckling membrane | Fixed only in the inspected native tiles in its original form. The other reviewer could no longer see the old dense scratch grain and fields of tiny dashed glints. This is not a pass for the replacement material. |
+| H-006 · repeating leaf-like fibres | New, open. Upper-right and lower-left native tiles: many pale curves return to the same point like the outlines of little leaves. The red field between these marks is too smooth. |
+| H-007 · hard-edged fat cells and white ribbon | New, open. Lower-right tile: a polygonal network of sharp light/dark seams; lower-left tile: a broad near-white reflection ends abruptly against a smooth dark-maroon strip. Do not remove the bulk of fat or the newly visible trunk to fix this. |
+
+H-005 is still open; the matched macro field does not show both outlet mouths. The current model is not approved tissue, and the 80 mm field still fails even if the front outline meets its separate threshold.
