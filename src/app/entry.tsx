@@ -109,7 +109,11 @@ function Product({hooks}:{hooks:ProductHooks}){
     const stop=()=>{active=false;setIssue('This step changed or its calculation did not finish.');setPlaying(false)};
     const aim=(el:Element,c:ReturnType<typeof cuesFor>[number])=>{
       last?.removeAttribute('data-guide-active');last=el;el.setAttribute('data-guide-active','true');
-      el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect();
+      // On phones, a chart point is edited with its four numeric equivalents.
+      // Frame their real shared bounds, not just the virtual pointer's SVG.
+      const frame=el.matches('[data-guide-target="wall-chart"]')&&window.matchMedia('(max-width:650px)').matches
+        ?el.closest('[data-wall-editor="editable"]')??el:el;
+      frame.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect();
       const xy=chartScreenPoint(el,c);
       if(pointer.current){pointer.current.style.transform='translate('+Math.round(xy?.x??r.left+Math.min(r.width*.75,r.width-12))+'px,'+Math.round(xy?.y??r.top+Math.min(r.height*.5,22))+'px)';pointer.current.style.opacity='1'}
     };

@@ -14,3 +14,11 @@
 .tools button:disabled,.panel button:disabled{opacity:.5;cursor:default}
 .study{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}.study progress{display:block;width:100%;height:4px;accent-color:var(--accent)}.study a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent)}.study ul{padding-left:20px;font-variant-numeric:tabular-nums}
 .chart{display:block;width:100%;height:auto;margin:12px 0;background:#292722;border:1px solid var(--line);border-radius:4px;touch-action:manipulation}.coordinates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.coordinates .field{margin:8px 0}.study .action+.action{margin-left:5px}
+/* Keep the entire interaction available above the independent guide dock;
+   the diagram scales uniformly via the SVG viewBox, not the input type. */
+@media(max-width:650px){
+  .editor[data-wall-editor]{display:grid;gap:8px}
+  .editor[data-wall-editor] .chart{margin:0;height:clamp(115px,24dvh,210px)}
+  .editor .coordinates{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .editor .coordinates .field{margin:4px 0}
+}
