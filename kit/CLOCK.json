@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "quality": {
+    "hours": 36,
+    "pickedOn": "Dec 1, 2026",
+    "added": [],
+    "usedHours": 0,
+    "startedAt": null,
+    "running": false,
+    "buildTeamDone": false,
+    "check": "not reached"
+  },
+  "lastTickAt": null,
+  "lastStatusAt": null,
+  "log": []
+}

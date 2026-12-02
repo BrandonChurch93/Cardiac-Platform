@@ -1,0 +1,5523 @@
+{
+  "name": "Cardiac Platform",
+  "slug": "cardiac-platform",
+  "seed": 20261201,
+  "about": "One file holds every number, id, name and path of the build. A key named about is a note for the reader and is never shown. A path is written with dots, and a name in square brackets picks the entry of a list whose id, code or n is that name. Null stands only where open lists the key, with who fills it and in which phase. A line with a {name} in it is filled from its values, each a path to a leaf, whose value is written, or to a plain word or number; a {name} listed under live is counted by the running application. A size is a path to an object with a width and a height. Unit clips run at film.fps. sources says whose word set which keys; every other value is the planner's starting value, and kit/05-ARCHITECTURE.md says which the builder may tune.",
+  "sources": [
+    {
+      "who": "Brandon",
+      "when": "Dec 1, 2026, 10:27 PM MT",
+      "words": "Yes to all seven.",
+      "about": "His answer to the seven calls put to him that evening.",
+      "items": [
+        {
+          "n": 1,
+          "what": "The two target pictures",
+          "keys": [
+            "keys"
+          ]
+        },
+        {
+          "n": 2,
+          "what": "What is delivered, every screen, and the length of the guided case",
+          "keys": [
+            "export.files",
+            "screens",
+            "guidedCase.seconds"
+          ]
+        },
+        {
+          "n": 3,
+          "what": "The film in 4K only",
+          "keys": [
+            "formats.final"
+          ]
+        },
+        {
+          "n": 4,
+          "what": "The quality clock",
+          "keys": [
+            "quality.hours"
+          ]
+        },
+        {
+          "n": 5,
+          "what": "ElevenLabs credits",
+          "keys": [
+            "sound.elevenLabs.budget"
+          ]
+        },
+        {
+          "n": 6,
+          "what": "One review stop, before the 4K render",
+          "keys": [
+            "review.stops"
+          ]
+        },
+        {
+          "n": 7,
+          "what": "The name on the screens",
+          "keys": [
+            "brand.name"
+          ]
+        }
+      ]
+    },
+    {
+      "rule": "kit/shared/HOUSE-RULES.md, rule 3",
+      "keys": [
+        "quality.aim",
+        "quality.minimum"
+      ]
+    }
+  ],
+  "open": [
+    {
+      "key": "film.opening.promptText",
+      "who": "Brandon",
+      "phase": 6,
+      "when": "With his track, in an addendum",
+      "how": "The exact words typed in the prompt opening. Until then film.opening.testText stands in and never ships."
+    },
+    {
+      "key": "checks.heartFill.share",
+      "who": "builder",
+      "phase": 0,
+      "when": "Phase 0",
+      "how": "Measure the heart's height in K1 as a share of the picture's height."
+    },
+    {
+      "key": "look.light",
+      "who": "builder",
+      "phase": 1,
+      "when": "Phase 1",
+      "how": "Read the light rig from R4-F, as kit/04-LOOK.md says."
+    },
+    {
+      "key": "film.closeUp.minFieldMm",
+      "who": "builder",
+      "phase": 1,
+      "when": "Phase 1",
+      "how": "The tightest framing that still holds at delivery size, read from a real 4K frame."
+    },
+    {
+      "key": "units[heart].stills[whole].pose",
+      "who": "builder",
+      "phase": 1,
+      "when": "Phase 1",
+      "how": "The camera pose that frames the heart as R4-F does."
+    },
+    {
+      "key": "units[heart].stills[fat-close].pose",
+      "who": "builder",
+      "phase": 1,
+      "when": "Phase 1",
+      "how": "A close-up of fat and vessels along the front groove."
+    },
+    {
+      "key": "units[heart].stills[wave-close].pose",
+      "who": "builder",
+      "phase": 1,
+      "when": "Phase 1",
+      "how": "A close-up of the wave at the scar's edge with one hairline label."
+    },
+    {
+      "key": "cases.wren.plans.v1.lineList",
+      "who": "builder",
+      "phase": 2,
+      "when": "Phase 2",
+      "how": "The lines of the first plan, in the shape of cases.wren.plans.v2.lineList: as many as cases.wren.plans.v1.lines, adding up to cases.wren.plans.v1.length, placed with the case engine so that Loop 2 still starts."
+    },
+    {
+      "key": "cases.wren.plans.v1.points",
+      "who": "builder",
+      "phase": 2,
+      "when": "Phase 2",
+      "how": "A leaf like cases.wren.plans.v2.points: the points those lines need under plan.maxPointGapMm."
+    },
+    {
+      "key": "look.accents.rhythm.color",
+      "who": "builder",
+      "phase": 3,
+      "when": "Phase 3, on the look sample",
+      "how": "The warm amber of K1, as a color value."
+    },
+    {
+      "key": "look.accents.flow.color",
+      "who": "builder",
+      "phase": 3,
+      "when": "Phase 3, on the look sample",
+      "how": "A pale ice inside look.accents.flow.maxSaturation."
+    },
+    {
+      "key": "look.accents.structure.color",
+      "who": "builder",
+      "phase": 3,
+      "when": "Phase 3, on the look sample",
+      "how": "A bone white."
+    }
+  ],
+  "repo": {
+    "url": "https://github.com/BrandonChurch93/Cardiac-Platform",
+    "branch": "main",
+    "maxFileMb": 95
+  },
+  "brand": {
+    "name": "Priorbeat",
+    "footLine": "A design showcase. Every patient and number is invented. Not a medical device."
+  },
+  "routes": {
+    "site": "/",
+    "app": "/app/",
+    "probe": "/probe/"
+  },
+  "formats": {
+    "final": {
+      "width": 3840,
+      "height": 2160
+    },
+    "review": {
+      "width": 1280,
+      "height": 720
+    },
+    "preview": {
+      "width": 960,
+      "height": 540
+    }
+  },
+  "groups": [
+    {
+      "code": "IN",
+      "lights": "Cases"
+    },
+    {
+      "code": "TW",
+      "lights": "Twin"
+    },
+    {
+      "code": "FI",
+      "lights": "Findings"
+    },
+    {
+      "code": "PL",
+      "lights": "Plan"
+    },
+    {
+      "code": "HO",
+      "lights": "Handoff"
+    },
+    {
+      "code": "PO",
+      "lights": "Handoff"
+    },
+    {
+      "code": "SY",
+      "lights": "keep",
+      "about": "Keeps lit the stage that was lit when the screen was opened. Opened by its address, SY-1 or SY-2 lights the stage of the screen its case opens on, and SY-3 or SY-4 lights none."
+    }
+  ],
+  "quality": {
+    "aim": 9,
+    "minimum": 7,
+    "hours": 36
+  },
+  "sound": {
+    "elevenLabs": {
+      "budget": 0
+    },
+    "app": {
+      "peakDb": -18
+    }
+  },
+  "review": {
+    "about": "The one stop is before the 4K render.",
+    "stops": 1,
+    "menuKey": "Shift+Alt+D",
+    "linkToSite": false
+  },
+  "export": {
+    "files": {
+      "withPrompt": "Cardiac Platform - With Prompt - 3840x2160.mp4",
+      "withoutPrompt": "Cardiac Platform - Without Prompt - 3840x2160.mp4",
+      "portfolioLoop": "Cardiac Platform - Portfolio Looping Video - 1600x800.mp4",
+      "portfolioScreenshot": "Cardiac Platform - Portfolio Screenshot - 1600x800.webp"
+    }
+  },
+  "keys": [
+    {
+      "id": "R4-F",
+      "file": "references/approved/Cardiac Platform - Round 4 R4-F - 1666x2182.png",
+      "sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "width": 1666,
+      "height": 2182,
+      "governs": "The heart's tissue."
+    },
+    {
+      "id": "K1",
+      "file": "references/approved/Cardiac Platform - Round 5 K1 - 1672x941.png",
+      "sha256": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3",
+      "width": 1672,
+      "height": 941,
+      "governs": "Everything around the heart.",
+      "screen": "FI-4"
+    }
+  ],
+  "settled": [
+    {
+      "id": "wordmark",
+      "key": "K1",
+      "text": "The wordmark in the picture is an earlier name. The build shows the name in brand.name.",
+      "shows": "brand.name",
+      "who": "Brandon",
+      "when": "Dec 1, 2026, 10:27 PM MT",
+      "words": "Yes to all seven.",
+      "item": 7
+    }
+  ],
+  "settledAll": [],
+  "units": [
+    {
+      "id": "heart",
+      "phase": 3,
+      "keys": [
+        "R4-F",
+        "K1"
+      ],
+      "stills": [
+        {
+          "id": "whole",
+          "what": "The whole heart framed as R4-F",
+          "key": "R4-F",
+          "size": "keys[R4-F]",
+          "pose": null
+        },
+        {
+          "id": "fat-close",
+          "what": "A close-up of fat and vessels along the front groove",
+          "size": "formats.final",
+          "pose": null
+        },
+        {
+          "id": "key-screen",
+          "what": "The key screen framed as K1",
+          "screen": "FI-4",
+          "key": "K1",
+          "size": "keys[K1]"
+        },
+        {
+          "id": "wave-close",
+          "what": "A close-up of the wave at the scar's edge with one hairline label",
+          "screen": "FI-4",
+          "size": "formats.final",
+          "pose": null
+        }
+      ],
+      "clip": {
+        "what": "The key screen through five beats with a slow turn",
+        "screen": "FI-4",
+        "beats": 5,
+        "frames": 125,
+        "size": "layout.sizes.wide"
+      }
+    },
+    {
+      "id": "twin",
+      "phase": 4,
+      "keys": [],
+      "stills": [
+        {
+          "id": "IN-2",
+          "what": "The cases arc",
+          "screen": "IN-2",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "TW-1",
+          "what": "The scan stack fanned",
+          "screen": "TW-1",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "TW-3",
+          "what": "The heart half assembled",
+          "screen": "TW-3",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "TW-4",
+          "what": "One slice facing the visitor",
+          "screen": "TW-4",
+          "size": "layout.sizes.wide"
+        }
+      ],
+      "clip": {
+        "what": "Pick a case and its heart flies to the stage",
+        "frames": 120,
+        "size": "layout.sizes.wide"
+      }
+    },
+    {
+      "id": "findings",
+      "phase": 4,
+      "keys": [
+        "K1"
+      ],
+      "stills": [
+        {
+          "id": "FI-1",
+          "what": "Case home",
+          "screen": "FI-1",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "FI-3",
+          "what": "Channels",
+          "screen": "FI-3",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "FI-7",
+          "what": "The flow map",
+          "screen": "FI-7",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "FI-9",
+          "what": "The heart mid-cut",
+          "screen": "FI-9",
+          "size": "layout.sizes.wide"
+        }
+      ],
+      "clip": {
+        "what": "The cutting plane dragged through the beating heart, then a layer peeled",
+        "frames": 240,
+        "size": "layout.sizes.wide"
+      }
+    },
+    {
+      "id": "plan",
+      "phase": 4,
+      "keys": [],
+      "stills": [
+        {
+          "id": "PL-1",
+          "what": "The loop running",
+          "screen": "PL-1",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "PL-2",
+          "what": "Two lines drawn",
+          "screen": "PL-2",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "PL-4",
+          "what": "Before and after",
+          "screen": "PL-4",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "PL-5",
+          "what": "The safety check",
+          "screen": "PL-5",
+          "size": "layout.sizes.wide"
+        }
+      ],
+      "clip": {
+        "what": "A line is drawn, the heart runs, the wave stops at the line",
+        "frames": 240,
+        "size": "layout.sizes.wide"
+      }
+    },
+    {
+      "id": "handoff",
+      "phase": 4,
+      "keys": [],
+      "stills": [
+        {
+          "id": "HO-2",
+          "what": "The plan sheet open",
+          "screen": "HO-2",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "HO-3",
+          "what": "Sent to the room",
+          "screen": "HO-3",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "PO-3",
+          "what": "The beads",
+          "screen": "PO-3",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "SY-1",
+          "what": "Model limits",
+          "screen": "SY-1",
+          "size": "layout.sizes.wide"
+        }
+      ],
+      "clip": {
+        "what": "The plan unfolds, folds to a card and flies to the dock",
+        "frames": 180,
+        "size": "layout.sizes.wide"
+      }
+    },
+    {
+      "id": "site",
+      "phase": 4,
+      "keys": [
+        "R4-F"
+      ],
+      "stills": [
+        {
+          "id": "S-1",
+          "what": "The first section",
+          "section": "S-1",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "S-4",
+          "what": "See the fault",
+          "section": "S-4",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "S-7",
+          "what": "One case, in numbers",
+          "section": "S-7",
+          "size": "layout.sizes.wide"
+        },
+        {
+          "id": "S-1-phone",
+          "what": "The first section at phone size",
+          "section": "S-1",
+          "size": "layout.sizes.phone"
+        }
+      ],
+      "clip": {
+        "what": "The site becomes the application",
+        "frames": 150,
+        "size": "layout.sizes.wide"
+      }
+    },
+    {
+      "id": "film",
+      "phase": 4,
+      "finalPhase": 6,
+      "keys": [
+        "R4-F",
+        "K1"
+      ],
+      "stills": [
+        {
+          "id": "first-frame",
+          "what": "Frame 0",
+          "landmark": 1,
+          "size": "formats.final"
+        },
+        {
+          "id": "landing",
+          "what": "The landing",
+          "landmark": 2,
+          "size": "formats.final"
+        },
+        {
+          "id": "wave-stops",
+          "what": "The wave stopped at the line",
+          "landmark": 3,
+          "size": "formats.final"
+        },
+        {
+          "id": "last-frame",
+          "what": "The last frame",
+          "landmark": 4,
+          "size": "formats.final"
+        }
+      ],
+      "clip": {
+        "what": "The seconds around the landing",
+        "landmark": 2,
+        "framesBefore": 60,
+        "framesAfter": 60,
+        "frames": 120,
+        "size": "formats.review"
+      }
+    },
+    {
+      "id": "loop",
+      "phase": 4,
+      "keys": [
+        "R4-F"
+      ],
+      "stills": [
+        {
+          "id": "start",
+          "what": "The loop's first frame",
+          "frame": 0,
+          "size": "card.web"
+        },
+        {
+          "id": "quarter",
+          "what": "A quarter of the way round",
+          "frame": 63,
+          "size": "card.web"
+        },
+        {
+          "id": "half",
+          "what": "Half way round",
+          "frame": 125,
+          "size": "card.web"
+        },
+        {
+          "id": "three-quarters",
+          "what": "Three quarters of the way round",
+          "frame": 188,
+          "size": "card.web"
+        }
+      ],
+      "clip": {
+        "what": "The whole loop played twice, to show the seam",
+        "plays": 2,
+        "frames": 500,
+        "size": "card.web"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "heart-mesh",
+      "unit": "heart",
+      "method": [
+        "The heart: two routes",
+        "The heart: shape"
+      ]
+    },
+    {
+      "id": "heart-inner",
+      "unit": "heart",
+      "method": [
+        "The heart: shape",
+        "The heart: surface maps"
+      ]
+    },
+    {
+      "id": "heart-maps",
+      "unit": "heart",
+      "method": [
+        "The heart: two routes",
+        "The heart: surface maps"
+      ]
+    },
+    {
+      "id": "heart-detail",
+      "unit": "heart",
+      "method": [
+        "The heart: close-up detail"
+      ]
+    },
+    {
+      "id": "wet-layer",
+      "unit": "heart",
+      "method": [
+        "The wet layer"
+      ]
+    },
+    {
+      "id": "beat",
+      "unit": "heart",
+      "method": [
+        "The beat"
+      ]
+    },
+    {
+      "id": "scar",
+      "unit": "heart",
+      "method": [
+        "Data in the tissue"
+      ]
+    },
+    {
+      "id": "wave",
+      "unit": "heart",
+      "method": [
+        "Data in the tissue"
+      ]
+    },
+    {
+      "id": "room",
+      "unit": "heart",
+      "method": [
+        "The room, the glass and the light"
+      ]
+    },
+    {
+      "id": "glass",
+      "unit": "heart",
+      "method": [
+        "The room, the glass and the light"
+      ]
+    },
+    {
+      "id": "light",
+      "unit": "heart",
+      "method": [
+        "The room, the glass and the light"
+      ]
+    },
+    {
+      "id": "post",
+      "unit": "heart",
+      "method": [
+        "The room, the glass and the light"
+      ]
+    },
+    {
+      "id": "text",
+      "unit": "heart",
+      "method": [
+        "The interface"
+      ]
+    },
+    {
+      "id": "panels",
+      "unit": "heart",
+      "method": [
+        "The interface"
+      ]
+    },
+    {
+      "id": "shell",
+      "unit": "heart",
+      "method": [
+        "The interface"
+      ]
+    },
+    {
+      "id": "hairlines",
+      "unit": "heart",
+      "method": [
+        "The interface"
+      ]
+    },
+    {
+      "id": "pointer",
+      "unit": "heart",
+      "method": [
+        "The interface"
+      ]
+    },
+    {
+      "id": "capture",
+      "unit": "heart",
+      "method": [
+        "The recorder"
+      ]
+    },
+    {
+      "id": "cases-arc",
+      "unit": "twin",
+      "method": [
+        "The cases arc",
+        "The case flight",
+        "The scan stack and the twin",
+        "Screens"
+      ]
+    },
+    {
+      "id": "case-flight",
+      "unit": "twin",
+      "method": [
+        "The cases arc",
+        "The case flight",
+        "The scan stack and the twin",
+        "Screens"
+      ]
+    },
+    {
+      "id": "scan-stack",
+      "unit": "twin",
+      "method": [
+        "The cases arc",
+        "The case flight",
+        "The scan stack and the twin",
+        "Screens"
+      ]
+    },
+    {
+      "id": "assemble",
+      "unit": "twin",
+      "method": [
+        "The cases arc",
+        "The case flight",
+        "The scan stack and the twin",
+        "Screens"
+      ]
+    },
+    {
+      "id": "outline",
+      "unit": "twin",
+      "method": [
+        "The cases arc",
+        "The case flight",
+        "The scan stack and the twin",
+        "Screens"
+      ]
+    },
+    {
+      "id": "screens-in",
+      "unit": "twin",
+      "method": [
+        "The cases arc",
+        "The case flight",
+        "The scan stack and the twin",
+        "Screens"
+      ]
+    },
+    {
+      "id": "screens-tw",
+      "unit": "twin",
+      "method": [
+        "The cases arc",
+        "The case flight",
+        "The scan stack and the twin",
+        "Screens"
+      ]
+    },
+    {
+      "id": "layers",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "slice",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "measure",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "notes",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "flow",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "tube",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "wall",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "recorded",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "upper",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "view-switch",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "throw",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "screens-fi",
+      "unit": "findings",
+      "method": [
+        "Layers, slice and peel",
+        "Drawing on the tissue",
+        "Flow",
+        "The wall, the recording and the upper chamber",
+        "The view switch",
+        "The throw",
+        "Screens"
+      ]
+    },
+    {
+      "id": "engine",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "pacing",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "lines",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "run",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "split",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "safety",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "stent",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "rings",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "tool-row",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "screens-pl",
+      "unit": "plan",
+      "method": [
+        "The case engine",
+        "Drawing on the tissue",
+        "Flow",
+        "The divider",
+        "The treatment rings",
+        "The tool row",
+        "Screens"
+      ]
+    },
+    {
+      "id": "sheet",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "dock",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "export",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "beads",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "screens-ho",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "screens-po",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "screens-sy",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "guided-case",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "sound",
+      "unit": "handoff",
+      "method": [
+        "The plan sheet",
+        "The room dock",
+        "Export",
+        "The beads",
+        "The guided case",
+        "Sound and music",
+        "Screens"
+      ]
+    },
+    {
+      "id": "site-sections",
+      "unit": "site",
+      "method": [
+        "The site",
+        "The load line",
+        "The fallback page",
+        "The probe page"
+      ]
+    },
+    {
+      "id": "site-scroll",
+      "unit": "site",
+      "method": [
+        "The site",
+        "The load line",
+        "The fallback page",
+        "The probe page"
+      ]
+    },
+    {
+      "id": "site-to-app",
+      "unit": "site",
+      "method": [
+        "The site",
+        "The load line",
+        "The fallback page",
+        "The probe page"
+      ]
+    },
+    {
+      "id": "load-line",
+      "unit": "site",
+      "method": [
+        "The site",
+        "The load line",
+        "The fallback page",
+        "The probe page"
+      ]
+    },
+    {
+      "id": "fallback-page",
+      "unit": "site",
+      "method": [
+        "The site",
+        "The load line",
+        "The fallback page",
+        "The probe page"
+      ]
+    },
+    {
+      "id": "probe-page",
+      "unit": "site",
+      "method": [
+        "The site",
+        "The load line",
+        "The fallback page",
+        "The probe page"
+      ]
+    },
+    {
+      "id": "film-shots",
+      "unit": "film",
+      "method": [
+        "The film",
+        "The prompt opening",
+        "Sound and music",
+        "The review page"
+      ]
+    },
+    {
+      "id": "film-cut",
+      "unit": "film",
+      "method": [
+        "The film",
+        "The prompt opening",
+        "Sound and music",
+        "The review page"
+      ]
+    },
+    {
+      "id": "prompt-opening",
+      "unit": "film",
+      "method": [
+        "The film",
+        "The prompt opening",
+        "Sound and music",
+        "The review page"
+      ]
+    },
+    {
+      "id": "film-mix",
+      "unit": "film",
+      "method": [
+        "The film",
+        "The prompt opening",
+        "Sound and music",
+        "The review page"
+      ]
+    },
+    {
+      "id": "review-page",
+      "unit": "film",
+      "method": [
+        "The film",
+        "The prompt opening",
+        "Sound and music",
+        "The review page"
+      ]
+    },
+    {
+      "id": "loop",
+      "unit": "loop",
+      "method": [
+        "The loop",
+        "The screenshot"
+      ]
+    },
+    {
+      "id": "screenshot",
+      "unit": "loop",
+      "method": [
+        "The loop",
+        "The screenshot"
+      ]
+    }
+  ],
+  "depth": {
+    "works": [
+      "IN-2",
+      "TW-3",
+      "TW-4",
+      "FI-1",
+      "FI-2",
+      "FI-3",
+      "FI-4",
+      "FI-7",
+      "FI-9",
+      "FI-10",
+      "PL-1",
+      "PL-2",
+      "PL-3",
+      "PL-4",
+      "PL-5",
+      "PL-6",
+      "HO-2",
+      "HO-3"
+    ]
+  },
+  "heart": {
+    "about": "One heart in every screen, section and shot. lengthMm is its length from base to tip and sets the scale of every measure in the scene. states names every state a screen or section can ask for. bake.views are the fixed views the surface maps are made from; azimuth 0 is the front, turning to the viewer's right as it rises. beat holds the numbers of the beat formula, from the published figures kit/03-METHOD.md names: how far the tip and the base turn, how far the valve ring is pulled toward the tip, how much the long axis shortens, how far the upper chambers lead the lower ones, and the pumping strength the squeeze is scaled from. restBpm is the rate where no case sets one: the site, the case list and the loop.",
+    "lengthMm": 120,
+    "states": [
+      "rest",
+      "assembling",
+      "outline",
+      "scar",
+      "channels",
+      "wave",
+      "wall",
+      "recorded",
+      "flow",
+      "tube",
+      "slice",
+      "peel",
+      "measure",
+      "upper",
+      "pacing",
+      "lines",
+      "run",
+      "split",
+      "safety",
+      "stent",
+      "rings",
+      "notes",
+      "sheet",
+      "sent",
+      "after"
+    ],
+    "bake": {
+      "views": [
+        {
+          "id": "level-000",
+          "azimuthDeg": 0,
+          "elevationDeg": 0
+        },
+        {
+          "id": "level-045",
+          "azimuthDeg": 45,
+          "elevationDeg": 0
+        },
+        {
+          "id": "level-090",
+          "azimuthDeg": 90,
+          "elevationDeg": 0
+        },
+        {
+          "id": "level-135",
+          "azimuthDeg": 135,
+          "elevationDeg": 0
+        },
+        {
+          "id": "level-180",
+          "azimuthDeg": 180,
+          "elevationDeg": 0
+        },
+        {
+          "id": "level-225",
+          "azimuthDeg": 225,
+          "elevationDeg": 0
+        },
+        {
+          "id": "level-270",
+          "azimuthDeg": 270,
+          "elevationDeg": 0
+        },
+        {
+          "id": "level-315",
+          "azimuthDeg": 315,
+          "elevationDeg": 0
+        },
+        {
+          "id": "above",
+          "azimuthDeg": 0,
+          "elevationDeg": 90
+        },
+        {
+          "id": "below",
+          "azimuthDeg": 0,
+          "elevationDeg": -90
+        }
+      ]
+    },
+    "beat": {
+      "restBpm": 72,
+      "tipTurnDeg": 13.0,
+      "baseTurnDeg": -6.9,
+      "ringToTipMm": {
+        "septum": 14.0,
+        "sideWall": 15.5
+      },
+      "longAxisShortening": 0.215,
+      "upperLeadMs": 160,
+      "upperLeadRangeMs": [
+        120,
+        200
+      ],
+      "referencePumpingStrength": 60
+    }
+  },
+  "slice": {
+    "snaps": [
+      "Four-chamber cut",
+      "Two-chamber cut",
+      "Short-axis cut",
+      "Valve plane"
+    ]
+  },
+  "plan": {
+    "maxPointGapMm": 4
+  },
+  "screens": [
+    {
+      "code": "IN-1",
+      "name": "Sign in",
+      "address": "sign-in/",
+      "pattern": "sign-in/",
+      "heartState": "rest",
+      "group": "IN",
+      "unit": "twin"
+    },
+    {
+      "code": "IN-2",
+      "name": "Cases",
+      "address": "cases/",
+      "pattern": "cases/",
+      "heartState": "rest",
+      "group": "IN",
+      "unit": "twin"
+    },
+    {
+      "code": "IN-3",
+      "name": "Find a case",
+      "address": "cases/find/",
+      "pattern": "cases/find/",
+      "heartState": "rest",
+      "group": "IN",
+      "unit": "twin"
+    },
+    {
+      "code": "IN-4",
+      "name": "Notifications",
+      "address": "notifications/",
+      "pattern": "notifications/",
+      "heartState": "rest",
+      "group": "IN",
+      "unit": "twin"
+    },
+    {
+      "code": "TW-1",
+      "name": "New scan",
+      "address": "case/c-0417/twin/scan/",
+      "pattern": "case/{case}/twin/scan/",
+      "case": "c-0417",
+      "heartState": "rest",
+      "group": "TW",
+      "unit": "twin"
+    },
+    {
+      "code": "TW-2",
+      "name": "Patient brief",
+      "address": "case/c-0417/twin/brief/",
+      "pattern": "case/{case}/twin/brief/",
+      "case": "c-0417",
+      "heartState": "rest",
+      "group": "TW",
+      "unit": "twin"
+    },
+    {
+      "code": "TW-3",
+      "name": "Building the twin",
+      "address": "case/c-0417/twin/build/",
+      "pattern": "case/{case}/twin/build/",
+      "case": "c-0417",
+      "heartState": "assembling",
+      "group": "TW",
+      "unit": "twin"
+    },
+    {
+      "code": "TW-4",
+      "name": "Twin review",
+      "address": "case/c-0417/twin/review/",
+      "pattern": "case/{case}/twin/review/",
+      "case": "c-0417",
+      "heartState": "outline",
+      "group": "TW",
+      "unit": "twin"
+    },
+    {
+      "code": "FI-1",
+      "name": "Case home",
+      "address": "case/c-0417/findings/",
+      "pattern": "case/{case}/findings/",
+      "case": "c-0417",
+      "heartState": "rest",
+      "group": "FI",
+      "unit": "findings"
+    },
+    {
+      "code": "FI-2",
+      "name": "Rhythm: scar",
+      "address": "case/c-0417/findings/rhythm/scar/",
+      "pattern": "case/{case}/findings/rhythm/scar/",
+      "case": "c-0417",
+      "heartState": "scar",
+      "group": "FI",
+      "unit": "findings",
+      "view": "rhythm"
+    },
+    {
+      "code": "FI-3",
+      "name": "Rhythm: channels",
+      "address": "case/c-0417/findings/rhythm/channels/",
+      "pattern": "case/{case}/findings/rhythm/channels/",
+      "case": "c-0417",
+      "heartState": "channels",
+      "group": "FI",
+      "unit": "findings",
+      "view": "rhythm"
+    },
+    {
+      "code": "FI-4",
+      "name": "Rhythm: wave",
+      "address": "case/c-0417/findings/rhythm/wave/",
+      "pattern": "case/{case}/findings/rhythm/wave/",
+      "case": "c-0417",
+      "heartState": "wave",
+      "group": "FI",
+      "unit": "findings",
+      "view": "rhythm"
+    },
+    {
+      "code": "FI-5",
+      "name": "Rhythm: wall",
+      "address": "case/c-0417/findings/rhythm/wall/",
+      "pattern": "case/{case}/findings/rhythm/wall/",
+      "case": "c-0417",
+      "heartState": "wall",
+      "group": "FI",
+      "unit": "findings",
+      "view": "rhythm"
+    },
+    {
+      "code": "FI-6",
+      "name": "Rhythm: recorded rhythm and device",
+      "address": "case/c-0417/findings/rhythm/recorded/",
+      "pattern": "case/{case}/findings/rhythm/recorded/",
+      "case": "c-0417",
+      "heartState": "recorded",
+      "group": "FI",
+      "unit": "findings",
+      "view": "rhythm"
+    },
+    {
+      "code": "FI-7",
+      "name": "Flow: map",
+      "address": "case/c-0419/findings/flow/map/",
+      "pattern": "case/{case}/findings/flow/map/",
+      "case": "c-0419",
+      "heartState": "flow",
+      "group": "FI",
+      "unit": "findings",
+      "view": "flow"
+    },
+    {
+      "code": "FI-8",
+      "name": "Flow: narrowing",
+      "address": "case/c-0419/findings/flow/narrowing/",
+      "pattern": "case/{case}/findings/flow/narrowing/",
+      "case": "c-0419",
+      "heartState": "tube",
+      "group": "FI",
+      "unit": "findings",
+      "view": "flow"
+    },
+    {
+      "code": "FI-9",
+      "name": "Structure: slice and peel",
+      "address": "case/c-0417/findings/structure/slice/",
+      "pattern": "case/{case}/findings/structure/slice/",
+      "case": "c-0417",
+      "heartState": "slice",
+      "group": "FI",
+      "unit": "findings",
+      "view": "structure"
+    },
+    {
+      "code": "FI-10",
+      "name": "Structure: measure and notes",
+      "address": "case/c-0417/findings/structure/measure/",
+      "pattern": "case/{case}/findings/structure/measure/",
+      "case": "c-0417",
+      "heartState": "measure",
+      "group": "FI",
+      "unit": "findings",
+      "view": "structure"
+    },
+    {
+      "code": "FI-11",
+      "name": "Rhythm: upper chamber",
+      "address": "case/c-0412/findings/rhythm/upper/",
+      "pattern": "case/{case}/findings/rhythm/upper/",
+      "case": "c-0412",
+      "heartState": "upper",
+      "group": "FI",
+      "unit": "findings",
+      "view": "rhythm"
+    },
+    {
+      "code": "PL-1",
+      "name": "Start the fault",
+      "address": "case/c-0417/plan/start/",
+      "pattern": "case/{case}/plan/start/",
+      "case": "c-0417",
+      "heartState": "pacing",
+      "group": "PL",
+      "unit": "plan",
+      "view": "rhythm"
+    },
+    {
+      "code": "PL-2",
+      "name": "Draw the treatment",
+      "address": "case/c-0417/plan/draw/",
+      "pattern": "case/{case}/plan/draw/",
+      "case": "c-0417",
+      "heartState": "lines",
+      "group": "PL",
+      "unit": "plan",
+      "view": "rhythm"
+    },
+    {
+      "code": "PL-3",
+      "name": "Run it",
+      "address": "case/c-0417/plan/run/",
+      "pattern": "case/{case}/plan/run/",
+      "case": "c-0417",
+      "heartState": "run",
+      "group": "PL",
+      "unit": "plan",
+      "view": "rhythm"
+    },
+    {
+      "code": "PL-4",
+      "name": "Before and after",
+      "address": "case/c-0417/plan/result/",
+      "pattern": "case/{case}/plan/result/",
+      "case": "c-0417",
+      "heartState": "split",
+      "group": "PL",
+      "unit": "plan",
+      "view": "rhythm"
+    },
+    {
+      "code": "PL-5",
+      "name": "Safety check",
+      "address": "case/c-0417/plan/safety/",
+      "pattern": "case/{case}/plan/safety/",
+      "case": "c-0417",
+      "heartState": "safety",
+      "group": "PL",
+      "unit": "plan",
+      "view": "rhythm"
+    },
+    {
+      "code": "PL-6",
+      "name": "Flow: try a stent",
+      "address": "case/c-0419/plan/stent/",
+      "pattern": "case/{case}/plan/stent/",
+      "case": "c-0419",
+      "heartState": "stent",
+      "group": "PL",
+      "unit": "plan",
+      "view": "flow"
+    },
+    {
+      "code": "PL-7",
+      "name": "Upper chamber: treatment rings",
+      "address": "case/c-0412/plan/rings/",
+      "pattern": "case/{case}/plan/rings/",
+      "case": "c-0412",
+      "heartState": "rings",
+      "group": "PL",
+      "unit": "plan",
+      "view": "rhythm"
+    },
+    {
+      "code": "HO-1",
+      "name": "Team review",
+      "address": "case/c-0417/handoff/review/",
+      "pattern": "case/{case}/handoff/review/",
+      "case": "c-0417",
+      "heartState": "notes",
+      "group": "HO",
+      "unit": "handoff"
+    },
+    {
+      "code": "HO-2",
+      "name": "One-page plan",
+      "address": "case/c-0417/handoff/plan/",
+      "pattern": "case/{case}/handoff/plan/",
+      "case": "c-0417",
+      "heartState": "sheet",
+      "group": "HO",
+      "unit": "handoff"
+    },
+    {
+      "code": "HO-3",
+      "name": "Export",
+      "address": "case/c-0417/handoff/export/",
+      "pattern": "case/{case}/handoff/export/",
+      "case": "c-0417",
+      "heartState": "sent",
+      "group": "HO",
+      "unit": "handoff"
+    },
+    {
+      "code": "HO-4",
+      "name": "Room checklist",
+      "address": "case/c-0417/handoff/room/",
+      "pattern": "case/{case}/handoff/room/",
+      "case": "c-0417",
+      "heartState": "rest",
+      "group": "HO",
+      "unit": "handoff"
+    },
+    {
+      "code": "HO-5",
+      "name": "For the patient",
+      "address": "case/c-0417/handoff/patient/",
+      "pattern": "case/{case}/handoff/patient/",
+      "case": "c-0417",
+      "heartState": "lines",
+      "group": "HO",
+      "unit": "handoff"
+    },
+    {
+      "code": "PO-1",
+      "name": "Room view",
+      "address": "case/c-0417/room/",
+      "pattern": "case/{case}/room/",
+      "case": "c-0417",
+      "heartState": "lines",
+      "group": "PO",
+      "unit": "handoff"
+    },
+    {
+      "code": "PO-2",
+      "name": "Procedure record",
+      "address": "case/c-0188/record/",
+      "pattern": "case/{case}/record/",
+      "case": "c-0188",
+      "heartState": "after",
+      "group": "PO",
+      "unit": "handoff"
+    },
+    {
+      "code": "PO-3",
+      "name": "Follow-up",
+      "address": "case/c-0188/follow-up/",
+      "pattern": "case/{case}/follow-up/",
+      "case": "c-0188",
+      "heartState": "after",
+      "group": "PO",
+      "unit": "handoff"
+    },
+    {
+      "code": "SY-1",
+      "name": "Model limits",
+      "address": "case/c-0417/limits/",
+      "pattern": "case/{case}/limits/",
+      "case": "c-0417",
+      "heartState": "rest",
+      "group": "SY",
+      "unit": "handoff"
+    },
+    {
+      "code": "SY-2",
+      "name": "History",
+      "address": "case/c-0417/history/",
+      "pattern": "case/{case}/history/",
+      "case": "c-0417",
+      "heartState": "rest",
+      "group": "SY",
+      "unit": "handoff"
+    },
+    {
+      "code": "SY-3",
+      "name": "Settings and team",
+      "address": "settings/",
+      "pattern": "settings/",
+      "heartState": "rest",
+      "group": "SY",
+      "unit": "handoff"
+    },
+    {
+      "code": "SY-4",
+      "name": "Empty, loading, a failed run",
+      "address": "states/",
+      "pattern": "states/",
+      "heartState": "rest",
+      "group": "SY",
+      "unit": "handoff"
+    }
+  ],
+  "site": {
+    "about": "One page at routes.site. Each section has a heart state; the builder adds its camera pose. The sixth section holds the live application, opened on the screen in opensOn with the case in cases.demoCase. topLine shows on the first section, and each word scrolls to its section.",
+    "topLine": [
+      {
+        "word": "Twin",
+        "section": "S-2"
+      },
+      {
+        "word": "Rhythm",
+        "section": "S-4"
+      },
+      {
+        "word": "Flow",
+        "section": "S-5"
+      },
+      {
+        "word": "Plan",
+        "section": "S-6"
+      }
+    ],
+    "sections": [
+      {
+        "code": "S-1",
+        "headline": "The heart, before the procedure.",
+        "line": "Rehearse on a twin of the patient's own heart.",
+        "what": "Large, real tissue, beating. Button \"Open the platform\"",
+        "heartState": "rest"
+      },
+      {
+        "code": "S-2",
+        "headline": "Scan in.",
+        "line": "{slices} scan slices become one heart.",
+        "values": {
+          "slices": "cases.wren.scans.mri.slices"
+        },
+        "what": "The slices fanned out in depth, the heart forming from them",
+        "heartState": "assembling"
+      },
+      {
+        "code": "S-3",
+        "headline": "Look inside.",
+        "line": "Cut anywhere. Peel any layer.",
+        "what": "The glass cutting plane and a layer lifting",
+        "heartState": "slice"
+      },
+      {
+        "code": "S-4",
+        "headline": "See the fault.",
+        "line": "Scar, and the narrow channel the beat slips through.",
+        "what": "The scar side, the wave, the three channels",
+        "heartState": "wave"
+      },
+      {
+        "code": "S-5",
+        "headline": "See the flow.",
+        "line": "Which narrowing matters, as a number.",
+        "what": "The artery tree lit, one pin with its score",
+        "heartState": "flow"
+      },
+      {
+        "code": "S-6",
+        "headline": "Try the fix.",
+        "line": "Draw the treatment. Run the heart again.",
+        "what": "The application itself inside the page, opened on PL-2, with the words \"This is the live application.\" and the button \"Play the case\"",
+        "heartState": "lines",
+        "opensOn": "PL-2"
+      },
+      {
+        "code": "S-7",
+        "headline": "One case, in numbers.",
+        "line": "{slices} slices in; {points} test points; {found} loops found; {lines} lines, {length} mm; {after} loops after.",
+        "values": {
+          "slices": "cases.wren.scans.mri.slices",
+          "points": "cases.wren.twinTest.pacingPoints",
+          "found": "cases.wren.twinTest.loopsFound",
+          "lines": "cases.wren.plans.v2.lines",
+          "length": "cases.wren.plans.v2.length",
+          "after": "cases.wren.result.loops"
+        },
+        "what": "Five large numbers on hairlines. \"Demo data. Invented for this showcase.\"",
+        "heartState": "rest"
+      },
+      {
+        "code": "S-8",
+        "headline": "Hand it over.",
+        "line": "One page for the team. One file for the room.",
+        "what": "The plan sheet as a card beside the resting heart. \"Open the platform\"",
+        "heartState": "rest"
+      }
+    ]
+  },
+  "guidedCase": {
+    "about": "Plays the case in cases.demoCase. The step lengths add up to seconds.",
+    "seconds": 90,
+    "toleranceSeconds": 5,
+    "steps": [
+      {
+        "n": 1,
+        "caption": "Step 1 of 4. Scan in.",
+        "seconds": 18,
+        "moments": [
+          1
+        ],
+        "screens": [
+          "TW-3",
+          "TW-4"
+        ]
+      },
+      {
+        "n": 2,
+        "caption": "Step 2 of 4. See the fault.",
+        "seconds": 20,
+        "moments": [
+          2
+        ],
+        "screens": [
+          "FI-2",
+          "FI-3",
+          "FI-4"
+        ]
+      },
+      {
+        "n": 3,
+        "caption": "Step 3 of 4. Try the fix.",
+        "seconds": 38,
+        "moments": [
+          3,
+          4,
+          5
+        ],
+        "screens": [
+          "PL-1",
+          "PL-2",
+          "PL-3",
+          "PL-4",
+          "PL-5"
+        ]
+      },
+      {
+        "n": 4,
+        "caption": "Step 4 of 4. Hand it over.",
+        "seconds": 14,
+        "moments": [
+          6
+        ],
+        "screens": [
+          "HO-2",
+          "HO-3"
+        ]
+      }
+    ]
+  },
+  "cases": {
+    "about": "The demo's case tables. Every patient and number is invented. A value is a leaf: value, a unit where it has one, a display form where the screen must show it a set way, and label, the words the case text in references/CASE.md puts beside it. A label says which value it is and is a starting point for the words on screen; the words in wording and in the screens table come first. list holds every case on the case list. A case's data names its table here, or is card-only when the demo holds no table for it; its screens are the screens it offers and opensOn is the one it opens on. demoCase is the case the guided case plays and the site quotes. signedInAs is the person in people the visitor is signed in as. wording holds exact words: where lists the screens, site sections or scopes in wordingScopes that show them, values fills a {name} from a config path, and live names a {name} that the running application counts. terms pairs a word to use with the word never to use in its place.",
+    "hospital": "Demo hospital",
+    "today": "Tuesday",
+    "demoCase": "C-0417",
+    "signedInAs": "lund",
+    "people": [
+      {
+        "id": "castell",
+        "name": "R. Castell",
+        "role": "imaging specialist",
+        "initials": "RC"
+      },
+      {
+        "id": "lund",
+        "name": "A. Lund",
+        "role": "doctor",
+        "initials": "AL"
+      },
+      {
+        "id": "okafor",
+        "name": "M. Okafor",
+        "role": "senior doctor",
+        "initials": "MO"
+      }
+    ],
+    "statusWords": [
+      "Scan received",
+      "Building twin",
+      "Twin ready",
+      "Plan in review",
+      "Sent to room",
+      "Follow-up",
+      "Done"
+    ],
+    "statusRing": {
+      "parts": [
+        "Twin",
+        "Findings",
+        "Plan",
+        "Handoff"
+      ],
+      "byStatus": [
+        {
+          "status": "Scan received",
+          "text": "no part lit"
+        },
+        {
+          "status": "Building twin",
+          "text": "the first part amber"
+        },
+        {
+          "status": "Twin ready",
+          "text": "the first part white"
+        },
+        {
+          "status": "Plan in review",
+          "text": "two parts white and the third amber"
+        },
+        {
+          "status": "Sent to room",
+          "text": "all four white"
+        },
+        {
+          "status": "Follow-up",
+          "text": "all four dim white and one small amber dot after the ring"
+        },
+        {
+          "status": "Done",
+          "text": "all four dim white"
+        }
+      ]
+    },
+    "stages": [
+      {
+        "stage": "Scan",
+        "who": "Imaging technician",
+        "decides": "Is the scan good enough"
+      },
+      {
+        "stage": "Twin",
+        "who": "R. Castell, imaging specialist",
+        "decides": "Is the model right; sign it off"
+      },
+      {
+        "stage": "Findings",
+        "who": "A. Lund, rhythm doctor",
+        "decides": "Which channels matter; inside or outside approach"
+      },
+      {
+        "stage": "Plan",
+        "who": "A. Lund",
+        "decides": "The smallest treatment that stops the fault on the twin"
+      },
+      {
+        "stage": "Handoff",
+        "who": "M. Okafor, senior doctor; the room team",
+        "decides": "Approve; export; prepare the room"
+      },
+      {
+        "stage": "Outcome",
+        "who": "The doctor; the device clinic",
+        "decides": "Did the plan hold in the room and at 3, 6 and 12 months"
+      }
+    ],
+    "list": [
+      {
+        "id": "C-0417",
+        "slug": "c-0417",
+        "patient": "Tobias Wren",
+        "age": 64,
+        "procedure": "VT ablation",
+        "day": "Thu",
+        "time": "07:30",
+        "status": "Twin ready",
+        "kind": "rhythm",
+        "group": "upcoming",
+        "opensOn": "FI-1",
+        "data": "wren",
+        "screens": [
+          "TW-1",
+          "TW-2",
+          "TW-3",
+          "TW-4",
+          "FI-1",
+          "FI-2",
+          "FI-3",
+          "FI-4",
+          "FI-5",
+          "FI-6",
+          "FI-7",
+          "FI-9",
+          "FI-10",
+          "PL-1",
+          "PL-2",
+          "PL-3",
+          "PL-4",
+          "PL-5",
+          "HO-1",
+          "HO-2",
+          "HO-3",
+          "HO-4",
+          "HO-5",
+          "PO-1",
+          "SY-1",
+          "SY-2"
+        ]
+      },
+      {
+        "id": "C-0415",
+        "slug": "c-0415",
+        "patient": "Lucia Fenwick",
+        "age": 73,
+        "procedure": "Coronary stent",
+        "day": "Thu",
+        "time": "08:15",
+        "status": "Sent to room",
+        "kind": "flow",
+        "group": "upcoming",
+        "opensOn": "HO-3",
+        "data": "card-only",
+        "screens": [
+          "HO-3"
+        ]
+      },
+      {
+        "id": "C-0412",
+        "slug": "c-0412",
+        "patient": "Ines Calloway",
+        "age": 58,
+        "procedure": "AF ablation",
+        "day": "Thu",
+        "time": "09:15",
+        "status": "Plan in review",
+        "kind": "upper chamber",
+        "group": "upcoming",
+        "opensOn": "PL-7",
+        "data": "calloway",
+        "screens": [
+          "FI-11",
+          "PL-7"
+        ]
+      },
+      {
+        "id": "C-0416",
+        "slug": "c-0416",
+        "patient": "Soren Achebe",
+        "age": 55,
+        "procedure": "VT ablation",
+        "day": "Fri",
+        "time": "10:00",
+        "status": "Twin ready",
+        "kind": "rhythm",
+        "group": "upcoming",
+        "opensOn": "FI-1",
+        "data": "card-only",
+        "screens": [
+          "FI-1"
+        ]
+      },
+      {
+        "id": "C-0419",
+        "slug": "c-0419",
+        "patient": "Henrik Osei",
+        "age": 71,
+        "procedure": "Coronary stent",
+        "day": "Fri",
+        "time": "11:00",
+        "status": "Twin ready",
+        "kind": "flow",
+        "group": "upcoming",
+        "opensOn": "FI-7",
+        "data": "osei",
+        "screens": [
+          "FI-7",
+          "FI-8",
+          "PL-6"
+        ]
+      },
+      {
+        "id": "C-0420",
+        "slug": "c-0420",
+        "patient": "Priya Lindqvist",
+        "age": 49,
+        "procedure": "VT ablation",
+        "day": "Mon",
+        "time": "13:30",
+        "status": "Building twin",
+        "kind": "rhythm",
+        "group": "upcoming",
+        "opensOn": "TW-3",
+        "data": "card-only",
+        "screens": [
+          "TW-3"
+        ]
+      },
+      {
+        "id": "C-0418",
+        "slug": "c-0418",
+        "patient": "Odalys Brenner",
+        "age": 61,
+        "procedure": "AF ablation",
+        "day": "Mon",
+        "time": "14:30",
+        "status": "Building twin",
+        "kind": "upper chamber",
+        "group": "upcoming",
+        "opensOn": "TW-3",
+        "data": "card-only",
+        "screens": [
+          "TW-3"
+        ]
+      },
+      {
+        "id": "C-0421",
+        "slug": "c-0421",
+        "patient": "Dara Whitlock",
+        "age": 66,
+        "procedure": "AF ablation",
+        "day": "Tue",
+        "time": "15:45",
+        "status": "Scan received",
+        "kind": "upper chamber",
+        "group": "upcoming",
+        "opensOn": "TW-1",
+        "data": "whitlock",
+        "screens": [
+          "TW-1"
+        ]
+      },
+      {
+        "id": "C-0188",
+        "slug": "c-0188",
+        "patient": "Marta Ilves",
+        "age": 70,
+        "procedure": "VT ablation",
+        "finished": "12 months ago",
+        "status": "Follow-up",
+        "kind": "rhythm",
+        "group": "finished",
+        "opensOn": "PO-3",
+        "data": "ilves",
+        "screens": [
+          "PO-2",
+          "PO-3"
+        ]
+      },
+      {
+        "id": "C-0339",
+        "slug": "c-0339",
+        "patient": "Anselm Varga",
+        "age": 62,
+        "procedure": "Coronary stent",
+        "finished": "2 months ago",
+        "status": "Done",
+        "kind": "flow",
+        "group": "finished",
+        "opensOn": "PO-2",
+        "data": "card-only",
+        "screens": [
+          "PO-2"
+        ]
+      },
+      {
+        "id": "C-0301",
+        "slug": "c-0301",
+        "patient": "Beatrix Nolan",
+        "age": 57,
+        "procedure": "AF ablation",
+        "finished": "3 months ago",
+        "status": "Follow-up",
+        "kind": "upper chamber",
+        "group": "finished",
+        "opensOn": "PO-3",
+        "data": "card-only",
+        "screens": [
+          "PO-3"
+        ]
+      },
+      {
+        "id": "C-0274",
+        "slug": "c-0274",
+        "patient": "Cormac Idowu",
+        "age": 68,
+        "procedure": "VT ablation",
+        "finished": "5 months ago",
+        "status": "Done",
+        "kind": "rhythm",
+        "group": "finished",
+        "opensOn": "PO-2",
+        "data": "card-only",
+        "screens": [
+          "PO-2"
+        ]
+      },
+      {
+        "id": "C-0231",
+        "slug": "c-0231",
+        "patient": "Hedda Marsh",
+        "age": 74,
+        "procedure": "AF ablation",
+        "finished": "8 months ago",
+        "status": "Follow-up",
+        "kind": "upper chamber",
+        "group": "finished",
+        "opensOn": "PO-3",
+        "data": "card-only",
+        "screens": [
+          "PO-3"
+        ]
+      }
+    ],
+    "clock": [
+      {
+        "when": "Friday",
+        "what": "Scan taken"
+      },
+      {
+        "when": "Mon 10:12",
+        "what": "Twin v1 built"
+      },
+      {
+        "when": "Mon 14:30",
+        "what": "Twin v2, 4 slices corrected",
+        "who": "R. Castell, imaging specialist"
+      },
+      {
+        "when": "Mon 16:10",
+        "what": "Twin v3 signed",
+        "who": "R. Castell"
+      },
+      {
+        "when": "Tue 15:58",
+        "what": "Plan v1: 3 lines, 61 mm. Loop 2 still starts",
+        "who": "A. Lund, doctor"
+      },
+      {
+        "when": "Tue 16:31",
+        "what": "Plan v2: 2 lines, 46 mm. 0 loops",
+        "who": "A. Lund"
+      },
+      {
+        "when": "Tue 16:40",
+        "what": "Plan v2 confirmed",
+        "who": "A. Lund"
+      },
+      {
+        "when": "Tue 16:49",
+        "what": "Plan v2 signed",
+        "who": "M. Okafor, senior doctor"
+      },
+      {
+        "when": "Tue 16:52",
+        "what": "Sent to Room 2",
+        "who": "A. Lund"
+      },
+      {
+        "when": "Thu 07:30",
+        "what": "Procedure, Room 2"
+      }
+    ],
+    "wren": {
+      "patient": {
+        "name": {
+          "value": "Tobias Wren",
+          "label": "Tobias Wren"
+        },
+        "age": {
+          "value": 64,
+          "label": "64"
+        },
+        "caseNumber": {
+          "value": "C-0417",
+          "label": "Case"
+        },
+        "procedure": {
+          "value": "VT ablation",
+          "label": "VT ablation"
+        },
+        "procedureDay": {
+          "value": "Thu",
+          "label": "Procedure"
+        },
+        "procedureTime": {
+          "value": "07:30",
+          "label": "Procedure"
+        },
+        "room": {
+          "value": "Room 2",
+          "label": "Room 2"
+        },
+        "heartAttackYearsAgo": {
+          "value": 9,
+          "unit": "years",
+          "label": "A heart attack nine years ago"
+        },
+        "device": {
+          "value": "implanted defibrillator",
+          "label": "He has an implanted defibrillator"
+        },
+        "shocksLastMonth": {
+          "value": 3,
+          "label": "It shocked him three times last month"
+        },
+        "pumpingStrength": {
+          "value": 32,
+          "unit": "%",
+          "label": "Pumping strength"
+        },
+        "restingRate": {
+          "value": 72,
+          "unit": "bpm",
+          "label": "Resting heart rate"
+        },
+        "beatLength": {
+          "value": 833,
+          "unit": "ms",
+          "label": "beat length"
+        },
+        "qrs": {
+          "value": 118,
+          "unit": "ms",
+          "label": "QRS"
+        },
+        "badRhythmBeatLength": {
+          "value": 410,
+          "unit": "ms",
+          "label": "The bad rhythm's beat length"
+        },
+        "badRhythmRate": {
+          "value": 146,
+          "unit": "bpm",
+          "label": "The bad rhythm's rate"
+        },
+        "drugs": {
+          "value": [
+            "amiodarone",
+            "bisoprolol"
+          ],
+          "label": "Drugs"
+        },
+        "earlierAblation": {
+          "value": "No earlier ablation",
+          "label": "No earlier ablation"
+        },
+        "doctor": {
+          "value": "A. Lund",
+          "label": "Doctor"
+        }
+      },
+      "scar": {
+        "denseScar": {
+          "value": 9,
+          "unit": "g",
+          "label": "Dense scar"
+        },
+        "borderZone": {
+          "value": 21,
+          "unit": "g",
+          "label": "Border zone"
+        },
+        "total": {
+          "value": 30,
+          "unit": "g",
+          "label": "together"
+        },
+        "shareOfWall": {
+          "value": 14,
+          "unit": "%",
+          "label": "of the chamber wall"
+        },
+        "healthyMuscle": {
+          "value": 184,
+          "unit": "g",
+          "label": "Healthy muscle"
+        },
+        "place": {
+          "value": "low on the side wall of the main pumping chamber, on the viewer's right",
+          "label": "The scar sits"
+        },
+        "depthMin": {
+          "value": 60,
+          "unit": "%",
+          "label": "the scar reaches 60 to 100 percent through the wall"
+        },
+        "depthMax": {
+          "value": 100,
+          "unit": "%",
+          "label": "the scar reaches 60 to 100 percent through the wall"
+        }
+      },
+      "wall": {
+        "thinnest": {
+          "value": 2.1,
+          "unit": "mm",
+          "label": "Thinnest wall"
+        },
+        "under3mmArea": {
+          "value": 6,
+          "unit": "cm²",
+          "label": "under 3 mm over"
+        },
+        "under5mmArea": {
+          "value": 19,
+          "unit": "cm²",
+          "label": "under 5 mm over"
+        },
+        "healthyWall": {
+          "value": 9,
+          "unit": "mm",
+          "label": "healthy wall"
+        }
+      },
+      "channelCount": {
+        "value": 3,
+        "label": "Channels through the scar"
+      },
+      "channels": [
+        {
+          "name": "Channel 1",
+          "length": {
+            "value": 34,
+            "unit": "mm",
+            "label": "long"
+          },
+          "width": {
+            "value": 9,
+            "unit": "mm",
+            "label": "wide"
+          },
+          "label": "the main one"
+        },
+        {
+          "name": "Channel 2",
+          "length": {
+            "value": 21,
+            "unit": "mm",
+            "label": "21 by 6 mm"
+          },
+          "width": {
+            "value": 6,
+            "unit": "mm",
+            "label": "21 by 6 mm"
+          },
+          "label": "the others"
+        },
+        {
+          "name": "Channel 3",
+          "length": {
+            "value": 17,
+            "unit": "mm",
+            "label": "17 by 5 mm"
+          },
+          "width": {
+            "value": 5,
+            "unit": "mm",
+            "label": "17 by 5 mm"
+          },
+          "label": "the others"
+        }
+      ],
+      "speeds": {
+        "healthyMuscle": {
+          "value": 0.65,
+          "unit": "m/s",
+          "label": "Signal speed, healthy muscle"
+        },
+        "channel1": {
+          "value": 0.29,
+          "unit": "m/s",
+          "label": "Signal speed in the channel"
+        },
+        "channel1Entrance": {
+          "value": 0.08,
+          "unit": "m/s",
+          "label": "at its entrance"
+        },
+        "channel2": {
+          "value": 0.34,
+          "unit": "m/s",
+          "label": "Signal speed in Channel 2"
+        },
+        "channel3": {
+          "value": 0.41,
+          "unit": "m/s",
+          "label": "In Channel 3"
+        }
+      },
+      "scans": {
+        "count": {
+          "value": 2,
+          "label": "Two"
+        },
+        "taken": {
+          "value": "Friday",
+          "label": "both taken Friday"
+        },
+        "mri": {
+          "type": {
+            "value": "MRI with contrast",
+            "label": "MRI with contrast"
+          },
+          "purpose": {
+            "value": "for the scar",
+            "label": "for the scar"
+          },
+          "slices": {
+            "value": 320,
+            "label": "slices"
+          },
+          "sharpness": {
+            "value": 1.25,
+            "unit": "mm",
+            "label": "sharpness"
+          },
+          "deviceGlareSlices": {
+            "value": 2,
+            "label": "device glare on 2 slices"
+          },
+          "scarReadLow": {
+            "value": 40,
+            "unit": "%",
+            "label": "scar read at 40 and 60 percent of the brightest signal"
+          },
+          "scarReadHigh": {
+            "value": 60,
+            "unit": "%",
+            "label": "scar read at 40 and 60 percent of the brightest signal"
+          }
+        },
+        "ct": {
+          "type": {
+            "value": "CT with contrast",
+            "label": "CT with contrast"
+          },
+          "purpose": {
+            "value": "for the arteries, the breathing nerve and the wall",
+            "label": "for the arteries, the breathing nerve and the wall"
+          }
+        }
+      },
+      "flow": {
+        "lowestFlowScore": {
+          "value": 0.84,
+          "label": "Lowest flow score"
+        },
+        "line": {
+          "value": 0.8,
+          "label": "the 0.80 line",
+          "display": "0.80"
+        },
+        "underTheLine": {
+          "value": "no narrowing under the 0.80 line",
+          "label": "no narrowing under the 0.80 line"
+        },
+        "from": {
+          "value": "CT",
+          "label": "Flow, from the CT"
+        },
+        "pins": {
+          "value": [
+            0.84
+          ],
+          "label": "Flow map pins"
+        }
+      },
+      "deviceLog": [
+        {
+          "date": "Nov 3",
+          "time": "02:14",
+          "rate": 148,
+          "unit": "bpm",
+          "event": "shock"
+        },
+        {
+          "date": "Nov 11",
+          "time": "19:40",
+          "rate": 146,
+          "unit": "bpm",
+          "event": "shock"
+        },
+        {
+          "date": "Nov 19",
+          "time": "06:05",
+          "rate": 144,
+          "unit": "bpm",
+          "event": "shock"
+        }
+      ],
+      "twinTest": {
+        "pacingPoints": {
+          "value": 26,
+          "label": "Paced from 26 points"
+        },
+        "loopsFound": {
+          "value": 3,
+          "label": "looping rhythms found"
+        },
+        "loops": [
+          {
+            "name": "Loop 1",
+            "ms": 410,
+            "unit": "ms",
+            "note": "the first matches his recorded rhythm"
+          },
+          {
+            "name": "Loop 2",
+            "ms": 365,
+            "unit": "ms"
+          },
+          {
+            "name": "Loop 3",
+            "ms": 452,
+            "unit": "ms"
+          }
+        ],
+        "matchPercent": {
+          "value": 93,
+          "unit": "%",
+          "label": "the first matches his recorded rhythm"
+        },
+        "testingNow": {
+          "value": 17,
+          "label": "Testing 17 of 26 points"
+        }
+      },
+      "plans": {
+        "v1": {
+          "lines": {
+            "value": 3,
+            "label": "lines"
+          },
+          "length": {
+            "value": 61,
+            "unit": "mm",
+            "label": "61 mm"
+          },
+          "points": null,
+          "lineList": null,
+          "result": {
+            "value": "Loop 2 still starts",
+            "label": "Loop 2 still starts"
+          },
+          "who": "A. Lund",
+          "when": "Tue 15:58"
+        },
+        "v2": {
+          "lines": {
+            "value": 2,
+            "label": "lines"
+          },
+          "length": {
+            "value": 46,
+            "unit": "mm",
+            "label": "in all"
+          },
+          "points": {
+            "value": 14,
+            "label": "treatment points"
+          },
+          "lineList": [
+            {
+              "name": "Line 1",
+              "place": "at the channel's entrance",
+              "length": {
+                "value": 28,
+                "unit": "mm",
+                "label": "28 mm"
+              },
+              "points": {
+                "value": 8,
+                "label": "points"
+              }
+            },
+            {
+              "name": "Line 2",
+              "place": "at its exit",
+              "length": {
+                "value": 18,
+                "unit": "mm",
+                "label": "18 mm"
+              },
+              "points": {
+                "value": 6,
+                "label": "points"
+              }
+            }
+          ],
+          "result": {
+            "value": "0 loops",
+            "label": "0 loops"
+          },
+          "who": "A. Lund",
+          "when": "Tue 16:31"
+        },
+        "approach": {
+          "value": "inside the chamber",
+          "label": "Approach"
+        }
+      },
+      "safety": {
+        "nearestArtery": {
+          "value": 11,
+          "unit": "mm",
+          "label": "Nearest artery"
+        },
+        "breathingNerve": {
+          "value": 23,
+          "unit": "mm",
+          "label": "breathing nerve"
+        },
+        "clot": {
+          "value": "no clot",
+          "label": "no clot"
+        },
+        "arteryRule": {
+          "value": 5,
+          "unit": "mm",
+          "label": "Stay 5 mm or more from an artery"
+        }
+      },
+      "result": {
+        "loops": {
+          "value": 0,
+          "label": "0 loops"
+        },
+        "text": {
+          "value": "The rhythm will not start from any of the 26 points",
+          "label": "Result on the twin"
+        }
+      },
+      "signoffs": [
+        {
+          "id": "twin-signed",
+          "what": "Twin v3 signed",
+          "who": "R. Castell",
+          "when": "Mon 16:10"
+        },
+        {
+          "id": "plan-confirmed",
+          "what": "Plan v2 confirmed",
+          "who": "A. Lund",
+          "when": "Tue 16:40"
+        },
+        {
+          "id": "plan-signed",
+          "what": "Plan v2 signed",
+          "who": "M. Okafor",
+          "when": "Tue 16:49"
+        }
+      ],
+      "versions": {
+        "twin": [
+          {
+            "v": "v1",
+            "what": "Twin v1 built",
+            "when": "Mon 10:12"
+          },
+          {
+            "v": "v2",
+            "what": "Twin v2, 4 slices corrected",
+            "slicesCorrected": 4,
+            "who": "R. Castell",
+            "when": "Mon 14:30"
+          },
+          {
+            "v": "v3",
+            "what": "Twin v3 signed",
+            "who": "R. Castell",
+            "when": "Mon 16:10"
+          }
+        ],
+        "plan": [
+          {
+            "v": "v1",
+            "what": "Plan v1: 3 lines, 61 mm. Loop 2 still starts",
+            "who": "A. Lund",
+            "when": "Tue 15:58"
+          },
+          {
+            "v": "v2",
+            "what": "Plan v2: 2 lines, 46 mm. 0 loops",
+            "who": "A. Lund",
+            "when": "Tue 16:31"
+          }
+        ],
+        "current": {
+          "plan": "v2",
+          "twin": "v3"
+        }
+      },
+      "roomChecklist": {
+        "approach": {
+          "value": "inside the chamber",
+          "label": "approach"
+        },
+        "sedation": {
+          "value": "general",
+          "label": "sedation"
+        },
+        "deviceShocks": {
+          "value": "off during the procedure",
+          "label": "device shocks"
+        },
+        "expectedLength": {
+          "value": "2 h 10 min",
+          "label": "expected length"
+        }
+      },
+      "twinBuild": {
+        "slice": {
+          "value": 212,
+          "label": "Slice 212 of 320"
+        }
+      },
+      "twinReview": {
+        "slice": {
+          "value": 142,
+          "label": "Slice 142 of 320"
+        },
+        "accepted": {
+          "value": 138,
+          "label": "Accepted"
+        },
+        "toReview": {
+          "value": 4,
+          "label": "To review"
+        },
+        "scarConfidence": {
+          "value": 61,
+          "unit": "%",
+          "label": "Scar 61% confidence"
+        }
+      },
+      "handoff": {
+        "landmarks": {
+          "value": 3,
+          "label": "landmarks"
+        },
+        "sent": {
+          "value": "Tue 16:52",
+          "label": "Sent"
+        },
+        "room": {
+          "value": "Room 2",
+          "label": "The room's system"
+        }
+      },
+      "sliceAndPeel": {
+        "mainChamber": {
+          "value": 58,
+          "unit": "mm",
+          "label": "Main chamber"
+        },
+        "dividingWall": {
+          "value": 11,
+          "unit": "mm",
+          "label": "Dividing wall"
+        }
+      },
+      "playhead": {
+        "position": {
+          "value": 212,
+          "unit": "ms",
+          "label": "212 of 833 ms"
+        },
+        "speed": {
+          "value": 0.25,
+          "unit": "x",
+          "label": "at 0.25x",
+          "display": "0.25x"
+        }
+      },
+      "pinnedNotes": [
+        {
+          "text": "Check the exit site against the scan.",
+          "who": "A. Lund",
+          "when": "Tue 14:10"
+        },
+        {
+          "text": "Wall is thin here. Keep power low.",
+          "who": "R. Castell",
+          "when": "Tue 15:20"
+        }
+      ],
+      "measurementsInProgress": [
+        {
+          "value": 34,
+          "unit": "mm",
+          "label": "Channel 1 length"
+        },
+        {
+          "value": 9,
+          "unit": "mm",
+          "label": "Channel 1 width"
+        },
+        {
+          "value": 11,
+          "unit": "mm",
+          "label": "to the nearest artery"
+        }
+      ],
+      "keyFindings": [
+        {
+          "label": "Pumping strength",
+          "values": [
+            "cases.wren.patient.pumpingStrength"
+          ]
+        },
+        {
+          "label": "Scar",
+          "values": [
+            "cases.wren.scar.total",
+            "cases.wren.scar.shareOfWall"
+          ]
+        },
+        {
+          "label": "Channels",
+          "values": [
+            "cases.wren.channelCount"
+          ]
+        },
+        {
+          "label": "Thinnest wall",
+          "values": [
+            "cases.wren.wall.thinnest"
+          ]
+        },
+        {
+          "label": "Lowest flow score",
+          "values": [
+            "cases.wren.flow.lowestFlowScore"
+          ]
+        }
+      ]
+    },
+    "osei": {
+      "patient": {
+        "name": {
+          "value": "Henrik Osei",
+          "label": "Henrik Osei"
+        },
+        "age": {
+          "value": 71,
+          "label": "71"
+        },
+        "caseNumber": {
+          "value": "C-0419",
+          "label": "Case"
+        },
+        "procedure": {
+          "value": "Coronary stent",
+          "label": "coronary stent"
+        },
+        "procedureDay": {
+          "value": "Fri",
+          "label": "Friday"
+        },
+        "procedureTime": {
+          "value": "11:00",
+          "label": "11:00"
+        },
+        "complaint": {
+          "value": "chest tightness on stairs",
+          "label": "chest tightness on stairs"
+        }
+      },
+      "narrowing": {
+        "count": {
+          "value": 1,
+          "label": "One narrowing"
+        },
+        "percent": {
+          "value": 65,
+          "unit": "%",
+          "label": "One narrowing of 65 percent"
+        },
+        "length": {
+          "value": 14,
+          "unit": "mm",
+          "label": "long"
+        },
+        "widthBefore": {
+          "value": 3.3,
+          "unit": "mm",
+          "label": "wide before it"
+        },
+        "widthNarrowest": {
+          "value": 1.1,
+          "unit": "mm",
+          "label": "at its narrowest"
+        },
+        "widthAfter": {
+          "value": 2.9,
+          "unit": "mm",
+          "label": "after"
+        }
+      },
+      "flow": {
+        "score": {
+          "value": 0.71,
+          "label": "Flow score"
+        },
+        "line": {
+          "value": 0.8,
+          "label": "0.80 is the line",
+          "display": "0.80"
+        },
+        "withStent": {
+          "value": 0.88,
+          "label": "A stent tried on the twin brings the score to"
+        },
+        "pins": {
+          "value": [
+            0.94,
+            0.86,
+            0.71
+          ],
+          "label": "Flow map pins",
+          "about": "One pin for each stretch of artery that carries a score. The lowest is the narrowing's flow score."
+        }
+      },
+      "stent": {
+        "diameter": {
+          "value": 3.0,
+          "unit": "mm",
+          "label": "a 3.0 by 18 mm stent",
+          "display": "3.0"
+        },
+        "length": {
+          "value": 18,
+          "unit": "mm",
+          "label": "a 3.0 by 18 mm stent"
+        }
+      },
+      "plaque": {
+        "total": {
+          "value": 412,
+          "unit": "mm³",
+          "label": "Plaque"
+        },
+        "calcium": {
+          "value": 88,
+          "unit": "mm³",
+          "label": "calcium"
+        },
+        "soft": {
+          "value": 291,
+          "unit": "mm³",
+          "label": "soft"
+        },
+        "fattyCore": {
+          "value": 33,
+          "unit": "mm³",
+          "label": "fatty core"
+        }
+      }
+    },
+    "calloway": {
+      "patient": {
+        "name": {
+          "value": "Ines Calloway",
+          "label": "Ines Calloway"
+        },
+        "age": {
+          "value": 58,
+          "label": "58"
+        },
+        "caseNumber": {
+          "value": "C-0412",
+          "label": "Case"
+        },
+        "procedure": {
+          "value": "AF ablation",
+          "label": "AF ablation"
+        },
+        "procedureDay": {
+          "value": "Thu",
+          "label": "Thu"
+        },
+        "procedureTime": {
+          "value": "09:15",
+          "label": "09:15"
+        },
+        "condition": {
+          "value": "a fluttering upper chamber",
+          "label": "a fluttering upper chamber"
+        },
+        "conditionMonths": {
+          "value": 14,
+          "unit": "months",
+          "label": "for 14 months"
+        },
+        "pumpingStrength": {
+          "value": 55,
+          "unit": "%",
+          "label": "Pumping strength"
+        }
+      },
+      "veins": {
+        "main": {
+          "value": 4,
+          "label": "Four veins"
+        },
+        "extra": {
+          "value": 1,
+          "label": "one small extra one"
+        }
+      },
+      "wall": {
+        "average": {
+          "value": 1.3,
+          "unit": "mm",
+          "label": "Wall 1.3 mm on average"
+        },
+        "thinnest": {
+          "value": 0.6,
+          "unit": "mm",
+          "label": "at its thinnest"
+        }
+      },
+      "foodPipe": {
+        "value": 1.5,
+        "unit": "mm",
+        "label": "The food pipe lies 1.5 mm behind the back wall"
+      },
+      "fibrosis": {
+        "value": 17,
+        "unit": "%",
+        "label": "Fibrosis"
+      },
+      "clot": {
+        "value": "No clot seen",
+        "label": "No clot seen"
+      },
+      "plan": {
+        "rings": {
+          "value": 2,
+          "label": "rings"
+        },
+        "points": {
+          "value": 64,
+          "label": "points"
+        },
+        "strengthMin": {
+          "value": 300,
+          "label": "strength set from 300 to 500 by wall thickness"
+        },
+        "strengthMax": {
+          "value": 500,
+          "label": "strength set from 300 to 500 by wall thickness"
+        },
+        "nearFoodPipe": {
+          "value": "lower near the food pipe",
+          "label": "lower near the food pipe"
+        },
+        "plannedTime": {
+          "value": 95,
+          "unit": "min",
+          "label": "planned time"
+        },
+        "extraTargets": {
+          "value": 2,
+          "label": "extra targets"
+        },
+        "extraTargetsLabel": {
+          "value": "research only",
+          "label": "labeled research only"
+        }
+      }
+    },
+    "ilves": {
+      "patient": {
+        "name": {
+          "value": "Marta Ilves",
+          "label": "Marta Ilves"
+        },
+        "age": {
+          "value": 70,
+          "label": "70"
+        },
+        "caseNumber": {
+          "value": "C-0188",
+          "label": "Case"
+        },
+        "procedure": {
+          "value": "VT ablation",
+          "label": "VT ablation"
+        },
+        "finishedMonthsAgo": {
+          "value": 12,
+          "unit": "months",
+          "label": "a finished case from 12 months ago"
+        }
+      },
+      "planned": {
+        "lines": {
+          "value": 2,
+          "label": "lines"
+        },
+        "points": {
+          "value": 13,
+          "label": "points"
+        },
+        "length": {
+          "value": 41,
+          "unit": "mm",
+          "label": "41 mm"
+        }
+      },
+      "delivered": {
+        "lines": {
+          "value": 2,
+          "label": "lines"
+        },
+        "points": {
+          "value": 15,
+          "label": "points"
+        },
+        "length": {
+          "value": 44,
+          "unit": "mm",
+          "label": "44 mm"
+        }
+      },
+      "procedureTime": {
+        "value": 128,
+        "unit": "min",
+        "label": "128 minutes"
+      },
+      "finalTest": {
+        "value": "the rhythm would not start at the end",
+        "label": "Final test"
+      },
+      "before": {
+        "shocks": {
+          "value": 4,
+          "label": "4 shocks in a month"
+        }
+      },
+      "checks": [
+        {
+          "atMonths": 3,
+          "episodes": 0,
+          "text": "3 months, 0 episodes"
+        },
+        {
+          "atMonths": 6,
+          "episodes": 0,
+          "text": "6 months, 0 episodes"
+        },
+        {
+          "atMonths": 12,
+          "text": "12 months, 1 short run, no shock",
+          "shortRuns": 1,
+          "shocks": 0
+        }
+      ]
+    },
+    "whitlock": {
+      "patient": {
+        "name": {
+          "value": "Dara Whitlock",
+          "label": "Dara Whitlock"
+        },
+        "age": {
+          "value": 66,
+          "label": "66"
+        },
+        "caseNumber": {
+          "value": "C-0421",
+          "label": "Case"
+        },
+        "procedure": {
+          "value": "AF ablation",
+          "label": "AF ablation"
+        },
+        "procedureDay": {
+          "value": "Tue",
+          "label": "Tue"
+        },
+        "procedureTime": {
+          "value": "15:45",
+          "label": "15:45"
+        }
+      },
+      "scan": {
+        "type": {
+          "value": "CT with contrast",
+          "label": "CT with contrast"
+        },
+        "slices": {
+          "value": 280,
+          "label": "slices"
+        },
+        "sharpness": {
+          "value": 0.5,
+          "unit": "mm",
+          "label": "0.5 mm"
+        },
+        "coverage": {
+          "value": "whole heart",
+          "label": "whole heart"
+        },
+        "heartRate": {
+          "value": 68,
+          "unit": "bpm",
+          "label": "68 bpm"
+        },
+        "deviceGlare": {
+          "value": "no device glare",
+          "label": "no device glare"
+        },
+        "motionBlurSlices": {
+          "value": 2,
+          "label": "motion blur on 2 slices"
+        },
+        "verdict": {
+          "value": "usable",
+          "label": "Verdict"
+        }
+      }
+    },
+    "moments": [
+      {
+        "n": 1,
+        "text": "His scan slices fan out and the heart assembles from them."
+      },
+      {
+        "n": 2,
+        "text": "The heart turns. The scar shows pale. Three channels light up inside it."
+      },
+      {
+        "n": 3,
+        "text": "The doctor starts the fault on the twin. The wave enters the channel, comes out the far side and loops. The trace below turns fast and ragged."
+      },
+      {
+        "n": 4,
+        "text": "The doctor draws two short lines across the channel and runs it again. The wave reaches the lines and stops. The trace steadies."
+      },
+      {
+        "n": 5,
+        "text": "Safety check. Thin lines show the nearest artery and the nerve with their distances."
+      },
+      {
+        "n": 6,
+        "text": "The plan folds into one sheet and goes to the procedure room."
+      }
+    ],
+    "wordingScopes": {
+      "top-line": "The application's top line, on every screen that has it.",
+      "site-top-line": "The site's top line, which shows on its first section.",
+      "guided": "While the guided case plays or is paused, on whatever screen is showing.",
+      "3d-views": "Every screen that shows the heart in the room.",
+      "fallback-page": "The page a browser gets when it cannot draw the scene.",
+      "card-only": "A screen opened on a case whose data is card-only."
+    },
+    "wording": [
+      {
+        "id": "stage-cases",
+        "text": "Cases",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "stage-twin",
+        "text": "Twin",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "stage-findings",
+        "text": "Findings",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "stage-plan",
+        "text": "Plan",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "stage-handoff",
+        "text": "Handoff",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "view-rhythm",
+        "text": "Rhythm",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "view-flow",
+        "text": "Flow",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "view-structure",
+        "text": "Structure",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "demo-data",
+        "text": "Demo data",
+        "where": [
+          "top-line"
+        ]
+      },
+      {
+        "id": "model-limits",
+        "text": "Model limits",
+        "where": [
+          "3d-views",
+          "SY-1"
+        ]
+      },
+      {
+        "id": "upcoming",
+        "text": "Upcoming",
+        "where": [
+          "IN-2"
+        ]
+      },
+      {
+        "id": "case-count",
+        "text": "{count} cases",
+        "where": [
+          "IN-2"
+        ],
+        "live": {
+          "count": "how many cases in cases.list are in the group upcoming"
+        }
+      },
+      {
+        "id": "play-the-case",
+        "text": "Play the case",
+        "where": [
+          "IN-2",
+          "S-6"
+        ]
+      },
+      {
+        "id": "take-over",
+        "text": "Touch anything to take over",
+        "where": [
+          "guided"
+        ]
+      },
+      {
+        "id": "resume",
+        "text": "Resume",
+        "where": [
+          "guided"
+        ]
+      },
+      {
+        "id": "limits-first-line",
+        "text": "Built from scans taken {day}. The heart may have changed since.",
+        "where": [
+          "SY-1"
+        ],
+        "values": {
+          "day": "cases.wren.scans.taken"
+        }
+      },
+      {
+        "id": "starting-point",
+        "text": "a starting point",
+        "where": [
+          "SY-1"
+        ]
+      },
+      {
+        "id": "planned",
+        "text": "Planned",
+        "where": [
+          "PO-2"
+        ]
+      },
+      {
+        "id": "delivered",
+        "text": "Delivered",
+        "where": [
+          "PO-2"
+        ]
+      },
+      {
+        "id": "motion-blur",
+        "text": "Motion blur",
+        "where": [
+          "TW-1"
+        ]
+      },
+      {
+        "id": "build-twin",
+        "text": "Build twin",
+        "where": [
+          "TW-1"
+        ]
+      },
+      {
+        "id": "ask-rescan",
+        "text": "Ask for a rescan",
+        "where": [
+          "TW-1"
+        ]
+      },
+      {
+        "id": "through-the-wall",
+        "text": "Shown through the wall. Treated from inside.",
+        "where": [
+          "PL-2",
+          "PL-3",
+          "PL-4",
+          "PL-5"
+        ]
+      },
+      {
+        "id": "pane-loops",
+        "text": "Loops",
+        "where": [
+          "PL-2"
+        ]
+      },
+      {
+        "id": "pane-lines",
+        "text": "Lines",
+        "where": [
+          "PL-2"
+        ]
+      },
+      {
+        "id": "pane-length",
+        "text": "Length",
+        "where": [
+          "PL-2"
+        ]
+      },
+      {
+        "id": "pane-points",
+        "text": "Points",
+        "where": [
+          "PL-2"
+        ]
+      },
+      {
+        "id": "sign-off-line",
+        "text": "{what}. {who}. {when}",
+        "where": [
+          "HO-1",
+          "HO-2"
+        ],
+        "values": {
+          "what": "cases.wren.signoffs[plan-signed].what",
+          "who": "cases.wren.signoffs[plan-signed].who",
+          "when": "cases.wren.signoffs[plan-signed].when"
+        }
+      },
+      {
+        "id": "version-line",
+        "text": "Plan {plan}, Twin {twin}",
+        "where": [
+          "HO-2",
+          "HO-3"
+        ],
+        "values": {
+          "plan": "cases.wren.versions.current.plan",
+          "twin": "cases.wren.versions.current.twin"
+        }
+      },
+      {
+        "id": "received",
+        "text": "Received by {room}",
+        "where": [
+          "IN-4",
+          "HO-3"
+        ],
+        "values": {
+          "room": "cases.wren.patient.room"
+        }
+      },
+      {
+        "id": "needs-sign-off",
+        "text": "Plan needs your sign-off",
+        "where": [
+          "IN-4"
+        ]
+      },
+      {
+        "id": "twin-ready",
+        "text": "Twin ready",
+        "where": [
+          "IN-4"
+        ]
+      },
+      {
+        "id": "open-platform",
+        "text": "Open the platform",
+        "where": [
+          "S-1",
+          "S-8",
+          "site-top-line"
+        ]
+      },
+      {
+        "id": "live-application",
+        "text": "This is the live application.",
+        "where": [
+          "S-6"
+        ]
+      },
+      {
+        "id": "demo-data-site",
+        "text": "Demo data. Invented for this showcase.",
+        "where": [
+          "S-7"
+        ]
+      },
+      {
+        "id": "run-again",
+        "text": "Run again",
+        "where": [
+          "SY-4",
+          "PL-3"
+        ]
+      },
+      {
+        "id": "unit-area",
+        "text": "cm²",
+        "where": [
+          "FI-5"
+        ]
+      },
+      {
+        "id": "unit-volume",
+        "text": "mm³",
+        "where": [
+          "FI-8"
+        ]
+      },
+      {
+        "id": "fallback",
+        "text": "This showcase draws a beating heart with WebGL 2, which this browser does not offer.",
+        "where": [
+          "fallback-page"
+        ]
+      },
+      {
+        "id": "card-only",
+        "text": "This case is listed only. The demo holds no further data for it.",
+        "where": [
+          "card-only"
+        ]
+      },
+      {
+        "id": "slice-count",
+        "text": "Slice {n} of {total}",
+        "where": [
+          "TW-3",
+          "TW-4"
+        ],
+        "values": {
+          "total": "cases.wren.scans.mri.slices"
+        },
+        "live": {
+          "n": "the slice now in front"
+        }
+      },
+      {
+        "id": "testing",
+        "text": "Testing {done} of {total} points",
+        "where": [
+          "PL-3"
+        ],
+        "values": {
+          "total": "cases.wren.twinTest.pacingPoints"
+        },
+        "live": {
+          "done": "how many pacing points the run has tested"
+        }
+      }
+    ],
+    "terms": [
+      {
+        "use": "treatment line",
+        "never": "ablation line"
+      },
+      {
+        "use": "Open the platform",
+        "never": "Open planner"
+      }
+    ]
+  },
+  "motion": {
+    "about": "Every number in ms is in milliseconds. Where a row gives a spring token and a time, keep the spring's shape and scale its time so the move settles in that time. In values, a name ending in Px is in CSS pixels at wide size, a name ending in Deg is in degrees, a name that is or ends in key or keys holds keyboard keys, and the rest are ratios of one unless the name says otherwise. tokens names which token drives which part of the move. closing says how the thing leaves: row names the row that closes it, same means its own shorter way out is in the same row, none means it does not close, with the reason. frames lists the stills of the row's storyboard in order. strip names the strip drawn in planning, where there is one.",
+    "rules": [
+      "Feedback inside a tenth of a second. Most moves take 100 to 500 ms. Closing is faster than opening. The one exception is the light of a hover, which fades out a little slower than it came so it never flickers.",
+      "Everything can be interrupted. Nothing makes the doctor wait.",
+      "Keyboard actions and things done hundreds of times a day do not animate. Rows 2, 11 and 28 say so: by key, instant. The pointer or the drag keeps the row's times. A spring (row 3) counts as settled when the change left is under a tenth of a percent. That moment is the duration the check uses. A card lifting (row 21) is the stated exception to \"closing is faster\": it settles back a little slower, like the light of a hover.",
+      "Dragged things follow the hand one to one and keep their speed when let go.",
+      "With the system's reduce-motion setting on, travel becomes a short fade.",
+      "Every opening has a closing. A thing leaves the way it came, faster.",
+      "Every move uses a token from motion.tokens. No move is timed by hand."
+    ],
+    "feedbackMs": 100,
+    "reduced": {
+      "fadeMs": 150
+    },
+    "tokens": {
+      "E-out": {
+        "type": "cubic-bezier",
+        "values": [
+          0.05,
+          0.7,
+          0.1,
+          1
+        ],
+        "about": "arrivals and fades in"
+      },
+      "E-in": {
+        "type": "cubic-bezier",
+        "values": [
+          0.3,
+          0,
+          0.8,
+          0.15
+        ],
+        "about": "departures and fades out"
+      },
+      "E-std": {
+        "type": "cubic-bezier",
+        "values": [
+          0.2,
+          0,
+          0,
+          1
+        ],
+        "about": "moves that start and end on screen"
+      },
+      "S-snap": {
+        "type": "spring",
+        "mass": 1,
+        "stiffness": 630,
+        "damping": 50,
+        "aboutMs": 250,
+        "about": "no bounce"
+      },
+      "S-panel": {
+        "type": "spring",
+        "mass": 1,
+        "stiffness": 195,
+        "damping": 24,
+        "aboutMs": 450,
+        "about": "one slight bounce"
+      },
+      "S-hero": {
+        "type": "spring",
+        "mass": 1,
+        "stiffness": 80,
+        "damping": 14.4,
+        "aboutMs": 700,
+        "about": "large moves that land once"
+      },
+      "S-follow": {
+        "type": "spring",
+        "mass": 1,
+        "stiffness": 120,
+        "damping": 22,
+        "about": "smoothing toward the pointer"
+      },
+      "L-linear": {
+        "type": "linear",
+        "about": "even change over time"
+      },
+      "F-coast": {
+        "type": "friction",
+        "halfLifeMs": 200,
+        "about": "a thing let go keeps its speed, and the speed halves every halfLifeMs"
+      },
+      "X-scroll": {
+        "type": "exponential",
+        "halfLifeMs": 110,
+        "about": "smoothing toward the scroll position; the gap halves every halfLifeMs"
+      },
+      "N-instant": {
+        "type": "none",
+        "about": "no motion"
+      }
+    },
+    "timings": {
+      "timed": "The move takes the times in ms.",
+      "live": "The thing follows the hand one to one. ms holds only what happens on release.",
+      "beat": "Driven by the heartbeat.",
+      "scroll": "Driven by the scroll position, smoothed.",
+      "loop": "Repeats while its state lasts. ms.loop is one cycle.",
+      "compute": "Lasts as long as the work takes, and never less than ms.min.",
+      "instant": "No motion."
+    },
+    "interactions": [
+      {
+        "n": 1,
+        "name": "Panel opens",
+        "trigger": "Press a control or a label",
+        "moves": "The glass grows from its source to full size while it turns from a steeper angle to its resting turn. Its rows follow one after another. The hairline to its source draws last.",
+        "timing": "timed",
+        "ms": {
+          "open": 450,
+          "rowStagger": 30
+        },
+        "values": {
+          "scaleFrom": 0.92,
+          "startFarEdgeRatio": 0.78
+        },
+        "tokens": {
+          "move": "S-panel",
+          "fade": "E-out"
+        },
+        "closing": {
+          "row": 2
+        },
+        "sound": "Soft glass chime",
+        "frames": [
+          "closed: the control only",
+          "opening: a thin lit plane",
+          "open: the panel with its hairline",
+          "in use: a row lit",
+          "closing: the plane thinning"
+        ],
+        "strip": "M1"
+      },
+      {
+        "n": 2,
+        "name": "Panel closes",
+        "trigger": "Esc, the close dot, or the control that opened it",
+        "moves": "The panel goes back the way it came and fades. The hairline draws back last.",
+        "timing": "timed",
+        "ms": {
+          "close": 200
+        },
+        "values": {},
+        "tokens": {
+          "move": "E-in"
+        },
+        "closing": {
+          "none": "It is the closing of row 1. By key, instant. Esc closes with no animation. The close dot keeps ms.close."
+        },
+        "sound": "None",
+        "frames": [
+          "open",
+          "closing: half faded",
+          "closed"
+        ],
+        "strip": "M1"
+      },
+      {
+        "n": 3,
+        "name": "Panel turns to pointer",
+        "trigger": "The pointer rests inside a panel for the dwell time",
+        "moves": "The panel turns to face the visitor and comes forward a little. The other panels dim. When the pointer leaves, it turns back.",
+        "timing": "timed",
+        "ms": {
+          "dwell": 120,
+          "turn": 320,
+          "back": 240
+        },
+        "values": {
+          "facingFarEdgeRatioMin": 0.95,
+          "forwardPx": 12,
+          "othersDim": 0.2
+        },
+        "tokens": {
+          "turn": "S-follow"
+        },
+        "closing": {
+          "same": "It turns back in ms.back when the pointer leaves."
+        },
+        "sound": "None",
+        "frames": [
+          "open: at rest",
+          "in use: facing the visitor",
+          "leaving"
+        ],
+        "strip": "M1"
+      },
+      {
+        "n": 4,
+        "name": "Panel parallax",
+        "trigger": "The pointer moves over glass",
+        "moves": "The panel tilts slightly toward the pointer and a glint slides along its edge.",
+        "timing": "live",
+        "ms": {},
+        "values": {
+          "maxTiltDeg": 1.5
+        },
+        "tokens": {
+          "follow": "S-follow"
+        },
+        "closing": {
+          "same": "The tilt eases back to rest when the pointer leaves."
+        },
+        "sound": "None",
+        "frames": [
+          "the pointer at the top left",
+          "the pointer at the bottom right"
+        ]
+      },
+      {
+        "n": 5,
+        "name": "Control hover",
+        "trigger": "The pointer is over a row or a control",
+        "moves": "The fill brightens. The text does not move.",
+        "timing": "timed",
+        "ms": {
+          "in": 100,
+          "out": 150
+        },
+        "values": {
+          "brighten": 0.08
+        },
+        "tokens": {
+          "fade": "L-linear"
+        },
+        "closing": {
+          "same": "The light fades in ms.out, a little slower than it came."
+        },
+        "sound": "None",
+        "frames": [
+          "idle",
+          "hover"
+        ]
+      },
+      {
+        "n": 6,
+        "name": "Press",
+        "trigger": "Pointer down on a control",
+        "moves": "The control shrinks a touch and darkens, then springs back on release.",
+        "timing": "timed",
+        "ms": {
+          "down": 80,
+          "release": 160
+        },
+        "values": {
+          "scale": 0.97
+        },
+        "tokens": {
+          "down": "E-std",
+          "release": "S-snap"
+        },
+        "closing": {
+          "none": "A press opens nothing. The release is part of the row."
+        },
+        "sound": "Soft tick",
+        "frames": [
+          "idle",
+          "pressed",
+          "released"
+        ]
+      },
+      {
+        "n": 7,
+        "name": "Panel drag and dock",
+        "trigger": "Drag a panel by its header",
+        "moves": "The panel follows the hand one to one. Let go, it keeps its speed, flies to the nearest dock and takes that side's resting turn.",
+        "timing": "live",
+        "ms": {
+          "settle": 400
+        },
+        "values": {},
+        "tokens": {
+          "settle": "S-panel"
+        },
+        "closing": {
+          "none": "The panel stays where it is docked."
+        },
+        "sound": "Magnet click",
+        "frames": [
+          "grabbed",
+          "in the air",
+          "the dock's ghost",
+          "docked"
+        ]
+      },
+      {
+        "n": 8,
+        "name": "Third panel",
+        "trigger": "A panel opens while the allowed number are already open",
+        "moves": "The oldest panel moves back and shrinks to a chip. Pressing the chip opens it again.",
+        "timing": "timed",
+        "ms": {
+          "fold": 320
+        },
+        "values": {},
+        "tokens": {
+          "fold": "E-std"
+        },
+        "closing": {
+          "row": 1
+        },
+        "sound": "None",
+        "frames": [
+          "the panels open",
+          "the oldest receding",
+          "the chip"
+        ]
+      },
+      {
+        "n": 9,
+        "name": "Heart hover",
+        "trigger": "The pointer is over tissue",
+        "moves": "The region under the pointer gains a rim of light and the pointer's own light follows the surface.",
+        "timing": "timed",
+        "ms": {
+          "in": 120,
+          "out": 200
+        },
+        "values": {},
+        "tokens": {
+          "fade": "E-out"
+        },
+        "closing": {
+          "same": "The light fades in ms.out, a little slower than it came."
+        },
+        "sound": "None",
+        "frames": [
+          "unlit",
+          "a chamber lit"
+        ]
+      },
+      {
+        "n": 10,
+        "name": "Heart grab",
+        "trigger": "Pointer down on the heart",
+        "moves": "The heart grows a touch, its beat softens and its reflection sharpens. Let go, it returns.",
+        "timing": "timed",
+        "ms": {
+          "grab": 160,
+          "release": 120
+        },
+        "values": {
+          "scale": 1.02
+        },
+        "tokens": {
+          "grab": "S-snap"
+        },
+        "closing": {
+          "same": "It returns in ms.release when let go."
+        },
+        "sound": "Low thud",
+        "frames": [
+          "idle",
+          "grabbed"
+        ]
+      },
+      {
+        "n": 11,
+        "name": "Rotate with inertia",
+        "trigger": "Drag the heart, then let go",
+        "moves": "The heart turns one to one with the hand. Let go, it keeps its speed and coasts to rest. Labels keep facing the visitor and every hairline finds a new path, none crossing.",
+        "timing": "live",
+        "ms": {
+          "coastMax": 900,
+          "reset": 500
+        },
+        "values": {
+          "resetKey": "R"
+        },
+        "tokens": {
+          "coast": "F-coast",
+          "limits": "S-snap",
+          "reset": "E-std"
+        },
+        "closing": {
+          "none": "The heart stays where it comes to rest. The reset control, or the key in values.resetKey, brings it back in ms.reset. By key, instant. The key in values.resetKey resets with no animation."
+        },
+        "sound": "None",
+        "frames": [
+          "mid-drag",
+          "coasting",
+          "settled"
+        ],
+        "strip": "M10"
+      },
+      {
+        "n": 12,
+        "name": "Zoom to region",
+        "trigger": "Double press on a region, or the wheel",
+        "moves": "The camera moves in on the region and the panels fade back. Everything stays sharp.",
+        "timing": "timed",
+        "ms": {
+          "in": 700,
+          "back": 500
+        },
+        "values": {
+          "panelOpacity": 0.4
+        },
+        "tokens": {
+          "move": "E-std"
+        },
+        "closing": {
+          "same": "The camera moves back out in ms.back."
+        },
+        "sound": "Air swell",
+        "frames": [
+          "wide",
+          "midway",
+          "close"
+        ]
+      },
+      {
+        "n": 13,
+        "name": "Slice plane drag",
+        "trigger": "Drag the plane by its handle",
+        "moves": "The glass plane follows the hand one to one and the cut face keeps up. Near a standard cut in slice.snaps it snaps to it.",
+        "timing": "live",
+        "ms": {
+          "snap": 180
+        },
+        "values": {},
+        "tokens": {
+          "snap": "S-snap"
+        },
+        "closing": {
+          "same": "Dragged back out of the heart, the plane leaves and the heart closes."
+        },
+        "sound": "Tick at snaps",
+        "frames": [
+          "the handle",
+          "mid-cut",
+          "snapped"
+        ],
+        "strip": "M4"
+      },
+      {
+        "n": 14,
+        "name": "Layer peel",
+        "trigger": "A layer's object, or a drag on the tissue",
+        "moves": "The layer lifts off the surface and dissolves away from the pointer's side with a lit edge. It returns the same way.",
+        "timing": "timed",
+        "ms": {
+          "peel": 600,
+          "return": 400
+        },
+        "values": {
+          "lift": 0.04
+        },
+        "tokens": {
+          "peel": "E-std"
+        },
+        "closing": {
+          "same": "The layer returns in ms.return."
+        },
+        "sound": "Airy shimmer",
+        "frames": [
+          "whole",
+          "half lifted",
+          "revealed"
+        ],
+        "strip": "M11"
+      },
+      {
+        "n": 15,
+        "name": "Layer object toggle",
+        "trigger": "Press a layer's object",
+        "moves": "The object turns over and its light goes on or off.",
+        "timing": "timed",
+        "ms": {
+          "flip": 240
+        },
+        "values": {
+          "flipDeg": 180
+        },
+        "tokens": {
+          "flip": "S-panel"
+        },
+        "closing": {
+          "none": "A switch. The same turn puts it back."
+        },
+        "sound": "Click",
+        "frames": [
+          "off",
+          "mid-turn",
+          "on"
+        ]
+      },
+      {
+        "n": 16,
+        "name": "Hairline label",
+        "trigger": "The pointer rests on a spot for the dwell time, or the spot is selected",
+        "moves": "A dot pulses on the tissue, a thin line draws from it, the number counts up and its unit fades in. Leaving, the label fades and the line draws back.",
+        "timing": "timed",
+        "ms": {
+          "dwell": 150,
+          "dot": 120,
+          "line": 220,
+          "number": 200,
+          "out": 160
+        },
+        "values": {},
+        "tokens": {
+          "in": "E-out",
+          "out": "E-in"
+        },
+        "closing": {
+          "same": "It leaves in ms.out."
+        },
+        "sound": "None",
+        "frames": [
+          "the dot",
+          "half a line",
+          "the label"
+        ]
+      },
+      {
+        "n": 17,
+        "name": "Label pin",
+        "trigger": "Press a label",
+        "moves": "The label lifts onto a small glass chip and its line brightens. Pressed again, it lets go.",
+        "timing": "timed",
+        "ms": {
+          "pin": 200,
+          "unpin": 150
+        },
+        "values": {
+          "liftPx": 8
+        },
+        "tokens": {
+          "pin": "S-snap"
+        },
+        "closing": {
+          "same": "It lets go in ms.unpin."
+        },
+        "sound": "Pin tick",
+        "frames": [
+          "loose",
+          "pinned"
+        ]
+      },
+      {
+        "n": 18,
+        "name": "Scrubber drag",
+        "trigger": "Drag the handle on the bottom line",
+        "moves": "The handle and the heart's beat follow the hand one to one. The numbers change with no motion.",
+        "timing": "live",
+        "ms": {
+          "settle": 150
+        },
+        "values": {},
+        "tokens": {
+          "settle": "S-snap"
+        },
+        "closing": {
+          "same": "Let go, the handle settles where it is in ms.settle."
+        },
+        "sound": "None",
+        "frames": [
+          "idle",
+          "dragging",
+          "released"
+        ]
+      },
+      {
+        "n": 19,
+        "name": "Heartbeat trace",
+        "trigger": "Each beat",
+        "moves": "The trace draws with a bright head. The heart and its reflection pulse once.",
+        "timing": "beat",
+        "ms": {
+          "pulse": 180
+        },
+        "values": {},
+        "tokens": {
+          "line": "L-linear",
+          "pulse": "E-out"
+        },
+        "closing": {
+          "same": "The pulse fades inside its own beat."
+        },
+        "sound": "Heartbeat, off by default",
+        "frames": [
+          "the heart relaxed",
+          "the heart squeezed"
+        ]
+      },
+      {
+        "n": 20,
+        "name": "Play or pause",
+        "trigger": "The play control, or Space",
+        "moves": "The control changes shape and the heart eases to a hold, or back into its beat. By key, the control changes with no motion.",
+        "timing": "timed",
+        "ms": {
+          "ease": 240
+        },
+        "values": {},
+        "tokens": {
+          "ease": "E-std"
+        },
+        "closing": {
+          "none": "A switch. The same control puts it back."
+        },
+        "sound": "None",
+        "frames": [
+          "playing",
+          "paused"
+        ]
+      },
+      {
+        "n": 21,
+        "name": "Case card hover",
+        "trigger": "The pointer is over a case card",
+        "moves": "The card lifts and tilts toward the pointer, and its small heart beats.",
+        "timing": "timed",
+        "ms": {
+          "in": 160,
+          "out": 200
+        },
+        "values": {
+          "liftPx": 6,
+          "tiltDeg": 4
+        },
+        "tokens": {
+          "lift": "S-snap"
+        },
+        "closing": {
+          "same": "The card settles back in ms.out, a little slower than it came."
+        },
+        "sound": "None",
+        "frames": [
+          "idle",
+          "hover"
+        ]
+      },
+      {
+        "n": 22,
+        "name": "Case select, heart flies to stage",
+        "trigger": "Press a case card",
+        "moves": "The small heart lifts off its card, crosses the room on one smooth path while it grows, and lands on the stage once. The heart that was there sinks into the floor. The panels fill with the new case. Going back to the cases sends it home the same way, faster.",
+        "timing": "timed",
+        "ms": {
+          "lift": 150,
+          "flight": 650,
+          "settle": 300,
+          "back": 700
+        },
+        "values": {
+          "whooshLeadFrames": 2
+        },
+        "tokens": {
+          "flight": "E-std",
+          "settle": "S-hero"
+        },
+        "closing": {
+          "same": "Going back to the cases returns the heart to its card in ms.back."
+        },
+        "sound": "A whoosh that peaks just before the landing, then a low hit",
+        "frames": [
+          "selected",
+          "lift-off",
+          "both hearts in the room",
+          "landed",
+          "the panels in"
+        ],
+        "strip": "M2"
+      },
+      {
+        "n": 23,
+        "name": "View switch",
+        "trigger": "A view orb, a view word on the top line, or the keys in values.keys",
+        "moves": "The surface changes from one view to the next, the accent changes with it and the labels swap. By key, nothing in the interface moves.",
+        "timing": "timed",
+        "ms": {
+          "surface": 500,
+          "interface": 200
+        },
+        "values": {
+          "keys": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        "tokens": {
+          "change": "E-std"
+        },
+        "closing": {
+          "none": "A switch. Any view leads to any other."
+        },
+        "sound": "One note per view",
+        "frames": [
+          "Rhythm",
+          "mid-change",
+          "Flow",
+          "mid-change",
+          "Structure"
+        ],
+        "strip": "M7"
+      },
+      {
+        "n": 24,
+        "name": "Draw treatment line",
+        "trigger": "Drag on the tissue with the draw tool",
+        "moves": "A glowing stroke follows the pointer on the surface. Treatment points grow in along it and its length runs beside it.",
+        "timing": "live",
+        "ms": {
+          "dot": 120
+        },
+        "values": {},
+        "tokens": {
+          "dot": "S-snap"
+        },
+        "closing": {
+          "row": 25
+        },
+        "sound": "Rate-limited ticks",
+        "frames": [
+          "the first point",
+          "mid-stroke",
+          "the line finished"
+        ],
+        "strip": "M3"
+      },
+      {
+        "n": 25,
+        "name": "Edit or erase point",
+        "trigger": "Drag a point, or press it with the erase tool",
+        "moves": "The point follows the hand one to one and its neighbours move to keep the gaps even. An erased point shrinks and fades.",
+        "timing": "live",
+        "ms": {
+          "erase": 150
+        },
+        "values": {},
+        "tokens": {
+          "erase": "E-in"
+        },
+        "closing": {
+          "none": "It is the closing of row 24."
+        },
+        "sound": "None",
+        "frames": [
+          "selected",
+          "moved",
+          "erased"
+        ]
+      },
+      {
+        "n": 26,
+        "name": "Simulation run",
+        "trigger": "Press Run",
+        "moves": "The button becomes a ring that fills as pacing points are tested. The wave sweeps the tissue and the panels dim. Cancel stops it and puts everything back.",
+        "timing": "compute",
+        "ms": {
+          "min": 600
+        },
+        "values": {},
+        "tokens": {
+          "wave": "L-linear"
+        },
+        "closing": {
+          "same": "Cancel restores the screen. A finished run ends in row 27."
+        },
+        "sound": "Rising tone",
+        "frames": [
+          "armed",
+          "the wave",
+          "the result"
+        ],
+        "strip": "M3"
+      },
+      {
+        "n": 27,
+        "name": "Simulation result",
+        "trigger": "The run ends",
+        "moves": "The regions that changed pulse once and the numbers count up.",
+        "timing": "timed",
+        "ms": {
+          "show": 400
+        },
+        "values": {},
+        "tokens": {
+          "show": "E-out"
+        },
+        "closing": {
+          "none": "The result stays until the plan changes."
+        },
+        "sound": "Two notes",
+        "frames": [
+          "the result over the heart",
+          "the numbers set"
+        ],
+        "strip": "M3"
+      },
+      {
+        "n": 28,
+        "name": "Before and after",
+        "trigger": "Drag the divider, or hold the key in values.key",
+        "moves": "A glass divider sweeps across the heart, with the heart before on one side and after on the other.",
+        "timing": "live",
+        "ms": {
+          "onKey": 250
+        },
+        "values": {
+          "key": "B"
+        },
+        "tokens": {
+          "sweep": "E-std"
+        },
+        "closing": {
+          "same": "Letting go of the key sweeps the divider back. By key, the move is instant. A dragged divider stays."
+        },
+        "sound": "None",
+        "frames": [
+          "left",
+          "centre",
+          "right"
+        ]
+      },
+      {
+        "n": 29,
+        "name": "Scan stack pull-apart",
+        "trigger": "Press or drag the stack",
+        "moves": "The slices fan out in depth, one after another, and the active slice glows. They close the same way, faster.",
+        "timing": "timed",
+        "ms": {
+          "fan": 550,
+          "sliceStagger": 12,
+          "close": 350
+        },
+        "values": {},
+        "tokens": {
+          "fan": "S-panel",
+          "close": "E-in"
+        },
+        "closing": {
+          "same": "The stack closes in ms.close."
+        },
+        "sound": "Card riffle",
+        "frames": [
+          "stacked",
+          "fanned",
+          "one slice out"
+        ],
+        "strip": "M5"
+      },
+      {
+        "n": 30,
+        "name": "Measure",
+        "trigger": "Press two points on the tissue",
+        "moves": "A hairline stretches between the points and its length counts up.",
+        "timing": "timed",
+        "ms": {
+          "draw": 200,
+          "out": 150
+        },
+        "values": {},
+        "tokens": {
+          "draw": "E-out",
+          "out": "E-in"
+        },
+        "closing": {
+          "same": "It leaves in ms.out."
+        },
+        "sound": "Tick",
+        "frames": [
+          "one point",
+          "stretched",
+          "labelled"
+        ]
+      },
+      {
+        "n": 31,
+        "name": "Plan sheet unfolds",
+        "trigger": "Open the plan sheet",
+        "moves": "A sheet of glass unfolds in hinged leaves, one after another, and the heart moves aside. It folds the same way, faster.",
+        "timing": "timed",
+        "ms": {
+          "unfold": 650,
+          "leafStagger": 60,
+          "fold": 400
+        },
+        "values": {
+          "leaves": 3
+        },
+        "tokens": {
+          "unfold": "S-panel",
+          "fold": "E-in"
+        },
+        "closing": {
+          "same": "It folds in ms.fold."
+        },
+        "sound": "Soft unfold",
+        "frames": [
+          "folded",
+          "one leaf open",
+          "flat",
+          "scrolling",
+          "folding"
+        ],
+        "strip": "M6"
+      },
+      {
+        "n": 32,
+        "name": "Export hand-off",
+        "trigger": "Press Send",
+        "moves": "The sheet shrinks to a card, flies to the room dock on one smooth path, and the dock lights.",
+        "timing": "timed",
+        "ms": {
+          "flight": 500,
+          "dock": 200
+        },
+        "values": {},
+        "tokens": {
+          "flight": "E-in",
+          "dock": "S-snap"
+        },
+        "closing": {
+          "none": "The card stays in the dock."
+        },
+        "sound": "Rising tone",
+        "frames": [
+          "the sheet",
+          "in flight",
+          "the dock lit"
+        ],
+        "strip": "M6"
+      },
+      {
+        "n": 33,
+        "name": "Notification",
+        "trigger": "Something happens that the visitor should know",
+        "moves": "A flat chip slides in under the right end of the top line and leaves after its hold. The pointer over it pauses the hold.",
+        "timing": "timed",
+        "ms": {
+          "in": 250,
+          "out": 200,
+          "hold": 5000
+        },
+        "values": {
+          "slidePx": 16
+        },
+        "tokens": {
+          "in": "E-out",
+          "out": "E-in"
+        },
+        "closing": {
+          "same": "It leaves in ms.out after ms.hold."
+        },
+        "sound": "Clinical alerts only",
+        "frames": [
+          "none",
+          "entering",
+          "resting",
+          "leaving"
+        ]
+      },
+      {
+        "n": 34,
+        "name": "Tooltip",
+        "trigger": "The pointer rests on a control for the dwell time; the ones after it show at once",
+        "moves": "The tip fades in and rises slightly.",
+        "timing": "timed",
+        "ms": {
+          "dwell": 400,
+          "in": 125,
+          "out": 100
+        },
+        "values": {
+          "risePx": 4
+        },
+        "tokens": {
+          "fade": "E-out"
+        },
+        "closing": {
+          "same": "It fades in ms.out."
+        },
+        "sound": "None",
+        "frames": [
+          "hidden",
+          "shown"
+        ]
+      },
+      {
+        "n": 35,
+        "name": "First load",
+        "trigger": "The page opens",
+        "moves": "A level line draws as the page loads. It beats once and becomes the heart. The interface follows, one part after another.",
+        "timing": "timed",
+        "ms": {
+          "reveal": 1400
+        },
+        "values": {},
+        "tokens": {
+          "reveal": "E-out",
+          "settle": "S-hero"
+        },
+        "closing": {
+          "none": "It plays once."
+        },
+        "sound": "None",
+        "frames": [
+          "black and a level line",
+          "the line drawing",
+          "one beat",
+          "the heart",
+          "the interface"
+        ],
+        "strip": "M9"
+      },
+      {
+        "n": 36,
+        "name": "Panel data loading",
+        "trigger": "A panel waits longer than the threshold",
+        "moves": "The panel's rows show as plain bars with a slow shimmer, for at least the minimum time, then the data fades in.",
+        "timing": "loop",
+        "ms": {
+          "threshold": 200,
+          "min": 400,
+          "loop": 1200,
+          "out": 150
+        },
+        "values": {},
+        "tokens": {
+          "shimmer": "L-linear"
+        },
+        "closing": {
+          "same": "The bars fade out in ms.out when the data arrives."
+        },
+        "sound": "None",
+        "frames": [
+          "bars",
+          "filled"
+        ]
+      },
+      {
+        "n": 37,
+        "name": "Empty state",
+        "trigger": "No case is on the stage",
+        "moves": "The stage is empty and its ring breathes slowly beside one action object.",
+        "timing": "loop",
+        "ms": {
+          "loop": 8000
+        },
+        "values": {},
+        "tokens": {
+          "phase": "L-linear"
+        },
+        "closing": {
+          "none": "It ends when a case is picked, by row 22."
+        },
+        "sound": "None",
+        "frames": [
+          "the empty stage"
+        ]
+      },
+      {
+        "n": 38,
+        "name": "Error",
+        "trigger": "A run fails, or a line is not allowed",
+        "moves": "The object shakes briefly, a warning triangle and a word appear, and a hairline leads to the message. The message clears when the cause is fixed.",
+        "timing": "timed",
+        "ms": {
+          "shake": 300,
+          "clear": 160
+        },
+        "values": {
+          "shakePx": 6,
+          "shakes": 2
+        },
+        "tokens": {
+          "shake": "E-std"
+        },
+        "closing": {
+          "same": "It clears in ms.clear when the cause is fixed."
+        },
+        "sound": "Low double tick",
+        "frames": [
+          "the object in error",
+          "the message"
+        ]
+      },
+      {
+        "n": 39,
+        "name": "Command bar and keys",
+        "trigger": "The keyboard",
+        "moves": "The command bar and every keyboard action appear with no motion.",
+        "timing": "instant",
+        "ms": {},
+        "values": {},
+        "tokens": {
+          "show": "N-instant"
+        },
+        "closing": {
+          "same": "It leaves with no motion."
+        },
+        "sound": "None",
+        "frames": [
+          "closed",
+          "open"
+        ]
+      },
+      {
+        "n": 40,
+        "name": "Site first-section scroll",
+        "trigger": "Scrolling the first section of the site",
+        "moves": "The camera pushes from the room toward the heart and the headline passes behind it.",
+        "timing": "scroll",
+        "ms": {},
+        "values": {},
+        "tokens": {
+          "follow": "X-scroll"
+        },
+        "closing": {
+          "same": "Scrolling back runs it backwards."
+        },
+        "sound": "None",
+        "frames": [
+          "wide",
+          "midway",
+          "close"
+        ]
+      },
+      {
+        "n": 41,
+        "name": "Site section change",
+        "trigger": "The scroll passes into the next section",
+        "moves": "In the same room the heart turns and changes state. The words of the new section arrive and the old ones leave.",
+        "timing": "scroll",
+        "ms": {
+          "arrive": 500,
+          "leave": 300
+        },
+        "values": {},
+        "tokens": {
+          "heart": "X-scroll",
+          "arrive": "E-std",
+          "leave": "E-in"
+        },
+        "closing": {
+          "same": "Scrolling back runs it backwards."
+        },
+        "sound": "None",
+        "frames": [
+          "one section",
+          "between",
+          "the next section"
+        ]
+      },
+      {
+        "n": 42,
+        "name": "Site to application",
+        "trigger": "Press the button whose words are the wording with the id open-platform",
+        "moves": "The words fade, the camera pulls back to the application's framing and the same heart settles onto the first card of the case list. The other cards arrive. Nothing reloads.",
+        "timing": "timed",
+        "ms": {
+          "change": 1200,
+          "back": 800
+        },
+        "values": {},
+        "tokens": {
+          "move": "S-hero",
+          "fade": "E-out"
+        },
+        "closing": {
+          "same": "The back button returns to the site, where the visitor left it, in ms.back."
+        },
+        "sound": "Low swell",
+        "frames": [
+          "the first site section",
+          "the words fading",
+          "the camera pulling back",
+          "the heart settling onto its card",
+          "the case list"
+        ],
+        "strip": "M8"
+      },
+      {
+        "n": 43,
+        "name": "Reduced motion",
+        "trigger": "The system's reduce-motion setting, or the switch on the settings screen",
+        "moves": "Travel becomes a fade of motion.reduced.fadeMs. The camera does not fly, the scroll no longer drives the camera on the site and nothing turns by itself. The heart still beats and the wave still runs.",
+        "timing": "timed",
+        "ms": {},
+        "values": {},
+        "tokens": {
+          "fade": "L-linear"
+        },
+        "closing": {
+          "none": "A setting, not a thing that opens."
+        },
+        "sound": "Unchanged",
+        "frames": [
+          "key frames only"
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "about": "limits are the layout rules in words; keys names the numbers each is measured by. panel.farEdgeRatio is the allowed range, lowest then highest, of a side panel's far edge over its near edge. text.minCapShare is the height of a capital letter as a share of the screen's height. sizes are the fixed sizes every screen is checked at, in CSS pixels. A width at or above breakpoints.wide is wide; from breakpoints.medium up to that is medium; below it panels are flat sheets.",
+    "limits": [
+      {
+        "id": "stage",
+        "text": "The heart stands in the middle of the screen on the focal plane, above a floor that reflects the heart only. On Findings and Plan screens at wide size its height on screen stays near the share measured from the key screen.",
+        "keys": [
+          "checks.heartFill.share",
+          "checks.heartFill.tolerance"
+        ]
+      },
+      {
+        "id": "depthLayers",
+        "text": "Depth, back to front: the room and its haze; the floor; the heart; hairline labels at the heart's depth, always facing the visitor; glass panels in the left and right wings, slightly nearer than the heart; the flat top line and bottom line, with chips under the right end of the top line.",
+        "keys": [
+          "layout.chips.max"
+        ]
+      },
+      {
+        "id": "panelZones",
+        "text": "Panels stand in two wings outside the heart's outline. Nothing may cover the heart except the cutting plane and the before-and-after divider.",
+        "keys": []
+      },
+      {
+        "id": "angles",
+        "text": "Side panels turn inward toward the heart, inside the allowed range. Text on a turned panel slants no more than the limit, and a panel under the pointer turns to face the visitor. A panel that holds a list or a document stands square.",
+        "keys": [
+          "layout.panel.farEdgeRatio",
+          "layout.text.maxSlantDeg"
+        ]
+      },
+      {
+        "id": "count",
+        "text": "One main panel and a few supporting ones may be open at once. A further panel folds the oldest into a chip. Cards and chips do not count.",
+        "keys": [
+          "layout.panels.main",
+          "layout.panels.supporting"
+        ]
+      },
+      {
+        "id": "text",
+        "text": "No capital letter is smaller than the smallest share of the screen's height. Text on glass is medium weight, in sentence case, and numbers are set in figures of equal width.",
+        "keys": [
+          "layout.text.minCapShare",
+          "layout.text.weightOnGlass"
+        ]
+      },
+      {
+        "id": "hairlines",
+        "text": "Hairlines are thin and few and never cross. Each ends on its own dot. Labels find new paths when the heart turns.",
+        "keys": [
+          "layout.hairlines.max",
+          "layout.hairlines.widthPx"
+        ]
+      },
+      {
+        "id": "accentColor",
+        "text": "One accent means live, selected or actionable, and it changes with the view. A warning is a small solid triangle and a word, used rarely. Red belongs to the heart alone. Everything else is white on glass.",
+        "keys": [
+          "look.accents"
+        ]
+      },
+      {
+        "id": "light",
+        "text": "The pointer carries a soft light across the tissue and the nearest edge of glass. Panels dim when another has the pointer.",
+        "keys": [
+          "motion.interactions[3].values.othersDim"
+        ]
+      },
+      {
+        "id": "smallerScreens",
+        "text": "At the wide breakpoint and wider there are two wings. Between the medium breakpoint and that, one panel at a time. Below it, panels are flat sheets that rise from the bottom while the heart keeps the top share of the screen. The application runs at every size, phones included.",
+        "keys": [
+          "layout.breakpoints.wide",
+          "layout.breakpoints.medium",
+          "layout.phone.heartTopShare",
+          "layout.sizes",
+          "layout.minTouchPx"
+        ]
+      },
+      {
+        "id": "performance",
+        "text": "When the frame rate drops, lower the pixel ratio first, then the size of the floor's reflection. Never give up the sharpness of text.",
+        "keys": [
+          "perf.tiers",
+          "perf.minFps"
+        ]
+      }
+    ],
+    "panel": {
+      "farEdgeRatio": [
+        0.85,
+        0.92
+      ]
+    },
+    "text": {
+      "maxSlantDeg": 6,
+      "minCapShare": 0.01,
+      "weightOnGlass": 500
+    },
+    "hairlines": {
+      "max": 5,
+      "widthPx": 1
+    },
+    "panels": {
+      "main": 1,
+      "supporting": 2
+    },
+    "chips": {
+      "max": 3
+    },
+    "breakpoints": {
+      "wide": 1440,
+      "medium": 1024
+    },
+    "phone": {
+      "heartTopShare": 0.55
+    },
+    "sizes": {
+      "wide": {
+        "width": 1920,
+        "height": 1080
+      },
+      "medium": {
+        "width": 1280,
+        "height": 800
+      },
+      "tablet": {
+        "width": 834,
+        "height": 1194
+      },
+      "phone": {
+        "width": 390,
+        "height": 844
+      }
+    },
+    "minTouchPx": 44
+  },
+  "look": {
+    "about": "accents holds the one accent of each view; its color is set on the look sample. light is the rig read from R4-F. tone and grade are locked on the look sample.",
+    "accents": {
+      "rhythm": {
+        "name": "warm amber",
+        "color": null,
+        "about": "Also the accent outside the views."
+      },
+      "flow": {
+        "name": "pale ice",
+        "color": null,
+        "maxSaturation": 0.15
+      },
+      "structure": {
+        "name": "bone white",
+        "color": null
+      }
+    },
+    "light": null,
+    "tone": {
+      "curve": "agx"
+    },
+    "grade": {
+      "exposureStops": 0,
+      "contrast": 1,
+      "saturation": 1
+    }
+  },
+  "film": {
+    "about": "length is in seconds and is the planner's until the track sets it. Each shot's share is its part of the body, and the shares add up to one. A shot's moment is the case moment it shows. minReadFrames is the shortest hold that lets a case moment be read. cloudRenderMaxHours is the estimate above which Brandon is shown both render routes.",
+    "fps": 30,
+    "length": {
+      "minSeconds": 60,
+      "maxSeconds": 150,
+      "planningSeconds": 90
+    },
+    "defaultGrid": {
+      "bpm": 120,
+      "beatsPerBar": 4
+    },
+    "landmarks": [
+      {
+        "n": 1,
+        "id": "first-frame",
+        "what": "Frame 0 of the body: the first close-up, and the first sound of the track.",
+        "shot": "F-01"
+      },
+      {
+        "n": 2,
+        "id": "landing",
+        "what": "The track's largest hit: the small heart lands on the stage, at the end of the shot.",
+        "shot": "F-05"
+      },
+      {
+        "n": 3,
+        "id": "wave-stops",
+        "what": "The strongest accent after that: the wave stops at the treatment line.",
+        "shot": "F-10"
+      },
+      {
+        "n": 4,
+        "id": "last-frame",
+        "what": "The last frame: the heart alone, held to the track's last sound.",
+        "shot": "F-13"
+      }
+    ],
+    "cutToleranceFrames": 1,
+    "minShotFrames": 15,
+    "maxShots": 48,
+    "minReadFrames": 36,
+    "shots": {
+      "F-01": {
+        "name": "tissue",
+        "kind": "clean",
+        "share": 0.05,
+        "keys": [
+          "R4-F"
+        ]
+      },
+      "F-02": {
+        "name": "load",
+        "kind": "interface",
+        "share": 0.06,
+        "keys": [
+          "R4-F"
+        ]
+      },
+      "F-03": {
+        "name": "scroll",
+        "kind": "interface",
+        "share": 0.08,
+        "keys": []
+      },
+      "F-04": {
+        "name": "enter",
+        "kind": "interface",
+        "share": 0.06,
+        "keys": []
+      },
+      "F-05": {
+        "name": "lift",
+        "kind": "interface",
+        "share": 0.06,
+        "keys": []
+      },
+      "F-06": {
+        "name": "scan-in",
+        "kind": "interface",
+        "share": 0.09,
+        "keys": [],
+        "moment": 1
+      },
+      "F-07": {
+        "name": "fault",
+        "kind": "interface",
+        "share": 0.12,
+        "keys": [
+          "K1"
+        ],
+        "moment": 2
+      },
+      "F-08": {
+        "name": "inside",
+        "kind": "interface",
+        "share": 0.1,
+        "keys": []
+      },
+      "F-09": {
+        "name": "loop",
+        "kind": "interface",
+        "share": 0.09,
+        "keys": [],
+        "moment": 3
+      },
+      "F-10": {
+        "name": "fix",
+        "kind": "interface",
+        "share": 0.11,
+        "keys": [],
+        "moment": 4
+      },
+      "F-11": {
+        "name": "safety",
+        "kind": "interface",
+        "share": 0.05,
+        "keys": [],
+        "moment": 5
+      },
+      "F-12": {
+        "name": "handoff",
+        "kind": "interface",
+        "share": 0.07,
+        "keys": [],
+        "moment": 6
+      },
+      "F-13": {
+        "name": "close",
+        "kind": "clean",
+        "share": 0.06,
+        "keys": [
+          "R4-F"
+        ]
+      }
+    },
+    "opening": {
+      "promptText": null,
+      "testText": "Placeholder words for testing the prompt opening. They never ship."
+    },
+    "closeUp": {
+      "minFieldMm": null
+    },
+    "mix": {
+      "sampleRate": 48000,
+      "lufs": -14,
+      "truePeakDb": -1
+    },
+    "cloudRenderMaxHours": 12
+  },
+  "viewer": {
+    "site": {
+      "hookSeconds": 5
+    },
+    "film": {
+      "hookSeconds": 3
+    }
+  },
+  "camera": {
+    "fovDeg": {
+      "min": 15,
+      "max": 30
+    },
+    "maxRollDeg": 2
+  },
+  "card": {
+    "frames": 250,
+    "fps": 30,
+    "beats": 10,
+    "crops": [
+      "2:1",
+      "4:3",
+      "1:1"
+    ],
+    "web": {
+      "width": 1600,
+      "height": 800,
+      "maxMb": 4
+    }
+  },
+  "perf": {
+    "about": "tiers are the levels a visitor's machine can run, lightest first; off lists the passes a level switches off. budgets has one row per level. firstPaintMb is the size of the first download at every level.",
+    "probeFrames": 90,
+    "minFps": 30,
+    "targetFps": 60,
+    "tiers": [
+      {
+        "id": "low",
+        "pixelRatioMax": 1,
+        "off": []
+      },
+      {
+        "id": "balanced",
+        "pixelRatioMax": 1.5,
+        "off": []
+      },
+      {
+        "id": "high",
+        "pixelRatioMax": 2,
+        "off": []
+      },
+      {
+        "id": "ultra",
+        "pixelRatioMax": 2,
+        "off": []
+      }
+    ],
+    "budgets": {
+      "low": {
+        "maxDrawCalls": 220,
+        "maxTriangles": 450000,
+        "maxTextureMb": 128
+      },
+      "balanced": {
+        "maxDrawCalls": 400,
+        "maxTriangles": 1500000,
+        "maxTextureMb": 320
+      },
+      "high": {
+        "maxDrawCalls": 600,
+        "maxTriangles": 3000000,
+        "maxTextureMb": 640
+      },
+      "ultra": {
+        "maxDrawCalls": 800,
+        "maxTriangles": 6000000,
+        "maxTextureMb": 1600
+      }
+    },
+    "firstPaintMb": 5
+  },
+  "capture": {
+    "about": "global is the name of the frame interface on window. tiers are the levels for computed frames; samples is how many are averaged into one frame. chunkFrames is the longest run, by format.",
+    "global": "__cardiac",
+    "tiers": {
+      "draft": {
+        "samples": 1
+      },
+      "review": {
+        "samples": 4
+      },
+      "final": {
+        "samples": 16
+      }
+    },
+    "shutterDeg": 180,
+    "freshPageFrames": 80,
+    "chunkFrames": {
+      "preview": 150,
+      "review": 150,
+      "final": 120
+    }
+  },
+  "checks": {
+    "measureToleranceMm": 0.5,
+    "heartFill": {
+      "share": null,
+      "tolerance": 0.05
+    },
+    "loopSeam": {
+      "minPsnrDb": 45
+    },
+    "outlineOverlap": 0.85,
+    "beatMirrorMm": 0.25,
+    "scarMassTolerance": 0.02,
+    "loopToleranceMs": 10,
+    "crossMachinePsnrDb": 45
+  },
+  "engine": {
+    "maxRunMs": 4000
+  },
+  "scanStack": {
+    "fallbackSlices": 24
+  },
+  "host": {
+    "maxTotalMb": 500,
+    "maxBuildMinutes": 15,
+    "browsers": [
+      "chromium",
+      "chrome",
+      "safari",
+      "firefox",
+      "edge",
+      "ios-safari",
+      "android-chrome"
+    ]
+  },
+  "status": {
+    "shots": 4,
+    "longEdgePx": 1200
+  },
+  "work": {
+    "stepMinutes": 10,
+    "minFreeDiskGb": 3,
+    "overrunFactor": 2,
+    "agentWaitMinutes": 45,
+    "heartbeatMinutes": 15,
+    "retries": 3,
+    "statusMaxGapMinutes": 30,
+    "statusMinGapMinutes": 10,
+    "maxAgents": 12,
+    "renderProcesses": 1
+  },
+  "gen": {
+    "maxTakesPerAsset": 6,
+    "maxStudySources": 12,
+    "maxTuningLooks": 12
+  },
+  "tries": {
+    "limit": 3
+  }
+}
