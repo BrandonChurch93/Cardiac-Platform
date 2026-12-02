@@ -886,7 +886,7 @@ Pending. Nothing in this round is approved. A picture being generated or pushed 
 
 The R4-F heart did not get onto the key screen, and the master heart is closed with R4-F still the master. MEASURED on the blind counts below.
 
-- The key screen. Three new checkers answered the photograph question on the heart cut out of K1, K2a and K2b, with R4-F reduced to the same height and three controls mixed in. K1 0 of 3. K2a 0 of 3. K2b 0 of 3. R4-F reduced 2 of 3. R3-E 3 of 3. The real photograph 3 of 3. H5, a known render, 0 of 3. Neither route beat K1, so by the manager's rule K1 stays the key screen, and Parts B and F ran from K1.
+- The key screen. Three new checkers answered the photograph question on the heart cut out of K1, K2a and K2b, with R4-F reduced to the same height and three controls mixed in. K1 0 of 3. K2a 0 of 3. K2b 0 of 3. R4-F reduced 2 of 3. R3-E 3 of 3. The real photograph 3 of 3. H5, a known render, 0 of 3. Neither route beat K1, so by the manager's rule K1 stays the key screen. K1 was the key-screen input for all of Parts B and C, for S-6 in Part E and for M1-4 in Part F; the other strip frames ran from their own strip's earlier frames, and M3-1 from PL-2b.
 - Why, in the checkers' words. K1 and K2a: a cell-like net over the surface ("A regular polygonal skin texture", "A repeating Voronoi cellular crackle texture", "A uniform cellular net pattern"; on K2a "A repeating web of shallow cells", "a synthetic cellular honeycomb bump pattern", "a regular cell-like mesh pattern"). K2b: smoothed ("broadly smoothed, almost airbrushed muscle and fat", "evenly brushed across the whole surface"). The surface rule says "Never a net-like skin pattern"; the pattern is on K1 and the edit did not take it off.
 - What did work at this size: the R4-F picture itself, only reduced, read as a photograph for 2 of 3. The model's redraws of it at screen size read as a photograph for none.
 - The master. At full size, same three checkers: R4-F 1 of 3, R6-A 1 of 3, R6-B 1 of 3, R3-E 3 of 3, the real photograph 3 of 3, H5 0 of 3. Side by side against R4-F, "which is more likely a photograph of real tissue": R6-A chosen by 1 of 3, R6-B by 1 of 3. A new one needed 3 of 3 and at least 2 of 3. Neither did. R4-F stays the master and the surface is closed, as the manager's rule says.
@@ -1105,7 +1105,7 @@ Limits:
 ### Decisions log
 
 - Stage. The round ran on the manager's mail of 9:03 PM MT and Brandon's words quoted in it. Every picture is a draft. Nothing was copied to `references/approved/`. Nothing here says Brandon locked, picked or approved anything, because he has not.
-- K1 stays the key screen, by the manager's rule. Parts B and F were drawn from K1.
+- K1 stays the key screen, by the manager's rule. Parts B and C were drawn from K1, as were S-6 and M1-4. The other seven site sections were drawn from their layouts, R4-F and S-1; the other strip frames from their own strip's earlier frames, and M3-1 from PL-2b.
 - R4-F stays the master and the surface is closed, by the manager's rule.
 - Retakes, three, each an edit that changed only the fault: FI-1b (spelling; stands), IN-4 (chips over words; stands), PO-1 (dot count; did not fix, first take stands).
 - Not retaken: FI-5 and FI-8, since "cm²" and "mm³" may be the better spelling and the manager should rule; the count faults, as said above; no side, since none was a wrong view.
