@@ -1,0 +1,75 @@
+{
+  "03": {
+    "name": "Cardiac Platform - Plan study 03 - The extra line - 834x934.png",
+    "plateSha256": "7e247f2605edf14370129f7ee670bc2c56133e80029bd2e8e62d0d25dbea9fcc",
+    "checks": [
+      {
+        "tile": "fit-old-03-before-375",
+        "region": {
+          "left": 24,
+          "top": 105,
+          "width": 375,
+          "height": 667
+        },
+        "nativeSha256": "fbe0f28354b51e41b88d961a4b2c0075b5feac2f07aaefc4e4f1a5e118e331b6",
+        "fullRgbSha256": "a3c07d15f5c3a530b0bc9d0bc4bd5bfe19b07bdd3e08fe7023bd4bc623045108",
+        "identicalPixels": 250125
+      },
+      {
+        "tile": "fit-old-03-after-375",
+        "region": {
+          "left": 435,
+          "top": 105,
+          "width": 375,
+          "height": 667
+        },
+        "nativeSha256": "6368ba0f510643d163f4bc912ebe64aaf70dbc3e51d1351148dad940cf34b8b4",
+        "fullRgbSha256": "53bfcaab06335c6d2aa6c05536688fe8a537a591044c768aa090b10a9cae8e79",
+        "identicalPixels": 250125
+      }
+    ]
+  },
+  "04": {
+    "name": "Cardiac Platform - Plan study 04 - Moving one point - 834x934.png",
+    "plateSha256": "7db87f497a56707ef53622da8dccd31605c0de624692a9b3e305cf0d18f13e34",
+    "checks": [
+      {
+        "tile": "fit-619-04-before-375",
+        "region": {
+          "left": 24,
+          "top": 105,
+          "width": 375,
+          "height": 667
+        },
+        "nativeSha256": "039839a9f31f5a61eaffd43ec8b31451cecd2c22e016df44b791f7e908329adb",
+        "fullRgbSha256": "47f0ec5491a624f0f2f2022f2429977becf6c5720c1ad334d6c758b558654e0d",
+        "identicalPixels": 250125
+      },
+      {
+        "tile": "fit-619-04-after-375",
+        "region": {
+          "left": 435,
+          "top": 105,
+          "width": 375,
+          "height": 667
+        },
+        "nativeSha256": "937bb6959c85c2a52fdfd3b755dcdd698dfc7d577a0445006d964f2e250c7d52",
+        "fullRgbSha256": "18e84266e6caea60854121fe395119ceff1b07b042bc210a606228f0ffc36674",
+        "identicalPixels": 250125
+      }
+    ]
+  },
+  "05": {
+    "name": "Cardiac Platform - Plan study 05 - The selected control point - 375x667.png",
+    "plateSha256": "d9f62f90c6df2d7f4d4e693df3a64cc512f80f3e78e97bb89b0a915060559505",
+    "checks": [
+      {
+        "tile": "fit-619-05-375",
+        "region": null,
+        "nativeSha256": "1d6173b83854c4289c977f0c0a417ddddcc406b70e47f2c5b054ec019c442f50",
+        "fullRgbSha256": "03c374ccab8eb12420337d1fdf9f0521a53e88d5afcc73d45a8d442c148bc7bc",
+        "identicalPixels": 250125
+      }
+    ]
+  }
+}
