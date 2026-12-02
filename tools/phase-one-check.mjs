@@ -123,7 +123,12 @@ export function checkPhaseOne(){
     }
     const open=s.separateVisualFaults??[];
     if(open.length){const faults=string('kit/FAULTS.md');assert(open.every(id=>faults.includes(id)));}
-    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}`;
+    if(s.targetedPhone){
+      assert.equal(json(s.targetedPhone).after.bundleSha256,fresh.bundleSha256);
+      execFileSync(process.execPath,['tools/verify-phone-chrome.mjs'],{stdio:'inherit'});
+      execFileSync(process.execPath,['tools/verify-guided-receipt.mjs'],{stdio:'inherit'});
+    }
+    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}`;
   });
   line('grid edit is available on the local review',()=>{
     const g=json(kept('grid','encoded-grid.json'));assert.equal(g.audioStreams,0);

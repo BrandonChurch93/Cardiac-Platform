@@ -21,9 +21,9 @@ const deferred=new Set(['film-cut','film-mix','prompt-opening','review-page']); 
 // screen, an isolated study, or a declaration with no implementation. Never point
 // to an unrelated screenshot or treat a spec hash as a shipped component.
 const seed=[
-  ['heart-mesh heart-inner','study','src/world/heart/cardiac-atlas.glb','src/world/heart/index.ts'],
-  ['heart-maps','study','src/world/heart/maps.ts','src/world/heart/tissue.ts'],
-  ['heart-detail wet-layer','study','src/world/heart/tissue.ts','src/world/heart/maps.ts'],
+  ['heart-mesh heart-inner','study','src/world/heart/cardiac-atlas.glb','src/world/heart/geometry.field','src/world/heart/decode.ts','src/world/heart/index.ts'],
+  ['heart-maps','study','src/world/heart/maps.ts','src/world/heart/tissue.ts','src/world/heart/membrane.field','src/world/heart/vascular.field'],
+  ['heart-detail wet-layer','study','src/world/heart/tissue.ts','src/world/heart/maps.ts','src/world/heart/membrane.field','src/world/heart/vascular.field'],
   ['beat','study','src/world/heart/beat.ts','src/world/heart/index.ts'],
   ['scar wave','screen-record','src/app/Wave.tsx','src/copy/record.ts'],
   ['room glass panels shell hairlines','study','src/ui/room.module.css','src/ui/chrome.tsx'],
@@ -42,13 +42,13 @@ const seed=[
   ['throw','declaration'],
   ['screens-fi','study','src/app/Workspace.tsx','src/app/Wave.tsx'],
   ['engine pacing run','study','src/engine/index.mjs','src/engine/worker.mjs','src/engine/grid.mjs','src/engine/wall.json'],
-  ['lines','study','src/app/WallSketch.tsx','src/engine/geometry.mjs'],
+  ['lines','study','src/app/WallSketch.tsx','src/engine/geometry.mjs','src/ui/session.module.css'],
   ['split safety','screen-record','src/app/SessionPanels.tsx','src/copy/record.ts'],
   ['stent rings','screen-record','src/app/Workspace.tsx','src/copy/record.ts'],
   ['tool-row','declaration'],
   ['screens-pl sheet dock export screens-ho screens-po screens-sy','study','src/app/SessionPanels.tsx','src/app/caseSession.ts','src/app/Workspace.tsx'],
   ['beads sound','declaration'],
-  ['guided-case','study','src/app/guideActions.ts','src/app/entry.tsx','src/app/WallSketch.tsx'],
+  ['guided-case','study','src/app/guideActions.ts','src/app/entry.tsx','src/app/WallSketch.tsx','src/ui/session.module.css'],
   ['site-sections site-scroll site-to-app','study','src/site/Story.tsx','src/app/entry.tsx'],
   ['load-line','declaration'],
   ['fallback-page','study','src/main.ts','index.html'],

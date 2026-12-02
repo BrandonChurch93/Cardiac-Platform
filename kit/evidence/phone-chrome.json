@@ -1,0 +1,17 @@
+{
+  "archiveSha256":"8b28b6b2743cd27bb4dcb3fd580a4b03a458a90c5912a99f0064b67109affc18",
+  "before":{
+    "directory":"chrome-49e8afa-baseline",
+    "product":"49e8afa321c84beb40be894160ff8492b7d0a77c",
+    "bundleSha256":"7def3680f21c2abb9ee93722b8d7f1f2d6d5cff18f4ffd63b428acde1ee69f83",
+    "harnessSha256":"fe2b57e082a0d9efc79076b223fa4bcd153ad92f32395ab3acc3ab5575c987f9",
+    "rawSha256":"697cf4e77ab66672da005b510695c431555458f600982f0f48a711bbddfd4611"
+  },
+  "after":{
+    "directory":"chrome-ca16c76-candidate",
+    "product":"ca16c76dc8fb4dc6974c7b51f0a0ccc69c93f7a5",
+    "bundleSha256":"cec183722d27b5bccce905d916db1b05b45d96ee03814ed4e098f31f77b4047d",
+    "harnessSha256":"98f4d3f657f379707e8efdcae109b202a2e40edc3d366972814f1a9fad8591be",
+    "rawSha256":"d015dfb3fafeaa9d05a0251abf07b79f7a9e1534cc714a2f47f83c8a5739590f"
+  }
+}

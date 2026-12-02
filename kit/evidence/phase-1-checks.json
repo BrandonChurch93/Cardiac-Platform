@@ -8,23 +8,28 @@
     "route": "live, provisional. No rating or hardware answer is required to continue; the manager handles any feedback."
   },
   "screens": {
-    "source": "49e8afa321c84beb40be894160ff8492b7d0a77c",
-    "receipt": "src/scenes/route-audit/49e8afa-guide.md",
-    "reportSha256": "a5dc5bf2973a768f06715bce9219b286f989ee206dd502c7d3836d0ace368dcb",
+    "source": "ca16c76dc8fb4dc6974c7b51f0a0ccc69c93f7a5",
+    "receipt": "kit/evidence/phase-1-phone-chrome.md",
+    "reportSha256": "6cb27e2595415b58ee18d3d8d044c9ffbd294466ad1c5bfa339595fc2e72e75c",
     "freshCapture": {
-      "bundleSha256": "7def3680f21c2abb9ee93722b8d7f1f2d6d5cff18f4ffd63b428acde1ee69f83",
+      "bundleSha256": "cec183722d27b5bccce905d916db1b05b45d96ee03814ed4e098f31f77b4047d",
       "checkerSha256": "ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040",
       "foldCheckerSha256": "608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3"
     },
     "phoneRegression": {
-      "sha256": "41afc6278cf8f17abb97b635e9305a184b44a6b78ee0f5c480c497bebbaecb76",
-      "standardPhoneSha256": "5768478b750c1348cd8c912ad3bf414b1749ed2d741eed00f2921491cbf3b6c1",
+      "sha256": "9b8c311a069b7c0751931b5e4d08f75445b73ad8811bf31eade593fe26edb5eb",
+      "standardPhoneSha256": "495b18012ce12cc6958bea8543db8dea57ef28a02b5c93c90ed06f6c906405a3",
       "viewports": [[390,844],[375,667]]
     },
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0,
-    "separateVisualFaults": ["UI-002", "UI-003"]
+    "separateVisualFaults": [],
+    "targetedPhone": "kit/evidence/phone-chrome.json",
+    "guidedReceipt": {
+      "rawSha256": "b91264407d6cd1668d48a8b303b1ff63aea476663aca95837e12013b6419d4b8",
+      "checkerSha256": "e44ddbd35e9ac02aa1fe73ec846d4aaeefbb21dbfac3452d6ecd719fcdba6c03"
+    }
   },
   "closeUpAssessment": "kit/evidence/phase-1-macro-03.json",
   "rejectedWiderEnvelope": {

@@ -4,6 +4,11 @@
     "revision": "f1bb547d2c83a203fd79dd62936315ee328b6aec",
     "configSha256": "d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94",
     "files": {
+      "src/world/heart/geometry.field": "d9e098094e2f91cdb615cbb22d8dae11034b3a09f06a58e49a2cea7092dcf3b8",
+      "src/world/heart/decode.ts": "ae07126faed38871d343f776d878cb28a473a67cbad69b36e5c5a0daa03992f3",
+      "src/world/heart/membrane.field": "e22d5199dcb78b9c402cfffa43c7364c4f1f86baf9d94592a52b9150aa749e0a",
+      "src/world/heart/vascular.field": "094986f7a88a23e1e1cf9896fe8cca54d6ffacd62f0659826428bf0e54868d00",
+      "src/ui/session.module.css": "63a79a65854a333dbf3ab610b22ca6caf93093c3d35902c4262871130029b23c",
       "src/world/heart/cardiac-atlas.glb": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
       "src/world/heart/index.ts": "a7b6483c0fe236d6d5334316835f4ca0473f7c872e76b95942749768a60bbe66",
       "src/world/heart/maps.ts": "79fee08557927fe1f226cd2e4f5813658b380b786d422f9f3e3b669f703393de",
@@ -50,6 +55,8 @@
       "basis": "study",
       "files": [
         "src/world/heart/cardiac-atlas.glb",
+        "src/world/heart/geometry.field",
+        "src/world/heart/decode.ts",
         "src/world/heart/index.ts"
       ]
     },
@@ -60,6 +67,8 @@
       "basis": "study",
       "files": [
         "src/world/heart/cardiac-atlas.glb",
+        "src/world/heart/geometry.field",
+        "src/world/heart/decode.ts",
         "src/world/heart/index.ts"
       ]
     },
@@ -70,7 +79,9 @@
       "basis": "study",
       "files": [
         "src/world/heart/maps.ts",
-        "src/world/heart/tissue.ts"
+        "src/world/heart/tissue.ts",
+        "src/world/heart/membrane.field",
+        "src/world/heart/vascular.field"
       ]
     },
     {
@@ -80,7 +91,9 @@
       "basis": "study",
       "files": [
         "src/world/heart/tissue.ts",
-        "src/world/heart/maps.ts"
+        "src/world/heart/maps.ts",
+        "src/world/heart/membrane.field",
+        "src/world/heart/vascular.field"
       ]
     },
     {
@@ -90,7 +103,9 @@
       "basis": "study",
       "files": [
         "src/world/heart/tissue.ts",
-        "src/world/heart/maps.ts"
+        "src/world/heart/maps.ts",
+        "src/world/heart/membrane.field",
+        "src/world/heart/vascular.field"
       ]
     },
     {
@@ -435,7 +450,8 @@
       "basis": "study",
       "files": [
         "src/app/WallSketch.tsx",
-        "src/engine/geometry.mjs"
+        "src/engine/geometry.mjs",
+        "src/ui/session.module.css"
       ]
     },
     {
@@ -589,7 +605,8 @@
       "files": [
         "src/app/guideActions.ts",
         "src/app/entry.tsx",
-        "src/app/WallSketch.tsx"
+        "src/app/WallSketch.tsx",
+        "src/ui/session.module.css"
       ]
     },
     {
