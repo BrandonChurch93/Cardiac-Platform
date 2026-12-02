@@ -1140,3 +1140,172 @@ None is needed for the rounds to continue. These stay his alone:
 ### Brandon's picks
 
 None yet. Nothing in this round is approved. A picture being generated or pushed is not approval.
+
+## Round 7 - drafts on the manager's word: the builder's set, two more tries at the real heart on the key screen, the new name, the guided tour, four phone frames, eight strips
+
+- Date: December 1 to 2, 2026 (Mountain Time).
+- Asked by: the Cardiac platform manager chat, by mail at 10:39 PM MT, December 1. Link: https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc
+- Every picture in this round is a draft. Brandon has picked no picture by code and has locked nothing. Nothing was copied to `references/approved/`. A picture being generated or pushed is not approval. The stage is still Stage 2.
+- Why it ran: Brandon's words to the reference chat at 10:12 PM MT, quoted in full in the Round 6 entry, say this chat may do what the manager's coming message asks. The manager's mail names this "ROUND 7 for Cardiac Platform (reference pictures only; this is not the start of the build)" and says it "is NOT the message Brandon told you to expect at 10:12 PM MT"; the plan and the start prompt come later. Every choice in the round's plan is the manager's.
+- The manager's word, not read by the lead in Brandon's own words: that the brand is "Priorbeat" and that the tour's button reads "Play the case". STATED by the manager. The lead read Brandon's "Yes to all seven." (10:27 PM MT) in the manager chat's record, MEASURED, but could not read the list of seven there.
+- Scope, 69 pictures. Part A, the builder's set, 17: five views in soft even light (A-1 to A-5), eight close squares (B-1 to B-7, B-10), four whole-heart states (B-8, B-9, B-11, B-12). Part B, 6: the new name on the site's first screen and on the key screen (N-1, N-2), the guided tour (GT-1a, GT-1b), two more tries at the real heart on the key screen (K3a, K3b). Part C, 4: phone frames P-1 to P-4. Part D, 40: eight strips of five frames (M4, M5, M6, M7, M8, M9, M10, M11). Two working inputs are kept for the record and are not frames (M6 Working Sheet, M6 Working Plate). Pictures only: nothing built, no product code, no build plan, no kit. The lead's scripts measured the files, held edited frames to their changed boxes, laid hearts into canvases, made the frames listed as code-made, and laid out the sheets.
+- Timebox: 90 minutes from the start of generation. Started 11:08:17 PM MT. Deadline 12:38:17 AM MT. The first picture was back at 11:08:54 PM, the last at 11:51:01 PM. One delivery. No code is missing. MEASURED
+- ElevenLabs: no calls. MEASURED
+- Refusals: none. 47 sends reached the model and each returned a picture of real tissue; none came back softened into a drawing. No retakes were sent. MEASURED
+- Model: GPT Image 2.6 Sunburst for every send, as in Rounds 3 to 6.
+- Files: `references/drafts/`, named `Cardiac Platform - Round 7 <Code> - <Width>x<Height>.png`; 69 pictures and 11 sheets. Sheets: `Cardiac Platform - Round 7 Builders Set Sheet - 3960x3558.png`; `Cardiac Platform - Round 7 Screens Sheet - 3888x2991.png`; `Cardiac Platform - Round 7 Phone Sheet - 3872x2236.png`; `Cardiac Platform - Round 7 M4 Strip - 5716x1166.png`; `Cardiac Platform - Round 7 M11 Strip - 5716x1166.png`; `Cardiac Platform - Round 7 M8 Strip - 5716x1166.png`; `Cardiac Platform - Round 7 M5 Strip - 5716x1166.png`; `Cardiac Platform - Round 7 M6 Strip - 5716x1166.png`; `Cardiac Platform - Round 7 M9 Strip - 5716x1166.png`; `Cardiac Platform - Round 7 M7 Strip - 5716x1166.png`; `Cardiac Platform - Round 7 M10 Strip - 5716x1166.png`. Prompts as sent: `Cardiac Platform - Round 7 Prompts.md`.
+- Brandon's picks: none yet.
+
+### The main finding
+
+The real heart still does not stand on the key screen as a photograph, and no picture of the builder's set reads as a photograph to 2 of 3 checkers. What did work is holding: frames edited by the model and then held in code differ from their source only where asked, and hearts laid in code stay put. MEASURED on the counts and measures below.
+
+- The key screen. Three new checkers answered the photograph question on the heart cut out of each: K3a 1 of 3, K3b 0 of 3, K1 0 of 3, R4-F reduced 1 of 3, R3-E 2 of 3, the real photograph 3 of 3, H5 (a known render) 0 of 3. Neither try reached 2 of 3, so by the manager's rule K1 and R4-F stay the pair, and N-2 is K1 with the new wordmark.
+- Said plainly: K3a is R4-F's own pixels, reduced and laid in code, with the wave and the scar added in code. It still got 1 of 3. R4-F reduced, with nothing added, also got 1 of 3 this round (2 of 3 in Round 6). The picture did not change between those two rounds; the checkers did.
+- The builder's set, the photograph question: A-1 to A-5 0 of 3 each. B-1, B-3 and B-5 1 of 3 each. The other nine B pictures 0 of 3. In the same set: the real photograph 3 of 3, R3-E 2 of 3, R4-F 1 of 3, H5 0 of 3.
+- The builder's set, the same heart as R4-F: B-8 3 of 3 and B-11 3 of 3 (both are edits of R4-F), B-9 2 of 3. The five views were not carried: A-1 0 same, 1 not the same, 2 cannot tell; A-2 0 same, 1 not the same, 2 cannot tell; A-3 1 same, 2 not the same, 0 cannot tell; A-4 1 same, 1 not the same, 1 cannot tell; A-5 1 same, 1 not the same, 1 cannot tell. Controls: H5 and R3-E 0 of 3 same, as they should be; R6-A (a different try at the master) 3 of 3 same, so "same" here cannot tell R4-F from a close redraw of it.
+- The name and the tour. N-1, N-2, GT-1a and GT-1b differ from the frames they were made from only inside the boxes that were asked to change: 0 percent of the pixels outside those boxes, after the hold. As the model returned them, 1.3 to 2.1 percent of the pixels outside had changed.
+- The phones. P-1, P-2 and P-3 carry the heart as laid, pixel for pixel. On P-4 the model moved and redrew the heart; it is shown as it came. P-3 and P-4 each have type under the size limit.
+- The strips. M4, M6, M8, M9 and M11 hold the heart. M5 holds it in frames 4 and 5; its two fan frames were drawn apart. M7 holds until frame 5, where the cut heart has FI-9's outline. M10's third frame fails the scar rule.
+- Limits of this round: one take each. The checkers are AI models, not people. Three votes is a small count and it moves from one set of checkers to the next. Brandon's eye is the test that counts. Nothing here is approved.
+
+### Part A: the builder's set
+
+| Code | What | Made as | Photograph | Same heart as R4-F | View read by the checkers | Faults named by the checkers |
+|---|---|---|---|---|---|---|
+| A-1 | The back, soft even light | edit of R6-D, light only | 0 of 3 | 0 same, 1 not the same, 2 cannot tell | the back (3 of 3) | molded-looking vessel openings; two upright chimneys and macaroni-like stubs; a fine net-like cell pattern on fat and muscle (one checker) |
+| A-2 | Viewer's-right side, a full quarter turn | new view | 0 of 3 | 0 same, 1 not the same, 2 cannot tell | viewer's-right side, 60 to 90 degrees (2 of 3); viewer's-left (1 of 3) | only one great vessel shows, like a chimney (two checkers); lighter than the master |
+| A-3 | Viewer's-left side | edit of R6-H, light only | 0 of 3 | 1 same, 2 not the same, 0 cannot tell | viewer's-left side, 45 to 60 degrees (2 of 3); 90 degrees (1 of 3) | the openings of the great veins are missing (one checker); stumps too cylindrical; color and fat do not match the master |
+| A-4 | From above | edit of R6-E, light only | 0 of 3 | 1 same, 1 not the same, 1 cannot tell | from above (3 of 3) | molded-looking, valve-less vessel openings; a blob-like rounded shape |
+| A-5 | From below, tip centered | new view | 0 of 3 | 1 same, 1 not the same, 1 cannot tell | from below, the tip near the center (3 of 3) | nearly a perfect ball; a radially puckered tip |
+
+| Code | What | Made as | Photograph | Same heart as R4-F | Faults named by the checkers |
+|---|---|---|---|---|---|
+| B-1 | Fat lobes under the membrane | new close square | 1 of 3 | not asked | hair-like white fibers; a waxy painted look |
+| B-2 | Bare muscle, fiber direction | new close square | 0 of 3 | not asked | painted-looking fibers, like hair or fur |
+| B-3 | Surface artery in fat | new close square | 1 of 3 | not asked | spiderweb-like white fibers; a waxy painted look |
+| B-4 | Great vessel wall and rim | new close square | 0 of 3 | not asked | a molded, wax-like rim with no wall layers |
+| B-5 | Fat meets muscle | new close square | 1 of 3 | not asked | spiderweb-like fibers; a waxy painted look |
+| B-6 | The scar reference | new close square | 0 of 3 | not asked | one checker calls the scarred side a "Wispy net-like patch"; a fibrous mat; a painted look |
+| B-7 | Inner wall of the main chamber | new close square | 0 of 3 | not asked | yellow fat inside the chamber; cords like melted strings; cave-like walls |
+| B-8 | Cut open lengthways | edit of R4-F | 0 of 3 | 3 same, 0 not the same, 0 cannot tell | the great vessels stand whole above the opened chambers, with no outflow paths under them; the wall between the chambers looks like a separate slab; cords like pulled taffy |
+| B-9 | Cut across | new, with R4-F given | 0 of 3 | 2 same, 1 not the same, 0 cannot tell | spiderweb-like fibers inside the cavities; whole vessels running along the cut edge; the cut face looks painted |
+| B-10 | Flat cut through the wall | new close square | 0 of 3 | not asked | regular molded-looking cavities; whole veins on the cut face of the fat; hair-like fibers on the cut muscle |
+| B-11 | Fat removed | edit of R4-F | 0 of 3 | 3 same, 0 not the same, 0 cannot tell | a net-like crinkled gloss; chimney-like vessels; the fat taken off too cleanly |
+| B-12 | The artery tree alone | edit of R4-F | 0 of 3 | not asked | two trunks joined at one point; no room left for the aorta |
+
+- Named on most of the seventeen: fine white fibers over the surface that read as hair or cobweb, and vessel rims that look molded. These are the checkers' words for why a picture is not a photograph.
+- The same faults are named on R4-F itself, in the same blind set, by two of the three checkers: "dry cobweb-like surface fibers", "hair-like fiber overlay", "chimney-like great vessels with fibrous walls". The set carries the master's surface, faults and all.
+- Shapes: the views are 3:4 (1086 x 1448) or square (1254 x 1254); the close pictures are square; B-8, B-11 and B-12 are 3:4.
+- B-6 is the one scar reference for the round: healthy muscle at the left, scarred wall at the right, a soft uneven border. It was given to the model wherever a frame shows the scar.
+
+### Part B: the key screen tries, the new name, the guided tour
+
+- K3a, all code: R4-F's own pixels reduced and laid into K1's room at box x 594 to 1053, y 69 to 701; the wave and the scar added in code. No model touched it.
+- K3b, one edit: the model was given the code-made base and asked for the wave and the scar only. It changed 14.94 percent of the heart's pixels outside the wave and scar areas; after the hold 0.33 percent differ. Its scar reads to all three checkers as a pale patch with a regular net, which is the thing the scar rule forbids.
+- N-1: Round 6's S-1 with the wordmark "Priorbeat". Outside the wordmark's box the model had changed 2.063 percent of the pixels; after the hold 0.
+- N-2: K1 with the wordmark "Priorbeat". 1.329 percent before the hold; 0 after.
+- GT-1a: IN-2 with the button "Play the case" left of the search line. 1.736 percent before the hold; 0 after.
+- GT-1b: FI-3 with "Step 2 of 4. See the fault.", four marks with the second lit, and "Touch anything to take over". 1.801 percent before the hold; 0 after.
+- K3a and K3b stand in K1's room and carry K1's wordmark "Systava". The new name is on N-1, N-2, the tour frames, the phones and every strip. The M6 Working Sheet keeps HO-2's "Systava".
+- Words: every asked word on the six frames reads right by the lead's eye at full size.
+
+### Part C: the phone frames
+
+The picture tool's tallest shape is 9:16 (941 x 1672). A real phone screen is taller. The size rule: no type smaller than 1.2 percent of the frame's long side, which is 20 px here.
+
+| Code | What | Heart | Outline against the laid heart, median and 90th percentile | Smallest type | Size rule |
+|---|---|---|---|---|---|
+| P-1 | The site's first screen | R4-F, laid again in code at x 154 to 786, y 150 to 1020 (the model had changed 20.8 percent of its pixels) | 1 px and 3 px | 24 px, 1.44 percent | passes |
+| P-2 | "See the fault." | R6-C with a scar made in code, laid again at x 192 to 749, y 150 to 1020 (8.4 percent) | 1 px and 3 px | 31 px, 1.85 percent | passes |
+| P-3 | The heart workspace | K3a's heart, laid again at x 216 to 724, y 210 to 910 with the model's hairlines and dots kept (18.8 percent) | 1 px and 4 px | 16 px, 0.96 percent, on the "Demo data" pill; all other type 23 px or more | fails on one pill |
+| P-4 | The case list | the model's own redrawing; it moved the heart (median 34 px) | not held | 17 to 18 px, 1.02 to 1.08 percent, on the third and fourth cards; the first two cards 20 px or more | fails on two cards |
+
+- Words read right by the lead's eye on all four: "Priorbeat"; "The heart, before the procedure."; "Rehearse on a twin of the patient's own heart."; "Open the platform"; "See the fault."; "Scar, and the narrow channel the beat slips through."; on P-3 "0.65 m/s", "2.1 mm", "0.29 m/s", "72 bpm", the Findings rows and "Channel 1 34 x 9 mm"; on P-4 "Upcoming", "8 cases" and four readable cards.
+- P-4 draws nine cards (four readable, five bare outlines going away) where the list says 8 cases; counted by the lead's eye. The small hearts on the second to fourth cards are the model's own and show a cell-like pattern.
+
+### Part D: the strips
+
+Outline numbers are the distance between the heart's edge in a frame and in its reference, row by row: the median, then the 95th percentile.
+
+- M4, the cutting plane (FI-9). Frame 1 is a canvas with R4-F laid in code over FI-9's cut heart; the plane and the pointer are the model's. Frames 2 to 4 are edits of FI-9, held outside the heart and its labels: M4-2 1 px and 12 px, M4-3 0 px and 10 px, M4-4 1 px and 13 px against FI-9 (the high end is where the plane crosses the edge). M4-5 is an edit of M4-1: 1 px and 4 px. Pixels outside the held boxes: 0 on all five (1.0 to 1.5 percent before the hold). M4-1 was held twice: the first hold's box cut the ends of the canvas's three labels, which the model had taken out as asked; the lead saw the cut ends on the strip sheet and held the same model answer again with wider boxes at 12:10 AM MT. M4-5 was made from the first hold and is the same as the second outside its boxes (0 percent). The tick, "Four-chamber cut", the labels and the closing line read right.
+- M5, the slices become the twin. M5-1 is an edit of TW-1, held (3.659 percent before, 0 after). M5-2 and M5-3 are edits of M5-1 with only the top line held; the two fans were drawn apart and may differ. M5-4 and M5-5 are edits of a canvas with R4-F laid in code: on M5-4 the tissue below the ring stands within 2 px (median) and 10 px (90th percentile); on M5-5 the heart was laid again in code at x 416 to 837, y 90 to 670 (median 1 px, 90th percentile 3 px). "Slice 212 of 320" and "Twin v1 built" read right.
+- M6, the signed plan is sent. The heart is HO-3's, pixel for pixel, in all five (box x 228 to 693, y 104 to 718). M6-1, M6-2 and M6-5 are model edits held to their changed boxes (1.2 to 1.3 percent before, 0 after). M6-3 is the held signed sheet reduced to 78 percent and laid in code (box x 746 to 1634, y 86 to 685). M6-4 is the sheet as a card, 60 percent of the way along the line from (1190, 385) to (1121, 702). The room behind them is a model-made plate, because the code fill left ghosts. "A. Lund, Tue 16:40. M. Okafor, Tue 16:49.", "Sent Tue 16:52" and "Received by Room 2" read right.
+- M7, Rhythm to Flow to Structure. M7-1 is FI-1b with K1's wave laid as light in code. M7-2 to M7-5 are model edits, kept as they came because the accent changes everywhere. Against M7-1: M7-2 0 px and 4 px, M7-3 1 px and 9 px, M7-4 1 px and 7 px, M7-5 12.5 px and 32 px. M7-5's box is within 5 px, but its cut heart is FI-9's own cut, a different outline; against its own canvas it is 1 px and 12 px. The pin "0.84" reads right.
+- M8, from the site to the case list. All five made in code from N-1 and IN-2. Heart boxes: frames 1 and 2 x 761 to 1247, y 72 to 764; frame 3 x 412 to 755, y 157 to 629; frames 4 and 5 x 72 to 254, y 242 to 493. The wordmark is drawn once in frame 3, at the midpoint between its place on the site and in the application. In frame 3 the site's objects stand at a third; a faint arc is left where the ring met the old heart.
+- M9, the opening beat. All five made in code. The line stands at y 418; the beat is centered on x 1004; the spike is 196 px high. The heart is at 0.52 of its brightness in frame 4; the top band at 0.42 in frame 5.
+- M10, the turn to the scar side. M10-1, M10-2 and M10-4 made in code; M10-3 a model edit of M10-1; M10-5 a model edit of a canvas with the side view laid in code (box x 622 to 1024, y 67 to 695; median 1 px, 90th percentile 3 px against the canvas). M10-3: 12 px and 49 px against FI-1b, as a turn should be, but the model redrew the heart with a net-like crinkled surface and the scar as a pale net patch: it fails the scar rule, and counts allow no retake. M10-4 was made in code from M10-5 and shares its heart pixels; the hairline of "Thinnest wall" is half drawn. A faint ghost of the fill stands right of the tip in M10-5.
+- M11, the fat lifts. All five made in code from R4-F's own pixels and B-11, fitted to R4-F's outline. The heart's box is x 594 to 1053, y 69 to 701 in all five. Bare muscle: 4.6 percent in frame 2, 47 percent in frame 3, 100 percent in frame 4, 48 percent in frame 5. B-11 is lit flat and is pinker, and that shows against R4-F's light; the lifted shell is subtle.
+
+### Who checked
+
+New checkers for this round, none of which had seen an earlier round. Reasoning effort medium. STATED by the harness as the models used:
+
+- Three checkers, one each on GPT-6.2 Sol, Gemini 4 Carbon and Claude Opus 5.5. Each answered three blind sets: the key-screen hearts (photograph or not), the builder's set (photograph or not, and the faults seen), and the same-heart set against R4-F (same, not the same, or cannot tell, and the view).
+- The real photograph used as a control is a pig heart by Gaisjonke, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Pig_heart.JPG
+- Words were read by the lead by eye at full size, not by the checkers. The pixel changes, outlines, boxes and type sizes were measured by the lead's scripts.
+- The heart facts: the faults in the tables are the checkers'. The lead looked at each of the seventeen and agrees with A-2 (one great vessel), A-5 (a ball), B-8 (the vessels whole above the opened chambers) and B-12 (the trunks joined).
+
+### Failures by code
+
+- K3a: 1 of 3 on the photograph question. Did not reach 2 of 3.
+- K3b: 0 of 3. Its scar is a pale patch with a regular net. Fails the scar rule.
+- A-1, A-2, A-3, A-4, A-5: 0 of 3 on the photograph question each. Not shown to be the same heart as R4-F (at most 1 of 3 "same").
+- A-1: two upright chimneys and macaroni-like stubs at the back; one checker sees a fine net-like cell pattern on fat and muscle.
+- A-2: only one great vessel shows. One checker read the view as the viewer's-left side.
+- A-3: the openings of the great veins are missing, by one checker.
+- A-4: a blob-like rounded shape; molded, valve-less vessel openings.
+- A-5: nearly a perfect ball, with a radially puckered tip.
+- B-1, B-3, B-5: 1 of 3 on the photograph question. B-2, B-4, B-6, B-7, B-8, B-9, B-10, B-11, B-12: 0 of 3.
+- B-6, the scar reference: one checker of three calls the scarred side a "Wispy net-like patch".
+- B-7: yellow fat inside the chamber; cords like melted strings.
+- B-8: the great vessels stand whole above the opened chambers; the wall between the chambers looks like a separate slab.
+- B-9: fibers inside the cavities; the cut face looks painted. 2 of 3 on the same heart, 1 not.
+- B-10: whole veins on the cut face of the fat; regular molded-looking cavities.
+- B-11: a net-like crinkled gloss; chimney-like vessels.
+- B-12: two trunks joined at one point; no room left for the aorta.
+- R4-F, the master, in the same blind set: 1 of 3. Two checkers name cobweb-like or hair-like fibers on it; one names chimney-like great vessels.
+- P-3: the "Demo data" pill is 16 px, 0.96 percent. Under the size limit.
+- P-4: the type on the third and fourth cards is 17 to 18 px, 1.02 to 1.08 percent. Under the size limit. The model moved and redrew the heart. Nine cards are drawn (four readable, five bare outlines) where the list says 8 cases. The small hearts on the second to fourth cards are the model's own, with a cell-like pattern.
+- M5-2, M5-3: the fans were drawn apart and may differ from each other.
+- M7-5: the cut heart is FI-9's own cut; 12.5 px (median) from M7-1's outline.
+- M8-3: a faint arc is left where the ring met the old heart.
+- M10-3: fails the scar rule (a pale net patch) and the surface rule (a net-like crinkled surface). No retake is allowed for it.
+- M10-5: a faint ghost of the fill right of the tip.
+- M11-2 to M11-5: B-11's flat light and pinker color show against R4-F.
+- N-1, N-2, GT-1a, GT-1b, M4-1 to M4-5, M5-1, M6-1, M6-2, M6-5: as returned, the model had changed 1.0 to 3.7 percent of the pixels it was told to leave. Put back in code; 0 after.
+
+### Decisions log
+
+- A-1, A-3 and A-4 are light-only edits of R6-D, R6-H and R6-E. A-2 and A-5 are new views. B-8, B-11 and B-12 are edits of R4-F.
+- GT-1a's button stands left of the search line.
+- P-3 and M11 use K3a's code-made heart, although K3a did not pass the photograph question. The phone canvases were made in code: the heart laid first, the model drawing the interface round it.
+- M4-1 is made from a canvas (R4-F over FI-9's cut heart). M5-4 and M5-5 are made from a canvas. M6 uses a model-made plate because the code fill left ghosts. M6-3 and M6-4 are made in code. M7-5 and M10-5 are made from canvases.
+- M10-4 is made in code from M10-5 instead of a model edit. M10-5's pointer was moved in code from the bottom onto the tissue. "Scar 30 g" and "Channels 3" move to the left on the scar side. The pin "0.84" stands low at the left.
+- M8-3 was rebuilt on a code-made dark room because the fill left ghosts. The wordmark is drawn once at the midpoint between its two places. M9-4 shows only the heart.
+- The code-made scar on R6-C (for P-2) was softened: gain 1.10, a wide uneven edge.
+- Model edits are held in code to the boxes they were asked to change. Where the model kept a laid heart within 2 px, the heart was laid again in code; where it did not (P-4), the frame is shown as it came.
+- M4-1 was held a second time with wider boxes, after the lead saw cut label ends left by the first hold.
+- The units on the case sheet were changed to "cm²" and "mm³" on the manager's ruling.
+
+### Open decisions for Brandon
+
+None is needed for the rounds to continue. These stay his alone:
+
+1. The final heart look, and when the look is locked.
+2. The final design.
+3. The brand name: the manager states it is "Priorbeat"; the lead has not read that in Brandon's own words.
+4. Any stage move, and the start of the build.
+
+### The lead's read, on the facts and not on taste
+
+- Is the builder's set enough to paint a surface from? As a guide to what lies where, yes: the fat in lobes, the direction of the fibers, an artery in its bed, a vessel's rim, the border of fat and muscle, the scar's border, the layers of the wall. As proof of a real surface, no: none of the seventeen read as a photograph to 2 of 3, and the checkers name the same two faults nearly everywhere, hair-like fibers and molded rims. A surface painted from these would copy those faults. They are named on R4-F too, so they come with the master's look and not only with this set.
+- What is missing: a back and sides shown to be R4-F's own (at most 1 of 3 "same"); a view from below that is not a ball; a side with both great vessels; an inside that passes the heart facts (B-7, B-8 and B-9 each fail one); an artery tree with room for the aorta. The real photograph is still the only picture that gets 3 of 3 every round.
+- Did the real heart get onto the key screen? No. K3a is R4-F's own pixels and got 1 of 3; K3b got 0 of 3. K1 stays, and N-2 is K1 with the new name.
+- Do the phone frames hold? P-1 and P-2, yes. P-3 holds but one pill is under the size limit. P-4 does not: the heart was redrawn and two cards are under the limit.
+- Do the strips hold? Where the heart was laid or made in code, yes: M4, M6, M8, M9, M11 and M10's frames 1, 2, 4 and 5. Where the model had to draw a new state of the heart, no: M10-3's turn and, less so, M7-5's cut.
+- What the lead would test next, if the manager agrees: a turned heart made from a picture of that side laid in code, not asked of the model; the scar on every frame made in code from B-6; the phone list with every card laid in code.
+
+### Brandon's picks
+
+None yet. Nothing in this round is approved. A picture being generated or pushed is not approval.

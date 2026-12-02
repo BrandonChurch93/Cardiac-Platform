@@ -89,7 +89,7 @@ The room's system is "Room 2".
 ### Tobias Wren, more detail
 
 - Scan: MRI with contrast, 320 slices, sharpness 1.25 mm, device glare on 2 slices. Scar is read at 40% and 60% of the brightest signal.
-- Wall: thinnest 2.1 mm; under 3 mm over 6 cm2; under 5 mm over 19 cm2; healthy wall 9 mm.
+- Wall: thinnest 2.1 mm; under 3 mm over 6 cm²; under 5 mm over 19 cm²; healthy wall 9 mm.
 - Device log: Nov 3, 02:14, 148 bpm, shock. Nov 11, 19:40, 146 bpm, shock. Nov 19, 06:05, 144 bpm, shock. Loop 1 on the twin matches the recorded rhythm, 93%.
 - Drugs: amiodarone, bisoprolol. No earlier ablation.
 - Room checklist: approach inside the chamber; sedation general; device shocks off during the procedure; expected length 2 h 10 min.
@@ -101,7 +101,7 @@ The room's system is "Room 2".
 
 ### Henrik Osei, more detail
 
-- Width 3.3 mm before the narrowing, 1.1 mm at the narrowest, 2.9 mm after. Plaque 412 mm3: calcium 88, soft 291, fatty core 33.
+- Width 3.3 mm before the narrowing, 1.1 mm at the narrowest, 2.9 mm after. Plaque 412 mm³: calcium 88, soft 291, fatty core 33.
 
 ### Dara Whitlock, 66, C-0421
 
@@ -119,4 +119,27 @@ The room's system is "Room 2".
 - HO-1: the initials on the two note markers, "RC" and "MO".
 - TW-1: the word beside the warning triangle, "Motion blur".
 - M3: the Plan pane shows dashes until frame 5; "Testing" stands without a count; the trace reads "72 bpm" in frames 4 and 5. These are the reference chat's reading of the strip.
-- Not on the sheet and drawn by the model on its own: FI-5 and FI-8 write "cm²" and "mm³" with raised figures where this sheet writes "cm2" and "mm3". The numbers are the sheet's.
+- FI-5 and FI-8 write "cm²" and "mm³" with raised figures, drawn by the model on its own. Through Round 6 this sheet wrote them without raised figures; in Round 7 the manager ruled for the raised figures and the sheet now writes them so. The numbers are the sheet's.
+
+## Round 7 additions from the manager (mail of 10:39 PM MT, December 1, 2026). Still his proposal; not approved by Brandon.
+
+- The brand is "Priorbeat". STATED by the manager as Brandon's choice. Frames drawn before Round 7 keep their pixels and still show "Systava".
+- The clock gains one mark: "Plan v2 signed. M. Okafor. Tue 16:49", between "Plan v2 confirmed. Tue 16:40" and "Sent to Room 2. Tue 16:52".
+- The scar goes 60 to 100 percent through the wall. Caption: "Shown through the wall. Treated from inside."
+- The export reads "Plan v2, Twin v3".
+- Two scans were taken Friday: an MRI with contrast, 320 slices, for the scar; a CT with contrast, for the arteries, the breathing nerve and the wall.
+- Flow: the lowest flow score is 0.84. No narrowing scores under 0.80.
+- SY-1's first line: "Built from scans taken Friday. The heart may have changed since."
+- The guided tour: the button on the case list reads "Play the case". STATED by the manager. Step 2 reads "Step 2 of 4. See the fault." with "Touch anything to take over".
+
+### Rulings from the manager in the same mail
+
+- Units are written "cm²" and "mm³", with raised figures. This sheet now writes them so (it wrote "cm2" and "mm3" through Round 6).
+- IN-4's chips sit under the right end of the top line, three at most.
+- M3's Plan pane has four rows from the first frame: Loops, Lines, Length, Points.
+- R4-F stays the master heart.
+
+## Added by the reference chat for Round 7, because a frame needed them. Invented; the manager's to keep or change.
+
+- M4: the tick's label "Four-chamber cut". M5: "Slice 212 of 320" and the chip "Twin v1 built". M6: "Sent Tue 16:52", the chip "Received by Room 2", and the sheet's signing line "A. Lund, Tue 16:40. M. Okafor, Tue 16:49.". M7: the pin "0.84".
+- P-2: "See the fault." over "Scar, and the narrow channel the beat slips through." P-4: "Upcoming" and "8 cases".
