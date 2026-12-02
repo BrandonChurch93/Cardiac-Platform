@@ -1,0 +1,403 @@
+{
+  "frozenConstructionCommit": "7348cffcb9b7ca03e8a25db1bee2bf387384141a",
+  "predeclaredProtocolCommit": "f297c69",
+  "meshSha256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "construction": {
+    "seedFace": 145948,
+    "seedRest": [
+      20.0,
+      -24.0,
+      -32.991523729888655
+    ],
+    "endFace": 20872,
+    "endRest": [
+      31.643091242759024,
+      -23.882359227363484,
+      -24.221407224221004
+    ],
+    "geodesicMm": 15.0,
+    "geodesicLegs": 67,
+    "pinErrorMaxMm": 1.4210854715202004e-14,
+    "vOrientation": -1,
+    "triangleCount": 13267,
+    "vertexCount": 7049,
+    "edgeCount": 20370,
+    "eulerCharacteristic": -54,
+    "boundaryComponents": 31,
+    "nonmanifoldEdges": 0,
+    "boundaryVerticesNotDegree2": 25,
+    "atlasHashQuantizedMicron": "611fd07d155855d796b85bd4a93e2123c1a74254f3122c09513db34e76a0529a"
+  },
+  "distortion": {
+    "scope": "All non-flipped nonsingular constructed triangles, physical-area weighted; before visibility filtering.",
+    "flipped": 0,
+    "singular": 0,
+    "surfaceMmPerChartMmMinAxis": {
+      "p01": 0.8523085800875554,
+      "p50": 0.9469359514645106,
+      "p95": 1.0964144553254065,
+      "p99": 1.2958644049357269
+    },
+    "surfaceMmPerChartMmMaxAxis": {
+      "p01": 0.8579687403295757,
+      "p50": 0.9521195124028241,
+      "p95": 1.1322155838805055,
+      "p99": 1.3248078457173789
+    },
+    "anisotropy": {
+      "p01": 1.0002311645538993,
+      "p50": 1.0046790383696076,
+      "p95": 1.0369740209637086,
+      "p99": 1.0800683787573175
+    },
+    "areaScale": {
+      "p01": 0.7312541188298092,
+      "p50": 0.9013922586029861,
+      "p95": 1.241186729919991,
+      "p99": 1.6934419220063615
+    },
+    "maxStretchAnywhere": 1.9329082606469643,
+    "minStretchAnywhere": 0.7924163295492344
+  },
+  "continuousCoverage": {
+    "physicalChartRectMm2": 4977.0,
+    "clippedTriangleAreaCountedWithMultiplicityMm2": 3341.6898230554907,
+    "provablyUncoveredAtLeastMm2": 1635.3101769445093,
+    "positiveAreaPairToleranceMm2": 1e-08,
+    "positiveAreaOverlapPairsEntireAtlas": 8,
+    "pairwiseOverlapAreaNotUnionMm2": 0.028171186686711997,
+    "maximumPairOverlapMm2": 0.009451454908465417,
+    "overlapWitness": {
+      "faces": [
+        74611,
+        84796
+      ],
+      "uv": [
+        55.26773434054286,
+        41.724852099308976
+      ],
+      "areaMm2": 0.003865994085463939
+    }
+  },
+  "chartCentres": {
+    "tested": 5120,
+    "counts": {
+      "outside-patch-or-hole": 1737,
+      "accepted": 3357,
+      "ambiguous-local-sheet": 10,
+      "not-visible-or-off-surface": 16
+    },
+    "examples": {
+      "outside-patch-or-hole": [
+        0,
+        0
+      ],
+      "accepted": [
+        28,
+        0
+      ],
+      "ambiguous-local-sheet": [
+        55,
+        48
+      ],
+      "not-visible-or-off-surface": [
+        70,
+        48
+      ]
+    },
+    "acceptedMaskSha256": "35cf4cd5acaa52f2af7a7728657bc7f52574bfc526e6a4dab8ac826a5165918b",
+    "connectedComponents4": 3,
+    "enclosedHoles4": 8,
+    "enclosedHoleSizesCells": [
+      5,
+      3,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1
+    ],
+    "maxUvRoundTripMm": 3.1776437161565096e-14,
+    "maxRestRoundTripMm": 2.7974095480984613e-14
+  },
+  "patchFaceCentroids": {
+    "tested": 13267,
+    "counts": {
+      "accepted": 11950,
+      "not-visible-or-off-surface": 171,
+      "outside-chart": 1047,
+      "ambiguous-local-sheet": 99
+    },
+    "examples": {
+      "accepted": 753,
+      "not-visible-or-off-surface": 758,
+      "outside-chart": 844,
+      "ambiguous-local-sheet": 874
+    },
+    "maxRestErrorMm": 2.6213491798195782e-14
+  },
+  "pacing": {
+    "accepted": [
+      18,
+      19,
+      22,
+      23
+    ],
+    "rejected": [
+      {
+        "id": 0,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 1,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 2,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 3,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 4,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 5,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 6,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 7,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 8,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 9,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 10,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 11,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 12,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 13,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 14,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 15,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 16,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 17,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 20,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 21,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 24,
+        "reason": "outside-patch-or-hole"
+      },
+      {
+        "id": 25,
+        "reason": "outside-patch-or-hole"
+      }
+    ]
+  },
+  "heldOut": {
+    "all": {
+      "total": 100,
+      "complete": 50,
+      "incomplete": 50,
+      "uniqueIncompleteReasons": [
+        "ambiguous-front",
+        "ambiguous-local-sheet",
+        "not-visible-or-off-surface",
+        "outside-patch-or-hole",
+        "overlapping-uv-sheets"
+      ],
+      "minSignedMm": -1.164050181834849,
+      "maxSignedMm": 0.9410766700997701,
+      "meanSignedMm": -0.4234869312360168,
+      "medianAbsoluteMm": 0.5568254373044725,
+      "maxAbsoluteMm": 1.164050181834849,
+      "rmsMm": 0.658379682482177
+    },
+    "byDirection": {
+      "1,0": {
+        "total": 25,
+        "complete": 13,
+        "incomplete": 12,
+        "uniqueIncompleteReasons": [
+          "ambiguous-front",
+          "ambiguous-local-sheet",
+          "not-visible-or-off-surface",
+          "outside-patch-or-hole"
+        ],
+        "minSignedMm": -1.125674098375347,
+        "maxSignedMm": 0.776077405261157,
+        "meanSignedMm": -0.4510284899096224,
+        "medianAbsoluteMm": 0.6414996222847869,
+        "maxAbsoluteMm": 1.125674098375347,
+        "rmsMm": 0.6987868037595955
+      },
+      "0,1": {
+        "total": 25,
+        "complete": 12,
+        "incomplete": 13,
+        "uniqueIncompleteReasons": [
+          "ambiguous-local-sheet",
+          "not-visible-or-off-surface",
+          "outside-patch-or-hole",
+          "overlapping-uv-sheets"
+        ],
+        "minSignedMm": -1.164050181834849,
+        "maxSignedMm": 0.5881531096944368,
+        "meanSignedMm": -0.3904666850366019,
+        "medianAbsoluteMm": 0.5301485953078755,
+        "maxAbsoluteMm": 1.164050181834849,
+        "rmsMm": 0.6112375440564951
+      },
+      "1,1": {
+        "total": 25,
+        "complete": 13,
+        "incomplete": 12,
+        "uniqueIncompleteReasons": [
+          "ambiguous-local-sheet",
+          "not-visible-or-off-surface",
+          "outside-patch-or-hole"
+        ],
+        "minSignedMm": -1.1567516761896695,
+        "maxSignedMm": 0.9410766700997701,
+        "meanSignedMm": -0.4629516405003232,
+        "medianAbsoluteMm": 0.63936959764996,
+        "maxAbsoluteMm": 1.1567516761896695,
+        "rmsMm": 0.6971867882993478
+      },
+      "1,-1": {
+        "total": 25,
+        "complete": 12,
+        "incomplete": 13,
+        "uniqueIncompleteReasons": [
+          "ambiguous-local-sheet",
+          "not-visible-or-off-surface",
+          "outside-patch-or-hole"
+        ],
+        "minSignedMm": -1.1444891856345212,
+        "maxSignedMm": 0.47746234274345767,
+        "meanSignedMm": -0.38391705383602687,
+        "medianAbsoluteMm": 0.5240384213004665,
+        "maxAbsoluteMm": 1.1444891856345212,
+        "rmsMm": 0.6139362683099238
+      }
+    },
+    "completeWithinCaseTolerance": 16
+  },
+  "caseToleranceMm": 0.5,
+  "plans": {
+    "v1": {
+      "lines": [
+        {
+          "complete": true,
+          "chartMm": 18.0,
+          "coveredChartMm": 17.999999999999893,
+          "coveredSurfaceMm": 18.609715360193196,
+          "surfaceMm": 18.609715360193196,
+          "deltaMm": 0.6097153601931957,
+          "maxSegmentStretch": 1.1775959478896685,
+          "facesTraversed": 64,
+          "reasons": []
+        },
+        {
+          "complete": true,
+          "chartMm": 19.0,
+          "coveredChartMm": 18.999999999999893,
+          "coveredSurfaceMm": 17.706251109995613,
+          "surfaceMm": 17.706251109995613,
+          "deltaMm": -1.2937488900043874,
+          "maxSegmentStretch": 0.9438592622689462,
+          "facesTraversed": 45,
+          "reasons": []
+        },
+        {
+          "complete": true,
+          "chartMm": 24.0,
+          "coveredChartMm": 23.99999999999993,
+          "coveredSurfaceMm": 22.132032335357284,
+          "surfaceMm": 22.132032335357284,
+          "deltaMm": -1.8679676646427161,
+          "maxSegmentStretch": 0.9597093424102683,
+          "facesTraversed": 52,
+          "reasons": []
+        }
+      ],
+      "expectedChartMm": 61,
+      "surfaceMm": 58.44799880554609,
+      "residualMm": -2.552001194453908,
+      "aggregateWithinTolerance": false,
+      "allLinesWithinTolerance": false
+    },
+    "v2": {
+      "lines": [
+        {
+          "complete": true,
+          "chartMm": 28.0,
+          "coveredChartMm": 27.999999999999872,
+          "coveredSurfaceMm": 28.926458503870162,
+          "surfaceMm": 28.926458503870162,
+          "deltaMm": 0.9264585038701618,
+          "maxSegmentStretch": 1.2804137172776404,
+          "facesTraversed": 75,
+          "reasons": []
+        },
+        {
+          "complete": true,
+          "chartMm": 18.0,
+          "coveredChartMm": 17.999999999999865,
+          "coveredSurfaceMm": 16.57578542522377,
+          "surfaceMm": 16.57578542522377,
+          "deltaMm": -1.4242145747762294,
+          "maxSegmentStretch": 0.9396945007498871,
+          "facesTraversed": 42,
+          "reasons": []
+        }
+      ],
+      "expectedChartMm": 46,
+      "surfaceMm": 45.502243929093936,
+      "residualMm": -0.497756070906064,
+      "aggregateWithinTolerance": true,
+      "allLinesWithinTolerance": false
+    }
+  }
+}
