@@ -1,0 +1,33 @@
+{
+  "scope": "Native-pixel technical inspection of one demo tissue location, one rest frame and one revision. Not a medical statement, grade, final shot or assessment of newer atlas surfaces.",
+  "revision": "080b83cc8736bd0a6a7549776cc434584c0200cb",
+  "reference": "Approved R4-F visual target only; both approved SHA-256 values were checked before the study and again during each capture.",
+  "captureCount": 2,
+  "sequential": true,
+  "changedOnly": "Target-plane field width and the corresponding camera distance.",
+  "status": "open",
+  "narrowestTestedMm": 32,
+  "narrowestPassingMm": null,
+  "configRecommendation": {"key": "film.closeUp.minFieldMm", "action": "leave unchanged", "value": null},
+  "checks": [
+    {
+      "fieldWidthMm": 32,
+      "receipt": "080b83c-32mm.json",
+      "visualResult": "fail",
+      "resolve": "At 1:1, the tan bed is almost featureless and the red material has broad streaks rather than the R4-F fine directional fibres, irregular wet pinpoints and lobulated fat.",
+      "repetition": "No obvious copied tile or looping motif in the inspected regions. The broad bands are not identified as a repeating tile.",
+      "steps": "The brightest vessel streak breaks into angular patches, and branch contours end or turn abruptly. The dominating steps are geometric/shading facets, not proof of single-pixel aliasing or image upscaling.",
+      "fallbackDecision": "Double the field width once to see whether the visible facets and lack of surface detail cease to dominate at half the linear magnification."
+    },
+    {
+      "fieldWidthMm": 64,
+      "receipt": "080b83c-64mm.json",
+      "visualResult": "fail",
+      "resolve": "Center crop still reads as a glossy tube against soft opaque tan. Lower-left muscle shows parallel bands without the fine fibres or thin membrane of R4-F.",
+      "repetition": "No obvious tiled repeats in the four 1:1 crops; repeated broad striping still reads as a construction artifact.",
+      "steps": "Central highlight still breaks across triangular facets. The broader view reveals several abruptly terminated branch lengths. Edge antialiasing does not remove these larger geometric steps.",
+      "fallbackDecision": "No further widening in this study. Rework surface relief and material scale, verify branch drape and taper, then raycast and test the updated mesh on its own revision."
+    }
+  ],
+  "transfer": "Native stills and 1:1 crop sheets are private attachments only; exact PNG hashes, crop boxes and sample data are in the individual receipts."
+}

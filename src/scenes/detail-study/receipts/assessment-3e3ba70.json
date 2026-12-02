@@ -1,0 +1,20 @@
+{
+  "scope": "One independently re-anchored, revised synthetic-case demo asset. Technical view only; not a medical assessment, score or final film frame.",
+  "revision": "3e3ba702298010525553dad407c85830ef10765c",
+  "worldRevision": "8c5f5729c5b829ad0ab72516b7d375d298e60532",
+  "coreRevision": "080b83cc8736bd0a6a7549776cc434584c0200cb",
+  "receipt": "3e3ba70-80mm.json",
+  "capturesOnThisRevision": 1,
+  "status": "open",
+  "visualResult": "fail",
+  "narrowestTestedMmOnThisRevision": 80,
+  "narrowestPassingMm": null,
+  "configRecommendation": {"key":"film.closeUp.minFieldMm","action":"leave unchanged","value":null},
+  "revisionValidation": "Git tree comparisons matched the complete world folder to 8c5f572 and src/core plus src/main.ts to 080b83c. Pin-specific GLB SHA verified. Four hidden cavity shells excluded. POSITION and indices verified; the new _REGION attribute is not a vertex displacement. Rest deformation and scale code unchanged. The old x/y ray now hits the fused wall at z=46.0001937 mm rather than the old artery at z=51.6004595 mm.",
+  "fieldChoice": "80 mm across the fresh front-surface point, 25% wider than the prior revision's failed 64 mm. This deliberate single step keeps the wall and vessel bed large enough for native-pixel inspection; it is not a mathematically established threshold.",
+  "resolve": "At native scale, center muscle is broad, soft maroon striation rather than the fine membrane and directional fibres of R4-F. The fat has visible large-scale relief but hard planar highlight breaks rather than irregular fine wet sheen. The red branch reads as a smooth cord.",
+  "repetition": "No obvious copy-pasted tiles in the four native crops; the full view has conspicuous repeated parallel ridges, unlike the irregular finer fibre field of R4-F.",
+  "steps": "The lower two 448-pixel crops show angular fat facets and vessel sections disappearing behind the wall, leaving abrupt ends and a small isolated-looking fragment. Upper-left branch bends at hard joints. These are geometry/material-scale faults, not evidence that the PNG was enlarged or that more antialiasing is required.",
+  "nextAction": "Do not enter a numeric film framing limit. Address the branch-to-wall intersections and faceted lipid highlights, then restore genuinely finer directional material detail before testing a changed revision.",
+  "retry": "None. Private diagnostics only; no film or judged-pack images generated."
+}

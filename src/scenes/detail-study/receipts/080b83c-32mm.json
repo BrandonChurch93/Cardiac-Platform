@@ -1,0 +1,153 @@
+{
+  "schema": "cardiac-detail-study/v1",
+  "role": "Private still diagnostic; not a film frame deliverable or medical measurement",
+  "revision": "080b83cc8736bd0a6a7549776cc434584c0200cb",
+  "glbSha256": "46772bbd59234e983ca81731f7e67ca95e4fb54e63c97e489a5d65d76f39292e",
+  "approvedSha256": {
+    "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+  },
+  "bootQuery": "?mode=capture&format=final&tier=final&fixture=atlas&defer=1",
+  "frame": 18,
+  "shutterDegree": 180,
+  "ventricularPhaseBoundary": [
+    0.7100000000000001,
+    0.73
+  ],
+  "metrology": {
+    "modelUnitMm": 1,
+    "method": "Nearest front-facing visible indexed atlas triangle on +Z ray during the shader rest interval; no cavity shells.",
+    "anchor": {
+      "point": [
+        15,
+        -16,
+        51.6004595409388
+      ],
+      "mesh": "FJ2631 Trunk of anterior interventricular branch of left coronary artery",
+      "layer": "artery",
+      "triangle": 1848
+    },
+    "fieldWidthAtTargetMm": 32,
+    "mmPerPixelAtTarget": 0.008333333333333333,
+    "verticalFovDeg": 30,
+    "assumedFrontCameraPositionMm": [
+      15,
+      -16,
+      85.1889168090587
+    ],
+    "cameraToCenterMm": 33.588457268119896,
+    "sampledFrontDepthFromCameraMm": {
+      "hits": 79,
+      "grid": "9x9 inclusive over projected view",
+      "min": 31.98942697729909,
+      "max": 50.219593711635454
+    }
+  },
+  "view": {
+    "fieldWidthMm": 32,
+    "center": [
+      15,
+      -16,
+      51.6004595409388
+    ],
+    "azimuth": 0,
+    "elevation": 0
+  },
+  "info": {
+    "phase": "heart-test",
+    "stage": "atlas-derived study (not accepted)",
+    "fps": 30,
+    "frame": 18,
+    "format": "final",
+    "width": 3840,
+    "height": 2160,
+    "tier": "final",
+    "visitorTier": "balanced",
+    "samples": 16,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "first-atlas-study"
+    ],
+    "gpuCalls": 587,
+    "gpuTriangles": 1378586,
+    "gpuTextures": 7,
+    "fixture": {
+      "id": "phase-1-atlas-heart",
+      "provenance": "BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation",
+      "demo": true,
+      "heavy": false,
+      "aspect": 1.7777777777777777,
+      "heartLengthMm": 120,
+      "triangles": 115478,
+      "trianglesIncludingCavities": 122426,
+      "chamberCount": 4,
+      "restBpm": 72,
+      "drawnLayers": [
+        "muscle",
+        "atrium",
+        "artery",
+        "vein",
+        "outflow"
+      ],
+      "closedCavities": [
+        "LV",
+        "RV",
+        "RA",
+        "LA"
+      ],
+      "standin": true,
+      "qualityQualification": "Unjudged Phase 1 work, without thickness or clinical validation"
+    }
+  },
+  "browser": "156.0.8078.48",
+  "machine": {
+    "platform": "linux/x64",
+    "availableCores": 4,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "webglVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "drawAndReadbackSeconds": 89.045554604
+  },
+  "errors": [],
+  "image": {
+    "sha256": "8c8b965686f3426f682b762d8dfa6fe1061fd7ad71cbe6c75932ee3275ff8f12",
+    "bytes": 4588410,
+    "width": 3840,
+    "height": 2160,
+    "kind": "PNG native lossless"
+  },
+  "nativeCropSheet": {
+    "boxesInSourceTopLeft": [
+      {
+        "left": 880,
+        "top": 848,
+        "width": 448,
+        "height": 448
+      },
+      {
+        "left": 1696,
+        "top": 856,
+        "width": 448,
+        "height": 448
+      },
+      {
+        "left": 2372,
+        "top": 456,
+        "width": 448,
+        "height": 448
+      },
+      {
+        "left": 2132,
+        "top": 1320,
+        "width": 448,
+        "height": 448
+      }
+    ],
+    "layout": "2x2 row-major; 448x448 each; 8px gutter; NO scaling, filters, retouching or target pixels",
+    "sha256": "4de05e860d684dcb35196dec41f49c6f0152fbda08f2766a29477a19c73db818"
+  }
+}
