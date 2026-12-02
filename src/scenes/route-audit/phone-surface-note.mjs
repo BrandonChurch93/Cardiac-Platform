@@ -12,7 +12,7 @@ function marks(){
  const lines=elem=>{const rows=[],walker=document.createTreeWalker(elem,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;for(let i=0;i<n.length;i++){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const c=n.textContent[i];for(const rect of r.getClientRects()){if(!rect.width)continue;const a=bounds(rect);let row=rows.find(u=>Math.abs(u.t-a.t)<1);if(!row)rows.push(row={t:a.t,text:'',chars:[]});row.text+=c;row.chars.push({...a,c});}}}return rows};
  if(!legend||!help)throw Error('Missing expected original copy');
  const chip=[...document.querySelectorAll('header + div button')].find(e=>e.textContent.trim()==='Demo data');if(!chip)throw Error('Original header Demo data chip missing');const d=document.querySelector('dialog[open]'),canvas=root.querySelector('canvas[data-slice="142"]');
- return {scroll:document.scrollingElement.scrollTop,chip:lines(chip),chipBox:box(chip),canvas:box(canvas),slice:canvas?.dataset.slice,mode:root.querySelector('figure select')?.value,dialog:box(d),description:d?(d.getAttribute('aria-describedby')??'').split(/\s+/).filter(Boolean).map(id=>({id,text:document.getElementById(id)?.textContent})):[],backdrop:d?getComputedStyle(d,'::backdrop').backgroundColor:null,legend:lines(legend),help:lines(help),text:[legend.textContent,help.textContent]};
+ return {scroll:document.scrollingElement.scrollTop,fixedHeader:box(document.querySelector('header + div')),chip:lines(chip),chipBox:box(chip),canvas:box(canvas),slice:canvas?.dataset.slice,mode:root.querySelector('figure select')?.value,dialog:box(d),description:d?(d.getAttribute('aria-describedby')??'').split(/\s+/).filter(Boolean).map(id=>({id,text:document.getElementById(id)?.textContent})):[],backdrop:d?getComputedStyle(d,'::backdrop').backgroundColor:null,legend:lines(legend),help:lines(help),text:[legend.textContent,help.textContent]};
 }
 const pixels=async b=>sharp(b).removeAlpha().raw().toBuffer();
 const inside=(x,y,b)=>b&&x>=b.l&&x<b.r&&y>=b.t&&y<b.b;
@@ -28,7 +28,7 @@ export async function surfaceNote({p,cdp,w,h,shot,pose,open,close,archived,chrom
  const ref=await mark(),B=await shot('note-'+pose+'-reference');
  await p.evaluate(y=>document.scrollingElement.scrollTo({top:y,behavior:'instant'}),g.scroll);await wait();const back=await mark();assert.equal(back.scroll,g.scroll);
  const Z=await shot('note-'+pose+'-return');const rb=await pixels(B),ab=await pixels(A);
- const safe={l:0,t:45,r:w,b:h-34};
+ const safe={l:0,t:Math.max(20,g.fixedHeader.b),r:w,b:h-34};
  assert.equal(g.text[0].replace(/\s+/g,' ').trim(),'Amber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (0, 2) mm in this model plane.');
  assert.equal(g.text[1].replace(/\s+/g,' ').trim(),'“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.');
  const measure=async (buf,geom,modal,header=false)=>{
@@ -56,7 +56,7 @@ export async function surfaceNote({p,cdp,w,h,shot,pose,open,close,archived,chrom
        // nearby reference-background sample on this very row, not the bright stroke,
        // to estimate shadow strength. Require surviving native stroke contrast.
        let bg=-1,lum=Infinity;
-       for(let d=-7;d<=7;d++){if(x+d<0||x+d>=w||inside(x+d,y,geom.dialog))continue;
+       for(let d=header?-14:-7;d<=(header?14:7);d++){if(x+d<0||x+d>=w||inside(x+d,y,geom.dialog)||(header&&!inside(x+d,y,geom.chipBox)))continue;
         const k=ri+3*d,light=Math.max(...source.subarray(k,k+3));if(light<lum){bg=d;lum=light;}}
        if(!Number.isFinite(lum)||lum>72){ok=false}else{
         const bRef=source.subarray(ri+3*bg,ri+3*bg+3),bAct=native.subarray(ti+3*bg,ti+3*bg+3);
@@ -74,7 +74,7 @@ export async function surfaceNote({p,cdp,w,h,shot,pose,open,close,archived,chrom
    });
   }return out;
  };
- const outline=async(buf,geom)=>{const b=await pixels(buf),s=geom.canvas,counts={amber:0,mint:0,gray:0,uncovered:0};for(let y=Math.ceil(s.t);y<Math.floor(s.b);y++)for(let x=Math.ceil(s.l);x<Math.floor(s.r);x++){if(!inside(x,y,safe)||inside(x,y,geom.dialog))continue;const j=(y*w+x)*3,[r,g,bl]=b.subarray(j,j+3);counts.uncovered++;if(r>g+12&&g>bl+7)counts.amber++;if(g>r+12&&g>bl+3)counts.mint++;if(Math.max(r,g,bl)-Math.min(r,g,bl)<=2&&g>32)counts.gray++;}return counts};
+ const outline=async(buf,geom)=>{const b=await pixels(buf),s=geom.canvas,counts={amber:0,mint:0,gray:0,uncovered:0,underDialog:{amber:0,mint:0,gray:0,total:0}};for(let y=Math.ceil(s.t);y<Math.floor(s.b);y++)for(let x=Math.ceil(s.l);x<Math.floor(s.r);x++){if(!inside(x,y,safe)||inside(x,y,geom.dialog))continue;const j=(y*w+x)*3,[r,g,bl]=b.subarray(j,j+3);const amber=r>g+12&&g>bl+7,mint=g>r+12&&g>bl+3,gray=Math.max(r,g,bl)-Math.min(r,g,bl)<=2&&g>32;counts.uncovered++;if(amber)counts.amber++;if(mint)counts.mint++;if(gray)counts.gray++;if(inside(x,y,m.dialog)){counts.underDialog.total++;if(amber)counts.underDialog.amber++;if(mint)counts.underDialog.mint++;if(gray)counts.underDialog.gray++;}}return counts};
  const chip={closed:(await measure(A,g,false,true)).chip,open:(await measure(M,m,true,true)).chip,box:g.chipBox};
  const flat=s=>s?.replace(/\s+/g,' ').trim()??'';
  const axOK=!chromeAX||ax.name==='Other outline decisions'&&g.text.every(text=>flat(ax.description).includes(flat(text)));
