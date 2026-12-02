@@ -14,7 +14,7 @@ export type ResultSummary={caseId:string,version:string,space:string,siteId:numb
 export type Session={
   caseId:string; startedAt:string; twin:TwinStage; twinSign:Signature; remaining:number;
   selected:PlanSelection; sketch:PlanPaths|null; inspectedTwinVersion:string; signature:Signature; received:boolean;
-  lastReceipt:{plan:PlanVersion,signature:Exclude<Signature,null>}|null; result:ResultSummary|null;
+  lastReceipt:{plan:PlanVersion,signature:Exclude<Signature,null>}|null; result:ResultSummary|null; baseline:ResultSummary|null;
 };
 export type Book={current:Session|null,past:Session[],future:Session[]};
 export const emptyBook=():Book=>({current:null,past:[],future:[]});
@@ -26,9 +26,9 @@ export function preset(code:string):Session{
   const handoff=['HO','PO'].includes(group)||code==='SY-2';
   const hasPlan=handoff||group==='PL'&&code!=='PL-1';
   const twin:TwinStage=code==='TW-4'?'review':group==='TW'?'scan':'signed';
-  return {caseId:demo.slug,startedAt:code,twin,twinSign:twin==='signed'?'record':null,remaining:twin==='signed'?0:w.twinReview.toReview.value,selected:hasPlan?approvedPlan:'none',sketch:null,inspectedTwinVersion:twin==='signed'?w.versions.current.twin:w.versions.twin[0].v,signature:handoff&&code!=='HO-1'?'record':null,received:false,lastReceipt:null,result:null};
+  return {caseId:demo.slug,startedAt:code,twin,twinSign:twin==='signed'?'record':null,remaining:twin==='signed'?0:w.twinReview.toReview.value,selected:hasPlan?approvedPlan:'none',sketch:null,inspectedTwinVersion:twin==='signed'?w.versions.current.twin:w.versions.twin[0].v,signature:handoff&&code!=='HO-1'?'record':null,received:false,lastReceipt:null,result:null,baseline:null};
 }
-export type Action={type:'enter'|'restore'|'replay',code:string}|{type:'choose',version:PlanSelection}|{type:'editSketch',paths:PlanPaths}|{type:'inspectTwin',version:string}|{type:'engineResult',from:Session,version:PlanSelection,result:ResultSummary}|{type:'receive',identity:Identity}|{type:'undo'|'redo'|'openReview'|'reviewOne'|'signTwin'|'signPlan'};
+export type Action={type:'enter'|'restore'|'replay',code:string}|{type:'restoreBook',book:Book}|{type:'choose',version:PlanSelection}|{type:'editSketch',paths:PlanPaths}|{type:'inspectTwin',version:string}|{type:'engineResult',from:Session,version:PlanSelection,result:ResultSummary}|{type:'receive',identity:Identity}|{type:'undo'|'redo'|'openReview'|'reviewOne'|'signTwin'|'signPlan'|'loadTwinRecord'|'loadPlanRecord'};
 export function exportBlock(s:Session):string|null{
   if(s.caseId!==demo.slug)return 'This handoff is available only for the featured demo case.';
   if(s.twin!=='signed')return 'Review and sign the twin before handoff.';
@@ -40,6 +40,7 @@ export function exportBlock(s:Session):string|null{
 }
 export function sessionReducer(book:Book,a:Action):Book{
   const current=book.current;
+  if(a.type==='restoreBook')return a.book;
   if(a.type==='enter')return current?book:{...book,current:preset(a.code)};
   if(a.type==='replay')return {current:preset(a.code),past:current?[...book.past,current]:[],future:[]};
   if(!current)return book;
@@ -55,8 +56,10 @@ export function sessionReducer(book:Book,a:Action):Book{
     case 'choose':if(current.selected!==a.version&&(a.version!=='sketch'||current.sketch))next={...current,selected:a.version,signature:null,received:false,result:null};break;
     case 'editSketch':next={...current,sketch:a.paths,selected:'sketch',signature:null,received:false,result:null};break;
     case 'signPlan':if(current.selected===approvedPlan&&current.twin==='signed'&&!current.signature)next={...current,signature:'sitting',received:false};break;
+    case 'loadTwinRecord':if(current.twin==='review'&&current.remaining===0)next={...current,twin:'signed',twinSign:'record',inspectedTwinVersion:w.versions.current.twin};break;
+    case 'loadPlanRecord':if(current.twin==='signed'&&current.twinSign==='record'&&current.selected===approvedPlan&&!current.signature)next={...current,signature:'record'};break;
     case 'receive':if(!current.received&&prepareHandoff(current,a.identity).ok)next={...current,received:true,lastReceipt:{plan:current.selected as PlanVersion,signature:current.signature!}};break;
-    case 'engineResult':if(current===a.from&&current.selected===a.version&&current.caseId===a.result.caseId)next={...current,result:a.result};break;
+    case 'engineResult':if(current===a.from&&current.selected===a.version&&current.caseId===a.result.caseId)next={...current,result:a.result,baseline:a.version==='none'&&a.result.siteId===null?a.result:current.baseline};break;
   }
   return next===current?book:{current:next,past:[...book.past,current],future:[]};
 }

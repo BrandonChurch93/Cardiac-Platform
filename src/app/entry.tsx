@@ -1,11 +1,13 @@
 import React,{useCallback,useEffect,useLayoutEffect,useReducer,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
+import {flushSync} from 'react-dom';
 import {config,guide,byCode,demo,resolveRoute,screens,sections,screenPath,word,type Route,type Section} from './routes';
 import {Story} from '../site/Story';
 import {Workspace} from './Workspace';
 import {Dialog} from '../ui/chrome';
 import {CaseContext} from './SessionPanels';
-import {emptyBook,sessionReducer} from './caseSession';
+import {emptyBook,sessionReducer,type Book} from './caseSession';
+import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
 import css from '../ui/room.module.css';
 
 export type ProductHooks={onHeartMount?:(el:HTMLElement)=>void};
@@ -17,7 +19,9 @@ function Product({hooks}:{hooks:ProductHooks}){
   const [guideIndex,setGuideIndex]=useState(-1),[playing,setPlaying]=useState(false);
   const previousStage=useRef(''), anchor=useRef(''),initialFocus=useRef(true);
   const surface=useRef<HTMLDivElement>(null);
-  const remaining=useRef({index:-1,ms:0});
+  const remaining=useRef({index:-1,ms:0,done:0}),origin=useRef<{book:Book,href:string}|null>(null),stepStart=useRef<Book|null>(null);
+  const currentBook=useRef(book);currentBook.current=book;
+  const pointer=useRef<HTMLSpanElement>(null),[issue,setIssue]=useState(''),[restart,setRestart]=useState(0);
   const heart=useRef<HTMLElement|null>(null), hooked=useRef(false);
   const slot=useCallback((el:HTMLElement|null)=>{
     if(!el)return;
@@ -34,7 +38,7 @@ function Product({hooks}:{hooks:ProductHooks}){
     const url=new URL(href,location.href);rememberStage();
     if(!fromGuide){setPlaying(false);if(resolveRoute(url.pathname,url.hash).kind!=='screen')setGuideIndex(-1)}
     if(url.href!==location.href)history[replace?'replaceState':'pushState']({priorbeat:true,previousStage:previousStage.current},'',url);
-    anchor.current=url.hash||'#s-1';const r=readRoute();if(r.kind==='screen'&&r.patient?.slug===demo.slug)dispatch({type:fromGuide?'replay':'enter',code:r.screen.code});setRoute(r);setDialog(null);
+    anchor.current=url.hash||'#s-1';const r=readRoute();if(r.kind==='screen'&&r.patient?.slug===demo.slug)dispatch({type:'enter',code:r.screen.code});setRoute(r);setDialog(null);
   };
   const navigate=useRef(visit);navigate.current=visit;
   useEffect(()=>{
@@ -77,28 +81,64 @@ function Product({hooks}:{hooks:ProductHooks}){
     if(heart.current){Object.assign(heart.current.dataset,{screen:scene.screen,case:scene.case,heartState:scene.state,section:scene.section});heart.current.dispatchEvent(new CustomEvent('priorbeat:scene',{detail:scene,bubbles:true}))}
     document.title=(route.kind==='screen'?route.screen.name:route.kind==='site'?active.headline:'Screen not found')+' — '+config.brand.name;
   },[route,active]);
-  function play(){remaining.current={index:0,ms:guide[0].ms};setGuideIndex(0);setPlaying(true);navigate.current(screenPath(guide[0].code,demo),false,true)}
+  function play(){
+    origin.current={book:currentBook.current,href:location.href};setIssue('');stepStart.current=null;
+    remaining.current={index:0,ms:guide[0].ms,done:0};dispatch({type:'replay',code:guide[0].code});
+    setGuideIndex(0);setPlaying(true);navigate.current(screenPath(guide[0].code,demo),false,true);
+  }
+  function restoreBeforeGuide(){const before=origin.current;if(!before)return;origin.current=null;stepStart.current=null;
+    setPlaying(false);setGuideIndex(-1);setIssue('');dispatch({type:'restoreBook',book:before.book});navigate.current(before.href,true);
+  }
+  function restoreStep(){if(guideIndex<0||!stepStart.current)return;dispatch({type:'restoreBook',book:stepStart.current});
+    remaining.current={index:guideIndex,ms:guide[guideIndex].ms,done:0};setIssue('');setRestart(x=>x+1);resume();}
   function resume(){if(guideIndex<0)return;const path=screenPath(guide[guideIndex].code,demo);if(location.pathname!==path)navigate.current(path,false,true);setPlaying(true)}
   useEffect(()=>{
     if(!playing||guideIndex<0)return;
-    const takeover=(e:Event)=>{if(!(e.target instanceof Element&&e.target.closest('[aria-label="Guided case"]')))setPlaying(false)};
+    let active=true;
+    const takeover=(e:Event)=>{
+      const button=e.target instanceof Element&&e.target.closest('[aria-label="Guided case"] button');
+      const dockActivation=button&&(e.type==='pointerdown'||e.type==='touchstart'||e instanceof KeyboardEvent&&['Enter',' '].includes(e.key));
+      if(!dockActivation){active=false;setPlaying(false)}
+    };
     const events=['pointerdown','keydown','wheel','touchstart'] as const;
     events.forEach(e=>window.addEventListener(e,takeover,{capture:true,passive:true}));
-    if(remaining.current.index!==guideIndex)remaining.current={index:guideIndex,ms:guide[guideIndex].ms};
-    const start=performance.now(),duration=remaining.current.ms;
-    const timer=window.setTimeout(()=>{if(guideIndex+1>=guide.length){setPlaying(false);setGuideIndex(-1);return}const next=guideIndex+1;setGuideIndex(next);navigate.current(screenPath(guide[next].code,demo),true,true)},duration);
-    return()=>{clearTimeout(timer);remaining.current={index:guideIndex,ms:Math.max(1,duration-(performance.now()-start))};events.forEach(e=>window.removeEventListener(e,takeover,true))};
-  },[guideIndex,playing]);
+    if(remaining.current.index!==guideIndex){remaining.current={index:guideIndex,ms:guide[guideIndex].ms,done:0};stepStart.current=currentBook.current}
+    if(!stepStart.current)stepStart.current=currentBook.current;
+    const clock=remaining.current,scene=guide[guideIndex],start=performance.now(),duration=clock.ms,elapsed=scene.ms-duration;
+    const timers:number[]=[];let last:Element|null=null;
+    const stop=()=>{active=false;setIssue('This step changed or its calculation did not finish.');setPlaying(false)};
+    const aim=(el:Element,c:ReturnType<typeof cuesFor>[number])=>{
+      last?.removeAttribute('data-guide-active');last=el;el.setAttribute('data-guide-active','true');
+      el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});const r=el.getBoundingClientRect();
+      const xy=chartScreenPoint(el,c);
+      if(pointer.current){pointer.current.style.transform='translate('+Math.round(xy?.x??r.left+Math.min(r.width*.75,r.width-12))+'px,'+Math.round(xy?.y??r.top+Math.min(r.height*.5,22))+'px)';pointer.current.style.opacity='1'}
+    };
+    const cues=cuesFor(guideIndex);
+    for(let i=clock.done;i<cues.length;i++){const c=cues[i];
+      const target=()=>surface.current?.querySelector<HTMLElement>('main[data-screen="'+scene.code+'"] '+c.selector);
+      timers.push(window.setTimeout(()=>{const el=target();if(active&&el)aim(el,c)},Math.max(0,c.at-elapsed-280)));
+      timers.push(window.setTimeout(()=>{if(!active)return;const el=target();const s=currentBook.current.current;
+        if(!el||c.selector.includes('run-study')&&((scene.code==='PL-1'&&s?.selected!=='none')||(scene.code==='PL-3'&&(s?.selected!=='sketch'||!matchesGuidedChart(s.sketch))))||
+           scene.code==='PL-4'&&(!s?.result||s.selected!=='sketch'||!matchesGuidedChart(s.sketch))){stop();return}
+        aim(el,c);let ok=false;flushSync(()=>{ok=operate(el,c)});if(!ok){stop();return}clock.done=i+1;
+      },Math.max(0,c.at-elapsed)));
+    }
+    timers.push(window.setTimeout(()=>{if(!active)return;
+      if(guideIndex+1>=guide.length){setPlaying(false);setGuideIndex(-1);return}
+      const next=guideIndex+1;setGuideIndex(next);navigate.current(screenPath(guide[next].code,demo),true,true);
+    },duration));
+    return()=>{active=false;timers.forEach(clearTimeout);clock.ms=Math.max(1,duration-(performance.now()-start));last?.removeAttribute('data-guide-active');if(pointer.current)pointer.current.style.opacity='0';events.forEach(e=>window.removeEventListener(e,takeover,true))};
+  },[guideIndex,playing,restart]);
   const click=(e:React.MouseEvent)=>{if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return;
     const a=(e.target as Element).closest<HTMLAnchorElement>('a[href]');if(!a||a.target||a.hasAttribute('download'))return;
     const u=new URL(a.href);if(u.origin!==location.origin||resolveRoute(u.pathname,u.hash).kind==='unknown')return;e.preventDefault();visit(u.href);
   };
   const styles={'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px'} as React.CSSProperties;
-  return <CaseContext.Provider value={{book,dispatch}}><div className={css.product} style={styles} onClick={click} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
+  return <CaseContext.Provider value={{book,dispatch,restoreBeforeGuide:origin.current?restoreBeforeGuide:undefined}}><div className={css.product} style={styles} onClick={click} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
     <div ref={surface} className={css.surface}>
-    {route.kind==='site'?<Story active={active} slot={slot} open={()=>setDialog('demo')} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')} screen={route.screen} patient={route.patient} slot={slot} open={setDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
+    {route.kind==='site'?<Story active={active} slot={slot} open={()=>setDialog('demo')} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')+restart} screen={route.screen} patient={route.patient} slot={slot} open={setDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
     </div>
-    {guideIndex>=0&&<aside aria-label="Guided case" className={css.guide}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span>{guide[guideIndex].step.caption}</span><small>{playing?word('take-over'):'You have control.'}</small><button onClick={()=>playing?setPlaying(false):resume()}>{playing?'Pause':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1)}}>×</button></aside>}
+    {guideIndex>=0&&<><span aria-hidden="true" ref={pointer} className={css.guidePointer}/><aside aria-label="Guided case" className={css.guide}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span className={css.guideWords}>{guide[guideIndex].step.caption}<small>{playing?word('take-over'):issue||'You have control.'}</small></span><button onClick={()=>playing?setPlaying(false):issue?restoreStep():resume()}>{playing?'Pause':issue?'Restore step':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1);setIssue('')}}>×</button></aside></>}
     {dialog&&<Dialog close={()=>setDialog(null)} title={dialog==='demo'?word('demo-data'):'Screen index'}>{dialog==='demo'?<><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
   </div></CaseContext.Provider>;
 }

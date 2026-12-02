@@ -33,9 +33,10 @@ export function LocalStudy({session:s,code,dispatch}:{session:Session,code:strin
     <p>{s.selected==='none'?'No-cut baseline':planLabel(s.selected)} · invented wall coordinates, not a patient simulation.</p>
     {code!=='PL-4'?<>
       {code==='PL-1'&&<label className={css.field}>Pacing sites<select value={site} disabled={phase==='running'} onChange={e=>setSite(e.target.value)}><option value="all">All sites</option>{sites.map(p=><option key={p.id} value={p.id}>Site {p.id+1}</option>)}</select></label>}
-      {phase==='running'?<><p role="status">{progress?'Tested '+progress.done+' of '+progress.total+' sites':'Starting the local worker…'}</p><progress aria-label="Sites tested" value={progress?.done??0} max={progress?.total??(site==='all'?sites.length:1)}/><button type="button" className={css.action} onClick={cancel}>Cancel run</button></>:<button type="button" className={css.action} onClick={run}>Run local study</button>}
+      {phase==='running'?<><p role="status">{progress?'Tested '+progress.done+' of '+progress.total+' sites':'Starting the local worker…'}</p><progress aria-label="Sites tested" value={progress?.done??0} max={progress?.total??(site==='all'?sites.length:1)}/><button type="button" className={css.action} onClick={cancel}>Cancel run</button></>:<button data-guide-target="run-study" type="button" className={css.action} onClick={run}>Run local study</button>}
       {phase==='cancelled'&&<p role="status">Run cancelled. No new result was saved.</p>}{phase==='failed'&&<p role="alert">The local worker could not finish. No new result was saved.</p>}
     </>:null}
+    {code==='PL-4'&&s.baseline&&s.selected!=='none'&&<p data-guide-target="computed-before">Before · {s.baseline.loops.length} loops from {s.baseline.tested} sites in the completed no-cut calculation.</p>}
     {r?<div data-computed-study><h3>Last completed calculation</h3>
       <dl>{[['Pacing',r.siteId===null?'All sites':'Site '+(r.siteId+1)],['Sites tested',r.tested],['Loops found',r.loops.length],['Lines',r.lineCount],['Length',r.lengthMm+' mm'],['Points',r.pointCount]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {r.loops.length>0&&<ul>{r.loops.map(l=><li key={l.name}>{l.name} · {Math.round(l.ms*1000)/1000} ms</li>)}</ul>}
