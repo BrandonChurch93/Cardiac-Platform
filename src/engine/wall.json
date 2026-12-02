@@ -1,0 +1,19 @@
+{
+  "space": "wren-demo-wall-mm/v1",
+  "size": [80, 64, 3],
+  "cellMm": 1,
+  "tickMs": 0.001,
+  "recoveryMs": 300,
+  "weakSpeedMmPerMs": 0.1,
+  "lineRadiusMm": 0.51,
+  "healthySlabLastX": 23,
+  "channels": [
+    {"start": [33,30], "returnY": 38, "weakCells": 18.344, "entranceCells": 5},
+    {"start": [33,45], "returnY": 54, "weakCells": 26.929, "entranceCells": 0},
+    {"start": [50,20], "returnY": 12, "weakCells": 40.700, "entranceCells": 0}
+  ],
+  "planPaths": {
+    "v1": [[[43,21],[43,39]], [[60,7],[60,26]], [[34,43],[58,43]]],
+    "v2": [[[34,22],[34,50]], [[64,17],[64,35]]]
+  }
+}

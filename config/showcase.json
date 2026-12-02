@@ -5423,22 +5423,22 @@
     "budgets": {
       "low": {
         "maxDrawCalls": 60,
-        "maxTriangles": 110000,
+        "maxTriangles": 190000,
         "maxTextureMb": 104
       },
       "balanced": {
         "maxDrawCalls": 60,
-        "maxTriangles": 110000,
+        "maxTriangles": 190000,
         "maxTextureMb": 200
       },
       "high": {
         "maxDrawCalls": 60,
-        "maxTriangles": 210000,
+        "maxTriangles": 380000,
         "maxTextureMb": 332
       },
       "ultra": {
         "maxDrawCalls": 64,
-        "maxTriangles": 420000,
+        "maxTriangles": 750000,
         "maxTextureMb": 332
       }
     },

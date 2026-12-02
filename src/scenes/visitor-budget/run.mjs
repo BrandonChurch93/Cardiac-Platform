@@ -6,19 +6,16 @@ import {createServer} from 'node:http';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {chromium} from 'playwright-core';
 import {installVisitorLedger} from './telemetry.mjs';
-import {reviewedVisibility} from './visibility.mjs';
+import {inspectInputs,versionedInputs} from './inputs.mjs';
 
 // Run in a checkout of the subject pin, with this folder overlaid; do not merge the
 // instrumentation into the product bundle. Local static files only, no screenshot or video.
 const sha=x=>createHash('sha256').update(x).digest('hex'),root=resolve('dist');
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),subject=process.env.CARDIAC_SUBJECT??execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const tiers=cfg.perf.tiers.map(t=>t.id),count=cfg.perf.probeFrames,viewport={width:832,height:840},dpr=2;
-const glb=readFileSync('src/world/heart/cardiac-atlas.glb');
-const json=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString());
-const parts=json.meshes.map(m=>({name:m.name,layer:m.extras.layer,triangles:m.primitives.reduce((a,p)=>{assert.equal(p.mode??4,4);return a+json.accessors[p.indices].count/3;},0)}));
-const policy=reviewedVisibility(readFileSync('src/world/heart/index.ts'));
-const visible=parts.filter(p=>!policy.hidden.includes(p.layer)).reduce((a,p)=>a+p.triangles,0);
-const coldHash=sha(glb);const index=readFileSync(root+'/probe/index.html','utf8');
+const geometryInputs=inspectInputs(name=>readFileSync('src/world/heart/'+name));
+assert.deepEqual(geometryInputs,versionedInputs(subject),'Working assets or scene policy differ from measured product commit');
+const {parts,visibleTriangles:visible,glbSha256:coldHash}=geometryInputs;const index=readFileSync(root+'/probe/index.html','utf8');
 assert(index.includes('priorbeat-route'),'Missing physical built probe page');
 const hashTree=dir=>readdirSync(dir).sort().flatMap(n=>{const p=dir+'/'+n;return statSync(p).isDirectory()?hashTree(p):[[p.slice(root.length+1),sha(readFileSync(p))]];});
 const distHash=sha(JSON.stringify(hashTree(root)));
@@ -48,6 +45,7 @@ try{
   const ui=await page.locator('.cp-probe details li').allTextContents();
   const rows=await page.evaluate(()=>window.__visitorLedgers());
   const receipt={subject,createdUtc:new Date().toISOString(),route:cfg.routes.probe,distTreeSha256:distHash,probeHtmlSha256:sha(index),
+    inputPreflight:geometryInputs,ledgerRevision:'native-level-query-v1',
     atlasPreflight:{sha256:coldHash,visibleTriangles:visible,allTriangles:parts.reduce((n,p)=>n+p.triangles,0),parts},
     chromium:browser.version(),viewport,deviceScaleFactor:dpr,stageCss:css,args,framesRequested:count,ui,label,code,
     errors,external,rows,passing:false};
@@ -72,6 +70,7 @@ try{
       assert.equal(scene.length,1,'Expected a unique multi-mesh warm scene framebuffer');
       const [sceneTarget,geometry]=scene[0],targets=Object.values(s.targets);
       assert.equal(geometry.triangles,visible*samples,'Warm atlas differs from independent GLB draw count');
+      assert.equal(geometry.calls,geometryInputs.visiblePrimitives*samples);
       const calls=targets.reduce((n,v)=>n+v.calls,0),triangles=targets.reduce((n,v)=>n+v.triangles,0);
       assert.equal(s.targets.default.calls,1);assert.equal(s.targets.default.triangles,2);
       assert.equal(triangles-geometry.triangles,2*(samples+1));
@@ -79,6 +78,12 @@ try{
     });
     const defaultNominalBytes=r.width*r.height*(Math.ceil(r.defaultBits.colorBits.reduce((a,n)=>a+n,0)/8)+Math.ceil((r.defaultBits.depth+r.defaultBits.stencil)/8))*Math.max(1,r.defaultBits.samples);
     const alloc=r.peakList.map(([id,bytes])=>{const x=r.resources.find(z=>z.id===id);assert(x);return {...x,atPeakBytes:bytes};});
+    r.nativeTissueFields=geometryInputs.fields.map(f=>{
+      const match=alloc.filter(x=>x.width===f.width&&x.height===f.height&&!x.attached&&x.kind==='2D'&&x.format===f.format);
+      assert.equal(match.length,1,'Expected one native field by dimensions and allocation format: '+f.name);const [x]=match;
+      assert.equal(x.nativeImmutableLevels,f.expectedLevels);assert.equal(x.images,x.nativeImmutableLevels);assert.equal(x.atPeakBytes,f.expectedMipBytes);
+      return {...f,textureId:x.id,nativeImmutableLevels:x.nativeImmutableLevels,atPeakBytes:x.atPeakBytes};
+    });
     const textures=alloc.filter(x=>x.kind!=='renderbuffer').reduce((n,x)=>n+x.atPeakBytes,0);
     const renderbuffers=alloc.filter(x=>x.kind==='renderbuffer').reduce((n,x)=>n+x.atPeakBytes,0);
     assert.equal(textures+renderbuffers,r.peakBytes);
