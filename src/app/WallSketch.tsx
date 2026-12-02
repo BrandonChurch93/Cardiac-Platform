@@ -41,10 +41,16 @@ export function WallSketch({session:s,book,dispatch,phone}:Props){
 function Editor({session:s,book,dispatch,phone}:Props){
   const {width,height,zones}=useMemo(diagram,[]);
   const field=useRef<SVGSVGElement>(null);
+  const firstEndpoint=useRef<HTMLInputElement>(null),keyboardCopy=useRef(false);
   const [editing,setEditing]=useState<WallBook|null>(null),toggle=useRef<HTMLButtonElement>(null),add=useRef<HTMLButtonElement>(null);
   const [start,setStart]=useState<WallPoint|null>(null),[coords,setCoords]=useState(['','','','']),[notice,say]=useState('');
   const paths=useMemo(()=>s.selected==='sketch'?s.sketch!:fixturePaths(s.selected==='none'?'baseline':s.selected),[s.selected,s.sketch]);
   useEffect(()=>{setStart(null);setCoords(['','','','']);say('')},[s.selected]);
+  // Keyboard activation replaces the Make command. Continue at the real
+  // first field; touch creates a copy without summoning a numeric keyboard.
+  useLayoutEffect(()=>{if(keyboardCopy.current&&s.selected==='sketch'){
+    firstEndpoint.current?.focus({preventScroll:true});keyboardCopy.current=false;
+  }},[s.selected]);
   const edit=(p:PlanPaths)=>dispatch({type:'editSketch',paths:p});
   const save=(a:WallPoint,b:WallPoint)=>{
     if(a[0]===b[0]&&a[1]===b[1]){say('Choose two different chart points.');return}
@@ -66,12 +72,14 @@ function Editor({session:s,book,dispatch,phone}:Props){
   const test=<a className={phone?css.testSketch:undefined} href={screenPath('PL-3',demo)}>Test this sketch →</a>;
   const chart=draw({onPointerUp:tap},paths,start&&<circle cx={start[0]} cy={start[1]} r="1.5" fill="#eee7da"/>);
   const endpoints=s.selected==='sketch'&&<form id="wall-endpoints" onSubmit={e=>{e.preventDefault();const n=coords.map(Number);save([n[0],n[1]],[n[2],n[3]])}}>
-        <div className={css.coordinates}>{['Start u','Start v','End u','End v'].map((name,i)=><label className={css.field} key={name}>{phone?<span>{name} <span className={css.fieldUnit}>(mm)</span></span>:name+' (mm)'}<input type="number" min={0} max={i%2?height-1:width-1} required step="1" value={coords[i]} onChange={e=>setCoords(c=>c.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
+        <div className={css.coordinates}>{['Start u','Start v','End u','End v'].map((name,i)=><label className={css.field} key={name}>{phone?<span>{name} <span className={css.fieldUnit}>(mm)</span></span>:name+' (mm)'}<input ref={i===0?firstEndpoint:undefined} type="number" min={0} max={i%2?height-1:width-1} required step="1" value={coords[i]} onChange={e=>setCoords(c=>c.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
         <p className={css.endpointHelp}>Tap the start and end on the chart, or enter both points above. Only this sketch changes.</p>
       </form>;
   const key=<details className={css.chartKey}><summary>Chart key</summary><p>{legend}</p></details>;
-  const actions=s.selected!=='sketch'?<>{s.sketch?<button className={css.action} onClick={()=>dispatch({type:'choose',version:'sketch'})}>Continue wall sketch</button>:<button data-guide-target="edit-chart" className={css.action} onClick={()=>edit(paths)}>Make an editable sketch</button>}{phone&&key}</>:<>
-      <button ref={add} form="wall-endpoints" type="submit" className={css.action}>Add line to sketch</button>
+  // A native click performs its default action after React's commit. Never
+  // recycle a live copy/continue target as the newly associated submitter.
+  const actions=s.selected!=='sketch'?<>{s.sketch?<button key="resume" type="button" className={css.action} onClick={e=>{keyboardCopy.current=!!phone&&e.detail===0;dispatch({type:'choose',version:'sketch'})}}>Continue wall sketch</button>:<button key="make" type="button" data-guide-target="edit-chart" className={css.action} onClick={e=>{keyboardCopy.current=!!phone&&e.detail===0;edit(paths)}}>Make an editable sketch</button>}{phone&&key}</>:<>
+      <button key="add" ref={add} form="wall-endpoints" type="submit" className={css.action}>Add line to sketch</button>
       {start&&<button className={css.action} onClick={()=>{setStart(null);say('Unfinished line cancelled.')}}>Cancel unfinished line</button>}
       {paths.length>0&&<button className={css.action} onClick={()=>{edit(paths.slice(0,-1));setStart(null);say('Last line removed.')}}>Remove last line</button>}
       <p role="status">{notice||'Editable sketch · '+paths.length+' lines'}</p>{!phone&&test}
