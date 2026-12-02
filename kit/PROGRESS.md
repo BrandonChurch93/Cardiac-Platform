@@ -198,6 +198,8 @@ none
 
 ## QA results
 
+- 09:29 MT, MEASURED: accepted `301f72a` only as a developer fixture. Its receipt, 19 trusted mouse inputs, visibility controls, GLB and four exact PNG hashes checked on the lead without a second renderer. A native vessel in front of the mapped wall rejects the chart; background is not a site. See [the pointer proof and its limits](evidence/blockout-pointer-03.md). This is not a product surface editor. Six of 26 sites currently map and neither physical plan path meets the chart's length tolerance.
+
 Phase 0: build, Vitest (3 assertions grouped as 3 tests), determinism on optical target and on real calibration fixture, hostcheck, both reference hashes, two-machine PSNR and browser review controls passed at their stated scopes. Two Cloud machines rendered identical frame 19 (zero differing RGB values). See `kit/evidence/PHASE-0.md`. The review showed no horizontal overflow at 390 px and no browser page errors; it was not published.
 
 Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe now load the same registered atlas fixture. Rerunning the engineer's frame 19 on the lead machine gave zero RGB-channel differences at 960×540. Production build, physical page-file validation, hostcheck and 11 automated tests passed on the first integration. This is not a screenshot/interaction pass, not an opinion on realism, and not a Phase 1 gate. The silent rough cut has 2,700 frames at 30 fps and no audio stream. Actual screenshots, clips and the protected input PNGs are kept out of new Git evidence.
