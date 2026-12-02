@@ -28,7 +28,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 08:55 MT status; last lead poll 09:03 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 08:55 MT status; last lead poll 09:09 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -52,7 +52,7 @@ Dec 2, 08:55 MT status; last lead poll 09:03 MT: 0.00 quality hours used; 36.00 
 | `plan` | editable flat wall chart and cancellable background tests on real PL-2/3/4 screens; no on-heart drawing yet | 0 | not scored | unknown | `80c3eef` | Independent foundations only. |
 | `handoff` | reversible in-tab plan, demo signature and identity-checked local file through the actual phone UI | 0 | not scored | unknown | `00b3b42` | Subset tested; not a full scan-to-handoff or visual pass. |
 | `site` | not started | 0 | | | | |
-| `film` | not started | 0 | | | | |
+| `film` | silent edit mapped to route, intended camera and case cue on every frame; no product film shot rendered | 0 | not scored | unknown | `2b413d1` | Film opening refuses to use an unapproved close-up; drawings edit remains separate. |
 | `loop` | not started | 0 | | | | |
 
 ### Parts
@@ -174,6 +174,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - 08:55–08:59 MT: phone, layout and budget witnesses returned. The app engineer's reversible case state and local identity-checked handoff are on `agent/app@00b3b42`, not yet independently accepted. The engine engineer delivered the worker/CLI on `162c530` and now owns the bounded, separately tested chart-to-mesh registration; first source by 09:14 MT. The world engineer is trying a different source for surface material on the isolated machine; first source by 09:13 MT. Both have a 45-minute return limit. No second tester, public preview or scored quality round.
 - 09:01 MT: the route witness is independently testing the reversible plan and downloaded handoff in static production output (wide and phone). The film engineer is building a frame-addressable blockout timeline from the actual shot/route list, not rendering a new movie. Both on their own machines, first evidence by 09:16 MT, 45-minute return limit. Any draft-sampled spatial texture is restricted to private comparison while external redistribution rights are unconfirmed. The shippable alternative uses original material.
 - 09:04–09:07 MT: the independent production handoff on `00b3b42` completed. App/UI is now held at `80c3eef` while the route engineer performs one changed-input expanded sweep and targeted overlap/phone tests; first evidence already returned. The film engineer supplied a seekable timeline without rendering. The isolated engine engineer has a partial measured chart/mesh mapping, not a permission to call it an on-heart editor. The original, smaller material exemplar `d8220e1` preserved the front shape but dotted/diagonal highlights appeared in its native patch and the opposite rake. Neither experimental world revision was promoted. Next world task is local, genuinely modeled overlapping lobes, one branching vessel and a membrane; first proof by 09:22 MT, 45-minute limit. No full-size render or clip on these revisions.
+- 09:10 MT: the per-frame film timeline was returned. App engineer now works on a separate guided-case branch: the two actual entry points, the four timed steps, input takeover and resume without impersonating a signature or sending a file. First source by 09:25 MT, 45-minute bound. The original 184-view sweep on `80c3eef` is retained: seven hidden-text intersections in three sizes of SY-2 were investigated directly. The capture witness tests a precise visibility fix to its checker on the same product; no app-specific exception or product change.
 
 ## Rounds
 
