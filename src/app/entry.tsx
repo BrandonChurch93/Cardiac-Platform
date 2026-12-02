@@ -13,13 +13,23 @@ import css from '../ui/room.module.css';
 
 export type ProductHooks={onHeartMount?:(el:HTMLElement)=>void};
 export type SceneDetail={screen:string,case:string,state:string,section:string};
+type ShellDialog={kind:'index'|'demo',invoker:HTMLButtonElement};
 const readRoute=()=>resolveRoute(location.pathname,location.hash);
 const phoneQuery='(max-width:650px)';
 const phoneSnapshot=()=>window.matchMedia(phoneQuery).matches;
 const watchPhone=(notify:()=>void)=>{const m=window.matchMedia(phoneQuery);m.addEventListener('change',notify);return()=>m.removeEventListener('change',notify)};
 function Product({hooks}:{hooks:ProductHooks}){
   const [book,dispatch]=useReducer(wallBookReducer,undefined,()=>{const r=readRoute();return r.kind==='screen'&&r.patient?.slug===demo.slug?wallBookReducer(emptyBook(),{type:'enter',code:r.screen.code}):emptyBook()});
-  const [route,setRoute]=useState<Route>(readRoute),[active,setActive]=useState<Section>(()=>{const r=readRoute();return r.kind==='site'?r.section:sections[0]}),[dialog,setDialog]=useState<'index'|'demo'|null>(null);
+  const [route,setRoute]=useState<Route>(readRoute),[active,setActive]=useState<Section>(()=>{const r=readRoute();return r.kind==='site'?r.section:sections[0]}),[dialog,setDialog]=useState<ShellDialog|null>(null);
+  const openDialog=(kind:ShellDialog['kind'],invoker:HTMLButtonElement)=>setDialog({kind,invoker});
+  const dismissDialog=()=>{
+    const invoker=dialog?.invoker;
+    // Only explicit dismissal returns to the invoker. Route navigation and
+    // history instead clear dialog state and focus the destination heading.
+    // Remove the modal first: the real invoker is otherwise still inert.
+    flushSync(()=>setDialog(null));
+    if(invoker?.isConnected)invoker.focus({preventScroll:true});
+  };
   const [guideIndex,setGuideIndex]=useState(-1),[playing,setPlaying]=useState(false);
   const phone=useSyncExternalStore(watchPhone,phoneSnapshot);
   const handoffTools=phone&&route.kind==='screen'&&route.screen.code==='HO-3'&&route.patient?.slug===demo.slug?route.screen:null;
@@ -146,11 +156,11 @@ function Product({hooks}:{hooks:ProductHooks}){
   const styles={'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px'} as React.CSSProperties;
   return <CaseContext.Provider value={{book,dispatch,phoneChart:phone&&guideIndex<0,restoreBeforeGuide:origin.current?restoreBeforeGuide:undefined}}><div className={css.product} style={styles} onClick={click} data-handoff-tools={handoffTools?'true':undefined} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
     <div ref={surface} className={css.surface}>
-    {route.kind==='site'?<Story active={active} slot={slot} open={()=>setDialog('demo')} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')+restart} screen={route.screen} patient={route.patient} dockedTools={!!handoffTools} slot={slot} open={setDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
+    {route.kind==='site'?<Story active={active} slot={slot} open={chip=>openDialog('demo',chip)} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')+restart} screen={route.screen} patient={route.patient} dockedTools={!!handoffTools} slot={slot} open={openDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
     </div>
     {handoffTools&&<aside aria-label="Handoff working copy" className={css.handoffTools}><SessionTools screen={handoffTools}/></aside>}
     {guideIndex>=0&&<><span aria-hidden="true" ref={pointer} className={css.guidePointer}/><aside aria-label="Guided case" className={css.guide}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span className={css.guideWords}>{guide[guideIndex].step.caption}<small>{playing?word('take-over'):issue||'You have control.'}</small></span><button onClick={()=>playing?setPlaying(false):issue?restoreStep():resume()}>{playing?'Pause':issue?'Restore step':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1);setIssue('')}}>×</button></aside></>}
-    {dialog&&<Dialog close={()=>setDialog(null)} title={dialog==='demo'?word('demo-data'):'Screen index'}>{dialog==='demo'?<><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
+    {dialog&&<Dialog close={dismissDialog} title={dialog.kind==='demo'?word('demo-data'):'Screen index'}>{dialog.kind==='demo'?<><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
   </div></CaseContext.Provider>;
 }
 export function mountProduct(container:HTMLElement,hooks:ProductHooks={}) {const root=createRoot(container);root.render(<Product hooks={hooks}/>);return ()=>root.unmount()}
