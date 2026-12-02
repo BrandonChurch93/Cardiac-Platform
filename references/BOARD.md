@@ -2,6 +2,7 @@
 
 One entry per round. Newest round at the bottom. Times are Mountain Time.
 Evidence labels: MEASURED (checked on the files), STATED (told by a tool or a document, not checked), UNKNOWN (not checked).
+Standing word: since December 2, 2026, 1:53 AM MT, the Cardiac platform manager leads this project and speaks for Brandon. Brandon's words are quoted in full in the note after Round 7.
 
 ## Round 1 - Stage 1, Quick look
 
@@ -1309,3 +1310,12 @@ None is needed for the rounds to continue. These stay his alone:
 ### Brandon's picks
 
 None yet. Nothing in this round is approved. A picture being generated or pushed is not approval.
+
+## Standing word from Brandon - December 2, 2026, 1:53 AM MT: the manager leads and speaks for him
+
+- Brandon's words to the reference chat, in full: "Listen to the manager he is going to take the lead on this project. He will be speaking for me going forward if you have any questions go to him and he will give you guidance on how to proceed." MEASURED, read in the reference chat.
+- Who the manager is: the Cardiac platform manager chat. Link: https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc
+- What it changes: from this time on the manager leads the project and speaks for Brandon. The reference chat takes the manager's word as Brandon's and takes its questions to the manager.
+- How the lead reads it: picks by code, the lock of the look and stage moves may now come from the manager, as Brandon's word. Each one will be logged here with the manager's words and the time, and marked as the manager speaking for Brandon. Brandon's own word, whenever he gives it, comes first.
+- What it does not do by itself: it picks no picture and locks nothing. Every picture on this board is still a draft, and `references/approved/` is empty.
+- Before this time: Rounds 5, 6 and 7 ran on the manager's word with Brandon's leave, as logged in each round. What those entries mark as STATED by the manager stays as marked.
