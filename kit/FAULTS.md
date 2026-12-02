@@ -49,7 +49,7 @@ H-005 is still open; the matched macro field does not show both outlet mouths. T
 
 ## Phone findings repair
 
-The [manager's December 2, 09:39 MT note](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) adds two separate visible faults. Neither cancels the existing first-channel fix, the guide's measured timing or the arithmetic; the 184-view sweep did not test these pixels. They are open until changed native evidence, not a reason to interrupt the heart repair.
+The [manager's December 2, 09:39 MT note](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) added two separate visible faults. Neither cancelled the existing first-channel fix, the guide's measured timing or the arithmetic; the 184-view sweep did not test these pixels. They remained open until the targeted native evidence below, without interrupting the heart repair.
 
 | Fault | What went wrong | Required evidence before closing |
 |---|---|---|

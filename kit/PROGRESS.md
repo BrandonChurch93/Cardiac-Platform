@@ -16,6 +16,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 007, Dec 2 10:00 AM MT: four attached stills (both phone sizes at the fourth chart point, before/after fixed headers, the rejected single-host tissue study from two angles, and the separate synthetic intake branch). The unchanged two-beat clip and [seven-phase report](evidence/Status%20007%20-%20Phone%20repairs%20and%20the%20heart%20surface.md) make six attachments. All six were accepted in the planning chat and the in-app status was accepted; no push or email. Original stills/footage remain private; the intake still is not the main product and the rejected tissue is not in the 50-frame clip.
+
 Status 006, Dec 2 09:35 MT, delivered with six attachments: two original in-guide 390 × 844 phone views; four-panel outlet comparison (approved reference, current model, and two views of the rejected variant); developer-only foreground vessel pointer study; the unchanged 50-frame heart clip; and [the seven-phase report](evidence/Status%20006%20-%20Guided%20case%20on%20a%20phone.md). In-app status accepted, no push/email. Both protected masters reverified after attachment; decoded delivered video SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3` is unchanged. The 09:39 manager note postdates this status; see UI-002 and UI-003. Product keeps the current heart. `6b590b3` is not merged.
 
 Status 005 delivered in this chat at 09:20 MT. Seven attachments: the desktop one-loop and zero-loop plan results, paired native phone refusal/receipt, both views of the rejected geometric tissue patch, the actual 1,349-byte local demo handoff, the unchanged latest two-beat clip, and `kit/evidence/Status 005 - Working plans and local handoff.md`. Copies only, no publication. In-app status accepted; no email or push. Both protected masters reverified after attachment. The product still uses `e8dc96c` heart geometry/material; no candidate patch was promoted.
@@ -32,7 +34,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 09:45 MT build poll; most recent status 09:35 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 10:00 MT status tick (09:45 MT intermediate build poll). 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -175,6 +177,9 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
+- At 10:00 MT the independent intake `8808a7b` raw SHA `bf74af512077a6dc998d9022032875ca9bc33bb0ad630837d5786712aa0c9a2f` was independently checked against the returned file. The held-C/kept-D path on 390 × 844 and 1920 × 1080 is proven on `e4f7048`, whose main parent pre-dates these four phone fixes. Next: `agent/intake-mobile` based on complete phone product `b17655c`; combine only on the candidate and check the actual resulting bundle before considering a lead merge. No manual end-to-end Phase 2 pass follows from the intake-only witness.
+- At 10:01 MT the new `agent/stromal-volume@bac3bb2` assignment returned a pre-image measurement, not a visual finding. It remains off-product; a single cheap two-angle study is authorized on its own sandbox. No change to Status 007's measured heart, quality or phase verdict.
+
 - 09:56 MT: phone product frozen at `ca16c76` and visual/touch acceptance returned by the independent visitor on `agent/chrome-witness@d930026`; both reader-only comparisons complete. All 46 targeted PNGs, 184+2 native layouts and a separate 90.1125-second active guide are private and rechecked. Intake `agent/twin-intake@e4f7048` is **separate and not integrated**; an independent visitor is exercising different holds and corrections before any decision. The screen owner is held after returning both branch receipts.
 - Heart experiment `agent/tissue-bed@48724d8` is closed off-product: one solved exterior covers the branch with a minimum 0.11493 mm of local vertical cover over 3,675 samples. The lead reproduced the full numerical JSON byte for byte (`ae42401f8d5b45897244693a7445ee15069b28ded7e1a5fe397cae95bf8af3cb`) after restoring the full recipe imports to an isolated temporary directory; no renderer was used on the lead machine. Both native 552 × 408 views still look painted. The 163,054-triangle experimental full shell is over its current allowance; no change to the actual product mesh or its registration. Next assignment: distributed adipose/fibrous depth and optics on that same kind of continuous host, credible triangle allocation before any cheap images. No outlet/clay trial, registered chart, audio or final is promoted.
 
@@ -252,6 +257,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 007, 10:00 AM MT: phone repairs integrated and separately verified; 184+2 new layouts, all 46 targeted originals, eight unchanged-scroll edits and a 90.1125 s active guide. The numerical single-host solve is real; its material is not acceptable. The only Phase 1 hold is still the native close-up. The four stills, unchanged two-beat clip, seven-phase report and in-app notification were accepted. No decision or stop; no manager stop line.
 
 Status 006, 09:35 MT, six attachments and an in-app notification only. One real-time guided phone journey is independently verified; the geometric outlet correction still fails, and the independent picking study is not product integration. The two manager-reported phone paint/occlusion faults arrived after the report. Build active, quality clock not running, no stop line due to the manager.
 
