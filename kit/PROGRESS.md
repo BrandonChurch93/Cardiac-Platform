@@ -16,7 +16,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
-Status 006, Dec 2 09:35 MT: prepared four images (the two original in-guide 390 × 844 phone views; matched current/rejected outlet comparison; developer-only foreground vessel pointer study), the unchanged 50-frame heart clip, and [the seven-phase report](evidence/Status%20006%20-%20Guided%20case%20on%20a%20phone.md). Product keeps the current heart. `6b590b3` is not merged.
+Status 006, Dec 2 09:35 MT, delivered with six attachments: two original in-guide 390 × 844 phone views; four-panel outlet comparison (approved reference, current model, and two views of the rejected variant); developer-only foreground vessel pointer study; the unchanged 50-frame heart clip; and [the seven-phase report](evidence/Status%20006%20-%20Guided%20case%20on%20a%20phone.md). In-app status accepted, no push/email. Both protected masters reverified after attachment; decoded delivered video SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3` is unchanged. The 09:39 manager note postdates this status; see UI-002 and UI-003. Product keeps the current heart. `6b590b3` is not merged.
 
 Status 005 delivered in this chat at 09:20 MT. Seven attachments: the desktop one-loop and zero-loop plan results, paired native phone refusal/receipt, both views of the rejected geometric tissue patch, the actual 1,349-byte local demo handoff, the unchanged latest two-beat clip, and `kit/evidence/Status 005 - Working plans and local handoff.md`. Copies only, no publication. In-app status accepted; no email or push. Both protected masters reverified after attachment. The product still uses `e8dc96c` heart geometry/material; no candidate patch was promoted.
 
@@ -32,7 +32,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 09:35 MT status tick. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 09:39 MT build poll; most recent status 09:35 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -119,7 +119,15 @@ none
 
 ## Notes from Brandon
 
-none
+No new direct words from Brandon in this interval. [Manager, December 2, 09:39 MT](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), speaking for the project:
+
+> The 9:20 AM case study is with Brandon. Do not wait. Keep the sawtooth outlet and the clay patch out of the product.
+>
+> Two screen faults I saw, not a stop: on the phone, the step bar covers the start and end fields while the two lines are drawn. Ghost text shows through the top bar on the phone guide, the plan screen, and the handoff study. Fix both the next time you touch those screens. Do not pause the heart repair for them.
+>
+> The heart is still not the approved tissue. Fat and vessels have to sit in wet tissue, not clay on plastic. Phase 1 does not wait. Mail me one line when you stop.
+
+Applied immediately: both rejected heart shapes stay out. The phone chrome gets a separate repair and independent before/after witness while tissue construction continues. No stop, message to the manager, second rating request or new approval is implied.
 
 ## Probe results
 
@@ -165,6 +173,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
+- 09:38–09:42 MT: `agent/outlet-form@b444166` frozen off main; no further captures of its candidate. The world engineer now owns `agent/tissue-bed` from clean product: seat the actual branching course in a continuous host, no islands/rod/strip, protected pixels or material-only repaint, CPU proof first (first checkpoint 09:57 MT). A separate material-source examiner has explicit, private feasibility scope on the documented synthetic CC0 candidate in `ASSETS.md` (first proof due 09:53 MT); no third-party mesh or maps in the app or Git. `agent/twin-intake@5e9d4c1` parked and unmerged. Its app owner prioritizes `agent/phone-chrome`, with the independent capture witness on `agent/chrome-witness`: reproduce and repair UI-002/003 on both phone sizes and reprove the changed guide. First proof 09:55 MT, each assignment bounded at 45 minutes. No film or lead-side render.
+
 - 09:30–09:35 MT: independent capture returned its completed 90-second visitor, two phone stills, two private layout reports and immutable checker `61e882b`. Fresh product pin `49e8afa`, lead product integration `3181958`; worker UI and GLSL atlas unchanged by verification code. `screen_flow_engineer` now owns a separate fictional intake/outline slice, no real scans, public release or full screen sweep (first proof due 09:49 MT, return by 45m). `6b590b3` outlet candidate is held off main: lead matched the raw front crops against the pair and verified the oblique crop/hash on the same candidate; pronounced angular defects persist in both views. No full-size capture.
 
 - 09:25–09:26 MT: `agent/macro-envelope@b06d62e` returned and is held; lead replayed its CPU calculation byte-for-byte. `agent/picking-study@301f72a` returned; fixture-only evidence under lead review. The separate capture witness has 184 changed-guide screenshots and two phone folds; a full timed visitor is still required. Its two original older `80c3eef` report files were returned from the lead's verified private copies after the witness lost its loose working images. Do not claim all old loose PNGs survive. New tasks: `atlas_heart_engineer` on clean `agent/outlet-form` for H-005 only (cheap local upper crops; no material swap or native/clip render); `asset_evidence_researcher` on licence/provenance only (no photos acquired); `case_map_engineer` on a separately pinned intrinsic map (no plan-fitted constants). First progress is due 09:39, 09:39, 09:41 MT respectively, with 45-minute return bounds.
@@ -202,6 +212,9 @@ none
 
 ## QA results
 
+- 09:39–09:40 MT: CPU replay of the independent intrinsic map (`f297c69` predeclared, `7348cff` frozen, `ccb10a3` tested) matched the full numerical receipt SHA-256 `6c1ac5fa26e4844a498b44a7d459cbb9a7f6011c40ac6079975939cdbc524137`; seven regression tests passed including independent edge intersections. Accepted as an offline **negative** experiment only: 4/26 sites, 3,357/5,120 cell centres, eight sampled holes and eight positive-area overlap pairs; only 16/100 held-out paths finished within 0.5 mm. V1 was 58.447999 vs 61 mm. V2 was 45.502244 vs 46 mm, but its two errors (+0.926459 and −1.424215 mm) only cancelled in the sum. No per-line approval, no new editor, no replacement of the earlier six-site registration.
+- Previous `80c3eef` preservation: the original two raw reports were restored from hash-identical lead copies. The witness recovered 159/184 old standard PNGs plus 2/2 focused by exact SHA, and the 16 old sheets remain available. No further original found among the 51 matching-dimension loose PNGs in the lead's active media/attachments. Thus 25 old loose files remain absent, not recreated. The new, separately stored 184+2 guide-layout images are complete; the historical 184 check is a witnessed result, not a claim that every old PNG remains recoverable.
+
 - 09:30–09:35 MT: `49e8afa` guided product passed an independent, ordinary-clock 390 × 844 visitor: 12 real paths, four captions, 90.2318 seconds active, two workers, all four drawn endpoints, no download, restored case/plan/canvas. Two incomplete earlier harness attempts are separately recorded, not product failures or passes. Lead regenerated the same 68-file static fingerprint, `7def3680…`, checked the returned original JSON and both screenshot hashes and replayed the actual route, worker, chart, takeover and restore fields using `npm run guided:receipt`; no second lead renderer. `npm run guided` runs the real browser on a changed production build when needed. The new bundle also passed 184/184 plus 2/2 focused checks; the fresh JSONs and both checker hashes are bound to `kit/evidence/phase-1-checks.json`, not inherited from the earlier build. 29/29 Vitest plus typecheck and production build passed. Full manual intake, on-heart drawing and final appearance are not verified.
 
 - 09:29 MT, MEASURED: accepted `301f72a` only as a developer fixture. Its receipt, 19 trusted mouse inputs, visibility controls, GLB and four exact PNG hashes checked on the lead without a second renderer. A native vessel in front of the mapped wall rejects the chart; background is not a site. See [the pointer proof and its limits](evidence/blockout-pointer-03.md). This is not a product surface editor. Six of 26 sites currently map and neither physical plan path meets the chart's length tolerance.
@@ -222,6 +235,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Failed QA items
 
+- 09:42 MT: the private CC0 source proposed for a tissue trial was rejected before relighting. The reported numerical patch audit is pinned on `agent/material-source@0f3fb02`; lead verified the report and its local density figures, not a rendered comparison. No asset was incorporated or displayed. The original, continuous tissue-bed work remains active on its own clean branch.
+
 - 09:25 MT, MEASURED: independently reran the [wider-field camera study](../src/scenes/detail-study/receipts/envelope-e8dc96c.md) on the current shipping-study geometry, not an experimental branch. The JSON matched byte-for-byte (`966c51cd…`). None of 53,840 coarse or 3,564 refined camera evaluations at widths above 80 mm filled even the edge-inclusive sample grid at rest. At peak beat the two planned opening directions gave about 81.81% and 82.75% sampled tissue; a near-overhead near miss gave 93.20%. A finite search, not proof about all cameras. No native capture on these poses. No approved field, phase promotion or change to the opening.
 
 - 09:16 MT current main: the changed-product screen check is now verified with 184/184 live geometry checks and 2/2 focused checks against retained original screenshots. Seven Phase 1 gate lines pass; the **native close-up is the sole remaining failed line**. The first 181/184 capture result is retained. The corrected test proves its visible-overlap controls and joins every row to its original image hash and initial flags.
@@ -232,6 +247,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 006, 09:35 MT, six attachments and an in-app notification only. One real-time guided phone journey is independently verified; the geometric outlet correction still fails, and the independent picking study is not product integration. The two manager-reported phone paint/occlusion faults arrived after the report. Build active, quality clock not running, no stop line due to the manager.
 
 Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through the in-app channel only. Two compared fixture plans leave one and zero loops across all 26 fictional chart sites; mobile and desktop independently downloaded the same file for each signature scenario. The two-angle tissue patch has actual depth but looks applied, so was rejected. Status 005 includes the latest, unchanged 50-frame heart clip, both results, paired phone and rejected patch stills, the manual JSON, and the seven-phase table. Build active; no review/stop message to the manager.
 

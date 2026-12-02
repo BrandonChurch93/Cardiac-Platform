@@ -121,7 +121,9 @@ export function checkPhaseOne(){
       assert.deepEqual(p.rows.map(r=>r.firstFold.layout),fold.viewports);
       p.rows.forEach(checkPhone);
     }
-    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes`;
+    const open=s.separateVisualFaults??[];
+    if(open.length){const faults=string('kit/FAULTS.md');assert(open.every(id=>faults.includes(id)));}
+    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}`;
   });
   line('grid edit is available on the local review',()=>{
     const g=json(kept('grid','encoded-grid.json'));assert.equal(g.audioStreams,0);

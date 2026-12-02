@@ -49,4 +49,13 @@ H-005 is still open; the matched macro field does not show both outlet mouths. T
 
 ## Phone findings repair
 
+The [manager's December 2, 09:39 MT note](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) adds two separate visible faults. Neither cancels the existing first-channel fix, the guide's measured timing or the arithmetic; the 184-view sweep did not test these pixels. They are open until changed native evidence, not a reason to interrupt the heart repair.
+
+| Fault | What went wrong | Required evidence before closing |
+|---|---|---|
+| UI-002 · Guide controls cover chart fields | On the phone, while the two lines are drawn in PL-2, the step bar covers start/end fields. The delivered guide chart shows an input under the bar; the original path and timing test never checked field access. | Current and changed native phone views at matched interaction states. Show the start/end labels and four inputs can be read, focused and tapped without being covered; test both regular and short phones, including their safe areas. |
+| UI-003 · Text behind fixed header | Words from the page show through the phone top bar on the guide, plan and handoff. This was not a page-count, text-size or missing-ink failure. | Native before/after proof on all three surfaces with content scrolled behind the unchanged header, its own labels still legible, and both phone sizes. |
+
+H-005 also remains open: on `6b590b3` both checked angles expose triangular teeth on the pulmonary rim. Neither that branch nor the clay-patch experiment `a6381aa` is in the product. The required result is fat and vessels seated in one wet tissue surface, not isolated forms attached on top.
+
 UI-001 **fixed in the independently checked first views**, product `e787892`. On the prior build, both glyph lines crossed the visible safe boundary in the actual 390 × 844 and 375 × 667 browser viewports. On the repaired build, `Channel 1` and `34 × 9 mm` are fully visible together, 115.23 and 45.95 CSS pixels respectively above the emulated safe bottom. The text is still 15 px, all ten original findings are touch-reachable, and the Model limits control opens its screen. This verifies the first selected finding, not simultaneous display of all ten rows or general physical-device performance. Negative/positive receipts: `src/scenes/route-audit/UI-001-pre-fix.md` and `src/scenes/route-audit/UI-001-e787892.md`.
