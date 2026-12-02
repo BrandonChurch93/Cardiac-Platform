@@ -56,8 +56,12 @@
         "state": "fallback",
         "attempt": 1,
         "limit": 3,
-        "method": "Plain held closed geometry with generated colour, roughness and height/normal maps under scene lighting; not promoted to the visitor.",
-        "openFaults": "Third construction missed the front silhouette and exterior closure. The selected second construction is closed but has lower-body bands, rim-height and edge-detail faults."
+        "status": "in progress",
+        "reviewedTriesCompleted": 0,
+        "countBasis": "One mapped base taken through the kit heart test with three fresh reviewers. The first two internal material studies belong to try 1.",
+        "hardReturn": "2026-12-02T18:20:00-07:00",
+        "method": "Private comparison of held closed construction 2 and a local repair to retained construction 3, with the same mapped colour, roughness and height/normal method. Only the better eligible base goes to the heart test; no visitor promotion.",
+        "openFaults": "Construction 3 passes the kit outline overlap of 0.85 but its pre-repair wall is not closed; rods, soft undercut, rims and open bores need repair. Construction 2 is closed but has lower-body bands, imperfect side outline, thick lips and unproven side/rear material. Rights and the native tissue gate are open."
       },
       "basis": "study",
       "files": [
