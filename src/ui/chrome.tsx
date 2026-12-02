@@ -11,10 +11,10 @@ export function Mark() {
 export function Arrow({back=false}:{back?:boolean}) {
   return <svg aria-hidden="true" className={css.arrow} viewBox="0 0 24 24" style={{transform:back?'rotate(180deg)':undefined}}><path d="M4 12h15m-6-6 6 6-6 6"/></svg>;
 }
-export function Dialog({title,close,children}:{title:string,close:()=>void,children:React.ReactNode}) {
+export function Dialog({title,close,children,describedBy}:{title:string,close:()=>void,children:React.ReactNode,describedBy?:string}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(()=>{const el=ref.current!;el.showModal();return ()=>el.close()},[]);
-  return <dialog ref={ref} className={css.dialog} onCancel={close} aria-label={title} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+  return <dialog ref={ref} className={css.dialog} onCancel={close} aria-label={title} aria-describedby={describedBy} onClick={e=>{if(e.target===e.currentTarget)close()}}>
     <div><header><span className={css.eyebrow}>{config.brand.name} / Workspace</span><button aria-label="Close dialog" autoFocus onClick={close}>Close ×</button></header>
     <h2>{title}</h2>{children}</div>
   </dialog>;

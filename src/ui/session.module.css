@@ -17,6 +17,11 @@
 /* Keep the entire interaction available above the independent guide dock;
    the diagram scales uniformly via the SVG viewBox, not the input type. */
 .phoneAlternative{display:none}
+.reviewFlow,.reviewNotes{display:contents}
+/* Replace Chromium's rectangular touch flash on this pill alone. An inset
+   follows its radius; the distinct external keyboard focus outline remains. */
+.form .handoffDownload{-webkit-tap-highlight-color:transparent}
+.form .handoffDownload:is(:active,[data-contact]){box-shadow:inset 0 0 0 2px #6b512d,inset 0 0 0 100px rgba(55,38,12,.2)}
 .choiceDialog{margin-top:12px}
 @media(min-width:350px) and (max-width:650px){
   [data-screen="HO-3"] .receipt{padding-top:8px}
@@ -36,5 +41,28 @@
      Use the existing panel padding instead of doubling the select's end gap. */
   .panel .sliceFrame:has(>label){margin-bottom:4px}
   .sliceFrame>label:last-child{margin-bottom:0}
+}
+@media(max-width:650px){
+  [data-screen="TW-4"] .reviewFlow{display:flex;flex-direction:column}
+  [data-screen="TW-4"] .reviewFlow>.reviewCounts{order:-8;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  [data-screen="TW-4"] .reviewCounts>div{grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  [data-screen="TW-4"] .reviewFlow>.field{order:-7}
+  [data-screen="TW-4"] .reviewFlow>.sliceFrame{order:-6;display:grid;grid-template-columns:minmax(0,1fr);margin:0;padding-bottom:3px}
+  [data-screen="TW-4"] .sliceFrame:has(>label)>div{grid-row:1;margin-bottom:0}
+  [data-screen="TW-4"] .sliceFrame>figcaption{grid-row:2;margin:3px 0}
+  [data-screen="TW-4"] .sliceFrame>label{grid-row:3;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);align-items:center;margin:0 0 8px}
+  [data-screen="TW-4"] .sliceFrame>canvas{grid-row:4}
+  [data-screen="TW-4"] .reviewNotes{order:-5;display:grid;gap:3px;margin:3px 0 4px}
+  [data-screen="TW-4"] .reviewNotes>p{margin:0}
+  [data-screen="TW-4"] .reviewFlow>.sliceButtons{order:-4}
+  [data-screen="TW-4"] .fixtureNote{order:1}
+  dialog:has(.choiceDialog){margin:max(20px,env(safe-area-inset-top,0px)) auto auto;width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - 60px);box-shadow:0 5px 16px #0007}
+  dialog:has(.choiceDialog[data-below]){margin:auto auto max(8px,env(safe-area-inset-bottom,0px))}
+  dialog:has(.choiceDialog)::backdrop{background:rgba(8,8,7,.25)}
+  dialog:has(.choiceDialog)>div{padding:6px 12px 9px}
+  dialog:has(.choiceDialog) h2{margin:0}
+  dialog:has(.choiceDialog) p{margin:5px 0}
+  dialog:has(.choiceDialog) .choiceDialog{gap:6px;margin-top:6px}
+  dialog:has(.choiceDialog) .choiceDialog button{padding-inline:6px}
 }
 .sliceFrame{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:5px;background:#1a1916}.sliceFrame>div,.sliceButtons{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sliceFrame>div{color:var(--muted);font-size:12px;margin-bottom:8px}.sliceFrame strong{font-size:10px;letter-spacing:.13em;color:var(--ink)}.sliceFrame canvas{display:block;width:min(100%,250px);aspect-ratio:1;margin:auto;image-rendering:pixelated}.sliceFrame figcaption{font-size:13px;color:var(--muted);margin:7px 0}.sliceButtons{justify-content:flex-start}.sliceButtons button{border:1px solid var(--line);border-radius:4px;min-height:var(--touch);padding:6px 10px}.proposed{color:#e7a26e}.reference{color:#a9ead7}.flagLog{padding-left:21px;font-size:14px}.flagLog li{padding:4px 0}
