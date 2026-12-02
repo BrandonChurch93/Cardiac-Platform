@@ -1,0 +1,4 @@
+.rough{border-bottom:1px solid var(--rule);padding:clamp(34px,5vw,68px) 0}
+.rough h2{font-size:clamp(30px,4vw,60px);margin:10px 0}
+.rough p:not(.eyebrow){color:var(--pale);max-width:66ch}
+.rough video{display:block;width:100%;max-width:960px;aspect-ratio:16/9;margin:24px auto 0;background:#0a0908}

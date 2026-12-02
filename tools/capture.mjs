@@ -7,6 +7,7 @@ import {performance} from 'node:perf_hooks';
 import {execFileSync} from 'node:child_process';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
+import {pairedTissue} from './heart-pairs.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')), args=process.argv.slice(2);
 const cmd=args.shift()??'still',opt=(name,fallback)=>args.find(x=>x.startsWith(`--${name}=`))?.slice(name.length+3)??fallback;
 const root=resolve('dist'), dir=resolve(opt('out','out/work/proof'));
@@ -34,7 +35,7 @@ try{
    const page=await browser.newPage({viewport:cfg.formats[f],deviceScaleFactor:1});
    page.setDefaultTimeout(180000);page.on('pageerror',e=>allErrors.push(String(e)));
    page.on('console',m=>{if(m.type()==='error')allErrors.push(m.text());});
-   await page.goto(`${base}?mode=capture&format=${f}&tier=${t}&fixture=${fixture}&load=${load}`,{waitUntil:'domcontentloaded'});
+   await page.goto(`${base}?mode=capture&format=${f}&tier=${t}&fixture=${fixture}&load=${load}${cmd==='heartpack'?'&defer=1':''}`,{waitUntil:'domcontentloaded'});
    await page.waitForFunction(g=>window[g]?.ready!==undefined,globalName);
    await page.evaluate(async g=>await window[g].ready,globalName);
    const info=await page.evaluate(g=>window[g].info(),globalName);
@@ -76,6 +77,37 @@ try{
      rows.push({f,t,info,measures,meanSeconds:mean,projectionHoursForOnePlanningCut:mean*cfg.film.fps*cfg.film.length.planningSeconds/3600});
      save('budget',{...meta,rows,estimateOnly:'Single-machine projection from warmed GPU readback + PNG encode/transfer, not a film render; excludes loading and final video encoding.'});await p.close();
    }
+ } else if(cmd==='heartpack'){
+   if(fixture!=='atlas'||format!=='review'||tier!=='review')throw Error('Heart test requires atlas and the full review capture setting.');
+   const approved=cfg.keys.find(k=>k.id==='R4-F');if(h(readFileSync(approved.file))!==approved.sha256)throw Error('Approved input drift');
+   const neutral=`${dir}/neutral`,seq=`${dir}/sequence`;mkdirSync(neutral,{recursive:true});mkdirSync(seq,{recursive:true});
+   const live=await browser.newPage({viewport:cfg.formats.review,deviceScaleFactor:1,reducedMotion:'reduce'});
+   live.on('pageerror',e=>allErrors.push(String(e)));
+   await live.goto(`${base}?studyFrame=${frame}`,{waitUntil:'domcontentloaded'});
+   const el=live.locator('#priorbeat-heart[data-heart-ready="true"][data-fixture="phase-1-atlas-heart"]');
+   await el.waitFor({state:'attached',timeout:90000});
+   const visitor=await el.evaluate(h=>{const c=h.querySelector('canvas');return {png:c.toDataURL('image/png').split(',')[1],width:c.width,height:c.height,triangles:Number(h.dataset.triangles),frame:Number(h.dataset.frame)};});
+   const {png,...vinfo}=visitor;if(vinfo.frame!==frame||!(vinfo.triangles>0))throw Error('Visitor frame/geometry mismatch.');
+   const vf=`${dir}/visitor.png`;writeFileSync(vf,Buffer.from(png,'base64'));await live.close();
+   const p=await make('review','review'),study=`${dir}/review.png`;
+   const still=await record(p,frame,study),info=await p.evaluate(g=>window[g].info(),globalName);
+   if(info.fixture.id!=='phase-1-atlas-heart'||info.fixture.triangles!==vinfo.triangles||info.samples!==cfg.capture.tiers.review.samples)throw Error('Different scene/tier in the two paths.');
+   const a=await pairedTissue(study,approved.file,neutral,'A',false),b=await pairedTissue(vf,approved.file,neutral,'B',true);
+   const n=2*60*cfg.film.fps/info.fixture.restBpm;if(!Number.isInteger(n))throw Error('Two-beat duration is not a whole frame count');
+   const metrics=[];for(let i=0;i<n;i++){
+     const file=`${seq}/${String(i).padStart(4,'0')}.png`;
+     if(i===frame){writeFileSync(file,readFileSync(study));metrics.push(still);}else metrics.push(await record(p,i,file));
+     if(i%10===0)console.log(`Two-beat frame ${i+1}/${n}`);
+   }await p.close();
+   if(new Set(metrics.map(m=>m.rgbaSha256)).size<Math.ceil(n/5))throw Error('No credible frame change in the two-beat sample.');
+   const clip=`${neutral}/C.mp4`,fps=String(cfg.film.fps);
+   execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-framerate',fps,'-i',`${seq}/%04d.png`,'-frames:v',String(n),'-an','-c:v','libx264','-preset','fast','-crf','15','-pix_fmt','yuv420p','-movflags','+faststart',clip]);
+   const encoded=JSON.parse(execFileSync('ffprobe',['-v','error','-count_frames','-show_entries','stream=codec_type,width,height,r_frame_rate,nb_read_frames','-of','json',clip],{encoding:'utf8'}));
+   if(encoded.streams.length!==1||Number(encoded.streams[0].nb_read_frames)!==n||encoded.streams[0].r_frame_rate!==fps+'/1')throw Error('Encoded frame count/rate mismatch');
+   const ticks=Array.from({length:10},(_,i)=>Math.floor(i*n/10));
+   const thumbs=await Promise.all(ticks.map(async(f,i)=>({input:await sharp(`${seq}/${String(f).padStart(4,'0')}.png`).resize(280,158).png().toBuffer(),left:i%5*280,top:Math.floor(i/5)*158})));
+   await sharp({create:{width:1400,height:316,channels:3,background:'#080808'}}).composite(thumbs).png().toFile(`${neutral}/D.png`);
+   save('heartpack',{...meta,fps:cfg.film.fps,frames:n,beats:2,reviewInfo:info,visitor:{...vinfo,tier:'balanced',source:'Actual production site heart canvas; CSS compositing excluded.'},matched:[a,b],framesMeasured:metrics,encoded,clipSha256:h(readFileSync(clip)),stripFrames:ticks});
  } else if(cmd==='still'){
    const p=await make();const d=await record(p,frame,`${dir}/frame-${frame}.png`);
    state=await p.evaluate(g=>window[g].info(),globalName);save(`frame-${frame}`,{...meta,info:state,...d});await p.close();
