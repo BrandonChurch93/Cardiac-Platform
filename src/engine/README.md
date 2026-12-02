@@ -63,3 +63,5 @@ v2       b8a001d599ebcba91f0181c6846f91ae58256c41ce9df7f67882373d37c130a3
 ~~~
 
 The reproducible recipe is the JSON fixture plus the commands above. Verification with browser picking on the actual beating mesh, registered scene distances, background worker startup in the deployed route, and end-to-end handoff remains separate work. R4-F and K1 are unchanged; this artifact makes no visual or clinical claim.
+
+The separate `registration/` adapter now validates a **partial** chart-to-exterior map for one pinned mesh. Its README and machine receipt distinguish true surface lengths from these engine chart lengths, and identify the remaining unmapped centres. This does not change the engine output or demonstrate on-heart interaction.
