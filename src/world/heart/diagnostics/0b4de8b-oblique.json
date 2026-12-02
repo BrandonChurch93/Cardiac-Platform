@@ -1,0 +1,28 @@
+{
+  "pose": "frame 18 rest",
+  "anchor": [
+    15.244167909709809,
+    -12.848544381912617,
+    46.23391046914462
+  ],
+  "oneVisibleSurface": 1,
+  "mode": "oblique",
+  "view": [
+    0.7516348603681463,
+    0.2794539865471313,
+    0.5974533505490394
+  ],
+  "width": 552,
+  "height": 408,
+  "fieldWidthMm": 11.5,
+  "targetMmPerPixel": 0.020833333333333332,
+  "sourceTriangles": 18961,
+  "samples": "single WebGL draw with MSAA where supported",
+  "sameLightAndOptics": true,
+  "drawCalls": 2,
+  "meshPayloadSHA256": "4b79ddbe3e714a98350f925a75b5f0771d09c4aa5c46ae3314ffc6e973a59da0",
+  "sha256": "359138e2c332e43083d37a79a9061a9b2d71e13e238fdc3f9c753cf1e01c3b4a",
+  "revision": "0b4de8bbcf475f78b43c2c493a1bba81d535ce0d",
+  "errors": [],
+  "seconds": 1.732004347
+}
