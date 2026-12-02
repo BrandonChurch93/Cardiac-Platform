@@ -5,6 +5,7 @@ import css from '../ui/session.module.css';
 import room from '../ui/room.module.css';
 import {LocalStudy} from './LocalStudy';
 import {WallSketch} from './WallSketch';
+import {TwinIntake} from './TwinIntake';
 
 const w=config.cases.wren;
 export const CaseContext=createContext<{book:Book,dispatch:React.Dispatch<Action>,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
@@ -60,7 +61,7 @@ export function SessionTools({screen}:{screen:Screen}){
     {restoreBeforeGuide&&<button onClick={restoreBeforeGuide}>Restore the session from before playback</button>}
   </details>;
 }
-export const hasWorkingPanel=(code:string)=>['TW-3','TW-4','PL-1','PL-2','PL-3','PL-4','PL-5','HO-1','HO-2','HO-3','PO-1','SY-2','IN-4'].includes(code);
+export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1','PL-2','PL-3','PL-4','PL-5','HO-1','HO-2','HO-3','PO-1','SY-2','IN-4'].includes(code);
 export function SessionPanel({screen}:{screen:Screen}){
   const {book,dispatch}=useContext(CaseContext);const s=book.current,code=screen.code;
   let title='',content:React.ReactNode=null;
@@ -70,12 +71,9 @@ export function SessionPanel({screen}:{screen:Screen}){
     content=<><h3>Recorded notices</h3><Facts rows={[[ 'Twin',word('twin-ready')],['Plan',word('needs-sign-off')]]}/><h3>In this sitting</h3>
       {s?.lastReceipt?<div className={css.receipt}><strong>{receivedLabel()}</strong><span>Local demo download · Plan {s.lastReceipt.plan}</span><a href={screenPath('HO-3',demo)}>Open the handoff →</a></div>:<p>No handoff downloaded in this sitting.</p>}</>;
   }else if(!s)return null;
-  else if(code==='TW-3'||code==='TW-4'){
-    title=code==='TW-3'?'Review preparation':'Twin review';
-    const review=w.twinReview,accepted=review.accepted.value+review.toReview.value-s.remaining,sign=recordSig('twin-signed');
-    content=<><Facts rows={s.twin==='scan'?[[ 'Working twin',twinLabel(s)],['Source slices',w.scans.mri.slices.value],['Review','Not started']]:[[ 'Working twin',twinLabel(s)],['Source slices',w.scans.mri.slices.value],['Reviewed',accepted],['Still to review',s.remaining]]}/>
-      {s.twin==='scan'?<button data-guide-target="open-review" className={css.action} onClick={()=>dispatch({type:'openReview'})}>Open recorded review</button>:s.twin==='review'&&s.remaining>0?<button data-guide-target="review-item" className={css.action} onClick={()=>dispatch({type:'reviewOne'})}>Review next flagged item</button>:s.twin==='review'?<><button className={css.action} onClick={()=>dispatch({type:'signTwin'})}>Sign off the twin</button><button data-guide-target="load-twin-record" className={css.action} onClick={()=>dispatch({type:'loadTwinRecord'})}>Use recorded twin sign-off</button></>:<p role="status">{s.twinSign==='sitting'?'Twin signed in this sitting. '+attending.name+'.':[sign.what,sign.who,sign.when].join('. ')}</p>}
-      <p>These are the invented scan’s recorded review counts. No scan reconstruction is shown here.</p></>;
+  else if(code.startsWith('TW-')){
+    title=({'TW-1':'Scan intake','TW-2':'Case brief','TW-3':'Synthetic reconstruction','TW-4':'Twin review'}as Record<string,string>)[code];
+    content=<TwinIntake s={s} dispatch={dispatch} code={code}/>;
   }else if(code==='SY-2'){
     title='Version history';const t=w.versions.twin.find(v=>v.v===s.inspectedTwinVersion)!;
     content=<><label className={css.field}>Inspect recorded twin version<select value={s.inspectedTwinVersion} onChange={e=>dispatch({type:'inspectTwin',version:e.target.value})}>{w.versions.twin.map(v=><option key={v.v} value={v.v}>Twin {v.v}</option>)}</select></label><p>{t.what} · {t.when}</p>

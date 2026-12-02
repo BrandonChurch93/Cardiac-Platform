@@ -1,0 +1,66 @@
+import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {config,demo,screenPath} from './routes';
+import {attending,recordSig,type Action,type Session} from './caseSession';
+import {flags,selectedContour,type Flag} from './intake';
+import {contourId,pixels,type Slice,type Segment} from './sliceMesh';
+import css from '../ui/session.module.css';
+
+const w=config.cases.wren,m=w.scans.mri,count=m.slices.value;
+type Props={s:Session,dispatch:React.Dispatch<Action>,code:string};
+const labels={correct:'Reconstructed edge',keep:'Proposed outline',hold:'Held for recheck'};
+function Sheet({index,flag,dispatch,onReady}:{index:number,flag?:Flag,dispatch:Props['dispatch'],onReady?:(ready:boolean)=>void}){
+  const [data,setData]=useState<Slice|null>(null),[error,setError]=useState(false),[layer,setLayer]=useState('both');const canvas=useRef<HTMLCanvasElement>(null);
+  useEffect(()=>{let alive=true;setError(false);import('./loadSlice').then(m=>{if(alive)setData(m.localSlice(index,count))}).catch(()=>{if(alive)setError(true)});return()=>{alive=false}},[index]);
+  const slice=data?.index===index?data:null;
+  useLayoutEffect(()=>{onReady?.(false);if(!slice||!canvas.current)return;
+    const ctx=canvas.current.getContext('2d');if(!ctx){setError(true);return}
+    const size=canvas.current.width,img=ctx.createImageData(size,size);img.data.set(pixels(slice,size));ctx.putImageData(img,0,0);
+    if(flag){const lines=slice.lines[flag.mesh]??[];if(!lines.length){setError(true);return}
+      const shift=lines.map(([a,b,c,d])=>[a+flag.dx,b+flag.dz,c+flag.dx,d+flag.dz] as Segment);
+      const paint=(list:Segment[],color:string,pattern:number[])=>{const scale=size/(2*slice.rad);ctx.save();ctx.translate(size/2,size/2);ctx.scale(scale,scale);ctx.strokeStyle=color;ctx.lineWidth=1.5/scale;ctx.setLineDash(pattern);ctx.beginPath();
+        for(const [a,b,c,d] of list){ctx.moveTo(a,b);ctx.lineTo(c,d)}ctx.stroke();ctx.restore()};
+      if(layer!=='image'){if(layer!=='reference')paint(shift,'#e7a26e',[]);if(layer!=='proposal')paint(lines,'#a9ead7',[])}
+      dispatch({type:'seen',e:{id:flag.id,slice:index,mesh:flag.mesh,segments:lines.length,hash:contourId(lines),proposalHash:contourId(shift)}});
+    }onReady?.(true);
+  },[slice,flag,layer,dispatch]);
+  return <figure className={css.sliceFrame}><div><span>Atlas section</span><strong>SYNTHETIC</strong></div>
+    <canvas ref={canvas} width="176" height="176" data-slice={slice?.index} role="img" aria-label={'Synthetic cross-section '+index+(flag?', '+flag.label+' outlines':'')}/>
+    <figcaption>{error?'Section unavailable. No review decision can be made.':slice?'Slice '+index+' / '+count+' · rest plane y '+slice.y.toFixed(2)+' mm':'Computing atlas cross-section…'}</figcaption>
+    {flag&&<label className={css.field}>Outline display<select value={layer} onChange={e=>setLayer(e.target.value)}><option value="both">Compare both outlines</option><option value="reference">Reconstructed edge only</option><option value="proposal">Proposed outline only</option><option value="image">Grayscale section only</option></select></label>}
+  </figure>;
+}
+export function ReviewLog({s}:{s:Session}){
+  if(!Object.keys(s.intake.decisions).length)return null;
+  return <details className={css.disclosure}><summary>Outline decisions from this sitting</summary><ol className={css.flagLog}>{flags.map(f=>{const r=s.intake.decisions[f.id];return <li key={f.id}>{f.id} · Slice {f.slice} · {f.label}<br/>{r?labels[r.decision]+' · '+(selectedContour(r)??'unresolved'):'Not yet reviewed'}</li>})}</ol></details>;
+}
+export function TwinIntake({s,dispatch,code}:Props){
+  const [ready,setReady]=useState(false),scan=s.intake.series==='mri',f=flags.find(f=>f.id===s.intake.flag)!;
+  const go=(code:string,text:string)=><a className={css.actionLink} href={screenPath(code,demo)}>{text} →</a>;
+  if(code==='TW-1'||code==='TW-2')return <>
+    {code==='TW-2'?<><p>{demo.patient} · {demo.id}</p><dl>{[['Demo procedure',w.patient.procedure.value],['Pumping strength',w.patient.pumpingStrength.value+w.patient.pumpingStrength.unit],['Recorded rhythm',w.patient.badRhythmBeatLength.value+' '+w.patient.badRhythmBeatLength.unit],['Last month’s shocks',w.patient.shocksLastMonth.value],['Medication history',w.patient.drugs.value.join(' · ')]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>:null}
+    <h3>{m.type.value}</h3><p>{count} slices · {m.sharpness.value} {m.sharpness.unit} recorded sharpness · {w.scans.taken.value}</p>
+    <p>{m.deviceGlareSlices.label}. The record does not identify their indices. The viewer reconstructs synthetic sections from this app’s heart mesh; it contains no patient images.</p>
+    <details className={css.disclosure}><summary>Supporting series: {w.scans.ct.type.value}</summary><p>{w.scans.ct.purpose.value}. Description only; no CT volume is supplied.</p></details>
+    {s.twin==='scan'&&scan?<p role="status">Demo MRI selected for this working copy.</p>:<button className={css.action} onClick={()=>dispatch({type:'useMRI'})}>{s.twin==='scan'?'Select demo MRI series':'Start new MRI intake in this tab'}</button>}
+    {code==='TW-1'&&go('TW-2','Read case brief')}{scan&&s.twin==='scan'&&go('TW-3','Reconstruct a synthetic slice')}
+  </>;
+  if(!scan)return <>{go('TW-1','Select the demo MRI series first')}</>;
+  if(s.twin==='signed'){const sig=recordSig('twin-signed');return <><p role="status">{s.twinSign==='sitting'?'Twin signed in this sitting. '+attending.name+'.':[sig.what,sig.who,sig.when].join('. ')}</p><ReviewLog s={s}/>{go('FI-1','Open findings')}</>}
+  if(s.twin==='scan')return <><Sheet index={s.intake.slice} dispatch={dispatch} onReady={setReady}/>
+    <label className={css.field}>Reconstructed slice · {s.intake.slice} / {count}<input aria-label="Reconstructed slice" type="range" min="1" max={count} value={s.intake.slice} onChange={e=>dispatch({type:'slice',index:Number(e.target.value)})}/></label>
+    <div className={css.sliceButtons}><button disabled={s.intake.slice<=1} onClick={()=>dispatch({type:'slice',index:s.intake.slice-1})}>Previous slice</button><button disabled={s.intake.slice>=count} onClick={()=>dispatch({type:'slice',index:s.intake.slice+1})}>Next slice</button></div>
+    <p>Computed from the exterior and chamber meshes at rest. Gray levels are invented, not MRI measurements.</p>
+    <button data-guide-target="open-review" disabled={!ready} className={css.action} onClick={()=>dispatch({type:'openReview'})}>Open recorded review</button></>;
+  const correctionOnly=flags.every(x=>s.intake.decisions[x.id]?.decision==='correct');
+  return <><dl><div><dt>Recorded accepted</dt><dd>{w.twinReview.accepted.value}</dd></div><div><dt>Still to review</dt><dd>{s.remaining}</dd></div></dl>
+    {code==='TW-3'&&go('TW-4','Continue to twin review')}
+    <p>Four authored review fixtures. The record gives a count, not the individual slice indices or errors.</p>
+    <label className={css.field}>Inspect flagged outline<select value={f.id} onChange={e=>dispatch({type:'focusFlag',id:e.target.value})}>{flags.map(x=><option key={x.id} value={x.id}>{x.id} · Slice {x.slice} · {x.label}</option>)}</select></label>
+    <Sheet key={f.id} index={f.slice} flag={f} dispatch={dispatch} onReady={setReady}/>
+    <p><span className={css.proposed}>Amber: proposed outline</span>{' · '}<span className={css.reference}>Mint: reconstructed edge</span>. The proposal is deliberately offset by ({f.dx}, {f.dz}) mm in this model plane.</p>
+    <p>“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.</p>
+    <div className={css.sliceButtons}>{([['correct','Review next flagged item'],['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} disabled={!ready||!s.intake.seen[f.id]} data-guide-target={decision==='correct'?'review-item':undefined} onClick={()=>dispatch({type:'decide',id:f.id,decision})}>{text}</button>)}</div>
+    <ReviewLog s={s}/>
+    {!s.remaining&&<><p>All four outlines have decisions. No signature has been added.</p><button className={css.action} onClick={()=>dispatch({type:'signTwin'})}>Sign off the twin</button>{correctionOnly&&<button data-guide-target="load-twin-record" className={css.action} onClick={()=>dispatch({type:'loadTwinRecord'})}>Use recorded twin sign-off</button>}</>}
+  </>;
+}

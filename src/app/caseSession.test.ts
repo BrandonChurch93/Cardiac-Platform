@@ -1,5 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {config,demo} from './routes';
+import {flags} from './intake';
 import {approvedPlan,attending,emptyBook,preset,prepareHandoff,recordSig,sessionReducer as reduce} from './caseSession';
 const w=config.cases.wren,right={name:demo.patient,id:demo.id};
 describe('one browser document, one working copy',()=>{
@@ -13,8 +14,8 @@ describe('one browser document, one working copy',()=>{
   });
   it('enforces explicit review, refuses an unsigned or historical plan, preserves recorded signers',()=>{
     let b=reduce(emptyBook(),{type:'enter',code:'TW-1'});expect(b.current?.twin).toBe('scan');
-    b=reduce(b,{type:'openReview'});expect(reduce(b,{type:'signTwin'})).toBe(b);
-    for(let i=0;i<w.twinReview.toReview.value;i++)b=reduce(b,{type:'reviewOne'});
+    b=reduce(b,{type:'useMRI'});b=reduce(b,{type:'openReview'});expect(reduce(b,{type:'signTwin'})).toBe(b);
+    for(const f of flags){b=reduce(b,{type:'seen',e:{id:f.id,slice:f.slice,mesh:f.mesh,segments:1,hash:'12345678',proposalHash:'87654321'}});b=reduce(b,{type:'decide',id:f.id,decision:'correct'})}
     b=reduce(b,{type:'signTwin'});expect(b.current?.twin).toBe('signed');
     b=reduce(b,{type:'choose',version:'v1'});expect(reduce(b,{type:'signPlan'})).toBe(b);
     b=reduce(b,{type:'choose',version:approvedPlan});expect(prepareHandoff(b.current!,right).ok).toBe(false);
