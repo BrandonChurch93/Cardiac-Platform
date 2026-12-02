@@ -10,6 +10,8 @@ const fn=['bindFramebuffer','framebufferTexture2D','framebufferTextureLayer','fr
   'texStorage2D','texStorage3D','texImage2D','texImage3D','generateMipmap','copyTexImage2D','compressedTexImage2D','compressedTexImage3D','renderbufferStorage','renderbufferStorageMultisample',
   'drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced','readPixels'];
 for(const name of fn)GL.prototype[name]=function(){};
+GL.prototype.texStorage2D=GL.prototype.texStorage3D=function(_target,levels){this.lastNativeLevels=Math.trunc(levels);};
+GL.prototype.getTexParameter=function(){return this.lastNativeLevels;};
 class Canvas{constructor(){this.width=32;this.height=16;this.gl=new GL(this);}getContext(){return this.gl;}getAttribute(){return 'Live heart at low level';}}
 globalThis.window={};globalThis.HTMLCanvasElement=Canvas;globalThis.WebGL2RenderingContext=GL;
 installVisitorLedger();const gl=new Canvas().getContext('webgl2'),snap=()=>globalThis.window.__visitorLedgers()[0];
@@ -36,5 +38,6 @@ assert.equal(s.peakBytes,1051);assert.equal(s.resources.filter(x=>x.deleted).len
 const npot={};gl.bindTexture(gl.TEXTURE_2D,npot);
 gl.texStorage2D(gl.TEXTURE_2D,Math.log2(1536)+1,gl.RGBA8,1536,768);
 const np=snap().resources.find(x=>x.width===1536);assert.equal(np.images,11);assert.equal(np.bytes,6291448);
+assert.equal(np.nativeImmutableLevels,11);
 gl.compressedTexImage3D();assert.equal(snap().issues.length,1);
 console.log('PASS: actual ledger implementation, 3D, arrays, cube faces, mutable mips, depth x samples, deletion high-water, FBOs, weighted draws, unsupported-format refusal.');

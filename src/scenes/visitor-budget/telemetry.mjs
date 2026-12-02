@@ -94,6 +94,10 @@ export function installVisitorLedger(){
       // WebGL's GLsizei is an integer. Three passes log2(maxDimension)+1, which is
       // fractional on NPOT fields. Account for the native conversion, not the JS input.
       levels=Math.trunc(levels);
+      // The audited probe queries actual immutable levels immediately after the native
+      // storage call while this exact texture is still bound. This is setup only.
+      r.nativeImmutableLevels=G.getTexParameter(t,G.TEXTURE_IMMUTABLE_LEVELS);
+      if(r.nativeImmutableLevels!==levels)issues.add('Native immutable level count differs from requested GLsizei');
       for(let l=0;l<levels;l++){
         for(let face=0;face<(t===G.TEXTURE_CUBE_MAP?6:1);face++)put(r,(t===G.TEXTURE_CUBE_MAP?G.TEXTURE_CUBE_MAP_POSITIVE_X+face:t)+':'+l,w,h,d,f);
         w=Math.max(1,w>>1);h=Math.max(1,h>>1);if(t===G.TEXTURE_3D)d=Math.max(1,d>>1);
@@ -101,7 +105,7 @@ export function installVisitorLedger(){
     }
     events.texStorage2D=events.texStorage3D=immutable;
     const table=(frame)=>Object.fromEntries(Object.entries(frame).map(([k,v])=>[k,{...v}]));
-    const list=()=>history.filter(r=>r.bytes).map(r=>{const [b]=r.levels.values();return {id:r.id,kind:r.kind,attached:r.fbo,width:b.w,height:b.h,depth:b.d,samples:b.samples,format:b.format,images:r.levels.size,bytes:r.bytes,deleted:r.deleted};});
+    const list=()=>history.filter(r=>r.bytes).map(r=>{const [b]=r.levels.values();return {id:r.id,kind:r.kind,attached:r.fbo,width:b.w,height:b.h,depth:b.d,samples:b.samples,format:b.format,images:r.levels.size,nativeImmutableLevels:r.nativeImmutableLevels??null,bytes:r.bytes,deleted:r.deleted};});
     return {events,issue:t=>issues.add(t),report(){
       const warm=frames.slice(1),cold=frames[0],freq=new Map();
       for(const f of warm){const key=JSON.stringify(f);freq.set(key,1+(freq.get(key)||0));}

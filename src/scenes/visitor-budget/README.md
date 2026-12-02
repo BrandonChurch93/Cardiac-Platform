@@ -1,6 +1,23 @@
 # Cardiac Platform — visitor resource budget
 
-The first Phase 1 atlas (`5392a02`) has 113,614 visible triangles per scene sample. The revised membrane (`9469c5d`) has **81,904 visible triangles**, two new fields, and its own measurement below. In both tests, low and balanced have the same scene workload but different buffers; high draws twice and ultra four times per presented frame. High and ultra reuse the same render targets.
+The regional heart study (`e57abc85`) draws **149,500 specimen triangles per scene sample**. Earlier receipts are retained separately for the 81,904-triangle membrane (`9469c5d`) and original 113,614-triangle atlas (`5392a02`); they do not represent the current mesh. Low and balanced have the same number of scene draws but different buffers; high draws twice and ultra four times per presented frame. High and ultra reuse the same render targets.
+
+## Regional study: packed geometry and native field storage
+
+The independent witness ran the physical four-tier probe once on product pin `e57abc85d1a37190312d12d2a2afc7122f7101ae`, using instrument pin `421826cb2b05b8b94dffe75b99b015616a839118`, the previously pinned 832 × 840 CSS viewport at DPR 2, and the same software-rendering path. The byte-exact reconciled record is `receipt-e57abc85.json` (SHA-256 `24c32e138eb6b85fe35e2f80f8e82d6869f0de00c78dc098f88560df3fee8a16`); the unmodified raw record had SHA-256 `688b756ca4d76a9d37864883ffdfcbad935f805a037ce44731aa1fa35809e5ef`. No correction was applied. Both independent offline validations produced the same bytes.
+
+| Visitor | Samples | Actual buffer | Warm all calls / triangles | First-frame all calls / triangles | Explicit image bytes at peak | Suggested all-frame calls / triangles / decimal MB |
+|---|---:|---|---:|---:|---:|---:|
+| Low | 1 | 411 × 256 | 3 / 149,504 | 45 / 150,008 | 22,529,632 | 60 / 190,000 / 104 |
+| Balanced | 1 | 616 × 385 | 3 / 149,504 | 45 / 150,008 | 25,036,568 | 60 / 190,000 / 200 |
+| High | 2 | 822 × 513 | 5 / 299,006 | 47 / 299,510 | 28,542,562 | 60 / 380,000 / 332 |
+| Ultra | 4 | 822 × 513 | 9 / 598,010 | 51 / 598,514 | 28,542,562 | 64 / 750,000 / 332 |
+
+The independent BPG1 inverse recovered 5,080,092 bytes from the 2,750,819-byte production `geometry.field` and compared every byte with the retained GLB. The 201 accessor operations were counted from this packed asset. The GLB independently yielded one visible muscle primitive and 65 hidden chamber/vessel primitives. Changing a byte in the audit GLB or changing the vessel-visibility assignment both caused preflight to refuse before a browser started.
+
+The new fields have different file and texel hashes from the previous candidate; dimensions and native storage did not increase. In each of four live contexts, the hook queried `TEXTURE_IMMUTABLE_LEVELS` immediately after storage allocation on the bound field. It observed 11 native levels on the 1024 × 1024 RGBA8 membrane (5,592,404 bytes) and 11 on the 1536 × 768 RGBA8 vascular map (6,291,448 bytes); the trace also includes the 48³ R8 noise volume, six-face environment mips, color targets and separate D24 renderbuffer. This explains why image storage stayed constant while the triangle budget rose. The cloud code `P1-116.78.31.17-73` is a protocol check, not a graphics-card claim or evidence of visual fidelity.
+
+Use `node src/scenes/visitor-budget/inputs.mjs <full-product-commit>` for an offline input preflight. The output includes packed and inverse geometry hashes, visibility counts and each field's dimensions, file/texel hashes and expected mip payload. The online runner additionally verifies that its working inputs match that Git object and confirms the field levels against native GL. It never uses an earlier receipt's specimen count or mip correction on a new run.
 
 ## Revised membrane candidate
 
