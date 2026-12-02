@@ -3,9 +3,10 @@ import {Color,Group,PerspectiveCamera,Vector3} from 'three';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import cfg from '../../config/showcase.json';
+import {samples} from '../core/sampling';
 import {readPinnedExterior} from '../engine/registration/read-atlas.mjs';
-import {deformPoint} from '../world/heart/beat';
-import {portfolioCard as card,portfolioLoopState,preparePortfolioLoopPose,samplePortfolioLoop} from './portfolio-loop';
+import {beatSignals,deformPoint} from '../world/heart/beat';
+import {portfolioCard as card,portfolioLoopState,preparePortfolioLoopPose,samplePortfolioLoop,drawPortfolioLoopFrame} from './portfolio-loop';
 
 const {frames:N}=card;
 // Numerical camera follows SceneCore.setView/draw's master-aspect field-width
@@ -26,15 +27,51 @@ const scale=cfg.heart.lengthMm/120*Math.min(1,card.aspect/.79); // makeAtlasHear
 const beatAt=(f:number)=>samplePortfolioLoop(f).beat;
 const deformed=(p:Vector3,f:number)=>deformPoint(p,cfg.heart.beat,beatAt(f)).multiplyScalar(scale);
 describe('portfolio loop source blockout (no pixels)',()=>{
+  it('uses matching native shutter exposure and beat at the virtual seam',()=>{
+    const fps=card.fps,shutter=cfg.capture.shutterDeg;
+    const diagnostics=Object.entries(cfg.capture.tiers).map(([tier,{samples:k}])=>{
+      // Retain the old failure as a negative control; the shared sampler's
+      // ordinary film frame zero still clamps, and must not be changed here.
+      const old=samples(0,k,fps,shutter),endpoint=samples(N,k,fps,shutter);
+      const oldBad=old.filter((s,i)=>Math.abs(s.t+N/fps-endpoint[i].t)>1e-12).length;
+      const taps=(f:number)=>samples(portfolioLoopState(f,'seam-probe').nativeDrawFrame,k,fps,shutter);
+      let maxTimeError=0,maxSignalError=0;
+      // Every production tap on every delivery frame, plus both guard frames.
+      // Compare with a signed, unclamped analytical shutter around logical f.
+      for(let f=-1;f<=N+1;f++)for(const [i,s] of taps(f).entries()){
+        const logical=(f+((i+.5)/k-.5)*shutter/360)/fps;
+        const actual=beatSignals(s.t,cfg.heart.beat),wanted=beatSignals(logical,cfg.heart.beat);
+        maxTimeError=Math.max(maxTimeError,Math.abs(s.t-logical-N/fps));
+        maxSignalError=Math.max(maxSignalError,Math.abs(actual.atrial-wanted.atrial),Math.abs(actual.vent-wanted.vent));
+        if(s.x!==old[i].x||s.y!==old[i].y)throw Error('Native jitter/order changed: '+tier+'/'+f+'/'+i);
+      }
+      // Compare actual samplers and both shader signal channels across the join.
+      for(const f of [-1,0,1]){
+        const a=taps(f),b=taps(f+N);expect(a).toHaveLength(k);expect(b).toHaveLength(k);
+        for(let i=0;i<k;i++){
+          expect([a[i].x,a[i].y]).toEqual([b[i].x,b[i].y]);
+          expect(Math.abs(b[i].t-a[i].t-N/fps)).toBeLessThan(1e-12);
+          const x=beatSignals(a[i].t,cfg.heart.beat),y=beatSignals(b[i].t,cfg.heart.beat);
+          expect(Math.max(Math.abs(x.vent-y.vent),Math.abs(x.atrial-y.atrial))).toBeLessThan(1e-12);
+        }
+      }
+      expect(maxTimeError).toBeLessThan(1e-12);expect(maxSignalError).toBeLessThan(1e-12);
+      return {tier,k,oldBad,maxTimeError,maxSignalError};
+    });
+    console.info(JSON.stringify(diagnostics));expect(diagnostics.map(d=>[d.k,d.oldBad])).toEqual([[1,0],[4,2],[16,8]]);
+  });
   it('prepares the existing isolated atlas for a black, silent, text-free master; refuses route scenes and reframing',()=>{
     const root=new Group();root.name='Atlas heart study';
     const host={scene:{children:[root],background:null as Color|null},camera:new PerspectiveCamera(20,card.aspect),
-      setView:vi.fn(),setBeat:vi.fn(),info:()=>({fixture:{id:'phase-1-atlas-heart'}})};
+      setView:vi.fn(),setBeat:vi.fn(),draw:vi.fn(),info:()=>({fixture:{id:'phase-1-atlas-heart'}})};
     const run=()=>preparePortfolioLoopPose(host,0);
     const first=run();expect(first).toEqual(portfolioLoopState(card.screenshotFrame));
     expect(first.card).toMatchObject({text:false,audio:false,interface:false,background:0});
     expect(host.setView).toHaveBeenCalledWith(first.view);expect(host.setBeat).toHaveBeenCalledWith(cfg.heart.beat.restBpm);
     expect(host.scene.background!.getHex()).toBe(0);
+    for(let f=0;f<N;f++)expect(drawPortfolioLoopFrame(host,f).nativeDrawFrame).toBe(N+f);
+    for(const f of [-1,N,N+1])expect(drawPortfolioLoopFrame(host,f,'seam-probe').deliverable).toBe(false);
+    expect(host.draw.mock.calls.map(c=>c[0])).toEqual([...Array.from({length:N},(_,i)=>N+i),N-1,2*N,2*N+1]);
     host.scene.children.push(new Group());expect(run).toThrow(/isolated/);host.scene.children.pop();
     host.camera.aspect=1;expect(run).toThrow(/master/);
     for(const f of [-1,N,.5,NaN])expect(()=>portfolioLoopState(f)).toThrow();

@@ -31,9 +31,14 @@ export function samplePortfolioLoop(frame:number){
     azimuth:(7*Math.PI/180)*Math.sin(angle),elevation:0};
   return {seconds,view,fovDeg:cfg.camera.fovDeg.max,beat:beatSignals(seconds,cfg.heart.beat)};
 }
-export function portfolioLoopState(frame:number){
-  if(!Number.isSafeInteger(frame)||frame<0||frame>=frames)throw RangeError('Not a card delivery frame');
-  return {frame,...samplePortfolioLoop(frame),card:portfolioCard};
+type FrameUse='delivery'|'seam-probe';
+export function portfolioLoopState(frame:number,use:FrameUse='delivery'){
+  const deliverable=frame>=0&&frame<frames;
+  if(!Number.isSafeInteger(frame)||(use==='delivery'?!deliverable:
+    use!=='seam-probe'||frame < -1||frame>frames+1))throw RangeError('Not a permitted card frame');
+  // Pass this to SceneCore.draw, *not* the editorial index. The resting beat
+  // is periodic across this offset; the native shutter no longer meets t=0.
+  return {frame,nativeDrawFrame:frames+frame,deliverable,...samplePortfolioLoop(frame),card:portfolioCard};
 }
 
 type Host=Pick<SceneCore,'setView'|'setBeat'> & {
@@ -43,12 +48,19 @@ type Host=Pick<SceneCore,'setView'|'setBeat'> & {
 };
 /** Prepare only a dedicated master-aspect atlas scene; never touch a route or
  * page. No UI, overlays, room, audio, time advance or renderer is supplied. */
-export function preparePortfolioLoopPose(host:Host,frame:number){
-  const s=portfolioLoopState(frame);
+export function preparePortfolioLoopPose(host:Host,frame:number,use:FrameUse='delivery'){
+  const s=portfolioLoopState(frame,use);
   if(host.info().fixture.id!=='phase-1-atlas-heart'||host.scene.children.length!==1||
       host.scene.children[0].name!=='Atlas heart study')throw Error('Card requires isolated atlas; no scene overlays');
   if(Math.abs(host.camera.aspect-aspect)>1e-9)throw Error('Crop the master, do not refit the camera');
   host.scene.background=new Color(portfolioCard.background);
   host.camera.fov=s.fovDeg;host.camera.updateProjectionMatrix();host.setView(s.view);host.setBeat(bpm);
-  return s; // Consumer would call draw(frame) separately. No pixel-seam claim.
+  return s;
+}
+
+/** Future capture entry. Does not instantiate a host or schedule frames. Its
+ * CPU tests pass a recording spy, never a renderer. Probe frames are not files. */
+export function drawPortfolioLoopFrame(host:Host&Pick<SceneCore,'draw'>,frame:number,use:FrameUse='delivery'){
+  const s=preparePortfolioLoopPose(host,frame,use);
+  host.draw(s.nativeDrawFrame);return s;
 }
