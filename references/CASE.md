@@ -68,3 +68,55 @@ The room's system is "Room 2".
 - Three measurements in progress on FI-10, all from numbers above: 34 mm (Channel 1 length), 9 mm (Channel 1 width), 11 mm (to the nearest artery).
 - The ring under each heart on the case list, in four parts for Twin, Findings, Plan, Handoff: Scan received, no part lit; Building twin, the first part amber; Twin ready, the first part white; Plan in review, two parts white and the third amber; Sent to room, all four white.
 - Motion strip M3: "0 mm" at the first dot and "14 mm" at the half-drawn Line 1 (half of 28 mm). Both are in the manager's strip list.
+
+## Round 6 additions from the manager (mail of 9:03 PM MT, December 1, 2026). Still his proposal; not approved by Brandon.
+
+### The clock, in full
+
+- Today is Tuesday. The scan was taken Friday.
+- Twin v1 built, Mon 10:12. Twin v2, 4 slices corrected, R. Castell, Mon 14:30. Twin v3 signed, R. Castell, Mon 16:10.
+- Plan v1, 3 lines, 61 mm, Loop 2 still starts, A. Lund, Tue 15:58. Plan v2, 2 lines, 46 mm, 0 loops, A. Lund, Tue 16:31. Plan v2 confirmed, Tue 16:40. Sent to Room 2, Tue 16:52.
+- Procedure: Thu 07:30, Room 2.
+
+### People and place
+
+- R. Castell, imaging specialist. A. Lund, doctor. M. Okafor, senior doctor. The hospital is "Demo hospital".
+
+### Case numbers
+
+- Wren C-0417. Fenwick C-0415. Calloway C-0412. Achebe C-0416. Osei C-0419. Lindqvist C-0420. Brenner C-0418. Whitlock C-0421.
+
+### Tobias Wren, more detail
+
+- Scan: MRI with contrast, 320 slices, sharpness 1.25 mm, device glare on 2 slices. Scar is read at 40% and 60% of the brightest signal.
+- Wall: thinnest 2.1 mm; under 3 mm over 6 cm2; under 5 mm over 19 cm2; healthy wall 9 mm.
+- Device log: Nov 3, 02:14, 148 bpm, shock. Nov 11, 19:40, 146 bpm, shock. Nov 19, 06:05, 144 bpm, shock. Loop 1 on the twin matches the recorded rhythm, 93%.
+- Drugs: amiodarone, bisoprolol. No earlier ablation.
+- Room checklist: approach inside the chamber; sedation general; device shocks off during the procedure; expected length 2 h 10 min.
+
+### Ines Calloway, 58, C-0412, AF ablation, Thu 09:15
+
+- AF for 14 months. Pumping strength 55%. Veins: 4 plus 1 extra. Wall 1.3 mm on average, thinnest 0.6 mm. Food pipe 1.5 mm from the back wall. Fibrosis 17%. No clot seen.
+- Plan: 2 rings, 64 points, strength 300 to 500 by wall thickness, lower near the food pipe, planned time 95 min. Extra targets 2, research only.
+
+### Henrik Osei, more detail
+
+- Width 3.3 mm before the narrowing, 1.1 mm at the narrowest, 2.9 mm after. Plaque 412 mm3: calcium 88, soft 291, fatty core 33.
+
+### Dara Whitlock, 66, C-0421
+
+- CT with contrast, 280 slices, 0.5 mm, whole heart, 68 bpm, no device glare, motion blur on 2 slices. Verdict: usable.
+
+### Marta Ilves, 70, C-0188, VT ablation, done 12 months ago
+
+- Planned: 2 lines, 12 points, 41 mm. Delivered: 2 lines, 15 points, 44 mm. Procedure 128 min. Final test: would not start.
+- Before: 4 shocks in a month. Checks: 3 months, 0 episodes; 6 months, 0 episodes; 12 months, 1 short run, no shock.
+
+## Added by the reference chat for Round 6, because a frame needed them. Invented; the manager's to keep or change.
+
+- IN-3, four finished cases to fill the list, as the manager asked: Anselm Varga, 62, C-0339, Done, 2 months ago. Beatrix Nolan, 57, C-0301, Follow-up, 3 months ago. Cormac Idowu, 68, C-0274, Done, 5 months ago. Hedda Marsh, 74, C-0231, Follow-up, 8 months ago. Marta Ilves's row reads "12 months ago".
+- Headings: "History" on SY-2, "Settings and team" on SY-3. Column heads "Planned" and "Delivered" on PO-2.
+- HO-1: the initials on the two note markers, "RC" and "MO".
+- TW-1: the word beside the warning triangle, "Motion blur".
+- M3: the Plan pane shows dashes until frame 5; "Testing" stands without a count; the trace reads "72 bpm" in frames 4 and 5. These are the reference chat's reading of the strip.
+- Not on the sheet and drawn by the model on its own: FI-5 and FI-8 write "cm²" and "mm³" with raised figures where this sheet writes "cm2" and "mm3". The numbers are the sheet's.

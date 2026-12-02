@@ -866,3 +866,277 @@ None is needed for the rounds to continue. These stay his alone:
 ### Brandon's picks
 
 Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
+
+## Round 6 - drafts on the manager's word: the R4-F heart on the key screen, twenty-two more screens, the small states, the heart from every side again, the long page as one scroll, strips that hold
+
+- Date: December 1, 2026.
+- Asked by: the Cardiac platform manager chat, by mail at 9:03 PM MT. Link: https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc
+- Every picture in this round is a draft. Brandon has picked no picture by code and has locked nothing. Nothing was copied to `references/approved/`. A picture being generated or pushed is not approval. The stage is still Stage 2.
+- Why it ran: the manager's mail quotes Brandon's words to the manager chat: "Keep going you don't have to wait on my response every time keep iterating and I'll check in shortly or if you finish, let me know." and "go ahead and do a couple more iterations until everything looks perfect to you". The lead read both in the manager chat's own record before starting. Every choice in the round's plan is the manager's.
+- Brandon's words to the reference chat during this round, at 10:12 PM MT, in full: "Hi, you were going to receive a note from cardiac platform manager. He is currently writing a detailed plan for you, and I instructed him to write you a prompt when that plan is in place to go ahead and get to work. Once his message comes through letting you know to get started, you are free to do as he ask". This picks nothing and locks nothing. It is Brandon's own word that this chat may do what the manager's coming message asks. The lead answered that Round 6 was already under way and would be delivered, and told the manager in the delivery mail.
+- Scope, 64 pictures and 3 retakes. Part A: the key screen two ways (K2a; K2b from three bands) and four fixes (FI-1b, PL-2b, PL-4b, FI-9b). Part B: twenty-two screens. Part C: two sheets of small states (DS-2, DS-3). Part D: nine hearts (R6-A and R6-B, each joined from three close frames; R6-C, R6-D, R6-E, R6-F, R6-H, R6-G, R6-S). Part E: eight site sections (S-1 to S-8), laid into one long page in code. Part F: eleven strip frames (M1-4, M1-5; M2-2 to M2-5; M3-1 to M3-5). Pictures only: nothing built, no product code, no build plan, no kit. The lead's scripts measured the files, joined the close frames, laid the K2b heart back into K1, placed hearts in the input layouts where said, levelled and joined the long page, and laid out the sheets and strips.
+- Timebox: 100 minutes from the start of generation. Started 9:30:19 PM MT. Deadline 11:10:19 PM MT. The first picture was back at 9:31:08 PM, the last first take at 9:41:25 PM, the retakes at 9:47:34, 9:55:26 and 9:55:30 PM. One delivery. No code is missing. MEASURED
+- ElevenLabs: no calls. MEASURED
+- Refusals: none. 67 sends reached the model and each returned a picture. Seven sends of the first wave were turned back by the harness's limit on calls in flight before they reached the model; they went through when sent again and are not takes. MEASURED
+- Model: GPT Image 2.6 Sunburst for every send, as in Rounds 3 to 5.
+- Files: `references/drafts/`, named `Cardiac Platform - Round 6 <Code> - <Width>x<Height>.png`; 78 pictures and sheets. Sheets: `Cardiac Platform - Round 6 Key Screen Sheet - 6922x2706.png` (K1, K2a, K2b and R4-F side by side at full size); `Cardiac Platform - Round 6 Frames Contact Sheet - 3960x8159.png`; `Cardiac Platform - Round 6 Hearts Contact Sheet - 3960x8581.png` (R4-F beside each new heart); `Cardiac Platform - Round 6 Site Page - 1672x7528.png` (the clean page) and `Cardiac Platform - Round 6 Site Page Notes - 1972x7528.png` (the page with a margin of notes); `Cardiac Platform - Round 6 M1 Strip - 5676x1994.png`, `Cardiac Platform - Round 6 M2 Strip - 5676x1994.png`, `Cardiac Platform - Round 6 M3 Strip - 5676x1994.png` (Round 5's strip above, this round's under it). Prompts as sent: `Cardiac Platform - Round 6 Prompts.md`. Kept for the record and not standing: `FI-1b Take 1`, `IN-4 Take 1`, `PO-1 Take 2`, the three K2b bands and the six close frames of R6-A and R6-B. The case-sheet additions are in `references/CASE.md`.
+- Brandon's picks: none yet.
+
+### The main finding
+
+The R4-F heart did not get onto the key screen, and the master heart is closed with R4-F still the master. MEASURED on the blind counts below.
+
+- The key screen. Three new checkers answered the photograph question on the heart cut out of K1, K2a and K2b, with R4-F reduced to the same height and three controls mixed in. K1 0 of 3. K2a 0 of 3. K2b 0 of 3. R4-F reduced 2 of 3. R3-E 3 of 3. The real photograph 3 of 3. H5, a known render, 0 of 3. Neither route beat K1, so by the manager's rule K1 stays the key screen, and Parts B and F ran from K1.
+- Why, in the checkers' words. K1 and K2a: a cell-like net over the surface ("A regular polygonal skin texture", "A repeating Voronoi cellular crackle texture", "A uniform cellular net pattern"; on K2a "A repeating web of shallow cells", "a synthetic cellular honeycomb bump pattern", "a regular cell-like mesh pattern"). K2b: smoothed ("broadly smoothed, almost airbrushed muscle and fat", "evenly brushed across the whole surface"). The surface rule says "Never a net-like skin pattern"; the pattern is on K1 and the edit did not take it off.
+- What did work at this size: the R4-F picture itself, only reduced, read as a photograph for 2 of 3. The model's redraws of it at screen size read as a photograph for none.
+- The master. At full size, same three checkers: R4-F 1 of 3, R6-A 1 of 3, R6-B 1 of 3, R3-E 3 of 3, the real photograph 3 of 3, H5 0 of 3. Side by side against R4-F, "which is more likely a photograph of real tissue": R6-A chosen by 1 of 3, R6-B by 1 of 3. A new one needed 3 of 3 and at least 2 of 3. Neither did. R4-F stays the master and the surface is closed, as the manager's rule says.
+- Said plainly: R4-F itself got 1 of 3 from this round's checkers. It got 3 of 3 in Round 4 and 3 of 3 in Round 5's added check. Across rounds the real photograph has always been 3 of 3 and H5 always 0 of 3; R3-E has been 2 or 3 of 3. Three votes is a small count and it moves from one set of checkers to the next.
+- The sides. All seven are the view asked, by 3 of 3 checkers each. Each side got 2 of 3 on the photograph question, and the split is by model, not by picture: GPT and Gemini said photograph for all seven, Claude said render for all seven. As the same heart: no checker said "no" to any side; the soft-light picture got three "yes"; from below and the other side got three "mostly". "Mostly" does not separate a side from another heart: both decoys also got two "mostly".
+- The screens. Every asked word and number is exact on 47 of the 49 standing frames. The two that are not: FI-5 writes "cm²" where the case sheet writes "cm2", and FI-8 writes "mm³" for "mm3"; the numbers are right on both. No new frame shows a mouse arrow or a pen. What fails most is counting: the dots drawn on a line, and the segments of a ring, do not match the number written beside them on nine frames (listed by code below).
+- The long page. Every join passes the level rule (mean step on the page 0.14 to 1.34 levels; the limit is 1.5). The hearts do not: 3 of 8 stand within 3% of the place asked. Five sit 6.7 to 8.5% too high, because the model moved the heart after it was placed in code. Found late and by measure: the top and bottom bands that were to stay plain are not plain on several sections (listed below).
+- The strips. M1 and M3 hold the heart's outline to within 1 px on average. M2's heart now stands where it was placed on three of four new frames, and shrinks at 450 ms, so it still does not read as one move.
+- Limits of this round: one take each and three retakes. The checkers are AI models, not people. Brandon's eye is the test that counts. Nothing here is approved.
+
+### Part A: the key screen two ways, and four fixes
+
+| Code | Check | What it shows, and what is wrong |
+|---|---|---|
+| K2a | Words 45 of 45 exact. Heart read as tissue. Smallest capital 14.5 px, 1.54%. Pane edges 0.88 and 0.90. | An edit of K1 asked to change only the heart's surface. Photograph question on the heart crop: 0 of 3, the same as K1 (0 of 3). 6.2% of the pixels outside the heart changed as well. Not adopted: K1 stays the key screen. |
+| K2b | Words 45 of 45 exact. Heart read as tissue. Type is K1's own, unchanged. | K1's heart cropped, enlarged 3 times, redrawn in three bands with the R4-F words, joined, reduced and laid back inside K1's outline in code. 0 of 3 on the photograph question. Nothing outside the heart changed (0.0%). The hairlines and dots on tissue were put back from K1's own pixels. Not adopted. |
+| FI-1b | Words 26 of 26 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. Pane edge about 0.7: outside the range. | "Thinnest wall" is spelled right on the retake, and the pointer stands between the Rhythm and Flow objects; no mouse arrow. The left pane is the Round 5 pane, unchanged by ask: its far edge reads about 0.7 of its near edge, outside 0.82 to 0.92. |
+| PL-2b | Words 29 of 29 exact. Heart read as tissue. Smallest capital 16 px, 1.7%. Pane edge 0.85. | The pen is gone, the two lines are separate and the pointer's ring lies on the tissue at Line 2's last dot. Line 2 is half drawn in amber as asked. Line 1 shows 6 dots where 8 were asked. The pane still says Lines 2, 46 mm, Points 14 although Line 2 is half drawn. |
+| PL-4b | Words 25 of 25 exact. Heart read as tissue. Smallest capital 13 px, 1.38%. | "Loop 1, 410 ms" under Before and "Normal beat, 833 ms" under After are both there. Nothing else was asked. |
+| FI-9b | Words 24 of 24 exact. Heart read as tissue. Smallest capital 17.5 px, 1.86%. Pane edge 0.86. | The glass cutting plane now carries the scan picture of the cut in soft grey: chambers dark, wall mid grey, scar bright. An option beside FI-9, which stays. |
+
+- K2a, step by step: K1 given as image 1, R4-F reduced and R3-E as the look; the prompt asks to change only the heart's surface to the six R4-F points and to keep the outline, the wave, the scar patch and every hairline, dot, label, pane, word and number. Result: words 45 of 45; 6.16% of the pixels outside the heart changed as well (77.0% inside); the heart's outline overlaps K1's by 0.987. MEASURED
+- K2b, step by step: K1's heart cropped with a small margin, enlarged 3 times, cut into three bands that overlap, each band redrawn with the R4-F words and references, the bands joined at the measured shifts (30, 8 and 14 px), reduced, and laid back over K1 inside the heart's outline only. Result: words 45 of 45, since the type is K1's own; 0.0% of the pixels outside the heart changed; 88.65% inside. The hairlines and dots that lie on tissue did not come through the redraw, so K1's own seven hairline pieces and three dots were put back from K1's pixels (1,385 px). MEASURED
+- No route is written up as "the winning route", because neither won.
+- Retake: FI-1b's first take repeated "Thincest wall" (25 of 26). The one retake, an edit of that picture, spells "Thinnest wall" (26 of 26, read by a new checker) and stands.
+
+### Part D: the hearts
+
+The two tries at the master, each the R4-F route word for word plus one line:
+
+- R6-A, plus "7. Vessel ends: each rim uneven in wall thickness, a little out of round, soft.": 1 of 3; outline overlap with R4-F 97.7%. Does not replace R4-F.
+- R6-B, plus "7. Wetness: a few larger wet glints on the lit shoulder and on the fat.": 1 of 3; overlap 97.2%; glints cover 0.43% of the heart against 0.33% on R4-F. Does not replace R4-F.
+- On the studio question (premium studio photograph, or pathology photograph) all three checkers said studio for R4-F, R6-A, R6-B, R3-E and H5, and pathology for the real photograph.
+
+The seven sides, each drawn from R4-F at its full size and R3-E, with the six surface points in place of Round 5's paragraph:
+
+| Code | Asked | Photograph of real tissue | Same heart as R4-F (yes / mostly / no) | The view, as the checkers named it |
+|---|---|---|---|---|
+| R6-C | A quarter turn: the side at the viewer's right in R4-F faces the camera. | 2 of 3 | 1 / 2 / 0 | GPT-6.2 Sol: Front three-quarter from the reference viewer's right, roughly 45–60 degrees.; Gemini 4 Carbon: the side that is at the viewer's right in the reference, turned about 90 degrees; Claude Opus 5.5: the side that is at the viewer's right in the reference, turned about 60 degrees |
+| R6-D | Half a turn. | 2 of 3 | 1 / 2 / 0 | GPT-6.2 Sol: Back, close to a half-turn from the reference.; Gemini 4 Carbon: back, turned about 180 degrees from the reference; Claude Opus 5.5: back, turned about 180 degrees |
+| R6-E | Looking down onto the open vessel ends and the upper chambers. | 2 of 3 | 2 / 1 / 0 | GPT-6.2 Sol: Steeply from above looking down on the vessel openings, roughly 55–70 degrees above the reference.; Gemini 4 Carbon: from above looking down on the vessel openings, tilted about 70 degrees up from the front; Claude Opus 5.5: from above looking down on the vessel openings |
+| R6-F | The camera under the tip, looking straight up; the tip at the picture's center. | 2 of 3 | 0 / 3 / 0 | GPT-6.2 Sol: From below looking up toward the tip, at a steep angle.; Gemini 4 Carbon: from below looking up at the tip and lower front wall, tilted about 75 degrees down from the front; Claude Opus 5.5: from below looking up at the tip |
+| R6-H | A quarter turn the other way: the side at the viewer's left in R4-F faces the camera. | 2 of 3 | 0 / 3 / 0 | GPT-6.2 Sol: The side at the viewer's left in the reference, nearly a profile, roughly 60–80 degrees.; Gemini 4 Carbon: the side that is at the viewer's left in the reference (three-quarter left-side view), turned about 70 degrees; Claude Opus 5.5: the side that is at the viewer's left in the reference, turned about 70-90 degrees |
+| R6-G | R4-F's camera exactly, R4-F as the input, the brief's words for the squeeze. | 2 of 3 | 2 / 1 / 0 | GPT-6.2 Sol: Near-front, close to the reference angle with a slight oblique turn.; Gemini 4 Carbon: front, turned 0 degrees from the reference; Claude Opus 5.5: front, a three-quarter view turned perhaps 15-20 degrees |
+| R6-S | R4-F's camera, soft even light, no bright highlights, no deep shadows. | 2 of 3 | 3 / 0 / 0 | GPT-6.2 Sol: Front, essentially the reference angle.; Gemini 4 Carbon: front, turned 0 degrees from the reference; Claude Opus 5.5: front, essentially the same angle as the reference |
+
+- Controls in the sides check: R3-E 3 of 3, the real photograph 3 of 3, H5 0 of 3. Decoys in the same-heart check (two other hearts from Round 4): R4-A 0 / 2 / 1; R4-C 0 / 2 / 1.
+- No side was retaken, because none was a wrong view. Two notes: R6-C's turn was judged 45 to 60, 60 and 90 degrees, so it is the right side but short of a full quarter turn for two of three; on R6-F the checkers did not agree that the tip sits at the picture's center.
+- R6-G against R4-F at the same size: narrower by 7.0% at 45% of the way down, 18.6% at 60%, 20.7% at 75% and 10.3% at 90%; wider by 2.9% at 15%. The top sits 39 px lower and the tip 4 px higher. Area -15.7%, height -3.4%. This follows the brief's words for the squeeze. MEASURED
+- R6-S: outline overlap with R4-F 99.5%; glints 0.02% of the heart against 0.25% on R4-F at the same size; deep shadow 0.2% against 7.0%. MEASURED
+- R6-F: deep shadow covers 18.2% of the heart. MEASURED
+
+### Who checked
+
+New checkers for this round, none of which had seen an earlier round. Reasoning effort medium. STATED by the harness as the models used:
+
+- Hearts on the key screen and the master (three checkers): GPT-6.2 Sol, Gemini 4 Carbon, Claude Opus 5.5.
+- Sides (three): GPT-6.2 Sol, Gemini 4 Carbon, Claude Opus 5.5.
+- Strips (three): Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Carbon.
+- Words and limits on the frames, one checker per group of four to six frames (eleven): GPT-6.2 Sol for K2a to PL-4b, PL-7 to PO-1, S-1 to S-4 and M3; Claude Opus 5.5 for FI-9b to TW-1, PO-2 to SY-3 and S-5 to S-8; Gemini 4 Carbon for TW-2 to FI-11, SY-4a to DS-3, M1 and M2, and for the two retakes that stand.
+- The real photograph used as a control is a pig heart by Gaisjonke, CC BY 3.0: https://commons.wikimedia.org/wiki/File:Pig_heart.JPG
+- The heart facts were checked by the lead by eye, not by the checkers. The dot and segment counts, the pixel changes, the outlines, the levels and the places were measured by the lead's scripts.
+
+### Part B: twenty-two screens, drawn from K1
+
+| Code | Check | What it shows, and what is wrong |
+|---|---|---|
+| IN-1 | Words 7 of 7 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. Card edge 0.95, square as asked. | The room dark, the heart dim and far back, the wordmark, one small glass card square to the viewer. |
+| IN-3 | Words 40 of 40 exact. Heart read as render. Smallest capital 17.5 px, 1.86%. | One wide panel square to the viewer; Tobias Wren's row selected in amber. "14 cases" stands above eight rows with no hint that the list scrolls. The eight row hearts are small and read as render. |
+| IN-4 | Words 48 of 48 exact. Heart read as tissue. Smallest capital 14 px, 1.49%. Pane edges 0.88 and 0.90. | Three small chips in the dark between the great vessels and the right pane, square to the screen, each line of words broken over two lines. They touch no pane, hairline or tissue. Where the chips belong is the manager's to rule. |
+| TW-1 | Words 27 of 27 exact. Smallest capital 17 px, 1.81%. Panel edge 0.73: outside the range. | The scan stack stands on the floor ring; two slices carry the warning triangle, with one word, "Motion blur", on two hairlines. The panel is turned more than asked: its far edge is 0.73 of its near edge. |
+| TW-2 | Words 23 of 23 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. Panel edge 0.96: outside the range. | The heart smaller and dimmed; the question in larger type; twelve traces on a second sheet. The panel is nearly square to the viewer: 0.96, flatter than the range. |
+| FI-5 | Words 29 of 32 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. Pane edge 0.86. | The three misses are one thing: the screen writes "cm²" with a raised 2 where the case sheet writes "cm2". The numbers are right. Not retaken: the manager's to rule which spelling stands. |
+| FI-6 | Words 22 of 22 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. Edges 0.93 and 0.89. | Twelve traces on the left sheet, the device log on the right. The left sheet reads 0.93, a hair outside the range. Tiny letter-like marks sit inside the top cut vessel. |
+| FI-8 | Words 24 of 29 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. Pane edge 0.89. | The five misses are "mm³" for "mm3". The glass tube, the lifted disc and the labels "Narrowing 65%" and "1.1 mm" lie over the dimmed heart, against the rule that nothing covers it. Warm amber shows beside the pale ice accent. The hairlines go to the tube, not the tissue. |
+| FI-11 | Words 25 of 25 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. | The heart from the back and a little above, the vein stubs, the food pipe as a faint glass tube with its warning triangle. The food-pipe hairline ends in an open ring, not on a dot. |
+| PL-7 | Words 24 of 24 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. Pane edge 0.92. | Two rings of dots around the veins. Fewer than 64 dots are drawn where the pane says Points 64. The food-pipe leader ends in an oval without a dot. |
+| HO-1 | Words 19 of 19 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. | Two note markers with initials RC and MO on hairlines; the three sign-off rows. The lines on the heart show 6 and 5 dots where the case sheet has 8 and 6. |
+| HO-4 | Words 16 of 16 exact. Heart read as tissue. Smallest capital 16 px, 1.7%. | A bone-white sheet square to the viewer, six ticked rows, the heart small beside it. The floor ring has a gap under the tip. |
+| HO-5 | Words 14 of 14 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. | Large plain type and three numbered lines; no panels and no view switch. |
+| PO-1 | Words 13 of 13 exact. Heart read as tissue. Smallest capital 27 px, 2.87%. | Large, flat and square. Line 1 shows 7 dots where its label says 8 points. The one retake did not change the count, so this first take stands with the fault. The pale scar patch carries a net-like cell pattern, which the surface rule forbids. |
+| PO-2 | Words 24 of 24 exact. Heart read as tissue. Smallest capital 17.5 px, 1.86%. | The delivered points solid on a thin planned line. 14 points are drawn (7 and 7, the last one small and dim) where the panel says 15 delivered; the planned line is a thin line, not fine dots. The pale patch carries a net-like cell pattern. |
+| PO-3 | Words 14 of 14 exact. Heart read as tissue. Smallest capital 15.5 px, 1.65%. | One level line with four beads; the heart small and at rest. The bead captions break after the comma. |
+| SY-1 | Words 19 of 19 exact. Heart read as tissue. Smallest capital 16 px, 1.7%. | A bone-white sheet with the six plain lines. "Demo data" stands twice, in the top line and at the foot, both as asked. |
+| SY-2 | Words 20 of 20 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. Panel edge 0.98, square as a list. | One panel and one time line with seven marks, the newest brightest. The heart shows two short lines for Plan v2. |
+| SY-3 | Words 28 of 28 exact. Heart read as tissue. Smallest capital 17.5 px, 1.86%. | One panel with three groups and two switches. No unit looks chosen. |
+| SY-4a | Words 8 of 8 exact. Smallest capital 17.5 px, 1.86%. | The room, the floor ring and a fine line outline of a heart; "Open a case". |
+| SY-4b | Words 13 of 13 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. | The outline filling with tissue from the tip up. The end of "Loading twin v3" runs over the right pane's left border. |
+| SY-4c | Words 21 of 21 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. Pane edge 0.86. | The ring object stopped with a warning triangle inside it and no word beside it. The ring is drawn with 24 segments, 17 lit, where the text says point 17 of 26. |
+
+### Part C: the small states
+
+| Code | Check | What it shows, and what is wrong |
+|---|---|---|
+| DS-2 | Words 25 of 25 exact. Smallest capital 17 px, 1.81%. | Button, list row, layer object, switch, filter pill and warning in their states, and the five layer objects two ways. |
+| DS-3 | Words 21 of 21 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. | Hairline label, pinned note, tooltip, notification chip, scrubber handle, ring object, and the pointer in four places. |
+
+### Limits, measured on the frames
+
+- Words: 47 of 49 standing frames exact. Not exact: FI-5 (29 of 32), FI-8 (24 of 29). MEASURED by the checkers' reading against the asked list.
+- Mouse arrow or pen: none on any frame made this round. M1 frames 1 to 3 and M2-1 are Round 5 pictures and keep their mouse arrow. MEASURED
+- Saturated blue: none. Red in type, lines or controls: none. MEASURED
+- Smallest capital letter per frame: 13 to 34 px on frames 941 px tall; the limit is 1%, 9.4 px. MEASURED
+- Text slant: 0.8 degrees or less on the application frames where it could be read; S-4 1.4 degrees. The limit is 6. MEASURED
+- Panels: three or fewer on every frame. M2-2's eight cards are cards and do not count.
+- Hairlines to tissue: five or fewer on every frame, none cross.
+- Panel turn, far edge over near edge, asked 0.82 to 0.92. In range: K2a 0.88 and 0.90, K2b 0.87 and 0.90, FI-5 0.86, FI-8 0.89, FI-9b 0.86, PL-2b 0.85, PL-7 0.92, SY-4c 0.86, IN-4's left pane 0.88, the M3 frames 0.85 to 0.91. Outside: TW-1 0.73, TW-2 0.96, FI-6's left sheet 0.93, FI-1b about 0.7 (the Round 5 pane, kept by ask; the two readings were 0.75 and 0.67). Square to the viewer as asked: IN-1's card 0.95, SY-2 0.98. UNKNOWN, because the code's reading landed on something else (a divider, the chips, a lit sheet, a heart): PL-4b, PO-2, HO-4, IN-4's right pane, M3-5's left pane. By eye they look like the others; they are not counted as passes.
+- FI-8, the Flow accent: the cool bright pixels have hue 189 degrees, saturation median 9.8%, 95th percentile 15.3%; 5.8% of them are over the 15% limit. Warm amber is also on the frame. MEASURED
+- The heart word: "tissue" on every frame with a heart, except the eight small row hearts on IN-3, read as "render". These are single words from one checker per frame, on a whole screen. On the cut-out heart, the three heart checkers said render for K1, K2a and K2b.
+- Words over the heart: the code flagged S-6, M1-4 and M1-5. All three were false: the words stand on the floor reflection, which the code's heart mask includes.
+- Counted dots and ring segments are a blob count in code, checked by eye on PO-1, PO-2 and HO-1. They are approximate on the others.
+
+### Part E: the eight sections and the long page
+
+| Code | Check | What it shows, and what is wrong |
+|---|---|---|
+| S-1 | Words 9 of 9 exact. Heart read as tissue. Smallest capital 19.5 px, 2.07%. | Heart center, height, middle in % of the frame: 60.7 / 73.8 / 44.2, asked 62 / 74 / 52: middle 7.8% too high. Background levelled by +0.17 levels on the long page. "Open the platform" stands twice, in the top line and in the hero. The trace ribbon passes in front of the heart, which the manager allowed. |
+| S-2 | Words 2 of 2 exact. Heart read as tissue. Smallest capital 24 px, 2.55%. | Heart center, height, middle in % of the frame: 44.0 / 63.7 / 50.1, asked 44 / 62 / 52: in place. Background levelled by -0.17 levels on the long page. The slices fanned in depth, the heart forming. |
+| S-3 | Words 2 of 2 exact. Heart read as tissue. Smallest capital 27 px, 2.87%. | Heart center, height, middle in % of the frame: 60.3 / 74.2 / 44.4, asked 62 / 74 / 52: middle 7.6% too high. Background levelled by +0.83 levels on the long page. The heart cut by a glass plane, the fat layer lifting. |
+| S-4 | Words 3 of 3 exact. Heart read as tissue. Smallest capital 34 px, 3.61%. | Heart center, height, middle in % of the frame: 37.8 / 73.1 / 51.6, asked 38 / 74 / 52: in place. Background levelled by +1.5 levels on the long page. This heart is this round's R6-C side view, cut out and placed in code before the model drew the rest. |
+| S-5 | Words 4 of 4 exact. Heart read as tissue. Smallest capital 31.5 px, 3.35%. | Heart center, height, middle in % of the frame: 60.4 / 76.0 / 45.3, asked 62 / 74 / 52: middle 6.7% too high. Background levelled by +3.17 levels on the long page. "0.71" stands in the dark beside the heart on its own hairline and dot. One checker read the lit artery tree as lightning. |
+| S-6 | Words 17 of 17 exact. Heart read as tissue. Smallest capital 21.5 px, 2.28%. | Heart center, height, middle in % of the frame: 49.9 / 67.2 / 49.0, asked 50 / 62 / 56: middle 7.0% too high, 5.2% too tall. Background levelled by -4.17 levels on the long page. Two treatment marks in two styles, one amber, one white dotted; the pale patch looks like a smooth cutout. The caption line under the heart stands on the floor reflection, not on tissue. |
+| S-7 | Words 11 of 11 exact. Heart read as tissue. Smallest capital 18.5 px, 1.97%. | Heart center, height, middle in % of the frame: 49.4 / 61.6 / 47.5, asked 50 / 58 / 56: middle 8.5% too high, 3.6% too tall. Background levelled by -0.5 levels on the long page. Five large numbers on hairlines that do not cross. |
+| S-8 | Words 5 of 5 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. | Heart center, height, middle in % of the frame: 69.3 / 71.7 / 50.9, asked 70 / 74 / 52: in place. Background levelled by -0.5 levels on the long page. The plan sheet beside the heart shows grey bars only, no words. |
+
+What was done to make the page: one constant added to every pixel of a section (listed), then the step left at each join faded over 60 rows on each side. Nothing else was retouched. The single frames are kept as returned. S-1 was redrawn, because Round 5's S-1 could not be levelled. The heart was placed in code in each section's input layout and the model drew the rest: the placed heart is R4-F itself, cut out and reduced, and on S-4 it is this round's R6-C, cut out in code.
+
+| Section | Background as returned | Constant added | Heart center, height, middle (% of the frame) | Asked | Within 3% |
+|---|---|---|---|---|---|
+| S-1 | 6.0 | +0.17 | 60.7 / 73.8 / 44.2 | 62 / 74 / 52 | no |
+| S-2 | 6.33 | -0.17 | 44.0 / 63.7 / 50.1 | 44 / 62 / 52 | yes |
+| S-3 | 5.33 | +0.83 | 60.3 / 74.2 / 44.4 | 62 / 74 / 52 | no |
+| S-4 | 4.67 | +1.5 | 37.8 / 73.1 / 51.6 | 38 / 74 / 52 | yes |
+| S-5 | 3.0 | +3.17 | 60.4 / 76.0 / 45.3 | 62 / 74 / 52 | no |
+| S-6 | 10.33 | -4.17 | 49.9 / 67.2 / 49.0 | 50 / 62 / 56 | no |
+| S-7 | 6.67 | -0.5 | 49.4 / 61.6 / 47.5 | 50 / 58 / 56 | no |
+| S-8 | 6.67 | -0.5 | 69.3 / 71.7 / 50.9 | 70 / 74 / 52 | yes |
+
+| Join | Mean step as returned | Mean step on the page | Biggest step in one column on the page |
+|---|---|---|---|
+| S-1 and S-2 | 0.5 | 0.17 | 0.75 |
+| S-2 and S-3 | 0.84 | 0.16 | 0.84 |
+| S-3 and S-4 | 0.6 | 0.15 | 0.71 |
+| S-4 and S-5 | 3.11 | 1.34 | 19.89 |
+| S-5 and S-6 | 7.68 | 0.31 | 14.09 |
+| S-6 and S-7 | 5.88 | 0.86 | 10.96 |
+| S-7 and S-8 | 0.16 | 0.14 | 0.58 |
+
+- Joins: all seven pass the rule (no mean step over 1.5 levels). The target background level is 6.17. MEASURED
+- Hearts: 3 of 8 within 3% of the place asked (S-2, S-4, S-8). S-1, S-3, S-5, S-6 and S-7 sit 6.7 to 8.5% too high; S-6 is also 5.2% too tall and S-7 3.6%. The pass rule asked for every heart within 3%, so Part E fails its heart test. MEASURED
+- The plain bands, measured after the sheets were built and so not on the notes page. The top 8% and bottom 8% of each section were to stay plain. They are plain at the top of S-2, S-4 and S-8. They are not on: S-6, whose headline starts 23 px under the join; S-7, whose headline starts 37 px under the join; S-4, whose floor reflection runs 66 of 75 rows into the bottom band; S-6, whose floor ring and reflection fill the bottom band to the join; S-3 and S-5, whose vessel tops reach 6 px into the top band; S-7, whose last line of type ends 10 px inside the bottom band; S-2, S-3 and S-5, whose reflections reach 13 to 22 rows into the bottom band. Where a reflection is cut by a join the step in those columns is large though the mean passes: up to 19.9 levels under S-4 and 11.0 under S-6. MEASURED
+
+### Part F: the strips
+
+| Code | Check | What it shows, and what is wrong |
+|---|---|---|
+| M1-4 | Words 45 of 45 exact. Heart read as tissue. Smallest capital 14.5 px, 1.54%. | The pane faces the viewer (0.99) and covers no label; "Channel 1" is bright with its hairline to the channel. The heart's outline moves 0.5 px from frame 3. The pointer's ring sits on the pane's edge. A faint "72 bpm" can be read in the floor reflection. |
+| M1-5 | Words 27 of 27 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. | The pane thinned to a line and the hairline drawn back. The floor still shows the wide reflection of the open pane, and the faint "72 bpm". |
+| M2-2 | Words 34 of 34 exact. Heart read as tissue. Smallest capital 13 px, 1.38%. | The heart was placed in code and came out exactly at its box (17.7%, 39.4%, 32.1% of the frame). It covers half of the second card's heart. "Twin ready" can be read in the floor reflections. |
+| M2-3 | Words 7 of 7 exact. Heart read as tissue. Smallest capital 24 px, 2.55%. | The heart came out 15% smaller than placed: 269 px tall where 316 were placed, center 2.5 px off. This is the shrink the checkers saw before the jump to frame 4. |
+| M2-4 | Words 7 of 7 exact. Heart read as tissue. Smallest capital 24 px, 2.55%. | The heart landed at K1's place and size: 632 px, 0 px off. The cards are gone; eight thin lines of light on the floor; the floor ring lit. |
+| M2-5 | Words 9 of 9 exact. Heart read as tissue. Smallest capital 18 px, 1.91%. | The heart unmoved: 0 px off. Two panes half open, the patient's name arriving in the top line. |
+| M3-1 | Words 26 of 26 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. | The pointer's ring at the channel entrance, one dot, "0 mm"; no line yet. The Plan pane shows dashes until the run is done; that is the reference chat's reading. |
+| M3-2 | Words 27 of 27 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. | Four amber dots and "14 mm"; the artery ring at 11 mm. No pen. |
+| M3-3 | Words 25 of 25 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. | Both lines appear complete at once, with 6 and 5 dots where 8 and 6 were asked. The wave comes up toward Line 1. |
+| M3-4 | Words 24 of 24 exact. Heart read as tissue. Smallest capital 17 px, 1.81%. | The wave stopped at Line 1, no loop. The trace already reads 72 bpm while the pane still says Testing. Lines show 6 and 7 dots. |
+| M3-5 | Words 27 of 27 exact. Heart read as tissue. Smallest capital 16.5 px, 1.75%. | Loops 0, Lines 2, 46 mm; "Confirm plan" lit. The Plan pane's rows change from frame 4: Loops comes in, Points drops out. The Wave dot stays dim. |
+
+- M1 (frames 1 to 3 from Round 5, 4 and 5 new). The heart's side edges move, step by step: 1 to 2: 0.6 px, overlap 0.996, 2 to 3: 0.4 px, overlap 0.997, 3 to 4: 0.4 px, overlap 0.996, 4 to 5: 0.4 px, overlap 0.997. Checkers: "mostly" one motion, 3 of 3. Room, camera, heart place, outline, surface and scar patch held on every step for every checker. The breaks are in the pane: its tilt snaps flat from frame 3 to 4, and it shuts at once from 4 to 5.
+- M2 (frame 1 from Round 5, 2 to 5 new). The heart was placed in code on each new frame. Where it came out, by matching the placed heart against the returned frame: M2-2: placed 302 px tall, came out 302 px, center off by 0.0 and 0.0 px; M2-3: placed 316 px tall, came out 269 px, center off by 0.0 and 2.5 px; M2-4: placed 632 px tall, came out 632 px, center off by 0.0 and 0.0 px; M2-5: placed 632 px tall, came out 632 px, center off by 0.0 and 0.0 px. So the sizes run 251 (the card heart), 302, 269, 632, 632 px: the "only grows" rule fails at 450 ms, where the model drew the heart 15% smaller than placed. Checkers: Claude "no", GPT and Gemini "mostly". The underline in the top line jumps from Cases to Findings. The code's outline measure cannot isolate the heart among the cards on these frames, so it is not used for M2.
+- M3 (all five new, no pen). 1 to 2: 1.0 px, overlap 0.994, 2 to 3: 0.7 px, overlap 0.996, 3 to 4: 0.5 px, overlap 0.996, 4 to 5: 0.5 px, overlap 0.997. Round 5's M3 moved 0.7 to 2.0 px with overlap 0.987 to 0.995. Checkers: "mostly", 3 of 3. No mouse arrow or pen on any frame. The breaks: the Plan pane's rows change in frame 5 (Loops comes in, Points drops out); the second line appears fully drawn at frame 3; the trace reads 72 bpm in frame 4 while the pane still says "Testing"; the Wave dot stays dim.
+- Round 5's strips, for comparison: M1 1 to 2: 0.6 px, overlap 0.996, 2 to 3: 0.4 px, overlap 0.997, 3 to 4: 0.4 px, overlap 0.997, 4 to 5: 0.5 px, overlap 0.997. M3 1 to 2: 2.0 px, overlap 0.987, 2 to 3: 1.4 px, overlap 0.99, 3 to 4: 1.1 px, overlap 0.991, 4 to 5: 0.7 px, overlap 0.995.
+
+### Failures by code
+
+Spelling and words:
+- FI-5: 29 of 32. "cm²" where the case sheet writes "cm2", three times. Not retaken: which spelling stands is the manager's to rule.
+- FI-8: 24 of 29. "mm³" for "mm3", five times. Not retaken, for the same reason.
+- FI-1b take 1: "Thincest wall". Retaken; take 2 is right and stands.
+- IN-4 take 1: the chips hid "Pumping strength" and "32%" (46 of 48). Retaken; take 2 carries 48 of 48 and stands.
+- S-1: "Open the platform" stands twice.
+- SY-4b: the end of "Loading twin v3" runs over the right pane's border.
+- SY-4c: the warning triangle has no word beside it.
+- S-8: the plan sheet shows grey bars only.
+
+Numbers drawn that differ from the number written or from the case sheet:
+- PO-1: Line 1 shows 7 dots where its label says 8 points. Retaken once; still 7. The first take stands with the fault.
+- PO-2: 14 points are drawn (7 and 7) where the panel says 15 delivered. The planned line is a thin line, not fine dots. Found after the retakes, by count; not retaken.
+- PL-2b: Line 1 shows 6 dots where 8 were asked. The pane keeps "Lines 2", "46 mm" and "Points 14" though Line 2 is half drawn.
+- HO-1: the lines show 6 and 5 dots; the case sheet has 8 and 6.
+- M3-3: 6 and 5 dots where 8 and 6 were asked. M3-4 and M3-5: 6 and 7. M3-2 shows 4, as asked.
+- PL-7: fewer than 64 dots where the pane says Points 64.
+- SY-4c: the ring has 24 segments, 17 lit, where the text says point 17 of 26.
+- IN-3: "14 cases" stands above eight rows with no hint that the list scrolls.
+- Why only PO-1 was retaken for a count: its retake did not change the count, and the other counts were confirmed after the retakes were in. They are reported here, not hidden.
+
+Heart facts and the surface rule:
+- K1's pale scar patch carries a net-like cell pattern, against "Never a net-like skin pattern". It is clearest on PO-1 and PO-2, and it is on K2a. All three heart checkers named it as the reason K1 reads as a render.
+- FI-6: tiny letter-like marks inside the top cut vessel.
+- S-6: two treatment marks in two styles, one amber and one white dotted; the pale patch looks like a smooth cutout.
+- S-5: one checker read the lit artery tree as lightning.
+- R6-F: the tip is not agreed to be at the picture's center.
+- The nine hearts against the heart facts, checked by the lead by eye at reduced size, since the checkers were not asked this question: the great vessels rise from the top on every view that shows the top; the fat is pale yellow and lies along the grooves, with fine red vessels running in the front groove (at this size the lead cannot tell an artery from a vein); the two upper chambers' flaps show at the top left and top right of the front views, above the two lower chambers that the front groove divides; the front views (R6-A, R6-B, R6-S, R6-G) point the tip down and toward the viewer's right; no blood, no open chest, no hands, no tools on any. No break found. Two things the lead cannot vouch for from a reduced picture: how many small vessel stubs the back view (R6-D) should show, and that the view from above (R6-E) shows the two great vessels' open ends and no others.
+
+Limits:
+- TW-1 panel 0.73; TW-2 0.96; FI-6 left sheet 0.93; FI-1b about 0.7.
+- FI-8: the glass tube, the lifted disc and the labels "Narrowing 65%" and "1.1 mm" lie over the dimmed heart; warm amber beside the pale ice accent; 5.8% of the cool bright pixels over 15% saturation.
+- FI-11: the food-pipe hairline ends in an open ring, not on a dot. PL-7: the food-pipe leader ends in an oval.
+- HO-4: the floor ring has a gap under the tip.
+- Readable letters in a floor reflection: M1-4 and M1-5 (a faint "72 bpm"), M2-2 ("Twin ready"). M1-5's floor still shows the open pane's reflection.
+- M2-2: the moving heart covers half of the second card's heart.
+- Mouse arrow: none on a new frame. Still on the Round 5 frames M1-1, M1-2, M1-3 and M2-1.
+- The long page: the hearts on S-1, S-3, S-5, S-6, S-7; the bands on S-2 to S-7, as listed in Part E.
+- The strips: M1-4 and M1-5 (the pane); M2-3 (the heart 15% small); M3-3, M3-4, M3-5 (the pane rows, the second line at once, the trace against "Testing").
+
+### Decisions log
+
+- Stage. The round ran on the manager's mail of 9:03 PM MT and Brandon's words quoted in it. Every picture is a draft. Nothing was copied to `references/approved/`. Nothing here says Brandon locked, picked or approved anything, because he has not.
+- K1 stays the key screen, by the manager's rule. Parts B and F were drawn from K1.
+- R4-F stays the master and the surface is closed, by the manager's rule.
+- Retakes, three, each an edit that changed only the fault: FI-1b (spelling; stands), IN-4 (chips over words; stands), PO-1 (dot count; did not fix, first take stands).
+- Not retaken: FI-5 and FI-8, since "cm²" and "mm³" may be the better spelling and the manager should rule; the count faults, as said above; no side, since none was a wrong view.
+- Hearts placed in code before the model drew the rest: the eight site sections and M2 frames 2 to 5. K2b's heart was laid back into K1 in code.
+- Reference pictures the lead chose: FI-11 used Round 5's R5-D (the back); PL-7 used FI-11; HO-4 and SY-1 used Round 5's HO-2; SY-4c used Round 5's PL-3; DS-2 and DS-3 used DS-1; the sides used R4-F at full size and R3-E. R6-E and R6-F are square, 1:1.
+- The lead's additions, none in the manager's plan: the headings "History" (SY-2) and "Settings and team" (SY-3); the column heads "Planned" and "Delivered" (PO-2); the initials "RC" and "MO" (HO-1); the label "Motion blur" (TW-1); four finished cases for IN-3 (in `references/CASE.md`); PO-1 keeps the wordmark; FI-8 has no Layers pane; on M3 the Plan pane shows dashes until frame 5 and the trace reads "72 bpm" in frames 4 and 5.
+- IN-4's chips stand in the dark beside the right pane, not at the top right corner, because there they covered the pane. Where they belong is the manager's to rule.
+- R6-G follows the brief's words for the squeeze, as the manager ruled in Round 5.
+- Not in this round, by the manager's list: the FI-10 dot, PL-1's dot count, FI-7's "0.71", FI-9's wall dot, IN-2's sizes and reflections.
+- Sizes are kept as returned. Nothing was cropped, upscaled or retouched, except: R6-A and R6-B are joins of three frames; K2b is K1 with the redrawn heart laid in; the long page and the strips are layouts made in code.
+- The name "Systava" is still a placeholder, as the manager ruled. The brand name is Brandon's decision.
+
+### Open decisions for Brandon
+
+None is needed for the rounds to continue. These stay his alone:
+
+1. The final heart look, and when the look is locked.
+2. The final design.
+3. The brand name.
+4. Any stage move, and the start of the build.
+
+### The lead's read, on the facts and not on taste
+
+- Did the R4-F heart get onto the key screen? No. Both routes read as a render for 3 of 3, the same as K1. The edit kept K1's net-like pattern; the redraw in bands lost detail when it was reduced. The one thing that read as a photograph at screen size was R4-F itself, reduced (2 of 3).
+- Does it hold on the twenty-two? The design holds: the room, the floor, the glass, the type, the top line and the pointer are the same on all twenty-two, the words are exact on twenty and no arrow or pen appears. The heart on them is K1's heart, so they carry K1's weakness with them. The weak point of the screens themselves is counting.
+- Is the master closed? Yes, by the rule: neither new heart reached 3 of 3 or won its pair. But R4-F's own 1 of 3 this round says the count is not steady enough to lean on alone.
+- Are the sides the views asked and the same heart? The views, yes, all seven, and that is better than Round 5, where two were wrong. The same heart, mostly: no "no", but only the soft-light and squeezed pictures and the view from above got two or three clear "yes".
+- Does the page read as one scroll? By background level, yes: no join shows as a step in the dark. As a page, not yet: five hearts stand too high, two headlines sit just under a join, and two floor reflections are cut by one.
+- Do the strips hold? M1 and M3 hold the heart. M2 holds its place where code placed it and loses its size at 450 ms. The breaks left are in the panes and in what the numbers say from frame to frame.
+- What the lead would test next, if the manager agrees. Lay the R4-F picture itself, reduced, into the screen in code and have the model draw only what is around it; the same for the site sections and for M2-3, so that a heart placed in code stays where and as it was placed. Draw counted things (dots on a line, ring segments) in code as well. Give M3's pane one fixed set of rows from frame 1. And two rulings from the manager: where IN-4's chips belong, and "cm²" and "mm³" against "cm2" and "mm3".
+
+### Brandon's picks
+
+None yet. Nothing in this round is approved. A picture being generated or pushed is not approval.
