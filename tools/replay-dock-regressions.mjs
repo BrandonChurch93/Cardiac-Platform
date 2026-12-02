@@ -9,7 +9,7 @@ import sharp from 'sharp';
 import {staticFingerprint} from './static-fingerprint.mjs';
 const flags=process.argv.slice(2),[product='.',base='out/work/phase-2-evidence/phone-paint/dock-6bb95bd']=flags.filter(s=>!s.startsWith('--'));
 const root=resolve(base),prod=resolve(product),json=p=>JSON.parse(read(p)),sha=b=>createHash('sha256').update(b).digest('hex');
-const rev='6bb95bd6cd96046abea969e9e097a576d85ac525',bundle='9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455';
+const firstCopy=flags.includes('--first-copy-targets'),rev=firstCopy?'87ae0ac3ce50e75eca877d72ab8233b4231ef5c2':'6bb95bd6cd96046abea969e9e097a576d85ac525',bundle=firstCopy?'4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90':'9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455';
 const cfg=json(join(prod,'config/showcase.json')),wall=json(join(prod,'src/engine/wall.json'));
 assert.equal(staticFingerprint(join(prod,'dist')),bundle);
 assert.equal(execFileSync('git',['-C',prod,'diff','--name-only',rev,'--','src/app','src/ui','src/core','src/copy','src/engine','src/site','src/world/heart','config/showcase.json'],{encoding:'utf8'}).trim(),'','Tested runtime inputs differ');
@@ -23,8 +23,9 @@ function report(sub,pin,bound=true){
   const b=read(join(root,sub,'audit.json'));assert.equal(sha(b),pin,sub);const r=JSON.parse(b);
   assert.equal(r.rev,rev);if(bound)assert.equal(r.bundle??r.bundleSha256,bundle);assert(r.passed,sub);return r;
 }
-const chart=report('chart','3427c4e6ace2dbab1e424a3696057abafaaf32db52d6a093e593040bdc976944');
-const header=report('headers','06faf2301bb5ed8ecdf74ea619cbfefebfc4d1c6d3db295cdc64ffa83fcfeeb4');
+const chartDir=firstCopy?'chart-legacy':'chart',headerDir=firstCopy?'headers-legacy':'headers';
+const chart=report(chartDir,firstCopy?'6871234dd34f02d3f344212c30e11ef69893414846fb3a28b05cd036cfff6b52':'3427c4e6ace2dbab1e424a3696057abafaaf32db52d6a093e593040bdc976944');
+const header=report(headerDir,firstCopy?'d69b5fd3bff42f4c2ce62f165abf7e185a2fd0c7d915b9fd9259e60b069fede9':'06faf2301bb5ed8ecdf74ea619cbfefebfc4d1c6d3db295cdc64ffa83fcfeeb4');
 assert.equal(chart.harness,'c9f0fb6ceff6d2b4c5ba5e4c2e1152ec25758cccacfb2e3de53a2cc2b93da6eb');
 assert.equal(header.harnessSha256,sha(read('src/scenes/route-audit/phone-chrome-witness.mjs')));
 assert.deepEqual(chart.runs.map(r=>[r.w,r.h]),[[375,667],[390,844]]);
@@ -39,14 +40,14 @@ for(const row of chart.runs){
   }
   assert.deepEqual(row.hits.map(v=>v.label),[...keys,'Add line to sketch','Remove last line','Test this sketch']);
   for(const h of row.hits){assert(h.act&&h.allNineHits);if(keys.includes(h.label))assert(h.steps===0&&h.scroll===g.scroll);}
-  for(const s of row.shots)await image(`chart/${row.w}`,s.name+'.png',s.sha,row.w,row.h);
+  for(const s of row.shots)await image(`${chartDir}/${row.w}`,s.name+'.png',s.sha,row.w,row.h);
 }
 assert.deepEqual(header.runs.map(r=>[r.size,r.viewport.width,r.viewport.height]),[['phone',390,844],['short',375,667]]);
 for(const row of header.runs){
   assert.deepEqual(row.faults,[]);assert.deepEqual(row.errors,[]);assert(row.demoControlOpened&&row.guideExited);
   assert.deepEqual(row.edits.map(e=>e.k),keys);assert.deepEqual(row.edits.map(e=>e.value),['12','13','14','15']);
   assert(row.edits.every(e=>e.focused&&e.value===e.expected&&e.before===row.chart.scroll&&e.after===e.before));
-  const dir=`headers/${row.size}`;
+  const dir=`${headerDir}/${row.size}`;
   for(const p of row.pics)await image(dir,p.label+'.png',p.sha256,row.viewport.width,row.viewport.height);
   assert.deepEqual(Object.keys(row.rasters).sort(),['guide','handoff','plan']);
   for(const [surface,{A,B,measurement:m}] of Object.entries(row.rasters)){
@@ -58,31 +59,32 @@ for(const row of header.runs){
     assert(m.ink>=16&&m.background>=16&&!m.leaks&&m.changedPixels===0&&m.repeatPixels===0);
   }
 }
-const region=read(join(root,'region-derived.json'));assert.equal(sha(region),'73ed1a7f1f02782aab0c1f8fb547c6081c14de0f7d859305034a3ab2bc0572dd');
+const region=read(join(root,'region-derived.json'));assert.equal(sha(region),firstCopy?'978e293796b2b40f0dd26fe6dcf6411bdd488ea9c8a34954352ba4139268a2ed':'73ed1a7f1f02782aab0c1f8fb547c6081c14de0f7d859305034a3ab2bc0572dd');
 assert.deepEqual(JSON.parse(execFileSync(process.execPath,['src/scenes/route-audit/outline-region-from-originals.mjs',join(root,'intake/audit.json')])),JSON.parse(region));
 assert(JSON.parse(region).rows.every(x=>x.passed&&x.sampledPixels>60000&&x.changedPixels===0&&x.firstRgb===x.returnedRgb));
 console.log(`Chart and fixed-header regression verified from ${checked.size} native files; 8 unchanged-scroll edits, six header comparisons. Both fixed inspection-region returns checked.`);
 // In the original 60-PNG run a reference acquisition intervened before the
 // returned photo. This second visit photographs the actual Close immediately.
-const immed=report('immediate','dc1bf5a2454259266eac806aa6fa73af8002a91ab84a638b2e2d0f210ae461d6'),measure=read(join(root,'immediate-return.json'));
-assert.equal(sha(measure),'c26f0915eb6e45e7307d5e52c1bb49c008224f16510a0c19b7da425c8217425f');
+const id=firstCopy?'intake':'immediate';
+const immed=report(id,firstCopy?'04d0bace052064d5021d1602931fea5d03e7019a877fbba068fd7dd6c69b457c':'dc1bf5a2454259266eac806aa6fa73af8002a91ab84a638b2e2d0f210ae461d6'),measure=read(join(root,'immediate-return.json'));
+assert.equal(sha(measure),firstCopy?'ab0e5573acdafb33ff08ab006cbf252e181ae5daa8ac1381dec4391e36549f7b':'c26f0915eb6e45e7307d5e52c1bb49c008224f16510a0c19b7da425c8217425f');
 const d=JSON.parse(measure),run=immed.runs[0],collision=run.notes.find(p=>p.pose==='collision-650');
-assert.equal(immed.runs.length,1);assert.deepEqual([run.w,run.h],[375,667]);assert.deepEqual(run.errors,[]);assert.deepEqual(run.faults,[]);
+assert.equal(immed.runs.length,firstCopy?2:1);assert.deepEqual([run.w,run.h],[375,667]);assert.deepEqual(run.errors,[]);assert.deepEqual(run.faults,[]);
 assert.deepEqual([collision.scroll,collision.openScroll,collision.dismissScroll],d.scroll);assert.deepEqual(d.scroll,[650,611,650]);
-assert.equal(d.raw,sha(read(join(root,'immediate/audit.json'))));assert.equal(d.rev,rev);assert.equal(d.bundle,bundle);
+assert.equal(d.raw,sha(read(join(root,id,'audit.json'))));assert.equal(d.rev,rev);assert.equal(d.bundle,bundle);
 assert.deepEqual(d.physicalTouch,run.hits.find(h=>h.label==='Touch Close collision 650'));
 const h=d.physicalTouch;assert(h.act&&h.nativeModal&&h.allNineHits&&h.steps===0&&h.scroll===611);
 assert.deepEqual(h.events.map(e=>e.type),['pointerdown','pointerup','click']);assert(h.events.every(e=>e.trusted&&e.target==='button[Close dialog]'));
-for(const p of run.shots)await image('immediate/375',p.name+'.png',p.sha,375,667);
-const buffers=await Promise.all(['closed','immediate-touch-close'].map(s=>sharp(join(root,'immediate/375/note-collision-650-'+s+'.png')).removeAlpha().raw().toBuffer()));
+for(const p of run.shots)await image(id+'/375',p.name+'.png',p.sha,375,667);
+const buffers=await Promise.all(['closed','immediate-touch-close'].map(s=>sharp(join(root,id+'/375/note-collision-650-'+s+'.png')).removeAlpha().raw().toBuffer()));
 let changed=0,x0=375,y0=667,x1=-1,y1=-1;
 for(let y=0;y<667;y++)for(let x=0;x<375;x++){const i=3*(y*375+x);if([0,1,2].some(k=>buffers[0][i+k]!==buffers[1][i+k])){
   changed++;x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);
   assert(x>=d.opener.l&&x<d.opener.r&&y>=d.opener.t&&y<d.opener.b);
 }}
 assert.equal(changed,480);assert.equal(changed,d.changed);assert.deepEqual({l:x0,r:x1,t:y0,b:y1},d.changedBoundsInclusive);
-console.log(`29 supplemental originals: genuine Close restored scroll 650, with ${changed} changed pixels confined to the opener; not a byte-identical immediate return.`);
-if(!flags.includes('--targets')){
+console.log(`${run.shots.length} short-phone originals: genuine Close restored scroll 650, with ${changed} changed pixels confined to the opener; not a byte-identical immediate return.`);
+if(!firstCopy&&!flags.includes('--targets')){
   const pins=json('kit/evidence/phase-1-dock-inputs.json');
   assert.equal(pins.revision,rev);assert.equal(pins.bundle,bundle);
   const broad=report('broad',pins.broad),fold=report('fold',pins.fold),guide=report('guide',pins.guide,false);
