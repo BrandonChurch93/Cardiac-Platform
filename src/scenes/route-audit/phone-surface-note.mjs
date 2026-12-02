@@ -12,7 +12,7 @@ function marks(){
  const lines=elem=>{const rows=[],walker=document.createTreeWalker(elem,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;for(let i=0;i<n.length;i++){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const c=n.textContent[i];for(const rect of r.getClientRects()){if(!rect.width)continue;const a=bounds(rect);let row=rows.find(u=>Math.abs(u.t-a.t)<1);if(!row)rows.push(row={t:a.t,text:'',chars:[]});row.text+=c;row.chars.push({...a,c});}}}return rows};
  if(!legend||!help)throw Error('Missing expected original copy');
  const d=document.querySelector('dialog[open]'),canvas=root.querySelector('canvas[data-slice="142"]');
- return {scroll:document.scrollingElement.scrollTop,canvas:box(canvas),slice:canvas?.dataset.slice,mode:root.querySelector('figure select')?.value,dialog:box(d),backdrop:d?getComputedStyle(d,'::backdrop').backgroundColor:null,legend:lines(legend),help:lines(help),text:[legend.textContent,help.textContent]};
+ return {scroll:document.scrollingElement.scrollTop,canvas:box(canvas),slice:canvas?.dataset.slice,mode:root.querySelector('figure select')?.value,dialog:box(d),description:d?(d.getAttribute('aria-describedby')??'').split(/\s+/).filter(Boolean).map(id=>({id,text:document.getElementById(id)?.textContent})):[],backdrop:d?getComputedStyle(d,'::backdrop').backgroundColor:null,legend:lines(legend),help:lines(help),text:[legend.textContent,help.textContent]};
 }
 const pixels=async b=>sharp(b).removeAlpha().raw().toBuffer();
 const inside=(x,y,b)=>b&&x>=b.l&&x<b.r&&y>=b.t&&y<b.b;
