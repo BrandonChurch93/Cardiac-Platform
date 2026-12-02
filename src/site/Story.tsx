@@ -5,7 +5,7 @@ import {RecordPane} from '../app/Workspace';
 import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
 import css from '../ui/room.module.css';
 
-type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:()=>void,play:()=>void};
+type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:(invoker:HTMLButtonElement)=>void,play:()=>void};
 const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
 const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
 const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace','Read the plan','Open the platform'];

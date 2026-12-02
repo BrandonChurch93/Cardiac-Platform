@@ -5,14 +5,14 @@ import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 const dir=resolve(process.argv[2]??'');
-const firstCopy=process.argv[3]==='--first-copy';
-assert.equal(process.argv.length,firstCopy?4:3,'Usage: node tools/verify-dock-intake.mjs PRIVATE_INTAKE_DIRECTORY [--first-copy]');
+const mode=process.argv[3],firstCopy=mode==='--first-copy',safeDisclosure=mode==='--safe-disclosure',hasImmediate=firstCopy||safeDisclosure;
+assert.equal(process.argv.length,hasImmediate?4:3,'Usage: node tools/verify-dock-intake.mjs PRIVATE_INTAKE_DIRECTORY [--first-copy|--safe-disclosure]');
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const raw=readFileSync(join(dir,'audit.json')),audit=sha(raw);
-assert.equal(audit,firstCopy?'04d0bace052064d5021d1602931fea5d03e7019a877fbba068fd7dd6c69b457c':'cec348acb7f60dbf446e2e977409d74f914a91fe9ac539b173242e5fd2020c27','Wrong original audit');
+assert.equal(audit,safeDisclosure?'a63be4c65c1ae40cd50918f965d956062fcfeeac3d7579ae1eb2ea98d0e1a813':firstCopy?'04d0bace052064d5021d1602931fea5d03e7019a877fbba068fd7dd6c69b457c':'cec348acb7f60dbf446e2e977409d74f914a91fe9ac539b173242e5fd2020c27','Wrong original audit');
 const r=JSON.parse(raw);
-assert.equal(r.rev,firstCopy?'87ae0ac3ce50e75eca877d72ab8233b4231ef5c2':'6bb95bd6cd96046abea969e9e097a576d85ac525');
-assert.equal(r.bundle,firstCopy?'4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90':'9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455');
+assert.equal(r.rev,safeDisclosure?'852b2f0d20cc6a540f9bf254e2a53554dde844f4':firstCopy?'87ae0ac3ce50e75eca877d72ab8233b4231ef5c2':'6bb95bd6cd96046abea969e9e097a576d85ac525');
+assert.equal(r.bundle,safeDisclosure?'a96e0b79a5748429816c21452b241b004950d6b376cde9ce15f034b89fd8f8a5':firstCopy?'4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90':'9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455');
 assert.equal(r.mode,'intake');assert(r.measured&&r.passed);
 const EXPECT=['Close dialog','Keep proposed outline','Hold for recheck'];
 const notes=['Amber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (0, 2) mm in this model plane.',
@@ -71,7 +71,7 @@ for(const t of r.runs){
    const info=await sharp(b).metadata();assert.deepEqual([info.format,info.width,info.height],['png',w,h],s.name);
    png.set(s.name,b);manifest.add(w+'/'+s.name+'.png');files++}
  assert.deepEqual(entries(base),[...png.keys()].map(k=>k+'.png').sort());
- assert.equal(png.size,w===375?(firstCopy?35:34):26);
+ assert.equal(png.size,w===375?(hasImmediate?35:34):26);
  const cold=t.cold;assert.deepEqual(cold.before,cold.after);for(const [state,ready] of [[cold.before,false],[cold.ready,true]]){
     assert.equal(state.ready,ready);assert.equal(state.remaining,'4');assert.equal(state.flag,'A');assert.deepEqual(state.rows,[]);
     assert.deepEqual(state.actual,EXPECT.map((label,i)=>[label,i>0&&!ready]));
@@ -126,10 +126,12 @@ for(const t of r.runs){
     if(n.pose==='ordinary-717')assert.equal(n.scroll,717);
     if(n.pose==='matched')assert(a.canvas.t>=safe.t&&a.canvas.b<=safe.b);
     if(n.pose==='collision-650'){
-      if(firstCopy)assert.deepEqual(n.immediateTouchClose,{sha:sha(png.get(k+'immediate-touch-close')),closed:sha(png.get(k+'closed')),sameBytes:false,scroll:650});
+      if(hasImmediate)assert.deepEqual(n.immediateTouchClose,{sha:sha(png.get(k+'immediate-touch-close')),closed:sha(png.get(k+'closed')),sameBytes:false,scroll:650});
       else assert(!n.immediateTouchClose,'Primary audit does not contain supplemental immediate Close evidence');
     }
-    if(n.pose==='collision-650')assert.deepEqual([n.scroll,n.openScroll,n.dismissScroll],[650,611,650]);else assert.equal(n.scroll,n.openScroll);
+    if(n.pose==='collision-650')assert.deepEqual([n.scroll,n.openScroll,n.dismissScroll],[650,611,650]);
+    else if(safeDisclosure&&n.pose==='ordinary')assert.deepEqual([n.scroll,n.openScroll,n.dismissScroll],w===375?[636,611,636]:[767,767,767]);
+    else assert.equal(n.scroll,n.openScroll);
     const counts=[0,0],recovered=[0,0];let pixels=0,unshiftedMatches=0;
     for(let y=Math.ceil(a.canvas.t);y<Math.floor(a.canvas.b);y++)for(let x=Math.ceil(a.canvas.l);x<Math.floor(a.canvas.r);x++){
       if(!inside(x,y,safe))continue;
@@ -165,6 +167,6 @@ for(const t of r.runs){
     assert(v.events.every(e=>e.target==='button[Close dialog]'));assert(v.paint.ancestors.includes('dialog[Other outline decisions]'));
  }
 }
-assert.equal(trials,8);assert.equal(files,firstCopy?61:60);assert.deepEqual(entries(dir),['375','390','audit.json']);
+assert.equal(trials,8);assert.equal(files,hasImmediate?61:60);assert.deepEqual(entries(dir),['375','390','audit.json']);
 console.log(JSON.stringify({audit,revision:r.rev,bundle:r.bundle,originalFiles:manifest.size,pngs:files,changes:trials,poses:summary,escapeReturns,
-  scope:firstCopy?'Primary plus an immediate Close; the separately re-derived immediate rectangle is checked by the successor gate. No human legibility verdict inferred.':'Primary originals only. Return PNG follows a separate reference acquisition; no immediate-Close PNG or human legibility verdict inferred.'},null,2));
+  scope:hasImmediate?'Primary plus an immediate Close; the separately re-derived immediate rectangle is checked by the successor gate. No human legibility verdict inferred.':'Primary originals only. Return PNG follows a separate reference acquisition; no immediate-Close PNG or human legibility verdict inferred.'},null,2));

@@ -19,8 +19,8 @@ export function Dialog({title,close,children,describedBy,onShow}:{title:string,c
     <h2>{title}</h2>{children}</div>
   </dialog>;
 }
-export function DemoChip({open}:{open:()=>void}) {
-  return <button className={css.demo} aria-haspopup="dialog" onClick={open}><i aria-hidden="true"/>{word('demo-data')}</button>;
+export function DemoChip({open}:{open:(invoker:HTMLButtonElement)=>void}) {
+  return <button className={css.demo} aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}><i aria-hidden="true"/>{word('demo-data')}</button>;
 }
 export function Stage({useSlot,code,state}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string}) {
   return <figure className={css.stage} aria-label={'Heart workspace, '+state}>

@@ -35,6 +35,8 @@ The real private entry refused **165/165 F-05 picture requests** with both `card
 
 ## Inputs and replay
 
+Integration scope: these projection numbers use the original 2D receipt and its frozen full stylesheet (`81d718b863858bf42d1baa762728fceebc174461394daa483e41a84f5e488efa`), not a newly measured visitor. The independent test also compares the live stage-ring declaration with the old one and checks that moving the historical ring from bottom 4% to 5% changes the numerical answer. An unrelated phone-disclosure rule is not a new ring measurement. Neither passing that check nor changing the directory to a real miniature automatically registers a new source or clears a film frame.
+
 The witness reads the original native DOM receipt from Git object `f4d62c9c73b7eb049f3ed1e63e4109e5f292898f:src/scenes/route-audit/flight-endpoints-native.json`, SHA-256 `f8fe05cba2ece82f611c907e70c5fffdb5c211ef638f3f1b2160e8c7e3bea870`. It authenticates the archived box tuples rather than recapturing or silently substituting today's DOM. The compact input SHA-256 is `9dc19122c1224f79285df2561b1a33d8d919095a6c657fcfce2c72554873895b`, original atlas GLB `923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc`, study `stage-depth.ts` `37c303c035cf348ddcfb89701bcab04d03de7e31b64ebe652fe73bb6c0ff3d53`. Witness receipts (nine decimal places) are `1920.json` SHA-256 `ef73f952eb1238b0fa07b7a15880aa5494a2b11668c3ecb0ee6c391d12da452a` and `1280.json` SHA-256 `085c4feaf14fc03824678739c7ad5982cb8efdcb3f1f5b047538d565ab16f07d`.
 
 With the project's locked dependencies and the native audit Git object available, run at the witness root:

@@ -8,7 +8,7 @@ import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPa
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
 
-type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
+type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
 export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
@@ -53,9 +53,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
     <header className={css.topline}><Mark/><nav aria-label="Case stages">{navStage.map(([label,group])=>{
       const link=group==='IN'?byCode('IN-2'):screens.find(x=>chosen.screens.includes(x.code)&&(x.group===group||(group==='HO'&&x.group==='PO')));
       return link&&<a key={group} href={screenPath(link.code,link.case?chosen:undefined)} aria-current={label===lit?'step':undefined}>{label}</a>})}</nav>
-      <button className={css.indexButton} onClick={()=>open('index')} aria-haspopup="dialog"><span className={css.gridIcon} aria-hidden="true"/>Screen index</button>
+      <button className={css.indexButton} onClick={e=>open('index',e.currentTarget)} aria-haspopup="dialog"><span className={css.gridIcon} aria-hidden="true"/>Screen index</button>
     </header>
-    <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span><DemoChip open={()=>open('demo')}/></div>
+    <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span><DemoChip open={chip=>open('demo',chip)}/></div>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined}>
       <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'} <b>/</b> <span className={css.codeStamp}>{s.code}</span></div>
       <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></div>

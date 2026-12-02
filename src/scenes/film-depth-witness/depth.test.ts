@@ -19,6 +19,7 @@ vi.mock('../../core/SceneCore',()=>({SceneCore:class{constructor(){
 const sha=(b:Uint8Array)=>createHash('sha256').update(b).digest('hex');
 const frozen='c4c03e0da3af4651c4da8b402a1edb129257027e';
 const parent='747fabb6d2fa41b14511fb76e277e01b7c287a7b';
+const historicalSheet=execFileSync('git',['show',frozen+':src/ui/room.module.css']);
 const nativeBytes=execFileSync('git',['show',compact.auditCommit+':src/scenes/route-audit/flight-endpoints-native.json']);
 const native=JSON.parse(nativeBytes.toString());
 const rect=([x,y,w,h]:number[])=>({x,y,w,h}),size=([w,h]:number[])=>({w,h});
@@ -85,22 +86,35 @@ function weights(t:T.Triangle,p:T.Vector3) {
   return [area(p,t.b,t.c),area(t.a,p,t.c),area(t.a,t.b,p)].map(w=>w/total);
 }
 const inside=(w:number[])=>w.every(v=>v>=-1e-12&&v<=1+1e-12);
-function ringTop(slot:ReturnType<typeof rect>){
-  const css=readFileSync('src/ui/room.module.css','utf8');
+function ringRule(css:string){
   const rules=[...css.matchAll(/\.stageSlot::after\{([^}]*)\}/g)];
   expect(rules).toHaveLength(1);expect(rules[0][1]).toContain('position:absolute');
   expect(css).toContain('.product *:after{box-sizing:border-box}');
-  const props=new Map(rules[0][1].split(';').map(d=>d.split(':') as [string,string]));
+  return rules[0][1];
+}
+function ringTop(slot:ReturnType<typeof rect>,css=historicalSheet.toString()){
+  const props=new Map(ringRule(css).split(';').map(d=>d.split(':') as [string,string]));
   const fraction=(k:string)=>{const v=props.get(k)??'';if(!/^\d+(\.\d+)?%$/.test(v))throw Error('Unresolved ring '+k);return parseFloat(v)/100;};
   return slot.y+slot.h*(1-fraction('bottom')-fraction('height'));
 }
+
+it('keeps the historic stylesheet and distinguishes moving the ring from unrelated phone rules',()=>{
+  expect(sha(historicalSheet)).toBe('81d718b863858bf42d1baa762728fceebc174461394daa483e41a84f5e488efa');
+  const old=historicalSheet.toString(),rule=ringRule(old);
+  // Only this declaration is checked in today's stylesheet. This does NOT
+  // remeasure today's card, actual slot, CSS cascade, or pixels.
+  expect(ringRule(readFileSync('src/ui/room.module.css','utf8'))).toBe(rule);
+  const moved=old.replace(rule,rule.replace('bottom:4%','bottom:5%')),slot=rect([11,23,200,100]);
+  expect(ringRule(moved)).not.toBe(rule);
+  expect(ringTop(slot,moved)).toBeCloseTo(ringTop(slot,old)-1,10);
+});
 
 it('authenticates original input and refuses every actual F-05 picture before construction',()=>{
   expect(sha(nativeBytes)).toBe(compact.auditSHA256);
   expect(sha(readFileSync('src/world/heart/cardiac-atlas.glb'))).toBe(pin.glbSha256);
   expect(execFileSync('git',['rev-parse',frozen+'^'],{encoding:'utf8'}).trim()).toBe(parent);
   for(const path of ['src/film/stage-depth.ts','src/film/stage-scene.ts','src/film/private-entry.ts',
-    'src/world/heart/beat.ts','src/ui/room.module.css','cut/F05-WITNESS.json']){
+    'src/world/heart/beat.ts','cut/F05-WITNESS.json']){
     expect(sha(readFileSync(path))).toBe(sha(execFileSync('git',['show',frozen+':'+path])));
   }
   expect(last).toBe(grid.landmarks.landing);

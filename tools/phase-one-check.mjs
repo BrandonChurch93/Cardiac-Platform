@@ -153,6 +153,13 @@ export function checkPhaseOne(){
       assert(!s.targetedPhone&&!s.intakeClearance&&!s.handoffClearance&&!s.dockClearance&&!s.geometryReplay);
       execFileSync(process.execPath,['tools/replay-first-copy-suite.mjs'],{stdio:'inherit'});
     }
+    if(s.safeDisclosureClearance){
+      assert.equal(log.activeScreenReceipt,'kit/evidence/phase-1-safe-disclosure-inputs.json');
+      assert.equal(s.source,'852b2f0d20cc6a540f9bf254e2a53554dde844f4');
+      assert(!s.targetedPhone&&!s.intakeClearance&&!s.handoffClearance&&!s.dockClearance&&!s.firstCopyClearance&&!s.geometryReplay);
+      assert.deepEqual(open,['UI-015']);
+      execFileSync(process.execPath,['tools/replay-safe-disclosure-suite.mjs'],{stdio:'inherit'});
+    }
     // Historical green geometry/field checks are useful but cannot certify
     // text they never inspected. Keep the screen gate red on a witnessed miss.
     const outstanding=s.openRequiredPhoneEvidence??[];

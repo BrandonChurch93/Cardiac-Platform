@@ -6,7 +6,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 - Build: in progress
 - Phase: 1 — The heart test and the rough cut
-- Current gate: seven of eight on the integrated `87ae0ac` phone editor. The first touch now opens a clean sketch; the three layout issues, previous intake and Download repairs, genuine identity-guarded handoff and guided case pass on the same rebuilt bundle. The only Phase 1 hold is still the native 80 mm heart close-up; the rejected surface is not in the product.
+- Current gate: seven of eight on the integrated `852b2f0` phone visitor. Dialog dismissal restores focus; the scrolled PL-2 notice and rounded focus cue clear the measured inset. All 184 ordinary plus two focused screen checks, the 90.183 s guide, and four guarded manual handoffs were verified against this build. The separate TW-4 square ring remains open. The only Phase 1 hold is the native 80 mm heart close-up; the rejected surface is not in the product.
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -134,6 +134,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 1:39 PM MT: integrate `852b2f0` only after the combined checkout rebuilt to 70 byte-identical static files, the strictly pinned 483-image suite verified and the gate returned seven VERIFIED plus its original 80 mm HOLD. Four separate manual file journeys and the natural guide pass; see [native reconstruction](evidence/safe-disclosure-native-852b2f0.md). A genuine combined-suite failure (79/80) exposed a film witness which authenticated all contemporary phone CSS as a prerequisite for its historical geometry. Keep its original full CSS and original native endpoints immutable, explicitly check today's ring declaration against the old one and add a numerical moved-ring negative control, without asserting a new live layout. Final suite: 81 tests, 13 engine tests, application and scoped film types pass; no frame was drawn. Film geometry checks at `998d26f` still do not describe the new gallery source.
 
 - 11:52–11:58 MT: rejected the first camera integration as a seam proof. Whole-beat center times hid the native frame-zero shutter clamp. On `dc8738f` only the standalone card moves its exposures one period later; neither the actual film sampler nor the product changed. See the [production camera replay](evidence/blockout-loop-camera-04.md). Keep the 45 dB pixel seam UNKNOWN.
 - 11:54 MT: put the actual flat Wren sketch editor into scope before trying any more label intermediates. It must move or remove an explicitly chosen existing control point, preserve the original recorded plans and refuse stale edits. A plan selection alone is not a vertex; no chart edit is described as drawing on the 3D heart. Do not merge a changed visitor bundle before its regression checks.
