@@ -25,6 +25,11 @@ function checkTree(dir) {
     else demand(e.isFile(), 'static tree contains a symlink or non-regular entry');
   }
 }
+export function verifyStatic(dist, expected) {
+  demand(dist, 'matching static tree required');
+  checkTree(resolve(dist));
+  demand(staticFingerprint(dist) === expected, 'static build fingerprint mismatch');
+}
 export function assertTuple(cell, code, path, width, height) {
   demand(cell && cell.screen === code && cell.path === path, 'route or screen mismatch');
   demand(width === cell.width && height === cell.height, 'viewport mismatch');
@@ -104,9 +109,7 @@ export function consume({receipt, dist, source, configBytes, config, cells}) {
   demand(record, 'unregistered original digest; modified, synthetic or unsupported input');
   demand(source === record.source, 'source mismatch; historical evidence is not transferable');
   demand(sha(configBytes) === record.configSha, 'config bytes mismatch');
-  demand(dist, 'matching static tree required');
-  checkTree(resolve(dist));
-  demand(staticFingerprint(dist) === record.dist, 'static build fingerprint mismatch');
+  verifyStatic(dist, record.dist);
   const raw = JSON.parse(bytes);
   const standard = record.reader === 'route-standard';
   demand(!standard || receipt !== '-', 'route-standard requires a receipt file alongside its original PNG directories');
