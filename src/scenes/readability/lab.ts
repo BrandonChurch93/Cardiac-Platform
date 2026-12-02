@@ -1,3 +1,4 @@
+/// <reference path="./troika.d.ts" />
 import "./lab.css";
 import * as THREE from "three";
 import {Text,configureTextBuilder} from "troika-three-text";
@@ -58,7 +59,7 @@ const gpu=debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):"masked";
 configureTextBuilder({defaultFontURL:font,unicodeFontsURL:new URL("./unused-fallback/",import.meta.url).href,
   useWorker:true,sdfGlyphSize:128});
 const meshes=glyphs.map(el=>{
-  const mesh=new Text();mesh.font=font;mesh.text=el.textContent;mesh.fontWeight=cfg.layout.text.weightOnGlass;
+  const mesh=new Text();mesh.font=font;mesh.text=el.textContent??"";mesh.fontWeight=cfg.layout.text.weightOnGlass;
   mesh.anchorY="top-baseline";mesh.anchorX="left";mesh.gpuAccelerateSDF=false;
   mesh.frustumCulled=false;group.add(mesh);return mesh;
 });
@@ -145,7 +146,7 @@ function facts(){
     return {text:el.textContent,x:r.x,y:r.y,w:r.width,h:r.height,baseline,
       measuredBaselineDeg:deg(Math.atan2(b.y-a.y,b.x-a.x)),
       first:{x:g.x,y:g.y,w:g.width,h:g.height},size:m.fontSize,
-      sdfGlyphs:m.textRenderInfo?.glyphBounds?.length/4||0};
+      sdfGlyphs:(m.textRenderInfo?.glyphBounds.length??0)/4};
   });
   return {painter,playing,time,lastPaint,yawDeg:deg(yaw),panelEdgeSlantDeg:slant,
     slantDeg:Math.max(...cells.map(c=>Math.abs(c.measuredBaselineDeg))),farEdgeRatio:ratio,painterCornerErrorPx,

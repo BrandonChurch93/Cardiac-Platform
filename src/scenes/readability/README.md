@@ -8,6 +8,8 @@ From the repository root, `npm ci`, then `npm run dev -- --port 4210 --strictPor
 
 With the same localhost server running, `node src/scenes/readability/measure.mjs /tmp/cardiac-type`. Set `CARDIAC_CHROME` to an installed Chromium binary if not at the workspace default; `READ_LAB_URL` chooses a different localhost port. The measurement requires the repository's pinned Playwright Core / sharp and host Tesseract with English trained data. The runner writes full untouched screenshots, native-resolution panel crops and one complete JSON object to that disposable directory, not into source control.
 
+To reproduce the continuous private A/B motion witness against the compiled application: `npx --no-install vite build src/scenes/readability --outDir /tmp/type-built --emptyOutDir`, serve that output over localhost (e.g. `python -m http.server 4211 --bind 127.0.0.1 --directory /tmp/type-built`), then `READ_LAB_URL=http://127.0.0.1:4211/ node src/scenes/readability/motion.mjs /tmp/type-motion`. This keeps 80 native frames per painter at exactly matching computed times, plus a side-by-side silent QA clip and motion JSON. It uses FFmpeg only after its single browser has closed. The demo-cap bright-ink statistic is diagnostic: it is not a clinical metric or a subjective shimmer threshold.
+
 The browser probe is `window.readability`: await `ready`; `setPainter("DOM" | "SDF")`; `seek(milliseconds, forcePhoneTilt?)`; `play()`, `stop()`; `facts()`. The identical panel is painted sequentially in the exact same viewport location so both painters get all the available pixels. On tablet and phone the default pose is flat. Starting a turn with the keyboard/button deliberately enables a small-viewport stress test; Reset restores the flat sheet.
 
 ## What is compared
