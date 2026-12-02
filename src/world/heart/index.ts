@@ -2,6 +2,7 @@ import type * as Three from 'three';
 import {decodeAtlas} from './decode';
 import {beatSignals,deformPoint,type BeatConfig} from './beat';
 import {noiseVolume,tissue} from './tissue';
+import {bakedFields} from './maps';
 
 type T3=typeof Three;
 interface Config {seed:number;heart:{lengthMm:number;beat:BeatConfig}}
@@ -35,17 +36,19 @@ function studio(T:T3){
 /** In-memory, synchronous and deterministic. No URLs, side effects outside scene,
  * camera ownership or clock reads. Rest-space coordinates are millimetres. */
 export function makeAtlasHeart(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{heavy?:boolean}={}){
-  const root=new T.Group(),organ=new T.Group(),cavities=new T.Group(),rig=new T.Group();
+  const root=new T.Group(),organ=new T.Group(),cavities=new T.Group(),vessels=new T.Group(),rig=new T.Group();
   root.name='Atlas heart study';organ.name='Registered specimen';cavities.name='Four closed chamber volumes';
-  cavities.visible=false;rig.name='R4-F study rig';root.add(organ,rig);organ.add(cavities);
+  cavities.visible=false;vessels.name='Isolated registered coronary constituents';vessels.visible=false;
+  rig.name='R4-F study rig';root.add(organ,rig);organ.add(cavities,vessels);
   const env=studio(T),oldEnv=scene.environment;scene.environment=env;
-  const mat=new Map<string,Three.MeshPhysicalMaterial>(),volume=noiseVolume(T,cfg.seed),sig=new T.Vector2();
+  const mat=new Map<string,Three.MeshPhysicalMaterial>(),volume=noiseVolume(T,cfg.seed),fields=bakedFields(T),sig=new T.Vector2();
   const data=decodeAtlas(T);let visibleTriangles=0;
   for(const a of data){
-    if(!mat.has(a.layer))mat.set(a.layer,tissue(T,a.layer,volume,sig,cfg.heart.beat,heavy));
+    if(!mat.has(a.layer))mat.set(a.layer,tissue(T,a.layer,volume,fields,sig,cfg.heart.beat,heavy));
     const mesh=new T.Mesh(a.g,mat.get(a.layer)!);mesh.name=a.name;mesh.userData.layer=a.layer;
-    mesh.userData.restSpace='heart-local millimetres';(a.layer==='cavity'?cavities:organ).add(mesh);
-    if(a.layer!=='cavity')visibleTriangles+=a.g.index!.count/3;
+    const group=a.layer==='cavity'?cavities:['vein','artery'].includes(a.layer)?vessels:organ;
+    mesh.userData.restSpace='heart-local millimetres';group.add(mesh);
+    if(group===organ)visibleTriangles+=a.g.index!.count/3;
   }
   for(const [name,v] of Object.entries(atlasLight)){
     const l=new T.DirectionalLight(v.color,v.intensity);l.name=name;l.position.fromArray(v.position);rig.add(l);
@@ -57,7 +60,7 @@ export function makeAtlasHeart(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{
   const update=(s:number)=>{time=Number.isFinite(s)?s:0;const b=beatSignals(time,cfg.heart.beat,bpm,pumping);sig.set(b.vent,b.atrial);};
   resize(aspect);update(0);
   return {
-    root,organ,cavities,update,resize,
+    root,organ,cavities,vessels,update,resize,
     setBeat(rate:number,strength=cfg.heart.beat.referencePumpingStrength){
       if(!Number.isFinite(rate)||!Number.isFinite(strength)||rate<=0||strength<0)throw Error('Invalid demo beat');
       bpm=rate;pumping=strength;update(time);
@@ -66,9 +69,9 @@ export function makeAtlasHeart(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{
     describe(){return {id:'phase-1-atlas-heart',provenance:'BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation',
       demo:true,heavy,aspect,heartLengthMm:cfg.heart.lengthMm,triangles:visibleTriangles,
       trianglesIncludingCavities:data.reduce((a,x)=>a+x.g.index!.count/3,0),chamberCount:cavities.children.length,
-      restBpm:bpm,drawnLayers:[...mat.keys()].filter(k=>k!=='cavity'),closedCavities:['LV','RV','RA','LA'],
+      restBpm:bpm,drawnLayers:['continuous epicardium / integral subdermal coronary relief','shared connective membrane'],isolatableCoronaryMeshes:vessels.children.length,closedCavities:['LV','RV','RA','LA'],
       standin:true,qualityQualification:'Unjudged Phase 1 work, without thickness or clinical validation'};},
     dispose(){if(disposed)return;disposed=true;scene.remove(root);if(scene.environment===env)scene.environment=oldEnv;
-      data.forEach(a=>a.g.dispose());mat.forEach(m=>m.dispose());env.dispose();volume.dispose();}
+      data.forEach(a=>a.g.dispose());mat.forEach(m=>m.dispose());env.dispose();volume.dispose();fields.membrane.dispose();fields.vascular.dispose();}
   };
 }

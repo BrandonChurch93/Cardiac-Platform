@@ -14,9 +14,10 @@ export function decodeAtlas(T:typeof Three) {
     const arr=a.componentType===5126?new Float32Array(...opts):a.componentType===5121?new Uint8Array(...opts):a.componentType===5125?new Uint32Array(...opts):new Uint16Array(...opts);
     return new T.BufferAttribute(arr,n,a.normalized===true);
   }
-  return doc.meshes.map((m:{name:string;extras:{layer:string};primitives:{attributes:{POSITION:number;_FAT:number;_REGION?:number};indices:number}[]})=>{
+  return doc.meshes.map((m:{name:string;extras:{layer:string};primitives:{attributes:{POSITION:number;_FAT:number;_REGION?:number;NORMAL?:number};indices:number}[]})=>{
     const g=new T.BufferGeometry(),p=m.primitives[0];
-    g.setAttribute('position',attr(p.attributes.POSITION));g.setAttribute('fatWeight',attr(p.attributes._FAT));g.setIndex(attr(p.indices));g.computeVertexNormals();
+    g.setAttribute('position',attr(p.attributes.POSITION));g.setAttribute('fatWeight',attr(p.attributes._FAT));g.setIndex(attr(p.indices));
+    if(p.attributes.NORMAL!==undefined)g.setAttribute('normal',attr(p.attributes.NORMAL));else g.computeVertexNormals();
     const r=p.attributes._REGION;
     g.setAttribute('tissueRegion',r===undefined?new T.Uint8BufferAttribute(new Uint8Array(g.attributes.position.count*4),4,true):attr(r));
     return {name:m.name,layer:m.extras.layer,g};

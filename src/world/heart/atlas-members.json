@@ -418,8 +418,8 @@
       "bytes": 12407
     }
   ],
-  "derivedGlbSHA256": "4562c2989dd5db5b0c2fa0849b8fa2423ecc023cd6e5f86ef6c966184dc24d75",
+  "derivedGlbSHA256": "30e6159357fc84488e5070e9406ed73db8ff499cdc0577dbf0c51c876dc70aa6",
   "sceneUnits": "millimetres",
-  "vertexCount": 60393,
-  "triangles": 120562
+  "vertexCount": 60405,
+  "triangles": 120586
 }
