@@ -1,0 +1,407 @@
+{
+  "scope": "CPU only. Each vertex queried separately as an explicit control; no live vertex choice, world position, visibility, line coverage or inner-wall correspondence.",
+  "construction": {
+    "mesh": "Fused epicardium and outflow walls",
+    "space": "wren-demo-wall-mm/v1",
+    "glbSha256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "positionsSha256": "3d48db139b7b683861565ddbf95967f6d99414d9e02f45c101315c6c5a21a997",
+    "indicesSha256": "45f55f7ca8c3abc862acdedc95b1c11af7acafbac63901a6d9cbad29028c8d21",
+    "registrationHash": "e356c16ef85c066872f83087882cda68478be49754a448b1305dcb2fafb675fc"
+  },
+  "rows": [
+    {
+      "selection": {
+        "screen": "PL-2",
+        "caseId": "c-0417",
+        "version": "v1",
+        "space": "wren-demo-wall-mm/v1"
+      },
+      "withoutExplicitChoice": {
+        "ok": false,
+        "reason": "vertex-not-selected"
+      },
+      "vertices": [
+        {
+          "path": 0,
+          "vertex": 0,
+          "uv": [
+            43,
+            21
+          ],
+          "faceIndex": 33649,
+          "indices": [
+            25749,
+            26425,
+            26076
+          ],
+          "bary": [
+            0.22963222345004553,
+            0.3764154647252881,
+            0.3939523118246664
+          ],
+          "rest": [
+            14.090902790274129,
+            -20.419836817282324,
+            -34.97195497719559
+          ]
+        },
+        {
+          "path": 0,
+          "vertex": 1,
+          "uv": [
+            43,
+            39
+          ],
+          "faceIndex": 6780,
+          "indices": [
+            32587,
+            32585,
+            32182
+          ],
+          "bary": [
+            0.44257238590097825,
+            0.1758509181416627,
+            0.381576695957359
+          ],
+          "rest": [
+            27.173854388114805,
+            -28.044070099998194,
+            -25.115798956227863
+          ]
+        },
+        {
+          "path": 1,
+          "vertex": 0,
+          "uv": [
+            60,
+            7
+          ],
+          "faceIndex": 29802,
+          "indices": [
+            26118,
+            25444,
+            25447
+          ],
+          "bary": [
+            0.31967122729285163,
+            0.2938621278905665,
+            0.38646664481658194
+          ],
+          "rest": [
+            12.287708001769648,
+            1.1193939231158883,
+            -40.8390321043467
+          ]
+        },
+        {
+          "path": 1,
+          "vertex": 1,
+          "uv": [
+            60,
+            26
+          ],
+          "faceIndex": 6485,
+          "indices": [
+            33000,
+            32999,
+            32630
+          ],
+          "bary": [
+            0.03993930320693273,
+            0.39870029670124985,
+            0.5613604000918174
+          ],
+          "rest": [
+            27.316230594211326,
+            -8.553395009008442,
+            -33.95340900445676
+          ]
+        },
+        {
+          "path": 2,
+          "vertex": 0,
+          "uv": [
+            34,
+            43
+          ],
+          "faceIndex": 8954,
+          "indices": [
+            30842,
+            30424,
+            30841
+          ],
+          "bary": [
+            0.3042051865214104,
+            0.030519780854754975,
+            0.6652750326238347
+          ],
+          "rest": [
+            24.834336158729407,
+            -36.91624197758139,
+            -21.527028621353715
+          ]
+        },
+        {
+          "path": 2,
+          "vertex": 1,
+          "uv": [
+            58,
+            43
+          ],
+          "faceIndex": 78000,
+          "indices": [
+            36194,
+            55555,
+            55557
+          ],
+          "bary": [
+            0.0018048642027409662,
+            0.8854931273479348,
+            0.1127020084493242
+          ],
+          "rest": [
+            37.48867139149931,
+            -15.992194135936234,
+            -21.396230938260338
+          ]
+        }
+      ]
+    },
+    {
+      "selection": {
+        "screen": "PL-2",
+        "caseId": "c-0417",
+        "version": "v2",
+        "space": "wren-demo-wall-mm/v1"
+      },
+      "withoutExplicitChoice": {
+        "ok": false,
+        "reason": "vertex-not-selected"
+      },
+      "vertices": [
+        {
+          "path": 0,
+          "vertex": 0,
+          "uv": [
+            34,
+            22
+          ],
+          "faceIndex": 75758,
+          "indices": [
+            23938,
+            49609,
+            49447
+          ],
+          "bary": [
+            0.064000398405688,
+            0.5462057645086708,
+            0.38979383708564125
+          ],
+          "rest": [
+            8.915374179749568,
+            -27.147278550191928,
+            -31.1336140587777
+          ]
+        },
+        {
+          "path": 0,
+          "vertex": 1,
+          "uv": [
+            34,
+            50
+          ],
+          "faceIndex": 37379,
+          "indices": [
+            33285,
+            33287,
+            33617
+          ],
+          "bary": [
+            0.19476708450083396,
+            0.483769961703491,
+            0.3214629537956751
+          ],
+          "rest": [
+            29.323032132951425,
+            -39.08239687279398,
+            -15.964623550248225
+          ]
+        },
+        {
+          "path": 1,
+          "vertex": 0,
+          "uv": [
+            64,
+            17
+          ],
+          "faceIndex": 29080,
+          "indices": [
+            30110,
+            29755,
+            30508
+          ],
+          "bary": [
+            0.8041535707486708,
+            0.021189367539745742,
+            0.17465706171158346
+          ],
+          "rest": [
+            22.49662442110138,
+            -0.7376887322857442,
+            -37.74200977005397
+          ]
+        },
+        {
+          "path": 1,
+          "vertex": 1,
+          "uv": [
+            64,
+            35
+          ],
+          "faceIndex": 9041,
+          "indices": [
+            37035,
+            36615,
+            37041
+          ],
+          "bary": [
+            0.13326159086624584,
+            0.3921976944214493,
+            0.4745407147123048
+          ],
+          "rest": [
+            36.63268775859736,
+            -9.766071001208694,
+            -30.925836304224568
+          ]
+        }
+      ]
+    },
+    {
+      "selection": {
+        "screen": "PL-2",
+        "caseId": "c-0417",
+        "version": "sketch",
+        "space": "wren-demo-wall-mm/v1"
+      },
+      "withoutExplicitChoice": {
+        "ok": false,
+        "reason": "vertex-not-selected"
+      },
+      "vertices": [
+        {
+          "path": 0,
+          "vertex": 0,
+          "uv": [
+            42,
+            42
+          ],
+          "faceIndex": 53183,
+          "indices": [
+            32959,
+            33305,
+            33303
+          ],
+          "bary": [
+            0.3514641769983272,
+            0.5236285176143788,
+            0.124907305387294
+          ],
+          "rest": [
+            28.70248945882368,
+            -30.02048711487606,
+            -23.11889803484433
+          ]
+        },
+        {
+          "path": 0,
+          "vertex": 1,
+          "uv": [
+            42,
+            47
+          ],
+          "faceIndex": 61723,
+          "indices": [
+            34547,
+            34549,
+            34553
+          ],
+          "bary": [
+            0.15471185550970756,
+            0.410107494737202,
+            0.43518064975309045
+          ],
+          "rest": [
+            31.975550091565058,
+            -31.656872908233545,
+            -19.338722978005613
+          ]
+        }
+      ]
+    }
+  ],
+  "refusalControls": {
+    "restoredSameBook": {
+      "ok": false,
+      "reason": "stale-or-foreign-vertex"
+    },
+    "foreignIndex": {
+      "ok": false,
+      "reason": "stale-or-foreign-vertex"
+    },
+    "absentMap": {
+      "ok": false,
+      "reason": "registration-absent"
+    },
+    "sameGlbOtherMap": {
+      "ok": false,
+      "reason": "registration-mismatch"
+    },
+    "refusedChartVertices": [
+      {
+        "uv": [
+          0,
+          0
+        ],
+        "result": {
+          "ok": false,
+          "reason": "unregistered-vertex",
+          "detail": "ray-miss"
+        }
+      },
+      {
+        "uv": [
+          1,
+          0
+        ],
+        "result": {
+          "ok": false,
+          "reason": "unregistered-vertex",
+          "detail": "outside-patch"
+        }
+      },
+      {
+        "uv": [
+          49,
+          0
+        ],
+        "result": {
+          "ok": false,
+          "reason": "unregistered-vertex",
+          "detail": "ambiguous-sheet"
+        }
+      },
+      {
+        "uv": [
+          32,
+          18
+        ],
+        "result": {
+          "ok": false,
+          "reason": "unregistered-vertex",
+          "detail": "grazing-face"
+        }
+      }
+    ]
+  }
+}
