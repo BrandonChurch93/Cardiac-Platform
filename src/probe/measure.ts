@@ -3,13 +3,13 @@ import config from '../../config/showcase.json';
 export type ProbeTier = 'low' | 'balanced' | 'high' | 'ultra';
 export type ProbeDriver = {
   draw(frame: number): void;
-  info(): {width: number; height: number; visitorTier: string};
+  info(): {width: number; height: number; visitorTier: string; samples?: unknown; fixture?: unknown};
   dispose(): void;
 };
 export type CreateProbeDriver = (canvas: HTMLCanvasElement, tier: ProbeTier) => ProbeDriver | Promise<ProbeDriver>;
 export type TierResult = {
   tier: ProbeTier; frames: number; width: number; height: number; firstFrameMs: number;
-  elapsedMs: number; fps: number; p95Ms: number;
+  elapsedMs: number; fps: number; p95Ms: number; samples?: number; meshTriangles?: number;
 };
 const orderedIds: ProbeTier[] = ['low', 'balanced', 'high', 'ultra'];
 export function probeTiers() {
@@ -49,6 +49,9 @@ export async function measureTier(canvas: HTMLCanvasElement, tier: ProbeTier, cr
     signal.throwIfAborted();
     gl = canvas.getContext('webgl2');
     const state = driver.info();
+    const mesh = state.fixture && typeof state.fixture === 'object' && 'triangles' in state.fixture
+      ? state.fixture.triangles : undefined;
+    const count = (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : undefined;
     if (!gl || state.visitorTier !== tier || gl.drawingBufferWidth !== width || gl.drawingBufferHeight !== height ||
         state.width !== width || state.height !== height) throw Error('The renderer did not apply this level or buffer size.');
     const pixel = new Uint8Array(4);
@@ -76,7 +79,7 @@ export async function measureTier(canvas: HTMLCanvasElement, tier: ProbeTier, cr
     if (!(elapsedMs > 0)) throw Error('Frame time unavailable.');
     intervals.sort((a,b) => a-b);
     return {tier, frames, width, height, firstFrameMs, elapsedMs, fps: frames * 1000 / elapsedMs,
-      p95Ms: intervals[Math.ceil(frames * .95) - 1]};
+      p95Ms: intervals[Math.ceil(frames * .95) - 1], samples: count(state.samples), meshTriangles: count(mesh)};
   } finally {
     // Keep no live GPU resources between tiers or repeated runs.
     try { driver.dispose(); }
