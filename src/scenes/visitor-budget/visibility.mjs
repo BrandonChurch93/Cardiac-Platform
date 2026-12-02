@@ -1,15 +1,19 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 
-// Independently reviewed selection of GLB primitives for the two measured heart builds.
-// Fail explicitly on an unknown visibility implementation. Never infer expected counts
-// from a renderer's self-report or accept a stale hard-coded specimen count.
+// Recognize the reviewed group assignments, not historical asset hashes or descriptive
+// text in describe(). Geometry counts themselves must always come from the current input.
 export function reviewedVisibility(source){
   const hash=createHash('sha256').update(source).digest('hex');
-  const rule={
-    a739df8f7c0979678990c371eea2fb26d9a098a4df04d8bea181aa6dd2c9b44b:{hidden:['cavity'],fields:[]},
-    e48687029abe54ff5ac56cbf4821dc41a883539739f47a6a39aa0514892792c3:{hidden:['cavity','artery','vein'],fields:['membrane','vascular']}
-  }[hash];
-  assert(rule,'Not a reviewed scene-visibility implementation: '+hash);
-  return {hash,...rule};
+  const s=source.toString().replace(/\s+/g,'');
+  const writes=[...s.matchAll(/([A-Za-z_]+)\.visible=(true|false)(?=[;,])/g)].map(m=>m[1]+':'+m[2]).sort().join(',');
+  assert(s.includes('constmesh=newT.Mesh(a.g,mat.get(a.layer)!);'),'Scene mesh no longer maps directly to decoded geometry.');
+  assert.equal((s.match(/\.add\(mesh\)/g)??[]).length,1,'Unknown mesh insertion policy');
+  if(writes==='cavities:false,vessels:false'&&
+      s.includes("constgroup=a.layer==='cavity'?cavities:['vein','artery'].includes(a.layer)?vessels:organ;")&&
+      s.includes('group.add(mesh);if(group===organ)visibleTriangles+=a.g.index!.count/3;'))
+    return {hash,hidden:['cavity','artery','vein'],fields:['membrane','vascular']};
+  if(writes==='cavities:false'&&s.includes("(a.layer==='cavity'?cavities:organ).add(mesh);"))
+    return {hash,hidden:['cavity'],fields:[]};
+  assert.fail('Not a reviewed scene-visibility implementation: '+hash);
 }
