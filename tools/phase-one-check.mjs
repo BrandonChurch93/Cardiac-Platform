@@ -55,7 +55,26 @@ export function checkPhaseOne(){
     const s=log.screens,count=cfg.screens.length+cfg.site.sections.length,n=count*Object.keys(cfg.layout.sizes).length;
     assert.equal(s.failed,0);assert.equal(n,s.uniqueCaptures);assert.deepEqual(Object.keys(s.cleanBySize).sort(),Object.keys(cfg.layout.sizes).sort());
     assert(Object.values(s.cleanBySize).every(x=>x===count));
-    const receipt=string(`src/scenes/route-audit/${s.source.slice(0,7)}-receipt.md`);assert(receipt.includes(s.reportSha256));
+    const receipt=string(s.receipt??`src/scenes/route-audit/${s.source.slice(0,7)}-receipt.md`);assert(receipt.includes(s.reportSha256));
+    const channel=cfg.cases.wren.channels[0];
+    const checkPhone=row=>{
+      assert.equal(row.code,'FI-4');assert.deepEqual(row.faults,[]);
+      const f=row.firstFold;assert(f,'Missing first-viewport evidence');
+      assert.deepEqual(f.faults,[]);assert.equal(f.scrollY,0);assert.equal(f.scale,1);
+      assert.equal(f.term.text,channel.name);assert.equal(f.definition.text,`${channel.length.value} × ${channel.width.value} ${channel.width.unit}`);
+      for(const field of [f.term,f.definition]){
+        assert(field.fontPx>=15&&field.hitTest.points>0&&!field.hitTest.paintedCover);
+        assert.deepEqual(field.blocked,[]);assert.deepEqual(field.clips,[]);
+        assert(field.lines.length>0&&field.ink.length===field.lines.length);
+        assert(field.ink.every(i=>i.complete&&i.ink>0));
+        for(const r of field.lines)assert(r.left>=f.safe.left&&r.right<=f.safe.right&&r.top>=f.safe.top&&r.bottom<=f.safe.bottom,'Finding crosses safe boundary');
+      }
+      assert(f.touch.openedModelLimits&&f.touch.swipes>0);assert.deepEqual(f.touch.faults,[]);
+      assert.equal(new Set(f.touch.expected).size,10);assert.deepEqual([...f.touch.seen].sort(),[...f.touch.expected].sort());
+    };
+    // The full audit used to miss a visibly cut-off medical reading while every route loaded.
+    // Keep an independently witnessed red->green receipt as well as a nominal page count.
+    const fold=s.phoneRegression;assert(fold&&receipt.includes(fold.sha256)&&receipt.includes(fold.standardPhoneSha256),'Missing independent phone regression');
     assert.equal(git('diff','--name-only',s.source,'--',...surfaceInputs,'src/app','src/ui','src/copy','src/site'),'','Heart or screen source changed; re-audit the rendered routes');
     const raw=`out/work/phase-1-evidence/${s.source.slice(0,7)}-layout.json`;
     if(existsSync(raw)){
@@ -63,8 +82,17 @@ export function checkPhaseOne(){
       assert.deepEqual(a.errors,[]);assert.equal(a.clean,n);assert.equal(new Set(a.rows.map(x=>x.sha256)).size,n);
       const observed=new Set(a.rows.filter(x=>x.faults.length===0).map(x=>`${x.size}/${x.code}`));
       for(const size of Object.keys(cfg.layout.sizes))for(const {code} of [...cfg.screens,...cfg.site.sections])assert(observed.has(`${size}/${code}`));
+      const nominal=a.rows.find(r=>r.size==='phone'&&r.code==='FI-4');
+      assert.equal(nominal.sha256,fold.standardPhoneSha256);checkPhone(nominal);
     }
-    return `${n} separately hashed captures on the recorded product pin, not an artistic verdict`;
+    const checks=`out/work/phase-1-evidence/${s.source.slice(0,7)}-phone-checked.json`;
+    if(existsSync(checks)){
+      assert.equal(sha(checks),fold.sha256);const p=json(checks);
+      assert.equal(p.rev,s.source);assert(p.passed);assert.deepEqual(p.errors,[]);assert.equal(p.rows.length,2);
+      assert.deepEqual(p.rows.map(r=>r.firstFold.layout),fold.viewports);
+      p.rows.forEach(checkPhone);
+    }
+    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes`;
   });
   line('grid edit is available on the local review',()=>{
     const g=json(kept('grid','encoded-grid.json'));assert.equal(g.audioStreams,0);
