@@ -49,4 +49,15 @@ describe('registered atlas and time function',()=>{
     expect(counts.every(n=>n>80)).toBe(true);
     expect(doc.meshes.filter((m:any)=>['artery','vein'].includes(m.extras.layer))).toHaveLength(61);
   });
+  it('pins the compact original tissue exemplar without shipping draft patches',()=>{
+    const tile=readFileSync('src/world/heart/membrane.field');
+    expect(tile.length).toBeLessThan(700000);expect(tile.readUInt16LE(0)).toBe(512);expect(tile.readUInt16LE(2)).toBe(512);
+    expect(createHash('sha256').update(tile).digest('hex')).toBe('cca03d934871d701b784e2a0b02803ad0a15b30c38ab59b5686c29509f3447ac');
+    const l=JSON.parse(readFileSync('src/world/heart/square-statistics.json','utf8'));
+    expect(Object.keys(l.classes).sort()).toEqual(['bed','lipid','muscle']);
+    for (const t of Object.values(l.classes) as any[]) {
+      expect(t.orientationFractionsSixBinsPerOctave).toHaveLength(6);
+      expect(t.orientationFractionsSixBinsPerOctave.every((r:number[])=>r.length===6)).toBe(true);
+    }
+  });
 });

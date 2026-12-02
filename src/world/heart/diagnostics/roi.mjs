@@ -11,10 +11,14 @@ import {createServer} from 'vite';
 import sharp from 'sharp';
 const out=resolve(process.argv[2]??'');
 assert(out.startsWith('/tmp/')&&!existsSync(out),'Pass a new private /tmp/... directory');
+const lighting=process.argv[3]??'unchanged';
+assert(['unchanged','opposite-rake'].includes(lighting),'Only original and opposite oblique light are accepted.');
+const rake=lighting==='opposite-rake';
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const b=readFileSync('src/world/heart/cardiac-atlas.glb');const hash=sha(b);
 assert.equal(hash,JSON.parse(readFileSync('src/world/heart/atlas-members.json')).derivedGlbSHA256);
 const prior=JSON.parse(readFileSync('src/world/heart/diagnostics/e8dc96c-native.json'));
+const previousLocal=JSON.parse(readFileSync('src/world/heart/diagnostics/717bcc3-roi.json'));
 const cfg=JSON.parse(readFileSync('config/showcase.json'));for(const key of cfg.keys)assert.equal(sha(readFileSync(key.file)),key.sha256);
 const len=b.readUInt32LE(12),doc=JSON.parse(b.subarray(20,20+len)),shell=doc.meshes.find(m=>m.extras.layer==='muscle');
 const attr=i=>{const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],n=a.type==='VEC3'?3:1;
@@ -28,6 +32,12 @@ const pageSource=`<!doctype html><meta charset=utf-8><canvas id=c></canvas><scri
 import {SceneCore} from '/src/core/SceneCore.ts';import {makeAtlasHeart} from '/src/world/heart/index.ts';
 const run=(center)=>{const canvas=document.getElementById('c'),core=new SceneCore(canvas,makeAtlasHeart,false);
 core.setTier('final');core.size(${bw},${bh},'private-guarded-ROI');core.camera.aspect=${W/H};core.camera.updateProjectionMatrix();
+if(${rake}){
+  core.scene.getObjectByName('key').position.set(112,29,34);
+  core.scene.getObjectByName('fill').position.set(-80,-14,65);
+  core.scene.getObjectByName('rim').position.set(-58,61,-79);
+  core.scene.environmentRotation.set(.08,1.58,-.16);
+}
 const set=core.camera.setViewOffset.bind(core.camera);
 core.camera.setViewOffset=(w,h,x,y,ow,oh)=>{if(w!==${bw}||h!==${bh})throw Error('Unexpected framebuffer');
 return set(${W},${H},${box.left-pad}+x,${box.top-pad}+y,w,h);};
@@ -47,7 +57,9 @@ try{
  const img=await sharp(Buffer.from(res.png,'base64')).extract({left:pad,top:pad,width:box.width,height:box.height}).png().toBuffer();
  mkdirSync(out,{mode:0o700});writeFileSync(join(out,'roi.png'),img);
  const rec={visualRevision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),modelHash:hash,scope:'Single localized native-density ROI; no full 4K or clip',virtualFrame:[W,H],
-    box,allocatedFramebuffer:res.canvas,guardPx:pad,anchor:center,priorAnchor:prior.newRayHit,deltaZmm:center[2]-prior.newRayHit[2],triangle:hit.faceIndex,
+    box,allocatedFramebuffer:res.canvas,guardPx:pad,anchor:center,priorAnchor:previousLocal.anchor,deltaZmm:center[2]-previousLocal.anchor[2],triangle:hit.faceIndex,
+    materialFieldSha256:sha(readFileSync('src/world/heart/membrane.field')),lighting,
+    lightChange:rake?{key:[112,29,34],fill:[-80,-14,65],rim:[-58,61,-79],environmentEulerXYZ:[.08,1.58,-.16],intensitiesAndColors:'unchanged'}:'none',
     mmPerPixelAtTarget:80/W,view:res.view,info:res.info,seconds,browser:browser.version(),renderer:res.caps.renderer,errors,roiSha256:sha(img)};
  writeFileSync(join(out,'receipt.json'),JSON.stringify(rec,null,2)+'\n');console.log(JSON.stringify(rec));
 }finally{await browser.close();await server.close();}
