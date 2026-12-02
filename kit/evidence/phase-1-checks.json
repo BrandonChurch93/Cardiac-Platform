@@ -8,8 +8,14 @@
     "route": "live, provisional. No rating or hardware answer is required to continue; the manager handles any feedback."
   },
   "screens": {
-    "source": "9469c5d541de7ce4381c76aed4270a8991e29a8f",
-    "reportSha256": "e9c093483848d2380b15618ce86d49601b94296866e950fda73b1578c04e210c",
+    "source": "e787892b663c557b4627593f07b631e19f3e66bb",
+    "receipt": "src/scenes/route-audit/UI-001-e787892.md",
+    "reportSha256": "74052695c4fe2c3d84924b6458635219fe576d91b43b6d2586c5a3efc9726fd3",
+    "phoneRegression": {
+      "sha256": "2058bdbf008c65a79a4699c10ba24d5e24e1cee9269f9b421649a66044dc3b71",
+      "standardPhoneSha256": "8c8dd007dbde5480d30381499be834215caa647241cbee0b86d2308ddcd264d1",
+      "viewports": [[390,844],[375,667]]
+    },
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0
@@ -29,5 +35,5 @@
     "qualification": "One fresh visual reviewer transcribed all labels and values in each of four native stills, without OCR, prompting or zoom. This is not a human or physical-device test.",
     "scope": "Resting widest and flat phone, browser text and live SDF. No evidence here of perfect reading at stronger angles or during playback."
   },
-  "status": "kit/evidence/Status 003 - Revised moving heart.md"
+  "status": "kit/evidence/Status 004 - Raised vessel and phone findings.md"
 }
