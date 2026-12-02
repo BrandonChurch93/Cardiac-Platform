@@ -1,0 +1,26 @@
+# Grab3D source feasibility: stop before relighting
+
+The measured synthetic exterior patch is **not a credible source of native-scale independent macro tissue relief** for this build. It has real underlying geometry and a non-flat normal map, so “just a photograph” overstates the finding. But its usable texture density, shallow normals, close relation between color edges and normal directions, and nearly constant roughness give no reason to carry its pixels into the product. No comparison image, original map extraction, native still, preview or film was made; no supplier pixels are in Git. No field width or production setting was changed.
+
+## What was actually supplied
+
+The [source-specific license](https://grab3d.com/dl/human-heart/LICENSE.txt) states a CC0 dedication covering model, images and textures, to the extent possible under law; the [file manifest](https://grab3d.com/dl/human-heart/manifest.json) describes AI-assisted Meshy base geometry and textures, followed by Blender finishing. The publisher describes the [anatomy imagery workflow](https://grab3d.com/how-we-make-models/) as generated; these are publisher statements, not independent proof of source history, anatomical accuracy or a commercial legal guarantee. No patient or donor imagery was sought. No generation model was invoked.
+
+The [original GLB](https://grab3d.com/dl/human-heart/human-heart.glb) was examined in a mode-0700 directory outside any checkout: 27,236,652 bytes, SHA-256 `8ef01812200a1a388c12cdd79ac0c052cd86f9dfcc941f89c1124a48ebf9c45c`. It has one primitive, one double-sided material, 800,000 indexed triangles, one UV set, three embedded 4096² JPEGs (sRGB base color, tangent-space normal and metallic/roughness), and no bound displacement map. The material uses the green channel for roughness and blue for metallic. A high face count or 4K atlas does not imply 4K detail on a film patch.
+
+## Patch and measurements
+
+One 12 × 12 mm square was probed on the nearest visible surface of the supplied mesh from its +Z side; the center is (0, 54, 31.3008) mm, triangle 347281. Native GLB meter units were converted to mm, with no resizing or retargeting. The 241² projected sites hit 5,963 distinct triangles with no background. A signed-depth residual after a 0.8 mm Gaussian baseline had SD 0.074 mm in the patch interior: the model is not a flat plane, but this statistic includes low-order curvature and cannot identify a fibre or wet membrane.
+
+| Evidence | Measured result |
+|---|---|
+| Atlas occupancy and overlap | 44,881 of 65,536 stratified UV probes hit a triangle; only 5 hit multiple triangles. Roughly 68.5% occupancy and 0.011% overlap among occupied samples. This is a finite-sample estimate, not a certificate of no overlap. |
+| Nominal density on the 3D surface | Median 23.44 / 31.53 texels/mm in the two principal directions; 27.13 area-equivalent. These are optimistic nominal source texels, not demonstrated independent fine detail; bilinear filtering and JPEG compression do not add detail. |
+| Nominal density in the local projected square | Median 24.51 / 33.86 texels/mm. A 3840-wide frame at 80 mm needs 48 pixels/mm; only 0.79% of patch sites reached that density in both directions. At 64 mm (60 px/mm) and 32 mm (120 px/mm), none did. This is a local head-on comparison, not a render or a different film framing recommendation. |
+| Color vs relief | Patch linear base luminance p05–p95: 0.041–0.212; p99 0.356. Normal tilt from flat tangent normal: median 1.33°, p95 3.87°. Across occupied UVs the corresponding tilts were 0.72° and 3.07°. |
+| Normal independence | A two-axis regression of normal X/Y against central differences of the base-luma image at ±1 texel explained 67.2% of their joint variance on the patch and 63.3% over occupied UV probes. Patch component correlations were −0.74 and −0.84. This is consistent with color-derived bump; it does not establish how the original map was made. |
+| Wetness response | Patch roughness p05–p95: 0.812–0.835, mean 0.825, SD 0.007. The predominantly rough patch has little roughness variation to break up or move a specular highlight. |
+
+Strong light/dark contrast exists **in the base color itself**, so that component stays attached to the surface as the light moves. The numbers cannot determine whether any particular bright mark represents bright material or an originally baked specular highlight. Do not claim every glint is baked or the vendor has no light-dependent geometry. Under the agreed stop condition, the density failure already rules this source out for fine native macro detail; no relighting experiment or visual blood/gore assessment was necessary. The result is patch-specific, not a whole-object aesthetic review.
+
+The [numeric receipt](./source-audit.json) contains map IDs, embedded-byte hashes, axis densities and quantiles. The project-owned `audit.py` reproduces them from private source files without writing image data. It uses only Python's standard library and already installed NumPy, SciPy and Pillow (Pillow is MIT-CMU, installed notice checked; NumPy/SciPy are the previously documented development tools). Do not automatically download, exhibit, wrap, redistribute or integrate anything as a result of this audit.

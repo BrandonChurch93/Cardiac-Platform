@@ -1,0 +1,448 @@
+{
+  "purpose": "Private synthetic material-source numerical feasibility; no asset pixels, generated art, rendering, anatomical assessment or permission to ship.",
+  "source": {
+    "glb": "https://grab3d.com/dl/human-heart/human-heart.glb",
+    "terms": "https://grab3d.com/dl/human-heart/LICENSE.txt",
+    "manifest": "https://grab3d.com/dl/human-heart/manifest.json",
+    "glbSha256": "8ef01812200a1a388c12cdd79ac0c052cd86f9dfcc941f89c1124a48ebf9c45c",
+    "licenseSha256": "a15412842aa03ed7746551767e80808a9303edbbca02a06cfbcf354dfbd0ad27",
+    "manifestSha256": "1c526994d9cf2837908c4a83c590542cd1ece568ee35e8d61286176b71c1ab3f",
+    "glbBytes": 27236652,
+    "origin": {
+      "method": "ai-assisted",
+      "detail": "Base mesh and textures generated with an AI image-to-3D tool (Meshy), then cleaned up, scaled, textured and checked in Blender.",
+      "ai_content": true
+    }
+  },
+  "tools": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "Pillow": "13.0.0"
+  },
+  "gltf": {
+    "asset": {
+      "generator": "glTF-Transform v4.5.1",
+      "version": "2.0"
+    },
+    "vertices": 425440,
+    "triangles": 800000,
+    "boundsMm": [
+      [
+        -49.17464777827263,
+        0.0008343066042471037,
+        -34.330327063798904
+      ],
+      [
+        49.169737845659256,
+        121.09637260437012,
+        34.329649060964584
+      ]
+    ],
+    "material": {
+      "name": "Material_0",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    },
+    "images": {
+      "base": {
+        "textureIndex": 0,
+        "imageIndex": 1,
+        "imageName": "Image_0",
+        "mime": "image/jpeg",
+        "bytes": 1653207,
+        "sha256": "88c3267217d7459b3232e33a77792d87b821bd0e7466124fd2594224643a964d",
+        "shape": [
+          4096,
+          4096,
+          3
+        ]
+      },
+      "normal": {
+        "textureIndex": 1,
+        "imageIndex": 0,
+        "imageName": "Image_2",
+        "mime": "image/jpeg",
+        "bytes": 2064318,
+        "sha256": "c2023a398de71835bc5ff720894ea3fea2ea1bac0aa392fe631582430e57cafe",
+        "shape": [
+          4096,
+          4096,
+          3
+        ]
+      },
+      "metallicRoughness": {
+        "textureIndex": 2,
+        "imageIndex": 2,
+        "imageName": "Image_1",
+        "mime": "image/jpeg",
+        "bytes": 303138,
+        "sha256": "9de88b69baca95b027da1fb4b15008d90e640750c34ea33ca8cdefabc9fce779",
+        "shape": [
+          4096,
+          4096,
+          3
+        ]
+      }
+    },
+    "normals": "vertex NORMAL plus normalTexture; no displacement or height texture bound",
+    "tangentsInGLB": false
+  },
+  "uv": {
+    "min": [
+      1.8000000636675395e-05,
+      1.0132789611816406e-06
+    ],
+    "max": [
+      0.9963240623474121,
+      0.9999699592590332
+    ],
+    "summedUvTriangleArea": 0.6855752719858176,
+    "surfaceTriangleAreaMm2": 32525.550645075306,
+    "stratifiedSites": 65536,
+    "occupied": 44881,
+    "multiplyCovered": 5,
+    "maxOwnersAtSite": 3,
+    "estimatedFractionMultiplyCoveredAmongOccupied": 0.00011140571734141397
+  },
+  "occupiedAtlasStats": {
+    "baseRGB8": [
+      {
+        "mean": 118.13828,
+        "sd": 41.97064,
+        "p1": 24.0,
+        "p5": 36.0,
+        "p50": 125.0,
+        "p95": 186.0,
+        "p99": 198.0
+      },
+      {
+        "mean": 63.97527,
+        "sd": 32.89797,
+        "p1": 20.0,
+        "p5": 25.0,
+        "p50": 55.0,
+        "p95": 139.0,
+        "p99": 155.0
+      },
+      {
+        "mean": 52.76932,
+        "sd": 30.50166,
+        "p1": 10.0,
+        "p5": 16.0,
+        "p50": 43.0,
+        "p95": 113.0,
+        "p99": 124.0
+      }
+    ],
+    "baseLinearLuma": {
+      "mean": 0.09662,
+      "sd": 0.07843,
+      "p1": 0.01528,
+      "p5": 0.02546,
+      "p50": 0.07135,
+      "p95": 0.29695,
+      "p99": 0.36392
+    },
+    "normalTiltDegrees": {
+      "mean": 1.22501,
+      "sd": 1.07602,
+      "p1": 0.31776,
+      "p5": 0.31776,
+      "p50": 0.72182,
+      "p95": 3.06703,
+      "p99": 5.41887
+    },
+    "normalTiltOver10DegFraction": 0.0012031817472872707,
+    "normalRGB8": [
+      {
+        "mean": 127.12923,
+        "sd": 2.42006,
+        "p1": 120.0,
+        "p5": 123.0,
+        "p50": 127.0,
+        "p95": 131.0,
+        "p99": 134.0
+      },
+      {
+        "mean": 126.80604,
+        "sd": 2.50441,
+        "p1": 120.0,
+        "p5": 123.0,
+        "p50": 127.0,
+        "p95": 131.0,
+        "p99": 134.0
+      },
+      {
+        "mean": 253.58461,
+        "sd": 1.26749,
+        "p1": 250.0,
+        "p5": 251.0,
+        "p50": 254.0,
+        "p95": 255.0,
+        "p99": 255.0
+      }
+    ],
+    "roughness0to1": {
+      "mean": 0.82656,
+      "sd": 0.02068,
+      "p1": 0.79216,
+      "p5": 0.80392,
+      "p50": 0.81961,
+      "p95": 0.87059,
+      "p99": 0.90196
+    },
+    "metallic0to1": {
+      "mean": 0.00233,
+      "sd": 0.00283,
+      "p1": 0.0,
+      "p5": 0.0,
+      "p50": 0.0,
+      "p95": 0.00784,
+      "p99": 0.01176
+    },
+    "rBaseLumaVsRoughness": -0.013263207101738757,
+    "normalRelationship": {
+      "1": {
+        "jointR2PredictingNormalXYFromBaseLumaGradient": 0.63336,
+        "pearsonDxNormalX": -0.69989,
+        "pearsonDyNormalY": -0.82604
+      },
+      "2": {
+        "jointR2PredictingNormalXYFromBaseLumaGradient": 0.62617,
+        "pearsonDxNormalX": -0.74718,
+        "pearsonDyNormalY": -0.81035
+      },
+      "4": {
+        "jointR2PredictingNormalXYFromBaseLumaGradient": 0.29962,
+        "pearsonDxNormalX": -0.54826,
+        "pearsonDyNormalY": -0.54653
+      },
+      "8": {
+        "jointR2PredictingNormalXYFromBaseLumaGradient": 0.12591,
+        "pearsonDxNormalX": -0.35096,
+        "pearsonDyNormalY": -0.35843
+      }
+    },
+    "glTFMaterial": {
+      "normalScale": 1,
+      "roughnessFactor": 1,
+      "metallicFactor": 1
+    }
+  },
+  "patch": {
+    "asFiledView": "+Z, orthographic local metrology; native glTF meter-unit conversion",
+    "pickMm": [
+      0.0,
+      54.0,
+      31.300805646261214
+    ],
+    "centralTriangle": 347281,
+    "widthMm": 12,
+    "surfaceSites": 58081,
+    "faceCount": 5963,
+    "depthMmRange": [
+      25.516588411972336,
+      33.58724547928991
+    ],
+    "densityTexelsPerTrueSurfaceMm": {
+      "weakPrincipal": {
+        "p1": 9.81817,
+        "p5": 13.63566,
+        "p50": 23.44087,
+        "p95": 41.47385,
+        "p99": 44.53725
+      },
+      "strongPrincipal": {
+        "p1": 18.7256,
+        "p5": 21.00295,
+        "p50": 31.53117,
+        "p95": 49.63645,
+        "p99": 55.82712
+      },
+      "areaEquivalent": {
+        "p1": 14.64257,
+        "p5": 17.77271,
+        "p50": 27.12748,
+        "p95": 44.56749,
+        "p99": 47.32985
+      }
+    },
+    "densityTexelsPerProjectedMm": {
+      "weakPrincipal": {
+        "p1": 10.41905,
+        "p5": 14.10363,
+        "p50": 24.51031,
+        "p95": 43.98243,
+        "p99": 47.27942
+      },
+      "strongPrincipal": {
+        "p1": 19.36185,
+        "p5": 21.7141,
+        "p50": 33.8613,
+        "p95": 63.25844,
+        "p99": 92.37806
+      }
+    },
+    "depthHighpass0p8mmSigma": {
+      "centralInteriorResidualMm": {
+        "mean": 0.03349,
+        "sd": 0.07395,
+        "p1": -0.17282,
+        "p5": -0.05605,
+        "p50": 0.02257,
+        "p95": 0.13185,
+        "p99": 0.33982
+      },
+      "meaning": "curvature plus geometry relief residual, not an isolated normal-map height"
+    },
+    "mapStats": {
+      "baseRGB8": [
+        {
+          "mean": 132.89079,
+          "sd": 20.44079,
+          "p1": 103.0,
+          "p5": 109.0,
+          "p50": 128.0,
+          "p95": 175.0,
+          "p99": 199.0
+        },
+        {
+          "mean": 54.1041,
+          "sd": 26.9847,
+          "p1": 21.0,
+          "p5": 25.0,
+          "p50": 48.0,
+          "p95": 112.0,
+          "p99": 152.0
+        },
+        {
+          "mean": 40.24528,
+          "sd": 18.07955,
+          "p1": 15.0,
+          "p5": 19.0,
+          "p50": 37.0,
+          "p95": 72.0,
+          "p99": 107.0
+        }
+      ],
+      "baseLinearLuma": {
+        "mean": 0.08725,
+        "sd": 0.05995,
+        "p1": 0.03567,
+        "p5": 0.04091,
+        "p50": 0.06925,
+        "p95": 0.21216,
+        "p99": 0.35638
+      },
+      "normalTiltDegrees": {
+        "mean": 1.61006,
+        "sd": 1.17719,
+        "p1": 0.31776,
+        "p5": 0.32027,
+        "p50": 1.33079,
+        "p95": 3.8652,
+        "p99": 5.90625
+      },
+      "normalTiltOver10DegFraction": 0.00022382534735972178,
+      "normalRGB8": [
+        {
+          "mean": 127.00532,
+          "sd": 3.06846,
+          "p1": 119.0,
+          "p5": 122.0,
+          "p50": 127.0,
+          "p95": 132.0,
+          "p99": 135.0
+        },
+        {
+          "mean": 126.98097,
+          "sd": 3.026,
+          "p1": 119.0,
+          "p5": 122.0,
+          "p50": 127.0,
+          "p95": 132.0,
+          "p99": 135.0
+        },
+        {
+          "mean": 253.53219,
+          "sd": 1.52008,
+          "p1": 249.0,
+          "p5": 251.0,
+          "p50": 254.0,
+          "p95": 255.0,
+          "p99": 255.0
+        }
+      ],
+      "roughness0to1": {
+        "mean": 0.82458,
+        "sd": 0.00696,
+        "p1": 0.80784,
+        "p5": 0.81176,
+        "p50": 0.82353,
+        "p95": 0.83529,
+        "p99": 0.83922
+      },
+      "metallic0to1": {
+        "mean": 0.00339,
+        "sd": 0.00279,
+        "p1": 0.0,
+        "p5": 0.0,
+        "p50": 0.00392,
+        "p95": 0.00784,
+        "p99": 0.01176
+      },
+      "rBaseLumaVsRoughness": 0.38098561293038913,
+      "normalRelationship": {
+        "1": {
+          "jointR2PredictingNormalXYFromBaseLumaGradient": 0.67184,
+          "pearsonDxNormalX": -0.74269,
+          "pearsonDyNormalY": -0.84054
+        },
+        "2": {
+          "jointR2PredictingNormalXYFromBaseLumaGradient": 0.6683,
+          "pearsonDxNormalX": -0.77411,
+          "pearsonDyNormalY": -0.83281
+        },
+        "4": {
+          "jointR2PredictingNormalXYFromBaseLumaGradient": 0.25919,
+          "pearsonDxNormalX": -0.49531,
+          "pearsonDyNormalY": -0.5217
+        },
+        "8": {
+          "jointR2PredictingNormalXYFromBaseLumaGradient": 0.07532,
+          "pearsonDxNormalX": -0.25822,
+          "pearsonDyNormalY": -0.28641
+        }
+      },
+      "glTFMaterial": {
+        "normalScale": 1,
+        "roughnessFactor": 1,
+        "metallicFactor": 1
+      }
+    },
+    "native3840TestWidthsMm": {
+      "32": {
+        "pixelsPerMm": 120.0,
+        "fractionSitesNominallyOneTexelPerPixelInBothProjectedAxes": 0.0
+      },
+      "64": {
+        "pixelsPerMm": 60.0,
+        "fractionSitesNominallyOneTexelPerPixelInBothProjectedAxes": 0.0
+      },
+      "80": {
+        "pixelsPerMm": 48.0,
+        "fractionSitesNominallyOneTexelPerPixelInBothProjectedAxes": 0.007902756495239407
+      }
+    }
+  }
+}
