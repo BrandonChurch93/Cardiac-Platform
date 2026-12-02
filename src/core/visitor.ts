@@ -1,6 +1,7 @@
 import config from '../../config/showcase.json';
 import {SceneCore} from './SceneCore';
 import {makeAtlasHeart} from '../world/heart';
+import {installCaseAtlasSource} from './caseAtlasPreview';
 
 type Level='low'|'balanced'|'high'|'ultra';
 export function createProbeDriver(canvas:HTMLCanvasElement,level:Level){
@@ -42,5 +43,15 @@ export function mountLiveHeart(host:HTMLElement) {
   canvas.tabIndex=0;
   canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();core.azimuth=e.key==='Home'?0:core.azimuth+(e.key==='ArrowRight'?.09:-.09);core.draw(frame());};
   fit();raf=requestAnimationFrame(tick);
-  return ()=>{cancelAnimationFrame(raf);ro.disconnect();io.disconnect();host.removeEventListener('priorbeat:scene',beat);core.dispose();};
+  const removePreview=installCaseAtlasSource(()=>new Promise<Blob>((resolve,reject)=>{
+    // Same renderer, atlas fixture, camera and material pipeline. Draw a
+    // straight-on frame-zero study once, never from tick. Restore the stage
+    // before the browser paints; toBlob snapshots at invocation.
+    const w=canvas.width,h=canvas.height,az=core.azimuth,f=core.lastFrame;
+    try{
+      core.azimuth=0;core.size(192,192,'case-preview');core.draw(0);
+      canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gallery preview unavailable')),'image/png');
+    }finally{core.azimuth=az;core.size(w,h,'visitor');core.draw(f)}
+  }));
+  return ()=>{removePreview();cancelAnimationFrame(raf);ro.disconnect();io.disconnect();host.removeEventListener('priorbeat:scene',beat);core.dispose();};
 }
