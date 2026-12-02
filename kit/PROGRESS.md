@@ -17,6 +17,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Closing evidence after 020: Sheet A (Heart shape study 10) is attached, ten real 640 px views of unchanged construction 1 plus the three depth comparisons; the manager’s one line was queued at 3:25 PM MT, `728abf15-1e3b-50a6-a59b-1cb86a32000e`. Sheet B (Heart shape study 11) arrived at 3:27 PM MT: unchanged R4-F on the left, actual construction 2 under a single upper-left key on the right, no fill. Source-pair SHA `d9bef22fd3db457689f4d7a0d50a863e81a8f7e285ec46733c938e365f3c5213`; its left half is pixel-identical to the approved master. Three fresh B readers are commissioned only after the count below is pushed. Neither attachment changes a tissue/film approval.
+
 Status 020, Dec 2, 3:14 PM MT clock; material, visitor and manager evidence through 3:19 PM. [The outline holds, the form does not](evidence/Status%20020%20-%20The%20outline%20holds%2C%20the%20form%20does%20not.md). Heart shape studies 08 (whole native pair) and 09 (three native forms), Findings study 07 (K1 and the actual emissive old-mesh visitor at 212 ms), Tissue map study 09 (newest isolated light on the old form, with unchanged native patch coordinates). Heart study 07 remains the earlier fitted two-beat clip and is not new mesh or new lighting. The 3:19 manager sequence below supersedes the earlier next-step order.
 
 2:59 PM MT closing additions to the same Status 019, not a duplicate report: Tissue map study 07, the actual relit comparison beside R4-F; Findings study 06, the updated 212 ms desktop and phone originals beside K1. The separate moving Heart study 07 remains the earlier finish. The relit frame changes the shadow from 93/47/41 to 44/10/8, versus 28/7/6 in the reference; lower fat regresses. The single line on this new frame was queued to the manager (`9f4b8b7a-2c24-5652-8003-845b6fb8ef7c`).
@@ -82,6 +84,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 ## Clock
 
 Last tick of `npm run clock`.
+
+3:25:39 PM MT non-status lead poll: still 0.00/36.00 hours used, 18.00 reserved. Status 020's six files and requested in-app notice were accepted; all four decoded pictures, 50 decoded video frames, report bytes and both approved masters were checked again. The later A attachment also matched every original display pixel. The 15-minute build heartbeat remains active.
 
 Dec 2, **3:14:45 PM MT**, Status 020. 0.00 quality hours used; 36.00 remaining, 18.00 reserved. Ordinary build time only; no scene is free of stand-ins. The native tissue hold and the new A/B/C diagnostic sequence are not global stops.
 
@@ -280,6 +284,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 3:25–3:28 PM MT: A shows the first loft is flatter in the middle and near the tip under both section definitions. Construction 2 resumed under the manager’s full form brief, **not construction 3**. B now has a genuine single-light frame. C is a separate gray 3840 × 2160 close-up edge test, not a widened whole look, a judged 80 mm tissue frame, or a shot in the film. There is no approved F-01 field. One structural diagnostic at fixed 48 mm horizontal field and 15° lens covers the front outlet and curled lobe; actual film-detail mesh count and untreated native edges are required. No final permission or public preview. Checkpoint 3:37 PM, hard return 4:07 PM MT.
+
 - 3:19 PM MT: the owner confirms the previously counted 2/3 source edits and numerical build had begun; no trial-2 pixels existed. Work preserved and frozen on receipt of the newer A-first direction. A uses immutable construction 1 `439b67f` and its `58de75ae…` field. Numerical replay of the archived first construction matched all 15 GLB streams, connected components, directed edge pairs and positive volume. Independent optical-build result and limits are in Status 020. Nothing rendered on the lead.
 
 - 3:02 PM MT: [Status 019 delivery and independent follow-up](evidence/live-finish-and-facing-wall-019.md). Eight chat files submitted and one requested in-app notice accepted; report bytes, decoded pictures, 50 video frames and both master digests checked. Three fresh readers returned, no scores. Independent first openings reproduce the builder's two PNG files exactly; lead recomputed the 212 ms changed-region counts on frame 19. The brighter front is real, the channel is not legible; case/consumer gates remain. No second status.
@@ -438,6 +444,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - 09:18–09:21 MT: both current handoff routes and private downloads returned. App engineer froze `agent/guided-case@49e8afa`; its own 90-second test returned, not a lead-accepted full case. The separate route witness now checks the changed guide end to end and screens before any main merge (source/proof by 09:36 MT, 45-minute limit). `agent/picking-study` and `agent/macro-envelope` have preliminary source on separate machines and bounded numerical tests; no new camera permission, public address or final film. No renderer is running on the lead machine.
 
 ## Rounds
+
+- 3:28 PM MT, counted at start before dispatch: **construction 2, single-key form check B**, one round, no implementation try. Three new independent readers (`plane_reader`, `profile_reader`, `relief_reader`) receive the same two originals as one paired image, `d9bef22f…5213`, without prior diagnoses. Whole pair at 390 px first, then native detail; report the first form mismatch only if one is apparent. No material complaint, number or signoff. First replies by 3:38 PM, bounded return 4:08 PM MT. New tissue requires A/B/C seen by the manager and the specified three-reader result. The next geometry try needs the manager if tube/lobe forms remain wrong.
 
 - 3:15 PM MT, counted before commissioning: cross-section construction **2/3**, private, changing the local form rather than reworking the body outline. Construction 1’s three fresh readers independently identified the same blunt viewer-right tab and deep notch first at 390 px total. At native size the rolled mouths are too regular and the left flap lacks a tucked free edge. Preserve the lower body and tip, tuck the right tip down and back into its shoulder, soften the underside and make the short second rise legible. Local native rechecks, a new untextured fixed-camera pair and a new phone-first reading are required. No new base plate, texture take, raking pair or 80 mm render. Independent visitor replay of the already-counted emission material is a measurement of that fixed build, not a second treatment.
 
