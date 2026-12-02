@@ -1,0 +1,82 @@
+// Intake witness extension. Read-only native measurements; no restyling or image rewriting.
+import sharp from 'sharp';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+const digest=b=>createHash('sha256').update(b).digest('hex');
+function marks(){
+ const root=document.querySelector('main'), help=root.querySelector('#outline-decision-help');
+ const all=[...root.querySelectorAll('p')],legend=all.find(x=>x.textContent.includes('Amber:'));
+ const bounds=r=>({l:r.left,r:r.right,t:r.top,b:r.bottom}),box=e=>e?bounds(e.getBoundingClientRect()):null;
+ const lines=elem=>{const rows=[],walker=document.createTreeWalker(elem,NodeFilter.SHOW_TEXT);while(walker.nextNode()){const n=walker.currentNode;for(let i=0;i<n.length;i++){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const c=n.textContent[i];for(const rect of r.getClientRects()){if(!rect.width)continue;const a=bounds(rect);let row=rows.find(u=>Math.abs(u.t-a.t)<1);if(!row)rows.push(row={t:a.t,text:'',chars:[]});row.text+=c;row.chars.push({...a,c});}}}return rows};
+ if(!legend||!help)throw Error('Missing expected original copy');
+ const d=document.querySelector('dialog[open]'),canvas=root.querySelector('canvas[data-slice="142"]');
+ return {scroll:document.scrollingElement.scrollTop,canvas:box(canvas),slice:canvas?.dataset.slice,mode:root.querySelector('figure select')?.value,dialog:box(d),backdrop:d?getComputedStyle(d,'::backdrop').backgroundColor:null,legend:lines(legend),help:lines(help),text:[legend.textContent,help.textContent]};
+}
+const pixels=async b=>sharp(b).removeAlpha().raw().toBuffer();
+const inside=(x,y,b)=>b&&x>=b.l&&x<b.r&&y>=b.t&&y<b.b;
+export async function surfaceNote({p,w,h,shot,pose,open,close,archived}){
+ const wait=()=>p.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+ const mark=()=>p.evaluate(marks),g=await mark(),A=await shot('note-'+pose+'-closed');
+ await open();await wait();const m=await mark(),M=await shot('note-'+pose+'-open');await close();await wait();
+ assert.equal(g.scroll,m.scroll);assert(g.canvas&&g.slice==='142'&&g.mode==='both');assert(m.dialog);
+ // Scroll only to acquire a naturally painted, unobstructed glyph reference; never use it as the verdict image.
+ await p.evaluate(()=>document.querySelector('#outline-decision-help').scrollIntoView({block:'center',behavior:'instant'}));await wait();
+ const ref=await mark(),B=await shot('note-'+pose+'-reference');
+ await p.evaluate(y=>document.scrollingElement.scrollTo({top:y,behavior:'instant'}),g.scroll);await wait();const back=await mark();assert.equal(back.scroll,g.scroll);
+ const Z=await shot('note-'+pose+'-return');const rb=await pixels(B);
+ const safe={l:0,t:45,r:w,b:h-34};
+ assert.equal(g.text[0].replace(/\s+/g,' ').trim(),'Amber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (0, 2) mm in this model plane.');
+ assert.equal(g.text[1].replace(/\s+/g,' ').trim(),'“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.');
+ const measure=async (buf,geom,modal)=>{
+  const native=await pixels(buf),out={};
+  const rgba=modal?geom.backdrop.match(/[.\d]+/g).map(Number):[0,0,0,0];assert(rgba.length===4);
+  for(const k of ['legend','help']){
+   const input=geom[k],reference=ref[k];assert.equal(input.length,reference.length);
+   out[k]=input.map((row,i)=>{
+    const rr=reference[i];assert.equal(row.text,rr.text);const result={line:row.text,top:row.t,bottom:Math.max(...row.chars.map(c=>c.b)),expected:0,visible:0,outside:0,beyondScreen:0,covered:0,weakOrDifferent:0,letters:[]};
+    for(const [j,char] of row.chars.entries()){
+     const rc=rr.chars[j];if(!char.c.trim())continue;
+     assert(rc.t>=safe.t&&rc.b<=safe.b,'Reference glyph outside safe viewport');const dx=Math.round(rc.l-char.l),dy=Math.round(rc.t-char.t);
+     let n=0,v=0;for(let y=Math.ceil(char.t);y<Math.floor(char.b);y++)for(let x=Math.ceil(char.l);x<Math.floor(char.r);x++){
+      const ri=3*((y+dy)*w+x+dx),fg=rb.subarray(ri,ri+3);if(Math.max(...fg)<104)continue;
+      n++;result.expected++;
+      if(!inside(x,y,safe)){result.outside++;if(y>=h||y<0||x<0||x>=w)result.beyondScreen++;continue}
+      if(inside(x,y,geom.dialog)){result.covered++;continue}
+      // Forward-predict normal compositing for each reference sample. Never undim target pixels.
+      const ti=3*(y*w+x),actual=native.subarray(ti,ti+3);
+      const pred=Array.from(fg,(f,c)=>f*(1-rgba[3])+rgba[c]*rgba[3]);
+      let ok=actual.every((a,c)=>Math.abs(a-pred[c])<=4);
+      if(modal){
+       // Local shadow casts black over both stroke and background. Use the darkest
+       // nearby reference-background sample on this very row, not the bright stroke,
+       // to estimate shadow strength. Require surviving native stroke contrast.
+       let bg=-1,lum=Infinity;
+       for(let d=-7;d<=7;d++){if(x+d<0||x+d>=w||inside(x+d,y,geom.dialog))continue;
+        const k=ri+3*d,light=Math.max(...rb.subarray(k,k+3));if(light<lum){bg=d;lum=light;}}
+       if(!Number.isFinite(lum)||lum>72){ok=false}else{
+        const bRef=rb.subarray(ri+3*bg,ri+3*bg+3),bAct=native.subarray(ti+3*bg,ti+3*bg+3);
+        const predBg=Math.max(...Array.from(bRef,(f,c)=>f*(1-rgba[3])+rgba[c]*rgba[3]));
+        const bgLevel=Math.max(...bAct),shadow=Math.min(1.05,bgLevel/Math.max(1,predBg));
+        const shadowMatch=actual.every((a,c)=>Math.abs(a-pred[c]*shadow)<=6);
+        ok=(ok||shadowMatch)&&Math.max(...actual)-bgLevel>=8;
+       }
+      }
+      if(ok){v++;result.visible++}else result.weakOrDifferent++;
+     }result.letters.push([char.c,n,v]);
+    }
+    result.complete=result.expected>0&&result.outside===0&&result.covered===0&&result.visible>=.98*result.expected&&result.letters.every(([,n,v])=>!n||v>=.8*n);
+    return result;
+   });
+  }return out;
+ };
+ const outline=async(buf,geom)=>{const b=await pixels(buf),s=geom.canvas,counts={amber:0,mint:0,gray:0,uncovered:0};for(let y=Math.ceil(s.t);y<Math.floor(s.b);y++)for(let x=Math.ceil(s.l);x<Math.floor(s.r);x++){if(!inside(x,y,safe)||inside(x,y,geom.dialog))continue;const j=(y*w+x)*3,[r,g,bl]=b.subarray(j,j+3);counts.uncovered++;if(r>g+12&&g>bl+7)counts.amber++;if(g>r+12&&g>bl+3)counts.mint++;if(Math.max(r,g,bl)-Math.min(r,g,bl)<=2&&g>32)counts.gray++;}return counts};
+ const outputs={pose,scroll:g.scroll,text:g.text,canvas:g.canvas,dialog:m.dialog,backdrop:m.backdrop,safe,refScroll:ref.scroll,ranges:{closed:g,open:m,reference:ref},outlines:{closed:await outline(A,g),open:await outline(M,m)},closed:await measure(A,g,false),open:await measure(M,m,true),returned:await measure(Z,back,false),hashes:[A,M,B,Z].map(digest)};
+ assert(outputs.outlines.closed.amber>=24&&outputs.outlines.closed.mint>=24&&outputs.outlines.closed.gray>=200,'Both authentic colored outlines and grayscale section must survive at each closed pose');
+ if(archived&&pose==='matched'){
+  const paths=['TW4-status007-canvas-center.png','TW4-B-alternatives-touch-open.png'],buffers=paths.map(n=>readFileSync(join(archived,String(w),n)));
+  outputs.archived={paths,sha:buffers.map(digest),closed:await measure(buffers[0],g,false),open:await measure(buffers[1],m,true)};
+ }
+ return outputs;
+}
