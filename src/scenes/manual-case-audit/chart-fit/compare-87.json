@@ -1,0 +1,109 @@
+[
+  {
+    "width": 375,
+    "kind": "04-before",
+    "oldSha": "489ca519a3bca34222431d93aee5da3c6aadf02f3d8014ad67bbc030defffc3a",
+    "newSha": "489ca519a3bca34222431d93aee5da3c6aadf02f3d8014ad67bbc030defffc3a",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  },
+  {
+    "width": 375,
+    "kind": "03-after",
+    "oldSha": "14e14808328193f0e0e30c99a18adf4761a9c4100527272fc311d0428d71546f",
+    "newSha": "14e14808328193f0e0e30c99a18adf4761a9c4100527272fc311d0428d71546f",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  },
+  {
+    "width": 375,
+    "kind": "04-after",
+    "oldSha": "96aa35e95417c19e26c5ab3cb5876865e6d3e7e19ea2643bdff9b1447d500034",
+    "newSha": "96aa35e95417c19e26c5ab3cb5876865e6d3e7e19ea2643bdff9b1447d500034",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  },
+  {
+    "width": 375,
+    "kind": "05",
+    "oldSha": "c86bc4043478e8c5a4e00703c3d49e8954bbb5592d8d2e59e7a7f5051801815f",
+    "newSha": "cd8683ed978176aed99efcc00bcabe9e11b1d6c0cebff8cead555363337387a7",
+    "bytesIdentical": false,
+    "changedPixels": 2,
+    "changedFirst100": [
+      {
+        "x": 24,
+        "y": 592,
+        "delta": 45
+      },
+      {
+        "x": 24,
+        "y": 613,
+        "delta": 25
+      }
+    ]
+  },
+  {
+    "width": 375,
+    "kind": "05-applied",
+    "oldSha": "02ae48ab61307cb98614e15d1371489d29e401f0a4c21adef1aab48b8a4ac5db",
+    "newSha": "02ae48ab61307cb98614e15d1371489d29e401f0a4c21adef1aab48b8a4ac5db",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  },
+  {
+    "width": 390,
+    "kind": "04-before",
+    "oldSha": "4307b9d1716ea95b8cab60c4d0f4948720ce6ec4a4c7ba53e33df47767e0e718",
+    "newSha": "4307b9d1716ea95b8cab60c4d0f4948720ce6ec4a4c7ba53e33df47767e0e718",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  },
+  {
+    "width": 390,
+    "kind": "03-after",
+    "oldSha": "2f70cb267d38f90e9408c76318c71cb54bfdc883eab203f88b59d9c3f4353ed1",
+    "newSha": "2f70cb267d38f90e9408c76318c71cb54bfdc883eab203f88b59d9c3f4353ed1",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  },
+  {
+    "width": 390,
+    "kind": "04-after",
+    "oldSha": "5782e191590aa49b22a4daf4a7520d144a35ffaead8fa52b2117b9fd68d49e58",
+    "newSha": "5782e191590aa49b22a4daf4a7520d144a35ffaead8fa52b2117b9fd68d49e58",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  },
+  {
+    "width": 390,
+    "kind": "05",
+    "oldSha": "967ded6bfc2d42ea5b7f662ebdd8506b43f7eac0f8ee32830a4b54aab8b846bf",
+    "newSha": "ac9898e904cbff0bfeab6a321c56a29e6d4e3a1548ee91d2ac2c2541ef938a73",
+    "bytesIdentical": false,
+    "changedPixels": 1,
+    "changedFirst100": [
+      {
+        "x": 24,
+        "y": 769,
+        "delta": 45
+      }
+    ]
+  },
+  {
+    "width": 390,
+    "kind": "05-applied",
+    "oldSha": "9f1927e98ad00d5cff68f789bd3359604a7c7428f85013637f34847306990cc5",
+    "newSha": "9f1927e98ad00d5cff68f789bd3359604a7c7428f85013637f34847306990cc5",
+    "bytesIdentical": true,
+    "changedPixels": 0,
+    "changedFirst100": []
+  }
+]
