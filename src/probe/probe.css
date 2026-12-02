@@ -1,0 +1,47 @@
+.cp-probe{--ink:#f3eee6;--sub:#c0b9ae;--line:#49433b;--gold:#e7bf8e;box-sizing:border-box;min-height:100svh;width:100%;margin:0 auto;padding:0 clamp(16px,5vw,84px) 36px;background:#151411;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;color-scheme:dark}
+.cp-probe *{box-sizing:border-box}
+.cp-probe [hidden]{display:none!important}
+.cp-probe-mast{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);min-height:60px;color:var(--sub);font-size:13px}
+.cp-probe-brand{color:var(--ink);font-size:22px;letter-spacing:-.055em;font-weight:650}
+.cp-probe-chip{margin-left:auto;border:1px solid var(--line);padding:3px 9px;border-radius:20px;font-size:12px;color:var(--ink)}
+.cp-probe-intro{padding:clamp(28px,5vw,66px) 0 24px}
+.cp-probe p{margin:0;max-width:66ch;color:var(--sub);font-size:.94rem}
+.cp-probe .cp-probe-kicker,.cp-probe figcaption,.cp-probe table{font-variant-numeric:tabular-nums}
+.cp-probe .cp-probe-kicker{font:600 .69rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+.cp-probe h1{margin:.28em 0 .35em;font-size:clamp(30px,4vw,60px);letter-spacing:-.055em;line-height:1.04;font-weight:570}
+.cp-probe h2{margin:4px 0 18px;font-size:clamp(20px,2vw,28px);font-weight:550;letter-spacing:-.035em}
+.cp-probe-actions,.cp-probe-report,.cp-probe form{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.cp-probe-actions{margin-top:20px}
+.cp-probe button,.cp-probe input{font:inherit}
+.cp-probe button{min-height:44px;padding:8px 17px;border-radius:5px;border:1px solid #74695a;color:var(--ink);background:#26231e;cursor:pointer;font-size:.88rem;font-weight:550}
+.cp-probe button:hover{border-color:var(--gold)}
+.cp-probe button.cp-probe-primary{background:var(--gold);color:#241b10;border-color:var(--gold)}
+.cp-probe :is(button,input,summary):focus-visible{outline:2px solid #ffe3b9;outline-offset:3px}
+.cp-probe input{position:static;width:min(100%,29ch);min-height:44px;border:1px solid #726959;border-radius:4px;padding:8px 10px;background:#191815;color:var(--ink);font-family:ui-monospace,monospace}
+.cp-probe .cp-probe-status{font-size:.83rem;color:var(--sub)}
+.cp-probe-columns{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(22px,4vw,68px);align-items:start;padding:22px 0 26px;border-top:1px solid var(--line)}
+.cp-probe figure{margin:0;min-width:0}
+.cp-probe-stage{position:relative;display:grid;place-items:center;aspect-ratio:16/10;overflow:hidden;background:#11100f;border-radius:4px}
+.cp-probe-stage :is(canvas,img){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.cp-probe-idle{font-size:.81rem;color:var(--sub);text-align:center}
+.cp-probe figcaption{color:var(--sub);font:500 .71rem/1.5 ui-monospace,monospace;margin-top:8px}
+.cp-probe table{border-collapse:collapse;width:100%;font-size:.88rem;margin-bottom:12px}
+.cp-probe :is(td,th){padding:8px 2px;border-bottom:1px solid var(--line);text-align:right}
+.cp-probe th:first-child{text-align:left}
+.cp-probe thead th{color:var(--sub);font-size:.74rem;letter-spacing:.035em;font-weight:500}
+.cp-probe tbody th{font-weight:550}
+.cp-probe tr[data-current]{color:var(--gold)}
+.cp-probe .cp-probe-note,.cp-probe .cp-probe-legal{font-size:.78rem}
+.cp-probe details{border-top:1px solid var(--line);padding:0 2px}
+.cp-probe summary{padding:13px 0;cursor:pointer;font-size:.9rem;font-weight:550;color:var(--ink)}
+.cp-probe details p,.cp-probe details li{font-size:.86rem;color:var(--sub)}
+.cp-probe details[open]{padding-bottom:16px}
+.cp-probe details ul:empty{display:none}
+.cp-probe details ul{margin:.6em 0 0;padding-left:1.4em}
+.cp-probe label{display:flex;gap:6px;flex-direction:column;max-width:100%;font-size:.82rem}
+.cp-probe form,.cp-probe-report{align-items:flex-end}
+.cp-probe form+p:not(:empty){margin-top:12px}
+.cp-probe-report{margin:0 0 22px}
+.cp-probe>.cp-probe-note{border-top:1px solid var(--line);padding-top:18px;max-width:none}
+.cp-probe .cp-probe-legal{margin-top:5px}
+@media(max-width:740px){.cp-probe-columns{grid-template-columns:minmax(0,1fr)}.cp-probe-table{width:100%}.cp-probe-intro{padding-top:28px}.cp-probe-stage{aspect-ratio:16/9}}
