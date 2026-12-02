@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import {shortPhone,startPhone,checkFold} from './phone-fold.mjs';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
 const cfg=JSON.parse(readFileSync('config/showcase.json')), root=resolve('dist');
 const opt=(k,d)=>process.argv.find(s=>s.startsWith('--'+k+'='))?.slice(k.length+3)??d;
 const focus=opt('phone-fold',''),out=resolve(opt('out','out/work/route-audit'));
@@ -41,6 +43,18 @@ const rows=[],errors=[],sheets=[],selected=opt('sizes','all'),limit=Number(opt('
 const rev=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const sequence=focus?targets.filter(t=>t.code==='FI-4'):targets;
 const meta={rev,started:new Date().toISOString(),mode:focus?'focused FI-4 '+focus:'standard 184; includes nominal FI-4 first-fold and touch checks',bundleSha256:digest(JSON.stringify(assets)),expected:sequence.length*variants.length};
+const input=opt('geometry-from',''),inputDir=input?resolve(input):null;
+let previous;
+if(inputDir){
+  assert(inputDir!==out&&inputDir.startsWith(resolve('out/work')+sep)&&!existsSync(join(out,'audit.json')),'Use a distinct new private output; never overwrite a raw audit');
+  const raw=readFileSync(join(inputDir,'audit.json'));previous=JSON.parse(raw);
+  assert.equal(previous.rev,rev);assert.equal(previous.bundleSha256,meta.bundleSha256);assert.equal(previous.expected,meta.expected);assert.equal(previous.captured,meta.expected);
+  assert.equal(previous.rows.length,meta.expected);assert.deepEqual(previous.errors,[]);assert.equal(new Set(previous.rows.map(r=>r.size+':'+r.code)).size,meta.expected);
+  for(const [size,vp] of variants)for(const t of sequence){const r=previous.rows.find(r=>r.size===size&&r.code===t.code);
+    assert.equal(r.path,t.path);assert.deepEqual(r.viewport,vp);assert.equal(r.png,join(size,t.code+'.png'));assert.equal(digest(readFileSync(join(inputDir,r.png))),r.sha256);}
+  meta.mode+='; derived live geometry, retained hash-verified original images; no new captures';
+  meta.provenance={rawAuditSha256:digest(raw),rawClean:previous.clean,retainedPngs:previous.captured,newPngs:0,checkerSha256:digest(readFileSync(fileURLToPath(import.meta.url))),foldCheckerSha256:digest(readFileSync(fileURLToPath(new URL('./phone-fold.mjs',import.meta.url))))};
+}
 const addresses={};
 // HTTP checks exercise the address as a cold link, with assets resolved relative
 // to that very address instead of the persistent page's initial root URL.
@@ -109,6 +123,9 @@ function geometry({target,brand,chip}) {
   const candidates=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),range=document.createRange();let n;
   while(n=walker.nextNode()){
     const el=n.parentElement,text=n.textContent.trim();if(!text||!el||el.closest('script,style,svg,[hidden],dialog:not([open])'))continue;
+    // Closed disclosure bodies can retain nonzero Range boxes without painting.
+    // Its visible summary passes this check. Open disclosure text stays eligible.
+    if(el.closest('details:not([open])')&&el.checkVisibility?.()===false)continue;
     const elemRect=el.getBoundingClientRect();if(elemRect.bottom<0||elemRect.top>innerHeight||elemRect.right<0||elemRect.left>innerWidth)continue;
     range.selectNodeContents(n);
     for(const rr of range.getClientRects()){const box=clampBox(el,rr);if(box)candidates.push({box,text:text.slice(0,55),el});}
@@ -127,6 +144,21 @@ try{
   browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME??'/opt/pplx-chromium/chrome',headless:true,
     args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking']});
   meta.browser=browser.version();
+  if(inputDir){
+    assert.equal(meta.browser,previous.browser);
+    // Isolated fixture exercises the SAME checker; a blanket details filter
+    // fails both controls. Force an open/close cycle so stale ranges can exist.
+    const p=await browser.newPage({viewport:{width:640,height:400}});
+    await p.setContent('<style>*{font:18px/24px sans-serif}body{margin:0}summary{list-style:none}#s,#a,#b,#c{position:absolute;left:10px;top:20px}#b,#c{top:80px}</style><details open><summary><span id="s">Summary text</span></summary><span id="b">Body text</span></details><div id="a">Summary cover</div><div id="c">Body cover</div>');
+    const controls={};for(const open of [true,false]){
+      await p.locator('details').evaluate((d,o)=>d.open=o,open);
+      const g=await p.evaluate(geometry,{target:{kind:'app',code:'QA',name:'QA',state:'QA'},brand:'QA',chip:'QA'});
+      const pairs=g.faults.filter(s=>s.startsWith('Overlapping visible text: ')).flatMap(s=>JSON.parse(s.slice('Overlapping visible text: '.length)));
+      assert(pairs.some(pair=>pair.includes('Summary text')&&pair.includes('Summary cover')));
+      assert.equal(pairs.some(pair=>pair.includes('Body text')&&pair.includes('Body cover')),open);
+      controls[open?'open':'closed']=pairs;
+    }meta.disclosureControl=controls;await p.close();
+  }
   for(const [size,viewport] of variants){
     if(selected!=='all'&&!selected.split(',').includes(size))continue;
     const mobile=size==='phone'||size==='short-phone';
@@ -162,8 +194,18 @@ try{
           if(!await page.evaluate(()=>window.__routeAuditCanvas===document.querySelector('#priorbeat-heart canvas')))row.faults.push('Canvas was remounted');
           const g=await page.evaluate(geometry,{target:t,brand:cfg.brand.name,chip:cfg.cases.wording.find(w=>w.id==='demo-data').text});
           row.faults.push(...g.faults);delete g.faults;row.geometry=g;
-          const png=await page.screenshot({type:'png',timeout:25000});row.png=join(size,t.code+'.png');writeFileSync(join(out,row.png),png);row.sha256=digest(png);
+          const prior=inputDir?previous.rows.find(r=>r.size===size&&r.code===t.code):null;
+          const png=inputDir?readFileSync(join(inputDir,prior.png)):await page.screenshot({type:'png',timeout:25000});
+          row.png=inputDir?relative(out,join(inputDir,prior.png)):join(size,t.code+'.png');
+          if(!inputDir)writeFileSync(join(out,row.png),png);row.sha256=digest(png);
+          if(prior){
+            assert.equal(row.sha256,prior.sha256);row.originalFaults=prior.faults;
+            // Same actual frame and viewport geometry for retained pixel checks.
+            assert.deepEqual(row.geometry.canvasBox,prior.geometry.canvasBox);assert.deepEqual(row.geometry.canvasPixels,prior.geometry.canvasPixels);
+            assert.deepEqual(row.geometry.atlas,prior.geometry.atlas);
+          }
           if(mobile&&t.code==='FI-4'){row.firstFold=await checkFold(page,cdp,png,viewport,cfg);row.faults.push(...row.firstFold.faults);}
+          if(prior?.firstFold){for(const k of ['term','definition'])assert.deepEqual(row.firstFold[k].lines,prior.firstFold[k].lines);}
           if(g.canvasBox){const b=g.canvasBox, left=Math.ceil(b.left),top=Math.ceil(b.top),width=Math.floor(b.right)-left,height=Math.floor(b.bottom)-top;
             if(width>1&&height>1){const stats=await sharp(png).extract({left,top,width,height}).resize(64,64,{fit:'fill'}).removeAlpha().raw().toBuffer();
               // Known-color range + tissue-colored texels distinguish a real atlas from plain HTML, a black canvas, or an empty room.
@@ -174,6 +216,6 @@ try{
         console.log(size,t.code,row.png?'captured':'missing',row.faults.length?row.faults.join(' | '):'clear');
       }
     }catch(e){errors.push({size,error:String(e)});}
-    finally{errors.push(...severity.map(error=>({size,error})));await context.close();await sheet(size);save();}
+    finally{errors.push(...severity.map(error=>({size,error})));await context.close();if(!inputDir)await sheet(size);save();}
   }
 }finally{await browser?.close();await new Promise(ok=>server.close(ok));const s=save();console.log(JSON.stringify({expected:s.expected,captured:s.captured,clean:s.clean,passed:s.passed,errors:s.errors}));if(!s.passed)process.exitCode=1;}
