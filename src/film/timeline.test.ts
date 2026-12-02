@@ -84,17 +84,20 @@ describe('silent product blocking; numeric planning data only',()=>{
     for(const i of [-1,N,1.5,NaN,Infinity,-Infinity])expect(()=>filmState(i)).toThrow(RangeError);
   });
   it('prepares only the existing atlas, blocks the macro before mutation, and never invokes draw()',()=>{
-    const writes:unknown[]=[];let fixture='phase-1-atlas-heart';
+    const writes:unknown[]=[];let fixture='phase-1-atlas-heart',filmClock:string|undefined;
     const host={camera:{fov:0,aspect:16/9,updateProjectionMatrix:()=>writes.push('projection')},
-      info:()=>({fixture:{id:fixture}}),setBeat:(rate:number)=>writes.push(rate),
+      info:()=>({fixture:{id:fixture,filmClock}}),setBeat:()=>{throw Error('Per-frame rate write');},
       setView:(v:unknown)=>writes.push(v),draw:()=>{throw Error('Unrequested render');}};
     expect(prepareAtlasPose(host,0).applied).toBe(false);expect(writes).toEqual([]);
-    const s=filmState(2100);expect(prepareAtlasPose(host,2100).reason).toBe('camera-and-rate-only');
+    expect(()=>prepareAtlasPose(host,2100)).toThrow(/integrated shutter/);expect(writes).toEqual([]);
+    filmClock='integrated-shutter-v1';
+    const s=filmState(2100);expect(prepareAtlasPose(host,2100).reason).toBe('camera-and-integrated-shutter-only');
     expect(host.camera.fov).toBe(s.camera.fovDeg);
     expect(writes).toEqual(['projection',{center:s.camera.targetMm,fieldWidthMm:s.camera.fieldWidthMm,
-      azimuth:s.camera.azimuth,elevation:s.camera.elevation},s.heart.beatRate]);
+      azimuth:s.camera.azimuth,elevation:s.camera.elevation}]);
     fixture='timing-target';expect(()=>prepareAtlasPose(host,150)).toThrow(/current atlas/);
     fixture='phase-1-atlas-heart';host.camera.aspect=1;expect(()=>prepareAtlasPose(host,150)).toThrow(/landscape aspect/);
-    expect(writes).toHaveLength(3);
+    host.camera.aspect=NaN;expect(()=>prepareAtlasPose(host,150)).toThrow(/landscape aspect/);
+    expect(writes).toHaveLength(2);
   });
 });
