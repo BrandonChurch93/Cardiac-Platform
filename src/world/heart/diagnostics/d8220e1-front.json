@@ -1,0 +1,100 @@
+{
+  "visualRevision": "d8220e1165889162c41f2cc33058bf679dbb40d8",
+  "modelHash": "b1e521ab55868fa3110649519b756fec8f7a647041fdd6b44f908387029d0e94",
+  "scope": "Single localized native-density ROI; no full 4K or clip",
+  "virtualFrame": [
+    3840,
+    2160
+  ],
+  "box": {
+    "left": 2132,
+    "top": 1320,
+    "width": 448,
+    "height": 448
+  },
+  "allocatedFramebuffer": [
+    454,
+    454
+  ],
+  "guardPx": 3,
+  "anchor": [
+    4,
+    -5,
+    47.34170397396542
+  ],
+  "priorAnchor": [
+    4,
+    -5,
+    47.34170397396542
+  ],
+  "deltaZmm": 0,
+  "triangle": 2246,
+  "materialFieldSha256": "cca03d934871d701b784e2a0b02803ad0a15b30c38ab59b5686c29509f3447ac",
+  "lighting": "unchanged",
+  "lightChange": "none",
+  "mmPerPixelAtTarget": 0.020833333333333332,
+  "view": {
+    "fieldWidthMm": 80,
+    "center": [
+      4,
+      -5,
+      47.34170397396542
+    ],
+    "azimuth": 0,
+    "elevation": 0
+  },
+  "info": {
+    "phase": "heart-test",
+    "stage": "atlas-derived study (not accepted)",
+    "fps": 30,
+    "frame": 18,
+    "format": "private-guarded-ROI",
+    "width": 454,
+    "height": 454,
+    "tier": "final",
+    "visitorTier": "balanced",
+    "samples": 16,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "first-atlas-study"
+    ],
+    "gpuCalls": 75,
+    "gpuTriangles": 2392538,
+    "gpuTextures": 9,
+    "fixture": {
+      "id": "phase-1-atlas-heart",
+      "provenance": "BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation",
+      "demo": true,
+      "heavy": false,
+      "aspect": 1,
+      "heartLengthMm": 120,
+      "triangles": 149500,
+      "trianglesIncludingCavities": 188182,
+      "chamberCount": 4,
+      "restBpm": 72,
+      "drawnLayers": [
+        "transported asymmetric hollow outflows and tapered coronary crests",
+        "original measured-class lipid, stromal and microvascular exemplars; geometry-masked"
+      ],
+      "isolatableCoronaryMeshes": 61,
+      "closedCavities": [
+        "LV",
+        "RV",
+        "RA",
+        "LA"
+      ],
+      "standin": true,
+      "qualityQualification": "Unjudged Phase 1 work, without thickness or clinical validation"
+    }
+  },
+  "seconds": 4.449279751,
+  "browser": "156.0.8078.48",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "errors": [],
+  "roiSha256": "a21c2fe6cf6ba7218e74697921a2c18f1787d3961d44a5f5154881715973eba9"
+}

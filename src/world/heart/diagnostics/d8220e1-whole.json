@@ -1,0 +1,70 @@
+{
+  "at": "2026-12-02T16:04:26.488Z",
+  "commit": "ce6da3872b44a2814563529efc24f840dd18f611",
+  "distSha256": "81ee7647e6b050451568ff2069d1b52a13b97908f3b71d074c20f6a69b6061d5",
+  "host": "space-sandbox",
+  "concurrency": 4,
+  "browser": "156.0.8078.48",
+  "command": "still",
+  "fixture": "atlas",
+  "load": "normal",
+  "format": "review",
+  "tier": "draft",
+  "temp": "/tmp",
+  "info": {
+    "phase": "heart-test",
+    "stage": "atlas-derived study (not accepted)",
+    "fps": 30,
+    "frame": 19,
+    "format": "review",
+    "width": 1280,
+    "height": 720,
+    "tier": "draft",
+    "visitorTier": "balanced",
+    "samples": 1,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "first-atlas-study"
+    ],
+    "gpuCalls": 3,
+    "gpuTriangles": 149504,
+    "gpuTextures": 9,
+    "fixture": {
+      "id": "phase-1-atlas-heart",
+      "provenance": "BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation",
+      "demo": true,
+      "heavy": false,
+      "aspect": 1.7777777777777777,
+      "heartLengthMm": 120,
+      "triangles": 149500,
+      "trianglesIncludingCavities": 188182,
+      "chamberCount": 4,
+      "restBpm": 72,
+      "drawnLayers": [
+        "transported asymmetric hollow outflows and tapered coronary crests",
+        "original measured-class lipid, stromal and microvascular exemplars; geometry-masked"
+      ],
+      "isolatableCoronaryMeshes": 61,
+      "closedCavities": [
+        "LV",
+        "RV",
+        "RA",
+        "LA"
+      ],
+      "standin": true,
+      "qualityQualification": "Unjudged Phase 1 work, without thickness or clinical validation"
+    }
+  },
+  "frame": 19,
+  "seconds": 2.044054535,
+  "bytes": 292741,
+  "pngSha256": "0b98a7d94071e5c1b0afb9af136d10b463a3a8dae10477420f7b9a916e101b66",
+  "rgbaSha256": "d9268eba37c400d2a6f05b0ace172b7ee38d0457ac291e2b5fff4ad8cb0051d5",
+  "width": 1280,
+  "height": 720
+}
