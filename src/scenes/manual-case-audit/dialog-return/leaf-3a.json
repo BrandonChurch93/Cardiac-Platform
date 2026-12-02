@@ -1,0 +1,1641 @@
+{
+  "pins": [
+    "694d4c6775ce21ac01bee89ca003338946f4cee1",
+    "3a82540702d48a56da9f19ab3f376d6b2c341589"
+  ],
+  "digests": [
+    "3406b53110123774eae03918b522c1017af4f3e427f26c37e6dcfba18e1c3af0",
+    "3c6e23c19fb2016ef661e83d795d541688b228c4f0c13013d8465e32b25956f5"
+  ],
+  "tw": [
+    {
+      "w": 375,
+      "top": 20,
+      "scroll": 879,
+      "box": [
+        247.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "label": [
+        272.609375,
+        32.34375,
+        74.390625,
+        19
+      ],
+      "raster": "f771ae57501ad60cc57899509fe0835d08809de79a74e96ccc14806893082574",
+      "hashes": [
+        "28eefbaff776fcce29778f9185c5b842e485108dc658d68e10bd55b07f010431",
+        "8871699907c26999531fb78297d5822af76ce2665bc100c945e33f838fd88afa",
+        "28eefbaff776fcce29778f9185c5b842e485108dc658d68e10bd55b07f010431",
+        "1e6a0d518ec851c394d9c91d1e42183bdb294adc5869986ba83b14d1589ca49b"
+      ],
+      "before": {
+        "n": 684,
+        "unsafe": 250,
+        "rows": [
+          16,
+          69
+        ],
+        "ink": 296,
+        "inkBad": 0,
+        "inkRows": [
+          36,
+          46
+        ]
+      },
+      "after": {
+        "n": 432,
+        "unsafe": 0,
+        "rows": [
+          24,
+          61
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          36,
+          46
+        ]
+      },
+      "changed": 2894,
+      "ring": 1320,
+      "chipText": 513,
+      "context": 1061,
+      "contextMax": 68,
+      "contextExtent": [
+        16,
+        37,
+        199,
+        49
+      ],
+      "textMatch": 1574,
+      "maxDelta": 213
+    },
+    {
+      "w": 375,
+      "top": 0,
+      "scroll": 879,
+      "box": [
+        247.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "label": [
+        272.609375,
+        12.34375,
+        74.390625,
+        19
+      ],
+      "raster": "f771ae57501ad60cc57899509fe0835d08809de79a74e96ccc14806893082574",
+      "hashes": [
+        "79836ed0407b5032bd0d74f26ca1d8acf732925923e8a77ea98c5a64d0881751",
+        "aa55c83f5b694b722ff21edc5ec644bd31fcb832ddc15be3fdafafb9f25f0341",
+        "79836ed0407b5032bd0d74f26ca1d8acf732925923e8a77ea98c5a64d0881751",
+        "b122f8f18316b651964ab5f20f5cd4cedce067a4d1db9cfeb45114a9abd555b3"
+      ],
+      "before": {
+        "n": 434,
+        "unsafe": 0,
+        "rows": [
+          0,
+          49
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          16,
+          26
+        ]
+      },
+      "after": {
+        "n": 432,
+        "unsafe": 0,
+        "rows": [
+          4,
+          41
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          16,
+          26
+        ]
+      },
+      "changed": 1070,
+      "ring": 1070,
+      "chipText": 0,
+      "context": 0,
+      "contextMax": 0,
+      "contextExtent": null,
+      "textMatch": 0,
+      "maxDelta": 213
+    },
+    {
+      "w": 375,
+      "top": 36,
+      "scroll": 879,
+      "box": [
+        247.609375,
+        36.5,
+        111.390625,
+        44
+      ],
+      "label": [
+        272.609375,
+        48.34375,
+        74.390625,
+        19
+      ],
+      "raster": "f771ae57501ad60cc57899509fe0835d08809de79a74e96ccc14806893082574",
+      "hashes": [
+        "2ee269e13198fa91116bfcd9b998a79fcc70a983f227ab5f51e3cc71db585938",
+        "3871bd779405e7d07f9e695083f9ffd20397379edaa477672ecb9a34c9f05774",
+        "2ee269e13198fa91116bfcd9b998a79fcc70a983f227ab5f51e3cc71db585938",
+        "229006c28e762465c692a5c667959106104215ce8c7031c45fb7c5d9feb60303"
+      ],
+      "before": {
+        "n": 684,
+        "unsafe": 250,
+        "rows": [
+          32,
+          85
+        ],
+        "ink": 296,
+        "inkBad": 0,
+        "inkRows": [
+          52,
+          62
+        ]
+      },
+      "after": {
+        "n": 432,
+        "unsafe": 0,
+        "rows": [
+          40,
+          77
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          52,
+          62
+        ]
+      },
+      "changed": 2894,
+      "ring": 1320,
+      "chipText": 513,
+      "context": 1061,
+      "contextMax": 68,
+      "contextExtent": [
+        16,
+        53,
+        199,
+        65
+      ],
+      "textMatch": 1574,
+      "maxDelta": 213
+    },
+    {
+      "w": 390,
+      "top": 20,
+      "scroll": 772,
+      "box": [
+        262.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "label": [
+        287.609375,
+        32.34375,
+        74.390625,
+        19
+      ],
+      "raster": "f771ae57501ad60cc57899509fe0835d08809de79a74e96ccc14806893082574",
+      "hashes": [
+        "58a68c0ee65b77ca2bee9220aaf7bbe7bc936b6ca0fe31ec11fc1f944d62a0f3",
+        "c9ea2ec981f9002125f93ffb4bfd70dacefc998232380873b40932d3e6970e6f",
+        "58a68c0ee65b77ca2bee9220aaf7bbe7bc936b6ca0fe31ec11fc1f944d62a0f3",
+        "2cfd79a4b1aa9d22daacd1050928bb6a0a748e75a60e19ed8069171469bdeade"
+      ],
+      "before": {
+        "n": 684,
+        "unsafe": 250,
+        "rows": [
+          16,
+          69
+        ],
+        "ink": 296,
+        "inkBad": 0,
+        "inkRows": [
+          36,
+          46
+        ]
+      },
+      "after": {
+        "n": 432,
+        "unsafe": 0,
+        "rows": [
+          24,
+          61
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          36,
+          46
+        ]
+      },
+      "changed": 2894,
+      "ring": 1320,
+      "chipText": 513,
+      "context": 1061,
+      "contextMax": 68,
+      "contextExtent": [
+        16,
+        37,
+        199,
+        49
+      ],
+      "textMatch": 1574,
+      "maxDelta": 213
+    },
+    {
+      "w": 390,
+      "top": 0,
+      "scroll": 772,
+      "box": [
+        262.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "label": [
+        287.609375,
+        12.34375,
+        74.390625,
+        19
+      ],
+      "raster": "f771ae57501ad60cc57899509fe0835d08809de79a74e96ccc14806893082574",
+      "hashes": [
+        "09365d5ed432e6445ba7fec24b7a58f28f4198e243c1371c0c3bf84ebdd9c43f",
+        "5293d063a605c2cccb24d066b9275543e72b405729f6c15aaeae8b241899b01f",
+        "09365d5ed432e6445ba7fec24b7a58f28f4198e243c1371c0c3bf84ebdd9c43f",
+        "e2b5eaa1cc7ab75f35db190adbbaefc69c1ca8a8082d8106cecacbf72aa57c44"
+      ],
+      "before": {
+        "n": 434,
+        "unsafe": 0,
+        "rows": [
+          0,
+          49
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          16,
+          26
+        ]
+      },
+      "after": {
+        "n": 432,
+        "unsafe": 0,
+        "rows": [
+          4,
+          41
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          16,
+          26
+        ]
+      },
+      "changed": 1070,
+      "ring": 1070,
+      "chipText": 0,
+      "context": 0,
+      "contextMax": 0,
+      "contextExtent": null,
+      "textMatch": 0,
+      "maxDelta": 213
+    },
+    {
+      "w": 390,
+      "top": 36,
+      "scroll": 772,
+      "box": [
+        262.609375,
+        36.5,
+        111.390625,
+        44
+      ],
+      "label": [
+        287.609375,
+        48.34375,
+        74.390625,
+        19
+      ],
+      "raster": "f771ae57501ad60cc57899509fe0835d08809de79a74e96ccc14806893082574",
+      "hashes": [
+        "ba97335eec4e10c3e79ef4c295fe5897c657e8573e75b05a4b1638a8578507f8",
+        "9edcfac1dc31b6da642b6475cd0c2d982b5596c274267af7a3d55c740a1891fe",
+        "ba97335eec4e10c3e79ef4c295fe5897c657e8573e75b05a4b1638a8578507f8",
+        "5076dcc5a4221f2d74daa782f6579849eb62b6e79009144a856d3e080fad854f"
+      ],
+      "before": {
+        "n": 684,
+        "unsafe": 250,
+        "rows": [
+          32,
+          85
+        ],
+        "ink": 296,
+        "inkBad": 0,
+        "inkRows": [
+          52,
+          62
+        ]
+      },
+      "after": {
+        "n": 432,
+        "unsafe": 0,
+        "rows": [
+          40,
+          77
+        ],
+        "ink": 229,
+        "inkBad": 0,
+        "inkRows": [
+          52,
+          62
+        ]
+      },
+      "changed": 2894,
+      "ring": 1320,
+      "chipText": 513,
+      "context": 1061,
+      "contextMax": 68,
+      "contextExtent": [
+        16,
+        53,
+        199,
+        65
+      ],
+      "textMatch": 1574,
+      "maxDelta": 213
+    }
+  ],
+  "decisions": {
+    "694": [
+      {
+        "w": 375,
+        "action": "Hold for recheck",
+        "before": "A",
+        "after": "B",
+        "event": {
+          "name": "Hold for recheck",
+          "trusted": true,
+          "detail": 1
+        },
+        "returned": true
+      },
+      {
+        "w": 375,
+        "action": "Keep proposed outline",
+        "before": "B",
+        "after": "C",
+        "event": {
+          "name": "Keep proposed outline",
+          "trusted": true,
+          "detail": 0
+        },
+        "returned": true
+      },
+      {
+        "w": 390,
+        "action": "Hold for recheck",
+        "before": "A",
+        "after": "B",
+        "event": {
+          "name": "Hold for recheck",
+          "trusted": true,
+          "detail": 1
+        },
+        "returned": true
+      },
+      {
+        "w": 390,
+        "action": "Keep proposed outline",
+        "before": "B",
+        "after": "C",
+        "event": {
+          "name": "Keep proposed outline",
+          "trusted": true,
+          "detail": 0
+        },
+        "returned": true
+      }
+    ],
+    "3a": [
+      {
+        "w": 375,
+        "action": "Hold for recheck",
+        "before": "A",
+        "after": "B",
+        "event": {
+          "name": "Hold for recheck",
+          "trusted": true,
+          "detail": 1
+        },
+        "returned": true
+      },
+      {
+        "w": 375,
+        "action": "Keep proposed outline",
+        "before": "B",
+        "after": "C",
+        "event": {
+          "name": "Keep proposed outline",
+          "trusted": true,
+          "detail": 0
+        },
+        "returned": true
+      },
+      {
+        "w": 390,
+        "action": "Hold for recheck",
+        "before": "A",
+        "after": "B",
+        "event": {
+          "name": "Hold for recheck",
+          "trusted": true,
+          "detail": 1
+        },
+        "returned": true
+      },
+      {
+        "w": 390,
+        "action": "Keep proposed outline",
+        "before": "B",
+        "after": "C",
+        "event": {
+          "name": "Keep proposed outline",
+          "trusted": true,
+          "detail": 0
+        },
+        "returned": true
+      }
+    ]
+  },
+  "pl": [
+    {
+      "w": 375,
+      "id": "rest-20-touch",
+      "png": "9c33b6d65268e2a6194361aaccdd23fd5ca772314e512c5de7a2056577ec3146",
+      "rawRGB": "e6bcef321ce9a7d6d53043d35872c26d131619440d734fef4090ef38c8038522",
+      "box": [
+        247.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "rest-20-key",
+      "png": "2948a2f33e9d3621b61c50c59fd18ec45a62d871a21cca6f459a45fb4ce43150",
+      "rawRGB": "7a33da190442d80cf1d945b888523b8b7825a1eec5b871d2bd22f0e8e44a3eaf",
+      "box": [
+        247.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "rest-0-touch",
+      "png": "9c33b6d65268e2a6194361aaccdd23fd5ca772314e512c5de7a2056577ec3146",
+      "rawRGB": "e6bcef321ce9a7d6d53043d35872c26d131619440d734fef4090ef38c8038522",
+      "box": [
+        247.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "rest-0-key",
+      "png": "2948a2f33e9d3621b61c50c59fd18ec45a62d871a21cca6f459a45fb4ce43150",
+      "rawRGB": "7a33da190442d80cf1d945b888523b8b7825a1eec5b871d2bd22f0e8e44a3eaf",
+      "box": [
+        247.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "scroll-20-touch",
+      "png": "91d444e25c98f27bde5b72236f172ae7401f6ac7a4701ba231228f1aa0a7f996",
+      "rawRGB": "5fe0cfaffda5c0d049bee30f6d83ba1a1f7fa411eb6f782aa2e31ef197936c19",
+      "box": [
+        247.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "scroll-20-key",
+      "png": "f1a735963b77b6e51460a5bffec5740087735e670ca33266e1f7d5bf18897fbf",
+      "rawRGB": "0598cf43de6758b77eaa409ce5019d6dd11ad260a9cbb78a65749aa500b78efe",
+      "box": [
+        247.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "scroll-0-touch",
+      "png": "4cbcc46edff08aa9cdaf406bc825f16fb3702fc1300fee7ab0db6527577ffd59",
+      "rawRGB": "c126232ddb6573122dad0cf68fad9c390063ad7c6c1ce5f6ed2b531efc6893f5",
+      "box": [
+        247.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "scroll-0-key",
+      "png": "5f037ebe447adc880e0c2eef17fbdfa8507db3705dae5f3e3cc7e07154bcb6b7",
+      "rawRGB": "6b8db8b1c67f39ae6e845c87c578d6d700e57eac7c6c407fe836b5ae0545ea7e",
+      "box": [
+        247.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "chart-20-touch",
+      "png": "3119d930eb0e2518cb5b192419995d2da9ff61cc131b6f910faecf27fd88b272",
+      "rawRGB": "ef292b234b68affc9127ec07cefeb9f9ffe753662d7a8d9988192322901a8c2a",
+      "box": [
+        247.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "chart-20-key",
+      "png": "1c72c586de7403d5757c9752ba6180490de47a3b11eaafc43a14386aa2f779a9",
+      "rawRGB": "04c5e3be70515ed5be5033727fea8667b334334caf6a23742501cdecf0422dcc",
+      "box": [
+        247.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "chart-0-touch",
+      "png": "d2ad19b0f16cb11fc0df62466beaee556558a42202f877dc748a9129e90372b9",
+      "rawRGB": "184fe7ab4db34e9e0cb3661ce94481c798d3a4b0740d0389c6ff43ba5c960ff1",
+      "box": [
+        247.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "chart-0-key",
+      "png": "72c44d36be1d47d7d033e186ecf95616c0bc8d9f1c4c1b9b3d096cd5a0769c97",
+      "rawRGB": "2bb1493db8a1cd7eaff22b8c10ae62b045e332085884014588d621fc52815b4c",
+      "box": [
+        247.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "draft-20-touch",
+      "png": "ef6a24ade71819fc8dffeb4eae2d8edf6d244751592f97afbe2effdcc663f997",
+      "rawRGB": "50bb34856130a2875956d3d00be357ff6b57377d0401a189ecbe114c2be1bd6c",
+      "box": [
+        247.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "draft-20-key",
+      "png": "6e23046edede29f890925b4b208ed88815c6493e8aa5765bccb2f200bad3d702",
+      "rawRGB": "8824c50dbce6d0913aa50a7ff359108774a67f801242308bfe1954e3a0d36f67",
+      "box": [
+        247.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "draft-0-touch",
+      "png": "dcc1417f7e6c1a3de426af0192cadd12a05c8b1be3dd788b070eb279e2a5db50",
+      "rawRGB": "9722c265430ef48a160b95d26d8765797f0f1e3068c7988f0fcdf77fe8df2096",
+      "box": [
+        247.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 375,
+      "id": "draft-0-key",
+      "png": "39b13d1e16fdf543cb6c465f903e943e849e890f05a4b17d750fa6aeed5ad60b",
+      "rawRGB": "a8a8f9b3ededb90080454474c9a1d98e99e6dc45f06b679b9e9abe1cefd3e7c9",
+      "box": [
+        247.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "rest-20-touch",
+      "png": "bfd3b0117de78b6ca80d38f1ed1be1179c1e606598d11df2d18006b5c3ef468f",
+      "rawRGB": "f4dc8ae38a30a11354582dd856d6d925c0b1c06e94b9ef5a69a45931d4680158",
+      "box": [
+        262.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "rest-20-key",
+      "png": "4a4a150d5a29b8038a10cf463e5cf4e04300cfde1277571567ab052860109d18",
+      "rawRGB": "97672b182b21e062452ed59bf4bfa3de5181295efa4d031cd2c0a8e2ca881a07",
+      "box": [
+        262.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "rest-0-touch",
+      "png": "bfd3b0117de78b6ca80d38f1ed1be1179c1e606598d11df2d18006b5c3ef468f",
+      "rawRGB": "f4dc8ae38a30a11354582dd856d6d925c0b1c06e94b9ef5a69a45931d4680158",
+      "box": [
+        262.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "rest-0-key",
+      "png": "4a4a150d5a29b8038a10cf463e5cf4e04300cfde1277571567ab052860109d18",
+      "rawRGB": "97672b182b21e062452ed59bf4bfa3de5181295efa4d031cd2c0a8e2ca881a07",
+      "box": [
+        262.609375,
+        96.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "scroll-20-touch",
+      "png": "e3d35cd607ae7f7f986935966fb7a1c5dc7c911493c657ad13abed2d541dc2c6",
+      "rawRGB": "2c73ceffa89bb6caccad05944ac3cc424722c425f7ebf84b1ff4d93820b69c6b",
+      "box": [
+        262.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "scroll-20-key",
+      "png": "da2eef3b600631f549da19efbcbc05409ffe0dd9075fa7665fe53846e3e46727",
+      "rawRGB": "bd15db27d996d795ada57930489f876c51ad0fcc9f8eef07ce39c3f2f7d23d8e",
+      "box": [
+        262.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "scroll-0-touch",
+      "png": "4e4f5df310f3946125d54803ee44c30e6b493088b3c359da9a4f5fe131d1cf38",
+      "rawRGB": "c3de9a7c8fd5dd3ebfbf60c94660d26ca65f305bdbda7213514827121409738a",
+      "box": [
+        262.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "scroll-0-key",
+      "png": "4999e33761ae62fe221837bca8a6d90c59d719fab44e9fd981448f8d33e53938",
+      "rawRGB": "fbed834db59cc326689c47a266ffdada7ab5e0d764d583975754c5cfbce73f54",
+      "box": [
+        262.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 260,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "chart-20-touch",
+      "png": "e467468b95b2410cb800365027a2c522feeedf3096c7790c8b4752f83018a748",
+      "rawRGB": "de01fb072668269b7c7b93bcebe92c4996abd5ae8f89d82433b4a1a78ff94a12",
+      "box": [
+        262.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "chart-20-key",
+      "png": "c742e2ee45d1f2a4b4e3530a0f22ed0adf3cec35e9e114ce7663a7b0e7ffcea6",
+      "rawRGB": "26270daba94bebb6566cf9e21427bef20abc06a41b3c08a72d9b24bcf8a89e99",
+      "box": [
+        262.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "chart-0-touch",
+      "png": "7835f3dbe62684b27f3d6c4b930ea8e3220aa406d42b56cc24fd69ccff77fca2",
+      "rawRGB": "460549ae4c960cb965945a7c0c938c869c333584f41ff67d25d33826be7e1d90",
+      "box": [
+        262.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "chart-0-key",
+      "png": "e715d3c7ce4684cb77fd448eddbfd508031df488e61dbedc7d1620efce2a1c7d",
+      "rawRGB": "3c92386b94b24aebc315c8843679bd2bf9f92085a5f6eb367d32d723042d7742",
+      "box": [
+        262.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "draft-20-touch",
+      "png": "0e1069a3963a0aec2c32fc898a878e26912227da6b15d10fe956a8ea2e865316",
+      "rawRGB": "4db33a1594f35ff673d1aa8c6ae8c2632dd99527cb15f0213f5ccb358ec1a1d3",
+      "box": [
+        262.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "draft-20-key",
+      "png": "2c330d7c49c21bafc48caea8df78de49db7df694312a1bc705f8884a5a336287",
+      "rawRGB": "e5ae5fa7362abd5b01a9b784233fc496986ba42ae1d73cdb0b9f5f0849e1abae",
+      "box": [
+        262.609375,
+        20.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "draft-0-touch",
+      "png": "1d513942671413a5db2190d55f7e939d12c595d6313bb10322d3f71d8e1d9332",
+      "rawRGB": "18109f7b91096498bd883ed6f33278f2ed45c46aaf7614d715e4aa97563ad87a",
+      "box": [
+        262.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    },
+    {
+      "w": 390,
+      "id": "draft-0-key",
+      "png": "f889407273edef90069608e0bd3084176318185b5b4eb7e3dae04df5b558b87a",
+      "rawRGB": "be8b87086535c504bbd426505dc37bac2882556970dc197ced3a433a7a876980",
+      "box": [
+        262.609375,
+        0.5,
+        111.390625,
+        44
+      ],
+      "scroll": 0,
+      "ink": 229,
+      "unsafe": 0
+    }
+  ],
+  "signed": [
+    {
+      "cell": "375-no-preference",
+      "download": {
+        "name": "priorbeat-c-0417-v2-demo-handoff.json",
+        "bytes": 2335,
+        "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442"
+      },
+      "guards": {
+        "sketchRefusal": {
+          "alert": [],
+          "dock": 0,
+          "downloadButton": 0,
+          "fields": [],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongID": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Vellquern",
+            "C-0418"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongSurname": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Invented",
+            "C-0417"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "dock": {
+          "alert": [],
+          "dock": 1,
+          "downloadButton": 1,
+          "fields": [
+            "",
+            ""
+          ],
+          "downloads": 1,
+          "route": "/app/case/c-0417/handoff/export/"
+        }
+      },
+      "checks": {
+        "atMax": true,
+        "receiptRestored": true,
+        "recordedDeliveryDrill": {
+          "initiallyOpen": false,
+          "opened": true,
+          "closed": true,
+          "text": "Inspect recorded delivery\n\nPlan v2 confirmed · A. Lund · Tue 16:40\n\nPlan v2 signed · M. Okafor · Tue 16:49\n\nReceived by Room 2 · Tue 16:52\n\nHistorical demo record only. Playback does not fill the form, create a file or send anything.",
+          "downloads": 1
+        },
+        "checklistBack": true
+      },
+      "requests": 13,
+      "violations": [],
+      "guideEntries": [],
+      "pills": [
+        {
+          "f": "pill-held-eight-paints.png",
+          "png": "2e43584147cfb3f5d58d851b9ab22a0097d0703e6e03e6cc25b44ca7fd1a7fa7",
+          "raw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "oldRaw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-held-immediate.png",
+          "png": "2e43584147cfb3f5d58d851b9ab22a0097d0703e6e03e6cc25b44ca7fd1a7fa7",
+          "raw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "oldRaw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-keyboard-focus.png",
+          "png": "0b3c88dec5fbc56a2f9b82200ee83c6edfe78894b18ffe1d6bbae5f50740f44d",
+          "raw": "e9fb022101dfd7332260926d2caadfc61af96be15058227441ac9485cdb3ab40",
+          "oldRaw": "e9fb022101dfd7332260926d2caadfc61af96be15058227441ac9485cdb3ab40",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-keyboard-space-down.png",
+          "png": "d6e618b2f79441bf2d08ceadc8094c496c33915f30028a510ba0498871ece4fc",
+          "raw": "70584f33e9f20272a8cea4d59f7765c120e8852fced0d276bc0d2652f28d3e55",
+          "oldRaw": "70584f33e9f20272a8cea4d59f7765c120e8852fced0d276bc0d2652f28d3e55",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-ordinary-immediate.png",
+          "png": "2e43584147cfb3f5d58d851b9ab22a0097d0703e6e03e6cc25b44ca7fd1a7fa7",
+          "raw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "oldRaw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-next-paints.png",
+          "png": "2e43584147cfb3f5d58d851b9ab22a0097d0703e6e03e6cc25b44ca7fd1a7fa7",
+          "raw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "oldRaw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "different": 9450,
+          "extent": [
+            33,
+            303,
+            266,
+            346
+          ],
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-settled.png",
+          "png": "b48223cbc459e214a8c58c95d77362a09e457c2a652737228d322a5337535adc",
+          "raw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "oldRaw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-release-cancelled.png",
+          "png": "b48223cbc459e214a8c58c95d77362a09e457c2a652737228d322a5337535adc",
+          "raw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "oldRaw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        }
+      ],
+      "previous": "852b2f0d20cc6a540f9bf254e2a53554dde844f4",
+      "fileTopLevel": [
+        "schema",
+        "disclaimer",
+        "destination",
+        "identity",
+        "twin",
+        "plan",
+        "demoSafety",
+        "approval",
+        "transfer"
+      ]
+    },
+    {
+      "cell": "375-reduce",
+      "download": {
+        "name": "priorbeat-c-0417-v2-demo-handoff.json",
+        "bytes": 2335,
+        "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442"
+      },
+      "guards": {
+        "sketchRefusal": {
+          "alert": [],
+          "dock": 0,
+          "downloadButton": 0,
+          "fields": [],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongID": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Vellquern",
+            "C-0418"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongSurname": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Invented",
+            "C-0417"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "dock": {
+          "alert": [],
+          "dock": 1,
+          "downloadButton": 1,
+          "fields": [
+            "",
+            ""
+          ],
+          "downloads": 1,
+          "route": "/app/case/c-0417/handoff/export/"
+        }
+      },
+      "checks": {
+        "atMax": true,
+        "receiptRestored": true,
+        "recordedDeliveryDrill": {
+          "initiallyOpen": false,
+          "opened": true,
+          "closed": true,
+          "text": "Inspect recorded delivery\n\nPlan v2 confirmed · A. Lund · Tue 16:40\n\nPlan v2 signed · M. Okafor · Tue 16:49\n\nReceived by Room 2 · Tue 16:52\n\nHistorical demo record only. Playback does not fill the form, create a file or send anything.",
+          "downloads": 1
+        },
+        "checklistBack": true
+      },
+      "requests": 13,
+      "violations": [],
+      "guideEntries": [],
+      "pills": [
+        {
+          "f": "pill-held-eight-paints.png",
+          "png": "2e43584147cfb3f5d58d851b9ab22a0097d0703e6e03e6cc25b44ca7fd1a7fa7",
+          "raw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "oldRaw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-held-immediate.png",
+          "png": "2e43584147cfb3f5d58d851b9ab22a0097d0703e6e03e6cc25b44ca7fd1a7fa7",
+          "raw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "oldRaw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-keyboard-focus.png",
+          "png": "0b3c88dec5fbc56a2f9b82200ee83c6edfe78894b18ffe1d6bbae5f50740f44d",
+          "raw": "e9fb022101dfd7332260926d2caadfc61af96be15058227441ac9485cdb3ab40",
+          "oldRaw": "e9fb022101dfd7332260926d2caadfc61af96be15058227441ac9485cdb3ab40",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-keyboard-space-down.png",
+          "png": "d6e618b2f79441bf2d08ceadc8094c496c33915f30028a510ba0498871ece4fc",
+          "raw": "70584f33e9f20272a8cea4d59f7765c120e8852fced0d276bc0d2652f28d3e55",
+          "oldRaw": "70584f33e9f20272a8cea4d59f7765c120e8852fced0d276bc0d2652f28d3e55",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-ordinary-immediate.png",
+          "png": "2e43584147cfb3f5d58d851b9ab22a0097d0703e6e03e6cc25b44ca7fd1a7fa7",
+          "raw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "oldRaw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-next-paints.png",
+          "png": "b48223cbc459e214a8c58c95d77362a09e457c2a652737228d322a5337535adc",
+          "raw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "oldRaw": "484b1f5cac4b236e34cfd69deb54eb202a283a769cb4842cb5e797dfc9a4f400",
+          "different": 9450,
+          "extent": [
+            33,
+            303,
+            266,
+            346
+          ],
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-settled.png",
+          "png": "b48223cbc459e214a8c58c95d77362a09e457c2a652737228d322a5337535adc",
+          "raw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "oldRaw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-release-cancelled.png",
+          "png": "b48223cbc459e214a8c58c95d77362a09e457c2a652737228d322a5337535adc",
+          "raw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "oldRaw": "f06cf3bc8d8d8913a7727b77196710e22639f5e80540ec97e2b8f85757e4c1d7",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        }
+      ],
+      "previous": "852b2f0d20cc6a540f9bf254e2a53554dde844f4",
+      "fileTopLevel": [
+        "schema",
+        "disclaimer",
+        "destination",
+        "identity",
+        "twin",
+        "plan",
+        "demoSafety",
+        "approval",
+        "transfer"
+      ]
+    },
+    {
+      "cell": "390-reduce",
+      "download": {
+        "name": "priorbeat-c-0417-v2-demo-handoff.json",
+        "bytes": 2335,
+        "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442"
+      },
+      "guards": {
+        "sketchRefusal": {
+          "alert": [],
+          "dock": 0,
+          "downloadButton": 0,
+          "fields": [],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongID": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Vellquern",
+            "C-0418"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongSurname": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Invented",
+            "C-0417"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "dock": {
+          "alert": [],
+          "dock": 1,
+          "downloadButton": 1,
+          "fields": [
+            "",
+            ""
+          ],
+          "downloads": 1,
+          "route": "/app/case/c-0417/handoff/export/"
+        }
+      },
+      "checks": {
+        "atMax": true,
+        "receiptRestored": true,
+        "recordedDeliveryDrill": {
+          "initiallyOpen": false,
+          "opened": true,
+          "closed": true,
+          "text": "Inspect recorded delivery\n\nPlan v2 confirmed · A. Lund · Tue 16:40\n\nPlan v2 signed · M. Okafor · Tue 16:49\n\nReceived by Room 2 · Tue 16:52\n\nHistorical demo record only. Playback does not fill the form, create a file or send anything.",
+          "downloads": 1
+        },
+        "checklistBack": true
+      },
+      "requests": 13,
+      "violations": [],
+      "guideEntries": [],
+      "pills": [
+        {
+          "f": "pill-held-eight-paints.png",
+          "png": "729e5f3106a4fdfce2b9690d549b3782f85c283970483703a5b4e180cda4be63",
+          "raw": "9cd3c3734c2cb9b284a0891f8a5124cae27bba443548041b5323afcf9966f0c1",
+          "oldRaw": "9cd3c3734c2cb9b284a0891f8a5124cae27bba443548041b5323afcf9966f0c1",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-held-immediate.png",
+          "png": "729e5f3106a4fdfce2b9690d549b3782f85c283970483703a5b4e180cda4be63",
+          "raw": "9cd3c3734c2cb9b284a0891f8a5124cae27bba443548041b5323afcf9966f0c1",
+          "oldRaw": "9cd3c3734c2cb9b284a0891f8a5124cae27bba443548041b5323afcf9966f0c1",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-keyboard-focus.png",
+          "png": "0be947aa47d2bb3da32a2eabcc57bdbb2a78c5ec4c864b11cb8210d59a57e032",
+          "raw": "d8d2d935475b6f84613c7c99b65ca616fe62a80f3db58d41b78ba093948a2bfd",
+          "oldRaw": "d8d2d935475b6f84613c7c99b65ca616fe62a80f3db58d41b78ba093948a2bfd",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-keyboard-space-down.png",
+          "png": "245c2ad7106e7e33c7488fed723598ce6cd3f94f3abee7f27f82a62a549d7b4f",
+          "raw": "a30c1b4d43ea3aa7196e3aba0d3d53e939949b7d93c7fa071c51dd23e74b0118",
+          "oldRaw": "a30c1b4d43ea3aa7196e3aba0d3d53e939949b7d93c7fa071c51dd23e74b0118",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-ordinary-immediate.png",
+          "png": "729e5f3106a4fdfce2b9690d549b3782f85c283970483703a5b4e180cda4be63",
+          "raw": "9cd3c3734c2cb9b284a0891f8a5124cae27bba443548041b5323afcf9966f0c1",
+          "oldRaw": "9cd3c3734c2cb9b284a0891f8a5124cae27bba443548041b5323afcf9966f0c1",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-next-paints.png",
+          "png": "69c85b8dbeae014781725d5fa0af40b1c0f26531a612484ab2861c3cc9133ae5",
+          "raw": "150580e2868fe45586cd07a6cd4f2f3defa62bc33271b05bc6cbddd169da7c91",
+          "oldRaw": "9cd3c3734c2cb9b284a0891f8a5124cae27bba443548041b5323afcf9966f0c1",
+          "different": 9450,
+          "extent": [
+            33,
+            466,
+            266,
+            509
+          ],
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-settled.png",
+          "png": "69c85b8dbeae014781725d5fa0af40b1c0f26531a612484ab2861c3cc9133ae5",
+          "raw": "150580e2868fe45586cd07a6cd4f2f3defa62bc33271b05bc6cbddd169da7c91",
+          "oldRaw": "150580e2868fe45586cd07a6cd4f2f3defa62bc33271b05bc6cbddd169da7c91",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-release-cancelled.png",
+          "png": "69c85b8dbeae014781725d5fa0af40b1c0f26531a612484ab2861c3cc9133ae5",
+          "raw": "150580e2868fe45586cd07a6cd4f2f3defa62bc33271b05bc6cbddd169da7c91",
+          "oldRaw": "150580e2868fe45586cd07a6cd4f2f3defa62bc33271b05bc6cbddd169da7c91",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        }
+      ],
+      "previous": "852b2f0d20cc6a540f9bf254e2a53554dde844f4",
+      "fileTopLevel": [
+        "schema",
+        "disclaimer",
+        "destination",
+        "identity",
+        "twin",
+        "plan",
+        "demoSafety",
+        "approval",
+        "transfer"
+      ]
+    },
+    {
+      "cell": "1920-reduce",
+      "download": {
+        "name": "priorbeat-c-0417-v2-demo-handoff.json",
+        "bytes": 2335,
+        "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442"
+      },
+      "guards": {
+        "sketchRefusal": {
+          "alert": [],
+          "dock": 0,
+          "downloadButton": 0,
+          "fields": [],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongID": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Vellquern",
+            "C-0418"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "wrongSurname": {
+          "alert": [
+            "Name or case ID does not match the demo record. Nothing was downloaded."
+          ],
+          "dock": 0,
+          "downloadButton": 1,
+          "fields": [
+            "Tobias Invented",
+            "C-0417"
+          ],
+          "downloads": 0,
+          "route": "/app/case/c-0417/handoff/export/"
+        },
+        "dock": {
+          "alert": [],
+          "dock": 1,
+          "downloadButton": 1,
+          "fields": [
+            "",
+            ""
+          ],
+          "downloads": 1,
+          "route": "/app/case/c-0417/handoff/export/"
+        }
+      },
+      "checks": {
+        "atMax": true,
+        "receiptRestored": true
+      },
+      "requests": 13,
+      "violations": [],
+      "guideEntries": [],
+      "pills": [
+        {
+          "f": "pill-held-eight-paints.png",
+          "png": "946e6ed5fe98f0c6f9ecdfefb02bc7ce1b97ad991a743f243216f8ada6494200",
+          "raw": "74d68b62ce7e40425b725719f9268a1ccfdcb9c3749703fb1c6a6f28883a5905",
+          "oldRaw": "74d68b62ce7e40425b725719f9268a1ccfdcb9c3749703fb1c6a6f28883a5905",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-held-immediate.png",
+          "png": "946e6ed5fe98f0c6f9ecdfefb02bc7ce1b97ad991a743f243216f8ada6494200",
+          "raw": "74d68b62ce7e40425b725719f9268a1ccfdcb9c3749703fb1c6a6f28883a5905",
+          "oldRaw": "74d68b62ce7e40425b725719f9268a1ccfdcb9c3749703fb1c6a6f28883a5905",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-keyboard-focus.png",
+          "png": "59d73b9b0e152d6fef1b5984c5f5aa08d66575753c1e683f462f8c81e26e3f9d",
+          "raw": "44119b3e683ddd81df1c8dadfd57fa7043bd2284e12f4d5807dee553ffc2778d",
+          "oldRaw": "44119b3e683ddd81df1c8dadfd57fa7043bd2284e12f4d5807dee553ffc2778d",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-keyboard-space-down.png",
+          "png": "8802656bb6e36a94917fc4b47120f473ddfa0a9469fcffae44141ef9eba6b708",
+          "raw": "4639d934cb37bc1ba9b9e7d3231f77354b8a34d92458c321c33a2d2dd5899fb3",
+          "oldRaw": "4639d934cb37bc1ba9b9e7d3231f77354b8a34d92458c321c33a2d2dd5899fb3",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 136
+        },
+        {
+          "f": "pill-ordinary-immediate.png",
+          "png": "f1c0a56810dc17547ce1a6392be30d1b0fe7276952992041af5bb600af8ee21f",
+          "raw": "5a70d12e1435112263919fb2a5662309f020abab58dd492240e908d705119965",
+          "oldRaw": "5a70d12e1435112263919fb2a5662309f020abab58dd492240e908d705119965",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-next-paints.png",
+          "png": "f1c0a56810dc17547ce1a6392be30d1b0fe7276952992041af5bb600af8ee21f",
+          "raw": "5a70d12e1435112263919fb2a5662309f020abab58dd492240e908d705119965",
+          "oldRaw": "5a70d12e1435112263919fb2a5662309f020abab58dd492240e908d705119965",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-ordinary-settled.png",
+          "png": "f1c0a56810dc17547ce1a6392be30d1b0fe7276952992041af5bb600af8ee21f",
+          "raw": "5a70d12e1435112263919fb2a5662309f020abab58dd492240e908d705119965",
+          "oldRaw": "5a70d12e1435112263919fb2a5662309f020abab58dd492240e908d705119965",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        },
+        {
+          "f": "pill-release-cancelled.png",
+          "png": "ea8d170cba382dafe90cafee2b628d1f3d59a0741675287bb827d6d63bcf45fc",
+          "raw": "0211debf0f84e5e35488bd9cbd707d82bce51b394237d49bf495bb27bf508d6d",
+          "oldRaw": "0211debf0f84e5e35488bd9cbd707d82bce51b394237d49bf495bb27bf508d6d",
+          "different": 0,
+          "extent": null,
+          "exterior": 0,
+          "corner": 0
+        }
+      ],
+      "previous": "852b2f0d20cc6a540f9bf254e2a53554dde844f4",
+      "fileTopLevel": [
+        "schema",
+        "disclaimer",
+        "destination",
+        "identity",
+        "twin",
+        "plan",
+        "demoSafety",
+        "approval",
+        "transfer"
+      ]
+    }
+  ]
+}
