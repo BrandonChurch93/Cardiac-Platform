@@ -327,6 +327,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+4:48 PM MT: original C3 `f639b0cd` is already at both source and mapping owners; real C3 guides and first C3-specific front pigment returned. The first inner-offset repair is **rejected**, not adopted, despite its 17/17 targeted results: it occluded 1,483 prior unobstructed entrance rays and 46/49 other leak witnesses remained. Pre-count the exact subcell pulmonary aperture-preserving correction on original operands, first 5:10/hard 5:25 PM MT; this is a separate local route, not an extension of the 5:05 case. A separate private `pair_evidence_editor` prepares one native and blind comparison pack with verified source identities, hard handback 5:30 if the final images arrive at 5:25. Both bases stay in the comparison. No formal reviewer dispatched yet.
+
 4:38 PM MT, pre-count before dispatch: the returned 17-ray witness identifies a true pulmonary shaft light leak on repaired construction 3. One local inner-wall correction only, within the original timebox; preserve frozen B/B2 and field `f639b0cd`, no fourth construction or formal try. Native B/B2 and registered wall/cut/17-ray evidence or measured miss due at the same **5:05 PM MT**. Source replay/measurement for construction 2 and its private heartpack preparation continue.
 
 4:34 PM MT: one private heart-test adapter preparation pre-counted, first actual code/proof checkpoint 4:49, hard return 5:19 PM MT. Requires separate hardware/sandbox or no capture; the lead hosts no render. Source-scoped preparation may overlap the existing 5:05 geometry return, but must reject the old atlas and must not start a judged pack before the true carrier has been selected. Try 1 remains due 6:20 PM MT.
