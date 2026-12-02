@@ -6,7 +6,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 - Build: in progress
 - Phase: 1 — The heart test and the rough cut
-- Current gate: seven of eight on the integrated `852b2f0` phone visitor. Dialog dismissal restores focus; the scrolled PL-2 notice and rounded focus cue clear the measured inset. All 184 ordinary plus two focused screen checks, the 90.183 s guide, and four guarded manual handoffs were verified against this build. The separate TW-4 square ring remains open. The only Phase 1 hold is the native 80 mm heart close-up; the rejected surface is not in the product.
+- Current gate: seven of eight on the integrated `3a82540` visitor (merge `8c275a7`). All eight case links work with or without WebGL, the tested outline-review cue clears the phone inset, and all four visitor tiers have fresh measurements. The only Phase 1 hold is the native 80 mm tissue detail. Neither the rejected surface nor the private site departure is in the product.
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -16,6 +16,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+Status 017, Dec 2, 2:07 PM MT: [The case directory with and without 3D](evidence/Status%20017%20-%20The%20case%20directory%20with%20and%20without%203D.md). Directory study 02 shows the working fallback; site transition studies 01–03 show a complete phone visit, the old/new headline comparison, and the desktop card crossing in private work. The original, unchanged 50-frame Heart study 03 accompanies them. Seven of eight on `8c275a7`; the remaining hold is tissue, not the gallery.
 
 Status 016, Dec 2, 1:40:34 PM MT: Case directory study 01 shows the first genuine miniatures, captured from the existing atlas, on the separate gallery build; Phone study 06 shows the repaired PL-2 and still-open TW-4 keyboard cues on main; Guided case 02 and Handoff study 06 separate watching a fictional case from deliberately signing a local file. Four native-pixel studies, the same finished two-beat clip, and the [seven-phase report](evidence/Status%20016%20-%20Shared%20hearts%20in%20the%20case%20directory.md). Visitor repair merge `ed11692`; gallery `694d4c6` not merged. No public address or film render.
 
@@ -71,7 +73,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 1:40:34 PM MT, Status 016; Status 015 was at 1:17:12 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
+Dec 2, 2:07 PM MT, Status 017; Status 016 was at 1:40:34 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
 
 ## Phases
 
@@ -240,6 +242,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 2:07 PM MT: combined visitor `8c275a7` built to fingerprint `3c6e23c19fb2016ef661e83d795d541688b228c4f0c13013d8465e32b25956f5`; 83 product tests, 13 engine checks, both type checks, 184+2 native visits, guide and guarded exports. The initial gate correctly refused the obsolete budget. Independent raw `b0741cfb…` re-derived canonical `0c160829…`; the separate ordinary gallery allocation witness `3cee9692…` reproduced. The strict gate returned seven VERIFIED, one HOLD (80 mm) without altering any tier ceiling. No renderer on the lead machine.
+
 - 11:51–11:58 MT: loop source and native timing replays complete. The lead tested both source pins; 24 scoped tests on the corrected pin, 58/58 integrated unit tests, both typechecks, real original-atlas geometry across all 5,250 shutter exposures and a byte-identical static product. The Phase 1 gate still exits 1 with seven verified and exactly one held. No renderer on the lead machine.
 
 - 11:42 MT: final phone × film integration completed locally. `npm run build`, host preflight, 53/53 unit tests, both typechecks and the 70-file bundle fingerprint passed. The lead ran the actual gate: seven `VERIFIED` lines, one `HOLD`, exit 1. Its screen validator replays 307 original layout/intake/guide PNGs plus the separate 112 source-file checks in the before/after download matrix. The unmodified 86c5/cf4a historical profiles still have their original hashes. No capture job is running on the lead machine.
@@ -250,6 +254,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 2:06 PM MT: budget witness returned four complete one-cold-plus-90-warm runs and the separate on-demand encode/restore visit; its private diagnostic tip is `99f95afd`. The lead separately replayed the raw and matched the live distribution. The site engineer and independent case witness sealed their private evidence. The two failed departures and the outstanding label crossing are preserved; no fourth code attempt or site-to-directory source on origin. Agent receipts are not scores or approvals.
 
 - 1:48–1:52 PM MT, private M8 launch. In the site owner's baseline, both 1280 × 720 and 390 × 844 already kept the document, canvas and context, focused the new H1 and returned to the original 64 px scroll. What was missing was the journey from the site to the first case card. Lead verified a private incremental bundle (`cc2de7dc…`), parent `3a82540`, first motion pin `cf7338f`, not pushed. Its supplied quarter-playback stills show the live heart now moving, **and** show the outgoing headline underneath incoming case text. This is UI-016, not a claim about exposure at ordinary speed. The owner is sequencing the text in a successor; the independent manual visitor is now checking normal-speed, reduced-motion and history on the separate private M8 work. First independent checkpoint by 2:07 PM MT; maximum 45 minutes. Keep the 3a combined visitor frozen for its own sweep and guide.
 
@@ -405,6 +411,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 017, Dec 2, 2:07 PM MT: the working gallery and safe keyboard cue are integrated. The private site transition no longer shows old and new words together in the independent native sample, but its heart crosses first-card labels in travel; it is withheld. Four pictures, the unchanged 50-frame clip and the seven-phase report. No decision needed; the build continues elsewhere.
 
 Status 016, Dec 2 1:40 PM MT, delivered by 1:44 PM MT: phone notice focus and guarded handoff on main; the private directory shows one shared miniature in eight distinct fictional case cards. A separate outline-review fix moves the keyboard cue below the phone's safe top edge. The native tissue close-up is still the sole Phase 1 hold. Four screen studies, the unchanged two-beat clip and the seven-phase report were attached. No decision or stop.
 
