@@ -1,0 +1,1276 @@
+{
+  "scope": "CPU geometry only; no image, simulated image, mask file, WebGL session, film, score or field authorization",
+  "source": "836e8c14d6558e4de0c4bb6f8f83db386a1273e6",
+  "specimen": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+  "glbSha": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "stats": {
+    "visibleMesh": "Fused epicardium and outflow walls",
+    "positionCount": 74734,
+    "triangleCount": 149500,
+    "hiddenMeshes": 65
+  },
+  "keys": [
+    [
+      "R4-F",
+      "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+    ],
+    [
+      "K1",
+      "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    ]
+  ],
+  "referenceRay": {
+    "point": [
+      4,
+      -5,
+      46.02387211944642
+    ],
+    "triangle": 58230
+  },
+  "aspect": 1.7777777777777777,
+  "restPhase": 0.72,
+  "peakPhase": 0.265,
+  "widths": [
+    80.25,
+    82,
+    84,
+    88,
+    96
+  ],
+  "lenses": [
+    15,
+    30
+  ],
+  "search": {
+    "views": [
+      [
+        0,
+        -60
+      ],
+      [
+        0,
+        -30
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        30
+      ],
+      [
+        0,
+        60
+      ],
+      [
+        30,
+        -60
+      ],
+      [
+        30,
+        -30
+      ],
+      [
+        30,
+        0
+      ],
+      [
+        30,
+        30
+      ],
+      [
+        30,
+        60
+      ],
+      [
+        60,
+        -60
+      ],
+      [
+        60,
+        -30
+      ],
+      [
+        60,
+        0
+      ],
+      [
+        60,
+        30
+      ],
+      [
+        60,
+        60
+      ],
+      [
+        90,
+        -60
+      ],
+      [
+        90,
+        -30
+      ],
+      [
+        90,
+        0
+      ],
+      [
+        90,
+        30
+      ],
+      [
+        90,
+        60
+      ],
+      [
+        120,
+        -60
+      ],
+      [
+        120,
+        -30
+      ],
+      [
+        120,
+        0
+      ],
+      [
+        120,
+        30
+      ],
+      [
+        120,
+        60
+      ],
+      [
+        150,
+        -60
+      ],
+      [
+        150,
+        -30
+      ],
+      [
+        150,
+        0
+      ],
+      [
+        150,
+        30
+      ],
+      [
+        150,
+        60
+      ],
+      [
+        180,
+        -60
+      ],
+      [
+        180,
+        -30
+      ],
+      [
+        180,
+        0
+      ],
+      [
+        180,
+        30
+      ],
+      [
+        180,
+        60
+      ],
+      [
+        210,
+        -60
+      ],
+      [
+        210,
+        -30
+      ],
+      [
+        210,
+        0
+      ],
+      [
+        210,
+        30
+      ],
+      [
+        210,
+        60
+      ],
+      [
+        240,
+        -60
+      ],
+      [
+        240,
+        -30
+      ],
+      [
+        240,
+        0
+      ],
+      [
+        240,
+        30
+      ],
+      [
+        240,
+        60
+      ],
+      [
+        270,
+        -60
+      ],
+      [
+        270,
+        -30
+      ],
+      [
+        270,
+        0
+      ],
+      [
+        270,
+        30
+      ],
+      [
+        270,
+        60
+      ],
+      [
+        300,
+        -60
+      ],
+      [
+        300,
+        -30
+      ],
+      [
+        300,
+        0
+      ],
+      [
+        300,
+        30
+      ],
+      [
+        300,
+        60
+      ],
+      [
+        330,
+        -60
+      ],
+      [
+        330,
+        -30
+      ],
+      [
+        330,
+        0
+      ],
+      [
+        330,
+        30
+      ],
+      [
+        330,
+        60
+      ],
+      [
+        -8,
+        4
+      ],
+      [
+        -3,
+        5
+      ],
+      [
+        15,
+        -82
+      ],
+      [
+        15,
+        -45
+      ],
+      [
+        15,
+        45
+      ],
+      [
+        15,
+        82
+      ],
+      [
+        45,
+        -82
+      ],
+      [
+        45,
+        -45
+      ],
+      [
+        45,
+        45
+      ],
+      [
+        45,
+        82
+      ],
+      [
+        75,
+        -82
+      ],
+      [
+        75,
+        -45
+      ],
+      [
+        75,
+        45
+      ],
+      [
+        75,
+        82
+      ],
+      [
+        105,
+        -82
+      ],
+      [
+        105,
+        -45
+      ],
+      [
+        105,
+        45
+      ],
+      [
+        105,
+        82
+      ],
+      [
+        135,
+        -82
+      ],
+      [
+        135,
+        -45
+      ],
+      [
+        135,
+        45
+      ],
+      [
+        135,
+        82
+      ],
+      [
+        165,
+        -82
+      ],
+      [
+        165,
+        -45
+      ],
+      [
+        165,
+        45
+      ],
+      [
+        165,
+        82
+      ],
+      [
+        195,
+        -82
+      ],
+      [
+        195,
+        -45
+      ],
+      [
+        195,
+        45
+      ],
+      [
+        195,
+        82
+      ],
+      [
+        225,
+        -82
+      ],
+      [
+        225,
+        -45
+      ],
+      [
+        225,
+        45
+      ],
+      [
+        225,
+        82
+      ],
+      [
+        255,
+        -82
+      ],
+      [
+        255,
+        -45
+      ],
+      [
+        255,
+        45
+      ],
+      [
+        255,
+        82
+      ],
+      [
+        285,
+        -82
+      ],
+      [
+        285,
+        -45
+      ],
+      [
+        285,
+        45
+      ],
+      [
+        285,
+        82
+      ],
+      [
+        315,
+        -82
+      ],
+      [
+        315,
+        -45
+      ],
+      [
+        315,
+        45
+      ],
+      [
+        315,
+        82
+      ],
+      [
+        345,
+        -82
+      ],
+      [
+        345,
+        -45
+      ],
+      [
+        345,
+        45
+      ],
+      [
+        345,
+        82
+      ]
+    ],
+    "us": [
+      -24,
+      -16,
+      -8,
+      0,
+      8,
+      16,
+      24
+    ],
+    "vs": [
+      -32,
+      -24,
+      -16,
+      -8,
+      0,
+      8,
+      16
+    ],
+    "coarseGrid": "7x5 edge-inclusive",
+    "coarsePoses": 53840,
+    "coarseFull": 0,
+    "localizedSeeds": 22,
+    "refinePoses": 3564,
+    "refineFull": 0,
+    "coarseRestFull": 0,
+    "refineRestFull": 0,
+    "coarseWouldPassWithTracking": 0,
+    "refineWouldPassWithTracking": 0,
+    "deepGrid": "33x19 edge-inclusive",
+    "deepCount": 85,
+    "deepFull": 0,
+    "areaGrid": "129x73 area cell midpoints; no hole fill; hit shares are samples, not exact continuous silhouette areas",
+    "cornerOrder": "bottom-left, top-left, bottom-right, top-right"
+  },
+  "compactGroups": {
+    "80.25-15": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 29,
+      "best": {
+        "az": 15,
+        "el": 82,
+        "lensDeg": 15,
+        "widthMm": 80.25,
+        "u": -8,
+        "v": 0,
+        "point": [
+          -6.91759718019262,
+          22.26301970047882,
+          5.09280229847613
+        ],
+        "face": 58980,
+        "distanceMm": 171.4385439973669
+      }
+    },
+    "80.25-30": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 26,
+      "best": {
+        "az": 150,
+        "el": 60,
+        "lensDeg": 30,
+        "widthMm": 80.25,
+        "u": -8,
+        "v": 0,
+        "point": [
+          13.07345737025149,
+          21.28778479172277,
+          -6.643892395861371
+        ],
+        "face": 51269,
+        "distanceMm": 84.23355299270693
+      }
+    },
+    "82-15": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 29,
+      "best": {
+        "az": 15,
+        "el": 82,
+        "lensDeg": 15,
+        "widthMm": 82,
+        "u": -8,
+        "v": 0,
+        "point": [
+          -6.91759718019262,
+          22.26301970047882,
+          5.09280229847613
+        ],
+        "face": 58980,
+        "distanceMm": 175.17707922472383
+      }
+    },
+    "82-30": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 26,
+      "best": {
+        "az": 150,
+        "el": 60,
+        "lensDeg": 30,
+        "widthMm": 82,
+        "u": -8,
+        "v": 0,
+        "point": [
+          13.07345737025149,
+          21.28778479172277,
+          -6.643892395861371
+        ],
+        "face": 51269,
+        "distanceMm": 86.07042174955724
+      }
+    },
+    "84-15": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 29,
+      "best": {
+        "az": 150,
+        "el": 30,
+        "lensDeg": 15,
+        "widthMm": 84,
+        "u": 8,
+        "v": 0,
+        "point": [
+          6.009706050610646,
+          14.939410812141148,
+          -26.40911621821172
+        ],
+        "face": 14883,
+        "distanceMm": 179.44969091313172
+      }
+    },
+    "84-30": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 25,
+      "best": {
+        "az": 195,
+        "el": 82,
+        "lensDeg": 30,
+        "widthMm": 84,
+        "u": 0,
+        "v": -8,
+        "point": [
+          -2.76675640802857,
+          18.5804026540971,
+          -10.325675486929384
+        ],
+        "face": 43449,
+        "distanceMm": 88.16970032881473
+      }
+    },
+    "88-15": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 27,
+      "best": {
+        "az": 150,
+        "el": 30,
+        "lensDeg": 15,
+        "widthMm": 88,
+        "u": 8,
+        "v": 8,
+        "point": [
+          -0.4123174557292941,
+          16.761501118920222,
+          -15.28584521782932
+        ],
+        "face": 59447,
+        "distanceMm": 187.99491428994753
+      }
+    },
+    "88-30": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 25,
+      "best": {
+        "az": 150,
+        "el": -60,
+        "lensDeg": 30,
+        "widthMm": 88,
+        "u": 8,
+        "v": -16,
+        "point": [
+          -4.0813110546578315,
+          -41.861923783680226,
+          -8.930961891840099
+        ],
+        "face": 56835,
+        "distanceMm": 92.36825748732971
+      }
+    },
+    "96-15": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 24,
+      "best": {
+        "az": 180,
+        "el": 60,
+        "lensDeg": 15,
+        "widthMm": 96,
+        "u": 0,
+        "v": 0,
+        "point": [
+          1.3862177028192314e-15,
+          19.605648692390332,
+          -11.319326550188777
+        ],
+        "face": 66194,
+        "distanceMm": 205.0853610435791
+      }
+    },
+    "96-30": {
+      "tried": 5384,
+      "coarseAll": 0,
+      "bestMinCoarseHits": 23,
+      "best": {
+        "az": 105,
+        "el": -82,
+        "lensDeg": 30,
+        "widthMm": 96,
+        "u": 16,
+        "v": 0,
+        "point": [
+          0.809744904803793,
+          -36.46980396767589,
+          -16.781389379878725
+        ],
+        "face": 52004,
+        "distanceMm": 100.76537180435969
+      }
+    }
+  },
+  "details": [
+    {
+      "az": 23,
+      "el": 88,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": 0,
+      "point": [
+        -7.071005118688133,
+        21.476117200684655,
+        3.8161931843663144
+      ],
+      "face": 1872,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 9073,
+      "areaHitsPeak": 8777,
+      "areaRest": 0.9634703196347032,
+      "areaPeak": 0.9320378039715408,
+      "cornersRest": [
+        true,
+        false,
+        false,
+        true
+      ],
+      "cornersPeak": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 591,
+        "peak": 562
+      }
+    },
+    {
+      "az": 142,
+      "el": 60,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": 0,
+      "v": -4,
+      "point": [
+        10.095227610317053,
+        20.401074024961957,
+        -12.921302104909856
+      ],
+      "face": 50263,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 9158,
+      "areaHitsPeak": 8722,
+      "areaRest": 0.9724965487947329,
+      "areaPeak": 0.9261973027503452,
+      "cornersRest": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "cornersPeak": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 591,
+        "peak": 555
+      }
+    },
+    {
+      "az": 53,
+      "el": 88,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": 4,
+      "point": [
+        -7.411048351484632,
+        21.51248909281179,
+        4.4324597644809245
+      ],
+      "face": 29213,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 9056,
+      "areaHitsPeak": 8773,
+      "areaRest": 0.9616650738026973,
+      "areaPeak": 0.9316130402463629,
+      "cornersRest": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "cornersPeak": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 593,
+        "peak": 561
+      }
+    },
+    {
+      "az": 15,
+      "el": 88,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": 0,
+      "point": [
+        -7.5428207367516436,
+        20.42294772258532,
+        2.7594362193089417
+      ],
+      "face": 37582,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 9013,
+      "areaHitsPeak": 8740,
+      "areaRest": 0.9570988637570351,
+      "areaPeak": 0.9281087395136456,
+      "cornersRest": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "cornersPeak": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 588,
+        "peak": 561
+      }
+    },
+    {
+      "az": 45,
+      "el": 88,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -4,
+      "v": 4,
+      "point": [
+        -5.162126185617854,
+        20.105207446220106,
+        0.4947280638745255
+      ],
+      "face": 59401,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 9164,
+      "areaHitsPeak": 8717,
+      "areaRest": 0.9731336943824997,
+      "areaPeak": 0.9256663480938728,
+      "cornersRest": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "cornersPeak": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 592,
+        "peak": 557
+      }
+    },
+    {
+      "az": 15,
+      "el": 82,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": 0,
+      "point": [
+        -6.91759718019262,
+        22.26301970047882,
+        5.09280229847613
+      ],
+      "face": 58980,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 9032,
+      "areaHitsPeak": 8718,
+      "areaRest": 0.95911649145163,
+      "areaPeak": 0.9257725390251672,
+      "cornersRest": [
+        true,
+        false,
+        true,
+        true
+      ],
+      "cornersPeak": [
+        true,
+        false,
+        false,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 589,
+        "peak": 557
+      }
+    },
+    {
+      "az": 45,
+      "el": 82,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": 8,
+      "point": [
+        -9.281436168669927,
+        21.00946446182951,
+        2.0322723303148287
+      ],
+      "face": 47767,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 9043,
+      "areaHitsPeak": 8702,
+      "areaRest": 0.9602845916958692,
+      "areaPeak": 0.9240734841244558,
+      "cornersRest": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "cornersPeak": [
+        false,
+        false,
+        false,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 590,
+        "peak": 556
+      }
+    },
+    {
+      "az": -8,
+      "el": 4,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": -8,
+      "point": [
+        -14.15965230891269,
+        -4.885531350219148,
+        43.268789043703265
+      ],
+      "face": 4196,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 8007,
+      "areaHitsPeak": 7704,
+      "areaRest": 0.8502707868748008,
+      "areaPeak": 0.8180949346925772,
+      "cornersRest": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "cornersPeak": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 518,
+        "peak": 489
+      }
+    },
+    {
+      "az": -3,
+      "el": 5,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": -8,
+      "point": [
+        -10.338506123240958,
+        -4.103010767579178,
+        44.41186761009661
+      ],
+      "face": 13146,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 8110,
+      "areaHitsPeak": 7793,
+      "areaRest": 0.8612084527981311,
+      "areaPeak": 0.8275459275777849,
+      "cornersRest": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "cornersPeak": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 525,
+        "peak": 488
+      }
+    },
+    {
+      "az": 0,
+      "el": 0,
+      "lensDeg": 15,
+      "widthMm": 80.25,
+      "u": -8,
+      "v": -8,
+      "point": [
+        -8,
+        -8,
+        45.804482864006246
+      ],
+      "face": 4563,
+      "distanceMm": 171.4385439973669,
+      "areaSites": 9417,
+      "areaHitsRest": 8118,
+      "areaHitsPeak": 7864,
+      "areaRest": 0.8620579802484868,
+      "areaPeak": 0.835085483699692,
+      "cornersRest": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "cornersPeak": [
+        false,
+        false,
+        true,
+        false
+      ],
+      "expandedScreen2Percent": {
+        "sites": 627,
+        "rest": 526,
+        "peak": 496
+      }
+    }
+  ],
+  "shutter": [
+    {
+      "pose": {
+        "az": 23,
+        "el": 88,
+        "lensDeg": 15,
+        "widthMm": 80.25,
+        "u": -8,
+        "v": 0,
+        "point": [
+          -7.071005118688133,
+          21.476117200684655,
+          3.8161931843663144
+        ],
+        "face": 1872,
+        "distanceMm": 171.4385439973669
+      },
+      "frames": [
+        {
+          "frame": 6,
+          "sampleCount": 16,
+          "phaseMin": 0.230625,
+          "phaseMax": 0.249375,
+          "fixedMin": 167,
+          "fixedMax": 167,
+          "trackedMin": 174,
+          "trackedMax": 174,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        },
+        {
+          "frame": 7,
+          "sampleCount": 16,
+          "phaseMin": 0.270625,
+          "phaseMax": 0.289375,
+          "fixedMin": 167,
+          "fixedMax": 167,
+          "trackedMin": 174,
+          "trackedMax": 174,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        },
+        {
+          "frame": 18,
+          "sampleCount": 16,
+          "phaseMin": 0.710625,
+          "phaseMax": 0.7293749999999999,
+          "fixedMin": 174,
+          "fixedMax": 174,
+          "trackedMin": 174,
+          "trackedMax": 174,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        }
+      ]
+    },
+    {
+      "pose": {
+        "az": -8,
+        "el": 4,
+        "lensDeg": 15,
+        "widthMm": 80.25,
+        "u": 1.3917310096006543,
+        "v": 8.287300366970246,
+        "point": [
+          -4.432915065816324,
+          11.227295476141169,
+          41.54182964121034
+        ],
+        "face": 50897,
+        "distanceMm": 171.4385439973669
+      },
+      "frames": [
+        {
+          "frame": 6,
+          "sampleCount": 16,
+          "phaseMin": 0.230625,
+          "phaseMax": 0.249375,
+          "fixedMin": 129,
+          "fixedMax": 131,
+          "trackedMin": 144,
+          "trackedMax": 144,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        },
+        {
+          "frame": 7,
+          "sampleCount": 16,
+          "phaseMin": 0.270625,
+          "phaseMax": 0.289375,
+          "fixedMin": 131,
+          "fixedMax": 131,
+          "trackedMin": 144,
+          "trackedMax": 144,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        },
+        {
+          "frame": 18,
+          "sampleCount": 16,
+          "phaseMin": 0.710625,
+          "phaseMax": 0.7293749999999999,
+          "fixedMin": 144,
+          "fixedMax": 144,
+          "trackedMin": 144,
+          "trackedMax": 144,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        }
+      ]
+    },
+    {
+      "pose": {
+        "az": -3,
+        "el": 5,
+        "lensDeg": 15,
+        "widthMm": 80.25,
+        "u": 4.570213657690678,
+        "v": 3.0456250217779175,
+        "point": [
+          2.306713458987078,
+          6.83062328606308,
+          43.30983194055813
+        ],
+        "face": 27704,
+        "distanceMm": 171.4385439973669
+      },
+      "frames": [
+        {
+          "frame": 6,
+          "sampleCount": 16,
+          "phaseMin": 0.230625,
+          "phaseMax": 0.249375,
+          "fixedMin": 134,
+          "fixedMax": 134,
+          "trackedMin": 147,
+          "trackedMax": 149,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        },
+        {
+          "frame": 7,
+          "sampleCount": 16,
+          "phaseMin": 0.270625,
+          "phaseMax": 0.289375,
+          "fixedMin": 134,
+          "fixedMax": 134,
+          "trackedMin": 148,
+          "trackedMax": 149,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        },
+        {
+          "frame": 18,
+          "sampleCount": 16,
+          "phaseMin": 0.710625,
+          "phaseMax": 0.7293749999999999,
+          "fixedMin": 152,
+          "fixedMax": 152,
+          "trackedMin": 152,
+          "trackedMax": 152,
+          "fixedSamplesWithBackground": 16,
+          "trackedSamplesWithBackground": 16,
+          "sites": 187
+        }
+      ]
+    }
+  ],
+  "finalists": [],
+  "configRecommendation": {
+    "film.closeUp.minFieldMm": null,
+    "reason": "Geometry cannot authorize a material close view."
+  }
+}
