@@ -10,7 +10,7 @@ export function atlasAt(revision,frame=18){
   const cfg=JSON.parse(read('config/showcase.json')),bytes=read(asset);
   for(const key of cfg.keys)if(createHash('sha256').update(readFileSync(key.file)).digest('hex')!==key.sha256)throw Error('Approved master mismatch');
   const sha=createHash('sha256').update(bytes).digest('hex');
-  if(sha!=='46772bbd59234e983ca81731f7e67ca95e4fb54e63c97e489a5d65d76f39292e')
+  if(!['46772bbd59234e983ca81731f7e67ca95e4fb54e63c97e489a5d65d76f39292e','4562c2989dd5db5b0c2fa0849b8fa2423ecc023cd6e5f86ef6c966184dc24d75'].includes(sha))
     throw Error('New geometry: verify decoder, visible layers, resting deformation and anchor before another study.');
   const doc=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12))),bin=28+bytes.readUInt32LE(12);
   const aspect=cfg.formats.final.width/cfg.formats.final.height;
@@ -32,6 +32,9 @@ export function atlasAt(revision,frame=18){
   for(const m of doc.meshes){
     if(m.extras.layer==='cavity')continue;
     const p=m.primitives[0],g=new T.BufferGeometry();
+    // Both checked derivatives store POSITION as float VEC3, indices as SCALAR.
+    // New _REGION is a shader colour/mask attribute, not displacement or topology.
+    if(doc.accessors[p.attributes.POSITION].type!=='VEC3'||doc.accessors[p.attributes.POSITION].componentType!==5126||doc.accessors[p.indices].type!=='SCALAR')throw Error('Unknown geometry layout');
     g.setAttribute('position',attribute(p.attributes.POSITION));g.setIndex(attribute(p.indices));
     const mesh=new T.Mesh(g,new T.MeshBasicMaterial({side:T.FrontSide}));mesh.name=m.name;
     mesh.userData.layer=m.extras.layer;mesh.scale.setScalar(scale);mesh.updateMatrixWorld(true);meshes.push(mesh);

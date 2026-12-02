@@ -13,16 +13,18 @@ import {preview} from 'vite'; // MIT, ASSETS.md
 import {atlasAt} from './geometry.mjs';
 
 const [revision,fieldArg='32',outArg]=process.argv.slice(2);
-if(!revision||!outArg)throw Error('Usage: node src/scenes/detail-study/capture.mjs <integrated-revision> <32|64> <new-private-directory-outside-repo>');
+if(!revision||!outArg)throw Error('Usage: node src/scenes/detail-study/capture.mjs <integrated-revision> <tested-width-mm> <new-private-directory-outside-repo>');
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const rev=git('rev-parse',revision+'^{commit}'),field=Number(fieldArg),frame=18;
-assert([32,64].includes(field));const out=resolve(outArg),repo=git('rev-parse','--show-toplevel');
+const out=resolve(outArg),repo=git('rev-parse','--show-toplevel');
 assert(out!==repo&&!out.startsWith(repo+'/')&&!existsSync(out),'Use a new private directory outside the repo');
 git('diff','--exit-code',rev,'--','src/core','src/main.ts','src/world/heart','config','package-lock.json','vite.config.ts');
 const geometry=atlasAt(rev,frame),{cfg,aspect}=geometry;
 assert.equal(cfg.capture.tiers.final.samples,16);assert.equal(cfg.formats.final.width,3840);assert.equal(cfg.formats.final.height,2160);
 const disk=statfsSync(tmpdir());assert(disk.bavail*disk.bsize/1e9>=cfg.work.minFreeDiskGb);
-const anchor=geometry.at(15,-16);assert(anchor?.mesh&&anchor.layer!=='cavity');const center=anchor.point;
+const fused=geometry.sha==='4562c2989dd5db5b0c2fa0849b8fa2423ecc023cd6e5f86ef6c966184dc24d75';
+assert((fused?[80]:[32,64]).includes(field),'Only the documented field(s) for this specimen are supported');
+const anchor=fused?geometry.at(4,-5):geometry.at(15,-16);assert(anchor?.mesh&&anchor.layer!=='cavity');const center=anchor.point;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 // Build from the verified working tree, not a leftover possible dist.
 execFileSync('npm',['run','build'],{stdio:'inherit'});
