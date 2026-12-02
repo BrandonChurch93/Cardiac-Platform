@@ -1,0 +1,122 @@
+{
+  "scope": "Computed 3.2 s, 25 Hz native pixel A/B study. Cloud software Chromium, DPR 1; not film or a phone/hardware FPS claim.",
+  "commit": "91498fc025c7ff239e8b2653244a4b785e7722b8",
+  "browser": "156.0.8078.48",
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "requests": [
+    "/",
+    "/assets/index-B-NGdOgB.js",
+    "/assets/index-DNqggOGG.css",
+    "/assets/GlassLab-Medium-UXYXddr7.ttf"
+  ],
+  "workers": [
+    "blob:",
+    "blob:",
+    "blob:",
+    "blob:",
+    "blob:"
+  ],
+  "blocked": [],
+  "runs": [
+    {
+      "mode": "DOM",
+      "frames": 80,
+      "unique": 41,
+      "minDemoInk": 0.1774,
+      "maxDemoInk": 0.184,
+      "maxAdjacentChangePct": 1.2738,
+      "sampleHashes": [
+        {
+          "i": 0,
+          "t": 0,
+          "yaw": -8.6269,
+          "demoInkPerArea": 0.1809,
+          "sha256": "1ec5a3262ebc57648a3bdc718578f7cde5bdb957a38300d05d8ed675c8d0e156"
+        },
+        {
+          "i": 20,
+          "t": 800,
+          "yaw": -12.6872,
+          "demoInkPerArea": 0.1809,
+          "sha256": "c2ee6f99b93ef5086e4823f50466854a15295a8fc7c6e8907b9d19bd421df3d4"
+        },
+        {
+          "i": 40,
+          "t": 1600,
+          "yaw": -16.9713,
+          "demoInkPerArea": 0.1807,
+          "sha256": "5a47ab506c3cc259d5d044223f36a0a53ceb7b4d681a9fc5025f1587d2143da9"
+        },
+        {
+          "i": 60,
+          "t": 2400,
+          "yaw": -12.6872,
+          "demoInkPerArea": 0.1809,
+          "sha256": "c2ee6f99b93ef5086e4823f50466854a15295a8fc7c6e8907b9d19bd421df3d4"
+        },
+        {
+          "i": 79,
+          "t": 3160,
+          "yaw": -8.6391,
+          "demoInkPerArea": 0.1808,
+          "sha256": "14f60044bc77c0507c2f8d055beabf6240d75ccc03fa5652f73768cc1e7eea8b"
+        }
+      ]
+    },
+    {
+      "mode": "SDF",
+      "frames": 80,
+      "unique": 41,
+      "minDemoInk": 0.1803,
+      "maxDemoInk": 0.187,
+      "maxAdjacentChangePct": 1.4104,
+      "sampleHashes": [
+        {
+          "i": 0,
+          "t": 0,
+          "yaw": -8.6269,
+          "demoInkPerArea": 0.1861,
+          "sha256": "03c5d61ee30b18b01480d053c8b8baf1479c9e9b55d25b579d7a3efdf92d14f8"
+        },
+        {
+          "i": 20,
+          "t": 800,
+          "yaw": -12.6872,
+          "demoInkPerArea": 0.1857,
+          "sha256": "2a5e4cebd2b2dc4033ec240dd73d5c26f2454a938ec2a8deaaeb016af5d771e6"
+        },
+        {
+          "i": 40,
+          "t": 1600,
+          "yaw": -16.9713,
+          "demoInkPerArea": 0.1831,
+          "sha256": "b97fbbca30c309eaf7a44d1fcc978d6902a5b8019aff4e150a937b25a998796d"
+        },
+        {
+          "i": 60,
+          "t": 2400,
+          "yaw": -12.6872,
+          "demoInkPerArea": 0.1857,
+          "sha256": "2a5e4cebd2b2dc4033ec240dd73d5c26f2454a938ec2a8deaaeb016af5d771e6"
+        },
+        {
+          "i": 79,
+          "t": 3160,
+          "yaw": -8.6391,
+          "demoInkPerArea": 0.1861,
+          "sha256": "11df7e46bfda4ae8c5c6b44e51d61ea15617fdbc93ad6be6815743d82a2a161a"
+        }
+      ]
+    }
+  ],
+  "crop": {
+    "x": 426,
+    "y": 258,
+    "width": 448,
+    "height": 492
+  },
+  "clipSha256": "8caed32df0f28c61edf57db72011b3750190b43bf5c9c80c4586335d092ea73c"
+}
