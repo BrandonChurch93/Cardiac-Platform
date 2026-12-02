@@ -17,6 +17,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 021's six files were attached by 3:38 PM MT. The four preserved PNGs match the chat copies' decoded pixels; Sheet A's full ten-view source is unchanged in the upper 3200 × 1410 area, with the measurement table beneath it. B and both C files match their full native source pixels. The 50 decoded RGB video frames hash to `e61220661004ab13ccd56ac0288eb419ea2929f797a538c0a02c9dc2bc0f77c5`. The attached report matches the file at `198d1b0` (`1301e5d6…`). The substantive in-app notice was accepted without push or email. Use the actual 3:38 PM delivery, not only the 3:32 phase clock, for the next minimum interval.
+
 Status 021, December 2, 3:32 PM MT clock. Heart shape studies 10 (A, unchanged construction 1 in ten views), 11 (B, second construction against actual R4-F under one upper-left light), 12 (C, unaltered 3840 × 2160 close-up) and 13 (C, verified native edge crops), plus the latest earlier movement, Heart study 07. [The right lobe improved, the body still looks stepped](evidence/Status%20021%20-%20The%20right%20lobe%20improved%2C%20the%20body%20still%20looks%20stepped.md). All three fresh B readers now see the flank bands first, not the tubes or lobes. Native evidence still fails the rim profile and 4K edge. No plate, new construction or case approval follows.
 
 Closing evidence after 020: Sheet A (Heart shape study 10) is attached, ten real 640 px views of unchanged construction 1 plus the three depth comparisons; the manager’s one line was queued at 3:25 PM MT, `728abf15-1e3b-50a6-a59b-1cb86a32000e`. Sheet B (Heart shape study 11) arrived at 3:27 PM MT: unchanged R4-F on the left, actual construction 2 under a single upper-left key on the right, no fill. Source-pair SHA `d9bef22fd3db457689f4d7a0d50a863e81a8f7e285ec46733c938e365f3c5213`; its left half is pixel-identical to the approved master. Three fresh B readers are commissioned only after the count below is pushed. Neither attachment changes a tissue/film approval.
@@ -86,6 +88,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 ## Clock
 
 Last tick of `npm run clock`.
+
+3:40:48 PM MT non-status lead poll: approved R4-F and K1 hashes passed again. 0.00/36.00 quality hours used, 18.00 reserved. The heart-specific holds do not stop the independent Phase 2 command work. The 15-minute build heartbeat remains active.
 
 3:32:03 PM MT, Status 021. 0.00 of 36.00 quality hours used; 36.00 remaining, 18.00 reserved. All scenes still have stand-ins; the build clock does not consume quality hours. More than ten minutes elapsed from the 3:21:30 PM MT six-file delivery of Status 020. New A/B/C and the fresh B round are substantive changes.
 
@@ -290,6 +294,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 3:40 PM MT, Phase 2 independent job (no rendering): implement the missing canonical `npm run layoutcheck` evidence entry point on a separate tooling branch. Use configured screens, sizes and layout limits, with explicit measured/failing/missing evidence; never infer a visual pass from a route check, a simulated fixture or a mismatched build. Exercise the reader against an actual existing result and its failure controls. It must remain non-green where the required native checks are absent. No product, manager-held heart/site look, case registration, film or publication changes.
+
 - 3:33 PM MT: second construction complete as a diagnostic only; owner parked, no active renderer. Private B source `2fe4cff`, C/receipts `3307d5d` (parent `439b67f`), B/C field SHA `03933bc653e42517202ec711ee5c15f540452628c2a2b284e1fc389c800507bf`; archive `41adddb9…`, portable GLB `43c726dc…`, source bundle `f781071f…`. All 21 archive digests checked. Keep pre-A edits distinct from the resumed B/C; in particular, the pre-hold builder's mesh is **not** the one in B or C. Independently checked 15 geometry streams, all five topologies, 606 raster samples, 69 specified contour locations and nine projected C edges. Do not fetch this local private ref to the public remote. The native macro is still held; unrelated authorized work need not stop.
 
 - 3:25–3:28 PM MT: A shows the first loft is flatter in the middle and near the tip under both section definitions. Construction 2 resumed under the manager’s full form brief, **not construction 3**. B now has a genuine single-light frame. C is a separate gray 3840 × 2160 close-up edge test, not a widened whole look, a judged 80 mm tissue frame, or a shot in the film. There is no approved F-01 field. One structural diagnostic at fixed 48 mm horizontal field and 15° lens covers the front outlet and curled lobe; actual film-detail mesh count and untreated native edges are required. No final permission or public preview. Checkpoint 3:37 PM, hard return 4:07 PM MT.
@@ -328,6 +334,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 3:40 PM MT: assign `independent_capture_witness` the CPU-only layout-evidence entry point against `198d1b0`, own branch `agent/layoutcheck-evidence`. First checkpoint by 3:55 PM, return what exists by 4:25 PM MT. This is Phase 2 tooling, not a phase gate pass or a second form round. Check the branch and status on the next heartbeat; no new renderer or capture.
 
 - 3:28–3:33 PM MT: `plane_reader`, `profile_reader`, `relief_reader` returned separately on B, phone before native; `atlas_heart_engineer` returned the complete immutable B/C handback and parked. No numerical score. A line `728abf15…` announced A, `9a96930c…` announced B, and the one pre-third failure line `cb68114b-03db-542a-8bdf-1fc4531b67db` was queued at 3:30 PM MT. Do not send duplicate acknowledgements or infer manager review from delivery. See the [phase report](evidence/Status%20021%20-%20The%20right%20lobe%20improved%2C%20the%20body%20still%20looks%20stepped.md).
 
