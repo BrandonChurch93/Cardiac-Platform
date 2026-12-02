@@ -1,0 +1,39 @@
+// Real safe-area env via CDP, real viewport, wheel/touch/keyboard. No
+// injected styles, crop, synthetic focus, scrollTo or DOM activation.
+import {preview} from 'vite';
+import {chromium} from 'playwright-core';
+import sharp from 'sharp';
+import assert from 'node:assert/strict';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import {staticFingerprint} from '../../tools/static-fingerprint.mjs';
+const [mode='fixed',dir='dist']=process.argv.slice(2),out=mkdtempSync('/tmp/demo-safe-'+mode+'-'),r={bundle:staticFingerprint(dir),mode,rows:[],errors:[],external:[]};console.log(out);
+const srv=await preview({logLevel:'error',build:{outDir:resolve(dir)},preview:{host:'127.0.0.1',port:0}}),base='http://127.0.0.1:'+srv.httpServer.address().port,cfg=JSON.parse(readFileSync('config/showcase.json'));
+const br=await chromium.launch({executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',args:['--disable-dev-shm-usage','--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{for(const [width,height]of [[375,667],[390,844]]){
+ const dest=join(out,String(width));mkdirSync(dest);const c=await br.newContext({viewport:{width,height},screen:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'}),p=await c.newPage(),d=await c.newCDPSession(p);
+ p.setDefaultTimeout(7500);p.on('pageerror',e=>r.errors.push(e.message));await c.route('**/*',q=>{if(!q.request().url().startsWith(base)&&!/^data:|^blob:/.test(q.request().url())){r.external.push(q.request().url());return q.abort()}return q.continue()});
+ const b=name=>p.getByRole('button',{name,exact:true}),chip=b('Demo data'),dlg=p.getByRole('dialog',{name:'Demo data'}),settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const inset=async v=>{await d.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:v,topMax:v,bottom:34,bottomMax:34,left:0,right:0}});await settle()};
+ const state=()=>chip.evaluate(e=>{const box=n=>{const b=n.getBoundingClientRect();return[b.x,b.y,b.width,b.height]},rect=box(e),rg=document.createRange();rg.selectNodeContents(e.lastChild);const st=getComputedStyle(e),ps=getComputedStyle(e,'::before'),ctx=e.parentElement,pa=document.querySelector('[data-wall-workspace="phone"]')?.parentElement;
+  return{scroll:scrollY,viewport:[innerWidth,innerHeight],box:rect,label:box(rg),context:box(ctx),sticky:getComputedStyle(ctx).top,pillInsets:[ps.top,ps.bottom],pillRadius:ps.borderRadius,outline:[st.outline,st.outlineOffset,st.borderRadius],pillOutline:[ps.outline,ps.outlineOffset],accent:st.getPropertyValue('--accent').trim(),sameNode:window.__invoker===e&&e===document.activeElement,visible:e.matches(':focus-visible'),pane:pa?box(pa):null,hits:[[1,1],[rect[2]-1,1],[rect[2]/2,rect[3]/2],[1,rect[3]-1],[rect[2]-1,rect[3]-1]].map(([x,y])=>e.contains(document.elementFromPoint(rect[0]+x,rect[1]+y)))};
+ });
+ const snap=async n=>{const bytes=await p.screenshot({path:join(dest,n+'.png')});return{bytes,sha:createHash('sha256').update(bytes).digest('hex')}};
+ const ring=async(a,b,s)=>{const [pa,pb]=await Promise.all([a,b].map(z=>sharp(z).removeAlpha().raw().toBuffer()));const [x,y,w,h]=s.box;let pixels=0,x1=width,y1=height,x2=-1,y2=-1;const rgb=s.accent.slice(1).match(/../g).map(v=>parseInt(v,16));for(let j=Math.max(0,Math.floor(y)-8);j<Math.min(height,y+h+8);j++)for(let i=Math.max(0,Math.floor(x)-8);i<Math.min(width,x+w+8);i++){const k=(j*width+i)*3;if(rgb.every((v,n)=>pb[k+n]===v)&&rgb.some((v,n)=>pa[k+n]!==v)){pixels++;x1=Math.min(x1,i);x2=Math.max(x2,i);y1=Math.min(y1,j);y2=Math.max(y2,j)}}assert(pixels>100);return{pixels,extent:[x1,y1,x2,y2]}};
+ const check=async(name,top)=>{const rest=await state();await p.touchscreen.tap(28,rest.box[1]+24);const pre=await state();await chip.evaluate(n=>window.__invoker=n);await chip.tap();await dlg.waitFor();assert((await dlg.innerText()).includes(cfg.brand.footLine));await b('Close dialog').tap();await settle();const touch=await state(),a=await snap(name+'-touch');assert(touch.sameNode&&!touch.visible);
+  await p.keyboard.press('Enter');await dlg.waitFor();await p.keyboard.press('Escape');await settle();const key=await state(),z=await snap(name+'-key');assert(key.sameNode&&key.visible);assert.deepEqual(key.viewport,[width,height]);assert.deepEqual(key.box,pre.box);assert.equal(key.scroll,pre.scroll);assert(key.box[3]>=44&&key.hits.every(Boolean));
+  const painted=await ring(a.bytes,z.bytes,key),row={width,height,name,top,pre,touch,key,painted,touchImage:a.sha,keyImage:z.sha};r.rows.push(row);console.log(width,name,top,key.scroll,key.box,key.label,painted);
+  if(mode==='fixed'){assert(key.box[1]>=top&&key.label[1]>=top);assert(painted.extent[1]>=top&&painted.extent[3]<key.context[1]+key.context[3]);if(key.pane)assert(painted.extent[3]<key.pane[1])}
+ };
+ try{await inset(20);await p.goto(base+cfg.routes.app+cfg.screens.find(s=>s.code==='PL-2').address+'?studyFrame=19');await p.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor();
+  await check('ordinary-at-rest',20);await p.mouse.wheel(0,260);await p.waitForFunction(()=>scrollY===260);
+  for(const [name,v]of [['scrolled20',20],['scrolled0',0],['scrolled36',36],['scrolled20-again',20]]){await inset(v);await check(name,v)}
+  await b('Open wall chart').tap();await b('Make an editable sketch').tap();await settle();
+  const fields=p.locator('#wall-endpoints input'),fit=async()=>fields.evaluateAll(ns=>ns.map(n=>{const b=n.getBoundingClientRect();return[b.x,b.y,b.width,b.height]}));
+  const controls=await fit();assert.equal(controls.length,4);assert(controls.every(x=>x[1]===controls[0][1]&&x[0]>=0&&x[0]+x[2]<=width&&x[3]>=44));
+  const link=await p.getByRole('link',{name:/Test this sketch/}).boundingBox();assert(link.y+link.height<=height-34&&link.height>=44);
+  await check('active-chart',20);Object.assign(r.rows.at(-1),{controls,link});await b('Edit existing point').tap();await check('active-point',20);
+ }finally{await c.close()}
+}assert.deepEqual(r.external,[]);assert.deepEqual(r.errors,[]);r.complete=true;
+}finally{writeFileSync(join(out,'audit.json'),JSON.stringify(r,null,2));await br.close();await srv.close()}

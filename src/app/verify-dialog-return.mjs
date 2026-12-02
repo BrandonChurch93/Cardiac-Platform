@@ -16,7 +16,7 @@ try{for(const [width,height]of [[375,667],[390,844],[1440,900]]){
  const operate=async(el,keyboard=false)=>{if(keyboard){await tab(el);await p.keyboard.press('Enter')}else if(mobile)await el.tap();else await el.click()};
  const load=async()=>{await p.goto(base+path('PL-2')+'?studyFrame=19');await p.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor()};
  const arm=async el=>el.evaluate(n=>{
-   const state=(e)=>{const a=document.activeElement,box=e.getBoundingClientRect(),scroll=[['window',scrollX,scrollY],...Array.from(document.querySelectorAll('body *')).filter(x=>x.scrollTop||x.scrollLeft).map(x=>[x.tagName+':'+x.className,x.scrollLeft,x.scrollTop])];return{tag:a.tagName,activeName:a.getAttribute('aria-label')||a.textContent?.trim().slice(0,55),sameNode:a===e,connected:e.isConnected,outline:getComputedStyle(e).outline,focusVisible:e.matches(':focus-visible'),box:[box.x,box.y,box.width,box.height],hit:e.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),scroll,url:location.pathname}};
+   const state=(e)=>{const a=document.activeElement,box=e.getBoundingClientRect(),scroll=[['window',scrollX,scrollY],...Array.from(document.querySelectorAll('body *')).filter(x=>x.scrollTop||x.scrollLeft).map(x=>[x.tagName+':'+x.className,x.scrollLeft,x.scrollTop])];return{tag:a.tagName,activeName:a.getAttribute('aria-label')||a.textContent?.trim().slice(0,55),sameNode:a===e,connected:e.isConnected,outline:getComputedStyle(e).outline,pillOutline:getComputedStyle(e,"::before").outline,focusVisible:e.matches(':focus-visible'),box:[box.x,box.y,box.width,box.height],hit:e.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),scroll,url:location.pathname}};
    const s=window.__dialogVisit={opener:n,state,events:[]};n.addEventListener('click',ev=>{s.trusted=ev.isTrusted;s.before=state(n)}, {capture:true,once:true});
    document.addEventListener('focusin',ev=>{if(window.__dialogVisit===s)s.events.push({tag:ev.target.tagName,name:ev.target.getAttribute('aria-label')||ev.target.textContent?.trim().slice(0,40),isOpener:ev.target===n})},{capture:true});
  });
@@ -31,7 +31,7 @@ try{for(const [width,height]of [[375,667],[390,844],[1440,900]]){
    await p.keyboard.press('Tab');const next=await p.evaluate(()=>[document.activeElement.tagName,document.activeElement.getAttribute('aria-label')||document.activeElement.textContent?.trim().slice(0,55)]);
    const row={width,height,pose,how,initialFocus,text,openImage,image,...visit,next};r.rows.push(row);console.log(width,pose,row.before.scroll.slice(0,1),row.after.tag,row.after.sameNode,row.after.scroll.slice(0,1),next);
    assert(visit.trusted&&visit.after.connected&&visit.after.hit);assert.deepEqual(visit.after.scroll,visit.before.scroll);assert.deepEqual(visit.after.box,visit.before.box);assert.equal(visit.after.url,visit.before.url);
-   if(mode==='fixed'){assert(visit.after.sameNode,pose);if(how==='esc'||how==='enter')assert(visit.after.focusVisible&&visit.after.outline.includes('2px'))}
+   if(mode==='fixed'){assert(visit.after.sameNode,pose);if(how==='esc'||how==='enter')assert(visit.after.focusVisible&&[visit.after.outline,visit.after.pillOutline].some(s=>s.includes('solid 2px')))}
    else assert.equal(visit.after.tag,'BODY');
  };
  try{
