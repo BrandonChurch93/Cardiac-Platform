@@ -19,7 +19,8 @@
     "keep": "node tools/keep.mjs",
     "status": "node tools/status.mjs",
     "gate": "node tools/gate.mjs",
-    "routes": "node tools/route-files.mjs"
+    "routes": "node tools/route-files.mjs",
+    "heartpack": "node tools/capture.mjs heartpack --fixture=atlas --tier=review --format=review --out=out/work/heartpack"
   },
   "dependencies": {
     "gsap": "3.15.1",
