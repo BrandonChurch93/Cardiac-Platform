@@ -5,6 +5,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
+- 4:54 PM MT — C3's own +180 original-quality source arrived on the **first** identical technical replacement: `85a941d5…`, no-fit overlap 0.993824. The mapper has all four sources; the earlier three-source views remain diagnostic. Latest private CSS pin `54c23de` preserves the old floor selector and passes the owner's 83 product and 13 engine tests; all-route/nonwide evidence pending, no merge.
+- Current decision, 4:51 PM MT: the [manager authorized identical technical replacements for a request that returned no picture](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md). No more than two resubmissions per view, same acceptance as C2, recover the original first, and never choose between returned pictures. Original C3 +180 had no file/handle or recoverable output; reuse of C2 failed 0.8725755 versus 0.9925858. Replacement #1 submitted 4:52 PM MT. If the rear is missing at 5:25, show matched front, sides and turn; add the rear later and withhold the unmatched rear from judging.
 - **Current manager direction, Dec 2 4:43 PM MT:** [map repaired construction 3 now; repair its light leak in parallel](evidence/2026-12-02-1643-map-construction-three.md). It passed the kit shape test. Its leak does **not** prevent the pair or drop it at 5:05. Its own fixed-view material sources, actual mapped front/+32°/rear and fair C2 comparison are required; **mapped C3 due 5:25 PM MT**. No timed C2-only formal try at 6:20. The 4:34–38 mapping hold recorded below is superseded, not erased.
 - Current measured checkpoint, 4:34 PM MT: [the third skin is closed and the second base has real mapped sides and rear](evidence/2026-12-02-1634-repaired-skin-and-mapped-rear.md). Construction 3’s new outline is 98.23% and the exterior/four chamber non-two counts are all zero, but thin arcs are visible in overhead B2; its maps are still held. The one requested manager line was queued at 4:33. No new kit try, score, approval, final or public page.
 - Current direction, Dec 2 4:20 PM MT: [repair and compare the two mapped bases inside general-fallback try 1/3](evidence/2026-12-02-1620-side-by-side-base-decision.md). Construction 3 is **not parked**. Its 95.57% passes the kit's 85% outline rule; 97% was the manager's stricter target. Pre-repair wall closure still fails. The whole-program try, the shape repair and the material-revision numbers are distinct.
@@ -19,6 +21,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+December 2, 4:52 PM MT — [Status 024: A mapped third heart and a wider Findings room](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md). Standalone tissue study 15 is the first mapped native C3 front, not the raw pigment; the requested manager line was queued and he inspected the actual picture. Four current stills: intermediate three-source C3 +32°, actual four-source C2 rear, rejected inner-lip repair, and same-size wide FI-4 before/after. Latest finished 50-frame motion unchanged. No completed pair, winner, formal heart-test result or layout promotion.
 
 Status 023 was attached and its substantive in-app update accepted by 4:30 PM MT. Post-share, the lead decoded all four PNGs against the native originals, compared the attached Markdown against the committed report, decoded the unchanged silent 416 × 546 MP4 to all 50 frames at 30 fps (RGB SHA-256 `e61220661004ab13ccd56ac0288eb419ea2929f797a538c0a02c9dc2bc0f77c5`), and rechecked both approved files. Subsequent repaired B/B2, multi-view rear and initial wide framing originals are a new working checkpoint, not a replacement for the pictured build or a second status.
 
@@ -99,6 +103,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+4:52 PM MT, Status 024. Both approved masters passed; private evidence is build work, not a placeholder-free unit. Lead clock paused: 0.00/36.00 quality hours used, 18.00 reserved; no score or lowest scene.
 
 4:43 PM MT non-status lead poll. Build remains active; 0.00/36.00 quality hours, 18.00 reserved for the finished film, no lowest or comparison-set score. No final, public page or audio.
 
@@ -197,6 +203,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+4:52 PM MT — Apply the manager's 4:51 technical-return rule in [Status 024](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md). The failed C3 rear did not produce an image; keeping its exact error and unchanged recipe is not a second artistic take. Do not borrow the failed donor, change the standard or judge a 75.49%-generic rear. Obtain matched above diagnostics of both rims from the same existing fields if the required views are complete; no fifth generated colour source was requested.
 
 - Dec 2, 4:43 PM MT. Apply the [manager's ready-base correction](evidence/2026-12-02-1643-map-construction-three.md). Pre-count four C3 guide-specific one-take colour views and one matched C3 material integration inside try 1. Set a 5:25 PM MT hard return for native front/turn/rear, ahead of the pair reading and separate formal heart test. Keep C2 and C3 both in play, the 17-ray correction bounded at 5:05, and the single manager notice pending actual C3 maps.
 
@@ -326,6 +334,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+4:52 PM MT: frozen C3 has three native guide-specific pigment sources (front and both flanks), an actual mapped front and ordinary +32°; the incomplete rear is a diagnostic only. The first +180 replacement is in flight after negative recovery checks. `0e9b4eb` increases FI-4 heart height from an upper bound of 600 px to an observed 720 px, but fails the retained floor-selector witness: no product merge. Original-field subcell aperture repair, mapped-pack adapter and pair editor continue independently.
 
 4:48 PM MT: original C3 `f639b0cd` is already at both source and mapping owners; real C3 guides and first C3-specific front pigment returned. The first inner-offset repair is **rejected**, not adopted, despite its 17/17 targeted results: it occluded 1,483 prior unobstructed entrance rays and 46/49 other leak witnesses remained. Pre-count the exact subcell pulmonary aperture-preserving correction on original operands, first 5:10/hard 5:25 PM MT; this is a separate local route, not an extension of the 5:05 case. A separate private `pair_evidence_editor` prepares one native and blind comparison pack with verified source identities, hard handback 5:30 if the final images arrive at 5:25. Both bases stay in the comparison. No formal reviewer dispatched yet.
 
@@ -612,6 +622,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 024, December 2, 4:52 PM MT clock, with evidence through 4:54. No decision for Brandon. Actual C3 front mapped; three-source C3 turn and fully mapped C2 rear attached separately. Missing C3 rear source recovered by one identical technical resubmission, no alternative take. Inner-lip fix rejected for narrowing the mouth. The private Findings successor shows a 719–720 px heart and 270–271 px below it, retains the original floor rule, and is not merged. Phase 0 complete, Phase 1 seven/eight, Phase 2 private, 3–6 pending. Four stills, the unchanged silent two-beat clip and the [seven-phase report](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md); no stop.
 
 Status 023, December 2, 4:27 PM MT. Decision needed: none. Construction 2's flank seam falls from 5.00/12.33 to 1.67/2.33, but the central glint and uniform rear still undermine it. Construction 3 meets the kit's outline rule but does not yet have a closed wall. All 18 wide Findings/Plan stage-size cells fail on the measured `c6f9fde` product; FI-4's visible-heart upper bound is 600 px against a 679.39 px minimum. Phase 1 seven/eight; Phase 2 private; 3–6 pending. Four stills, the unchanged silent two-beat clip, and the [complete phase report](evidence/Status%20023%20-%20Quieter%20flank%20seams%20and%20an%20undersized%20wide%20heart.md). No public address, audio, final or global stop.
 
