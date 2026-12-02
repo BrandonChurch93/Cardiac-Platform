@@ -1,0 +1,8 @@
+# Predeclared no-render gates
+
+The previous glossy-cell experiment is frozen. This independent study will read only the integrated atlas mesh, its historical source attribution and the existing scientific Python dependencies. R4-F motivates the question by observation alone; neither its pixels nor the prior experiment's fields enter any solver. No images or product edits.
+
+- Establish actual polygon-to-polygon cover at seven preselected native daughter-course stations and a parent control. A negative cover or absent continuous cover rules out treating the unmodified atlas as a uniformly buried vessel. Do not repair this test by moving geometry.
+- Separately calculate an original three-dimensional porous stroma with finite branching fibers and clustered lipid sources. No cell outlines or height field. A changed lipid arrangement and fiber phase in separated depth slices is necessary; a correlation above 0.85 at 0.8 mm separation, or a spatially constant composition, fails that test.
+- Compare presence/absence of a vessel absorber with identical random transport paths in the same medium. Sweep cover at the same section (0.12, 0.42, 0.85 mm); the deeper control must reduce central detection contrast by at least 50% relative to the shallow control and increase the flank-to-center ratio. Numerical uncertainty must be reported. These are artistic discriminants, not clinical acceptance criteria.
+- Separately predict contrast at the observed native axial depths. Report even if native coverage fails or the major course remains too uniform. A controlled numerical success does not establish a meaningful spatial transition on the unmodified real course. Do not request a render on that basis alone.
