@@ -8,7 +8,7 @@ import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPa
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
 
-type Props={screen:Screen,patient?:Case,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
+type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
 export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
@@ -35,7 +35,7 @@ function Cases({find,play}:{find:boolean,play:()=>void}) {
     {!list.length&&<p role="status">No cases match these filters. <button onClick={()=>{setGroup('all');setKind('all');setStatus('all');setQuery('')}}>Clear filters</button></p>}
   </section>;
 }
-export function Workspace({screen:s,patient:p,slot,open,play,previousStage}:Props) {
+export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previousStage}:Props) {
   const available=p?screens.filter(x=>p.screens.includes(x.code)):screens.filter(x=>!x.case);
   const stage=(g:string)=>config.groups.find(x=>x.code===g)?.lights;
   const lit=s.group==='SY'?previousStage||((p&&stage(byCode(p.opensOn).group))||''):stage(s.group);
@@ -73,7 +73,7 @@ export function Workspace({screen:s,patient:p,slot,open,play,previousStage}:Prop
       {!isList&&<div className={css.mobileViews}><button aria-expanded={details} onClick={()=>setDetails(!details)}>{details?'Hide':'Browse'} workspace views <span>{details?'−':'+'}</span></button>{details&&<nav aria-label="Other views">{groupLinks.map(x=><a key={x.code} href={target(x)}>{x.name}</a>)}</nav>}</div>}
       {!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
         <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>}
-      {p?.slug===demo.slug&&<SessionTools screen={s}/>}
+      {p?.slug===demo.slug&&!dockedTools&&<SessionTools screen={s}/>}
     </main>
     <footer className={css.bottomline}><span><i/> Screen-flow study <b>/</b> Phase 01</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
   </>;

@@ -18,6 +18,12 @@
    the diagram scales uniformly via the SVG viewBox, not the input type. */
 .phoneAlternative{display:none}
 .choiceDialog{margin-top:12px}
+@media(min-width:350px) and (max-width:650px){
+  [data-screen="HO-3"] .receipt{padding-top:8px}
+  [data-screen="HO-3"] .receipt dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  [data-screen="HO-3"] .receipt dl>div{grid-template-columns:auto minmax(0,1fr);gap:4px}
+  [data-screen="HO-3"] .receipt~.disclosure{margin-top:4px}
+}
 @media(max-width:650px){
   .sliceButtons .phoneAlternative{display:block;min-width:var(--touch);padding-inline:6px}
   .wideAlternative{display:none}
