@@ -4,7 +4,7 @@ import numpy as np
 from scipy import ndimage as nd
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-from section_geometry import H,HF,unit
+from section_geometry import H,HF,Hc,unit
 from placed_bed import frame
 from placed_extinction import build
 from section_flights import vol
@@ -21,7 +21,21 @@ def topology():
     k,lab=connected_components(G,directed=False);v=F.ravel()
     allfans=np.unique(np.c_[v,lab],axis=0);cnt=np.bincount(allfans[:,0],minlength=len(H))
     T=coo_matrix((np.ones(len(a)//2,'?'),(a[::2]//3,a[1::2]//3)),shape=(n,n));parts,_=connected_components(T,directed=False)
-    return dict(faceComponents=int(parts),multipleFans=int((cnt>1).sum()),unusedVertexCount=int((cnt==0).sum()),oneFanVertices=int((cnt==1).sum()),closedDirectedEdgePairs=len(a)//2)
+    pinches=[]
+    for ind in np.flatnonzero(cnt>1):
+        triangles=F[(F==ind).any(1)];link={}
+        for tri in triangles:
+            u,w=tri[tri!=ind];link.setdefault(int(u),set()).add(int(w));link.setdefault(int(w),set()).add(int(u))
+        groups=[];unseen=set(link)
+        while unseen:
+            todo=[unseen.pop()];bfs=0
+            while todo:
+                root=todo.pop();bfs+=1
+                for child in link[root]&unseen:unseen.remove(child);todo.append(child)
+            groups.append(bfs)
+        assert len(groups)==cnt[ind]
+        pinches.append(dict(index=int(ind),chartXYZ=Hc[ind].tolist(),linkCycles=sorted(groups)))
+    return dict(faceComponents=int(parts),multipleFans=int((cnt>1).sum()),multiFanVertices=pinches,unusedVertexCount=int((cnt==0).sum()),oneFanVertices=int((cnt==1).sum()),closedDirectedEdgePairs=len(a)//2)
 
 def main():
     c,fields=build()
