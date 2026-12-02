@@ -1,0 +1,107 @@
+{
+  "label": "Silent default-grid rough cut",
+  "source": "default grid, not a supplied track",
+  "fps": 30,
+  "frames": 2700,
+  "beatsPerBar": 4,
+  "bpm": 120,
+  "landmarks": {
+    "first-frame": 0,
+    "landing": 839,
+    "wave-stops": 2100,
+    "last-frame": 2699
+  },
+  "shots": [
+    {
+      "id": "F-01",
+      "name": "tissue",
+      "first": 0,
+      "out": 135,
+      "moment": null
+    },
+    {
+      "id": "F-02",
+      "name": "load",
+      "first": 135,
+      "out": 300,
+      "moment": null
+    },
+    {
+      "id": "F-03",
+      "name": "scroll",
+      "first": 300,
+      "out": 510,
+      "moment": null
+    },
+    {
+      "id": "F-04",
+      "name": "enter",
+      "first": 510,
+      "out": 675,
+      "moment": null
+    },
+    {
+      "id": "F-05",
+      "name": "lift",
+      "first": 675,
+      "out": 840,
+      "moment": null
+    },
+    {
+      "id": "F-06",
+      "name": "scan-in",
+      "first": 840,
+      "out": 1080,
+      "moment": 1
+    },
+    {
+      "id": "F-07",
+      "name": "fault",
+      "first": 1080,
+      "out": 1410,
+      "moment": 2
+    },
+    {
+      "id": "F-08",
+      "name": "inside",
+      "first": 1410,
+      "out": 1680,
+      "moment": null
+    },
+    {
+      "id": "F-09",
+      "name": "loop",
+      "first": 1680,
+      "out": 1920,
+      "moment": 3
+    },
+    {
+      "id": "F-10",
+      "name": "fix",
+      "first": 1920,
+      "out": 2220,
+      "moment": 4
+    },
+    {
+      "id": "F-11",
+      "name": "safety",
+      "first": 2220,
+      "out": 2355,
+      "moment": 5
+    },
+    {
+      "id": "F-12",
+      "name": "handoff",
+      "first": 2355,
+      "out": 2535,
+      "moment": 6
+    },
+    {
+      "id": "F-13",
+      "name": "close",
+      "first": 2535,
+      "out": 2700,
+      "moment": null
+    }
+  ]
+}

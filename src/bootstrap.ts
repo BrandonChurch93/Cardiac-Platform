@@ -1,0 +1,22 @@
+import config from '../config/showcase.json';
+const params=new URLSearchParams(location.search);
+const target=document.getElementById('product')!;
+const probeEntries=import.meta.glob('./probe/entry.ts');
+if(params.get('mode')==='capture'||params.has('fixture')){
+  const template=document.querySelector<HTMLTemplateElement>('#lab-template')!;
+  target.replaceWith(template.content.cloneNode(true));
+  void import('./main');
+}else if(location.pathname.replace(/\/$/,'')===config.routes.probe.replace(/\/$/,'')||params.get('mode')==='probe'){
+  const start=probeEntries['./probe/entry.ts'];
+  if(start)void Promise.all([start(),import('./core/visitor')]).then(([module,heart])=>
+    (module as {mountProbe:Function}).mountProbe(target,heart.createProbeDriver));
+  else target.textContent='Device test in preparation. No device performance result is available yet.';
+}else{
+  void import('./app/entry').then(({mountProduct})=>
+    mountProduct(target,{onHeartMount:element=>{
+      void import('./core/visitor').then(m=>m.mountLiveHeart(element)).catch(()=>{
+        element.setAttribute('role','status');
+        element.textContent='The moving heart could not start on this browser. The demo screens remain available.';
+      });
+    }}));
+}

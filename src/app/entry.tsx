@@ -1,0 +1,89 @@
+import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {config,guide,byCode,demo,resolveRoute,screens,sections,screenPath,word,type Route,type Section} from './routes';
+import {Story} from '../site/Story';
+import {Workspace} from './Workspace';
+import {Dialog} from '../ui/chrome';
+import css from '../ui/room.module.css';
+
+export type ProductHooks={onHeartMount?:(el:HTMLElement)=>void};
+export type SceneDetail={screen:string,case:string,state:string,section:string};
+const readRoute=()=>resolveRoute(location.pathname,location.hash);
+function Product({hooks}:{hooks:ProductHooks}){
+  const [route,setRoute]=useState<Route>(readRoute),[active,setActive]=useState<Section>(()=>{const r=readRoute();return r.kind==='site'?r.section:sections[0]}),[dialog,setDialog]=useState<'index'|'demo'|null>(null);
+  const [guideIndex,setGuideIndex]=useState(-1),[playing,setPlaying]=useState(false);
+  const previousStage=useRef(''), anchor=useRef(''),initialFocus=useRef(true);
+  const remaining=useRef({index:-1,ms:0});
+  const heart=useRef<HTMLElement|null>(null), hooked=useRef(false);
+  const slot=useCallback((el:HTMLElement|null)=>{
+    if(!el)return;
+    if(!heart.current){
+      heart.current=document.createElement('div');heart.current.id='priorbeat-heart';heart.current.className=css.heart;
+      heart.current.setAttribute('role','group');heart.current.setAttribute('aria-label','Persistent three-dimensional heart study');
+      if(!hooks.onHeartMount) {const stamp=document.createElement('span');stamp.className=css.stamp;stamp.textContent='Awaiting 3D study';heart.current.append(stamp);}
+    }
+    el.appendChild(heart.current);
+    if(!hooked.current){hooked.current=true;hooks.onHeartMount?.(heart.current)}
+  },[hooks]);
+  function rememberStage(){if(route.kind==='screen'&&route.screen.group!=='SY')previousStage.current=config.groups.find(g=>g.code===route.screen.group)?.lights??''}
+  const visit=(href:string,replace=false,fromGuide=false)=>{
+    const url=new URL(href,location.href);rememberStage();
+    if(!fromGuide){setPlaying(false);if(resolveRoute(url.pathname,url.hash).kind!=='screen')setGuideIndex(-1)}
+    if(url.href!==location.href)history[replace?'replaceState':'pushState']({priorbeat:true,previousStage:previousStage.current},'',url);
+    anchor.current=url.hash||'#s-1';setRoute(readRoute());setDialog(null);
+  };
+  const navigate=useRef(visit);navigate.current=visit;
+  useEffect(()=>{
+    const pop=()=>{setDialog(null);setPlaying(false);setGuideIndex(-1);previousStage.current=history.state?.previousStage??'';anchor.current=location.hash||'#s-1';setRoute(readRoute())};
+    window.addEventListener('popstate',pop);return()=>window.removeEventListener('popstate',pop);
+  },[]);
+  useLayoutEffect(()=>{
+    if(route.kind==='site'){
+      const code=anchor.current.slice(1).toLowerCase()||route.section.code.toLowerCase();
+      const target=document.getElementById(code); if(target)target.scrollIntoView({block:'start'});
+      setActive(sections.find(s=>s.code.toLowerCase()===code)??route.section);
+      if(!initialFocus.current)target?.querySelector<HTMLElement>('h1,h2')?.focus({preventScroll:true});
+    }else {window.scrollTo(0,0);if(!initialFocus.current)document.querySelector<HTMLElement>('[data-screen] h1')?.focus({preventScroll:true})}
+    initialFocus.current=false;anchor.current='';
+  },[route]);
+  useEffect(()=>{
+    if(route.kind!=='site')return;
+    let raf=0;
+    const measure=()=>{raf=0;const top=window.innerHeight*.48;
+      const match=sections.findLast(s=>{const e=document.getElementById(s.code.toLowerCase());return !!e&&e.getBoundingClientRect().top<=top})??sections[0];
+      setActive(match);const hash='#'+match.code.toLowerCase();if(location.hash!==hash&&(location.hash||match!==sections[0]))history.replaceState(history.state,'',config.routes.site+hash);
+    };
+    const scroll=()=>{if(!raf)raf=requestAnimationFrame(measure)};
+    window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);scroll();
+    return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',scroll);window.removeEventListener('resize',scroll)};
+  },[route.kind]);
+  useLayoutEffect(()=>{
+    const siteCase=active.heartState==='flow'?byCode('FI-7').case:demo.slug;
+    const scene:SceneDetail=route.kind==='screen'?{screen:route.screen.code,case:route.patient?.slug??'',state:route.screen.heartState,section:''}:{screen:route.kind==='site'&&active.opensOn?active.opensOn:'',case:route.kind==='site'?siteCase??demo.slug:'',state:active.heartState,section:active.code};
+    if(heart.current){Object.assign(heart.current.dataset,{screen:scene.screen,case:scene.case,heartState:scene.state,section:scene.section});heart.current.dispatchEvent(new CustomEvent('priorbeat:scene',{detail:scene,bubbles:true}))}
+    document.title=(route.kind==='screen'?route.screen.name:route.kind==='site'?active.headline:'Screen not found')+' — '+config.brand.name;
+  },[route,active]);
+  function play(){remaining.current={index:0,ms:guide[0].ms};setGuideIndex(0);setPlaying(true);navigate.current(screenPath(guide[0].code,demo),false,true)}
+  function resume(){if(guideIndex<0)return;const path=screenPath(guide[guideIndex].code,demo);if(location.pathname!==path)navigate.current(path,false,true);setPlaying(true)}
+  useEffect(()=>{
+    if(!playing||guideIndex<0)return;
+    const takeover=(e:Event)=>{if(!(e.target instanceof Element&&e.target.closest('[aria-label="Guided case"]')))setPlaying(false)};
+    const events=['pointerdown','keydown','wheel','touchstart'] as const;
+    events.forEach(e=>window.addEventListener(e,takeover,{capture:true,passive:true}));
+    if(remaining.current.index!==guideIndex)remaining.current={index:guideIndex,ms:guide[guideIndex].ms};
+    const start=performance.now(),duration=remaining.current.ms;
+    const timer=window.setTimeout(()=>{if(guideIndex+1>=guide.length){setPlaying(false);setGuideIndex(-1);return}const next=guideIndex+1;setGuideIndex(next);navigate.current(screenPath(guide[next].code,demo),true,true)},duration);
+    return()=>{clearTimeout(timer);remaining.current={index:guideIndex,ms:Math.max(1,duration-(performance.now()-start))};events.forEach(e=>window.removeEventListener(e,takeover,true))};
+  },[guideIndex,playing]);
+  const click=(e:React.MouseEvent)=>{if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return;
+    const a=(e.target as Element).closest<HTMLAnchorElement>('a[href]');if(!a||a.target||a.hasAttribute('download'))return;
+    const u=new URL(a.href);if(u.origin!==location.origin||resolveRoute(u.pathname,u.hash).kind==='unknown')return;e.preventDefault();visit(u.href);
+  };
+  const styles={'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px'} as React.CSSProperties;
+  return <div className={css.product} style={styles} onClick={click} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>
+    {route.kind==='site'?<Story active={active} slot={slot} open={()=>setDialog('demo')} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')} screen={route.screen} patient={route.patient} slot={slot} open={setDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
+    {guideIndex>=0&&<aside aria-label="Guided case" className={css.guide}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span>{guide[guideIndex].step.caption}</span><small>{playing?word('take-over'):'You have control.'}</small><button onClick={()=>playing?setPlaying(false):resume()}>{playing?'Pause':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1)}}>×</button></aside>}
+    {dialog&&<Dialog close={()=>setDialog(null)} title={dialog==='demo'?word('demo-data'):'Screen index'}>{dialog==='demo'?<><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
+  </div>;
+}
+export function mountProduct(container:HTMLElement,hooks:ProductHooks={}) {const root=createRoot(container);root.render(<Product hooks={hooks}/>);return ()=>root.unmount()}
