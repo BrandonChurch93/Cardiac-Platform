@@ -1,4 +1,4 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {fixturePaths,inspectWall} from '../engine/index.mjs';
 import type {PlanPaths,WallPoint} from '../engine/index.mjs';
 import {demo,screenPath} from './routes';
@@ -20,15 +20,25 @@ function diagram(){
   }
   return {width,height,zones};
 }
-type Props={session:Session,book:WallBook,dispatch:React.Dispatch<WallAction>};
-export function WallSketch({session:s,book,dispatch}:Props){
+const scope='Recorded lines and editable sketches use wall-chart coordinates. They are not drawn on the 3D heart.';
+const legend='A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.';
+type Props={session:Session,book:WallBook,dispatch:React.Dispatch<WallAction>,phone?:boolean};
+export function WallSketch({session:s,book,dispatch,phone}:Props){
   const [expanded,setExpanded]=useState(false);
-  return <section className={css.study}><h3>Wall-chart sketch</h3>
-    <button data-guide-target={expanded?'close-chart':'open-chart'} className={css.action} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'Close':'Open'} wall chart</button>
-    {expanded&&<Editor session={s} book={book} dispatch={dispatch}/>}
-  </section>;
+  const workspace=phone&&expanded,trigger=useRef<HTMLButtonElement>(null),returnY=useRef<number|null>(null);
+  useLayoutEffect(()=>{if(expanded&&workspace)trigger.current?.focus({preventScroll:true});if(!expanded&&returnY.current!==null){
+    window.scrollTo({top:returnY.current,behavior:'instant'});trigger.current?.focus({preventScroll:true});returnY.current=null;
+  }},[expanded,workspace]);
+  const button=<button ref={trigger} data-guide-target={expanded?'close-chart':'open-chart'} className={css.action} aria-expanded={expanded} onClick={()=>{
+    if(!expanded&&phone)returnY.current=window.scrollY;setExpanded(!expanded)
+  }}>{expanded?'Close':'Open'} wall chart</button>;
+  const title=<h3>Wall-chart sketch</h3>;
+  return <>{!workspace&&<p>{scope}</p>}<section data-wall-workspace={workspace?'phone':undefined} className={css.study}>
+    {workspace?<><p data-wall-scope="">{scope}</p><header className={css.chartTitle}>{title}{button}</header></>:<>{title}{button}</>}
+    {expanded&&<Editor session={s} book={book} dispatch={dispatch} phone={phone}/>}
+  </section></>;
 }
-function Editor({session:s,book,dispatch}:Props){
+function Editor({session:s,book,dispatch,phone}:Props){
   const {width,height,zones}=useMemo(diagram,[]);
   const field=useRef<SVGSVGElement>(null);
   const [editing,setEditing]=useState<WallBook|null>(null),toggle=useRef<HTMLButtonElement>(null),add=useRef<HTMLButtonElement>(null);
@@ -52,20 +62,24 @@ function Editor({session:s,book,dispatch}:Props){
       <path d={zones[1]} fill="#504c41"/><path d={zones[2]} fill="#a29470"/>
       {shown.map((path,i)=><polyline key={i} points={path.map(p=>p.join(',')).join(' ')} fill="none" stroke="#f4d0aa" strokeLinecap="round" strokeWidth="1.1"/>)}{marks}</svg>;
   const finish=(message:string)=>{setEditing(null);say(message);requestAnimationFrame(()=>(toggle.current?.disabled?add.current:toggle.current)?.focus())};
-  return <><p>A flat, invented wall in millimetres. Light bands mark its channels. These coordinates are not positions on the 3D heart.</p>
-    {editing===book&&s.selected==='sketch'?<div data-wall-editor="editable" className={css.editor}><WallPointEditor book={book} draw={draw} dispatch={dispatch} finish={finish}/></div>:<>
-    <div data-wall-editor={s.selected==='sketch'?'editable':undefined} className={css.editor}>
-    {draw({onPointerUp:tap},paths,start&&<circle cx={start[0]} cy={start[1]} r="1.5" fill="#eee7da"/>)}
-    {s.selected==='sketch'&&<form id="wall-endpoints" onSubmit={e=>{e.preventDefault();const n=coords.map(Number);save([n[0],n[1]],[n[2],n[3]])}}>
-        <div className={css.coordinates}>{['Start u','Start v','End u','End v'].map((name,i)=><label className={css.field} key={name}>{name} (mm)<input type="number" min={0} max={i%2?height-1:width-1} required step="1" value={coords[i]} onChange={e=>setCoords(c=>c.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
+  const point=editing===book&&s.selected==='sketch';
+  const test=<a className={phone?css.testSketch:undefined} href={screenPath('PL-3',demo)}>Test this sketch →</a>;
+  const chart=draw({onPointerUp:tap},paths,start&&<circle cx={start[0]} cy={start[1]} r="1.5" fill="#eee7da"/>);
+  const endpoints=s.selected==='sketch'&&<form id="wall-endpoints" onSubmit={e=>{e.preventDefault();const n=coords.map(Number);save([n[0],n[1]],[n[2],n[3]])}}>
+        <div className={css.coordinates}>{['Start u','Start v','End u','End v'].map((name,i)=><label className={css.field} key={name}>{phone?<span>{name} <span className={css.fieldUnit}>(mm)</span></span>:name+' (mm)'}<input type="number" min={0} max={i%2?height-1:width-1} required step="1" value={coords[i]} onChange={e=>setCoords(c=>c.map((v,j)=>j===i?e.target.value:v))}/></label>)}</div>
         <p className={css.endpointHelp}>Tap the start and end on the chart, or enter both points above. Only this sketch changes.</p>
-      </form>}</div>
-    {s.selected!=='sketch'?<>{s.sketch?<button className={css.action} onClick={()=>dispatch({type:'choose',version:'sketch'})}>Continue wall sketch</button>:<button data-guide-target="edit-chart" className={css.action} onClick={()=>edit(paths)}>Make an editable sketch</button>}</>:<>
+      </form>;
+  const key=<details className={css.chartKey}><summary>Chart key</summary><p>{legend}</p></details>;
+  const actions=s.selected!=='sketch'?<>{s.sketch?<button className={css.action} onClick={()=>dispatch({type:'choose',version:'sketch'})}>Continue wall sketch</button>:<button data-guide-target="edit-chart" className={css.action} onClick={()=>edit(paths)}>Make an editable sketch</button>}{phone&&key}</>:<>
       <button ref={add} form="wall-endpoints" type="submit" className={css.action}>Add line to sketch</button>
       {start&&<button className={css.action} onClick={()=>{setStart(null);say('Unfinished line cancelled.')}}>Cancel unfinished line</button>}
       {paths.length>0&&<button className={css.action} onClick={()=>{edit(paths.slice(0,-1));setStart(null);say('Last line removed.')}}>Remove last line</button>}
-      <p role="status">{notice||'Editable sketch · '+paths.length+' lines'}</p><a href={screenPath('PL-3',demo)}>Test this sketch →</a>
-      <div><button ref={toggle} type="button" className={css.action} disabled={!paths.length} onClick={()=>{setStart(null);setEditing(book)}}>Edit existing point</button></div>
-    </>}</>}
-  </>;
+      <p role="status">{notice||'Editable sketch · '+paths.length+' lines'}</p>{!phone&&test}
+      <div className={phone?css.chartExtras:undefined}><button ref={toggle} type="button" className={css.action} disabled={!paths.length} onClick={()=>{setStart(null);setEditing(book)}}>Edit existing point</button>{phone&&key}</div>
+    </>;
+  const pointEditor=<WallPointEditor book={book} draw={draw} dispatch={dispatch} finish={finish} chartKey={phone?key:null}/>;
+  if(phone)return <>{point?pointEditor:<>{chart}<div key="line-controls" className={css.chartControls} data-wall-editor={s.selected==='sketch'?'editable':undefined}>{endpoints}{actions}</div></>}
+    <footer className={css.chartFooter}>{s.selected==='sketch'?<><span>{point?'Tests applied lines, not the preview.':'Study the applied sketch.'}</span>{test}</>:<span>{s.selected==='none'?'No plan selected.':'Recorded wall chart.'} {s.sketch?'Continue your sketch to edit.':'Make an editable sketch to add lines.'}</span>}</footer></>;
+  return <><p>{legend}</p>{point?<div data-wall-editor="editable" className={css.editor}>{pointEditor}</div>:<>
+    <div data-wall-editor={s.selected==='sketch'?'editable':undefined} className={css.editor}>{chart}{endpoints}</div>{actions}</>}</>;
 }

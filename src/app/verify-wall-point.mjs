@@ -19,16 +19,16 @@ try{
  const c=await browser.newContext({viewport:{width:375,height:667},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),d=await c.newCDPSession(p);
  await d.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:20,topMax:20,bottom:34,bottomMax:34,left:0,right:0}});p.setDefaultTimeout(7500);
  p.on('pageerror',e=>r.errors.push(e.message));await c.route('**/*',req=>{const u=req.request().url();if(!u.startsWith(base)&&!/^data:|^blob:/.test(u)){r.external.push(u);return req.abort()}return req.continue()});
- const btn=name=>p.getByRole('button',{name,exact:true}),tap=name=>btn(name).tap(),chart=p.locator('svg[data-guide-target="wall-chart"]'),points=()=>chart.locator('polyline').evaluateAll(els=>els.map(e=>e.getAttribute('points'))),sel=p.getByLabel('Control point',{exact:true}),ver=p.getByLabel('Working plan version');
+ const btn=name=>p.getByRole('button',{name,exact:true}),tap=name=>btn(name).tap(),chart=p.locator('svg[data-guide-target="wall-chart"]'),points=()=>chart.locator('polyline').evaluateAll(els=>els.map(e=>e.getAttribute('points'))),sel=p.getByRole('combobox',{name:/^Control point/}),ver=p.getByLabel('Working plan version');
  const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const shot=async n=>{const b=await p.screenshot({path:join(out,n+'.png')});r.images[n]=createHash('sha256').update(b).digest('hex')};
  const uv=([u,v])=>chart.evaluate((el,[u,v])=>{const p=new DOMPoint(u,v).matrixTransform(el.getScreenCTM());return{x:p.x,y:p.y}},[u,v]);
  const touch=(type,pt)=>d.send('Input.dispatchTouchEvent',{type,touchPoints:pt?[{...pt,id:1}]:[]});
- const gesture=async (a,b,cancel=false)=>{await chart.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await settle();const A=await uv(a),B=await uv(b);
+ const gesture=async (a,b,cancel=false)=>{await settle();const A=await uv(a),B=await uv(b);
   await touch('touchStart',A);for(let i=1;i<=5;i++){await touch('touchMove',{x:A.x+(B.x-A.x)*i/5,y:A.y+(B.y-A.y)*i/5});await p.waitForTimeout(12)}await touch(cancel?'touchCancel':'touchEnd');await settle()};
  await p.goto(base+path('PL-2')+'?studyFrame=19');await p.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor();
  await tap('Open wall chart');r.recorded=await points();assert.deepEqual(r.recorded,['34,22 34,50','64,17 64,35']);assert.equal(await btn('Edit existing point').count(),0);
- await tap('Make an editable sketch');await chart.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await settle();await shot('creation');
+ await tap('Make an editable sketch');await settle();await shot('creation');
  const fields=await p.locator('#wall-endpoints input').evaluateAll(es=>es.map(e=>{const a=e.getBoundingClientRect(),l=e.closest('label').getBoundingClientRect();return{min:e.min,max:e.max,x:a.x,y:a.y,width:a.width,height:a.height,labelTop:l.top}}));r.creationFields=fields;assert.equal(fields.length,4);assert(fields.every((f,i)=>f.labelTop===fields[0].labelTop&&f.height>=44&&(!i||f.x>=fields[i-1].x+fields[i-1].width)));
  const open=async()=>{await tap('Edit existing point');assert.equal(await sel.inputValue(),'');assert.equal(await btn('Apply move').count(),0)};
  await open();await gesture([34,22],[37,25],true);assert.equal(await sel.inputValue(),'');assert.deepEqual(await points(),r.recorded);
@@ -38,9 +38,10 @@ try{
  await p.goBack();await tap('Open wall chart');assert.deepEqual(await points(),r.moved);await open();await sel.focus();await p.keyboard.press('Home');await p.keyboard.press('ArrowDown');await p.keyboard.press('Enter');assert.equal(await sel.inputValue(),'0:0');
  const u=p.getByLabel('U (mm)',{exact:true});await u.fill('80');assert(await btn('Apply move').isDisabled());await u.fill('38');await btn('Apply move').focus();await p.keyboard.press('Enter');await settle();assert.deepEqual(await points(),['38,22 34,50','64,17 64,40']);
  await open();await sel.selectOption('1:1');await btn('Remove point and line').focus();await p.keyboard.press('Enter');await settle();r.removed=await points();assert.deepEqual(r.removed,['38,22 34,50']);
- await p.locator('summary').filter({hasText:'Working copy'}).tap();await tap('Undo change');assert.deepEqual(await points(),['38,22 34,50','64,17 64,40']);await tap('Redo change');assert.deepEqual(await points(),r.removed);
- await open();await sel.selectOption('0:0');await u.fill('0');await ver.selectOption('v1');assert.equal(await btn('Apply move').count(),0);r.v1=await points();assert.deepEqual(r.v1,['43,21 43,39','60,7 60,26','34,43 58,43']);
- await ver.selectOption('v2');assert.deepEqual(await points(),r.recorded);await ver.selectOption('sketch');assert.deepEqual(await points(),r.removed);
+ const closeChart=()=>tap('Close wall chart'),openChart=()=>tap('Open wall chart');
+ await closeChart();await p.locator('summary').filter({hasText:'Working copy'}).tap();await tap('Undo change');await openChart();assert.deepEqual(await points(),['38,22 34,50','64,17 64,40']);await closeChart();await tap('Redo change');await openChart();assert.deepEqual(await points(),r.removed);
+ await open();await sel.selectOption('0:0');await u.fill('0');await closeChart();await ver.selectOption('v1');await openChart();assert.equal(await btn('Apply move').count(),0);r.v1=await points();assert.deepEqual(r.v1,['43,21 43,39','60,7 60,26','34,43 58,43']);
+ await closeChart();await ver.selectOption('v2');await openChart();assert.deepEqual(await points(),r.recorded);await closeChart();await ver.selectOption('sketch');await openChart();assert.deepEqual(await points(),r.removed);
  await p.getByLabel('Start u (mm)',{exact:true}).fill('5');await p.getByLabel('Start v (mm)',{exact:true}).fill('6');await p.getByLabel('End u (mm)',{exact:true}).fill('8');await p.getByLabel('End v (mm)',{exact:true}).fill('10');await tap('Add line to sketch');
  r.added=await points();assert.deepEqual(r.added,['38,22 34,50','5,6 8,10']);assert.deepEqual(r.errors,[]);assert.deepEqual(r.external,[]);r.passed=true;
 }finally{writeFileSync(join(out,'audit.json'),JSON.stringify(r,null,2));await browser.close();await server.close()}

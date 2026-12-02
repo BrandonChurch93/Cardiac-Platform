@@ -152,6 +152,17 @@
 @media(max-width:650px){.caseRail .caseCard{flex-basis:76%;min-height:195px}.cardEmblem{height:52px}.directoryStage:has(+.caseBoard .caseRail){height:150px;top:auto}}
 .topline nav a,.siteTop nav a,.guide button{min-width:var(--touch);justify-content:center}
 .context{position:sticky;top:0;z-index:3;background:#141311;isolation:isolate}
+/* A chart opened by a visitor gets its own phone workspace, not a floating
+   layer over the page. Keep the real case context and its live disclosure.
+   The ordinary navigation and history return on Close; guided stays inline. */
+@media(max-width:650px){
+  .surface:has([data-wall-workspace="phone"]){height:100dvh;padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);display:grid;grid-template-rows:auto minmax(0,1fr)}
+  .surface:has([data-wall-workspace="phone"])>.topline,.surface:has([data-wall-workspace="phone"])>.bottomline{display:none}
+  .workmain:has([data-wall-workspace="phone"]){margin:0;padding:0 12px;min-height:0;max-width:none;display:grid}
+  .workmain:has([data-wall-workspace="phone"])>:not(.wings),.wings:has([data-wall-workspace="phone"])>:not(.rightWing),.pane:has([data-wall-workspace="phone"])>:not([data-wall-workspace]){display:none}
+  .wings:has([data-wall-workspace="phone"]),.rightWing:has([data-wall-workspace="phone"]){display:contents}
+  .pane:has([data-wall-workspace="phone"]){display:grid;min-height:0;padding:0 12px;border-radius:8px}
+}
 @media(max-width:650px){
   .product:has(main[data-screen="TW-4"]) .context{top:env(safe-area-inset-top,0px)}
   .product:has(main[data-screen="TW-4"]) .context::before{content:"";position:absolute;inset:auto 0 100%;height:env(safe-area-inset-top,0px);background:var(--bg);pointer-events:none}

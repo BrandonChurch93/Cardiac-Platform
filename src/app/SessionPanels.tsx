@@ -9,7 +9,7 @@ import type {WallBook,WallAction} from './wallPoint';
 import {TwinIntake} from './TwinIntake';
 
 const w=config.cases.wren;
-export const CaseContext=createContext<{book:WallBook,dispatch:React.Dispatch<WallAction>,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
+export const CaseContext=createContext<{book:WallBook,dispatch:React.Dispatch<WallAction>,phoneChart?:boolean,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
 const twinLabel=(s:Session)=>s.twin==='signed'?'Twin '+w.versions.current.twin:s.twin==='review'?'Review open':'Scan received';
 function Versions({session:s,choose}:{session:Session,choose:(v:PlanSelection)=>void}){
   return <label className={css.field}>Working plan version<select data-guide-target="plan-version" value={s.selected} onChange={e=>choose(e.target.value as PlanSelection)}><option value="none">No plan selected</option>{versions.map(v=><option key={v} value={v}>Plan {v} — recorded {v===approvedPlan?'approved version':'comparison'}</option>)}{s.sketch&&<option value="sketch">Wall sketch — this sitting only</option>}</select></label>;
@@ -70,7 +70,7 @@ export function SessionTools({screen}:{screen:Screen}){
 }
 export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1','PL-2','PL-3','PL-4','PL-5','HO-1','HO-2','HO-3','PO-1','SY-2','IN-4'].includes(code);
 export function SessionPanel({screen}:{screen:Screen}){
-  const {book,dispatch}=useContext(CaseContext);const s=book.current,code=screen.code;
+  const {book,dispatch,phoneChart}=useContext(CaseContext);const s=book.current,code=screen.code;
   let title='',content:React.ReactNode=null;
   const choose=(v:PlanSelection)=>dispatch({type:'choose',version:v});
   if(code==='IN-4'){
@@ -95,7 +95,7 @@ export function SessionPanel({screen}:{screen:Screen}){
         {code==='PO-1'&&s.lastReceipt&&<DockCard session={s}/>}
         {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'||code==='HO-2'}/>}
         {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
-        {code==='PL-2'&&<><p>Recorded lines and editable sketches use wall-chart coordinates. They are not drawn on the 3D heart.</p><WallSketch book={book} session={s} dispatch={dispatch}/></>}
+        {code==='PL-2'&&<WallSketch book={book} session={s} dispatch={dispatch} phone={!!phoneChart}/>}
         {(code==='PL-2'||code==='PL-5')&&s.selected===approvedPlan?<p>{word('through-the-wall')}</p>:null}
         {['HO-1','HO-2','PO-1'].includes(code)&&<><p role="status">{signatureText(s)}</p>
           {code==='HO-2'&&s.selected===approvedPlan&&s.twinSign==='record'&&!s.signature&&<button data-guide-target="load-plan-record" className={css.action} onClick={()=>dispatch({type:'loadPlanRecord'})}>Use recorded team sign-off</button>}
