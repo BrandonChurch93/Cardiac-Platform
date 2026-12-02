@@ -183,8 +183,8 @@
   }
   /* Outline the painted capsule, not the larger rectangular hit target:
      an outer button outline crosses the chart border and the safe edge. */
-  .product:has(main[data-screen="PL-2"]) .context .demo:focus-visible{outline:none}
-  .product:has(main[data-screen="PL-2"]) .context .demo:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
+  .product:has(main:is([data-screen="PL-2"],[data-screen="TW-4"])) .context .demo:focus-visible{outline:none}
+  .product:has(main:is([data-screen="PL-2"],[data-screen="TW-4"])) .context .demo:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
   .product:has(main[data-screen="TW-4"]) .context{top:env(safe-area-inset-top,0px)}
   .product:has(main[data-screen="TW-4"]) .context::before{content:"";position:absolute;inset:auto 0 100%;height:env(safe-area-inset-top,0px);background:var(--bg);pointer-events:none}
 }
