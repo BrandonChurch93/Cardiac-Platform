@@ -61,7 +61,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 12:58:56 PM MT, lead poll; Status 014 was at 12:52:42 PM MT and Status 013 at 12:28:23 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
+Dec 2, 1:02:33 PM MT, lead poll; Status 014 was at 12:52:42 PM MT and Status 013 at 12:28:23 PM MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active; the native macro hold is not a global build stop.
 
 ## Phases
 
@@ -235,6 +235,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
+- 1:02 PM MT: `independent_capture_witness` owns an audit-only companion to the F-05 transfer on `agent/flight-endpoints`, 15-minute checkpoint / 45-minute return limit. The current wide sweep has the FI-1 and IN-2 canvas bounds but not the Wren card emblem or FI-1 slot. The witness will use the actual card link to measure the source and destination separately at 1920 × 1080 and 1280 × 720, with no film pictures or product changes. A rectangle is not a silhouette or a contact point. The film and screen owners are working on isolated machines; no lead-side renderer is running.
 - 1:00 PM MT: two separate next tasks, each with a 15-minute checkpoint and a 45-minute return limit. `grid_cut_editor` owns `agent/film-stage-transfer`: source-driven F-05 card release and stage contact on actual product inputs, with no film pictures or readiness promotion. `screen_flow_engineer` owns `agent/demo-dialog-return`: reproduce and repair return focus from the actual Demo data dialog to its connected opener on two phones and a wide keyboard visit; do not restyle the app, change the fictional-data notice, or merge without a fresh witness. Both stay off main while active. No quality billing, new heart surface, public page or audio.
 - 12:59 PM MT: the private film guard returned on `2465087`. The lead independently built and exercised the module without a DOM or GPU, refused all 2,700 picture requests, and compared the normal visitor bundle byte-for-byte before and after the integration. The [independent film record](evidence/private-film-dispatch-2465087.md) distinguishes actual refusal from the test double for a future clear frame. The interval adds no screenshot, status, score or final approval.
 - 12:52 PM MT: `grid_cut_editor` owns the next isolated film job on new `agent/film-capture-guard` off `b57b01e`. Wire its tested film clock into a separate private, deferred frame entry; refuse incomplete shots and held F-01 before a draw, leave visitor/lab/card alone. CPU/dispatch evidence only, no rendering or main push. Checkpoint 15 minutes; hard limit 45 minutes.
