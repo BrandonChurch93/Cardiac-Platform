@@ -1,0 +1,72 @@
+{
+  "checkout": "327bc26756fb76785f38867c2d385d8f27221d98",
+  "bundle": "2f2b18e1ba19e6b8e473aecbfe6514b2b3996f690e39701b585cac515ce664a8",
+  "viewport": [
+    375,
+    667
+  ],
+  "insets": [
+    20,
+    0,
+    34,
+    0
+  ],
+  "reducedMotion": "no-preference",
+  "checks": {
+    "atMax": true,
+    "receiptRestored": true,
+    "recordedDeliveryDrill": {
+      "initiallyOpen": false,
+      "opened": true,
+      "closed": true,
+      "text": "Inspect recorded delivery\n\nPlan v2 confirmed · A. Lund · Tue 16:40\n\nPlan v2 signed · M. Okafor · Tue 16:49\n\nReceived by Room 2 · Tue 16:52\n\nHistorical demo record only. Playback does not fill the form, create a file or send anything.",
+      "downloads": 1
+    }
+  },
+  "downloads": [
+    {
+      "name": "priorbeat-c-0417-v2-demo-handoff.json",
+      "bytes": 2335,
+      "sha256": "ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442"
+    }
+  ],
+  "touch": [
+    {
+      "at": "native-row-center",
+      "point": {
+        "x": 187.5,
+        "y": 611,
+        "safe": true,
+        "hit": true
+      },
+      "opened": true
+    },
+    {
+      "at": "native-row-center",
+      "closed": true
+    }
+  ],
+  "routes": [
+    "/app/",
+    "/app/case/c-0417/findings/",
+    "/app/case/c-0417/twin/scan/",
+    "/app/case/c-0417/twin/brief/",
+    "/app/case/c-0417/twin/build/",
+    "/app/case/c-0417/twin/review/",
+    "/app/case/c-0417/findings/",
+    "/app/case/c-0417/plan/start/",
+    "/app/case/c-0417/plan/draw/",
+    "/app/case/c-0417/plan/run/",
+    "/app/case/c-0417/plan/result/",
+    "/app/case/c-0417/plan/safety/",
+    "/app/case/c-0417/handoff/review/",
+    "/app/case/c-0417/handoff/plan/",
+    "/app/case/c-0417/handoff/export/",
+    "/app/case/c-0417/handoff/review/",
+    "/app/case/c-0417/handoff/plan/",
+    "/app/case/c-0417/handoff/export/",
+    "/app/notifications/",
+    "/app/case/c-0417/handoff/export/"
+  ],
+  "violations": []
+}

@@ -37,6 +37,12 @@ try{await p.goto(base+'/app/');await p.locator('#priorbeat-heart[data-heart-read
  const t=natural.row.hits[1];if(t.hit&&t.safe){const touch=async()=>mobile?p.touchscreen.tap(t.x,t.y):p.mouse.click(t.x,t.y);await touch();R.touch.push({at:'native-row-center',point:t,opened:await row.evaluate(e=>e.parentElement.open)});await screenshot('working-copy-open');const bb=await row.boundingBox();if(bb){const x=bb.x+bb.width*.5,y=bb.y+bb.height*.5;const inside=y>=natural.bb.y&&y<natural.bb.bottom;if(inside){if(mobile)await p.touchscreen.tap(x,y);else await p.mouse.click(x,y);R.touch.push({at:'native-row-center',closed:!(await row.evaluate(e=>e.parentElement.open))})}}}
  await act(await visible(link('Open notifications')));await p.locator('main[data-screen="IN-4"]').waitFor();assert(await p.getByText('Received by Room 2',{exact:true}).isVisible());await act(await visible(link('Open the handoff')));await p.locator('main[data-screen="HO-3"]').waitFor();R.checks.receiptRestored=await p.getByRole('complementary',{name:'Local room dock'}).isVisible();assert(R.checks.receiptRestored);assert.deepEqual(R.violations,[]);assert.equal(R.downloads[0].sha256,'ffb6db8e42b8d92cff01c2dc577f3935774913c58a738030495e37329cb04442');assert.equal(R.downloads.length,1);
  await screenshot('returned-handoff');
+ if(mobile&&process.env.PILL_DISCLOSURE_DRILL){
+  const control=p.locator('summary').filter({hasText:'Inspect recorded delivery'}),details=control.locator('..');
+  const initial=await details.evaluate(e=>e.open);assert(!initial);await control.tap();
+  const open=await details.evaluate(e=>e.open),text=await details.innerText();assert(open&&text.includes('Historical demo record only')&&text.includes('Received by Room 2'));
+  await control.tap();const closed=!(await details.evaluate(e=>e.open));assert(closed);R.checks.recordedDeliveryDrill={initiallyOpen:initial,opened:open,closed,text,downloads:R.downloads.length};assert.equal(R.downloads.length,1);
+ }
  if(mobile&&process.env.CONTROL_DRILL){
   // No programmatic autoscroll, link.click(), or coordinate forcing. Normal
   // swipes on content until the link's true physical center is hit-testable.
