@@ -57,7 +57,7 @@
   [data-screen="TW-4"] .reviewFlow>.sliceButtons{order:-4}
   [data-screen="TW-4"] .fixtureNote{order:1}
   dialog:has(.choiceDialog){margin:calc(env(safe-area-inset-top,0px) + 47px) auto auto;width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 48px);box-shadow:0 2px 6px #0006}
-  dialog:has(.choiceDialog[data-below]){margin:auto auto max(8px,env(safe-area-inset-bottom,0px))}
+  dialog[data-outline-dock="lower"]:has(.choiceDialog){margin:auto auto max(8px,env(safe-area-inset-bottom,0px))}
   dialog:has(.choiceDialog)::backdrop{background:rgba(8,8,7,.25)}
   dialog:has(.choiceDialog)>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:2px 12px}
   dialog:has(.choiceDialog) header{display:contents}

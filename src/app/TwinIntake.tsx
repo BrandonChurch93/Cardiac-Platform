@@ -4,6 +4,8 @@ import {recordSig,type Action,type Session} from './caseSession';
 import {flags,selectedContour,type Flag} from './intake';
 import {contourId,outside,pixels,type Slice,type Segment} from './sliceMesh';
 import {Dialog} from '../ui/chrome';
+import {chooseOutlineDock} from './outlineDock';
+import room from '../ui/room.module.css';
 import css from '../ui/session.module.css';
 
 const w=config.cases.wren,m=w.scans.mri,count=m.slices.value;
@@ -41,10 +43,22 @@ export function TwinIntake({s,dispatch,code}:Props){
   const [ready,setReady]=useState(false),scan=s.intake.series==='mri',f=flags.find(f=>f.id===s.intake.flag)!;
   const [replay,setReplay]=useState(-1),[painted,setPainted]=useState(0);
   const [alternatives,setAlternatives]=useState(false),choiceTrigger=useRef<HTMLButtonElement>(null);
-  const notes=useRef<HTMLDivElement>(null),[choicesBelow,setChoicesBelow]=useState(false);
-  const openChoices=()=>{const b=notes.current?.getBoundingClientRect();
-    setChoicesBelow(!!b&&b.top+b.height/2<window.innerHeight/2);setAlternatives(true)};
-  const dismissChoices=()=>{setAlternatives(false);requestAnimationFrame(()=>choiceTrigger.current?.focus({preventScroll:true}))};
+  const notes=useRef<HTMLDivElement>(null),restoreY=useRef<number|null>(null);
+  const openChoices=()=>{restoreY.current=window.scrollY;setAlternatives(true)};
+  const dockChoices=(dialog:HTMLDialogElement)=>{
+    const legend=notes.current,trigger=choiceTrigger.current,canvas=legend?.parentElement?.querySelector('canvas'),header=document.querySelector('.'+room.context);
+    if(!legend||!trigger||!canvas||!header||!window.matchMedia('(max-width:650px)').matches)return;
+    dialog.dataset.outlineDock='upper';const upper=dialog.getBoundingClientRect();dialog.dataset.outlineDock='lower';
+    const lower=dialog.getBoundingClientRect(),scroll=window.scrollY;
+    const place=chooseOutlineDock({safe:{top:header.getBoundingClientRect().bottom,bottom:lower.bottom},upper,lower,
+      protected:[canvas,...legend.children].map(el=>el.getBoundingClientRect()),trigger:trigger.getBoundingClientRect(),scroll,
+      maxScroll:Math.max(0,(document.scrollingElement?.scrollHeight??innerHeight)-document.documentElement.clientHeight)});
+    dialog.dataset.outlineDock=place.side;
+    if(place.delta)window.scrollTo({top:scroll+place.delta,behavior:'instant'});
+  };
+  const dismissChoices=()=>{const y=restoreY.current;restoreY.current=null;setAlternatives(false);requestAnimationFrame(()=>{
+    if(y!==null&&window.scrollY!==y)window.scrollTo({top:y,behavior:'instant'});choiceTrigger.current?.focus({preventScroll:true});
+  })};
   useEffect(()=>{if(replay<0||s.twin!=='scan'||s.intake.slice!==samples[replay]||painted!==samples[replay])return;
     const timer=setTimeout(()=>{if(replay+1===samples.length){setReplay(-1);return}setReplay(replay+1);dispatch({type:'slice',index:samples[replay+1]})},140);return()=>clearTimeout(timer)
   },[replay,painted,s.twin,s.intake.slice,dispatch]);
@@ -81,10 +95,10 @@ export function TwinIntake({s,dispatch,code}:Props){
       <button ref={choiceTrigger} className={css.phoneAlternative} aria-label="Keep/hold alternatives" aria-haspopup="dialog" aria-expanded={alternatives} onClick={openChoices}>Keep/hold</button>
       {([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} className={css.wideAlternative} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>dispatch({type:'decide',id:f.id,decision})}>{text}</button>)}
     </div>
-    {alternatives&&<Dialog title="Other outline decisions" close={dismissChoices} describedBy="outline-choice-context outline-choice-notes">
+    {alternatives&&<Dialog title="Other outline decisions" close={dismissChoices} onShow={dockChoices} describedBy="outline-choice-context outline-choice-notes">
       <p id="outline-choice-context">{f.id} · Slice {f.slice} · {f.label}. Keep the proposal, or leave this outline unresolved for recheck.</p>
       <span hidden id="outline-choice-notes">{`${proposalKey} · ${referenceKey}${offsetNote} ${decisionHelp}`}</span>
-      <div data-below={choicesBelow||undefined} className={css.sliceButtons+' '+css.choiceDialog}>{([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>{dismissChoices();dispatch({type:'decide',id:f.id,decision})}}>{text}</button>)}</div>
+      <div className={css.sliceButtons+' '+css.choiceDialog}>{([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>{dismissChoices();dispatch({type:'decide',id:f.id,decision})}}>{text}</button>)}</div>
     </Dialog>}
     <div ref={notes} className={css.reviewNotes}><p id="outline-legend"><span className={css.proposed}>{proposalKey}</span>{' · '}<span className={css.reference}>{referenceKey}</span>{offsetNote}</p>
     <p id="outline-decision-help">{decisionHelp}</p></div>
