@@ -5,14 +5,15 @@ import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 const dir=resolve(process.argv[2]??'');
-const mode=process.argv[3],firstCopy=mode==='--first-copy',safeDisclosure=mode==='--safe-disclosure',hasImmediate=firstCopy||safeDisclosure;
-assert.equal(process.argv.length,hasImmediate?4:3,'Usage: node tools/verify-dock-intake.mjs PRIVATE_INTAKE_DIRECTORY [--first-copy|--safe-disclosure]');
+const mode=process.argv[3],firstCopy=mode==='--first-copy',safeDisclosure=mode==='--safe-disclosure',atlasRing=mode==='--atlas-ring',hasImmediate=firstCopy||safeDisclosure||atlasRing;
+assert.equal(process.argv.length,hasImmediate?4:3,'Usage: node tools/verify-dock-intake.mjs PRIVATE_INTAKE_DIRECTORY [--first-copy|--safe-disclosure|--atlas-ring]');
+const profile=atlasRing?JSON.parse(readFileSync('kit/evidence/phase-1-atlas-ring-inputs.json')):null;
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const raw=readFileSync(join(dir,'audit.json')),audit=sha(raw);
-assert.equal(audit,safeDisclosure?'a63be4c65c1ae40cd50918f965d956062fcfeeac3d7579ae1eb2ea98d0e1a813':firstCopy?'04d0bace052064d5021d1602931fea5d03e7019a877fbba068fd7dd6c69b457c':'cec348acb7f60dbf446e2e977409d74f914a91fe9ac539b173242e5fd2020c27','Wrong original audit');
+assert.equal(audit,profile?.protected.intake??(safeDisclosure?'a63be4c65c1ae40cd50918f965d956062fcfeeac3d7579ae1eb2ea98d0e1a813':firstCopy?'04d0bace052064d5021d1602931fea5d03e7019a877fbba068fd7dd6c69b457c':'cec348acb7f60dbf446e2e977409d74f914a91fe9ac539b173242e5fd2020c27'),'Wrong original audit');
 const r=JSON.parse(raw);
-assert.equal(r.rev,safeDisclosure?'852b2f0d20cc6a540f9bf254e2a53554dde844f4':firstCopy?'87ae0ac3ce50e75eca877d72ab8233b4231ef5c2':'6bb95bd6cd96046abea969e9e097a576d85ac525');
-assert.equal(r.bundle,safeDisclosure?'a96e0b79a5748429816c21452b241b004950d6b376cde9ce15f034b89fd8f8a5':firstCopy?'4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90':'9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455');
+assert.equal(r.rev,profile?.source??(safeDisclosure?'852b2f0d20cc6a540f9bf254e2a53554dde844f4':firstCopy?'87ae0ac3ce50e75eca877d72ab8233b4231ef5c2':'6bb95bd6cd96046abea969e9e097a576d85ac525'));
+assert.equal(r.bundle,profile?.freshCapture.bundleSha256??(safeDisclosure?'a96e0b79a5748429816c21452b241b004950d6b376cde9ce15f034b89fd8f8a5':firstCopy?'4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90':'9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455'));
 assert.equal(r.mode,'intake');assert(r.measured&&r.passed);
 const EXPECT=['Close dialog','Keep proposed outline','Hold for recheck'];
 const notes=['Amber: proposed outline · Mint: reconstructed edge. The proposal is deliberately offset by (0, 2) mm in this model plane.',
@@ -130,6 +131,7 @@ for(const t of r.runs){
       else assert(!n.immediateTouchClose,'Primary audit does not contain supplemental immediate Close evidence');
     }
     if(n.pose==='collision-650')assert.deepEqual([n.scroll,n.openScroll,n.dismissScroll],[650,611,650]);
+    else if(atlasRing&&n.pose==='ordinary')assert.deepEqual([n.scroll,n.openScroll,n.dismissScroll],w===375?[631,611,631]:[633,633,633]);
     else if(safeDisclosure&&n.pose==='ordinary')assert.deepEqual([n.scroll,n.openScroll,n.dismissScroll],w===375?[636,611,636]:[767,767,767]);
     else assert.equal(n.scroll,n.openScroll);
     const counts=[0,0],recovered=[0,0];let pixels=0,unshiftedMatches=0;

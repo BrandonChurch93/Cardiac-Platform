@@ -1,5 +1,5 @@
 {
-  "activeScreenReceipt": "kit/evidence/phase-1-safe-disclosure-inputs.json",
+  "activeScreenReceipt": "kit/evidence/phase-1-atlas-ring-inputs.json",
   "packSha256": "80e591396a657a24b05004921b8073d65d9cdbc7279ef7a569ffc6902a5a3f41",
   "heartTest": {
     "source": "3e3ba702298010525553dad407c85830ef10765c",
@@ -39,8 +39,8 @@
     "receipt": "src/scenes/detail-study/receipts/envelope-e8dc96c.json",
     "sha256": "966c51cd243f0d90d3a466f31554aa37cd051a177759689268ff7eb1aeb4befc"
   },
-  "visitorBudgetReceipt": "src/scenes/visitor-budget/receipt-e57abc85.json",
-  "visitorBudgetReceiptSha256": "24c32e138eb6b85fe35e2f80f8e82d6869f0de00c78dc098f88560df3fee8a16",
+  "visitorBudgetReceipt": "src/scenes/visitor-budget/receipt-3a825407.json",
+  "visitorBudgetReceiptSha256": "0c1608292555e22e8ef26931ce28667e9995665bb2ec3fc63ed0a6cb4f9e4149",
   "currentMovingStudy": {
     "revision": "e57abc85d1a37190312d12d2a2afc7122f7101ae",
     "receipt": "out/kept/phase-1-repair-03/e57abc8-heartpack.json",

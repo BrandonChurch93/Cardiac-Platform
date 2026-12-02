@@ -10,7 +10,7 @@ import {staticFingerprint} from './static-fingerprint.mjs';
 const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 const json=p=>JSON.parse(readFileSync(p,'utf8')),cfg=json('config/showcase.json');
 const product=process.argv[3]??'.',log=json('kit/evidence/phase-1-checks.json');
-const profiles={'--first-copy':'kit/evidence/phase-1-first-copy-inputs.json','--safe-disclosure':'kit/evidence/phase-1-safe-disclosure-inputs.json'};
+const profiles={'--first-copy':'kit/evidence/phase-1-first-copy-inputs.json','--safe-disclosure':'kit/evidence/phase-1-safe-disclosure-inputs.json','--atlas-ring':'kit/evidence/phase-1-atlas-ring-inputs.json'};
 const flag=process.argv[4];if(flag)assert(Object.hasOwn(profiles,flag),'Unknown guided-session profile');
 const profile=flag?profiles[flag]:log.activeScreenReceipt;
 const study=json('src/engine/wall.json'),s=profile?json(profile):log.screens;

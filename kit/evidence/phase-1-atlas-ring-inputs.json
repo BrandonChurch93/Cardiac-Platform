@@ -1,0 +1,32 @@
+{
+  "source": "3a82540702d48a56da9f19ab3f376d6b2c341589",
+  "receipt": "kit/evidence/atlas-ring-native-3a82540.md",
+  "reportSha256": "7d00d7cd11c19709b5d35ec84851229938080453953d50d5c7ae3bdd1fbd77ec",
+  "freshCapture": {
+    "bundleSha256": "3c6e23c19fb2016ef661e83d795d541688b228c4f0c13013d8465e32b25956f5",
+    "checkerSha256": "ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040",
+    "foldCheckerSha256": "608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3"
+  },
+  "phoneRegression": {
+    "sha256": "c33caf2a6af01835bf13eed2dccec6eb5d704cf6b2a634fe58a781de243bbc2c",
+    "standardPhoneSha256": "495b18012ce12cc6958bea8543db8dea57ef28a02b5c93c90ed06f6c906405a3",
+    "viewports": [[390,844],[375,667]]
+  },
+  "uniqueCaptures": 184,
+  "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
+  "failed": 0,
+  "separateVisualFaults": [],
+  "openRequiredPhoneEvidence": [],
+  "atlasRingClearance": true,
+  "guidedReceipt": {
+    "rawSha256": "f766c8175b855c5711d31f3aa44f877b88fed2803ee64d26b6d4562b86662a7f",
+    "checkerSha256": "e44ddbd35e9ac02aa1fe73ec846d4aaeefbb21dbfac3452d6ecd719fcdba6c03"
+  },
+  "protected": {
+    "chart": "d5a820067ed39106d0cccd0eab826d095597c770e1851dbd9c5765c846ebf593",
+    "headers": "95c133e21ffe436158b064b8d89ca0e98c1c79145ed2aedf650a1af80e706a28",
+    "intake": "0c827d9c5c418217c8b7d1000c9a5c5d073c0a6a7eacefd476757f5b524730d0",
+    "regions": "cf824f314251d61da8ac26821f0cffbb43298a774d277b9946185221bfee8432",
+    "immediate": "c424dd66b9a468c2be28df4182fbac90a2e07e80658d2758d174f42f639b46f1"
+  }
+}

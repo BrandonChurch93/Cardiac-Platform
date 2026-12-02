@@ -1,4 +1,5 @@
 import config from '../config/showcase.json';
+import {unavailableCaseAtlas} from './core/caseAtlasPreview';
 const params=new URLSearchParams(location.search);
 const target=document.getElementById('product')!;
 const probeEntries=import.meta.glob('./probe/entry.ts');
@@ -15,6 +16,7 @@ if(params.get('mode')==='capture'||params.has('fixture')){
   void import('./app/entry').then(({mountProduct})=>
     mountProduct(target,{onHeartMount:element=>{
       void import('./core/visitor').then(m=>m.mountLiveHeart(element)).catch(()=>{
+        unavailableCaseAtlas();
         element.setAttribute('role','status');
         element.textContent='The moving heart could not start on this browser. The demo screens remain available.';
       });

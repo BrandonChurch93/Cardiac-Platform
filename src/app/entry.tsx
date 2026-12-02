@@ -8,6 +8,7 @@ import {Dialog} from '../ui/chrome';
 import {CaseContext,SessionTools} from './SessionPanels';
 import {emptyBook,type Book} from './caseSession';
 import {wallBookReducer} from './wallPoint';
+import {caseAtlasSource,flyCaseAtlas} from './caseAtlasFlight';
 import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
 import css from '../ui/room.module.css';
 
@@ -39,6 +40,7 @@ function Product({hooks}:{hooks:ProductHooks}){
   const currentBook=useRef(book);currentBook.current=book;
   const pointer=useRef<HTMLSpanElement>(null),[issue,setIssue]=useState(''),[restart,setRestart]=useState(0);
   const heart=useRef<HTMLElement|null>(null), hooked=useRef(false);
+  const pendingFlight=useRef<ReturnType<typeof caseAtlasSource>>(null);
   const slot=useCallback((el:HTMLElement|null)=>{
     if(!el)return;
     if(!heart.current){
@@ -96,6 +98,8 @@ function Product({hooks}:{hooks:ProductHooks}){
     const scene:SceneDetail=route.kind==='screen'?{screen:route.screen.code,case:route.patient?.slug??'',state:route.screen.heartState,section:''}:{screen:route.kind==='site'&&active.opensOn?active.opensOn:'',case:route.kind==='site'?siteCase??demo.slug:'',state:active.heartState,section:active.code};
     if(heart.current){Object.assign(heart.current.dataset,{screen:scene.screen,case:scene.case,heartState:scene.state,section:scene.section});heart.current.dispatchEvent(new CustomEvent('priorbeat:scene',{detail:scene,bubbles:true}))}
     document.title=(route.kind==='screen'?route.screen.name:route.kind==='site'?active.headline:'Screen not found')+' — '+config.brand.name;
+    const source=pendingFlight.current;pendingFlight.current=null;
+    if(source&&heart.current)return flyCaseAtlas(source,heart.current);
   },[route,active]);
   function play(){
     origin.current={book:currentBook.current,href:location.href};setIssue('');stepStart.current=null;
@@ -151,7 +155,7 @@ function Product({hooks}:{hooks:ProductHooks}){
   },[guideIndex,playing,restart]);
   const click=(e:React.MouseEvent)=>{if(e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return;
     const a=(e.target as Element).closest<HTMLAnchorElement>('a[href]');if(!a||a.target||a.hasAttribute('download'))return;
-    const u=new URL(a.href);if(u.origin!==location.origin||resolveRoute(u.pathname,u.hash).kind==='unknown')return;e.preventDefault();visit(u.href);
+    const u=new URL(a.href);if(u.origin!==location.origin||resolveRoute(u.pathname,u.hash).kind==='unknown')return;e.preventDefault();pendingFlight.current=caseAtlasSource(a);visit(u.href);
   };
   const styles={'--snap':config.motion.tokens['S-snap'].aboutMs+'ms','--ease':'cubic-bezier('+config.motion.tokens['E-out'].values.join(',')+')','--touch':config.layout.minTouchPx+'px'} as React.CSSProperties;
   return <CaseContext.Provider value={{book,dispatch,phoneChart:phone&&guideIndex<0,restoreBeforeGuide:origin.current?restoreBeforeGuide:undefined}}><div className={css.product} style={styles} onClick={click} data-handoff-tools={handoffTools?'true':undefined} data-guided={guideIndex>=0?'true':undefined} data-view={route.kind==='screen'?route.screen.view:active.heartState==='flow'?'flow':undefined}>

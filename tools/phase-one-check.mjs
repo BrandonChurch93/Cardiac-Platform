@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {decodeProbeCode} from '../src/probe/code.js';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -160,6 +161,13 @@ export function checkPhaseOne(){
       assert.deepEqual(open,['UI-015']);
       execFileSync(process.execPath,['tools/replay-safe-disclosure-suite.mjs'],{stdio:'inherit'});
     }
+    if(s.atlasRingClearance){
+      assert.equal(log.activeScreenReceipt,'kit/evidence/phase-1-atlas-ring-inputs.json');
+      assert.equal(s.source,'3a82540702d48a56da9f19ab3f376d6b2c341589');
+      assert(!s.targetedPhone&&!s.intakeClearance&&!s.handoffClearance&&!s.dockClearance&&!s.firstCopyClearance&&!s.safeDisclosureClearance&&!s.geometryReplay);
+      assert.deepEqual(open,[]);
+      execFileSync(process.execPath,['tools/replay-safe-disclosure-suite.mjs','--atlas-ring'],{stdio:'inherit'});
+    }
     // Historical green geometry/field checks are useful but cannot certify
     // text they never inspected. Keep the screen gate red on a witnessed miss.
     const outstanding=s.openRequiredPhoneEvidence??[];
@@ -186,6 +194,18 @@ export function checkPhaseOne(){
     const r=json(log.visitorBudgetReceipt);assert.equal(sha(log.visitorBudgetReceipt),log.visitorBudgetReceiptSha256);
     const raw=`out/work/phase-1-evidence/${r.subject.slice(0,7)}-budget-raw.json`;if(existsSync(raw))assert.equal(sha(raw),r.rawSha256);
     assert.equal(r.offlineValidation,'PASS');assert.equal(r.framesRequested,cfg.perf.probeFrames);
+    if(log.activeScreenReceipt==='kit/evidence/phase-1-atlas-ring-inputs.json'){
+      const inputs=json(log.activeScreenReceipt);
+      assert.equal(r.subject,inputs.source);assert.equal(r.distTreeSha256,staticFingerprint());
+      assert.equal(r.distTreeSha256,inputs.freshCapture.bundleSha256);
+      assert.equal(sha(raw),r.rawSha256,'Original four-tier telemetry is required for this visitor');
+      const tmp=mkdtempSync(join(tmpdir(),'cardiac-budget-')),out=join(tmp,'receipt.json');
+      try{
+        execFileSync(process.execPath,['src/scenes/visitor-budget/reconcile.mjs',raw,out],{stdio:'ignore'});
+        assert.equal(sha(out),log.visitorBudgetReceiptSha256,'Independent replay must reproduce the entire canonical file');
+      }finally{rmSync(tmp,{recursive:true,force:true});}
+      execFileSync(process.execPath,['tools/replay-atlas-resources.mjs'],{stdio:'inherit'});
+    }
     assert.equal(sha('src/world/heart/cardiac-atlas.glb'),r.atlasSha256,'Visitor asset changed; remeasure all four tiers');
     assert.equal(git('diff','--name-only',r.subject,'--',...surfaceInputs,'src/core'),'','Visible workload changed; remeasure it before accepting the caps');
     assert.equal(r.results.length,cfg.perf.tiers.length);
