@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {transformWithOxc} from 'vite'; // MIT; development-only, see ASSETS.md
-import {Box3,Ray,Vector3 as V} from 'three'; // MIT; already cleared
+import {Box3,Ray,Triangle,Vector3 as V} from 'three'; // MIT; already cleared
 const read=p=>readFileSync(p),sha=b=>createHash('sha256').update(b).digest('hex');
 export const config=JSON.parse(read('config/showcase.json'));
 for(const k of config.keys)assert.equal(sha(read(k.file)),k.sha256);
@@ -42,6 +42,11 @@ topology(0,order.length);
 export class Surface {
   pts=verts.map(p=>p.clone()); boxes=nodes.map(()=>new Box3()); ray=new Ray(); tmp=new V();stack=[];
   constructor(cycle){this.refit(cycle);}
+  track(rest,face,point){
+    const [a,b,c]=idx.subarray(3*face,3*face+3),w=Triangle.getBarycoord(point,rest.pts[a],rest.pts[b],rest.pts[c],new V());
+    assert(w&&Math.min(w.x,w.y,w.z)>-1e-5);
+    return new V().addScaledVector(this.pts[a],w.x).addScaledVector(this.pts[b],w.y).addScaledVector(this.pts[c],w.z);
+  }
   refit(cycle){
     const b=config.heart.beat,s=beatSignals(cycle*60/b.restBpm,b);
     for(let i=0;i<verts.length;i++)deformPoint(verts[i],b,s,this.pts[i]);
