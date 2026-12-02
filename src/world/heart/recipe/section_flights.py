@@ -59,4 +59,5 @@ def run(station,off,kind,host,intervals,fiber,lip,seed,batch=16,nb=640):
     baseline=ref.reshape(batch,nb).sum(1);absorbed=(ref[:,None]-test).reshape(batch,nb,L).sum(1)
     C=absorbed.sum(0)/baseline.sum();jb=(absorbed.sum(0)-absorbed)/(baseline.sum()-baseline)[:,None]
     se=np.sqrt((batch-1)/batch*((jb-jb.mean(0))**2).sum(0))
-    return dict(contrast=C.tolist(),se=se.tolist(),paths=N,baseline=float(ref.mean()),terminatedAtCap=len(ids),lostAtBox=int(lost),unreturnedWeightOverBaseline=float((lostw+W.sum())/baseline.sum()),blocks=batch,seed=seed)
+    testBlocks=test.reshape(batch,nb,L).mean(1);refBlocks=ref.reshape(batch,nb).mean(1)
+    return dict(contrast=C.tolist(),se=se.tolist(),paths=N,baseline=float(ref.mean()),baselineSE=float(refBlocks.std(ddof=1)/np.sqrt(batch)),returned=testBlocks.mean(0).tolist(),returnSE=(testBlocks.std(0,ddof=1)/np.sqrt(batch)).tolist(),terminatedAtCap=len(ids),lostAtBox=int(lost),unreturnedWeightOverBaseline=float((lostw+W.sum())/baseline.sum()),blocks=batch,seed=seed)
