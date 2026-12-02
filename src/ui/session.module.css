@@ -16,7 +16,11 @@
 .chart{display:block;width:100%;height:auto;margin:12px 0;background:#292722;border:1px solid var(--line);border-radius:4px;touch-action:manipulation}.coordinates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.coordinates .field{margin:8px 0}.study .action+.action{margin-left:5px}
 /* Keep the entire interaction available above the independent guide dock;
    the diagram scales uniformly via the SVG viewBox, not the input type. */
+.phoneAlternative{display:none}
+.choiceDialog{margin-top:12px}
 @media(max-width:650px){
+  .sliceButtons .phoneAlternative{display:block;min-width:var(--touch);padding-inline:6px}
+  .wideAlternative{display:none}
   .editor[data-wall-editor]{display:grid;gap:4px}
   .editor[data-wall-editor] .chart{margin:0;height:clamp(115px,24dvh,210px)}
   .editor .coordinates{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}

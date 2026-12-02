@@ -35,8 +35,9 @@ try{for(const [width,height] of [[390,844],[1440,900]]){
   r.played=await p.evaluate(()=>window._samples);assert.equal(r.played.length,cfg.scanStack.fallbackSlices);assert.equal(r.played[0],1);assert.equal(r.played.at(-1),cfg.cases.wren.scans.mri.slices.value);
   await action(button('Open recorded review'));await action(link(/Continue to twin review/));await at('TW-4');
   const explore=async id=>{await flag.selectOption(id);await p.getByRole('img',{name:new RegExp('Synthetic cross-section .* outlines')}).waitFor();await p.waitForFunction(()=>!document.querySelector('[data-guide-target="review-item"]')?.disabled);r.flags[id]=await stamp()};
-  await explore('A');await action(button('Hold for recheck'));assert.equal(await sign.count(),0);
-  await explore('B');const layer=p.getByLabel('Outline display');for(const mode of ['image','proposal','reference','both']){await layer.selectOption(mode);r.layers[mode]=(await stamp()).raster}assert.equal(new Set(Object.values(r.layers)).size,4);await shot('flag-B');await action(button('Keep proposed outline'));
+  const alternative=async name=>{const more=button('Keep/hold alternatives');if(await more.isVisible())await action(more);await action(button(name))};
+  await explore('A');await alternative('Hold for recheck');assert.equal(await sign.count(),0);
+  await explore('B');const layer=p.getByLabel('Outline display');for(const mode of ['image','proposal','reference','both']){await layer.selectOption(mode);r.layers[mode]=(await stamp()).raster}assert.equal(new Set(Object.values(r.layers)).size,4);await shot('flag-B');await alternative('Keep proposed outline');
   await explore('C');await action(correct);await explore('D');await action(correct);assert.equal(await sign.count(),0);
   await explore('A');await action(correct);assert.equal(await sign.count(),0);assert(await p.getByText(/A shifted proposal was kept/).isVisible());
   await explore('B');await action(correct);assert(await sign.isVisible());assert.equal(await p.getByRole('status').filter({hasText:/R\. Castell/}).count(),0);

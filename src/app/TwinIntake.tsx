@@ -3,6 +3,7 @@ import {config,demo,screenPath} from './routes';
 import {recordSig,type Action,type Session} from './caseSession';
 import {flags,selectedContour,type Flag} from './intake';
 import {contourId,outside,pixels,type Slice,type Segment} from './sliceMesh';
+import {Dialog} from '../ui/chrome';
 import css from '../ui/session.module.css';
 
 const w=config.cases.wren,m=w.scans.mri,count=m.slices.value;
@@ -37,6 +38,8 @@ export function ReviewLog({s}:{s:Session}){
 export function TwinIntake({s,dispatch,code}:Props){
   const [ready,setReady]=useState(false),scan=s.intake.series==='mri',f=flags.find(f=>f.id===s.intake.flag)!;
   const [replay,setReplay]=useState(-1),[painted,setPainted]=useState(0);
+  const [alternatives,setAlternatives]=useState(false),choiceTrigger=useRef<HTMLButtonElement>(null);
+  const dismissChoices=()=>{setAlternatives(false);requestAnimationFrame(()=>choiceTrigger.current?.focus({preventScroll:true}))};
   useEffect(()=>{if(replay<0||s.twin!=='scan'||s.intake.slice!==samples[replay]||painted!==samples[replay])return;
     const timer=setTimeout(()=>{if(replay+1===samples.length){setReplay(-1);return}setReplay(replay+1);dispatch({type:'slice',index:samples[replay+1]})},140);return()=>clearTimeout(timer)
   },[replay,painted,s.twin,s.intake.slice,dispatch]);
@@ -65,7 +68,15 @@ export function TwinIntake({s,dispatch,code}:Props){
     <p>Four authored review fixtures. The record gives a count, not the individual slice indices or errors.</p>
     <label className={css.field}>Inspect flagged outline<select value={f.id} onChange={e=>dispatch({type:'focusFlag',id:e.target.value})}>{flags.map(x=><option key={x.id} value={x.id}>{x.id} · Slice {x.slice} · {x.label}</option>)}</select></label>
     <Sheet key={f.id} index={f.slice} flag={f} dispatch={dispatch} onReady={setReady}/>
-    <div role="group" aria-label="Outline decisions" aria-describedby="outline-decision-help" className={css.sliceButtons}>{([['correct','Review next flagged item'],['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} disabled={!ready||!s.intake.seen[f.id]} data-guide-target={decision==='correct'?'review-item':undefined} onClick={()=>dispatch({type:'decide',id:f.id,decision})}>{text}</button>)}</div>
+    <div role="group" aria-label="Outline decisions" aria-describedby="outline-decision-help" className={css.sliceButtons}>
+      <button disabled={!ready||!s.intake.seen[f.id]} data-guide-target="review-item" onClick={()=>dispatch({type:'decide',id:f.id,decision:'correct'})}>Review next flagged item</button>
+      <button ref={choiceTrigger} className={css.phoneAlternative} disabled={!ready||!s.intake.seen[f.id]} aria-label="Keep/hold alternatives" aria-haspopup="dialog" aria-expanded={alternatives} onClick={()=>setAlternatives(true)}>Keep/hold</button>
+      {([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} className={css.wideAlternative} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>dispatch({type:'decide',id:f.id,decision})}>{text}</button>)}
+    </div>
+    {alternatives&&<Dialog title="Other outline decisions" close={dismissChoices}>
+      <p>{f.id} · Slice {f.slice} · {f.label}. Keep the proposal, or leave this outline unresolved for recheck.</p>
+      <div className={css.sliceButtons+' '+css.choiceDialog}>{([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} onClick={()=>{dismissChoices();dispatch({type:'decide',id:f.id,decision})}}>{text}</button>)}</div>
+    </Dialog>}
     <p><span className={css.proposed}>Amber: proposed outline</span>{' · '}<span className={css.reference}>Mint: reconstructed edge</span>. The proposal is deliberately offset by ({f.dx}, {f.dz}) mm in this model plane.</p>
     <p id="outline-decision-help">“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.</p>
     <ReviewLog s={s}/>
