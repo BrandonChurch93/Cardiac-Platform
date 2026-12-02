@@ -594,11 +594,11 @@ Pending. Nothing in this round is approved. A picture being generated or pushed 
 - Why this is said first: Brandon's instruction to the reference chat is that the heart anchors (Stage 3) start only when he says the look is locked, and every screen and view (Stage 4) only on his word. He has not said either. The manager's decision, by mail at 7:45 PM MT: "Yes. Run Round 5 as sent. Keep every picture labeled a draft, copy nothing to references/approved, and say so on the board and in your delivery". And: "Keep going. Do not wait for Brandon on this. Log it in your decisions." So this round ran on the manager's word, and the stage is still Stage 2 until Brandon says otherwise.
 - Brandon's words to the reference chat during this round: none.
 - Scope. Part A: seven hearts (R5-A to R5-G). Part B: the key screen twice (K1a, K1b), one retake that became K1, and the parts sheet DS-1. Part C: seventeen screens drawn from K1. Part D: eight site sections (S-1 to S-8), placed in code into one long page. Part E: three motion strips of five frames each (M1, M2, M3). Pictures only: nothing built, no product code, no build plan, no kit. The lead's scripts measured the files, joined the three R5-A frames and laid out the contact sheets, the long page and the strips.
-- Timebox: 90 minutes from the start of generation. Started 8:07:08 PM MT. Deadline 9:37:08 PM MT. The last picture was back at 8:20:27 PM MT. This entry was written at 8:40 PM MT, inside the timebox. MEASURED
-- Two deliveries, as the manager asked: Parts A to D first, Part E second. This entry covers the first. Part E is made and checked and follows in the second delivery.
+- Timebox: 90 minutes from the start of generation. Started 8:07:08 PM MT. Deadline 9:37:08 PM MT. The last picture was back at 8:20:27 PM MT. This entry was written at 8:43 PM MT, inside the timebox. MEASURED
+- Two deliveries, as the manager asked: Parts A to D first, Part E second.
 - ElevenLabs: no calls. MEASURED
 - Refusals: none this round. 53 sends, each returned a picture on its first attempt. MEASURED
-- Files: `references/drafts/`, named `Cardiac Platform - Round 5 <Code> - <Width>x<Height>.png`. Contact sheets: `Cardiac Platform - Round 5 Hearts Contact Sheet - 3960x6934.png`, with R4-F beside each new heart, and `Cardiac Platform - Round 5 Frames Contact Sheet - 3960x5330.png`. The long page: `Cardiac Platform - Round 5 Site Page - 1932x7528.png`. Prompts as sent: `Cardiac Platform - Round 5 Prompts.md`. Also kept, and not takes: the three frames R5-A was joined from (`Cardiac Platform - Round 5 R5-A Tile 1 - 1673x940.png`, `Tile 2`, `Tile 3`). The demo case the screens use is in `references/CASE.md`, headed "Invented demo case. The manager's proposal. Not approved by Brandon."
+- Files: `references/drafts/`, named `Cardiac Platform - Round 5 <Code> - <Width>x<Height>.png`. Contact sheets: `Cardiac Platform - Round 5 Hearts Contact Sheet - 3960x6934.png`, with R4-F beside each new heart, and `Cardiac Platform - Round 5 Frames Contact Sheet - 3960x5330.png`. The long page: `Cardiac Platform - Round 5 Site Page - 1932x7528.png`. The strips: `Cardiac Platform - Round 5 M1 Strip - 5676x967.png`, `M2 Strip` and `M3 Strip`, with the fifteen single frames beside them. Prompts as sent: `Cardiac Platform - Round 5 Prompts.md`. Also kept, and not takes: the three frames R5-A was joined from (`Cardiac Platform - Round 5 R5-A Tile 1 - 1673x940.png`, `Tile 2`, `Tile 3`). The demo case the screens use is in `references/CASE.md`, headed "Invented demo case. The manager's proposal. Not approved by Brandon."
 - Brandon's picks: pending.
 
 ### The main finding
@@ -613,6 +613,7 @@ The master heart does not pass again. MEASURED on the blind counts below.
 - The design. K1 carries every word asked (45 of 45), two panels, four hairlines that do not cross and each end on a dot, no red and no blue in the interface. One limit cannot be met as written: by the panes' edges the left panel is turned about 1.7 times as far as the right one, so both cannot sit inside 12 to 18 degrees under one camera.
 - The seventeen screens: every asked word and number is exact on sixteen. One spelling failure: FI-1 shows "Thincest wall" for "Thinnest wall". Limits broken by code are listed under "Failures by code".
 - The long page does not read as one page yet. The eight sections were drawn one by one; the background level, the heart's place, its size and its floor reflection change at every join. The worst join is S-3 to S-4.
+- The strips. M1 and M3 hold the heart's outline still to within a pixel or two on average. M2 does not hold: the heart jumps and changes size between frames. Frames that fail to hold the scene: M1-4, M1-5, M2-2, M2-3, M2-4, M3-3, M3-4, M3-5.
 - Limits of this round: one take each, and one retake (K1). The checkers are AI models, not people, and three votes per picture is a small count. Brandon's eye is the test that counts. Nothing here is approved.
 
 ### Part A - Hearts: how each was made, the blind counts, the same-heart check, the share of the frame, and the lead's check
@@ -760,6 +761,35 @@ The joins, measured across each pair of touching rows:
 - The heart does not travel. Its center sits at 60.5, 46.8, 62.6, 36.3, 60.1, 48.8, 49.3 and 77.0 percent of the width from section to section, and its height runs from 37 to 91 percent of a section. Each section has its own floor reflection. As drawn, this is eight pictures stacked, not one scroll.
 - The navigation and the top line show on S-1 only. That was the lead's choice for a page that scrolls; it was not in the manager's plan.
 
+### Part E - The motion strips
+
+Three strips of five frames each. Every frame is one send, made from the frame before it. Each strip is its five frames placed side by side in code with the frame number, the code and the time mark under each. The single frames are kept.
+
+| Strip | What it shows | Text check, frames 1 to 5 | Frames that fail to hold the scene |
+|---|---|---|---|
+| M1 | A panel opens: the Findings button lights, the pane grows out, fills, a row is picked, the pane closes | 27 of 27, 27 of 27, 45 of 45, 45 of 45, 27 of 27 | M1-4 and M1-5: the heart's surface and glow were redrawn. Also: M1-3 is already fully open, not part way; in M1-4 the pane touches the "2.1 mm" and "0.29 m/s" labels; M1-5 leaves a stub with no dot and the Findings button does not return. |
+| M2 | A case opens: the picked card's heart leaves the list and becomes the workspace heart | 34 of 34, 34 of 34, 7 of 7, 7 of 7, 9 of 9 | M2-2, M2-3 and M2-4: the heart jumps and changes size instead of travelling, and the unpicked cards do not hold their layout. |
+| M3 | A treatment line is drawn and tested: the line grows, the wave runs, the result shows | 27 of 27, 29 of 29, 29 of 29, 28 of 28, 27 of 27 | M3-3, M3-4 and M3-5: the scar patch loses its pale look in M3-3 and is gone in M3-4 and M3-5. |
+
+How far the heart's outline moves between frames, asked for M1 and M3. Measured on the heart only, with the floor reflection cut off at the tip:
+
+| Strip and step | Mean move of the side edges, pixels | Share of the frame width | 95th percentile, pixels | Largest local move, pixels | Outline overlap |
+|---|---|---|---|---|---|
+| M1, frame 1 to 2 | 0.6 | 0.03 percent | 2 | 35 | 0.996 |
+| M1, frame 2 to 3 | 0.4 | 0.02 percent | 2 | 23 | 0.997 |
+| M1, frame 3 to 4 | 0.4 | 0.03 percent | 2 | 32 | 0.997 |
+| M1, frame 4 to 5 | 0.5 | 0.03 percent | 1 | 32 | 0.997 |
+| M3, frame 1 to 2 | 2.0 | 0.12 percent | 9 | 37 | 0.987 |
+| M3, frame 2 to 3 | 1.4 | 0.09 percent | 7 | 38 | 0.990 |
+| M3, frame 3 to 4 | 1.1 | 0.07 percent | 4 | 39 | 0.991 |
+| M3, frame 4 to 5 | 0.7 | 0.04 percent | 3 | 31 | 0.995 |
+
+- M1: the outline holds. The mean move is half a pixel, the median is zero, and the heart's box does not change. The large local values (23 to 35 pixels) are where a lit band or a label meets the edge and the code's outline steps around it; they are not the heart moving.
+- M3: the outline holds, a little less tightly: 2.0 pixels on average in the first step, falling to 0.7 in the last.
+- M2, for the record: the outline measure does not apply, because the heart is meant to travel. By the heart's box: from frame 1 to 2 the heart moves about 653 pixels right, its top rises 165 pixels and it grows from 214 to 242 pixels wide. From 2 to 3 it moves back about 310 pixels left, its top drops 178 pixels and it shrinks to 191 pixels wide, where it was asked to come forward and grow. From 3 to 4 it moves about 319 pixels right and grows to 613 pixels wide, about 3.2 times. From 4 to 5 it holds.
+- Extra text in M3: M3-2 shows an unasked "1 mm" on its own hairline, touching the heart's outline, and its "11 mm" label floats; M3-3, M3-4 and M3-5 each show "14 mm".
+- Limits in the strips. Capitals: none under 9.4 pixels; the smallest are on M2-2 (11.5 pixels, 1.22 percent). No blue by the code's measure on any frame. Panel turn: M1-1's left panel is the strongest in the strips (far edge 0.80 of the near edge, about 24 to 34 degrees), and by the panes' geometry its text slants 9.7 degrees, over the limit of 6; M3-1's right panel reads 6.2 degrees, just over. In M1-4 the Findings pane turns to face the viewer (0.98), as that frame asked. M2-1 and M2-2 show the eight cards of IN-2. A stylus shows in M3-1 and M3-2 and a mouse pointer in the M1 frames.
+
 ### Failures by code
 
 One retake was used: K1, for red in the interface. No heart broke the heart facts. FI-1's misspelling was found after the checkers reported and is reported here, not retaken; see the decisions log.
@@ -795,6 +825,9 @@ One retake was used: K1, for red in the interface. No heart broke the heart fact
 - S-6: one dotted line where the panel says two; a stylus.
 - S-8: a small heart picture and grey bars on the plan card.
 - The long page: the sections do not join; worst at S-3 to S-4.
+- M1-3: fully open where a part-open pane was asked. M1-4: heart surface redrawn; the pane touches two labels. M1-5: heart surface redrawn; a stub with no dot.
+- M2-2, M2-3, M2-4: the heart jumps and changes size; the cards do not hold.
+- M3-2: an unasked "1 mm" touching the outline. M3-3: the scar patch loses its pale look. M3-4, M3-5: the scar patch is gone.
 
 ### Decisions log
 
@@ -827,7 +860,8 @@ None is needed for the rounds to continue. These stay his alone:
 - Do the other sides read as the same heart? Mostly, and no checker said no. R5-E and R5-G did best (2 yes, 1 mostly). R5-C, R5-D and R5-F got 1 yes and 2 mostly. The decoys were told apart. Two sides are not the view asked (R5-C, R5-F), and every side got 1 of 3 on the photograph question, so the sides carry R5-A's weakness with them.
 - Does K1 hold across seventeen screens? Yes for the room, the floor, the glass, the type and the top line on all seventeen, and the words are exact on all but FI-1. The heart does not hold as tightly: its turn, size and light change from screen to screen. The limits that broke are few and named above; the one that cannot be met as written is the panel turn.
 - Where does the long page break? At every join by background level, worst at S-3 to S-4, and more deeply in that the heart does not travel from one section to the next.
-- What the lead would test next, if the manager agrees. On the heart: the R4-F route once more with only the vessel ends and the wetness changed and the fiber web left as it was in R4-F; then the other sides from whichever heart passes. On the design: one camera rule that both panels can meet, stated as an edge ratio the code can measure. On the page: the eight sections again from one shared background level and one heart position rule.
+- Which strip frames fail to hold the scene? M1-4 and M1-5; M2-2, M2-3 and M2-4; M3-3, M3-4 and M3-5. The model holds a heart's outline still very well when told to (M1, M3) and redraws its surface when a glow changes. It does not carry a heart smoothly through a move (M2).
+- What the lead would test next, if the manager agrees. On the heart: the R4-F route once more with only the vessel ends and the wetness changed and the fiber web left as it was in R4-F; then the other sides from whichever heart passes. On the design: one camera rule that both panels can meet, stated as an edge ratio the code can measure. On the page: the eight sections again from one shared background level and one heart position rule; on the strips: M2 again with the heart's box given for each frame.
 
 ### Brandon's picks
 
