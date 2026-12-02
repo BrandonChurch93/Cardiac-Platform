@@ -1,0 +1,2338 @@
+{
+  "visitor": {
+    "pin": "61943f6fbc7a0291dbccb0312235d06e276afee9",
+    "bundle": "65e4e2c1c1fa11aeb64ff2823199fc833961350d7eeae163cdd2455587256d5c",
+    "mode": "positive",
+    "viewport": [
+      375,
+      667
+    ],
+    "insets": [
+      20,
+      0,
+      34,
+      0
+    ],
+    "steps": [
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "place": "recorded-v2-before",
+        "paths": [
+          [
+            [
+              34,
+              22
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          [
+            [
+              64,
+              17
+            ],
+            [
+              64,
+              35
+            ]
+          ]
+        ]
+      },
+      {
+        "tapMm": [
+          42,
+          42
+        ],
+        "screen": [
+          193.6749267578125,
+          359.5675048828125
+        ]
+      },
+      {
+        "tapMm": [
+          42,
+          47
+        ],
+        "screen": [
+          193.6749267578125,
+          371.9173583984375
+        ]
+      },
+      {
+        "tapMm": [
+          13,
+          17
+        ],
+        "screen": [
+          122.0457763671875,
+          297.8182373046875
+        ]
+      },
+      {
+        "tapMm": [
+          21,
+          17
+        ],
+        "screen": [
+          141.8055419921875,
+          297.8182373046875
+        ]
+      },
+      {
+        "place": "two-visitor-authored-lines",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              42,
+              47
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "route": "PL-3",
+        "address": "/app/case/c-0417/plan/run/"
+      },
+      {
+        "worker": "original-two-visitor-lines",
+        "workerCountBefore": 0,
+        "workerCountAfter": 1,
+        "staleComputedBeforeRun": 0,
+        "reading": {
+          "facts": {
+            "Pacing": "All sites",
+            "Sites tested": "26",
+            "Loops found": "2",
+            "Lines": "2",
+            "Length": "13 mm",
+            "Points": "6"
+          },
+          "loops": [
+            "Loop 1 · 410 ms",
+            "Loop 3 · 452 ms"
+          ]
+        }
+      },
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "place": "returned-before-local-point-edit",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              42,
+              47
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "check": "initial-no-pending-commit"
+      },
+      {
+        "tapMm": [
+          42,
+          47
+        ],
+        "screen": [
+          193.6749267578125,
+          371.9173583984375
+        ]
+      },
+      {
+        "check": "physical-pointer-selection",
+        "text": "Line 1, point 2 · (42, 47) mm"
+      },
+      {
+        "check": "native-pointer-cancel",
+        "from": [
+          42,
+          47
+        ],
+        "to": [
+          49,
+          42
+        ],
+        "preview": [
+          49,
+          42
+        ]
+      },
+      {
+        "place": "native-touchcancel-not-committed",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              42,
+              47
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "tapMm": [
+          42,
+          47
+        ],
+        "screen": [
+          193.6749267578125,
+          371.9173583984375
+        ]
+      },
+      {
+        "check": "native-pointer-release",
+        "from": [
+          42,
+          47
+        ],
+        "to": [
+          49,
+          42
+        ],
+        "preview": [
+          49,
+          42
+        ]
+      },
+      {
+        "place": "escape-with-valid-draft-no-mutation",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              42,
+              47
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "tapMm": [
+          42,
+          47
+        ],
+        "screen": [
+          193.6749267578125,
+          371.9173583984375
+        ]
+      },
+      {
+        "check": "native-pointer-release",
+        "from": [
+          42,
+          47
+        ],
+        "to": [
+          49,
+          42
+        ],
+        "preview": [
+          49,
+          42
+        ]
+      },
+      {
+        "place": "moved-existing-L1-P2",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              49,
+              42
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "place": "undo-restored-original-point",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              42,
+              47
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "place": "redo-restored-moved-point",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              49,
+              42
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "route": "PL-3",
+        "address": "/app/case/c-0417/plan/run/"
+      },
+      {
+        "worker": "actual-worker-after-native-move",
+        "workerCountBefore": 1,
+        "workerCountAfter": 2,
+        "staleComputedBeforeRun": 0,
+        "reading": {
+          "facts": {
+            "Pacing": "All sites",
+            "Sites tested": "26",
+            "Loops found": "3",
+            "Lines": "2",
+            "Length": "15 mm",
+            "Points": "6"
+          },
+          "loops": [
+            "Loop 1 · 410 ms",
+            "Loop 2 · 365 ms",
+            "Loop 3 · 452 ms"
+          ]
+        }
+      },
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "check": "native-keyboard-selected",
+        "option": "Line 1, point 2 · (49, 42) mm"
+      },
+      {
+        "route": "PL-3",
+        "address": "/app/case/c-0417/plan/run/"
+      },
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "place": "route-change-discarded-pending-point",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              49,
+              42
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "check": "native-keyboard-selected",
+        "option": "Line 1, point 2 · (49, 42) mm"
+      },
+      {
+        "place": "recorded-v2-under-stale-edit-intent",
+        "paths": [
+          [
+            [
+              34,
+              22
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          [
+            [
+              64,
+              17
+            ],
+            [
+              64,
+              35
+            ]
+          ]
+        ]
+      },
+      {
+        "place": "version-change-discarded-pending-point",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              49,
+              42
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "check": "native-keyboard-selected",
+        "option": "Line 1, point 2 · (49, 42) mm"
+      },
+      {
+        "place": "keyboard-updated-existing-point",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              48,
+              42
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "check": "keyboard-focus-return",
+        "after": "after-keyboard-move",
+        "control": "Edit existing point"
+      },
+      {
+        "route": "PL-3",
+        "address": "/app/case/c-0417/plan/run/"
+      },
+      {
+        "worker": "worker-after-keyboard-update",
+        "workerCountBefore": 2,
+        "workerCountAfter": 3,
+        "staleComputedBeforeRun": 0,
+        "reading": {
+          "facts": {
+            "Pacing": "All sites",
+            "Sites tested": "26",
+            "Loops found": "3",
+            "Lines": "2",
+            "Length": "14 mm",
+            "Points": "6"
+          },
+          "loops": [
+            "Loop 1 · 410 ms",
+            "Loop 2 · 365 ms",
+            "Loop 3 · 452 ms"
+          ]
+        }
+      },
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "check": "native-keyboard-selected",
+        "option": "Line 2, point 1 · (13, 17) mm"
+      },
+      {
+        "place": "keyboard-erased-only-two-point-L2",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              48,
+              42
+            ]
+          ]
+        ]
+      },
+      {
+        "check": "keyboard-focus-return",
+        "after": "after-keyboard-erase",
+        "control": "Edit existing point"
+      },
+      {
+        "place": "undo-keyboard-erasure",
+        "paths": [
+          [
+            [
+              42,
+              42
+            ],
+            [
+              48,
+              42
+            ]
+          ],
+          [
+            [
+              13,
+              17
+            ],
+            [
+              21,
+              17
+            ]
+          ]
+        ]
+      },
+      {
+        "route": "HO-3",
+        "address": "/app/case/c-0417/handoff/export/"
+      },
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "place": "recorded-v2-after",
+        "paths": [
+          [
+            [
+              34,
+              22
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          [
+            [
+              64,
+              17
+            ],
+            [
+              64,
+              35
+            ]
+          ]
+        ]
+      }
+    ],
+    "images": {
+      "before-edit": {
+        "sha256": "039839a9f31f5a61eaffd43ec8b31451cecd2c22e016df44b791f7e908329adb",
+        "bytes": 137448,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          255.8287353515625
+        ],
+        "rect": [
+          33,
+          253.59375,
+          309,
+          160.078125
+        ],
+        "points": [
+          "42,42 42,47",
+          "13,17 21,17"
+        ]
+      },
+      "after-native-move": {
+        "sha256": "937bb6959c85c2a52fdfd3b755dcdd698dfc7d577a0445006d964f2e250c7d52",
+        "bytes": 137484,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          255.8287353515625
+        ],
+        "rect": [
+          33,
+          253.59375,
+          309,
+          160.078125
+        ],
+        "points": [
+          "42,42 49,42",
+          "13,17 21,17"
+        ]
+      },
+      "after-keyboard-move": {
+        "sha256": "28a405e08abc72dedc85856f2e5ac4f21451b5c8c3103c74846021e932499a9c",
+        "bytes": 123653,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          -83.1712646484375
+        ],
+        "rect": [
+          33,
+          -85.40625,
+          309,
+          160.078125
+        ],
+        "points": [
+          "42,42 48,42",
+          "13,17 21,17"
+        ]
+      },
+      "after-keyboard-move-chart": {
+        "sha256": "a39fabb01d64f2ffe1e1e002c44a012e50b71d63f02a1127a12fbbc9d2852626",
+        "bytes": 137485,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          255.8287353515625
+        ],
+        "rect": [
+          33,
+          253.59375,
+          309,
+          160.078125
+        ],
+        "points": [
+          "42,42 48,42",
+          "13,17 21,17"
+        ]
+      },
+      "after-keyboard-erase": {
+        "sha256": "8a00be4633b5d0a291486aaaa966d612569ab32666ce05284e4c26c4a4d9af1d",
+        "bytes": 75683,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          255.8287353515625
+        ],
+        "rect": [
+          33,
+          253.59375,
+          309,
+          160.078125
+        ],
+        "points": [
+          "42,42 48,42"
+        ]
+      },
+      "after-keyboard-erase-chart": {
+        "sha256": "5d5712e29ca7d69217d657c1332d11e6a988d298911b99cab2a0b3685118d4c7",
+        "bytes": 138179,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          255.8287353515625
+        ],
+        "rect": [
+          33,
+          253.59375,
+          309,
+          160.078125
+        ],
+        "points": [
+          "42,42 48,42"
+        ]
+      }
+    },
+    "workers": [
+      "/assets/worker-naPIlAiX.js",
+      "/assets/worker-naPIlAiX.js",
+      "/assets/worker-naPIlAiX.js"
+    ],
+    "downloads": [],
+    "errors": [],
+    "outside": [],
+    "initialControlOptions": [
+      "Choose a point",
+      "Line 1, point 1 · (42, 42) mm",
+      "Line 1, point 2 · (42, 47) mm",
+      "Line 2, point 1 · (13, 17) mm",
+      "Line 2, point 2 · (21, 17) mm"
+    ],
+    "initialSelection": "",
+    "guard": "A wall sketch cannot be signed or exported. Select the approved recorded plan for handoff.",
+    "immutableRecordedGeometry": true,
+    "complete": true
+  },
+  "nativeStroke": {
+    "before-edit": {
+      "sha256": "039839a9f31f5a61eaffd43ec8b31451cecd2c22e016df44b791f7e908329adb",
+      "probes": {
+        "originalL1": {
+          "inkNear": 3,
+          "points": [
+            {
+              "uv": [
+                42,
+                43.25
+              ],
+              "at": [
+                193,
+                361
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                42,
+                44.5
+              ],
+              "at": [
+                193,
+                364
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                42,
+                45.75
+              ],
+              "at": [
+                193,
+                368
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            }
+          ]
+        },
+        "editedL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                42
+              ],
+              "at": [
+                197,
+                359
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                45.5,
+                42
+              ],
+              "at": [
+                201,
+                359
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                47.25,
+                42
+              ],
+              "at": [
+                205,
+                359
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            }
+          ]
+        },
+        "unintendedL3": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                45.75
+              ],
+              "at": [
+                197,
+                368
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                45.5,
+                44.5
+              ],
+              "at": [
+                202,
+                364
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                47.25,
+                43.25
+              ],
+              "at": [
+                206,
+                361
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            }
+          ]
+        },
+        "unchangedL2": {
+          "inkNear": 3,
+          "points": [
+            {
+              "uv": [
+                15,
+                17
+              ],
+              "at": [
+                126,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                17,
+                17
+              ],
+              "at": [
+                131,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                19,
+                17
+              ],
+              "at": [
+                136,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            }
+          ]
+        }
+      }
+    },
+    "after-native-move": {
+      "sha256": "937bb6959c85c2a52fdfd3b755dcdd698dfc7d577a0445006d964f2e250c7d52",
+      "probes": {
+        "originalL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                42,
+                43.25
+              ],
+              "at": [
+                193,
+                361
+              ],
+              "rgb": [
+                187,
+                167,
+                130
+              ],
+              "maxChannelDistanceFromStroke": 57
+            },
+            {
+              "uv": [
+                42,
+                44.5
+              ],
+              "at": [
+                193,
+                364
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                42,
+                45.75
+              ],
+              "at": [
+                192,
+                368
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            }
+          ]
+        },
+        "editedL1": {
+          "inkNear": 3,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                42
+              ],
+              "at": [
+                197,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                45.5,
+                42
+              ],
+              "at": [
+                201,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                47.25,
+                42
+              ],
+              "at": [
+                205,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            }
+          ]
+        },
+        "unintendedL3": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                45.75
+              ],
+              "at": [
+                197,
+                368
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                45.5,
+                44.5
+              ],
+              "at": [
+                202,
+                364
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                47.25,
+                43.25
+              ],
+              "at": [
+                206,
+                361
+              ],
+              "rgb": [
+                188,
+                167,
+                131
+              ],
+              "maxChannelDistanceFromStroke": 56
+            }
+          ]
+        },
+        "unchangedL2": {
+          "inkNear": 3,
+          "points": [
+            {
+              "uv": [
+                15,
+                17
+              ],
+              "at": [
+                126,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                17,
+                17
+              ],
+              "at": [
+                131,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                19,
+                17
+              ],
+              "at": [
+                136,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            }
+          ]
+        }
+      }
+    },
+    "after-keyboard-move": {
+      "sha256": "28a405e08abc72dedc85856f2e5ac4f21451b5c8c3103c74846021e932499a9c",
+      "probes": {
+        "originalL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                42,
+                43.25
+              ],
+              "at": [
+                193,
+                22
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                42,
+                44.5
+              ],
+              "at": [
+                194,
+                26
+              ],
+              "rgb": [
+                53,
+                98,
+                139
+              ],
+              "maxChannelDistanceFromStroke": 191
+            },
+            {
+              "uv": [
+                42,
+                45.75
+              ],
+              "at": [
+                192,
+                29
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            }
+          ]
+        },
+        "editedL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                42
+              ],
+              "at": [
+                198,
+                19
+              ],
+              "rgb": [
+                161,
+                137,
+                88
+              ],
+              "maxChannelDistanceFromStroke": 83
+            },
+            {
+              "uv": [
+                45.5,
+                42
+              ],
+              "at": [
+                202,
+                19
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                47.25,
+                42
+              ],
+              "at": [
+                206,
+                19
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            }
+          ]
+        },
+        "unintendedL3": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                45.75
+              ],
+              "at": [
+                197,
+                29
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                45.5,
+                44.5
+              ],
+              "at": [
+                202,
+                25
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                47.25,
+                43.25
+              ],
+              "at": [
+                206,
+                22
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            }
+          ]
+        },
+        "unchangedL2": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                15,
+                17
+              ],
+              "at": [
+                127,
+                -42
+              ],
+              "rgb": [
+                93,
+                91,
+                67
+              ],
+              "maxChannelDistanceFromStroke": 151
+            },
+            {
+              "uv": [
+                17,
+                17
+              ],
+              "at": [
+                131,
+                -42
+              ],
+              "rgb": [
+                18,
+                18,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 226
+            },
+            {
+              "uv": [
+                19,
+                17
+              ],
+              "at": [
+                136,
+                -42
+              ],
+              "rgb": [
+                18,
+                18,
+                16
+              ],
+              "maxChannelDistanceFromStroke": 226
+            }
+          ]
+        }
+      }
+    },
+    "after-keyboard-move-chart": {
+      "sha256": "a39fabb01d64f2ffe1e1e002c44a012e50b71d63f02a1127a12fbbc9d2852626",
+      "probes": {
+        "originalL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                42,
+                43.25
+              ],
+              "at": [
+                193,
+                361
+              ],
+              "rgb": [
+                187,
+                167,
+                130
+              ],
+              "maxChannelDistanceFromStroke": 57
+            },
+            {
+              "uv": [
+                42,
+                44.5
+              ],
+              "at": [
+                193,
+                364
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                42,
+                45.75
+              ],
+              "at": [
+                192,
+                368
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            }
+          ]
+        },
+        "editedL1": {
+          "inkNear": 3,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                42
+              ],
+              "at": [
+                197,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                45.5,
+                42
+              ],
+              "at": [
+                201,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                47.25,
+                42
+              ],
+              "at": [
+                205,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            }
+          ]
+        },
+        "unintendedL3": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                45.75
+              ],
+              "at": [
+                197,
+                368
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                45.5,
+                44.5
+              ],
+              "at": [
+                202,
+                364
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                47.25,
+                43.25
+              ],
+              "at": [
+                206,
+                361
+              ],
+              "rgb": [
+                188,
+                167,
+                131
+              ],
+              "maxChannelDistanceFromStroke": 56
+            }
+          ]
+        },
+        "unchangedL2": {
+          "inkNear": 3,
+          "points": [
+            {
+              "uv": [
+                15,
+                17
+              ],
+              "at": [
+                126,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                17,
+                17
+              ],
+              "at": [
+                131,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                19,
+                17
+              ],
+              "at": [
+                136,
+                297
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            }
+          ]
+        }
+      }
+    },
+    "after-keyboard-erase": {
+      "sha256": "8a00be4633b5d0a291486aaaa966d612569ab32666ce05284e4c26c4a4d9af1d",
+      "probes": {
+        "originalL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                42,
+                43.25
+              ],
+              "at": [
+                193,
+                361
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                42,
+                44.5
+              ],
+              "at": [
+                194,
+                365
+              ],
+              "rgb": [
+                53,
+                98,
+                139
+              ],
+              "maxChannelDistanceFromStroke": 191
+            },
+            {
+              "uv": [
+                42,
+                45.75
+              ],
+              "at": [
+                192,
+                368
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            }
+          ]
+        },
+        "editedL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                42
+              ],
+              "at": [
+                198,
+                358
+              ],
+              "rgb": [
+                161,
+                137,
+                88
+              ],
+              "maxChannelDistanceFromStroke": 83
+            },
+            {
+              "uv": [
+                45.5,
+                42
+              ],
+              "at": [
+                202,
+                358
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                47.25,
+                42
+              ],
+              "at": [
+                206,
+                358
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            }
+          ]
+        },
+        "unintendedL3": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                45.75
+              ],
+              "at": [
+                197,
+                368
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                45.5,
+                44.5
+              ],
+              "at": [
+                202,
+                364
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                47.25,
+                43.25
+              ],
+              "at": [
+                206,
+                361
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            }
+          ]
+        },
+        "unchangedL2": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                15,
+                17
+              ],
+              "at": [
+                126,
+                297
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                17,
+                17
+              ],
+              "at": [
+                131,
+                297
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            },
+            {
+              "uv": [
+                19,
+                17
+              ],
+              "at": [
+                136,
+                297
+              ],
+              "rgb": [
+                20,
+                19,
+                17
+              ],
+              "maxChannelDistanceFromStroke": 224
+            }
+          ]
+        }
+      }
+    },
+    "after-keyboard-erase-chart": {
+      "sha256": "5d5712e29ca7d69217d657c1332d11e6a988d298911b99cab2a0b3685118d4c7",
+      "probes": {
+        "originalL1": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                42,
+                43.25
+              ],
+              "at": [
+                193,
+                361
+              ],
+              "rgb": [
+                187,
+                167,
+                130
+              ],
+              "maxChannelDistanceFromStroke": 57
+            },
+            {
+              "uv": [
+                42,
+                44.5
+              ],
+              "at": [
+                193,
+                364
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                42,
+                45.75
+              ],
+              "at": [
+                192,
+                368
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            }
+          ]
+        },
+        "editedL1": {
+          "inkNear": 3,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                42
+              ],
+              "at": [
+                197,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                45.5,
+                42
+              ],
+              "at": [
+                201,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            },
+            {
+              "uv": [
+                47.25,
+                42
+              ],
+              "at": [
+                205,
+                359
+              ],
+              "rgb": [
+                244,
+                208,
+                170
+              ],
+              "maxChannelDistanceFromStroke": 0
+            }
+          ]
+        },
+        "unintendedL3": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                43.75,
+                45.75
+              ],
+              "at": [
+                197,
+                368
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                45.5,
+                44.5
+              ],
+              "at": [
+                202,
+                364
+              ],
+              "rgb": [
+                162,
+                148,
+                112
+              ],
+              "maxChannelDistanceFromStroke": 82
+            },
+            {
+              "uv": [
+                47.25,
+                43.25
+              ],
+              "at": [
+                206,
+                361
+              ],
+              "rgb": [
+                188,
+                167,
+                131
+              ],
+              "maxChannelDistanceFromStroke": 56
+            }
+          ]
+        },
+        "unchangedL2": {
+          "inkNear": 0,
+          "points": [
+            {
+              "uv": [
+                15,
+                17
+              ],
+              "at": [
+                126,
+                297
+              ],
+              "rgb": [
+                80,
+                76,
+                65
+              ],
+              "maxChannelDistanceFromStroke": 164
+            },
+            {
+              "uv": [
+                17,
+                17
+              ],
+              "at": [
+                131,
+                297
+              ],
+              "rgb": [
+                80,
+                76,
+                65
+              ],
+              "maxChannelDistanceFromStroke": 164
+            },
+            {
+              "uv": [
+                19,
+                17
+              ],
+              "at": [
+                136,
+                297
+              ],
+              "rgb": [
+                80,
+                76,
+                65
+              ],
+              "maxChannelDistanceFromStroke": 164
+            }
+          ]
+        }
+      }
+    }
+  },
+  "recordedCopy": {
+    "pin": "61943f6fbc7a0291dbccb0312235d06e276afee9",
+    "bundle": "65e4e2c1c1fa11aeb64ff2823199fc833961350d7eeae163cdd2455587256d5c",
+    "mode": "v2-copy",
+    "viewport": [
+      375,
+      667
+    ],
+    "insets": [
+      20,
+      0,
+      34,
+      0
+    ],
+    "steps": [
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "place": "recorded-v2-before",
+        "paths": [
+          [
+            [
+              34,
+              22
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          [
+            [
+              64,
+              17
+            ],
+            [
+              64,
+              35
+            ]
+          ]
+        ]
+      },
+      {
+        "place": "editable-copy-not-recorded-v2",
+        "paths": [
+          [
+            [
+              34,
+              22
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          [
+            [
+              64,
+              17
+            ],
+            [
+              64,
+              35
+            ]
+          ]
+        ]
+      },
+      {
+        "tapMm": [
+          64,
+          35
+        ],
+        "screen": [
+          248.0142822265625,
+          342.2777099609375
+        ]
+      },
+      {
+        "refusal": "V=64 outside height 64",
+        "disabled": true
+      },
+      {
+        "refusal": "cannot coincide with preceding endpoint (64,17)",
+        "disabled": true
+      },
+      {
+        "place": "edited-copy-L2-P2",
+        "paths": [
+          [
+            [
+              34,
+              22
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          [
+            [
+              64,
+              17
+            ],
+            [
+              64,
+              40
+            ]
+          ]
+        ]
+      },
+      {
+        "route": "PL-3",
+        "address": "/app/case/c-0417/plan/run/"
+      },
+      {
+        "worker": "edited-copy",
+        "workerCountBefore": 0,
+        "workerCountAfter": 1,
+        "staleComputedBeforeRun": 0,
+        "reading": {
+          "facts": {
+            "Pacing": "All sites",
+            "Sites tested": "26",
+            "Loops found": "0",
+            "Lines": "2",
+            "Length": "51 mm",
+            "Points": "15"
+          },
+          "loops": []
+        }
+      },
+      {
+        "route": "HO-3",
+        "address": "/app/case/c-0417/handoff/export/"
+      },
+      {
+        "route": "PL-2",
+        "address": "/app/case/c-0417/plan/draw/"
+      },
+      {
+        "place": "recorded-v2-after",
+        "paths": [
+          [
+            [
+              34,
+              22
+            ],
+            [
+              34,
+              50
+            ]
+          ],
+          [
+            [
+              64,
+              17
+            ],
+            [
+              64,
+              35
+            ]
+          ]
+        ]
+      },
+      {
+        "route": "PL-3",
+        "address": "/app/case/c-0417/plan/run/"
+      },
+      {
+        "worker": "true-recorded-v2-after-edited-copy",
+        "workerCountBefore": 1,
+        "workerCountAfter": 2,
+        "staleComputedBeforeRun": 0,
+        "reading": {
+          "facts": {
+            "Pacing": "All sites",
+            "Sites tested": "26",
+            "Loops found": "0",
+            "Lines": "2",
+            "Length": "46 mm",
+            "Points": "14"
+          },
+          "loops": []
+        }
+      }
+    ],
+    "images": {
+      "copy-before": {
+        "sha256": "62d05a446ea53bb4c3a3ddf6e9aaf602b167a7c6bdd6e9875504d6865543fee5",
+        "bytes": 139843,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          255.8287353515625
+        ],
+        "rect": [
+          33,
+          253.59375,
+          309,
+          160.078125
+        ],
+        "points": [
+          "34,22 34,50",
+          "64,17 64,35"
+        ]
+      },
+      "copy-after": {
+        "sha256": "10bb810a4ab10f34198d07ad82487a9ff613aa8a0a90508419733a1754b33a5c",
+        "bytes": 74864,
+        "matrix": [
+          2.469970703125,
+          0,
+          0,
+          2.469970703125,
+          89.9361572265625,
+          255.8287353515625
+        ],
+        "rect": [
+          33,
+          253.59375,
+          309,
+          160.078125
+        ],
+        "points": [
+          "34,22 34,50",
+          "64,17 64,40"
+        ]
+      }
+    },
+    "workers": [
+      "/assets/worker-naPIlAiX.js",
+      "/assets/worker-naPIlAiX.js"
+    ],
+    "downloads": [],
+    "errors": [],
+    "outside": [],
+    "guard": "A wall sketch cannot be signed or exported. Select the approved recorded plan for handoff.",
+    "immutableRecordedGeometry": true,
+    "complete": true
+  }
+}
