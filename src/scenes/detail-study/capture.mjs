@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {mkdirSync,writeFileSync,readFileSync,existsSync,statfsSync} from 'node:fs';
+import {mkdirSync,writeFileSync,existsSync,statfsSync} from 'node:fs';
 import {tmpdir,availableParallelism,platform,arch} from 'node:os';
 import {resolve,join} from 'node:path';
 import {performance} from 'node:perf_hooks';
@@ -46,6 +46,7 @@ try{
     return {view,info:a.info(),png:a.pixels()};
   },{center,field,frame});
   const readbackSeconds=(performance.now()-start)/1000,bytes=Buffer.from(png,'base64');
+  assert.deepEqual(view,{fieldWidthMm:field,center,azimuth:0,elevation:0});
   assert.equal(info.frame,frame);assert.equal(info.width,3840);assert.equal(info.height,2160);assert.equal(info.samples,16);assert.equal(info.tier,'final');
   assert.equal(info.fixture.id,'phase-1-atlas-heart');assert.deepEqual(errors,[]);
   const metadata=await sharp(bytes).metadata();assert.equal(metadata.width,3840);assert.equal(metadata.height,2160);

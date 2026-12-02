@@ -10,6 +10,8 @@ export function atlasAt(revision,frame=18){
   const cfg=JSON.parse(read('config/showcase.json')),bytes=read(asset);
   for(const key of cfg.keys)if(createHash('sha256').update(readFileSync(key.file)).digest('hex')!==key.sha256)throw Error('Approved master mismatch');
   const sha=createHash('sha256').update(bytes).digest('hex');
+  if(sha!=='46772bbd59234e983ca81731f7e67ca95e4fb54e63c97e489a5d65d76f39292e')
+    throw Error('New geometry: verify decoder, visible layers, resting deformation and anchor before another study.');
   const doc=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12))),bin=28+bytes.readUInt32LE(12);
   const aspect=cfg.formats.final.width/cfg.formats.final.height;
   const scale=cfg.heart.lengthMm/120*Math.min(1,aspect/.79),meshes=[];
