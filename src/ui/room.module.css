@@ -184,3 +184,15 @@
 .guidePointer{position:fixed;inset:0 auto auto 0;width:11px;height:11px;margin:-5px 0 0 -5px;z-index:6;border:1px solid #f3e5cb;border-radius:50%;background:radial-gradient(circle,#fff7df 0 1px,transparent 2px);pointer-events:none;opacity:0;transition:transform 240ms ease-out,opacity 120ms}
 .guideWords small{display:block!important;line-height:1.25;font-size:12px;margin:2px 0 0;color:var(--muted)}
 .product [data-guide-active]{outline:1px solid var(--accent);outline-offset:3px}
+
+/* The expanding local receipt must not displace the current plan/status
+   control. Give the single original disclosure a physical row, not an
+   overlay; native touch and keyboard scroll the content above it. */
+@media(max-width:650px){
+  .product[data-handoff-tools]{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;min-height:0;padding-block:env(safe-area-inset-top,0px) var(--safe-bottom);overflow:hidden}
+  .product[data-handoff-tools][data-guided]{grid-template-rows:minmax(0,1fr) auto auto}
+  .product[data-handoff-tools]>.surface{display:block;min-height:0;overflow:auto;overscroll-behavior-y:contain;scroll-padding-block:50px 8px}
+  .product[data-handoff-tools] .bottomline{padding-bottom:0}
+  .handoffTools{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));max-height:40dvh;overflow:auto;background:var(--bg)}
+  .handoffTools>details{margin:0}
+}

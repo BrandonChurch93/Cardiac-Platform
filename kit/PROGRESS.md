@@ -6,6 +6,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 - Build: in progress
 - Phase: 1 — The heart test and the rough cut
+- Current gate: seven verified, one held. Since Status 009 the downloaded-plan phone row is integrated and independently checked. The native heart close-up is still the failed line; the experiment stays out.
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
@@ -17,6 +18,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Latest pictures
 
 Status 009, Dec 2 10:51 AM MT: four private stills — the chart's complete instruction; the two outline decisions on the short phone; the prior clipped 390 px recorded-plan row beside the separately repaired candidate; and the untouched short-phone success on that candidate. The existing 50-frame clip and [seven-phase report](evidence/Status%20009%20-%20The%20phone%20intake%20and%20handoff%20row.md) accompany them. Product intake is now integrated at `f1e0476`; the new handoff candidate is not in this report's main build. No new heart footage.
+
+Delivery confirmation, 10:52 MT: six attachments in the planning chat and the in-app status. No custom push or email. The delivered H.264 file decodes to the same 50 frames at 1280 × 720, raw video SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`. Both protected masters reverified. The later integration uses the same pictured product and is a build checkpoint, not a second media delivery.
 
 Status 008, Dec 2 10:25 AM MT: four chat stills — the same phone sitting refusing a sketch and exporting recorded v2, the desktop visitor's 9 mm fictional chart run, three revisions of the phone decision area, and approved R4-F crops beside the two rejected tissue angles. Both actual JSON handoffs and the unchanged latest two-beat clip accompany the [seven-phase report](evidence/Status%20008%20-%20Two%20manual%20cases%20and%20the%20phone%20decisions.md). Sources are distinguished on each comparison; none of the UI or surface candidates is the main product. Only disposable copies shared. The original masters were checked again.
 
@@ -38,7 +41,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 10:51 MT Status 009; previous status 10:25 MT. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 11:06 MT non-status lead poll; last status 10:51:26 MT (009). 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -46,7 +49,7 @@ Dec 2, 10:51 MT Status 009; previous status 10:25 MT. 0.00 quality hours used; 3
 | --- | --- | --- | --- |
 | 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | Both approved pictures, a test still, full-size still and the render-time estimate; no address per 002 | done |
 | 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, hardware probe (address only if authorized), all 38 screens as stand-ins, a rough cut | in progress |
-| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough and film blockout; no public address under 002 | candidate-only: manual scan-to-local-file visits on phone and wide, plus timed guide; main integration, blockout and full gate unfinished |
+| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough and film blockout; no public address under 002 | independently advancing: local recorded-plan handoff and guided walkthrough verified on the integrated bundle; projected labels, other blockout work and full gate unfinished |
 | 3 | The look sample: the heart on the key screen, taken to the bar | The key screen beside both approved pictures, with a clip | pending |
 | 4 | The remaining units: twin, findings, plan, handoff, site, the silent film, the loop | Each part's screenshots as it lands, the silent film, the loop | pending |
 | 5 | One whole product, then the freeze | The live address, and a low-resolution preview of the film on his track | pending |
@@ -60,7 +63,7 @@ Dec 2, 10:51 MT Status 009; previous status 10:25 MT. 0.00 quality hours used; 3
 | `twin` | not started | 0 | | | | |
 | `findings` | working screen-flow stand-in; selected phone row repaired | 0 | not scored | unknown | `e787892` | UI-001 fixed on the two measured viewports; this does not approve the screen. |
 | `plan` | editable flat wall chart and cancellable background tests on real PL-2/3/4 screens; no on-heart drawing yet | 0 | not scored | unknown | `80c3eef` | Independent foundations only. |
-| `handoff` | recorded and in-tab twin/plan signatures, identity-checked local file, dock and feed verified on phone and wide | 0 | not scored | unknown | `80c3eef` | Subset tested; no outside transfer and not a full scan-to-handoff or visual pass. |
+| `handoff` | real scan-review to signed recorded-plan demo download; complete phone row and receipt verified | 0 | not scored | unknown | `cf4a014` | No outside transfer; short-phone checklist and desktop first success still scroll. Not a visual-unit pass. |
 | `site` | not started | 0 | | | | |
 | `film` | silent edit mapped to route, intended camera and case cue on every frame; no product film shot rendered | 0 | not scored | unknown | `2b413d1` | Film opening refuses to use an unapproved close-up; drawings edit remains separate. |
 | `loop` | not started | 0 | | | | |
@@ -147,6 +150,8 @@ Applied immediately: both rejected heart shapes stay out. The phone chrome gets 
 
 The original fourth-point image on main and the new combined branch's independently captured 390 px fourth-point image have the same file hash, `3e41d46a7db1f3dfdebbd1bba2ba60071d3ef8d188e1b3b5bbec8ae5d084c2fa`. The lead can read only the start of the helper sentence before the dock. On the separate Status 007 TW-4 still, “Twin review” shows behind the top bar and the bottom edge bisects “Review next flagged item.” That intake still was `e4f7048`, not main or the combined candidate. UI-004 and UI-005 record the difference. Keep `e296b86` frozen off main while `agent/intake-clearance` and an independent negative/positive phone check work from those exact states. None of the already verified field or header results is withdrawn outside its defined scope.
 
+The [manager's 10:39 AM MT direction](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) is logged with its original clipping evidence in `kit/FAULTS.md`, UI-006. He instructed the Builder to fit the recorded-plan row, keep the heart experiment out, require both scan-intake buttons to fit before integration, and publish no public page. Both phone changes are now independently tested on the same product. The tissue and publication holds are unchanged; there was no stop.
+
 ## Probe results
 
 Actual signed-out loopback `/probe/` on `080b83c`: Cloud SOFTWARE format check `P1-173.108.74.73-86` = 17.3 / 10.8 / 7.4 / 7.3 fps across four levels. 390×844 CSS at DPR2: 351×197, 526×296, 702×394, 702×394 buffers; 90 timed frames per level. Zero requests after disconnect. High/ultra on that pin had identical workloads; do not compare this code to later sampling. `out/kept/phase-1-probe/` holds the signed-out machine receipt. No Mac result or public address.
@@ -190,6 +195,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 11:04 MT, completed: independent layout/guide witness `ec900125`, manual visitor `84875d8`, and separate file-only disclosure reader. On the rebuilt `cf4a014` product the lead checked all 254 targeted/broad/fold/guide PNGs and all 42 manual PNGs. The older `86c5a82` 262-file proof still replays on its own build. See [the integrated handoff receipt](evidence/phase-1-handoff-clearance.md).
+- 11:06 MT: `agent/spatial-layout@4fc37ae` returned a numerical panel/leader proposal and measured traces, with no live import. Lead independently ran all 22 scoped tests, read all eight original route/viewport tuples, verified trace `2fab6b41b4a985c158086ff6534e44a767902840c61499ec1276ef014a9a772f` and reproduced its older `bf9d0f58…` static bundle. All eight real FI-4/PL-2 starter poses on that build lack same-frame registered landmarks and paint measurements. Their correct outcome is unavailable, not passed. No merge or layout gate; no new renderer used by lead.
+- 11:05 MT, active: `agent/projection-study`, under `src/scenes/projection-study/` only, 45-minute cap with 15-minute checkpoints. CPU-only inquiry into actual current-frame camera, deformed triangles, visibility and registered coordinates. Do not equate an SVG chart or canvas bounds with anatomical points. No app import, heart experiment, browser, render or public page. First report distinguishes the existing partial chart from an actual same-frame product feed.
 
 - 10:39–10:48 MT. `86c5a82` chart/intake, two phone targets and both true decisions cleared independently; the 184+2 layouts and guided 90.1276 s were replayed against the actual 70-file bundle and all 262 original native files. Two fresh, file-only readers closed exactly the named visible faults. `agent/film-intake-compat@96a1fc9`: tested in the same integration checkout; 43 tests, both type checks and the independent GLB/section oracle pass. No painted film frame, no signature by a visitor, no chart-to-tissue map. Merge only the scoped film edits with the independently proven application. Preserve old proofs and cold-source recovery without cherry-picking the witness's product tree.
 - New manager fault UI-006 on the actual manual download, not the cold route. Before geometry, native pixels and manual touch/return are logged in `agent/handoff-footer-witness@70e840f`. `agent/handoff-footer@cf4a014` is isolated. The lead independently rebuilt it with the compatible timeline, matching `d2a335c2fe7397cd1b6993fac8ec11e34a79dfebaafe88af9a0930c8b4393e6e`; tests and typechecks pass. Its independent post-download phone witnesses are promising. Fresh full layout/guide, wide/manual control, targeted legacy headers and a file-only reviewer are distinct checks; do not promote the successor on its owner's photos. Native 80 mm close-up remains held. No parallel renderer, film footage, audio or publication.
@@ -251,6 +260,8 @@ none
 
 ## QA results
 
+- 11:04 MT, MEASURED: integrated product matches all 70 independent bundle files (`d2a335c2…`), 43/43 product tests pass, app and film type checks pass and local host preflight passes. The Phase 1 gate returned seven VERIFIED lines and the single expected HOLD (native 80 mm, 3840 × 2160 at 16 samples). The screen gate now requires the actual post-download case as well as the cold routes and the guide. It refuses to certify an older bundle. See [the receipt and checksums](evidence/phase-1-handoff-clearance.md).
+
 - 10:33–10:34 MT, source-only film integration. `ccbb289` prepares the two chart solves off the UI/render path; the frame seeker exposes actual state on seven internal shots and keeps F-01 blocked. The lead reproduced all 12 film tests and the complete 39-test suite. A first compile of the Node-based test oracle detected that its author had types from outside the repo. Locked the two MIT development-only declaration packages and added `npm run typecheck:film`; it and the independent browser type check now pass using this repo's own dependencies. Main production build and local host preflight passed. The entire static product is still byte-identical to pre-merge: 68 files, 7,839,426 bytes, `cec183722d27b5bccce905d916db1b05b45d96ee03814ed4e098f31f77b4047d`. This is not a new preview or a pass for the app, film close-up or Phase 2.
 
 - 10:28 MT: lead rebuilt `169e76d` in a detached worktree (36 tests, typecheck, production build, static hostcheck). Its complete fingerprint `2b9be4d91f8cefd9232fc94a90e071b8cb5b9f38f134ed0d390c1eea74f92542` matches both other machines. Independent choices preserved their histories on both phones. One initially failed focus restoration after applying Keep was not reproduced in the two-phone retry; check readiness explicitly before broad/guide. No approval or merge. The separate film branch `ccbb289` returned 12/12 passing case-state/timeline tests in the lead's detached worktree; no pixels drawn and no app mutation.
@@ -290,6 +301,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Post-009 checkpoint, 11:06 MT, not another status: the repair pictured at 10:51 has now joined the app after the complete regression replay. Seven verified, one hold; Phase 1 is not complete. The side-branch layout solver refuses missing anatomical points as intended. No new picture, video, audio spend, public address, manager stop line or request for Brandon.
 
 Status 009, 10:51 AM MT: the new scan intake, chart instruction, outline buttons and film compatibility are integrated. Lead replayed all 262 originals plus the numerical four-section oracle. Six phase checks pass on `f1e0476`, two are held: the downloaded-plan phone row and native heart close-up. The new handoff candidate locally fits the 44 px row, room receipt and Notifications on both phone sizes; the separate short-phone checklist link needs a swipe. Await its own whole-product checks. Four stills, unchanged two-beat clip and seven-phase report, in-app only. No stop, publication or final.
 

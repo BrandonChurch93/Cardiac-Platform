@@ -128,16 +128,17 @@ export function checkPhaseOne(){
       execFileSync(process.execPath,['tools/verify-phone-chrome.mjs'],{stdio:'inherit'});
       execFileSync(process.execPath,['tools/verify-guided-receipt.mjs'],{stdio:'inherit'});
     }
-    if(s.intakeClearance){
-      execFileSync(process.execPath,['tools/replay-intake-clearance.mjs'],{stdio:'inherit'});
+    if(s.intakeClearance||s.handoffClearance){
+      execFileSync(process.execPath,['tools/replay-intake-clearance.mjs',...(s.handoffClearance?['--handoff']:[])],{stdio:'inherit'});
       execFileSync(process.execPath,['tools/verify-guided-receipt.mjs'],{stdio:'inherit'});
     }
+    if(s.handoffClearance)execFileSync(process.execPath,['tools/replay-handoff-row.mjs'],{stdio:'inherit'});
     // Historical green geometry/field checks are useful but cannot certify
     // text they never inspected. Keep the screen gate red on a witnessed miss.
     const outstanding=s.openRequiredPhoneEvidence??[];
     for(const f of outstanding)assert(open.includes(f.fault)&&f.reason,'Untracked required phone check');
     assert(!outstanding.length,outstanding.map(f=>`${f.fault}: ${f.reason}`).join(' / '));
-    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}`;
+    return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone||s.handoffClearance?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}${s.handoffClearance?'; signed local download and complete working-copy row independently verified on both phones (the short checklist still scrolls)':''}`;
   });
   line('grid edit is available on the local review',()=>{
     const g=json(kept('grid','encoded-grid.json'));assert.equal(g.audioStreams,0);

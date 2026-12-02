@@ -8,29 +8,28 @@
     "route": "live, provisional. No rating or hardware answer is required to continue; the manager handles any feedback."
   },
   "screens": {
-    "source": "86c5a82bf440f4b1d8f11fc3a1e5e7892e8f6490",
-    "receipt": "kit/evidence/phase-1-intake-clearance.md",
-    "reportSha256": "e85c4c812ace93f471aad631e60e19232aee0b08527bc9ffe315c6f3637848be",
+    "source": "cf4a014d4e8a75129a09bac41cd06b0087cc62ce",
+    "receipt": "kit/evidence/phase-1-handoff-clearance.md",
+    "reportSha256": "0ea2370f4be6e4bfe9e041c3b52ed1168c80b659b1f297a2119d6b25608293a2",
     "freshCapture": {
-      "bundleSha256": "bf9d0f588e63e5f2bccb99fa143a2dbe408090e0dfa86a8272e9331bda3d1996",
+      "bundleSha256": "d2a335c2fe7397cd1b6993fac8ec11e34a79dfebaafe88af9a0930c8b4393e6e",
       "checkerSha256": "ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040",
       "foldCheckerSha256": "608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3"
     },
     "phoneRegression": {
-      "sha256": "eea51bd8fc1f2f0dd700379a20436ab1acf77c6f7c7a7ee2b00f66e1db25a401",
+      "sha256": "05b1082ab18d8d5af5496bfd27e02547c4cb70c450abe4d7ef26236c2adcc6d0",
       "standardPhoneSha256": "495b18012ce12cc6958bea8543db8dea57ef28a02b5c93c90ed06f6c906405a3",
       "viewports": [[390,844],[375,667]]
     },
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0,
-    "separateVisualFaults": ["UI-006"],
-    "openRequiredPhoneEvidence": [
-      {"fault":"UI-006","reason":"The signed, downloaded recorded-plan phone view cuts through the Working copy / Twin v3 / Plan v2 disclosure. A guided case intentionally performs no download; neither it nor the cold route sweep tests this state. Require the complete row and its touch target in the true post-download case and the delivered receipt-framing pose."}
-    ],
+    "separateVisualFaults": [],
+    "openRequiredPhoneEvidence": [],
     "intakeClearance": true,
+    "handoffClearance": true,
     "guidedReceipt": {
-      "rawSha256": "739b2b13770980ee38ffc8501bfb1ade1bbbd11e5954dc85688ff3c3e003033f",
+      "rawSha256": "67aeb84b555b41b8c6e285094e21d9d290b5b389fb8d6e2e66951e78bb6d3449",
       "checkerSha256": "e44ddbd35e9ac02aa1fe73ec846d4aaeefbb21dbfac3452d6ecd719fcdba6c03"
     }
   },
@@ -54,5 +53,5 @@
     "qualification": "One fresh visual reviewer transcribed all labels and values in each of four native stills, without OCR, prompting or zoom. This is not a human or physical-device test.",
     "scope": "Resting widest and flat phone, browser text and live SDF. No evidence here of perfect reading at stronger angles or during playback."
   },
-  "status": "kit/evidence/Status 006 - Guided case on a phone.md"
+  "status": "kit/evidence/Status 009 - The phone intake and handoff row.md"
 }
