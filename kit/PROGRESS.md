@@ -17,6 +17,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 012, Dec 2, 12:04:59 PM MT: Plan study 03 shows the real extra line on main; Plan study 04 shows an explicitly selected endpoint moving without creating a line on separate `61943f6`; Plan study 05 shows the working point controls in a different copy-of-v2 sitting. Camera study 01 is a source-derived crop diagram, **not** a tissue frame. Latest finished movement clip unchanged; [seven-phase status](evidence/Status%20012%20-%20One%20point%20and%20three%20crops.md). Lead matched both candidate and main fingerprints, the registered native ink, and the 11 original images in the independent point witness archive. Broader changed-bundle checks continue; no chart merge or new render.
+
 Status 011, December 2, 11:42:31 AM MT: Handoff study 05 shows original touch, repaired first touch and keyboard focus at identical native crop coordinates. Intake study 04 shows two whole 375 × 667 screenshots at the original inspection scroll. Source bytes were checked before composition and every pasted native pixel was checked again after decoding. The latest finished two-beat clip is unchanged (decoded SHA-256 `dbf04c9415af93de081d8b5d4fcfe9bb084348637ab6728ee06087a7d9e3b5c3`). See the [seven-phase status](evidence/Status%20011%20-%20The%20two%20phone%20repairs.md).
 
 Delivery confirmed at 11:44 MT: both comparison plates, the unchanged movement clip and Status 011 were accepted as four chat attachments; the substantive in-app update was accepted. No push or email requested. Both approved masters passed SHA-256 after delivery, both attached images retained every decoded RGB pixel, and the delivered H.264 decoded to all 50 original 1280 × 720 frames. Integration on `main`: `d30a2eb91765b2aa9a834b093d78f9f8041d9dc9`. No public preview or new render.
@@ -49,7 +51,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 12:00:13 MT, lead poll; last status 011 at 11:42:31, previous 010 at 11:17:51. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 12:04:59 MT, Status 012; previous 011 at 11:42:31. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -331,6 +333,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 012 at 12:04:59 MT: camera crop and exposure proof on `main@8729276` with 98.48 master pixels minimum; no 45 dB pixel test or portfolio media. The separate `61943f6` flat-chart visitor moved precisely one point, changing its two-line case from 13 to 15 mm, then to 14 mm by keyboard, without changing the recorded plan. Current positive witness `bfaba6a`; negative `194ee70`. Seven of eight Phase 1 lines, no native 80 mm pass. Four stills/diagrams, existing clip and phase report. No decision or stop.
 
 Status 011 at 11:42:31 MT: the original paired phone repair is in the build. Four final manual visits with one valid local file per visit, 184/184 native layouts and both focused phones, and the 90.1544-second, 12-route guide verified. Seven of eight Phase 1 lines, no native 80 mm pass. Two new stills, unchanged clip, phase report. No decision now; no stop, public page, final or audio spend.
 
