@@ -12,7 +12,7 @@ for(const row of r.runs){
      if(row.method==='keyboard'&&!glyph&&j>=fy+fh&&j<fy+fh+5&&i>=fx-5&&i<fx+fw+5)ring++;else other++;
    }return{file,ink,changed,inkChanged,ring,other}};
  const frames=row.frames.filter(f=>f.timestamp>=row.early.click.time).sort((a,b)=>a.timestamp-b.timestamp);assert(frames.length>0);
- const results=[];for(const f of [...frames.map(f=>f.file),'first-return.png','two-frames.png','settled-300.png','settled-1100.png']){
+ const results=[];for(const f of [...frames.map(f=>f.file),'first-return.png','two-frames.png','settled-300.png','settled-1100.png','untouched-10s.png']){
    const z=await cmp(f);assert(z.ink>600);assert.equal(z.inkChanged,0,f);assert.equal(z.other,0,f);results.push(z);
  }
  const negative=await cmp('explicit-empty.png');assert(negative.inkChanged>100);

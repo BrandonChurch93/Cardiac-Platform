@@ -38,10 +38,14 @@ try{for(const [width,height]of [[375,667],[390,844]])for(const method of ['touch
   await snap('first-return');await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   await snap('two-frames');row.early=await state();
   await p.waitForTimeout(300);await snap('settled-300');await p.waitForTimeout(800);await snap('settled-1100');row.settled=await state();await cd.send('Page.stopScreencast');
+  // From the same trusted Make activation. No tap, keyboard press, focus,
+  // blur, DOM mutation or dismissal between the first and 10-second samples.
+  await p.waitForFunction(()=>performance.timeOrigin+performance.now()>=window.__copyQA.click.time+10000,{},{polling:100,timeout:13000});
+  await snap('untouched-10s');row.ten=await state();row.tenAgeMs=await p.evaluate(()=>performance.timeOrigin+performance.now()-window.__copyQA.click.time);
   assert(row.early.click?.trusted);assert.deepEqual(await pts(),original);
   console.log(width,method,'Make:',row.early.click,'same node:',row.early.oldBecameAdd,'events:',row.early.events.map(e=>e.name+':'+e.target),'focus:',row.early.activeName);
   if(mode==='fixed'){
-   assert.equal(row.early.events.length,0);assert.equal(row.settled.events.length,0);assert(!row.early.oldBecameAdd);
+   assert.equal(row.early.events.length,0);assert.equal(row.settled.events.length,0);assert.equal(row.ten.events.length,0);assert(!row.early.oldBecameAdd);
    if(method==='keyboard')assert.equal(row.early.activeName,'Start u (mm)');else assert.notEqual(row.early.active,'INPUT');
    await add.tap();await p.waitForTimeout(140);await snap('explicit-empty');row.empty=await state();
    assert(row.empty.events.some(e=>e.name==='invalid'&&e.message));assert.equal(row.empty.activeName,'Start u (mm)');assert.deepEqual(await pts(),original);

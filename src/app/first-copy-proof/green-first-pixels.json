@@ -1,0 +1,394 @@
+{
+  "bundle": "4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90",
+  "runs": [
+    {
+      "width": 375,
+      "height": 667,
+      "method": "touch",
+      "firstCompositor": "compositor-01.png",
+      "firstCompositorAfterClickMs": 45.673095703125,
+      "results": [
+        {
+          "file": "compositor-01.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-02.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-03.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-04.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-05.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "first-return.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "two-frames.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "settled-300.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "settled-1100.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        }
+      ],
+      "deliberateEmpty": {
+        "file": "explicit-empty.png",
+        "ink": 1544,
+        "changed": 5674,
+        "inkChanged": 994,
+        "ring": 0,
+        "other": 5674
+      }
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "method": "keyboard",
+      "firstCompositor": "compositor-01.png",
+      "firstCompositorAfterClickMs": 19.98876953125,
+      "results": [
+        {
+          "file": "compositor-01.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-02.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-03.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-04.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-05.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-06.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-07.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "first-return.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "two-frames.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "settled-300.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "settled-1100.png",
+          "ink": 1544,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        }
+      ],
+      "deliberateEmpty": {
+        "file": "explicit-empty.png",
+        "ink": 1544,
+        "changed": 5605,
+        "inkChanged": 978,
+        "ring": 12,
+        "other": 5593
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "touch",
+      "firstCompositor": "compositor-01.png",
+      "firstCompositorAfterClickMs": 45.953125,
+      "results": [
+        {
+          "file": "compositor-01.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-02.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-03.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "compositor-04.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "first-return.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "two-frames.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "settled-300.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        },
+        {
+          "file": "settled-1100.png",
+          "ink": 1508,
+          "changed": 0,
+          "inkChanged": 0,
+          "ring": 0,
+          "other": 0
+        }
+      ],
+      "deliberateEmpty": {
+        "file": "explicit-empty.png",
+        "ink": 1508,
+        "changed": 5762,
+        "inkChanged": 971,
+        "ring": 0,
+        "other": 5762
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "keyboard",
+      "firstCompositor": "compositor-01.png",
+      "firstCompositorAfterClickMs": 28.28515625,
+      "results": [
+        {
+          "file": "compositor-01.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "compositor-02.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "compositor-03.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "compositor-04.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "compositor-05.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "compositor-06.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "compositor-07.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "compositor-08.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "first-return.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "two-frames.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "settled-300.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        },
+        {
+          "file": "settled-1100.png",
+          "ink": 1508,
+          "changed": 79,
+          "inkChanged": 0,
+          "ring": 79,
+          "other": 0
+        }
+      ],
+      "deliberateEmpty": {
+        "file": "explicit-empty.png",
+        "ink": 1508,
+        "changed": 5762,
+        "inkChanged": 971,
+        "ring": 79,
+        "other": 5683
+      }
+    }
+  ],
+  "passed": true
+}

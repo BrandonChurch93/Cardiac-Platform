@@ -1,0 +1,1240 @@
+{
+  "mode": "old619",
+  "bundle": "65e4e2c1c1fa11aeb64ff2823199fc833961350d7eeae163cdd2455587256d5c",
+  "runs": [
+    {
+      "width": 375,
+      "height": 667,
+      "method": "touch",
+      "screens": {
+        "recorded": "6d2f1c8e7cc0a66c94eb40a59e30ca349b72b3cf953f90aad1d3c375fed7c26f",
+        "first-return": "b1cfe6e8549d1332087faeb7937dd003db0f0de634ac393ce5fd64c9bf048fd2",
+        "two-frames": "ff40c02319c5d7743d98f721ecb5cf0fc872622d40063b15331ccc2ec89adb34",
+        "settled-300": "546c295afe157cec91b965904523805ba282ef53792e2e0695b55ed5f57f1384",
+        "settled-1100": "546c295afe157cec91b965904523805ba282ef53792e2e0695b55ed5f57f1384"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239780774.854,
+          "sha256": "c614fb9e5923f102b351d2cd9935f0c4cf91560ac551cf14dd4861d36f18bbfb"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239780917.927,
+          "sha256": "c11e3adeacad005b9511a80da4bd5609f3b2a458ff233204758e01aabab2b168"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239780984.591,
+          "sha256": "b49ec5576512fbaae360fede9509cad36c708c7a6b890b406505782afdb78338"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239781434.573,
+          "sha256": "7375a0462e48f112673467ff822359d88c58aad0f13fa50b6415714b9588eb61"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239781617.899,
+          "sha256": "095a10b30ac9425cad3a1df1d91f56fa085c5276069ed185362fe513db5b9394"
+        },
+        {
+          "file": "compositor-05.png",
+          "timestamp": 1796239781651.231,
+          "sha256": "e33470e5112b7720e55dd8f47e191505b33f1760b67c013b40b4afc4a8db642f"
+        },
+        {
+          "file": "compositor-06.png",
+          "timestamp": 1796239781667.897,
+          "sha256": "bd970fffe57e195a86feb2cc707a0ac266af1f10f93743b531b3ffb9db950b22"
+        },
+        {
+          "file": "compositor-07.png",
+          "timestamp": 1796239781684.563,
+          "sha256": "e7102b529d2015b73b38689f49c73dec55998ab29f427eebd48f1342efd23183"
+        },
+        {
+          "file": "compositor-08.png",
+          "timestamp": 1796239781701.23,
+          "sha256": "bd0e58e26c62fe19d833d6d3ed0f45acfe049c3828ab93dbeb1a9d9b81354f89"
+        },
+        {
+          "file": "compositor-09.png",
+          "timestamp": 1796239781717.895,
+          "sha256": "6c6689cae11c2a0be9fb8cbf6e6341e90c2900734861b5d93f03a0911380b02d"
+        },
+        {
+          "file": "compositor-10.png",
+          "timestamp": 1796239781751.2268,
+          "sha256": "3d6b72d615ef18b9bd866eb188dff2ce8813bbdd3c91b8465ef66e8c9897732e"
+        },
+        {
+          "file": "compositor-11.png",
+          "timestamp": 1796239781767.894,
+          "sha256": "efe579b0834833bdeae6d6ba52f68aa33221ee1ae9423aa88c379153180d9b2b"
+        },
+        {
+          "file": "compositor-12.png",
+          "timestamp": 1796239781784.559,
+          "sha256": "f8404bb8912b831722b1ae7c6eb7d3c19cd52cbff1293219f513a11abb76906b"
+        },
+        {
+          "file": "compositor-13.png",
+          "timestamp": 1796239781801.2249,
+          "sha256": "e6bd6f0dc1162a7c95a8380758f9827d83be02f7b66317b8c7442c9267674ac1"
+        },
+        {
+          "file": "compositor-14.png",
+          "timestamp": 1796239781817.8909,
+          "sha256": "ff1ca458339be08d2efdfec986c6b892e5d7ea525ea5f53f0444a8912cefa757"
+        },
+        {
+          "file": "compositor-15.png",
+          "timestamp": 1796239781834.5571,
+          "sha256": "b80b68b428e82bb1543f405d09758b91e1fd6f425bba9e25ed3f5943bd469b3d"
+        },
+        {
+          "file": "compositor-16.png",
+          "timestamp": 1796239781867.889,
+          "sha256": "42cc3b1156ee3feb3152cf15b8b4e5312988c18deb5044a3cf391bcf6f64ae5f"
+        },
+        {
+          "file": "compositor-17.png",
+          "timestamp": 1796239781884.5562,
+          "sha256": "640bc7a4dcac86251346a48a9d912245d0654961c9feb5a5a5a59414c9b6a30c"
+        },
+        {
+          "file": "compositor-18.png",
+          "timestamp": 1796239781901.222,
+          "sha256": "4b52e68562341764e3cf97aca60ca2212daddb1d910af46dc35ec8a7301027d3"
+        },
+        {
+          "file": "compositor-19.png",
+          "timestamp": 1796239781917.887,
+          "sha256": "4b52e68562341764e3cf97aca60ca2212daddb1d910af46dc35ec8a7301027d3"
+        },
+        {
+          "file": "compositor-20.png",
+          "timestamp": 1796239781934.553,
+          "sha256": "18ff02cd4438eb773bf4d783ac674c9f1db9f58a3855dbbe61ebb63f89e9d3c4"
+        },
+        {
+          "file": "compositor-21.png",
+          "timestamp": 1796239781984.551,
+          "sha256": "351d99ab652a8e34ed8b6be4685a9f7f623839d160e8838819cfb668b189f51f"
+        },
+        {
+          "file": "compositor-22.png",
+          "timestamp": 1796239782001.2168,
+          "sha256": "dc381e104f43e1a2b685fa9be11db92790fc66ed5b3fefa4d48cfd3fbf75f5a9"
+        },
+        {
+          "file": "compositor-23.png",
+          "timestamp": 1796239782017.884,
+          "sha256": "ae16df1e44a4aed0e3f6efef86f0a362b46f04ee131f24b4c136e8d286d3102b"
+        },
+        {
+          "file": "compositor-24.png",
+          "timestamp": 1796239782067.881,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        },
+        {
+          "file": "compositor-25.png",
+          "timestamp": 1796239782084.548,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        },
+        {
+          "file": "compositor-26.png",
+          "timestamp": 1796239782101.213,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        },
+        {
+          "file": "compositor-27.png",
+          "timestamp": 1796239782151.211,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        },
+        {
+          "file": "compositor-28.png",
+          "timestamp": 1796239782167.878,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        },
+        {
+          "file": "compositor-29.png",
+          "timestamp": 1796239782184.5442,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        },
+        {
+          "file": "compositor-30.png",
+          "timestamp": 1796239782201.21,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        },
+        {
+          "file": "compositor-31.png",
+          "timestamp": 1796239782217.875,
+          "sha256": "9cac0baf73df7b6fa4ac490e4125929e17365355487c7c2448683d85d34ff8eb"
+        }
+      ],
+      "early": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910.2
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910.2
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910.2
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 1,
+          "time": 1796239780889.2
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          302.265625,
+          309,
+          37.6875
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910.2
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910.2
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239780910.2
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 1,
+          "time": 1796239780889.2
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          302.265625,
+          309,
+          37.6875
+        ],
+        "first": ""
+      }
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "method": "keyboard",
+      "screens": {
+        "recorded": "76f9d3e153b33357a418868b64a5eada338632727ea6a989d7d5f08cae61e926",
+        "first-return": "0bde8bc8e7b57b484f283f76d30fa511e5b898ce1b92fa074af2ffe068a5703f",
+        "two-frames": "aaf81feb34f5c1a2f612f9833f8c8e12dfee349c40314cdde6621374f82b9e46",
+        "settled-300": "d708dece471917fe088c238b7f5662a5e2d1b4cfd1fc7616fa216f4edf4f6844",
+        "settled-1100": "a291a329f1bc4731241254efb4a210e5c6a95481dd9391a551bbd00fc784cd55"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239786155.952,
+          "sha256": "6f6ebc36a452db6f1516fadd0d318c1ed53c30ee437a76de6567d7d6239d6438"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239786267.7131,
+          "sha256": "ebcb34e7df14b35bf9b975f27a0b936c6be85ee1e17eb4808dda7bd9978e4261"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239786417.707,
+          "sha256": "fc2c9ee5b57d0f77d42893f624ba338313df27067343f1e3d7d2ea0402d3b760"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239786434.3728,
+          "sha256": "6b606abd46dde55f9af70632e1deaf77c1b762d13ddb27436869e2b2d3508f22"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239786401.041,
+          "sha256": "887d1bd34d36cf3caf778d1c058bfd37d37d3218e0e14a194d76d955d0b2f7bb"
+        },
+        {
+          "file": "compositor-05.png",
+          "timestamp": 1796239786451.039,
+          "sha256": "588ae612f9f27672d3038a6900963356fccee8d771bf4a977dd5397eb60a4dec"
+        },
+        {
+          "file": "compositor-06.png",
+          "timestamp": 1796239786467.705,
+          "sha256": "c07ea908cd279aa63d6f343f50c07bbbee56a999cf8c68b1c6b353b25147e46a"
+        },
+        {
+          "file": "compositor-07.png",
+          "timestamp": 1796239786484.3708,
+          "sha256": "94b1dd4926d497dde86b54577d412dbdc7af3321a2a48f02fe496e46d06b2a5c"
+        },
+        {
+          "file": "compositor-08.png",
+          "timestamp": 1796239786501.0369,
+          "sha256": "bd6424ff88649b4eeee1ba3cccfc37e59003c9bbaaa36e0ecc248fc972045563"
+        },
+        {
+          "file": "compositor-09.png",
+          "timestamp": 1796239786517.7031,
+          "sha256": "3310056a7dfbea3b4002750f794a283d0f873336fdbde4bd5fe166250e405509"
+        },
+        {
+          "file": "compositor-10.png",
+          "timestamp": 1796239786534.369,
+          "sha256": "862784c1442c9fb341c0b155b7eff4f48204e750661614a97d8d93439845aba3"
+        },
+        {
+          "file": "compositor-11.png",
+          "timestamp": 1796239786567.7012,
+          "sha256": "61335d136d58eb4c64f4c1a3a95daea1aa88ac5ecb25b3294423c1c9c7e58860"
+        },
+        {
+          "file": "compositor-12.png",
+          "timestamp": 1796239786601.033,
+          "sha256": "9614ebd8ac4656bc783023586dda1a9d7c7d8e9539de39a39ea54a57823977d5"
+        },
+        {
+          "file": "compositor-13.png",
+          "timestamp": 1796239786617.699,
+          "sha256": "019a97e0d4b2e0e0d0ec71115745f8bfe4f33fb623a7d2812029360af55f9b35"
+        },
+        {
+          "file": "compositor-14.png",
+          "timestamp": 1796239786634.365,
+          "sha256": "edf60b37fac2d6d09c813d82b9c087177f1912d9c00d7590b3ef4d71a1c8a691"
+        },
+        {
+          "file": "compositor-15.png",
+          "timestamp": 1796239786651.031,
+          "sha256": "b50dcd3fae639c79bffccb274e51103cc7799241921f46d6174c43eb00a4fedd"
+        },
+        {
+          "file": "compositor-16.png",
+          "timestamp": 1796239786684.3628,
+          "sha256": "188f8169e2d985853dac974906cf355283ae98d0635e3cbcaa5248e48362830f"
+        },
+        {
+          "file": "compositor-17.png",
+          "timestamp": 1796239786701.03,
+          "sha256": "7104400f53e265849c11097ade458bd5361ce52b66098b75036ace25bea41ad3"
+        },
+        {
+          "file": "compositor-18.png",
+          "timestamp": 1796239786717.696,
+          "sha256": "8d5aee73c4b11ba6af852ee7b034d7473644549d4ecbfd98aaef8d71556da3fd"
+        },
+        {
+          "file": "compositor-19.png",
+          "timestamp": 1796239786734.3608,
+          "sha256": "580871561295ab4176dde73541d684bb747222d905a5b571e280d8dddca84ed3"
+        },
+        {
+          "file": "compositor-20.png",
+          "timestamp": 1796239786751.027,
+          "sha256": "5cd746e1f7bb563f61bc27313a5416f23b39d0e5ee748cb7bd5fc570069a8d86"
+        },
+        {
+          "file": "compositor-21.png",
+          "timestamp": 1796239786767.693,
+          "sha256": "6df98685f6f065d09de6c7c7373f5edbff7198e0827d8247d2751fac2fc03f63"
+        },
+        {
+          "file": "compositor-22.png",
+          "timestamp": 1796239786784.359,
+          "sha256": "9b3b422f57fce1c7c6a7cdb9e05945586d2132fec26c7956e683262ce5894267"
+        },
+        {
+          "file": "compositor-23.png",
+          "timestamp": 1796239786801.025,
+          "sha256": "bb9c3eab1fd062f21507f8bc3263f9cfc71051c3852f59a2ce5cc460b33e2f79"
+        },
+        {
+          "file": "compositor-24.png",
+          "timestamp": 1796239786817.6921,
+          "sha256": "927c388c9f676501547f217dbbefff7c10ab6f00a87d26adf02e77f8b68a27bb"
+        },
+        {
+          "file": "compositor-25.png",
+          "timestamp": 1796239786834.357,
+          "sha256": "74e32166c00bda27ee29f7436897c7b3660000ad0c084a17265ea6f21939ff24"
+        },
+        {
+          "file": "compositor-26.png",
+          "timestamp": 1796239786851.023,
+          "sha256": "7582cb953f48bd48f342d329afdff94309d9007359632b75e85140d82943228c"
+        },
+        {
+          "file": "compositor-27.png",
+          "timestamp": 1796239786867.689,
+          "sha256": "2de21d7437aac058dba840679e9e6573894d07b3bb99bd23da93749d945c8d80"
+        },
+        {
+          "file": "compositor-28.png",
+          "timestamp": 1796239786884.355,
+          "sha256": "8ba3588898d249ab8a55c6bd53e38f40cbb9f9621eaa033c7f8019de53b6e123"
+        },
+        {
+          "file": "compositor-29.png",
+          "timestamp": 1796239786901.021,
+          "sha256": "dc31eeb88afc8ed0e7d34469b22f2e9f8a6df205399b24d5374c5511aa2887e3"
+        },
+        {
+          "file": "compositor-30.png",
+          "timestamp": 1796239786917.688,
+          "sha256": "1db2e76008b9947392a5a76c95e0cadbf7af903ef9db79b17161b22897bb770c"
+        },
+        {
+          "file": "compositor-31.png",
+          "timestamp": 1796239786934.353,
+          "sha256": "914eae0f4bdd90ebcb04d9429e29fac47ce8b37a9ba2727a380fd55474339e31"
+        }
+      ],
+      "early": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.4001
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.5
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.6
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.6
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 0,
+          "time": 1796239786232.4001
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          302.265625,
+          309,
+          37.6875
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.4001
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.5
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.6
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239786236.6
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 0,
+          "time": 1796239786232.4001
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          302.265625,
+          309,
+          37.6875
+        ],
+        "first": ""
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "touch",
+      "screens": {
+        "recorded": "9a4792e1cacf23b3b2efe3617d317d27a96ea217db720cb2167cc13b69bbbdae",
+        "first-return": "db76c382708b57f4f82ae06bb4ae9b76903501541403a4c13d4f7166c1da63b9",
+        "two-frames": "c8084d1313d2961cadb9cfeea00a65c4005043e7d3afeed98741ddb9c0e5fe45",
+        "settled-300": "8be62ba1abf99ef7d5276d5e748eff789d35fed394e06140cf98ef5600058eb3",
+        "settled-1100": "cd96c1afd6ecf8de4fd65abef6565e70111eb7e849d86216e9ff85ee0ee8414e"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239791400.885,
+          "sha256": "aea3d7907310e55e1aa0713cc560112a9861755eb67a87336aa5132af2b583ac"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239791534.169,
+          "sha256": "9f56319ec8dea413eec0fb0775eb9e813dfbecdf63c6ea4ad411502795bd11f5"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239791550.8362,
+          "sha256": "4c36a538bc000ea26a48db86169be10fc50717b2a1ea8e94ac97ab70c212c9b3"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239791750.8271,
+          "sha256": "15e97b6512870e84e84d8f869be4a10eb567297170be2fe61262933d766392d7"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239791817.491,
+          "sha256": "f2f3a09508dfc4b600b07139d758eb76af72ee311781210be5b0dbf0beb6022d"
+        },
+        {
+          "file": "compositor-05.png",
+          "timestamp": 1796239791834.158,
+          "sha256": "17a5c46f7feabb37c58990e45eacbbec2ae04aa737654b24dc39f0cc77176ef0"
+        },
+        {
+          "file": "compositor-06.png",
+          "timestamp": 1796239791867.489,
+          "sha256": "935b81e0e101eb05bc86e91a0842b6682a93a34efaf23e48701adfcaf073dfad"
+        },
+        {
+          "file": "compositor-07.png",
+          "timestamp": 1796239791900.821,
+          "sha256": "a6ec97dd05b31e90ca8b3f02b7fd2a6c6bb5a39a700cac863e33556a4f6180b9"
+        },
+        {
+          "file": "compositor-08.png",
+          "timestamp": 1796239791917.488,
+          "sha256": "20703f4cb317081b3d9b6d49f786fe007aa5ef05304ce48350b55d55fb67929d"
+        },
+        {
+          "file": "compositor-09.png",
+          "timestamp": 1796239791934.153,
+          "sha256": "abb8c5b7d8241e96b51e464dcdca5233fce5518c9de8a3728379ef3b937cbea3"
+        },
+        {
+          "file": "compositor-10.png",
+          "timestamp": 1796239791950.819,
+          "sha256": "b4aff6aae4daa49aec1a8934b8bd5f1df41df2ee5b1caf3eb3c18b32e333a52d"
+        },
+        {
+          "file": "compositor-11.png",
+          "timestamp": 1796239792017.483,
+          "sha256": "23a03808a3c77bb8c1babbe943fa95b1ce3d1273a0aab9f0dc0e69c9957987c0"
+        },
+        {
+          "file": "compositor-12.png",
+          "timestamp": 1796239792034.15,
+          "sha256": "14bd70db19b25da25ccc11a9f82c1207a53687268933fafddd698753be473ca8"
+        },
+        {
+          "file": "compositor-13.png",
+          "timestamp": 1796239792050.8152,
+          "sha256": "c9ad4a9b3f6be96a18ad7ff9481268054182abede480a75af6fb0ad65444378a"
+        },
+        {
+          "file": "compositor-14.png",
+          "timestamp": 1796239792117.479,
+          "sha256": "2f9ab6671e05fab9f3468458dea54926c735b4ae0b9967e3db840a3f5773795d"
+        },
+        {
+          "file": "compositor-15.png",
+          "timestamp": 1796239792134.145,
+          "sha256": "8fdd8716d2263399a6443da20d13ccb9f3b2379400c5b6503a8a3ed408c1e379"
+        },
+        {
+          "file": "compositor-16.png",
+          "timestamp": 1796239792150.812,
+          "sha256": "3b8690f2e87024c6a57e07990f6381502a58c2b12c1869e6eec303b5f5fe30e3"
+        },
+        {
+          "file": "compositor-17.png",
+          "timestamp": 1796239792167.4768,
+          "sha256": "1eb7849f4c26d512471e3ecf704d5fc200b60e4019e1e3fe3836582e3e24e574"
+        },
+        {
+          "file": "compositor-18.png",
+          "timestamp": 1796239792184.144,
+          "sha256": "5f28b0026038046957e1995cc0218b14636b37b2e522f2bf08c7936b5a98e2f2"
+        },
+        {
+          "file": "compositor-19.png",
+          "timestamp": 1796239792200.809,
+          "sha256": "ddedee9f8a8ef5751219657aa3d7bff454cff5eee8810d3149a880d5736287b8"
+        },
+        {
+          "file": "compositor-20.png",
+          "timestamp": 1796239792217.4758,
+          "sha256": "d8ee88e94069fa0b6ecc6dfc54de96856c97865eb793c5b41d91fd184d4230a6"
+        },
+        {
+          "file": "compositor-21.png",
+          "timestamp": 1796239792234.141,
+          "sha256": "c524f38450e217c7358efe5a464a75b366a58c91a783f50163f8123d91f9918b"
+        },
+        {
+          "file": "compositor-22.png",
+          "timestamp": 1796239792250.8071,
+          "sha256": "3caded17b7e63dcbf61b5c82931165239c4072551f04f2c6181cb3258a7617c1"
+        },
+        {
+          "file": "compositor-23.png",
+          "timestamp": 1796239792267.4739,
+          "sha256": "85604b0a06ad410485d3d2203b5cb1f05611429a9f059f7532df09bd11268cf8"
+        },
+        {
+          "file": "compositor-24.png",
+          "timestamp": 1796239792284.139,
+          "sha256": "eadd9ef41f898a3daac350689214351d7972c8b0510a66d3d5fab257135284f2"
+        },
+        {
+          "file": "compositor-25.png",
+          "timestamp": 1796239792300.8052,
+          "sha256": "7b5fd600b1dfa12dcf58c3d0a2ac18a905d2a38fbb8ca0e1a1cda7e160a3e7bf"
+        },
+        {
+          "file": "compositor-26.png",
+          "timestamp": 1796239792317.471,
+          "sha256": "912650333fada2cb1a6f265aeeb9f333cb34586385fb95f48ea3798b3d03d397"
+        },
+        {
+          "file": "compositor-27.png",
+          "timestamp": 1796239792334.137,
+          "sha256": "4b45d50a993707c48dabc79ecfc9fa62539b40b99d84aaafc5b5cb14ef327645"
+        },
+        {
+          "file": "compositor-28.png",
+          "timestamp": 1796239792350.803,
+          "sha256": "dd86973e3c07a8b5fa0d58548385a63265374e3f5046c7f327995820b82223e4"
+        },
+        {
+          "file": "compositor-29.png",
+          "timestamp": 1796239792367.469,
+          "sha256": "8e846be7b14290f0e4b31810e28ddc166262702340b506bcdb89d012f9152b0a"
+        },
+        {
+          "file": "compositor-30.png",
+          "timestamp": 1796239792384.135,
+          "sha256": "ccdd63e64dcb53401efda7d859d31477593234f440d6c4d3175144676634daf6"
+        },
+        {
+          "file": "compositor-31.png",
+          "timestamp": 1796239792400.801,
+          "sha256": "8543d790b09312541ffc221b45a610d7822cedccb0ab332d903d6cfb571ef98a"
+        }
+      ],
+      "early": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.6
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.8
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.9001
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.9001
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 1,
+          "time": 1796239791505.6
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          507,
+          324,
+          37.6875
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.6
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.8
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.9001
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239791529.9001
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 1,
+          "time": 1796239791505.6
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          507,
+          324,
+          37.6875
+        ],
+        "first": ""
+      }
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "keyboard",
+      "screens": {
+        "recorded": "acc3c983ec7a5f9055e625735cef7d6c9eb55e7835da2739289970c3d51c8fc1",
+        "first-return": "c94cf8d76b616af54dfa47fd60700b1355ab606e3f89fe775273f36c582ab882",
+        "two-frames": "ae923ba61a6ba875c307249b172cb8d0d18d77e6eb7ce006613feb7b42030283",
+        "settled-300": "db5b9c774492a233f781ccc3b369bf1d603763d73f0e40cfb956efbafea428d5",
+        "settled-1100": "db5b9c774492a233f781ccc3b369bf1d603763d73f0e40cfb956efbafea428d5"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239797943.9941,
+          "sha256": "a744bfd59e4893c908da2c9c75b32b76ba9c9a6fb1a861ed3883f3e1e8e755d2"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239798083.907,
+          "sha256": "2b19e4f0d9e16bb5aa19757ea4c52422eb1262121f8b7c6f180985c7db185384"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239798550.555,
+          "sha256": "b187c6023ade722388b8ac1a1163f88b01c034abb038681e610f2cc08e1034e0"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239798633.886,
+          "sha256": "ac0ea2725814a75c94dd2794c7def1dd2012d4992a025e8f1d22f21f94e1ba29"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239798667.217,
+          "sha256": "71cb7c88553035a61abcdc42eda43f512b8c16565477d2e18018ec84c26ccae6"
+        },
+        {
+          "file": "compositor-05.png",
+          "timestamp": 1796239798700.5488,
+          "sha256": "55d71cc79310c5bb144ad7ba3aecd10c872f0d018a11db4a492e40be2d1d44e0"
+        },
+        {
+          "file": "compositor-06.png",
+          "timestamp": 1796239798733.881,
+          "sha256": "0dbfdd2ba83187de8a768c6023e7531213526f29f2c830a47e74a467f8e049d9"
+        },
+        {
+          "file": "compositor-07.png",
+          "timestamp": 1796239798783.88,
+          "sha256": "de511e6b24d7d0f26c58eb393085ead0b3627ff332d262b8aa4ef791361599a5"
+        },
+        {
+          "file": "compositor-08.png",
+          "timestamp": 1796239798800.545,
+          "sha256": "0b9a0be5c2239bc60fe97d3bc8a7d1e6f7050dbce57442486b6415ae252fa0a4"
+        },
+        {
+          "file": "compositor-09.png",
+          "timestamp": 1796239798833.878,
+          "sha256": "b54888d6f5deb97647c3fc0d0ea071bd44f73e228149d10703c026b536f4b8bc"
+        },
+        {
+          "file": "compositor-10.png",
+          "timestamp": 1796239798867.209,
+          "sha256": "a2ddf055f970c3b7e306973af02ce14e7289148ff51238693bb935d661bcae0c"
+        },
+        {
+          "file": "compositor-11.png",
+          "timestamp": 1796239798933.873,
+          "sha256": "c316f566c7190f4769c41b75a5e1225efc58c074ee21c5c8c5e2cb7a27cdc976"
+        },
+        {
+          "file": "compositor-12.png",
+          "timestamp": 1796239798967.205,
+          "sha256": "38b6353854f80683777beacf5f87989c1a0151e0a4d8e3f7a97b92d34b5d5665"
+        },
+        {
+          "file": "compositor-13.png",
+          "timestamp": 1796239799000.538,
+          "sha256": "c9913700e3371a40d963a9175de74321d15cadfdb7129280a4d516663fa89032"
+        },
+        {
+          "file": "compositor-14.png",
+          "timestamp": 1796239799067.201,
+          "sha256": "3cc066c5faf3998f44bfa3af0328f8acb2e4c08ca56fbfa6077eb64dae3c9f4d"
+        },
+        {
+          "file": "compositor-15.png",
+          "timestamp": 1796239799083.8672,
+          "sha256": "e1a8c7cb6a574db549f6e5d4b8d374e06ae52afc5a0fc2edb7b2b29e80018480"
+        },
+        {
+          "file": "compositor-16.png",
+          "timestamp": 1796239799117.199,
+          "sha256": "5ea4a581477636ca259cf868f5100ac9775b32d0dc18eec953166c6a6e443e2c"
+        },
+        {
+          "file": "compositor-17.png",
+          "timestamp": 1796239799167.197,
+          "sha256": "c4bd956e56719a1e98d198ed4ac4cf70c57c6b7a271a650140da65d003bf87ec"
+        },
+        {
+          "file": "compositor-18.png",
+          "timestamp": 1796239799200.529,
+          "sha256": "ca3a20ec2e414f64de443700a93daa2a0aa7c5fb27e55cb4cbc51f371efe45f1"
+        },
+        {
+          "file": "compositor-19.png",
+          "timestamp": 1796239799233.861,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-20.png",
+          "timestamp": 1796239799283.8591,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-21.png",
+          "timestamp": 1796239799317.191,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-22.png",
+          "timestamp": 1796239799350.524,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-23.png",
+          "timestamp": 1796239799383.8552,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-24.png",
+          "timestamp": 1796239799417.187,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-25.png",
+          "timestamp": 1796239799450.519,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-26.png",
+          "timestamp": 1796239799483.851,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-27.png",
+          "timestamp": 1796239799517.183,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-28.png",
+          "timestamp": 1796239799533.849,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-29.png",
+          "timestamp": 1796239799550.515,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-30.png",
+          "timestamp": 1796239799583.8472,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        },
+        {
+          "file": "compositor-31.png",
+          "timestamp": 1796239799600.513,
+          "sha256": "bdf32a3ddf8f30e4d3410807fbdfea5c9d767afd1d84ee28add51a1b4002872e"
+        }
+      ],
+      "early": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.5
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.5999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.5999
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 0,
+          "time": 1796239798020.4
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          507,
+          324,
+          37.6875
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.5
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.5999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Add line to sketch",
+            "originalType": "submit",
+            "originalForm": "wall-endpoints",
+            "sameAsSubmitter": true,
+            "time": 1796239798041.5999
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "submit",
+          "form": null,
+          "detail": 0,
+          "time": 1796239798020.4
+        },
+        "originalStillConnected": true,
+        "oldBecameAdd": true,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          33,
+          507,
+          324,
+          37.6875
+        ],
+        "first": ""
+      }
+    }
+  ],
+  "errors": [],
+  "complete": true
+}

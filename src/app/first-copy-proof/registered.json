@@ -1,0 +1,129 @@
+{
+  "out": "/tmp/wall-matched-ciKfRK",
+  "runs": {
+    "baseline": {
+      "bundle": "9e3221a9aee88fc5558854161ca3383f567f92bebc189ec64e09b644251e9455",
+      "images": {
+        "header": "d6c645b977ec10be9a7e1167fb40575616b25f6ea2593ee548e0dc7549206658",
+        "handoff": "33265f4c5f947125001f3685f382f971298187356b438bf6709a1ae47c807cfe",
+        "guide": "1b53721840224bff19899d60c6d0783f0a3e6aae2572423ff492919c06c7fc4e"
+      },
+      "download": "priorbeat-c-0417-v2-demo-handoff.json",
+      "guide": {
+        "scroll": 769,
+        "chart": [
+          33,
+          223.59375,
+          309,
+          160.078125
+        ],
+        "inputs": [
+          [
+            33,
+            434.265625,
+            72.75,
+            44
+          ],
+          [
+            111.75,
+            434.265625,
+            72.75,
+            44
+          ],
+          [
+            190.5,
+            434.265625,
+            72.75,
+            44
+          ],
+          [
+            269.25,
+            424.109375,
+            72.75,
+            54.15625
+          ]
+        ],
+        "helper": [
+          33,
+          482.265625,
+          309,
+          37.6875
+        ],
+        "bottom": 559
+      }
+    },
+    "candidate": {
+      "bundle": "4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90",
+      "images": {
+        "header": "d6c645b977ec10be9a7e1167fb40575616b25f6ea2593ee548e0dc7549206658",
+        "handoff": "33265f4c5f947125001f3685f382f971298187356b438bf6709a1ae47c807cfe",
+        "guide": "bde2e4fa3a0f25afa32015105fbed2d0fa5c62d310843feb7cefdddee617ce18"
+      },
+      "download": "priorbeat-c-0417-v2-demo-handoff.json",
+      "guide": {
+        "scroll": 769,
+        "chart": [
+          33,
+          223.59375,
+          309,
+          160.078125
+        ],
+        "inputs": [
+          [
+            33,
+            434.265625,
+            72.75,
+            44
+          ],
+          [
+            111.75,
+            434.265625,
+            72.75,
+            44
+          ],
+          [
+            190.5,
+            434.265625,
+            72.75,
+            44
+          ],
+          [
+            269.25,
+            424.109375,
+            72.75,
+            54.15625
+          ]
+        ],
+        "helper": [
+          33,
+          482.265625,
+          309,
+          37.6875
+        ],
+        "bottom": 559
+      }
+    }
+  },
+  "delta": {
+    "header": {
+      "changed": 0,
+      "max": 0,
+      "bounds": null
+    },
+    "guide": {
+      "changed": 56583,
+      "max": 2,
+      "bounds": [
+        16,
+        45,
+        358,
+        558
+      ]
+    },
+    "handoff": {
+      "changed": 0,
+      "max": 0,
+      "bounds": null
+    }
+  }
+}

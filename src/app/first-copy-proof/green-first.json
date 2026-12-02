@@ -1,0 +1,1468 @@
+{
+  "mode": "fixed",
+  "bundle": "4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90",
+  "runs": [
+    {
+      "width": 375,
+      "height": 667,
+      "method": "touch",
+      "screens": {
+        "recorded": "6c39a1a281535428ecd1867731ea0cd2e745e050c9bc5e78c4a871d366402d32",
+        "first-return": "d2d7df5df6a4edf3b4baeea8b812ee970d7a82305def5ee3bde7e7ba1bc78a4e",
+        "two-frames": "d2d7df5df6a4edf3b4baeea8b812ee970d7a82305def5ee3bde7e7ba1bc78a4e",
+        "settled-300": "d2d7df5df6a4edf3b4baeea8b812ee970d7a82305def5ee3bde7e7ba1bc78a4e",
+        "settled-1100": "d2d7df5df6a4edf3b4baeea8b812ee970d7a82305def5ee3bde7e7ba1bc78a4e",
+        "explicit-empty": "e2d310156c3313e67438348b92586cb3b70580321d9916e5ee9dcc93bd14f304",
+        "explicit-out-of-range": "cdf8711f0ed47fbef30256b1047b8a507a69945c2a5e485cc34a0158bee84298",
+        "valid-add-reference": "b78f4aaa5bd02d63214ce98274cf89ae73dc92762c515f4d9b14eb8ddd81b6e9",
+        "valid-line-edited": "979d52141398949a3b8215355670b035598f15905322c114769fc36da4b9900f"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239959596.589,
+          "sha256": "a168e9a3fc9bc00b71e675b9f83589ed3e44de9ab8b3446276f3804f6dc1e20f"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239959760.773,
+          "sha256": "10ee37231af8cf024de1543cf0b45bbc39ba1583a29ad9fb77c9e41b2f04719a"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239959910.767,
+          "sha256": "10ee37231af8cf024de1543cf0b45bbc39ba1583a29ad9fb77c9e41b2f04719a"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239960027.4292,
+          "sha256": "10ee37231af8cf024de1543cf0b45bbc39ba1583a29ad9fb77c9e41b2f04719a"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239960394.082,
+          "sha256": "10ee37231af8cf024de1543cf0b45bbc39ba1583a29ad9fb77c9e41b2f04719a"
+        },
+        {
+          "file": "compositor-05.png",
+          "timestamp": 1796239961260.714,
+          "sha256": "10ee37231af8cf024de1543cf0b45bbc39ba1583a29ad9fb77c9e41b2f04719a"
+        }
+      ],
+      "early": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239959715.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BODY",
+        "activeName": "PriorbeatCasesTwinFindingsPlanHando",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239959715.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BODY",
+        "activeName": "PriorbeatCasesTwinFindingsPlanHando",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "empty": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.4
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.7
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.8
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.8
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239959715.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "outside": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.4
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.7
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.8
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.8
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961817
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239959715.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": "80"
+      },
+      "valid": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.4
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.7
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.8
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961364.8
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239961817
+          },
+          {
+            "name": "submit",
+            "trusted": true,
+            "target": "wall-endpoints",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239962162.5
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239959715.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BUTTON",
+        "activeName": "Add line to sketch",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "final": [
+        "34,22 34,50",
+        "64,17 64,35",
+        "11,7 18,14"
+      ]
+    },
+    {
+      "width": 375,
+      "height": 667,
+      "method": "keyboard",
+      "screens": {
+        "recorded": "78373a59e036f1917162c0c6a15a3ac3445073cfe4d3e177a783d06dabe13e9e",
+        "first-return": "0af958be3325d4a36a98bfb9fd2d7271f6885059255019c95c210aa392655ff0",
+        "two-frames": "0af958be3325d4a36a98bfb9fd2d7271f6885059255019c95c210aa392655ff0",
+        "settled-300": "06664a82d762529d73c711d4feb8cfa2623aa45b3527848afbe1b9b9b8e4c234",
+        "settled-1100": "0af958be3325d4a36a98bfb9fd2d7271f6885059255019c95c210aa392655ff0",
+        "explicit-empty": "d7a21c9a91bfcbc82c6c62c36d2f0d8d0179fa8c13cc531e1b2860b4ae4c2691",
+        "explicit-out-of-range": "4fe93af90cb098e264f9e3596a34c7e470e1c8d5851f176b4b91038607775c9a",
+        "valid-add-reference": "8beb00f855301bc812e802a70ccd7cd519140cfc081fdcad78f7b00a7898d159",
+        "valid-line-edited": "979d52141398949a3b8215355670b035598f15905322c114769fc36da4b9900f"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239965931.0862,
+          "sha256": "2dc9c71debdc2f854895ec274a7d499f4d92f6e3bc9a468130fdc3535eaeb6de"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239966027.189,
+          "sha256": "c632816fb5444c72586e7726d0c9234feb58a177909dd155d528a3a72b665494"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239966077.188,
+          "sha256": "c632816fb5444c72586e7726d0c9234feb58a177909dd155d528a3a72b665494"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239966193.849,
+          "sha256": "c632816fb5444c72586e7726d0c9234feb58a177909dd155d528a3a72b665494"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239966543.8362,
+          "sha256": "224064287ed3dacc75defc33f5cb04814d5ae5491b8cadf09bde3163c44edba8"
+        },
+        {
+          "file": "compositor-05.png",
+          "timestamp": 1796239966560.501,
+          "sha256": "224064287ed3dacc75defc33f5cb04814d5ae5491b8cadf09bde3163c44edba8"
+        },
+        {
+          "file": "compositor-06.png",
+          "timestamp": 1796239967043.815,
+          "sha256": "c632816fb5444c72586e7726d0c9234feb58a177909dd155d528a3a72b665494"
+        },
+        {
+          "file": "compositor-07.png",
+          "timestamp": 1796239967427.133,
+          "sha256": "c632816fb5444c72586e7726d0c9234feb58a177909dd155d528a3a72b665494"
+        }
+      ],
+      "early": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239966007.2002
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239966007.2002
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "empty": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967532.9001
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239966007.2002
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "outside": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967532.9001
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967847.4001
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239966007.2002
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": "80"
+      },
+      "valid": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967532.9001
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967533.1
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239967847.4001
+          },
+          {
+            "name": "submit",
+            "trusted": true,
+            "target": "wall-endpoints",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239968137.2002
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239966007.2002
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BUTTON",
+        "activeName": "Add line to sketch",
+        "help": [
+          29,
+          396.34375,
+          317,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          348.34375,
+          74.75,
+          44
+        ],
+        "first": ""
+      },
+      "final": [
+        "34,22 34,50",
+        "64,17 64,35",
+        "11,7 18,14"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "touch",
+      "screens": {
+        "recorded": "bb166758495b72a9f7a36490b390ad71173807966d0a276ac67aad5fc5126a93",
+        "first-return": "112a7e15c414f17c7d95750861f270d528ca95b109798c5fcfb865a69b6e7950",
+        "two-frames": "112a7e15c414f17c7d95750861f270d528ca95b109798c5fcfb865a69b6e7950",
+        "settled-300": "112a7e15c414f17c7d95750861f270d528ca95b109798c5fcfb865a69b6e7950",
+        "settled-1100": "112a7e15c414f17c7d95750861f270d528ca95b109798c5fcfb865a69b6e7950",
+        "explicit-empty": "b140b41f6a12decc8865284cbfd4e603d2f8912089752b81108a08322b28b267",
+        "explicit-out-of-range": "f296ab59354cced3c249cc080d52be854dd807fc9d27b1bf9109870c4bd4fa16",
+        "valid-add-reference": "9f0ce795d28c91f26236d1fa866ea1d4625dc047978490ac9fe82108267d7b1c",
+        "valid-line-edited": "5052190aed3b107ffd3bc6453b37b3e6dd1339a01825ce2bbda82a020d9afa16"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239971768.5708,
+          "sha256": "28c69007e69efb7cccbc82c78127cfdeb372dd30c2cb3aee7542f058a87e9d94"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239971926.9531,
+          "sha256": "5ca517234bae969ee6d1e9d9bc82abd00e21c13f288940435b9fa3c163136203"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239972126.945,
+          "sha256": "5ca517234bae969ee6d1e9d9bc82abd00e21c13f288940435b9fa3c163136203"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239972510.264,
+          "sha256": "5ca517234bae969ee6d1e9d9bc82abd00e21c13f288940435b9fa3c163136203"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239973393.562,
+          "sha256": "5ca517234bae969ee6d1e9d9bc82abd00e21c13f288940435b9fa3c163136203"
+        }
+      ],
+      "early": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239971881
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BODY",
+        "activeName": "PriorbeatCasesTwinFindingsPlanHando",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239971881
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BODY",
+        "activeName": "PriorbeatCasesTwinFindingsPlanHando",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "empty": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973497.7998
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239971881
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "outside": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973497.7998
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973830
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239971881
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": "80"
+      },
+      "valid": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973497.7998
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973498.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239973830
+          },
+          {
+            "name": "submit",
+            "trusted": true,
+            "target": "wall-endpoints",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239974115.4
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 1,
+          "time": 1796239971881
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BUTTON",
+        "activeName": "Add line to sketch",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "final": [
+        "34,22 34,50",
+        "64,17 64,35",
+        "11,7 18,14"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "method": "keyboard",
+      "screens": {
+        "recorded": "40a3a2ca9b37cd3f6d06e95a1d2c103a90be35b670f67c6be828c2651f8fcb9a",
+        "first-return": "09bba304a53d050cce504049027c3e689e7e5dc26573073751d2354494bd27c8",
+        "two-frames": "09bba304a53d050cce504049027c3e689e7e5dc26573073751d2354494bd27c8",
+        "settled-300": "d7e3debd202f4610f2688b4ccc89fcfad58ba01cccf4b0b5ebeaa2a0ed0bea18",
+        "settled-1100": "09bba304a53d050cce504049027c3e689e7e5dc26573073751d2354494bd27c8",
+        "explicit-empty": "39d4d78b341d6da41c28fd8344d33788145fe8fa17e90a325c8644a346529af9",
+        "explicit-out-of-range": "dd6cd3be8277c6a8727b35936fb02c242116e8fb447047849cfef3903f39576f",
+        "valid-add-reference": "9f0ce795d28c91f26236d1fa866ea1d4625dc047978490ac9fe82108267d7b1c",
+        "valid-line-edited": "5052190aed3b107ffd3bc6453b37b3e6dd1339a01825ce2bbda82a020d9afa16"
+      },
+      "frames": [
+        {
+          "file": "compositor-00.png",
+          "timestamp": 1796239977688.981,
+          "sha256": "a7212e6c3203bb9fef25a3afc429e1e8d9fd7b759e47e06673a95a836753b1a6"
+        },
+        {
+          "file": "compositor-01.png",
+          "timestamp": 1796239977793.385,
+          "sha256": "6ccc09d9b315552640f9ff41c40d9aee59b580f004dca683e1f17b7ef4f7be87"
+        },
+        {
+          "file": "compositor-02.png",
+          "timestamp": 1796239977860.05,
+          "sha256": "6ccc09d9b315552640f9ff41c40d9aee59b580f004dca683e1f17b7ef4f7be87"
+        },
+        {
+          "file": "compositor-03.png",
+          "timestamp": 1796239977976.711,
+          "sha256": "6ccc09d9b315552640f9ff41c40d9aee59b580f004dca683e1f17b7ef4f7be87"
+        },
+        {
+          "file": "compositor-04.png",
+          "timestamp": 1796239978310.031,
+          "sha256": "05b7db8096a6faceb7fc443c63653c462239e269f662b4989d2b9fde9e208dee"
+        },
+        {
+          "file": "compositor-05.png",
+          "timestamp": 1796239978360.029,
+          "sha256": "05b7db8096a6faceb7fc443c63653c462239e269f662b4989d2b9fde9e208dee"
+        },
+        {
+          "file": "compositor-06.png",
+          "timestamp": 1796239978810.011,
+          "sha256": "6ccc09d9b315552640f9ff41c40d9aee59b580f004dca683e1f17b7ef4f7be87"
+        },
+        {
+          "file": "compositor-07.png",
+          "timestamp": 1796239979243.327,
+          "sha256": "6ccc09d9b315552640f9ff41c40d9aee59b580f004dca683e1f17b7ef4f7be87"
+        },
+        {
+          "file": "compositor-08.png",
+          "timestamp": 1796239979309.9922,
+          "sha256": "05b7db8096a6faceb7fc443c63653c462239e269f662b4989d2b9fde9e208dee"
+        }
+      ],
+      "early": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239977765.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "settled": {
+        "events": [],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239977765.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "empty": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.4
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239977765.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "outside": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.4
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979748.9
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239977765.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "INPUT",
+        "activeName": "Start u (mm)",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": "80"
+      },
+      "valid": {
+        "events": [
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.0999
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End u (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.3
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "End v (mm)",
+            "message": "Please fill out this field.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979382.4
+          },
+          {
+            "name": "invalid",
+            "trusted": true,
+            "target": "Start u (mm)",
+            "message": "Value must be less than or equal to 79.",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239979748.9
+          },
+          {
+            "name": "submit",
+            "trusted": true,
+            "target": "wall-endpoints",
+            "originalNow": "Make an editable sketch",
+            "originalType": "button",
+            "originalForm": null,
+            "sameAsSubmitter": false,
+            "time": 1796239980070.0999
+          }
+        ],
+        "click": {
+          "trusted": true,
+          "label": "Make an editable sketch",
+          "type": "button",
+          "form": null,
+          "detail": 0,
+          "time": 1796239977765.0999
+        },
+        "originalStillConnected": false,
+        "oldBecameAdd": false,
+        "active": "BUTTON",
+        "activeName": "Add line to sketch",
+        "help": [
+          29,
+          430.859375,
+          332,
+          37.6875
+        ],
+        "firstBox": [
+          29,
+          382.859375,
+          78.5,
+          44
+        ],
+        "first": ""
+      },
+      "final": [
+        "34,22 34,50",
+        "64,17 64,35",
+        "11,7 18,14"
+      ]
+    }
+  ],
+  "errors": [],
+  "complete": true
+}

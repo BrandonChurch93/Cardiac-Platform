@@ -1,0 +1,164 @@
+{
+  "375": {
+    "eb60-before": {
+      "heldVsidle": {
+        "outside": {
+          "tested": 221,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        },
+        "inside": {
+          "tested": 9096,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        }
+      },
+      "releaseVssettled": {
+        "outside": {
+          "tested": 221,
+          "changed": 221,
+          "delta10": 221,
+          "max": 84
+        },
+        "inside": {
+          "tested": 9096,
+          "changed": 9096,
+          "delta10": 9096,
+          "max": 82
+        }
+      }
+    },
+    "firstcopy87": {
+      "heldVsidle": {
+        "outside": {
+          "tested": 221,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        },
+        "inside": {
+          "tested": 9096,
+          "changed": 8584,
+          "delta10": 8303,
+          "max": 135
+        }
+      },
+      "releaseVssettled": {
+        "outside": {
+          "tested": 221,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        },
+        "inside": {
+          "tested": 9096,
+          "changed": 8584,
+          "delta10": 8303,
+          "max": 135
+        }
+      }
+    },
+    "canvas": {
+      "tested": 62001,
+      "ink": 12556,
+      "moreThan2": 0,
+      "max": 1,
+      "baseChanges": 0
+    },
+    "legend": {
+      "tested": 16995,
+      "ink": 2064,
+      "moreThan2": 0,
+      "max": 1
+    },
+    "help": {
+      "tested": 17304,
+      "ink": 2318,
+      "moreThan2": 89,
+      "max": 153
+    }
+  },
+  "390": {
+    "eb60-before": {
+      "heldVsidle": {
+        "outside": {
+          "tested": 220,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        },
+        "inside": {
+          "tested": 9097,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        }
+      },
+      "releaseVssettled": {
+        "outside": {
+          "tested": 220,
+          "changed": 220,
+          "delta10": 0,
+          "max": 1
+        },
+        "inside": {
+          "tested": 9097,
+          "changed": 9097,
+          "delta10": 0,
+          "max": 1
+        }
+      }
+    },
+    "firstcopy87": {
+      "heldVsidle": {
+        "outside": {
+          "tested": 220,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        },
+        "inside": {
+          "tested": 9097,
+          "changed": 8585,
+          "delta10": 8304,
+          "max": 135
+        }
+      },
+      "releaseVssettled": {
+        "outside": {
+          "tested": 220,
+          "changed": 0,
+          "delta10": 0,
+          "max": 0
+        },
+        "inside": {
+          "tested": 9097,
+          "changed": 8585,
+          "delta10": 8304,
+          "max": 135
+        }
+      }
+    },
+    "canvas": {
+      "tested": 62250,
+      "ink": 12556,
+      "moreThan2": 0,
+      "max": 1,
+      "baseChanges": 0
+    },
+    "legend": {
+      "tested": 18144,
+      "ink": 2066,
+      "moreThan2": 0,
+      "max": 1
+    },
+    "help": {
+      "tested": 17820,
+      "ink": 2253,
+      "moreThan2": 0,
+      "max": 1
+    }
+  }
+}
