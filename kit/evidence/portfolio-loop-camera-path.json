@@ -1,0 +1,112 @@
+{
+  "kind": "production camera / CPU beat mirror / no shaded pixels",
+  "width": 1600,
+  "height": 800,
+  "frames": 250,
+  "vertices": 74734,
+  "originalAsymmetricTaps": {
+    "draft": 0,
+    "review": 2,
+    "final": 8
+  },
+  "maximumMatrixOrBeatSeamDelta": {
+    "draft": 1.4099832412739488e-14,
+    "review": 1.6209256159527285e-14,
+    "final": 2.0872192862952943e-14
+  },
+  "runs": [
+    {
+      "tier": "draft",
+      "frames": 250,
+      "exposures": 250,
+      "union": {
+        "x0": 554.1571074409155,
+        "x1": 1022.2124238447126,
+        "y0": 124.63070790510113,
+        "y1": 701.0586183951938
+      },
+      "edges": [
+        {
+          "crop": "2:1",
+          "min": 98.94138160480622,
+          "frame": 64,
+          "side": "bottom"
+        },
+        {
+          "crop": "4:3",
+          "min": 98.94138160480622,
+          "frame": 64,
+          "side": "bottom"
+        },
+        {
+          "crop": "1:1",
+          "min": 98.94138160480622,
+          "frame": 64,
+          "side": "bottom"
+        }
+      ]
+    },
+    {
+      "tier": "review",
+      "frames": 250,
+      "exposures": 1000,
+      "union": {
+        "x0": 553.9282197915923,
+        "x1": 1022.5874238447126,
+        "y0": 124.46404123843449,
+        "y1": 701.4475072840828
+      },
+      "edges": [
+        {
+          "crop": "2:1",
+          "min": 98.5524927159172,
+          "frame": 64,
+          "side": "bottom"
+        },
+        {
+          "crop": "4:3",
+          "min": 98.5524927159172,
+          "frame": 64,
+          "side": "bottom"
+        },
+        {
+          "crop": "1:1",
+          "min": 98.5524927159172,
+          "frame": 64,
+          "side": "bottom"
+        }
+      ]
+    },
+    {
+      "tier": "final",
+      "frames": 250,
+      "exposures": 4000,
+      "union": {
+        "x0": 553.7683957856958,
+        "x1": 1022.6865042366862,
+        "y0": 124.24181901621223,
+        "y1": 701.5215813581568
+      },
+      "edges": [
+        {
+          "crop": "2:1",
+          "min": 98.47841864184318,
+          "frame": 64,
+          "side": "bottom"
+        },
+        {
+          "crop": "4:3",
+          "min": 98.47841864184318,
+          "frame": 64,
+          "side": "bottom"
+        },
+        {
+          "crop": "1:1",
+          "min": 98.47841864184318,
+          "frame": 64,
+          "side": "bottom"
+        }
+      ]
+    }
+  ]
+}

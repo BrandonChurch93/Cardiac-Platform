@@ -28,7 +28,8 @@
     "parts": "node tools/parts.mjs",
     "phone:receipt": "node tools/verify-phone-chrome.mjs",
     "probe": "node tools/probe.mjs",
-    "typecheck:film": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --skipLibCheck --jsx react-jsx --allowJs --lib dom,dom.iterable,es2023 --types vite/client,node src/film/case-state.test.ts src/film/timeline.test.ts",
+    "loop:geometry": "CARD_PATH_RECEIPT=1 vitest run tools/portfolio-path.test.ts --maxWorkers=1",
+    "typecheck:film": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --skipLibCheck --jsx react-jsx --allowJs --lib dom,dom.iterable,es2023 --types vite/client,node src/film/case-state.test.ts src/film/timeline.test.ts src/film/portfolio-loop.test.ts tools/portfolio-path.test.ts",
     "typecheck": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --allowSyntheticDefaultImports --skipLibCheck --jsx react-jsx --allowJs --lib dom,dom.iterable,es2023 --types vite/client src/bootstrap.ts src/main.ts"
   },
   "dependencies": {

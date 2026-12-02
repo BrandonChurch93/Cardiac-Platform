@@ -49,7 +49,7 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 Last tick of `npm run clock`.
 
-Dec 2, 11:47:32 MT, lead poll; last status 011 at 11:42:31, previous 010 at 11:17:51. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
+Dec 2, 12:00:13 MT, lead poll; last status 011 at 11:42:31, previous 010 at 11:17:51. 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only build time accrues. The 15-minute source-thread heartbeat stays active. It was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -57,7 +57,7 @@ Dec 2, 11:47:32 MT, lead poll; last status 011 at 11:42:31, previous 010 at 11:1
 | --- | --- | --- | --- |
 | 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | Both approved pictures, a test still, full-size still and the render-time estimate; no address per 002 | done |
 | 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, hardware probe (address only if authorized), all 38 screens as stand-ins, a rough cut | in progress |
-| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough and film blockout; no public address under 002 | independently advancing: local recorded-plan handoff and guided walkthrough verified on the integrated bundle; projected labels, other blockout work and full gate unfinished |
+| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough and film blockout; no public address under 002 | independently advancing: recorded-plan handoff, guide and portfolio-camera geometry verified; point editing is in separate visitor regression. Projected labels, other work and the full gate remain open. |
 | 3 | The look sample: the heart on the key screen, taken to the bar | The key screen beside both approved pictures, with a clip | pending |
 | 4 | The remaining units: twin, findings, plan, handoff, site, the silent film, the loop | Each part's screenshots as it lands, the silent film, the loop | pending |
 | 5 | One whole product, then the freeze | The live address, and a low-resolution preview of the film on his track | pending |
@@ -74,7 +74,7 @@ Dec 2, 11:47:32 MT, lead poll; last status 011 at 11:42:31, previous 010 at 11:1
 | `handoff` | real scan-review to signed recorded-plan demo download; complete phone row and receipt verified | 0 | not scored | unknown | `cf4a014` | No outside transfer; short-phone checklist and desktop first success still scroll. Not a visual-unit pass. |
 | `site` | not started | 0 | | | | |
 | `film` | silent edit mapped to route, intended camera and case cue on every frame; no product film shot rendered | 0 | not scored | unknown | `2b413d1` | Film opening refuses to use an unapproved close-up; drawings edit remains separate. |
-| `loop` | not started | 0 | | | | |
+| `loop` | real camera/beat source and all-frame, all-tier geometry verified; no rendered card or screenshot | 0 | not scored | unknown | `dc8738f` | The geometry clears three crops and the shutter inputs repeat. The image seam, finish and web encode are not measured. |
 
 ### Parts
 
@@ -118,6 +118,9 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 11:52–11:58 MT: rejected the first camera integration as a seam proof. Whole-beat center times hid the native frame-zero shutter clamp. On `dc8738f` only the standalone card moves its exposures one period later; neither the actual film sampler nor the product changed. See the [production camera replay](evidence/blockout-loop-camera-04.md). Keep the 45 dB pixel seam UNKNOWN.
+- 11:54 MT: put the actual flat Wren sketch editor into scope before trying any more label intermediates. It must move or remove an explicitly chosen existing control point, preserve the original recorded plans and refuse stale edits. A plan selection alone is not a vertex; no chart edit is described as drawing on the 3D heart. Do not merge a changed visitor bundle before its regression checks.
 
 - MEASURED: the heart on K1 occupies 639 of 941 vertical pixels (top row 67 to row 705 inclusive). Largest connected warm-tissue region in x=555–1092, y=54–715; red/green thresholds 14, 20 and 26 gave the same height, checked against the opened image. `checks.heartFill.share = 639/941`. This measures the drawing, not geometry.
 - At 07:25 MT `npm run build` refused both working-copy reference hashes following chat attachment. `origin/main`, both Git blobs and the independent worktree still matched. Both local PNGs had a new 12,733-byte `caBX` metadata chunk (+12,745 file bytes); decoded RGBA pixels were identical. No altered reference was staged or committed. STOP sent to manager immediately; agents and heartbeat held. At 07:26 MT the manager explicitly authorized restoring exactly these two files from `origin/main`, sharing disposable copies only, and resuming. `git restore --source=origin/main --worktree` on only those files, both manifest entries OK, zero reference diff. Build resumed; direct attachment of a protected or tracked master is prohibited. Copy to `out/work/delivery/` first and recheck originals after delivery.
@@ -199,6 +202,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 11:51–11:58 MT: loop source and native timing replays complete. The lead tested both source pins; 24 scoped tests on the corrected pin, 58/58 integrated unit tests, both typechecks, real original-atlas geometry across all 5,250 shutter exposures and a byte-identical static product. The Phase 1 gate still exits 1 with seven verified and exactly one held. No renderer on the lead machine.
+
 - 11:42 MT: final phone × film integration completed locally. `npm run build`, host preflight, 53/53 unit tests, both typechecks and the 70-file bundle fingerprint passed. The lead ran the actual gate: seven `VERIFIED` lines, one `HOLD`, exit 1. Its screen validator replays 307 original layout/intake/guide PNGs plus the separate 112 source-file checks in the before/after download matrix. The unmodified 86c5/cf4a historical profiles still have their original hashes. No capture job is running on the lead machine.
 
 - COMPLETED: one serial `npm run heartpack` (08:08–08:10 MT). Direct 1280×720 four-sample review; actual 652×543 balanced site canvas. Tissue-height registration: 489 px at review and 369 px on the balanced still. All 50 frames encoded at 30 fps/72 bpm, two full beats. Private media delivered; `out/kept/phase-1-heart/` is the public text-only receipt.
@@ -207,6 +212,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 12:02 MT: film owner completed `7104a03` then corrected the failed native shutter join in `dc8738f`. Flat chart product candidate `61943f6` is separate from main. The lead rebuilt its 70-file fingerprint `65e4e2c1…`, reran 37 scoped UI/film tests and 13 engine tests. Independent point visitor `agent/wren-point-witness` measured both the untreated extra line (`194ee70`) and a native touch move on the candidate: 13→15 mm at two lines; corresponding fictional worker result two→three loops at 26 sites. The screen owner returned a distinct 51 mm copied-v2 case and keeps test-only work separate. The point visitor now checks the four signed real-download regressions; separate `agent/point-route-witness` rechecks actual chart/header/intake pixels before the full 184+2/guide pass on that pin. Each has a 15-minute checkpoint and a 45-minute return limit. No second renderer on a machine, no new heart or public address.
 
 - 11:47 MT: independent selection study `37e681b` left **off main**. Lead checked the exact detached commit, replayed 19 study/app-state tests and five registration tests, passed strict TypeScript and matched the full existing registration JSON byte-for-byte; study receipt `406ab4cb…`. Two recorded plans expose six/four authored chart vertices, the existing sketch fixture two. A chosen plan is **not** a chosen vertex: without explicit input the study refuses `vertex-not-selected`. No live label/inner-wall correspondence. Next real, independent Phase 2 floor step assigned to the film owner: implement the portfolio loop camera/beat blockout from `card` and the loop rule, source + CPU only, on its own branch; check periodic boundary, adjacent motion and three crops. First branch checkpoint within 15 minutes; return what exists by the 45-minute limit. No browser, footage, public page, parallel render, rejected material or quality billing.
 
