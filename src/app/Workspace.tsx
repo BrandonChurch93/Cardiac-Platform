@@ -1,7 +1,8 @@
-import React,{useEffect,useRef,useState} from 'react';
+import React,{useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {record,signed} from '../copy/record';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
+import {Layers,Findings,WaveTransport} from './Wave';
 import css from '../ui/room.module.css';
 
 type Props={screen:Screen,patient?:Case,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo')=>void,play:()=>void,previousStage:string};
@@ -37,6 +38,7 @@ export function Workspace({screen:s,patient:p,slot,open,play,previousStage}:Prop
   const ix=available.indexOf(s),prev=available[ix-1],next=available[ix+1];
   const target=(x:Screen)=>screenPath(x.code,x.case?p:undefined);
   const isList=s.code==='IN-2'||s.code==='IN-3';
+  const wave=s.code==='FI-4'&&p?.data==='wren';
   const [details,setDetails]=useState(false);
   const navStage=[['Cases','IN'],['Twin','TW'],['Findings','FI'],['Plan','PL'],['Handoff','HO']];
   const chosen=p??demo;
@@ -49,18 +51,20 @@ export function Workspace({screen:s,patient:p,slot,open,play,previousStage}:Prop
       <button className={css.indexButton} onClick={()=>open('index')} aria-haspopup="dialog"><span className={css.gridIcon} aria-hidden="true"/>Screen index</button>
     </header>
     <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span><DemoChip open={()=>open('demo')}/></div>
-    <main className={css.workmain} data-screen={s.code}>
+    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined}>
       <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'} <b>/</b> {s.code}</div>
       <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></div>
       {p&&<div className={css.identity}><span>{p.patient}</span><small>{p.procedure} · {p.status}</small></div>}</div>
+      {p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>}
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play}/></>:
       <div className={css.wings}>
-        <aside className={css.leftWing}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{s.view??groupTitles[s.group]}</div>
+        {wave?<div className={css.layerWing}><Layers/></div>:<aside className={css.leftWing}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{s.view??groupTitles[s.group]}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{x.name.split(': ').at(-1)}</span></a>)}</div>
-        </aside>
+        </aside>}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        <div className={css.rightWing}><RecordPane key={s.code+p?.slug} screen={s} patient={p}/></div>
+        <div className={css.rightWing}>{wave?<Findings patient={p!}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}</div>
       </div>}
+      {wave&&<WaveTransport/>}
       {!isList&&<div className={css.mobileViews}><button aria-expanded={details} onClick={()=>setDetails(!details)}>{details?'Hide':'Browse'} workspace views <span>{details?'−':'+'}</span></button>{details&&<nav aria-label="Other views">{groupLinks.map(x=><a key={x.code} href={target(x)}>{x.name}</a>)}</nav>}</div>}
       {!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
         <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>}

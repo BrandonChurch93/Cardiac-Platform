@@ -1,6 +1,6 @@
 import {config, type Case,word} from '../app/routes';
 type Value={value:unknown,unit?:string,display?:string};
-export const display=(v:Value)=>[v.display??(Array.isArray(v.value)?v.value.join(', '):String(v.value)),v.unit].filter(Boolean).join(' ');
+export const display=(v:Value)=>{const shown=v.display??(Array.isArray(v.value)?v.value.join(', '):String(v.value));return v.unit&&!shown.endsWith(v.unit)?shown+(v.unit==='%'?'':' ')+v.unit:shown};
 export function metricAt(path:string):Value {
   let node:unknown=config;
   for(const key of path.split('.'))node=(node as Record<string,unknown>)[key];

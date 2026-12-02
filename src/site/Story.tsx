@@ -11,7 +11,7 @@ const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
 const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace','Read the plan','Open the platform'];
 export function Story({active,slot,open,play}:Props) {
   const index=sections.indexOf(active);
-  return <main className={css.story}>
+  return <main className={css.story} data-active-section={active.code}>
     <header className={css.siteTop}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
     <div className={css.storyBadge}><DemoChip open={open}/></div>
     <div className={css.stickyStage}><Stage useSlot={slot} code={active.code} state={active.heartState}/></div>
@@ -24,7 +24,7 @@ export function Story({active,slot,open,play}:Props) {
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
         {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}
       </div>
-      <div className={css.chapterFoot}><span>Priorbeat <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
+      <div className={css.chapterFoot}><span>{config.brand.name} <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
     </section>)}</div>
     <nav className={css.rail} aria-label="Story progress">{sections.map((s,i)=><a key={s.code} href={sectionPath(s.code)} aria-label={'Chapter '+(i+1)+': '+s.headline} aria-current={index===i?'step':undefined}><i/></a>)}</nav>
   </main>;
