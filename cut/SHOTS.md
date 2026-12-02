@@ -19,7 +19,7 @@ Frames below are inclusive, starting at zero. Lens is intended vertical field of
 |F-09 Loop · 1680–1919|24°; hold on pacing map with repeated traveling loop marker|Moment 3: returning wave; ragged trace|Draft PL-1|
 |F-10 Fix · 1920–2219|24°; pointer enters, two treatment lines appear, run and stop; widen to split|Moment 4: wave holds at the line before comparison|Draft M3-1/3/4, PL-4b|
 |F-11 Safety · 2220–2354|25°; hold still enough to compare the two distance rings|Moment 5: nearest artery and breathing nerve; demo values|Draft PL-5|
-|F-12 Handoff · 2355–2534|27°; signed sheet, small traveling card, receipt at room|Moment 6: receipt held after flight|Draft M6-1/4/5|
+|F-12 Handoff · 2355–2534|27°; signed sheet, small traveling card, receipt at room|Moment 6: receipt held after flight|Draft M6-2/4/5|
 |F-13 Close · 2535–2699|20°; black field, one slow pullback; no words or end card|Heart alone through final frame|Approved R4-F|
 
 ## Timing and limits
