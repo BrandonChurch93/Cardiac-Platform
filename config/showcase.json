@@ -5398,21 +5398,25 @@
       {
         "id": "low",
         "pixelRatioMax": 1,
+        "samples": 1,
         "off": []
       },
       {
         "id": "balanced",
         "pixelRatioMax": 1.5,
+        "samples": 1,
         "off": []
       },
       {
         "id": "high",
         "pixelRatioMax": 2,
+        "samples": 2,
         "off": []
       },
       {
         "id": "ultra",
         "pixelRatioMax": 2,
+        "samples": 4,
         "off": []
       }
     ],

@@ -31,6 +31,7 @@ export class SceneCore {
   private fieldWidthMm:number|null=null;
   private center=new THREE.Vector3();
   private viewElevation=0;
+  private visitorSamples:number|null=null;
   lastFrame=0; tier:Level='draft'; visitorTier='balanced';format='custom';diagnostic='none'; azimuth=0;
   constructor(canvas:HTMLCanvasElement,factory:Factory,heavy=false){
     this.renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
@@ -64,10 +65,15 @@ export class SceneCore {
     if(view.elevation!==undefined)this.viewElevation=view.elevation;
     return {fieldWidthMm:this.fieldWidthMm,center:this.center.toArray(),azimuth:this.azimuth,elevation:this.viewElevation};
   }
-  setTier(name:string){if(name in cfg.capture.tiers)this.tier=name as Level;else if(cfg.perf.tiers.some(x=>x.id===name))this.visitorTier=name;else throw Error('Unknown tier');}
+  setTier(name:string){
+    if(Object.hasOwn(cfg.capture.tiers,name)){this.tier=name as Level;this.visitorSamples=null;return;}
+    const level=cfg.perf.tiers.find(x=>x.id===name);if(!level)throw Error('Unknown tier');
+    this.visitorTier=level.id;this.visitorSamples=level.samples;
+  }
+  private sampleCount(){return this.visitorSamples??cfg.capture.tiers[this.tier].samples;}
   draw(frame:number){
     this.lastFrame=frame;
-    const records=samples(frame,cfg.capture.tiers[this.tier].samples,cfg.film.fps,cfg.capture.shutterDeg);
+    const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
     const r=this.renderer;r.info.reset();r.setRenderTarget(this.sum);r.clear(true,false,false);
     this.quad.material=this.accumulate;this.accumulate.uniforms.weight.value=1/records.length;
     const tangent=Math.tan(this.camera.fov*Math.PI/360);
@@ -81,7 +87,7 @@ export class SceneCore {
     }
     this.camera.clearViewOffset();this.quad.material=this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
   }
-  info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:cfg.capture.tiers[this.tier].samples,seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
+  info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:this.sampleCount(),seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
   caps(){
     const gl=this.renderer.getContext() as WebGL2RenderingContext,x=gl.getExtension('WEBGL_debug_renderer_info');
     return {webgl2:gl instanceof WebGL2RenderingContext,vendor:x?gl.getParameter(x.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),renderer:x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION),maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),floatColor:!!gl.getExtension('EXT_color_buffer_float'),extensions:gl.getSupportedExtensions(),shaderPrecision:gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision};
