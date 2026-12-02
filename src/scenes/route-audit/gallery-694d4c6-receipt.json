@@ -1,0 +1,555 @@
+{
+  "pin": "694d4c6775ce21ac01bee89ca003338946f4cee1",
+  "parent": "852b2f0d20cc6a540f9bf254e2a53554dde844f4",
+  "bundle": "3406b53110123774eae03918b522c1017af4f3e427f26c37e6dcfba18e1c3af0",
+  "passed": true,
+  "hashes": {
+    "baseline/audit.json": "3d0bbc17a8004c8a30e0d4245401498ba7357146fbf43775830757b4d02cc171",
+    "endpoints/audit.json": "2275f1873351308b42c63aee724edb0d55385b2aa7c6e483262818e23e6ad301",
+    "interactions/audit.json": "3a9f62767d8bbcbeec56a8a2041355cfff82e6861fc3be1845b0a6477c095fad",
+    "cross/audit.json": "fc40633678b2f83a50c5cb6bf27dbed3c275c225af3f339fbaf6623fa5bba697",
+    "unavailable/audit.json": "f8edd7d09895593728fec61faf6e1580277ff9858e9e9d4b95720e7e61cb9adf",
+    "fallback-all/audit.json": "4a3b45579952262b7da5e19c9026b8aa8a1bc356d44d00789c26ffb7a88e2868"
+  },
+  "ledger": {
+    "baseline/1280-zero-directory.png": "c749bb07dfde2e5b586fa3a50f527f504140e3ff494acc7f56a5e28d126e7cd8",
+    "baseline/1280-settled-fi1.png": "ef61a0b40f35d4ca4c9835648a25ad7c8c683ea05812d8e402e2a8acee15fb29",
+    "baseline/390-zero-directory.png": "93bd215918e155023c3979d52139b1b12a535d9003692cd74795963e7aa39b19",
+    "baseline/390-settled-fi1.png": "a9d5692313c18219fb81073b0d247ddfaa57d30c3631f9beef5a7d8d08f4ecf3",
+    "endpoints/1280-shared-raster.png": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061",
+    "endpoints/1280-zero-directory.png": "67fc8002cad9c3fba25ff8aba212e550af4f0c1990ad02c105b2109ac78c0a91",
+    "endpoints/1280-settled-fi1.png": "e11a5bc1a58b89492cb25a6ebc50ff574ab9974281041350f51478d5a3098b2d",
+    "endpoints/390-shared-raster.png": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061",
+    "endpoints/390-zero-directory.png": "0d32c82512b37d3f19de490a858ff7c384c04b79f8a5d15a3dc6e337f2bfe90e",
+    "endpoints/390-settled-fi1.png": "a9d5692313c18219fb81073b0d247ddfaa57d30c3631f9beef5a7d8d08f4ecf3",
+    "interactions/1280-shared-raster.png": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061",
+    "interactions/390-shared-raster.png": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061",
+    "cross/1280-shared-raster.png": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061",
+    "cross/1280-zero-directory.png": "f5628c0a821ef6f179d3a5fcb88374e1d083037fe864db373898524fcea48722",
+    "cross/1280-settled-fi1.png": "7ed4ba5a7312fc320617f9de873c20dc548f55fedb9bf53e86d01b941680db42",
+    "cross/390-shared-raster.png": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061",
+    "cross/390-zero-directory.png": "51115656ef7f3dc79a6b3a007ab7d57111c699b36775915c3471e6571379a434",
+    "cross/390-settled-fi1.png": "a9d5692313c18219fb81073b0d247ddfaa57d30c3631f9beef5a7d8d08f4ecf3",
+    "unavailable/390-fallback.png": "f4457e8580b520a4ee961652705f85fab5cfba339d126dd8d8848120b0c67493",
+    "fallback-all/390-fallback.png": "f4457e8580b520a4ee961652705f85fab5cfba339d126dd8d8848120b0c67493"
+  },
+  "rows": [
+    {
+      "w": 1280,
+      "old": {
+        "emblem": [
+          65.703125,
+          430.046875,
+          35,
+          35
+        ],
+        "frame": [
+          50.625,
+          383.53125,
+          256.078125,
+          197.5625
+        ],
+        "visibleInkSamples": 310,
+        "visibleInkBox": [
+          66,
+          431,
+          35,
+          34
+        ]
+      },
+      "current": {
+        "card": [
+          50.625,
+          402.375,
+          256.078125,
+          223.5625
+        ],
+        "frame": [
+          65.703125,
+          441.390625,
+          76,
+          76
+        ],
+        "style": {
+          "radius": "50%",
+          "clipPath": "none",
+          "fit": "contain",
+          "blend": "lighten"
+        },
+        "ringStyle": {
+          "radius": "50%",
+          "border": "",
+          "top": "1px solid rgb(231, 188, 119)",
+          "transform": "matrix(-0.5, 0.866025, -0.866025, -0.5, 0, 0)",
+          "inset": "0px"
+        },
+        "rail": [
+          48.625,
+          394.375,
+          804.265625,
+          243.5625
+        ],
+        "clip": {
+          "method": "Outside radius +2, actual pixels vs same-scanline adjacent card background; annular band +/-1.5 px. Warm threshold r>=55, r-g>=18, r-b>=18, r>=1.23*g; warm bounds exclude outer 2 px ring.",
+          "cornerSamples": 885,
+          "quarterMax": [
+            3,
+            3,
+            2,
+            2
+          ],
+          "outsideMax": 3,
+          "nativeWarm": 1224,
+          "nativeWarmBox": [
+            84,
+            455,
+            39,
+            51
+          ],
+          "ringSamples": 226,
+          "ringBounds": [
+            66,
+            441,
+            76,
+            76
+          ],
+          "sourceSignalCount": 8374,
+          "sourceSignalBox": [
+            46,
+            36,
+            99,
+            128
+          ],
+          "sourceSignalMarginPx": 23.48448441885006,
+          "srcWarm": 7489,
+          "srcWarmBox": [
+            46,
+            36,
+            99,
+            128
+          ],
+          "interiorMatched": 1019,
+          "interiorSamples": 1065
+        },
+        "encoded": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061"
+      },
+      "trusted": {
+        "type": "click",
+        "key": null,
+        "pointerType": "mouse",
+        "trusted": true,
+        "href": "/app/case/c-0417/findings/",
+        "x": 103,
+        "y": 479,
+        "rail": 0
+      },
+      "slot": [
+        48.625,
+        278.296875,
+        777.40625,
+        369.6875
+      ],
+      "canvasBitmap": [
+        777,
+        370
+      ],
+      "return": "/app/case/c-0417/findings/",
+      "fixtureRequests": [
+        [
+          "script",
+          "/assets/SceneCore-BDrGNYUi.js"
+        ],
+        [
+          "script",
+          "/assets/heart-PGdUkMEJ.js"
+        ],
+        [
+          "script",
+          "/assets/unpack-CsX6mShX.js"
+        ]
+      ],
+      "imageElementLoadsIncludingRemounts": 72,
+      "explicitDecode": 0,
+      "createImageBitmap": 0,
+      "exercised": [
+        [
+          "C-0417",
+          "Tobias Vellquern",
+          "/app/case/c-0417/findings/",
+          false
+        ],
+        [
+          "C-0415",
+          "Lucia Fenquell",
+          "/app/case/c-0415/handoff/export/",
+          true
+        ],
+        [
+          "C-0412",
+          "Ines Caldriven",
+          "/app/case/c-0412/plan/rings/",
+          false
+        ],
+        [
+          "C-0416",
+          "Soren Achevrel",
+          "/app/case/c-0416/findings/",
+          true
+        ],
+        [
+          "C-0419",
+          "Henrik Osei",
+          "/app/case/c-0419/findings/flow/map/",
+          false
+        ],
+        [
+          "C-0420",
+          "Priya Lindeskarv",
+          "/app/case/c-0420/twin/build/",
+          true
+        ],
+        [
+          "C-0418",
+          "Odalys Brenner",
+          "/app/case/c-0418/twin/build/",
+          true
+        ],
+        [
+          "C-0421",
+          "Dara Whitquell",
+          "/app/case/c-0421/twin/scan/",
+          false
+        ]
+      ],
+      "keys": {
+        "end": {
+          "left": 1333,
+          "max": 1333,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        },
+        "pinned": {
+          "left": 1333,
+          "max": 1333,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        },
+        "left": {
+          "left": 1065,
+          "max": 1333,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        },
+        "right": {
+          "left": 1333,
+          "max": 1333,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        }
+      },
+      "drag": {
+        "start": {
+          "left": 0,
+          "max": 1333,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        },
+        "end": {
+          "left": 128,
+          "max": 1333,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        }
+      },
+      "wheel": {
+        "left": 345,
+        "max": 1333,
+        "page": [
+          0,
+          0
+        ],
+        "path": "/app/cases/"
+      },
+      "normalTransfers": 1,
+      "reducedTransfers": 0
+    },
+    {
+      "w": 390,
+      "old": {
+        "emblem": [
+          31,
+          562.4375,
+          35,
+          35
+        ],
+        "frame": [
+          18,
+          526.4375,
+          269.03125,
+          175.921875
+        ],
+        "visibleInkSamples": 308,
+        "visibleInkBox": [
+          31,
+          563,
+          35,
+          34
+        ]
+      },
+      "current": {
+        "card": [
+          18,
+          545.28125,
+          269.03125,
+          203.921875
+        ],
+        "frame": [
+          31,
+          580.78125,
+          64,
+          64
+        ],
+        "style": {
+          "radius": "50%",
+          "clipPath": "none",
+          "fit": "contain",
+          "blend": "lighten"
+        },
+        "ringStyle": {
+          "radius": "50%",
+          "border": "",
+          "top": "1px solid rgb(231, 188, 119)",
+          "transform": "matrix(-0.5, 0.866025, -0.866025, -0.5, 0, 0)",
+          "inset": "0px"
+        },
+        "rail": [
+          16,
+          537.28125,
+          358,
+          223.921875
+        ],
+        "clip": {
+          "method": "Outside radius +2, actual pixels vs same-scanline adjacent card background; annular band +/-1.5 px. Warm threshold r>=55, r-g>=18, r-b>=18, r>=1.23*g; warm bounds exclude outer 2 px ring.",
+          "cornerSamples": 586,
+          "quarterMax": [
+            2,
+            2,
+            1,
+            2
+          ],
+          "outsideMax": 2,
+          "nativeWarm": 864,
+          "nativeWarmBox": [
+            46,
+            593,
+            33,
+            43
+          ],
+          "ringSamples": 188,
+          "ringBounds": [
+            31,
+            581,
+            64,
+            64
+          ],
+          "sourceSignalCount": 8374,
+          "sourceSignalBox": [
+            46,
+            36,
+            99,
+            128
+          ],
+          "sourceSignalMarginPx": 23.48448441885006,
+          "srcWarm": 7489,
+          "srcWarmBox": [
+            46,
+            36,
+            99,
+            128
+          ],
+          "interiorMatched": 715,
+          "interiorSamples": 745
+        },
+        "encoded": "5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061"
+      },
+      "trusted": {
+        "type": "click",
+        "key": null,
+        "pointerType": "touch",
+        "trusted": true,
+        "href": "/app/case/c-0417/findings/",
+        "x": 63,
+        "y": 613,
+        "rail": 0
+      },
+      "slot": [
+        16,
+        260.8125,
+        358,
+        287.21875
+      ],
+      "canvasBitmap": [
+        358,
+        287
+      ],
+      "return": "/app/case/c-0417/findings/",
+      "fixtureRequests": [
+        [
+          "script",
+          "/assets/SceneCore-BDrGNYUi.js"
+        ],
+        [
+          "script",
+          "/assets/heart-PGdUkMEJ.js"
+        ],
+        [
+          "script",
+          "/assets/unpack-CsX6mShX.js"
+        ]
+      ],
+      "imageElementLoadsIncludingRemounts": 72,
+      "explicitDecode": 0,
+      "createImageBitmap": 0,
+      "exercised": [
+        [
+          "C-0417",
+          "Tobias Vellquern",
+          "/app/case/c-0417/findings/",
+          false
+        ],
+        [
+          "C-0415",
+          "Lucia Fenquell",
+          "/app/case/c-0415/handoff/export/",
+          true
+        ],
+        [
+          "C-0412",
+          "Ines Caldriven",
+          "/app/case/c-0412/plan/rings/",
+          false
+        ],
+        [
+          "C-0416",
+          "Soren Achevrel",
+          "/app/case/c-0416/findings/",
+          true
+        ],
+        [
+          "C-0419",
+          "Henrik Osei",
+          "/app/case/c-0419/findings/flow/map/",
+          false
+        ],
+        [
+          "C-0420",
+          "Priya Lindeskarv",
+          "/app/case/c-0420/twin/build/",
+          true
+        ],
+        [
+          "C-0418",
+          "Odalys Brenner",
+          "/app/case/c-0418/twin/build/",
+          true
+        ],
+        [
+          "C-0421",
+          "Dara Whitquell",
+          "/app/case/c-0421/twin/scan/",
+          false
+        ]
+      ],
+      "swipe": {
+        "start": {
+          "left": 0,
+          "max": 1882,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        },
+        "end": {
+          "left": 792,
+          "max": 1882,
+          "page": [
+            0,
+            0
+          ],
+          "path": "/app/cases/"
+        }
+      },
+      "normalTransfers": 1,
+      "reducedTransfers": 0
+    }
+  ],
+  "fallback": {
+    "stage": "The moving heart could not start on this browser. The demo screens remain available.",
+    "key": "Atlas preview unavailable. Case details are still available.",
+    "path": "/app/case/c-0415/handoff/export/",
+    "allEight": [
+      [
+        "C-0417",
+        "/app/case/c-0417/findings/",
+        false
+      ],
+      [
+        "C-0415",
+        "/app/case/c-0415/handoff/export/",
+        true
+      ],
+      [
+        "C-0412",
+        "/app/case/c-0412/plan/rings/",
+        false
+      ],
+      [
+        "C-0416",
+        "/app/case/c-0416/findings/",
+        true
+      ],
+      [
+        "C-0419",
+        "/app/case/c-0419/findings/flow/map/",
+        false
+      ],
+      [
+        "C-0420",
+        "/app/case/c-0420/twin/build/",
+        true
+      ],
+      [
+        "C-0418",
+        "/app/case/c-0418/twin/build/",
+        true
+      ],
+      [
+        "C-0421",
+        "/app/case/c-0421/twin/scan/",
+        false
+      ]
+    ],
+    "slots": 8,
+    "images": 0
+  },
+  "limits": "PNG-decompress/cache invocation counts inside Chromium not measured. No mesh, silhouette/contact, film registration or frame sequence measured."
+}

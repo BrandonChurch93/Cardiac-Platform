@@ -1,0 +1,88 @@
+{
+  "product": {
+    "pin": "694d4c6775ce21ac01bee89ca003338946f4cee1",
+    "tree": "1384fb82000ad1c57a4350e84f30e1e3d0ff5b59",
+    "world": "719d4e8e6811aa0a01a31d5f67e04c993f1d21b5",
+    "bundle": "3406b53110123774eae03918b522c1017af4f3e427f26c37e6dcfba18e1c3af0",
+    "files": [
+      {
+        "path": "src/app/CaseRail.tsx",
+        "blob": "13706f256c772133fe0026a08e318e7eb7a0df05",
+        "sha256": "ab070111cd0d810bdada4c8f2056e3a74719b15c7635896ad01386070ad01d0c"
+      },
+      {
+        "path": "src/app/caseAtlasFlight.ts",
+        "blob": "4db6dd9a962739f42279841e007944238c74582e",
+        "sha256": "02b38f9bc2a6996182b4d76af3a86718d5e6a5988acb94da134a42bafe419228"
+      },
+      {
+        "path": "src/app/entry.tsx",
+        "blob": "970c441060b1f738d1e35a4c41ea4bbee6f49d1d",
+        "sha256": "4618fdaaa44b2d007df9709c917f68f9e54a1dd18d95e05997e9f176e4effffd"
+      },
+      {
+        "path": "src/core/caseAtlasPreview.ts",
+        "blob": "b40266f0a53b17df302b36580358d7b49c116ae2",
+        "sha256": "a1f1cf9f334c01406b3fde6b798633d435d388d661f03345e11ea0a99946e3ee"
+      },
+      {
+        "path": "src/core/visitor.ts",
+        "blob": "7f2d77bcd326ba648b053c4e61a3a50d06252ab6",
+        "sha256": "8935e4d912f1c0ffb0b1497c790d7da6fedbf43589db22b32b26f5e021fb4d63"
+      },
+      {
+        "path": "src/ui/room.module.css",
+        "blob": "23697fe478f207b6541d7bd902b88f2cc383e711",
+        "sha256": "ed063fb507bd3944a7b59d0cafbc015009caffde75c0d034d06414d5dcddd9c0"
+      },
+      {
+        "path": "src/bootstrap.ts",
+        "blob": "1a690da3f99e8f8464b57f8ba48aafed28000e23",
+        "sha256": "d15c3811e5bc65cc7c7de73822f67bcc739ed622ee2cba89565efa71fb0cf56e"
+      },
+      {
+        "path": "config/showcase.json",
+        "blob": "aef5ef63640002447548bf5ad5b815393309b3e3",
+        "sha256": "d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94"
+      }
+    ]
+  },
+  "prior": {
+    "pin": "852b2f0d20cc6a540f9bf254e2a53554dde844f4",
+    "tree": "ee7b42d69f03718c39488867f26abaf1c5f65b2e",
+    "world": "719d4e8e6811aa0a01a31d5f67e04c993f1d21b5",
+    "bundle": "a96e0b79a5748429816c21452b241b004950d6b376cde9ce15f034b89fd8f8a5",
+    "files": [
+      {
+        "path": "src/app/CaseRail.tsx",
+        "blob": "c1874e7b2cba2cf9e3f910b7e8bf1d6b8e5e8c3f",
+        "sha256": "476419550cc2ab84b5fc6d9bf7c57e405d7dccd85d6cdc6dd31cc2866cd8a684"
+      },
+      {
+        "path": "src/core/visitor.ts",
+        "blob": "dd9a4c8e079dc3a80e41f75d685c8183500c5e9d",
+        "sha256": "6eb405e555605d19ca4ae59ebeb4a0998ab5e97712150a30c4b54389af9e86de"
+      },
+      {
+        "path": "src/ui/room.module.css",
+        "blob": "40ba3457b66493e1bbc16a098c56a1cd8d2ee456",
+        "sha256": "be0090bc0476c171b20294d14bd49679b04b0b3e75637cf4c36aec6e2fbe15fe"
+      },
+      {
+        "path": "config/showcase.json",
+        "blob": "aef5ef63640002447548bf5ad5b815393309b3e3",
+        "sha256": "d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94"
+      }
+    ]
+  },
+  "masters": [
+    {
+      "name": "Cardiac Platform - Round 4 R4-F - 1666x2182.png",
+      "sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+    },
+    {
+      "name": "Cardiac Platform - Round 5 K1 - 1672x941.png",
+      "sha256": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    }
+  ]
+}
