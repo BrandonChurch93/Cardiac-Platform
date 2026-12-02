@@ -4,6 +4,7 @@ import {approvedPlan,emptyBook,exportBlock,recordSig,sessionReducer,type Book,ty
 import {tape} from '../app/guideActions';
 import {caseId,engine,fixturePaths,type PlanPaths,type Result,type WallPoint} from '../engine/index.mjs';
 import {filmState} from './timeline';
+import {deriveFilmIntakeEvidence} from './intake-preflight';
 
 type Lane='recorded-replay'|'keep-visitor-sketch';
 type TestPhase='not-started'|'pending-editorial-reveal'|'completed';
@@ -26,7 +27,8 @@ function summarize(r:Result):ResultSummary{
 /** Explicit offline preparation: two solves using the same function as the shipping
  * worker. Not an import-time job or a UI-thread render hook. Only the closed fixture
  * is accepted: no patient/identity input, arbitrary paths or network. */
-export function createFilmCaseStudy(){
+export async function createFilmCaseStudy(originalAtlas:Uint8Array){
+  const intake=await deriveFilmIntakeEvidence(originalAtlas);
   const paths=fixturePaths(approvedPlan);
   const baseline=summarize(engine(caseId,[],{mapSiteId:0}));
   const sketch=summarize(engine(caseId,paths,{mapSiteId:0}));
@@ -63,21 +65,40 @@ export function createFilmCaseStudy(){
   assert(JSON.stringify(points.map(c=>c.uv))===JSON.stringify(paths.flat())&&paths.every(p=>p.length===2),'guide/fixture strokes changed');
   type State={session:Session;pending:WallPoint|null;before:Study;after:Study;historicalReceipt:boolean};
   type Change=(s:State)=>void;
-  function sequence(lane:Lane){
+  function sequence(){
     const events=new Map<number,Change[]>();
     const event=(f:number,change:Change)=>events.set(f,[...(events.get(f)??[]),change]);
     // Whitelist only non-signing actions. Never allow signTwin, signPlan,
     // receive, prepareHandoff(), identity entry or file creation in this adapter.
-    type SafeAction=Extract<Parameters<typeof sessionReducer>[1],{type:'choose'|'editSketch'|'engineResult'}>|
-      {type:'openReview'|'reviewOne'|'loadTwinRecord'|'loadPlanRecord'};
+    type SafeAction=Extract<Parameters<typeof sessionReducer>[1],{type:'choose'|'editSketch'|'engineResult'|'seen'|'decide'}>|
+      {type:'openReview'|'loadTwinRecord'|'loadPlanRecord'};
     const apply=(s:State,action:SafeAction)=>{
       s.session=sessionReducer({current:s.session,past:[],future:[]},action).current!;
     };
     const entered:Book=sessionReducer(emptyBook(),{type:'enter',code:'TW-3'});
     let s:State={session:entered.current!,pending:null,before:study(),after:study(),historicalReceipt:false};
-    for(const [name,type] of [['open-review','openReview'],['review-item','reviewOne'],['load-twin-record','loadTwinRecord']] as const){
-      for(const f of controls(name==='open-review'?'TW-3':'TW-4',name))event(f,s=>apply(s,{type}));
-    }
+    for(const f of controls('TW-3','open-review'))event(f,s=>apply(s,{type:'openReview'}));
+    const reviews=controls('TW-4','review-item');
+    assert(reviews.length===intake.evidence.length,'review cue count differs from the original geometry');
+    reviews.forEach((f,i)=>{
+      const e=intake.evidence[i];
+      // These two ordinary reducer actions are rehearsed on a private immutable
+      // projection. No events are dispatched to the app. "seen" is the reducer's
+      // command name, not a claim that a person or a film painter saw a pixel.
+      event(f-1,s=>{
+        assert(s.session.twin==='review'&&s.session.intake.flag===e.id,'wrong focused intake flag');
+        apply(s,{type:'seen',e});
+        assert(s.session.intake.seen[e.id]===e,'ordinary seen guard refused '+e.id);
+      });
+      event(f,s=>{
+        apply(s,{type:'decide',id:e.id,decision:'correct'});
+        const d=s.session.intake.decisions[e.id];
+        assert(d?.evidence===e&&d.decision==='correct','ordinary correction guard refused '+e.id);
+      });
+    });
+    for(const f of controls('TW-4','load-twin-record'))event(f,s=>{
+      apply(s,{type:'loadTwinRecord'});assert(s.session.twinSign==='record','recorded twin signoff remains held');
+    });
     event(baselineStart,s=>{s.before=study('pending-editorial-reveal')});
     event(baselineReveal,s=>{
       assert(s.session.selected==='none','baseline selection');
@@ -107,14 +128,12 @@ export function createFilmCaseStudy(){
       apply(s,{type:'engineResult',from:s.session,version:'sketch',result:sketch});
       s.after=study('completed',s.session.result);
     });
-    if(lane==='recorded-replay'){
-      event(reselect,s=>apply(s,{type:'choose',version:approvedPlan}));
-      for(const f of controls('HO-2','load-plan-record'))event(f,s=>apply(s,{type:'loadPlanRecord'}));
-      event(receipt,s=>{
-        assert(s.session.signature==='record'&&!exportBlock(s.session),'historical receipt without recorded inputs');
-        s.historicalReceipt=true;
-      });
-    }
+    event(reselect,s=>apply(s,{type:'choose',version:approvedPlan}));
+    for(const f of controls('HO-2','load-plan-record'))event(f,s=>apply(s,{type:'loadPlanRecord'}));
+    event(receipt,s=>{
+      assert(s.session.signature==='record'&&!exportBlock(s.session),'historical receipt without recorded inputs');
+      s.historicalReceipt=true;
+    });
     const keys=[enter,...events.keys()].sort((a,b)=>a-b);
     return keys.map(f=>{
       // Copy the projection once per changed cue. The reducer is immutable.
@@ -123,7 +142,10 @@ export function createFilmCaseStudy(){
       return {first:f,s};
     });
   }
-  const table={'recorded-replay':sequence('recorded-replay'),'keep-visitor-sketch':sequence('keep-visitor-sketch')};
+  // Comparison starts from the same rehearsed working copy; it does not
+  // perform a second review or manufacture a new set of visitor decisions.
+  const recorded=sequence();
+  const table={'recorded-replay':recorded,'keep-visitor-sketch':recorded.filter(c=>c.first<reselect)};
   const signed=(id:string,loaded:Session['signature'])=>loaded==='record'?
     {source:'recorded' as const,id,when:recordSig(id).when}:null;
   return function filmCaseState(frame:number,lane:Lane='recorded-replay'){
@@ -137,12 +159,16 @@ export function createFilmCaseStudy(){
     const selectedRecord=work.selected===approvedPlan;
     const hold=exportBlock(work);
     // Deep copy ensures callers cannot mutate either lane's retained solver or session.
-    return {...base,scope:'numeric-chart-only' as const,workspace:structuredClone({
+    return {...base,missing:[...base.missing,'film-intake-painter-and-on-screen-review-witness'],
+      scope:'numeric-chart-only' as const,workspace:structuredClone({
       lane,stage:byCode(film.route.code).group,moment:film.caseMoment,chartSpace,
       recordedPanel:panelScreens.has(film.route.code)?{source:'recorded-demo-panel',measuredOnAtlas:false,
         ...panelRecord(film.route.code,demo)}:null,
       twin:{stage:work.twin,version:work.inspectedTwinVersion,unreviewed:work.remaining,
-        signoff:signed('twin-signed',work.twinSign),signedInThisSitting:false},
+        signoff:signed('twin-signed',work.twinSign),signedInThisSitting:false,
+        intake:{source:'indexed-atlas-numeric-preflight',atlasSha256:intake.atlasSha256,
+          simulatedFocusedFlag:work.intake.flag,simulatedSeen:work.intake.seen,simulatedDecisions:work.intake.decisions,
+          filmPaintVerified:false,actualReviewActions:0}},
       plan:{selected:work.selected,recordedVersion:selectedRecord?approvedPlan:null,
         recordedNumbers:selectedRecord?{lines:record.plans[approvedPlan].lines.value,lengthMm:record.plans[approvedPlan].length.value,
           points:record.plans[approvedPlan].points?.value??null}:null,
