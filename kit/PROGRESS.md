@@ -18,6 +18,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+December 2, 4:27 PM MT — [Status 023: Quieter flank seams and an undersized wide heart](evidence/Status%20023%20-%20Quieter%20flank%20seams%20and%20an%20undersized%20wide%20heart.md). Four current originals/comparisons: mapped construction 2 beside R4-F, both flank turns before/after, and ordinary wide/phone FI-4. The latest finished two-beat clip is unchanged and does not show the new material. No public media.
+
 Status 022 delivered at 4:07 PM MT: seven attachments accepted and one in-app status enqueued; no push or email. Four decoded RGB SHA prefixes (Findings, Shape, Site, Tissue): `470ba37b`, `d0979c86`, `90e488f9`, `d09cc70b`, each identical to its retained master. The independent ZIP and report copies matched `f5a5e9d0…` and `e6a31a1d…`; the 50-frame H.264 RGB decoded to `e6122066…`. The two approved references passed their manifest again. A new mapped-material result arrived after that delivery; it is not shown in Heart study 07.
 
 4:16 PM MT, pictures from that completed private test were attached without another status alert: Tissue map study 11 is the native approved/reference versus mapped surface, and 12 is front / moved key / 32° turn. Both delivered copies matched their original decoded RGB (`01c889e2…`, `e447461a…`) and both approved hashes passed again. The 4:07 status remains the last in-app notification. Second material test and independent current-pin layout collection were dispatched after `3eeb0a0` was confirmed on main. No new render or pause on the lead machine.
@@ -93,6 +95,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+4:27 PM MT Status 023. Both approved masters reverified. Material study 2 and a fresh 21-visit layout receipt are build evidence, not placeholder-free work. Lead clock paused: 0.00/36.00 quality hours, 18.00 reserved; no score or lowest scene.
 
 3:58:05 PM MT Status 022; previous non-status poll at 3:52:38 PM MT. Both approved masters reverified. 0.00/36.00 quality hours, 18.00 reserved; no placeholder-free unit, score or lowest. Build active.
 
@@ -361,6 +365,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
+4:27 PM MT: `micro_tissue_artist` returned material study 2 (inside try 1); retain the owner for the real fixed-view integration as the three sources land. `multiview_surface_artist` returned three frozen-camera guides and their matrices at 4:26, before the three normally metered colour inputs. `atlas_heart_engineer` remains on the original construction 3; no repaired B/B2 pair claimed. Lead independently checked the full 63-PNG layout acquisition on `c6f9fde`. Pre-count two bounded private Phase 2 follow-ups: (1) source-only reader for this pinned negative receipt, no default credit or private screenshots on main; (2) first wide-stage framing repair on Findings and Plan, with side-by-side native ordinary desktop evidence and a nonwide regression check. First checks 4:43 PM MT; hard returns 5:12 PM MT. A changed product pin always needs newly acquired images. No parallel render on the lead machine.
+
 - 4:20 PM MT direction: `atlas_heart_engineer` reopened frozen `3b8798f4` for R1–R6, with checkpoint 4:35 and hard return 5:05 PM MT. `micro_tissue_artist` continues the material revision begun at 4:13 under its existing 4:58 return; the current-source layout measures continue untouched. An isolated fixed-view tissue source worker is assigned left, right and rear of frozen construction 2, not a new structural try, not an angle invented for R4-F. Snapshot at 4:37; hard return 5:05 PM MT; actual raw inputs and material work remain private. All picture roles and signs must be recorded before fair comparison.
 
 - 4:13 PM MT: counted below, dispatch after push. `micro_tissue_artist` owns fallback 2 on its separate machine; one material revision with the existing generated RGB and all geometry locked. `independent_capture_witness` owns one separate ordinary-browser Phase 2 layout receipt: current product pin `c6f9fde`, reproduce or retire the historical wide stage-height failure on actual pages and record the numerator and denominator at the four configured sizes. No product edits or promotion. First checkpoints 4:28 PM MT, hard return 4:58 PM MT. No lead-side render.
@@ -584,6 +590,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 023, December 2, 4:27 PM MT. Decision needed: none. Construction 2's flank seam falls from 5.00/12.33 to 1.67/2.33, but the central glint and uniform rear still undermine it. Construction 3 meets the kit's outline rule but does not yet have a closed wall. All 18 wide Findings/Plan stage-size cells fail on the measured `c6f9fde` product; FI-4's visible-heart upper bound is 600 px against a 679.39 px minimum. Phase 1 seven/eight; Phase 2 private; 3–6 pending. Four stills, the unchanged silent two-beat clip, and the [complete phase report](evidence/Status%20023%20-%20Quieter%20flank%20seams%20and%20an%20undersized%20wide%20heart.md). No public address, audio, final or global stop.
 
 Status 022, December 2, 3:58 PM MT clock; 4:05 PM MT evidence. Construction 3 missed overlap (95.57% vs 97%), closed skin (535 bad edges), and the native edge gate (two real silhouette witnesses 0.797/0.650 px vs <0.5). Two/three front readers named the dark diagonal first; all saw it at native size; the unlabelled rear read as a heart. One manager alert triggered the already-counted fallback on construction 2, not a fourth shell. Its first verified guide is `f7c3058e…`. The earlier Wave narrowed but still forks; relit muscle moved toward R4-F but remains too dry in front. Phone caption fixed at 375/390; moving text overlaps and cold desktop travel remain open. No shipping, case re-registration, final or audio.
 
