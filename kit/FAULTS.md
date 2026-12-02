@@ -1,5 +1,9 @@
 # Carried visual faults
 
+December 2, 4:01 PM MT · Construction 3 failed the front silhouette and single closed exterior; the general mapped-geometry fallback is active, not accepted. The fixed front pair and overhead native picture are kept. At y=760 the upper-right rim of the projected shape is 261 px outside R4-F; at x=760 its back rim is 47 px below target. The exterior has 535 edges not incident to exactly two oppositely wound faces. Two chart-linked wall distances within tolerance would not reverse either failure.
+
+The old fitted surface, old-geometry Wave and site remain separate. The new Wave is narrower but forked; revised wet highlights are sparse pinpoints. The phone opening caption is clearly separated at the tested scroll; the travelling heart can still cross the directory subtitle going forward and the opening copy going back. Both desktop builds can show only the moving heart on a first visit. No broad geometry, material, layout or transition fault is closed by these studies.
+
 December 2, 3:32 PM MT · Construction 2, single-key B and native edge C. The following are faults of the private construction, not regressions attributed to the old visitor, a judged movie, or closed faults from an earlier material. [Status 021](evidence/Status%20021%20-%20The%20right%20lobe%20improved%2C%20the%20body%20still%20looks%20stepped.md) identifies the files, controls and sampling limits.
 
 | ID | Location and observation | How established | State |

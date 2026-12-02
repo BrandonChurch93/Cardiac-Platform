@@ -52,6 +52,13 @@
       "id": "heart-mesh",
       "unit": "heart",
       "state": "stand-in",
+      "privateBuild": {
+        "state": "fallback",
+        "attempt": 1,
+        "limit": 3,
+        "method": "Plain held closed geometry with generated colour, roughness and height/normal maps under scene lighting; not promoted to the visitor.",
+        "openFaults": "Third construction missed the front silhouette and exterior closure. The selected second construction is closed but has lower-body bands, rim-height and edge-detail faults."
+      },
       "basis": "study",
       "files": [
         "src/world/heart/cardiac-atlas.glb",
