@@ -1,5 +1,7 @@
 # Carried visual faults
 
+December 2, 3:19 PM MT · Construction 1, separate from the atlas. All three fresh phone readers first saw the blunt right upper lobe and notch; native inspection also exposed uniform outlet lips and an indistinct tucked left edge. The manager passed only the exterior outline. He calls for a turn to assess body depth and for thicker curled forms, upright nearly round outlets, more raised fat, and a half-seated main vessel. Near-perfect frontal intersection/union does not prove depth; the separate 80 mm tissue check stays open. The old-atlas emissive front is functional but too broad and pale; an actual material output is not a K1 match. See [Status 020](evidence/Status%20020%20-%20The%20outline%20holds%2C%20the%20form%20does%20not.md) for what was compared and what remains untested.
+
 Phase 1 heart test 01. Source `3e3ba70`, neutral pack manifest on `a7cc796`. Three independent readers received the files alone. Each first looked at the whole pairs at a 390-pixel-wide phone proxy, then at native crops; none could perceive normal-speed video playback. For motion they inspected the ordered strip and individually decoded frames. Do not equate frames with an in-motion severe verdict or convert any of these findings into a score.
 
 | ID | Unit, view, time | Kind and visible evidence | Where first seen | State |
