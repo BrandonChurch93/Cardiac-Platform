@@ -10,6 +10,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "node tools/validate.mjs && vite build && node tools/route-files.mjs --emit && node tools/credits.mjs",
     "test": "vitest run",
+    "enginecheck": "node --test src/engine/*.node-test.mjs && node src/engine/cli.mjs check",
     "caps": "node tools/capture.mjs caps",
     "still": "node tools/capture.mjs still",
     "determinism": "node tools/capture.mjs determinism",

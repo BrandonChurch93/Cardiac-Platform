@@ -14,12 +14,16 @@ test('baseline: all unique pacing sites, loops are closed time-indexed cell walk
   assert.deepEqual(progress,r.tested.map((s,i)=>i+1));
   assert.equal(new Set(r.tested.map(s=>[s.site.u,s.site.v,s.site.layer].join())).size,r.tested.length);
   const [nx,ny]=r.dimensions;
+  const wall=inspectWall(caseId);
   for(const [i,l] of r.loops.entries()){
     assert.ok(Math.abs(l.durationTicks*r.tickMs-demo.twinTest.loops[i].ms)<=config.checks.loopToleranceMs);
     assert.equal(l.cells[0],l.cells.at(-1));assert.equal(l.ticks.at(-1),l.durationTicks);
     for(let j=1;j<l.cells.length;j++){
       assert.ok(l.ticks[j]>l.ticks[j-1]);
       assert.ok([1,nx,nx*ny].includes(Math.abs(l.cells[j]-l.cells[j-1])));
+      const [a,b]=l.cells.slice(j-1,j+1),speedA=wall.speedsMmPerMs[wall.tissue[a]],speedB=wall.speedsMmPerMs[wall.tissue[b]];
+      const spacing=Math.abs(a-b)===nx*ny ? r.layerSpacingMm : 1;
+      assert.equal(l.ticks[j]-l.ticks[j-1],Math.round(spacing*(1/speedA+1/speedB)/2/r.tickMs));
     }
     assert.equal(new Set(l.cells).size,l.cells.length-1,'simple closed orbit');
   }
