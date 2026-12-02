@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.removeOverlaps import removeOverlaps
 from fontTools.varLib.instancer import instantiateVariableFont
 
 source = Path(sys.argv[1])
@@ -27,6 +28,10 @@ opts.name_IDs = ["*"]
 sub = subset.Subsetter(options=opts)
 sub.populate(unicodes=[*range(32, 127), 0xD7])
 sub.subset(font)
+# Inter's static instance can retain overlapping contours. CSS nonzero fill
+# masks this, but the SDF outline sampler leaves pinholes (e.g. t, 1, D, 4).
+# Geometric union, not a weight change; test both painters with this same file.
+removeOverlaps(font)
 for entry in font["name"].names:
     replacement = {1:"Glass Lab",2:"Medium",3:"GlassLab-Medium-Phase1",
                    4:"Glass Lab Medium",6:"GlassLab-Medium",16:"Glass Lab",17:"Medium"}.get(entry.nameID)
