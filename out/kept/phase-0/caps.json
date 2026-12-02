@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-02T14:37:09.132Z",
+  "commit": "82956e19e5c98f6531b13554b109295d3d99add4",
+  "distSha256": "d9bc5e73109a43fe9059defd3b28bf3fcc3e7fc2f8fc900dd06d61229d1bc895",
+  "host": "space-sandbox",
+  "concurrency": 2,
+  "browser": "156.0.8078.48",
+  "command": "caps",
+  "fixture": "proof",
+  "load": "normal",
+  "format": "preview",
+  "tier": "draft",
+  "temp": "/tmp",
+  "caps": {
+    "webgl2": true,
+    "vendor": "Google Inc. (Google)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "maxTexture": 8192,
+    "floatColor": true,
+    "extensions": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "shaderPrecision": 23
+  },
+  "info": {
+    "phase": "ground-truth",
+    "stage": "calibration (not product)",
+    "fps": 30,
+    "frame": 0,
+    "format": "preview",
+    "width": 960,
+    "height": 540,
+    "tier": "draft",
+    "visitorTier": "balanced",
+    "samples": 1,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "calibration-fixture"
+    ],
+    "fixture": {
+      "id": "phase-0-calibration",
+      "heavy": false,
+      "layout": "wings",
+      "aspect": 1.7777777777777777,
+      "heartLengthMm": 120,
+      "triangles": 231006,
+      "heartBodyTriangles": 28512,
+      "meshDrawsBeforeCulling": 59,
+      "textureSize": 512,
+      "tissueMaps": 3,
+      "textures": [
+        {
+          "width": 256,
+          "height": 128,
+          "mipBytes": 262144
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "mipBytes": 1398100
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "mipBytes": 1398100
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "mipBytes": 1398100
+        },
+        {
+          "width": 600,
+          "height": 648,
+          "mipBytes": 2073320
+        },
+        {
+          "width": 600,
+          "height": 320,
+          "mipBytes": 1023904
+        },
+        {
+          "width": 600,
+          "height": 320,
+          "mipBytes": 1023904
+        }
+      ],
+      "textureBytes": 8577572,
+      "textureByteScope": "Owned input textures incl. full mip chain where enabled; excludes driver copies, PMREM, post and render targets.",
+      "triangleScope": "Indexed triangles including instances and five-tap geometric mirror, before culling; excludes line primitives.",
+      "plateCount": 3,
+      "normalBudget": "144x100 mantle, 512px maps",
+      "heavyBudget": "1024x736 mantle, 4096px maps",
+      "layerNames": [
+        "albedo and fat",
+        "fibre normals",
+        "roughness",
+        "thickness-weighted scatter",
+        "spatial specular intensity",
+        "wet clearcoat",
+        "studio IBL"
+      ]
+    }
+  }
+}

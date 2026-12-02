@@ -1,0 +1,368 @@
+{
+  "at": "2026-12-02T14:31:38.616Z",
+  "commit": "eedba008434fc221f5714f2af151f5cd4b378962",
+  "distSha256": "d9bc5e73109a43fe9059defd3b28bf3fcc3e7fc2f8fc900dd06d61229d1bc895",
+  "host": "space-sandbox",
+  "concurrency": 2,
+  "browser": "156.0.8078.48",
+  "command": "budget",
+  "fixture": "proof",
+  "load": "film",
+  "format": "preview",
+  "tier": "draft",
+  "temp": "/tmp",
+  "rows": [
+    {
+      "f": "preview",
+      "t": "draft",
+      "info": {
+        "phase": "ground-truth",
+        "stage": "calibration (not product)",
+        "fps": 30,
+        "frame": 0,
+        "format": "preview",
+        "width": 960,
+        "height": 540,
+        "tier": "draft",
+        "visitorTier": "balanced",
+        "samples": 1,
+        "seed": 20261201,
+        "three": "187",
+        "keys": {
+          "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+          "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+        },
+        "standins": [
+          "calibration-fixture"
+        ],
+        "fixture": {
+          "id": "phase-0-calibration",
+          "heavy": true,
+          "layout": "wings",
+          "aspect": 1.7777777777777777,
+          "heartLengthMm": 120,
+          "triangles": 2050478,
+          "heartBodyTriangles": 1505280,
+          "meshDrawsBeforeCulling": 59,
+          "textureSize": 4096,
+          "tissueMaps": 3,
+          "textures": [
+            {
+              "width": 256,
+              "height": 128,
+              "mipBytes": 262144
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 600,
+              "height": 648,
+              "mipBytes": 2073320
+            },
+            {
+              "width": 600,
+              "height": 320,
+              "mipBytes": 1023904
+            },
+            {
+              "width": 600,
+              "height": 320,
+              "mipBytes": 1023904
+            }
+          ],
+          "textureBytes": 272818724,
+          "textureByteScope": "Owned input textures incl. full mip chain where enabled; excludes driver copies, PMREM, post and render targets.",
+          "triangleScope": "Indexed triangles including instances and five-tap geometric mirror, before culling; excludes line primitives.",
+          "plateCount": 3,
+          "normalBudget": "144x100 mantle, 512px maps",
+          "heavyBudget": "1024x736 mantle, 4096px maps",
+          "layerNames": [
+            "albedo and fat",
+            "fibre normals",
+            "roughness",
+            "thickness-weighted scatter",
+            "spatial specular intensity",
+            "wet clearcoat",
+            "studio IBL"
+          ]
+        }
+      },
+      "measures": [
+        {
+          "frame": 19,
+          "seconds": 4.262576449999999,
+          "bytes": 703046,
+          "pngSha256": "3eff1c845c8c630f91ac3593cce6019f52b10f9b6234d75594fff2e555698e57",
+          "rgbaSha256": "b01670ecd5dfddaa29df9c36f7b71b16f32c959790f849dab0c65b05be49559e",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "frame": 20,
+          "seconds": 1.336026672,
+          "bytes": 703460,
+          "pngSha256": "00261532068d5dfcd5b575161b646f0f7ea9cb15164a564e101b76a94b7c0e8b",
+          "rgbaSha256": "c09274ed0c1df41873850b3ae1bb19cf7c2ff04301f3a4ba2a8bfb73574ce247",
+          "width": 960,
+          "height": 540
+        },
+        {
+          "frame": 21,
+          "seconds": 1.4827447700000012,
+          "bytes": 703382,
+          "pngSha256": "31aa63dc92206bea5f4b789a5c7d086cebb39e0531278d61661ab5996aa14c14",
+          "rgbaSha256": "b34d59c0c79c66696ea0d79a72a770ca831effc5f29e6d15b02b82403355758d",
+          "width": 960,
+          "height": 540
+        }
+      ],
+      "meanSeconds": 2.3604492973333335,
+      "projectionHoursForOnePlanningCut": 1.770336973
+    },
+    {
+      "f": "review",
+      "t": "review",
+      "info": {
+        "phase": "ground-truth",
+        "stage": "calibration (not product)",
+        "fps": 30,
+        "frame": 0,
+        "format": "review",
+        "width": 1280,
+        "height": 720,
+        "tier": "review",
+        "visitorTier": "balanced",
+        "samples": 4,
+        "seed": 20261201,
+        "three": "187",
+        "keys": {
+          "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+          "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+        },
+        "standins": [
+          "calibration-fixture"
+        ],
+        "fixture": {
+          "id": "phase-0-calibration",
+          "heavy": true,
+          "layout": "wings",
+          "aspect": 1.7777777777777777,
+          "heartLengthMm": 120,
+          "triangles": 2050478,
+          "heartBodyTriangles": 1505280,
+          "meshDrawsBeforeCulling": 59,
+          "textureSize": 4096,
+          "tissueMaps": 3,
+          "textures": [
+            {
+              "width": 256,
+              "height": 128,
+              "mipBytes": 262144
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 600,
+              "height": 648,
+              "mipBytes": 2073320
+            },
+            {
+              "width": 600,
+              "height": 320,
+              "mipBytes": 1023904
+            },
+            {
+              "width": 600,
+              "height": 320,
+              "mipBytes": 1023904
+            }
+          ],
+          "textureBytes": 272818724,
+          "textureByteScope": "Owned input textures incl. full mip chain where enabled; excludes driver copies, PMREM, post and render targets.",
+          "triangleScope": "Indexed triangles including instances and five-tap geometric mirror, before culling; excludes line primitives.",
+          "plateCount": 3,
+          "normalBudget": "144x100 mantle, 512px maps",
+          "heavyBudget": "1024x736 mantle, 4096px maps",
+          "layerNames": [
+            "albedo and fat",
+            "fibre normals",
+            "roughness",
+            "thickness-weighted scatter",
+            "spatial specular intensity",
+            "wet clearcoat",
+            "studio IBL"
+          ]
+        }
+      },
+      "measures": [
+        {
+          "frame": 19,
+          "seconds": 13.459828489000003,
+          "bytes": 1083382,
+          "pngSha256": "0b8b94d138cd7c3fa8e37012fdd8fc9771aa3413ee4e7cef9ee9e01dcd073ad9",
+          "rgbaSha256": "58e5885f615cdc2552d62febdcae89d3fecfabe0600b2193d9dfb24907cd9f16",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "frame": 20,
+          "seconds": 6.638076525999997,
+          "bytes": 1083229,
+          "pngSha256": "c0c45d76dc24befac282b7dd9c758e3006c8d194f79a69ba66b71fdfd2e662ec",
+          "rgbaSha256": "27ee56c0833e451f253a8932e490eb695241829e518d6530f5092b71705aa4e8",
+          "width": 1280,
+          "height": 720
+        },
+        {
+          "frame": 21,
+          "seconds": 6.168121275999998,
+          "bytes": 1083510,
+          "pngSha256": "f42ef54bac932fbf736cd236e6b308a399b35b17a194a1627a8429046fb7cc6c",
+          "rgbaSha256": "46c799c99dfbd806925f939aa8197b1c5a6659a65606116d80b0430019c05b22",
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "meanSeconds": 8.755342097,
+      "projectionHoursForOnePlanningCut": 6.566506572749999
+    },
+    {
+      "f": "final",
+      "t": "final",
+      "info": {
+        "phase": "ground-truth",
+        "stage": "calibration (not product)",
+        "fps": 30,
+        "frame": 0,
+        "format": "final",
+        "width": 3840,
+        "height": 2160,
+        "tier": "final",
+        "visitorTier": "balanced",
+        "samples": 16,
+        "seed": 20261201,
+        "three": "187",
+        "keys": {
+          "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+          "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+        },
+        "standins": [
+          "calibration-fixture"
+        ],
+        "fixture": {
+          "id": "phase-0-calibration",
+          "heavy": true,
+          "layout": "wings",
+          "aspect": 1.7777777777777777,
+          "heartLengthMm": 120,
+          "triangles": 2050478,
+          "heartBodyTriangles": 1505280,
+          "meshDrawsBeforeCulling": 59,
+          "textureSize": 4096,
+          "tissueMaps": 3,
+          "textures": [
+            {
+              "width": 256,
+              "height": 128,
+              "mipBytes": 262144
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 4096,
+              "height": 4096,
+              "mipBytes": 89478484
+            },
+            {
+              "width": 600,
+              "height": 648,
+              "mipBytes": 2073320
+            },
+            {
+              "width": 600,
+              "height": 320,
+              "mipBytes": 1023904
+            },
+            {
+              "width": 600,
+              "height": 320,
+              "mipBytes": 1023904
+            }
+          ],
+          "textureBytes": 272818724,
+          "textureByteScope": "Owned input textures incl. full mip chain where enabled; excludes driver copies, PMREM, post and render targets.",
+          "triangleScope": "Indexed triangles including instances and five-tap geometric mirror, before culling; excludes line primitives.",
+          "plateCount": 3,
+          "normalBudget": "144x100 mantle, 512px maps",
+          "heavyBudget": "1024x736 mantle, 4096px maps",
+          "layerNames": [
+            "albedo and fat",
+            "fibre normals",
+            "roughness",
+            "thickness-weighted scatter",
+            "spatial specular intensity",
+            "wet clearcoat",
+            "studio IBL"
+          ]
+        }
+      },
+      "measures": [
+        {
+          "frame": 19,
+          "seconds": 140.98967455700003,
+          "bytes": 8133826,
+          "pngSha256": "6d13c77dc671eeea946ef819ad10e0981cc346fb9e03f22cd453434d1ab83dda",
+          "rgbaSha256": "ff4d524d7ec55279e2c924ec81b9fdfd00d1d6082efe1d0307ec827a4c9bd583",
+          "width": 3840,
+          "height": 2160
+        },
+        {
+          "frame": 20,
+          "seconds": 71.83493005700002,
+          "bytes": 8133140,
+          "pngSha256": "b9cce1f18ee15d1c3256c2a92768a201597a0e86adebf841df93860796a37b29",
+          "rgbaSha256": "eedb348a3b15e2ad3d2613aa471f75bb8e98d89b6de157cf9c5b860812335d68",
+          "width": 3840,
+          "height": 2160
+        }
+      ],
+      "meanSeconds": 106.41230230700003,
+      "projectionHoursForOnePlanningCut": 79.80922673025002
+    }
+  ],
+  "estimateOnly": "Single-machine projection from warmed GPU readback + PNG encode/transfer, not a film render; excludes loading and final video encoding."
+}

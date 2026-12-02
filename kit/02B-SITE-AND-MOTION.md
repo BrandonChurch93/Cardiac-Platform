@@ -107,7 +107,7 @@ The eleven strips. Each key interaction was drawn in planning as five frames: cl
 
 A strip that was not drawn in planning is built from its row above and its rows in `motion.interactions`.
 
-## Ten moments
+## Eleven moments
 
 These are what should make someone say they cannot believe this is a website. Each is also a shot in the film.
 

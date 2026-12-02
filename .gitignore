@@ -12,3 +12,7 @@ out/chunks/
 !.env.example
 playwright-report/
 test-results/
+review/working/media/
+references/cache/
+out/kept/phase-0/*.png
+out/kept/phase-0/*.mp4

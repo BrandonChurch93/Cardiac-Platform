@@ -1998,7 +1998,7 @@
   },
   "cases": {
     "about": "The demo's case tables. Every patient and number is invented. A value is a leaf: value, a unit where it has one, a display form where the screen must show it a set way, and label, the words the case text in references/CASE.md puts beside it. A label says which value it is and is a starting point for the words on screen; the words in wording and in the screens table come first. list holds every case on the case list. A case's data names its table here, or is card-only when the demo holds no table for it; its screens are the screens it offers and opensOn is the one it opens on. demoCase is the case the guided case plays and the site quotes. signedInAs is the person in people the visitor is signed in as. wording holds exact words: where lists the screens, site sections or scopes in wordingScopes that show them, values fills a {name} from a config path, and live names a {name} that the running application counts. terms pairs a word to use with the word never to use in its place.",
-    "hospital": "Demo hospital",
+    "hospital": "Showcase facility PB-00",
     "today": "Tuesday",
     "demoCase": "C-0417",
     "signedInAs": "lund",
@@ -2105,7 +2105,7 @@
       {
         "id": "C-0417",
         "slug": "c-0417",
-        "patient": "Tobias Wren",
+        "patient": "Tobias Vellquern",
         "age": 64,
         "procedure": "VT ablation",
         "day": "Thu",
@@ -2147,7 +2147,7 @@
       {
         "id": "C-0415",
         "slug": "c-0415",
-        "patient": "Lucia Fenwick",
+        "patient": "Lucia Fenquell",
         "age": 73,
         "procedure": "Coronary stent",
         "day": "Thu",
@@ -2164,7 +2164,7 @@
       {
         "id": "C-0412",
         "slug": "c-0412",
-        "patient": "Ines Calloway",
+        "patient": "Ines Caldriven",
         "age": 58,
         "procedure": "AF ablation",
         "day": "Thu",
@@ -2182,7 +2182,7 @@
       {
         "id": "C-0416",
         "slug": "c-0416",
-        "patient": "Soren Achebe",
+        "patient": "Soren Achevrel",
         "age": 55,
         "procedure": "VT ablation",
         "day": "Fri",
@@ -2218,7 +2218,7 @@
       {
         "id": "C-0420",
         "slug": "c-0420",
-        "patient": "Priya Lindqvist",
+        "patient": "Priya Lindeskarv",
         "age": 49,
         "procedure": "VT ablation",
         "day": "Mon",
@@ -2252,7 +2252,7 @@
       {
         "id": "C-0421",
         "slug": "c-0421",
-        "patient": "Dara Whitlock",
+        "patient": "Dara Whitquell",
         "age": 66,
         "procedure": "AF ablation",
         "day": "Tue",
@@ -2400,8 +2400,8 @@
     "wren": {
       "patient": {
         "name": {
-          "value": "Tobias Wren",
-          "label": "Tobias Wren"
+          "value": "Tobias Vellquern",
+          "label": "Tobias Vellquern"
         },
         "age": {
           "value": 64,
@@ -2472,10 +2472,10 @@
         },
         "drugs": {
           "value": [
-            "amiodarone",
-            "bisoprolol"
+            "Demo entry A",
+            "Demo entry B"
           ],
-          "label": "Drugs"
+          "label": "Invented medication history · names omitted"
         },
         "earlierAblation": {
           "value": "No earlier ablation",
@@ -2684,12 +2684,12 @@
         },
         "line": {
           "value": 0.8,
-          "label": "the 0.80 line",
+          "label": "Demo reference marker: 0.80",
           "display": "0.80"
         },
         "underTheLine": {
-          "value": "no narrowing under the 0.80 line",
-          "label": "no narrowing under the 0.80 line"
+          "value": "No displayed score below this demo's 0.80 marker",
+          "label": "Demo comparison"
         },
         "from": {
           "value": "CT",
@@ -2854,7 +2854,7 @@
         "arteryRule": {
           "value": 5,
           "unit": "mm",
-          "label": "Stay 5 mm or more from an artery"
+          "label": "Illustrative proximity marker: 5 mm (this demo only)"
         }
       },
       "result": {
@@ -3016,7 +3016,7 @@
           "when": "Tue 14:10"
         },
         {
-          "text": "Wall is thin here. Keep power low.",
+          "text": "Thin area marked for review in this demo.",
           "who": "R. Castell",
           "when": "Tue 15:20"
         }
@@ -3141,7 +3141,7 @@
         },
         "line": {
           "value": 0.8,
-          "label": "0.80 is the line",
+          "label": "Demo reference marker: 0.80",
           "display": "0.80"
         },
         "withStent": {
@@ -3197,8 +3197,8 @@
     "calloway": {
       "patient": {
         "name": {
-          "value": "Ines Calloway",
-          "label": "Ines Calloway"
+          "value": "Ines Caldriven",
+          "label": "Ines Caldriven"
         },
         "age": {
           "value": 58,
@@ -3398,8 +3398,8 @@
     "whitlock": {
       "patient": {
         "name": {
-          "value": "Dara Whitlock",
-          "label": "Dara Whitlock"
+          "value": "Dara Whitquell",
+          "label": "Dara Whitquell"
         },
         "age": {
           "value": 66,

@@ -5,31 +5,31 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
-- Phase: 0 — Ground truth
+- Phase: 1 — The heart test and the rough cut
 - Review: not reached
 - Quality check: not reached
 - Extensions: 0
 - Shared rules: `kit/shared/` refreshed from `studio-workflow` main at `f3d58b2b2908e0f5203ea423ada4687ccb104ec0` on Dec 2. MEASURED: no `anchors/` or `SENT-BACK.md` in that revision. Partner notified; **not scored: comparison sets missing**.
-- Review page: none
-- Live address: none
+- Review page: built and tested locally under `review/working/`; not published, per addendum 002.
+- Live address: none; addendum 002 requires chat attachments only until Brandon answers.
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
 
-Opening status: attached both untouched approved PNGs named in the manifest, not product screenshots. MEASURED: both SHA-256 values match. The calibration still and the live preview follow when captured.
+Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
 
 Last tick of `npm run clock`.
 
-Dec 2, 07:26 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. Build clock only. The 15-minute source-thread heartbeat was paused during the file integrity stop and resumed after the manager's decision.
+Dec 2, 07:40 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. Build clock only. The 15-minute source-thread heartbeat was paused during the file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
 | Phase | Plain summary (one line) | Brandon receives | Status |
 | --- | --- | --- | --- |
-| 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | First status with the two approved pictures, a test still and the render-time estimate | in progress |
-| 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, a page to open on his MacBook Pro, all 38 screens as stand-ins, a rough cut | pending |
+| 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | Both approved pictures, a test still, full-size still and the render-time estimate; no address per 002 | done |
+| 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, hardware probe (address only if authorized), all 38 screens as stand-ins, a rough cut | in progress |
 | 2 | The whole product working end to end on stand-ins | A preview address where one case works start to finish, and a blockout of the film | pending |
 | 3 | The look sample: the heart on the key screen, taken to the bar | The key screen beside both approved pictures, with a clip | pending |
 | 4 | The remaining units: twin, findings, plan, handoff, site, the silent film, the loop | Each part's screenshots as it lands, the silent film, the loop | pending |
@@ -68,15 +68,15 @@ MEASURED: a separate sandbox cloned the repo, checked both approved hashes and p
 
 ## Tool record
 
-none
+The full line-by-line MEASURED/STATED/UNKNOWN baseline and the remaining uncertainties are in `kit/evidence/PHASE-0.md`. Source and licence evidence is in `ASSETS.md` and `kit/evidence/asset-verification.md`. No external model, image, sound, or paid generation call for the build. `npm run caps`, `still`, `budget`, `look`, `clock`, `status`, `keep`, `review`, `hostcheck`, `test`, `build` and `determinism` exist. BC1 and a forced PNG fallback rendered correctly in software. Vercel is not connected here. No public page was made.
 
 ## Pinned versions
 
-none
+`package-lock.json`; full table `kit/evidence/PHASE-0.md`. Workspace Chromium is 156.0.8078.48 and FFmpeg 8.0.1. On a clean separate checkout `npm ci` and `npm run build` produced the same `dist/index.html` hash.
 
 ## Render budget
 
-none
+Full diagnostic workload at 2,050,478 triangles and three 4096² tissue maps; actual means: 2.36 s/frame preview, 8.76 s/frame review, 106.41 s/frame at 4K/16 samples (two frames: 140.99 s and 71.83 s). 79.81 h extrapolated single-machine for the planning 2,700 frames, not a quote for the future film. Re-budget on actual shots; bring any above-threshold choice into the single REVIEW. Only calibration stills were made. See `out/kept/phase-0/budget.json`.
 
 ## Judged list
 
@@ -108,7 +108,9 @@ none
 
 ## Open items
 
-none
+- Not scored: comparison sets missing. No lowest unit established. Released visual quality is unproven; the calibration surface has uniform grooves, beaded fat and straight outlet lips. No stand-in may ship.
+- Unmeasured hard transfer ceiling/phone playback, visitor GPU FPS, compression of an actual production map, 4K scale of the final film and public hosting. Results proven up to the exact samples are in the Phase 0 evidence. Addendum 002 forbids public hosting until Brandon answers, so no publication was attempted.
+- Track and exact prompt are missing. If the track has not arrived when all other work is done the build stops there, not complete. A With Prompt cut is not rendered without his exact text.
 
 ## Review items not done
 
@@ -130,7 +132,8 @@ none
 
 ## Running agents
 
-- Started 07:18 MT: `proof_scene_engineer`, shared machine, `agent/proof-scene`; calibration geometry/material workload only. `asset_evidence_researcher`, read-only source evidence. `independent_capture_witness`, separate sandbox, `agent/ground-witness`; handoff and independent capture. Heartbeat 15 minutes; each assignment capped at 45 minutes.
+- Phase 0 closed: `proof_scene_engineer`, `asset_evidence_researcher`, `independent_capture_witness`, `demo_copy_reviewer`. The first three provided the benchmark scene, licence record and independent capture. The last checked fictional display-name collisions, not identities or clinical data. Six patient display names were changed; case IDs and measured values stayed stable. The hospital is now a showcase facility code, drug names are omitted and both comparison markers are explicitly demo-only.
+- 07:44 MT, Phase 1: `atlas_heart_engineer` owns `src/world/heart/`, branch `agent/world`; `screen_flow_engineer` owns `src/{app,ui,site,copy}/`, branch `agent/app`; `grid_cut_editor` owns `cut/` and `src/film/`, branch `agent/film`. Separate sandboxes; first source heartbeat at 15 min and at least every 15 thereafter; current assignments return what exists by 45 min. Each helper reports to this lead; nobody is publishing.
 
 ## Rounds
 
@@ -142,7 +145,7 @@ none
 
 ## QA results
 
-none
+Phase 0: build, Vitest (3 assertions grouped as 3 tests), determinism on optical target and on real calibration fixture, hostcheck, both reference hashes, two-machine PSNR and browser review controls passed at their stated scopes. Two Cloud machines rendered identical frame 19 (zero differing RGB values). See `kit/evidence/PHASE-0.md`. The review showed no horizontal overflow at 390 px and no browser page errors; it was not published.
 
 ## Failed QA items
 
@@ -150,11 +153,11 @@ none
 
 ## Last report block
 
-none
+Status 001, Dec 2 07:44 MT. Phase 0 done; Phase 1 started in three independent workspaces. `npm run gate -- --phase 0` green. Not scored: comparison sets missing. Calibration limits only, 0/36 quality hours used, no ElevenLabs. Chat attachments only; `kit/evidence/Status 001 - Renderer calibration.md` is the durable report. Track and exact prompt outstanding; the build waits if the track has not arrived after all independent work is done.
 
 ## Push log
 
-none
+- `cdd401d` enabled the build and quality clock; `23380bd` recorded addendum 001; `eedba00` integrated the diagnostic renderer/fixture and independent machine receipt; `39e1e3c` recorded addendum 002; `82956e1` integrated the independent BC1/PNG test. Both manager addendum hashes were returned in mail.
 
 ## Session log
 

@@ -1,0 +1,8 @@
+const records=[
+ ['study.webp','The current technical stand-in between three calibration panels','Computed frame','PHASE 00 / CALIBRATION','Studio fixture','The vessels, three panels and surface layers are drawn by the browser. The uniform grooves and bead-like fat are visible faults, not the tissue target.','Frame 019','960 × 540','Timing & repeatability'],
+ ['tissue.webp','Approved heart tissue reference on a black ground','Approved reference','REFERENCE / TISSUE','The surface target','Look at the fine membrane across the muscle, the irregular fat in the grooves and the way the highlights break up. This is artwork, not a frame of the live build.','R4-F','1666 × 2182','Tissue, wetness & light'],
+ ['room.webp','Approved spatial reference with two glass panels surrounding the heart','Approved reference','REFERENCE / WORKSPACE','The room target','The heart fills 68% of the picture height. Glass stands on either side while fine lines connect the measurements to the tissue. The historic wordmark in the drawing will not ship.','K1','1672 × 941','Glass, scale & layout']
+];
+const get=id=>document.getElementById(id);
+function select(i){const [f,alt,type,status,head,copy,input,size,aim]=records[i];get('photo').src=`media/${f}`;get('photo').alt=alt;for(const [id,value] of Object.entries({'picture-type':type,status,heading:head,copy,input,size,purpose:aim,plate:`PLATE 0${i+1} / 03`}))get(id).textContent=value;for(const b of document.querySelectorAll('button[data-i]')){const on=Number(b.dataset.i)===i;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));}}
+for(const b of document.querySelectorAll('button[data-i]'))b.addEventListener('click',()=>select(Number(b.dataset.i)));

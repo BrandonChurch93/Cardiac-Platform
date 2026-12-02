@@ -15,7 +15,10 @@
     "determinism": "node tools/capture.mjs determinism",
     "budget": "node tools/capture.mjs budget",
     "hostcheck": "node tools/hostcheck.mjs",
-    "review": "node tools/review.mjs"
+    "review": "node tools/review.mjs",
+    "keep": "node tools/keep.mjs",
+    "status": "node tools/status.mjs",
+    "gate": "node tools/gate.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",

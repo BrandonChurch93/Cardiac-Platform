@@ -33,7 +33,7 @@ Critical paths:
 15. Sound. Silent until the first press. Can be turned off and stays off.
 16. Nothing leaves. After the background load has finished, cut the network. Every screen still works. A screen opened before its files arrive may show a stand-in until they do. It never calls out.
 
-The ten moments, each kept as a clip from the live address:
+The eleven moments, each kept as a clip from the live address:
 
 17. The loading line beats once and becomes the heart.
 18. The site turns into the working application with no reload.

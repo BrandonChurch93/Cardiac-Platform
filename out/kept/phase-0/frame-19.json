@@ -1,0 +1,106 @@
+{
+  "at": "2026-12-02T14:30:57.767Z",
+  "commit": "eedba008434fc221f5714f2af151f5cd4b378962",
+  "distSha256": "d9bc5e73109a43fe9059defd3b28bf3fcc3e7fc2f8fc900dd06d61229d1bc895",
+  "host": "space-sandbox",
+  "concurrency": 2,
+  "browser": "156.0.8078.48",
+  "command": "still",
+  "fixture": "proof",
+  "load": "normal",
+  "format": "preview",
+  "tier": "draft",
+  "temp": "/tmp",
+  "info": {
+    "phase": "ground-truth",
+    "stage": "calibration (not product)",
+    "fps": 30,
+    "frame": 19,
+    "format": "preview",
+    "width": 960,
+    "height": 540,
+    "tier": "draft",
+    "visitorTier": "balanced",
+    "samples": 1,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "calibration-fixture"
+    ],
+    "fixture": {
+      "id": "phase-0-calibration",
+      "heavy": false,
+      "layout": "wings",
+      "aspect": 1.7777777777777777,
+      "heartLengthMm": 120,
+      "triangles": 231006,
+      "heartBodyTriangles": 28512,
+      "meshDrawsBeforeCulling": 59,
+      "textureSize": 512,
+      "tissueMaps": 3,
+      "textures": [
+        {
+          "width": 256,
+          "height": 128,
+          "mipBytes": 262144
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "mipBytes": 1398100
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "mipBytes": 1398100
+        },
+        {
+          "width": 512,
+          "height": 512,
+          "mipBytes": 1398100
+        },
+        {
+          "width": 600,
+          "height": 648,
+          "mipBytes": 2073320
+        },
+        {
+          "width": 600,
+          "height": 320,
+          "mipBytes": 1023904
+        },
+        {
+          "width": 600,
+          "height": 320,
+          "mipBytes": 1023904
+        }
+      ],
+      "textureBytes": 8577572,
+      "textureByteScope": "Owned input textures incl. full mip chain where enabled; excludes driver copies, PMREM, post and render targets.",
+      "triangleScope": "Indexed triangles including instances and five-tap geometric mirror, before culling; excludes line primitives.",
+      "plateCount": 3,
+      "normalBudget": "144x100 mantle, 512px maps",
+      "heavyBudget": "1024x736 mantle, 4096px maps",
+      "layerNames": [
+        "albedo and fat",
+        "fibre normals",
+        "roughness",
+        "thickness-weighted scatter",
+        "spatial specular intensity",
+        "wet clearcoat",
+        "studio IBL"
+      ]
+    }
+  },
+  "frame": 19,
+  "seconds": 3.5710822010000003,
+  "bytes": 705777,
+  "pngSha256": "0810f6a162111c64ae2d83a065a69d8f69eb822ae014b708ef2cd18d6889d45c",
+  "rgbaSha256": "a22761a0921918b2b745880a019e28f8e779c887f838a3870b3b986915e12472",
+  "width": 960,
+  "height": 540
+}

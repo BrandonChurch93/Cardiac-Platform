@@ -1,0 +1,41 @@
+{
+  "revision": "82956e19e5c98f6531b13554b109295d3d99add4",
+  "files": {
+    "frame-19.png": {
+      "bytes": 705777,
+      "sha256": "0810f6a162111c64ae2d83a065a69d8f69eb822ae014b708ef2cd18d6889d45c"
+    },
+    "frame-19.json": {
+      "bytes": 2881,
+      "sha256": "ad115c7a46bd11eb7daeab667d5602bad762100c821ebed9a83d1698c203ae3d"
+    },
+    "review-wide.png": {
+      "bytes": 222831,
+      "sha256": "fe5ce3613c40ada757cc8d81d2edc6584405f4747fabec3e5f78ccf9e7850b7e"
+    },
+    "review-phone.png": {
+      "bytes": 94331,
+      "sha256": "73b90a7765932124824761aecf45af6822cadea3c2f33db2ee115ebb566f06b6"
+    },
+    "budget.json": {
+      "bytes": 11597,
+      "sha256": "d5f24ee759fd3888a3eb8b050a07efe17a2740b94872e467be7057059acaccc1"
+    },
+    "caps.json": {
+      "bytes": 3989,
+      "sha256": "fc4e20272254d79dfcb4ffc5b182982195b27d84d3ef7418f06286a6e35914e2"
+    },
+    "determinism.json": {
+      "bytes": 1615,
+      "sha256": "f738211e5cd89793ce8499be0765a22be058f9559de87874cbcc46598a10d6f9"
+    },
+    "independent-frame-19.json": {
+      "bytes": 2881,
+      "sha256": "1cac2abbdcc60557b300b99efa30dad0115c6b0a7253222194e466f665d014a9"
+    },
+    "two-machine-pixels.json": {
+      "bytes": 109,
+      "sha256": "bdd72c3a7d7f025a5399a6841457f3e03627b63c72c8fca3ddb126ae404b99cc"
+    }
+  }
+}
