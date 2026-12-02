@@ -19,7 +19,7 @@ try{
  const c=await browser.newContext({viewport:{width:375,height:667},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:'reduce'}),p=await c.newPage(),d=await c.newCDPSession(p);
  await d.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:20,topMax:20,bottom:34,bottomMax:34,left:0,right:0}});p.setDefaultTimeout(7500);
  p.on('pageerror',e=>r.errors.push(e.message));await c.route('**/*',req=>{const u=req.request().url();if(!u.startsWith(base)&&!/^data:|^blob:/.test(u)){r.external.push(u);return req.abort()}return req.continue()});
- const btn=name=>p.getByRole('button',{name,exact:true}),tap=name=>btn(name).tap(),chart=p.locator('svg[data-guide-target="wall-chart"]'),points=()=>chart.locator('polyline').evaluateAll(els=>els.map(e=>e.getAttribute('points'))),sel=p.getByLabel('Control point',{exact:true}),ver=p.getByLabel('Working plan version');
+ const btn=name=>p.getByRole('button',{name,exact:true}),tap=name=>btn(name).tap(),chart=p.locator('svg[data-guide-target="wall-chart"]'),points=()=>chart.locator('polyline').evaluateAll(els=>els.map(e=>e.getAttribute('points'))),sel=p.getByRole('combobox',{name:/^Control point/}),ver=p.getByLabel('Working plan version');
  const settle=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const shot=async n=>{const b=await p.screenshot({path:join(out,n+'.png')});r.images[n]=createHash('sha256').update(b).digest('hex')};
  const uv=([u,v])=>chart.evaluate((el,[u,v])=>{const p=new DOMPoint(u,v).matrixTransform(el.getScreenCTM());return{x:p.x,y:p.y}},[u,v]);
