@@ -61,6 +61,10 @@ export function makeAtlasHeart(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{
   resize(aspect);update(0);
   return {
     root,organ,cavities,vessels,update,resize,
+    // Read only if a presentation observer requested this exact world draw.
+    presentationBeat(object:Three.Object3D){if(disposed||object.parent!==organ||(object as Three.Mesh).material!==mat.get('muscle'))return null;
+      const c=cfg.heart.beat;return {time,vent:sig.x,atrial:sig.y,bpm,strength:pumping,
+        mechanics:[c.tipTurnDeg*Math.PI/180,c.baseTurnDeg*Math.PI/180,c.longAxisShortening,c.ringToTipMm.septum,c.ringToTipMm.sideWall]};},
     setBeat(rate:number,strength=cfg.heart.beat.referencePumpingStrength){
       if(!Number.isFinite(rate)||!Number.isFinite(strength)||rate<=0||strength<0)throw Error('Invalid demo beat');
       bpm=rate;pumping=strength;update(time);

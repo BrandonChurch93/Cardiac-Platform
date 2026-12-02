@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import cfg from '../../config/showcase.json';
 import {samples} from './sampling';
-type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void};
+import {PresentationSource,readWorldSample,noSample,type WorldSample,type PresentedFixture} from './presentation';
+type Fixture=PresentedFixture&{update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void};
 type Factory=(t:typeof THREE,scene:THREE.Scene,c:typeof cfg,options:{heavy:boolean})=>Fixture;
 type Level=keyof typeof cfg.capture.tiers;
 const v=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -27,6 +28,7 @@ export class SceneCore {
   private present:THREE.ShaderMaterial;
   private quad:THREE.Mesh;
   private fixture:Fixture;
+  private readonly presentations:PresentationSource;
   private w=1;private h=1;
   private fieldWidthMm:number|null=null;
   private center=new THREE.Vector3();
@@ -48,12 +50,14 @@ export class SceneCore {
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});
     this.present=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output,uniforms:{frameMap:{value:this.sum.texture},texel:{value:new THREE.Vector2(1,1)}},depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
+    this.presentations=new PresentationSource(canvas);
   }
   size(w:number,h:number,name='custom'){
     this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;
     this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
     this.camera.aspect=this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
     this.present.uniforms.texel.value.set(1/this.w,1/this.h);
+    this.presentations.reset('resize');
   }
   setFormat(name:keyof typeof cfg.formats){const f=cfg.formats[name];if(!f)throw Error('Unknown format');this.size(f.width,f.height,name);}
   setBeat(rate:number){this.fixture.setBeat?.(rate);}
@@ -71,7 +75,13 @@ export class SceneCore {
     this.visitorTier=level.id;this.visitorSamples=level.samples;
   }
   private sampleCount(){return this.visitorSamples??cfg.capture.tiers[this.tier].samples;}
+  resetPresentation(){this.presentations.reset('scene-reset');}
   draw(frame:number){
+    try {this.drawFrame(frame);} catch(e){this.presentations.reset('draw-failed');throw e;}
+  }
+  private drawFrame(frame:number){
+    const tap=this.presentations,ticket=tap.begin(),interested=tap.interested;
+    let result:WorldSample|undefined;
     this.lastFrame=frame;
     const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
     const r=this.renderer;r.info.reset();r.setRenderTarget(this.sum);r.clear(true,false,false);
@@ -82,15 +92,23 @@ export class SceneCore {
     this.camera.position.set(ring*Math.sin(this.azimuth),z*Math.sin(this.viewElevation),ring*Math.cos(this.azimuth)).add(this.center);this.camera.lookAt(this.center);
     for (const s of records){
       this.camera.setViewOffset(this.w,this.h,s.x,s.y,this.w,this.h);
-      this.fixture.update(s.t); r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
+      this.fixture.update(s.t); r.setRenderTarget(this.target);r.clear();
+      const read=interested&&records.length===1,calls=read?r.info.render.calls:0,triangles=read?r.info.render.triangles:0;
+      r.render(this.scene,this.camera);
+      if(read)try{result=readWorldSample(r,this.scene,this.camera,this.fixture,s.t,this.w,this.h,calls,triangles);}
+      catch{result=noSample('snapshot-failed');} // optional telemetry must not change the presentation
       r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);
     }
     this.camera.clearViewOffset();this.quad.material=this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
+    if(interested&&records.length!==1)result=noSample('multi-sample');
+    if(interested)try{if(r.getContext().isContextLost()){tap.reset('context-lost');return;}}
+    catch{result=noSample('snapshot-failed');}
+    tap.finish(ticket,frame,result);
   }
   info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:this.sampleCount(),seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
   caps(){
     const gl=this.renderer.getContext() as WebGL2RenderingContext,x=gl.getExtension('WEBGL_debug_renderer_info');
     return {webgl2:gl instanceof WebGL2RenderingContext,vendor:x?gl.getParameter(x.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),renderer:x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION),maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),floatColor:!!gl.getExtension('EXT_color_buffer_float'),extensions:gl.getSupportedExtensions(),shaderPrecision:gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision};
   }
-  dispose(){this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
+  dispose(){this.presentations.dispose();this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
 }

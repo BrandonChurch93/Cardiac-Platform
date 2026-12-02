@@ -1,6 +1,7 @@
 import config from '../../config/showcase.json';
 import {SceneCore} from './SceneCore';
 import {makeAtlasHeart} from '../world/heart';
+export {observePresentation,currentPresentation,type Presentation} from './presentation';
 
 type Level='low'|'balanced'|'high'|'ultra';
 export function createProbeDriver(canvas:HTMLCanvasElement,level:Level){
@@ -20,12 +21,12 @@ export function mountLiveHeart(host:HTMLElement) {
   const fixed=freeze!==null&&Number.isFinite(Number(freeze))?Number(freeze):null;
   let t=0,last=0,raf=0,onScreen=true,drag:number|null=null,baseAz=0;
   const frame=()=>fixed??Math.floor(t*config.film.fps);
-  const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;
+  const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2){core.resetPresentation();return;}
     const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id==='balanced')!.pixelRatioMax);
     core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');
     core.draw(frame());const info=core.info();host.dataset.heartReady='true';
     host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);};
-  const beat=()=>{core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState='study';};
+  const beat=()=>{core.resetPresentation();core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState='study';};
   host.addEventListener('priorbeat:scene',beat);beat();
   const ro=new ResizeObserver(fit);ro.observe(host);
   const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;});io.observe(canvas);
