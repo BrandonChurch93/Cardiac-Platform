@@ -1,0 +1,25 @@
+{
+  "source": "87ae0ac3ce50e75eca877d72ab8233b4231ef5c2",
+  "receipt": "kit/evidence/first-copy-native-87ae0ac.md",
+  "reportSha256": "c717e8a730413b192e0a698d4366369526a3a0e516627ec5a44f092c93ac23f1",
+  "freshCapture": {
+    "bundleSha256": "4b6387e141fbdd422a793ee9d799e6cd41f83535638068751f4e7460ebb4fa90",
+    "checkerSha256": "ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040",
+    "foldCheckerSha256": "608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3"
+  },
+  "phoneRegression": {
+    "sha256":"f2ce854a92238ed31b7153a2b3c82e06c4925a8226e3a4ef957fa9daa92f8727",
+    "standardPhoneSha256":"495b18012ce12cc6958bea8543db8dea57ef28a02b5c93c90ed06f6c906405a3",
+    "viewports":[[390,844],[375,667]]
+  },
+  "uniqueCaptures":184,
+  "cleanBySize":{"wide":46,"medium":46,"tablet":46,"phone":46},
+  "failed":0,
+  "separateVisualFaults":[],
+  "openRequiredPhoneEvidence":[],
+  "firstCopyClearance":true,
+  "guidedReceipt":{
+    "rawSha256":"63c2c1e63c8a5f3ec67f98f53af69b2e06c46825987fa910f03b883d6a726584",
+    "checkerSha256":"e44ddbd35e9ac02aa1fe73ec846d4aaeefbb21dbfac3452d6ecd719fcdba6c03"
+  }
+}

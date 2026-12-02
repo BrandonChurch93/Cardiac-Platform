@@ -9,12 +9,14 @@ import {staticFingerprint} from './static-fingerprint.mjs';
 
 const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
 const json=p=>JSON.parse(readFileSync(p,'utf8')),cfg=json('config/showcase.json');
-const study=json('src/engine/wall.json'),s=json('kit/evidence/phase-1-checks.json').screens;
+const product=process.argv[3]??'.',log=json('kit/evidence/phase-1-checks.json');
+const profile=process.argv[4]==='--first-copy'?'kit/evidence/phase-1-first-copy-inputs.json':log.activeScreenReceipt;
+const study=json('src/engine/wall.json'),s=profile?json(profile):log.screens;
 const dir=process.argv[2]??`out/work/phase-2-evidence/guided-${s.source.slice(0,7)}`,file=join(dir,'audit.json'),r=json(file);
 const g=cfg.guidedCase,o=r.obs,expected=g.steps.flatMap(step=>step.screens);
 assert.equal(sha(file),s.guidedReceipt.rawSha256);
-assert.equal(r.rev,s.source);assert.equal(staticFingerprint(),s.freshCapture.bundleSha256);
-assert.equal(execFileSync('git',['diff','--name-only',r.rev,'--','src/app','src/ui','src/copy','src/site','src/world/heart','src/engine/index.mjs','src/engine/wall.json'],{encoding:'utf8'}),'','Product input changed since the guide witness');
+assert.equal(r.rev,s.source);assert.equal(staticFingerprint(join(product,'dist')),s.freshCapture.bundleSha256);
+assert.equal(execFileSync('git',['-C',product,'diff','--name-only',r.rev,'--','src/app','src/ui','src/copy','src/site','src/world/heart','src/engine/index.mjs','src/engine/wall.json'],{encoding:'utf8'}),'','Product input changed since the guide witness');
 assert.equal(sha('src/scenes/route-audit/guide-visitor.mjs'),s.guidedReceipt.checkerSha256);
 const narrative=readFileSync(s.receipt,'utf8');
 for(const h of [sha(file),...r.pictures.map(p=>p.sha256)])assert(narrative.includes(h),'Private evidence absent from witness receipt');

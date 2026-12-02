@@ -85,7 +85,9 @@ def restore():
         name, ref, pin, size = r["path"], r["ref"], r["sha256"], r["bytes"]
         dst = bounded(root, name)
         relative(ref)
-        if name in observed or not re.fullmatch(r"[0-9a-f]{64}", pin) or not 0 < size < 95_000_000:
+        # A silent successful command may legitimately have a zero-byte log.
+        empty_log = size == 0 and name.endswith(".log") and pin == hashlib.sha256(b"").hexdigest()
+        if name in observed or not re.fullmatch(r"[0-9a-f]{64}", pin) or not (empty_log or 0 < size < 95_000_000):
             raise ValueError(f"Invalid record: {name}")
         observed.add(name)
         if dst.is_symlink():

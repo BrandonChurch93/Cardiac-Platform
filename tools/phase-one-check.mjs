@@ -53,7 +53,7 @@ export function checkPhaseOne(){
     return 'Cloud-only; no hardware rating inferred; publication withheld';
   });
   line('screen sweep',()=>{
-    const s=log.screens,count=cfg.screens.length+cfg.site.sections.length,n=count*Object.keys(cfg.layout.sizes).length;
+    const s=log.activeScreenReceipt?json(log.activeScreenReceipt):log.screens,count=cfg.screens.length+cfg.site.sections.length,n=count*Object.keys(cfg.layout.sizes).length;
     assert.equal(s.failed,0);assert.equal(n,s.uniqueCaptures);assert.deepEqual(Object.keys(s.cleanBySize).sort(),Object.keys(cfg.layout.sizes).sort());
     assert(Object.values(s.cleanBySize).every(x=>x===count));
     const receipt=string(s.receipt??`src/scenes/route-audit/${s.source.slice(0,7)}-receipt.md`);assert(receipt.includes(s.reportSha256));
@@ -146,6 +146,12 @@ export function checkPhaseOne(){
       run('tools/verify-guided-receipt.mjs',join(dock,'guide'));
       run('src/scenes/manual-case-audit/pill/verify-dock.mjs');
       run('tools/replay-download-press.mjs',join(dock,'pill'),'.','6bb9','df1c384900a8931bab4bd7813a3084253a905008','dock',join(root,'first-327bc26/pill'));
+    }
+    if(s.firstCopyClearance){
+      assert.equal(log.activeScreenReceipt,'kit/evidence/phase-1-first-copy-inputs.json');
+      assert.equal(s.source,'87ae0ac3ce50e75eca877d72ab8233b4231ef5c2');
+      assert(!s.targetedPhone&&!s.intakeClearance&&!s.handoffClearance&&!s.dockClearance&&!s.geometryReplay);
+      execFileSync(process.execPath,['tools/replay-first-copy-suite.mjs'],{stdio:'inherit'});
     }
     // Historical green geometry/field checks are useful but cannot certify
     // text they never inspected. Keep the screen gate red on a witnessed miss.
