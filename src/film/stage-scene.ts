@@ -27,8 +27,9 @@ export function createStageTransferStudy(source:Source,destination:Destination){
   const ids=new Uint32Array(new Set(mesh.geometry.getIndex()!.array));
   const p=new T.Vector3(),affine=new T.Matrix4(),mechanics=config.heart.beat;
   let closed=false;
-  return {scene,camera,seek(frame:number){
+  return {scene,camera,vertexCount:ids.length,seek(frame:number,worldOut?:Float64Array){
     if(closed||!Number.isInteger(frame)||frame<transferFrames.first||frame>transferFrames.contact)throw RangeError('Outside open F-05 study');
+    if(worldOut&&worldOut.length!==ids.length*3)throw RangeError('Wrong atlas coordinate buffer');
     const seconds=frame/config.film.fps;
     atlas.update(seconds);
     // Same physical endpoints as the film fixture; oracle tests read the actual
@@ -36,8 +37,11 @@ export function createStageTransferStudy(source:Source,destination:Destination){
     const signal=beatSignals(filmBeatCycles(frame)*60/mechanics.restBpm,
       {...mechanics,upperLeadMs:(filmBeatCycles((seconds+mechanics.upperLeadMs/1000)*config.film.fps)-filmBeatCycles(frame))*60000/mechanics.restBpm});
     let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+    let offset=0;
     for(const i of ids){
-      p.fromBufferAttribute(positions,i);deformPoint(p,mechanics,signal,p).applyMatrix4(mesh.matrixWorld).project(stage);
+      p.fromBufferAttribute(positions,i);deformPoint(p,mechanics,signal,p).applyMatrix4(mesh.matrixWorld);
+      if(worldOut){p.toArray(worldOut,offset);offset+=3;}
+      p.project(stage);
       const x=c.x+c.w*(1+p.x)/2,y=c.y+c.h*(1-p.y)/2;
       l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
     }
