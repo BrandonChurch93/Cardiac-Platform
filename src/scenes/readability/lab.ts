@@ -2,11 +2,15 @@ import "./lab.css";
 import * as THREE from "three";
 import {Text,configureTextBuilder} from "troika-three-text";
 import cfg from "../../../config/showcase.json";
+import fontNotice from "./font/OFL.txt?url";
+import packageNotices from "./NOTICES.txt?url";
 
 type Painter = "DOM"|"SDF";
 const $ = <T extends HTMLElement = HTMLElement>(q:string)=>document.querySelector<T>(q)!;
 const stage=$("#stage"), lens=$("#lens"), panel=$("#panel"), content=$("#content");
 const font=new URL("./font/GlassLab-Medium.ttf",import.meta.url).href;
+$<HTMLAnchorElement>("#font-notice").href=fontNotice;
+$<HTMLAnchorElement>("#program-notices").href=packageNotices;
 const word=(id:string)=>cfg.cases.wording.find(x=>x.id===id)!.text;
 const model=cfg.cases.wren, channel=model.channels[0];
 const val=(x:{value:number,unit?:string})=>String(x.value)+(x.unit?(x.unit==="%"?"":" ")+x.unit:"");
@@ -73,7 +77,7 @@ function draw(ms=time){
   // K1's right wing is taller at the outside (right) edge, shorter at the heart.
   yaw=flat&&!forceTilt?0:-Math.asin((1-ratio)/(1+ratio)*2*d/pw);
   panel.style.transform=`rotateY(${yaw}rad)`;
-  group.rotation.y=yaw;renderer.domElement.hidden=painter!=="SDF";
+  group.rotation.y=yaw;renderer.domElement.style.display=painter==="SDF"?"block":"none";
   if(painter==="SDF")renderer.render(scene,camera);
   $("#meter").textContent=`${painter==="DOM"?"Browser text":"3D signed distance fields"} · ${yaw===0?"Flat phone/tablet sheet":deg(yaw).toFixed(1)+"° turn"}`;
   lastPaint++;

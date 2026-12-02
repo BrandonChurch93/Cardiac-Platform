@@ -19,4 +19,5 @@ button{font:inherit;background:#262421;color:inherit;border:1px solid #625c54;bo
 #stage.sdf .glyph{opacity:0}
 #stage canvas{position:absolute;inset:0;pointer-events:none}
 footer{margin-top:12px}footer p{margin:4px 0}
+footer a{color:inherit;text-underline-offset:.18em}
 dialog{max-width:min(400px,90vw);border:1px solid #74695d;border-radius:8px;padding:22px;background:#23211f}dialog::backdrop{background:#0009}

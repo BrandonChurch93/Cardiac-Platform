@@ -100,6 +100,11 @@ try{
       await page.keyboard.press("Escape");const restored=await page.evaluate(()=>document.activeElement.id==="demo");
       assert(opened&&restored);data.keyboard.push({name,mode,ids,togglePainter:true,playPause:true,reset:true,opened,escapeRestored:restored});
       await page.evaluate(()=>document.activeElement.blur());
+      const visible=await page.evaluate(()=>({
+        native:getComputedStyle(document.querySelector(".glyph")).opacity!=="0",
+        scene:getComputedStyle(document.querySelector("canvas")).display!=="none"
+      }));
+      assert.deepEqual(visible,{native:mode==="DOM",scene:mode==="SDF"},"painter isolation");
       const poses=[["rest",0,false]];
       if(viewport.width>=cfg.layout.breakpoints.medium)poses.push(["half-sweep",800,false],["max-turn",1600,false]);
       if(name==="phone")poses.push(["stress-half",800,true],["stress-max",1600,true]);
