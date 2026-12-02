@@ -80,7 +80,7 @@ Full diagnostic workload at 2,050,478 triangles and three 4096² tissue maps; ac
 
 ## Judged list
 
-none
+Phase 1 / heart test 01. Pin `3e3ba702298010525553dad407c85830ef10765c` (world `8c5f572`, pixels unchanged from `2fbd940`). Three fresh critics have not yet returned. The comparison sets are absent, so this is a fault-finding pass only.
 
 ## Look lock
 
@@ -128,7 +128,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
-none
+- Phase 1 heart test 01 (08:08 MT): one local serial `npm run heartpack`, expected 7 minutes, overrun check at 14 minutes. Review: 1280×720, four temporal/spatial samples; separate balanced still from the real visitor canvas. Registered whole-heart plates and two native crops per tier; 50 frames at 30 fps/72 bpm. Never drop the review tier.
 
 ## Running agents
 
@@ -139,7 +139,7 @@ none
 
 ## Rounds
 
-none
+- STARTED 08:08 MT: Phase 1 heart test 01, first real atlas, source `3e3ba70`. Committed/pushed before judging or sending files to fresh critics. All parts stay registered as stand-ins. Awaiting measured pack, two-beat clip and three independent fault lists. No earlier calibration or agent work-in-progress is this round.
 
 ## Final scores
 
