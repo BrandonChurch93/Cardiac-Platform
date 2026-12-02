@@ -14,6 +14,12 @@ Call `mountProduct(container, {onHeartMount(element) { … }})` from `src/app/en
 
 ## Local checks
 
+The featured case has one memory-only working copy per document. Internal links and browser history keep the copy; a reload or separately opened address starts its recorded preset. “Working copy” explains this and offers reset, undo and redo. Cold team review starts unsigned; the direct export address starts with the recorded team signature. A manual sign-off identifies the current invented operator rather than borrowing a historical timestamp. Confirming both demo identifiers on the export screen writes a JSON file using a Blob URL. There is no transfer to a hospital, analytics collector, local storage or backend.
+
+On PL-2, the optional wall diagram uses the solver’s local chart in millimetres. A visitor can copy an authored plan or start with no lines, tap two endpoints or type their coordinates. The chart is not registered to the 3D heart. PL-1 and PL-3 use the public typed engine worker; only a completed, current run updates the session and PL-4. Leaving the run screen or changing its inputs aborts the request. Switching plans clears the result and plan signature. Custom sketches remain editable and cannot be signed or exported. The handoff file contains the approved invented record, not measured clinical data.
+
+`node src/app/verify-case-handoff.mjs` walks a few actual integrated routes in phone-sized Chromium, with the native atlas, real worker, keyboard/touch, Back, recoverable presets and independently checked name/ID. It saves and reads the actual browser downloads in a private temporary directory. It does not collect a screenshot or deploy the site.
+
 From the repository root, `npm test` exercises the route, guide-duration and record-projection contracts. `node src/app/verify-flow.mjs --axe` starts a loopback-only Vite fixture and Chromium, tests every allowed case/screen combination and every section at the four configured viewports, then checks interaction and accessibility samples. Set `CHROMIUM` to an installed executable if necessary. Nothing is published or attached.
 
 The fixture intentionally substitutes a mount counter for the renderer: its screenshots, if enabled with `--local-looks`, show interface layout only. They are stored in a fresh temporary directory. These tests are not anatomical quality evidence, a full WCAG certification, proof of public hosting, or the two-painter judgment.
