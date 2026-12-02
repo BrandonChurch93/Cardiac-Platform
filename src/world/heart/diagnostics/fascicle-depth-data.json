@@ -1,0 +1,722 @@
+{
+  "source": "109f0bdc99cf52e9847054cc975b450d46cea48b",
+  "clearance": {
+    "slabs": [
+      {
+        "chartXSlab": [
+          4.5,
+          8.75
+        ],
+        "minimumUnsignedSurfaceDistanceMm": 0.15226096863200309,
+        "clippedVesselTriangles": 74,
+        "candidateTrianglePairs": 38800,
+        "intersectionWitnessCount": 0,
+        "intersectionChartXExtent": null
+      },
+      {
+        "chartXSlab": [
+          3.4,
+          12.1
+        ],
+        "minimumUnsignedSurfaceDistanceMm": 0.0,
+        "clippedVesselTriangles": 156,
+        "candidateTrianglePairs": 51428,
+        "intersectionWitnessCount": 51,
+        "intersectionChartXExtent": [
+          9.175445,
+          12.1
+        ]
+      }
+    ],
+    "witness": {
+      "chartXYZ": [
+        6.4035875246105505,
+        -0.20938412915127463,
+        -0.9629546221526355
+      ],
+      "upwardIntersections": [
+        0.2895988
+      ],
+      "insideByOddParity": true,
+      "hostEdgesWithoutTwoFaces": 0
+    }
+  },
+  "native": {
+    "modelSHA256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "triangles": 149500,
+    "indexSHA256": "45f55f7ca8c3abc862acdedc95b1c11af7acafbac63901a6d9cbad29028c8d21",
+    "positionSHA256": "3d48db139b7b683861565ddbf95967f6d99414d9e02f45c101315c6c5a21a997",
+    "meshes": [
+      "Fused epicardium and outflow walls",
+      "FJ2631 Trunk of anterior interventricular branch of left coronary artery",
+      "FJ2645 First right anterior branch of anterior interventricular branch of left coronary artery"
+    ],
+    "nativeJoinGapMm": 0.20109537674928485,
+    "daughter": [
+      {
+        "s": 3.5,
+        "center": [
+          3.4505915486004244,
+          0.1339160036942311,
+          -0.7043656408392702
+        ],
+        "t": [
+          0.9999758975568176,
+          0.006942932049001622
+        ],
+        "width": 0.9750000000000001,
+        "nativeAxisCover": 1.5135280807411444,
+        "nativeMinCover": 1.2111065324978638,
+        "nativeLumenAxisChord": 0.7297049945730868
+      },
+      {
+        "s": 5.0,
+        "center": [
+          4.936828730993436,
+          0.08143878503092304,
+          -0.8897448300080923
+        ],
+        "t": [
+          0.9944452473690325,
+          -0.10525516607342203
+        ],
+        "width": 1.0250000000000001,
+        "nativeAxisCover": 1.6864333081596719,
+        "nativeMinCover": 1.6837602939751986,
+        "nativeLumenAxisChord": 0.8015710477823428
+      },
+      {
+        "s": 6.5,
+        "center": [
+          6.4035875246105505,
+          -0.20938412915127463,
+          -0.9629546221526355
+        ],
+        "t": [
+          0.9525660643319357,
+          -0.30433187983378707
+        ],
+        "width": 1.0,
+        "nativeAxisCover": 0.8681583806948774,
+        "nativeMinCover": 0.7405711156930764,
+        "nativeLumenAxisChord": 0.8405065242998236
+      },
+      {
+        "s": 8.0,
+        "center": [
+          7.774945230731797,
+          -0.7784083620591923,
+          -1.1561221377559983
+        ],
+        "t": [
+          0.8968284568270707,
+          -0.4423784793874755
+        ],
+        "width": 0.925,
+        "nativeAxisCover": 0.31440564411414285,
+        "nativeMinCover": 0.2997883737286395,
+        "nativeLumenAxisChord": 0.9508554115085814
+      },
+      {
+        "s": 9.5,
+        "center": [
+          9.073595448529046,
+          -1.4309099611684026,
+          -1.5254924183541114
+        ],
+        "t": [
+          0.9034317663906755,
+          -0.42873190163110536
+        ],
+        "width": 0.8750000000000002,
+        "nativeAxisCover": 0.32309293776688963,
+        "nativeMinCover": 0.24346759898858017,
+        "nativeLumenAxisChord": 0.6830468342012808
+      },
+      {
+        "s": 11.0,
+        "center": [
+          10.419120839039774,
+          -1.9075538886378296,
+          -1.9757964205564755
+        ],
+        "t": [
+          0.9788333515589547,
+          -0.2046589110590203
+        ],
+        "width": 0.7999999999999998,
+        "nativeAxisCover": 0.08227667679761952,
+        "nativeMinCover": -0.0739532342371303,
+        "nativeLumenAxisChord": 0.6424452448644284
+      },
+      {
+        "s": 12.5,
+        "center": [
+          11.806188192561926,
+          -2.05780755938978,
+          -2.519765670390961
+        ],
+        "t": [
+          0.999695261934931,
+          -0.024685689474874036
+        ],
+        "width": 0.75,
+        "nativeAxisCover": 0.05967016298353167,
+        "nativeMinCover": -0.028036257568051948,
+        "nativeLumenAxisChord": 0.7346762873505992
+      }
+    ],
+    "parent": [
+      {
+        "s": 65.9371433567849,
+        "center": [
+          -1.9241769369363686,
+          -0.482710303843553,
+          0.171774212856801
+        ],
+        "t": [
+          -0.9280900580037637,
+          -0.3723558032776858
+        ],
+        "width": 2.375,
+        "nativeAxisCover": 1.338725608585905,
+        "nativeMinCover": 0.2875006068463015,
+        "nativeLumenAxisChord": 0.7922886070659328
+      }
+    ]
+  },
+  "volume": {
+    "originalRoots": 620,
+    "originalBranches": 1240,
+    "finiteStrands": 9282,
+    "clusters": 550,
+    "gridStepMm": 0.12,
+    "shape": [
+      201,
+      126,
+      117
+    ],
+    "seed": 73519,
+    "fieldSHA256": [
+      "0efa9c3247a0d2f514279c757429e3647e6cd68dec1a963b7315ea350d9fa1de",
+      "5c81b83dd741ebd70e4499e6eec28212dcbcfe220989adac87aa5690c1804d1b"
+    ]
+  },
+  "depth": {
+    "fiber": {
+      "correlation": 0.051536223735241464,
+      "nearP05P50P95": [
+        0.0,
+        0.00011675318455672823,
+        0.7327813178300857
+      ],
+      "farP05P50P95": [
+        0.0,
+        9.96713170025032e-05,
+        0.7545939326286315
+      ]
+    },
+    "lipid": {
+      "correlation": 0.4668080082046544,
+      "nearP05P50P95": [
+        0.00028275851800572125,
+        0.03534662537276745,
+        0.4372444078326224
+      ],
+      "farP05P50P95": [
+        7.500583669752815e-05,
+        0.024593339301645756,
+        0.4653116092085838
+      ]
+    }
+  },
+  "surfaceComposition": {
+    "n": 3344,
+    "lipidAbovePoint35": 0.09180622009569378,
+    "fiberAbovePoint35": 0.13935406698564592,
+    "bothAbovePoint35": 0.0023923444976076554
+  },
+  "restrictedBed": {
+    "gridPoints": 8260,
+    "voxelVolumeMm3": 0.0017279999999999997,
+    "fiberAbovePoint35": 0.09358353510895884,
+    "lipidThresholds": [
+      {
+        "threshold": 0.2,
+        "occupiedFraction": 0.0014527845036319612,
+        "clippedComponents": 2,
+        "componentVoxelCounts": [
+          11,
+          1
+        ],
+        "lipidMedianDistanceToFiber35Mm": 0.44083251973427584
+      },
+      {
+        "threshold": 0.35,
+        "occupiedFraction": 0.0,
+        "clippedComponents": 0,
+        "componentVoxelCounts": [],
+        "lipidMedianDistanceToFiber35Mm": null
+      },
+      {
+        "threshold": 0.5,
+        "occupiedFraction": 0.0,
+        "clippedComponents": 0,
+        "componentVoxelCounts": [],
+        "lipidMedianDistanceToFiber35Mm": null
+      }
+    ]
+  },
+  "pairedRuns": [
+    {
+      "neutralBand": true,
+      "transportSeed": 137809,
+      "batches": 20,
+      "pathsPerBatch": 1024,
+      "nativeRuns": [
+        {
+          "s": 3.5,
+          "course": "daughter",
+          "contrast": [
+            0.0037471983041707613
+          ],
+          "se": [
+            0.0001638212525567219
+          ],
+          "paths": 20480,
+          "baseline": 0.6982134530357126,
+          "terminatedAtCap": 205,
+          "lostAtBox": 141,
+          "unreturnedWeightOverBaseline": 1.9235395788732578e-07,
+          "blocks": 20,
+          "seed": 137809
+        },
+        {
+          "s": 5.0,
+          "course": "daughter",
+          "contrast": [
+            0.001074634683095809
+          ],
+          "se": [
+            9.276181354163648e-05
+          ],
+          "paths": 20480,
+          "baseline": 0.7542419099578992,
+          "terminatedAtCap": 124,
+          "lostAtBox": 66,
+          "unreturnedWeightOverBaseline": 1.3153088479910753e-08,
+          "blocks": 20,
+          "seed": 137829
+        },
+        {
+          "s": 6.5,
+          "course": "daughter",
+          "contrast": [
+            0.00920352937493164
+          ],
+          "se": [
+            0.0004404428821947748
+          ],
+          "paths": 20480,
+          "baseline": 0.6997537136943043,
+          "terminatedAtCap": 232,
+          "lostAtBox": 203,
+          "unreturnedWeightOverBaseline": 4.0988348376407115e-07,
+          "blocks": 20,
+          "seed": 137849
+        },
+        {
+          "s": 8.0,
+          "course": "daughter",
+          "contrast": [
+            0.08442767653973879
+          ],
+          "se": [
+            0.001586610880271963
+          ],
+          "paths": 20480,
+          "baseline": 0.6289943421918467,
+          "terminatedAtCap": 297,
+          "lostAtBox": 348,
+          "unreturnedWeightOverBaseline": 9.179462536821085e-07,
+          "blocks": 20,
+          "seed": 137869
+        },
+        {
+          "s": 9.5,
+          "course": "daughter",
+          "contrast": [
+            0.08858691914631958
+          ],
+          "se": [
+            0.0014226180600603775
+          ],
+          "paths": 20480,
+          "baseline": 0.7242698346906143,
+          "terminatedAtCap": 214,
+          "lostAtBox": 345,
+          "unreturnedWeightOverBaseline": 3.568277608219839e-06,
+          "blocks": 20,
+          "seed": 137889
+        },
+        {
+          "s": 11.0,
+          "course": "daughter",
+          "contrast": [
+            0.3696142782285359
+          ],
+          "se": [
+            0.0017417664736425137
+          ],
+          "paths": 20480,
+          "baseline": 0.6760336180048178,
+          "terminatedAtCap": 173,
+          "lostAtBox": 395,
+          "unreturnedWeightOverBaseline": 8.748952772630607e-06,
+          "blocks": 20,
+          "seed": 137909
+        },
+        {
+          "s": 12.5,
+          "course": "daughter",
+          "contrast": [
+            0.40356093936170423
+          ],
+          "se": [
+            0.002789404239516902
+          ],
+          "paths": 20480,
+          "baseline": 0.7158632748706296,
+          "terminatedAtCap": 141,
+          "lostAtBox": 500,
+          "unreturnedWeightOverBaseline": 2.560948184078037e-05,
+          "blocks": 20,
+          "seed": 137929
+        },
+        {
+          "s": 65.9371433567849,
+          "course": "parent",
+          "contrast": [
+            0.0042034528004148836
+          ],
+          "se": [
+            0.00018920384400690499
+          ],
+          "paths": 20480,
+          "baseline": 0.7023948127224818,
+          "terminatedAtCap": 73,
+          "lostAtBox": 103,
+          "unreturnedWeightOverBaseline": 8.340942010924684e-06,
+          "blocks": 20,
+          "seed": 137949
+        }
+      ],
+      "sweep": [
+        {
+          "transverseOffsetWidths": -0.65,
+          "contrast": [
+            0.10035116547298782,
+            0.03435424248967843,
+            0.007021340691229549
+          ],
+          "se": [
+            0.0015135610954123398,
+            0.0009346085329123339,
+            0.00024147560826117987
+          ],
+          "paths": 20480,
+          "baseline": 0.6633889166382955,
+          "terminatedAtCap": 336,
+          "lostAtBox": 361,
+          "unreturnedWeightOverBaseline": 1.4074661788155803e-06,
+          "blocks": 20,
+          "seed": 138109
+        },
+        {
+          "transverseOffsetWidths": 0.0,
+          "contrast": [
+            0.23683253164560483,
+            0.050515427521963294,
+            0.008715762396707261
+          ],
+          "se": [
+            0.002698628386175986,
+            0.0007701382888867789,
+            0.00031024769536698707
+          ],
+          "paths": 20480,
+          "baseline": 0.6311188221462734,
+          "terminatedAtCap": 304,
+          "lostAtBox": 379,
+          "unreturnedWeightOverBaseline": 1.5458326839532964e-06,
+          "blocks": 20,
+          "seed": 138110
+        },
+        {
+          "transverseOffsetWidths": 0.65,
+          "contrast": [
+            0.04431010336765978,
+            0.018426113296360586,
+            0.004314066460507833
+          ],
+          "se": [
+            0.0009242445852995396,
+            0.00046362761224665803,
+            0.00013318571194954169
+          ],
+          "paths": 20480,
+          "baseline": 0.6588354549573276,
+          "terminatedAtCap": 266,
+          "lostAtBox": 333,
+          "unreturnedWeightOverBaseline": 1.3111010558378517e-06,
+          "blocks": 20,
+          "seed": 138111
+        }
+      ],
+      "ablatedCenter": {
+        "contrast": [
+          0.23748286404377356,
+          0.0484012665273573,
+          0.0075720368350574285
+        ],
+        "se": [
+          0.0034584076822199972,
+          0.0012054535624774982,
+          0.00022408058339391088
+        ],
+        "paths": 20480,
+        "baseline": 0.6251526224247883,
+        "terminatedAtCap": 302,
+        "lostAtBox": 374,
+        "unreturnedWeightOverBaseline": 1.7457846122880377e-06,
+        "blocks": 20,
+        "seed": 138610
+      }
+    },
+    {
+      "neutralBand": true,
+      "transportSeed": 801223,
+      "batches": 20,
+      "pathsPerBatch": 1024,
+      "nativeRuns": [
+        {
+          "s": 3.5,
+          "course": "daughter",
+          "contrast": [
+            0.0035947170396154887
+          ],
+          "se": [
+            0.00019232277591521175
+          ],
+          "paths": 20480,
+          "baseline": 0.6982027274805562,
+          "terminatedAtCap": 206,
+          "lostAtBox": 143,
+          "unreturnedWeightOverBaseline": 2.9183130280476484e-08,
+          "blocks": 20,
+          "seed": 801223
+        },
+        {
+          "s": 5.0,
+          "course": "daughter",
+          "contrast": [
+            0.0010238559665264723
+          ],
+          "se": [
+            7.313602438673899e-05
+          ],
+          "paths": 20480,
+          "baseline": 0.7538339395933698,
+          "terminatedAtCap": 119,
+          "lostAtBox": 75,
+          "unreturnedWeightOverBaseline": 9.20432339920286e-08,
+          "blocks": 20,
+          "seed": 801243
+        },
+        {
+          "s": 6.5,
+          "course": "daughter",
+          "contrast": [
+            0.00824450421346262
+          ],
+          "se": [
+            0.00022386860590617783
+          ],
+          "paths": 20480,
+          "baseline": 0.698725274881177,
+          "terminatedAtCap": 240,
+          "lostAtBox": 179,
+          "unreturnedWeightOverBaseline": 8.136011986650004e-08,
+          "blocks": 20,
+          "seed": 801263
+        },
+        {
+          "s": 8.0,
+          "course": "daughter",
+          "contrast": [
+            0.08472059502325502
+          ],
+          "se": [
+            0.0014713766416733901
+          ],
+          "paths": 20480,
+          "baseline": 0.6252584321712388,
+          "terminatedAtCap": 326,
+          "lostAtBox": 346,
+          "unreturnedWeightOverBaseline": 1.5007180617049039e-06,
+          "blocks": 20,
+          "seed": 801283
+        },
+        {
+          "s": 9.5,
+          "course": "daughter",
+          "contrast": [
+            0.08705924695060635
+          ],
+          "se": [
+            0.0018069919361245164
+          ],
+          "paths": 20480,
+          "baseline": 0.7208558986612339,
+          "terminatedAtCap": 218,
+          "lostAtBox": 368,
+          "unreturnedWeightOverBaseline": 2.0116203914902558e-06,
+          "blocks": 20,
+          "seed": 801303
+        },
+        {
+          "s": 11.0,
+          "course": "daughter",
+          "contrast": [
+            0.36953319835322973
+          ],
+          "se": [
+            0.0021815556290738823
+          ],
+          "paths": 20480,
+          "baseline": 0.6741129955653868,
+          "terminatedAtCap": 184,
+          "lostAtBox": 401,
+          "unreturnedWeightOverBaseline": 6.148759537279633e-06,
+          "blocks": 20,
+          "seed": 801323
+        },
+        {
+          "s": 12.5,
+          "course": "daughter",
+          "contrast": [
+            0.4048108706304702
+          ],
+          "se": [
+            0.002362994186337451
+          ],
+          "paths": 20480,
+          "baseline": 0.7093959720809495,
+          "terminatedAtCap": 136,
+          "lostAtBox": 511,
+          "unreturnedWeightOverBaseline": 1.6970721234651102e-05,
+          "blocks": 20,
+          "seed": 801343
+        },
+        {
+          "s": 65.9371433567849,
+          "course": "parent",
+          "contrast": [
+            0.003953971474793057
+          ],
+          "se": [
+            0.00019316918174737378
+          ],
+          "paths": 20480,
+          "baseline": 0.7090353431031131,
+          "terminatedAtCap": 59,
+          "lostAtBox": 109,
+          "unreturnedWeightOverBaseline": 1.5242867882637146e-05,
+          "blocks": 20,
+          "seed": 801363
+        }
+      ],
+      "sweep": [
+        {
+          "transverseOffsetWidths": -0.65,
+          "contrast": [
+            0.09545003271062236,
+            0.03398033777710869,
+            0.0074392670963408375
+          ],
+          "se": [
+            0.0019345570211239155,
+            0.0007832540600507651,
+            0.00024485696277574585
+          ],
+          "paths": 20480,
+          "baseline": 0.6661660362191466,
+          "terminatedAtCap": 316,
+          "lostAtBox": 380,
+          "unreturnedWeightOverBaseline": 1.4964149121815074e-06,
+          "blocks": 20,
+          "seed": 801523
+        },
+        {
+          "transverseOffsetWidths": 0.0,
+          "contrast": [
+            0.24081903578278854,
+            0.04968862748459245,
+            0.008504177867904555
+          ],
+          "se": [
+            0.0025069665705710594,
+            0.0007288031609881915,
+            0.00042863836139086066
+          ],
+          "paths": 20480,
+          "baseline": 0.6316320405662722,
+          "terminatedAtCap": 313,
+          "lostAtBox": 364,
+          "unreturnedWeightOverBaseline": 2.0170560651635484e-06,
+          "blocks": 20,
+          "seed": 801524
+        },
+        {
+          "transverseOffsetWidths": 0.65,
+          "contrast": [
+            0.043730453135258814,
+            0.018419256865591142,
+            0.004604675134726269
+          ],
+          "se": [
+            0.0007938849816881159,
+            0.0003677088763130883,
+            0.00019067767680231687
+          ],
+          "paths": 20480,
+          "baseline": 0.6573602631557859,
+          "terminatedAtCap": 279,
+          "lostAtBox": 334,
+          "unreturnedWeightOverBaseline": 1.2309003525282379e-06,
+          "blocks": 20,
+          "seed": 801525
+        }
+      ],
+      "ablatedCenter": {
+        "contrast": [
+          0.23815279433256428,
+          0.047932416013302837,
+          0.007843134731987217
+        ],
+        "se": [
+          0.0027670297113760764,
+          0.0009299347544526467,
+          0.0002437521630638008
+        ],
+        "paths": 20480,
+        "baseline": 0.6268698256601895,
+        "terminatedAtCap": 322,
+        "lostAtBox": 352,
+        "unreturnedWeightOverBaseline": 1.2667855427231152e-06,
+        "blocks": 20,
+        "seed": 802024
+      }
+    }
+  ]
+}
