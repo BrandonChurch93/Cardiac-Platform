@@ -70,12 +70,14 @@ export function TwinIntake({s,dispatch,code}:Props){
     <Sheet key={f.id} index={f.slice} flag={f} dispatch={dispatch} onReady={setReady}/>
     <div role="group" aria-label="Outline decisions" aria-describedby="outline-decision-help" className={css.sliceButtons}>
       <button disabled={!ready||!s.intake.seen[f.id]} data-guide-target="review-item" onClick={()=>dispatch({type:'decide',id:f.id,decision:'correct'})}>Review next flagged item</button>
-      <button ref={choiceTrigger} className={css.phoneAlternative} disabled={!ready||!s.intake.seen[f.id]} aria-label="Keep/hold alternatives" aria-haspopup="dialog" aria-expanded={alternatives} onClick={()=>setAlternatives(true)}>Keep/hold</button>
+      {/* Opening a description is not a decision. Keep this focus-return
+          target mounted and enabled while the next section paints. */}
+      <button ref={choiceTrigger} className={css.phoneAlternative} aria-label="Keep/hold alternatives" aria-haspopup="dialog" aria-expanded={alternatives} onClick={()=>setAlternatives(true)}>Keep/hold</button>
       {([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} className={css.wideAlternative} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>dispatch({type:'decide',id:f.id,decision})}>{text}</button>)}
     </div>
     {alternatives&&<Dialog title="Other outline decisions" close={dismissChoices}>
       <p>{f.id} · Slice {f.slice} · {f.label}. Keep the proposal, or leave this outline unresolved for recheck.</p>
-      <div className={css.sliceButtons+' '+css.choiceDialog}>{([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} onClick={()=>{dismissChoices();dispatch({type:'decide',id:f.id,decision})}}>{text}</button>)}</div>
+      <div className={css.sliceButtons+' '+css.choiceDialog}>{([['keep','Keep proposed outline'],['hold','Hold for recheck']] as const).map(([decision,text])=><button key={decision} disabled={!ready||!s.intake.seen[f.id]} onClick={()=>{dismissChoices();dispatch({type:'decide',id:f.id,decision})}}>{text}</button>)}</div>
     </Dialog>}
     <p><span className={css.proposed}>Amber: proposed outline</span>{' · '}<span className={css.reference}>Mint: reconstructed edge</span>. The proposal is deliberately offset by ({f.dx}, {f.dz}) mm in this model plane.</p>
     <p id="outline-decision-help">“Review next flagged item” applies the reconstructed edge and advances. Keep the proposal instead, or hold the item to block signing.</p>
