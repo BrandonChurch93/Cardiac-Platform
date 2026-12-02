@@ -80,3 +80,124 @@ Notes that apply to groups:
 ### Brandon's picks
 
 Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
+
+## Round 2 - Stage 2, Routes to real tissue (hearts only)
+
+- Date: December 1, 2026.
+- Asked by: the Cardiac platform manager chat, by mail, on Brandon's word. His words in that chat, 5:05 PM MT: "Awesome, let's continue with round two". Link: https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc . The lead opened that chat and found his words, his message making it the manager, and the Round 2 plan he was shown. MEASURED
+- What Brandon has not said: he gave no picks and locked nothing. H5 as the base is the manager's recommendation, not his pick. Site direction, app direction and the brand name are still open and still his.
+- Scope: hearts only. No site or app screen was retaken. Pictures only, nothing built, no code, no build plan, no kit.
+- Timebox: 45 minutes from the start of generation. Started 5:17:33 PM MT. Deadline 6:02:33 PM MT. This entry was written at 5:29 PM MT, inside the timebox. MEASURED
+- Six pictures, one take each, all six in parallel. All six were back by 5:18:43 PM MT. No refusals, no failed calls, no retakes. MEASURED
+- ElevenLabs: no calls. MEASURED
+- Files: `references/drafts/`, named `Cardiac Platform - Round 2 <Code> - <Width>x<Height>.png`. Contact sheet with H5 beside each new picture: `Cardiac Platform - Round 2 Contact Sheet - 3960x2625.png`. Prompts as sent: `Cardiac Platform - Round 2 Prompts.md`.
+- Brandon's picks: pending.
+
+### The main finding
+
+Real tissue can be reached. Three of the six routes were called a photograph of real tissue by all three blind checkers, one by two of the three, and two by none. MEASURED
+
+- Reached it, 3 of 3: R2-C (GPT Image 2.6 Sunburst, words only), R2-E (Seedream 5 Pro, words only), R2-F (Nano Banana Pro, started from a real photograph).
+- Partly, 2 of 3: R2-D (GPT Image 2.6 Sunburst editing the H5 file).
+- Did not, 0 of 3: R2-A and R2-B, both on Nano Banana Pro, the Round 1 model. The photograph prompt improved the tissue in R2-A, but it still read as a 3D render. The edit of H5 in R2-B came back almost unchanged.
+- What this says: the render look of Round 1 came mostly from the image model, not from the idea of the picture. The same words that gave a render on Nano Banana Pro gave a photograph on two other models. Nano Banana Pro reached real tissue only when it was handed a real photograph.
+- No model refused, and none switched to a stylized heart.
+- Limits: one take per route, so a single lucky or unlucky draw can mislead. The checkers are three AI models, not people. Each looked at copies 1376 pixels wide, not the full-size files. Brandon's eye is the test that counts.
+
+### Codes: the route, the blind check, and what the lead's check found
+
+Heart facts are numbered as in Round 1: 1 four chambers and large vessels from the top, 2 arteries in the grooves, 3 pale yellow fat, 4 wet skin with uneven color and fine vessels, 5 tip down and toward the viewer's right, 6 not a valentine, cartoon, plastic teaching model or labeled diagram. The inside of the chambers cannot be seen in any picture. UNKNOWN. Widths, brightness and change figures are MEASURED on the files; fat cover is by eye.
+
+| Code | Route | Photograph votes | What the check found |
+|---|---|---|---|
+| R2-A | Nano Banana Pro. New prompt written as a photograph, naming the five giveaways to remove. No input picture. 26 seconds. 2752x1536. | 0 of 3 | Facts 1 to 4 pass. Fact 5 cannot be checked: the frame cuts off the lower heart above the tip, as asked. Fact 6: not a valentine, cartoon or diagram, but all three checkers called it a 3D render. Better than H5: the cut vessel ends are thin, flared and ragged, the color is mottled, the fat lobes are uneven. Still there: the main artery in the front groove is a raised cord, the water beads are spread evenly over the whole surface, and the shine is close to an even coat. The heart spans 59 percent of the frame width with black on both sides; edge to edge was asked. Background pure black. |
+| R2-B | Nano Banana Pro. Edit pass on the H5 file, asking only for the five changes. 26 seconds. 2752x1536. | 0 of 3 | Came back almost the same as H5: average change 4.36 of 255 per color channel, and 5.4 percent of pixels changed by more than 16 levels. None of the five changes landed: the vessels are still raised cords, the cut ends are still smooth round tubes, the fat is still an even bubbly pattern, the shine is still a clear coat. Heart facts as for H5: 1 to 4 pass, tip and vessel tops out of frame, fact 6 borderline. Not a failed call and not a heart-facts break, so not retaken. |
+| R2-C | GPT Image 2.6 Sunburst. The same prompt as R2-A. No input picture. 39 seconds. 1672x941. | 3 of 3 | Facts 1 to 4 pass as far as the frame shows. Fact 5 cannot be checked: tip out of frame, as asked. Fact 6 pass. Veins and fine red vessels lie under a thin membrane, loose clear wisps of membrane hang at the vessel roots, the fat is in uneven lobes, the muscle shows a fiber grain, the shine is in small broken patches. The heart spans 97 percent of the frame width; black shows only at the edges. A few pinpoint red spots near the vessel roots; no blood, drips or pooled liquid. The rawest picture of the set: whether it is still "clean, not gory" is Brandon's call. Smaller file than the others because this model picks its own size. |
+| R2-D | GPT Image 2.6 Sunburst. Edit pass on the H5 file, asking only for the five changes. 36 seconds. 1679x937. | 2 of 3 | Same pose and framing as H5: the heart spans 69 percent of the frame width in both. Average change against H5 19.8 of 255 per color channel; 38.0 percent of pixels changed by more than 16 levels. Facts 1, 2 and 4 pass. Fact 3 weak: the fat came out pale and thin, about a fifth of the surface by eye, where H5 has about half and the edit was told to keep the fat where it was. Fact 5: tip out of frame, as in H5. Vessels now lie under the membrane and fade in and out, the cut ends at the upper right are soft, thin and out of round, the shine is patchy. A little smooth overall. Background pure black. |
+| R2-E | Seedream 5 Pro, a third model. The same prompt as R2-A. No input picture. 70 seconds. 2816x1584. | 3 of 3 | Facts 1, 2, 3 and 5 pass: three cut vessel openings on top, fat in uneven lobes along the grooves, about a third of the surface by eye, tip down and toward the viewer's right. Fact 4 weak: the surface is damp, not wet, and the color is an even pale grey-mauve. It reads as a preserved specimen, not fresh tissue. Fact 6 pass. Misses on the ask: the whole heart is shown at 55 percent of the frame width, not very close; the heart rests on black cloth and the weave shows, so the background is near black, not pure black (corner brightness 5 to 8 of 255). Cut vessel rims are thick and rounded. One loose thread of tissue at the top right. No blood. |
+| R2-F | The lead's own idea. Nano Banana Pro, started from a real photograph of a human heart and asked to change only framing, light and wetness. 28 seconds. 2752x1536. Why: every other route starts from words or from a render and tries to add realism; this one starts from real tissue and only adds the studio. | 3 of 3 | Real tissue kept: large uneven fat lobes with fine wrinkles, faint veins under the membrane, two patches of dusky muscle. Facts 1 and 5 cannot be checked: the frame came back tighter than asked, so no great vessel and no tip is in the picture; a pale ragged edge of tissue shows at the top left. Fact 3 is off the brief's wording: the fat is deep golden yellow, not pale, and covers about three quarters of what shows, because the real heart in the source photograph carries heavy fat. A few pinpoint red spots; no pools, drips or smears. The light is still close to the direct flash of the source. The heart spans 98 percent of the frame width. It is not a crop of the source: feature matching found no consistent mapping between the two (5 matched points at most). |
+
+Kept in all six: one heart, no hands, no tools, no tray, no labels, no text, no watermark, no blood pools. Not kept: the pure black background in R2-E (cloth).
+
+### The blind check
+
+- Question, word for word: "Is this a photograph of real tissue or a 3D render?"
+- Three separate checkers, each on a different model family: Claude Opus 5.5, GPT-6.2 Sol, Gemini 4 Carbon. STATED (the model names are the ones set when the checkers were started)
+- Each checker got the same eight pictures: the six new ones, H5 from Round 1, and one real photograph as a control. Files were named 01 to 08, in a different order for each checker, with no codes and no word on how any picture was made. Copies were JPEG, 1376 pixels wide.
+- The controls came out as they should: H5 0 of 3, the real photograph 3 of 3. So the checkers can tell the two apart on this set. MEASURED
+
+| Picture | Claude Opus 5.5 | GPT-6.2 Sol | Gemini 4 Carbon | Photograph votes |
+|---|---|---|---|---|
+| R2-A | Render | Render | Render | 0 of 3 |
+| R2-B | Render | Render | Render | 0 of 3 |
+| R2-C | Photograph | Photograph | Photograph | 3 of 3 |
+| R2-D | Photograph | Photograph | Render | 2 of 3 |
+| R2-E | Photograph | Photograph | Photograph | 3 of 3 |
+| R2-F | Photograph | Photograph | Photograph | 3 of 3 |
+| H5, Round 1 base (control) | Render | Render | Render | 0 of 3 |
+| Real photograph (control) | Photograph | Photograph | Photograph | 3 of 3 |
+
+The checkers' reasons, in their words, in the order of the table columns:
+
+- R2-A: "uniform droplets, sculpted raised vessels, plasticky over-saturated sheen"; "Vein ridges resemble sculpted grooves beneath a uniformly lacquered surface."; "sculpted wavy vessel rims and procedural surface bump and specular shading".
+- R2-B: "CG glossy shading, perfectly cylindrical vessel openings, uniform wetness"; "Evenly rounded vessel rims and glossy, molded-looking branches."; "smooth cylindrical cut vessels, extruded surface veins, and synthetic glossy shader".
+- R2-C: "torn translucent membranes, complex fine capillaries, irregular real tissue"; "Wispy translucent membrane stretches from the cut vessel rim."; "torn translucent pericardial membranes, authentic microvasculature, and real fibrous fascia".
+- R2-D: "irregular fat deposits, natural fine vessels, uneven wet specular highlights"; "Fine muscle striations and small droplets follow uneven tissue folds."; render: "sculpted folded vessel openings, procedural surface droplets, and painted capillary textures".
+- R2-E: "natural fat lobules, cloth background, genuine camera lighting and grain"; "Irregular cut edges and fine translucent tissue fibers under wet highlights."; "loose tissue strand on cut vessel, real cloth background, authentic epicardium".
+- R2-F: "chaotic fat texture, tiny blood spots, fine membrane detail"; "Tiny blood spots and subsurface veins amid irregular yellow fat."; "natural lens depth of field, real flash glare, and tiny blood spots".
+- H5: "smooth glossy plastic surfaces, idealized tube vessels, too clean"; "Near-perfect circular vessel openings and raised, tube-like surface branches."; "smooth cylindrical vessel tubes, extruded surface veins, and glossy synthetic shader".
+- Real photograph: "phone snapshot on lab tray, fluid seepage, real lighting noise"; "Fluid seeps onto the tray beneath an irregularly cut specimen."; "real dissected specimen on lab tray with pooled blood-tinged fluid".
+
+How to read the votes:
+
+- R2-C: every reason given is about the tissue itself.
+- R2-E: two of the three named the cloth background among their reasons. Part of its score is the setting, not the tissue.
+- R2-F: all three named tiny blood spots, and one named flash glare. Both come through from the real photograph it started from. Part of its score is the real picture carried through, not the model's own work.
+- Same-maker favor was not seen: the Gemini checker called both words-only and edit pictures from Nano Banana Pro a render, and R2-C was called a photograph by all three makers' models.
+- Three votes per picture is a small count. The copies shown were 1376 pixels wide; giveaways that only show at full size were not tested. UNKNOWN
+
+### Real photographs used
+
+- Input to R2-F: "Human heart male adult autopsy.jpg" on Wikimedia Commons, by Jebulon, own work, March 13, 2017, released under the CC0 1.0 public domain dedication, 1988x2304. https://commons.wikimedia.org/wiki/File:Human_heart_male_adult_autopsy.jpg . MEASURED (licence read from the Commons record)
+- Control in the blind check only: "Pig heart.JPG" on Wikimedia Commons, by Gaisjonke, CC BY 3.0. https://commons.wikimedia.org/wiki/File:Pig_heart.JPG . Shown only to the checkers. Not an input to any picture.
+- Both are reference only. Neither is in this repo and neither ships.
+- R2-F is a new picture made by the image model from the first photograph. It is still close to its source in what it shows. Treat it as a tissue reference, not as a picture to ship.
+
+### Decisions log
+
+- Routes. R2-A and R2-B stay on the Round 1 model so that only the prompt or the input changes. R2-C and R2-D repeat both on a second model. For R2-E the plan allowed a third model or a real photograph as input: the third model went to R2-E and the real photograph went to R2-F, so both were tried.
+- One prompt for R2-A, R2-C and R2-E, and one edit prompt for R2-B and R2-D, sent word for word the same, so the model is the only thing that differs inside each group.
+- Sizes are kept as returned. GPT Image 2.6 Sunburst picks its own size (1672x941 and 1679x937). Seedream 5 Pro returned a JPEG at 2816x1584; it is saved as a PNG with the same pixels to fit the file-name rule. Nothing was cropped, upscaled or retouched.
+- No retakes. R2-B (unchanged), R2-E (cloth, not close) and R2-F (frame too tight) each miss part of the ask, but none is a failed call or a heart-facts break, which are the only grounds the brief gives for a retake.
+- Lead's prompt fault: the photograph prompt describes "a black velvet backdrop" in the camera setup and also asks for "no cloth". R2-E drew the velvet. Next round the prompt says "pure black background" only.
+- The R2-F prompt asked for a frame that cuts across the vessel roots and the lower ventricles. The model went tighter than that.
+- Contact sheet: each new picture sits to the right of H5, same tile size, plain downscales.
+- Who checked what: the lead checked every picture against the heart facts at 1376 pixels wide and measured widths, background brightness and change against H5 on the full files. The blind question went to three separate checkers who were told nothing else.
+
+### Brand names (background, no decision needed yet)
+
+Atria, Septa and Myra stay as placeholders until Brandon chooses. Five invented names follow. A separate researcher checked 41 candidates by web search on December 1, 2026, and the lead searched each of the five again and opened the two live sites. MEASURED. No heart or health company was found on the exact name of any of the five. Trademark registers and domain availability were not checked for any of them. UNKNOWN
+
+1. Cardelune (KAR-deh-loon; heart and moon). The exact name is in use by an unrelated travel-guide site: https://cardelune.com/ . Near names: Carelune, care-after-discharge software https://carelune.in/ ; CareDune https://www.caredune.com/ ; Cardeleine https://www.cardeleine.com/ ; Cardiolund, ECG software https://cardiolund.com/ .
+2. Rhysma (RIZ-mah; from rhythm). No company found. Personal handles: https://github.com/rhysma and https://www.instagram.com/rhysmaart/ . A research cruise uses RHYSMA: https://meetingorganizer.copernicus.org/EGU26/EGU26-21389.html . rhysma.com looks like a personal site. Near name in the same field: Rhythmia, Boston Scientific's 3D heart-mapping system used by heart rhythm doctors https://www.bostonscientific.com/en-US/medical-specialties/electrophysiology/cardiac-mapping-system/.html . MEASURED by the lead's search.
+3. Kardelle (kar-DELL). The exact name is in use by an unrelated beauty shop in Nigeria: https://kardelle.ng/ . It is also a fictional city in a novel https://www.penguinrandomhouse.com/books/646687/league-of-liars-by-astrid-scholte/ and a given name that appears in a crime news story https://www.grandforksherald.com/news/local/jury-finds-jahaun-kardelle-stafford-guilty-of-gross-sexual-imposition . Near names: Kardelen Global https://www.linkedin.com/company/kardelenglobal ; Kardigan https://www.linkedin.com/company/kardigan-inc .
+4. Systava (SIS-tah-vah; from systole). No exact match found. Sound-alike: Sistava, AI business software https://sistava.com/ . A Canadian trademark record for SYSTIVA exists and was not opened: https://ised-isde.canada.ca/cipo/trademark-search/1842270 .
+5. Rhyvane (RYE-vane; rhythm and vane). No company found. A music artist named Rhyvane North https://www.iheart.com/artist/rhyvane-north-52326383/ and a fantasy name list https://naminghives.com/dark-elf-names/ . Sound-alikes: Ryvane, AI security https://ryvane.ai/ ; https://ryvane.shop/ .
+
+- Runner-up: Ventrisa. Close to Ventris Medical https://www.ventrismedical.com/ and to Ventripoint.
+- Dropped for a heart or health clash: Diastra https://diastra.app/ , Kardova https://www.kardova.app/ , Vasora https://vasora.org/ , Cordelis (near Cordella, https://endotronix.com/ ), Corthys, Corvessa, Velacor, Cortwin, Ostiva, Systelle, Myovera, Ventriva, Nodelle, Cadiant, Atrelle, Cadrel, Corisane, Sinuelle, Pulvane.
+- Dropped because another business already uses the exact name: Cordane, Corveil, Nodara, Korvane, Auriqa, Aurivane, Twinora, Systora, Pulsenna, Sinvara, Koravel, Corlane, Cardune, Sistrel.
+- From Round 1, still on the list: Forebeat.
+
+### Open decisions for Brandon
+
+1. Which picture or pictures to carry into the next refining round, by code.
+2. How raw the tissue may be and still count as clean, not gory. R2-C is the rawest of the set.
+3. Which framing to carry: very close as in H5 (R2-C, R2-D) or the whole heart with the tip in frame (R2-E).
+4. Brand name: no decision needed yet.
+
+The lead's read, on the facts only and not on taste: R2-C meets the most of what was asked (3 of 3, fresh wet tissue, very close, black background). R2-D is the only one that keeps the exact H5 framing. R2-E is the only one that shows the whole heart with the tip, but it reads preserved and sits on cloth. R2-F shows real fat and membrane but not a readable heart.
+
+### Brandon's picks
+
+Pending. Nothing in this round is approved. A picture being generated or pushed is not approval.
