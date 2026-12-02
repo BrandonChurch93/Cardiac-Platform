@@ -16,3 +16,5 @@ review/working/media/
 references/cache/
 out/kept/phase-0/*.png
 out/kept/phase-0/*.mp4
+# Keep the full per-host WebGL trace private. Its SHA and anonymized summary are sufficient for the public evidence.
+out/kept/phase-1-budgets/visitor-allocation.json

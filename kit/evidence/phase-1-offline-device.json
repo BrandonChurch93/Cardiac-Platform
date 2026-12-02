@@ -1,0 +1,10 @@
+{
+  "name": "Cardiac Platform - Offline Device Check.html",
+  "bytes": 3784805,
+  "sha256": "0d49e58c5717929479294b4c6379d0f049f6b500c8eae4cb3b96952155b40ed4",
+  "delivery": "One disposable attachment in the planning chat only, 2026-12-02 08:18 America/Boise. No hosted URL. Do not commit the generated HTML.",
+  "leadCheck": "Rehashed the delivered bytes, verified both inline CSP hashes and opened the file directly offline. The start control was present; no external request or page error.",
+  "independentCheck": "Separate Cloud Chromium software run completed all four tiers with zero external requests or storage. This is a protocol check, not a graphics-card measurement.",
+  "managerCheck": "At 08:19 MT the manager confirmed the hash and the self-contained file, and took responsibility for forwarding it. Do not ask Brandon to run it here.",
+  "macMeasurement": null
+}

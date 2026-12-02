@@ -1,0 +1,10 @@
+{
+  "revision": "5392a0205c37d42106b9c92e7516ea277bafb459",
+  "retention": "Full per-host trace stays local. src/scenes/visitor-budget/receipt.json carries the reconciled public measurements and this raw SHA-256.",
+  "files": {
+    "visitor-allocation.json": {
+      "bytes": 40108,
+      "sha256": "bb187f1ca7cf070b2bf8f4a6757f7be5778972dc706df91b3d41b098833aab6e"
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "qualification": "Cloud software rendering; code format and measurement mechanics only. Not a visitor GPU or quality score.",
+  "pin": "080b83cc8736bd0a6a7549776cc434584c0200cb",
+  "route": "/probe/",
+  "httpStatus": 200,
+  "htmlSha256": "f1b0d5597156cd9ee4de3e42ffcece4decbbfd524adaa498daa60652967a314d",
+  "initialRequests": [
+    "/probe/",
+    "/assets/index-DJpBn0ou.js",
+    "/assets/entry-1QPBuLak.js",
+    "/assets/entry-BFdn9UcF.css",
+    "/assets/visitor-DNlT3c5H.js",
+    "/assets/SceneCore-C_raUQvU.js",
+    "/assets/rolldown-runtime-XKyaHtl9.js",
+    "/assets/heart-DfgAZaYD.js"
+  ],
+  "requestsAfterOffline": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "viewportCss": [
+    390,
+    844
+  ],
+  "dpr": 2,
+  "configuredFramesPerLevel": 90,
+  "protocol": "P1 fields are rounded tenths of FPS, low/balanced/high/ultra; final 2 digits are the modulo-97 check.",
+  "sameHighUltra": "Same backing size, sample count, atlas mesh and shader workload on this pin; timing differences are run variability.",
+  "code": "P1-173.108.74.73-86",
+  "decoded": {
+    "low": 17.3,
+    "balanced": 10.8,
+    "high": 7.4,
+    "ultra": 7.3
+  },
+  "records": [
+    "Low\t351 × 197\t17.3",
+    "Balanced\t526 × 296\t10.8",
+    "High\t702 × 394\t7.4",
+    "Ultra\t702 × 394\t7.3"
+  ],
+  "timings": [
+    "Low: setup + first frame 1972 ms; 90 warm frames in 5.20 s; 95th percentile 64.3 ms.",
+    "Balanced: setup + first frame 1652 ms; 90 warm frames in 8.32 s; 95th percentile 114.5 ms.",
+    "High: setup + first frame 1665 ms; 90 warm frames in 12.22 s; 95th percentile 170.7 ms.",
+    "Ultra: setup + first frame 1539 ms; 90 warm frames in 12.35 s; 95th percentile 207.2 ms."
+  ],
+  "contexts": [
+    {
+      "width": 351,
+      "height": 197,
+      "reads": 91,
+      "lost": true,
+      "deletes": {
+        "Buffer": 272,
+        "VertexArray": 71,
+        "Program": 3,
+        "Texture": 7,
+        "Framebuffer": 44,
+        "Renderbuffer": 1
+      }
+    },
+    {
+      "width": 526,
+      "height": 296,
+      "reads": 91,
+      "lost": true,
+      "deletes": {
+        "Buffer": 272,
+        "VertexArray": 71,
+        "Program": 3,
+        "Texture": 7,
+        "Framebuffer": 44,
+        "Renderbuffer": 1
+      }
+    },
+    {
+      "width": 702,
+      "height": 394,
+      "reads": 91,
+      "lost": true,
+      "deletes": {
+        "Buffer": 272,
+        "VertexArray": 71,
+        "Program": 3,
+        "Texture": 7,
+        "Framebuffer": 44,
+        "Renderbuffer": 1
+      }
+    },
+    {
+      "width": 702,
+      "height": 394,
+      "reads": 91,
+      "lost": true,
+      "deletes": {
+        "Buffer": 272,
+        "VertexArray": 71,
+        "Program": 3,
+        "Texture": 7,
+        "Framebuffer": 44,
+        "Renderbuffer": 1
+      }
+    }
+  ],
+  "decodeUI": "Low: 17.3 fps · Balanced: 10.8 fps · High: 7.4 fps · Ultra: 7.3 fps",
+  "overflow": false,
+  "localStorage": 0,
+  "sessionStorage": 0
+}

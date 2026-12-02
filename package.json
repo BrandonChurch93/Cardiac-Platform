@@ -20,7 +20,10 @@
     "status": "node tools/status.mjs",
     "gate": "node tools/gate.mjs",
     "routes": "node tools/route-files.mjs",
-    "heartpack": "node tools/capture.mjs heartpack --fixture=atlas --tier=review --format=review --out=out/work/heartpack"
+    "heartpack": "node tools/capture.mjs heartpack --fixture=atlas --tier=review --format=review --out=out/work/heartpack",
+    "screens": "node src/scenes/route-audit/screens.mjs",
+    "probe": "node tools/probe.mjs",
+    "typecheck": "tsc --noEmit --target es2022 --module esnext --moduleResolution bundler --resolveJsonModule --allowSyntheticDefaultImports --skipLibCheck --jsx react-jsx --allowJs --lib dom,dom.iterable,es2023 --types vite/client src/bootstrap.ts src/main.ts"
   },
   "dependencies": {
     "gsap": "3.15.1",

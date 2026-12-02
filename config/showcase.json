@@ -5422,24 +5422,24 @@
     ],
     "budgets": {
       "low": {
-        "maxDrawCalls": 220,
-        "maxTriangles": 450000,
-        "maxTextureMb": 128
+        "maxDrawCalls": 136,
+        "maxTriangles": 150000,
+        "maxTextureMb": 88
       },
       "balanced": {
-        "maxDrawCalls": 400,
-        "maxTriangles": 1500000,
-        "maxTextureMb": 320
+        "maxDrawCalls": 136,
+        "maxTriangles": 150000,
+        "maxTextureMb": 184
       },
       "high": {
-        "maxDrawCalls": 600,
-        "maxTriangles": 3000000,
-        "maxTextureMb": 640
+        "maxDrawCalls": 212,
+        "maxTriangles": 290000,
+        "maxTextureMb": 316
       },
       "ultra": {
-        "maxDrawCalls": 800,
-        "maxTriangles": 6000000,
-        "maxTextureMb": 1600
+        "maxDrawCalls": 372,
+        "maxTriangles": 570000,
+        "maxTextureMb": 316
       }
     },
     "firstPaintMb": 5

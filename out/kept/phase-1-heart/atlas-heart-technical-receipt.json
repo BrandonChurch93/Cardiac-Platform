@@ -1,0 +1,61 @@
+{
+  "recordedMountain": "2026-12-02T08:09:30-07:00",
+  "branch": "agent/world",
+  "frozenTip": "8c5f5729c5b829ad0ab72516b7d375d298e60532",
+  "capturedVisualSource": "2fbd94054cf10a061bdbff5118df8c29c74361d2",
+  "freezeScope": "8c5f572 only replaces set(...same XYZ tuple) with fromArray(same XYZ tuple) and ignores offline Python cache. The renderer receipt is for the preceding visual build, not a byte-for-byte post-8c5 bundle comparison. No source was changed for this receipt.",
+  "standing": "Phase 1 demo study, stand-in, not medically validated, not a gate pass",
+  "asset": {
+    "file": "src/world/heart/cardiac-atlas.glb", "bytes": 1904956,
+    "sha256": "4562c2989dd5db5b0c2fa0849b8fa2423ecc023cd6e5f86ef6c966184dc24d75",
+    "source": "BodyParts3D 4.0 official PART-OF 99%-reduced polygon archive",
+    "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+    "sourceMemberCount": 69, "cachedAllowlistedMembers": 86,
+    "inputHashesAndURLs": "src/world/heart/atlas-members.json",
+    "adaptation": "Two atrial walls, four lumens, 61 coronary vessels and two great-vessel elements register the figure. Epicardium and outflow roots are a fused artistic reconstruction, not an intact atlas heart or a scan.",
+    "meshCount": 66, "totalIndexedTriangles": 120562,
+    "visibleExteriorTrianglesBeforeCulling": 113614, "hiddenInnerTriangles": 6948,
+    "restVisibleBoundsMm": {"min":[-45.00,-60.00,-49.28],"max":[44.59,60.00,48.29]}
+  },
+  "topology": {
+    "method": "Read exact GLB position and index accessors; sort each undirected triangle edge and count its incident triangles. Independently count vertex graph components on the same indexed meshes.",
+    "fields": ["vertices","triangles","uniqueUndirectedEdges","edgesNotTwoIncident","connectedComponents"],
+    "LV": [863,1722,2583,0,1], "RV": [961,1918,2877,0,1],
+    "RA": [1124,2244,3366,0,1], "LA": [534,1064,1596,0,1],
+    "fusedExterior": [40922,81880,122820,0,3],
+    "fusedExteriorComponentTriangleCounts": [81872,4,4],
+    "limitation": "All five tested meshes have zero boundary or >2-incident edges. The outer mesh is NOT exactly one connected component: two residual closed tetrahedra accompany the dominant component. Edge counts do not prove absence of self-intersections, uniform manifold vertex neighborhoods, correct lumen intersections or arbitrary watertight cuts. The 61 small coronary meshes were not independently audited for closed topology."
+  },
+  "outline": {
+    "imagePair": ["R4-F untouched approved reference", "2fbd940 frame 19 on original core camera"],
+    "approvedSHA256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "method": "RGB pop: max(channel)>24 and R-B>5, largest 4-connected component, binary-fill interior holes; crop each inclusive bbox; nearest-neighbor isotropic rescale to height 600 with integer-rounded width; center bboxes horizontally in 700x600 canvases; count intersection / union. No rotation, anisotropic fit, independent horizontal scaling or translation search.",
+    "referenceBboxXYXYInclusive": [136,148,1531,2068], "studyBboxXYXYInclusive": [461,126,822,614],
+    "normalizedWidths": [436,444], "iou": 0.8058706431269691, "required": 0.85, "passed": false,
+    "limit": "Front threshold-mask estimate at one rest frame, not clinical or human judgment and not a turntable/cut evaluation.",
+    "macroRestTargetsMm": [{"point":[10,-14,46],"fieldWidthMm":[32,45],"direction":"camera on +Z, point near ventricular coronary/fat junction"},{"point":[-18,5,38],"direction":"camera on +Z, anterior atrial-fat junction"}],
+    "macroLimit": "Targets estimated from frontmost vertices near selected XY; neither certifies a 4K held-detail field nor a visible picking coordinate at every beat."
+  },
+  "capture": {
+    "command": "node tools/capture.mjs still --fixture=atlas --format=review --tier=draft --frame=19",
+    "integration": "Temporary Vite build transform selected the heart factory in place of proof; no edit to main/core/config. Frame rendered in the actual SceneCore, private local server only.",
+    "frame": 19, "fps": 30, "tSeconds": 0.6333333333333333, "bpm": 72, "seed": 20261201,
+    "resolution": [1280,720], "pixelRatio": 1, "samples": 1, "weight": 1, "shutterDegConfigured": 180, "actualJitter": [0,0],
+    "captureTier": "draft", "visitorTierLabel": "balanced", "heavy": false, "formatName": "review",
+    "renderMode": "Chromium 156.0.8078.48 headless ANGLE SwiftShader / WebGL2; three.js r187",
+    "camera": "Perspective, vertical FOV 30 degrees, near 1 / far 1600, azimuth zero, looking at world origin; z = 290*tan(17.5 degrees)/tan(15 degrees).",
+    "pipeline": "Half-float linear-sRGB accumulation, AgX, exposure 0 stops; sRGB output; 0.035 overwhite neighbor glow; no MSAA, no final-tier motion blur.",
+    "lighting": {"key":{"xyz":[-74,111,87],"intensity":2.4,"srgb":"#fff8f2"},"fill":{"xyz":[82,-10,86],"intensity":0.38,"srgb":"#e9edf6"},"rim":{"xyz":[55,57,-79],"intensity":1.75,"srgb":"#fff3e7"},"hemisphere":0.30,"environment":"procedural 192x96 half-float softbox environment"},
+    "readbackPngSecondsOneSample": 1.98448556, "pngBytes": 289033,
+    "pngSha256":"96701a8cd6737ccdb1c409d4a71aa7c2be65605ed73e7d5acd20ceb6fb694330",
+    "rgbaSha256":"96144b03ddb8ac1b982c9c37772c046edd16af207d05458fa24624076b786836",
+    "performanceLimit": "One still includes readback, PNG encoding and browser-to-process transfer. This is not a GPU frame budget, mobile FPS, or final render estimate."
+  },
+  "determinism": {
+    "scope": "Same software-rendering sandbox and built visual bundle as still, 960x540 draft, one sample, fresh-page and seek/hold comparisons.",
+    "contractingPair": {"frames":[4,27],"ok":true,"wallTimeHeld":true,"firstAndRepeatRgba":"e4d17e0a9f16d20ceee47d8558d80852102c3900f15f581cc93c7ee24109392a","laterAndFreshRgba":"a14a79fad60ceefe78ca8c36b42a28e99021d2a6e242546e1ee1b8d992abe6e0"},
+    "stockPair":{"frames":[19,42],"ok":false,"wallTimeHeld":true,"bothRgba":"d6dae84ee32a66dbb0111249b9e7fed686fd85d45e249a87b148663c9441c15f","cause":"Both frames are in exact diastasis: all repeats match, but the stock criterion requires different pixels across the two times."}
+  },
+  "notVerified": ["Four independently streamed web tiers or a distinct film geometry; current heavy/live geometry is identical.","Mac/mobile hardware FPS, cross-machine pixel agreement, full 360-degree surfaces, arbitrary cuts, wall thickness and scar measurements, quantitative GPU-vs-CPU picking tolerance.","Final 4K full-size macro, clinical realism, quality score, artist approval, finished-phase status or public hosting."],
+  "checks": ["Five of five existing and added Vitest checks green.","Standalone TypeScript check of src/world/heart/index.ts green at 8c5f572.","Approved R4-F and K1 hashes verified; generated outputs contain neither reference's pixels.","No public pictures, no host/deploy, no render or source changes for this receipt."]
+}

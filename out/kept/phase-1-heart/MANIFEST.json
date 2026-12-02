@@ -1,0 +1,13 @@
+{
+  "revision": "5392a0205c37d42106b9c92e7516ea277bafb459",
+  "files": {
+    "heartpack.json": {
+      "bytes": 18941,
+      "sha256": "a983c3c0f63fb07b4a414fae3f55dc9099ef69ed86ff735a2f185c158e273208"
+    },
+    "atlas-heart-technical-receipt.json": {
+      "bytes": 6993,
+      "sha256": "087aec5e2d16ee478b86dbdc83d6aa48f42574213d9ee88ed1381b8e51a3d5b6"
+    }
+  }
+}

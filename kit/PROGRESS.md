@@ -16,13 +16,15 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat clip; R4-F and the current heart at equal size (target left); both tiers' whole/upper/lower private pack; desktop S-1 and phone FI-4; separate 90 s default-grid film outline and 13-shot index. See `kit/evidence/Status 002 - First moving heart.md`. At 08:18 one offline browser tester was attached in this chat; at 08:19 the manager independently confirmed the file and took responsibility for forwarding it. No hardware result is assumed.
+
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
 
 Last tick of `npm run clock`.
 
-Dec 2, 07:40 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. Build clock only. The 15-minute source-thread heartbeat was paused during the file integrity stop and resumed after the manager's decision.
+Dec 2, 08:19 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the finished film. No scene is yet free of stand-ins. Only the build clock is running. The 15-minute source-thread heartbeat was paused during the earlier file integrity stop and resumed after the manager's decision.
 
 ## Phases
 
@@ -40,7 +42,7 @@ Dec 2, 07:40 MT: 0.00 quality hours used; 36.00 left; 18.00 reserved for the fin
 
 | Unit | State | Rounds run | Score | Lowest of the five | Commit | What ended its loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| `heart` | not started | 0 | | | | |
+| `heart` | first fault review complete; tissue remains a stand-in | 1 | not scored | unknown | `3e3ba70` | three independent fault reports; targeted physical repair next |
 | `twin` | not started | 0 | | | | |
 | `findings` | not started | 0 | | | | |
 | `plan` | not started | 0 | | | | |
@@ -80,7 +82,7 @@ Full diagnostic workload at 2,050,478 triangles and three 4096² tissue maps; ac
 
 ## Judged list
 
-Phase 1 / heart test 01. Pin `3e3ba702298010525553dad407c85830ef10765c` (world `8c5f572`, pixels unchanged from `2fbd940`). Three fresh critics have not yet returned. The comparison sets are absent, so this is a fault-finding pass only.
+Phase 1 / heart test 01. Pin `3e3ba702298010525553dad407c85830ef10765c` (world `8c5f572`, pixels unchanged from `2fbd940`). All three fresh critics returned; independent reports agree on three issues in `kit/FAULTS.md`. No critic perceived normal-speed playback. The comparison sets are absent, so this is a fault-finding pass only.
 
 ## Look lock
 
@@ -94,6 +96,10 @@ none
 - 07:27 MT: received `001-partner-check.md` from the manager and recorded it verbatim. Phase 0 working previews authorized; no new paid service; actual names/drugs/demo thresholds must clear preflight. Failed gates stay failed; no premature complete/final. Numeric judgments wait for the comparison sets and Brandon's eye. Quality or film approval, budgets, visibility changes, freeze as his approval and final portfolio page require Brandon's own words. The track wait and exact prompt are disclosed in statuses. All later clauses will be applied by their named phase.
 - 07:31 MT: received and applied `002-partner-check-clarifications.md`. No public preview URL or publication until Brandon answers; attach Phase 0 previews to this chat only. Build/test the review page locally. No deploy/publish action was taken. UTC machine stamps are permitted, MT in delivered text. Record free-use library terms before import.
 - 08:10 MT: first measured probe showed high/ultra both made identical 1-sample draws on a shared DPR ceiling. Keep low/balanced at 1 sample; run high at 2 and ultra at 4 through the shared scene pipeline. Capture settings and the balanced heart-test pixels do not change. Actual budgets are to be derived from measured mesh/pass calls plus texture storage, not renderer object counts. An isolated worker will measure the changed workload. The manager was asked whether a private, double-click offline hardware tester may be attached; no address or tester has been published or sent.
+- 08:11 MT, [manager's decision](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc): “Attach one offline browser file in this chat only. No public address, no server, no install, no telemetry, and no native app. Phase 1 does not wait for him to open it.” The manager will inspect the file before asking Brandon to open it. This narrows only the method of delivering the device check; it does not permit any public surface. Notify the manager once the file is attached.
+- 08:18 MT: one disposable `Cardiac Platform - Offline Device Check.html` attached in this chat only, 3,784,805 bytes, SHA-256 `0d49e58c5717929479294b4c6379d0f049f6b500c8eae4cb3b96952155b40ed4`. Independently verified the bytes, both inline CSP hashes and direct `file:` launch offline; the start control was present with zero network requests or page errors. Separate full test completed all four levels with zero external requests or storage. The manager was mailed the one requested line immediately after attachment. No public URL and no Mac result inferred.
+- 08:19 MT, [manager's inspection and direction](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc): “I inspected Cardiac Platform - Offline Device Check. The hash matches. It is one offline browser file, with the heart embedded and no network call of its own. I am sharing it with Brandon. Do not ask him to open it yourself. Phase 1 does not wait for his result. Keep going.” Receipt: `kit/evidence/phase-1-offline-device.json`.
+- 08:19 MT: replace the generic visitor budgets with measured-data-derived ceilings, including cold environment setup, not just warm draw batches. `out/kept/phase-1-budgets/visitor-allocation.json` is the independent raw receipt for `5392a02`. Warm draw calls were 64/64/127/253; cold adds 42. Warm triangles were 113,618 / 113,618 / 227,234 / 454,466; cold adds 504. The budget permits ~25% draw headroom over cold and ~25% triangle headroom; wide memory limits are explicit-payload projections plus margin, not measurements of physical VRAM. Shared source still uses one atlas and does not drop a pass. These are baseline budgets for this asset; remeasure after the tissue or pass chain changes.
 
 ## Notes from Brandon
 
@@ -101,7 +107,9 @@ none
 
 ## Probe results
 
-The private pre-integration device-test receipt is format-only. No result from Brandon’s hardware and no public test address. High and ultra at this revision share a resolution ceiling and shader workload; do not describe them as different material levels.
+Actual signed-out loopback `/probe/` on `080b83c`: Cloud SOFTWARE format check `P1-173.108.74.73-86` = 17.3 / 10.8 / 7.4 / 7.3 fps across four levels. 390×844 CSS at DPR2: 351×197, 526×296, 702×394, 702×394 buffers; 90 timed frames per level. Zero requests after disconnect. High/ultra on that pin had identical workloads; do not compare this code to later sampling. `out/kept/phase-1-probe/` holds the signed-out machine receipt. No Mac result or public address.
+
+On `5392a02` (1/1/2/4 real samples), isolated allocation-witness 411×256 to 822×513 had a Cloud code of `P1-150.95.39.21-86`; separate offline-file control run was `P1-206.139.52.29-66` at different buffer sizes. Both are software mechanics checks, not hardware results. Setup draws include environment convolution. A texture object count is not VRAM.
 
 ## Declined issues
 
@@ -129,7 +137,7 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
-- Phase 1 heart test 01 (08:08 MT): one local serial `npm run heartpack`, expected 7 minutes, overrun check at 14 minutes. Review: 1280×720, four temporal/spatial samples; separate balanced still from the real visitor canvas. Registered whole-heart plates and two native crops per tier; 50 frames at 30 fps/72 bpm. Never drop the review tier.
+- COMPLETED: one serial `npm run heartpack` (08:08–08:10 MT). Direct 1280×720 four-sample review; actual 652×543 balanced site canvas. Tissue-height registration: 489 px at review and 369 px on the balanced still. All 50 frames encoded at 30 fps/72 bpm, two full beats. Private media delivered; `out/kept/phase-1-heart/` is the public text-only receipt.
 
 ## Running agents
 
@@ -138,10 +146,12 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - 07:54–07:58 MT: `hardware_probe_engineer` on `agent/probe` (`src/probe/`), `glass_type_engineer` on `agent/readability` (`src/scenes/readability/`), and the independent capture witness on `agent/route-audit` (`src/scenes/route-audit/`) take the four-tier hardware probe, two-painter readability fixture, and actual integrated-screen capture respectively. Same 15/45-minute bounds; each runs only on its separate machine. The film editor delivered the private 90 s default-grid animatic; independently checked 2,700 frames at 30 fps, 960×540, no audio. The live heart is a different output.
 - 07:59 MT: `macro_detail_examiner`, branch `agent/detail-study`, owns the isolated full-size camera-field measurement in `src/scenes/detail-study/`. One 16-sample 4K diagnostic still at a time, never a final film. Same 15/45-minute bounds.
 - 08:09 MT: `proof_scene_engineer` writes the standalone texture/draw telemetry in its separate worktree, `agent/visitor-budget`, but shares the lead machine and is not authorized to render here. `visitor_budget_witness` owns physical execution in a separate sandbox, one render at a time. Same 15-minute source heartbeat and 45-minute assignment bound.
+- 08:12–08:13 MT: `still_motion_observer`, `form_motion_observer`, and `detail_motion_observer` worked in three fresh independent sandboxes with anonymous files only; all finished. Site/app, both-painter, initial macro and screen-sweep engineers finished. The probe engineer delivered the private HTML, attached at 08:18; no duplication. The independent budget witness and the telemetry engineer finished at 08:19. At 08:16 the world engineer began one material/geometry repair on the carried H-001–003 evidence (15-minute heartbeat, 45-minute limit), with the original judged revision frozen.
 
 ## Rounds
 
 - STARTED 08:08 MT: Phase 1 heart test 01, first real atlas, source `3e3ba70`. Committed/pushed before judging or sending files to fresh critics. All parts stay registered as stand-ins. Awaiting measured pack, two-beat clip and three independent fault lists. No earlier calibration or agent work-in-progress is this round.
+- ENDED 08:13 MT: three of three identified parallel pink bands and pasted-on pale fat at 390-pixel whole-pair width; all three identified stepped outlet highlights and abruptly cut branches at full detail. No numerical score. Actual delivery clip `253deae83b4b7d81301c398762656a951bfe3b10598d607baf2e250505ec684c`; kept receipt in `out/kept/phase-1-heart/`. Route: live, waiting for Brandon's number. Frame-sheet motion only for the reviewers.
 
 ## Final scores
 
@@ -155,11 +165,11 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Failed QA items
 
-none
+- Native 4K/16-sample close-ups are not acceptable. On `080b83c`, 32 mm and 64 mm exposed facets and blunt branches; on `3e3ba70`, 80 mm still exposed clipped vessels, faceted fat highlights and overly regular muscle. These are separate revisions. No passing field measured; keep `film.closeUp.minFieldMm` null and the Phase 1 gate open. Do not equate the successfully rendered file with a visually passed frame.
 
 ## Last report block
 
-Status 001, Dec 2 07:44 MT. Phase 0 done; Phase 1 started in three independent workspaces. `npm run gate -- --phase 0` green. Not scored: comparison sets missing. Calibration limits only, 0/36 quality hours used, no ElevenLabs. Chat attachments only; `kit/evidence/Status 001 - Renderer calibration.md` is the durable report. Track and exact prompt outstanding; the build waits if the track has not arrived after all independent work is done.
+Status 002, Dec 2 08:14 MT (delivered 08:15). Phase 0 complete, Phase 1 active. Four visual files and two separate MP4s, full comparison archive and the complete seven-phase table attached in chat. MEASURED: 184 distinct screenshots passed the stated machine layout checks. First native close-up on the fused atlas failed; no approved minimum field. Not scored: comparison sets missing; no lowest unit; 0.00/36.00 quality hours, 18 reserved; no ElevenLabs calls. Requested Brandon's 1–10 on the two-beat moving heart. No URL under 002; his track and exact opening text are still needed; the build stops if the track has not arrived after all independent work is done.
 
 ## Push log
 
