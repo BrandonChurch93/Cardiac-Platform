@@ -26,7 +26,6 @@ const server=createServer((req,res)=>{
     let f=resolve(root,'.'+pathname);
     if(f!==root&&!f.startsWith(root+sep)){res.writeHead(403);res.end();return;}
     if(existsSync(f)&&statSync(f).isDirectory())f=join(f,'index.html');
-    if(!existsSync(f)&&appPaths.has(pathname))f=join(root,'index.html');
     if(!existsSync(f)){res.writeHead(404);res.end();return;}
     res.setHeader('content-type',mime[extname(f)]??'application/octet-stream');createReadStream(f).pipe(res);
   }catch{res.writeHead(400);res.end();}
@@ -45,7 +44,8 @@ for(const p of appPaths){
   const deps=[],failures=[];
   if(!res.ok||!refs.length)failures.push('No local HTML entry assets ('+res.status+')');
   for(const a of refs){
-    const url=new URL(a,base+p);if(url.origin!==base){failures.push('Outside entry dependency '+url.origin);continue;}
+    const url=new URL(a,base+p);if(url.protocol==='data:'){deps.push(['inline data',null]);continue;}
+    if(url.origin!==base){failures.push('Outside entry dependency '+url.origin);continue;}
     const r=await fetch(url,{method:'HEAD'});deps.push([url.pathname,r.status]);if(!r.ok)failures.push('Missing entry dependency '+url.pathname);
   }
   addresses[p]={http:res.status,physicalIndex:existsSync(resolve(root,'.'+p,'index.html')),deps,failures};
