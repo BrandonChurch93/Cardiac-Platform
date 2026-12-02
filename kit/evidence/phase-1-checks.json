@@ -24,7 +24,10 @@
     "uniqueCaptures": 184,
     "cleanBySize": {"wide":46,"medium":46,"tablet":46,"phone":46},
     "failed": 0,
-    "separateVisualFaults": [],
+    "separateVisualFaults": ["UI-004"],
+    "openRequiredPhoneEvidence": [
+      {"fault":"UI-004","reason":"The original 390 px fourth-point helper sentence is cut below the four accessible fields. Full helper, fields and lines have not been independently cleared together."}
+    ],
     "targetedPhone": "kit/evidence/phone-chrome.json",
     "guidedReceipt": {
       "rawSha256": "b91264407d6cd1668d48a8b303b1ff63aea476663aca95837e12013b6419d4b8",

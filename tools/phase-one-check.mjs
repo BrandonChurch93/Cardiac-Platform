@@ -128,6 +128,11 @@ export function checkPhaseOne(){
       execFileSync(process.execPath,['tools/verify-phone-chrome.mjs'],{stdio:'inherit'});
       execFileSync(process.execPath,['tools/verify-guided-receipt.mjs'],{stdio:'inherit'});
     }
+    // Historical green geometry/field checks are useful but cannot certify
+    // text they never inspected. Keep the screen gate red on a witnessed miss.
+    const outstanding=s.openRequiredPhoneEvidence??[];
+    for(const f of outstanding)assert(open.includes(f.fault)&&f.reason,'Untracked required phone check');
+    assert(!outstanding.length,outstanding.map(f=>`${f.fault}: ${f.reason}`).join(' / '));
     return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}`;
   });
   line('grid edit is available on the local review',()=>{
