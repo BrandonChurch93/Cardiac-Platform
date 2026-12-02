@@ -34,7 +34,7 @@
 .cp-probe .cp-probe-note,.cp-probe .cp-probe-legal{font-size:.78rem}
 .cp-probe details{border-top:1px solid var(--line);padding:0 2px}
 .cp-probe summary{padding:13px 0;cursor:pointer;font-size:.9rem;font-weight:550;color:var(--ink)}
-.cp-probe details p,.cp-probe details li{font-size:.86rem;color:var(--sub)}
+.cp-probe details p,.cp-probe details li{font-size:.86rem;color:var(--sub);overflow-wrap:anywhere}
 .cp-probe details[open]{padding-bottom:16px}
 .cp-probe details ul:empty{display:none}
 .cp-probe details ul{margin:.6em 0 0;padding-left:1.4em}
