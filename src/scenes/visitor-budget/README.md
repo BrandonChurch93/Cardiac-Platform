@@ -1,6 +1,23 @@
 # Cardiac Platform — visitor resource budget
 
-The Phase 1 fused atlas has **113,614 visible triangles per scene sample**. Low and balanced intentionally have the same object and draw workload, with a larger buffer at balanced. High draws twice and ultra four times per presented frame. High and ultra reuse the same render targets; higher sample count increases draw work without increasing simultaneous image storage.
+The first Phase 1 atlas (`5392a02`) has 113,614 visible triangles per scene sample. The revised membrane (`9469c5d`) has **81,904 visible triangles**, two new fields, and its own measurement below. In both tests, low and balanced have the same scene workload but different buffers; high draws twice and ultra four times per presented frame. High and ultra reuse the same render targets.
+
+## Revised membrane candidate
+
+The independent four-tier physical run on `9469c5d541de7ce4381c76aed4270a8991e29a8f` completed all frames at the same viewport, sampled buffers and software renderer as the first test. The requested candidate differs in two important ways: the 55 artery and six vein primitives are isolatable but now hidden, leaving one fused visible surface; and the active material loads two RGBA8 fields with mip chains. The new source and GLB hashes, per-layer counts, field hashes, exact surface allocations, per-tier startup/warm counts and suggested budgets are in `receipt-9469c5d.json`. These numbers describe this candidate, not an accepted visual result.
+
+| Visitor | Scene calls / triangles per frame | Post calls / triangles | Whole warm calls / triangles | Whole first-frame calls / triangles | Explicit image bytes at peak | Suggested all-frame calls / triangles / decimal MB |
+|---|---:|---:|---:|---:|---:|---:|
+| Low | 1 / 81,904 | 2 / 4 | 3 / 81,908 | 45 / 82,412 | 22,529,632 | 60 / 110,000 / 104 |
+| Balanced | 1 / 81,904 | 2 / 4 | 3 / 81,908 | 45 / 82,412 | 25,036,568 | 60 / 110,000 / 200 |
+| High | 2 / 163,808 | 3 / 6 | 5 / 163,814 | 47 / 164,318 | 28,542,562 | 60 / 210,000 / 332 |
+| Ultra | 4 / 327,616 | 5 / 10 | 9 / 327,626 | 51 / 328,130 | 28,542,562 | 64 / 420,000 / 332 |
+
+Why the original receipt is preserved with `passing:false`: the first independent preflight had counted vein and artery geometry as visible, so it rejected the new 81,904 count only after all four production tiers had successfully been captured. A source-hash-locked offline checker independently reread the Git GLB primitive indices and visibility policy. Every warm GL scene submission matched, not just the UI label. It also checked the decoded field dimensions and observed allocations: the 1024-square membrane takes 5,592,404 bytes; the 1536 × 768 vascular map takes 6,291,448 bytes. Both retain 11 native levels including their base.
+
+The old JavaScript hook counted one nonexistent extra 1 × 1 RGBA8 image (4 bytes) on the non-power-of-two field. Three supplied `1 + Math.log2(1536)`, or 11.584962500721156, to `texStorage2D`; WebGL converts the level count to an integer, but the hook had iterated the unconverted JS argument. On the same Chromium pin the independent witness verified 11 via `getTexParameter(TEXTURE_2D, TEXTURE_IMMUTABLE_LEVELS)` with error 0 in a blank no-draw context. No second production render was necessary. The committed summary explicitly retains the raw counter and four-byte correction on each row. This issue does not change any original `5392a02` measurement.
+
+To revalidate an original raw receipt offline: `node src/scenes/visitor-budget/reconcile.mjs /path/to/untouched-raw.json /tmp/validated.json`. The two paths must differ. The exact product commit must be in the local Git object database, not necessarily checked out. This command does not start Chromium. New online measurements use the corrected GLsizei handling and an independent geometry preflight for both known scene implementations; unknown implementations fail before a misleading result can be issued.
 
 ## Measured workload
 

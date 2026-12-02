@@ -6,6 +6,7 @@ import {createServer} from 'node:http';
 import {resolve,dirname,extname,sep} from 'node:path';
 import {chromium} from 'playwright-core';
 import {installVisitorLedger} from './telemetry.mjs';
+import {reviewedVisibility} from './visibility.mjs';
 
 // Run in a checkout of the subject pin, with this folder overlaid; do not merge the
 // instrumentation into the product bundle. Local static files only, no screenshot or video.
@@ -15,7 +16,8 @@ const tiers=cfg.perf.tiers.map(t=>t.id),count=cfg.perf.probeFrames,viewport={wid
 const glb=readFileSync('src/world/heart/cardiac-atlas.glb');
 const json=JSON.parse(glb.subarray(20,20+glb.readUInt32LE(12)).toString());
 const parts=json.meshes.map(m=>({name:m.name,layer:m.extras.layer,triangles:m.primitives.reduce((a,p)=>{assert.equal(p.mode??4,4);return a+json.accessors[p.indices].count/3;},0)}));
-const visible=parts.filter(p=>p.layer!=='cavity').reduce((a,p)=>a+p.triangles,0);
+const policy=reviewedVisibility(readFileSync('src/world/heart/index.ts'));
+const visible=parts.filter(p=>!policy.hidden.includes(p.layer)).reduce((a,p)=>a+p.triangles,0);
 const coldHash=sha(glb);const index=readFileSync(root+'/probe/index.html','utf8');
 assert(index.includes('priorbeat-route'),'Missing physical built probe page');
 const hashTree=dir=>readdirSync(dir).sort().flatMap(n=>{const p=dir+'/'+n;return statSync(p).isDirectory()?hashTree(p):[[p.slice(root.length+1),sha(readFileSync(p))]];});
