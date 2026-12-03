@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 1:00 AM MT — manager confirmed all four private third-comparison files downloaded. The one authorized repair succeeded. The two genuine lighter-tier front/turn files and the reference-plus-six-view figure reproduced on download; all ten archive members were checked. No form, camera or light change. Lower gold remains original in both views, with a modest band-color gain and a still-visible horizontal collar. Manager's ten-minute choice ends at **1:10 AM MT**. No formal run or readers started on receipt alone.
+
+- 12:56 AM MT — the sole renderer's first private hybrid front failed program linking before a valid candidate was available. No turn was attempted and no image was judged. The manager authorized exactly one retry of the same frozen look; only the transport of identical per-vertex mask values may change. On any failure again, or if no valid pair has left the lead by **1:20 AM MT**, release the original five-source material immediately, tell him in one line and do not try a different method. Otherwise he chooses within ten minutes of actual receipt. The earlier 1:45 outer fallback and the 6:30 AM deadline for three delivered reader accounts remain. Neither of the kept materials is overwritten; no new generation, geometry, audio or public experiment.
+
 - 12:50 AM MT — manager chose the original five-source material over whole F6. Formal readers remain held for one private, reversible third pair: retain original along the groove and at upper left, use the sixth source where it improved the band beneath the two roots. No new source or shape. If this exceeds 30 minutes or endangers a kept file, release the original immediately; absent a delivered third pair at 1:45 AM MT, use original then. With delivery, the manager has ten minutes from receipt to choose.
 
 - 12:46 AM MT — the manager explicitly confirmed receipt and download of the actual whole-image front/+32° comparisons from the genuine lighter heart. His choice is due **1:01 AM MT**. If silent then, the lead must choose whichever is closer to R4-F by the kit test, tell him which in one line and keep the other selectable. The 1:45 no-pair fallback no longer applies. No drawing or generation meanwhile. The experiment, pictures and shader remain private, off main.
@@ -160,6 +164,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 1:00 AM MT — private third-material study: a native front, its +32° turn, a sheet with all three material pairs and the single approved front, and the unchanged original-capture archive. Received and downloaded by the manager. The diagnostic assets remain outside public Git; neither these stills nor an older clip represent new moving footage.
 
 - 12:42 AM MT — [Status 049, including the manager’s explicit hold](https://www.perplexity.ai/computer/a/8d5a40f4-73ce-47b6-801a-0b84806de321) was delivered with links to the two fresh studio views, their 1:1 sheet and the [earlier silent two-beat clip](https://www.perplexity.ai/computer/a/501604b8-b17d-46fd-84e5-f07d0fdf059f). Manager mail `4e2c715c-e4e0-5134-9537-8408abf3e06d`. The new projection was not yet drawn.
 
@@ -479,6 +485,8 @@ none
 
 ## Decisions made by the Builder
 
+- Dec 3, 12:56 AM MT: counted the failed graphics-program link as a used attempt, not a bad-looking candidate. Asked the manager instead of redrawing the same front on implied authority. His 12:56 reply expressly authorized one unchanged-look retry with the frozen mask read from a texture. Keep the failed diagnostic out of the picture comparison; no front, turn, movie or reader conclusion follows from an unlinked program. If the retry or its timetable fails, the documented five-source original goes forward without another question.
+
 - December 3, 12:50–12:52 AM MT — accept the manager’s one bounded request to combine the two materials’ strengths via smooth weights on fixed root tissue, not a screen overlay or another take. The sole renderer estimated 8–18 minutes from 12:50, preserving both previous choices. Sent the requested one-line cost/risk answer. A hard blend edge in the turn or insufficient collar coverage would count against this alternative; color alone cannot establish geometry, motion or realism.
 
 - December 3, 12:40 AM MT — the manager’s express hold supersedes the earlier selected-pair silence window. Test the whole existing F6 under the fixed light, as `03-METHOD.md` specifies, without treating a single positive or negative pixel match as the verdict. Original shape, five-source material, formal preflight and 6:30 AM MT deadline remain. Keep the alternative and its files private, off main.
@@ -732,6 +740,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 1:00 AM MT — both authorized native views completed after the manager allowed a mask-transport-only retry of a failed link. The evidence editor finished the reference-plus-six-view figure, and the lead independently checked every product cell, the reduced reference, both files and all ten native ZIP members. Manager has the files. Do not start the separate formal sequence on receipt; wait for choice or his ten-minute silence rule. No second renderer.
 
 - 12:52 AM MT — original won the two-way comparison. One private third pair only, on the same lighter geometry, frame and fixed light. Renderer must pre-pin one recipe, draw front/+32° serially and send both with receipts; editor then lays out the actual six product frames beside the one approved front. No parameter search, formal capture, generation, audio, public experiment or final.
 
