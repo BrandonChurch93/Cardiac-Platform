@@ -20,7 +20,7 @@ for(const [url,{code,title}] of rows){
   const dir=resolve(root,'.'+url),path=dir+'/index.html';assert(dir===root||dir.startsWith(root+sep));
   if(build){
     mkdirSync(dir,{recursive:true});
-    const shell=code==='site'?index:index.replace(/<!--pb-story:start-->[\s\S]*?<!--pb-story:end-->/,'').replace(/<link data-first-site-style[^>]*>/,'');
+    const shell=code==='site'?index:index.replace(/<!--pb-story:start-->[\s\S]*?<!--pb-story:end-->/,'').replace(/<link data-first-site-style[^>]*>/,'').replace(/<style data-first-site-room>[\s\S]*?<\/style>\n?/,'');
     const body=shell.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)} | ${escape(cfg.brand.name)}</title><meta name="priorbeat-route" content="${code}">`)
       .replace(/((?:src|href)=")\.\/assets\//g,`$1${relative(dir,root)||'.'}/assets/`);
     writeFileSync(path,body);
