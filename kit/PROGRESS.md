@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 1:15 PM MT — [Status 084: The first performance visit stopped before the page opened](evidence/2026-12-03-1312-first-performance-visit.md). The single choice window expired on `2d4a610`. A too-long temporary socket path aborted the first browser before any page; all eight files of the failure were checked. Its process was accounted for and a fresh ordinary attempt released on the same build with a verified shorter path. Two focused tests on the actual private Demo data notice passed; the old wording failed. No figures, gate promotion, mount or new card photo are implied.
+
 - 12:58 PM MT — [Comparison wording, independently replayed recorded-value checks and the manager’s resource decision](evidence/2026-12-03-1258-comparison-wording-and-resource-decision.md), not another numbered status. The new wording passed seven private tests; the same tests failed five times on the old product. The repaired visual check refuses a missing recorded value even when calculated rows are intact. No new native photo or resource figure. A five-minute preferred-host search is running; on expiry, measure on the pinned browser and explicitly label the lack of an independent witness. No product switch.
 
 - 12:45 PM MT — [Status 083: The missing bottom edge of the desktop result card](evidence/2026-12-03-1245-desktop-result-card-lower-edge.md). At scroll zero the existing full desktop picture shows “14” through y992, the last sentence through y1051 and both card sides still running through the last row, y1079. Private `9a876ec` changes only outer vertical padding; the independently rebuilt 70-file `21de1498…` projects 27.2 px clear, not a native pass. Both public product and installed app unchanged. No resource run or clock deferral started.
@@ -287,6 +289,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Status 084: [whole original desktop opening](https://www.perplexity.ai/computer/a/41af031a-80ee-4a8a-ae55-d43f6338e8d6), [space above the original heading](https://www.perplexity.ai/computer/a/b7a5f77f-1166-4cc4-a23a-318c3dd63544), [latest finished silent preview](https://www.perplexity.ai/computer/a/2c1de8a2-f73d-4c8f-b81f-8637ea990928). Downloaded back: both complete RGB arrays match, including all 59,052 pixels of the new native crop; the 50-frame clip is byte-identical. Nothing shown is a new photograph of the private padding repair.
+
 - Receipt · Status 083 delivered at 12:46 PM MT: [full previous opening](https://www.perplexity.ai/computer/a/d73bf8a3-df2c-460a-b0f1-520e6acd7323), [native-scale crop](https://www.perplexity.ai/computer/a/4741b389-b469-4b2a-a4b1-e959bb558216), [unchanged silent clip](https://www.perplexity.ai/computer/a/21472f00-e3b6-48bd-8c8f-f1d4d62c5b7e), [report](https://www.perplexity.ai/computer/a/0b730703-01c1-4846-902f-5d2639caa055), [original and private checks](https://www.perplexity.ai/computer/a/ba5c003c-adf7-4efd-8303-f5d71d288a3f). Downloaded back: both complete RGB arrays and all 124,320 pixels in the exhibit crop matched their originals; report, clip and complete ZIP matched byte for byte. Original PNG `9fa0031a…` verified inside the ZIP (`6875d1be…`); all entries passed its manifest. In-app accepted. Manager mail `6aa12f14-6eba-5a77-8916-1712b27aeb85` queued.
 
 - 083 · Full 1920 × 1080 comparison from 082, plus the new pixel-preserving 444 × 280 lower-card crop in Plan study 23. The first is a browser original; the second labels existing pixels outside their image area, not a picture of the new CSS. Latest two-beat clip unchanged. The accompanying archive preserves the exact original, the verified crop, source-only fit, compiled manifest and offline checks.
@@ -528,6 +532,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+- December 3, 1:15:05 PM MT · Phase 1 Status 084, 28:19 since 083. Build active; quality paused: 0.00 used of 36.00, 18.00 reserved for the finished film. Not scored; lowest scene not established.
 
 - December 3, 12:46:46 PM MT · Phase 1 continues; status 083 delivered 26:12 after 082. The quality clock remains paused while the named units still contain stand-ins: 0.00 used, 36.00 left, 18.00 reserved. The ten-minute resource-slot deferral is a separate rule; it has not started.
 
@@ -1066,6 +1072,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 1:14 PM MT — Four-tier/`2d4a610` is first in the three-visit sequence. Attempt 1 aborted before the page, returned original hashes, then had its historical marker archived with the original unsuccessful closure retained. A fresh single-use attempt was released to Meridian, bounded to 1:34:23 PM MT. No floor/gallery overlap, install, new preferred-host search or subject substitution. [First visit and evidence](evidence/2026-12-03-1312-first-performance-visit.md).
+
 - 1:03:10 PM MT — No preferred host qualified by the deadline; the lead chose the explicitly unwitnessed route on Meridian, booked at 1:00 PM MT. First executable 12:59:05; all three no-draw preflights passed on the exact `2d4a610` product. The **only** correction window is 12:59:05–1:09:05 PM MT. The manager was sent the required booking line. No graphics start from the booking; three serial visits only. [Timeline and photo sweep](evidence/2026-12-03-1258-comparison-wording-and-resource-decision.md).
 
 - 12:58 PM MT — Three existing builder-owned hosts are being checked for the single preferred window; the prepared measurement operator is also checking ordinary three-visit readiness. The desktop-reader host returned 3,368,796,160 bytes of scratch, below the strict 3.5-billion-byte floor, and no readable current browser digest, so it cannot offer a preferred slot. No permissions changed, no graphics job booked or started. Full-card screenshot work and private case wording are separate.
@@ -1311,6 +1319,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 1:12 PM MT — Demo-copy reviewer returned a third independent private change, `53db444` directly on `2d4a610`, one product line for the Demo data notice plus its check. The lead verified its bundle and reran the actual dialog at child (2 green) and parent (1 green/1 red). No product capture or installation; the visitor wording fault stays open.
 
 - 12:58 PM MT — The desktop checker and source receiver have returned the three recorded-value digests; the lead reproduced the fixture behavior and closed the missing thirteenth file-readback item. The original missing browser seal and the separate witness failure remain recorded. The wording owner finished the private PL-4 copy; a separate, two-case FI-7 reference-marker change was returned for independent testing. The resource owner is preparing the already-existing ordinary tools, without changing witness rules or running a parallel renderer.
 
@@ -1676,6 +1686,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 084, December 3, 1:15 PM MT. First ordinary launch failed before a page. Same-build retry reached `/probe/` by 1:15:01 on the named operator host after a short-path correction. No tier, download, clearance, install or quality result from reaching a page. Full opening, heading crop, latest finished silent clip and phase report attached; [report details](evidence/2026-12-03-1312-first-performance-visit.md).
 
 - Status 083, December 3, 12:45 PM MT: [The missing bottom edge of the desktop result card](evidence/2026-12-03-1245-desktop-result-card-lower-edge.md). Private source fit, two pictures, unchanged silent preview and an evidence archive. Not a new native capture, installation, gate pass or whole-project stop.
 
