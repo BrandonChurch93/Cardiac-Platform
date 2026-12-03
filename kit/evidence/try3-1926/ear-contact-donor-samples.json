@@ -1,0 +1,58 @@
+{
+  "scope": "Fixed-key blocked OLD receiver samples with direct upward hit on a pure 3/4-sided original ear. Original receiver pigmentation from F5/C3 flat data at matching world anchor, no channel read from lit product. Confidence does not mean new contact faces observed, no new donor support or underface pigment copied, no skin/ear changes. Use as collar-side colour bounds, NOT tint masks or a multiplicative darkness. Do not copy overhead identity, ray distance, caster or old shaded luminance into color. Context only.",
+  "seat": "aeb97dd9f5c3b5cd1674cfdd4b82f3c6d066aea892f83b347c52f0fadae9f6e4",
+  "oldRaw": "f0f6018014c3d5288f8443ac99d86ea13f6eff2826caa9800856888744e5d0d4",
+  "F5": "1db1ff595be7a4d7e0f674197d1cf6afd23711c0ec37df4aeb785518ee363701",
+  "nativeWeightsF5": "2588b025071c8311427dbdab27e5ce5c5eca9d02a4927522b2a846b088e3a046",
+  "C3host": "0413c3459fe97dee05f81e77825406ef77bd7c0ee353ec6e54d6a563bc806765",
+  "sides": {
+    "left": {
+      "bothPositiveBlockedAndHasOverheadAny": 11794,
+      "alsoOverheadAll3CornersCorrectEarRole": 6213,
+      "verifiedBarycentricPoints": 6213,
+      "F5RegisteredAtLeast0p55": {
+        "oldSeatPixelCenters": 2,
+        "uniqueNativeReceiverFaces": 1,
+        "oldFlatSourceSRGBp20p50p80": [
+          [
+            144.6,
+            71.8,
+            67.1
+          ],
+          [
+            144.8,
+            72.6,
+            67.8
+          ],
+          [
+            145.1,
+            73.3,
+            68.4
+          ]
+        ]
+      },
+      "C3RegisteredOriginalLowerAtLeast0p55": {
+        "oldSeatPixelCenters": 0,
+        "uniqueNativeReceiverFaces": 0,
+        "oldFlatSourceSRGBp20p50p80": null
+      },
+      "oldLitRGB_NOT_donor": null
+    },
+    "right": {
+      "bothPositiveBlockedAndHasOverheadAny": 5901,
+      "alsoOverheadAll3CornersCorrectEarRole": 4542,
+      "verifiedBarycentricPoints": 4542,
+      "F5RegisteredAtLeast0p55": {
+        "oldSeatPixelCenters": 0,
+        "uniqueNativeReceiverFaces": 0,
+        "oldFlatSourceSRGBp20p50p80": null
+      },
+      "C3RegisteredOriginalLowerAtLeast0p55": {
+        "oldSeatPixelCenters": 0,
+        "uniqueNativeReceiverFaces": 0,
+        "oldFlatSourceSRGBp20p50p80": null
+      },
+      "oldLitRGB_NOT_donor": null
+    }
+  }
+}

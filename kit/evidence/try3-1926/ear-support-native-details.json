@@ -1,0 +1,126 @@
+{
+  "sheet_sha256": "51bbe637eee767291559166f66fe02814ab28196d47274d29b8f27dfa6b6cd4a",
+  "source_dimensions": [
+    1666,
+    2182
+  ],
+  "p1_graphics_receipt_sha256": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+  "scaling": "2x nearest-neighbor; each of all four parity slices of each exported rectangle exactly equals the native RGBA crop after rereading each original and final PNG. No overlays in image slots.",
+  "columns": "Target left / untreated P1 right. Image-left and image-right are screen sides.",
+  "rectangles": [
+    {
+      "region": "Image-left ear base",
+      "column": "R4-F target",
+      "source_sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "source_xyxy_half_open": [
+        230,
+        760,
+        590,
+        960
+      ],
+      "sheet_xyxy_half_open": [
+        34,
+        328,
+        754,
+        728
+      ],
+      "source_crop_rgba_sha256": "6fd2454d374048645ace0a4a6fe7f32822f9a021d7764b68e59d7607c422c655",
+      "sheet_crop_rgba_sha256": "cbba1e8a7d83d32d654b9817cda2f4e3fb886adaccbfe61e9df8ecf310d29e39"
+    },
+    {
+      "region": "Image-left ear base",
+      "column": "untreated P1",
+      "source_sha256": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "source_xyxy_half_open": [
+        230,
+        760,
+        590,
+        960
+      ],
+      "sheet_xyxy_half_open": [
+        788,
+        328,
+        1508,
+        728
+      ],
+      "source_crop_rgba_sha256": "52d692f775ad84722e73bc9dbdc7e066f74264b0bc3edc0c07c565b3e3b76e3d",
+      "sheet_crop_rgba_sha256": "d6d978babe2796710fff48d5e913b1ce6436f2f3d9acb145276000394dfdb888"
+    },
+    {
+      "region": "Image-right upper contact",
+      "column": "R4-F target",
+      "source_sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "source_xyxy_half_open": [
+        1180,
+        720,
+        1250,
+        800
+      ],
+      "sheet_xyxy_half_open": [
+        324,
+        815,
+        464,
+        975
+      ],
+      "source_crop_rgba_sha256": "db44367beef77bac00041e985dfa5d6ae43d17c0e5d7db0d7140a2e074ce2ebe",
+      "sheet_crop_rgba_sha256": "51b9b2676f7539ebe9fb78329905febf99647a671b6db5daf8701ef0990a2af9"
+    },
+    {
+      "region": "Image-right upper contact",
+      "column": "untreated P1",
+      "source_sha256": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "source_xyxy_half_open": [
+        1180,
+        720,
+        1250,
+        800
+      ],
+      "sheet_xyxy_half_open": [
+        1078,
+        815,
+        1218,
+        975
+      ],
+      "source_crop_rgba_sha256": "8ed618f2f46cc6cf35e124ac95a99d59a1199507b387f5bf2d7fc43f6abca02f",
+      "sheet_crop_rgba_sha256": "0fa2cafb71d115e94ac90f8d86bc5235fc8071e1194f7e39c8593af21f5adde5"
+    },
+    {
+      "region": "Image-right lower contact",
+      "column": "R4-F target",
+      "source_sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "source_xyxy_half_open": [
+        1200,
+        890,
+        1350,
+        990
+      ],
+      "sheet_xyxy_half_open": [
+        244,
+        1062,
+        544,
+        1262
+      ],
+      "source_crop_rgba_sha256": "f65d2a7172e1e35b2c0e62b44a4b3d4775542e5672b62da9787d56799a6f58d4",
+      "sheet_crop_rgba_sha256": "b52526b5f316fb119775fef3cf092d0b33123a0210d2f15f9151265b8e98e01f"
+    },
+    {
+      "region": "Image-right lower contact",
+      "column": "untreated P1",
+      "source_sha256": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "source_xyxy_half_open": [
+        1200,
+        890,
+        1350,
+        990
+      ],
+      "sheet_xyxy_half_open": [
+        998,
+        1062,
+        1298,
+        1262
+      ],
+      "source_crop_rgba_sha256": "8247c94db046743392a62ba63856220d558830ed32e47e25e8c8a525594d39e5",
+      "sheet_crop_rgba_sha256": "4ab4bc0dfef6f7bc4372e842e84a169acefa2b61f712b6decc8f98bc7643a113"
+    }
+  ]
+}
