@@ -933,6 +933,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 8:23 AM MT, December 3 — No phone visit booked. The lead checked all 25 enrolled file digests in the unsigned UI-only procedure against the packet and matched its source and distribution manifests to the ordinary `3cfaebd` visit. This is not the newer combined candidate. A CPU check of the actual admission function accepted exactly 3,500,000,000 bytes instead of requiring more; inspection also showed that the immediate prelaunch check and the 100 ms samples measured temporary space only, not the enrolled durable disk. The manager was notified of this specific inability to book. No signature, browser, preview or single allowed attempt was used. This is a fault in the test procedure, not a result about the app.
+
 - 7:50 AM MT — The one 375 × 667 PL-2 visit completed. The original bundle, events, process exit, unchanged listeners and independent physical release were verified separately from the reader's timing HOLD. The coordinator book is empty. No graphics job, booking or timed retry. Recordings, local profiles and signing material remain out of public Git.
 
 - 7:31 AM MT — The single ordinary desktop visit finished and was separately verified and closed. All 14 original pictures matched their file and capture records. No graphics job is active or booked; no rerun. CPU-only follow-through checks the remaining protected journeys and old integration guards on the correct revision, without changing their expectations.
@@ -1136,6 +1138,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 8:23 AM MT — Two private CPU-only assignments, due by 8:33 AM MT or return what is available. The phone operator is correcting the two-disk checks and verification that the disposable profile was cleaned up; no visit authorized. The screen owner is comparing the fixed and original case reducer through both frozen film-controller paths, without changing the historical pins. The private sketch fix is not mounted; the heart and its close-up remain outside both assignments.
 
 - 8:16 AM MT — Screen owner is checking a private, data-only fix to take ownership of submitted sketch coordinates and preserve history. The phone operator remains on the distinct short-phone UI procedure with no active visit. No heart or close-up task was assigned.
 
