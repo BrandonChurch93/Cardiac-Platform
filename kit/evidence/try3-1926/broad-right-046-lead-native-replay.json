@@ -1,0 +1,44 @@
+{
+  "scope": "Two actual F19 acquisitions and five 1:1 original-pixel crops; no formal or visual pass.",
+  "archive": "a69c88cb56ce53ffa2ba10ad410055137e78154960c132f8cb45a7ab2bb4acd0",
+  "code": "94d6433201a80fc99db37bf8242632a64992c322272de22cf2fa45e98754f487",
+  "allFiveNativeSlotsMatch": true,
+  "views": {
+    "P1": {
+      "changedPixels": {
+        "AvsBare": 6533,
+        "BvsBare": 6288,
+        "BvsA": 6348
+      },
+      "oldAddresses": 67,
+      "medianLumaBareAB": [
+        176.8464,
+        148.63379999999998,
+        140.706
+      ],
+      "BBrighterEqualDarkerThanA": [
+        21,
+        0,
+        46
+      ]
+    },
+    "P2": {
+      "changedPixels": {
+        "AvsBare": 6925,
+        "BvsBare": 6694,
+        "BvsA": 6747
+      },
+      "oldAddresses": 93,
+      "medianLumaBareAB": [
+        176.8464,
+        140.706,
+        133.706
+      ],
+      "BBrighterEqualDarkerThanA": [
+        43,
+        3,
+        47
+      ]
+    }
+  }
+}

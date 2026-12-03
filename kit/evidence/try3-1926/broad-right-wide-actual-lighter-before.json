@@ -1,0 +1,139 @@
+{
+  "scope": "Actual original true native positive before-source point intersection only; no shape, height, donor or clinical rights. 2px-eroded FULL source evidence honored separately from native; no unregistered extension. Named source mask intersection and native topology independently enforced; whole stars and source connectedness below.",
+  "sourceSHA": "333ccef807591d51d1c6eec5307f0665cb30caee2782d00eec955fb31a3d7faa",
+  "total": 23594,
+  "bankStableUpper": [
+    449,
+    23145
+  ],
+  "originalN1ToTrueNativeDepthP0P50P100": [
+    0.0,
+    0.015067093289606382,
+    0.1278667360818178
+  ],
+  "p1Visible": 23594,
+  "p2Visible": 23594,
+  "sourceMaskHitsInProvisional": {
+    "explicit-muscle-window-NO": 0,
+    "right-muscle-window-NO": 0,
+    "bareCentralMuscle": 0,
+    "bareLeftInnerMuscle": 0,
+    "bareRightWallBeyondTarget": 0,
+    "frozenClass7-muscleOrWallNoNewFat": 0,
+    "frozenClass6-chromaticCord": 0,
+    "frozenClass4-leftEar": 0,
+    "frozenClass5-rightWall": 0,
+    "frozen-crossing-transverse-width8": 0,
+    "frozen-narrow-inferior-branch-width6": 0,
+    "frozen-narrow-right-course-width7": 0,
+    "noSecondCover-dominant-central-crossing-width7": 0,
+    "noSecondCover-inferior-fine-red-branch-width7": 0,
+    "noSecondCover-right-branch-width7": 0,
+    "noSecondCover-broad-root-fine-red-width7": 0,
+    "localLeftCrossingApprox-width9": 0,
+    "localRightInferiorWarmRim-width7": 0,
+    "openFoldOriginalDarkCoreOnly": 0
+  },
+  "lobules": {
+    "all": {
+      "fullErodedPoints": 5033,
+      "nativeAndSourceConfirmed": 4885,
+      "uniqueNativeFacesTouched": 73,
+      "fullyContainedWholeNativeFaces": [
+        3397,
+        16888,
+        21366,
+        22968,
+        61742,
+        61745,
+        61753,
+        61758,
+        63376,
+        63383,
+        63392,
+        63401,
+        80534,
+        110889,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128927,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "fullyContainedNativePositionRows": [
+        13907,
+        61972,
+        61974,
+        62415,
+        62417,
+        62808,
+        62810,
+        62811,
+        63213,
+        63214
+      ],
+      "connectedCommonBedPointRegions": {
+        "1": 4885
+      }
+    },
+    "upper": {
+      "fullErodedPoints": 0,
+      "nativeAndSourceConfirmed": 0,
+      "uniqueNativeFacesTouched": 0,
+      "fullyContainedWholeNativeFaces": [],
+      "fullyContainedNativePositionRows": [],
+      "connectedCommonBedPointRegions": {}
+    },
+    "central": {
+      "fullErodedPoints": 409,
+      "nativeAndSourceConfirmed": 409,
+      "uniqueNativeFacesTouched": 5,
+      "fullyContainedWholeNativeFaces": [],
+      "fullyContainedNativePositionRows": [],
+      "connectedCommonBedPointRegions": {
+        "1": 409
+      }
+    },
+    "caudal": {
+      "fullErodedPoints": 3276,
+      "nativeAndSourceConfirmed": 3191,
+      "uniqueNativeFacesTouched": 48,
+      "fullyContainedWholeNativeFaces": [
+        16888,
+        61745,
+        61753,
+        61758,
+        63383,
+        63392,
+        63401,
+        80534,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "fullyContainedNativePositionRows": [
+        62415,
+        62417,
+        62808,
+        62810,
+        62811,
+        63213,
+        63214
+      ],
+      "connectedCommonBedPointRegions": {
+        "1": 3191
+      }
+    }
+  }
+}

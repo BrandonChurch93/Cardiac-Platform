@@ -1,0 +1,53 @@
+{
+ "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+ "sourceB": "ad096d954d50934c15d9a06099b6f90d9d4d87d4dc3499c12339788f5ba338dc",
+ "sourceA": "490edcadc2295c900d9dac9006c4a62abc2c2936662e237e6d6d43454a923488",
+ "runtimeManifest": "519ee337ff61b7e1bd84ecb2a2d693e6e9108d3235e131ca7a853e84ccc4a1c7",
+ "unchangedCompiledHarness": "94d6433201a80fc99db37bf8242632a64992c322272de22cf2fa45e98754f487",
+ "F19SourcePacket": "e9773ad64dc1557871c89b3f9faad04e19d4994077f8cba73185378d767efd7a",
+ "banks": [
+  {
+   "bank": "stable",
+   "unchangedOriginalFaces": 592538,
+   "removedRightOnly": 165,
+   "rightChildren": 9325,
+   "positiveRight": 3407,
+   "flat": 5918,
+   "heldFlat": 558,
+   "raisedOrHeldDonorPointerCount": 0,
+   "originalVertexPrefix": 297572,
+   "originalAttributesSHARechecked": 10
+  },
+  {
+   "bank": "upper",
+   "unchangedOriginalFaces": 561660,
+   "removedRightOnly": 909,
+   "rightChildren": 54957,
+   "positiveRight": 37149,
+   "flat": 17808,
+   "heldFlat": 117,
+   "raisedOrHeldDonorPointerCount": 0,
+   "originalVertexPrefix": 282461,
+   "originalAttributesSHARechecked": 14
+  }
+ ],
+ "mutableSourceFieldsOnly": [
+  "topWorldMm",
+  "topNormal",
+  "heightMm"
+ ],
+ "orderedCornerBaryReconstructionMaxMm": 7.944109290391274e-15,
+ "N1ProjectionCalibrationMaxPx": 1.1368683772161603e-12,
+ "unchangedOriginalLeftRole3Overlaps": 0,
+ "setback3p5BandPositiveInteriorFootRoof": [
+  0,
+  0
+ ],
+ "oldSetbackChildCount": 231,
+ "newlyFlatHeld": 675,
+ "cornersOnHeldAndRaisedWithDonorPointers": 0,
+ "hostSHAAfter": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+ "noPhotographicSamples": true,
+ "originalLeftEarCrossing": "Original index ranges and vertex prefixes outside exactly the specified right originals preserved. No all-pose, optical, or GPU qualification.",
+ "render": "No GL/browser/server or sample invoked. F19 front and +32 harness byte-identical to A, needs explicit serial lead release."
+}

@@ -1,0 +1,269 @@
+{
+  "meaning": "BEFORE, limited old-row degree upper bound. Unreviewed extra Study32=0 is explicitly not licensed. Sample mask cells treated as comparison only. No pressure, heights or edits.",
+  "oldStrictEroded": {
+    "all": {
+      "fullMaxPoints": 5033,
+      "bothPoints": 4885,
+      "touched": 73,
+      "wholeFaces": [
+        3397,
+        16888,
+        21366,
+        22968,
+        61742,
+        61745,
+        61753,
+        61758,
+        63376,
+        63383,
+        63392,
+        63401,
+        80534,
+        110889,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128927,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "coreWholeStarRows": [
+        62811,
+        63214
+      ],
+      "pointsRespondingToANYWholeCommonBedRow": 270,
+      "rankOfAllCommonBedRowsOnThisCore": 2
+    },
+    "upper": {
+      "fullMaxPoints": 0,
+      "bothPoints": 0,
+      "touched": 0,
+      "wholeFaces": [],
+      "coreWholeStarRows": [],
+      "pointsRespondingToANYWholeCommonBedRow": 0,
+      "rankOfAllCommonBedRowsOnThisCore": 0
+    },
+    "central": {
+      "fullMaxPoints": 409,
+      "bothPoints": 409,
+      "touched": 5,
+      "wholeFaces": [],
+      "coreWholeStarRows": [],
+      "pointsRespondingToANYWholeCommonBedRow": 0,
+      "rankOfAllCommonBedRowsOnThisCore": 0
+    },
+    "caudal": {
+      "fullMaxPoints": 3276,
+      "bothPoints": 3191,
+      "touched": 48,
+      "wholeFaces": [
+        16888,
+        61745,
+        61753,
+        61758,
+        63383,
+        63392,
+        63401,
+        80534,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "coreWholeStarRows": [
+        62811,
+        63214
+      ],
+      "pointsRespondingToANYWholeCommonBedRow": 270,
+      "rankOfAllCommonBedRowsOnThisCore": 2
+    }
+  },
+  "maxConditional": {
+    "all": {
+      "fullMaxPoints": 7322,
+      "bothPoints": 7152,
+      "touched": 83,
+      "wholeFaces": [
+        3397,
+        16888,
+        21366,
+        21483,
+        22968,
+        41106,
+        43584,
+        45116,
+        61742,
+        61745,
+        61753,
+        61758,
+        63376,
+        63383,
+        63392,
+        63401,
+        80534,
+        110889,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128927,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "coreWholeStarRows": [
+        62811,
+        63214
+      ],
+      "pointsRespondingToANYWholeCommonBedRow": 270,
+      "rankOfAllCommonBedRowsOnThisCore": 2
+    },
+    "upper": {
+      "fullMaxPoints": 0,
+      "bothPoints": 0,
+      "touched": 0,
+      "wholeFaces": [],
+      "coreWholeStarRows": [],
+      "pointsRespondingToANYWholeCommonBedRow": 0,
+      "rankOfAllCommonBedRowsOnThisCore": 0
+    },
+    "central": {
+      "fullMaxPoints": 1757,
+      "bothPoints": 1757,
+      "touched": 13,
+      "wholeFaces": [],
+      "coreWholeStarRows": [],
+      "pointsRespondingToANYWholeCommonBedRow": 0,
+      "rankOfAllCommonBedRowsOnThisCore": 0
+    },
+    "caudal": {
+      "fullMaxPoints": 3717,
+      "bothPoints": 3633,
+      "touched": 52,
+      "wholeFaces": [
+        16888,
+        61745,
+        61753,
+        61758,
+        63383,
+        63392,
+        63401,
+        80534,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "coreWholeStarRows": [
+        62811,
+        63214
+      ],
+      "pointsRespondingToANYWholeCommonBedRow": 270,
+      "rankOfAllCommonBedRowsOnThisCore": 2
+    }
+  },
+  "flatStrictStudy1": {
+    "all": {
+      "fullMaxPoints": 5796,
+      "bothPoints": 5628,
+      "touched": 74,
+      "wholeFaces": [
+        3397,
+        16888,
+        21366,
+        21483,
+        22968,
+        61742,
+        61745,
+        61753,
+        61758,
+        63376,
+        63383,
+        63392,
+        63401,
+        80534,
+        110889,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128927,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "coreWholeStarRows": [
+        62811,
+        63214
+      ],
+      "pointsRespondingToANYWholeCommonBedRow": 270,
+      "rankOfAllCommonBedRowsOnThisCore": 2
+    },
+    "upper": {
+      "fullMaxPoints": 0,
+      "bothPoints": 0,
+      "touched": 0,
+      "wholeFaces": [],
+      "coreWholeStarRows": [],
+      "pointsRespondingToANYWholeCommonBedRow": 0,
+      "rankOfAllCommonBedRowsOnThisCore": 0
+    },
+    "central": {
+      "fullMaxPoints": 544,
+      "bothPoints": 544,
+      "touched": 5,
+      "wholeFaces": [],
+      "coreWholeStarRows": [],
+      "pointsRespondingToANYWholeCommonBedRow": 0,
+      "rankOfAllCommonBedRowsOnThisCore": 0
+    },
+    "caudal": {
+      "fullMaxPoints": 3364,
+      "bothPoints": 3282,
+      "touched": 48,
+      "wholeFaces": [
+        16888,
+        61745,
+        61753,
+        61758,
+        63383,
+        63392,
+        63401,
+        80534,
+        110897,
+        110904,
+        110914,
+        114889,
+        119214,
+        128938,
+        128944,
+        128952,
+        132209
+      ],
+      "coreWholeStarRows": [
+        62811,
+        63214
+      ],
+      "pointsRespondingToANYWholeCommonBedRow": 270,
+      "rankOfAllCommonBedRowsOnThisCore": 2
+    }
+  }
+}

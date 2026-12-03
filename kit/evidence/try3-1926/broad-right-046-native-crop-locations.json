@@ -1,0 +1,124 @@
+{
+  "output": "right-only-A490e-Bad09-F19-native-comparison.png",
+  "sha256": "bb43114384562ef57a0a4dba25c5b4b08336e30f142c45f55a4c56b34b247677",
+  "scope": "right-only diagnostic; no election or clock",
+  "slots": [
+    {
+      "file": "right-ab-diagnostic/input/try3-490e-right-native-1135/single-surface-0.png",
+      "source_sha256": "6f0a3bae9c6445b7db3e88c533e560cbf652a84672a156900d9dce25860658fa",
+      "roi": [
+        1045,
+        955,
+        1225,
+        1100
+      ],
+      "slot": [
+        184,
+        150,
+        364,
+        295
+      ],
+      "rgba_sha256": "d93a30f011f582b06d4016f47f4261d956ed012a6f1d2776416d1527fdc8f5da"
+    },
+    {
+      "file": "right-ab-diagnostic/input/ad09-native-1154/single-surface-0.png",
+      "source_sha256": "f7f0db32bd38f1beb4129d5bdbf5d95f9bc36e99cffc82fa842840b67357448e",
+      "roi": [
+        1045,
+        955,
+        1225,
+        1100
+      ],
+      "slot": [
+        395,
+        150,
+        575,
+        295
+      ],
+      "rgba_sha256": "f14ff05a7606160942d62ac83c571879e49c060ef6b5696006fb5fdc5a92af55"
+    },
+    {
+      "file": "right-ab-diagnostic/input/try3-490e-right-native-1135/single-surface-32.png",
+      "source_sha256": "aa240486bb18560d6df83b0d594a9574a7addcc6d4ed4e133e24d4f4e3174b89",
+      "roi": [
+        640,
+        959,
+        820,
+        1104
+      ],
+      "slot": [
+        184,
+        323,
+        364,
+        468
+      ],
+      "rgba_sha256": "0274ac652ceb69732f1ac1f9e47af32456713cdf0cb5816034f27f12eae70947"
+    },
+    {
+      "file": "right-ab-diagnostic/input/ad09-native-1154/single-surface-32.png",
+      "source_sha256": "46306ccf3b57e133625b0d5d1a64fd8f17d25b2efd67a7fcb09dd1324492ffc0",
+      "roi": [
+        640,
+        959,
+        820,
+        1104
+      ],
+      "slot": [
+        395,
+        323,
+        575,
+        468
+      ],
+      "rgba_sha256": "3249d6e93544cf7c73cd1f9937059289676d3f7db7901c4a96384524aea3b5cd"
+    },
+    {
+      "file": "baseline-pack/originals/R4-F.png",
+      "source_sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "roi": [
+        1012,
+        965,
+        1192,
+        1110
+      ],
+      "slot": [
+        16,
+        535,
+        196,
+        680
+      ],
+      "rgba_sha256": "3a2ddee0d1a2a56ad0395e69f2115745130b45ecab34c2e58dcdd241b3e139d2"
+    }
+  ],
+  "crop_convention": "native XYXY half-open upper left",
+  "site_counts": {
+    "P1": 67,
+    "P2": 93
+  },
+  "verified_rgb_addresses": 160,
+  "source_sha": [
+    "490edcadc2295c900d9dac9006c4a62abc2c2936662e237e6d6d43454a923488",
+    "ad096d954d50934c15d9a06099b6f90d9d4d87d4dc3499c12339788f5ba338dc"
+  ],
+  "matching_compiled_bundle": "94d6433201a80fc99db37bf8242632a64992c322272de22cf2fa45e98754f487",
+  "manifests": [
+    "303ca4dc2d700cd2e0da93a6f2f21a2990a99de052f9aa88e1688aa88340574b",
+    "519ee337ff61b7e1bd84ecb2a2d693e6e9108d3235e131ca7a853e84ccc4a1c7"
+  ],
+  "capture_receipts": [
+    "caedf7af46eaa296624712893d24beae1bc1c99a410cb12e17181298b96b074f",
+    "81af737bede4d734f45ee860f018ae0c41c1064997b54eb985d38dcebfb1b1a8"
+  ],
+  "A_timesUTC": [
+    "2026-12-03T06:36:02.823658+00:00",
+    "2026-12-03T06:36:04.859658+00:00",
+    "2026-12-03T06:36:06.855658+00:00",
+    "2026-12-03T06:36:09.039658+00:00"
+  ],
+  "B_timesUTC": [
+    "2026-12-03T06:55:01.483658+00:00",
+    "2026-12-03T06:55:03.587658+00:00",
+    "2026-12-03T06:55:05.859658+00:00",
+    "2026-12-03T06:55:07.855658+00:00"
+  ],
+  "ledger_sha256": "45b2f31b6737a51c142dc59ac2db3fa28494a4c96082159c0bfef9d73c9b27fb"
+}

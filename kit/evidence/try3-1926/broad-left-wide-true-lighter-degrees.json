@@ -1,0 +1,642 @@
+{
+  "scope": "No source edits; independent original native topology, entire original vertex star must be inside joined FULL material and actual physical footprint. Named mask faces/donor held as conservative whole-face source; 6 +32 purposes kept across all 26 original states. Full cut adaptive barycentric child not classified here. No donor extrapolation. Units mm unless marked.",
+  "fullDomain": 1838,
+  "fullPermittedRowsCurrent": 668,
+  "joinedTrueNativeFaces": 131,
+  "wholeN1": 43,
+  "wholeNativeDonorAndN1": 43,
+  "wholeNativeAlsoP1": 43,
+  "guardOverlapInJoinedNativePortions_notNecessarilyAtOverlap": {
+    "registeredActualCrossing7_trueLiteN1Merged": [
+      44573,
+      66865,
+      76044,
+      82346,
+      96889,
+      117219,
+      141412,
+      141415,
+      141417
+    ],
+    "registeredActualCrossing7_trueLiteDonorInBoxMerged": [
+      44573,
+      66865,
+      76044,
+      82346,
+      96889,
+      117219,
+      141412,
+      141415,
+      141417
+    ],
+    "frozenTransverse8_trueLiteN1Merged": [
+      44573,
+      48790,
+      59729,
+      82342,
+      82346,
+      95207,
+      116826,
+      117210,
+      117219,
+      127880,
+      141342,
+      141395,
+      141409,
+      141412,
+      141415,
+      141417
+    ],
+    "frozenTransverse8_trueLiteDonorInBoxMerged": [
+      44573,
+      48790,
+      59729,
+      82342,
+      82346,
+      95207,
+      116826,
+      117210,
+      117219,
+      127880,
+      141342,
+      141395,
+      141409,
+      141412,
+      141415,
+      141417
+    ],
+    "localCross9_trueLiteN1Merged": [
+      44573,
+      48790,
+      59729,
+      66865,
+      82342,
+      82346,
+      95207,
+      96889,
+      116826,
+      117210,
+      117219,
+      127880,
+      141342,
+      141395,
+      141409,
+      141412,
+      141415,
+      141417
+    ],
+    "localCross9_trueLiteDonorInBoxMerged": [
+      44573,
+      48790,
+      59729,
+      66865,
+      82342,
+      82346,
+      95207,
+      96889,
+      116826,
+      117210,
+      117219,
+      127880,
+      141342,
+      141395,
+      141409,
+      141412,
+      141415,
+      141417
+    ],
+    "explicitMiddleMuscle_trueLiteN1Merged": [
+      48075,
+      49101,
+      62253,
+      96855,
+      118835,
+      127861
+    ],
+    "explicitMiddleMuscle_trueLiteDonorInBoxMerged": [
+      48075,
+      49101,
+      62253,
+      96855,
+      118835,
+      127861
+    ],
+    "exposedWallAndRightMuscle_trueLiteN1Merged": [
+      48075,
+      62253,
+      127861
+    ],
+    "exposedWallAndRightMuscle_trueLiteDonorInBoxMerged": [
+      48075,
+      62253,
+      127861
+    ],
+    "redEar_trueLiteN1Merged": [],
+    "redEar_trueLiteDonorInBoxMerged": [],
+    "openFold_trueLiteN1Merged": [],
+    "openFold_trueLiteDonorInBoxMerged": [],
+    "chromaticCord_trueLiteN1Merged": [
+      44573,
+      48790,
+      59729,
+      82342,
+      82346,
+      95207,
+      116826,
+      117210,
+      117219,
+      127880,
+      141342,
+      141395,
+      141409,
+      141412,
+      141415,
+      141417
+    ],
+    "chromaticCord_trueLiteDonorInBoxMerged": [
+      44573,
+      48790,
+      59729,
+      82342,
+      82346,
+      95207,
+      116826,
+      117210,
+      117219,
+      127880,
+      141342,
+      141395,
+      141409,
+      141412,
+      141415,
+      141417
+    ],
+    "class7MuscleOrWall_trueLiteN1Merged": [
+      48075,
+      49101,
+      62253,
+      96855,
+      118835,
+      127861
+    ],
+    "class7MuscleOrWall_trueLiteDonorInBoxMerged": [
+      48075,
+      49101,
+      62253,
+      96855,
+      118835,
+      127861
+    ],
+    "sixPoseOriginalP2winner": [
+      48044,
+      48059,
+      59729,
+      62178
+    ],
+    "caseOriginalEntireStencils": [],
+    "nativeEar181": []
+  },
+  "stationsBefore": [
+    {
+      "fullRef": 841586,
+      "sourceN1": [
+        501.1177873320651,
+        1043.5974342958366
+      ],
+      "trueMerged": 92879,
+      "trueNativeAncestor": 580937,
+      "trueNativeOrdered": [
+        114999,
+        132958,
+        146761
+      ],
+      "trueBary": [
+        0.24625335445980379,
+        0.5930126487988866,
+        0.16073399674130961
+      ],
+      "nativeWorld": [
+        -13.589517431086886,
+        3.190303871320181,
+        41.43161035056275
+      ],
+      "fullToNativeMm": 0.025703196107300572
+    },
+    {
+      "fullRef": 581785,
+      "sourceN1": [
+        550.4593016709241,
+        999.4332550737925
+      ],
+      "trueMerged": 48044,
+      "trueNativeAncestor": 75154,
+      "trueNativeOrdered": [
+        160406,
+        146873,
+        146761
+      ],
+      "trueBary": [
+        0.36953901152090873,
+        0.1282455035090781,
+        0.5022154849700131
+      ],
+      "nativeWorld": [
+        -10.406985309972406,
+        6.077289112320842,
+        41.33695857178907
+      ],
+      "fullToNativeMm": 0.014259070246115123
+    },
+    {
+      "fullRef": 454943,
+      "sourceN1": [
+        606.7319575298857,
+        977.420929809681
+      ],
+      "trueMerged": 117204,
+      "trueNativeAncestor": 843584,
+      "trueNativeOrdered": [
+        160406,
+        182763,
+        190562
+      ],
+      "trueBary": [
+        0.3968618194347267,
+        0.4270703205943272,
+        0.17606785997094615
+      ],
+      "nativeWorld": [
+        -6.6893811847065505,
+        7.605400824288472,
+        41.654666534330126
+      ],
+      "fullToNativeMm": 0.07916228579126196
+    },
+    {
+      "fullRef": 843707,
+      "sourceN1": [
+        673.1884645186465,
+        957.494934619119
+      ],
+      "trueMerged": 141416,
+      "trueNativeAncestor": 1100656,
+      "trueNativeOrdered": [
+        194424,
+        194287,
+        210130
+      ],
+      "trueBary": [
+        0.37045449494234567,
+        0.23484222820493175,
+        0.3947032768527226
+      ],
+      "nativeWorld": [
+        -2.342015321583777,
+        8.997821564939024,
+        41.82178691079763
+      ],
+      "fullToNativeMm": 0.07993089081889854
+    },
+    {
+      "fullRef": 242139,
+      "sourceN1": [
+        738.5144470358368,
+        925.820929184381
+      ],
+      "trueMerged": 62632,
+      "trueNativeAncestor": 242025,
+      "trueNativeOrdered": [
+        229076,
+        229167,
+        214282
+      ],
+      "trueBary": [
+        0.3755545393734799,
+        0.5191591330777705,
+        0.10528632754874961
+      ],
+      "nativeWorld": [
+        1.6416406689196752,
+        10.977841644102387,
+        40.58472481687541
+      ],
+      "fullToNativeMm": 0.026764112084459894
+    }
+  ],
+  "families": {
+    "optimisticOriginalWholeN1NoOtherHolds": {
+      "wholeAcceptedFaceCount": 43,
+      "freePositionAndNormalCount": 20,
+      "affectedWholeStarsFaceCount": 42,
+      "rimPAndNFixedCount": 17,
+      "influencedAreaMm2": 2.8837671286694624,
+      "influencedComponentsSizeArea": [
+        [
+          42,
+          2.8837671286694624
+        ]
+      ],
+      "freeRows": [
+        40645,
+        40651,
+        41223,
+        41224,
+        41225,
+        41226,
+        41228,
+        41229,
+        41230,
+        41237,
+        41238,
+        41988,
+        41989,
+        41990,
+        41991,
+        42701,
+        42703,
+        42704,
+        43606,
+        43609
+      ],
+      "nativeIDsOfFreeRows": [
+        218656,
+        218718,
+        223778,
+        223779,
+        223812,
+        223813,
+        223852,
+        223853,
+        223854,
+        223894,
+        223895,
+        229012,
+        229013,
+        229014,
+        229015,
+        234794,
+        234796,
+        234797,
+        241310,
+        241313
+      ],
+      "influencedMergedFaces": [
+        43191,
+        44642,
+        49253,
+        49254,
+        49255,
+        61013,
+        61042,
+        61043,
+        61044,
+        61045,
+        61065,
+        61092,
+        61119,
+        62629,
+        62630,
+        62631,
+        62656,
+        62680,
+        62707,
+        62736,
+        66926,
+        84173,
+        84174,
+        84175,
+        84176,
+        84257,
+        84287,
+        96996,
+        97016,
+        110107,
+        110108,
+        110134,
+        110135,
+        110160,
+        110189,
+        118846,
+        128194,
+        128213,
+        128239,
+        128265,
+        130242,
+        131709
+      ],
+      "stationResponds": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "stationWeightsMaximumRelativeToConstantMovedRows": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stationRank": 0,
+      "physicalHoldStarFaceOverlap": {
+        "registeredActualCrossing7_trueLiteN1Merged": 0,
+        "registeredActualCrossing7_trueLiteDonorInBoxMerged": 0,
+        "frozenTransverse8_trueLiteN1Merged": 0,
+        "frozenTransverse8_trueLiteDonorInBoxMerged": 0,
+        "localCross9_trueLiteN1Merged": 0,
+        "localCross9_trueLiteDonorInBoxMerged": 0,
+        "explicitMiddleMuscle_trueLiteN1Merged": 0,
+        "explicitMiddleMuscle_trueLiteDonorInBoxMerged": 0,
+        "exposedWallAndRightMuscle_trueLiteN1Merged": 0,
+        "exposedWallAndRightMuscle_trueLiteDonorInBoxMerged": 0,
+        "redEar_trueLiteN1Merged": 0,
+        "redEar_trueLiteDonorInBoxMerged": 0,
+        "openFold_trueLiteN1Merged": 0,
+        "openFold_trueLiteDonorInBoxMerged": 0,
+        "chromaticCord_trueLiteN1Merged": 0,
+        "chromaticCord_trueLiteDonorInBoxMerged": 0,
+        "class7MuscleOrWall_trueLiteN1Merged": 0,
+        "class7MuscleOrWall_trueLiteDonorInBoxMerged": 0,
+        "sixPoseOriginalP2winner": 0,
+        "caseOriginalEntireStencils": 0,
+        "nativeEar181": 0
+      }
+    },
+    "pairedMaterialVisible": {
+      "wholeAcceptedFaceCount": 43,
+      "freePositionAndNormalCount": 7,
+      "affectedWholeStarsFaceCount": 27,
+      "rimPAndNFixedCount": 17,
+      "influencedAreaMm2": 2.1764208884778693,
+      "influencedComponentsSizeArea": [
+        [
+          19,
+          1.6335268124492863
+        ],
+        [
+          4,
+          0.29620805636048986
+        ],
+        [
+          4,
+          0.2466860196680928
+        ]
+      ],
+      "freeRows": [
+        40645,
+        40651,
+        41238,
+        41989,
+        41991,
+        42704,
+        43609
+      ],
+      "nativeIDsOfFreeRows": [
+        218656,
+        218718,
+        223895,
+        229013,
+        229015,
+        234797,
+        241313
+      ],
+      "influencedMergedFaces": [
+        43191,
+        44642,
+        61013,
+        61045,
+        61065,
+        62656,
+        62680,
+        62707,
+        62736,
+        84176,
+        84257,
+        84287,
+        96996,
+        97016,
+        110107,
+        110108,
+        110134,
+        110135,
+        110160,
+        110189,
+        118846,
+        128194,
+        128213,
+        128239,
+        128265,
+        130242,
+        131709
+      ],
+      "stationResponds": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "stationWeightsMaximumRelativeToConstantMovedRows": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stationRank": 0,
+      "physicalHoldStarFaceOverlap": {
+        "registeredActualCrossing7_trueLiteN1Merged": 0,
+        "registeredActualCrossing7_trueLiteDonorInBoxMerged": 0,
+        "frozenTransverse8_trueLiteN1Merged": 0,
+        "frozenTransverse8_trueLiteDonorInBoxMerged": 0,
+        "localCross9_trueLiteN1Merged": 0,
+        "localCross9_trueLiteDonorInBoxMerged": 0,
+        "explicitMiddleMuscle_trueLiteN1Merged": 0,
+        "explicitMiddleMuscle_trueLiteDonorInBoxMerged": 0,
+        "exposedWallAndRightMuscle_trueLiteN1Merged": 0,
+        "exposedWallAndRightMuscle_trueLiteDonorInBoxMerged": 0,
+        "redEar_trueLiteN1Merged": 0,
+        "redEar_trueLiteDonorInBoxMerged": 0,
+        "openFold_trueLiteN1Merged": 0,
+        "openFold_trueLiteDonorInBoxMerged": 0,
+        "chromaticCord_trueLiteN1Merged": 0,
+        "chromaticCord_trueLiteDonorInBoxMerged": 0,
+        "class7MuscleOrWall_trueLiteN1Merged": 0,
+        "class7MuscleOrWall_trueLiteDonorInBoxMerged": 0,
+        "sixPoseOriginalP2winner": 0,
+        "caseOriginalEntireStencils": 0,
+        "nativeEar181": 0
+      }
+    },
+    "strictOldOpticalWhole": {
+      "wholeAcceptedFaceCount": 38,
+      "freePositionAndNormalCount": 2,
+      "affectedWholeStarsFaceCount": 8,
+      "rimPAndNFixedCount": 6,
+      "influencedAreaMm2": 0.32854364035520167,
+      "influencedComponentsSizeArea": [
+        [
+          8,
+          0.32854364035520167
+        ]
+      ],
+      "freeRows": [
+        40645,
+        40651
+      ],
+      "nativeIDsOfFreeRows": [
+        218656,
+        218718
+      ],
+      "influencedMergedFaces": [
+        43191,
+        44642,
+        61013,
+        61045,
+        84176,
+        118846,
+        130242,
+        131709
+      ],
+      "stationResponds": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "stationWeightsMaximumRelativeToConstantMovedRows": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stationRank": 0,
+      "physicalHoldStarFaceOverlap": {
+        "registeredActualCrossing7_trueLiteN1Merged": 0,
+        "registeredActualCrossing7_trueLiteDonorInBoxMerged": 0,
+        "frozenTransverse8_trueLiteN1Merged": 0,
+        "frozenTransverse8_trueLiteDonorInBoxMerged": 0,
+        "localCross9_trueLiteN1Merged": 0,
+        "localCross9_trueLiteDonorInBoxMerged": 0,
+        "explicitMiddleMuscle_trueLiteN1Merged": 0,
+        "explicitMiddleMuscle_trueLiteDonorInBoxMerged": 0,
+        "exposedWallAndRightMuscle_trueLiteN1Merged": 0,
+        "exposedWallAndRightMuscle_trueLiteDonorInBoxMerged": 0,
+        "redEar_trueLiteN1Merged": 0,
+        "redEar_trueLiteDonorInBoxMerged": 0,
+        "openFold_trueLiteN1Merged": 0,
+        "openFold_trueLiteDonorInBoxMerged": 0,
+        "chromaticCord_trueLiteN1Merged": 0,
+        "chromaticCord_trueLiteDonorInBoxMerged": 0,
+        "class7MuscleOrWall_trueLiteN1Merged": 0,
+        "class7MuscleOrWall_trueLiteDonorInBoxMerged": 0,
+        "sixPoseOriginalP2winner": 0,
+        "caseOriginalEntireStencils": 0,
+        "nativeEar181": 0
+      }
+    }
+  }
+}

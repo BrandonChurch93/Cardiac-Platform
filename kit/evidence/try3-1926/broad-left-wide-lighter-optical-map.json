@@ -1,0 +1,197 @@
+{
+  "scope": "Actual original compressed BALANCED mesh independently decoded. Same genuine source donor UV inverted through actual bank+local ordered triangles, not a copy of FULL IDs. Different tessellation and visibility do not imply identity. No original BALANCED\u2192FULL exact parent claim here.",
+  "trueBalancedSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "fullRegistry": "433cfdb56269279dcedb9a2e36e442fc0f44d5db5dd102dd273a5ff4c55ba812",
+  "packSHA": "9afbbde6ff44efa0d0e389c190263d8f97d7af97b80faf3734ed7ad1e36c212e",
+  "actualLiteFaceNamespace": "global merged stable-first then upper; originalLocalFace and ordered local corner triplet per row",
+  "eligibleFullClosedWithIndependentlyObservedLiteAtCell": 23430,
+  "eligibleFullClosedButNotLiteOpticallyConfirmed": 197,
+  "distSameUVFullAndLightMmP0P50P95P100": [
+    0.0,
+    0.020386164248240097,
+    0.06298906447896083,
+    0.09014371161983954
+  ],
+  "centerWitnesses": [
+    {
+      "sourceXY": [
+        666,
+        976
+      ],
+      "fullNativeFace": 84324,
+      "actualLiteMergedFace": 141416,
+      "actualLiteBank": 1,
+      "actualLiteLocalFace": 101415,
+      "actualLiteBary": [
+        0.27322499557626434,
+        0.48991950378525834,
+        0.2368555006384773
+      ],
+      "actualLiteWorld": [
+        -2.6767503707620737,
+        7.834875435559154,
+        42.32327674326365
+      ],
+      "actualLiteP1": [
+        634.0540023449728,
+        954.154608950724
+      ],
+      "actualLiteP2": [
+        285.4091583420619,
+        937.4901264447471
+      ],
+      "actualLiteFilm": 0.0,
+      "passesLiteOpticalAtOriginalMaterialPoint": true
+    },
+    {
+      "sourceXY": [
+        626,
+        980
+      ],
+      "fullNativeFace": 843613,
+      "actualLiteMergedFace": 117204,
+      "actualLiteBank": 1,
+      "actualLiteLocalFace": 77203,
+      "actualLiteBary": [
+        0.03261132874793227,
+        0.7784673563458048,
+        0.18892131490626296
+      ],
+      "actualLiteWorld": [
+        -5.328613572372442,
+        7.4819604924223455,
+        42.033196231738174
+      ],
+      "actualLiteP1": [
+        587.3219525756726,
+        959.5310985784236
+      ],
+      "actualLiteP2": [
+        259.98326594206,
+        941.0118131881724
+      ],
+      "actualLiteFilm": 0.0,
+      "passesLiteOpticalAtOriginalMaterialPoint": true
+    },
+    {
+      "sourceXY": [
+        647,
+        932
+      ],
+      "fullNativeFace": 1100607,
+      "actualLiteMergedFace": 60826,
+      "actualLiteBank": 1,
+      "actualLiteLocalFace": 20825,
+      "actualLiteBary": [
+        0.7630855952539841,
+        0.021284623374871702,
+        0.21562978137114416
+      ],
+      "actualLiteWorld": [
+        -4.219927608526492,
+        10.445901971702034,
+        40.8187594474895
+      ],
+      "actualLiteP1": [
+        612.8830399047795,
+        902.9101756739262
+      ],
+      "actualLiteP2": [
+        288.44180488399996,
+        888.5662554099741
+      ],
+      "actualLiteFilm": 0.930266230579017,
+      "passesLiteOpticalAtOriginalMaterialPoint": true
+    },
+    {
+      "sourceXY": [
+        585,
+        952
+      ],
+      "fullNativeFace": 453094,
+      "actualLiteMergedFace": 141395,
+      "actualLiteBank": 1,
+      "actualLiteLocalFace": 101394,
+      "actualLiteBary": [
+        0.34688614670196316,
+        0.6527817468428125,
+        0.0003321064552242753
+      ],
+      "actualLiteWorld": [
+        -8.309960216693883,
+        9.026033387774785,
+        40.45953563903998
+      ],
+      "actualLiteP1": [
+        541.2586504290932,
+        927.7685905210146
+      ],
+      "actualLiteP2": [
+        248.70947955786866,
+        909.9231126853939
+      ],
+      "actualLiteFilm": 0.605345790555341,
+      "passesLiteOpticalAtOriginalMaterialPoint": true
+    },
+    {
+      "sourceXY": [
+        718,
+        913
+      ],
+      "fullNativeFace": 857522,
+      "actualLiteMergedFace": 44644,
+      "actualLiteBank": 1,
+      "actualLiteLocalFace": 4643,
+      "actualLiteBary": [
+        0.6512902692607099,
+        0.13849735436532165,
+        0.21021237637396853
+      ],
+      "actualLiteWorld": [
+        0.28924247825409033,
+        11.706464635175045,
+        40.325931832057364
+      ],
+      "actualLiteP1": [
+        696.8155273824309,
+        879.88075268159
+      ],
+      "actualLiteP2": [
+        346.02680433094844,
+        869.1182185900925
+      ],
+      "actualLiteFilm": 0.9923789649378223,
+      "passesLiteOpticalAtOriginalMaterialPoint": true
+    },
+    {
+      "sourceXY": [
+        515,
+        984
+      ],
+      "fullNativeFace": 81953,
+      "actualLiteMergedFace": 62178,
+      "actualLiteBank": 1,
+      "actualLiteLocalFace": 22177,
+      "actualLiteBary": [
+        0.13926191791362053,
+        0.14763331749914702,
+        0.7131047645872325
+      ],
+      "actualLiteWorld": [
+        -12.931896131362386,
+        6.821827975330559,
+        40.03309836106257
+      ],
+      "actualLiteP1": [
+        461.58207010258457,
+        966.4869099804249
+      ],
+      "actualLiteP2": [
+        205.57078130374333,
+        943.6123810775205
+      ],
+      "actualLiteFilm": 0.026464965540267345,
+      "passesLiteOpticalAtOriginalMaterialPoint": true
+    }
+  ]
+}

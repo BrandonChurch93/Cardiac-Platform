@@ -1,0 +1,194 @@
+{
+  "atlasOriginalRegistrySHA": "bfa9c31cd71b6ac5deee2d45d23cc3388ccb70194f0b2cd7fe23c78fd9be0427",
+  "originalC3MaterialRegistry": "433cfdb56269279dcedb9a2e36e442fc0f44d5db5dd102dd273a5ff4c55ba812",
+  "domain": 1838,
+  "previousOriginalApprovedClosedSupersetMiss": [],
+  "actualPermittedRows": 685,
+  "trueMovingPAndNFaceStar": 1746,
+  "domainFacesNotAffected": 92,
+  "incidentOutsideDomain": [],
+  "fixedPerimeterOverlap": [],
+  "exactSourceOrderedTripletXYZNormalBankAndLocalMatched": true,
+  "directOriginalParentOverlapWithTenNamedBefore": [],
+  "directOriginalSixP2ParentOverlap": [
+    26314,
+    841683
+  ],
+  "photographicGuards": {
+    "explicit-muscle-window-NO": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "right-muscle-window-NO": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "bareCentralMuscle": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "bareLeftInnerMuscle": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "bareRightWallBeyondTarget": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "frozenClass7-muscleOrWallNoNewFat": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "frozenClass6-chromaticCord": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "frozenClass4-leftEar": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "frozenClass5-rightWall": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "frozen-crossing-transverse-width8": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "frozen-narrow-inferior-branch-width6": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "frozen-narrow-right-course-width7": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "noSecondCover-dominant-central-crossing-width7": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "noSecondCover-inferior-fine-red-branch-width7": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "noSecondCover-right-branch-width7": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "noSecondCover-broad-root-fine-red-width7": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "localLeftCrossingApprox-width9": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "localRightInferiorWarmRim-width7": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    },
+    "openFoldOriginalDarkCoreOnly": {
+      "continuousN1ClosedCellsInGuard": 0,
+      "continuousDonorClosedCellsInGuard": 0,
+      "wholeSourceN1GuardCentersWhoseFIRSTisInMoveStar": 0
+    }
+  },
+  "actualN1ClosedRasterCells": 22642,
+  "actualDonorClosedRasterCells": 22686,
+  "bothChartsAllTouchedCellsClass1": true,
+  "nearestRasterCrossingCenterGapPx": 1.0,
+  "oldBodyRowsRoles": [
+    0
+  ],
+  "movingRowsActualCordVertexRing": [],
+  "movingRowsActualMuscleRing": [],
+  "moveStarOriginalCordIncident": [],
+  "moveStarOriginalMuscleIncident": [],
+  "actualDonorCentersBearingMoveStar": 21917,
+  "allSuchOriginalCentersOpticallyObserved": true,
+  "lowestC3Obs": 0.9999999403953551,
+  "lowestNormalizedFront": 0.9002197301946951,
+  "oldBaseFilmPositiveAtMovableStar": 10480,
+  "baseLevelFilmRange": [
+    0.0,
+    1.0
+  ],
+  "actual8d16ConfirmedSameUVMotionStarCell": 21746,
+  "actual8d16NotConfirmedSameUVMotionStarCell": 171,
+  "originalSourceWitnesses": [
+    {
+      "xy": [
+        666,
+        976
+      ],
+      "native": 84324,
+      "inDomain": true,
+      "inActualMovableStar": true
+    },
+    {
+      "xy": [
+        626,
+        980
+      ],
+      "native": 843613,
+      "inDomain": true,
+      "inActualMovableStar": true
+    },
+    {
+      "xy": [
+        647,
+        932
+      ],
+      "native": 1100607,
+      "inDomain": true,
+      "inActualMovableStar": true
+    },
+    {
+      "xy": [
+        585,
+        952
+      ],
+      "native": 453094,
+      "inDomain": true,
+      "inActualMovableStar": true
+    },
+    {
+      "xy": [
+        718,
+        913
+      ],
+      "native": 857522,
+      "inDomain": true,
+      "inActualMovableStar": true
+    },
+    {
+      "xy": [
+        515,
+        984
+      ],
+      "native": 81953,
+      "inDomain": true,
+      "inActualMovableStar": true
+    }
+  ],
+  "scope": "Baseline ONLY: positive donor/source full original; exact position/normal star, not all domain corners. No optical shading or after-pose/occlusion clearance. Floor(shifted P1 screen) NOT original material address. Guard-gap reported between occupied pixel centers, not mm. Original photographic regions with no donor still checked in true N1.",
+  "auditPackSHA": "7da6b34da90f8eee7537a08a902d4e3fa05deab81b4de1d48e2db7cf263d4bbc"
+}

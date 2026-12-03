@@ -1,0 +1,52 @@
+{
+ "stageManifest": "519ee337ff61b7e1bd84ecb2a2d693e6e9108d3235e131ca7a853e84ccc4a1c7",
+ "earCrestNativeParentOverlaps": {
+  "left_earCrestIncidentFace": 0,
+  "right_earCrestIncidentFace": 0
+ },
+ "positiveParentProtectedGuardCounts": {
+  "role5Incident": 0,
+  "cordIncident": 0,
+  "lockedMuscleIncident": 0,
+  "anyCordVertexRing": 0,
+  "anyLockedMuscleVertexRing": 0,
+  "oldFilmBaseLevelPossibleAny": 0
+ },
+ "registeredLeftCrossingNinePixelEnvelopeVersusAllRightFeetAndRoofsXSeparationAtLeastPx": 326.0375518616156,
+ "originalHostFrozen": true,
+ "frozenManifestFields": [
+  "angles",
+  "frame",
+  "samples",
+  "sideDisabled",
+  "rig",
+  "rigs",
+  "center",
+  "azimuth",
+  "elevation",
+  "lightCenter",
+  "privateOnly",
+  "tier",
+  "bundle",
+  "host"
+ ],
+ "allRuntimeFilesReadBack": [
+  "stableN",
+  "stableP",
+  "stableafter",
+  "stablebefore",
+  "stableflat",
+  "stableposedN",
+  "stableposedP",
+  "upperN",
+  "upperP",
+  "upperafter",
+  "upperbefore",
+  "upperflat",
+  "upperposedN",
+  "upperposedP"
+ ],
+ "serialDriverSHA": "5e6a83089d58a19eea2055d2673e4ec080eccd2ff046f161abe3c85f107af052",
+ "renderPermission": "Absent. Prior release consumed. No fresh render or lock acquisition.",
+ "limits": "Protected original crossing and ear geometry retained; no fresh screen visibility, bone/case, contact or GPU pixel claim."
+}

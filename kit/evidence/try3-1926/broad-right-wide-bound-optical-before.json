@@ -1,0 +1,116 @@
+{
+  "scope": "Pure exact original after no deformation; actual original bound native parent+bary re-evaluated. R4F vs C3-front two separate color sources, cannot treat one as histology. Reconciliation of undeformed offered nodes only, no new donor or pattern, no geometry license. No possible upper among offered.",
+  "suppliedFlatRoster": "29bdac0d9a00428d7b701cbcfd0e925a71ec334560a81108d14774d4a2544eba",
+  "dense": "7995079c0e2ab6dc9109351e4bd1613e2ea88d974eab965c5bb20b3a73fd325e",
+  "sourcePristinePositionVsSuppliedP0P50MaxMm": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "sourceCenterStats": {
+    "upper": {
+      "maxOffered": 0,
+      "offeredActuallyBoundOriginalConfirmed": 0,
+      "confirmedAndStudy0": 0,
+      "confirmedButOriginalFilmPositive": 0,
+      "confirmedPlus32SameFirst": 0
+    },
+    "central": {
+      "maxOffered": 1757,
+      "offeredActuallyBoundOriginalConfirmed": 1703,
+      "confirmedAndStudy0": 1159,
+      "confirmedButOriginalFilmPositive": 0,
+      "confirmedPlus32SameFirst": 1703
+    },
+    "caudal": {
+      "maxOffered": 3717,
+      "offeredActuallyBoundOriginalConfirmed": 3713,
+      "confirmedAndStudy0": 351,
+      "confirmedButOriginalFilmPositive": 0,
+      "confirmedPlus32SameFirst": 3713
+    }
+  },
+  "givenWitnesses": {
+    "(1065, 992)": {
+      "oldNativeFace": 778444,
+      "oldOrderedBary": [
+        0.5518260053121544,
+        0.3404794641608182,
+        0.10769453052702736
+      ],
+      "C3donorXY": [
+        1065.2720838731639,
+        992.8805729434663
+      ],
+      "world": [
+        21.02765236635829,
+        6.174929284594976,
+        31.713586128010697
+      ],
+      "trueOriginalM0film": 0.0,
+      "originalC3Observed": 0.9999999937854905,
+      "originalC3FrontNormalized": 0.9990331443239684,
+      "C3DonorPhotoClass": 1,
+      "C3DonorNamedHoldBits": 0,
+      "C3DonorMembraneHeld": false,
+      "old4plus1Max": 0.0,
+      "oldPigmentRGBBilinearSRGBPreview": [
+        0.66974360251293,
+        0.3952337985913613,
+        0.2558449054685075
+      ],
+      "oldFrontFinishRGB": [
+        0.4527730023753944,
+        0.2735029651722252,
+        0.3932074896187505
+      ],
+      "originalFirst0": 778444,
+      "originalFirst1": 778444,
+      "originalFirst2": 778444,
+      "positiveBothOriginalCharts": true
+    },
+    "(1113, 1020)": {
+      "oldNativeFace": 248181,
+      "oldOrderedBary": [
+        0.3178353952121147,
+        0.010471696047624499,
+        0.6716929087402608
+      ],
+      "C3donorXY": [
+        1113.5361446312677,
+        1020.4399871680276
+      ],
+      "world": [
+        24.059503058200693,
+        4.408986506382869,
+        31.311241795314494
+      ],
+      "trueOriginalM0film": 0.0,
+      "originalC3Observed": 1.0,
+      "originalC3FrontNormalized": 0.9973172939238977,
+      "C3DonorPhotoClass": 1,
+      "C3DonorNamedHoldBits": 0,
+      "C3DonorMembraneHeld": false,
+      "old4plus1Max": 0.0,
+      "oldPigmentRGBBilinearSRGBPreview": [
+        0.7880935504656169,
+        0.5722740387417552,
+        0.3486028833250192
+      ],
+      "oldFrontFinishRGB": [
+        0.5402525573172366,
+        0.8126662363917487,
+        0.5640114920259064
+      ],
+      "originalFirst0": 248181,
+      "originalFirst1": 248181,
+      "originalFirst2": 248181,
+      "positiveBothOriginalCharts": true
+    }
+  },
+  "allOfferedChildren": 25535,
+  "exactConservativeClosedBothOriginalChartsAndP1N1First": 25459,
+  "ofThemAlsoOriginalPlus32SameVisible": 25459,
+  "distinctOriginalNativeParentsInConservativeChildren": 791,
+  "childDefinition": "All closed cells of BOTH genuine donor UV and projected original N1 lie in offered per-cell legal class1, no warm held witness and no 19 named guards, plus all ordered corners + centroid actual original C3 film/optical and N1,P1 centroid same original face. No new topology or release. Neighbors not borrowed; P2 actual first and visibility separate."
+}

@@ -1,0 +1,12 @@
+{
+  "nativeMaskSHA": "f2e96733a56d457aefa1aa0b161db9a731e843ae14d9e440c9350cb16034a36a",
+  "rasterU8SHA": "e9dc6cf479beb6cd92499e602ff14e8a204d11917038bc1161452ba1b9fb642d",
+  "subject": 1856196,
+  "reference": 1855854,
+  "intersection": 1837049,
+  "union": 1875001,
+  "IoU": 0.9797589441285631,
+  "originalRasterDifferences": 0,
+  "differenceXY": [],
+  "changedPatchN1IfApplicable": "no render; physical snapped occupancy only"
+}

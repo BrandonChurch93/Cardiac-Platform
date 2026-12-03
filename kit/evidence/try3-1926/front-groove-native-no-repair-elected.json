@@ -1,0 +1,586 @@
+{
+  "decision": "KEEP ORIGINAL. Zero delta, no replacement, no mountable candidate. Both numeric trials below rejected. Sampling of unchanged retained source is consequently exact at every phase.",
+  "nativeRowsTouchedInRetained": 0,
+  "diagnosticOnlyTwoRows": [
+    405992,
+    405987
+  ],
+  "diagnosticOldParents": [
+    13374,
+    204772,
+    232885,
+    247614,
+    414352,
+    473700,
+    661058,
+    803961,
+    824916,
+    1048941
+  ],
+  "opticsSource": "92b6b4b2720e0ede7092be01c8fa8489a119917275e28394d947637162bcbb28",
+  "priorSource": "29df09efdeb43ea9f6a4828e9dbc7fc655ebfadb9c8334a4eded098f00eb2a18",
+  "tierWholeStar": "c1a6b9dabe57bb3315d12124237354054407c898c2ae0e24484f81d38cacc8f5",
+  "holds": "6c5f7015e1048e9e84f5920612e3894ee54f647c1c501b1d6651dc9126a7e621",
+  "sixSource": "b530a01429bd8baf5498602b675b69712bc1693024853b78fe628fbcbe331c7f",
+  "rejectedPhase": {
+    "full": {
+      "F19FrontAndTurn": [
+        {
+          "oldOrNewOutside10ChangedHeight": 0,
+          "changedVisibleDepthCenters": 91,
+          "maxReturnDeltaMm": 0.012284138929934917,
+          "firstParentChangedCount": 14,
+          "box": [
+            1115,
+            1175,
+            33,
+            22
+          ]
+        },
+        {
+          "oldOrNewOutside10ChangedHeight": 0,
+          "changedVisibleDepthCenters": 84,
+          "maxReturnDeltaMm": 0.016181049415648813,
+          "firstParentChangedCount": 13,
+          "box": [
+            660,
+            1181,
+            34,
+            22
+          ],
+          "sixIndices": [
+            [
+              214,
+              972
+            ],
+            [
+              213,
+              973
+            ],
+            [
+              214,
+              973
+            ],
+            [
+              213,
+              974
+            ],
+            [
+              214,
+              974
+            ],
+            [
+              213,
+              975
+            ]
+          ],
+          "actualCompiledF19OldAndTrialDrawFaces": [
+            [
+              1002693,
+              1002693,
+              606755,
+              1002693,
+              606755,
+              606755
+            ],
+            [
+              1002693,
+              1002693,
+              606755,
+              1002693,
+              606755,
+              606755
+            ]
+          ],
+          "actualCompiledF19OldAndTrialNativeParent": [
+            [
+              841683,
+              841683,
+              26314,
+              841683,
+              26314,
+              26314
+            ],
+            [
+              841683,
+              841683,
+              26314,
+              841683,
+              26314,
+              26314
+            ]
+          ],
+          "sixIdentical": true,
+          "suppliedOriginalRestMergedFaceNotFullNative": null
+        }
+      ],
+      "originalBeat25TwoRowBoundingAudit": [
+        {
+          "frame": 0,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 1,
+          "minProjectedSixToEntireSweptBoxPx": 507.50892640388753,
+          "minPositiveOrientedAreaRatio": 0.33721399970696087
+        },
+        {
+          "frame": 2,
+          "minProjectedSixToEntireSweptBoxPx": 525.6254763230396,
+          "minPositiveOrientedAreaRatio": 0.33739302958386386
+        },
+        {
+          "frame": 3,
+          "minProjectedSixToEntireSweptBoxPx": 549.2063884055914,
+          "minPositiveOrientedAreaRatio": 0.33761728793227197
+        },
+        {
+          "frame": 4,
+          "minProjectedSixToEntireSweptBoxPx": 573.8264669500177,
+          "minPositiveOrientedAreaRatio": 0.3378494857934808
+        },
+        {
+          "frame": 5,
+          "minProjectedSixToEntireSweptBoxPx": 594.5120489016269,
+          "minPositiveOrientedAreaRatio": 0.3380473527718419
+        },
+        {
+          "frame": 6,
+          "minProjectedSixToEntireSweptBoxPx": 606.8932270936718,
+          "minPositiveOrientedAreaRatio": 0.33816830716451635
+        },
+        {
+          "frame": 7,
+          "minProjectedSixToEntireSweptBoxPx": 608.3330930282789,
+          "minPositiveOrientedAreaRatio": 0.3381825304927585
+        },
+        {
+          "frame": 8,
+          "minProjectedSixToEntireSweptBoxPx": 598.5250029689332,
+          "minPositiveOrientedAreaRatio": 0.33808630733029155
+        },
+        {
+          "frame": 9,
+          "minProjectedSixToEntireSweptBoxPx": 579.5582528425484,
+          "minPositiveOrientedAreaRatio": 0.33790390643724366
+        },
+        {
+          "frame": 10,
+          "minProjectedSixToEntireSweptBoxPx": 555.4548069838789,
+          "minPositiveOrientedAreaRatio": 0.3376761598637903
+        },
+        {
+          "frame": 11,
+          "minProjectedSixToEntireSweptBoxPx": 531.1614020708769,
+          "minPositiveOrientedAreaRatio": 0.3374462404260236
+        },
+        {
+          "frame": 12,
+          "minProjectedSixToEntireSweptBoxPx": 511.3285478262233,
+          "minPositiveOrientedAreaRatio": 0.3372525633040873
+        },
+        {
+          "frame": 13,
+          "minProjectedSixToEntireSweptBoxPx": 499.6881033341055,
+          "minPositiveOrientedAreaRatio": 0.33713311405867913
+        },
+        {
+          "frame": 14,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 15,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 16,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 17,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 18,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 19,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 20,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 21,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 22,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 23,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 24,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        }
+      ],
+      "p1SourceOpticalOrBoundaryWrites": 0
+    },
+    "tier": {
+      "F19FrontAndTurn": [
+        {
+          "oldOrNewOutside10ChangedHeight": 0,
+          "changedVisibleDepthCenters": 91,
+          "maxReturnDeltaMm": 0.012284138929934917,
+          "firstParentChangedCount": 14,
+          "box": [
+            1115,
+            1175,
+            33,
+            22
+          ]
+        },
+        {
+          "oldOrNewOutside10ChangedHeight": 0,
+          "changedVisibleDepthCenters": 84,
+          "maxReturnDeltaMm": 0.016181049415648813,
+          "firstParentChangedCount": 13,
+          "box": [
+            660,
+            1181,
+            34,
+            22
+          ],
+          "sixIndices": [
+            [
+              214,
+              972
+            ],
+            [
+              213,
+              973
+            ],
+            [
+              214,
+              973
+            ],
+            [
+              213,
+              974
+            ],
+            [
+              214,
+              974
+            ],
+            [
+              213,
+              975
+            ]
+          ],
+          "actualCompiledF19OldAndTrialDrawFaces": [
+            [
+              48059,
+              48059,
+              48059,
+              48059,
+              48059,
+              48059
+            ],
+            [
+              48059,
+              48059,
+              48059,
+              48059,
+              48059,
+              48059
+            ]
+          ],
+          "actualCompiledF19OldAndTrialNativeParent": [
+            [
+              75279,
+              75279,
+              75279,
+              75279,
+              75279,
+              75279
+            ],
+            [
+              75279,
+              75279,
+              75279,
+              75279,
+              75279,
+              75279
+            ]
+          ],
+          "sixIdentical": true,
+          "suppliedOriginalRestMergedFaceNotFullNative": [
+            48059,
+            48059,
+            48059,
+            48059,
+            48059,
+            48059
+          ]
+        }
+      ],
+      "originalBeat25TwoRowBoundingAudit": [
+        {
+          "frame": 0,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 1,
+          "minProjectedSixToEntireSweptBoxPx": 507.50892640388753,
+          "minPositiveOrientedAreaRatio": 0.33721399970696087
+        },
+        {
+          "frame": 2,
+          "minProjectedSixToEntireSweptBoxPx": 525.6254763230396,
+          "minPositiveOrientedAreaRatio": 0.33739302958386386
+        },
+        {
+          "frame": 3,
+          "minProjectedSixToEntireSweptBoxPx": 549.2063884055914,
+          "minPositiveOrientedAreaRatio": 0.33761728793227197
+        },
+        {
+          "frame": 4,
+          "minProjectedSixToEntireSweptBoxPx": 573.8264669500177,
+          "minPositiveOrientedAreaRatio": 0.3378494857934808
+        },
+        {
+          "frame": 5,
+          "minProjectedSixToEntireSweptBoxPx": 594.5120489016269,
+          "minPositiveOrientedAreaRatio": 0.3380473527718419
+        },
+        {
+          "frame": 6,
+          "minProjectedSixToEntireSweptBoxPx": 606.8932270936718,
+          "minPositiveOrientedAreaRatio": 0.33816830716451635
+        },
+        {
+          "frame": 7,
+          "minProjectedSixToEntireSweptBoxPx": 608.3330930282789,
+          "minPositiveOrientedAreaRatio": 0.3381825304927585
+        },
+        {
+          "frame": 8,
+          "minProjectedSixToEntireSweptBoxPx": 598.5250029689332,
+          "minPositiveOrientedAreaRatio": 0.33808630733029155
+        },
+        {
+          "frame": 9,
+          "minProjectedSixToEntireSweptBoxPx": 579.5582528425484,
+          "minPositiveOrientedAreaRatio": 0.33790390643724366
+        },
+        {
+          "frame": 10,
+          "minProjectedSixToEntireSweptBoxPx": 555.4548069838789,
+          "minPositiveOrientedAreaRatio": 0.3376761598637903
+        },
+        {
+          "frame": 11,
+          "minProjectedSixToEntireSweptBoxPx": 531.1614020708769,
+          "minPositiveOrientedAreaRatio": 0.3374462404260236
+        },
+        {
+          "frame": 12,
+          "minProjectedSixToEntireSweptBoxPx": 511.3285478262233,
+          "minPositiveOrientedAreaRatio": 0.3372525633040873
+        },
+        {
+          "frame": 13,
+          "minProjectedSixToEntireSweptBoxPx": 499.6881033341055,
+          "minPositiveOrientedAreaRatio": 0.33713311405867913
+        },
+        {
+          "frame": 14,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 15,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 16,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 17,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 18,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 19,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 20,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 21,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 22,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 23,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        },
+        {
+          "frame": 24,
+          "minProjectedSixToEntireSweptBoxPx": 498.75000878448157,
+          "minPositiveOrientedAreaRatio": 0.3371232060724873
+        }
+      ],
+      "p1SourceOpticalOrBoundaryWrites": 0
+    }
+  },
+  "frozenRawStreamsVerifiedAvailable": {
+    "POSITION": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        3
+      ]
+    },
+    "NORMAL": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        3
+      ]
+    },
+    "TEXCOORD_0": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        2
+      ]
+    },
+    "_FB2WEIGHT": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        1
+      ]
+    },
+    "_FB2SAFE": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        4
+      ]
+    },
+    "_MVC": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        3
+      ]
+    },
+    "_MVSAFE": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        3
+      ]
+    },
+    "_RESTPOSITION": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        3
+      ]
+    },
+    "_RESTNORMAL": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        3
+      ]
+    },
+    "_T3BODY": {
+      "dtype": "float32",
+      "entries": [
+        10,
+        3,
+        3
+      ]
+    }
+  },
+  "fullMultirow": {
+    "trials": 36,
+    "minMaxTurnDeg": [
+      47.60436017811554,
+      47.64163809111157
+    ],
+    "initialVsBestCenterRmsPx": [
+      1.2449812690861153,
+      1.2449812690861153
+    ],
+    "largestCenterRmsPx": 1.4329212424844613,
+    "shortestPlateauProducesReverseJog": 3,
+    "initialPlateau": 13,
+    "accepted": 0
+  },
+  "tierMultirow": {
+    "trials": 36,
+    "minMaxTurnDeg": [
+      47.60436017811554,
+      47.64163809111157
+    ],
+    "initialVsBestCenterRmsPx": [
+      1.2449812690861153,
+      1.2449812690861153
+    ],
+    "largestCenterRmsPx": 1.4329212424844613,
+    "shortestPlateauProducesReverseJog": 3,
+    "initialPlateau": 13,
+    "accepted": 0
+  }
+}

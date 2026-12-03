@@ -1,0 +1,177 @@
+{
+ "sourceA": "490edcadc2295c900d9dac9006c4a62abc2c2936662e237e6d6d43454a923488",
+ "sourceB": "ad096d954d50934c15d9a06099b6f90d9d4d87d4dc3499c12339788f5ba338dc",
+ "manifest": "519ee337ff61b7e1bd84ecb2a2d693e6e9108d3235e131ca7a853e84ccc4a1c7",
+ "receipt": "81af737bede4d734f45ee860f018ae0c41c1064997b54eb985d38dcebfb1b1a8",
+ "timesUTC": [
+  "2026-12-03T06:55:01.483658+00:00",
+  "2026-12-03T06:55:03.587658+00:00",
+  "2026-12-03T06:55:05.859658+00:00",
+  "2026-12-03T06:55:07.855658+00:00"
+ ],
+ "views": {
+  "P1": {
+   "filesBareArchivedAFreshB": [
+    "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+    "6f0a3bae9c6445b7db3e88c533e560cbf652a84672a156900d9dce25860658fa",
+    "f7f0db32bd38f1beb4129d5bdbf5d95f9bc36e99cffc82fa842840b67357448e"
+   ],
+   "sampleCount": 67,
+   "bothBareByteIdentical": true,
+   "cropXYWH": [
+    1045,
+    955,
+    180,
+    145
+   ],
+   "delta": {
+    "AvsBare": {
+     "changedRGBA": 6533,
+     "bboxInclusive": [
+      1077,
+      975,
+      1187,
+      1087
+     ],
+     "outsideFixedRightCrop": 0,
+     "outlineGained": 0,
+     "outlineLost": 0,
+     "alphaChanged": 0
+    },
+    "BvsBare": {
+     "changedRGBA": 6288,
+     "bboxInclusive": [
+      1077,
+      975,
+      1187,
+      1087
+     ],
+     "outsideFixedRightCrop": 0,
+     "outlineGained": 0,
+     "outlineLost": 0,
+     "alphaChanged": 0
+    },
+    "BvsA": {
+     "changedRGBA": 6348,
+     "bboxInclusive": [
+      1091,
+      983,
+      1176,
+      1077
+     ],
+     "outsideFixedRightCrop": 0,
+     "outlineGained": 0,
+     "outlineLost": 0,
+     "alphaChanged": 0
+    }
+   },
+   "coverageCountsBare_A_B": [
+    1856196,
+    1856196,
+    1856196
+   ],
+   "medianLumaBare_A_B": [
+    176.8464,
+    148.63379999999998,
+    140.706
+   ],
+   "minLumaBare_A_B": [
+    173.63379999999998,
+    128.706,
+    93.56559999999999
+   ],
+   "BminusACountBrighterEqualDarker": [
+    21,
+    0,
+    46
+   ],
+   "BminusAMinMedianMax": [
+    -56.14040000000003,
+    -4.28479999999999,
+    7.927799999999991
+   ]
+  },
+  "P2": {
+   "filesBareArchivedAFreshB": [
+    "a35762bd20a02c0408827fbbe6e86b034a3e13d23f8e4ff56bcc89d9443cf61e",
+    "aa240486bb18560d6df83b0d594a9574a7addcc6d4ed4e133e24d4f4e3174b89",
+    "46306ccf3b57e133625b0d5d1a64fd8f17d25b2efd67a7fcb09dd1324492ffc0"
+   ],
+   "sampleCount": 93,
+   "bothBareByteIdentical": true,
+   "cropXYWH": [
+    640,
+    959,
+    180,
+    145
+   ],
+   "delta": {
+    "AvsBare": {
+     "changedRGBA": 6925,
+     "bboxInclusive": [
+      677,
+      982,
+      796,
+      1091
+     ],
+     "outsideFixedRightCrop": 0,
+     "outlineGained": 0,
+     "outlineLost": 0,
+     "alphaChanged": 0
+    },
+    "BvsBare": {
+     "changedRGBA": 6694,
+     "bboxInclusive": [
+      677,
+      982,
+      796,
+      1091
+     ],
+     "outsideFixedRightCrop": 0,
+     "outlineGained": 0,
+     "outlineLost": 0,
+     "alphaChanged": 0
+    },
+    "BvsA": {
+     "changedRGBA": 6747,
+     "bboxInclusive": [
+      681,
+      988,
+      784,
+      1083
+     ],
+     "outsideFixedRightCrop": 0,
+     "outlineGained": 0,
+     "outlineLost": 0,
+     "alphaChanged": 0
+    }
+   },
+   "coverageCountsBare_A_B": [
+    1949207,
+    1949207,
+    1949207
+   ],
+   "medianLumaBare_A_B": [
+    176.8464,
+    140.706,
+    133.706
+   ],
+   "minLumaBare_A_B": [
+    173.63379999999998,
+    93.2808,
+    75.2808
+   ],
+   "BminusACountBrighterEqualDarker": [
+    43,
+    3,
+    47
+   ],
+   "BminusAMinMedianMax": [
+    -72.28079999999997,
+    -0.9999999999999716,
+    11.212599999999995
+   ]
+  }
+ },
+ "limits": "Matched full-resolution F19, fixed gray Lambert foreground red>=46, black background. This is a geometry-coverage predicate, not alpha (opaque) or clinical/material eligibility. Candidate differences include real lighting/shadow variation. A candidate images archived at 23:36, not freshly drawn; bare and B new. No election or new drawing."
+}

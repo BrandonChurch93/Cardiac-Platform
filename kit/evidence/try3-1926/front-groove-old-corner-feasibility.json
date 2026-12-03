@@ -1,0 +1,358 @@
+{
+  "trueTierSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "tierDetachedSHA": "7a7b5e32092bb01aa77244525aee15a9f985ecae663ae8f7ee5bc36eade271f1",
+  "scope": "Read-only actual old sources. No geometry, pigment, clinical, grade, or display. DOFs are unconstrained XYZ coordinates per one scalar component, before any material and anatomical gauge.",
+  "upper": {
+    "sampleCount": 1782,
+    "uniqueOriginalParents": 147,
+    "allOrderedFullAndTierSame": true,
+    "nativeBaryRootMaxErrMm": 0.0,
+    "wholeParentAreaNotCertifiedStudyFoot": 7.473062944864642,
+    "wholeRosterTopology": {
+      "vertices": 100,
+      "faces": 147,
+      "edges": 250,
+      "faceEdgesNotManifold": 0,
+      "edgeBoundaryCount": 59,
+      "vertexGraphComponents": 1,
+      "euler": -3
+    },
+    "exteriorPinnedVertices": 57,
+    "candidateInteriorNativeRowsBeforeBaryControl": 43,
+    "boundarySampleCount": 170,
+    "firstAndLastAndTwoShouldersMaxBaryIdentityCorner": 0,
+    "occupiedBoundaryParentCount": 58,
+    "boundaryControlRankInFreeInterior": 20,
+    "nullityPerScalar": 23,
+    "singleIndividuallyUnconstrainedStableRows": [
+      13565,
+      13566,
+      13567,
+      13568,
+      13570,
+      13572,
+      13844,
+      13846,
+      13847,
+      13848,
+      13849,
+      13850,
+      13852,
+      13853,
+      13854,
+      13856,
+      14118,
+      14127,
+      14128,
+      14129,
+      14133,
+      14444,
+      14445
+    ],
+    "singleIndividuallyUnconstrainedNativeIDs": [
+      400796,
+      400797,
+      400798,
+      400799,
+      400817,
+      400819,
+      405966,
+      405968,
+      405969,
+      405986,
+      405987,
+      405988,
+      405990,
+      405991,
+      405992,
+      405994,
+      410904,
+      410927,
+      410928,
+      410929,
+      410944,
+      415891,
+      415892
+    ],
+    "outsideUpperSharesFreeNativeRows": [],
+    "all147CordIncident": true,
+    "nativeOneRingCordRows": 43,
+    "nativeExactSupportCordRows": 43,
+    "nativeLockedMuscleRows": 0,
+    "shellTrianglesOnSampledRowsOnly": "147 face roster is an outer bound for the sampled study; full triangles outside the sample section boundary are not silently authorable."
+  },
+  "pins": [
+    {
+      "parent": 414352,
+      "tierStable": 14029,
+      "packedDrawRows": [
+        13846,
+        13854,
+        13855
+      ],
+      "nativeRows": [
+        405968,
+        405992,
+        405993
+      ],
+      "incidentVertexStarLocal": [
+        431,
+        968,
+        1293,
+        6718,
+        14029,
+        14775,
+        21357,
+        22960,
+        24643,
+        28562,
+        29613,
+        31153,
+        37041
+      ],
+      "incidentVertexStarNativeParents": [
+        13374,
+        38657,
+        52209,
+        204772,
+        414352,
+        435294,
+        608655,
+        623258,
+        661058,
+        778609,
+        803961,
+        861432,
+        1048941
+      ],
+      "singleFaceIndependentOldCorners": 0,
+      "cordSupportOnThree": [
+        true,
+        true,
+        true
+      ],
+      "frozenMuscleOnThree": [
+        false,
+        false,
+        false
+      ],
+      "earRolesOnThree": [
+        0,
+        0,
+        0
+      ],
+      "exactSourceBeds": 1.0
+    },
+    {
+      "parent": 622359,
+      "tierStable": 22711,
+      "packedDrawRows": [
+        12148,
+        12151,
+        12146
+      ],
+      "nativeRows": [
+        376877,
+        376900,
+        376875
+      ],
+      "incidentVertexStarLocal": [
+        3140,
+        3196,
+        7924,
+        7978,
+        9406,
+        9464,
+        9465,
+        16630,
+        21129,
+        22711,
+        28319,
+        28320,
+        34257
+      ],
+      "incidentVertexStarNativeParents": [
+        89978,
+        90174,
+        231808,
+        231990,
+        246537,
+        246717,
+        246719,
+        472736,
+        607756,
+        622359,
+        777630,
+        777632,
+        974781
+      ],
+      "singleFaceIndependentOldCorners": 0,
+      "cordSupportOnThree": [
+        true,
+        true,
+        true
+      ],
+      "frozenMuscleOnThree": [
+        false,
+        false,
+        false
+      ],
+      "earRolesOnThree": [
+        0,
+        0,
+        0
+      ],
+      "exactSourceBeds": 0.5791705119609832
+    },
+    {
+      "parent": 245388,
+      "tierStable": 9063,
+      "packedDrawRows": [
+        9155,
+        9494,
+        9156
+      ],
+      "nativeRows": [
+        336112,
+        340889,
+        336113
+      ],
+      "incidentVertexStarLocal": [
+        2788,
+        7590,
+        9063,
+        16185,
+        16186,
+        20745,
+        20786,
+        22296,
+        22297,
+        22339,
+        27889,
+        33873,
+        33914
+      ],
+      "incidentVertexStarNativeParents": [
+        88767,
+        230659,
+        245388,
+        471273,
+        471275,
+        606431,
+        606634,
+        621034,
+        621036,
+        621237,
+        776156,
+        973350,
+        973565
+      ],
+      "singleFaceIndependentOldCorners": 0,
+      "cordSupportOnThree": [
+        true,
+        true,
+        true
+      ],
+      "frozenMuscleOnThree": [
+        false,
+        false,
+        false
+      ],
+      "earRolesOnThree": [
+        0,
+        0,
+        0
+      ],
+      "exactSourceBeds": 1.0
+    }
+  ],
+  "gap": {
+    "upper": {
+      "nativeEdges": [
+        [
+          405992,
+          405993
+        ],
+        [
+          410926,
+          410929
+        ]
+      ],
+      "sharedNativeRows": [],
+      "nearestEdgeEndpointDistanceMm": 0.3105655259115635,
+      "nearestOriginalCornerPair": [
+        405992,
+        410926
+      ],
+      "retainedNativeEdgeParents": [
+        [
+          204772,
+          414352
+        ],
+        [
+          778803,
+          975967
+        ]
+      ]
+    },
+    "middle": {
+      "nativeEdges": [
+        [
+          376875,
+          376877
+        ],
+        [
+          376877,
+          383310
+        ]
+      ],
+      "sharedNativeRows": [
+        376877
+      ],
+      "nearestEdgeEndpointDistanceMm": 0.0,
+      "nearestOriginalCornerPair": [
+        376877,
+        376877
+      ],
+      "retainedNativeEdgeParents": [
+        [
+          622359,
+          974781
+        ],
+        [
+          90174,
+          472736
+        ]
+      ]
+    },
+    "lower": {
+      "nativeEdges": [
+        [
+          340891,
+          345705
+        ],
+        [
+          351974,
+          352003
+        ]
+      ],
+      "sharedNativeRows": [],
+      "nearestEdgeEndpointDistanceMm": 0.7153376973635891,
+      "nearestOriginalCornerPair": [
+        345705,
+        351974
+      ],
+      "retainedNativeEdgeParents": [
+        [
+          88974,
+          245588
+        ],
+        [
+          607012,
+          621615
+        ]
+      ]
+    }
+  },
+  "rowsSHA": "98c01569fabb092ce40c7996f61e75d0c1c440682bf1511782e871f00cae3d63"
+}

@@ -1,0 +1,579 @@
+{
+  "allOriginalMaterialSplitNativeIDs": 2431,
+  "requestedIntersectingSeams": 13,
+  "rows": [
+    {
+      "native": 223778,
+      "stable": 105985,
+      "upper": 118852,
+      "stableXYZMm": [
+        1.5920504331588745,
+        6.909787654876709,
+        42.64240646362305
+      ],
+      "upperXYZMm": [
+        1.5920504331588745,
+        6.909787654876709,
+        42.64240646362305
+      ],
+      "stableOriginalNormal": [
+        0.12234628200531006,
+        0.36543726921081543,
+        0.922760546207428
+      ],
+      "upperOriginalNormal": [
+        0.12234628200531006,
+        0.36543726921081543,
+        0.922760546207428
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        306308,
+        396288,
+        498249
+      ],
+      "upperIncidentFaces": [
+        47870,
+        112459,
+        232356
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 223779,
+      "stable": 105986,
+      "upper": 118853,
+      "stableXYZMm": [
+        1.5631699562072754,
+        7.275089740753174,
+        42.50273132324219
+      ],
+      "upperXYZMm": [
+        1.5631699562072754,
+        7.275089740753174,
+        42.50273132324219
+      ],
+      "stableOriginalNormal": [
+        0.12642915546894073,
+        0.3641873598098755,
+        0.9227043390274048
+      ],
+      "upperOriginalNormal": [
+        0.12642915546894073,
+        0.3641873598098755,
+        0.9227043390274048
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        306309,
+        314419,
+        498249
+      ],
+      "upperIncidentFaces": [
+        47871,
+        112459,
+        119077
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 223812,
+      "stable": 106019,
+      "upper": 118854,
+      "stableXYZMm": [
+        1.5404115915298462,
+        7.5652899742126465,
+        42.39266586303711
+      ],
+      "upperXYZMm": [
+        1.5404115915298462,
+        7.5652899742126465,
+        42.39266586303711
+      ],
+      "stableOriginalNormal": [
+        0.12917180359363556,
+        0.3640713095664978,
+        0.922370195388794
+      ],
+      "upperOriginalNormal": [
+        0.12917180359363556,
+        0.3640713095664978,
+        0.922370195388794
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        306309,
+        396289,
+        498250
+      ],
+      "upperIncidentFaces": [
+        47871,
+        112460,
+        232357
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 223813,
+      "stable": 106020,
+      "upper": 118855,
+      "stableXYZMm": [
+        1.5224076509475708,
+        7.7940168380737305,
+        42.30559539794922
+      ],
+      "upperXYZMm": [
+        1.5224076509475708,
+        7.7940168380737305,
+        42.30559539794922
+      ],
+      "stableOriginalNormal": [
+        0.12674792110919952,
+        0.3712303936481476,
+        0.9198493957519531
+      ],
+      "upperOriginalNormal": [
+        0.12674792110919952,
+        0.3712303936481476,
+        0.9198493957519531
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        306310,
+        314420,
+        498250
+      ],
+      "upperIncidentFaces": [
+        47872,
+        112460,
+        119078
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 223852,
+      "stable": 106059,
+      "upper": 118857,
+      "stableXYZMm": [
+        1.4874986410140991,
+        8.220081329345703,
+        42.13676452636719
+      ],
+      "upperXYZMm": [
+        1.4874986410140991,
+        8.220081329345703,
+        42.13676452636719
+      ],
+      "stableOriginalNormal": [
+        0.12159726768732071,
+        0.38656994700431824,
+        0.9142088294029236
+      ],
+      "upperOriginalNormal": [
+        0.12159726768732071,
+        0.38656994700431824,
+        0.9142088294029236
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        306310,
+        396290,
+        498251
+      ],
+      "upperIncidentFaces": [
+        47872,
+        112461,
+        232358
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 223853,
+      "stable": 106060,
+      "upper": 118858,
+      "stableXYZMm": [
+        1.456278681755066,
+        8.570775032043457,
+        41.985774993896484
+      ],
+      "upperXYZMm": [
+        1.456278681755066,
+        8.570775032043457,
+        41.985774993896484
+      ],
+      "stableOriginalNormal": [
+        0.1183476522564888,
+        0.4050866663455963,
+        0.906586229801178
+      ],
+      "upperOriginalNormal": [
+        0.1183476522564888,
+        0.4050866663455963,
+        0.906586229801178
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        196529,
+        298546,
+        509038
+      ],
+      "upperIncidentFaces": [
+        19133,
+        139942,
+        419277
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 223854,
+      "stable": 106061,
+      "upper": 118859,
+      "stableXYZMm": [
+        1.4802887439727783,
+        8.304535865783691,
+        42.10189437866211
+      ],
+      "upperXYZMm": [
+        1.4802887439727783,
+        8.304535865783691,
+        42.10189437866211
+      ],
+      "stableOriginalNormal": [
+        0.12074864655733109,
+        0.3910030424594879,
+        0.9124343395233154
+      ],
+      "upperOriginalNormal": [
+        0.12074864655733109,
+        0.3910030424594879,
+        0.9124343395233154
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        298546,
+        498251
+      ],
+      "upperIncidentFaces": [
+        19133,
+        27850,
+        112461,
+        119079
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 223894,
+      "stable": 106098,
+      "upper": 118866,
+      "stableXYZMm": [
+        2.041694402694702,
+        8.87601375579834,
+        41.76564025878906
+      ],
+      "upperXYZMm": [
+        2.041694402694702,
+        8.87601375579834,
+        41.76564025878906
+      ],
+      "stableOriginalNormal": [
+        0.14775130152702332,
+        0.4269273281097412,
+        0.8921337127685547
+      ],
+      "upperOriginalNormal": [
+        0.14775130152702332,
+        0.4269273281097412,
+        0.8921337127685547
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        235213,
+        306311,
+        314421
+      ],
+      "upperIncidentFaces": [
+        112530,
+        119148,
+        376220
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 229012,
+      "stable": 108754,
+      "upper": 121347,
+      "stableXYZMm": [
+        2.1032183170318604,
+        8.876389503479004,
+        41.756317138671875
+      ],
+      "upperXYZMm": [
+        2.1032183170318604,
+        8.876389503479004,
+        41.756317138671875
+      ],
+      "stableOriginalNormal": [
+        0.15082989633083344,
+        0.4275353252887726,
+        0.8913270235061646
+      ],
+      "upperOriginalNormal": [
+        0.15082989633083344,
+        0.4275353252887726,
+        0.8913270235061646
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        37395,
+        235213,
+        306359
+      ],
+      "upperIncidentFaces": [
+        112530,
+        376312,
+        471728
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 229014,
+      "stable": 108755,
+      "upper": 121349,
+      "stableXYZMm": [
+        2.7184267044067383,
+        8.877042770385742,
+        41.635009765625
+      ],
+      "upperXYZMm": [
+        2.7184267044067383,
+        8.877042770385742,
+        41.635009765625
+      ],
+      "stableOriginalNormal": [
+        0.2052007019519806,
+        0.4369646906852722,
+        0.8757594227790833
+      ],
+      "upperOriginalNormal": [
+        0.2052007019519806,
+        0.4369646906852722,
+        0.8757594227790833
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        235261,
+        306359,
+        314469
+      ],
+      "upperIncidentFaces": [
+        112606,
+        119224,
+        376312
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 234794,
+      "stable": 112104,
+      "upper": 123804,
+      "stableXYZMm": [
+        2.770287036895752,
+        8.877035140991211,
+        41.62421417236328
+      ],
+      "upperXYZMm": [
+        2.770287036895752,
+        8.877035140991211,
+        41.62421417236328
+      ],
+      "stableOriginalNormal": [
+        0.2097885012626648,
+        0.43771448731422424,
+        0.8742967247962952
+      ],
+      "upperOriginalNormal": [
+        0.2097885012626648,
+        0.43771448731422424,
+        0.8742967247962952
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        37457,
+        235261,
+        306403
+      ],
+      "upperIncidentFaces": [
+        112606,
+        376403,
+        471808
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 234796,
+      "stable": 112105,
+      "upper": 123806,
+      "stableXYZMm": [
+        3.3369052410125732,
+        8.872529029846191,
+        41.46635437011719
+      ],
+      "upperXYZMm": [
+        3.3369052410125732,
+        8.872529029846191,
+        41.46635437011719
+      ],
+      "stableOriginalNormal": [
+        0.266929566860199,
+        0.45184433460235596,
+        0.8512257933616638
+      ],
+      "upperOriginalNormal": [
+        0.266929566860199,
+        0.45184433460235596,
+        0.8512257933616638
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        235306,
+        306403,
+        314513
+      ],
+      "upperIncidentFaces": [
+        112681,
+        119299,
+        376403
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    },
+    {
+      "native": 241310,
+      "stable": 115971,
+      "upper": 126468,
+      "stableXYZMm": [
+        3.426569938659668,
+        8.871658325195312,
+        41.439945220947266
+      ],
+      "upperXYZMm": [
+        3.426569938659668,
+        8.871658325195312,
+        41.439945220947266
+      ],
+      "stableOriginalNormal": [
+        0.2759535312652588,
+        0.45398661494255066,
+        0.8471987843513489
+      ],
+      "upperOriginalNormal": [
+        0.2759535312652588,
+        0.45398661494255066,
+        0.8471987843513489
+      ],
+      "oldCoincidentBytes": true,
+      "oldNormalEqualBytes": true,
+      "stableIncidentFaces": [
+        37513,
+        235306,
+        306454
+      ],
+      "upperIncidentFaces": [
+        112681,
+        376504,
+        471895
+      ],
+      "pristineGapMm": 0.0,
+      "currentGapMm": 0.0,
+      "postStableXYZUnchanged": true,
+      "postUpperXYZUnchanged": true,
+      "postStableNSame": true,
+      "postUpperNSame": true,
+      "changeInCrossBankNormalDifference": 0.0
+    }
+  ],
+  "status": "pristine only; post fields are the baseline self-comparison, not a candidate result"
+}

@@ -1,0 +1,160 @@
+{
+  "status": "PRIVATE SOURCE, not an accepted visual or asset; authorized single field, never mounted/rendered",
+  "sourceSHA": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+  "beforeRegistry": "74c27b434ff85a17486f428ac2078a3ef5471fa98811bd7004ce8037cb062e32",
+  "originalAF81": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "exactRows": 652,
+  "actualFaces": 1715,
+  "OmittedWidths": "No original fractional/subpixel later supplement added to registered support. Thin tips constrained by actual original held rim, no fabricated bases.",
+  "trueLiftMmQuantiles": [
+    0.0,
+    0.04710675111346928,
+    0.15753143667776154,
+    0.2173365469258717,
+    0.31578123620538007,
+    0.3331010716622723
+  ],
+  "maxActualMm": 0.33310110415814564,
+  "sourceFieldRule": "One integrated mantle on original faces, four incomplete skewed native-XY creases within world-distance root falloff, constrained true-facet gradient and its cross-edge differential including outside ring; only changed original P/N rows, N via deformed whole incident area differential. No render or shade surrogate.",
+  "physicalNativeFivePhotoZones": [
+    {
+      "native": 966741,
+      "N1": [
+        528.5784377271053,
+        1034.6982218958412
+      ],
+      "trueXYZ": [
+        -11.717938741048178,
+        3.8502142429351807,
+        41.86432393391927
+      ],
+      "liftMm": 0.08068894469963946,
+      "areaAbove015Mm2": 0.0
+    },
+    {
+      "native": 225216,
+      "N1": [
+        579.4504466014878,
+        969.8024398819402
+      ],
+      "trueXYZ": [
+        -8.589134534200033,
+        7.979962666829427,
+        41.029467264811196
+      ],
+      "liftMm": 0.24807164087703834,
+      "areaAbove015Mm2": 1.355142681773447
+    },
+    {
+      "native": 709720,
+      "N1": [
+        593.9256814288307,
+        961.4722290657969
+      ],
+      "trueXYZ": [
+        -7.659412701924642,
+        8.528841336568197,
+        40.98268254597982
+      ],
+      "liftMm": 0.3289897352057943,
+      "areaAbove015Mm2": 6.276459823257491
+    },
+    {
+      "native": 26599,
+      "N1": [
+        644.1198757900673,
+        937.4810296632221
+      ],
+      "trueXYZ": [
+        -4.408167203267415,
+        10.134354591369629,
+        40.95272699991862
+      ],
+      "liftMm": 0.1250221854295373,
+      "areaAbove015Mm2": 0.0
+    },
+    {
+      "native": 617770,
+      "N1": [
+        724.3432594457237,
+        953.0629281717953
+      ],
+      "trueXYZ": [
+        0.9502792954444885,
+        9.341924985249838,
+        41.688863118489586
+      ],
+      "liftMm": 0.0894565683152742,
+      "areaAbove015Mm2": 0.0
+    }
+  ],
+  "fourHighestSharedShoulders": [
+    {
+      "station": 529,
+      "N1": [
+        529.110308742387,
+        1038.07057802156
+      ],
+      "trueXYZ": [
+        -11.661969502766928,
+        3.647294362386068,
+        41.968074798583984
+      ],
+      "highestShoulderMm": 0.0850887315667736,
+      "native": 600545
+    },
+    {
+      "station": 581,
+      "N1": [
+        584.0553091907628,
+        967.14374294285
+      ],
+      "trueXYZ": [
+        -8.293113549550375,
+        8.155271689097086,
+        41.015830993652344
+      ],
+      "highestShoulderMm": 0.2831894479441636,
+      "native": 967557
+    },
+    {
+      "station": 642,
+      "N1": [
+        640.5532681371764,
+        937.959852331523
+      ],
+      "trueXYZ": [
+        -4.648266156514485,
+        10.093610127766928,
+        40.91095225016276
+      ],
+      "highestShoulderMm": 0.13580821439333665,
+      "native": 841854
+    },
+    {
+      "station": 706,
+      "N1": [
+        707.450397865816,
+        986.7152428353056
+      ],
+      "trueXYZ": [
+        0.05503344535827637,
+        7.276762962341309,
+        42.661179860432945
+      ],
+      "highestShoulderMm": 0.05221406482866573,
+      "native": 84942
+    }
+  ],
+  "firstOrderIntegratedLiftMm3": 4.923889168539144,
+  "areaAtLeast010": 12.670474732070574,
+  "areaAtLeast020": 4.383777965116946,
+  "areaAtLeast040": 0.0,
+  "originalAreaMm2": 104.88486686463796,
+  "onlyFields": [
+    "P",
+    "N"
+  ],
+  "afterUpperPH": "205aa53107a67d5141e012ac2f5deede8a758d4db0ea65242fd620e7daa9305b",
+  "afterUpperNH": "5b39632fd1809fdf4a0f9144b3128cf70ccffd10fbbfe78f048e27864d1b82d7"
+}

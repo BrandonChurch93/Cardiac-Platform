@@ -1,0 +1,455 @@
+{
+  "semantics": "Closed N1 cell intersection with projected whole original true tier indexed vertex star, not just 54x33 lattice points. P1 study border connected linearly from ordered original sampled endpoints and shoulders. No color/geometry grant; crossing class/guides listed separately. Every one of these rows also actual old cordSupportVertex.",
+  "p1BaryReconToPublishedIntegerPlusHalfPxMax": 3.388621179553798e-05,
+  "stars": [
+    {
+      "native": 400796,
+      "stableDrawRow": 13565,
+      "starParents": [
+        90759,
+        232530,
+        473325,
+        608478,
+        778422,
+        975570
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 75,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 400797,
+      "stableDrawRow": 13566,
+      "starParents": [
+        90761,
+        232530,
+        247259,
+        608480,
+        623083,
+        975570
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 90,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 400798,
+      "stableDrawRow": 13567,
+      "starParents": [
+        232707,
+        247436,
+        473514,
+        608478,
+        623081,
+        778422
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 96,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 400799,
+      "stableDrawRow": 13568,
+      "starParents": [
+        90958,
+        247436,
+        473516,
+        623083,
+        778422,
+        975570
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 123,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 400817,
+      "stableDrawRow": 13570,
+      "starParents": [
+        90761,
+        232532,
+        473327,
+        608480,
+        778424,
+        975572
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 69,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 400819,
+      "stableDrawRow": 13572,
+      "starParents": [
+        232709,
+        247438,
+        473516,
+        608480,
+        623083,
+        778424
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 84,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405966,
+      "stableDrawRow": 13844,
+      "starParents": [
+        90958,
+        232707,
+        247436,
+        608655,
+        623258,
+        975764
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 85,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405968,
+      "stableDrawRow": 13846,
+      "starParents": [
+        38657,
+        52209,
+        414352,
+        435294,
+        861432,
+        1048941
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 101,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405969,
+      "stableDrawRow": 13847,
+      "starParents": [
+        52209,
+        247612,
+        435294,
+        623258,
+        778607,
+        975764
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 109,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405986,
+      "stableDrawRow": 13848,
+      "starParents": [
+        90960,
+        281921,
+        608657,
+        623260,
+        994738,
+        1008236
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 72,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405987,
+      "stableDrawRow": 13849,
+      "starParents": [
+        232885,
+        247614,
+        473700,
+        661058,
+        803961,
+        824916
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 65,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405988,
+      "stableDrawRow": 13850,
+      "starParents": [
+        91156,
+        247614,
+        473702,
+        623260,
+        824916,
+        1008236
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 101,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405990,
+      "stableDrawRow": 13852,
+      "starParents": [
+        38482,
+        281921,
+        390065,
+        587684,
+        861236,
+        994738
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 42,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405991,
+      "stableDrawRow": 13853,
+      "starParents": [
+        38482,
+        52034,
+        232709,
+        247438,
+        587684,
+        975766
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 64,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405992,
+      "stableDrawRow": 13854,
+      "starParents": [
+        13374,
+        204772,
+        414352,
+        661058,
+        803961,
+        1048941
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 39,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 405994,
+      "stableDrawRow": 13856,
+      "starParents": [
+        13374,
+        390065,
+        803961,
+        824916,
+        994738,
+        1008236
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 92,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 410904,
+      "stableDrawRow": 14118,
+      "starParents": [
+        38657,
+        282116,
+        390268,
+        587887,
+        861432,
+        994923
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 40,
+      "n1ProtectedCellCount": 4,
+      "oldSourceLabels": [
+        "frozenClass6-chromaticCord",
+        "frozen-narrow-right-course-width7"
+      ],
+      "maskBits": 2112
+    },
+    {
+      "native": 410927,
+      "stableDrawRow": 14127,
+      "starParents": [
+        91156,
+        232885,
+        247614,
+        608840,
+        623443,
+        975967
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 85,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 410928,
+      "stableDrawRow": 14128,
+      "starParents": [
+        233069,
+        247798,
+        473894,
+        608838,
+        623441,
+        778803
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 86,
+      "n1ProtectedCellCount": 25,
+      "oldSourceLabels": [
+        "frozenClass6-chromaticCord",
+        "frozen-narrow-right-course-width7"
+      ],
+      "maskBits": 2112
+    },
+    {
+      "native": 410929,
+      "stableDrawRow": 14129,
+      "starParents": [
+        91355,
+        247798,
+        473896,
+        623443,
+        778803,
+        975967
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 120,
+      "n1ProtectedCellCount": 6,
+      "oldSourceLabels": [
+        "frozenClass6-chromaticCord",
+        "frozen-narrow-right-course-width7"
+      ],
+      "maskBits": 2112
+    },
+    {
+      "native": 410944,
+      "stableDrawRow": 14133,
+      "starParents": [
+        233071,
+        247800,
+        473896,
+        608840,
+        623443,
+        778805
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 89,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    },
+    {
+      "native": 415891,
+      "stableDrawRow": 14444,
+      "starParents": [
+        91355,
+        233071,
+        473896,
+        609019,
+        778993,
+        976168
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 70,
+      "n1ProtectedCellCount": 3,
+      "oldSourceLabels": [
+        "frozenClass6-chromaticCord",
+        "frozen-narrow-right-course-width7"
+      ],
+      "maskBits": 2112
+    },
+    {
+      "native": 415892,
+      "stableDrawRow": 14445,
+      "starParents": [
+        91357,
+        233071,
+        247800,
+        609021,
+        623624,
+        976168
+      ],
+      "wholeStarStrictlyInsideP1Polyline": true,
+      "P1AreaOutsidePolylinePx2": 0.0,
+      "N1OverlappingCellCount": 88,
+      "n1ProtectedCellCount": 0,
+      "oldSourceLabels": [],
+      "maskBits": 0
+    }
+  ],
+  "rowsInsideP1NoProtectedN1Cells": [
+    400796,
+    400797,
+    400798,
+    400799,
+    400817,
+    400819,
+    405966,
+    405968,
+    405969,
+    405986,
+    405987,
+    405988,
+    405990,
+    405991,
+    405992,
+    405994,
+    410927,
+    410944,
+    415892
+  ],
+  "entireStarP1OutsideCount": 0,
+  "atLeastOneNamedSourceN1Hold": 4
+}

@@ -1,0 +1,383 @@
+{
+  "scope": "No geometry. Source R4-F visual target is NOT the generated original C3 pigment. Dense map INVERTS actual front UVs on old af81 source-bearing faces at source-chart cell centers (front-facing & nonzero front corner), evaluates real original attributes, maps to physical world then checks frontmost actual N1 and true continuous P1/+32 rays; never plasters P1 screen onto N1. R4-F reference colors classify design intent only; no independently known tissue-to-tissue or photo height registration. Direct source RGB and existing donor RGB/field reported separately; no color transfer.",
+  "FULL": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "ref": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "C3OriginalFrontRaw": "2b286b380192874a38772083a53ca9072707a07dbdeeacf13cf16fbe900bf20f",
+  "frontRegistration": "4fe07de5519fcf2587ed0f7188052270f1027b9394ff20bc63d402cd9ce5303f",
+  "actualFrontPigment": "f22b9d9c34989cd10beb5d6b7c5b4acd11d5f7245f5739e4b5824c17f7ea2645",
+  "actualFrontField": "a4a961ba673295c9afecd30ccba301148ba6309276e792a2481f76f256b32aa0",
+  "frozenFilmSHA": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+  "sourceHoldMap": "6c5f7015e1048e9e84f5920612e3894ee54f647c1c501b1d6651dc9126a7e621",
+  "maskDefinition": "Whole-face interior proposal guide only: ALL closed touched cells in BOTH authentic donor UV and projected actual N1 must satisfy preexisting R4-F class1 and no named mask, BELOW all locally defined 7/8/9 widths. All sampled inverse-foot pixels of the face require original front C3 observation and normalized front >=.9, same true N1 & P1 continuous first, zero old 4+1/C2, no physical cord/muscle incident/rings or role5, all original native role0. Old M0 film is NOT subtracted. These conservative source-supported areas do NOT grant geometry release; remaining fat-looking sites are not declared absent. P2 visibility is reported not artificially a prerequisite. Exposed pink/uncertain, wall/ear, under-crossing and unregistered areas not filled from surroundings.",
+  "analysisXYInclusive": [
+    455,
+    865,
+    815,
+    1060
+  ],
+  "contextXYInclusive": [
+    480,
+    910,
+    770,
+    1040
+  ],
+  "pixels": 70756,
+  "contextPixels": 38121,
+  "trueSourceInverseHits": 60950,
+  "actualN1Visible": 60950,
+  "trueP1Visible": 60950,
+  "truePlus32Visible": 60950,
+  "sourceKnownAtCellNoNativeOrOpticalHoldsCount": 26316,
+  "closedWholeFaceCount": 1941,
+  "closedAreaMm2": 109.22137012568248,
+  "closedFacesWithCellsAbove910": 91,
+  "wholeFaceComponentSizesTop20": [
+    1933,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "eligiblePixelsIncludingCollar": 23627,
+  "eligibleContextPixels": 21407,
+  "originalM0PositiveOnClosedCells": 10851,
+  "sourceVsActualN1shiftRangePx": [
+    3.8926767022040936e-07,
+    0.006275042704882388,
+    0.3766151521194821
+  ],
+  "sourceVsTrueP1shiftRangePx": [
+    7.221678447044507,
+    40.99773709885369,
+    61.08740893480793
+  ],
+  "centers": "Up to six brightness-contrast witnesses on closed original material-bearing cells. Original R4-F luminance blurred at 7px minus 23px, at least 40px apart; not anatomical centroids or measured 3D dimensions. Strength may be weak; 40\u201380px is manager visual intent not an anatomical fit.",
+  "centerWitnesses": [
+    {
+      "sourceXY": [
+        666,
+        976
+      ],
+      "nativeFace": 84324,
+      "nativeOrderedCorners": [
+        194347,
+        198279,
+        198297
+      ],
+      "bary": [
+        0.05612974556589939,
+        0.6004258286438324,
+        0.3434444257902682
+      ],
+      "actualN1": [
+        666.4529591269392,
+        976.4473428891212
+      ],
+      "world": [
+        -2.662475925328896,
+        7.840797400699227,
+        42.385949163204764
+      ],
+      "trueP1": [
+        634.0189559170062,
+        954.1389234241818
+      ],
+      "trueP2": [
+        284.6883692888216,
+        937.4584182219253
+      ],
+      "P2Visible": true,
+      "originalFrontUV": [
+        0.40006002400960383,
+        0.44752520623281394
+      ],
+      "R4FRGB": [
+        219,
+        211,
+        215
+      ],
+      "originalPigmentSRGBPreview": [
+        0.5529411764705883,
+        0.24705882352941178,
+        0.20392156862745098
+      ],
+      "oldChartFieldGreen": 0.0,
+      "originalM0Film": 0.0,
+      "component": 0,
+      "sourceContrastAt7vs23px": 0.07283153207626825
+    },
+    {
+      "sourceXY": [
+        626,
+        980
+      ],
+      "nativeFace": 843613,
+      "nativeOrderedCorners": [
+        182780,
+        186612,
+        182782
+      ],
+      "bary": [
+        0.7802024819995297,
+        0.1754824356015863,
+        0.04431508239888407
+      ],
+      "actualN1": [
+        626.495629510677,
+        980.4959588912426
+      ],
+      "world": [
+        -5.326261799743529,
+        7.483042089253187,
+        42.04409272317445
+      ],
+      "trueP1": [
+        587.3111131905936,
+        959.5276501237281
+      ],
+      "trueP2": [
+        259.85657745200893,
+        941.0054618562563
+      ],
+      "P2Visible": true,
+      "originalFrontUV": [
+        0.3760504201680673,
+        0.44935838680109996
+      ],
+      "R4FRGB": [
+        219,
+        176,
+        140
+      ],
+      "originalPigmentSRGBPreview": [
+        0.5568627450980392,
+        0.23137254901960697,
+        0.19607843137254724
+      ],
+      "oldChartFieldGreen": 0.0,
+      "originalM0Film": 0.0,
+      "component": 0,
+      "sourceContrastAt7vs23px": 0.06556013714003361
+    },
+    {
+      "sourceXY": [
+        647,
+        932
+      ],
+      "nativeFace": 1100607,
+      "nativeOrderedCorners": [
+        190544,
+        190546,
+        190565
+      ],
+      "bary": [
+        0.1543945166164158,
+        0.5473767160420808,
+        0.2982287673415034
+      ],
+      "actualN1": [
+        647.4477334722128,
+        932.4457186833685
+      ],
+      "world": [
+        -4.218286335449209,
+        10.44677899489049,
+        40.82656623850444
+      ],
+      "trueP1": [
+        612.8754358575919,
+        902.9037146737861
+      ],
+      "trueP2": [
+        288.35128534226493,
+        888.5583018409543
+      ],
+      "P2Visible": true,
+      "originalFrontUV": [
+        0.388655462184874,
+        0.4273602199816682
+      ],
+      "R4FRGB": [
+        208,
+        157,
+        125
+      ],
+      "originalPigmentSRGBPreview": [
+        0.7098039215686275,
+        0.4509803921568623,
+        0.28627450980392155
+      ],
+      "oldChartFieldGreen": 0.4431372549019594,
+      "originalM0Film": 0.9302669118228997,
+      "component": 0,
+      "sourceContrastAt7vs23px": 0.06451651550106652
+    },
+    {
+      "sourceXY": [
+        585,
+        952
+      ],
+      "nativeFace": 453094,
+      "nativeOrderedCorners": [
+        169403,
+        164949,
+        164928
+      ],
+      "bary": [
+        0.29140829439107113,
+        0.2227400113621271,
+        0.4858516942468018
+      ],
+      "actualN1": [
+        585.5769939089801,
+        952.5719627844435
+      ],
+      "world": [
+        -8.29886133847381,
+        9.031162201359017,
+        40.510437253210654
+      ],
+      "trueP1": [
+        541.1994853979369,
+        927.7436677250885
+      ],
+      "trueP2": [
+        248.12424505254126,
+        909.8866337968817
+      ],
+      "P2Visible": true,
+      "originalFrontUV": [
+        0.3514405762304922,
+        0.4365261228230981
+      ],
+      "R4FRGB": [
+        236,
+        219,
+        212
+      ],
+      "originalPigmentSRGBPreview": [
+        0.6666666666666666,
+        0.3882352941176466,
+        0.23921568627450937
+      ],
+      "oldChartFieldGreen": 0.27843137254902006,
+      "originalM0Film": 0.6053442104856446,
+      "component": 0,
+      "sourceContrastAt7vs23px": 0.05510860558922104
+    },
+    {
+      "sourceXY": [
+        718,
+        913
+      ],
+      "nativeFace": 857522,
+      "nativeOrderedCorners": [
+        214281,
+        214286,
+        218965
+      ],
+      "bary": [
+        0.5097789419282662,
+        0.023065039110359425,
+        0.4671560189613744
+      ],
+      "actualN1": [
+        718.4996760892853,
+        913.4965021463549
+      ],
+      "world": [
+        0.29439214532235264,
+        11.709350396522584,
+        40.35086469845156
+      ],
+      "trueP1": [
+        696.7993827135112,
+        879.8557416044561
+      ],
+      "trueP2": [
+        345.7384753084924,
+        869.0890419191974
+      ],
+      "P2Visible": true,
+      "originalFrontUV": [
+        0.4312725090036015,
+        0.4186526122823098
+      ],
+      "R4FRGB": [
+        200,
+        158,
+        133
+      ],
+      "originalPigmentSRGBPreview": [
+        0.7333333333333328,
+        0.4745098039215677,
+        0.29803921568627406
+      ],
+      "oldChartFieldGreen": 0.5098039215686243,
+      "originalM0Film": 0.9923788303603827,
+      "component": 0,
+      "sourceContrastAt7vs23px": 0.054975344140512195
+    },
+    {
+      "sourceXY": [
+        515,
+        984
+      ],
+      "nativeFace": 81953,
+      "nativeOrderedCorners": [
+        133072,
+        137718,
+        137738
+      ],
+      "bary": [
+        0.34372846655550293,
+        0.37486506506693285,
+        0.2814064683775642
+      ],
+      "actualN1": [
+        515.711904085474,
+        984.6333395396966
+      ],
+      "world": [
+        -12.927111154627152,
+        6.824216675508934,
+        40.05469613903834
+      ],
+      "trueP1": [
+        461.5504442658503,
+        966.4764225899343
+      ],
+      "trueP2": [
+        205.32367534683365,
+        943.5962745024431
+      ],
+      "P2Visible": true,
+      "originalFrontUV": [
+        0.30942376950780315,
+        0.4511915673693859
+      ],
+      "R4FRGB": [
+        212,
+        164,
+        121
+      ],
+      "originalPigmentSRGBPreview": [
+        0.6039215686274509,
+        0.2980392156862745,
+        0.21176470588235338
+      ],
+      "oldChartFieldGreen": 0.0196078431372549,
+      "originalM0Film": 0.026465152287399703,
+      "component": 0,
+      "sourceContrastAt7vs23px": 0.047040401164013645
+    }
+  ],
+  "denseSHA": "433cfdb56269279dcedb9a2e36e442fc0f44d5db5dd102dd273a5ff4c55ba812",
+  "originalFixedCrossingNativeParentsInAnalysisBox": 330,
+  "originalExposedMuscleNativeParentsInAnalysisBox": 941,
+  "outlineBefore": "P1 native unmodified source silhouette vs R4-F IoU=.958489159212 from 623b08b4. 37 C-only rim does not bind this independent route; original C550c is failed/quarantined and NOT the source.",
+  "limitations": "Positive role0 not synonymous with fat. Filename chart is appearance-only. Full and lighter must be independently checked; donor-to-photo internal feature correspondence is not established by matching outlines. Never bridge separated components without actual additional support."
+}

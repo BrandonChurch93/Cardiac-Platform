@@ -1,0 +1,228 @@
+{
+  "scope": "Predeformation entire connected original material-bearing registered fat immediately beneath crossing. Original only, no failed earlier surfaces; native/high vs plain P1 roots never assumed identical.",
+  "packet": "bfa9c31cd71b6ac5deee2d45d23cc3388ccb70194f0b2cd7fe23c78fd9be0427",
+  "sourceMaterial": "433cfdb56269279dcedb9a2e36e442fc0f44d5db5dd102dd273a5ff4c55ba812",
+  "sourceMaterialKey": "conservativeFullWholeFaces",
+  "sourcePhoto": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "guard": "6c5f7015e1048e9e84f5920612e3894ee54f647c1c501b1d6651dc9126a7e621",
+  "caseWallSource": "ceecdac4f0cb67e3afb3d45b425d21d12abbfcfd2f1ef4eb9ebba0fcf66156fd",
+  "sourceUpperIndices": "4a98a57af80caa7ad6bb92f7277938e5ce3d88de4a0cede87958de65b4ed401f",
+  "fullOriginalFaceCount": 1155272,
+  "sourceOriginalFaces": 1838,
+  "sourceOriginalAreaMm2": 104.88486686463796,
+  "originalBoundaryRows": 415,
+  "interiorPAndNPermitted": 685,
+  "maxNormalDisplacementMm": 0.72,
+  "totalEditableFaces": 1746,
+  "N1InclusiveActualCornerBounds": [
+    474.39829403212076,
+    896.6721724142133,
+    795.3932405784952,
+    1060.490720250896
+  ],
+  "actualP1CornerBounds": [
+    413.9260327460905,
+    860.5418927931564,
+    788.2614941632588,
+    1054.950319954096
+  ],
+  "BoriginalUnmodified": true,
+  "CoverlappingHistoricalOnly": 79,
+  "sourceCeilingStationTargets": [
+    {
+      "authoredPhotoLongStation": 501.0,
+      "representativeNativeFace": 841586,
+      "N1": [
+        501.1177873320651,
+        1043.5974342958366
+      ],
+      "actualP1": [
+        443.0110753310517,
+        1035.2980825127484
+      ],
+      "actualPlus32": [
+        180.13530288466131,
+        1006.5577011603618
+      ],
+      "trueXYZ": [
+        -13.584345817565918,
+        3.1931910514831543,
+        41.45662180582682
+      ],
+      "effectiveUnraisedIntervalN1Y": [
+        1033.629863751393,
+        1054.6041958250494
+      ],
+      "relativeMantleCapAtStationMm": 0.56
+    },
+    {
+      "authoredPhotoLongStation": 553.0,
+      "representativeNativeFace": 581785,
+      "N1": [
+        550.4593016709241,
+        999.4332550737925
+      ],
+      "actualP1": [
+        499.68807306692224,
+        982.9791436248356
+      ],
+      "actualPlus32": [
+        214.55251164351205,
+        960.052774289428
+      ],
+      "trueXYZ": [
+        -10.40411631266276,
+        6.078890800476074,
+        41.350833892822266
+      ],
+      "effectiveUnraisedIntervalN1Y": [
+        959.8408912434086,
+        1036.866910351313
+      ],
+      "relativeMantleCapAtStationMm": 0.64
+    },
+    {
+      "authoredPhotoLongStation": 608.0,
+      "representativeNativeFace": 454943,
+      "N1": [
+        606.7319575298857,
+        977.420929809681
+      ],
+      "actualP1": [
+        564.4889885825047,
+        956.2163572030315
+      ],
+      "actualPlus32": [
+        249.3292773404071,
+        937.163840853573
+      ],
+      "trueXYZ": [
+        -6.673453330993652,
+        7.614292939503987,
+        41.73169835408529
+      ],
+      "effectiveUnraisedIntervalN1Y": [
+        935.8719742104704,
+        1016.723537338044
+      ],
+      "relativeMantleCapAtStationMm": 0.69
+    },
+    {
+      "authoredPhotoLongStation": 672.0,
+      "representativeNativeFace": 843707,
+      "N1": [
+        673.1884645186465,
+        957.494934619119
+      ],
+      "actualP1": [
+        642.3079335485795,
+        931.6976272236457
+      ],
+      "actualPlus32": [
+        294.98797737851646,
+        916.5520307313484
+      ],
+      "trueXYZ": [
+        -2.325932820638021,
+        9.006800015767416,
+        41.899566650390625
+      ],
+      "effectiveUnraisedIntervalN1Y": [
+        929.3236390692955,
+        985.327632470951
+      ],
+      "relativeMantleCapAtStationMm": 0.6
+    },
+    {
+      "authoredPhotoLongStation": 738.0,
+      "representativeNativeFace": 242139,
+      "N1": [
+        738.5144470358368,
+        925.820929184381
+      ],
+      "actualP1": [
+        720.3779167271816,
+        894.1147568625744
+      ],
+      "actualPlus32": [
+        357.8825136498925,
+        883.3664635719648
+      ],
+      "trueXYZ": [
+        1.64702574412028,
+        10.98084799448649,
+        40.61076863606771
+      ],
+      "effectiveUnraisedIntervalN1Y": [
+        898.4917434871849,
+        953.2629496435604
+      ],
+      "relativeMantleCapAtStationMm": 0.5
+    }
+  ],
+  "creaseLongStationsSourceN1": [
+    529,
+    581,
+    642,
+    706
+  ],
+  "curvedSharedCreases": "4 partial depth organic grooves across 5 unequal crest zones; no 5 separate caps. Zero C37 special treatment except if an actual boundary. 3D gradient, crease-fold, true native first depth and outline measured after.",
+  "spatialRim": "All original boundary and every row shared with an outside face fixed in XYZ and stored N. Fixed original reference/crossing/cortical pigments/optical weights remain assigned original surface. Opposite-side ears, other clinical structures, right prior packet excluded.",
+  "outsideBounds": "No positive P/N movement in any other original row; all outer and LV wall stencils disjoint. No new wall growth/face, no intersections license. Geometry upper bound .72mm outward.",
+  "wallStencilBaseline": {
+    "scar": {
+      "overlapNativeRows": [],
+      "overlapNativeParent": [],
+      "originalExteriorFace": null
+    },
+    "healthy": {
+      "overlapNativeRows": [],
+      "overlapNativeParent": [],
+      "originalExteriorFace": null
+    }
+  },
+  "originalNativeOutline": {
+    "registeredHWMatched": 0.9797589441285631,
+    "continuous": 0.9797530774650254,
+    "sourceContourRows": [
+      1855854,
+      1856196,
+      1837049,
+      1875001
+    ]
+  },
+  "allOtherConnectedComponentsOmitted": [
+    {
+      "n": 95,
+      "area": 4.251259929319868
+    },
+    {
+      "n": 2,
+      "area": 0.028087004505350722
+    },
+    {
+      "n": 1,
+      "area": 0.016761492382018805
+    },
+    {
+      "n": 1,
+      "area": 0.014792993419412044
+    },
+    {
+      "n": 1,
+      "area": 0.012256175449456369
+    },
+    {
+      "n": 1,
+      "area": 0.01043044616553024
+    },
+    {
+      "n": 1,
+      "area": 0.002017796282158191
+    },
+    {
+      "n": 1,
+      "area": 0.0008974235207424653
+    }
+  ]
+}
