@@ -56,7 +56,10 @@ export function record(code:string,p?:Case):{title:string,rows:Row[],note?:strin
     case 'HO-4':return result('Room preparation',[row('Approach',w.roomChecklist.approach),row('Sedation',w.roomChecklist.sedation),row('Device shocks',w.roomChecklist.deviceShocks),row('Expected length',w.roomChecklist.expectedLength)]);
     case 'HO-5':return result('Your plan',[row('Look','Your team studies the scan.'),row('Rehearse','The team tests a treatment on a twin of your heart.'),row('Prepare','The team takes a plan into the room.')]);
     case 'PO-1':return result('Room plan',[row('Room',w.handoff.room),row('Approach',w.plans.approach),...planRows()]);
-    case 'PO-2':return result('Procedure record',[row('Planned length',i.planned.length),row('Delivered length',i.delivered.length),row('Room time',i.procedureTime),row('Final test',i.finalTest)]);
+    case 'PO-2':{
+      const summary=(part:typeof i.planned)=>`${display(part.lines)} ${part.lines.value===1?'line':'lines'} · ${display(part.points)} ${part.points.value===1?'point':'points'} · ${display(part.length)}`;
+      return result('Procedure record',[row('Planned',summary(i.planned)),row('Delivered',summary(i.delivered)),row('Room time',i.procedureTime),row('Final test',i.finalTest)]);
+    }
     case 'PO-3':return result('Device checks',i.checks.map(x=>row(x.atMonths+' months',x.text.split(', ').slice(1).join(', '))));
     case 'SY-1':return result('Model limits',[row('Scan day',w.scans.taken),row('Sharpness',w.scans.mri.sharpness),row('Glare slices',w.scans.mri.deviceGlareSlices)],fill(word('limits-first-line'),{day:'cases.wren.scans.taken'}));
     case 'SY-2':return result('Case history',config.cases.clock.map(e=>row(e.when,e.what)));
