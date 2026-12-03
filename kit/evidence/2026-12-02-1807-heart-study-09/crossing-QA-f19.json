@@ -1,0 +1,22 @@
+{
+  "source": {
+    "properCrossings": 0,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded"
+  },
+  "low": {
+    "properCrossings": 0,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded"
+  },
+  "balanced": {
+    "properCrossings": 0,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded"
+  },
+  "high": {
+    "properCrossings": 0,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded"
+  },
+  "ultra": {
+    "properCrossings": 0,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded"
+  }
+}

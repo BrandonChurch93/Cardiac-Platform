@@ -5,6 +5,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
+- 6:08 PM MT correction to the device qualification, not a new visual try: the same bounded reduced meshes that are clear at rest and frame 19 show **three proper crossings apiece at peak frame 7** under the device's recorded inputs in the Float32 test; the full mesh has zero. Actual device-shader extraction is an independent check, not permission to repair again. None of the four tiers is elected. The manager has the blocker risk without a new owner question.
+- 6:07 PM MT — [Status 028: The moving heart and the rolled vessel rims](evidence/Status%20028%20-%20The%20moving%20heart%20and%20the%20rolled%20vessel%20rims.md). Genuine new 50-frame full-mesh Heart study 09 and six unchanged native angles delivered at 6:05, three independent file-only readings complete and sent to the manager at 6:06. All first noticed smoothly rolled outlets in the sampled opening frame, all found the left-front muscle fibers convincing; none directly saw uninterrupted 1× playback. No third try, no score or device clearance. First crossing-safe local reductions now under final physical checks; ultra projects 17,674 triangles over its cap. Hold both owner questions for the manager’s 7:05 file-or-blocker return.
 - 5:59 PM MT — [Ordinary Findings now has a bounded, heart-only floor reflection](evidence/2026-12-02-1759-findings-floor.md). It stays inside the tested wide aperture; same-canvas siblings/phone/thumbnail remain unchanged. The integrated version adds 11,055 submitted triangles rather than a second full atlas. It is not approval of K1, the new heart, or the device check. The separate try-2 sequence started 5:55 and reported 12/50 at 5:57, after both released presequence tests.
 - 5:52 PM MT — [Status 027: The studio light and the repaired vessel rims](evidence/Status%20027%20-%20The%20studio%20light%20and%20the%20repaired%20vessel%20rims.md). Lead elected `02ca5694…` under R4-F rig `69f981db…` for the second build test, not for shipping. Repaired portable upper `e8ffcc50…`, `c60e4c68…` body, both optical switches 1. Brightness ratio 0.575 vs target 0.569; right-flank and glint faults persist. The manager now takes the two asks **after the 7:05 PM MT device-file return, not with the 6:20 PM reading**. No ask now; no old/stress file issued.
 - 5:45 PM MT — [Manager’s latest try-2 call and corrected R4-F measure](evidence/2026-12-02-1745-light-lips-and-visitor-budgets.md). The old even key is not the reference light; fit the black-ground, upper-left key on full R4-F. Clear both real upper lip seams; the first cause has been reproduced inside the same triangle. State actual mesh and frame submissions for every level. Do not hold the 6:20 PM reading for reduced meshes; the corrected offline file reports by 7:05 PM MT, qualified or explicitly blocked. If the light, surface or lips miss, give one revised reading time before 6:00.
@@ -29,6 +31,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+Status 028 delivery confirmed 6:09 PM MT. The four attached stills decode identically to their source pixels (`88c9ccb5`, `f6a99efb`, `206fdcba`, `b7a0d22e`); all 50 decoded movie frames match as one RGB stream (`421ccaa0…`); both ZIPs are unchanged and expand without error. The attached seven-phase report matched `d5b28aea…`, and both protected images reverified after sharing. One substantive in-app notice accepted; no push or email. The [project manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) has the actual assets, the three first observations and the separate device risk. This is not a request for his or Brandon's rating.
+
+December 2, 6:07 PM MT — Heart study 09 replaces 08 as the newest finished movie: `cc30006ac376d59174cde1c83d431adb689a5a9d0a5718f61c5d234e3e8ace7d`. Its core reader ZIP is `6651d9bb8154e1d08fd24fe147190d16b954bf461f95676dfab9bc34cf61e4ab`, its six-view ZIP `cb3a7b9fdfe572a5064a069a90a764d7b37a8e77c07c55ea0a0488ca40e4b0d4`. The comparison with R4-F, full 25-frame time sheet, registered outline overlay, and Workspace study 11's unbrightened floor crops are attached alongside both ZIPs and the standalone movie. All eleven core file digests and six original native view digests agree. Formal reader observations and exact file scopes are in the [seven-phase report](evidence/Status%20028%20-%20The%20moving%20heart%20and%20the%20rolled%20vessel%20rims.md).
 
 Status 027 delivery confirmed at 5:55 PM MT: four native comparisons, the earlier 50-frame silent clip and the seven-phase report were attached. One substantive in-app notice accepted; no push/email. The lead compared each attached decoded RGB to its master (`f2560815`, `68c4db52`, `52b1f033`, `80a35e4d`), the complete 50 decoded video frames (`292872c0…`), report (`0e72e399…`) and both approved masters. The manager was sent the actual release and the still-on-time reading risk check, not a duplicate device or rating request. The separately verified f6 floor crop is for the next update.
 
@@ -121,6 +127,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+6:07:22 PM MT Status 028. Build test 2/3 completed and read; the native tissue gate has not passed and the quality team has no placeholder-free scene. The clock stays at 0.00 of 36.00 hours, 18.00 reserved. There is no numeric score or lowest scene.
 
 5:52:33 PM MT Status 027. Build measurements only, no placeholder-free quality team running. 0.00/36.00 used, 18.00 reserved; comparison sets absent, no numeric score and no lowest scene.
 
@@ -229,6 +237,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 6:04–07 PM MT: send the signed second moving pack unchanged, along with all six tested views under their respective lights. Keep every reader's first observation and the absence of normal-speed sight. The source pack and full-mesh motion are not a budgeted offline tester. For the one bounded device repair, allow replay of the original collapse ledger, vetoing only affected contractions in the same source guard; reject the global reallocation that moved a crossing elsewhere. No new visual try. Only separately tested tiers may be proposed; a clean static crossing count cannot override a submission limit. No owner ask before the manager's 7:05 return.
 
 - 5:59 PM MT: carry the verified `58ba206…` floor source into the workspace, not its superseded full-mesh reflection. Independent route/visibility/cost and lead native pixel, static, build and test receipts agree. Keep the candidate graft and its device file separate. Assign only the remaining first-fold link issue to the screen-flow owner: all of each true target together above the fold if feasible, otherwise below it; no weakening the existing heart height or controls.
 

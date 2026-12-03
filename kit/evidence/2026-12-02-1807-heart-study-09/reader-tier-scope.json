@@ -1,0 +1,38 @@
+{
+  "status": "QUALIFIED_DISCLOSURE",
+  "scope": "Interim strict geometry and full-map stress, not six-rim guarded or final device-tier adoption. Caps apply to actual submitted triangles including depth/quad.",
+  "formal": {
+    "balanced": 82500,
+    "review": 1185748
+  },
+  "actualMeshSHA": {
+    "balanced": "4e4862bfeed2cca8da5a1179ad87199c56f142e09c4ad27f205d3ae12c0adf7e",
+    "review": "0c8260f3d016526e3625b6a9aba6c33492aa06955e16bf35e6311a369c5ca95c"
+  },
+  "probe": {
+    "low": 72500,
+    "balanced": 82500,
+    "high": 86250,
+    "ultra": 89500
+  },
+  "submitted": {
+    "low": 145004,
+    "balanced": 165004,
+    "high": 345006,
+    "ultra": 716010
+  },
+  "memoryBytes": {
+    "low": 402356818,
+    "balanced": 406091572,
+    "high": 411332608,
+    "ultra": 411332608
+  },
+  "memoryCapBytes": {
+    "low": 104000000,
+    "balanced": 200000000,
+    "high": 332000000,
+    "ultra": 332000000
+  },
+  "probeEvidenceSHA": "97d7966b7a85409d19e28523fbe61e743cd677a35a7190d3802f9a188a73f2e8",
+  "probeEdition": "2287D0B4"
+}

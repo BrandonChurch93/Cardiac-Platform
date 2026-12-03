@@ -1,0 +1,314 @@
+{
+  "scope": "supplemental diagnostics only; packet A\u2013D unchanged; no new model draw or timing adjustment",
+  "clipSHA": "cc30006ac376d59174cde1c83d431adb689a5a9d0a5718f61c5d234e3e8ace7d",
+  "receiptSHA": "d050165e15a8aea9a43859f85f81d12b0da83776bea4bb93308db053f05016c1",
+  "sourceFrameRange": [
+    0,
+    24
+  ],
+  "fps": 30,
+  "timesSeconds": [
+    0.0,
+    0.03333333333333333,
+    0.06666666666666667,
+    0.1,
+    0.13333333333333333,
+    0.16666666666666666,
+    0.2,
+    0.23333333333333334,
+    0.26666666666666666,
+    0.3,
+    0.3333333333333333,
+    0.36666666666666664,
+    0.4,
+    0.43333333333333335,
+    0.4666666666666667,
+    0.5,
+    0.5333333333333333,
+    0.5666666666666667,
+    0.6,
+    0.6333333333333333,
+    0.6666666666666666,
+    0.7,
+    0.7333333333333333,
+    0.7666666666666667,
+    0.8
+  ],
+  "actualComparedDecodedFrames": 50,
+  "maxDecodeMeanAbsRGB8": 0.4855439814814815,
+  "nativeFramePNGSHA": [
+    "e01abab888cf43258535971b3eacd627c7bc6696b73bce4c9a6e303ead826997",
+    "354fce5faf6c19abda712400c80615505ace09e53b25c56389bc839fd0ce2289",
+    "dbde6ea5b87454e98eb490ab11bd387533823288acf4876b20cef5cda9a5d729",
+    "61ddbe469fff06726bc38d42f4b4af1d794dea03b0161234b9025f02172c3a10",
+    "6a7513a74a85ac7fab40e41206149fe6d9d9ff309dc1f3a438f9d3ca811e605b",
+    "585e164687f6a8c11b198e25b15037ff19284c6bb134f651c0fa01d43a7817f5",
+    "ad8f0a534614468bca8821742deda4c5b23966a162cc7585095165f8bca7f8c8",
+    "e01879c759edd426faa5b8305da2ca9202e58ba5123abb973b1ba6045375c8da",
+    "b1e22f5af6adbdc98b9524c2f3b30d967bdb5fe4a490c6298b01c00527e2e5f6",
+    "7b56df5f414cdec4c629dc3d3c7c8c9d4e265a2e1f83090d725629bbf98b39bc",
+    "08e4a8683d78a61a70e5ef89df1abd901793ed8a9ebdbcd298b54a87bcd27cf2",
+    "cc89e9d8c647e7bd7de33e76ccc833df06a1b7828270ba78319c1b7f1cb7069a",
+    "c8dc213af9e1935fb896dcbfa01bcb4abe136426fd9dbf18b1a39f552b259ed3",
+    "784f1ea6c9a27711bcb13f7197ff5a8241c2ce207075cc72dc67a4f0538e228c",
+    "8feb28d2be4f2abf3425a56dfd7ed83a9fd97b817b0db6b0c0de26ae8117c303",
+    "8feb28d2be4f2abf3425a56dfd7ed83a9fd97b817b0db6b0c0de26ae8117c303",
+    "8feb28d2be4f2abf3425a56dfd7ed83a9fd97b817b0db6b0c0de26ae8117c303",
+    "8feb28d2be4f2abf3425a56dfd7ed83a9fd97b817b0db6b0c0de26ae8117c303",
+    "8feb28d2be4f2abf3425a56dfd7ed83a9fd97b817b0db6b0c0de26ae8117c303",
+    "8feb28d2be4f2abf3425a56dfd7ed83a9fd97b817b0db6b0c0de26ae8117c303",
+    "8feb28d2be4f2abf3425a56dfd7ed83a9fd97b817b0db6b0c0de26ae8117c303",
+    "eca368daf4d6bb52a42007a51f090df8aeeac5b39c8a0245bdf50c9fc96b31fd",
+    "ed5e30f3d0ee9b4a351c689ec8803fbe399367d2635e34f4fad787db38077eca",
+    "5e06e62a1adc1401ff4f396037f33e481dc82e72fbed92dc2f473cec753deb2b",
+    "8d38feaa32671fc55e3ae54ba948a3af85fb90b71f199dd08b0be294b5b6625f"
+  ],
+  "fixedCropLTRB": [
+    370,
+    6,
+    871,
+    657
+  ],
+  "commonScale": 0.4784688995215311,
+  "displayHeartHeightMinMax": [
+    290.4306220095694,
+    300.0
+  ],
+  "mask": "per-frame border median RGB8 (all 4 edges), Chebyshev channel distance >4, largest 8-connected component, fill enclosed holes",
+  "backgroundRGB": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0
+    ]
+  ],
+  "areasByThreshold": {
+    "2": [
+      193391,
+      192681,
+      191304,
+      189920,
+      188602,
+      186888,
+      185408,
+      185218,
+      186418,
+      188702,
+      191617,
+      194856,
+      197703,
+      199287,
+      199348,
+      199348,
+      199348,
+      199348,
+      199348,
+      199348,
+      199348,
+      198752,
+      197160,
+      195319,
+      193902
+    ],
+    "4": [
+      193391,
+      192681,
+      191304,
+      189920,
+      188602,
+      186888,
+      185408,
+      185218,
+      186418,
+      188702,
+      191617,
+      194856,
+      197703,
+      199287,
+      199348,
+      199348,
+      199348,
+      199348,
+      199348,
+      199348,
+      199348,
+      198752,
+      197160,
+      195319,
+      193902
+    ],
+    "8": [
+      193379,
+      192669,
+      191294,
+      189906,
+      188574,
+      186879,
+      185401,
+      185207,
+      186390,
+      188665,
+      191581,
+      194820,
+      197686,
+      199278,
+      199347,
+      199347,
+      199347,
+      199347,
+      199347,
+      199347,
+      199347,
+      198747,
+      197157,
+      195316,
+      193892
+    ]
+  },
+  "extremaByThreshold": {
+    "2": {
+      "fullest": 14,
+      "tightest": 7
+    },
+    "4": {
+      "fullest": 14,
+      "tightest": 7
+    },
+    "8": {
+      "fullest": 14,
+      "tightest": 7
+    }
+  },
+  "selectedFrames": [
+    14,
+    7
+  ],
+  "selectedAreas": [
+    199348,
+    185218
+  ],
+  "pixelAreaChangeFraction": 0.07088107229568397,
+  "edgeWidthNativePixels": 2,
+  "stripSHA": "41f22a838618dfc8eb0e159eabb920a12e4c26689da80dddb57aa21cb7d0b5b8",
+  "overlaySHA": "b270a9147919ca18aab29a732952ca93912c193fcdf24137b81261866b3efe38"
+}

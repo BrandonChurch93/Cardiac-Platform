@@ -1,0 +1,21 @@
+{
+  "scope": "independently verified neutral reader pack plus timing, outline, actual mesh disclosure; no native carriers or raw archive",
+  "files": {
+    "A-1.png": "a5345c05559a94da4aac87f294da363cbd1c82fadd5c41bd68669416c5111a06",
+    "A-2.png": "91d59ddc9a2e4113b5be1e5f891f3d5111febe3f4167fdb2951bedeabd498c90",
+    "A-3.png": "3bde9000b77a39985b8145e50a434399fc289414e6e9bc24301c239e80868994",
+    "B-1.png": "ddf52f1008156a5c18239b73135201a05b0af239a98c040648c5fe7237978e16",
+    "B-2.png": "4b6ff73678ba47acb88763475c3d1f9a1048aba4a78beac9e56d8cce5e78df93",
+    "B-3.png": "0eb01675e75117241df117f1f9429f307114bfdf580978e435f9655b2e797084",
+    "C.mp4": "cc30006ac376d59174cde1c83d431adb689a5a9d0a5718f61c5d234e3e8ace7d",
+    "D.png": "5ddafdefe129ba85ff1f4c42f6449f48f46dc64c0f8743f94f7f14877850e2e6",
+    "E.png": "41f22a838618dfc8eb0e159eabb920a12e4c26689da80dddb57aa21cb7d0b5b8",
+    "F.png": "b270a9147919ca18aab29a732952ca93912c193fcdf24137b81261866b3efe38",
+    "Mesh counts.txt": "322f3acc154d80ba4a19c6c8b05aad6c6533144b88b46014cc9a46d2e33313b1"
+  },
+  "sha256": "6651d9bb8154e1d08fd24fe147190d16b954bf461f95676dfab9bc34cf61e4ab",
+  "bytes": 5010546,
+  "meshDisclosure": "Meshes actually drawn: balanced 82,500 triangles (interim strict mesh; not final six-rim/device acceptance); review and motion 1,185,748 triangles (full mesh). Probe: low 72,500 mesh, 145,004/190,000 submitted/budget; balanced 82,500 mesh, 165,004/190,000 submitted/budget; high 86,250 mesh, 345,006/380,000 submitted/budget; ultra 89,500 mesh, 716,010/750,000 submitted/budget. Full-map image storage exceeded the limit on all four tiers. Separate geometry check: one posterior transverse crossing on the interim balanced mesh; none on the full review mesh.",
+  "receiptSHA": "d050165e15a8aea9a43859f85f81d12b0da83776bea4bb93308db053f05016c1",
+  "supplementAuditSHA": "efde56dd345cca7701dd82d32cdf15cf1d08dbd0fda2c25e8b64fa4919f76d04"
+}
