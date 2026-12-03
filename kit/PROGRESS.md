@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 4:45 AM MT — Status 062: [where the signed Notifications link misses](evidence/2026-12-03-0445-signed-export-hit-receivers.md). On the unchanged wide candidate, two interior grid points and the rightmost text sample reached the Export section or outer receipt instead of the real link. The link was not behind them in the returned list. All 14 positions reached the link with hover or keyboard focus; pointer departure restored the misses. The new record covers this visit only, not a CSS cause, earlier unseen recipients or a passing repair. Phase 1 still 6/8.
+
 - 4:29 AM MT — Engineering follow-through to 061, not another numbered status. The independent geometry replay reproduced the two missed points inside the tilted link. An alternative keeps just the signed action in normal flow; the lead independently rebuilt 70 files, passed all 85 app tests and typechecked it. This is [source evidence, not a visual or pointer pass](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md#evidence-and-gate). Keep the original target failures and old source; no new renderer booking or mounted change.
 
 - 4:23 AM MT — Status 061: [the full heart and the remaining pointer-target miss](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md). The open Export page naturally stopped at 446 instead of 587 px. The entire heart and floor ring survived all 63 measured poses. Fourteen keyboard focus outlines, both notes, both Room links, the Notifications round trip and one real local file were verified. Two points inside the tilted Notifications target still miss at rest; the recipient was not recorded. No product promotion, new heart render, public address or phase change.
@@ -208,6 +210,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 062, planning chat: annotated native crops of the nine grid positions at rest and on keyboard focus, the two untouched 1920 × 1080 originals, seven scoped original screenshots with their native receipts in a private ZIP, and the unchanged latest two-beat clip. [What the evidence does—and does not—show](evidence/2026-12-03-0445-signed-export-hit-receivers.md).
 
 - Status 061, planning chat: two untouched 1920 × 1080 screens (actual page bottom and keyboard focus on Open notifications), a curated ZIP with 64 original PNGs, the local demo JSON and interaction records, plus the unchanged latest two-beat clip. The bottom and focused frames are different real states. [Original file digests and limits](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md#evidence-and-gate).
 
@@ -566,6 +570,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 4:45 AM MT — Distinguish an element covering a link from the link being absent from the browser's returned stack. The latter was observed at all 12 misses in one unchanged 1920 × 1080 visit. Test the separate source that leaves the real action stationary without lending it this visit's screenshots, findings or custody. Do not book a second viewport in parallel.
 
 - 4:23 AM MT — Treat the wide crown repair and the signed receipt’s pointer target as different results. A measured return and a working center click do not validate the whole target. Preserve the failing probes while investigating the real anchor; no repair by fixture coordinates, document shrink, full-panel flattening or relabeling the test.
 
@@ -1038,6 +1044,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 4:45 AM MT — The signed desktop operator closed the diagnostic at 4:39:53. The lead independently verified the whole file archive, the seven receipts and all 98 sampled points. Preparation only for the different stationary-action candidate; no slot granted to it. The independent small-phone visitor is prepared for a separate short-phone copy check; no new native phone visit or visual pass yet.
 
 - 4:23 AM MT — `intake_case_witness` returned the complete signed desktop visit, and `workspace_header_witness` independently verified the originals. `glass_type_engineer` reproduced the two failed rest points inside the projected anchor and is investigating a narrowly scoped ordinary repair. The current product and historical failures remain unchanged.
 
