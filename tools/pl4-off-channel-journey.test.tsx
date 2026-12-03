@@ -82,7 +82,7 @@ it('keeps three loops but owns a nonempty off-channel line on the real PL-4 comp
   expect(submissions).toEqual([[],[[[2,2],[8,8]]]].map(paths=>expect.objectContaining({type:'run',caseId:demo.slug,paths,options:{siteId:null}})));
   const html=panel(visit(screenPath('PL-4',demo)));
   expect(html).toContain('No recorded plan values apply.');expect(html).not.toContain('Recorded result</dt>');
-  expect(html).toContain('Before · 3 loops from 26 sites in the completed no-cut calculation.');
+  expect(html).toContain('Before · 3 loops from 26 sites with no treatment lines.');
   expect(book.current!.selected).toBe('sketch');expect(book.current!.baseline).toBe(before);
   const comparison=html.split('<div data-computed-study')[1].split('</section>')[0];
   // Ordinary generic heading or the truthful sketch-specific wording; never a recorded plan.

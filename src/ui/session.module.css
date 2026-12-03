@@ -4,6 +4,9 @@
    the same baseline band; keep each term with its value in source order.
    Leave the existing page scroll and stage geometry alone. */
 @media(min-width:1800px){
+  /* Reclaim only the card's outer vertical inset; keep both lists, the
+     version control, the closing note and their inline measures intact. */
+  main[data-screen="PL-4"]:not([data-guided] *) .panel:has(> .study > [data-computed-study]){padding-block:12px}
   [data-screen="PL-4"] .panel:has([data-computed-study]) dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
   [data-screen="PL-4"] .panel:has([data-computed-study]) dl>div{grid-template-columns:minmax(0,1fr);gap:2px;padding:5px 0}
   [data-screen="PL-4"] .panel:has([data-computed-study]) dl dt{font-size:16px}

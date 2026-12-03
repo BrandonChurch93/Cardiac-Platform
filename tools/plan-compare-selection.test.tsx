@@ -51,7 +51,7 @@ function solve(book: WallBook) {
 it('keeps the recorded plan, the edited sketch calculation and an unrun comparison distinct', () => {
   const cold = enter(emptyBook(), 'PL-4');
   expect(compare(cold, 'Recorded v2 on entry')).toEqual({
-    selection: 'Plan v2 — recorded approved version',
+    selection: 'Plan v2, recorded approved version',
     recorded: {Lines: '2', Length: '46 mm', Points: '14', 'Recorded result': '0 loops'}, calculated: {},
     recordedCaption: true, sketchCaption: false, noSaved: true, calcHeading: null, before: null,
   });
@@ -63,14 +63,14 @@ it('keeps the recorded plan, the edited sketch calculation and an unrun comparis
   const completed = solve(run);
   const result = enter(reduce(run, completed), 'PL-4');
   expect(compare(result, 'One-line sketch after its own calculation')).toEqual({
-    selection: 'Wall sketch — this sitting only', recorded: {},
+    selection: 'Wall sketch, this sitting only', recorded: {},
     calculated: {Pacing: 'All sites', 'Sites tested': '26', 'Loops found': '1', Lines: '1', Length: '28 mm', Points: '8'},
     recordedCaption: false, sketchCaption: true, noSaved: false,
     calcHeading: expect.stringMatching(/^(?:Last completed calculation|After · Calculated for the applied sketch)$/), before: null,
   });
   const switched = reduce(result, {type: 'choose', version: 'v1'});
   expect(compare(switched, 'Recorded v1 selected after that calculation')).toEqual({
-    selection: 'Plan v1 — recorded comparison',
+    selection: 'Plan v1, recorded comparison',
     recorded: {Lines: '3', Length: '61 mm', Points: 'Not in record', 'Recorded result': 'Loop 2 still starts'}, calculated: {},
     recordedCaption: true, sketchCaption: false, noSaved: true, calcHeading: null, before: null,
   });
@@ -84,7 +84,7 @@ it('shows a real, separately computed before value even after a plan change', ()
   const solved = reduce(baseline, solve(baseline));
   const switched = reduce(solved, {type: 'choose', version: 'v1'});
   const view = compare(switched, 'Separate control: v1 after a genuine no-cut calculation');
-  expect(view.before).toBe('Before · 3 loops from 26 sites in the completed no-cut calculation.');
+  expect(view.before).toBe('Before · 3 loops from 26 sites with no treatment lines.');
   expect(view.calculated).toEqual({});
   expect(view.noSaved).toBe(true);
 });
