@@ -2,13 +2,14 @@ import React from 'react';
 import {config,sections,sectionPath,screenPath,byCode,demo,word,type Section} from '../app/routes';
 import {fill,metricAt} from '../copy/record';
 import {RecordPane} from '../app/Workspace';
+import {CaseContext} from '../app/SessionPanels';
+import {approvedPlan} from '../app/caseSession';
 import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
 import css from '../ui/room.module.css';
 
 type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:(invoker:HTMLButtonElement)=>void,play:()=>void,nativeOpening?:boolean};
 const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
 const links=['IN-2','TW-1','FI-9','FI-4','FI-7','PL-2','HO-2','IN-2'];
-const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace','Read the plan','Open the platform'];
 export function OpeningNotice(){
   return <details data-native-demo="" suppressHydrationWarning className={css.nativeDemo} onKeyDown={e=>{
     if(e.key==='Escape'&&e.currentTarget.open){e.currentTarget.open=false;e.currentTarget.querySelector('summary')?.focus({preventScroll:true});}
@@ -19,6 +20,10 @@ export function OpeningNotice(){
 }
 export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const index=sections.indexOf(active);
+  const {current}=React.useContext(CaseContext).book;
+  const planAction=!current||(current.selected===approvedPlan&&current.signature==='record')?'Read the recorded plan':
+    current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';
+  const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
   return <main className={css.story} data-active-section={active.code}>
     <header className={css.siteTop}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
     <div className={css.storyBadge}>{nativeOpening&&index===0?<OpeningNotice/>:<DemoChip open={open}/>}</div>
