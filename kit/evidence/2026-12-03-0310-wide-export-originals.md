@@ -28,3 +28,13 @@ At 3:15 AM MT the lead reran all four of the independent analyst's CPU tools aga
 The union of the two old tissue masks, aligned to the candidate's return screen, covers exactly the candidate's 206,147 tissue pixels; the two old masks overlap at 197,170 pixels. At the two natural endpoints, respectively one and three of the old overlapping pixels differed from the candidate by one RGB channel unit; all others matched. This independently rules out a smaller heart as the reason it fits at those endpoints.
 
 The complete stage ring registered 64 of 64 sectors at all three measured placements. The minimum signed luminance contrast was 15.78 at both natural endpoints and 10.50 at the actual subpixel ring position during receipt focus at scroll 332. This is a local pixel contrast measurement, not a WCAG contrast ratio. The missing working-copy maximum, touch, intermediate beat phases and other widths remain unmeasured. No release or gate change.
+
+## Why the return form was square
+
+The pointer was over the form. The return screenshot's immediately following context records scroll 0, focus on the **Export** heading, `right.hover=true`, `right.focusWithin=false`, and no right-card transform. Its independent measured screenshot has exactly the same bytes (`b227a5e6…`). Its far/near ratio is 1.000. The receipt is angled, not focused, and is a separate card.
+
+There is an already retained counterexample to “square is its rest pose,” without changing scroll, viewport, build or heart frame. In `returned-rest-right.png` (`255b1fcf…`) the pointer is off both working wings and neither has focus. Both cards are wholly inside the viewport: the left occupies vertical bounds 591.36–993.50 and the form 267.78–935.95. From their four border corners, the left far/near ratio is **0.86034** and the right is **0.90002**. The bottom of the separate receipt is below the fold. This is one actual, unmodified picture showing both working wings at rest, not proof about every text line or the expanded working-copy bottom.
+
+## Stricter text replay
+
+The independent CPU-only replacement checked whole-ink ownership by rendered line before pairing repeated letters. The lead reproduced its 13 fixtures, its full derived audit (`b951e76e…`) and its separate verification of 6,026 ink scans. That drops one ambiguous `n`/`n` pair in each of 16 measured poses. Of the 1,615 remaining pair observations, 1,536 intervals fell within the 6° limit, 79 straddled it, and none established a violation. This does not certify any entire screenshot: the 16 other originals have no native line measurement, and not every glyph had an admitted partner. The original visitor's exit 1 is unchanged.

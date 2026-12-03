@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 3:36 AM MT — Status 058: [the exact card return and the two Export poses](evidence/2026-12-03-0336-directory-and-export.md). On a private 390 × 844 candidate, Enter and actual Back restored Lucia’s link and the next Tab went to Ines. On the wide candidate, the square form was hovered; both working panels were angled in the untouched rest original. The deeper open-panel bottom and the broader protected journeys are unverified. The current ordinary check is still 6/8. No mounted product or film change.
+
 - 3:17 AM MT — Follow-through to 057, not a second status: all six file-backed screen/guide/handoff/gallery/intake suites passed **89/89, none skipped**, on independently detached copies. Rechecking 568 SHA-256 entries found no changes to the enrolled originals, sealed guide archive or ordinary distribution. The real Phase 1 command, separately pointed at the genuine inputs, verified six and held two, exit 1. A good replay does not fix the two product gates.
 
 - 3:11 AM MT — Status 057: [the whole heart on the wide handoff](evidence/2026-12-03-0310-wide-export-originals.md). The first real candidate post-download and Notifications-return pictures recover the previously cut crown and tip without shrinking the heart. Thirty retained post-download frames cover three actual scroll placements, not the opened panel's deeper maximum. The text collector paired letters on different lines; the strict same-line ceiling is still unproven. Ordinary Phase 1 remains 6/8.
@@ -198,6 +200,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 058, planning chat only: the genuine native lower-heart study and exact center crop; the untouched 1920 × 1080 Export screen with both working panels at rest; the 390 × 844 directory at arrival and after browser Back to Lucia; both the stopped and completed phone evidence. The latest finished two-beat preview is unchanged. No native study image, private construction, or private download is committed to this public repository.
 
 - Status 057: the native 1920×1080 Export screen at the real post-download bottom and after following Notifications back to Export. The first preserves the complete crown above the heart; the second preserves the complete tip. Both original rasters, the 32-frame archive, the unchanged latest two-beat clip and the seven-phase report were packaged for the build chat. No new film, public link or phone picture.
 
@@ -1248,6 +1252,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 none
 
 ## QA results
+
+- 3:25 AM MT — `74c054b` also removed hard links from the adjacent screen runner: the real 184+2 screen and its private negative suite passed; eleven generated copy/isolation regressions passed. Only one mutable screen set is retained at a time (the actual two audits + 186 PNGs total 72,912,375 bytes before filesystem overhead). All 568 enrolled original hashes remain unchanged. `5ef92ed` narrows default test discovery to exclude only ignored `out/work/**` in addition to Vitest's defaults. **Plain `npm test` on this checkout: 37/37 files, 179 passed, 86 optional skipped**, with the original previously problematic archived test fragment still present. No runtime or collection gate code changed; the original six-of-eight gate and separate holds stand.
 
 - 3:17 AM MT — `5bd06e1`: public product/regression invocation with private locations unset: 36 test files passed, **174 passed, 86 optional checks skipped**. The separate six-suite real-file run did not skip any of its 89 tests; its 568-entry original hash list still verified after the run. Phase 1's actual exit was 1 with six verified, two held. These are test counts, not a score or unobserved browser coverage.
 
