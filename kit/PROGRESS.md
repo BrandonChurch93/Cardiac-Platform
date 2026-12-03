@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 1:25 PM MT — [Status 085: The first download blocks installation](evidence/2026-12-03-1325-three-first-downloads.md). All three ordinary visits closed in order. The lead checked the original responses and replayed 364 probe, 102 floor and 8 gallery frames. Render limits held; first downloads did not: **7,289,971 / 5,159,704 / 5,159,702 encoded body bytes**, against a strict limit of 5,000,000. The actual gallery and its shared miniature match their earlier originals; no visual improvement is claimed. The lossless map experiment preserved all 8,912,896 decoded bytes, but isolation is not a full-build pass. Installed app unchanged.
+
+- 1:18 PM MT — [Measured first download: do not install](evidence/2026-12-03-1318-visitor-first-download.md), not a second numbered status. All 364 presentations passed the four rows for calls, triangles and logical images. Nine initial responses actually delivered 7,289,971 body bytes / 7,292,568 including headers, versus strictly below 5,000,000. The lead reproduced both totals and the canonical file; the manager received the required single-line hold. The six-presentation floor visit is second, not a simultaneous gallery visit. No result or permission transfers to the private repairs.
+
 - 1:15 PM MT — [Status 084: The first performance visit stopped before the page opened](evidence/2026-12-03-1312-first-performance-visit.md). The single choice window expired on `2d4a610`. A too-long temporary socket path aborted the first browser before any page; all eight files of the failure were checked. Its process was accounted for and a fresh ordinary attempt released on the same build with a verified shorter path. Two focused tests on the actual private Demo data notice passed; the old wording failed. No figures, gate promotion, mount or new card photo are implied.
 
 - 12:58 PM MT — [Comparison wording, independently replayed recorded-value checks and the manager’s resource decision](evidence/2026-12-03-1258-comparison-wording-and-resource-decision.md), not another numbered status. The new wording passed seven private tests; the same tests failed five times on the old product. The repaired visual check refuses a missing recorded value even when calculated rows are intact. No new native photo or resource figure. A five-minute preferred-host search is running; on expiry, measure on the pinned browser and explicitly label the lack of an independent witness. No product switch.
@@ -289,6 +293,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Status 085: [measured 1280 × 720 gallery](https://www.perplexity.ai/computer/a/17ef3cf4-eab0-4e51-bc4e-9eda5db36f61), [192 × 192 miniature](https://www.perplexity.ai/computer/a/984ffb26-bb62-421d-9a71-6a5d6b25737d), [unchanged silent two-beat clip](https://www.perplexity.ai/computer/a/87d92057-9e0e-4c9a-af25-dac73dc37aa2), [13 native records and originals](https://www.perplexity.ai/computer/a/53f46b9d-0c74-43e5-815c-dd17ed3bbd93), [phase report](https://www.perplexity.ai/computer/a/54023fde-296a-45b0-baf6-19b14b861d8d). All five downloaded back: every RGBA pixel in both PNGs matched; clip, ZIP and report matched byte for byte; the archive passed its internal integrity check. These are new gallery measurements, not a different gallery appearance.
+
+- [Status 084 phase report](https://www.perplexity.ai/computer/a/745e0a84-14ed-4166-89e1-ed3f17e6a6f6). Its 7,980 delivered bytes matched the local export. The in-app status was accepted, and the manager copy queued. The completed probe figures came afterward; the figures do not change the pictures.
+
 - Status 084: [whole original desktop opening](https://www.perplexity.ai/computer/a/41af031a-80ee-4a8a-ae55-d43f6338e8d6), [space above the original heading](https://www.perplexity.ai/computer/a/b7a5f77f-1166-4cc4-a23a-318c3dd63544), [latest finished silent preview](https://www.perplexity.ai/computer/a/2c1de8a2-f73d-4c8f-b81f-8637ea990928). Downloaded back: both complete RGB arrays match, including all 59,052 pixels of the new native crop; the 50-frame clip is byte-identical. Nothing shown is a new photograph of the private padding repair.
 
 - Receipt · Status 083 delivered at 12:46 PM MT: [full previous opening](https://www.perplexity.ai/computer/a/d73bf8a3-df2c-460a-b0f1-520e6acd7323), [native-scale crop](https://www.perplexity.ai/computer/a/4741b389-b469-4b2a-a4b1-e959bb558216), [unchanged silent clip](https://www.perplexity.ai/computer/a/21472f00-e3b6-48bd-8c8f-f1d4d62c5b7e), [report](https://www.perplexity.ai/computer/a/0b730703-01c1-4846-902f-5d2639caa055), [original and private checks](https://www.perplexity.ai/computer/a/ba5c003c-adf7-4efd-8303-f5d71d288a3f). Downloaded back: both complete RGB arrays and all 124,320 pixels in the exhibit crop matched their originals; report, clip and complete ZIP matched byte for byte. Original PNG `9fa0031a…` verified inside the ZIP (`6875d1be…`); all entries passed its manifest. In-app accepted. Manager mail `6aa12f14-6eba-5a77-8916-1712b27aeb85` queued.
@@ -533,6 +541,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 3, 1:25:09 PM MT · Phase 1 Status 085, 10:04 since 084. Build work only. Quality: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored; lowest scene not established.
+
 - December 3, 1:15:05 PM MT · Phase 1 Status 084, 28:19 since 083. Build active; quality paused: 0.00 used of 36.00, 18.00 reserved for the finished film. Not scored; lowest scene not established.
 
 - December 3, 12:46:46 PM MT · Phase 1 continues; status 083 delivered 26:12 after 082. The quality clock remains paused while the named units still contain stand-ins: 0.00 used, 36.00 left, 18.00 reserved. The ten-minute resource-slot deferral is a separate rule; it has not started.
@@ -742,6 +752,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 3, 1:25 PM MT — Do not install the measured build. Three different ready routes exceeded the actual first-download limit; do not fix that on paper by adding compression to the test server, delaying the observation, dropping a tier, or showing a smaller heart. Keep the same decoded appearance and ordinary and standalone behavior. Check the revised production build against the actual delivery mechanisms; only fresh serial visits can measure a changed installation candidate.
 
 - December 3, 12:58:10 PM MT — [Manager’s 12:57 decision and bounded execution](evidence/2026-12-03-1258-comparison-wording-and-resource-decision.md#the-managers-time-limit-and-ordinary-measurement-route). One preferred-host search, ending 1:03:10 PM MT. Independent witness is a builder safeguard, not a kit gate. No ask to Brandon and no wait for the manager to provision a machine. Prepare the openly labeled ordinary measurement route in parallel; the independent-witness record stays open. Neither branch inherits another build’s figures. The separate ten-minute executable-slot rule still applies.
 
@@ -1049,6 +1061,8 @@ none
 
 ## Open items
 
+- December 3, 1:20 PM MT · Exact `2d4a610` fails the strict first-download gate on both the uncompressed `/probe/` and the gzip-serving real wide Findings route. [Original measurements and the nine-body cost breakdown](evidence/2026-12-03-1318-visitor-first-download.md). The installed distribution stays unchanged. Reducing the transfer is build work, not permission to change the heart, relax a budget, spend on sound or stop the whole project.
+
 - Ordinary native close-up: **no demonstrated field** at the three fields actually inspected between 80 and 96 mm across frame 18. On all three genuine 4K frames the same material defects remain visible. `film.closeUp.minFieldMm` remains null. Take the [named next step after the 8 AM route decision](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md). UI-024/025/026 likewise await visits on their integrated candidate; do not close them from component tests.
 
 - Not scored: comparison sets missing. No lowest unit established. Released visual quality is unproven; the calibration surface has uniform grooves, beaded fat and straight outlet lips. No stand-in may ship.
@@ -1071,6 +1085,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 1:25 PM MT — The three serial graphics visits on the original subject are **closed**. No renderer is running on that reservation. The completed map-only experiment passed an independent whole-array comparison. The packing engineer continues the new integrated build and CPU/HTTP checks. No new graphics permission, witness booking, installation or deployment.
+
+- 1:18 PM MT — Verified probe `rc=0`, ordinary closure true and all twelve recorded process identities gone. The lead then issued a new floor-only release, until 1:38:24 PM MT. The manager received the download-limit breach once; install stays held regardless of the diagnostic floor/gallery results.
 
 - 1:14 PM MT — Four-tier/`2d4a610` is first in the three-visit sequence. Attempt 1 aborted before the page, returned original hashes, then had its historical marker archived with the original unsuccessful closure retained. A fresh single-use attempt was released to Meridian, bounded to 1:34:23 PM MT. No floor/gallery overlap, install, new preferred-host search or subject substitution. [First visit and evidence](evidence/2026-12-03-1312-first-performance-visit.md).
 
@@ -1319,6 +1337,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 1:25 PM MT — Meridian returned the original gallery frame, miniature and both download boundaries; its three-visit graphics route is closed. Texture engineer returned the reversible map recipe. Mesh/packaging engineer continues privately on the shipping representation; independently verify its actual bytes, full dependency set and retained standalone device check before selecting any new subject. The lead is not starting a renderer.
 
 - 1:12 PM MT — Demo-copy reviewer returned a third independent private change, `53db444` directly on `2d4a610`, one product line for the Demo data notice plus its check. The lead verified its bundle and reran the actual dialog at child (2 green) and parent (1 green/1 red). No product capture or installation; the visitor wording fault stays open.
 
@@ -1686,6 +1706,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 085, December 3, 1:25 PM MT. The [full report with phases](evidence/2026-12-03-1325-three-first-downloads.md) and four other files were attached and read back. In-app update accepted; manager copy `2b2ded7c-2b46-5b38-9ef6-21e34ffe9b92` queued. Holding this installation is not a whole-project pause. Quality stays paused, not charged for measurement, and the separate heart/camera decision and film inputs remain open.
 
 - Status 084, December 3, 1:15 PM MT. First ordinary launch failed before a page. Same-build retry reached `/probe/` by 1:15:01 on the named operator host after a short-path correction. No tier, download, clearance, install or quality result from reaching a page. Full opening, heading crop, latest finished silent clip and phase report attached; [report details](evidence/2026-12-03-1312-first-performance-visit.md).
 
