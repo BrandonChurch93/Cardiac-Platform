@@ -5,6 +5,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
+- Current appearance direction, 6:22 PM MT — [general fallback try 3/3 counted before work](evidence/2026-12-02-1822-general-fallback-try-3.md). Manager withdraws his rolled-rim reference: the two tube ends are thin cut tissue. Keep C3 lower muscle and the physical light/beat; send the plain front/+32° upper geometry by **7:00 PM MT** before any new top tissue image. Final three-reader return by **8:45 PM MT**. A miss goes to the manager with its cause; the hero-changing last resort waits for Brandon. The separate P3 device handoff remains 7:05.
+- 6:20 PM MT — [Status 029: The full and balanced heart at native size](evidence/Status%20029%20-%20The%20full%20and%20balanced%20heart%20at%20native%20size.md). The true P3 balanced frame is now paired with full at the same 652 × 543, one-sample f19. The dark branch also steps on the full mesh: a one-row sample-grid shift changes 31/33 ridge locations, while map reduction changes none. Low/balanced/high pass the actual wide device budgets; ultra is named and omitted. No attributable contact pixel defect in 25 native stills; no motion-wide clearance. The three-tier file completed its isolated test and is in private transfer for the 7:05 return. No Mac code or fresh score yet.
 - Current device ruling, 6:13 PM MT — [manager directs the qualified lower levels to ship independently of tiny mesh contacts](evidence/2026-12-02-1813-device-gates.md). The hard pass lines are the kit's per-tier triangle, texture-memory and draw-call budgets. P3 low/balanced/high are elected for exact-file measurement; ultra is omitted at 767,674/750,000. No code sent yet. Three actual GPU peak-beat contacts in every reduction, zero full, stay logged with the geometry owner for later visible-fault review. Record that the earlier all-tier no-file prediction is superseded; the 7:05 PM file-or-tier-specific-blocker return stays due.
 - 6:14 PM MT — [Both Findings links and their Tab-focus outlines fit on the integrated wide workspace](evidence/2026-12-02-1814-findings-links.md). The source is the net `ebb130e…` CSS on the verified floor. Native paint, both actual destinations, Back-at-zero and the heart/floor controls were checked on the combined build. Ten viewport states; 40 navigation trips and 40 returns. The section-wide inventory is not thereby proved.
 - 6:08 PM MT correction to the device qualification, not a new visual try: the same bounded reduced meshes that are clear at rest and frame 19 show **three proper crossings apiece at peak frame 7** under the device's recorded inputs in the Float32 test; the full mesh has zero. Actual device-shader extraction is an independent check, not permission to repair again. None of the four tiers is elected. The manager has the blocker risk without a new owner question.
@@ -33,6 +35,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+December 2, 6:20 PM MT — Heart study 10 contains the complete 652 × 543 full/P3 balanced native images (`2fc8d793…`, `fef3b408…`); the ZIP contains originals, stacked detail and peak-contact crop board. Tissue map study 19 isolates the two-pixel grid. Workspace study 12 shows full links at 1080 high and genuinely painted keyboard focus at 1159 high. Latest finished movie is still full-mesh Heart study 09. See [the report](evidence/Status%20029%20-%20The%20full%20and%20balanced%20heart%20at%20native%20size.md) for all seven phases and the real-world hardware limit.
 
 Status 028 delivery confirmed 6:09 PM MT. The four attached stills decode identically to their source pixels (`88c9ccb5`, `f6a99efb`, `206fdcba`, `b7a0d22e`); all 50 decoded movie frames match as one RGB stream (`421ccaa0…`); both ZIPs are unchanged and expand without error. The attached seven-phase report matched `d5b28aea…`, and both protected images reverified after sharing. One substantive in-app notice accepted; no push or email. The [project manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) has the actual assets, the three first observations and the separate device risk. This is not a request for his or Brandon's rating.
 
@@ -129,6 +133,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+6:20:51 PM MT Status 029. Private device and layout qualification, no placeholder-free quality team running. Actual 0.00/36.00 quality hours, 18.00 reserved; no comparison sets, score or lowest scene.
 
 6:07:22 PM MT Status 028. Build test 2/3 completed and read; the native tissue gate has not passed and the quality team has no placeholder-free scene. The clock stays at 0.00 of 36.00 hours, 18.00 reserved. There is no numeric score or lowest scene.
 
@@ -239,6 +245,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 6:22 PM MT: open the final formal general-fallback try on the manager’s explicit word and persist its count before any try-3 changes. Separate the plain upper geometry handoff from the changed-top donor purchase-free generation; sequence the hard returns and ten-minute manager response window. Do not alter try 2 or the device edition to reflect try 3. See the [complete work order and authority](evidence/2026-12-02-1822-general-fallback-try-3.md).
 
 - 6:13–15 PM MT: apply the manager’s explicit decision over the lead’s prior zero-crossing criterion. Elect `7087aab7…`, `12787718…`, `d0c766f8…` only for the private three-tier Mac device measurement. Require native measured budgets and a real unavailable-ultra marker, never a fake fourth rate. Authorize one true-workload f19 pair, causal map/mesh/sample controls and bounded ten-view visibility check, not another design try. Keep the existing Heart study 09 as full-mesh appearance evidence.
 
