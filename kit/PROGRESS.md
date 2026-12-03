@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 8:34 AM MT — [The repaired sketch on the combined private app](evidence/2026-12-03-0834-sketch-fix-on-combined-source.md): 5,400 case-state comparisons matched both original film transcripts; no picture was rendered. On a private child of the actual combined app, 138/138 app/core checks passed. The full suite still has two failures; the original strict film-source checks remain intact. The mounted visitor's product is unchanged.
+
 - 8:19 AM MT — Before delivering 072 the lead independently reproduced two failing ownership tests on the unmodified source, then 15/15 focused passes on the private fix. The caller's altered 42 mm drawing no longer changed the saved or undo states or their 46 mm study. The mounted product and its film source pin remain untouched.
 
 - 8:17 AM MT — Status 072: [a sketch kept its old study result](evidence/2026-12-03-0817-sketch-and-saved-result.md). On the ordinary source, a post-submission change to one nested input coordinate silently changed current and prior sketches to 42 mm while a saved result still reported 46 mm. Code reproduction only; a private repair is being checked, no change to the phone-tested product. Six Phase 1 checks verified, two held. Per the manager, only the heart and close-up widening await Brandon.
@@ -933,6 +935,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 8:33 AM MT — One 375 × 667 reduced-motion keyboard visit to Test and then separately Run was booked on the ordinary `3cfaebd` product. Not booked on the combined candidate. The lead replayed all 57 corrected admission/cleanup controls, verified the archive and checked the remote's two fresh free-space readings: 4,146,302,976 temporary and 16,457,404,416 durable bytes. The manager was notified of the booking. One attempt, at most 90 native seconds; keep the coordinator slot until the independent post-release records and original captures are checked. Do not retry.
+
 - 8:23 AM MT, December 3 — No phone visit booked. The lead checked all 25 enrolled file digests in the unsigned UI-only procedure against the packet and matched its source and distribution manifests to the ordinary `3cfaebd` visit. This is not the newer combined candidate. A CPU check of the actual admission function accepted exactly 3,500,000,000 bytes instead of requiring more; inspection also showed that the immediate prelaunch check and the 100 ms samples measured temporary space only, not the enrolled durable disk. The manager was notified of this specific inability to book. No signature, browser, preview or single allowed attempt was used. This is a fault in the test procedure, not a result about the app.
 
 - 7:50 AM MT — The one 375 × 667 PL-2 visit completed. The original bundle, events, process exit, unchanged listeners and independent physical release were verified separately from the reader's timing HOLD. The coordinator book is empty. No graphics job, booking or timed retry. Recordings, local profiles and signing material remain out of public Git.
@@ -1138,6 +1142,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 8:34 AM MT — Screen owner's frozen state comparison returned; independently replayed and also checked on the combined private app. The phone operator is running the single separately authorized ordinary visit. No heart or close-up work has reopened.
 
 - 8:23 AM MT — Two private CPU-only assignments, due by 8:33 AM MT or return what is available. The phone operator is correcting the two-disk checks and verification that the disposable profile was cleaned up; no visit authorized. The screen owner is comparing the fixed and original case reducer through both frozen film-controller paths, without changing the historical pins. The private sketch fix is not mounted; the heart and its close-up remain outside both assignments.
 
