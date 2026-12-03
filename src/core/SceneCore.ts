@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import cfg from '../../config/showcase.json';
 import {samples} from './sampling';
-type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void};
+type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void;
+  beforeSample?:(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,format:string)=>void};
 type Factory=(t:typeof THREE,scene:THREE.Scene,c:typeof cfg,options:{heavy:boolean})=>Fixture;
 type Level=keyof typeof cfg.capture.tiers;
 const v=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}`;
@@ -82,7 +83,11 @@ export class SceneCore {
     this.camera.position.set(ring*Math.sin(this.azimuth),z*Math.sin(this.viewElevation),ring*Math.cos(this.azimuth)).add(this.center);this.camera.lookAt(this.center);
     for (const s of records){
       this.camera.setViewOffset(this.w,this.h,s.x,s.y,this.w,this.h);
-      this.fixture.update(s.t); r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
+      this.fixture.update(s.t);
+      // The painter receives the actual sub-sample pose and off-axis camera.
+      // It must restore its renderer state before the ordinary scene draw.
+      this.fixture.beforeSample?.(r,this.camera,this.format);
+      r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
       r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);
     }
     this.camera.clearViewOffset();this.quad.material=this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
