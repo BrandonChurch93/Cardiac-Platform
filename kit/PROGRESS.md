@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 7:50 AM MT — Status 071: [keyboard focus reaches the first sketch field](evidence/2026-12-03-0750-phone-sketch-keyboard-entry.md). On the ordinary product, Enter moved focus to Start u in 14.2 ms. Neither a warning nor a line change was found in the records or any captured editor picture. Nine of twelve requested stills met their timing criteria; the earliest three did not. The first retained post-click compositor image and the separate after-ten-seconds still matched pixel for pixel. Fresh Phase 1 check 6/8. No different mount, hardware claim or retry.
+
 - 7:35 AM MT — Follow-through to 070, not another status: the next ordinary check is a 375 × 667 keyboard visit to open the wall chart and make an editable sketch. It asks whether the first coordinate receives focus and the instructions remain visible for ten seconds without typing or a premature warning. The phone operator independently rebuilt the same 70-file ordinary product; the lead reproduced its fingerprint and 7,893,570-byte size. Old first-entry images passed their historical reader and were rejected against this product, as they should be. Preparation only: no new phone visit or gate pass.
 
 - 7:31 AM MT — Status 070: [chapter eight’s heart reaches the first case card](evidence/2026-12-03-0731-chapter-eight-first-card.md). In one wide private visit the actual site canvas settled in Tobias’s 76 × 76 px circle. All eight card links were reached by Tab; Back restored the original chapter-eight entry. The first directory exposure began 2.47 seconds after the click, already outside the intended 1.2-second move. No motion pass, public product change, phase promotion or decision.
@@ -241,6 +243,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 7:50 AM MT — [Before Make](https://www.perplexity.ai/computer/a/7e8d6b5d-ca8e-4d22-afb3-64b7e1f351d3), [earliest delivered editor frame](https://www.perplexity.ai/computer/a/fcfee907-e430-43ec-8f4b-0bf0b0e77155), [separate after-ten-seconds still](https://www.perplexity.ai/computer/a/440172cf-0089-4a55-8270-e8eb8bdf6d0b), and [all 22 originals with timing and independent readings](https://www.perplexity.ai/computer/a/2b2c9b0e-21d1-4fa8-b42f-0fd5ca2cf9b7). Latest wide Cases picture and finished two-beat heart preview unchanged. Neither is footage of the phone visit.
+
 - 7:31 AM MT — [Chapter eight before the click](https://www.perplexity.ai/computer/a/e5d94af8-7f3c-47ca-8f5b-23bcf4413bea), [the heart on the first case](https://www.perplexity.ai/computer/a/0c463864-c70f-4ba6-86ee-5bfaa0586c39), [eleven native-scale crops](https://www.perplexity.ai/computer/a/54ca3acc-e830-4bd7-b132-d8fd924e34e7), and [all 14 original desktop screens](https://www.perplexity.ai/computer/a/a8175529-7a12-4a47-8da8-fdb6a531a111). The latest phone keyboard picture and two-beat preview are unchanged.
 
 - 7:19 AM MT — Status 069: the earlier wide Cases original, plus two verified unscaled crops of its first case card and right-hand live canvas. The latest phone view of Ines and two-beat heart preview are unchanged. None of these pictures or the preview is from the new first-card build.
@@ -451,6 +455,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+7:50:30 AM MT, December 3 — Status 071, 19 minutes 11 seconds after Status 070. Phase 1 gate 6 verified, two held. Quality stays paused: 0.00 used of 36.00 hours, 18.00 reserved for the finished film. Not scored; no lowest scene.
+
 7:31:19 AM MT, December 3 — Status 070 tick on Phase 1, 11 minutes 56 seconds after Status 069. Quality remains paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored; no lowest scene. Fresh mounted gate: six verified, two held.
 
 6:54 AM MT, December 3 — lead Status 068 tick. Quality stays paused: 0.00 used of 36.00 hours; 18.00 reserved for the finished film. No numeric score or lowest scene. The mounted gate returned six verified and two holds.
@@ -626,6 +632,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 7:50 AM MT — Keep the three early still windows unverified. The first physical screenshot call took 172.406 ms, longer than the whole 130 ms band even without surrounding overhead. A compositor frame with clean pixels cannot replace it. Do not retry the same collector, change the product on a timing-only finding, or relax the acceptance rule. The independent scope/field fit reading uses already captured pixels only.
 
 - 5:11 AM MT, December 3 — The manager authorized a different named host for each ordinary test if it has the same pinned browser and viewport, keeps the full original admission checks, and records free space strictly above the existing floor before the visit. Reversible recovery on the original host was also allowed, but not deletion of originals, evidence or private study files. Use separate desktop and short-phone operators; keep only one booking across both, and report each booking or a specific inability to book directly to the manager. The desktop question is whether the native keyboard outline uses the specified gold on all four sides. This is a private test permission, not a phase pass, a hosting decision or approval of the film.
 
@@ -913,6 +921,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 7:50 AM MT — The one 375 × 667 PL-2 visit completed. The original bundle, events, process exit, unchanged listeners and independent physical release were verified separately from the reader's timing HOLD. The coordinator book is empty. No graphics job, booking or timed retry. Recordings, local profiles and signing material remain out of public Git.
+
 - 7:31 AM MT — The single ordinary desktop visit finished and was separately verified and closed. All 14 original pictures matched their file and capture records. No graphics job is active or booked; no rerun. CPU-only follow-through checks the remaining protected journeys and old integration guards on the correct revision, without changing their expectations.
 
 - 6:54 AM MT — The ordinary private 390 × 844 keyboard visit completed once and closed. All 17 original viewport pictures, the ordered input and same-entry Back record, independent visual check and post-unlock physical closure were verified. No active graphics reservation; no retry.
@@ -1114,6 +1124,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 7:50 AM MT — The phone operator finished the single visit. The file reader and lead independently checked every original; the screen owner separately measured the screenshot-call bottleneck and is now measuring the visible fit of the fields and action from those same files. No native launch or private heart work assigned.
 
 - 7:35 AM MT — The screen owner separated the intake film digest and historical gallery fingerprint from observed visitor behavior. The phone operator is preparing one mounted-product PL-2 keyboard cell, with native event times and unaltered pictures; no new native booking. A single cell is not the four-cell first-entry matrix or the broader protected sweep.
 
@@ -1369,6 +1381,8 @@ none
 
 ## QA results
 
+- 7:50 AM MT — Mounted-identity PL-2: 15 requested native PNGs plus 7 compositor PNGs passed independent roster/hash/decode checks. Two actual Enter activations, 14 Tabs, first-field focus, four empty fields, same live chart and both unchanged lines; no submit/invalid/typing. Across the 18 post-click images, 0 of 1,375 clean helper samples changed per image, no old warning-colored pixels. Three early still intervals missed; nine later intervals met their bands. No retrospective pass, transition-wide guarantee or aggregate promotion.
+
 - 3:25 AM MT — `74c054b` also removed hard links from the adjacent screen runner: the real 184+2 screen and its private negative suite passed; eleven generated copy/isolation regressions passed. Only one mutable screen set is retained at a time (the actual two audits + 186 PNGs total 72,912,375 bytes before filesystem overhead). All 568 enrolled original hashes remain unchanged. `5ef92ed` narrows default test discovery to exclude only ignored `out/work/**` in addition to Vitest's defaults. **Plain `npm test` on this checkout: 37/37 files, 179 passed, 86 optional skipped**, with the original previously problematic archived test fragment still present. No runtime or collection gate code changed; the original six-of-eight gate and separate holds stand.
 
 - 3:17 AM MT — `5bd06e1`: public product/regression invocation with private locations unset: 36 test files passed, **174 passed, 86 optional checks skipped**. The separate six-suite real-file run did not skip any of its 89 tests; its 568-entry original hash list still verified after the run. Phase 1's actual exit was 1 with six verified, two held. These are test counts, not a score or unobserved browser coverage.
@@ -1428,6 +1442,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 071 · 7:50 AM MT · A keyboard-opened sketch gave the first coordinate focus and showed the complete instructions. The three early screenshot windows remain unverified. Four pictures (latest desktop unchanged), all 22 original phone PNGs with records, unchanged latest preview and report. Phase 1 stays 6/8; no decision or pause requested.
 
 - Status 070 · 7:31 AM MT · Revised private desktop endpoint verified; no picture overlaps the prescribed transition. Attachment set includes the chapter-eight and Cases originals, original-size crop sheet, 14-screen ZIP, unchanged phone picture, unchanged latest preview and report. Ordinary build continues, Phase 1 6/8. No decision or public release.
 
