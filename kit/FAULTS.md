@@ -1,5 +1,7 @@
 # Carried visual faults
 
+7:01 PM MT · [3489's new overhead daylight is not a registered opening](evidence/2026-12-02-1900-four-plain-views-and-overhead-daylight.md). Front/+32°/rear clear the old black holes; overhead has 564 true all-shell misses at the posterior collar. The left-inferior clearance is restored. The turned shelf worsened to 5.49 mm; the right silhouette has lost its inward return; far-rim smoothing is unproven. No final surface/camera/view approval.
+
 6:58 PM MT · [Actual failure and cause on the corrected f8d upper](evidence/2026-12-02-1858-why-the-ears-became-sheets.md): 507 front rays pass through the exterior; four enclosed black patches appear at +32°; a camera-ruled ear with screen-shaped cuts produces pointed sheets, and a downward fill constricts the sixth registered canal. H-013's turned shelf remains above the protected boundary. The two tube ends are accepted apart from their fine far-rim teeth; this is not acceptance of the heart. The manager authorized a second adjacent-forms-only neutral correction within try three, not a fourth attempt.
 
 6:51 PM MT · PL-5 (ordinary wide visitor, disclosure open, non-gating): the three Working copy buttons show ~32/44 px without scrolling. Screen flow owns a whole-first-fold-or-wholly-below repair and a real hit/focus/Back replay. Remove the visitor scaffold strings “Scene PL-5” and “Screen-flow study / Phase 01” before Phase 5, not the Demo data label.
