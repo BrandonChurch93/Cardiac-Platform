@@ -1,5 +1,13 @@
 # Carried visual faults
 
+## Intake and chart wording · December 3, 2:52 AM MT
+
+UI-026 · OPEN — the manager read the 375-pixel Twin review screen after Escape and touch Close. “The proposal is deliberately offset by (-2.5, 0) mm in this model plane” and “Four authored review fixtures” address a tester, not the person deciding whether to keep an outline. The existing wide Build view also visibly labels its panel “Synthetic reconstruction.” The source contains similar directions on the chart. Repair the visitor's language before Phase 2 sign-off; do not turn synthetic sections into claimed patient images or assign the known count of recorded glare marks to invented slice indices. Keep the case route, exact kit labels, “Demo data” and one-touch Model limits. A CPU text check alone cannot close this item. [Scope and exact visible strings](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md#the-intake-screen).
+
+## Ordinary heart at delivery size · December 3, 2:53 AM MT
+
+The native-material hold remains open on the mounted 149,500-visible-triangle GLB. At 88 and 96 mm the vessel is easy to locate, but the flank stops reading as attached at the lower fork. Straight-sided fat divisions, returning leaf-shaped fibers and a broad hard light streak survive both wider framings. All three are actual views when the earlier 80 mm original is included. This is not a black-margin or camera-fit failure, not a result on an unmounted heart, and not a general claim that no width could ever work. [Paired native result](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md).
+
 ## Case directory returns and date labels · December 3, 2:44 AM MT
 
 UI-024 · OPEN — after activating Lucia's case card by keyboard at 390 × 844, browser Back returned to the correct Cases page but focused its heading, not that card. Normal page changes are supposed to focus the destination heading; do not break that, or modal focus return, to fix this one history entry. Verify the same activating card is visible and focused on Back, and that a missing card falls back to the heading. The native visit is documented in [the gallery record](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md); there is no native repair evidence.

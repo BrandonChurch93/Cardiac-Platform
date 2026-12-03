@@ -1,0 +1,68 @@
+{
+  "rawPngSha256": "821084d1e8392e11e47b898c999ece71bf6bc07830204cf2e3471d2a69b75a03",
+  "sheetSha256": "fccd4a85e5935e4c0f73c619e715f1159ab8dbf85f1137fef13b435ea8751422",
+  "widthMm": 88,
+  "engineCalls": 75,
+  "actualGlCalls": 75,
+  "actualOrdinaryShellDraws": 16,
+  "sampleTimesSec": [
+    0.5921875,
+    0.5932291666666667,
+    0.5942708333333333,
+    0.5953125,
+    0.5963541666666666,
+    0.5973958333333333,
+    0.5984375,
+    0.5994791666666667,
+    0.6005208333333333,
+    0.6015625,
+    0.6026041666666667,
+    0.6036458333333333,
+    0.6046875,
+    0.6057291666666667,
+    0.6067708333333334,
+    0.6078125
+  ],
+  "rows": [
+    {
+      "index": 1,
+      "sourceTopLeft": {
+        "left": 952,
+        "top": 849,
+        "width": 448,
+        "height": 448
+      },
+      "rgbaSha256": "93df3a60527fe7ca87405e6c7d54f5c1172f4e0d3dc12cfdf13683f393f40fa6"
+    },
+    {
+      "index": 2,
+      "sourceTopLeft": {
+        "left": 1696,
+        "top": 856,
+        "width": 448,
+        "height": 448
+      },
+      "rgbaSha256": "db0208c3771ff45ddde36b25b2356a454dc9c09f23eaf9ee9ee1814d4566aa26"
+    },
+    {
+      "index": 3,
+      "sourceTopLeft": {
+        "left": 2316,
+        "top": 489,
+        "width": 448,
+        "height": 448
+      },
+      "rgbaSha256": "c2454144a53308c46f94268868d1d5c0c3108037d6a778e81a444dd7f3f572c6"
+    },
+    {
+      "index": 4,
+      "sourceTopLeft": {
+        "left": 2092,
+        "top": 1277,
+        "width": 448,
+        "height": 448
+      },
+      "rgbaSha256": "28b9a47a2874eae30910ac82773eef0b7a71dde9493161054f0ef9b48364d8bb"
+    }
+  ]
+}

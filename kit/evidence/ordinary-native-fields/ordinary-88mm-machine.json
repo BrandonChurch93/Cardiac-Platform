@@ -1,0 +1,1279 @@
+{
+  "role": "Private material diagnostic only; not a film, approval or clinical measurement",
+  "productPin": "3540e4b7593c8a0978b1c284ec14f7d5c9d24621",
+  "preflightSha256": "fc462773e477a05a1545d3cf2a4985527344acf5743c52689c042336ef6cb237",
+  "historicalSource": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+  "sourceHashes": {
+    "src/world/heart/index.ts": "a7b6483c0fe236d6d5334316835f4ca0473f7c872e76b95942749768a60bbe66",
+    "src/world/heart/tissue.ts": "ce918680023a38aba235f251d2631d0a328b14135ad363a164ee6f23ef507527",
+    "src/world/heart/beat.ts": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+    "src/world/heart/maps.ts": "79fee08557927fe1f226cd2e4f5813658b380b786d422f9f3e3b669f703393de",
+    "src/world/heart/decode.ts": "ae07126faed38871d343f776d878cb28a473a67cbad69b36e5c5a0daa03992f3",
+    "src/world/heart/unpack.ts": "037490a313f4d55af7ee464aeb8b8fc83fe90a9f414388879ce0b7f745c80010",
+    "src/world/heart/cardiac-atlas.glb": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "src/world/heart/geometry.field": "d9e098094e2f91cdb615cbb22d8dae11034b3a09f06a58e49a2cea7092dcf3b8",
+    "src/world/heart/membrane.field": "e22d5199dcb78b9c402cfffa43c7364c4f1f86baf9d94592a52b9150aa749e0a",
+    "src/world/heart/vascular.field": "094986f7a88a23e1e1cf9896fe8cca54d6ffacd62f0659826428bf0e54868d00",
+    "src/core/SceneCore.ts": "c3eb02384c90d6e9f5abac21e1719ab42c044a339ddbc4937d76ffeac094a257",
+    "src/core/sampling.ts": "5eb15d6469d6060e93de3ce2219a93e6225907f8cc101b673bc1e47e7c35f17f",
+    "src/core/visitor.ts": "6646de39168062a65b6662c3c44feded5875ed0815d89d4683a2a642831dd1f4",
+    "src/main.ts": "7584ec79c47881121ee83681f346574980cea4f9b5a38f098b9be004b1e38b3f",
+    "src/bootstrap.ts": "d15c3811e5bc65cc7c7de73822f67bcc739ed622ee2cba89565efa71fb0cf56e",
+    "index.html": "1c48cec14922727efb559748a6cd79c7cecf86e2b3214ec0868aa5e6d7c63130",
+    "vite.config.ts": "0f935b9a22eb5ac1191b533f51aff15b21375fde4f8b3e8e39a49134e8e9d462",
+    "package-lock.json": "d78b4427c236b8dfa7d7e77e4fbd511f034ef37335d572e4f5c1f288c1bc26d9",
+    "config/showcase.json": "bc7400fe2c978ec2efe559c54fb08d54b6501f6957bec0deea7441a6f3dafcda"
+  },
+  "fixture": {
+    "id": "phase-1-atlas-heart",
+    "provenance": "BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation",
+    "demo": true,
+    "heavy": false,
+    "aspect": 1.7777777777777777,
+    "heartLengthMm": 120,
+    "triangles": 149500,
+    "trianglesIncludingCavities": 188182,
+    "chamberCount": 4,
+    "restBpm": 72,
+    "drawnLayers": [
+      "continuous epicardium with geometry-fitted tapered coronary crests",
+      "irregular adipose lobules and local fascial fans"
+    ],
+    "isolatableCoronaryMeshes": 61,
+    "closedCavities": [
+      "LV",
+      "RV",
+      "RA",
+      "LA"
+    ],
+    "standin": true,
+    "qualityQualification": "Unjudged Phase 1 work, without thickness or clinical validation"
+  },
+  "info": {
+    "phase": "heart-test",
+    "stage": "atlas-derived study (not accepted)",
+    "fps": 30,
+    "frame": 18,
+    "format": "final",
+    "width": 3840,
+    "height": 2160,
+    "tier": "final",
+    "visitorTier": "balanced",
+    "samples": 16,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "first-atlas-study"
+    ],
+    "gpuCalls": 75,
+    "gpuTriangles": 2392538,
+    "gpuTextures": 9,
+    "fixture": {
+      "id": "phase-1-atlas-heart",
+      "provenance": "BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation",
+      "demo": true,
+      "heavy": false,
+      "aspect": 1.7777777777777777,
+      "heartLengthMm": 120,
+      "triangles": 149500,
+      "trianglesIncludingCavities": 188182,
+      "chamberCount": 4,
+      "restBpm": 72,
+      "drawnLayers": [
+        "continuous epicardium with geometry-fitted tapered coronary crests",
+        "irregular adipose lobules and local fascial fans"
+      ],
+      "isolatableCoronaryMeshes": 61,
+      "closedCavities": [
+        "LV",
+        "RV",
+        "RA",
+        "LA"
+      ],
+      "standin": true,
+      "qualityQualification": "Unjudged Phase 1 work, without thickness or clinical validation"
+    }
+  },
+  "view": {
+    "fieldWidthMm": 88,
+    "center": [
+      4,
+      -5,
+      46.02387211944642
+    ],
+    "azimuth": 0,
+    "elevation": 0
+  },
+  "query": "/?mode=capture&format=final&tier=final&fixture=atlas&defer=1",
+  "frame": 18,
+  "preDraw": {
+    "phase": "heart-test",
+    "stage": "atlas-derived study (not accepted)",
+    "fps": 30,
+    "frame": 0,
+    "format": "final",
+    "width": 3840,
+    "height": 2160,
+    "tier": "final",
+    "visitorTier": "balanced",
+    "samples": 16,
+    "seed": 20261201,
+    "three": "187",
+    "keys": {
+      "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+    },
+    "standins": [
+      "first-atlas-study"
+    ],
+    "gpuCalls": 0,
+    "gpuTriangles": 0,
+    "gpuTextures": 0,
+    "fixture": {
+      "id": "phase-1-atlas-heart",
+      "provenance": "BodyParts3D 4.0 PART-OF 99%, CC BY 4.0 adaptation",
+      "demo": true,
+      "heavy": false,
+      "aspect": 1.7777777777777777,
+      "heartLengthMm": 120,
+      "triangles": 149500,
+      "trianglesIncludingCavities": 188182,
+      "chamberCount": 4,
+      "restBpm": 72,
+      "drawnLayers": [
+        "continuous epicardium with geometry-fitted tapered coronary crests",
+        "irregular adipose lobules and local fascial fans"
+      ],
+      "isolatableCoronaryMeshes": 61,
+      "closedCavities": [
+        "LV",
+        "RV",
+        "RA",
+        "LA"
+      ],
+      "standin": true,
+      "qualityQualification": "Unjudged Phase 1 work, without thickness or clinical validation"
+    }
+  },
+  "camera": [
+    4,
+    -5,
+    138.39212960677614
+  ],
+  "physicalField": {
+    "fieldWidthMm": 88,
+    "fieldHeightAtTargetMm": 49.5,
+    "pixelsPerTargetMm": 43.63636363636363,
+    "mmPerPixelAtTarget": 0.022916666666666665,
+    "cameraPositionMm": [
+      4,
+      -5,
+      138.39212960677614
+    ],
+    "cameraToTargetMm": 92.36825748732971,
+    "verifiedCrestPixel": [
+      2420.5686457568245,
+      1700.269843655195
+    ],
+    "F18wholeFrame": {
+      "hits": 6878,
+      "total": 9417,
+      "pct": 73.03812254433471
+    },
+    "peakWholeFrame": {
+      "hits": 6281,
+      "total": 9417,
+      "pct": 66.698523946055
+    },
+    "rois": [
+      {
+        "role": "high-angle muscle / angular glint",
+        "trackFace": 4464,
+        "matchedCenterPx": [
+          1176.2220369052325,
+          1072.7080591853453
+        ],
+        "nativeCrop": {
+          "left": 952,
+          "top": 849,
+          "width": 448,
+          "height": 448
+        },
+        "imageEdgeGuardPx": 849,
+        "originalPatchProjectedSizePx": [
+          412.1814261842783,
+          409.2519055967367
+        ],
+        "nativeCropTissueAtF18": {
+          "hits": 289,
+          "total": 289,
+          "pct": 100
+        }
+      },
+      {
+        "role": "central mantle",
+        "trackFace": 58230,
+        "matchedCenterPx": [
+          1920,
+          1080
+        ],
+        "nativeCrop": {
+          "left": 1696,
+          "top": 856,
+          "width": 448,
+          "height": 448
+        },
+        "imageEdgeGuardPx": 856,
+        "originalPatchProjectedSizePx": [
+          407.73425456154587,
+          407.7424319905341
+        ],
+        "nativeCropTissueAtF18": {
+          "hits": 289,
+          "total": 289,
+          "pct": 100
+        }
+      },
+      {
+        "role": "returning leaf-like fibre groups",
+        "trackFace": 5311,
+        "matchedCenterPx": [
+          2540.40749562383,
+          712.8949730036511
+        ],
+        "nativeCrop": {
+          "left": 2316,
+          "top": 489,
+          "width": 448,
+          "height": 448
+        },
+        "imageEdgeGuardPx": 489,
+        "originalPatchProjectedSizePx": [
+          408.731347289056,
+          411.22360332965593
+        ],
+        "nativeCropTissueAtF18": {
+          "hits": 289,
+          "total": 289,
+          "pct": 100
+        }
+      },
+      {
+        "role": "coronary flank, fat septa and lower notch",
+        "trackFace": 85496,
+        "matchedCenterPx": [
+          2315.959368235808,
+          1501.387951517007
+        ],
+        "nativeCrop": {
+          "left": 2092,
+          "top": 1277,
+          "width": 448,
+          "height": 448
+        },
+        "imageEdgeGuardPx": 435,
+        "originalPatchProjectedSizePx": [
+          408.6695285972346,
+          406.89822259386574
+        ],
+        "nativeCropTissueAtF18": {
+          "hits": 289,
+          "total": 289,
+          "pct": 100
+        }
+      }
+    ]
+  },
+  "approved": {
+    "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+  },
+  "samplePlan": [
+    {
+      "x": 0,
+      "y": -0.16666666666666669,
+      "t": 0.5921875
+    },
+    {
+      "x": -0.25,
+      "y": 0.16666666666666663,
+      "t": 0.5932291666666667
+    },
+    {
+      "x": 0.25,
+      "y": -0.3888888888888889,
+      "t": 0.5942708333333333
+    },
+    {
+      "x": -0.375,
+      "y": -0.05555555555555558,
+      "t": 0.5953125
+    },
+    {
+      "x": 0.125,
+      "y": 0.2777777777777777,
+      "t": 0.5963541666666666
+    },
+    {
+      "x": -0.125,
+      "y": -0.2777777777777778,
+      "t": 0.5973958333333333
+    },
+    {
+      "x": 0.375,
+      "y": 0.05555555555555558,
+      "t": 0.5984375
+    },
+    {
+      "x": -0.4375,
+      "y": 0.38888888888888884,
+      "t": 0.5994791666666667
+    },
+    {
+      "x": 0.0625,
+      "y": -0.46296296296296297,
+      "t": 0.6005208333333333
+    },
+    {
+      "x": -0.1875,
+      "y": -0.12962962962962965,
+      "t": 0.6015625
+    },
+    {
+      "x": 0.3125,
+      "y": 0.20370370370370372,
+      "t": 0.6026041666666667
+    },
+    {
+      "x": -0.3125,
+      "y": -0.35185185185185186,
+      "t": 0.6036458333333333
+    },
+    {
+      "x": 0.1875,
+      "y": -0.018518518518518545,
+      "t": 0.6046875
+    },
+    {
+      "x": -0.0625,
+      "y": 0.31481481481481466,
+      "t": 0.6057291666666667
+    },
+    {
+      "x": 0.4375,
+      "y": -0.24074074074074076,
+      "t": 0.6067708333333334
+    },
+    {
+      "x": -0.46875,
+      "y": 0.09259259259259256,
+      "t": 0.6078125
+    }
+  ],
+  "actualDrawSubmissions": [
+    {
+      "name": "drawElements",
+      "wallMs": 19.900000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 20.299999997019768,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 20.5,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 20.600000008940697,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 20.700000002980232,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 20.799999997019768,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 25.5,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 25.700000002980232,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 25.799999997019768,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 25.900000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.200000002980232,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.299999997019768,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.400000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.400000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.400000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.400000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.5,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.5,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.5,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.5,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.5,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 26.600000008940697,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.70000000298023,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.79999999701977,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.79999999701977,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.79999999701977,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.79999999701977,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.900000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.900000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 33.900000005960464,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.1000000089407,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.1000000089407,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.20000000298023,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.20000000298023,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.20000000298023,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.20000000298023,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.20000000298023,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 34.29999999701977,
+      "args": [
+        4,
+        36,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 57.6000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 99.70000000298023,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 100.20000000298023,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 100.29999999701977,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 100.6000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 100.6000000089407,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 100.79999999701977,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 100.90000000596046,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.1000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.1000000089407,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.29999999701977,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.29999999701977,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.6000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.6000000089407,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.6000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.70000000298023,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.90000000596046,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 101.90000000596046,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.1000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.1000000089407,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.29999999701977,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.29999999701977,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.29999999701977,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.29999999701977,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.40000000596046,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.40000000596046,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.5,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.5,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.6000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.6000000089407,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.6000000089407,
+      "args": [
+        4,
+        448500,
+        5125,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 102.70000000298023,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    },
+    {
+      "name": "drawElements",
+      "wallMs": 106.20000000298023,
+      "args": [
+        4,
+        6,
+        5123,
+        0
+      ]
+    }
+  ],
+  "elapsedDrawAndReadbackSeconds": 63.668,
+  "browser": "156.0.8078.48",
+  "caps": {
+    "webgl2": true,
+    "vendor": "Google Inc. (Google)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "maxTexture": 8192,
+    "floatColor": true,
+    "extensions": [
+      "EXT_clip_control",
+      "EXT_color_buffer_float",
+      "EXT_color_buffer_half_float",
+      "EXT_conservative_depth",
+      "EXT_depth_clamp",
+      "EXT_disjoint_timer_query_webgl2",
+      "EXT_float_blend",
+      "EXT_polygon_offset_clamp",
+      "EXT_texture_compression_bptc",
+      "EXT_texture_compression_rgtc",
+      "EXT_texture_filter_anisotropic",
+      "EXT_texture_mirror_clamp_to_edge",
+      "NV_shader_noperspective_interpolation",
+      "OES_draw_buffers_indexed",
+      "OES_sample_variables",
+      "OES_shader_multisample_interpolation",
+      "OES_texture_float_linear",
+      "OVR_multiview2",
+      "WEBGL_clip_cull_distance",
+      "WEBGL_compressed_texture_astc",
+      "WEBGL_compressed_texture_etc",
+      "WEBGL_compressed_texture_etc1",
+      "WEBGL_compressed_texture_s3tc",
+      "WEBGL_compressed_texture_s3tc_srgb",
+      "WEBGL_debug_renderer_info",
+      "WEBGL_debug_shaders",
+      "WEBGL_lose_context",
+      "WEBGL_multi_draw",
+      "WEBGL_polygon_mode",
+      "WEBGL_stencil_texturing"
+    ],
+    "shaderPrecision": 23
+  },
+  "image": {
+    "sha256": "821084d1e8392e11e47b898c999ece71bf6bc07830204cf2e3471d2a69b75a03",
+    "bytes": 7954687,
+    "width": 3840,
+    "height": 2160
+  },
+  "crops": [
+    {
+      "role": "high-angle muscle / angular glint",
+      "trackFace": 4464,
+      "matchedCenterPx": [
+        1176.2220369052325,
+        1072.7080591853453
+      ],
+      "nativeCrop": {
+        "left": 952,
+        "top": 849,
+        "width": 448,
+        "height": 448
+      },
+      "imageEdgeGuardPx": 849,
+      "originalPatchProjectedSizePx": [
+        412.1814261842783,
+        409.2519055967367
+      ],
+      "nativeCropTissueAtF18": {
+        "hits": 289,
+        "total": 289,
+        "pct": 100
+      }
+    },
+    {
+      "role": "central mantle",
+      "trackFace": 58230,
+      "matchedCenterPx": [
+        1920,
+        1080
+      ],
+      "nativeCrop": {
+        "left": 1696,
+        "top": 856,
+        "width": 448,
+        "height": 448
+      },
+      "imageEdgeGuardPx": 856,
+      "originalPatchProjectedSizePx": [
+        407.73425456154587,
+        407.7424319905341
+      ],
+      "nativeCropTissueAtF18": {
+        "hits": 289,
+        "total": 289,
+        "pct": 100
+      }
+    },
+    {
+      "role": "returning leaf-like fibre groups",
+      "trackFace": 5311,
+      "matchedCenterPx": [
+        2540.40749562383,
+        712.8949730036511
+      ],
+      "nativeCrop": {
+        "left": 2316,
+        "top": 489,
+        "width": 448,
+        "height": 448
+      },
+      "imageEdgeGuardPx": 489,
+      "originalPatchProjectedSizePx": [
+        408.731347289056,
+        411.22360332965593
+      ],
+      "nativeCropTissueAtF18": {
+        "hits": 289,
+        "total": 289,
+        "pct": 100
+      }
+    },
+    {
+      "role": "coronary flank, fat septa and lower notch",
+      "trackFace": 85496,
+      "matchedCenterPx": [
+        2315.959368235808,
+        1501.387951517007
+      ],
+      "nativeCrop": {
+        "left": 2092,
+        "top": 1277,
+        "width": 448,
+        "height": 448
+      },
+      "imageEdgeGuardPx": 435,
+      "originalPatchProjectedSizePx": [
+        408.6695285972346,
+        406.89822259386574
+      ],
+      "nativeCropTissueAtF18": {
+        "hits": 289,
+        "total": 289,
+        "pct": 100
+      }
+    }
+  ],
+  "cropSheetSha256": "fccd4a85e5935e4c0f73c619e715f1159ab8dbf85f1137fef13b435ea8751422",
+  "errors": [],
+  "visualResult": "REQUIRES ACTUAL NATIVE INSPECTION"
+}

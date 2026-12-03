@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 3:06 AM MT — Engineering follow-through to 056, not a new numbered status. Both wider native records were reproduced from their original pixels. The executable Phase 1 check now names [all three observed visual failures and the separate geometry-only search](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md#the-executable-phase-1-result). Six rows verified, two still held; no minimum width, product or film change.
+
+- 2:58 AM MT — Status 056: [the ordinary heart at 80, 88 and 96 mm](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md). No tested field held on the mounted 149,500-triangle heart; no film or numerical close-up value. The next step depends on which heart continues after the 8 AM decision. UI-026 is logged. A private join of the directory, keyboard and intake changes passed all 95 app tests, not a native visitor check. Phase 1 remains active, 6/8.
+
 - 2:47 AM MT — Status 055: [returning to the phone intake](evidence/2026-12-03-0245-intake-focus-and-directory.md). Native 375-pixel Escape and touch-Close originals, the three input packets, unchanged two-beat clip and seven-phase report. The directory's demo day is not its appointment day. Exact-card keyboard return is logged open. The wide repairs have no post-download candidate picture; the aggregate remains 6/8.
 
 - 2:45 AM MT — [Intake focus, directory dates and the signed wide form](evidence/2026-12-03-0245-intake-focus-and-directory.md). Native evidence verifies seven intake poses across three Chromium sessions; Escape and touch Close preserve the same invoker with different visible focus, the current slice and the natural scroll. The six all-original CPU replay suites passed 89/89. Tuesday is the demo day; Thursday is the scheduled case day. Card-specific keyboard Back focus is explicitly open (UI-024). The second wide visitor reached signed Export, but a collector fault prevented a receipt or picture. Both wide defects remain open; Phase 1 still 6/8.
@@ -191,6 +195,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Status 056: two genuine 3840 × 2160 frame-18 stills, at 88 and 96 mm, four registered 448 × 448 cutouts for each, and a nine-detail strip from the actual 80/88/96 frames. The source PNGs were preserved unchanged; all pasted comparison regions are 1:1. The finished 50-frame clip is unchanged and shows the separate selected study, not these two ordinary stills.
+
 - Status 055: the 375 × 667 intake screen immediately after keyboard Escape and touch Close at the same 36-pixel inset and natural scroll. The returned pictures match native pixels; the complete original evidence archive matches its bytes. The paired 1280 × 720, 50-frame clip is unchanged, with the same H.264 payload. No new wide Export or close-up picture in this delivery.
 
 - Status 054 ordinary originals: same post-download 1920 × 1080 Export screen at document scroll 0 and 446, and two 390 × 844 case galleries with native WebGL enabled versus genuinely disabled. The latest finished two-beat clip remains unchanged. [Evidence, input scopes and filenames](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md). The screenshots are before-states, not pictures of completed repairs.
@@ -373,6 +379,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- 2:57:58 AM MT, December 3 — Status 056 lead tick. Quality remains paused at 0.00 used, 36.00 left, 18.00 reserved for the finished film. No score or lowest scene; the measured material miss adds no judged hours.
+
 - 2:11:45 AM MT, December 3 — Status 053 lead tick. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
 
 - 1:45:26 AM MT, December 3 — Status 052. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
@@ -531,6 +539,10 @@ none
 
 ## Decisions made by the Builder
 
+- December 3, 2:57 AM MT — manager agreed that no more ordinary close-up stills are to be made tonight. On the current 149,500-visible-triangle ordinary heart neither the earlier 80 mm nor the real new 88 and 96 mm fields hold at frame 18. Keep the field unset; do not guess. After Brandon's 8 AM answer apply the named “widen the tightest framing” fallback starting above 96 mm if this heart carries on; if another becomes mounted, read that asset first. The try count is unchanged, and the decision does not hold independent work.
+
+- December 3, 2:48 AM MT — manager confirmed the tightest demonstrated native field must be named with the **149,500-triangle ordinary heart the visitor gets today** and read again if that heart changes. Measure the next field at 88 mm, and 96 only if needed; the known failure at 80 mm is on this very geometry. Do not mix the separate non-product heart into this gate. A width may be used for the blockout only as a working value after actual 4K full-quality inspection; the config remains null pending evidence.
+
 - December 3, 2:41–2:45 AM MT — Keep measured existing app behavior, private proposed source, and first native candidate pixels separate. Use a screenshot-first alternate observer after two instrumentation failures; do not repeat the same visit blind. The manager's separate private 2:41 decision and timed work are logged off the public branch. Neither that decision nor the new intake evidence passes the current macro, releases a site, or authorizes a final.
 
 - December 3, 2:28 AM MT — Treat the wide active Export wing as an open defect, not permission to depart from K1. Repair and test it separately from the whole-heart viewport problem. A squared panel while a control is focused can be correct; acceptance needs both native resting edges, retained readability and real focus/scroll tests. Keep genuinely flat documents/lists and phones out of any blanket perspective rule.
@@ -660,6 +672,8 @@ none
 
 ## Notes from Brandon
 
+- Manager, December 3, 2:52 AM MT — Status 055 answered both earlier questions. He read two tester-facing sentences on the real Twin review phone screen, distinguished other strings he had seen only in source, and asked for an open item to be repaired before Phase 2 sign-off. Logged **UI-026**. Keep the fixed quoted wording, Demo data and one-touch Model limits; the next status must distinguish the TW-1 working action from the TW-3 page heading. No stop, sign-off or approval.
+
 - Manager for Brandon, Dec 3, 2:22–2:28 AM MT: the right working panel on wide screens is not permission to depart from the kit. Both applicable working wings should turn inward at rest, and the full heart should remain visible in reachable wide states. The manager released the ordinary Phase 1/2 render slot; no public hosting or final approval was given. [Exact measured issue and acceptance](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md#two-different-defects-on-the-same-wide-case).
 
 - Manager for Brandon, Dec 3, 12:19 AM MT: “The form is kept or left out on the look and the protections, with those counts beside it; it does not wait for the probe, and it is not called proven on visitor hardware until the probe says so.” Use only the already-delivered Mac Offline Device Check for hardware; the manager handles the morning follow-up. [Decision and kit route](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-counts-as-a-performance-check).
@@ -778,6 +792,8 @@ none
 
 ## Open items
 
+- Ordinary native close-up: **no demonstrated field** at the three fields actually inspected between 80 and 96 mm across frame 18. On all three genuine 4K frames the same material defects remain visible. `film.closeUp.minFieldMm` remains null. Take the [named next step after the 8 AM route decision](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md). UI-024/025/026 likewise await visits on their integrated candidate; do not close them from component tests.
+
 - Not scored: comparison sets missing. No lowest unit established. Released visual quality is unproven; the calibration surface has uniform grooves, beaded fat and straight outlet lips. No stand-in may ship.
 - Unmeasured hard transfer ceiling/phone playback, visitor GPU FPS, compression of an actual production map, 4K scale of the final film and public hosting. Results proven up to the exact samples are in the Phase 0 evidence. Addendum 002 forbids public hosting until Brandon answers, so no publication was attempted.
 - Track and exact prompt are missing. If the track has not arrived when all other work is done the build stops there, not complete. A With Prompt cut is not rendered without his exact text.
@@ -798,6 +814,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 3:05 AM MT — The isolated ordinary 1920 Export sitting started on candidate `6f9b4e2` at 3:05:45. The original operator verified the historical journey, new screenshot-first collector, exact 70 served files and four CPU fixtures before starting. Expected 60–120 seconds, hard 210 seconds or 3:09:10 AM, whichever is earlier. One sitting only; raw screenshots are kept even if later measurements fail. Other graphics must wait for release. No final.
 
 - 2:45 AM MT — Both serial ordinary 1920 visits closed with the graphics slot released. The private candidate independently rebuilt byte-for-byte, but neither run produced a post-download view. CPU-only work continues on a replacement collector, the case-directory history return, and the scoped “Demo day” correction. Latest other manager-directed work and its booking log stay private. No simultaneous capture or running final.
 
@@ -980,6 +998,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 3:05 AM MT — The original wide Export operator has the sole booking, using a fresh browser profile. The glass engineer supplied a separately verified raw-first collector and is not operating a second session. UI-024/025/026 remain source-only in the separate joined candidate. The lead is running file-backed gate and regression checks without graphics. Other manager-directed work stays in private custody.
 
 - 2:45 AM MT — Intake operator finished the two wide sittings; the glass engineer now changes the observer, not the tested product. Copy engineer returned a source-only fix for the directory, and the navigation engineer owns exact-entry keyboard return. UI-015 verifier owner delivered an original-bound replay; native screenshots already exist and no duplicate photography is needed. The lead schedules each next graphics job separately.
 
