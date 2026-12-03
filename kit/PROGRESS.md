@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 9:24–9:27 PM MT, post-038 changed-top callback, not a repeated status: [both ear walls rejected; private Findings controls joined](evidence/2026-12-02-2124-first-three-zone-form-and-private-wave.md). The true first three-zone pair has a shallower left outline, but the new ear walls and left shelf fail in each actual view. Atlas is reconstructing both transitions; no F6 clock or formal release. The compiled private Findings path now accepts actual deliberate seeks without turning reduced motion into an involuntary pause. Lead: 191/191, 36 files; no new on-screen or clinical claim.
+
 - 9:19 PM MT — [Status 038: The ear mounds still stand off the heart](evidence/Status%20038%20-%20The%20ear%20mounds%20still%20stand%20off%20the%20heart.md). The manager saw both actual shoulders-only neutral views at 9:17. The changes widen contact but leave visible free feet, native steps and the old beaded edge. The front matches R4-F at 97.18%; outline is not the hold. Full repair continues, no F6 or preformal window started. Phase 1 remains 5/8. Private Findings integration continues with the correct amber field, not a second render.
 
 - 9:02 PM MT — [Status 037: The broad relief and the pointed ear supports](evidence/Status%20037%20-%20The%20broad%20relief%20and%20the%20pointed%20ear%20supports.md). A genuine broad front and +32 were drawn. Front grew 17,205 pixels, none lost; IoU 0.979482185 → 0.973534111, within the threshold and manager’s aim. Real contact is present beneath both ears, but actual native image/face matches show tall annular posts and a jagged neighboring right pad. Repair those, not the silhouette. No F6, selection, new readers or global pause. Phase 1 remains 5/8.
@@ -78,6 +80,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Post-038: [first three-zone front](https://www.perplexity.ai/computer/a/c77b6915-51b3-4f42-955e-afaa3ad83112) and [actual turn with the pleated wall](https://www.perplexity.ai/computer/a/44d7a021-9a9e-4ae2-8157-b2e9e99390c9). Same actual `c2631cc6` in both, verified four original slots and both downloaded files. Manager received them 9:24 PM MT with the rejected-form decision and fixed-intent 121,215/233,220 line. Neither picture is a selected guide; no timer.
 
 - Status 038: [native front](https://www.perplexity.ai/computer/a/162575f8-b2af-4eee-a407-8bb2a28b772b), [native +32°](https://www.perplexity.ai/computer/a/71f85c0b-2ad7-4ef6-a1f2-057dcf282a8e), [three native flank comparisons](https://www.perplexity.ai/computer/a/9985a2e8-2343-4933-8426-a1c61bc778f3), and [last finished two-beat clip, unchanged](https://www.perplexity.ai/computer/a/76483784-612b-4d1d-8970-d86ccec44d2b). Same front reference in both full plates, actual working angle in each right-hand slot; no turned target. Twelve original slots (four full, eight detail) checked, three published-to-thread sheets compared after download, 50 old movie frames matched. No timed view of this repair.
 
@@ -546,6 +550,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 9:27 PM MT: the c263 neutral pair arrived at 9:22; [actual visual rejection and face-level checks](evidence/2026-12-02-2124-first-three-zone-form-and-private-wave.md) supersede the 9:21 authoring-only impression. Both ear walls, not just the left toe, need rebuilding. No color calls or queued motion; the only mapper is waiting for changed source. Screen-flow candidate `75e3210` was fetched, built and independently tested in a private worktree; it remains private. Three independent reader statements are still due at 6:30 AM MT.
 
 - 9:21–9:22 PM MT, after 038: first all-three source `c2631cc6` / `97f2f733` (normal-finished, same positions as geometry check `3c3f639b`) reached the isolated mapper for the next serial plain diagnostic. On source geometry, same strict original rolled-edge length supported: 35.88/36.46 mm left, 7.13/7.13 mm upper right and 22.21/22.21 mm lower right; right windows are not additive. The 4,748 left downward rays >2 mm indicate vertical clearance below visible starting faces, **not** 4,748 visible holes. On actual adjacent edge samples in the front projection, zero of 31 left transitions have a positive depth jump ≥1 mm; median signed jump −0.030 mm. Inspect both real draws and trace visibility of the exposed left wall rather than enlarging it to a number. The known-bad 038 plates remain a separate mesh. No F6 selection or timer.
 
