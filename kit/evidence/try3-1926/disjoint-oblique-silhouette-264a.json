@@ -1,0 +1,69 @@
+{
+  "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "nativeLedger": "c4b81d46b9c6bb64335639a8a12e7554824b598cd4e14e0b41a1c364e6a83802",
+  "method": "No GL. Direct Embree ray intersections, any original face of either winding counts as non-air. Explicit positive-facing replacement geometry.",
+  "witnesses": [
+    {
+      "frame": 6,
+      "yawOffset": 48,
+      "pixel": [
+        173,
+        1156
+      ],
+      "originalAnyWindingHitCount": 0,
+      "retainedAnyWindingHitCount": 0,
+      "replacementBothWindingCount": 2,
+      "raisedChild": 2314,
+      "nativeParent": 709579,
+      "family": 0,
+      "frontNormalDot": -0.1527111679315567,
+      "bary": [
+        0.17067354917526245,
+        0.40062394738197327,
+        0.4287025034427643
+      ],
+      "distanceMm": 250.98129272460938,
+      "origin": [
+        221.34385681152344,
+        24.935325622558594,
+        129.79563903808594
+      ],
+      "direction": [
+        -0.9257963299751282,
+        -0.12664592266082764,
+        -0.35617682337760925
+      ]
+    },
+    {
+      "frame": 19,
+      "yawOffset": 64,
+      "pixel": [
+        142,
+        936
+      ],
+      "originalAnyWindingHitCount": 0,
+      "retainedAnyWindingHitCount": 0,
+      "replacementBothWindingCount": 4,
+      "raisedChild": 1747,
+      "nativeParent": 466074,
+      "family": 0,
+      "frontNormalDot": -0.43714380264282227,
+      "bary": [
+        0.10222005844116211,
+        0.5082102417945862,
+        0.3895696997642517
+      ],
+      "distanceMm": 255.8614959716797,
+      "origin": [
+        248.52194213867188,
+        24.935325622558594,
+        63.586524963378906
+      ],
+      "direction": [
+        -0.9939785599708557,
+        -0.07352078706026077,
+        -0.0812486782670021
+      ]
+    }
+  ]
+}

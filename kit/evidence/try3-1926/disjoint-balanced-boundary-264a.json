@@ -1,0 +1,45 @@
+{
+  "sourceSHA": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "balancedSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "scope": "Private exact-identity subset analysis. All source parents analyzed by actual authored topology. No chart-space or nearest replacement, no target mutation, no new taper.",
+  "exactParents": 30,
+  "matchingSubsetTrianglesFlatAndLifted": 1186,
+  "croppedSubsetBoundaryEdges": 60,
+  "croppedSubsetBoundaryRows": 60,
+  "positiveHeightBoundaryRows": 42,
+  "nonOriginalBoundaryRows": 40,
+  "maxCropSeamGapMm": 0.2771721641707912,
+  "exampleRaisedCutRow": 3261,
+  "exampleRaisedCutNativeParents": [
+    623455,
+    975979
+  ],
+  "exampleRaisedCutFootWorldMm": [
+    22.857162475585938,
+    1.9467562198638917,
+    33.76394348144531
+  ],
+  "exampleRaisedCutTopWorldMm": [
+    22.95356058657749,
+    2.0750796209206017,
+    33.989918961375366
+  ],
+  "groupsIntersectingExactParents": [
+    {
+      "componentParentCount": 79,
+      "exact8d16Parents": 30,
+      "requiredButMissing": 49,
+      "positiveHeightMaxMm": 0.2857401860870272,
+      "touchesForbiddenExterior": false,
+      "eligible": false,
+      "lobeSet": [
+        2
+      ]
+    }
+  ],
+  "fullyCompatibleParentCount": 0,
+  "fullyCompatibleParents": [],
+  "fullyCompatibleFlatAndLiftedTriangles": 0,
+  "fullyCompatibleTrianglesWithPositiveLift": 0,
+  "test": "If an original parent edge was split or displaced, both sides of that edge must be selected. A group can adjoin original exterior only at a complete unmoved native edge. Matching all current ordered tier source corners and physical foot is mandatory."
+}

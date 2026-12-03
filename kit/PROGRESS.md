@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 10:51 PM MT source checkpoint, not a second numbered report: the [disjoint lower-tissue partition](evidence/2026-12-02-2234-ear-fold-and-open-pocket.md#1051-pm-mt--the-restored-six-samples-are-not-a-full-orbit-pass) restores the original six foreground samples in the +32° turn. A farther turn exposes two real counterexamples at previously empty silhouette pixels. The detailed and lighter candidates stay private and unmounted; close only the offending contour and solve the lighter mesh on its own support. No ear reopening, image review or new scored pass.
+
 - 10:43 PM MT, after Status 042 — [Both ear attempts are over](evidence/2026-12-02-2234-ear-fold-and-open-pocket.md#1043-pm-mt--the-bounded-split-also-fails-the-ear-is-frozen). The one permitted split would hide 60 originally visible protected film samples. The lead checked two inside actual split pieces; [the original product crop and partition](https://www.perplexity.ai/computer/a/a62bec56-cd46-47cf-a45c-8ef481792e08) show one at (410,884). One failure line was returned before 11:00. No third route, no replacement of the ear on either tier, and no new candidate frames. Disjoint central/right tissue and private app work continue. Not a new numbered status.
 
 - 10:40 PM MT — [Status 042: The outer fin came from an added patch](evidence/Status%20042%20-%20The%20outer%20fin%20came%20from%20an%20added%20patch.md). Three source comparisons show the original outline and the open pocket required by the reference. The ear-owned contact try failed at all 25 beat states; the bounded split is active. The old fin can be omitted without cutting the original wall. New private Findings fix independently reproduced; native Phase 1 gate still 5/8. See the [manager ruling and actual tests](evidence/2026-12-02-2234-ear-fold-and-open-pocket.md).
@@ -620,6 +622,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 10:51 PM MT — Full-detail disjoint one-surface bridge verified/reversible; geometry-only orbit check refused it for use while the lower crest changes the locked silhouette on two actual product-camera rays. Tier-texture owns the local correction, Atlas the reversible index bridge, mapper the independent camera tests; tier-mesh owns a genuinely conforming smaller candidate, not an open cut of the full mesh. Others verify optics and fictional app state independently. No production draw or payment. Primary private source with the 11:00 internal return is in hand; the manager's separate 11:00 ear hard return was already met.
 
 - 10:48 PM MT — Ear owners stopped without a render. Atlas/tier-texture's separate undeployed lower/right surface replaces stacked geometry with a private one-surface partition on permitted subpieces only. Its initial rest test has restored the six protected, turned first hits on the detailed model. Mapper, tier and optics owners are checking material provenance, motion and genuine lighter-tier topology before any serial draw. No right-ear edit, no shoulder under the frozen ear, no extra donor, no rendered gate or case change. The contour/navigation controls are source checks, not a public promotion or a screen-sweep pass.
 

@@ -1,0 +1,42 @@
+{
+  "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "hash": "f277f88badc9abe88d3ebbe38f1081cb09100487f70fffea244a23713d875dc9",
+  "nativeFaces": 221,
+  "partitionOriginalBaryMissingAndOverlapAreaMax": [
+    1.7969609391031508e-10,
+    1.8854967587245142e-10
+  ],
+  "banks": {
+    "stable": {
+      "originalIndicesH": "5b06fcce0714bee508594dd6fd78203c06aad1dfc68e02e4f9ca66422b2cae0a",
+      "assembledIndicesH": "7427e28ccf16efcae9a137df302ebca8e95d487dbe3733fad50ff8d5ea9a4b6a",
+      "oldRowsPreserved": 297572,
+      "newRows": 469,
+      "subdividedOrValidatedOriginalFaces": 14,
+      "emittedEquivalentNativeChildren": 82,
+      "emittedRaisedChildren": 507,
+      "unselectedOriginalFaces": 592689,
+      "unselectedIByteIdentical": true,
+      "rollbackReproducesEntireIndexSHA256": true,
+      "originalPrimitivePAndNStreamsUnwritten": true,
+      "appendOpticalStatus": "procedural plain for lifted; unchanged-plane original access via parent bank face/bary never synthetic captured or R1/4+1 values"
+    },
+    "upper": {
+      "originalIndicesH": "4a98a57af80caa7ad6bb92f7277938e5ce3d88de4a0cede87958de65b4ed401f",
+      "assembledIndicesH": "62ca17c3c6dc22f94425dab2f9f692b2c52aec9ba3e5d96fd82e0e0538f36411",
+      "oldRowsPreserved": 282461,
+      "newRows": 6738,
+      "subdividedOrValidatedOriginalFaces": 207,
+      "emittedEquivalentNativeChildren": 911,
+      "emittedRaisedChildren": 7467,
+      "unselectedOriginalFaces": 562362,
+      "unselectedIByteIdentical": true,
+      "rollbackReproducesEntireIndexSHA256": true,
+      "originalPrimitivePAndNStreamsUnwritten": true,
+      "appendOpticalStatus": "procedural plain for lifted; unchanged-plane original access via parent bank face/bary never synthetic captured or R1/4+1 values"
+    }
+  },
+  "identitySelfTest": false,
+  "clearance": "Not independently safe solely on triangulation. Even flat bary split must retain original per-fragment optical interpolation and posed parent corner interpolation. Final seam, geometry, independent exclusions, actual native-tier proof and gate decision required."
+}
