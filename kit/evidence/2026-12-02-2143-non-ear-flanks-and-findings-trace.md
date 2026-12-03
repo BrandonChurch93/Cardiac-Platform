@@ -1,0 +1,19 @@
+# Private build checkpoint · Non-ear flanks and the Findings wave
+
+December 2, 2026, 9:43 PM MT. This is a source and test checkpoint, not a numbered status, color guide or formal review. The manager’s 9:36 red-tissue correction remains in force. No under-ear fat work, generation or final render.
+
+## What changed on the heart
+
+Three patches on the lower central, upper central and distal right islands were amended to reduce the repeating ridges seen in the earlier neutral stills. The archive is an **in-place change to original indexed rows**, not a second drawable shell. Its exact source is `bbd1a6dd022443d5312462a9202196d90620a37a4759009e767d0f02dfda25e5`, with binding `eb01c1b59af218a5d084011686b315ec724d495a89ba27a4f49ac397d9ee91e2`; the amendment is `5bf8cf94b95724c2ce935baa87d3714dcc9ad212006dc076c3a361f0fa4a5388`.
+
+MEASURED: the lead unpacked 25,676 unique indexed rows, all with finite data. Of those, 24,694 change position: the median move is 0.09963 mm, 99th percentile 0.42291 mm, maximum 0.50726 mm. The independent source replay finds normal-only changes on the other 982 rows; all 187,045 rows outside the list and the original triangle topology remain identical. Only original island groups 2 and 5 are addressed. Small feathered transitions belong to neighboring roles 9 and 21 as well as the larger roles 10, 14, 15 and 20. The left edge is a separate job; this change does not fix it.
+
+On the three registered front lines, the independent replay measured the short-interval variation in the geometric face normal toward the fixed light, with sigma-5 reflecting end conditions. Lower central: 0.08669 → 0.00478; upper central: 0.10329 → 0.00881; right distal: 0.07642 → 0.02446. All measured physical heights remain positive. The geometry author’s endpoint convention gives slightly different exact values with the same direction of change. Neither calculation measures the brightness of a rendered pixel. Author receipt `b05069fa…`, independent receipt `1bb80a77…`.
+
+The full historical source is for row addressing only. It includes precursor geometry in areas now identified as red; it must not be mounted wholesale. The sole designated renderer is verifying a non-ear triangle allowlist for a matched neutral front/turn test, with the original host and identical actor roster in each pair. The inspection crop must not be added as an overlay. A changing or shadow-contaminated crop boundary invalidates the affected comparison. As of this checkpoint there is **no new native-picture pass**.
+
+## What the Findings trace proves
+
+Private `22f6d1daac4199a80b77430ef367a032ef1a2018` adds only a read-only tracer, a regression test, the original numeric first-hit fixture and its explanation. Its parent is `75e3210`; the product, the shader, the underlying fictional case and both arrival paths are unchanged. The lead checked the private bundle’s SHA-256 (`235ac6da…`), verified the four-file diff and replayed the tracer from this exact tree. The emitted graph JSON was byte-identical to the independent receipt (`dbd4bd0e697e5a7161f664691cc0b2974e319ac803b487784dd28ed8fd644132`). All 26 targeted tests in seven files passed again, and the diagnostic TypeScript check passed.
+
+Across 62 original desktop and phone samples, the tracer reproduced the four 212 ms crossing brackets. Each lower-x arm traces to the fictional remote starting vertex 45871 at 97.048 ms; each higher-x arm traces to vertex 38679 at 158.512 ms, inside the existing Channel 3 exit window. The endpoint cell itself is post-exit tissue, not a cell labeled Channel 3. Separately, the recorded middle-crest and bend anchors have estimated arrival times of 215.0904 and 222.4472 ms: both are later than the 212 ms view. These are source-level explanations, not exact registration to the K1 photograph, a fresh GPU result or a clinical finding. Do not remove one arm to force a visual match.

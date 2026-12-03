@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 9:43 PM MT, unnumbered [non-ear flank and Findings source checkpoint](evidence/2026-12-02-2143-non-ear-flanks-and-findings-trace.md). Measured geometry variation fell on three untouched-by-the-hold island profiles; no new native still yet. The earlier full population cannot be mounted. The test-only Findings branch independently reproduces both original wave paths and 26/26 CPU regressions without changing the product. No gate change or owner decision.
+
 - 9:36 PM MT — **Operative correction from the manager, after 039; not Status 040.** In registered R4-F, the two locations below the ears are the red lower halves of the ears, with dark red body on the right. They are not fat. The manager withdrew his own 8:43, 9:11 and 9:17 interpretations. All under-ear fat building and scoring stopped; the smooth right side is not a defect. The entire 233,220-center mask and its percentages below are historical, not a current scoring goal. Neither clock started on any pair made to that reading, including `8662e7db`, already drawn. Keep F6 held. Work continues on left outer edge, non-ear island flanks, outline and existing tube/tip locks; do not guess the pending red-tissue prescription.
 
 - 9:30 PM MT — [Status 039: The left shoulder still casts a deep shadow](evidence/Status%20039%20-%20The%20left%20shoulder%20still%20casts%20a%20deep%20shadow.md). The rounded `53589253` improves the shelf and right flap in both actual views but is not selected. Exact camera and light rays find original tissue in the left dark patch, in the new shoulder’s cast shadow, not a through-hole. Actual fixed-intent result 111,961/233,220 (48.007%); Phase 1 remains 5/8. Private Findings controls independently passed in code, no new on-screen proof. No F6, preformal window or global pause.
@@ -226,6 +228,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+9:43:51 PM MT, lead poll following the source handoffs. Status 039 is still current, quality 0.00/36.00, 18.00 reserved; another source derivative is not an approval clock or a reason to repeat the phase report.
 
 9:40:30 PM MT, lead poll following the manager's geometry correction and private Findings trace. Not a new numbered status: last status tick stays 9:29:48, amended at 9:36. Build active; quality paused at 0.00/36.00, 18.00 reserved. Neither material nor formal review clock is open.
 
@@ -564,6 +568,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 9:41–9:43 PM MT: `5bf8cf94` is a sparse, source-certified modification to the non-ear central and distal-right ridges. Lead may authorize one native serial A/B only after the mapper proves the historical precursor ear actors are absent from both comparison assemblies. Full six-island manifest is **addressing only**, no added overlay, no ear score, guide, timer or independent GPU. Atlas now works the allowed left outer shoulder. Private `22f6d1d` was received, fetched, scope-checked and its exact numeric replay and 26 tests independently reproduced. [Details and limits](evidence/2026-12-02-2143-non-ear-flanks-and-findings-trace.md).
 
 - 9:36 PM MT, current: the manager’s correction supersedes the two under-ear tasks in older job entries. In-flight `8662e7db` / `e9fcf5ff` had already drawn ordinary neutral P1 `ee0863a9` and +32° `c783c3e5`; historical only. No F6 candidacy or clock, no further GPU run. The updated front’s unaffected outline is 1,840,454/1,881,239 = 97.832%; there is no approved turned silhouette. Atlas and the independent analyst are limited to non-ear left edge and island flanks while the red specification is in preparation. Screen-flow has the original `fork-field.json` and paired native line measurements to rebind the actual 212 ms arm samples.
 
