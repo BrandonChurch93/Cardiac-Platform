@@ -3,14 +3,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,readFileSync as read,writeFileSync as write,copyFileSync,linkSync,symlinkSync,unlinkSync,rmSync,realpathSync} from 'node:fs';
-import {join,resolve,dirname} from 'node:path';import {tmpdir} from 'node:os';
+import {mkdtempSync,mkdirSync,readFileSync as read,writeFileSync as write,copyFileSync,symlinkSync,unlinkSync,rmSync,realpathSync} from 'node:fs';
+import {join} from 'node:path';import {tmpdir} from 'node:os';
 import {replayCurrentNative,guardScreenAggregate} from './current-screen-witness.mjs';
+import {withDetachedScreenCase} from './test-support/screen-case.mjs';
 const product=realpathSync('.'),evidence=realpathSync(process.env.CARDIAC_CURRENT_SCREEN_ROOT),scratch=mkdtempSync(join(tmpdir(),'screen-negative-'));
-const fresh=(name)=>{const dir=join(scratch,name);mkdirSync(dir);for(const s of ['standard','fold']){
- const sd=join(dir,s);mkdirSync(sd);const raw=join(evidence,s,'audit.json');copyFileSync(raw,join(sd,'audit.json'));
- for(const r of JSON.parse(read(raw)).rows){const p=join(sd,r.png);mkdirSync(dirname(p),{recursive:true});try{linkSync(join(evidence,s,r.png),p);}catch(e){if(e.code!=='EXDEV')throw e;copyFileSync(join(evidence,s,r.png),p);}}
- }return dir;};
+const withCase=(inspect,options)=>withDetachedScreenCase(evidence,scratch,inspect,options);
 const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{stdio:'pipe'});const run=dir=>replayCurrentNative(product,dir);
 function sparseFixture(dir,revision){
  // These checks need the verifier, application inputs and ordinary receipts, not
@@ -26,12 +24,12 @@ test('current native binding and aggregate refusal',async t=>{
     const r=run(evidence);assert.deepEqual([r.folders.standard.native,r.folders.fold.native,r.phone.length,r.scope,r.aggregate],[184,2,3,'NATIVE COVERAGE ONLY','HOLD']);});
   await t.test('omitted protection flags/callable false-passer cannot return aggregate green',()=>{
     let readLegacy=false;assert.throws(()=>guardScreenAggregate(()=>{readLegacy=true;return 'VERIFIED';},product,evidence),/protected journeys not verified/);assert(!readLegacy);});
-  await t.test('manifest only, no PNGs, cannot satisfy reader',()=>{const p=join(scratch,'only-reports');for(const s of ['standard','fold']){mkdirSync(join(p,s),{recursive:true});copyFileSync(join(evidence,s,'audit.json'),join(p,s,'audit.json'));}assert.throws(()=>run(p),/ENOENT/);});
-  await t.test('tampered native pixels despite authentic raw and honest filename rejected',()=>{const p=fresh('png');const f=join(p,'standard','wide','S-1.png');unlinkSync(f);write(f,Buffer.from('corrupt private evidence'));assert.throws(()=>run(p),/Original SHA-256 mismatch/);});
-  await t.test('even identical original outside evidence root is not accepted via symlink',()=>{const p=fresh('redirect');const f=join(p,'fold','phone','FI-4.png');unlinkSync(f);symlinkSync(join(evidence,'fold/phone/FI-4.png'),f);assert.throws(()=>run(p),/Redirected evidence path/);});
-  await t.test('coherent relabel/forged row + declared PASS still rejected by independent raw anchor',()=>{const p=fresh('raw');const f=join(p,'standard','audit.json');const d=JSON.parse(read(f));d.rows[0]=d.rows[1];d.passed=true;write(f,JSON.stringify(d));assert.throws(()=>run(p),/Original SHA-256 mismatch/);});
-  await t.test('swapped standard/focus reports rejected',()=>{const p=fresh('swap');copyFileSync(join(p,'standard/audit.json'),join(p,'fold/audit.json'));assert.throws(()=>run(p),/Original SHA-256 mismatch/);});
-  await t.test('missing fold fails although standard and manifest are complete',()=>{const p=fresh('missing');unlinkSync(join(p,'fold','short-phone','FI-4.png'));assert.throws(()=>run(p),/ENOENT/);});
+  await t.test('manifest only, no PNGs, cannot satisfy reader',()=>withCase(p=>{assert.throws(()=>run(p),/ENOENT/);},{reportsOnly:true}));
+  await t.test('tampered native pixels despite authentic raw and honest filename rejected',()=>withCase(p=>{const f=join(p,'standard','wide','S-1.png');write(f,Buffer.from('corrupt private evidence'));assert.throws(()=>run(p),/Original SHA-256 mismatch/);}));
+  await t.test('even identical original outside evidence root is not accepted via symlink',()=>withCase(p=>{const f=join(p,'fold','phone','FI-4.png');unlinkSync(f);symlinkSync(join(evidence,'fold/phone/FI-4.png'),f);assert.throws(()=>run(p),/Redirected evidence path/);}));
+  await t.test('coherent relabel/forged row + declared PASS still rejected by independent raw anchor',()=>withCase(p=>{const f=join(p,'standard','audit.json');const d=JSON.parse(read(f));d.rows[0]=d.rows[1];d.passed=true;write(f,JSON.stringify(d));assert.throws(()=>run(p),/Original SHA-256 mismatch/);}));
+  await t.test('swapped standard/focus reports rejected',()=>withCase(p=>{copyFileSync(join(p,'standard/audit.json'),join(p,'fold/audit.json'));assert.throws(()=>run(p),/Original SHA-256 mismatch/);}));
+  await t.test('missing fold fails although standard and manifest are complete',()=>withCase(p=>{unlinkSync(join(p,'fold','short-phone','FI-4.png'));assert.throws(()=>run(p),/ENOENT/);}));
   await t.test('wrong static distribution or checker bytes rejected; actual Phase 1 refuses forged selector',()=>{
     const other=join(scratch,'checkout');sparseFixture(other,'HEAD');
     try {mkdirSync(join(other,'dist'));assert.throws(()=>replayCurrentNative(other,evidence),/Wrong live product distribution/);
