@@ -1,4 +1,4 @@
-import {test} from 'node:test';
+const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';
 import {classify,raster} from './site-opening-compare.mjs';
 

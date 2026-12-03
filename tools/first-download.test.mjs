@@ -1,4 +1,4 @@
-import {test} from 'node:test';
+const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
@@ -9,7 +9,8 @@ import {staticFingerprint} from './static-fingerprint.mjs';
 
 const hash=b=>createHash('sha256').update(b).digest('hex');
 function fixture(t,origin='http://127.0.0.1:8888'){
-  const dir=mkdtempSync(join(tmpdir(),'cardiac-size-test-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const dir=mkdtempSync(join(tmpdir(),'cardiac-size-test-'));
+  (t.after??t.onTestFinished).call(t,()=>rmSync(dir,{recursive:true,force:true}));
   const bytes=Buffer.from('compressed body fixture document');writeFileSync(join(dir,'index.html'),bytes);
   const url=origin+'/',subject='a'.repeat(40),dist=staticFingerprint(dir),config={routes:{site:'/'},perf:{firstPaintMb:0.000020,budgets:{low:{},balanced:{},high:{},ultra:{}}}};
   const raw={subject,dist,siteTier:'balanced'},rawBuf=Buffer.from(JSON.stringify(raw)),rawSHA=hash(rawBuf);

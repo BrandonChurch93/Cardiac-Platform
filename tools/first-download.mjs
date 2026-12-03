@@ -151,7 +151,7 @@ export function readSiteTrace(file,distRoot,fingerprint,config){
   // but a frame earlier than this document's time origin is not its first image.
   const firstSite=r.frames.find(f=>f.metadata.timestamp*1000>=d.timeOrigin);
   assert(firstSite,'No compositor frame at or after the site navigation');
-  const firstMs=firstSite.metadata.timestamp*1000-d.timeOrigin,first=mark('first captured site compositor frame',firstMs);
+  const firstMs=firstSite.metadata.timestamp*1000-d.timeOrigin,first=mark('first compositor sample at/after navigation (surface attribution not implied)',firstMs);
   const hook=mark('site opening observation',r.hook.ms);assert(hook,'Incomplete response at site observation');
   const bodyHashesComplete=rows.every(x=>x.hashVerified);
   const frameTransfers=r.frames.map(f=>{

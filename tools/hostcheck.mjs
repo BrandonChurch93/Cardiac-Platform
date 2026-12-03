@@ -32,7 +32,7 @@ const fingerprint=staticFingerprint(root),visits=[];
 console.log(`First download: strictly under ${cfg.perf.firstPaintMb*1e6} B per level (config perf.firstPaintMb).`);
 for(const [reader,file] of visitFiles){
  const v=reader(file,root,fingerprint,cfg);visits.push(v);
- if(v.firstFrameMs!=null) console.log(`First captured site PNG: ${v.firstFrameMs.toFixed(1)} ms; initial bytes at that frame ${v.firstFrameBytesKnown?'fully accounted for':'UNKNOWN: response in flight'}. Not proof of a light heart.`);
+ if(v.firstFrameMs!=null) console.log(`First captured PNG at/after navigation: ${v.firstFrameMs.toFixed(1)} ms; initial bytes at that sample ${v.firstFrameBytesKnown?'fully accounted for':'UNKNOWN: response in flight'}. Neither site ownership, actual display time nor a light heart is implied.`);
  for(const m of v.marks){
   console.log(`${v.local?'LOCAL':'ORIGIN '+v.origin} ${v.route} ${m.label}: ${m.bodies} encoded body B / ${m.transfer} transfer B including HTTP overhead; ${JSON.stringify(m.encodings)}; ${m.bodyUnder&&m.transferUnder?'UNDER':'NOT UNDER'}.`);
  }
