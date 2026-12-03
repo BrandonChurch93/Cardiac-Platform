@@ -64,6 +64,9 @@ export function joinSitePresentation(raw,events) {
   assert(submitted.length&&submitted.every(e=>e&&e.ts>=commit.ts&&e.ts<=firstDraw.ts),'Missing root submission interval');
   const firstSubmit=Math.min(...submitted.map(e=>e.ts));
   const firstDisplay=one(displays.filter(e=>e.ts===fp.ts),'first-paint display');
+  // These are trace clock times, in milliseconds from navigation. The second
+  // interval is elapsed time, not JavaScript time or a measurement of GPU work.
+  const drawTiming=(draw,shown)=>({drawnMs:ms(draw.ts),drawToDisplayMs:(shown-draw.ts)/1000});
   // An old process can share the new document's PID. Earlier retirement only counts
   // as pre-site when every earlier display has named, paired submissions and none
   // comes from a renderer start at/after navigation. Never infer this from colour.
@@ -94,9 +97,11 @@ export function joinSitePresentation(raw,events) {
       if(timeline.filter(e=>e.ts===t).length!==1||timeline.some(e=>e.ts>t&&e.ts<=shotAt))continue;
       if(allOld&&b.ts<nav.ts&&submit.ts<nav.ts&&t>=nav.ts&&t<fp.ts)
         result.push({owner:'pre-site',displayedMs:ms(t)});
-      else if(submit.ts>=commit.ts&&t>=fp.ts&&draws.filter(e=>e.tid===b.tid
-        &&e.args?.frameSeqId===seq&&e.ts>=submit.ts&&e.ts<=t).length===1)
-        result.push({owner:'site',displayedMs:ms(t)});
+      else if(submit.ts>=commit.ts&&t>=fp.ts){
+        const matching=draws.filter(e=>e.tid===b.tid&&e.args?.frameSeqId===seq&&e.ts>=submit.ts&&e.ts<=t);
+        if(matching.length===1)
+          result.push({owner:'site',displayedMs:ms(t),...drawTiming(matching[0],t)});
+      }
     }
     return result.length===1?result[0]:null;
   }
@@ -121,10 +126,11 @@ export function joinSitePresentation(raw,events) {
     if(p.length!==1||pipe&&pipe.displayedMs!==ms(p[0].ts))return {...base,owner:'unknown'};
     const t=p[0].ts,d=draws.filter(e=>e.args?.frameSeqId===seq&&e.ts<=t);
     const displayed=displays.some(e=>e.pid===firstDisplay.pid&&e.tid===firstDisplay.tid&&e.ts===t);
-    const rootSubmission=ended(t).filter(e=>e.pid===renderer).map(start)
-      .some(b=>b&&b.ts>=commit.ts&&d.length===1&&b.ts<=d[0].ts);
-    if(!displayed||!rootSubmission)return {...base,owner:'unknown'};
-    return {...base,owner:'site',displayedMs:ms(t)};
+    const rootSubmissions=ended(t).filter(e=>e.pid===renderer).map(start)
+      .filter(b=>b&&b.ts>=commit.ts&&d.length===1&&b.ts<=d[0].ts);
+    if(!displayed||!rootSubmissions.length)return {...base,owner:'unknown'};
+    const timing=rootSubmissions.some(b=>b.tid===d[0].tid)?drawTiming(d[0],t):{};
+    return {...base,owner:'site',displayedMs:ms(t),...timing};
   });
   const matched=one(frames.filter(f=>f.owner==='site'&&f.source===firstKey.source_id
     &&f.sequence===firstKey.sequence_number&&f.displayedMs===ms(fp.ts)),'first site photo');

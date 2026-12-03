@@ -62,6 +62,33 @@ test('a nested submitted pipeline identifies old pixels and a compositor-only si
   const r=joinSitePresentation(f.raw,f.events);
   assert.deepEqual(r.frames.map(x=>[x.owner,x.displayedMs]),[['pre-site',1.4],['site',6],['site',8]]);
 });
+test('only a joined site picture gets its renderer draw and its wait for actual display',()=>{
+  const {raw,events}=fixture();withPipeline(raw,events);
+  const {frames}=joinSitePresentation(raw,events);
+  assert.deepEqual(frames.map(x=>[x.drawnMs,x.drawToDisplayMs]),[
+    [undefined,undefined],[4.1,1.9],[6.5,1.5]
+  ]);
+  // The screencast metadata is deliberately different from both timings.
+  assert.equal(frames[2].expectedMs,7);
+});
+test('a different renderer or an unpaired draw cannot supply a missing picture interval',()=>{
+  const {raw,events}=fixture();withPipeline(raw,events);
+  const other=events.find(e=>e.name==='DrawFrame'&&e.args?.frameSeqId===7);
+  other.pid=99;
+  events.push({...other,pid:root,ts:7100}); // root draw is before the paired submission
+  const last=joinSitePresentation(raw,events).frames[2];
+  assert.equal(last.owner,'unknown');
+  assert.equal(last.drawnMs,undefined);
+  assert.equal(last.drawToDisplayMs,undefined);
+});
+test('a known animation display does not borrow a same-number draw from a different thread',()=>{
+  const {raw,events}=fixture();
+  events.find(e=>e.name==='DrawFrame'&&e.args?.frameSeqId===5).tid=99;
+  const pic=joinSitePresentation(raw,events).frames[1];
+  assert.equal(pic.owner,'site');
+  assert.equal(pic.displayedMs,6);
+  assert.equal(pic.drawToDisplayMs,undefined);
+});
 test('a nearby display, wrong pipeline or absent matching submit cannot identify the photo',()=>{
   for(const change of [
     es=>{es.find(e=>e.name==='Display::FrameDisplayed'&&e.ts===9000).ts++;},
