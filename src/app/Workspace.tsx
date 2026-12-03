@@ -75,6 +75,6 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
         <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>}
       {p?.slug===demo.slug&&!dockedTools&&<SessionTools screen={s}/>}
     </main>
-    <footer className={css.bottomline}><span><i/> {s.code==='PL-5'&&p?<>Invented case <b>/</b> {p.id}</>:<>Screen-flow study <b>/</b> Phase 01</>}</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
+    <footer className={css.bottomline}><span><i/> {p?<>Invented case <b>/</b> {p.id}</>:'Demo workspace'}</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
   </>;
 }
