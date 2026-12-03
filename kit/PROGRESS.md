@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 12:45 PM MT — [Status 083: The missing bottom edge of the desktop result card](evidence/2026-12-03-1245-desktop-result-card-lower-edge.md). At scroll zero the existing full desktop picture shows “14” through y992, the last sentence through y1051 and both card sides still running through the last row, y1079. Private `9a876ec` changes only outer vertical padding; the independently rebuilt 70-file `21de1498…` projects 27.2 px clear, not a native pass. Both public product and installed app unchanged. No resource run or clock deferral started.
+
 - 12:22 PM MT — Engineering follow-through, not another delivered status. On private `6ed01f9`, Osei’s single fictional planned landing (C–D) returns 0.88; the two spans wholly outside it (A–B and E–F) return the case’s original 0.71. The remaining 12 of 15 possible spans are explicitly unsupported; touching/partial placements do not fabricate an interpolated result. The lead reproduced 64/64 tests across eight files, both type checks, four failures on the unchanged parent, three intended wrong-score failures and one wrong-case failure. This was not a native visit, install, new model, visual pass, clinical calculation or another 082 notification.
 
 - 12:20:34 PM MT — [Status 082: The desktop comparison reached from Cases](evidence/2026-12-03-1218-comparison-from-cases.md). The newly integrated main source’s first 1920 × 1080 comparison shows both rims through apex and six v2 pairs after two actual demo calculations. One native original, no input on the final screen, no retake. Original checker HOLD/75; separate complete offline replay matched and rejected four wrong inputs. Source landed; installed distribution unchanged. New source 5/8; prior mounted build last observed at 6/8.
@@ -283,6 +285,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Receipt · Status 083 delivered at 12:46 PM MT: [full previous opening](https://www.perplexity.ai/computer/a/d73bf8a3-df2c-460a-b0f1-520e6acd7323), [native-scale crop](https://www.perplexity.ai/computer/a/4741b389-b469-4b2a-a4b1-e959bb558216), [unchanged silent clip](https://www.perplexity.ai/computer/a/21472f00-e3b6-48bd-8c8f-f1d4d62c5b7e), [report](https://www.perplexity.ai/computer/a/0b730703-01c1-4846-902f-5d2639caa055), [original and private checks](https://www.perplexity.ai/computer/a/ba5c003c-adf7-4efd-8303-f5d71d288a3f). Downloaded back: both complete RGB arrays and all 124,320 pixels in the exhibit crop matched their originals; report, clip and complete ZIP matched byte for byte. Original PNG `9fa0031a…` verified inside the ZIP (`6875d1be…`); all entries passed its manifest. In-app accepted. Manager mail `6aa12f14-6eba-5a77-8916-1712b27aeb85` queued.
+
+- 083 · Full 1920 × 1080 comparison from 082, plus the new pixel-preserving 444 × 280 lower-card crop in Plan study 23. The first is a browser original; the second labels existing pixels outside their image area, not a picture of the new CSS. Latest two-beat clip unchanged. The accompanying archive preserves the exact original, the verified crop, source-only fit, compiled manifest and offline checks.
+
 - Status 082, December 3, 12:20:34 PM MT: [the new desktop comparison reached from Cases](https://www.perplexity.ai/computer/a/3c5c03b5-805f-4dc4-bdf0-43bbb0a8b8bd), [the earlier installed-app opening with three rows](https://www.perplexity.ai/computer/a/97b16c68-f224-4fde-9553-ff48a8f5fd34), [original PNG, route, offline reader and measured controls](https://www.perplexity.ai/computer/a/20288b30-4fff-4dc7-aff0-6143da20750d), [phase report](https://www.perplexity.ai/computer/a/b8dfdb10-d6e6-4369-a164-7be202063a93), [unchanged silent two-beat clip](https://www.perplexity.ai/computer/a/09892ffd-85e4-4e0b-aec0-6b08f64670f8). Both returned display images retain every RGB pixel of their respective originals; the archive, report and clip match byte for byte, and the archive preserves the exact new native PNG. No second new capture.
 
 - Status 081, December 3, 11:57 AM MT: [Osei’s original flow map](https://www.perplexity.ai/computer/a/54c499c4-81c9-4fcd-8f0f-e8e5ec0dff25), [his recorded stent trial](https://www.perplexity.ai/computer/a/29a7eea5-4033-488b-9115-d1b2033e6731), [the untouched originals and route measurements](https://www.perplexity.ai/computer/a/0527cba5-6987-4d8a-9200-481fd25cc2e5), [the seven-phase report](https://www.perplexity.ai/computer/a/aa03c360-9d1d-4122-a4ba-64d262273e03) and [the same latest silent two-beat clip](https://www.perplexity.ai/computer/a/21eb2132-dd1d-4cdd-b14f-f0ce2570052a). Both returned display images preserve every RGB pixel. The downloaded ZIP matches `d45a57a94f666586f3de430f2fad921ee914e7a5fba8e3494ab2b5e7075c300a`; the returned report and video are byte-identical.
@@ -520,6 +526,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+- December 3, 12:46:46 PM MT · Phase 1 continues; status 083 delivered 26:12 after 082. The quality clock remains paused while the named units still contain stand-ins: 0.00 used, 36.00 left, 18.00 reserved. The ten-minute resource-slot deferral is a separate rule; it has not started.
 
 12:20:34 PM MT, December 3 — Status 082, 23 minutes 15 seconds after 081. Phase 1 build time only; 0.00 quality hours used, 36.00 left, 18.00 reserved for the finished film. Not scored; lowest scene not established.
 
@@ -1051,6 +1059,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 12:46 PM MT — Lead independently replayed `f535012`’s 12 Python / 2 Node CPU supervisor checks and verified all seven physically staged receiver files and all 465 Playwright files. The planned resource machine lacks a demonstrated protected independent return writer. No rights change, same-identity substitute or booking: named operator continues only file/mock integration. The separate `9a876ec` opening package (SHA `80be4732…`) passed all nine target-mode subprocess controls on lead: old/wrong-subject original and original geometry held; synthetic intact shape passed; both missing corners, broken bottom, shortened sentence, hidden period and clipped heart each held. Candidate source and all 70 compiled files verified. Operator is to prepare this separate UI job after current CPU work, without running it or delaying an eligible resource booking. No project-wide wait or native result.
 
 - 12:31 PM MT — The fresh receiver’s verified return supersedes only the local missing-source prerequisite: all 353 required paths are now present and its exact `2d4a610` 70-file rebuild passed the no-draw preflight. Prior failure retained; no signed resource job, native figure, installed-app change or open graphics reservation. Unsigned first-probe supervisor continues. Separate UI owner is working from this source on the newly required full-card border. Do not spend or transfer a measurement across different product fingerprints.
 
@@ -1654,6 +1664,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 083, December 3, 12:45 PM MT: [The missing bottom edge of the desktop result card](evidence/2026-12-03-1245-desktop-result-card-lower-edge.md). Private source fit, two pictures, unchanged silent preview and an evidence archive. Not a new native capture, installation, gate pass or whole-project stop.
 
 Status 082 at 12:20 PM MT. The five attachments were opened back and checked. An in-app update was accepted for delivery; the [manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) callback queued as `f68b6a57-a448-5323-8f24-bf504db742a6`. No gate promotion, public release, heart change or new decision. Keep the two product identities separate. The screen owner works on the determinate fictional stent placements; first-probe receipt preparation is CPU only, not a graphics grant.
 
