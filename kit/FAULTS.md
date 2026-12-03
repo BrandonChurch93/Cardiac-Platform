@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Case directory returns and date labels · December 3, 2:44 AM MT
+
+UI-024 · OPEN — after activating Lucia's case card by keyboard at 390 × 844, browser Back returned to the correct Cases page but focused its heading, not that card. Normal page changes are supposed to focus the destination heading; do not break that, or modal focus return, to fix this one history entry. Verify the same activating card is visible and focused on Back, and that a missing card falls back to the heading. The native visit is documented in [the gallery record](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md); there is no native repair evidence.
+
+UI-025 · OPEN — the current label “Case directory / Tuesday” does not tell the reader that Tuesday is the fictional demo day. The first two upcoming cases are scheduled for Thursday, 07:30 and 08:15; those appointments are not errors. The last upcoming card is Tuesday's new scan, not a Tuesday inferred to fall next week. Five finished cards have elapsed-time labels in the data but the existing header formats their absent day and time. A private wording change distinguishes these jobs; it has not been installed or opened in the product. [What the case list actually says](evidence/2026-12-03-0245-intake-focus-and-directory.md).
+
 ## Wide Export after a local demo download · December 3, 2:22–2:28 AM MT
 
 UI-022 · OPEN — flat right working panel on wide HO-3, not an approved design choice. On the 1920 native visit the right borders are vertical at x1444 and x1846; two separate scroll poses and the product stylesheet establish the condition. Unlike FI-4, HO-3 has no right-hand resting transform. The focused bottom screenshot alone is not a rest test. Measure the applicable left and right active wings at rest against the 0.85–0.92 edge band, then verify text slope/readability, hover/focus squaring and sharp working controls. Do not turn a reading document or a list merely to pass this check. [Two original poses, limits and acceptance](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md#two-different-defects-on-the-same-wide-case).

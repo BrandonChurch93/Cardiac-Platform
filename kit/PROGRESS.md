@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 2:47 AM MT — Status 055: [returning to the phone intake](evidence/2026-12-03-0245-intake-focus-and-directory.md). Native 375-pixel Escape and touch-Close originals, the three input packets, unchanged two-beat clip and seven-phase report. The directory's demo day is not its appointment day. Exact-card keyboard return is logged open. The wide repairs have no post-download candidate picture; the aggregate remains 6/8.
+
+- 2:45 AM MT — [Intake focus, directory dates and the signed wide form](evidence/2026-12-03-0245-intake-focus-and-directory.md). Native evidence verifies seven intake poses across three Chromium sessions; Escape and touch Close preserve the same invoker with different visible focus, the current slice and the natural scroll. The six all-original CPU replay suites passed 89/89. Tuesday is the demo day; Thursday is the scheduled case day. Card-specific keyboard Back focus is explicitly open (UI-024). The second wide visitor reached signed Export, but a collector fault prevented a receipt or picture. Both wide defects remain open; Phase 1 still 6/8.
+
 - 2:30 AM MT — [Status 054: the wide handoff and phone gallery](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md). Private delivery at 2:31 MT: four native screenshots, the paired unmodified gallery packets and collector, and the unchanged two-beat clip. Returned images were pixel-identical and the returned clip had the same elementary video payload; report and ZIP were byte-identical. Two wide defects remain open. Next sole ordinary-product slot: UI-015 short-phone outline/focus and dialog returns at the actual browser scroll.
 
 - December 3, 2:28 AM MT — [Ordinary gallery and two wide handoff defects](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md). The lead replayed all eight actual visits and returns with graphics on, then all eight in a different profile with graphics off. The keyboard opened Lucia's Export and browser Back focused the Cases heading, not her link. The flat working wing and the heart clipped by the sticky header are separate open defects; the companion scroll-zero original clips the tip instead. Both are now assigned. Rechecked actual Phase 1 gate **6/8**: protected journeys and the native tissue field still held. No release, final or audio.
@@ -186,6 +190,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 055: the 375 × 667 intake screen immediately after keyboard Escape and touch Close at the same 36-pixel inset and natural scroll. The returned pictures match native pixels; the complete original evidence archive matches its bytes. The paired 1280 × 720, 50-frame clip is unchanged, with the same H.264 payload. No new wide Export or close-up picture in this delivery.
 
 - Status 054 ordinary originals: same post-download 1920 × 1080 Export screen at document scroll 0 and 446, and two 390 × 844 case galleries with native WebGL enabled versus genuinely disabled. The latest finished two-beat clip remains unchanged. [Evidence, input scopes and filenames](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md). The screenshots are before-states, not pictures of completed repairs.
 
@@ -525,6 +531,8 @@ none
 
 ## Decisions made by the Builder
 
+- December 3, 2:41–2:45 AM MT — Keep measured existing app behavior, private proposed source, and first native candidate pixels separate. Use a screenshot-first alternate observer after two instrumentation failures; do not repeat the same visit blind. The manager's separate private 2:41 decision and timed work are logged off the public branch. Neither that decision nor the new intake evidence passes the current macro, releases a site, or authorizes a final.
+
 - December 3, 2:28 AM MT — Treat the wide active Export wing as an open defect, not permission to depart from K1. Repair and test it separately from the whole-heart viewport problem. A squared panel while a control is focused can be correct; acceptance needs both native resting edges, retained readability and real focus/scroll tests. Keep genuinely flat documents/lists and phones out of any blanket perspective rule.
 
 - Dec 3, 2:11 AM MT — [Keep the four fresh manual profiles and the separate timed guide distinct](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md). Protect the other screen journeys even after a second operator independently replays the saved data. Never present the visitor's sketch as what the recorded handoff exported. The approved administrative register correction does not change a mounted byte; it cannot unlock moving the private heart into the product.
@@ -791,6 +799,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 2:45 AM MT — Both serial ordinary 1920 visits closed with the graphics slot released. The private candidate independently rebuilt byte-for-byte, but neither run produced a post-download view. CPU-only work continues on a replacement collector, the case-directory history return, and the scoped “Demo day” correction. Latest other manager-directed work and its booking log stay private. No simultaneous capture or running final.
+
 - 2:11 AM MT — four separate manual app visits completed serially; last browser, listener and exclusion lock returned by 2:06:24. Second CPU reader has the four actual archives and a complete 70-file ordinary distribution, with interface-level output in hand; hard source return 2:30. One private decision study has the next exclusive reservation only; no concurrent browser acquisition or unattended second look. Preparation and genuine application work can overlap without drawing.
 
 - Dec 3, 1:55–1:57 AM MT — one ordinary timed guide finished and released the only renderer. Its archived originals and passive trace replayed independently. At 2:00 the slot was reserved only for one 375 × 667 independent manual sitting on a distinct scratch volume with at least 3 GB actually free; any admission failure means no draw. The private next-route study prepares without graphics until separately released. No overlapping renderers.
@@ -970,6 +980,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 2:45 AM MT — Intake operator finished the two wide sittings; the glass engineer now changes the observer, not the tested product. Copy engineer returned a source-only fix for the directory, and the navigation engineer owns exact-entry keyboard return. UI-015 verifier owner delivered an original-bound replay; native screenshots already exist and no duplicate photography is needed. The lead schedules each next graphics job separately.
 
 - 2:11 AM MT — manual operator finished all four visits; separate evidence reader returned the four-profile replay. Private decision-material owner owns the only next render reservation; the three general-heart readers remain finished. Screen owner is developing one private, genuine camera-following FI-4 label against the existing working wave, not a fake label on the unchanged public stand-in. CPU only; first source report 2:20, hard return 2:50 AM MT. A source change is not a native screen pass.
 

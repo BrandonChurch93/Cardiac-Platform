@@ -71,7 +71,7 @@ const manualAvailable=process.env.CARDIAC_MANUAL_FOUR!==undefined||process.env.C
   ||existsSync(join(product,'out/work/ordinary-current-manual'));
 test('real guide and four real handoffs clear only those two clauses of the held screen row',
  {skip:!(native&&guide&&manualAvailable),timeout:60_000},()=>scratch(p=>{
- const env={...process.env,CARDIAC_CURRENT_SCREEN_ROOT:resolve(native),CARDIAC_CURRENT_GUIDE_ROOT:resolve(guide),CARDIAC_CURRENT_GALLERY_ROOT:join(p,'no-gallery')};
+ const env={...process.env,CARDIAC_CURRENT_SCREEN_ROOT:resolve(native),CARDIAC_CURRENT_GUIDE_ROOT:resolve(guide),CARDIAC_CURRENT_GALLERY_ROOT:join(p,'no-gallery'),CARDIAC_CURRENT_OUTLINE_ROOT:join(p,'no-outline')};
  const r=spawnSync(process.execPath,['tools/gate.mjs','--phase=1'],{cwd:product,env,encoding:'utf8',timeout:45000});
  assert.equal(r.status,1,r.stdout+'\n'+r.stderr);
  assert.match(r.stdout,/^NATIVE COVERAGE VERIFIED .*184 standard \+ 2 FI-4/m);

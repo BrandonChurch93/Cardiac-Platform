@@ -61,7 +61,8 @@ test('actual phase CLI: gallery evidence changes no independent subcheck or othe
 }));
 test('genuine native+guide+gallery cannot clear absent manual or opener/visual/macro requirements',
  {skip:!(root&&native&&guide&&manual),timeout:100000},()=>scratch(p=>{
- const withAll=phase(root),withoutManual=phase(root,{CARDIAC_MANUAL_FOUR:JSON.stringify([0,1,2,3].map(i=>join(p,'absent-'+i))),CARDIAC_CURRENT_MANUAL_ROOT:join(p,'no-manual')});
+ const isolated={CARDIAC_CURRENT_OUTLINE_ROOT:join(p,'no-outline')};
+ const withAll=phase(root,isolated),withoutManual=phase(root,{...isolated,CARDIAC_MANUAL_FOUR:JSON.stringify([0,1,2,3].map(i=>join(p,'absent-'+i))),CARDIAC_CURRENT_MANUAL_ROOT:join(p,'no-manual')});
  for(const [r,ok] of [[withAll,true],[withoutManual,false]]){
    assert.equal(r.status,1,r.stderr);assert.match(r.stdout,/^NATIVE COVERAGE VERIFIED .*184 standard \+ 2 FI-4/m);
    assert.match(r.stdout,/^TIMED GUIDE VERIFIED .*90\.1101 active seconds/m);assert.match(r.stdout,/^GALLERY JOURNEYS VERIFIED /m);

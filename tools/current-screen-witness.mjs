@@ -147,16 +147,35 @@ function reportCurrentGallery(repo){
    console.log('GALLERY JOURNEYS VERIFIED (screen subcheck only): 390×844 reduced motion; Tab/Enter to HO-3, Back focused Cases H1, not the opener. WebGL disabled: 8 links, 8 visits/Backs, 8 unavailable slots, 0 observed canvas blob encodes.');return true;
  }catch(e){console.log('GALLERY JOURNEYS HOLD (screen subcheck only): '+e.message);return false;}
 }
+function reportCurrentOutline(repo){
+ try{
+   const product=realpathSync(repo),root=realpathSync(resolve(product,process.env.CARDIAC_CURRENT_OUTLINE_ROOT??'out/work/ordinary-current-outline'));
+   const script=join(product,'tools/current-outline-witness.mjs');
+   for(const [p,h] of [[script,'8d6f6cb3ba378d0805dd3e40a997a4780dd29b7c4854eba8dcb8e85157ae9dba'],[join(product,'tools/static-fingerprint.mjs'),'122ec475d68d6a36903e214395de8dafe5df0c4e039426e6c06c845655c75c3d']]){
+     assert.equal(realpathSync(p),p,'Redirected outline reader');assert.equal(sha(read(p)),h,'Outline reader source drift');
+   }
+   const run=spawnSync(process.execPath,[script,product,root],{cwd:product,env:{PATH:process.env.PATH,HOME:process.env.HOME,LANG:'C'},
+     encoding:'utf8',timeout:12000,killSignal:'SIGKILL',maxBuffer:128*1024});
+   assert(!run.error&&run.status===0&&run.signal===null,'Outline originals or bound source rejected');
+   const r=JSON.parse(run.stdout);assert.deepEqual([r.status,r.dist,r.physicalTabsPerPose,r.via,r.invoker,r.localChoice,r.returnVisibility,r.ringRGB],['VERIFIED',dist,2,'Model limits','Demo data',['A','B','C'],{Escape:true,touchClose:false},[231,188,119]]);
+   const cells=[[375,667,false,879,13],[390,844,false,772,13],[375,667,true,879,5]];
+   assert.deepEqual(r.cells.map(c=>[c.w,c.h,c.disabled,c.scroll,c.native]),cells);
+   for(const c of r.cells){assert.deepEqual(c.rows,(c.disabled?[20]:[20,0,36]).map(top=>({top,count:c.disabled?433:432,unsafe:0,rows:[top+4,top+41],ink:c.disabled?236:229,inkBad:0})));}
+   console.log('OUTLINE UI-015 VERIFIED (screen subcheck only): 3 reduced-motion Chromium cells, 7 tested inset poses; two Tabs via Model limits to Demo data; same-invoker Escape visibly focused, touch Close not focus-visible. Ring and label had 0 unsafe pixels by the recorded masks; local Hold/Keep A→B→C.');return true;
+ }catch(e){console.log('OUTLINE UI-015 HOLD (screen subcheck only): '+e.message);return false;}
+}
 export function currentScreenAggregate(repo='.',evidence){
  let result;
- try{result=currentScreenComponents(repo,evidence);}catch(e){reportCurrentManual(repo);reportCurrentGallery(repo);throw e;}
+ try{result=currentScreenComponents(repo,evidence);}catch(e){reportCurrentManual(repo);reportCurrentGallery(repo);reportCurrentOutline(repo);throw e;}
  console.log('NATIVE COVERAGE VERIFIED (screen subcheck only): '+result.native.folders.standard.native+' standard + '+result.native.folders.fold.native+' FI-4; all original files verified.');
  if(result.guide.status==='VERIFIED')console.log('TIMED GUIDE VERIFIED (screen subcheck only): '+(result.guide.activeMs/1000).toFixed(4)+' active seconds; 12 routes, 4 captions, 2 workers; directory, v1 and same canvas restored.');
  else console.log('TIMED GUIDE HOLD (screen subcheck only): '+result.guide.reason);
- const verified=reportCurrentManual(repo),gallery=reportCurrentGallery(repo),manual='four independent guarded local handoffs and press states';
+ const verified=reportCurrentManual(repo),gallery=reportCurrentGallery(repo),outline=reportCurrentOutline(repo),manual='four independent guarded local handoffs and press states';
  const pending=result.unresolved.split('; ');assert(pending.includes(manual));
  const old='outline focus and gallery/fallback journeys';assert(pending.includes(old));
- const held=pending.filter(s=>!verified||s!==manual).map(s=>gallery&&s===old?'outline focus; other gallery configurations, opener-focus restoration and visual fidelity':s);
+ const outlineHold=outline?'outline focus beyond the tested UI-015 invoker/return paths and inset cells':'outline focus';
+ const galleryHold=gallery?'; other gallery configurations, opener-focus restoration and visual fidelity':' and gallery/fallback journeys';
+ const held=pending.filter(s=>!verified||s!==manual).map(s=>s===old?outlineHold+galleryHold:s);
  throw Error('Current protected journeys not verified: '+held.join('; '));
 }
 export function guardScreenAggregate(legacy,repo='.',evidence){
