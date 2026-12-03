@@ -32,6 +32,7 @@ export function LocalStudy({session:s,code,dispatch}:{session:Session,code:strin
     }catch{if(active.current!==controller)return;active.current=null;setPhase(controller.signal.aborted?'cancelled':'failed')}
   }
   const r=s.result;
+  const after=code==='PL-4'&&s.selected!=='none';
   return <section className={css.study} aria-label="Local wall study"><h3>Local wall study</h3>
     <p>{s.selected==='none'?'No-cut baseline':planLabel(s.selected)} · invented wall coordinates, not a patient simulation.</p>
     {code!=='PL-4'?<>
@@ -40,10 +41,10 @@ export function LocalStudy({session:s,code,dispatch}:{session:Session,code:strin
       {phase==='cancelled'&&<p role="status">Run cancelled. No new result was saved.</p>}{phase==='failed'&&<p role="alert">The local worker could not finish. No new result was saved.</p>}
     </>:null}
     {code==='PL-4'&&s.baseline&&s.selected!=='none'&&<p data-guide-target="computed-before">Before · {s.baseline.loops.length} loops from {s.baseline.tested} sites in the completed no-cut calculation.</p>}
-    {r?<div data-computed-study><h3>Last completed calculation</h3>
+    {r?<div data-computed-study><h3>{after?'After · Calculated for '+(s.selected==='sketch'?'the applied sketch':'plan '+s.selected):'Last completed calculation'}</h3>
       <dl>{[['Pacing',r.siteId===null?'All sites':'Site '+(r.siteId+1)],['Sites tested',r.tested],['Loops found',r.loops.length],['Lines',r.lineCount],['Length',r.lengthMm+' mm'],['Points',r.pointCount]].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       {r.loops.length>0&&<ul>{r.loops.map(l=><li key={l.name}>{l.name} · {Math.round(l.ms*1000)/1000} ms</li>)}</ul>}
-      <p>Computed from the selected coordinates by the local demo worker.</p>
+      <p>Computed from the selected coordinates by the local demo worker.{after&&r.siteId!==null&&<> This result covers Site {r.siteId+1} only.</>}</p>
     </div>:<p>No calculation saved for this selection.{code==='PL-4'&&<> <a href={screenPath('PL-3',demo)}>Open the run screen →</a></>}</p>}
   </section>;
 }
