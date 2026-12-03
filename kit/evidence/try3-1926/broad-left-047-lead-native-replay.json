@@ -1,0 +1,27 @@
+{
+  "scope": "Full-only F19 native diagnostic, not formal selection.",
+  "archive": "d0a5a672fce79913cd5af880091f7f3fd4c180f69a95cd217afb6986878a3f9d",
+  "views": {
+    "P1": {
+      "pixels": 25490,
+      "physicalWindow": [
+        417,
+        860,
+        372,
+        195
+      ],
+      "medianAbsLumaChange": 2.0
+    },
+    "plus32": {
+      "pixels": 12921,
+      "physicalWindow": [
+        169,
+        851,
+        244,
+        175
+      ],
+      "medianAbsLumaChange": 2.0
+    }
+  },
+  "fiveExactCrops": true
+}

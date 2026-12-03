@@ -1,0 +1,296 @@
+{
+  "output": "FULL-left-43665a23-F19-19of30s-six-sites-final.png",
+  "sha256": "f1691d97695f896818b89c7b2d15bd1e59c713f3d3fb71e9314beb5290ade28a",
+  "source": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+  "capture_sha256": "1ad9ddfa01f188fb6d1acb363f99098652cb5156cce9023ede91940bb787ed52",
+  "manifest_sha256": "2def8f22debcafd1b6b5c9755e98f84b809df4d2990df4f5b6faddc3c643978c",
+  "decision_sha256": "591ce9a616e498cd5fbca12d6c34660013744f8a79fef3c0fbbe951660964da7",
+  "projection_sha256": "e118231d3a08b1e79b536bf4b43c00f8e9ab98767675ec479962fdd9dde71b5a",
+  "slots": [
+    {
+      "file": "corrected-host-0.png",
+      "source_sha256": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+      "roi": [
+        379,
+        826,
+        831,
+        1087
+      ],
+      "slot": [
+        20,
+        159,
+        472,
+        420
+      ],
+      "rgba_sha256": "c8478c3adcad58146ff700ef90dc9bdb8464aeb8e147d6a024c4cfd402f3c844"
+    },
+    {
+      "file": "single-surface-0.png",
+      "source_sha256": "dc2e493000ab12fc286b2894644e12807d4299a0aa5e2b8d08f4f06675222afb",
+      "roi": [
+        379,
+        826,
+        831,
+        1087
+      ],
+      "slot": [
+        490,
+        159,
+        942,
+        420
+      ],
+      "rgba_sha256": "2347dc0038dccdb1f44ef839a48717d54b22e823fee2f97912d513e3635ed634"
+    },
+    {
+      "file": "corrected-host-32.png",
+      "source_sha256": "a35762bd20a02c0408827fbbe6e86b034a3e13d23f8e4ff56bcc89d9443cf61e",
+      "roi": [
+        68,
+        810,
+        520,
+        1071
+      ],
+      "slot": [
+        20,
+        474,
+        472,
+        735
+      ],
+      "rgba_sha256": "efcf7a5abd0974ba4f82a0d57451adaa09f5060aa93379539e6e89238f3fd21f"
+    },
+    {
+      "file": "single-surface-32.png",
+      "source_sha256": "4e9e06cb735ef3970d31ae881b2887ea4e22bf200f5c7ee9e8d09b89c3d80146",
+      "roi": [
+        68,
+        810,
+        520,
+        1071
+      ],
+      "slot": [
+        490,
+        474,
+        942,
+        735
+      ],
+      "rgba_sha256": "98d382942047b5ff8f56a201e1df4b306e1e6bfb7279787c28abb0432fdfe117"
+    },
+    {
+      "file": "R4-F.png",
+      "source_sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "roi": [
+        411,
+        834,
+        863,
+        1030
+      ],
+      "slot": [
+        20,
+        781,
+        472,
+        977
+      ],
+      "rgba_sha256": "e943c38cbcd5df62d38c8dffcf354fe6685e61b4b20ec1a28e8859723112e045"
+    }
+  ],
+  "views": [
+    {
+      "view": "P1",
+      "native_footprint_xywh": [
+        417,
+        860,
+        372,
+        195
+      ],
+      "changed_pixels": 25490,
+      "changed_pixels_abs_luma_p50": 2.0
+    },
+    {
+      "view": "plus32",
+      "native_footprint_xywh": [
+        169,
+        851,
+        244,
+        175
+      ],
+      "changed_pixels": 12921,
+      "changed_pixels_abs_luma_p50": 2.0
+    }
+  ],
+  "convention": "Upper-left native XYXY, half-open. R4-F source front for context only.",
+  "frame": 19,
+  "sample_seconds": "19/30",
+  "witness_source_sha256": "5f35f1f7fdbe9fe92a54e81a236da23c2b1c89b608cc51f56f059ab247e0b81d",
+  "registered_six": [
+    {
+      "site": 1,
+      "source_xy": [
+        666,
+        976
+      ],
+      "parent": 84324,
+      "P1": {
+        "before": [
+          634.0189559170062,
+          954.1389234241818
+        ],
+        "after": [
+          633.8855062569216,
+          953.9950566391186
+        ]
+      },
+      "P2plus32": {
+        "before": [
+          284.6883692888216,
+          937.4584182219253
+        ],
+        "after": [
+          284.3728493898816,
+          937.3121081376974
+        ]
+      }
+    },
+    {
+      "site": 2,
+      "source_xy": [
+        626,
+        980
+      ],
+      "parent": 843613,
+      "P1": {
+        "before": [
+          587.3111131905936,
+          959.5276501237281
+        ],
+        "after": [
+          587.307735541094,
+          959.5247494127099
+        ]
+      },
+      "P2plus32": {
+        "before": [
+          259.85657745200893,
+          941.0054618562563
+        ],
+        "after": [
+          259.85007947394246,
+          941.0025054661639
+        ]
+      }
+    },
+    {
+      "site": 3,
+      "source_xy": [
+        647,
+        932
+      ],
+      "parent": 1100607,
+      "P1": {
+        "before": [
+          612.8754358575919,
+          902.9037146737861
+        ],
+        "after": [
+          612.0485110589744,
+          901.884148646778
+        ]
+      },
+      "P2plus32": {
+        "before": [
+          288.35128534226493,
+          888.5583018409543
+        ],
+        "after": [
+          286.6958297872561,
+          887.5469008050134
+        ]
+      }
+    },
+    {
+      "site": 4,
+      "source_xy": [
+        585,
+        952
+      ],
+      "parent": 453094,
+      "P1": {
+        "before": [
+          541.1994853979369,
+          927.7436677250885
+        ],
+        "after": [
+          539.5572355237887,
+          926.4298033418064
+        ]
+      },
+      "P2plus32": {
+        "before": [
+          248.12424505254126,
+          909.8866337968817
+        ],
+        "after": [
+          245.4766962887329,
+          908.5667797652761
+        ]
+      }
+    },
+    {
+      "site": 5,
+      "source_xy": [
+        718,
+        913
+      ],
+      "parent": 857522,
+      "P1": {
+        "before": [
+          696.7993841665653,
+          879.8557416228493
+        ],
+        "after": [
+          696.7970981801144,
+          879.844251933037
+        ]
+      },
+      "P2plus32": {
+        "before": [
+          345.7384762248672,
+          869.0890419766295
+        ],
+        "after": [
+          345.7262077001345,
+          869.0777992124188
+        ]
+      }
+    },
+    {
+      "site": 6,
+      "source_xy": [
+        515,
+        984
+      ],
+      "parent": 81953,
+      "P1": {
+        "before": [
+          461.5504442658503,
+          966.4764225899343
+        ],
+        "after": [
+          461.53503830369783,
+          966.4664747824503
+        ]
+      },
+      "P2plus32": {
+        "before": [
+          205.32367534683365,
+          943.5962745024431
+        ],
+        "after": [
+          205.30123107513168,
+          943.5861618926124
+        ]
+      }
+    }
+  ],
+  "amendment": "Subtitle corrected. Verified all pixels outside subtitle band identical to previous sheet.",
+  "inputReceiptSHA256": "193a776ba61a9fe03625049ef02c01318c6ebe9a2cee50899b87c21e25226501"
+}

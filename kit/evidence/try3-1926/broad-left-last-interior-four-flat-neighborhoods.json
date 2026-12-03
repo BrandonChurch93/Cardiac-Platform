@@ -1,0 +1,500 @@
+{
+  "n": 1895,
+  "area": 105.04911315731582,
+  "boundaryEdgeCount": 345,
+  "outerEdgeCount": 223,
+  "internalEdgeCount": 122,
+  "sourceStationsLowerChordMm": [
+    0.5044306140654559,
+    0.5885934410471004,
+    0.283674427206454,
+    0.31717050992075757,
+    0.5606039470671279
+  ],
+  "sourceStationsGeodesicUpperMm": [
+    0.5044306140654559,
+    0.5964137723863059,
+    0.28370454607969925,
+    0.31717050992075757,
+    0.5637064484564084
+  ],
+  "stationGeodesicUpperToNamedOrBoundaryClassMm": {
+    "exteriorConnectedBoundary": [
+      0.5044306140654559,
+      2.4565131914731464,
+      2.8135582708905655,
+      1.7661953124153171,
+      1.7683120296452939
+    ],
+    "internalSamplingBoundary": [
+      2.330422083308532,
+      1.1451120536771797,
+      0.28370454607969925,
+      0.31717050992075757,
+      0.5637064484564084
+    ],
+    "namedHeldVerticesInsideSupport": [
+      3.854144554024895,
+      0.5964137723863059,
+      3.4479287590865613,
+      3.1496132169498448,
+      2.381057105279628
+    ]
+  },
+  "perZone": [
+    {
+      "x": [
+        470,
+        529
+      ],
+      "areaMm2": 10.894725822845452,
+      "sampleMedianGeodesicLowerUpperMM": [
+        0.21477842981414264,
+        0.21672520210397989
+      ],
+      "bestSupportedLocalDiameterLowerUpperMm": [
+        1.843214635625957,
+        1.874868480047652
+      ],
+      "bestLowerPhysicalCenter": [
+        -11.676076650619507,
+        3.3023947676022845,
+        42.10508855183919
+      ],
+      "bestLowerN1": [
+        528.4563859704581,
+        1043.695346597678
+      ],
+      "clearAreaAtRadiiMm2": [
+        {
+          "r": 0.5,
+          "sampleAreaKnownClearMm2": 1.8448543841876202,
+          "sampleAreaPossiblyClearMm2": 1.908261126077957
+        },
+        {
+          "r": 1.0,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 1.25,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 1.5,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 2.0,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 2.5,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        }
+      ]
+    },
+    {
+      "x": [
+        529,
+        581
+      ],
+      "areaMm2": 23.725435727163635,
+      "sampleMedianGeodesicLowerUpperMM": [
+        0.4967625494098621,
+        0.5011822886955359
+      ],
+      "bestSupportedLocalDiameterLowerUpperMm": [
+        3.851670061471826,
+        3.8922217271992685
+      ],
+      "bestLowerPhysicalCenter": [
+        -8.738445599873861,
+        7.984249194463095,
+        40.98141543070476
+      ],
+      "bestLowerN1": [
+        577.302797807255,
+        969.5988095533335
+      ],
+      "clearAreaAtRadiiMm2": [
+        {
+          "r": 0.5,
+          "sampleAreaKnownClearMm2": 11.796369185972527,
+          "sampleAreaPossiblyClearMm2": 11.934461022886673
+        },
+        {
+          "r": 1.0,
+          "sampleAreaKnownClearMm2": 4.681241235392257,
+          "sampleAreaPossiblyClearMm2": 4.752903618546057
+        },
+        {
+          "r": 1.25,
+          "sampleAreaKnownClearMm2": 2.739553854596088,
+          "sampleAreaPossiblyClearMm2": 2.7647865641673843
+        },
+        {
+          "r": 1.5,
+          "sampleAreaKnownClearMm2": 1.475258349390716,
+          "sampleAreaPossiblyClearMm2": 1.51475610482404
+        },
+        {
+          "r": 2.0,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 2.5,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        }
+      ]
+    },
+    {
+      "x": [
+        581,
+        642
+      ],
+      "areaMm2": 26.136789344456695,
+      "sampleMedianGeodesicLowerUpperMM": [
+        0.818120280618839,
+        0.823161449816769
+      ],
+      "bestSupportedLocalDiameterLowerUpperMm": [
+        3.657825901011306,
+        3.6893244083171925
+      ],
+      "bestLowerPhysicalCenter": [
+        -8.410892367362976,
+        8.242385784784952,
+        40.93133672078451
+      ],
+      "bestLowerN1": [
+        582.5096543592001,
+        965.5932733434605
+      ],
+      "clearAreaAtRadiiMm2": [
+        {
+          "r": 0.5,
+          "sampleAreaKnownClearMm2": 18.32325490864109,
+          "sampleAreaPossiblyClearMm2": 18.398956159234974
+        },
+        {
+          "r": 1.0,
+          "sampleAreaKnownClearMm2": 8.708697689050435,
+          "sampleAreaPossiblyClearMm2": 8.891279639586015
+        },
+        {
+          "r": 1.25,
+          "sampleAreaKnownClearMm2": 3.7873720039708707,
+          "sampleAreaPossiblyClearMm2": 3.977365142445838
+        },
+        {
+          "r": 1.5,
+          "sampleAreaKnownClearMm2": 0.7367264227897846,
+          "sampleAreaPossiblyClearMm2": 0.8020611060603269
+        },
+        {
+          "r": 2.0,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 2.5,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        }
+      ]
+    },
+    {
+      "x": [
+        642,
+        706
+      ],
+      "areaMm2": 21.078780307119608,
+      "sampleMedianGeodesicLowerUpperMM": [
+        0.4744814059499506,
+        0.47866622560393784
+      ],
+      "bestSupportedLocalDiameterLowerUpperMm": [
+        3.0817130214421016,
+        3.110849195137285
+      ],
+      "bestLowerPhysicalCenter": [
+        -0.155021977921327,
+        8.059640248616537,
+        42.362897872924805
+      ],
+      "bestLowerN1": [
+        705.1640006514336,
+        973.8831306537205
+      ],
+      "clearAreaAtRadiiMm2": [
+        {
+          "r": 0.5,
+          "sampleAreaKnownClearMm2": 9.276924317153657,
+          "sampleAreaPossiblyClearMm2": 9.340091691018852
+        },
+        {
+          "r": 1.0,
+          "sampleAreaKnownClearMm2": 2.396876620170633,
+          "sampleAreaPossiblyClearMm2": 2.5184671126406335
+        },
+        {
+          "r": 1.25,
+          "sampleAreaKnownClearMm2": 0.5063904169778652,
+          "sampleAreaPossiblyClearMm2": 0.5604375583848131
+        },
+        {
+          "r": 1.5,
+          "sampleAreaKnownClearMm2": 0.016582172160197757,
+          "sampleAreaPossiblyClearMm2": 0.02229264157921279
+        },
+        {
+          "r": 2.0,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 2.5,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        }
+      ]
+    },
+    {
+      "x": [
+        706,
+        796
+      ],
+      "areaMm2": 23.213381955730426,
+      "sampleMedianGeodesicLowerUpperMM": [
+        0.2934039928970712,
+        0.29593565662271637
+      ],
+      "bestSupportedLocalDiameterLowerUpperMm": [
+        3.1301295767118544,
+        3.139477457176769
+      ],
+      "bestLowerPhysicalCenter": [
+        -0.05963534923891221,
+        8.083075682322184,
+        42.34799289703369
+      ],
+      "bestLowerN1": [
+        706.6813115820486,
+        973.525046297639
+      ],
+      "clearAreaAtRadiiMm2": [
+        {
+          "r": 0.5,
+          "sampleAreaKnownClearMm2": 6.237179649605169,
+          "sampleAreaPossiblyClearMm2": 6.303333673289166
+        },
+        {
+          "r": 1.0,
+          "sampleAreaKnownClearMm2": 0.7368923661147844,
+          "sampleAreaPossiblyClearMm2": 0.7596183903447591
+        },
+        {
+          "r": 1.25,
+          "sampleAreaKnownClearMm2": 0.2934722862395601,
+          "sampleAreaPossiblyClearMm2": 0.29370790389015733
+        },
+        {
+          "r": 1.5,
+          "sampleAreaKnownClearMm2": 0.02726299891689017,
+          "sampleAreaPossiblyClearMm2": 0.02918313875445816
+        },
+        {
+          "r": 2.0,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        },
+        {
+          "r": 2.5,
+          "sampleAreaKnownClearMm2": 0.0,
+          "sampleAreaPossiblyClearMm2": 0.0
+        }
+      ]
+    }
+  ],
+  "stationTransverseSections": [
+    {
+      "stationN1": [
+        501.1177873320651,
+        1043.5974342958366
+      ],
+      "numberContiguousTransverseSegments": 1,
+      "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+        1032.005926009596,
+        1057.169650915221,
+        1.6994662655690298
+      ],
+      "longestContinuousTransverseArcMm": 1.6994662655690298,
+      "totalIntervalOriginalArcMm": 1.6994662655690298
+    },
+    {
+      "stationN1": [
+        550.4593016709241,
+        999.4332550737925
+      ],
+      "numberContiguousTransverseSegments": 2,
+      "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+        970.4088070905409,
+        1049.6471798796752,
+        5.337039756196869
+      ],
+      "longestContinuousTransverseArcMm": 5.337039756196869,
+      "totalIntervalOriginalArcMm": 6.737564453755141
+    },
+    {
+      "stationN1": [
+        606.7319575298857,
+        977.420929809681
+      ],
+      "numberContiguousTransverseSegments": 1,
+      "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+        928.7716679382888,
+        1027.3834320752783,
+        6.764272831703042
+      ],
+      "longestContinuousTransverseArcMm": 6.764272831703042,
+      "totalIntervalOriginalArcMm": 6.764272831703042
+    },
+    {
+      "stationN1": [
+        673.1884645186465,
+        957.494934619119
+      ],
+      "numberContiguousTransverseSegments": 1,
+      "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+        923.2253886598376,
+        993.7075579043461,
+        4.7766655258879664
+      ],
+      "longestContinuousTransverseArcMm": 4.7766655258879664,
+      "totalIntervalOriginalArcMm": 4.7766655258879664
+    },
+    {
+      "stationN1": [
+        738.5144470358368,
+        925.820929184381
+      ],
+      "numberContiguousTransverseSegments": 3,
+      "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+        918.0718350753607,
+        938.6755926046416,
+        1.4702323765945449
+      ],
+      "longestContinuousTransverseArcMm": 1.5569071906510186,
+      "totalIntervalOriginalArcMm": 4.48878664556628
+    }
+  ],
+  "areaAtRadii": [
+    {
+      "r": 0.5,
+      "knownClear": 47.478582445560065,
+      "possiblyClear": 47.885103672507626
+    },
+    {
+      "r": 1.0,
+      "knownClear": 16.523707910728106,
+      "possiblyClear": 16.922268761117465
+    },
+    {
+      "r": 1.25,
+      "knownClear": 7.326788561784385,
+      "possiblyClear": 7.596297168888193
+    },
+    {
+      "r": 1.5,
+      "knownClear": 2.255829943257589,
+      "possiblyClear": 2.3682929912180377
+    },
+    {
+      "r": 2.0,
+      "knownClear": 0.0,
+      "possiblyClear": 0.0
+    },
+    {
+      "r": 2.5,
+      "knownClear": 0.0,
+      "possiblyClear": 0.0
+    }
+  ],
+  "sampleGapUpperMinusLowerMM": [
+    -1.1102230246251565e-16,
+    0.002301411547092236,
+    0.014732390372570587,
+    0.01986460727125353,
+    0.030304237198672722,
+    0.06508555055159443
+  ],
+  "independentFourNeighborhoodTest": {
+    "pose": "flat unchanged original only",
+    "fourNeighborhoodsSourceX40to80Spacing": [
+      [
+        564.4155194077912,
+        983.017168665867
+      ],
+      [
+        604.610411108652,
+        950.76254419711
+      ],
+      [
+        660.8768711398229,
+        974.3451597246634
+      ],
+      [
+        702.888035299608,
+        975.0107845280032
+      ]
+    ],
+    "protectedClearRadiusMm": [
+      1.3969697844519695,
+      1.4745998951457324,
+      1.3708037897975527,
+      1.476210639872181
+    ],
+    "bottleneckProvenFlatDiameterMm": 2.7416075795951054,
+    "threeBetweenRegionPassages": [
+      {
+        "provenSharedPassageFullWidthMm": 2.7,
+        "straightCrestCentroidDistanceMm": 3.2932747739827475,
+        "thresholdGridMm": 0.05,
+        "graphCorePathLengthMmWithoutEndpointIngress": 3.081007914376035
+      },
+      {
+        "provenSharedPassageFullWidthMm": 2.3000000000000003,
+        "straightCrestCentroidDistanceMm": 4.420134550359864,
+        "thresholdGridMm": 0.05,
+        "graphCorePathLengthMmWithoutEndpointIngress": 8.900229218851399
+      },
+      {
+        "provenSharedPassageFullWidthMm": 1.8000000000000003,
+        "straightCrestCentroidDistanceMm": 2.754591003311577,
+        "thresholdGridMm": 0.05,
+        "graphCorePathLengthMmWithoutEndpointIngress": 2.433025551083651
+      }
+    ],
+    "station12pxBestDiaMm": [
+      1.4524031341370691,
+      2.793939568903939,
+      3.184870994203248,
+      2.7416075795951054,
+      1.5035859809123575
+    ],
+    "station12pxAreaAtLeast125": [
+      0.0,
+      0.09039982598399703,
+      1.04292592927444,
+      0.09175002514585906,
+      0.0
+    ]
+  }
+}

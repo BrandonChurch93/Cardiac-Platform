@@ -1,0 +1,772 @@
+{
+  "scope": "Topology-only historical question on sealed source, using actual whole native original identity edges incl stable/upper seams. Remove 1838 working parents, component-label all other original parents. Enclosed = complementary connected component isolated from native exterior and actual open edges, touching working faces. A whole-hole candidate requires every native face in the hole to have the previously supplied full optical certificate. No corner moved, no rebind/release, no alternate field evaluated. Eligibility for movement is never conferred here.",
+  "registry": "74c27b434ff85a17486f428ac2078a3ef5471fa98811bd7004ce8037cb062e32",
+  "supplement": "f8eeae92c7df0e8b4911996c136200ecaa1510403f6aa8b5d4074ce48394e520",
+  "arrays": "0fa923d3385d8dcba7a50a1033eb66a69b73a9260a6648229189a9c871a3ab37",
+  "allFaces": 1155272,
+  "outerNativeComplementSize": 1153281,
+  "certifiedCount": 211,
+  "sharingAtLeastOneOriginalRimRow": 204,
+  "sharingOriginalBoundaryEdge": 160,
+  "fullyEnclosedCertifiedCount": 149,
+  "completeCertifiedFaces": 101,
+  "sumCertifiedInIncompleteHole": 48,
+  "outerOrOpenComplementCount": 62,
+  "actualOriginalRimNativeRowsIncidentTo211": 274,
+  "nativeInteriorRowsImpliedByCompleteTopologicalHolesOnly": 157,
+  "potentialAfterExplicitGuardRostersButNotMovementRights": 157,
+  "fullyClosedHoleComponents": 37,
+  "groups": [
+    {
+      "component": 0,
+      "originalNativeFaces": 1153281,
+      "certifiedSupplementCount": 62,
+      "edgeAdjacentCertified": 39,
+      "vertexTouchesOriginalRim": 55,
+      "isExteriorConnected": true,
+      "whollyEnclosedByOriginal1838": false,
+      "closedHoleCompletelyCertified": false,
+      "supplementNativeIDs": [
+        6840,
+        26225,
+        26431,
+        26671,
+        26753,
+        83615,
+        84494,
+        85210,
+        85220,
+        85475,
+        85610,
+        197930,
+        198021,
+        216424,
+        216508,
+        217037,
+        217262,
+        217844,
+        217934,
+        218252,
+        227786,
+        240270,
+        275706,
+        278223,
+        385811,
+        386102,
+        386690,
+        446344,
+        447164,
+        466863,
+        467535,
+        467651,
+        467660,
+        467790,
+        581087,
+        582286,
+        583299,
+        583615,
+        584185,
+        584263,
+        601426,
+        603053,
+        603286,
+        603514,
+        603891,
+        709002,
+        710412,
+        769099,
+        770505,
+        771835,
+        772259,
+        773093,
+        773246,
+        841736,
+        966229,
+        966352,
+        967735,
+        969172,
+        969633,
+        970455,
+        970593,
+        991200
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1,
+      "originalNativeFaces": 16,
+      "certifiedSupplementCount": 15,
+      "edgeAdjacentCertified": 10,
+      "vertexTouchesOriginalRim": 15,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": false,
+      "supplementNativeIDs": [
+        85480,
+        197575,
+        227412,
+        278396,
+        386367,
+        407753,
+        467794,
+        583902,
+        603518,
+        653804,
+        772655,
+        797368,
+        857761,
+        970047,
+        1041992
+      ],
+      "ifClosedAllOtherOriginalFaces": [
+        6471
+      ]
+    },
+    {
+      "component": 2,
+      "originalNativeFaces": 32,
+      "certifiedSupplementCount": 30,
+      "edgeAdjacentCertified": 23,
+      "vertexTouchesOriginalRim": 30,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": false,
+      "supplementNativeIDs": [
+        6555,
+        34966,
+        84946,
+        197676,
+        218389,
+        227060,
+        227295,
+        227409,
+        227533,
+        242024,
+        242138,
+        242262,
+        278041,
+        386190,
+        467283,
+        583993,
+        603516,
+        710742,
+        772386,
+        772513,
+        772653,
+        772788,
+        841994,
+        857442,
+        969768,
+        969900,
+        970043,
+        970177,
+        1004626,
+        1100774
+      ],
+      "ifClosedAllOtherOriginalFaces": [
+        26794,
+        583710
+      ]
+    },
+    {
+      "component": 32,
+      "originalNativeFaces": 4,
+      "certifiedSupplementCount": 4,
+      "edgeAdjacentCertified": 4,
+      "vertexTouchesOriginalRim": 4,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        26432,
+        217264,
+        770509,
+        967739
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 53,
+      "originalNativeFaces": 9,
+      "certifiedSupplementCount": 9,
+      "edgeAdjacentCertified": 5,
+      "vertexTouchesOriginalRim": 9,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        26623,
+        217747,
+        447592,
+        455072,
+        583057,
+        771523,
+        841875,
+        968842,
+        1082419
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 56,
+      "originalNativeFaces": 3,
+      "certifiedSupplementCount": 3,
+      "edgeAdjacentCertified": 3,
+      "vertexTouchesOriginalRim": 3,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        26651,
+        583181,
+        969013
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 58,
+      "originalNativeFaces": 10,
+      "certifiedSupplementCount": 10,
+      "edgeAdjacentCertified": 5,
+      "vertexTouchesOriginalRim": 10,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        26695,
+        218035,
+        241657,
+        385920,
+        453297,
+        583417,
+        602809,
+        771991,
+        841936,
+        969340
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 155,
+      "originalNativeFaces": 3,
+      "certifiedSupplementCount": 3,
+      "edgeAdjacentCertified": 3,
+      "vertexTouchesOriginalRim": 3,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        82385,
+        276254,
+        709428
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 158,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        82389
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 211,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        83619
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 227,
+      "originalNativeFaces": 4,
+      "certifiedSupplementCount": 4,
+      "edgeAdjacentCertified": 4,
+      "vertexTouchesOriginalRim": 4,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        83980,
+        466398,
+        710124,
+        1100606
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 252,
+      "originalNativeFaces": 4,
+      "certifiedSupplementCount": 4,
+      "edgeAdjacentCertified": 4,
+      "vertexTouchesOriginalRim": 4,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        84645,
+        226788,
+        277843,
+        467007
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 267,
+      "originalNativeFaces": 8,
+      "certifiedSupplementCount": 8,
+      "edgeAdjacentCertified": 5,
+      "vertexTouchesOriginalRim": 8,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        84943,
+        227057,
+        278040,
+        453358,
+        467280,
+        617539,
+        710740,
+        1100773
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 301,
+      "originalNativeFaces": 6,
+      "certifiedSupplementCount": 6,
+      "edgeAdjacentCertified": 6,
+      "vertexTouchesOriginalRim": 6,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        85612,
+        227653,
+        278485,
+        467932,
+        857838,
+        1042082
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 303,
+      "originalNativeFaces": 2,
+      "certifiedSupplementCount": 2,
+      "edgeAdjacentCertified": 2,
+      "vertexTouchesOriginalRim": 2,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        85615,
+        278490
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 327,
+      "originalNativeFaces": 5,
+      "certifiedSupplementCount": 5,
+      "edgeAdjacentCertified": 4,
+      "vertexTouchesOriginalRim": 5,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        216878,
+        581654,
+        600684,
+        769661,
+        966897
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 329,
+      "originalNativeFaces": 4,
+      "certifiedSupplementCount": 4,
+      "edgeAdjacentCertified": 3,
+      "vertexTouchesOriginalRim": 4,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        216880,
+        581655,
+        769664,
+        966901
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 340,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        217041
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 342,
+      "originalNativeFaces": 6,
+      "certifiedSupplementCount": 6,
+      "edgeAdjacentCertified": 5,
+      "vertexTouchesOriginalRim": 6,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        217115,
+        447009,
+        582033,
+        770151,
+        967380,
+        1081971
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 344,
+      "originalNativeFaces": 5,
+      "certifiedSupplementCount": 5,
+      "edgeAdjacentCertified": 4,
+      "vertexTouchesOriginalRim": 5,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        217117,
+        447010,
+        582034,
+        770153,
+        967383
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 354,
+      "originalNativeFaces": 4,
+      "certifiedSupplementCount": 3,
+      "edgeAdjacentCertified": 3,
+      "vertexTouchesOriginalRim": 3,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": false,
+      "supplementNativeIDs": [
+        217334,
+        582420,
+        770686
+      ],
+      "ifClosedAllOtherOriginalFaces": [
+        967924
+      ]
+    },
+    {
+      "component": 364,
+      "originalNativeFaces": 3,
+      "certifiedSupplementCount": 3,
+      "edgeAdjacentCertified": 3,
+      "vertexTouchesOriginalRim": 3,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        217569,
+        582803,
+        968489
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 371,
+      "originalNativeFaces": 2,
+      "certifiedSupplementCount": 2,
+      "edgeAdjacentCertified": 2,
+      "vertexTouchesOriginalRim": 2,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        217744,
+        968839
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 685,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        278313
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 882,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        466238
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 980,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        582550
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 989,
+      "originalNativeFaces": 2,
+      "certifiedSupplementCount": 2,
+      "edgeAdjacentCertified": 2,
+      "vertexTouchesOriginalRim": 2,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        582929,
+        968665
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 995,
+      "originalNativeFaces": 2,
+      "certifiedSupplementCount": 2,
+      "edgeAdjacentCertified": 2,
+      "vertexTouchesOriginalRim": 2,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        583300,
+        969175
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1082,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        602527
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1283,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        709277
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1303,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        709650
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1323,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        710036
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1408,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        772131
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1421,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        772383
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1425,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        772388
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1430,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        772516
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1605,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        966610
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1611,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        966744
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1626,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        967056
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1699,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        969010
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    },
+    {
+      "component": 1806,
+      "originalNativeFaces": 1,
+      "certifiedSupplementCount": 1,
+      "edgeAdjacentCertified": 1,
+      "vertexTouchesOriginalRim": 1,
+      "isExteriorConnected": false,
+      "whollyEnclosedByOriginal1838": true,
+      "closedHoleCompletelyCertified": true,
+      "supplementNativeIDs": [
+        1081798
+      ],
+      "ifClosedAllOtherOriginalFaces": []
+    }
+  ]
+}

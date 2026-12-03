@@ -1,0 +1,1049 @@
+{
+  "subject": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+  "exactOrderedActualMovingStar": 1715,
+  "originalPerimeterEdges": 379,
+  "perimeterRows": 374,
+  "perimeterMovingRows": [],
+  "oldTopologyNonManifoldEdgesInActualChangedPatch": 0,
+  "all53Poses": {
+    "restP0": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.24463927391321236,
+        0.2455648934867573
+      ],
+      "oldNewUnionAreaPx2": [
+        21479.725455465657,
+        21479.725455465657
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        7.275957614183426e-12,
+        7.275957614183426e-12
+      ]
+    },
+    "restP1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.3365732024535752,
+        0.3380773689527725
+      ],
+      "oldNewUnionAreaPx2": [
+        29067.5559669969,
+        29067.555966996948
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        2.546585164964199e-11,
+        -2.546585164964199e-11
+      ]
+    },
+    "restP2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11628874071909745,
+        0.12348478285378747
+      ],
+      "oldNewUnionAreaPx2": [
+        14870.549428639362,
+        14870.549428639362
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -7.275957614183426e-12,
+        -3.637978807091713e-12
+      ]
+    },
+    "0P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.31802133151013773,
+        0.319422668446731
+      ],
+      "oldNewUnionAreaPx2": [
+        28503.25200693782,
+        28503.252006937837
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        1.0913936421275139e-11,
+        -1.4551915228366852e-11
+      ]
+    },
+    "0P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11628874071909745,
+        0.12348478285378747
+      ],
+      "oldNewUnionAreaPx2": [
+        14537.789749149808,
+        14537.789749149808
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -1.8189894035458565e-12,
+        -1.8189894035458565e-12
+      ]
+    },
+    "1P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.3205943910736104,
+        0.32202572849120226
+      ],
+      "oldNewUnionAreaPx2": [
+        28017.35665472245,
+        28017.356654722396
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -2.546585164964199e-11,
+        2.9103830456733704e-11
+      ]
+    },
+    "1P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11203153599056234,
+        0.11906852016076958
+      ],
+      "oldNewUnionAreaPx2": [
+        14230.079694657847,
+        14230.079694657847
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -1.4551915228366852e-11,
+        -1.4551915228366852e-11
+      ]
+    },
+    "2P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.31708130571250465,
+        0.3217105015214391
+      ],
+      "oldNewUnionAreaPx2": [
+        27123.04256808499,
+        27123.04256808499
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        7.275957614183426e-12,
+        7.275957614183426e-12
+      ]
+    },
+    "2P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.10415974333482975,
+        0.11089679747992648
+      ],
+      "oldNewUnionAreaPx2": [
+        13662.77472425275,
+        13662.77472425275
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -5.4569682106375694e-12,
+        -5.4569682106375694e-12
+      ]
+    },
+    "3P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.2951188026818026,
+        0.29962788488381764
+      ],
+      "oldNewUnionAreaPx2": [
+        26075.375756686728,
+        26075.375756686728
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        7.275957614183426e-12,
+        3.637978807091713e-12
+      ]
+    },
+    "3P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.0951410833709609,
+        0.1015625698405783
+      ],
+      "oldNewUnionAreaPx2": [
+        12997.903172543645,
+        12997.903172543645
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -1.8189894035458565e-12,
+        -1.8189894035458565e-12
+      ]
+    },
+    "4P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.2745584641692405,
+        0.27893126566218485
+      ],
+      "oldNewUnionAreaPx2": [
+        25047.38379695739,
+        25047.38379695739
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -1.0913936421275139e-11,
+        -7.275957614183426e-12
+      ]
+    },
+    "4P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.08679843106584384,
+        0.09289577512393489
+      ],
+      "oldNewUnionAreaPx2": [
+        12347.26947198582,
+        12347.26947198582
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -3.637978807091713e-12,
+        -5.4569682106375694e-12
+      ]
+    },
+    "5P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.25861412976820786,
+        0.2628872749873806
+      ],
+      "oldNewUnionAreaPx2": [
+        24167.366328773893,
+        24167.366328773893
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -2.546585164964199e-11,
+        -2.546585164964199e-11
+      ]
+    },
+    "5P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.08040126341841178,
+        0.08626638477105039
+      ],
+      "oldNewUnionAreaPx2": [
+        11797.52949960263,
+        11797.52949960263
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -9.094947017729282e-12,
+        -9.094947017729282e-12
+      ]
+    },
+    "6P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.24955000874841315,
+        0.2537600153192785
+      ],
+      "oldNewUnionAreaPx2": [
+        23630.44857224812,
+        23630.44857224812
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -2.546585164964199e-11,
+        -2.546585164964199e-11
+      ]
+    },
+    "6P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.07677183305436504,
+        0.0824907922657883
+      ],
+      "oldNewUnionAreaPx2": [
+        11465.92717985144,
+        11465.92717985144
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        0.0,
+        0.0
+      ]
+    },
+    "7P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.2485071003675688,
+        0.25272004246572904
+      ],
+      "oldNewUnionAreaPx2": [
+        23568.82455484469,
+        23568.82455484469
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -7.275957614183426e-12,
+        -1.0913936421275139e-11
+      ]
+    },
+    "7P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.07636094981225912,
+        0.08207117016466013
+      ],
+      "oldNewUnionAreaPx2": [
+        11427.929001087767,
+        11427.929001087767
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -5.4569682106375694e-12,
+        -3.637978807091713e-12
+      ]
+    },
+    "8P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.25563663964575417,
+        0.2598908537733895
+      ],
+      "oldNewUnionAreaPx2": [
+        23991.91405820684,
+        23991.91405820684
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -7.275957614183426e-12,
+        -1.0913936421275139e-11
+      ]
+    },
+    "8P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.07920217297781955,
+        0.08501663904495324
+      ],
+      "oldNewUnionAreaPx2": [
+        11689.062602959866,
+        11689.062602959866
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        5.4569682106375694e-12,
+        3.637978807091713e-12
+      ]
+    },
+    "9P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.27003042567964985,
+        0.2743782964867645
+      ],
+      "oldNewUnionAreaPx2": [
+        24834.56579541767,
+        24834.56579541767
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        0.0,
+        -3.637978807091713e-12
+      ]
+    },
+    "9P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.08498734524606373,
+        0.09102230361746108
+      ],
+      "oldNewUnionAreaPx2": [
+        12210.947683986724,
+        12210.947683986735
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        3.637978807091713e-12,
+        -7.275957614183426e-12
+      ]
+    },
+    "10P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.2897158701910397,
+        0.29417589904798125
+      ],
+      "oldNewUnionAreaPx2": [
+        25963.650297322,
+        25963.650297322
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -3.637978807091713e-12,
+        0.0
+      ]
+    },
+    "10P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.09295198051487379,
+        0.09926772177841599
+      ],
+      "oldNewUnionAreaPx2": [
+        12914.047611691,
+        12914.047611691
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        0.0,
+        3.637978807091713e-12
+      ]
+    },
+    "11P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.31166110825793397,
+        0.3162712617166311
+      ],
+      "oldNewUnionAreaPx2": [
+        27192.063295948134,
+        27192.063295948134
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        1.0913936421275139e-11,
+        1.0913936421275139e-11
+      ]
+    },
+    "11P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.10190737482961428,
+        0.10858507696762922
+      ],
+      "oldNewUnionAreaPx2": [
+        13684.114787798868,
+        13684.114787798868
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -7.275957614183426e-12,
+        -9.094947017729282e-12
+      ]
+    },
+    "12P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.33193056038926083,
+        0.33664847852212004
+      ],
+      "oldNewUnionAreaPx2": [
+        28295.877377962133,
+        28295.877377962133
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        0.0,
+        0.0
+      ]
+    },
+    "12P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11029796751072007,
+        0.11725952340619478
+      ],
+      "oldNewUnionAreaPx2": [
+        14380.778000486693,
+        14380.778000486693
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        1.8189894035458565e-12,
+        1.8189894035458565e-12
+      ]
+    },
+    "13P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.33666208203889014,
+        0.33816580925344253
+      ],
+      "oldNewUnionAreaPx2": [
+        29007.496254033613,
+        29007.496254033653
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        2.1827872842550278e-11,
+        -1.8189894035458565e-11
+      ]
+    },
+    "13P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11579513642719902,
+        0.1229749074268586
+      ],
+      "oldNewUnionAreaPx2": [
+        14832.3476125735,
+        14832.3476125735
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        2.1827872842550278e-11,
+        2.000888343900442e-11
+      ]
+    },
+    "14P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.3365740984727297,
+        0.338076920942782
+      ],
+      "oldNewUnionAreaPx2": [
+        29067.556078878995,
+        29067.55607887899
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -1.0913936421275139e-11,
+        -1.0913936421275139e-11
+      ]
+    },
+    "14P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11628874071909745,
+        0.12348478285378747
+      ],
+      "oldNewUnionAreaPx2": [
+        14870.54949861121,
+        14870.54949861121
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        1.8189894035458565e-12,
+        3.637978807091713e-12
+      ]
+    },
+    "15P1": {
+      "replayOf": "14P1"
+    },
+    "15P2": {
+      "replayOf": "14P2"
+    },
+    "16P1": {
+      "replayOf": "14P1"
+    },
+    "16P2": {
+      "replayOf": "14P2"
+    },
+    "17P1": {
+      "replayOf": "14P1"
+    },
+    "17P2": {
+      "replayOf": "14P2"
+    },
+    "18P1": {
+      "replayOf": "14P1"
+    },
+    "18P2": {
+      "replayOf": "14P2"
+    },
+    "19P1": {
+      "replayOf": "14P1"
+    },
+    "19P2": {
+      "replayOf": "14P2"
+    },
+    "20P1": {
+      "replayOf": "14P1"
+    },
+    "20P2": {
+      "replayOf": "14P2"
+    },
+    "21P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.3344044980753809,
+        0.3358979256589328
+      ],
+      "oldNewUnionAreaPx2": [
+        29001.459958448566,
+        29001.459958448584
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        3.637978807091713e-12,
+        -1.4551915228366852e-11
+      ]
+    },
+    "21P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11628874071909745,
+        0.12348478285378747
+      ],
+      "oldNewUnionAreaPx2": [
+        14831.572526603033,
+        14831.572526603033
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -1.0913936421275139e-11,
+        -1.2732925824820995e-11
+      ]
+    },
+    "22P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.3292038765866163,
+        0.3306611812794527
+      ],
+      "oldNewUnionAreaPx2": [
+        28843.657355684307,
+        28843.657355684307
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        3.637978807091713e-12,
+        0.0
+      ]
+    },
+    "22P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11628874071909745,
+        0.12348478285378747
+      ],
+      "oldNewUnionAreaPx2": [
+        14738.5169128266,
+        14738.5169128266
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -5.4569682106375694e-12,
+        -5.4569682106375694e-12
+      ]
+    },
+    "23P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.32359783452074975,
+        0.32502773684459063
+      ],
+      "oldNewUnionAreaPx2": [
+        28673.031946168347,
+        28673.031946168307
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -2.9103830456733704e-11,
+        1.0913936421275139e-11
+      ]
+    },
+    "23P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11628874071909745,
+        0.12348478285378747
+      ],
+      "oldNewUnionAreaPx2": [
+        14637.902923371572,
+        14637.902923371572
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -1.2732925824820995e-11,
+        -1.2732925824820995e-11
+      ]
+    },
+    "24P1": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.3194429007418011,
+        0.3208606336760184
+      ],
+      "oldNewUnionAreaPx2": [
+        28546.607457310973,
+        28546.607457310984
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -3.637978807091713e-12,
+        -1.4551915228366852e-11
+      ]
+    },
+    "24P2": {
+      "oldPositiveFrontTriangles": 1715,
+      "newPositiveFrontTriangles": 1715,
+      "windingSwitch": 0,
+      "originalAndNewNearZeroFacets": [
+        0,
+        0
+      ],
+      "minimumAbsoluteProjectedFacetAreaPx2": [
+        0.11628874071909745,
+        0.12348478285378747
+      ],
+      "oldNewUnionAreaPx2": [
+        14563.356459888253,
+        14563.356459888253
+      ],
+      "subpixelSymmetricDifferencePx2": 0.0,
+      "maximumProjectedOpenEdgeEndpointChangePx": 0.0,
+      "interiorProjectedMultipleCoverAreaPx2": [
+        -5.4569682106375694e-12,
+        -7.275957614183426e-12
+      ]
+    }
+  },
+  "actualOriginalObservedWitnessBaryLiftMm": [
+    {
+      "sourceXY": [
+        666,
+        976
+      ],
+      "fullNative": 84324,
+      "actualTravelMm": 0.022808412635298054
+    },
+    {
+      "sourceXY": [
+        626,
+        980
+      ],
+      "fullNative": 843613,
+      "actualTravelMm": 0.0004473642395455587
+    },
+    {
+      "sourceXY": [
+        647,
+        932
+      ],
+      "fullNative": 1100607,
+      "actualTravelMm": 0.12133177722012896
+    },
+    {
+      "sourceXY": [
+        585,
+        952
+      ],
+      "fullNative": 453094,
+      "actualTravelMm": 0.17845444835924623
+    },
+    {
+      "sourceXY": [
+        718,
+        913
+      ],
+      "fullNative": 857522,
+      "actualTravelMm": 0.0011777646695514462
+    },
+    {
+      "sourceXY": [
+        515,
+        984
+      ],
+      "fullNative": 81953,
+      "actualTravelMm": 0.001477367446063464
+    }
+  ],
+  "oldActualDonorCentersByPhysicalMovementMm": {
+    "0.01": 16328,
+    "0.025": 11864,
+    "0.05": 6551,
+    "0.1": 2662,
+    "0.15": 1607,
+    "0.2": 901,
+    "0.3": 184
+  },
+  "notes": "True continuous projected front-facing triangle UNION of only actual affected 1715 native faces, independent of pixel-center tests. Test is footprint/winding and self-cover, not a rendered outline or proof of photographic lobules. No shape/height edits or new threshold. All isolated root-boundary endpoints original and stationary. Material-source likely centers rank original appearance contrast only and are not anatomical tissue centroids."
+}

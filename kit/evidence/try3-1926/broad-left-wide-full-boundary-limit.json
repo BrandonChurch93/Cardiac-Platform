@@ -1,0 +1,188 @@
+{
+  "acceptedSource": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+  "approvedRights": "74c27b434ff85a17486f428ac2078a3ef5471fa98811bd7004ce8037cb062e32",
+  "scope": "Descriptive active constraints of published single solve, no second solve, does not assert theoretical impossibility of different field or registration.",
+  "originalHeldRimCount": 415,
+  "heldSeamAndOldControlAdditional": 27,
+  "freeRows": 658,
+  "admittedParents": 1838,
+  "nativeSupportAreaMm2": 104.88486686463796,
+  "globalNativeOriginalNearestRootDistanceMm": [
+    0.03284157063877428,
+    0.48468008245757466,
+    0.9739392407096742,
+    1.1632631179489923,
+    1.4780059119552795,
+    1.6955241389985043
+  ],
+  "capAtMost010MmFreeRows": 415,
+  "slopeLimitedBelowCapBy005MmFreeRows": 162,
+  "actualWeightedObjectiveMm3": 4.923889168539146,
+  "theoreticalWeightedIntegratedTargetBeforeGradientAndJointBoundsMm3": 7.474368703628997,
+  "actuallyActiveOrDegenerateIneq": 454,
+  "largestAbsExceededBound": 1.2073675392798577e-15,
+  "omitted211LaterCertifiedSubpixelAreaNotARebuild": "Measured overlap only: these faces were outside predeclared 1838 working support; no change of source permissions or new trial.",
+  "numberOriginalRimRowsIncidentToIndependentFractionalSupplement": 274,
+  "fiveZones": [
+    {
+      "nativeN1x": [
+        470,
+        529
+      ],
+      "freeRows": 64,
+      "originalWorldNearestTrueHeldRimOrProtectedPointMm": [
+        0.06477747184044172,
+        0.3663582790694959,
+        0.6313152887587449,
+        0.6441294719622982,
+        0.7627019442109206,
+        0.8111927160171782
+      ],
+      "preSlopeTargetCapMm": [
+        0.001177965012674062,
+        0.03490875708492171,
+        0.10219505585960986,
+        0.12300485320621818,
+        0.1468538693615607,
+        0.1490109182840545
+      ],
+      "actualHeightMm": [
+        4.3220064614926124e-05,
+        0.028098232040121497,
+        0.06011827197020425,
+        0.0695415478048777,
+        0.08331257377067229,
+        0.08448749110536874
+      ],
+      "trueCapActiveRows": 24
+    },
+    {
+      "nativeN1x": [
+        529,
+        581
+      ],
+      "freeRows": 119,
+      "originalWorldNearestTrueHeldRimOrProtectedPointMm": [
+        0.05110490255857634,
+        0.47598567190984303,
+        0.8103806693264668,
+        1.1552720631300155,
+        1.236332447983588,
+        1.3387869312133616
+      ],
+      "preSlopeTargetCapMm": [
+        0.0008125218602833173,
+        0.07623962836298226,
+        0.1893787082836339,
+        0.2844831347362242,
+        0.31944569433609576,
+        0.3264634803839728
+      ],
+      "actualHeightMm": [
+        0.0,
+        0.04291610003880388,
+        0.1323875988446649,
+        0.19183322528872157,
+        0.20819005753240133,
+        0.21665205665988602
+      ],
+      "trueCapActiveRows": 33
+    },
+    {
+      "nativeN1x": [
+        581,
+        642
+      ],
+      "freeRows": 193,
+      "originalWorldNearestTrueHeldRimOrProtectedPointMm": [
+        0.05196099711704967,
+        0.7069252790259958,
+        1.2778351042939882,
+        1.4208148260307294,
+        1.6074128442419342,
+        1.6955241389985043
+      ],
+      "preSlopeTargetCapMm": [
+        0.0009604311662477892,
+        0.13829915741072915,
+        0.34105893871801696,
+        0.36970990682663274,
+        0.4226478503039851,
+        0.42845570692962504
+      ],
+      "actualHeightMm": [
+        0.0,
+        0.09919321401274649,
+        0.2644272136299848,
+        0.3011618914075386,
+        0.32701582609386876,
+        0.3331010716622723
+      ],
+      "trueCapActiveRows": 42
+    },
+    {
+      "nativeN1x": [
+        642,
+        706
+      ],
+      "freeRows": 124,
+      "originalWorldNearestTrueHeldRimOrProtectedPointMm": [
+        0.04790743680927391,
+        0.45504603023048606,
+        0.7289250490805137,
+        0.7644730901112838,
+        0.8610780722409141,
+        1.0481833592681118
+      ],
+      "preSlopeTargetCapMm": [
+        0.0005390779730711338,
+        0.05802346455985488,
+        0.14123060895176603,
+        0.16146509048553967,
+        0.17869560424145642,
+        0.19331304002302563
+      ],
+      "actualHeightMm": [
+        0.0,
+        0.03705805945261789,
+        0.08472875010325276,
+        0.10283002072181877,
+        0.1195785012455052,
+        0.12855092932770873
+      ],
+      "trueCapActiveRows": 43
+    },
+    {
+      "nativeN1x": [
+        706,
+        796
+      ],
+      "freeRows": 158,
+      "originalWorldNearestTrueHeldRimOrProtectedPointMm": [
+        0.03284157063877428,
+        0.4412442400952048,
+        0.6689676948604264,
+        0.71277592458165,
+        0.7551334110434554,
+        0.7917616318944403
+      ],
+      "preSlopeTargetCapMm": [
+        0.00022773138416670437,
+        0.05485951533629384,
+        0.11163035663489704,
+        0.15321773148904072,
+        0.1676908042264279,
+        0.171016093054974
+      ],
+      "actualHeightMm": [
+        0.0,
+        0.04066630057220466,
+        0.06643827842963411,
+        0.07294727763249181,
+        0.08763079848087023,
+        0.09263477210814998
+      ],
+      "trueCapActiveRows": 56
+    }
+  ]
+}

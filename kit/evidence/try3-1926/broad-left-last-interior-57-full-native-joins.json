@@ -1,0 +1,76 @@
+{
+  "scope": "Read-only exact same graph/corridors/clearance domain as strict film-negative 57 BEFORE; passing radius is proven on ORIGINAL full pinned support only. Exact segment endpoints + original face IDs/ordered barycentric/world, not supplied native lower eligibility; no binding, geometry, heights or alternative paths were designed.",
+  "filesha": "78298cf7a8b3fc5a38725ee351610e710ec9d9a49a57fd656084ea3ca3a72c7a",
+  "source": "adce038ac8fcff1a24605f34380e071b364a2facb60d832ffd1d1b06cd044a20",
+  "routes": [
+    {
+      "centers": [
+        1,
+        2
+      ],
+      "segments": 15,
+      "nativeParents": 14,
+      "lengthMm": 3.306753156881562,
+      "witnessXYZStartEnd": [
+        [
+          -9.533788998921713,
+          7.129793882369995,
+          41.17969830830892
+        ],
+        [
+          -7.009625434875488,
+          9.205324172973633,
+          40.771738688151046
+        ]
+      ],
+      "provenMinimumRadiusMm": 1.3535772071608296,
+      "minimumRadiusGridAdmittedMm": 1.35
+    },
+    {
+      "centers": [
+        2,
+        3
+      ],
+      "segments": 65,
+      "nativeParents": 47,
+      "lengthMm": 9.296112685398258,
+      "witnessXYZStartEnd": [
+        [
+          -7.009625434875488,
+          9.205324172973633,
+          40.771738688151046
+        ],
+        [
+          -3.046705861886342,
+          7.95448096593221,
+          42.27780946095784
+        ]
+      ],
+      "provenMinimumRadiusMm": 1.1519153969838554,
+      "minimumRadiusGridAdmittedMm": 1.1500000000000001
+    },
+    {
+      "centers": [
+        3,
+        4
+      ],
+      "segments": 34,
+      "nativeParents": 13,
+      "lengthMm": 2.9897483861154788,
+      "witnessXYZStartEnd": [
+        [
+          -3.046705861886342,
+          7.95448096593221,
+          42.27780946095784
+        ],
+        [
+          -0.29503878609587747,
+          7.988428672154745,
+          42.40006923675537
+        ]
+      ],
+      "provenMinimumRadiusMm": 0.9030137434409321,
+      "minimumRadiusGridAdmittedMm": 0.9000000000000001
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "status": "Actual ONE unraised 12-interval native parent-affine subdivision, bookkeeping only. Retained actual six winner and all other whole named protected original faces entirely unmodified, no new edge nodes across exterior of selected parent set. Explicit source-coverage clip of every closed child triangle; every vertex star touching even one outside child fixed. Not a triangulation conforming to optical boundary: its conservative inner approximation is smaller than continuous clipped footprint. No candidate RGB, normals, donor, 3D displacement, mount or election. Before only; future posed optical, outline, case, M0, material interpolation and source after tests mandatory.",
+  "frozen8d16OriginalExteriorFaces": 145002,
+  "possibleOriginalParents": 92,
+  "singleFlatChildren": 12654,
+  "possibleExteriorTrianglesWithThoseParentsReplaced": 157564,
+  "netTriangles": 12562,
+  "originalDrawCornersReferenced": 73,
+  "newFlatParentBoundNodes": 6281,
+  "rawCornerBarySumError": 1.1102230246251565e-16,
+  "parentCoverageDetError": 2.220446049250313e-15,
+  "actualNativeParentSurfaceReconstructionMaxMm": 0.0,
+  "families": {
+    "alsoWholeNamedNativeFacesHeld": {
+      "continuousAvailableMm2": 78.36627577835337,
+      "closedFlatChildrenInside": 10341,
+      "closedFlatChildrenAreaMm2": 64.63667539624973,
+      "newDistinctFreeChildDegrees": 4781,
+      "possibleInfluencedAreaMm2": 63.13444076627546,
+      "possibleInfluencedChildren": 10261,
+      "stationBaryFeasibleResponse": [
+        1.0,
+        0.4610539578910714,
+        0.35047248643460804,
+        0.2635606777673254,
+        1.0
+      ],
+      "stationRank": 5,
+      "stationsWithAnyFeasibleMotion": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "freeExistingNativeRows": 0,
+      "certifiedConservativeStationResultantMotionBudgetMm": [
+        0.72,
+        0.07281243373127631,
+        0.25234019023291776,
+        0.18976368799247428,
+        0.72
+      ],
+      "newDegreesWithAtLeast012mmTravel": 4766,
+      "newDegreesWithAtLeast030mmTravel": 4708,
+      "testedPolicy": "Registered M0 rides original material; six exact finite rays protected with local nonzero posed-motion caps; old parent IDs and barycentric correspondence preserved for any flat child carrying the original sample, no literal whole triangle lock asserted."
+    },
+    "alsoAllPosedSixWinnerParentsHeld": {
+      "continuousAvailableMm2": 66.82665219965773,
+      "closedFlatChildrenInside": 10041,
+      "closedFlatChildrenAreaMm2": 55.79583845779746,
+      "newDistinctFreeChildDegrees": 4665,
+      "possibleInfluencedAreaMm2": 54.6714552730384,
+      "possibleInfluencedChildren": 9971,
+      "stationBaryFeasibleResponse": [
+        1.0,
+        0.0,
+        0.35047248643460804,
+        0.2635606777673254,
+        1.0
+      ],
+      "stationRank": 4,
+      "stationsWithAnyFeasibleMotion": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "freeExistingNativeRows": 0
+    },
+    "alsoEveryM0PositivePointHeld": {
+      "continuousAvailableMm2": 37.94060639899053,
+      "closedFlatChildrenInside": 7746,
+      "closedFlatChildrenAreaMm2": 29.382757020245073,
+      "newDistinctFreeChildDegrees": 3625,
+      "possibleInfluencedAreaMm2": 28.347111825348627,
+      "possibleInfluencedChildren": 7687,
+      "stationBaryFeasibleResponse": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "stationRank": 1,
+      "stationsWithAnyFeasibleMotion": [
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "freeExistingNativeRows": 0
+    }
+  },
+  "conservativeNativeNewTrisIndexBytesNet": 150744,
+  "flatNewNodesAllOriginalUpperAccessorBytesPerNode": 204,
+  "uncompressedNewUpperAccessorBytesPlusNetIndicesEstimate": 1432068,
+  "flatPatchBoundaryOriginalEdges": 54,
+  "flatPatchBoundaryEdgesMatchActualOld": true,
+  "retinalPolicy": "Actual nearest/air 6 x 26 originals; for every flat child at every pose, 0.8 times conservative minimum perpendicular-to-ray/longitudinal-segment distance minus 2e-5mm, capped at .72mm. Child roof displacement in each pose must honor that budget. Containing/intercepting triangles have exactly zero budget; unique old material, not whole original triangles, retained. Not an after optical assertion.",
+  "affineAtCornersOriginalAttrsMaxAbsoluteError": {
+    "POSITION": 0.0,
+    "NORMAL": 0.0,
+    "_C2D0": 0.0,
+    "_C2D1": 0.0,
+    "_C2D2": 0.0,
+    "_C2D3": 0.0,
+    "_C2D4": 0.0,
+    "_C3D0": 0.0,
+    "_C3D1": 0.0,
+    "_C3D2": 0.0,
+    "_C3D3": 0.0,
+    "_C3D4": 0.0,
+    "_T3CHART": 0.0,
+    "_T3ADJF": 0.0
+  },
+  "CPUWallSecondsThisFlatDegreeScreen": 5.395835758998146
+}

@@ -1,0 +1,1062 @@
+{
+  "scope": "Pure before. Actual original af81 and 37 exclusively certified enclosed components. No new donor, file edits to model, constructed displacement, implicit scope or authorization. 62 outer +48 incompletely certified excluded. Old 1838 footprint not retroactively pinned by new possible-hole interpretation.",
+  "packet": "0fa923d3385d8dcba7a50a1033eb66a69b73a9260a6648229189a9c871a3ab37",
+  "subpixelBefore": "f8eeae92c7df0e8b4911996c136200ecaa1510403f6aa8b5d4074ce48394e520",
+  "fixedControls": "Original typed N1/photo holds and posed six +32, old crossing/muscle names, physical ring/cord, ear/notch/wall, scar/healthy. Case custodian separately verifies complete case rays. No independently nominated fixed-film-only master was identified in original artist, tier or case custody. We cannot assert none exists outside that custody; all actual registered original material film values must remain equal at equal barycentrics. Every confirmed zero is against its named roster.",
+  "actualFaceCount": 101,
+  "actualComponentCount": 37,
+  "rows": 157,
+  "possible157NativeStarCount": 568,
+  "possible157StarOutside101AndOld1838": [],
+  "noIntegerCenterQualification": "Faces were qualified by closed cells in each chart + actual centroid N1/P1/P2 continuous first and seven real optical stencils, not by painting over unclassified holes. Two product screens are not identical source XY.",
+  "exactPerViewFoot": {
+    "N1": {
+      "uniqueClosedCells": 405,
+      "allOriginalClass1": true,
+      "all19GuardMasksExcluded": true,
+      "originalClass2or3": 0
+    },
+    "C3donor": {
+      "uniqueClosedCells": 397,
+      "allOriginalClass1": true,
+      "all19GuardMasksExcluded": true,
+      "originalClass2or3": 0
+    },
+    "P1": {
+      "uniqueClosedCells": 477,
+      "nearestOriginalAirCenterPx": 262.6118809193522
+    },
+    "P2": {
+      "uniqueClosedCells": 381,
+      "nearestOriginalAirCenterPx": 23.769728648009426
+    }
+  },
+  "all101ActualVisibility": {
+    "trueN1CentroidFirst": true,
+    "trueP1CentroidFirst": true,
+    "trueP2CentroidFirst": true
+  },
+  "101AreaMm2": 0.2969142297871364,
+  "ordinaryPositiveM0": {
+    "centroidOrAnyBilinearFootPositiveCount": 44,
+    "positiveAllSeven": 42,
+    "positivePhysicalAreaMm2": 0.13266793710926808,
+    "certifiedM0ZeroAcrossBaseLevelFootCount": 57,
+    "potentialArbitraryMipIsNotMaterialMeasurement": 101,
+    "peakWitnessValue": 0.9066947496285516,
+    "positiveAtGt1percentAnyStencil": 37,
+    "proof": "Bilinear red-foot conservative upper bound positive on exactly the same 44 with actual positive centroid. All remaining 57 have provably no positive texel in their entire base sampler footprint. Strong C3 observed/true visibility already proved. This does not turn positive into a named fixed film landmark."
+  },
+  "ordinaryFilmPositiveAsAdditionalPhysicalLockScenario": {
+    "fartherThanNamedOnlyNumberOfPinned157": 67,
+    "rowsRemainingIfAll44PhysicallyPinned": 90,
+    "wholeZeroFilmComponents": 20,
+    "mixedComponents": 0,
+    "wholePositiveComponents": 17,
+    "componentsWithAnyRimRowRemaining": 20
+  },
+  "fixedRowOverlaps": {
+    "cordRing": [],
+    "muscleRing": [],
+    "casePhysical": [],
+    "knownSplitMaterialSeam": []
+  },
+  "groups": {
+    "explicit-muscle-window-NO": {
+      "nControlParents": 1286,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "right-muscle-window-NO": {
+      "nControlParents": 5610,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "bareCentralMuscle": {
+      "nControlParents": 7946,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "bareLeftInnerMuscle": {
+      "nControlParents": 4316,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "bareRightWallBeyondTarget": {
+      "nControlParents": 12805,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "frozenClass7-muscleOrWallNoNewFat": {
+      "nControlParents": 21239,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "frozenClass6-chromaticCord": {
+      "nControlParents": 1064,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "frozenClass4-leftEar": {
+      "nControlParents": 15987,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "frozenClass5-rightWall": {
+      "nControlParents": 16937,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "frozen-crossing-transverse-width8": {
+      "nControlParents": 701,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "frozen-narrow-inferior-branch-width6": {
+      "nControlParents": 156,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "frozen-narrow-right-course-width7": {
+      "nControlParents": 279,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "noSecondCover-dominant-central-crossing-width7": {
+      "nControlParents": 170,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "noSecondCover-inferior-fine-red-branch-width7": {
+      "nControlParents": 162,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "noSecondCover-right-branch-width7": {
+      "nControlParents": 157,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "noSecondCover-broad-root-fine-red-width7": {
+      "nControlParents": 130,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "localLeftCrossingApprox-width9": {
+      "nControlParents": 282,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "localRightInferiorWarmRim-width7": {
+      "nControlParents": 69,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "openFoldOriginalDarkCoreOnly": {
+      "nControlParents": 124,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "rightTipNotchAndLitRidge": {
+      "nControlParents": 3,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "updatedOriginalContact": {
+      "nControlParents": 6,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "foldForwardRim": {
+      "nControlParents": 6,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "originalRegisteredCrossingKnots": {
+      "nControlParents": 10,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "anatomicalOriginalTypedGuardUnion": {
+      "nControlParents": 60427,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "originalCordIncident": {
+      "nControlParents": 14023,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "originalMuscleIncident": {
+      "nControlParents": 9635,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "grooveThreeStaticOriginal": {
+      "nControlParents": 3,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "caseOriginalScarHealthyExterior": {
+      "nControlParents": 2,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "sixOriginalPosedRestF0through24": {
+      "nControlParents": 29,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "tenOriginalNamedMuscleAndCrossing": {
+      "nControlParents": 10,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "historicalCinspectionFilmPointsNotNewLocks": {
+      "nControlParents": 4,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    },
+    "sixSourceBrightnessWitnessesNotNewLocks": {
+      "nControlParents": 6,
+      "exact101Parents": [],
+      "affectedBy157Rows": [
+        84324,
+        843613
+      ],
+      "shared157Rows": [
+        182780,
+        182782,
+        194347,
+        198297
+      ]
+    },
+    "oldSubauricularApproxN1SourceGuardNotBlanketFilm": {
+      "nControlParents": 530,
+      "exact101Parents": [],
+      "affectedBy157Rows": [],
+      "shared157Rows": []
+    }
+  },
+  "nonemptyOverlapsIncludingDiagnostics": {
+    "sixSourceBrightnessWitnessesNotNewLocks": {
+      "nControlParents": 6,
+      "exact101Parents": [],
+      "affectedBy157Rows": [
+        84324,
+        843613
+      ],
+      "shared157Rows": [
+        182780,
+        182782,
+        194347,
+        198297
+      ]
+    }
+  },
+  "perGap": [
+    {
+      "complementComponent": 32,
+      "faces": [
+        26432,
+        217264,
+        770509,
+        967739
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        164869,
+        169331,
+        169332,
+        169333,
+        169334,
+        169335
+      ],
+      "surviveAllPositiveM0FacePins": [
+        164869,
+        169331,
+        169332,
+        169333,
+        169334,
+        169335
+      ]
+    },
+    {
+      "complementComponent": 53,
+      "faces": [
+        26623,
+        217747,
+        447592,
+        455072,
+        583057,
+        771523,
+        841875,
+        968842,
+        1082419
+      ],
+      "positiveAtOriginalFilmM0": [
+        26623,
+        217747,
+        447592,
+        455072,
+        583057,
+        771523,
+        841875,
+        968842,
+        1082419
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        190502,
+        190505,
+        190522,
+        190525,
+        194403,
+        194404,
+        194406,
+        194407,
+        198360
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 56,
+      "faces": [
+        26651,
+        583181,
+        969013
+      ],
+      "positiveAtOriginalFilmM0": [
+        26651,
+        583181,
+        969013
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        194427,
+        198360,
+        198361,
+        198362,
+        198365
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 58,
+      "faces": [
+        26695,
+        218035,
+        241657,
+        385920,
+        453297,
+        583417,
+        602809,
+        771991,
+        841936,
+        969340
+      ],
+      "positiveAtOriginalFilmM0": [
+        26695,
+        218035,
+        241657,
+        385920,
+        453297,
+        583417,
+        602809,
+        771991,
+        841936,
+        969340
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        202368,
+        202390,
+        202393,
+        206219,
+        206246,
+        206247,
+        206249,
+        206250,
+        206251,
+        210134
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 155,
+      "faces": [
+        82385,
+        276254,
+        709428
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        146744,
+        151356,
+        151358,
+        151376,
+        151378
+      ],
+      "surviveAllPositiveM0FacePins": [
+        146744,
+        151356,
+        151358,
+        151376,
+        151378
+      ]
+    },
+    {
+      "complementComponent": 158,
+      "faces": [
+        82389
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        146800,
+        151412,
+        151430
+      ],
+      "surviveAllPositiveM0FacePins": [
+        146800,
+        151412,
+        151430
+      ]
+    },
+    {
+      "complementComponent": 211,
+      "faces": [
+        83619
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        178412,
+        182762,
+        182780
+      ],
+      "surviveAllPositiveM0FacePins": [
+        178412,
+        182762,
+        182780
+      ]
+    },
+    {
+      "complementComponent": 227,
+      "faces": [
+        83980,
+        466398,
+        710124,
+        1100606
+      ],
+      "positiveAtOriginalFilmM0": [
+        83980,
+        466398,
+        710124,
+        1100606
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        186630,
+        186648,
+        190484,
+        190486,
+        190502,
+        190504
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 252,
+      "faces": [
+        84645,
+        226788,
+        277843,
+        467007
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        202297,
+        202324,
+        206138,
+        206140,
+        206166,
+        206167
+      ],
+      "surviveAllPositiveM0FacePins": [
+        202297,
+        202324,
+        206138,
+        206140,
+        206166,
+        206167
+      ]
+    },
+    {
+      "complementComponent": 267,
+      "faces": [
+        84943,
+        227057,
+        278040,
+        453358,
+        467280,
+        617539,
+        710740,
+        1100773
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        210050,
+        210051,
+        210082,
+        214086,
+        214120,
+        214121,
+        214123,
+        218652
+      ],
+      "surviveAllPositiveM0FacePins": [
+        210050,
+        210051,
+        210082,
+        214086,
+        214120,
+        214121,
+        214123,
+        218652
+      ]
+    },
+    {
+      "complementComponent": 301,
+      "faces": [
+        85612,
+        227653,
+        278485,
+        467932,
+        857838,
+        1042082
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        234816,
+        234820,
+        234845,
+        241336,
+        241339,
+        241364,
+        241365
+      ],
+      "surviveAllPositiveM0FacePins": [
+        234816,
+        234820,
+        234845,
+        241336,
+        241339,
+        241364,
+        241365
+      ]
+    },
+    {
+      "complementComponent": 303,
+      "faces": [
+        85615,
+        278490
+      ],
+      "positiveAtOriginalFilmM0": [
+        85615,
+        278490
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        234897,
+        241398,
+        241401,
+        241442
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 327,
+      "faces": [
+        216878,
+        581654,
+        600684,
+        769661,
+        966897
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        142217,
+        146709,
+        146725,
+        146726,
+        146727,
+        146728,
+        146729
+      ],
+      "surviveAllPositiveM0FacePins": [
+        142217,
+        146709,
+        146725,
+        146726,
+        146727,
+        146728,
+        146729
+      ]
+    },
+    {
+      "complementComponent": 329,
+      "faces": [
+        216880,
+        581655,
+        769664,
+        966901
+      ],
+      "positiveAtOriginalFilmM0": [
+        216880,
+        581655,
+        769664,
+        966901
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        142271,
+        146777,
+        146778,
+        146779,
+        146780,
+        146781
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 340,
+      "faces": [
+        217041
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        151451,
+        155937,
+        155939
+      ],
+      "surviveAllPositiveM0FacePins": [
+        151451,
+        155937,
+        155939
+      ]
+    },
+    {
+      "complementComponent": 342,
+      "faces": [
+        217115,
+        447009,
+        582033,
+        770151,
+        967380,
+        1081971
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        155848,
+        155851,
+        155867,
+        160338,
+        160339,
+        160340,
+        160341
+      ],
+      "surviveAllPositiveM0FacePins": [
+        155848,
+        155851,
+        155867,
+        160338,
+        160339,
+        160340,
+        160341
+      ]
+    },
+    {
+      "complementComponent": 344,
+      "faces": [
+        217117,
+        447010,
+        582034,
+        770153,
+        967383
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        155905,
+        155923,
+        160389,
+        160390,
+        160391,
+        160392,
+        160393
+      ],
+      "surviveAllPositiveM0FacePins": [
+        155905,
+        155923,
+        160389,
+        160390,
+        160391,
+        160392,
+        160393
+      ]
+    },
+    {
+      "complementComponent": 364,
+      "faces": [
+        217569,
+        582803,
+        968489
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        182747,
+        186576,
+        186577,
+        186579
+      ],
+      "surviveAllPositiveM0FacePins": [
+        182747,
+        186576,
+        186577,
+        186579
+      ]
+    },
+    {
+      "complementComponent": 371,
+      "faces": [
+        217744,
+        968839
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        190467,
+        194343,
+        194345,
+        194347
+      ],
+      "surviveAllPositiveM0FacePins": [
+        190467,
+        194343,
+        194345,
+        194347
+      ]
+    },
+    {
+      "complementComponent": 685,
+      "faces": [
+        278313
+      ],
+      "positiveAtOriginalFilmM0": [
+        278313
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        229206,
+        229209
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 882,
+      "faces": [
+        466238
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        182782,
+        182800,
+        186628
+      ],
+      "surviveAllPositiveM0FacePins": [
+        182782,
+        182800,
+        186628
+      ]
+    },
+    {
+      "complementComponent": 980,
+      "faces": [
+        582550
+      ],
+      "positiveAtOriginalFilmM0": [
+        582550
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        178450,
+        178451,
+        178453
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 989,
+      "faces": [
+        582929,
+        968665
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        190445,
+        190446,
+        190447,
+        190449
+      ],
+      "surviveAllPositiveM0FacePins": [
+        190445,
+        190446,
+        190447,
+        190449
+      ]
+    },
+    {
+      "complementComponent": 995,
+      "faces": [
+        583300,
+        969175
+      ],
+      "positiveAtOriginalFilmM0": [
+        583300,
+        969175
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        202367,
+        202368,
+        202369,
+        202371
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1082,
+      "faces": [
+        602527
+      ],
+      "positiveAtOriginalFilmM0": [
+        602527
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        198339,
+        198360,
+        198363
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1283,
+      "faces": [
+        709277
+      ],
+      "positiveAtOriginalFilmM0": [
+        709277
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        142320,
+        142338,
+        142340
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1303,
+      "faces": [
+        709650
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        164830,
+        164848,
+        164850
+      ],
+      "surviveAllPositiveM0FacePins": [
+        164830,
+        164848,
+        164850
+      ]
+    },
+    {
+      "complementComponent": 1323,
+      "faces": [
+        710036
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        186610,
+        186628,
+        186631
+      ],
+      "surviveAllPositiveM0FacePins": [
+        186610,
+        186628,
+        186631
+      ]
+    },
+    {
+      "complementComponent": 1408,
+      "faces": [
+        772131
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        210052,
+        210055,
+        210057
+      ],
+      "surviveAllPositiveM0FacePins": [
+        210052,
+        210055,
+        210057
+      ]
+    },
+    {
+      "complementComponent": 1421,
+      "faces": [
+        772383
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        218652,
+        218655,
+        218657
+      ],
+      "surviveAllPositiveM0FacePins": [
+        218652,
+        218655,
+        218657
+      ]
+    },
+    {
+      "complementComponent": 1425,
+      "faces": [
+        772388
+      ],
+      "positiveAtOriginalFilmM0": [
+        772388
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        218964,
+        218967,
+        218969
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1430,
+      "faces": [
+        772516
+      ],
+      "positiveAtOriginalFilmM0": [
+        772516
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        224068,
+        224073
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1605,
+      "faces": [
+        966610
+      ],
+      "positiveAtOriginalFilmM0": [
+        966610
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        137719,
+        137721,
+        137723
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1611,
+      "faces": [
+        966744
+      ],
+      "positiveAtOriginalFilmM0": [
+        966744
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        142285,
+        142287,
+        142289
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1626,
+      "faces": [
+        967056
+      ],
+      "positiveAtOriginalFilmM0": [
+        967056
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        151465,
+        151467,
+        151469
+      ],
+      "surviveAllPositiveM0FacePins": []
+    },
+    {
+      "complementComponent": 1699,
+      "faces": [
+        969010
+      ],
+      "positiveAtOriginalFilmM0": [],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        198297,
+        198299,
+        198301
+      ],
+      "surviveAllPositiveM0FacePins": [
+        198297,
+        198299,
+        198301
+      ]
+    },
+    {
+      "complementComponent": 1806,
+      "faces": [
+        1081798
+      ],
+      "positiveAtOriginalFilmM0": [
+        1081798
+      ],
+      "existingRowsPotentialWithoutNewFilmPin": [
+        142252,
+        142255,
+        142271
+      ],
+      "surviveAllPositiveM0FacePins": []
+    }
+  ],
+  "denseSHA": "c65c35501916c05da4af1b0ff72aaa8473d22f019a784843d06484e3a13fafec"
+}

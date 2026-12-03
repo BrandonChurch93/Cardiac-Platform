@@ -1,0 +1,935 @@
+{
+  "meaning": "BEFORE ONLY geometrically flat newly addressed subtriangles. Physical first-hit+bary/position tested at 6 x 26 original product rays and rest wall rays independently; byte-sized float representation vs exact source parent-affine mathematically. No elected source or geometry modification.",
+  "caseRest": {
+    "oldOriginalTier": [
+      18521,
+      39100
+    ],
+    "flatActualMappedTier": [
+      18521,
+      39100
+    ],
+    "rayDepthDiffMm": [
+      0.0,
+      0.0
+    ],
+    "baryAbsoluteError": 0.0,
+    "bothUntouchedOriginalTriangles": true
+  },
+  "states": {
+    "rest": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f0": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.7518940726167784e-06,
+      "maxOriginalOrderedBaryDiff": 8.189835228322728e-07,
+      "physicalParentMaterialPointDiffMm": 1.8856574731726567e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f1": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 4.914055182325683e-06,
+      "maxOriginalOrderedBaryDiff": 1.7658731070874234e-06,
+      "physicalParentMaterialPointDiffMm": 4.1594343815794786e-06,
+      "oldOriginalMergedFaces": [
+        48044,
+        48044,
+        48044,
+        48044,
+        48044,
+        48044
+      ],
+      "newActualFlatDrawIndices": [
+        146301,
+        146343,
+        146346,
+        146345,
+        146346,
+        146345
+      ],
+      "newMappedOldIndices": [
+        48044,
+        48044,
+        48044,
+        48044,
+        48044,
+        48044
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f2": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        59729,
+        59729,
+        59729,
+        59729,
+        59729,
+        59729
+      ],
+      "newActualFlatDrawIndices": [
+        59711,
+        59711,
+        59711,
+        59711,
+        59711,
+        59711
+      ],
+      "newMappedOldIndices": [
+        59729,
+        59729,
+        59729,
+        59729,
+        59729,
+        59729
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.969660716278351e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f3": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        125260,
+        125260,
+        125260,
+        125260,
+        125260,
+        125260
+      ],
+      "newActualFlatDrawIndices": [
+        125181,
+        125181,
+        125181,
+        125181,
+        125181,
+        125181
+      ],
+      "newMappedOldIndices": [
+        125260,
+        125260,
+        125260,
+        125260,
+        125260,
+        125260
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.037436762376802e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f4": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "newActualFlatDrawIndices": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "newMappedOldIndices": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.1339609753666384e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f5": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        68986,
+        121059,
+        68986,
+        121059,
+        121059,
+        94461
+      ],
+      "newActualFlatDrawIndices": [
+        68945,
+        120980,
+        68945,
+        120980,
+        120980,
+        94408
+      ],
+      "newMappedOldIndices": [
+        68986,
+        121059,
+        68986,
+        121059,
+        121059,
+        94461
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.1015275026923357e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f6": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        46669,
+        46669,
+        46669,
+        46669,
+        46669,
+        46669
+      ],
+      "newActualFlatDrawIndices": [
+        46659,
+        46659,
+        46659,
+        46659,
+        46659,
+        46659
+      ],
+      "newMappedOldIndices": [
+        46669,
+        46669,
+        46669,
+        46669,
+        46669,
+        46669
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.072398633362848e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f7": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        46669,
+        46669,
+        46669,
+        46669,
+        46669,
+        46669
+      ],
+      "newActualFlatDrawIndices": [
+        46659,
+        46659,
+        46659,
+        46659,
+        46659,
+        46659
+      ],
+      "newMappedOldIndices": [
+        46669,
+        46669,
+        46669,
+        46669,
+        46669,
+        46669
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.035498377128388e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f8": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        68986,
+        121059,
+        68986,
+        121059,
+        68986,
+        121059
+      ],
+      "newActualFlatDrawIndices": [
+        68945,
+        120980,
+        68945,
+        120980,
+        68945,
+        120980
+      ],
+      "newMappedOldIndices": [
+        68986,
+        121059,
+        68986,
+        121059,
+        68986,
+        121059
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.169186920050583e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f9": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "newActualFlatDrawIndices": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "newMappedOldIndices": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f10": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        138706,
+        139422,
+        138706,
+        139422,
+        138706,
+        139422
+      ],
+      "newActualFlatDrawIndices": [
+        138616,
+        139332,
+        138616,
+        139332,
+        138616,
+        139332
+      ],
+      "newMappedOldIndices": [
+        138706,
+        139422,
+        138706,
+        139422,
+        138706,
+        139422
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.037436762376802e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f11": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 0.0,
+      "maxOriginalOrderedBaryDiff": 0.0,
+      "physicalParentMaterialPointDiffMm": 0.0,
+      "oldOriginalMergedFaces": [
+        42228,
+        104943,
+        104943,
+        104943,
+        95072,
+        66626
+      ],
+      "newActualFlatDrawIndices": [
+        42228,
+        104883,
+        104883,
+        104883,
+        95019,
+        66586
+      ],
+      "newMappedOldIndices": [
+        42228,
+        104943,
+        104943,
+        104943,
+        95072,
+        66626
+      ],
+      "newChildHits": 0,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.0666301379027806e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f12": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 4.2084257643182355e-06,
+      "maxOriginalOrderedBaryDiff": 1.356869411689443e-06,
+      "physicalParentMaterialPointDiffMm": 3.2182303327584785e-06,
+      "oldOriginalMergedFaces": [
+        62178,
+        62178,
+        62178,
+        62178,
+        62178,
+        62178
+      ],
+      "newActualFlatDrawIndices": [
+        149058,
+        149058,
+        149053,
+        149058,
+        149053,
+        149058
+      ],
+      "newMappedOldIndices": [
+        62178,
+        62178,
+        62178,
+        62178,
+        62178,
+        62178
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 2.0663480825744477e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f13": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 3.329285192421594e-06,
+      "maxOriginalOrderedBaryDiff": 1.3183829602469999e-06,
+      "physicalParentMaterialPointDiffMm": 3.048615546431922e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146480,
+        146491,
+        146521,
+        146491,
+        146521,
+        146490
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f14": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f15": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f16": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f17": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f18": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f19": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f20": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.2202008267413476e-06,
+      "maxOriginalOrderedBaryDiff": 7.243621739649875e-07,
+      "physicalParentMaterialPointDiffMm": 1.6667576778487626e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f21": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 3.995259760358749e-06,
+      "maxOriginalOrderedBaryDiff": 1.5093284885803193e-06,
+      "physicalParentMaterialPointDiffMm": 3.4828842461596902e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f22": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 3.085580175365976e-06,
+      "maxOriginalOrderedBaryDiff": 1.301950665999474e-06,
+      "physicalParentMaterialPointDiffMm": 3.021593176796882e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9804534585280597e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f23": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 3.26085424262601e-06,
+      "maxOriginalOrderedBaryDiff": 1.1797643616473508e-06,
+      "physicalParentMaterialPointDiffMm": 2.7525798167489908e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.9712633698206734e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    },
+    "f24": {
+      "parentOrAirMismatch": 0,
+      "maxRayDepthDiffMm": 2.9771570098091615e-06,
+      "maxOriginalOrderedBaryDiff": 1.1240892376362943e-06,
+      "physicalParentMaterialPointDiffMm": 2.5893611608006578e-06,
+      "oldOriginalMergedFaces": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newActualFlatDrawIndices": [
+        146521,
+        146490,
+        146522,
+        146521,
+        146522,
+        146502
+      ],
+      "newMappedOldIndices": [
+        48059,
+        48059,
+        48059,
+        48059,
+        48059,
+        48059
+      ],
+      "newChildHits": 6,
+      "retinalChildAllCornersZeroBudget": true,
+      "largestRoundedParentAffineChildCornerMm": 1.969660716278351e-06,
+      "reversedOrDegenerateComparedToOriginalParent": 0,
+      "newIndexOutsideParentPrefix": 0
+    }
+  },
+  "maxRetinalDepthMm": 4.914055182325683e-06,
+  "maxOriginalMaterialPointMm": 4.1594343815794786e-06,
+  "allOriginalParentsAndAirIdentical": true,
+  "allHitChildrenFrozen": true
+}

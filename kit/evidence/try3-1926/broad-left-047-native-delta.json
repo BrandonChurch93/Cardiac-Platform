@@ -1,0 +1,127 @@
+{
+ "manifest": "2def8f22debcafd1b6b5c9755e98f84b809df4d2990df4f5b6faddc3c643978c",
+ "source": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+ "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+ "compiled": "94d6433201a80fc99db37bf8242632a64992c322272de22cf2fa45e98754f487",
+ "receipt": "1ad9ddfa01f188fb6d1acb363f99098652cb5156cce9023ede91940bb787ed52",
+ "timesUTC": [
+  "2026-12-03T07:08:53.239658+00:00",
+  "2026-12-03T07:08:55.527658+00:00",
+  "2026-12-03T07:08:57.871658+00:00",
+  "2026-12-03T07:09:00.107658+00:00"
+ ],
+ "footprints": "e118231d3a08b1e79b536bf4b43c00f8e9ab98767675ec479962fdd9dde71b5a",
+ "scope": "FULL af81 only, isolated 652 original upper rows/1,715 incident ordered faces, no composite or new geometry. Samples are genuine F19 fixed-gray beauty and matching depth. Projected windows use the union of actual F19 bare/study corner extrema, x-right/y-down; XYWH half-open. Changed pixels measure RGBA including shadows, not attribution to a point or proof of likeness. Occupancy by fixed Lambert red>=46, not alpha.",
+ "views": {
+  "P1": {
+   "nativeCanvas": [
+    1666,
+    2182
+   ],
+   "orderedSourceFaces": 1715,
+   "sourceBoundsBareStudyInPixelEdgeCoordinates": [
+    [
+     417.51628889985557,
+     860.5967814168164,
+     788.2428665888207,
+     1054.950319954096
+    ],
+    [
+     417.51628889985557,
+     860.5967814168164,
+     788.2428665888207,
+     1054.950319954096
+    ]
+   ],
+   "physicalUnionWindowXYWH": [
+    417,
+    860,
+    372,
+    195
+   ],
+   "changedRGBA": 25490,
+   "changedBoundsInclusive": [
+    419,
+    861,
+    785,
+    1053
+   ],
+   "changedOutsidePhysicalUnionWindow": 0,
+   "foregroundCounts": [
+    1856196,
+    1856196
+   ],
+   "outlineGain": 0,
+   "outlineLoss": 0,
+   "alphaChanged": 0,
+   "changedPixelLumaDeltaMinMedianMax": [
+    -15.9278,
+    -0.7152,
+    6.2848
+   ],
+   "changedPixelAbsoluteLumaDeltaP50P90P99": [
+    2.0,
+    5.9277999999999995,
+    12.7152
+   ],
+   "pixelsAbsLumaDeltaAtLeast10": 671,
+   "bareSHA": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+   "studySHA": "dc2e493000ab12fc286b2894644e12807d4299a0aa5e2b8d08f4f06675222afb"
+  },
+  "plus32": {
+   "nativeCanvas": [
+    1666,
+    2182
+   ],
+   "orderedSourceFaces": 1715,
+   "sourceBoundsBareStudyInPixelEdgeCoordinates": [
+    [
+     169.8091469364299,
+     851.8471938747434,
+     412.6840693989591,
+     1025.6377333475953
+    ],
+    [
+     169.8091469364299,
+     851.8471938747434,
+     412.6840693989591,
+     1025.6377333475953
+    ]
+   ],
+   "physicalUnionWindowXYWH": [
+    169,
+    851,
+    244,
+    175
+   ],
+   "changedRGBA": 12921,
+   "changedBoundsInclusive": [
+    171,
+    852,
+    411,
+    1024
+   ],
+   "changedOutsidePhysicalUnionWindow": 0,
+   "foregroundCounts": [
+    1949207,
+    1949207
+   ],
+   "outlineGain": 0,
+   "outlineLoss": 0,
+   "alphaChanged": 0,
+   "changedPixelLumaDeltaMinMedianMax": [
+    -16.0,
+    -1.0,
+    6.2848
+   ],
+   "changedPixelAbsoluteLumaDeltaP50P90P99": [
+    2.0,
+    6.0,
+    12.999999999999998
+   ],
+   "pixelsAbsLumaDeltaAtLeast10": 379,
+   "bareSHA": "a35762bd20a02c0408827fbbe6e86b034a3e13d23f8e4ff56bcc89d9443cf61e",
+   "studySHA": "4e9e06cb735ef3970d31ae881b2887ea4e22bf200f5c7ee9e8d09b89c3d80146"
+  }
+ }
+}

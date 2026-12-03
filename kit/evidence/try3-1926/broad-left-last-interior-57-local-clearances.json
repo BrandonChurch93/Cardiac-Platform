@@ -1,0 +1,69 @@
+{
+  "meaning": "Minimum distances within same original planar triangle from independently donor-bound true center to measured forbidden region. Straight segment contained in original triangle, so an upper bound on nearest intrinsic fixed material globally. Nonexistence inside same parent is NOT global clearance. No whole native parent frozen by this location test. No child topology/field made.",
+  "stations": [
+    {
+      "tierMerged": 48044,
+      "presentFullN1andDonor": true,
+      "desiredFullRadiusMm": 1.3969697844519695,
+      "boundToForbiddenAmongSameParentMm": {
+        "outsideActual1820PhysicalN1": 1.3997945272329553,
+        "outsideActual1820Donor": 1.4006478435051173,
+        "outsidePairedP1VisibleFoot": null,
+        "onExplicitFrozen44N1": 1.4600726683166605,
+        "onExplicitFrozen44Donor": 1.4615200232255485,
+        "outsideSourcePositiveNoHoldN1": null,
+        "outsideSourcePositiveNoHoldDonor": null
+      },
+      "actualNamedN1SameParentNearestMm": {}
+    },
+    {
+      "tierMerged": 141395,
+      "presentFullN1andDonor": true,
+      "desiredFullRadiusMm": 1.4745998951457324,
+      "boundToForbiddenAmongSameParentMm": {
+        "outsideActual1820PhysicalN1": 1.479191580850261,
+        "outsideActual1820Donor": 1.4783028355078602,
+        "outsidePairedP1VisibleFoot": 1.479191580850241,
+        "onExplicitFrozen44N1": null,
+        "onExplicitFrozen44Donor": null,
+        "outsideSourcePositiveNoHoldN1": 1.6534880405114525,
+        "outsideSourcePositiveNoHoldDonor": 1.6478476028814188
+      },
+      "actualNamedN1SameParentNearestMm": {
+        "frozenClass6-chromaticCord": 1.7714863887696861,
+        "frozen-crossing-transverse-width8": 1.7714863887696861,
+        "localLeftCrossingApprox-width9": 1.6534880129548566
+      }
+    },
+    {
+      "tierMerged": 141416,
+      "presentFullN1andDonor": true,
+      "desiredFullRadiusMm": 1.3708037897975527,
+      "boundToForbiddenAmongSameParentMm": {
+        "outsideActual1820PhysicalN1": 1.3697522227866326,
+        "outsideActual1820Donor": 1.3694236845097596,
+        "outsidePairedP1VisibleFoot": 1.4694345521575929,
+        "onExplicitFrozen44N1": 1.3697521793763292,
+        "onExplicitFrozen44Donor": 1.3694236408943044,
+        "outsideSourcePositiveNoHoldN1": 1.586941082702174,
+        "outsideSourcePositiveNoHoldDonor": 1.5805331450938525
+      },
+      "actualNamedN1SameParentNearestMm": {}
+    },
+    {
+      "tierMerged": 128118,
+      "presentFullN1andDonor": true,
+      "desiredFullRadiusMm": 1.476210639872181,
+      "boundToForbiddenAmongSameParentMm": {
+        "outsideActual1820PhysicalN1": null,
+        "outsideActual1820Donor": null,
+        "outsidePairedP1VisibleFoot": null,
+        "onExplicitFrozen44N1": 1.7951827811432153,
+        "onExplicitFrozen44Donor": null,
+        "outsideSourcePositiveNoHoldN1": null,
+        "outsideSourcePositiveNoHoldDonor": null
+      },
+      "actualNamedN1SameParentNearestMm": {}
+    }
+  ]
+}

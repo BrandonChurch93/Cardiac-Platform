@@ -1,0 +1,64 @@
+{
+ "manifest": "2def8f22debcafd1b6b5c9755e98f84b809df4d2990df4f5b6faddc3c643978c",
+ "source": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+ "registry": "74c27b434ff85a17486f428ac2078a3ef5471fa98811bd7004ce8037cb062e32",
+ "hostAfter": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+ "compiled": "94d6433201a80fc99db37bf8242632a64992c322272de22cf2fa45e98754f487",
+ "changedRows": 652,
+ "actualIncidentOriginalFaces": 1715,
+ "heldPerimeterRows": 442,
+ "heldSeam": 13,
+ "candidateUpperP": "205aa53107a67d5141e012ac2f5deede8a758d4db0ea65242fd620e7daa9305b",
+ "candidateUpperN": "5b39632fd1809fdf4a0f9144b3128cf70ccffd10fbbfe78f048e27864d1b82d7",
+ "banks": {
+  "stable": {
+   "nativeRowsPerState": 297572,
+   "triangles": 592703,
+   "sameOrderedOriginalTriplets": "5b06fcce0714bee508594dd6fd78203c06aad1dfc68e02e4f9ca66422b2cae0a",
+   "halfSHAsOriginalAndCandidate": {
+    "P": [
+     "c760904cca41a478e3dae28c59f01e181b530a5a616533788a77aa5335ba38a9",
+     "c760904cca41a478e3dae28c59f01e181b530a5a616533788a77aa5335ba38a9"
+    ],
+    "N": [
+     "c1307ca3588110d3d0fbc1ec4f869475c90810758888a44f509227064f3b9100",
+     "c1307ca3588110d3d0fbc1ec4f869475c90810758888a44f509227064f3b9100"
+    ],
+    "posedP": [
+     "ddb4c7071604b4231f8595e638452c66628728787c2da76a6559c5a85d28e47a",
+     "ddb4c7071604b4231f8595e638452c66628728787c2da76a6559c5a85d28e47a"
+    ],
+    "posedN": [
+     "09855ce6d5e757d3b1c3e1743c68618db98cc9f085df526742bfcbd1b8c3c710",
+     "09855ce6d5e757d3b1c3e1743c68618db98cc9f085df526742bfcbd1b8c3c710"
+    ]
+   }
+  },
+  "upper": {
+   "nativeRowsPerState": 282461,
+   "triangles": 562569,
+   "sameOrderedOriginalTriplets": "4a98a57af80caa7ad6bb92f7277938e5ce3d88de4a0cede87958de65b4ed401f",
+   "halfSHAsOriginalAndCandidate": {
+    "P": [
+     "7265ed8df7f5aec563c35407a66491a75e6b87ba300e627b2d295ebbf99b838c",
+     "205aa53107a67d5141e012ac2f5deede8a758d4db0ea65242fd620e7daa9305b"
+    ],
+    "N": [
+     "d60a5193a28a7413d3855829cdeb8b11a448f6619b5a34153a8bb6018809387e",
+     "5b39632fd1809fdf4a0f9144b3128cf70ccffd10fbbfe78f048e27864d1b82d7"
+    ],
+    "posedP": [
+     "d8e78318668b1a1d63f42955e8473d103cca82468b02b0c9c500213bd4695f55",
+     "dcc401e7fc6531501cd045f5ed31f74feaa4de75f5eb64118c84681cedd9914a"
+    ],
+    "posedN": [
+     "e714882ac70a08d91dd953536b6269d590678303693340f5989a260d242d66c1",
+     "22cb3dec5a1fe6567cc862eb20ebbed2e6fc07b8ac21651f6db4ed00427834ae"
+    ]
+   }
+  }
+ },
+ "sourceHashesAndOriginalPointerIdentityChecked": true,
+ "draws": 0,
+ "limit": "Cross-check complete F19 bank hashes against Atlas independent packet before release. Bare pixels require future explicit go; no likeness or tier qualification."
+}

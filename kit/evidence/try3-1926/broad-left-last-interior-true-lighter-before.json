@@ -1,0 +1,1431 @@
+{
+  "sourceSHA": "75f01a073f5874314bc4c5ef4320c9fff14229b94ef903fb942891ed9e143db7",
+  "scope": "READ-ONLY 8d16 source-physical crosswalk, no geometry or transfer approval. Exact selected full cell roster, actual independently first-visible N1 original tier portions, actual P1 continuous visibility from their own physical coordinates. Adjacent polygons may touch numerically at sub-resolution boundary slivers; any mixed support not individually cleared is held. P2 ordinary silhouette not constrained; six named P2 controls and 25 poses remain binding for any actual relief, none tested here. Flat-only original donor eligibility; no new raised image/response rights.",
+  "sourceMask": "fullyCertified",
+  "frozen8d16SHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "selectedFullSubtriangles": 101,
+  "selectedFullParentCount": 101,
+  "survivingSourceParentIDs": 0,
+  "literalOriginalCorners": 0,
+  "sourceActualAreaMm2": 0.2969142297871364,
+  "sourceUniqueN1AreaPx2": 64.52801192518234,
+  "targetActualFaceCount": 42,
+  "targetBanks": {
+    "stable": 0,
+    "upper": 42
+  },
+  "targetTotalN1AreaPx2": 64.52801192517992,
+  "targetN1PhysicalMm2": 0.2972884040333946,
+  "targetAlsoVisibleP1PhysicalMm2": 0.2972884039039421,
+  "baseMaterialAndRoleCleanP1PhysicalMm2": 0.08556388703777124,
+  "alsoUnrestrictedMipCleanP1PhysicalMm2": 0,
+  "geometricSupportDepthMm": [
+    -0.08998141885609812,
+    0.02217660425051804
+  ],
+  "flagFaceCounts": {
+    "cordIncidentFace": 0,
+    "lockedMuscleIncidentFace": 0,
+    "cordSupportVertex": 0,
+    "cordIncidentVertexRing": 0,
+    "lockedMuscleFirsthitVertexPlusRing": 0,
+    "notAllRoleZero": 0,
+    "nonzeroOldBedCord": 0,
+    "possibleBaseMipFilm": 17,
+    "nonzeroOriginalFiveWeights": 0
+  },
+  "minMaxGainCeiling": [
+    1.0,
+    1.0
+  ],
+  "depthAmbiguousOverlapRejected": [],
+  "records": [
+    {
+      "bank": "upper",
+      "tierLocal": 9101,
+      "nativeParent": 84493,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        194424,
+        210130,
+        202434
+      ],
+      "N1CoordinateAreaPx2": 0.49511834128677606,
+      "N1PhysicalAreaMm2": 0.0021907320185906632,
+      "alsoP1VisibleMm2": 0.00219073201858939,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0590813675372317,
+        -0.05252428457777114
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 188,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 77203,
+      "nativeParent": 843584,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160406,
+        182763,
+        190562
+      ],
+      "N1CoordinateAreaPx2": 2.010184621454833,
+      "N1PhysicalAreaMm2": 0.009438659842507432,
+      "alsoP1VisibleMm2": 0.009438659842505259,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0684666192443899,
+        -0.012736689529987189
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 6,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 20825,
+      "nativeParent": 226198,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        190562,
+        182763,
+        194424
+      ],
+      "N1CoordinateAreaPx2": 2.7517881276612597,
+      "N1PhysicalAreaMm2": 0.013225231057277067,
+      "alsoP1VisibleMm2": 0.013225231057272541,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.016411861126272242,
+        0.02217660425051804
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 113,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 101415,
+      "nativeParent": 1100656,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        194424,
+        194287,
+        210130
+      ],
+      "N1CoordinateAreaPx2": 8.967497588507504,
+      "N1PhysicalAreaMm2": 0.039931743236052246,
+      "alsoP1VisibleMm2": 0.039931743158630385,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.08998141885609812,
+        -0.020011576868256498
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 194,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 69963,
+      "nativeParent": 771837,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        194287,
+        210054,
+        210130
+      ],
+      "N1CoordinateAreaPx2": 3.603189918465585,
+      "N1PhysicalAreaMm2": 0.015677510073723602,
+      "alsoP1VisibleMm2": 0.015677510073722194,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0506918045916791,
+        -0.019375606461437656
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 48,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 8043,
+      "nativeParent": 75154,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160406,
+        146873,
+        146761
+      ],
+      "N1CoordinateAreaPx2": 2.8676719823739587,
+      "N1PhysicalAreaMm2": 0.014207592209001701,
+      "alsoP1VisibleMm2": 0.014207592208999439,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.023076319653767996,
+        -0.007141131167713866
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 72,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 101393,
+      "nativeParent": 1100482,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160406,
+        169331,
+        182763
+      ],
+      "N1CoordinateAreaPx2": 0.5898580054464188,
+      "N1PhysicalAreaMm2": 0.002904516873390244,
+      "alsoP1VisibleMm2": 0.0029045168733899127,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.014672021297343463,
+        -1.7649881556280889e-10
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 22177,
+      "nativeParent": 239371,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        146761,
+        146873,
+        133089
+      ],
+      "N1CoordinateAreaPx2": 3.6264783744318807,
+      "N1PhysicalAreaMm2": 0.01802709642903626,
+      "alsoP1VisibleMm2": 0.01802709642903536,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.044880121060089095,
+        -0.0004669691153083022
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 74,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 20549,
+      "nativeParent": 224300,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        114999,
+        146761,
+        133089
+      ],
+      "N1CoordinateAreaPx2": 2.152894066929573,
+      "N1PhysicalAreaMm2": 0.010735170337851398,
+      "alsoP1VisibleMm2": 0.010735170337851142,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.017406718958596912,
+        -0.014279627389470306
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 3,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 77217,
+      "nativeParent": 843661,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        182763,
+        194287,
+        194424
+      ],
+      "N1CoordinateAreaPx2": 9.688216311310084,
+      "N1PhysicalAreaMm2": 0.04403516170535199,
+      "alsoP1VisibleMm2": 0.044035161671640476,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.05623271491350579,
+        0.02217660425051804
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 112,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 22598,
+      "nativeParent": 241899,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        210054,
+        218394,
+        218657
+      ],
+      "N1CoordinateAreaPx2": 0.8883292586228975,
+      "N1PhysicalAreaMm2": 0.003730876318704167,
+      "alsoP1VisibleMm2": 0.003730876300959059,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.003400844724808394,
+        -1.368221091979649e-10
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 78834,
+      "nativeParent": 857521,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        210054,
+        206051,
+        218394
+      ],
+      "N1CoordinateAreaPx2": 0.39537201005043054,
+      "N1PhysicalAreaMm2": 0.0016573832357279262,
+      "alsoP1VisibleMm2": 0.0016573832357277864,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0026207815806742474,
+        -0.001408304136418792
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 69798,
+      "nativeParent": 770872,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        169331,
+        190408,
+        182763
+      ],
+      "N1CoordinateAreaPx2": 0.15496852964113508,
+      "N1PhysicalAreaMm2": 0.0007105257714461693,
+      "alsoP1VisibleMm2": 0.0007105257714461691,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.024132637666497203,
+        -7.007620763488376e-05
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 56755,
+      "nativeParent": 616835,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        194287,
+        182763,
+        190408
+      ],
+      "N1CoordinateAreaPx2": 0.3970425327401426,
+      "N1PhysicalAreaMm2": 0.001824131336290257,
+      "alsoP1VisibleMm2": 0.0018241313362896152,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.030959528788429225,
+        -0.023633432753399575
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 8058,
+      "nativeParent": 75279,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160339,
+        160406,
+        146761
+      ],
+      "N1CoordinateAreaPx2": 1.0161756103191286,
+      "N1PhysicalAreaMm2": 0.00488974446127564,
+      "alsoP1VisibleMm2": 0.004889744461272894,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.024494666434975443,
+        -0.0220944382054995
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 69707,
+      "nativeParent": 770152,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160339,
+        169331,
+        160406
+      ],
+      "N1CoordinateAreaPx2": 1.803824803018939,
+      "N1PhysicalAreaMm2": 0.00857478569425162,
+      "alsoP1VisibleMm2": 0.008574785694252166,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.024494656390857017,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 8074,
+      "nativeParent": 75391,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        178304,
+        169331,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.3500000047299238,
+      "N1PhysicalAreaMm2": 0.0016021462890367557,
+      "alsoP1VisibleMm2": 0.0016021462890359816,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0030838691767201,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 69706,
+      "nativeParent": 770146,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160263,
+        160266,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.0023011729981264007,
+      "N1PhysicalAreaMm2": 1.0627347166866598e-05,
+      "alsoP1VisibleMm2": 1.0627347166779514e-05,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0006710112261600898,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 22252,
+      "nativeParent": 239938,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160266,
+        178304,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.0703105091175714,
+      "N1PhysicalAreaMm2": 0.00032240892051425054,
+      "alsoP1VisibleMm2": 0.00032240892051416413,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0015378630732243437,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 3197,
+      "nativeParent": 35192,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        229167,
+        229236,
+        224148
+      ],
+      "N1CoordinateAreaPx2": 0.6758942876747878,
+      "N1PhysicalAreaMm2": 0.0032015433142171218,
+      "alsoP1VisibleMm2": 0.003201543314215989,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0010527062703431511,
+        -0.0004417175664173101
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 210,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 36071,
+      "nativeParent": 386369,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        229167,
+        235014,
+        229236
+      ],
+      "N1CoordinateAreaPx2": 1.3425073852064327e-05,
+      "N1PhysicalAreaMm2": 6.375227647073641e-08,
+      "alsoP1VisibleMm2": 6.375227476409999e-08,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0010527447269907952,
+        -0.0004417175664173101
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 197,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 22707,
+      "nativeParent": 242384,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        241365,
+        241517,
+        229167
+      ],
+      "N1CoordinateAreaPx2": 1.4160252792945172,
+      "N1PhysicalAreaMm2": 0.006673140923404724,
+      "alsoP1VisibleMm2": 0.0066731409234023,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.020147636232252353,
+        -0.0171738259545009
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 4,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 78875,
+      "nativeParent": 857920,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        241519,
+        241517,
+        241365
+      ],
+      "N1CoordinateAreaPx2": 1.632613226534943e-05,
+      "N1PhysicalAreaMm2": 7.714967569083666e-08,
+      "alsoP1VisibleMm2": 7.714967554319521e-08,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.018936523305825403,
+        -0.01717381062115919
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 3,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 4643,
+      "nativeParent": 48666,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        214282,
+        229167,
+        219052
+      ],
+      "N1CoordinateAreaPx2": 0.32743102492790516,
+      "N1PhysicalAreaMm2": 0.0015326016699613108,
+      "alsoP1VisibleMm2": 0.0015326016699606145,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.03570000467095724,
+        -0.03178924133587202
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 241,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 22631,
+      "nativeParent": 242025,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        229076,
+        229167,
+        214282
+      ],
+      "N1CoordinateAreaPx2": 0.5350666617428963,
+      "N1PhysicalAreaMm2": 0.0024319349212024188,
+      "alsoP1VisibleMm2": 0.002431934921201203,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.03574213684353822,
+        -0.03178924133587202
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 241,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 4669,
+      "nativeParent": 48889,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        234795,
+        241311,
+        241365
+      ],
+      "N1CoordinateAreaPx2": 3.3020255692107767,
+      "N1PhysicalAreaMm2": 0.014884474828078672,
+      "alsoP1VisibleMm2": 0.014884474828074173,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.023226832969783118,
+        -9.797247457754565e-10
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 4682,
+      "nativeParent": 48967,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        241311,
+        249763,
+        241365
+      ],
+      "N1CoordinateAreaPx2": 2.8280225756472337e-05,
+      "N1PhysicalAreaMm2": 1.2844790814289086e-07,
+      "alsoP1VisibleMm2": 1.2844790633073809e-07,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.01749472497178317,
+        -6.651905312082818e-05
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 39879,
+      "nativeParent": 428774,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        241365,
+        229076,
+        234795
+      ],
+      "N1CoordinateAreaPx2": 0.09143640439718036,
+      "N1PhysicalAreaMm2": 0.00041195428641603766,
+      "alsoP1VisibleMm2": 0.00041195428641597977,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.024717679920314595,
+        -0.023096953574139434
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 88117,
+      "nativeParent": 969489,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        218657,
+        210130,
+        210054
+      ],
+      "N1CoordinateAreaPx2": 6.709042532885489,
+      "N1PhysicalAreaMm2": 0.028652895472585607,
+      "alsoP1VisibleMm2": 0.02865289547257394,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.023698096553488313,
+        -0.00326254342863308
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 26,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 9224,
+      "nativeParent": 85074,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        218657,
+        218583,
+        218655
+      ],
+      "N1CoordinateAreaPx2": 0.003423245114998419,
+      "N1PhysicalAreaMm2": 1.9510452582912405e-05,
+      "alsoP1VisibleMm2": 1.9510452582506426e-05,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0005291836656908799,
+        2.842170943040401e-14
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 9223,
+      "nativeParent": 85073,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        218657,
+        218394,
+        218583
+      ],
+      "N1CoordinateAreaPx2": 0.016699129429043728,
+      "N1PhysicalAreaMm2": 7.208197699755194e-05,
+      "alsoP1VisibleMm2": 7.208197648702037e-05,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0011852056800876198,
+        -9.728751138027292e-10
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 76824,
+      "nativeParent": 841662,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        142177,
+        146693,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 2.6151795298536946,
+      "N1PhysicalAreaMm2": 0.012252715701283692,
+      "alsoP1VisibleMm2": 0.012252715701278028,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.011862863990586447,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 19755,
+      "nativeParent": 216784,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        137595,
+        142177,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.3945815507773487,
+      "N1PhysicalAreaMm2": 0.001871513552663825,
+      "alsoP1VisibleMm2": 0.0018715135526638125,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.007587214971749745,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 19788,
+      "nativeParent": 216952,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        146693,
+        151301,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.0093995275816383,
+      "N1PhysicalAreaMm2": 4.38476631705062e-05,
+      "alsoP1VisibleMm2": 4.384766317050621e-05,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0008172094146061681,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 69670,
+      "nativeParent": 769814,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        151301,
+        151304,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.008266476855830355,
+      "N1PhysicalAreaMm2": 3.840556202110257e-05,
+      "alsoP1VisibleMm2": 3.8405562020759395e-05,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0007774760386780599,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 19811,
+      "nativeParent": 217113,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        155797,
+        160263,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.0024727169411750665,
+      "N1PhysicalAreaMm2": 1.1455342555174601e-05,
+      "alsoP1VisibleMm2": 1.1455342555168057e-05,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0006609148357767936,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 20566,
+      "nativeParent": 224519,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        132958,
+        160339,
+        146761
+      ],
+      "N1CoordinateAreaPx2": 1.229259410421121,
+      "N1PhysicalAreaMm2": 0.005868627348483428,
+      "alsoP1VisibleMm2": 0.005868627348481166,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.002823874021771644,
+        0.0009253011141368006
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 52878,
+      "nativeParent": 580937,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        114999,
+        132958,
+        146761
+      ],
+      "N1CoordinateAreaPx2": 0.35405992403120967,
+      "N1PhysicalAreaMm2": 0.0017633628646235536,
+      "alsoP1VisibleMm2": 0.0017633628646204604,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.019075429997030824,
+        -0.0167359714467068
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": true,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 1,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 87686,
+      "nativeParent": 966603,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        160339,
+        132958,
+        137577
+      ],
+      "N1CoordinateAreaPx2": 4.072783198148431,
+      "N1PhysicalAreaMm2": 0.019316054908879835,
+      "alsoP1VisibleMm2": 0.019316054908875998,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.032271621162692554,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 76836,
+      "nativeParent": 841700,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        155779,
+        155797,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.013866984611601477,
+      "N1PhysicalAreaMm2": 6.46540356411667e-05,
+      "alsoP1VisibleMm2": 6.46540356411746e-05,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0007492748381139336,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 20629,
+      "nativeParent": 224912,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        151304,
+        155779,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.029573699315296832,
+      "N1PhysicalAreaMm2": 0.0001366695178270428,
+      "alsoP1VisibleMm2": 0.00013666951782682164,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.0007560148431480229,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    },
+    {
+      "bank": "upper",
+      "tierLocal": 76810,
+      "nativeParent": 841627,
+      "fullRosterContainsAncestralID": false,
+      "orderedNativeCorners": [
+        137577,
+        137595,
+        160339
+      ],
+      "N1CoordinateAreaPx2": 0.8902449714269463,
+      "N1PhysicalAreaMm2": 0.0043446471837423626,
+      "alsoP1VisibleMm2": 0.004344647183737278,
+      "sourceToTrue8d16DepthRangeMm": [
+        -0.02941191577360769,
+        0.0
+      ],
+      "nativeWeakFlags": {
+        "cordIncidentFace": false,
+        "lockedMuscleIncidentFace": false,
+        "cordSupportVertex": false,
+        "cordIncidentVertexRing": false,
+        "lockedMuscleFirsthitVertexPlusRing": false,
+        "notAllRoleZero": false,
+        "nonzeroOldBedCord": false,
+        "possibleBaseMipFilm": false,
+        "nonzeroOriginalFiveWeights": false
+      },
+      "oldFilmGainCeiling": 1.0,
+      "oldFilmBaseBoxMax": 0,
+      "maxOriginalBedCord": 0.0,
+      "maxOriginal4plus1Weights": 0.0
+    }
+  ],
+  "physicalSubpolygonSHA": "b000671dbf4cbc4744a18c510f999c9c8160811edb6bc7d134db501e4bc643ce"
+}

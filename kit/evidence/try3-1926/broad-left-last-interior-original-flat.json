@@ -1,0 +1,1026 @@
+{
+  "scope": "No geometry/height/field/visible image created. Exactly 101 existing certified faces in 37 wholly enclosed original holes only; not 211. Direct original-world chord to fixed segments/points gives lower bound; shortest surface-constrained Dijkstra path through 7 Steiner samples per TRUE native edge, corners and each facet centroid gives upper bound on intrinsic distance. Distinct from distance on a screen or to a case ray in air. Area reports are 16 equal-area samples/face, not exact threshold-contour integrals. A local diameter here is twice radius to nearest remaining hold, not minimum width of an anatomically shaped lobule.",
+  "flatDataSHA": "a3b4785106fa3c9effd41f70aba0c371791ec5a389edbc067d58059394383e8d",
+  "old": {
+    "n": 1838,
+    "area": 104.88486686463796,
+    "boundaryEdgeCount": 440,
+    "outerEdgeCount": 223,
+    "internalEdgeCount": 217,
+    "sourceStationsLowerChordMm": [
+      0.5044306140654559,
+      0.3993472709873888,
+      0.283674427206454,
+      0.31717050992075757,
+      0.5606039470671279
+    ],
+    "sourceStationsGeodesicUpperMm": [
+      0.5044306140654559,
+      0.4023606976901667,
+      0.28370454607969925,
+      0.31717050992075757,
+      0.5637064484564084
+    ],
+    "stationGeodesicUpperToNamedOrBoundaryClassMm": {
+      "exteriorConnectedBoundary": [
+        0.5044306140654559,
+        2.5519436119049694,
+        2.8159851760662202,
+        1.7661953124153171,
+        1.7683120296452939
+      ],
+      "internalSamplingBoundary": [
+        2.330422083308532,
+        0.4023606976901667,
+        0.28370454607969925,
+        0.31717050992075757,
+        0.5637064484564084
+      ],
+      "namedHeldVerticesInsideSupport": [
+        3.854144554024895,
+        0.5964137723863059,
+        3.4479287590865613,
+        3.1496132169498448,
+        2.381057105279628
+      ]
+    },
+    "perZone": [
+      {
+        "x": [
+          470,
+          529
+        ],
+        "areaMm2": 10.894725822845452,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.21477842981414264,
+          0.21672520210397989
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          1.6964408852202284,
+          1.7165071551718496
+        ],
+        "bestLowerPhysicalCenter": [
+          -11.69124476114909,
+          3.5048818985621137,
+          42.01682472229004
+        ],
+        "bestLowerN1": [
+          528.503879630938,
+          1040.3711650862128
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 1.8448543841876202,
+            "sampleAreaPossiblyClearMm2": 1.908261126077957
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      },
+      {
+        "x": [
+          529,
+          581
+        ],
+        "areaMm2": 23.66406653538349,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.3261722665041714,
+          0.3297204515666574
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          3.4200318817229154,
+          3.4260838737731127
+        ],
+        "bestLowerPhysicalCenter": [
+          -8.541290839513142,
+          8.28892680009206,
+          40.865973472595215
+        ],
+        "bestLowerN1": [
+          580.7085880333414,
+          964.7057794354803
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 7.271203010714281,
+            "sampleAreaPossiblyClearMm2": 7.40524734671822
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 1.2557914048137446,
+            "sampleAreaPossiblyClearMm2": 1.286223533518394
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 0.575299880704889,
+            "sampleAreaPossiblyClearMm2": 0.5871722639934362
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 0.14274823892650096,
+            "sampleAreaPossiblyClearMm2": 0.15431153242057502
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      },
+      {
+        "x": [
+          581,
+          642
+        ],
+        "areaMm2": 26.112958311815483,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.5883137475166985,
+          0.5936830242321526
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          3.6179433067895705,
+          3.6382240165072766
+        ],
+        "bestLowerPhysicalCenter": [
+          -8.339667081832886,
+          8.286458810170492,
+          40.926462809244796
+        ],
+        "bestLowerN1": [
+          583.6227005187314,
+          964.9212260096112
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 14.844124195792977,
+            "sampleAreaPossiblyClearMm2": 14.957970195935332
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 5.076883047791884,
+            "sampleAreaPossiblyClearMm2": 5.211908686977698
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 2.2436031293444803,
+            "sampleAreaPossiblyClearMm2": 2.320987625782087
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 0.6279486236958931,
+            "sampleAreaPossiblyClearMm2": 0.6822600170493356
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      },
+      {
+        "x": [
+          642,
+          706
+        ],
+        "areaMm2": 21.04350026619148,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.2782758855032592,
+          0.2807776587975014
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          2.201041693465093,
+          2.2096748538895348
+        ],
+        "bestLowerPhysicalCenter": [
+          -4.237720827261606,
+          10.35772697130839,
+          40.87159856160482
+        ],
+        "bestLowerN1": [
+          647.0047864505894,
+          933.9090778300257
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 4.716156395213087,
+            "sampleAreaPossiblyClearMm2": 4.807321735180581
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 0.12902304993271022,
+            "sampleAreaPossiblyClearMm2": 0.16430702866069616
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      },
+      {
+        "x": [
+          706,
+          796
+        ],
+        "areaMm2": 23.16961592840205,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.24964475324298713,
+          0.2516881378484588
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          1.6526648270378574,
+          1.655359673134584
+        ],
+        "bestLowerPhysicalCenter": [
+          0.8049813111623129,
+          9.425358454386394,
+          41.6690559387207
+        ],
+        "bestLowerN1": [
+          722.167457309033,
+          951.6721228104785
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 4.208149288509491,
+            "sampleAreaPossiblyClearMm2": 4.268819611520742
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      }
+    ],
+    "stationTransverseSections": [
+      {
+        "stationN1": [
+          501.1177873320651,
+          1043.5974342958366
+        ],
+        "numberContiguousTransverseSegments": 1,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          1032.005926009596,
+          1057.169650915221,
+          1.6994662655690298
+        ],
+        "longestContinuousTransverseArcMm": 1.6994662655690298,
+        "totalIntervalOriginalArcMm": 1.6994662655690298
+      },
+      {
+        "stationN1": [
+          550.4593016709241,
+          999.4332550737925
+        ],
+        "numberContiguousTransverseSegments": 3,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          970.4088070905409,
+          1025.0701612515852,
+          3.702406210433102
+        ],
+        "longestContinuousTransverseArcMm": 3.702406210433102,
+        "totalIntervalOriginalArcMm": 6.735301072192565
+      },
+      {
+        "stationN1": [
+          606.7319575298857,
+          977.420929809681
+        ],
+        "numberContiguousTransverseSegments": 1,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          928.7716679382888,
+          1027.3834320752783,
+          6.764272831703042
+        ],
+        "longestContinuousTransverseArcMm": 6.764272831703042,
+        "totalIntervalOriginalArcMm": 6.764272831703042
+      },
+      {
+        "stationN1": [
+          673.1884645186465,
+          957.494934619119
+        ],
+        "numberContiguousTransverseSegments": 1,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          923.2253886598376,
+          993.7075579043461,
+          4.7766655258879664
+        ],
+        "longestContinuousTransverseArcMm": 4.7766655258879664,
+        "totalIntervalOriginalArcMm": 4.7766655258879664
+      },
+      {
+        "stationN1": [
+          738.5144470358368,
+          925.820929184381
+        ],
+        "numberContiguousTransverseSegments": 3,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          918.0718350753607,
+          938.6755926046416,
+          1.4702323765945449
+        ],
+        "longestContinuousTransverseArcMm": 1.5569071906510186,
+        "totalIntervalOriginalArcMm": 4.48878664556628
+      }
+    ],
+    "areaAtRadii": [
+      {
+        "r": 0.5,
+        "knownClear": 32.88448727441745,
+        "possiblyClear": 33.34762001543284
+      },
+      {
+        "r": 1.0,
+        "knownClear": 6.461697502538339,
+        "possiblyClear": 6.6624392491567885
+      },
+      {
+        "r": 1.25,
+        "knownClear": 2.818903010049369,
+        "possiblyClear": 2.9081598897755234
+      },
+      {
+        "r": 1.5,
+        "knownClear": 0.770696862622394,
+        "possiblyClear": 0.8365715494699105
+      },
+      {
+        "r": 2.0,
+        "knownClear": 0.0,
+        "possiblyClear": 0.0
+      },
+      {
+        "r": 2.5,
+        "knownClear": 0.0,
+        "possiblyClear": 0.0
+      }
+    ],
+    "sampleGapUpperMinusLowerMM": [
+      -1.1102230246251565e-16,
+      0.001381596701301252,
+      0.012233757803967777,
+      0.017220470141346682,
+      0.02715032494055879,
+      0.051128382669305784
+    ]
+  },
+  "flat101": {
+    "n": 1939,
+    "area": 105.18178109442509,
+    "boundaryEdgeCount": 271,
+    "outerEdgeCount": 223,
+    "internalEdgeCount": 48,
+    "sourceStationsLowerChordMm": [
+      0.5044306140654559,
+      0.5885934410471004,
+      0.283674427206454,
+      1.7635101980665466,
+      0.5606039470671279
+    ],
+    "sourceStationsGeodesicUpperMm": [
+      0.5044306140654559,
+      0.5964137723863059,
+      0.28370454607969925,
+      1.7661953124153171,
+      0.5637064484564084
+    ],
+    "stationGeodesicUpperToNamedOrBoundaryClassMm": {
+      "exteriorConnectedBoundary": [
+        0.5044306140654559,
+        2.4565131914731464,
+        2.8135582708905655,
+        1.7661953124153171,
+        1.7683120296452939
+      ],
+      "internalSamplingBoundary": [
+        7.797927098092664,
+        3.5762013675261057,
+        0.28370454607969925,
+        1.9771538118016556,
+        0.5637064484564084
+      ],
+      "namedHeldVerticesInsideSupport": [
+        3.854144554024895,
+        0.5964137723863059,
+        3.4479287590865613,
+        3.146763677880668,
+        2.381057105279628
+      ]
+    },
+    "perZone": [
+      {
+        "x": [
+          470,
+          529
+        ],
+        "areaMm2": 10.903286922172946,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.2799778523264703,
+          0.2842796004160387
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          1.9443493069866755,
+          1.9490170381327616
+        ],
+        "bestLowerPhysicalCenter": [
+          -11.858692646026611,
+          5.354187806447347,
+          41.16378593444824
+        ],
+        "bestLowerN1": [
+          528.6415563830496,
+          1009.919986282822
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 2.7833900378795216,
+            "sampleAreaPossiblyClearMm2": 2.8522042218411094
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      },
+      {
+        "x": [
+          529,
+          581
+        ],
+        "areaMm2": 23.7540782213392,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.6559221918563416,
+          0.6641715321593038
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          4.164989172744411,
+          4.172827767071364
+        ],
+        "bestLowerPhysicalCenter": [
+          -9.042547941207886,
+          7.645837783813477,
+          41.07545852661133
+        ],
+        "bestLowerN1": [
+          572.3172217821443,
+          974.9439691193475
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 14.41580565292923,
+            "sampleAreaPossiblyClearMm2": 14.54888008975042
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 6.363314607966865,
+            "sampleAreaPossiblyClearMm2": 6.474016355794856
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 3.6200579923235088,
+            "sampleAreaPossiblyClearMm2": 3.678445019325332
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 1.9196831869887072,
+            "sampleAreaPossiblyClearMm2": 1.9744148756481408
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.06776587818560421,
+            "sampleAreaPossiblyClearMm2": 0.08319810521274694
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      },
+      {
+        "x": [
+          581,
+          642
+        ],
+        "areaMm2": 26.14302106766263,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.978037453174909,
+          0.9879349743180761
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          5.380166698576863,
+          5.454559120713862
+        ],
+        "bestLowerPhysicalCenter": [
+          -4.442060947418213,
+          8.675941626230877,
+          41.65607198079427
+        ],
+        "bestLowerN1": [
+          641.3566514309061,
+          961.4892579054579
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 19.64693880503498,
+            "sampleAreaPossiblyClearMm2": 19.717625978068092
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 12.440283179215692,
+            "sampleAreaPossiblyClearMm2": 12.590159128820034
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 8.260038986828791,
+            "sampleAreaPossiblyClearMm2": 8.4489557812171
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 4.730035545128469,
+            "sampleAreaPossiblyClearMm2": 4.869777809279858
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 1.1165751979379883,
+            "sampleAreaPossiblyClearMm2": 1.1561533204229248
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.11658519367937079,
+            "sampleAreaPossiblyClearMm2": 0.1351932248005432
+          }
+        ]
+      },
+      {
+        "x": [
+          642,
+          706
+        ],
+        "areaMm2": 21.154138574750473,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.9474151432320281,
+          0.9590510413089095
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          5.431145877767788,
+          5.494044237579605
+        ],
+        "bestLowerPhysicalCenter": [
+          -4.111013015111288,
+          8.820555210113525,
+          41.661081631978355
+        ],
+        "bestLowerN1": [
+          646.4418391614491,
+          959.355307806754
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 15.224815300691962,
+            "sampleAreaPossiblyClearMm2": 15.261221159660028
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 10.27551206961338,
+            "sampleAreaPossiblyClearMm2": 10.387363078561954
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 7.8714302057867584,
+            "sampleAreaPossiblyClearMm2": 7.951535163000572
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 5.503758652831808,
+            "sampleAreaPossiblyClearMm2": 5.60479092226203
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 1.9209347553417717,
+            "sampleAreaPossiblyClearMm2": 2.038679249640092
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.2585529984153373,
+            "sampleAreaPossiblyClearMm2": 0.299148437678047
+          }
+        ]
+      },
+      {
+        "x": [
+          706,
+          796
+        ],
+        "areaMm2": 23.22725630849984,
+        "sampleMedianGeodesicLowerUpperMM": [
+          0.32170209780595804,
+          0.3238796334722841
+        ],
+        "bestSupportedLocalDiameterLowerUpperMm": [
+          3.212366192532816,
+          3.2132426499906606
+        ],
+        "bestLowerPhysicalCenter": [
+          -0.10961556434631345,
+          8.187626361846926,
+          42.3069330851237
+        ],
+        "bestLowerN1": [
+          706.0419838062729,
+          971.8013914761535
+        ],
+        "clearAreaAtRadiiMm2": [
+          {
+            "r": 0.5,
+            "sampleAreaKnownClearMm2": 6.764669359057143,
+            "sampleAreaPossiblyClearMm2": 6.844763754781208
+          },
+          {
+            "r": 1.0,
+            "sampleAreaKnownClearMm2": 0.7368923661147844,
+            "sampleAreaPossiblyClearMm2": 0.7596183903447591
+          },
+          {
+            "r": 1.25,
+            "sampleAreaKnownClearMm2": 0.2934722862395601,
+            "sampleAreaPossiblyClearMm2": 0.29370790389015733
+          },
+          {
+            "r": 1.5,
+            "sampleAreaKnownClearMm2": 0.039801702450429355,
+            "sampleAreaPossiblyClearMm2": 0.039801702450429355
+          },
+          {
+            "r": 2.0,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          },
+          {
+            "r": 2.5,
+            "sampleAreaKnownClearMm2": 0.0,
+            "sampleAreaPossiblyClearMm2": 0.0
+          }
+        ]
+      }
+    ],
+    "stationTransverseSections": [
+      {
+        "stationN1": [
+          501.1177873320651,
+          1043.5974342958366
+        ],
+        "numberContiguousTransverseSegments": 1,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          1032.005926009596,
+          1057.169650915221,
+          1.6994662655690298
+        ],
+        "longestContinuousTransverseArcMm": 1.6994662655690298,
+        "totalIntervalOriginalArcMm": 1.6994662655690298
+      },
+      {
+        "stationN1": [
+          550.4593016709241,
+          999.4332550737925
+        ],
+        "numberContiguousTransverseSegments": 1,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          950.1713408437777,
+          1049.6471798796752,
+          6.742040348522086
+        ],
+        "longestContinuousTransverseArcMm": 6.742040348522086,
+        "totalIntervalOriginalArcMm": 6.742040348522086
+      },
+      {
+        "stationN1": [
+          606.7319575298857,
+          977.420929809681
+        ],
+        "numberContiguousTransverseSegments": 1,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          928.7716679382888,
+          1027.3834320752783,
+          6.764272831703042
+        ],
+        "longestContinuousTransverseArcMm": 6.764272831703042,
+        "totalIntervalOriginalArcMm": 6.764272831703042
+      },
+      {
+        "stationN1": [
+          673.1884645186465,
+          957.494934619119
+        ],
+        "numberContiguousTransverseSegments": 1,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          923.2253886598376,
+          993.7075579043461,
+          4.7766655258879664
+        ],
+        "longestContinuousTransverseArcMm": 4.7766655258879664,
+        "totalIntervalOriginalArcMm": 4.7766655258879664
+      },
+      {
+        "stationN1": [
+          738.5144470358368,
+          925.820929184381
+        ],
+        "numberContiguousTransverseSegments": 3,
+        "traversableSegmentThatContainsStationN1YAndOriginalArcMM": [
+          918.0718350753607,
+          938.6755926046416,
+          1.4702323765945449
+        ],
+        "longestContinuousTransverseArcMm": 1.5569071906510186,
+        "totalIntervalOriginalArcMm": 4.48878664556628
+      }
+    ],
+    "areaAtRadii": [
+      {
+        "r": 0.5,
+        "knownClear": 58.83561915559284,
+        "possiblyClear": 59.224695204100854
+      },
+      {
+        "r": 1.0,
+        "knownClear": 29.816002222910726,
+        "possiblyClear": 30.211156953521602
+      },
+      {
+        "r": 1.25,
+        "knownClear": 20.04499947117862,
+        "possiblyClear": 20.372643867433162
+      },
+      {
+        "r": 1.5,
+        "knownClear": 12.193279087399413,
+        "possiblyClear": 12.488785309640456
+      },
+      {
+        "r": 2.0,
+        "knownClear": 3.105275831465364,
+        "possiblyClear": 3.2780306752757635
+      },
+      {
+        "r": 2.5,
+        "knownClear": 0.375138192094708,
+        "possiblyClear": 0.43434166247859024
+      }
+    ],
+    "sampleGapUpperMinusLowerMM": [
+      -1.1102230246251565e-16,
+      0.0031336825687336978,
+      0.01807301196856821,
+      0.023891543963819414,
+      0.035095181034914706,
+      0.08775573973389639
+    ]
+  },
+  "namedFixedStationDistancesBothUnchanged": {
+    "originalSixWinnerParentCorners": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        3.6423824514486913,
+        0.5885934410471004,
+        3.663595634431863,
+        8.1381705969488,
+        12.634234078102068
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        3.7614158801799076,
+        0.5964137723863059,
+        3.7578500496025984,
+        8.302599470316496,
+        13.192069458792623
+      ]
+    },
+    "allOriginalCaseScarFan": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        79.6022689726525,
+        78.56227453202659,
+        77.28853182598593,
+        75.67846436562836,
+        73.60633450058249
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        105.428363680416,
+        101.64299981135845,
+        97.7321316911564,
+        93.19979902688281,
+        88.86166272342243
+      ]
+    },
+    "allOriginalCaseHealthyFan": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        73.88386597535803,
+        74.69485485270714,
+        75.25176918810085,
+        75.71093022994395,
+        75.66428395300731
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        104.06453301504673,
+        108.44115113974763,
+        111.59681351132586,
+        114.60287006694115,
+        118.30262575948356
+      ]
+    },
+    "registeredActualCrossing7": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        12.457611406513136,
+        8.186922668274287,
+        4.754024652951672,
+        3.338366153328645,
+        2.1595219361221636
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        12.654403090449017,
+        8.3517171436888,
+        5.136143777476338,
+        3.4593706245888374,
+        2.312294579280615
+      ]
+    },
+    "frozenTransverse8": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        4.427350103686013,
+        3.0917708761242757,
+        3.4030310509625923,
+        3.8357836125264533,
+        3.248706628006273
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        4.91894360348813,
+        3.2711779244769015,
+        3.847765593788769,
+        3.960354976934104,
+        3.3903968185862388
+      ]
+    },
+    "localCross9": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        4.427350103686013,
+        3.0917708761242757,
+        3.4030310509625923,
+        2.9137078439263164,
+        2.818175581892654
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        4.8201008568989,
+        3.2711779244769015,
+        3.8152990230718764,
+        3.0308717322721583,
+        3.1122551845045803
+      ]
+    },
+    "explicitMiddleMuscle": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        4.434426583522848,
+        4.897283530420048,
+        4.405406475291236,
+        4.054583535826022,
+        3.364043361238876
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        4.971971706757,
+        5.070655809318631,
+        4.6791281679804815,
+        4.259889955735295,
+        3.7572886794995597
+      ]
+    },
+    "openFold": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        16.05632864220072,
+        13.555967513034302,
+        13.552810361334114,
+        14.44893466652114,
+        15.037012516430844
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        17.01176663268486,
+        13.652672950761367,
+        14.488341390275755,
+        15.231311575755413,
+        15.419333121601966
+      ]
+    },
+    "redEar": {
+      "fiveStationNearestFixedVertexChordLowerMm": [
+        12.93206682581006,
+        11.327455375541232,
+        11.837030658670237,
+        13.931881623801225,
+        15.026344879028196
+      ],
+      "fiveStationNativeEdgePathUpperMm": [
+        13.451532965495401,
+        11.71580254884984,
+        12.75827726155571,
+        14.402556598564903,
+        15.419333121601966
+      ]
+    }
+  }
+}

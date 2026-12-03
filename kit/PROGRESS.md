@@ -4,6 +4,18 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 12:20 AM MT — [a finer cut wholly inside the second lighter triangle still cannot connect it to either neighbor](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-held-the-four-center-attempt). Its three exit edges are fixed. The single-triangle route is closed; the manager has the exact scope question about two-sided shared edges. Neither model received a positive change.
+
+- 12:19 AM MT, manager clarification: [software timing and budgets accompany a qualifying shape; native FPS stays open](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-counts-as-a-performance-check). The missing Mac probe code is not a hold and will not be requested again tonight. The unresolved issue is the shared shape on the lighter model, not access to a device.
+
+- 12:18 AM MT — [the lighter heart supports only three of the four required centers](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-held-the-four-center-attempt). The second genuine lower-resolution triangle has zero height capacity in the available subdivision; its two joins also fail. Original tissue is still selected. No full shape was made. Only an exact, flat check on the permitted part of that same triangle remains.
+
+- 12:16–12:17 AM MT, unnumbered follow-through to 047: [only 57 film-negative original faces are eligible](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-actually-qualified-for-the-last-flat-test). Four central source neighborhoods on a joined sheet may support the manager's last try. All 44 film-bearing faces/corners are pinned. The two terminal regions remain narrow. Case cleared the strict before ledger, not the shape or the visual result. Native device timing is unmeasured; Cloud software timing alone will not be called a hardware pass.
+
+- 12:12 AM MT — [Status 047: The wider left tissue still reads as shallow ripples](evidence/Status%20047%20-%20The%20wider%20left%20tissue%20still%20reads%20as%20shallow%20ripples.md). Four completed full-only native draws, both bare controls identical to the earlier files. Withhold the trial by eye. [Manager decisions at 12:09 and 12:11](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md): the already-reviewed originals need no duplicate plain review if nothing is kept at either cutoff; one conditional interior-only left route is allowed. No further right or groove work.
+
+- 12:08 AM MT Dec 3, unnumbered: [the full left surface preserved both case walls, film and all named visibility controls](evidence/2026-12-03-0008-whole-left-surface-and-matched-draw.md). Geometry alone does not establish the four-to-six-lobule read. Sole renderer released on a sealed manifest for one isolated four-frame diagnostic only; not a product mount, sixth-source dispatch or formal review.
+
 - 12:03 AM MT Dec 3, follow-through (not Status 047): [the broader right stays original](evidence/2026-12-02-2351-wider-fat-field-and-hard-stops.md#december-3-12011203-am-mt-delivery-original-right-frozen-wider-left-tested). Zero independent central support on the true lighter tier even in the larger proposed area. All three original grooves stay. The single wider left CPU study now has a real, passing two-wall replay; neither its look nor a lighter adaptation is accepted. No formal pair or review window yet.
 
 - 11:59 PM MT — [Status 046: The two right ridges became one isolated lobe](evidence/Status%20046%20-%20The%20two%20right%20ridges%20became%20one%20isolated%20lobe.md). Four new serial B/control draws; full and turned frames and the pixel-matched A/B plate reviewed. Reject B: one tapered lobe with a sharp lower edge is not the reference mass. Reject the old-corner groove repair and the small C fold. Wider fat work remains active under the manager's 11:51 decision; protect 13 recently identified shared original bank positions. Phase 1 reran 5/8; no formal clock, F6, public mount or final.
@@ -130,6 +142,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 047: [front and turn beside original and R4-F with six tracked sites](https://www.perplexity.ai/computer/a/7e832b60-82fb-4d15-aa41-ece1816b8682), [whole front](https://www.perplexity.ai/computer/a/cac6505c-555e-4ae9-abe2-55f5afe662ea), [whole +32°](https://www.perplexity.ai/computer/a/69d1673e-bcbd-41aa-bfe4-3a4e6161fcbc), [four untouched PNGs and physical/camera records](https://www.perplexity.ai/computer/a/982ce59b-c5e1-49f9-81fb-6314b8e11405) and [last finished silent preview, earlier heart](https://www.perplexity.ai/computer/a/68d89611-c62f-40ef-b886-3d77b87f9cd0). Neither the study nor its six brightness witnesses is a formal pass.
 
 - Status 046: [native A/B right comparison beside R4-F](https://www.perplexity.ai/computer/a/0e67aa0f-2b5e-45f2-baeb-9c91263db27e), [untouched front](https://www.perplexity.ai/computer/a/979eb770-9f2f-4d1a-a0cc-96086d6937cc), [untouched +32°](https://www.perplexity.ai/computer/a/a38a4f04-48ff-4f44-9c51-8858a8bcc7df), [six native originals with capture records](https://www.perplexity.ai/computer/a/373734d7-2122-45f4-9b8a-0a26b77a9504) and the [earlier silent two-beat preview](https://www.perplexity.ai/computer/a/46a0e868-05eb-48f3-95df-43914a4764c4). No formal pair or new moving footage.
 
@@ -289,6 +303,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+12:07:32 AM MT active-build poll; 12:12:17 AM MT, Status 047. The last status was 11:59:38 PM MT. Quality remains 0.00/36.00, 18.00 reserved, project unscored and lowest unknown. F6 not dispatched; neither manager window has begun.
+
 11:59:38 PM MT, December 2 — Status 046, 18m22s after Status 045. Unscored, no lowest scene; quality paused at 0.00/36.00, 18.00 reserved. This diagnostic did not start either manager review window.
 
 11:17:53 PM MT — lead counted Status 044 following four genuine lighter-model diagnostics. 0.00 of 36.00 quality hours used, 36.00 left, 18.00 reserved; no placeholder-free scored scene or lowest scene established.
@@ -437,6 +453,8 @@ none
 
 ## Decisions made by the Builder
 
+12:09–12:12 AM MT Dec 3: [follow the manager's unchanged-shape exception and tightly bounded last test](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md). Private wide full `43665a23` passes the original tissue/case controls but fails the rounded-mass visual check. Keep it out. A larger connected original interior requires a credible flat result first, and a matched lighter source plus measured visitor cost before retention.
+
 11:51 PM MT: [one broader field, no patch-by-patch extension](evidence/2026-12-02-2351-wider-fat-field-and-hard-stops.md). Four to six unequal, softly joined lobules are the manager's visual read, not screen coordinates to stamp on the model. Bind their original 3D support first; full and lighter must establish their own protected sites. Freeze both sides by 1:00 AM, cords by 1:30 AM, then send the plain pair and registered sheet, naming whatever stayed original. The actual manager windows, formal handoff and 6:30 AM reader return do not move.
 
 11:44–11:48 PM MT: the original, named fixed sites and registered silhouette supported testing one C-only original-skin proposal under the manager's 11:34 conditions. Do not select or expand it. In four actual-pose camera-ray studies the new tissue develops a sharp physical fold that the silhouette and wall-distance metrics cannot see. The original optical registration remains bound to its surface; this test is not a license to transfer a photograph or to change the original ear or crossing.
@@ -545,6 +563,10 @@ none
 - 08:56–08:58 MT, outside Status 004: the lead inspected an inexpensive before/after and the 448 × 448 native-density patch from `717bcc3` (private SHA `fbc24e4387239d92b37d1b8ec229281b94416e32bf58c898a6f344165b27411a`). The openings now point different ways but the thick lip still looks sculpted. The polygonal seams are not obvious in this patch; the replacement instead looks like a cloudy surface with straight-edged glints and a pinched vessel. The reference and simulated patch are not anatomically registered, and the reference has no known physical scale. Reject promotion, not the live route; no full 4K or clip for this candidate. Change to local material drawn from the suitable Round 7 source squares as allowed in `03-METHOD`, remove the source lighting and keep geometry-based relief. Record actual crop provenance, inspect a relit view, and reduce shipped bytes before considering another full native measurement. No fault is closed on this evidence.
 
 ## Notes from Brandon
+
+- Manager for Brandon, Dec 3, 12:19 AM MT: “The form is kept or left out on the look and the protections, with those counts beside it; it does not wait for the probe, and it is not called proven on visitor hardware until the probe says so.” Use only the already-delivered Mac Offline Device Check for hardware; the manager handles the morning follow-up. [Decision and kit route](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-counts-as-a-performance-check).
+
+Manager for Brandon, Dec 3 at 12:09 and 12:11 AM MT, in the [manager chat](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc): “If anything new is kept, nothing changes: the 10 minutes stand and start at your mail with the pair.” If neither fat nor groove changes at the two stops, he has already seen and checked the eligible 11:55 bare pair. On the bounded new route: “Yes. Test it, inside your own conditions as you wrote them.” His 1:00/1:30 AM stops, named protections and 6:30 AM reader return stand. [Decision record](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md).
 
 Manager for Brandon, Dec 2, 11:51 PM MT: “A test at the size of a lobule, or of the whole mass, does not have to wait for the small patch to pass.” The manager explicitly superseded the previous C-dependent wider-field rule only. He agreed with both the C refusal and the right-side image verdict, asked for one line on the route/cost/risk, and required the lead to name fat and cord hard stops. He received the one-line answer; [decision, times and remaining conditions](evidence/2026-12-02-2351-wider-fat-field-and-hard-stops.md).
 
@@ -678,6 +700,12 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 12:18 AM MT — Atlas held, no positive construction, no renderer. Tier measures whether an original local subdivision can separate the second center and its two joins from the real vessel/cord; no relocation or other design. Case independently reproduced the zero row. 12:35 return; unchanged shape at both cutoffs uses the already-reviewed originals, per the manager.
+
+- 12:16 AM MT — Atlas: one conditional continuous solid-lobule model only after exact case, optical and actual lighter four-center/three-join preregistration. Micro/case: original-material and wall/visibility checks; tier: same actual shape with native original UVs plus visitor workload. Full candidate or named miss requested by 12:35; unaltered hard stops 1:00/1:30. Mapper idle; no new draw, F6 or paid call allowed here. Drafted private bare-only F6 brief, not dispatched.
+
+- 12:08 AM MT — one single-use full-only 43665a23 neutral diagnostic: mapper on sealed `2def8f22`; editor on four real native originals only. Expected order-of-minutes handoff from earlier measured examples, not a promise. No parallel renderer; right and front groove frozen. Whole original full/lighter fallback identified independently.
 
 - 12:03 AM MT Dec 3 — right and original-corner front-groove work closed; the left full owner has returned a private surface for independent after checks, with the original outline and two old wall measurements unchanged. Real lighter tier: flat feasibility only; no licensed deformation or donor. One renderer remains idle until a specific eligible draw is released. Three reader accounts remain due by 6:30 AM MT.
 
@@ -1090,6 +1118,10 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+The [Status 047 report](https://www.perplexity.ai/computer/a/2dedfc5b-1f09-4186-b9ec-146a1e5f1cc1) and five media links were sent to the manager at 12:15 AM MT, mail `0b361430-879d-595e-a7c5-a50313ffe57d`. All six downloaded delivery files matched their local delivery bytes; the actual full raster and all five crop slots were replayed against the archive and approved reference.
+
+Status 047, 12:12:17 AM MT. The physically continuous full left field still looks like shallow diagonal ripples in the actual front and turn. Both the technical comparison and an independently presented full-resolution plate were read, with all five untouched crop regions verified. Phase 1 5/8; no score, no formal launch, no final or public release.
 
 The [Status 046 report](https://www.perplexity.ai/computer/a/bdbd5861-1731-4eef-b57d-1624a0b4014c) and all five media links were sent at 12:01 AM MT, manager mail `d96fb5cd-a776-5c4c-b12d-eb5a8c57c5c5`. All six downloaded delivery files matched byte for byte. The two whole native frames and comparison retain every original display pixel; their untouched source file encodings are in the archive and editorial record, respectively.
 

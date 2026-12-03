@@ -1,0 +1,2316 @@
+[
+  {
+    "frame": -1,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970597382466456,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 19,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970588845574831,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 7,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4559,
+    "afterBBoxFaces": 4559,
+    "originalTruePairsChecked": 12465,
+    "afterTruePairsChecked": 12518,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9265962910628898,
+    "minAreaRatio": 0.9879872380679301,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 463842,
+        "afterFirst": 463842,
+        "beforeDepthMm": 250.48453799896345,
+        "afterDepthMm": 250.48453799896345,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.5162808191786,
+        "afterDepthMm": 250.5162808191786,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.54708044062943,
+        "afterDepthMm": 250.54708044062943,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 463842,
+        "afterFirst": 463842,
+        "beforeDepthMm": 250.45325766811126,
+        "afterDepthMm": 250.45325766811126,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.4840961896311,
+        "afterDepthMm": 250.4840961896311,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.51487377915242,
+        "afterDepthMm": 250.51487377915242,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 0,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5358,
+    "afterBBoxFaces": 5358,
+    "originalTruePairsChecked": 12537,
+    "afterTruePairsChecked": 12561,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9440171332517943,
+    "minAreaRatio": 0.9958483393991895,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 1,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5141,
+    "afterBBoxFaces": 5141,
+    "originalTruePairsChecked": 12518,
+    "afterTruePairsChecked": 12538,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9433908548668641,
+    "minAreaRatio": 0.996777552070823,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 769667,
+        "afterFirst": 769667,
+        "beforeDepthMm": 238.58950138686524,
+        "afterDepthMm": 238.58950138686524,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 600688,
+        "afterFirst": 600688,
+        "beforeDepthMm": 238.51910034583068,
+        "afterDepthMm": 238.51910034583068,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 600688,
+        "afterFirst": 600688,
+        "beforeDepthMm": 238.4477593657091,
+        "afterDepthMm": 238.4477593657091,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 769667,
+        "afterFirst": 769667,
+        "beforeDepthMm": 238.4902370759497,
+        "afterDepthMm": 238.4902370759497,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 769667,
+        "afterFirst": 769667,
+        "beforeDepthMm": 238.4228089431593,
+        "afterDepthMm": 238.4228089431593,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 600688,
+        "afterFirst": 600688,
+        "beforeDepthMm": 238.35273446790296,
+        "afterDepthMm": 238.35273446790296,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 2,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4736,
+    "afterBBoxFaces": 4736,
+    "originalTruePairsChecked": 12494,
+    "afterTruePairsChecked": 12528,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9420913508500062,
+    "minAreaRatio": 0.9961187922043004,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 275709,
+        "afterFirst": 275709,
+        "beforeDepthMm": 242.757112212172,
+        "afterDepthMm": 242.757112212172,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 275709,
+        "afterFirst": 275709,
+        "beforeDepthMm": 242.64923280164956,
+        "afterDepthMm": 242.64923280164956,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 454782,
+        "afterFirst": 454782,
+        "beforeDepthMm": 242.54634977733457,
+        "afterDepthMm": 242.54634977733457,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 1100105,
+        "afterFirst": 1100105,
+        "beforeDepthMm": 242.6245926874788,
+        "afterDepthMm": 242.6245926874788,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 452968,
+        "afterFirst": 452968,
+        "beforeDepthMm": 242.52398934752736,
+        "afterDepthMm": 242.52398934752736,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 454782,
+        "afterFirst": 454782,
+        "beforeDepthMm": 242.42306326537954,
+        "afterDepthMm": 242.42306326537954,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 3,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4342,
+    "afterBBoxFaces": 4342,
+    "originalTruePairsChecked": 12425,
+    "afterTruePairsChecked": 12490,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9374474828467445,
+    "minAreaRatio": 0.9938622530472131,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 1086652,
+        "afterFirst": 1086652,
+        "beforeDepthMm": 265.74247413851026,
+        "afterDepthMm": 265.74247413851026,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 1086652,
+        "afterFirst": 1086652,
+        "beforeDepthMm": 265.75025820605157,
+        "afterDepthMm": 265.75025820605157,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 1086652,
+        "afterFirst": 1086652,
+        "beforeDepthMm": 265.758058479609,
+        "afterDepthMm": 265.758058479609,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 1086652,
+        "afterFirst": 1086652,
+        "beforeDepthMm": 265.59974707795163,
+        "afterDepthMm": 265.59974707795163,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 1080500,
+        "afterFirst": 1080500,
+        "beforeDepthMm": 265.60757606834363,
+        "afterDepthMm": 265.60757606834363,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 884359,
+        "afterFirst": 884359,
+        "beforeDepthMm": 265.6184378161555,
+        "afterDepthMm": 265.6184378161555,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 4,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4411,
+    "afterBBoxFaces": 4411,
+    "originalTruePairsChecked": 12394,
+    "afterTruePairsChecked": 12467,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9327885695958222,
+    "minAreaRatio": 0.9915693922791852,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 5,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4527,
+    "afterBBoxFaces": 4527,
+    "originalTruePairsChecked": 12433,
+    "afterTruePairsChecked": 12503,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9290674777898953,
+    "minAreaRatio": 0.9892936271646866,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 887272,
+        "afterFirst": 887272,
+        "beforeDepthMm": 251.23407523129046,
+        "afterDepthMm": 251.23407523129046,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 887272,
+        "afterFirst": 887272,
+        "beforeDepthMm": 251.31793656528177,
+        "afterDepthMm": 251.31793656528177,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 593909,
+        "afterFirst": 593909,
+        "beforeDepthMm": 251.43833521943617,
+        "afterDepthMm": 251.43833521943617,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 309600,
+        "afterFirst": 309600,
+        "beforeDepthMm": 251.12711218811984,
+        "afterDepthMm": 251.12711218811984,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 309600,
+        "afterFirst": 309600,
+        "beforeDepthMm": 251.21073656014747,
+        "afterDepthMm": 251.21073656014747,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 887272,
+        "afterFirst": 887272,
+        "beforeDepthMm": 251.29456175933424,
+        "afterDepthMm": 251.29456175933424,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 6,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4554,
+    "afterBBoxFaces": 4554,
+    "originalTruePairsChecked": 12460,
+    "afterTruePairsChecked": 12516,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9268510193352716,
+    "minAreaRatio": 0.9881277146113937,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.50463519676808,
+        "afterDepthMm": 250.50463519676808,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.53547165352657,
+        "afterDepthMm": 250.53547165352657,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 194809,
+        "afterFirst": 194809,
+        "beforeDepthMm": 250.56590434933312,
+        "afterDepthMm": 250.56590434933312,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.47247942487334,
+        "afterDepthMm": 250.47247942487334,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.50329384509374,
+        "afterDepthMm": 250.50329384509374,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 65249,
+        "afterFirst": 65249,
+        "beforeDepthMm": 250.53413102397295,
+        "afterDepthMm": 250.53413102397295,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 8,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4531,
+    "afterBBoxFaces": 4531,
+    "originalTruePairsChecked": 12442,
+    "afterTruePairsChecked": 12504,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9283365949187758,
+    "minAreaRatio": 0.9889083386341962,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 887272,
+        "afterFirst": 887272,
+        "beforeDepthMm": 250.8415839687937,
+        "afterDepthMm": 250.8415839687937,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 887272,
+        "afterFirst": 887272,
+        "beforeDepthMm": 250.92494535781202,
+        "afterDepthMm": 250.92494535781202,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 887272,
+        "afterFirst": 887272,
+        "beforeDepthMm": 251.00837809643318,
+        "afterDepthMm": 251.00837809643318,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 305788,
+        "afterFirst": 305788,
+        "beforeDepthMm": 250.73610319962063,
+        "afterDepthMm": 250.73610319962063,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 309600,
+        "afterFirst": 309600,
+        "beforeDepthMm": 250.81934161346115,
+        "afterDepthMm": 250.81934161346115,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 309600,
+        "afterFirst": 309600,
+        "beforeDepthMm": 250.90252225429882,
+        "afterDepthMm": 250.90252225429882,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 9,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4467,
+    "afterBBoxFaces": 4467,
+    "originalTruePairsChecked": 12406,
+    "afterTruePairsChecked": 12480,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9317147829580124,
+    "minAreaRatio": 0.9906848044580425,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": -1,
+        "afterFirst": -1,
+        "beforeDepthMm": 1000000000000000.0,
+        "afterDepthMm": 1000000000000000.0,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 10,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4375,
+    "afterBBoxFaces": 4375,
+    "originalTruePairsChecked": 12419,
+    "afterTruePairsChecked": 12479,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9359855183325273,
+    "minAreaRatio": 0.99278917341582,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 1080501,
+        "afterFirst": 1080501,
+        "beforeDepthMm": 265.9724146248346,
+        "afterDepthMm": 265.9724146248346,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 1080501,
+        "afterFirst": 1080501,
+        "beforeDepthMm": 265.98285943440527,
+        "afterDepthMm": 265.98285943440527,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 1080501,
+        "afterFirst": 1080501,
+        "beforeDepthMm": 265.9933208648657,
+        "afterDepthMm": 265.9933208648657,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 444853,
+        "afterFirst": 444853,
+        "beforeDepthMm": 265.71673286179004,
+        "afterDepthMm": 265.71673286179004,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 444853,
+        "afterFirst": 444853,
+        "beforeDepthMm": 265.7376081862845,
+        "afterDepthMm": 265.7376081862845,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 67625,
+        "afterFirst": 67625,
+        "beforeDepthMm": 265.7638454121103,
+        "afterDepthMm": 265.7638454121103,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 11,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4581,
+    "afterBBoxFaces": 4581,
+    "originalTruePairsChecked": 12483,
+    "afterTruePairsChecked": 12516,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.940316622326999,
+    "minAreaRatio": 0.9944978355471041,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 452924,
+        "afterFirst": 452924,
+        "beforeDepthMm": 244.5835152923261,
+        "afterDepthMm": 244.5835152923261,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 81708,
+        "afterFirst": 81708,
+        "beforeDepthMm": 244.37399303427375,
+        "afterDepthMm": 244.37399303427375,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 238929,
+        "afterFirst": 238929,
+        "beforeDepthMm": 244.18421225699606,
+        "afterDepthMm": 244.18421225699606,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 454738,
+        "afterFirst": 454738,
+        "beforeDepthMm": 244.36974330501675,
+        "afterDepthMm": 244.36974330501675,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 81708,
+        "afterFirst": 81708,
+        "beforeDepthMm": 244.16617027258448,
+        "afterDepthMm": 244.16617027258448,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 238929,
+        "afterFirst": 238929,
+        "beforeDepthMm": 243.98243410924832,
+        "afterDepthMm": 243.98243410924832,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 12,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 4951,
+    "afterBBoxFaces": 4951,
+    "originalTruePairsChecked": 12507,
+    "afterTruePairsChecked": 12534,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9432952896257879,
+    "minAreaRatio": 0.9960018370465347,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 615151,
+        "afterFirst": 615151,
+        "beforeDepthMm": 239.41322519441846,
+        "afterDepthMm": 239.41322519441846,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 966745,
+        "afterFirst": 966745,
+        "beforeDepthMm": 239.33867811838334,
+        "afterDepthMm": 239.33867811838334,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 843434,
+        "afterFirst": 843434,
+        "beforeDepthMm": 239.2672559738926,
+        "afterDepthMm": 239.2672559738926,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 615151,
+        "afterFirst": 615151,
+        "beforeDepthMm": 239.3163003192008,
+        "afterDepthMm": 239.3163003192008,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 843434,
+        "afterFirst": 843434,
+        "beforeDepthMm": 239.2425558391044,
+        "afterDepthMm": 239.2425558391044,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 843434,
+        "afterFirst": 843434,
+        "beforeDepthMm": 239.1717722509168,
+        "afterDepthMm": 239.1717722509168,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 13,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5226,
+    "afterBBoxFaces": 5226,
+    "originalTruePairsChecked": 12530,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9440530484240599,
+    "minAreaRatio": 0.9969724403639105,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 843470,
+        "afterFirst": 843470,
+        "beforeDepthMm": 236.9530662205391,
+        "afterDepthMm": 236.9530662205391,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 843470,
+        "afterFirst": 843470,
+        "beforeDepthMm": 236.89539070474333,
+        "afterDepthMm": 236.89539070474333,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.8377580523518,
+        "afterDepthMm": 236.8377580523518,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 843470,
+        "afterFirst": 843470,
+        "beforeDepthMm": 236.85963792642687,
+        "afterDepthMm": 236.85963792642687,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 843470,
+        "afterFirst": 843470,
+        "beforeDepthMm": 236.80199153573716,
+        "afterDepthMm": 236.80199153573716,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.74438753538962,
+        "afterDepthMm": 236.74438753538962,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 14,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970588845574831,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 15,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970588845574831,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 16,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970588845574831,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 17,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970588845574831,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 18,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970588845574831,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 20,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5260,
+    "afterBBoxFaces": 5260,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12557,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441190334853338,
+    "minAreaRatio": 0.9970588845574831,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 21,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5268,
+    "afterBBoxFaces": 5268,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12558,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9441032870625949,
+    "minAreaRatio": 0.9972731580023455,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 22,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5297,
+    "afterBBoxFaces": 5297,
+    "originalTruePairsChecked": 12533,
+    "afterTruePairsChecked": 12558,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9440740798680756,
+    "minAreaRatio": 0.9977892915288544,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 23,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5335,
+    "afterBBoxFaces": 5335,
+    "originalTruePairsChecked": 12532,
+    "afterTruePairsChecked": 12560,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.944041288693174,
+    "minAreaRatio": 0.9969764715388528,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  },
+  {
+    "frame": 24,
+    "fullOriginalGPUBanksTriangles": 1155272,
+    "beforeBBoxFaces": 5347,
+    "afterBBoxFaces": 5347,
+    "originalTruePairsChecked": 12537,
+    "afterTruePairsChecked": 12561,
+    "originalNonordinary": [],
+    "afterNonordinary": [],
+    "newNonordinary": [],
+    "lostNonordinary": [],
+    "minOriginalToAfterCos": 0.9440229804053933,
+    "minAreaRatio": 0.9961439238476162,
+    "weld": {
+      "beforeMaxMm": 0.0,
+      "afterMaxMm": 0.0,
+      "bothBankProtectedPositionByteExact": true,
+      "bothBankProtectedAuthoredNormalByteExact": true,
+      "heldSixParentPositionsByteExact": true
+    },
+    "sixControls": [
+      {
+        "pixel": [
+          213,
+          973
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.7660959161988,
+        "afterDepthMm": 236.7660959161988,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          974
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.70840433057552,
+        "afterDepthMm": 236.70840433057552,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          213,
+          975
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.65030522881608,
+        "afterDepthMm": 236.65030522881608,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          972
+        ],
+        "beforeFirst": 841683,
+        "afterFirst": 841683,
+        "beforeDepthMm": 236.6731034905079,
+        "afterDepthMm": 236.6731034905079,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          973
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.61507120223075,
+        "afterDepthMm": 236.61507120223075,
+        "maxBaryDelta": 0.0
+      },
+      {
+        "pixel": [
+          214,
+          974
+        ],
+        "beforeFirst": 26314,
+        "afterFirst": 26314,
+        "beforeDepthMm": 236.5568559924126,
+        "afterDepthMm": 236.5568559924126,
+        "maxBaryDelta": 0.0
+      }
+    ]
+  }
+]

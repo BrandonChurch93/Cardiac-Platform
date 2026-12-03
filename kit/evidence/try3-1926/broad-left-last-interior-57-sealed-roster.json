@@ -1,0 +1,107 @@
+{
+  "scope": "No new height rights, no geometry/election. If film-positive constitutes geometrically fixed, this permits geometry screening only for 57 material-negative native subpixel faces and 90 original prior rim rows. Four read-only interval clearance witnesses, not named anatomical centroids or a prescribed sculpt.",
+  "sha": "adce038ac8fcff1a24605f34380e071b364a2facb60d832ffd1d1b06cd044a20",
+  "pureOriginalAF81": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "priorSourceNotBase": "43665a23",
+  "new57": 57,
+  "potentialAdditionalNativeRows": 90,
+  "originalPlus57": 1895,
+  "potentialRows": 748,
+  "possibleAffectedFaces": 1820,
+  "nativeEqualsPacked": true,
+  "fixedOldUpperRows": 352,
+  "unconditionalAll44OriginalTriangleCornersRemainFixed": true,
+  "heldWeldsAndAllOldSix": true,
+  "flatConservativeFourWorld": [
+    [
+      -9.533788998921715,
+      7.12979388236999,
+      41.179698308308915
+    ],
+    [
+      -7.009625434875481,
+      9.205324172973635,
+      40.771738688151046
+    ],
+    [
+      -3.0467058618863425,
+      7.954480965932202,
+      42.27780946095785
+    ],
+    [
+      -0.29503878609587997,
+      7.988428672154746,
+      42.40006923675537
+    ]
+  ],
+  "flatConservativeFourN1": [
+    [
+      564.4155194077912,
+      983.017168665867
+    ],
+    [
+      604.610411108652,
+      950.76254419711
+    ],
+    [
+      660.8768711398229,
+      974.3451597246634
+    ],
+    [
+      702.888035299608,
+      975.0107845280032
+    ]
+  ],
+  "flatFourOriginalNativeParents": [
+    465186,
+    709794,
+    1100633,
+    991127
+  ],
+  "flatFourOriginalOrderedBarycentric": [
+    [
+      0.16666666666665308,
+      0.6666666666666633,
+      0.1666666666666836
+    ],
+    [
+      0.3333333333333529,
+      0.33333333333332354,
+      0.33333333333332354
+    ],
+    [
+      0.08333333333331483,
+      0.33333333333335385,
+      0.5833333333333313
+    ],
+    [
+      0.16666666666667473,
+      0.41666666666666263,
+      0.41666666666666263
+    ]
+  ],
+  "optimistic101SeparateNonDesignWorld": [
+    [
+      -9.50797430674235,
+      7.659138997395829,
+      40.91576639811198
+    ],
+    [
+      -6.85045981407165,
+      9.016772190729782,
+      40.92548179626465
+    ],
+    [
+      -4.065042058626817,
+      8.808081309000636,
+      41.6768684387207
+    ],
+    [
+      -1.3229284286498946,
+      8.601897001266483,
+      42.1547794342041
+    ]
+  ],
+  "oldUpperP": "7265ed8df7f5aec563c35407a66491a75e6b87ba300e627b2d295ebbf99b838c",
+  "oldUpperN": "d60a5193a28a7413d3855829cdeb8b11a448f6619b5a34153a8bb6018809387e"
+}

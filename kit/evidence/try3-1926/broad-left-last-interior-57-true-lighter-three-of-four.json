@@ -1,0 +1,277 @@
+{
+  "scope": "57-only no-positive pre; original 44 positive material faces & all their corners fixed via whole closed exclusion in original N1 and original donor UV. Actual 1820 max physical star, both authentic chart bounds, P1 true visibility, named native/clinical and 26 finite six caps from previous ledger. Same 20ab native parents/indices/divisions, all original native rows fixed. No area extrapolation. Max motion envelope is not a designed height. Flat bearing correspondence not a pass on crest shape/colors or speed.",
+  "acceptedFlatChildren": 10746,
+  "degreeCount": 5070,
+  "activeMaxChildCount": 10690,
+  "physicalActiveMm2": 68.41915550006784,
+  "four": [
+    {
+      "fullOrderedParent": 465186,
+      "fullOrderedBary": [
+        0.16666666666665308,
+        0.6666666666666633,
+        0.1666666666666836
+      ],
+      "actualOriginalTierMergedFace": 48044,
+      "trueTierOrderedDraw": [
+        34517,
+        32913,
+        32908
+      ],
+      "trueTierOrderedBary": [
+        0.804794521497402,
+        0.11436331425061182,
+        0.0808421642519861
+      ],
+      "actualTierXYZ": [
+        -9.535177506810607,
+        7.127800605779105,
+        41.16819144793221
+      ],
+      "genuineMaterialUVcorner": [
+        564.3689689735571,
+        982.981953471899
+      ],
+      "sourceRootDifferenceMm": 0.011760482194803286,
+      "fullAndLiteP1P2Visible": true,
+      "flatChild": 1399,
+      "centerEffectiveLocalDegreeCount": 2,
+      "maxGuaranteedSixLimitedHeadroomMm": 0.4301227593067136,
+      "fullNeighborhoodDiameterMm": 2.793939568903939,
+      "independentMovableDegreesWithinFullRadiusUsingMeshPaths": 64,
+      "closestFixedLatticeVertexGeodesicUpperMm": 0.4571608498238704,
+      "maxDiameterOfEntirelyPositiveNativeNeighborhoodCenteredHereUpperBoundMm": 0.9143216996477408,
+      "nearestFixedNode": 778,
+      "isThatNodeOriginalNativeCorner": true
+    },
+    {
+      "fullOrderedParent": 709794,
+      "fullOrderedBary": [
+        0.3333333333333529,
+        0.33333333333332354,
+        0.33333333333332354
+      ],
+      "actualOriginalTierMergedFace": 141395,
+      "trueTierOrderedDraw": [
+        36327,
+        34517,
+        37645
+      ],
+      "trueTierOrderedBary": [
+        0.13358983043838601,
+        0.4904264156891104,
+        0.3759837538725036
+      ],
+      "actualTierXYZ": [
+        -7.019117088232709,
+        9.20391576956364,
+        40.73692473974465
+      ],
+      "genuineMaterialUVcorner": [
+        604.552008509636,
+        950.7053320407867
+      ],
+      "sourceRootDifferenceMm": 0.03611213213398212,
+      "fullAndLiteP1P2Visible": true,
+      "flatChild": -1,
+      "centerEffectiveLocalDegreeCount": 0,
+      "maxGuaranteedSixLimitedHeadroomMm": 0.0,
+      "fullNeighborhoodDiameterMm": 2.949199790291465,
+      "independentMovableDegreesWithinFullRadiusUsingMeshPaths": 0,
+      "closestFixedLatticeVertexGeodesicUpperMm": null,
+      "maxDiameterOfEntirelyPositiveNativeNeighborhoodCenteredHereUpperBoundMm": null,
+      "nearestFixedNode": null,
+      "isThatNodeOriginalNativeCorner": null
+    },
+    {
+      "fullOrderedParent": 1100633,
+      "fullOrderedBary": [
+        0.08333333333331483,
+        0.33333333333335385,
+        0.5833333333333313
+      ],
+      "actualOriginalTierMergedFace": 141416,
+      "trueTierOrderedDraw": [
+        37994,
+        37983,
+        39723
+      ],
+      "trueTierOrderedBary": [
+        0.429666647693565,
+        0.4637154399524809,
+        0.1066179123539541
+      ],
+      "actualTierXYZ": [
+        -3.0578713365115555,
+        7.95046031224024,
+        42.22954303057006
+      ],
+      "genuineMaterialUVcorner": [
+        660.9354986647764,
+        974.4033337285122
+      ],
+      "sourceRootDifferenceMm": 0.049703941313499055,
+      "fullAndLiteP1P2Visible": true,
+      "flatChild": 12623,
+      "centerEffectiveLocalDegreeCount": 3,
+      "maxGuaranteedSixLimitedHeadroomMm": 0.72,
+      "fullNeighborhoodDiameterMm": 2.7416075795951054,
+      "independentMovableDegreesWithinFullRadiusUsingMeshPaths": 48,
+      "closestFixedLatticeVertexGeodesicUpperMm": 1.207297166854762,
+      "maxDiameterOfEntirelyPositiveNativeNeighborhoodCenteredHereUpperBoundMm": 2.414594333709524,
+      "nearestFixedNode": 6330,
+      "isThatNodeOriginalNativeCorner": false
+    },
+    {
+      "fullOrderedParent": 991127,
+      "fullOrderedBary": [
+        0.16666666666667473,
+        0.41666666666666263,
+        0.41666666666666263
+      ],
+      "actualOriginalTierMergedFace": 128118,
+      "trueTierOrderedDraw": [
+        40646,
+        39723,
+        39716
+      ],
+      "trueTierOrderedBary": [
+        0.17121724906364766,
+        0.10906927949575616,
+        0.7197134714405962
+      ],
+      "actualTierXYZ": [
+        -0.297302345300813,
+        7.987195390210857,
+        42.38916821626339
+      ],
+      "genuineMaterialUVcorner": [
+        702.8883776764075,
+        975.0114438931147
+      ],
+      "sourceRootDifferenceMm": 0.01120164864624363,
+      "fullAndLiteP1P2Visible": true,
+      "flatChild": 11001,
+      "centerEffectiveLocalDegreeCount": 3,
+      "maxGuaranteedSixLimitedHeadroomMm": 0.72,
+      "fullNeighborhoodDiameterMm": 2.952421279744362,
+      "independentMovableDegreesWithinFullRadiusUsingMeshPaths": 203,
+      "closestFixedLatticeVertexGeodesicUpperMm": 0.5580123330086242,
+      "maxDiameterOfEntirelyPositiveNativeNeighborhoodCenteredHereUpperBoundMm": 1.1160246660172484,
+      "nearestFixedNode": 2420,
+      "isThatNodeOriginalNativeCorner": true
+    }
+  ],
+  "three": [
+    {
+      "zones": [
+        1,
+        2
+      ],
+      "fullFlatSharedWidthMm": 2.7,
+      "actualTierCrestChordMm": 3.290411095413673,
+      "maxAchievablePositiveGraphSaddleUpperEnvelopeMm": 0.0,
+      "straightSectionSampleCount": 129,
+      "straightSamplesWithZeroResponse": 120,
+      "straightLineMinimumCapMmNotProofOfNoDetour": 0.0
+    },
+    {
+      "zones": [
+        2,
+        3
+      ],
+      "fullFlatSharedWidthMm": 2.3000000000000003,
+      "actualTierCrestChordMm": 4.414807793226028,
+      "maxAchievablePositiveGraphSaddleUpperEnvelopeMm": 0.0,
+      "straightSectionSampleCount": 129,
+      "straightSamplesWithZeroResponse": 15,
+      "straightLineMinimumCapMmNotProofOfNoDetour": 0.0
+    },
+    {
+      "zones": [
+        3,
+        4
+      ],
+      "fullFlatSharedWidthMm": 1.8000000000000003,
+      "actualTierCrestChordMm": 2.765424166578327,
+      "maxAchievablePositiveGraphSaddleUpperEnvelopeMm": 0.72,
+      "straightSectionSampleCount": 129,
+      "straightSamplesWithZeroResponse": 0,
+      "straightLineMinimumCapMmNotProofOfNoDetour": 0.7199999999999999
+    }
+  ],
+  "sourceThresholds": {
+    "pose": "flat unchanged original only",
+    "fourNeighborhoodsSourceX40to80Spacing": [
+      [
+        564.4155194077912,
+        983.017168665867
+      ],
+      [
+        604.610411108652,
+        950.76254419711
+      ],
+      [
+        660.8768711398229,
+        974.3451597246634
+      ],
+      [
+        702.888035299608,
+        975.0107845280032
+      ]
+    ],
+    "protectedClearRadiusMm": [
+      1.3969697844519695,
+      1.4745998951457324,
+      1.3708037897975527,
+      1.476210639872181
+    ],
+    "bottleneckProvenFlatDiameterMm": 2.7416075795951054,
+    "threeBetweenRegionPassages": [
+      {
+        "provenSharedPassageFullWidthMm": 2.7,
+        "straightCrestCentroidDistanceMm": 3.2932747739827475,
+        "thresholdGridMm": 0.05,
+        "graphCorePathLengthMmWithoutEndpointIngress": 3.081007914376035
+      },
+      {
+        "provenSharedPassageFullWidthMm": 2.3000000000000003,
+        "straightCrestCentroidDistanceMm": 4.420134550359864,
+        "thresholdGridMm": 0.05,
+        "graphCorePathLengthMmWithoutEndpointIngress": 8.900229218851399
+      },
+      {
+        "provenSharedPassageFullWidthMm": 1.8000000000000003,
+        "straightCrestCentroidDistanceMm": 2.754591003311577,
+        "thresholdGridMm": 0.05,
+        "graphCorePathLengthMmWithoutEndpointIngress": 2.433025551083651
+      }
+    ],
+    "station12pxBestDiaMm": [
+      1.4524031341370691,
+      2.793939568903939,
+      3.184870994203248,
+      2.7416075795951054,
+      1.5035859809123575
+    ],
+    "station12pxAreaAtLeast125": [
+      0.0,
+      0.09039982598399703,
+      1.04292592927444,
+      0.09175002514585906,
+      0.0
+    ]
+  },
+  "noPositiveGeometry": true,
+  "fourLocalBaryMatrixRank": 3,
+  "frozen44FullFaceOrCornerTouchedByAnyActiveChildN1": 0,
+  "frozen44FullFaceOrCornerTouchedByAnyActiveChildDonor": 0,
+  "57new": {
+    "samples": 399,
+    "nonzeroNativeBasis": 361
+  },
+  "44held": {
+    "samples": 308,
+    "nonzeroNativeBasis": 0
+  }
+}

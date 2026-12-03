@@ -1,0 +1,143 @@
+{
+  "source": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+  "original": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "bothAreOriginalFullMeshInTheirOriginalBankOrder": true,
+  "rawAuthoredRest": {
+    "bare": {
+      "stable": {
+        "P": "c760904cca41a478e3dae28c59f01e181b530a5a616533788a77aa5335ba38a9",
+        "N": "c1307ca3588110d3d0fbc1ec4f869475c90810758888a44f509227064f3b9100",
+        "rows": 297572,
+        "dtype": "float32"
+      },
+      "upper": {
+        "P": "7265ed8df7f5aec563c35407a66491a75e6b87ba300e627b2d295ebbf99b838c",
+        "N": "d60a5193a28a7413d3855829cdeb8b11a448f6619b5a34153a8bb6018809387e",
+        "rows": 282461,
+        "dtype": "float32"
+      },
+      "stableThenUpper": {
+        "P": "939ac2f8d7dacb3e6e0c74d0078c05fb6a670355e4bed1df8e3ef7fd455b6078",
+        "N": "cfd914299f7e5faa99932f92fe84b5f22958d2ac649edef44e38b77438e66c86",
+        "rows": 580033,
+        "dtype": "float32"
+      }
+    },
+    "candidate": {
+      "stable": {
+        "P": "c760904cca41a478e3dae28c59f01e181b530a5a616533788a77aa5335ba38a9",
+        "N": "c1307ca3588110d3d0fbc1ec4f869475c90810758888a44f509227064f3b9100",
+        "rows": 297572,
+        "dtype": "float32"
+      },
+      "upper": {
+        "P": "205aa53107a67d5141e012ac2f5deede8a758d4db0ea65242fd620e7daa9305b",
+        "N": "5b39632fd1809fdf4a0f9144b3128cf70ccffd10fbbfe78f048e27864d1b82d7",
+        "rows": 282461,
+        "dtype": "float32"
+      },
+      "stableThenUpper": {
+        "P": "e19c3e52b556f1bd194b6ab167dae335013608086607e18aedc1e54951d9d195",
+        "N": "b048bcbf54428be61ec495a0c2af487f8e7cea29713f3d196888845eb56c86b8",
+        "rows": 580033,
+        "dtype": "float32"
+      }
+    }
+  },
+  "posed": {
+    "F19": {
+      "signal": [
+        3.4739002971971565e-26,
+        3.4739002971971565e-26
+      ],
+      "bare": {
+        "stable": {
+          "P": "ddb4c7071604b4231f8595e638452c66628728787c2da76a6559c5a85d28e47a",
+          "N": "09855ce6d5e757d3b1c3e1743c68618db98cc9f085df526742bfcbd1b8c3c710",
+          "rows": 297572,
+          "dtype": "float32"
+        },
+        "upper": {
+          "P": "d8e78318668b1a1d63f42955e8473d103cca82468b02b0c9c500213bd4695f55",
+          "N": "e714882ac70a08d91dd953536b6269d590678303693340f5989a260d242d66c1",
+          "rows": 282461,
+          "dtype": "float32"
+        },
+        "stableThenUpper": {
+          "P": "f08245ebbd7b0197e2592f2506ca2a33ce30ab01ce04a48c753d08b6a921a283",
+          "N": "71df41ca1d12aa5cae487ee66058431678f496ea36a774c74e46f6897de65655",
+          "rows": 580033,
+          "dtype": "float32"
+        }
+      },
+      "candidate": {
+        "stable": {
+          "P": "ddb4c7071604b4231f8595e638452c66628728787c2da76a6559c5a85d28e47a",
+          "N": "09855ce6d5e757d3b1c3e1743c68618db98cc9f085df526742bfcbd1b8c3c710",
+          "rows": 297572,
+          "dtype": "float32"
+        },
+        "upper": {
+          "P": "dcc401e7fc6531501cd045f5ed31f74feaa4de75f5eb64118c84681cedd9914a",
+          "N": "22cb3dec5a1fe6567cc862eb20ebbed2e6fc07b8ac21651f6db4ed00427834ae",
+          "rows": 282461,
+          "dtype": "float32"
+        },
+        "stableThenUpper": {
+          "P": "a20ea77247528c80122094eb20a97dcff0c5a4dbb89a07ca4cd475c6c2aced34",
+          "N": "72d497b90afe84bb68beceedca9a718714e2a64d019d06e2e3dfa7b00a029cc6",
+          "rows": 580033,
+          "dtype": "float32"
+        }
+      }
+    },
+    "F7": {
+      "signal": [
+        0.9936872124671936,
+        3.4739002971971565e-26
+      ],
+      "bare": {
+        "stable": {
+          "P": "5208064d53108aedcc91542cd55dcefc52d36a5ecebbe0ec025f03f3f9b9af6b",
+          "N": "2323fdbc10b773d3e855c2637b8967132fafa09e28a41769233d474b591f6f16",
+          "rows": 297572,
+          "dtype": "float32"
+        },
+        "upper": {
+          "P": "1bc7d0ae8ca2354867fbddadfdc3cae0871caee9af85181fe45bf89cb979b4ca",
+          "N": "a5ccab711f347c76713ab5b2c96820c642873930223cd7c4a23ebb0ed4fd01fc",
+          "rows": 282461,
+          "dtype": "float32"
+        },
+        "stableThenUpper": {
+          "P": "15db2762f7158d30fb77da37b6a4e35ce3f4a58b533c2ae8fc0a3788bb648687",
+          "N": "83bcfea5577e5687a46551e7c99fbcbf078b2db83be5c393abedb27c3782e97a",
+          "rows": 580033,
+          "dtype": "float32"
+        }
+      },
+      "candidate": {
+        "stable": {
+          "P": "5208064d53108aedcc91542cd55dcefc52d36a5ecebbe0ec025f03f3f9b9af6b",
+          "N": "2323fdbc10b773d3e855c2637b8967132fafa09e28a41769233d474b591f6f16",
+          "rows": 297572,
+          "dtype": "float32"
+        },
+        "upper": {
+          "P": "b7c4f7752de0feb6bb9535faaa881211b63d39c9bb0394ffbe7ce788b7c0c087",
+          "N": "be08cb6b7dee823bd73d30a96c5513524e630d5bb8b986c894a79bd3ba1f3a50",
+          "rows": 282461,
+          "dtype": "float32"
+        },
+        "stableThenUpper": {
+          "P": "6d55f10baddda01b59042ecfa38058ecf1191ed7dee445b2f4bdaebc35a73ca8",
+          "N": "0d089ea01ee7f67520470ed5d91817592ef3897a72cf93b2b041068da3ebe7c2",
+          "rows": 580033,
+          "dtype": "float32"
+        }
+      }
+    }
+  },
+  "poseConvention": "Canonical existing t3Deform mirrored on CPU using Float32 GLSL arithmetic. Normal Dnormal(original-position,authored-rest-normal,g) from cofactor of three 0.05mm finite differences then normalize. Raw rest accessors are a distinct hash stream from posed F19, including normals. No baked phase overwrite or double deformation.",
+  "fullFaceOriginalOrder": "native-rows.npz stableNative/upperNative are original vertex IDs, stableFaces/upperFaces original native face IDs. Bary order is authored native corner order; the sole substitution in 43665a23 is P,N upper, no normals regenerated elsewhere."
+}

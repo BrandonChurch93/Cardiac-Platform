@@ -1,0 +1,264 @@
+{
+  "sealed": "adce038ac8fcff1a24605f34380e071b364a2facb60d832ffd1d1b06cd044a20",
+  "subject": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "frozenBeforeSource": "c65c35501916c05da4af1b0ff72aaa8473d22f019a784843d06484e3a13fafec",
+  "status": "Scoped optical original-before: exact PASS on immutable 57/90 only. No heights supplied/geometry committed, no extra rights, no apparent shape, phase-after, or tier equivalence claim.",
+  "pureOldDomain": 1838,
+  "additional57CompletelyBaseM0Zero": 57,
+  "positive44UniqueFixedCorners": 71,
+  "trueFootprint": 1895,
+  "upperNativePackedSamePotentialRows": 748,
+  "trueNativeAndPackedStar": 1820,
+  "fixedOldUpperRows": 352,
+  "potentialStarOldOriginalHost": 1763,
+  "potentialStarNew57": 57,
+  "originalBoundaryEdges": 345,
+  "originalBoundaryRows": 338,
+  "scopeVerifiedOldUpperPNByteIdentical": true,
+  "exactRowConflicts": {
+    "positive44AllCorners": [],
+    "freeOriginalFootprintBound": [],
+    "stableMaterialCopies": [],
+    "original13Welds": [],
+    "oldCasePhysicalRows": [],
+    "cordRing": [],
+    "muscleRing": [],
+    "fixed352": []
+  },
+  "allNamedOriginalGuards": {
+    "explicit-muscle-window-NO": {
+      "originalProtectedParents": 1286,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "right-muscle-window-NO": {
+      "originalProtectedParents": 5610,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "bareCentralMuscle": {
+      "originalProtectedParents": 7946,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "bareLeftInnerMuscle": {
+      "originalProtectedParents": 4316,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "bareRightWallBeyondTarget": {
+      "originalProtectedParents": 12805,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "frozenClass7-muscleOrWallNoNewFat": {
+      "originalProtectedParents": 21239,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "frozenClass6-chromaticCord": {
+      "originalProtectedParents": 1064,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "frozenClass4-leftEar": {
+      "originalProtectedParents": 15987,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "frozenClass5-rightWall": {
+      "originalProtectedParents": 16937,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "frozen-crossing-transverse-width8": {
+      "originalProtectedParents": 701,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "frozen-narrow-inferior-branch-width6": {
+      "originalProtectedParents": 156,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "frozen-narrow-right-course-width7": {
+      "originalProtectedParents": 279,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "noSecondCover-dominant-central-crossing-width7": {
+      "originalProtectedParents": 170,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "noSecondCover-inferior-fine-red-branch-width7": {
+      "originalProtectedParents": 162,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "noSecondCover-right-branch-width7": {
+      "originalProtectedParents": 157,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "noSecondCover-broad-root-fine-red-width7": {
+      "originalProtectedParents": 130,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "localLeftCrossingApprox-width9": {
+      "originalProtectedParents": 282,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "localRightInferiorWarmRim-width7": {
+      "originalProtectedParents": 69,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "openFoldOriginalDarkCoreOnly": {
+      "originalProtectedParents": 124,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "rightTipNotchAndLitRidge": {
+      "originalProtectedParents": 3,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "updatedOriginalContact": {
+      "originalProtectedParents": 6,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "foldForwardRim": {
+      "originalProtectedParents": 6,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "originalRegisteredCrossingKnots": {
+      "originalProtectedParents": 10,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "sixLiteralLockedP2Across26OriginalStates": {
+      "originalProtectedParents": 29,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "actualThreeOriginalGroovePins": {
+      "originalProtectedParents": 3,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "twoActualCaseExteriorParents": {
+      "originalProtectedParents": 2,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "physicalCordIncident": {
+      "originalProtectedParents": 14023,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "physicalMuscleIncident": {
+      "originalProtectedParents": 9635,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    },
+    "previousTenNamedCrossingAndMuscle": {
+      "originalProtectedParents": 10,
+      "directPotentialStarOverlap": [],
+      "potentialRowsOnProtectedFace": [],
+      "new90RowsOnProtectedFace": []
+    }
+  },
+  "diagnosticOldCPositiveFilmMaterialParentNotPhysicalLock": {
+    "originalProtectedParents": 4,
+    "directPotentialStarOverlap": [
+      709953,
+      841827,
+      843614,
+      968314
+    ],
+    "potentialRowsOnProtectedFace": [
+      182816,
+      182836,
+      182837,
+      182838,
+      182839,
+      186664
+    ],
+    "new90RowsOnProtectedFace": []
+  },
+  "originalSourceBrightnessNotTheSixP2Picks": {
+    "originalProtectedParents": 6,
+    "directPotentialStarOverlap": [
+      81953,
+      84324,
+      453094,
+      843613,
+      857522,
+      1100607
+    ],
+    "potentialRowsOnProtectedFace": [
+      137718,
+      164928,
+      164949,
+      169403,
+      182780,
+      182782,
+      186612,
+      190544,
+      190546,
+      190565,
+      194347,
+      198279,
+      198297,
+      218965
+    ],
+    "new90RowsOnProtectedFace": [
+      182780,
+      182782,
+      194347,
+      198297
+    ]
+  },
+  "sixSourceBrightnessTrueOriginalFilm": [
+    0.0,
+    0.0,
+    0.9302669118228997,
+    0.6053442104856446,
+    0.9923788303603827,
+    0.026465152287399703
+  ],
+  "original57versusNamedFilm": "All 57 new triangles have zero eligible red texel throughout their base sampler footprint, not merely zero at centroid. Every corner of all 44 film-positive faces excluded. Old host film and historical C point samples continue to be material-value invariants, not retroactive positional locks: no new90 rows incident on original C optical probe parents. Two of six bright parents share four new90 rows; both zero film at exact source sites, not fixed P2 rays. 157 broad interpretation obsolete."
+}

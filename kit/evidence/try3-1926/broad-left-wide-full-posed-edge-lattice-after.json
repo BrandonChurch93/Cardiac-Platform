@@ -1,0 +1,862 @@
+{
+  "original": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "before": "74c27b434ff85a17486f428ac2078a3ef5471fa98811bd7004ce8037cb062e32",
+  "change": "43665a2301677b6cf28e8120771b56f7595c808800ae16628659a990c14a0c66",
+  "sourceRows": 652,
+  "allOutsidePositionNormalByteExact": true,
+  "changedPCount": 652,
+  "changedNCount": 652,
+  "PNTogetherOnly": true,
+  "authoredAfterVsIndependentRotationMaxAngleDeg": 2.2588727439225506e-06,
+  "normalIndependentMaxComponentError": 2.9787910138523443e-08,
+  "sourcePhysicalTriangles": 1715,
+  "unmodifiedNativeOutsideSharedEdges": 379,
+  "physicalMaterialF19AndF7ScreenDrift": [
+    {
+      "pose": 7,
+      "view": "P1",
+      "unchangedOrChangedOriginalMassNodes": 1098,
+      "sourceMaterialPointScreenMotionPx": [
+        0.0,
+        0.08228826172788883,
+        1.2616396099775917,
+        2.1413101013018174,
+        3.6955681473051336,
+        4.206378614312879
+      ],
+      "sourceVerticesDriftOverOnePx": 142,
+      "sourceVerticesDriftOverTwoPx": 62,
+      "materialLockedToOriginalNativeVertices": true
+    },
+    {
+      "pose": 7,
+      "view": "plus32",
+      "unchangedOrChangedOriginalMassNodes": 1098,
+      "sourceMaterialPointScreenMotionPx": [
+        0.0,
+        0.12714840461075988,
+        1.7815632870532148,
+        3.0437029501948762,
+        5.05624194762986,
+        5.717984796820803
+      ],
+      "sourceVerticesDriftOverOnePx": 217,
+      "sourceVerticesDriftOverTwoPx": 98,
+      "materialLockedToOriginalNativeVertices": true
+    },
+    {
+      "pose": 19,
+      "view": "P1",
+      "unchangedOrChangedOriginalMassNodes": 1098,
+      "sourceMaterialPointScreenMotionPx": [
+        0.0,
+        0.08304439207559472,
+        1.137919159693407,
+        1.950442534840554,
+        3.371047847261457,
+        3.8325997143860278
+      ],
+      "sourceVerticesDriftOverOnePx": 127,
+      "sourceVerticesDriftOverTwoPx": 50,
+      "materialLockedToOriginalNativeVertices": true
+    },
+    {
+      "pose": 19,
+      "view": "plus32",
+      "unchangedOrChangedOriginalMassNodes": 1098,
+      "sourceMaterialPointScreenMotionPx": [
+        0.0,
+        0.12234466889532128,
+        1.7036703260017259,
+        2.9148514697755354,
+        4.8518238215296785,
+        5.5069675724702085
+      ],
+      "sourceVerticesDriftOverOnePx": 208,
+      "sourceVerticesDriftOverTwoPx": 92,
+      "materialLockedToOriginalNativeVertices": true
+    }
+  ],
+  "restAnd25PoseRealCofaces": [
+    {
+      "frame": -1,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584877896395865,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713700613578103,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918572404308,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970597382466456,
+        1.0058346429492842,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 0,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.467861357535955,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.568150347610902,
+      "actualSameFaceTiltsDeg": [
+        0.0035953290194414185,
+        4.956611169137525,
+        10.524547105783048,
+        13.192636017314006,
+        16.87035913017341,
+        19.262489116117838
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34101239680306156,
+      "areaRatioLate": [
+        0.9958483393991895,
+        1.0057743093178404,
+        1.0231739209771176,
+        1.033718395719033,
+        1.0565096173719088,
+        1.087375319109325
+      ],
+      "minimumOriginalAfterFaceDot": 0.9440171332517943
+    },
+    {
+      "frame": 1,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.371828158361117,
+      "trueFacetBeforeAtSameWorst": 3.6582126225429343,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.9881190121639465,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.6618101646305,
+      "actualSameFaceTiltsDeg": [
+        0.0036081211694084956,
+        5.025241685470632,
+        10.639242255730212,
+        13.348499746309303,
+        16.96551543575294,
+        19.37096616170218
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34509893920793744,
+      "areaRatioLate": [
+        0.996777552070823,
+        1.006061919077228,
+        1.022970024118466,
+        1.03325868660347,
+        1.0574365399285797,
+        1.0853662246630749
+      ],
+      "minimumOriginalAfterFaceDot": 0.9433908548668641
+    },
+    {
+      "frame": 2,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.7318593681198,
+      "trueFacetBeforeAtSameWorst": 3.7896432172262053,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.836026958891031,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.8509449494828765,
+      "actualSameFaceTiltsDeg": [
+        0.0036917596985287914,
+        5.125267568453686,
+        10.875772258622334,
+        13.584787325552261,
+        17.107185945788952,
+        19.594209323277916
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.3525851828744923,
+      "areaRatioLate": [
+        0.9961187922043004,
+        1.006240621126819,
+        1.0240041329503047,
+        1.0351924382408706,
+        1.0564259663065336,
+        1.0801040840254055
+      ],
+      "minimumOriginalAfterFaceDot": 0.9420913508500062
+    },
+    {
+      "frame": 3,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 10.202007993828675,
+      "trueFacetBeforeAtSameWorst": 3.9608627717155036,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.289962716417745,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 7.036612091481515,
+      "actualSameFaceTiltsDeg": [
+        0.0038324716923435536,
+        5.286538533782691,
+        11.137628430898435,
+        13.920152628974883,
+        17.454102214269593,
+        20.372779999149937
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.360931308799646,
+      "areaRatioLate": [
+        0.9938622530472131,
+        1.0063536081193476,
+        1.0250415579115624,
+        1.0365294888815773,
+        1.0562578979849615,
+        1.0773242827205163
+      ],
+      "minimumOriginalAfterFaceDot": 0.9374474828467445
+    },
+    {
+      "frame": 4,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 10.70497126267818,
+      "trueFacetBeforeAtSameWorst": 4.1455039697991385,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.785519297763782,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 7.4600710380361495,
+      "actualSameFaceTiltsDeg": [
+        0.0036333779760248305,
+        5.441648382470829,
+        11.433781767174654,
+        14.519738891011299,
+        17.919657546211745,
+        21.126239694094973
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.3686206813025686,
+      "areaRatioLate": [
+        0.9915693922791852,
+        1.0062425574196632,
+        1.0274509690793923,
+        1.038523031130296,
+        1.064971465135191,
+        1.0869651088320267
+      ],
+      "minimumOriginalAfterFaceDot": 0.9327885695958222
+    },
+    {
+      "frame": 5,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 11.14618681327778,
+      "trueFacetBeforeAtSameWorst": 4.31117851019936,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 8.222263479439528,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 7.85322851786713,
+      "actualSameFaceTiltsDeg": [
+        0.0037183852682424077,
+        5.560400801303802,
+        11.608516558708411,
+        14.804504305859519,
+        18.387561761033606,
+        21.710084665112323
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.3745398869296251,
+      "areaRatioLate": [
+        0.9892936271646866,
+        1.0060467671607678,
+        1.0295059892001048,
+        1.04103952637539,
+        1.0714992653828463,
+        1.0941735283226584
+      ],
+      "minimumOriginalAfterFaceDot": 0.9290674777898953
+    },
+    {
+      "frame": 6,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 11.416752167503876,
+      "trueFacetBeforeAtSameWorst": 4.41046999593041,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 8.484309942028258,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 8.098506876341194,
+      "actualSameFaceTiltsDeg": [
+        0.003846075064718249,
+        5.625116824311374,
+        11.845548867442137,
+        15.022614194653663,
+        18.673560350694853,
+        22.05085103788848
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.37805891411821696,
+      "areaRatioLate": [
+        0.9881277146113937,
+        1.006205606160192,
+        1.0307685802579403,
+        1.0420835355183284,
+        1.0745123261954714,
+        1.0981365015955986
+      ],
+      "minimumOriginalAfterFaceDot": 0.9268510193352716
+    },
+    {
+      "frame": 7,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 11.449701189102239,
+      "trueFacetBeforeAtSameWorst": 4.4229930332137375,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 8.52004376308394,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 8.128504374549586,
+      "actualSameFaceTiltsDeg": [
+        0.004441146604034204,
+        5.639496363096632,
+        11.862125000226145,
+        15.037510213941344,
+        18.706765314248788,
+        22.08969364116565
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.37843310256417795,
+      "areaRatioLate": [
+        0.9879872380679301,
+        1.0061199853102707,
+        1.0305415203088444,
+        1.0421143346557586,
+        1.074771694848762,
+        1.0985939631893538
+      ],
+      "minimumOriginalAfterFaceDot": 0.9265962910628898
+    },
+    {
+      "frame": 8,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 11.232081522633408,
+      "trueFacetBeforeAtSameWorst": 4.341965902159547,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 8.299041739801414,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 7.931057294082363,
+      "actualSameFaceTiltsDeg": [
+        0.00442143620716207,
+        5.579023766246799,
+        11.684931440491184,
+        14.892801644420507,
+        18.478126763344278,
+        21.823012415518512
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.3757312490878901,
+      "areaRatioLate": [
+        0.9889083386341962,
+        1.0060400067779638,
+        1.0299535457819924,
+        1.0414262011589723,
+        1.0726752723503281,
+        1.0954586046792785
+      ],
+      "minimumOriginalAfterFaceDot": 0.9283365949187758
+    },
+    {
+      "frame": 9,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 10.825964974127604,
+      "trueFacetBeforeAtSameWorst": 4.191751135004094,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.908465930327482,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 7.5685758954292,
+      "actualSameFaceTiltsDeg": [
+        0.003991988572158235,
+        5.46353942315721,
+        11.46674724353532,
+        14.675440909220958,
+        18.050221168482494,
+        21.296284291506975
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.37014510783306187,
+      "areaRatioLate": [
+        0.9906848044580425,
+        1.0060224137753089,
+        1.02802587441867,
+        1.0396718355621501,
+        1.0671773630526786,
+        1.0894107437717546
+      ],
+      "minimumOriginalAfterFaceDot": 0.9317147829580124
+    },
+    {
+      "frame": 10,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 10.330520799704178,
+      "trueFacetBeforeAtSameWorst": 4.008507125919288,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.437397014102994,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 7.131160472032602,
+      "actualSameFaceTiltsDeg": [
+        0.004132450369658327,
+        5.328135409971887,
+        11.220161135455527,
+        14.06341450904145,
+        17.538720964555093,
+        20.612050020048724
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.36248817801056743,
+      "areaRatioLate": [
+        0.99278917341582,
+        1.006151849060606,
+        1.0256322610289967,
+        1.0369602920309782,
+        1.0605365897932681,
+        1.0816535529460758
+      ],
+      "minimumOriginalAfterFaceDot": 0.9359855183325273
+    },
+    {
+      "frame": 11,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.842627459265447,
+      "trueFacetBeforeAtSameWorst": 3.830324091399928,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.021124867290013,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.955858562226282,
+      "actualSameFaceTiltsDeg": [
+        0.003986545538560615,
+        5.164156515539585,
+        10.973372954289209,
+        13.613168244235327,
+        17.16534194943437,
+        19.895202854554093
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.35396593666077947,
+      "areaRatioLate": [
+        0.9944978355471041,
+        1.0062456109097926,
+        1.0242405815913633,
+        1.0346214365406798,
+        1.0548667448097655,
+        1.0736235170908217
+      ],
+      "minimumOriginalAfterFaceDot": 0.940316622326999
+    },
+    {
+      "frame": 12,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.447274167735866,
+      "trueFacetBeforeAtSameWorst": 3.6858492801516127,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.7055256248080815,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.80988721367055,
+      "actualSameFaceTiltsDeg": [
+        0.00366463976398753,
+        5.055632780616595,
+        10.716015062190577,
+        13.382151132027127,
+        17.023916237680133,
+        19.387467584096285
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.3462079523296946,
+      "areaRatioLate": [
+        0.9960018370465347,
+        1.006033328452159,
+        1.0232168136965478,
+        1.033316256581113,
+        1.0529569683515612,
+        1.0717177928340502
+      ],
+      "minimumOriginalAfterFaceDot": 0.9432952896257879
+    },
+    {
+      "frame": 13,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.212722802033758,
+      "trueFacetBeforeAtSameWorst": 3.6006381155383567,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.582319771797358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.721221425791564,
+      "actualSameFaceTiltsDeg": [
+        0.0035961306790736475,
+        4.968659410170529,
+        10.588703939391811,
+        13.172474021449082,
+        16.93573944517833,
+        19.25625046585024
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34107149032918843,
+      "areaRatioLate": [
+        0.9969724403639105,
+        1.0058766010386293,
+        1.0223530530999416,
+        1.0323850031309856,
+        1.053170745888195,
+        1.0733894437330807
+      ],
+      "minimumOriginalAfterFaceDot": 0.9440530484240599
+    },
+    {
+      "frame": 14,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584539286275358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713719936862819,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918716311446,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970588845574831,
+        1.0058345618586266,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 15,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584539286275358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713719936862819,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918716311446,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970588845574831,
+        1.0058345618586266,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 16,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584539286275358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713719936862819,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918716311446,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970588845574831,
+        1.0058345618586266,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 17,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584539286275358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713719936862819,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918716311446,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970588845574831,
+        1.0058345618586266,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 18,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584539286275358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713719936862819,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918716311446,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970588845574831,
+        1.0058345618586266,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 19,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584539286275358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713719936862819,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918716311446,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970588845574831,
+        1.0058345618586266,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 20,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.584539286275358,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.713719936862819,
+      "actualSameFaceTiltsDeg": [
+        0.003592864537645294,
+        4.962918716311446,
+        10.569136210501986,
+        13.160219303375472,
+        16.92913664960362,
+        19.244783450013212
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34062662920547754,
+      "areaRatioLate": [
+        0.9970588845574831,
+        1.0058345618586266,
+        1.0222789238793315,
+        1.0321463860666282,
+        1.0528730771778152,
+        1.073519565084898
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441190334853338
+    },
+    {
+      "frame": 21,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.562459548339818,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.693548834594685,
+      "actualSameFaceTiltsDeg": [
+        0.003566078841669952,
+        4.958488176519775,
+        10.568322031364353,
+        13.159511811420895,
+        16.92520865417475,
+        19.247520491917907
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.3406702251835987,
+      "areaRatioLate": [
+        0.9972731580023455,
+        1.0058001166129513,
+        1.0220862191043258,
+        1.032360048814749,
+        1.0529605437403147,
+        1.0750665171824456
+      ],
+      "minimumOriginalAfterFaceDot": 0.9441032870625949
+    },
+    {
+      "frame": 22,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 6.534604726498899,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.6454922858230026,
+      "actualSameFaceTiltsDeg": [
+        0.003593844630899218,
+        4.956638864834069,
+        10.565171079300951,
+        13.170336865468332,
+        16.91633601203186,
+        19.252596292879343
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.34081149647288317,
+      "areaRatioLate": [
+        0.9977892915288544,
+        1.0058015288628495,
+        1.022141912799011,
+        1.0323984707989573,
+        1.0542630023188884,
+        1.078847975153435
+      ],
+      "minimumOriginalAfterFaceDot": 0.9440740798680756
+    },
+    {
+      "frame": 23,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.005297244372887,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.606870412837101,
+      "actualSameFaceTiltsDeg": [
+        0.0035945951145887017,
+        4.956611169137525,
+        10.547043400394154,
+        13.181828288175431,
+        16.886005641334435,
+        19.258293405714728
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.3409295433180864,
+      "areaRatioLate": [
+        0.9969764715388528,
+        1.0057846228056475,
+        1.0224700045451822,
+        1.0325837372632087,
+        1.055525612650161,
+        1.0830643509625122
+      ],
+      "minimumOriginalAfterFaceDot": 0.944041288693174
+    },
+    {
+      "frame": 24,
+      "fullCofaceEdgeCount": 2762,
+      "trueFacetMaximumAngleDeg": 9.193033352906717,
+      "trueFacetBeforeAtSameWorst": 3.593860604430251,
+      "nativeParentsAtMax": [
+        224096,
+        464054
+      ],
+      "trueFacetMaxAdjacentToUnmodifiedDeg": 7.351540992037486,
+      "trueFacetMaxRelativeToOriginalEdgeTurnDeg": 6.578162649481718,
+      "actualSameFaceTiltsDeg": [
+        0.0036221125328666907,
+        4.956611169137525,
+        10.533213094896103,
+        13.18992189451799,
+        16.87469680220177,
+        19.261473567924806
+      ],
+      "actualAllEdgeDisplacementGradientMax": 0.341031365785051,
+      "areaRatioLate": [
+        0.9961439238476162,
+        1.0058238968376905,
+        1.0230511426302085,
+        1.033570871815456,
+        1.056510754396367,
+        1.0862960575244909
+      ],
+      "minimumOriginalAfterFaceDot": 0.9440229804053933
+    }
+  ]
+}
