@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 3:46 AM MT — Status 059: [the wide Export crown at the actual expanded bottom](evidence/2026-12-03-0342-expanded-export-bottom.md). One signed 1920 × 1080 visit reached eight distinct open-form positions and returned to the starting one. At the 587 px bottom the crown loses 126 rows; on return the full original screenshot is restored byte for byte. Whole-heart framing UI-023 stays open. Scope is one private wide candidate, not product promotion. Phase 1 remains 6/8.
+
 - 3:36 AM MT — Status 058: [the exact card return and the two Export poses](evidence/2026-12-03-0336-directory-and-export.md). On a private 390 × 844 candidate, Enter and actual Back restored Lucia’s link and the next Tab went to Ines. On the wide candidate, the square form was hovered; both working panels were angled in the untouched rest original. The deeper open-panel bottom and the broader protected journeys are unverified. The current ordinary check is still 6/8. No mounted product or film change.
 
 - 3:17 AM MT — Follow-through to 057, not a second status: all six file-backed screen/guide/handoff/gallery/intake suites passed **89/89, none skipped**, on independently detached copies. Rechecking 568 SHA-256 entries found no changes to the enrolled originals, sealed guide archive or ordinary distribution. The real Phase 1 command, separately pointed at the genuine inputs, verified six and held two, exit 1. A good replay does not fix the two product gates.
@@ -201,6 +203,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 3:46 AM MT — Status 059: two untouched 1920 × 1080 PNGs, the first at the measured 587 px bottom (`f0ea6ccb…`), the second after scrolling back to 446 (`8677ae28…`), with the 16-original ZIP and unchanged latest two-beat preview. The [screen evidence](evidence/2026-12-03-0342-expanded-export-bottom.md) records the first clipped row and complete return. No new heart render.
+
 - Status 058, planning chat only: the genuine native lower-heart study and exact center crop; the untouched 1920 × 1080 Export screen with both working panels at rest; the 390 × 844 directory at arrival and after browser Back to Lucia; both the stopped and completed phone evidence. The latest finished two-beat preview is unchanged. No native study image, private construction, or private download is committed to this public repository.
 
 - Status 057: the native 1920×1080 Export screen at the real post-download bottom and after following Notifications back to Export. The first preserves the complete crown above the heart; the second preserves the complete tip. Both original rasters, the 32-frame archive, the unchanged latest two-beat clip and the seven-phase report were packaged for the build chat. No new film, public link or phone picture.
@@ -388,6 +392,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+- 3:46 AM MT — Status 059 lead tick. Quality still paused: 0.00 used of 36.00; 18.00 reserved for the finished film. Native screenshots, CPU source work and technical checks do not start a judged round.
 
 - 3:08:17 AM MT — Status 057 lead tick, after the isolated wide sitting. Quality remains paused at 0.00/36.00 hours, with 18.00 reserved for the finished film. Technical replay and untouched candidate evidence are not a quality round or score.
 
@@ -829,6 +835,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 3:42 AM MT — Wide sitting **closed**, single visitor, 38.645 s, no live browser/listener or held graphics lock. Sixteen primary PNGs, 15 depth originals with matching separately stored copies, one signed local file. The actual y587 bottom was reached and the visitor returned to y446. [The independent native check failed the product](evidence/2026-12-03-0342-expanded-export-bottom.md): 126 rows missing at the top. The operator’s exit 0 only records successful acquisition. CPU-only scoped layout repair assigned; another physical visit would require a distinct release.
+
+- 3:41 AM MT — One separate 1920 × 1080 ordinary Export visit released to the isolated screen operator on `6f9b4e2` only. Open Working copy through the real signed-download journey, scroll down with the wheel to its measured maximum and reverse to the start; save native files before reading geometry, including partials on failure. The lead independently reproduced the sealed actor, eight actor tests, nine generated raster fixtures, the archived calibration and the host's 19 no-graphics controls. This is the only graphics booking; 150 s plus at most 5 s teardown, no retry. A release is not a result; the previous maximum of 587 is not yet a photographed position.
+
 - 3:06:44 AM MT — The 1920-only sitting ended and the operator confirmed the browser and listener gone and the exclusion lock reacquired. One exact v2 local file and 32 original screenshots survived. Exit 1 is retained, independently distinguished from a same-line typography verdict. No second sitting. The only other authorized graphics booking is private and is logged outside Git.
 
 - 3:05 AM MT — The isolated ordinary 1920 Export sitting started on candidate `6f9b4e2` at 3:05:45. The original operator verified the historical journey, new screenshot-first collector, exact 70 served files and four CPU fixtures before starting. Expected 60–120 seconds, hard 210 seconds or 3:09:10 AM, whichever is earlier. One sitting only; raw screenshots are kept even if later measurements fail. Other graphics must wait for release. No final.
@@ -1014,6 +1024,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 3:44–3:46 AM MT — The wide operator and independent pixel witness have finished. The layout engineer is making a private source-only repair for UI-023 on the same wide baseline and may not open a browser. The separate phone/copy integration reproduces all 70 files; all 95 application tests passed, while the default cross-project run reported 192 passed, two failed and 86 skipped. The three commits and both failures were preserved; no enrollment, default-branch product change, or hosting.
+
+- 3:40 AM MT — Independent integration engineer: transfer only the three ordinary directory/keyboard/copy commits to a fresh private branch based on `8556e06`; compare every rebuilt file to the already witnessed candidate and list stale checks. At the first checkpoint all 70 files matched, but the default test run reported two failures and 86 skips. No source receipt or gate was changed; no promotion. The wide operator has a different product tree, and the offline screen witness waits for its originals. Other manager-directed work stays in private custody.
 
 - 3:16 AM MT — Ordinary operator: CPU-only preparation of a 390×844 exact-case keyboard return and date-label check against private candidate `95249b7`; real event, focus exposure and original-first recording required. One source bridge and all 70 served file hashes supplied. First tested checkpoint 3:30; no browser booking issued. Adjacent screen-fixture hard-link removal is assigned to the independent capture engineer; generated data only, first return 3:32. Separate manager-directed work has its own private record.
 
@@ -1312,6 +1326,10 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- 3:46 AM MT — Status 059: one native wide Export scroll and its reverse, two new screenshots, original evidence ZIP and the unchanged most recent two-beat clip. Six Phase 1 checks verified, protected journeys and native close-up held. No decision before the morning route review.
+
+The manager confirmed receipt and inspection of 058 at 3:43 AM. Status 059 was sent separately to the manager, who has not yet been presumed to have read it. Both downloaded picture attachments decode to the exact original RGB values, all 16 PNG containers in the delivered ZIP are byte-identical to their source files, and the 50-frame clip has unchanged elementary H.264 SHA-256 `b579b050…`. The report and ZIP round-tripped exactly. The Phase 1 command was also rerun against genuine detached inputs, returning six verified and two held, exit 1.
 
 - Status 057 was received by the manager at 3:12 AM MT with its five items. The lead downloaded every attachment: both native PNG files, the report and the delivery ZIP matched their original bytes; the unchanged two-beat clip matched elementary H.264 SHA-256 `b579b0500b74faf6eeffed1e81c1261be9ebc2c98f55d9e791ce8816dccd9c15`. The user-facing ZIP (`722a6558…`) and the untouched operator archive (`a7ecf57a…`) are separate files. No second notification or owner decision is implied.
 
