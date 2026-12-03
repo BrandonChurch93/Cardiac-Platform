@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 7:55 AM MT — Follow-through to 071, no new numbered status: [the full scope note and footer action fit together](evidence/2026-12-03-0755-phone-sketch-visible-fit.md). All four empty field borders align on the same scanlines. The 18 captures show one pose, not 18 layouts. The exact synthetic engine was run on its two original lines: 46 mm, 14 points, 26 sites, 0 loops. That is a file-based expectation, not a browser worker result. Preparation only for the distinct “Test this sketch” → “Run local study” journey; no signature, booking or timed retry.
+
 - 7:50 AM MT — Status 071: [keyboard focus reaches the first sketch field](evidence/2026-12-03-0750-phone-sketch-keyboard-entry.md). On the ordinary product, Enter moved focus to Start u in 14.2 ms. Neither a warning nor a line change was found in the records or any captured editor picture. Nine of twelve requested stills met their timing criteria; the earliest three did not. The first retained post-click compositor image and the separate after-ten-seconds still matched pixel for pixel. Fresh Phase 1 check 6/8. No different mount, hardware claim or retry.
 
 - 7:35 AM MT — Follow-through to 070, not another status: the next ordinary check is a 375 × 667 keyboard visit to open the wall chart and make an editable sketch. It asks whether the first coordinate receives focus and the instructions remain visible for ten seconds without typing or a premature warning. The phone operator independently rebuilt the same 70-file ordinary product; the lead reproduced its fingerprint and 7,893,570-byte size. Old first-entry images passed their historical reader and were rejected against this product, as they should be. Preparation only: no new phone visit or gate pass.
@@ -1124,6 +1126,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 7:55 AM MT — Screen owner and lead finished the file-only scope/field fit reading. The next phone operator assignment is CPU-only unsigned preparation for actual keyboard navigation to PL-3 and one explicit local study on the untouched sketch. Old admission is spent. No physical device or new browser result.
 
 - 7:50 AM MT — The phone operator finished the single visit. The file reader and lead independently checked every original; the screen owner separately measured the screenshot-call bottleneck and is now measuring the visible fit of the fields and action from those same files. No native launch or private heart work assigned.
 
