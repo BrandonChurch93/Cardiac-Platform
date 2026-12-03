@@ -269,3 +269,7 @@
     top:-14svh;bottom:auto;height:98svh;pointer-events:auto
   }
 }
+
+@media(min-width:1440px) and (min-height:1080px){
+  .workmain[data-screen="FI-4"][data-wave]>.workflow>a{translate:0 -14px}
+}
