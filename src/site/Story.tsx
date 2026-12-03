@@ -14,7 +14,7 @@ export function Story({active,slot,open,play}:Props) {
   return <main className={css.story} data-active-section={active.code}>
     <header className={css.siteTop}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
     <div className={css.storyBadge}><DemoChip open={open}/></div>
-    <div className={css.stickyStage}><Stage useSlot={slot} code={active.code} state={active.heartState}/></div>
+    <div className={css.stickyStage}><Stage nativeHero useSlot={slot} code={active.code} state={active.heartState}/></div>
     <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} className={css.chapter} aria-labelledby={'title-'+s.code}>
       <div className={css.chapterCopy}><div className={css.eyebrow}><i className={css.light}/> {String(i+1).padStart(2,'0')} <b>/</b> {labels[i]}</div>
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}

@@ -11,8 +11,9 @@ import {wallBookReducer} from './wallPoint';
 import {caseAtlasSource,flyCaseAtlas} from './caseAtlasFlight';
 import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
 import css from '../ui/room.module.css';
+import {placeProductHeart,type HeartHooks} from '../core/early-hero';
 
-export type ProductHooks={onHeartMount?:(el:HTMLElement)=>void};
+export type ProductHooks=HeartHooks;
 export type SceneDetail={screen:string,case:string,state:string,section:string};
 type ShellDialog={kind:'index'|'demo',invoker:HTMLButtonElement};
 const readRoute=()=>resolveRoute(location.pathname,location.hash);
@@ -40,18 +41,12 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
   const remaining=useRef({index:-1,ms:0,done:0}),origin=useRef<{book:Book,href:string}|null>(null),stepStart=useRef<Book|null>(null);
   const currentBook=useRef(book);currentBook.current=book;
   const pointer=useRef<HTMLSpanElement>(null),[issue,setIssue]=useState(''),[restart,setRestart]=useState(0);
-  const heart=useRef<HTMLElement|null>(null), hooked=useRef(false);
+  const heart=useRef<HTMLElement|null>(null);
   const pendingFlight=useRef<ReturnType<typeof caseAtlasSource>>(null);
   const slot=useCallback((el:HTMLElement|null)=>{
     if(!el)return;
     el.closest('#product')?.removeAttribute('data-static-site');
-    if(!heart.current){
-      heart.current=document.createElement('div');heart.current.id='priorbeat-heart';heart.current.className=css.heart;
-      heart.current.setAttribute('role','group');heart.current.setAttribute('aria-label','Persistent three-dimensional heart study');
-      if(!hooks.onHeartMount) {const stamp=document.createElement('span');stamp.className=css.stamp;stamp.textContent='Awaiting 3D study';heart.current.append(stamp);}
-    }
-    el.appendChild(heart.current);
-    if(!hooked.current){hooked.current=true;hooks.onHeartMount?.(heart.current)}
+    heart.current=placeProductHeart(el,heart.current,hooks,css.heart,css.stamp);
   },[hooks]);
   function rememberStage(){if(route.kind==='screen'&&route.screen.group!=='SY')previousStage.current=config.groups.find(g=>g.code===route.screen.group)?.lights??''}
   const visit=(href:string,replace=false,fromGuide=false)=>{
@@ -174,7 +169,7 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
 }
 export function mountProduct(container:HTMLElement,hooks:ProductHooks={}) {
   if(container.hasAttribute('data-static-site')&&container.firstElementChild){
-    const root=hydrateRoot(container,<Product hooks={hooks} firstSite/>);return ()=>root.unmount();
+    const root=hydrateRoot(container,<Product hooks={hooks} firstSite/>);return ()=>{hooks.earlyHero?.dispose();root.unmount();};
   }
   const root=createRoot(container);root.render(<Product hooks={hooks}/>);return ()=>root.unmount();
 }

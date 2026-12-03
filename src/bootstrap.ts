@@ -1,5 +1,6 @@
 import config from '../config/showcase.json';
 import {unavailableCaseAtlas} from './core/caseAtlasPreview';
+import {startEarlyHero} from './core/early-hero';
 const params=new URLSearchParams(location.search);
 const target=document.getElementById('product')!;
 if(!document.documentElement.hasAttribute('data-first-site')){document.getElementById('pb-first-line')?.remove();target.replaceChildren();target.removeAttribute('data-static-site');}
@@ -14,18 +15,19 @@ if(params.get('mode')==='capture'||params.has('fixture')){
     (module as {mountProbe:Function}).mountProbe(target,heart.createProbeDriver));
   else target.textContent='Device test in preparation. No device performance result is available yet.';
 }else{
+  const opening=document.documentElement.hasAttribute('data-first-site')&&location.pathname==='/'&&(!location.hash||location.hash==='#s-1');
+  const slot=opening&&target.hasAttribute('data-static-site')?target.querySelector<HTMLElement>('[data-first-heart-slot]'):null;
+  const line=document.getElementById('pb-first-line');
+  function failed(element:HTMLElement){
+    line?.remove();unavailableCaseAtlas();element.setAttribute('role','status');
+    element.textContent='The moving heart could not start on this browser. The demo screens remain available.';
+  }
+  const earlyHero=slot?startEarlyHero(slot,()=>import('./core/first-heart'),failed):undefined;
   void import('./app/entry').then(({mountProduct})=>
-    mountProduct(target,{onHeartMount:element=>{
-      const line=document.getElementById('pb-first-line');
-      const opening=document.documentElement.hasAttribute('data-first-site')&&location.pathname==='/'&&(!location.hash||location.hash==='#s-1');
+    mountProduct(target,{earlyHero,onHeartMount:element=>{
       const start=opening?import('./core/first-heart').then(m=>m.mountFirstHeart(element)):
         import('./core/visitor').then(m=>m.mountLiveHeart(element));
       if(!opening)line?.remove();
-      void start.catch(()=>{
-        line?.remove();
-        unavailableCaseAtlas();
-        element.setAttribute('role','status');
-        element.textContent='The moving heart could not start on this browser. The demo screens remain available.';
-      });
-    }}));
+      void start.catch(()=>failed(element));
+    }})).catch(error=>{earlyHero?.dispose();throw error;});
 }

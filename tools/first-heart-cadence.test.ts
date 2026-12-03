@@ -17,7 +17,7 @@ for(const mode of ['moving','reduced','fixed'])it('applies real new detail only 
   vi.stubGlobal('cancelAnimationFrame',()=>{});vi.stubGlobal('location',{search:mode==='fixed'?'?studyFrame=37':''});
   vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('ResizeObserver',Observer);vi.stubGlobal('IntersectionObserver',Observer);
   vi.stubGlobal('matchMedia',(q:string)=>Object.assign(new EventTarget(),{matches:mode==='reduced'&&q.includes('reduced-motion')}));
-  vi.stubGlobal('document',{hidden:false,createElement:()=>({setAttribute(){},style:{}})});
+  vi.stubGlobal('document',{hidden:false,createElement:()=>({setAttribute(){},style:{},remove(){}})});
   const host=Object.assign(new EventTarget(),{dataset:{},prepend(){},getBoundingClientRect:()=>({width:540,height:420})});
   let queue!:(change:DrawChange)=>void;
   const dispose=mountVisitor(host as unknown as HTMLElement,()=>{throw Error('CPU clock double cannot instantiate renderer')},q=>{queue=q;calls.push('first-sized')});

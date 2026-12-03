@@ -9,7 +9,8 @@ import {detailAfterLight} from './first-detail-step';
 export function mountFirstHeart(host:HTMLElement){
   type Loader=typeof import('../world/heart/first-detail')['detail'];
   let live=true,refine:(loader:Loader)=>void;
-  const dispose=mountVisitor(host,(T,scene,cfg,options)=>{
+  let dispose:()=>void;
+  try{dispose=mountVisitor(host,(T,scene,cfg,options)=>{
     const atlas=makeAtlasWith(T,scene,cfg,options,readFields(T,body[1],body[2]),readProjection(T,body[0]));
     refine=loader=>atlas.refine(...loader(T));
     return atlas;
@@ -21,6 +22,6 @@ export function mountFirstHeart(host:HTMLElement){
     const failed=()=>{host.dataset.surfaceDetail='detail-unconfirmed';};
     void detailAfterLight(()=>import('../world/heart/first-detail'),()=>live,
       ({detail})=>queue({apply:()=>refine(detail),presented:()=>{host.dataset.surfaceDetail='full';},failed}),failed);
-  });
+  });}catch(error){live=false;throw error;}
   return ()=>{live=false;dispose();};
 }
