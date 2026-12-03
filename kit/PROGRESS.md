@@ -4,7 +4,9 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
-- 10:22:10 AM MT — [Status 076: Four chart directions with the key closed](evidence/2026-12-03-1022-four-chart-directions-and-pacing.md). All four direction labels and the first focus ring are readable in the private 375 × 667 original. All four fields are 74.75 × 44 px. The requested heart frame was not witnessed; the outer field clearance is 4 rather than 5 px. Original reader HOLD, subsequent physical clearance verified; no repeated capture. On both app sources, the actual worker kept every single-site result separate from the full no-cut baseline. The ordinary desktop visit and other Phase 2 foundations continue. Phase 1 still 6/8.
+- 10:35 AM MT — [Status 077: One site and the full baseline](evidence/2026-12-03-1035-one-site-and-the-full-baseline.md). Three real Runs in one desktop visit: Site 1 had 1 site/3 loops; the full no-cut study had 26/3; fresh v2 had 26/0, 2 lines, 46 mm and 14 points. Six escrow-matched originals, physical clearance by a fresh process, coordinator closed. The comparison says Before but does not name After. Public regression suite 184 passed/86 skipped. Private endpoint inset and opt-in study cues have code evidence only. The broader screen and close-up checks hold: Phase 1 6/8.
+
+- 10:22:10 AM MT — [Status 076: Four chart directions with the key closed](evidence/2026-12-03-1022-four-chart-directions-and-pacing.md), corrected after the manager’s 10:35 AM reading. All four labels and units are readable; the left focus stroke is 1 px, not the full 2 px, and the newer first view clips “Edit existing point.” At 375 × 667 all four fields measure 74.75 × 44 px. Frame 19 was not witnessed; outer clearance is 4 rather than 5 px. Original reader HOLD, subsequent physical clearance verified; no repeated capture. The actual worker kept each individual site separate from the full no-cut baseline. Phase 1 still 6/8.
 
 - 9:24:28 AM MT — [Status 075: One sketch, two recorded plans](evidence/2026-12-03-0924-one-line-comparison-and-chart-directions.md). The ordinary 375 × 667 visit reached recorded v2 (2 lines/46 mm/14 points), a newly computed one-line sketch (26 sites/1 loop/28 mm/8 points), and recorded v1 (3 lines/61 mm/points not in record, no local result). Four captures are pixel-identical to earlier frames; not a full visual pass. Separately the private chart on `842d68b` now names start/end distances from the left/top edges. The lead drove six named-field cases with the key closed; no picture of that change yet.
 
@@ -264,6 +266,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Delivery record: [Status 077](https://www.perplexity.ai/computer/a/48bec03e-ee86-4e09-9fcc-3ea6c2ebf35c) and [all six unaltered desktop originals](https://www.perplexity.ai/computer/a/dcfb443f-c45d-4e2b-838e-8debbe3310e5), ZIP `e9b6c4131888e6df91b8e75a2eb14db7ecd0c7c8e8ab3898af951c740686cdea`. The [corrected Status 076](https://www.perplexity.ai/computer/a/d1917de9-822b-432c-a6e4-b79536cf421f) and [corrected phone evidence pack](https://www.perplexity.ai/computer/a/44a98c8a-16ae-4ac7-9f95-5c28e9ecc051), ZIP `3f117b4485f8d50807b334ad77b78fdf9e2c87b463c4f6ed5570ccdd646f34a3`, supersede their earlier textual readings, not either picture. One in-app status accepted. The manager was sent both corrections and the desktop result.
+
+- 10:35 AM MT — [Site 1](https://www.perplexity.ai/computer/a/f0e05a3d-465f-4a6b-ba04-f3c7f82dd329), [all 26 without a cut](https://www.perplexity.ai/computer/a/a0e37ffd-887e-4729-9e08-7a978501f460), [comparison on arrival](https://www.perplexity.ai/computer/a/827d2f8f-4039-42dc-a514-56cba40c97c1) and [all six current rows after scrolling](https://www.perplexity.ai/computer/a/eea0d7d3-9745-4c81-9c7b-fb7f86f2e73f). Each is an original 1920 × 1080 frame from one ordinary visit. The [two-beat movie](https://www.perplexity.ai/computer/a/fe8c39b7-4b66-4d19-8a2a-8b3f1d350683) remains the earlier finished preview, not a new render.
 
 - 10:22 AM MT — [Private chart directions](https://www.perplexity.ai/computer/a/00445d61-e77a-48ff-8ab2-8fc4bbdca89d), [earlier ordinary labels at the same size](https://www.perplexity.ai/computer/a/1d478379-8c29-41d5-9189-075fe3390e97), [26-site worker readout](https://www.perplexity.ai/computer/a/894e7431-1908-47cc-b1d3-c707f2c213f5) and [the unchanged two-beat preview](https://www.perplexity.ai/computer/a/b8782b81-8583-4292-9b38-8d0fa445fb5c). The new picture is one native browser capture, not a handset, a similarly labelled older shot or the suggested 1 px repair.
 
@@ -630,6 +636,8 @@ MEASURED Dec 2, 09:48–09:56 MT: [`parts/PARTS.json`](../parts/PARTS.json) now 
 
 ## Sound
 
+- 10:35 AM MT · Private local-study code only. The Settings switch defaults off; the controller tests register no note for opt-in alone. A trusted successful submission schedules a 100 ms rising signal; only the reducer-accepted result for that request schedules a 150 ms completion signal. The digital design peaks at −24 dBFS against a −18 ceiling; not an acoustic or listening measurement. No real audio output, media generation or credit charge. The app code is not film audio.
+
 - ElevenLabs budget: 0. Brandon, Dec 1, 2026, 10:27 PM MT: "Yes to all seven." Item 5 of the seven calls put to him that evening was an ElevenLabs budget of 0.
 - Ledger: no calls made, 0 credits spent
 
@@ -821,6 +829,8 @@ none
 - 08:56–08:58 MT, outside Status 004: the lead inspected an inexpensive before/after and the 448 × 448 native-density patch from `717bcc3` (private SHA `fbc24e4387239d92b37d1b8ec229281b94416e32bf58c898a6f344165b27411a`). The openings now point different ways but the thick lip still looks sculpted. The polygonal seams are not obvious in this patch; the replacement instead looks like a cloudy surface with straight-edged glints and a pinched vessel. The reference and simulated patch are not anatomically registered, and the reference has no known physical scale. Reject promotion, not the live route; no full 4K or clip for this candidate. Change to local material drawn from the suitable Round 7 source squares as allowed in `03-METHOD`, remove the source lighting and keep geometry-based relief. Record actual crop provenance, inspect a relit view, and reduce shipped bytes before considering another full native measurement. No fault is closed on this evidence.
 
 ## Notes from Brandon
+
+- Manager, Dec 3, 10:35 AM MT: “the outline the same thickness on all four sides, on the first box and on the last; and the open sketch's first view not cutting a control through its lettering.” Both original files independently reopened and measured; corrected Status 076 and its pack, without recapturing or changing the originals. Manager accepted the four direction labels in the private picture. He confirmed browser-code cues are in the kit, off until opt-in, with no audio files; no new stop and no heart change. [Manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc).
 
 - Manager, Dec 3, 10:17 AM MT: “While work is left, keep working past a status instead of closing the turn on it.” He observed an admitted 9:14 run still marked in progress after the prior turn closed, with three intervening fires refused for overlap; cause unknown. Continue real work in this thread. If the builder closes before 11:14 AM with work left, mail him once at close for a wake. [Manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc).
 
@@ -1197,7 +1207,9 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
-- 10:22 AM MT — Meridian: phone closed, ordinary desktop host preparation only. Umber: portable visitor returned; lead checked all 15 source excerpts and 70-file ordinary distribution identities, and replayed the independent synthetic controls. File-only mobile reader returned all four labels and the full first ring. Screen engineer: one-pixel private margin candidate; next, the default-off Settings and local-study interface-sound foundation in code only. No generated audio, playback, new phone booking or promoted source. The lead retains the sole booking and clock.
+- 10:40 AM MT — Meridian's ordinary desktop booking is closed; the distinct file-only reader transcribed all six originals. Engineer's private `7022b0c` opt-in sound and `a9743d3` calculated After label were independently replayed without graphics or audio. A constrained-phone opening-layout fix and a real private F-10 interface-layer implementation are in work. The original film image refusals, approval holds and ordinary product source remain unchanged.
+
+- 10:22 AM MT — Meridian: phone closed, ordinary desktop host preparation only. Umber: portable visitor returned; lead checked all 15 source excerpts and 70-file ordinary distribution identities, and replayed the independent synthetic controls. The file-only mobile reader transcribed all four labels; their first impression of a full ring was disproved by the pixel counts at 10:35. Screen engineer: one-pixel private margin candidate; next, the default-off Settings and local-study interface-sound foundation in code only. No generated audio, playback, new phone booking or promoted source. The lead retains the sole booking and clock.
 
 - 10:11–10:15 AM MT — Meridian: one private phone-width original, 90-second native ceiling and independent physical closure. Umber: offline advance preparation for the subsequent ordinary pacing-to-comparison visit; no release. Screen-flow engineer: separately verify single-site versus all-site results through the real worker and plan state, without graphics. All have a 45-minute return bound. The lead owns the clock and the only graphics booking.
 
