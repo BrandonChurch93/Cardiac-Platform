@@ -1,0 +1,551 @@
+{
+  "mode": "Measured actual received RGB combined with selected same-face transfer",
+  "geometrySHA": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a",
+  "rawRaysSHA": "f0f6018014c3d5288f8443ac99d86ea13f6eff2826caa9800856888744e5d0d4",
+  "matrixReceiptSHA": "aaa8f7bc7e747bef66104c11720f0f0e3115e78e13d47a98035c92e0d1157745",
+  "actualSourceImageSHA": [
+    "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+    "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae"
+  ],
+  "method": "Project the actual N1 3D sample using full homogeneous perspective divide, cast true perspective ray at destination pixel center. Unique-destination strict metric: same selected bank and triangle AND 3D discrepancy <=0.20mm. Near metric: same surface within 0.20mm regardless adjacent microtriangle. Preserve occluded and offscreen counts; denominators distinct.",
+  "views": {
+    "0_left": {
+      "sourceN1Hits": 27300,
+      "perspectiveInside": 27300,
+      "offscreenSourceSamples": 0,
+      "occludedByCloserOver0p20mm": 23,
+      "noCameraHit": 0,
+      "within0p20mm": 27226,
+      "sameFaceAndWithin0p20mm": 21755,
+      "fovY": 29.999999999999996,
+      "sampleGrid": [
+        1666,
+        2182
+      ],
+      "darkSource": 12359,
+      "strictAll": {
+        "uniqueDest": 21327,
+        "destLTRB": [
+          186,
+          801,
+          431,
+          961
+        ],
+        "actualPerspectiveDarkY20": 9543,
+        "actualPerspectiveY05_25_50_75_95": [
+          14.601,
+          17.451,
+          20.954,
+          78.87,
+          135.328
+        ],
+        "actualRGBzero": 0
+      },
+      "strictDark": {
+        "uniqueDest": 9517,
+        "destLTRB": [
+          186,
+          801,
+          431,
+          953
+        ],
+        "actualPerspectiveDarkY20": 9243,
+        "actualPerspectiveY05_25_50_75_95": [
+          13.956,
+          15.601,
+          17.017,
+          18.529,
+          19.877
+        ],
+        "actualRGBzero": 0
+      },
+      "nearAll": {
+        "uniqueDest": 26280,
+        "destLTRB": [
+          186,
+          801,
+          431,
+          961
+        ],
+        "actualPerspectiveDarkY20": 11829,
+        "actualPerspectiveY05_25_50_75_95": [
+          14.673,
+          17.52,
+          20.877,
+          77.9,
+          135.131
+        ],
+        "actualRGBzero": 0
+      },
+      "nearDark": {
+        "uniqueDest": 11859,
+        "destLTRB": [
+          186,
+          801,
+          431,
+          953
+        ],
+        "actualPerspectiveDarkY20": 11468,
+        "actualPerspectiveY05_25_50_75_95": [
+          14.026,
+          15.601,
+          17.098,
+          18.664,
+          19.877
+        ],
+        "actualRGBzero": 0
+      }
+    },
+    "0_right": {
+      "sourceN1Hits": 10400,
+      "perspectiveInside": 10400,
+      "offscreenSourceSamples": 0,
+      "occludedByCloserOver0p20mm": 37,
+      "noCameraHit": 0,
+      "within0p20mm": 10327,
+      "sameFaceAndWithin0p20mm": 7628,
+      "fovY": 29.999999999999996,
+      "sampleGrid": [
+        1666,
+        2182
+      ],
+      "darkSource": 2904,
+      "strictAll": {
+        "uniqueDest": 7469,
+        "destLTRB": [
+          1223,
+          884,
+          1354,
+          979
+        ],
+        "actualPerspectiveDarkY20": 2258,
+        "actualPerspectiveY05_25_50_75_95": [
+          15.465,
+          19.167,
+          23.392,
+          29.03,
+          64.694
+        ],
+        "actualRGBzero": 0
+      },
+      "strictDark": {
+        "uniqueDest": 2022,
+        "destLTRB": [
+          1223,
+          886,
+          1351,
+          979
+        ],
+        "actualPerspectiveDarkY20": 1987,
+        "actualPerspectiveY05_25_50_75_95": [
+          14.031,
+          16.053,
+          17.32,
+          18.392,
+          19.601
+        ],
+        "actualRGBzero": 0
+      },
+      "nearAll": {
+        "uniqueDest": 9790,
+        "destLTRB": [
+          1223,
+          884,
+          1354,
+          979
+        ],
+        "actualPerspectiveDarkY20": 3043,
+        "actualPerspectiveY05_25_50_75_95": [
+          15.461,
+          19.103,
+          23.316,
+          28.591,
+          64.165
+        ],
+        "actualRGBzero": 0
+      },
+      "nearDark": {
+        "uniqueDest": 2742,
+        "destLTRB": [
+          1223,
+          886,
+          1351,
+          979
+        ],
+        "actualPerspectiveDarkY20": 2695,
+        "actualPerspectiveY05_25_50_75_95": [
+          13.959,
+          16.101,
+          17.32,
+          18.392,
+          19.601
+        ],
+        "actualRGBzero": 0
+      }
+    },
+    "0_interbase": {
+      "sourceN1Hits": 50747,
+      "perspectiveInside": 50747,
+      "offscreenSourceSamples": 0,
+      "occludedByCloserOver0p20mm": 10298,
+      "noCameraHit": 0,
+      "within0p20mm": 40123,
+      "sameFaceAndWithin0p20mm": 32863,
+      "fovY": 29.999999999999996,
+      "sampleGrid": [
+        1666,
+        2182
+      ],
+      "darkSource": 11768,
+      "strictAll": {
+        "uniqueDest": 32701,
+        "destLTRB": [
+          620,
+          624,
+          956,
+          785
+        ],
+        "actualPerspectiveDarkY20": 5407,
+        "actualPerspectiveY05_25_50_75_95": [
+          16.451,
+          36.655,
+          73.888,
+          97.56,
+          119.513
+        ],
+        "actualRGBzero": 0
+      },
+      "strictDark": {
+        "uniqueDest": 5457,
+        "destLTRB": [
+          638,
+          645,
+          945,
+          772
+        ],
+        "actualPerspectiveDarkY20": 5325,
+        "actualPerspectiveY05_25_50_75_95": [
+          12.745,
+          16.026,
+          17.664,
+          18.664,
+          19.804
+        ],
+        "actualRGBzero": 0
+      },
+      "nearAll": {
+        "uniqueDest": 39398,
+        "destLTRB": [
+          620,
+          624,
+          956,
+          785
+        ],
+        "actualPerspectiveDarkY20": 6663,
+        "actualPerspectiveY05_25_50_75_95": [
+          16.239,
+          35.508,
+          73.298,
+          96.248,
+          119.327
+        ],
+        "actualRGBzero": 0
+      },
+      "nearDark": {
+        "uniqueDest": 6712,
+        "destLTRB": [
+          638,
+          645,
+          945,
+          772
+        ],
+        "actualPerspectiveDarkY20": 6554,
+        "actualPerspectiveY05_25_50_75_95": [
+          12.461,
+          16.026,
+          17.524,
+          18.664,
+          19.804
+        ],
+        "actualRGBzero": 0
+      }
+    },
+    "32_left": {
+      "sourceN1Hits": 27300,
+      "perspectiveInside": 27300,
+      "offscreenSourceSamples": 0,
+      "occludedByCloserOver0p20mm": 14450,
+      "noCameraHit": 205,
+      "within0p20mm": 10506,
+      "sameFaceAndWithin0p20mm": 6713,
+      "fovY": 29.999999999999996,
+      "sampleGrid": [
+        1666,
+        2182
+      ],
+      "darkSource": 12359,
+      "strictAll": {
+        "uniqueDest": 3861,
+        "destLTRB": [
+          64,
+          786,
+          253,
+          928
+        ],
+        "actualPerspectiveDarkY20": 2395,
+        "actualPerspectiveY05_25_50_75_95": [
+          12.958,
+          16.524,
+          18.828,
+          35.867,
+          120.933
+        ],
+        "actualRGBzero": 0
+      },
+      "strictDark": {
+        "uniqueDest": 2155,
+        "destLTRB": [
+          64,
+          786,
+          253,
+          870
+        ],
+        "actualPerspectiveDarkY20": 2123,
+        "actualPerspectiveY05_25_50_75_95": [
+          12.461,
+          15.239,
+          17.089,
+          18.302,
+          19.664
+        ],
+        "actualRGBzero": 0
+      },
+      "nearAll": {
+        "uniqueDest": 4586,
+        "destLTRB": [
+          63,
+          786,
+          254,
+          928
+        ],
+        "actualPerspectiveDarkY20": 2897,
+        "actualPerspectiveY05_25_50_75_95": [
+          13.035,
+          16.664,
+          18.736,
+          28.55,
+          119.707
+        ],
+        "actualRGBzero": 0
+      },
+      "nearDark": {
+        "uniqueDest": 2642,
+        "destLTRB": [
+          63,
+          786,
+          253,
+          871
+        ],
+        "actualPerspectiveDarkY20": 2600,
+        "actualPerspectiveY05_25_50_75_95": [
+          12.533,
+          15.311,
+          17.239,
+          18.451,
+          19.736
+        ],
+        "actualRGBzero": 0
+      }
+    },
+    "32_right": {
+      "sourceN1Hits": 10400,
+      "perspectiveInside": 10400,
+      "offscreenSourceSamples": 0,
+      "occludedByCloserOver0p20mm": 0,
+      "noCameraHit": 0,
+      "within0p20mm": 10400,
+      "sameFaceAndWithin0p20mm": 8643,
+      "fovY": 29.999999999999996,
+      "sampleGrid": [
+        1666,
+        2182
+      ],
+      "darkSource": 2904,
+      "strictAll": {
+        "uniqueDest": 8643,
+        "destLTRB": [
+          865,
+          892,
+          1142,
+          998
+        ],
+        "actualPerspectiveDarkY20": 2141,
+        "actualPerspectiveY05_25_50_75_95": [
+          16.533,
+          20.035,
+          24.529,
+          30.23,
+          65.48
+        ],
+        "actualRGBzero": 0
+      },
+      "strictDark": {
+        "uniqueDest": 2383,
+        "destLTRB": [
+          867,
+          896,
+          1142,
+          996
+        ],
+        "actualPerspectiveDarkY20": 2115,
+        "actualPerspectiveY05_25_50_75_95": [
+          14.897,
+          17.03,
+          18.388,
+          19.32,
+          20.252
+        ],
+        "actualRGBzero": 0
+      },
+      "nearAll": {
+        "uniqueDest": 10400,
+        "destLTRB": [
+          865,
+          892,
+          1142,
+          998
+        ],
+        "actualPerspectiveDarkY20": 2615,
+        "actualPerspectiveY05_25_50_75_95": [
+          16.533,
+          19.966,
+          24.47,
+          30.108,
+          65.414
+        ],
+        "actualRGBzero": 0
+      },
+      "nearDark": {
+        "uniqueDest": 2904,
+        "destLTRB": [
+          867,
+          896,
+          1142,
+          996
+        ],
+        "actualPerspectiveDarkY20": 2579,
+        "actualPerspectiveY05_25_50_75_95": [
+          14.89,
+          16.958,
+          18.388,
+          19.32,
+          20.252
+        ],
+        "actualRGBzero": 0
+      }
+    },
+    "32_interbase": {
+      "sourceN1Hits": 50747,
+      "perspectiveInside": 50747,
+      "offscreenSourceSamples": 0,
+      "occludedByCloserOver0p20mm": 18377,
+      "noCameraHit": 0,
+      "within0p20mm": 31545,
+      "sameFaceAndWithin0p20mm": 24467,
+      "fovY": 29.999999999999996,
+      "sampleGrid": [
+        1666,
+        2182
+      ],
+      "darkSource": 11768,
+      "strictAll": {
+        "uniqueDest": 20531,
+        "destLTRB": [
+          347,
+          624,
+          842,
+          784
+        ],
+        "actualPerspectiveDarkY20": 3731,
+        "actualPerspectiveY05_25_50_75_95": [
+          16.314,
+          38.709,
+          73.266,
+          94.775,
+          116.865
+        ],
+        "actualRGBzero": 0
+      },
+      "strictDark": {
+        "uniqueDest": 3726,
+        "destLTRB": [
+          561,
+          651,
+          794,
+          771
+        ],
+        "actualPerspectiveDarkY20": 3643,
+        "actualPerspectiveY05_25_50_75_95": [
+          12.461,
+          16.188,
+          17.664,
+          18.664,
+          19.664
+        ],
+        "actualRGBzero": 0
+      },
+      "nearAll": {
+        "uniqueDest": 24279,
+        "destLTRB": [
+          347,
+          624,
+          842,
+          784
+        ],
+        "actualPerspectiveDarkY20": 4368,
+        "actualPerspectiveY05_25_50_75_95": [
+          16.239,
+          40.82,
+          72.4,
+          93.187,
+          116.323
+        ],
+        "actualRGBzero": 0
+      },
+      "nearDark": {
+        "uniqueDest": 4382,
+        "destLTRB": [
+          561,
+          651,
+          794,
+          771
+        ],
+        "actualPerspectiveDarkY20": 4273,
+        "actualPerspectiveY05_25_50_75_95": [
+          12.461,
+          16.026,
+          17.664,
+          18.664,
+          19.664
+        ],
+        "actualRGBzero": 0
+      }
+    }
+  },
+  "actualDraws": [
+    {
+      "sourceGraphicsSHA": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+      "fileSHA": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "geometrySHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+      "F": 19,
+      "samples": 1
+    },
+    {
+      "sourceGraphicsSHA": "5b524b28c9b8cfdb228a63a2b39ab9aa655ccc6e52176703fb812f8253a59245",
+      "fileSHA": "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae",
+      "geometrySHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+      "F": 19,
+      "samples": 1
+    }
+  ]
+}

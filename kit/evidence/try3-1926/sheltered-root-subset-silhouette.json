@@ -1,0 +1,10 @@
+{
+  "check": "Global convex-solid support-plane test on all new triangle vertices: affine plane bounds carry to every triangle interior. PLUS actual native ray intersection on both sides at every new vertex and triangle centroid \u00d781 antipodal axes = 162 directions; numerical visual-hull sample only, not proof of every concave silhouette at all angles.",
+  "nonflatRowsOutsideConvexHull": 0,
+  "maxConvexSupportExcessMm": -2.7607540839556393,
+  "axesWithVisibleOutsideNativeSilhouette": 0,
+  "worstPlaneSampleCount": 0,
+  "samplingUsed": 2051,
+  "distinctOutsideVertexOrCentroid": 0,
+  "receiptSHA": "31ea0c64a4bcb1a317ef58348c6e6c7471efc4cebfd2e165380da9fad3759745"
+}

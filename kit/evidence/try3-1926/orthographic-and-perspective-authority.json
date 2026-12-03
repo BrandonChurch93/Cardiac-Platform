@@ -1,0 +1,316 @@
+{
+  "scope": "Originals only; private CPU accessor and matrix extraction. No new native frame, formal or release.",
+  "sourceSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "plainRendererReceiptSHA": "17933e7de4104392057c826c322f4af18ba045462410069a8a516c65d80dc4f3",
+  "fittedRendererReceiptSHA": "54fd7a99ffcf2eb7e955d77d9e8cc46d0c51df98339cd6498d41f266c596935c",
+  "rasterBoth": [
+    1666,
+    2182
+  ],
+  "crop": "full original framebuffer, top-left RGB image; no separate registration or scale",
+  "cameraRows": [
+    {
+      "label": "front",
+      "plainView": [
+        0.9792850399715191,
+        -0.022744844721575137,
+        0.20120507579723668,
+        0,
+        0,
+        0.9936712204077065,
+        0.11232767127230568,
+        0,
+        -0.20248656866068998,
+        -0.11000080805180752,
+        0.973087360795509,
+        0,
+        0.6054435700437281,
+        4.090852976447529,
+        -258.17582244984186,
+        1
+      ],
+      "fittedView": [
+        0.979285039971519,
+        -0.022744844721575137,
+        0.20120507579723668,
+        0,
+        -3.469446951953614e-18,
+        0.9936712204077065,
+        0.1123276712723057,
+        0,
+        -0.20248656866068998,
+        -0.11000080805180754,
+        0.973087360795509,
+        0,
+        0.605443570043734,
+        4.09085297644754,
+        -258.17582244984186,
+        1
+      ],
+      "viewMaxAbs": 1.0658141036401503e-14,
+      "plainProjection": [
+        4.887956099709059,
+        0,
+        0,
+        0,
+        0,
+        3.7320508075688776,
+        0,
+        0,
+        0,
+        0,
+        -1.0012507817385867,
+        -1,
+        0,
+        0,
+        -2.0012507817385865,
+        0
+      ],
+      "fittedProjection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "projectionMaxAbs": 4.869066488406831,
+      "plainSHA": "9b4020d6bacfddc2e6349d6cecde6b9bb5c6ed38678ff051308a6c3f8fd7f520",
+      "fittedSHA": "74020ca8bfccc846ea325a1b200e1bbf9b8040c26b9b090cfb5526ba10584566",
+      "plainWorldKey": [
+        -0.34034369173334517,
+        0.7572097745445576,
+        0.5574939720135977
+      ],
+      "fittedWorldKey": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ]
+    },
+    {
+      "label": "+32",
+      "plainView": [
+        0.7231792802605371,
+        -0.07758026953137719,
+        0.6862893197342432,
+        0,
+        0,
+        0.9936712204077066,
+        0.11232767127230568,
+        0,
+        -0.6906603569062376,
+        -0.08123304446404825,
+        0.7186024379900547,
+        0,
+        0.447106028736365,
+        4.056950941793073,
+        -257.8759188217524,
+        1
+      ],
+      "fittedView": [
+        0.7231792802605371,
+        -0.0775802695313772,
+        0.6862893197342432,
+        0,
+        -6.938893903907228e-18,
+        0.9936712204077066,
+        0.11232767127230572,
+        0,
+        -0.6906603569062377,
+        -0.08123304446404826,
+        0.7186024379900547,
+        0,
+        0.4471060287363626,
+        4.056950941793078,
+        -257.87591882175246,
+        1
+      ],
+      "viewMaxAbs": 5.684341886080802e-14,
+      "plainProjection": [
+        4.887956099709059,
+        0,
+        0,
+        0,
+        0,
+        3.7320508075688776,
+        0,
+        0,
+        0,
+        0,
+        -1.0012507817385867,
+        -1,
+        0,
+        0,
+        -2.0012507817385865,
+        0
+      ],
+      "fittedProjection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "projectionMaxAbs": 4.869066488406831,
+      "plainSHA": "94a5c2664500f280f54d85574ef75ee557ee7c7c32acbfb177f9f961192cadd8",
+      "fittedSHA": "ae8bbf16543f1b53e8a73f71b3672200d1dd4afabafcd1c8ec5ddb608d611c83",
+      "plainWorldKey": [
+        -0.34034369173334517,
+        0.7572097745445576,
+        0.5574939720135977
+      ],
+      "fittedWorldKey": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ]
+    }
+  ],
+  "plainProjection": "perspective 30 degree vertical, near 1 far 1600 mm",
+  "fittedProjection": "orthographic width 105.87830358182578 mm height width*2182/1666, near 0.1 far 1600 mm",
+  "consequence": "No unique whole-frame 2D translation or scale. Same view but scale depends on camera-space depth in plain perspective. Use original matched world points for cross-projection, do not move or stretch geometry.",
+  "fittedRootScale": 1000,
+  "fittedGLBExteriorNode": {
+    "name": "exterior",
+    "mesh": 0,
+    "scale": [
+      0.001,
+      0.001,
+      0.001
+    ]
+  },
+  "fittedObjectToWorld": [
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "fittedScene": {
+    "name": "Plain exterior only",
+    "nodes": [
+      0
+    ]
+  },
+  "fittedGeometry": "Stable and upper are independent indexed primitives, local P/N in world native mm after root 1000 x node .001 cancellation. No beat morph is applied in standalone N1; physical body delta is baked into actual P.",
+  "sourceRest": {
+    "affectedNativeIDs": 6648,
+    "affectedMappedRows": 6648,
+    "restPositionSHA": "a24ef1e1f14fbebea7db137db29729ca46b42bc02a6efb343bf3d569bea57f7a",
+    "restNormalSHA": "021147e884cd06e40d87c78bad90b3190f5c433de2fcea630b00d03dffdc843a",
+    "positionSHA": "c760904cca41a478e3dae28c59f01e181b530a5a616533788a77aa5335ba38a9",
+    "normalSHA": "c1307ca3588110d3d0fbc1ec4f869475c90810758888a44f509227064f3b9100",
+    "nativeIdsSHA": "9c697fe1734d1686d8077708e64f98182dbfc5ad8cb5dc2f5ea2f33eab2b6476",
+    "deltaSHA": "753f8a6b8d15fd5368d2c6ae95ada09b561d82005a1af72b93efd8624975f950",
+    "untouchedPositionSHA": "ba140c1dc152e54b15d04f21eec06b608156a075a20ccadebf483e5bbb353b98",
+    "untouchedNormalSHA": "cba4e327c2c836b9dabde465abd8b8a166769c9517b9c23c63809afdfc55abc0",
+    "maxTravelMm": 0.7560299634933472,
+    "exactPositionChanges": 5753,
+    "exactNormalChanges": 6512
+  },
+  "plainModelTransformNote": "Neutral receipt does not serialize objectToWorld. Exact 627a renderer-owner transform verification requested; do not infer equality from camera matrices.",
+  "arrays": {
+    "stableP": {
+      "shape": [
+        297572,
+        3
+      ],
+      "dtype": "float32",
+      "sha256": "c760904cca41a478e3dae28c59f01e181b530a5a616533788a77aa5335ba38a9"
+    },
+    "stableN": {
+      "shape": [
+        297572,
+        3
+      ],
+      "dtype": "float32",
+      "sha256": "c1307ca3588110d3d0fbc1ec4f869475c90810758888a44f509227064f3b9100"
+    },
+    "stableI": {
+      "shape": [
+        592703,
+        3
+      ],
+      "dtype": "uint32",
+      "sha256": "5b06fcce0714bee508594dd6fd78203c06aad1dfc68e02e4f9ca66422b2cae0a"
+    },
+    "upperP": {
+      "shape": [
+        282461,
+        3
+      ],
+      "dtype": "float32",
+      "sha256": "7265ed8df7f5aec563c35407a66491a75e6b87ba300e627b2d295ebbf99b838c"
+    },
+    "upperN": {
+      "shape": [
+        282461,
+        3
+      ],
+      "dtype": "float32",
+      "sha256": "d60a5193a28a7413d3855829cdeb8b11a448f6619b5a34153a8bb6018809387e"
+    },
+    "upperI": {
+      "shape": [
+        562569,
+        3
+      ],
+      "dtype": "uint32",
+      "sha256": "4a98a57af80caa7ad6bb92f7277938e5ce3d88de4a0cede87958de65b4ed401f"
+    }
+  },
+  "extractedNPZSHA": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a"
+}

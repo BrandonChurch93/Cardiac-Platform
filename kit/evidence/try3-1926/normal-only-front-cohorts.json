@@ -1,0 +1,196 @@
+{
+  "view": "productFront",
+  "scope": "Matched actual product perspective single-sample F19; real change centers assigned by numeric af81 position picking. Not an election.",
+  "offSHA": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+  "onSHA": "940201687e39c717dd2771b8ab2b32adabe8f4c72063cfd4ca7e30340b8a51b0",
+  "rgbaHashesVerified": true,
+  "changed": 3404,
+  "absMax": 137,
+  "alphaChanged": 0,
+  "changedBounds": [
+    179,
+    174,
+    1308,
+    825
+  ],
+  "upper": 3404,
+  "stable": 0,
+  "noHit": 0,
+  "changedUpperGuardWeightMin": 0.853776,
+  "changedUpperWeightAtOrBelow085": 0,
+  "changedTouchBackground4Connected": 8,
+  "changedTouch2mmDepthBreak4Connected": 15,
+  "namedVisibleGeometry": {
+    "ear-core": {
+      "face": 237231,
+      "visible": false
+    },
+    "right-loop-core": {
+      "face": 461358,
+      "visible": true,
+      "xy": [
+        1193,
+        622
+      ],
+      "maxAbsDelta5x5": 1,
+      "centerDipOffOn": [
+        18.1982,
+        18.1982
+      ]
+    },
+    "rim-row440-after": {
+      "face": 177589,
+      "visible": false
+    },
+    "rim-row440-before": {
+      "face": 653790,
+      "visible": false
+    },
+    "rim-second-after": {
+      "face": 6638,
+      "visible": false
+    },
+    "rim-second-before": {
+      "face": 818499,
+      "visible": true,
+      "xy": [
+        756,
+        414
+      ],
+      "maxAbsDelta5x5": 0,
+      "centerDipOffOn": [
+        3.9226,
+        3.9226
+      ]
+    },
+    "rim-surface-core": {
+      "face": 969423,
+      "visible": false
+    },
+    "slit-core-A": {
+      "face": 475300,
+      "visible": false
+    },
+    "slit-core-B": {
+      "face": 461429,
+      "visible": false
+    },
+    "tube-lower-core": {
+      "face": 967623,
+      "visible": true,
+      "xy": [
+        586,
+        459
+      ],
+      "maxAbsDelta5x5": 36,
+      "centerDipOffOn": [
+        0.0682,
+        0.0682
+      ]
+    },
+    "tube-upper-core": {
+      "face": 225801,
+      "visible": true,
+      "xy": [
+        612,
+        328
+      ],
+      "maxAbsDelta5x5": 0,
+      "centerDipOffOn": [
+        4.0814,
+        4.0814
+      ]
+    }
+  },
+  "fixedCohorts": {
+    "wall325": {
+      "n": 83,
+      "centerHaloCore": [
+        32.4646,
+        4.5026
+      ],
+      "sameHaloControl": [
+        2.4304,
+        2.0
+      ],
+      "maxIn5x5Median5DipCore": [
+        37.4108,
+        9.6378
+      ],
+      "maxIn5x5Median5DipControl": [
+        7.1456,
+        6.5026
+      ]
+    },
+    "wall440": {
+      "n": 102,
+      "centerHaloCore": [
+        38.397,
+        4.7152
+      ],
+      "sameHaloControl": [
+        2.0,
+        1.7152
+      ],
+      "maxIn5x5Median5DipCore": [
+        40.2139,
+        8.8596
+      ],
+      "maxIn5x5Median5DipControl": [
+        6.9639,
+        5.2126
+      ]
+    },
+    "rimInterior": {
+      "n": 7,
+      "centerHaloCore": [
+        46.1574,
+        46.1574
+      ],
+      "sameHaloControl": [
+        3.8504,
+        3.8504
+      ],
+      "maxIn5x5Median5DipCore": [
+        46.8634,
+        46.8634
+      ],
+      "maxIn5x5Median5DipControl": [
+        4.8504,
+        4.8504
+      ]
+    },
+    "leftEar": {
+      "noMatchedSevere": true,
+      "visibleCoreCount": 3,
+      "coreHaloOffOn": [
+        8.0722,
+        8.0722
+      ]
+    },
+    "rightEar": {
+      "n": 57,
+      "centerHaloCore": [
+        23.0486,
+        2.6326
+      ],
+      "sameHaloControl": [
+        1.643,
+        1.5026
+      ],
+      "maxIn5x5Median5DipCore": [
+        31.9632,
+        8.4252
+      ],
+      "maxIn5x5Median5DipControl": [
+        5.0682,
+        4.5656
+      ]
+    },
+    "slit": {
+      "noMatchedSevere": true,
+      "visibleCoreCount": 0,
+      "coreHaloOffOn": null
+    }
+  }
+}

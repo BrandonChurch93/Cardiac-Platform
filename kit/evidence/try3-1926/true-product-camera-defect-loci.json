@@ -1,0 +1,609 @@
+{
+  "af81": "try3-af81-full-exterior-rest.npz",
+  "geometrySHA": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a",
+  "nativeRowsSHA": "633ed3a77dc10574c459b6e398d7d7a429b7dab0907025b8c541637f8a963619",
+  "registrySHA": "aea86dea10eb178b4dc6d47c94b023d1c31988a486b31652f85d33699534d33c",
+  "product": "actual 30deg vertical product config; coordinates at original 1666x2182 frame; mapper is separately producing unchanged true product color baseline. CPU locations and exact same-point depth-visibility, not artifact persistence.",
+  "regions": {
+    "viewerLeft": {
+      "front": {
+        "total": 12359,
+        "exactSurfaceVisible": 12358,
+        "occluded": 1,
+        "projectedBox": [
+          186.82,
+          801.63,
+          430.49,
+          952.41
+        ],
+        "visibleBox": [
+          186.82,
+          801.63,
+          430.49,
+          952.41
+        ],
+        "occludedFirstHitRoles": {
+          "3": 1
+        }
+      },
+      "+32": {
+        "total": 12359,
+        "exactSurfaceVisible": 6524,
+        "occluded": 5835,
+        "projectedBox": [
+          63.72,
+          786.67,
+          252.8,
+          926.83
+        ],
+        "visibleBox": [
+          63.72,
+          786.67,
+          252.8,
+          870.85
+        ],
+        "occludedFirstHitRoles": {
+          "0": 3796,
+          "3": 352,
+          "5": 20,
+          "6": 1666,
+          "7": 1
+        }
+      }
+    },
+    "viewerRight": {
+      "front": {
+        "total": 2904,
+        "exactSurfaceVisible": 2904,
+        "occluded": 0,
+        "projectedBox": [
+          1223.89,
+          886.96,
+          1350.39,
+          978.24
+        ],
+        "visibleBox": [
+          1223.89,
+          886.96,
+          1350.39,
+          978.24
+        ],
+        "occludedFirstHitRoles": {}
+      },
+      "+32": {
+        "total": 2904,
+        "exactSurfaceVisible": 2904,
+        "occluded": 0,
+        "projectedBox": [
+          867.57,
+          896.82,
+          1141.65,
+          995.97
+        ],
+        "visibleBox": [
+          867.57,
+          896.82,
+          1141.65,
+          995.97
+        ],
+        "occludedFirstHitRoles": {}
+      }
+    },
+    "betweenRoots": {
+      "front": {
+        "total": 11768,
+        "exactSurfaceVisible": 6873,
+        "occluded": 4895,
+        "projectedBox": [
+          638.67,
+          645.62,
+          944.77,
+          814.04
+        ],
+        "visibleBox": [
+          638.67,
+          645.62,
+          944.77,
+          771.85
+        ],
+        "occludedFirstHitRoles": {
+          "2": 466,
+          "5": 4429
+        }
+      },
+      "+32": {
+        "total": 11768,
+        "exactSurfaceVisible": 5851,
+        "occluded": 5917,
+        "projectedBox": [
+          561.11,
+          645.33,
+          971.75,
+          810.58
+        ],
+        "visibleBox": [
+          561.11,
+          651.08,
+          793.44,
+          770.42
+        ],
+        "occludedFirstHitRoles": {
+          "2": 559,
+          "5": 5358
+        }
+      }
+    },
+    "wall325": {
+      "front": {
+        "total": 84,
+        "exactSurfaceVisible": 84,
+        "occluded": 0,
+        "projectedBox": [
+          532.43,
+          308.99,
+          694.59,
+          332.41
+        ],
+        "visibleBox": [
+          532.43,
+          308.99,
+          694.59,
+          332.41
+        ],
+        "occludedFirstHitRoles": {}
+      },
+      "+32": {
+        "total": 84,
+        "exactSurfaceVisible": 84,
+        "occluded": 0,
+        "projectedBox": [
+          656.86,
+          313.6,
+          764.5,
+          342.16
+        ],
+        "visibleBox": [
+          656.86,
+          313.6,
+          764.5,
+          342.16
+        ],
+        "occludedFirstHitRoles": {}
+      }
+    },
+    "wall440": {
+      "front": {
+        "total": 107,
+        "exactSurfaceVisible": 103,
+        "occluded": 4,
+        "projectedBox": [
+          487.64,
+          401.16,
+          757.6,
+          466.42
+        ],
+        "visibleBox": [
+          488.05,
+          401.16,
+          753.84,
+          460.68
+        ],
+        "occludedFirstHitRoles": {
+          "2": 2,
+          "5": 2
+        }
+      },
+      "+32": {
+        "total": 107,
+        "exactSurfaceVisible": 52,
+        "occluded": 55,
+        "projectedBox": [
+          607.19,
+          404.08,
+          812.41,
+          472.59
+        ],
+        "visibleBox": [
+          607.19,
+          404.08,
+          733.44,
+          472.59
+        ],
+        "occludedFirstHitRoles": {
+          "2": 55
+        }
+      }
+    },
+    "rimInterior": {
+      "front": {
+        "total": 143,
+        "exactSurfaceVisible": 8,
+        "occluded": 135,
+        "projectedBox": [
+          546.49,
+          195.93,
+          760.38,
+          282.44
+        ],
+        "visibleBox": [
+          546.49,
+          195.93,
+          563.39,
+          233.73
+        ],
+        "occludedFirstHitRoles": {
+          "1": 135
+        }
+      },
+      "+32": {
+        "total": 143,
+        "exactSurfaceVisible": 8,
+        "occluded": 135,
+        "projectedBox": [
+          668.61,
+          205.82,
+          959.32,
+          284.38
+        ],
+        "visibleBox": [
+          668.61,
+          205.82,
+          771.27,
+          245.72
+        ],
+        "occludedFirstHitRoles": {
+          "1": 135
+        }
+      }
+    },
+    "leftEar": {
+      "front": {
+        "total": 7,
+        "exactSurfaceVisible": 0,
+        "occluded": 7,
+        "projectedBox": [
+          201.76,
+          677.96,
+          226.21,
+          706.65
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "3": 7
+        }
+      },
+      "+32": {
+        "total": 7,
+        "exactSurfaceVisible": 0,
+        "occluded": 7,
+        "projectedBox": [
+          287.17,
+          674.34,
+          297.99,
+          700.66
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "3": 7
+        }
+      }
+    },
+    "rightEar": {
+      "front": {
+        "total": 64,
+        "exactSurfaceVisible": 64,
+        "occluded": 0,
+        "projectedBox": [
+          1132.33,
+          573.91,
+          1207.32,
+          631.92
+        ],
+        "visibleBox": [
+          1132.33,
+          573.91,
+          1207.32,
+          631.92
+        ],
+        "occludedFirstHitRoles": {}
+      },
+      "+32": {
+        "total": 64,
+        "exactSurfaceVisible": 64,
+        "occluded": 0,
+        "projectedBox": [
+          855.38,
+          572.4,
+          912.38,
+          631.95
+        ],
+        "visibleBox": [
+          855.38,
+          572.4,
+          912.38,
+          631.95
+        ],
+        "occludedFirstHitRoles": {}
+      }
+    },
+    "slit": {
+      "front": {
+        "total": 56,
+        "exactSurfaceVisible": 0,
+        "occluded": 56,
+        "projectedBox": [
+          1090.45,
+          511.02,
+          1190.67,
+          526.95
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "4": 56
+        }
+      },
+      "+32": {
+        "total": 56,
+        "exactSurfaceVisible": 8,
+        "occluded": 48,
+        "projectedBox": [
+          1217.94,
+          505.14,
+          1356.04,
+          521.45
+        ],
+        "visibleBox": [
+          1238.14,
+          505.14,
+          1283.91,
+          513.64
+        ],
+        "occludedFirstHitRoles": {
+          "5": 48
+        }
+      }
+    },
+    "point-tube-upper": {
+      "front": {
+        "total": 1,
+        "exactSurfaceVisible": 1,
+        "occluded": 0,
+        "projectedBox": [
+          612.96,
+          328.09,
+          612.96,
+          328.09
+        ],
+        "visibleBox": [
+          612.96,
+          328.09,
+          612.96,
+          328.09
+        ],
+        "occludedFirstHitRoles": {}
+      },
+      "+32": {
+        "total": 1,
+        "exactSurfaceVisible": 1,
+        "occluded": 0,
+        "projectedBox": [
+          699.59,
+          335.46,
+          699.59,
+          335.46
+        ],
+        "visibleBox": [
+          699.59,
+          335.46,
+          699.59,
+          335.46
+        ],
+        "occludedFirstHitRoles": {}
+      }
+    },
+    "point-tube-lower": {
+      "front": {
+        "total": 1,
+        "exactSurfaceVisible": 1,
+        "occluded": 0,
+        "projectedBox": [
+          586.26,
+          459.02,
+          586.26,
+          459.02
+        ],
+        "visibleBox": [
+          586.26,
+          459.02,
+          586.26,
+          459.02
+        ],
+        "occludedFirstHitRoles": {}
+      },
+      "+32": {
+        "total": 1,
+        "exactSurfaceVisible": 1,
+        "occluded": 0,
+        "projectedBox": [
+          680.89,
+          463.73,
+          680.89,
+          463.73
+        ],
+        "visibleBox": [
+          680.89,
+          463.73,
+          680.89,
+          463.73
+        ],
+        "occludedFirstHitRoles": {}
+      }
+    },
+    "point-rim": {
+      "front": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          700.19,
+          257.32,
+          700.19,
+          257.32
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "1": 1
+        }
+      },
+      "+32": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          915.49,
+          258.63,
+          915.49,
+          258.63
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "1": 1
+        }
+      }
+    },
+    "point-left-ear": {
+      "front": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          214.0,
+          693.41,
+          214.0,
+          693.41
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "3": 1
+        }
+      },
+      "+32": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          292.69,
+          688.53,
+          292.69,
+          688.53
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "3": 1
+        }
+      }
+    },
+    "point-right-ear": {
+      "front": {
+        "total": 1,
+        "exactSurfaceVisible": 1,
+        "occluded": 0,
+        "projectedBox": [
+          1193.67,
+          622.64,
+          1193.67,
+          622.64
+        ],
+        "visibleBox": [
+          1193.67,
+          622.64,
+          1193.67,
+          622.64
+        ],
+        "occludedFirstHitRoles": {}
+      },
+      "+32": {
+        "total": 1,
+        "exactSurfaceVisible": 1,
+        "occluded": 0,
+        "projectedBox": [
+          907.83,
+          622.39,
+          907.83,
+          622.39
+        ],
+        "visibleBox": [
+          907.83,
+          622.39,
+          907.83,
+          622.39
+        ],
+        "occludedFirstHitRoles": {}
+      }
+    },
+    "point-slit1": {
+      "front": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          1152.48,
+          518.41,
+          1152.48,
+          518.41
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "4": 1
+        }
+      },
+      "+32": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          1255.58,
+          512.45,
+          1255.58,
+          512.45
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "5": 1
+        }
+      }
+    },
+    "point-slit2": {
+      "front": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          1145.13,
+          522.52,
+          1145.13,
+          522.52
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "4": 1
+        }
+      },
+      "+32": {
+        "total": 1,
+        "exactSurfaceVisible": 0,
+        "occluded": 1,
+        "projectedBox": [
+          1325.34,
+          516.3,
+          1325.34,
+          516.3
+        ],
+        "visibleBox": null,
+        "occludedFirstHitRoles": {
+          "5": 1
+        }
+      }
+    }
+  }
+}

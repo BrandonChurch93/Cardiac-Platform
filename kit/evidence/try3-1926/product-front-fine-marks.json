@@ -1,0 +1,853 @@
+{
+  "scope": "Unmodified actual product PERSPECTIVE original color only. Meshed N1 ORTHOGRAPHIC source rays must be actually visible AND nearest native center <=.15 mm. Per-pixel address transfer does not imply identical sampling phase. 1px maximum is only evidence in context of identical neighborhoods on matched controls, not a pixel-exact match. Geometry omissions are not passes.",
+  "frameSHA": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+  "camera": "productFront",
+  "regions": {
+    "wall325": {
+      "severe": {
+        "sourceCount": 83,
+        "visibleAndGood": 83,
+        "distinctTargetCenters": 82,
+        "actualN1Dip": {
+          "n": 83,
+          "p10p50p90": [
+            28.08944,
+            41.5512,
+            52.85772
+          ],
+          "above8": 83,
+          "above25": 83
+        },
+        "actualProductCentralDip": {
+          "n": 83,
+          "p10p50p90": [
+            -4.14936,
+            0.0,
+            47.6472
+          ],
+          "above8": 28,
+          "above25": 23
+        },
+        "actualProductMax1px": {
+          "n": 83,
+          "p10p50p90": [
+            1.98716,
+            32.4646,
+            55.489
+          ],
+          "above8": 55,
+          "above25": 46
+        }
+      },
+      "cores": {
+        "sourceCount": 129,
+        "visibleAndGood": 129,
+        "distinctTargetCenters": 128,
+        "actualN1Dip": {
+          "n": 129,
+          "p10p50p90": [
+            9.8866,
+            31.5472,
+            51.93668
+          ],
+          "above8": 129,
+          "above25": 83
+        },
+        "actualProductCentralDip": {
+          "n": 129,
+          "p10p50p90": [
+            -5.17272,
+            0.7874,
+            44.52572
+          ],
+          "above8": 41,
+          "above25": 27
+        },
+        "actualProductMax1px": {
+          "n": 129,
+          "p10p50p90": [
+            2.8556,
+            27.4606,
+            51.81364
+          ],
+          "above8": 87,
+          "above25": 66
+        }
+      },
+      "normalControls": {
+        "sourceCount": 6468,
+        "visibleAndGood": 6452,
+        "distinctTargetCenters": 6187,
+        "actualN1Dip": {
+          "n": 6452,
+          "p10p50p90": [
+            -1.0682,
+            0.0,
+            1.0722
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "actualProductCentralDip": {
+          "n": 6452,
+          "p10p50p90": [
+            -1.5026,
+            0.0,
+            1.37048
+          ],
+          "above8": 31,
+          "above25": 21
+        },
+        "actualProductMax1px": {
+          "n": 6452,
+          "p10p50p90": [
+            0.2126,
+            1.7874,
+            4.7926
+          ],
+          "above8": 219,
+          "above25": 125
+        }
+      },
+      "matchedQuietControls": {
+        "matched": 83,
+        "controlUnique": 83,
+        "centralCore": {
+          "n": 83,
+          "p10p50p90": [
+            -4.14936,
+            0.0,
+            47.6472
+          ],
+          "above8": 28,
+          "above25": 23
+        },
+        "centralControl": {
+          "n": 83,
+          "p10p50p90": [
+            -3.26168,
+            0.0,
+            1.71
+          ],
+          "above8": 1,
+          "above25": 0
+        },
+        "centerHaloCore": {
+          "n": 83,
+          "p10p50p90": [
+            1.98716,
+            32.4646,
+            55.489
+          ],
+          "above8": 55,
+          "above25": 46
+        },
+        "sameHaloControl": {
+          "n": 83,
+          "p10p50p90": [
+            0.75772,
+            2.4304,
+            15.35696
+          ],
+          "above8": 12,
+          "above25": 6
+        },
+        "sameNeighborhoodDifference": {
+          "n": 83,
+          "p10p50p90": [
+            -1.6212,
+            25.315,
+            53.17212
+          ],
+          "above8": 50,
+          "above25": 42
+        }
+      },
+      "named": {
+        "612,326": {
+          "productXY": [
+            612,
+            328
+          ],
+          "visibleSource": true,
+          "N1native": 225801,
+          "productCenterNative": 225801,
+          "N1dip": 61.7638,
+          "productDip": 4.081400000000016,
+          "productMax1px": 6.565599999999989
+        }
+      }
+    },
+    "wall440": {
+      "severe": {
+        "sourceCount": 103,
+        "visibleAndGood": 102,
+        "distinctTargetCenters": 101,
+        "actualN1Dip": {
+          "n": 102,
+          "p10p50p90": [
+            30.82948,
+            38.7113,
+            50.46932
+          ],
+          "above8": 102,
+          "above25": 102
+        },
+        "actualProductCentralDip": {
+          "n": 102,
+          "p10p50p90": [
+            -2.85214,
+            1.3596,
+            44.72614
+          ],
+          "above8": 37,
+          "above25": 36
+        },
+        "actualProductMax1px": {
+          "n": 102,
+          "p10p50p90": [
+            4.643,
+            38.397,
+            46.72868
+          ],
+          "above8": 81,
+          "above25": 75
+        }
+      },
+      "cores": {
+        "sourceCount": 195,
+        "visibleAndGood": 182,
+        "distinctTargetCenters": 181,
+        "actualN1Dip": {
+          "n": 182,
+          "p10p50p90": [
+            10.02558,
+            30.893,
+            46.46582
+          ],
+          "above8": 182,
+          "above25": 102
+        },
+        "actualProductCentralDip": {
+          "n": 182,
+          "p10p50p90": [
+            -2.88888,
+            1.0722,
+            41.3234
+          ],
+          "above8": 55,
+          "above25": 39
+        },
+        "actualProductMax1px": {
+          "n": 182,
+          "p10p50p90": [
+            2.28532,
+            24.5741,
+            46.54858
+          ],
+          "above8": 131,
+          "above25": 90
+        }
+      },
+      "normalControls": {
+        "sourceCount": 8234,
+        "visibleAndGood": 7769,
+        "distinctTargetCenters": 7536,
+        "actualN1Dip": {
+          "n": 7769,
+          "p10p50p90": [
+            -1.0722,
+            0.0,
+            1.1404
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "actualProductCentralDip": {
+          "n": 7769,
+          "p10p50p90": [
+            -1.5656,
+            0.0,
+            1.5748
+          ],
+          "above8": 91,
+          "above25": 44
+        },
+        "actualProductMax1px": {
+          "n": 7769,
+          "p10p50p90": [
+            0.3622,
+            1.996,
+            5.5748
+          ],
+          "above8": 609,
+          "above25": 288
+        }
+      },
+      "matchedQuietControls": {
+        "matched": 102,
+        "controlUnique": 99,
+        "centralCore": {
+          "n": 102,
+          "p10p50p90": [
+            -2.85214,
+            1.3596,
+            44.72614
+          ],
+          "above8": 37,
+          "above25": 36
+        },
+        "centralControl": {
+          "n": 102,
+          "p10p50p90": [
+            -1.9885,
+            0.0,
+            1.7874
+          ],
+          "above8": 3,
+          "above25": 2
+        },
+        "centerHaloCore": {
+          "n": 102,
+          "p10p50p90": [
+            4.643,
+            38.397,
+            46.72868
+          ],
+          "above8": 81,
+          "above25": 75
+        },
+        "sameHaloControl": {
+          "n": 102,
+          "p10p50p90": [
+            0.43294,
+            2.0,
+            32.2219
+          ],
+          "above8": 15,
+          "above25": 11
+        },
+        "sameNeighborhoodDifference": {
+          "n": 102,
+          "p10p50p90": [
+            -1.05094,
+            33.2887,
+            43.09158
+          ],
+          "above8": 72,
+          "above25": 64
+        }
+      },
+      "named": {
+        "584,454": {
+          "productXY": [
+            586,
+            459
+          ],
+          "visibleSource": true,
+          "N1native": 967623,
+          "productCenterNative": 770390,
+          "N1dip": 61.71780000000001,
+          "productDip": 0.06820000000000448,
+          "productMax1px": 38.7546
+        }
+      }
+    },
+    "rimInterior": {
+      "severe": {
+        "sourceCount": 142,
+        "visibleAndGood": 7,
+        "distinctTargetCenters": 7,
+        "actualN1Dip": {
+          "n": 7,
+          "p10p50p90": [
+            27.56088,
+            44.5104,
+            47.14924
+          ],
+          "above8": 7,
+          "above25": 7
+        },
+        "actualProductCentralDip": {
+          "n": 7,
+          "p10p50p90": [
+            -0.48504,
+            2.5066,
+            22.52988
+          ],
+          "above8": 1,
+          "above25": 1
+        },
+        "actualProductMax1px": {
+          "n": 7,
+          "p10p50p90": [
+            6.30864,
+            46.1574,
+            46.1574
+          ],
+          "above8": 5,
+          "above25": 4
+        }
+      },
+      "cores": {
+        "sourceCount": 276,
+        "visibleAndGood": 43,
+        "distinctTargetCenters": 43,
+        "actualN1Dip": {
+          "n": 43,
+          "p10p50p90": [
+            9.78688,
+            15.8412,
+            37.12568
+          ],
+          "above8": 43,
+          "above25": 7
+        },
+        "actualProductCentralDip": {
+          "n": 43,
+          "p10p50p90": [
+            -0.1278,
+            8.063,
+            22.47032
+          ],
+          "above8": 22,
+          "above25": 2
+        },
+        "actualProductMax1px": {
+          "n": 43,
+          "p10p50p90": [
+            0.8234,
+            17.479,
+            37.88496
+          ],
+          "above8": 35,
+          "above25": 6
+        }
+      },
+      "normalControls": {
+        "sourceCount": 16604,
+        "visibleAndGood": 4697,
+        "distinctTargetCenters": 4391,
+        "actualN1Dip": {
+          "n": 4697,
+          "p10p50p90": [
+            -0.7874,
+            0.0,
+            0.7874
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "actualProductCentralDip": {
+          "n": 4697,
+          "p10p50p90": [
+            -1.0,
+            0.0,
+            1.0
+          ],
+          "above8": 39,
+          "above25": 2
+        },
+        "actualProductMax1px": {
+          "n": 4697,
+          "p10p50p90": [
+            0.0,
+            1.0,
+            4.353
+          ],
+          "above8": 281,
+          "above25": 34
+        }
+      },
+      "matchedQuietControls": {
+        "matched": 7,
+        "controlUnique": 7,
+        "centralCore": {
+          "n": 7,
+          "p10p50p90": [
+            -0.48504,
+            2.5066,
+            22.52988
+          ],
+          "above8": 1,
+          "above25": 1
+        },
+        "centralControl": {
+          "n": 7,
+          "p10p50p90": [
+            -0.35748,
+            0.0,
+            0.31496
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "centerHaloCore": {
+          "n": 7,
+          "p10p50p90": [
+            6.30864,
+            46.1574,
+            46.1574
+          ],
+          "above8": 5,
+          "above25": 4
+        },
+        "sameHaloControl": {
+          "n": 7,
+          "p10p50p90": [
+            0.18372,
+            3.8504,
+            4.8504
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "sameNeighborhoodDifference": {
+          "n": 7,
+          "p10p50p90": [
+            4.28424,
+            41.307,
+            43.76212
+          ],
+          "above8": 5,
+          "above25": 4
+        }
+      },
+      "named": {
+        "690,196": {
+          "productXY": [
+            700,
+            257
+          ],
+          "visibleSource": false,
+          "N1native": 969423,
+          "productCenterNative": 969558,
+          "N1dip": 63.011799999999994,
+          "productDip": null,
+          "productMax1px": null
+        }
+      }
+    },
+    "leftEar": {
+      "severe": {
+        "sourceCount": 6,
+        "visibleAndGood": 0,
+        "distinctTargetCenters": 0,
+        "actualN1Dip": null,
+        "actualProductCentralDip": null,
+        "actualProductMax1px": null
+      },
+      "cores": {
+        "sourceCount": 33,
+        "visibleAndGood": 3,
+        "distinctTargetCenters": 3,
+        "actualN1Dip": {
+          "n": 3,
+          "p10p50p90": [
+            8.53492,
+            8.937,
+            10.81524
+          ],
+          "above8": 3,
+          "above25": 0
+        },
+        "actualProductCentralDip": {
+          "n": 3,
+          "p10p50p90": [
+            -6.23728,
+            0.0,
+            1.66512
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "actualProductMax1px": {
+          "n": 3,
+          "p10p50p90": [
+            4.5866,
+            8.0722,
+            8.31156
+          ],
+          "above8": 2,
+          "above25": 0
+        }
+      },
+      "normalControls": {
+        "sourceCount": 4069,
+        "visibleAndGood": 781,
+        "distinctTargetCenters": 593,
+        "actualN1Dip": {
+          "n": 781,
+          "p10p50p90": [
+            -1.1404,
+            0.0,
+            1.1444
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "actualProductCentralDip": {
+          "n": 781,
+          "p10p50p90": [
+            -2.357,
+            0.0,
+            1.9278
+          ],
+          "above8": 4,
+          "above25": 0
+        },
+        "actualProductMax1px": {
+          "n": 781,
+          "p10p50p90": [
+            1.0,
+            2.0,
+            6.8596
+          ],
+          "above8": 49,
+          "above25": 0
+        }
+      },
+      "named": {
+        "237,708": {
+          "productXY": [
+            214,
+            693
+          ],
+          "visibleSource": false,
+          "N1native": 237231,
+          "productCenterNative": 445085,
+          "N1dip": 61.4394,
+          "productDip": null,
+          "productMax1px": null
+        }
+      }
+    },
+    "rightEar": {
+      "severe": {
+        "sourceCount": 57,
+        "visibleAndGood": 57,
+        "distinctTargetCenters": 57,
+        "actualN1Dip": {
+          "n": 57,
+          "p10p50p90": [
+            28.6042,
+            33.4606,
+            41.4572
+          ],
+          "above8": 57,
+          "above25": 57
+        },
+        "actualProductCentralDip": {
+          "n": 57,
+          "p10p50p90": [
+            -1.01284,
+            0.0722,
+            30.90864
+          ],
+          "above8": 12,
+          "above25": 8
+        },
+        "actualProductMax1px": {
+          "n": 57,
+          "p10p50p90": [
+            0.7152,
+            23.0486,
+            36.6732
+          ],
+          "above8": 35,
+          "above25": 27
+        }
+      },
+      "cores": {
+        "sourceCount": 81,
+        "visibleAndGood": 81,
+        "distinctTargetCenters": 81,
+        "actualN1Dip": {
+          "n": 81,
+          "p10p50p90": [
+            12.6916,
+            30.7454,
+            39.4698
+          ],
+          "above8": 81,
+          "above25": 57
+        },
+        "actualProductCentralDip": {
+          "n": 81,
+          "p10p50p90": [
+            -0.9278,
+            0.9278,
+            30.6824
+          ],
+          "above8": 22,
+          "above25": 11
+        },
+        "actualProductMax1px": {
+          "n": 81,
+          "p10p50p90": [
+            0.7152,
+            23.0486,
+            37.9632
+          ],
+          "above8": 52,
+          "above25": 36
+        }
+      },
+      "normalControls": {
+        "sourceCount": 2362,
+        "visibleAndGood": 2362,
+        "distinctTargetCenters": 2362,
+        "actualN1Dip": {
+          "n": 2362,
+          "p10p50p90": [
+            -1.1444,
+            0.0,
+            1.1496
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "actualProductCentralDip": {
+          "n": 2362,
+          "p10p50p90": [
+            -1.14908,
+            0.0,
+            1.1404
+          ],
+          "above8": 17,
+          "above25": 7
+        },
+        "actualProductMax1px": {
+          "n": 2362,
+          "p10p50p90": [
+            0.1404,
+            1.4252,
+            4.0722
+          ],
+          "above8": 135,
+          "above25": 84
+        }
+      },
+      "matchedQuietControls": {
+        "matched": 57,
+        "controlUnique": 56,
+        "centralCore": {
+          "n": 57,
+          "p10p50p90": [
+            -1.01284,
+            0.0722,
+            30.90864
+          ],
+          "above8": 12,
+          "above25": 8
+        },
+        "centralControl": {
+          "n": 57,
+          "p10p50p90": [
+            -1.1412,
+            0.0,
+            1.27036
+          ],
+          "above8": 0,
+          "above25": 0
+        },
+        "centerHaloCore": {
+          "n": 57,
+          "p10p50p90": [
+            0.7152,
+            23.0486,
+            36.6732
+          ],
+          "above8": 35,
+          "above25": 27
+        },
+        "sameHaloControl": {
+          "n": 57,
+          "p10p50p90": [
+            0.1874,
+            1.643,
+            19.60288
+          ],
+          "above8": 9,
+          "above25": 6
+        },
+        "sameNeighborhoodDifference": {
+          "n": 57,
+          "p10p50p90": [
+            -7.45248,
+            15.836,
+            34.96932
+          ],
+          "above8": 33,
+          "above25": 24
+        }
+      },
+      "named": {
+        "1154,673": {
+          "productXY": [
+            1193,
+            622
+          ],
+          "visibleSource": true,
+          "N1native": 461358,
+          "productCenterNative": 461358,
+          "N1dip": 48.66799999999999,
+          "productDip": 18.1982,
+          "productMax1px": 24.26640000000001
+        }
+      }
+    },
+    "slit": {
+      "severe": {
+        "sourceCount": 50,
+        "visibleAndGood": 0,
+        "distinctTargetCenters": 0,
+        "actualN1Dip": null,
+        "actualProductCentralDip": null,
+        "actualProductMax1px": null
+      },
+      "cores": {
+        "sourceCount": 178,
+        "visibleAndGood": 0,
+        "distinctTargetCenters": 0,
+        "actualN1Dip": null,
+        "actualProductCentralDip": null,
+        "actualProductMax1px": null
+      },
+      "normalControls": {
+        "sourceCount": 2326,
+        "visibleAndGood": 0,
+        "distinctTargetCenters": 0,
+        "actualN1Dip": null,
+        "actualProductCentralDip": null,
+        "actualProductMax1px": null
+      },
+      "named": {
+        "1167,491": {
+          "productXY": [
+            1152,
+            518
+          ],
+          "visibleSource": false,
+          "N1native": 475300,
+          "productCenterNative": 390885,
+          "N1dip": 56.495999999999995,
+          "productDip": null,
+          "productMax1px": null
+        },
+        "1171,474": {
+          "productXY": [
+            1145,
+            522
+          ],
+          "visibleSource": false,
+          "N1native": 461429,
+          "productCenterNative": 862078,
+          "N1dip": 55.514399999999995,
+          "productDip": null,
+          "productMax1px": null
+        }
+      }
+    }
+  }
+}

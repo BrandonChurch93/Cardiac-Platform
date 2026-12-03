@@ -1,0 +1,400 @@
+{
+  "metadata": "True native 1666x2182 pixel-center first-hit depths in each original lens, mapped actual full af81 both banks; exact old or new first-face IDs included, near-zero coincident borders not selected; physically covering a turned tube surface != changing a bore wall.",
+  "firstDepthDigest": "99fa13350dc103eacb53b3d49ee440d0c1457d512aa5e791f17094b5f6b64fa6",
+  "field": [
+    "positionWorldMm",
+    "normalWorld",
+    "indices",
+    "nativeSourceVertex",
+    "nativeSourceFace",
+    "nativeSourceTriplet",
+    "nativeSourceBarycentric",
+    "nativeSourceFacePerTriangle",
+    "sourceBankPerTriangle",
+    "sourceRestWorldMm",
+    "sourceRestNormalWorld",
+    "offsetWorldMm",
+    "sourceFrontXY",
+    "tissueEnvelope",
+    "goldSeed",
+    "role",
+    "sourceRestLowerOriginalProtected",
+    "boundaryVertex",
+    "closedValidationFaces",
+    "closedValidationPositions"
+  ],
+  "views": {
+    "sourceOrtho": {
+      "silhouetteNewPixelCenters": 0,
+      "oldForegroundLost": 0,
+      "newOutsideBBox": [],
+      "visibleChangedPixelCenters": 2279,
+      "depthOver0p25mm": 804,
+      "firstDepthGainMmP10P50P90Peak": [
+        0.03729841053683458,
+        0.13822312088524313,
+        0.8021792668436835,
+        1.364081123848706
+      ],
+      "changeBBox": [
+        454,
+        528,
+        849,
+        808
+      ],
+      "previousReceiverRoles": {
+        "inherited": 0,
+        "tube": 0,
+        "ear": 0
+      },
+      "sourceField": {
+        "broad-root": {
+          "sourceUnion": 33484,
+          "registeredVisibleBeyond0p025mm": 1872,
+          "registeredVisibleBeyond0p25mm": 804
+        },
+        "small-root": {
+          "sourceUnion": 29109,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "main-fat-islets": {
+          "sourceUnion": 157879,
+          "registeredVisibleBeyond0p025mm": 407,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "film": {
+          "sourceUnion": 17344,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        }
+      }
+    },
+    "productFront": {
+      "silhouetteNewPixelCenters": 0,
+      "oldForegroundLost": 0,
+      "newOutsideBBox": [],
+      "visibleChangedPixelCenters": 99,
+      "depthOver0p25mm": 0,
+      "firstDepthGainMmP10P50P90Peak": [
+        0.026620778845261837,
+        0.03490490795053347,
+        0.04763675887738259,
+        0.05662667094466656
+      ],
+      "changeBBox": [
+        820,
+        769,
+        848,
+        774
+      ],
+      "previousReceiverRoles": {
+        "inherited": 0,
+        "tube": 0,
+        "ear": 0
+      },
+      "sourceField": {
+        "broad-root": {
+          "sourceUnion": 33484,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "small-root": {
+          "sourceUnion": 29109,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "main-fat-islets": {
+          "sourceUnion": 157879,
+          "registeredVisibleBeyond0p025mm": 99,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "film": {
+          "sourceUnion": 17344,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        }
+      }
+    },
+    "productTrue32": {
+      "silhouetteNewPixelCenters": 0,
+      "oldForegroundLost": 0,
+      "newOutsideBBox": [],
+      "visibleChangedPixelCenters": 1877,
+      "depthOver0p25mm": 830,
+      "firstDepthGainMmP10P50P90Peak": [
+        0.04331874077796556,
+        0.20763940287696414,
+        0.8235886298212002,
+        1.2741958158120497
+      ],
+      "changeBBox": [
+        509,
+        526,
+        598,
+        563
+      ],
+      "previousReceiverRoles": {
+        "inherited": 0,
+        "tube": 0,
+        "ear": 0
+      },
+      "sourceField": {
+        "broad-root": {
+          "sourceUnion": 33484,
+          "registeredVisibleBeyond0p025mm": 1877,
+          "registeredVisibleBeyond0p25mm": 830
+        },
+        "small-root": {
+          "sourceUnion": 29109,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "main-fat-islets": {
+          "sourceUnion": 157879,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "film": {
+          "sourceUnion": 17344,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        }
+      }
+    },
+    "posterior": {
+      "silhouetteNewPixelCenters": 0,
+      "oldForegroundLost": 0,
+      "newOutsideBBox": [],
+      "visibleChangedPixelCenters": 0,
+      "depthOver0p25mm": 0,
+      "firstDepthGainMmP10P50P90Peak": [],
+      "changeBBox": [],
+      "previousReceiverRoles": {
+        "inherited": 0,
+        "tube": 0,
+        "ear": 0
+      },
+      "sourceField": {
+        "broad-root": {
+          "sourceUnion": 33484,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "small-root": {
+          "sourceUnion": 29109,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "main-fat-islets": {
+          "sourceUnion": 157879,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "film": {
+          "sourceUnion": 17344,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        }
+      }
+    },
+    "overhead": {
+      "silhouetteNewPixelCenters": 0,
+      "oldForegroundLost": 0,
+      "newOutsideBBox": [],
+      "visibleChangedPixelCenters": 3589,
+      "depthOver0p25mm": 1330,
+      "firstDepthGainMmP10P50P90Peak": [
+        0.04113673044632833,
+        0.1715675739586402,
+        0.5370428705870268,
+        0.8045958558307689
+      ],
+      "changeBBox": [
+        410,
+        1127,
+        491,
+        1214
+      ],
+      "previousReceiverRoles": {
+        "inherited": 0,
+        "tube": 0,
+        "ear": 0
+      },
+      "sourceField": {
+        "broad-root": {
+          "sourceUnion": 33484,
+          "registeredVisibleBeyond0p025mm": 3589,
+          "registeredVisibleBeyond0p25mm": 1330
+        },
+        "small-root": {
+          "sourceUnion": 29109,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "main-fat-islets": {
+          "sourceUnion": 157879,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        },
+        "film": {
+          "sourceUnion": 17344,
+          "registeredVisibleBeyond0p025mm": 0,
+          "registeredVisibleBeyond0p25mm": 0
+        }
+      }
+    }
+  },
+  "actualPortRaysTotalTouchEarlier": {
+    "aorta_cut": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_1.75": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_2.5": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_4.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_7.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_9.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_12.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_axis": [
+      11700,
+      0,
+      0
+    ],
+    "aorta_eye_yaw000-lit": [
+      11700,
+      0,
+      0
+    ],
+    "aorta_eye_yaw+032-lit": [
+      11700,
+      0,
+      0
+    ],
+    "pulmonary_cut": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_1.75": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_2.5": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_4.0": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_7.0": [
+      360,
+      14,
+      0
+    ],
+    "pulmonary_section_9.0": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_12.0": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_axis": [
+      11700,
+      0,
+      0
+    ],
+    "pulmonary_eye_yaw000-lit": [
+      11700,
+      0,
+      0
+    ],
+    "pulmonary_eye_yaw+032-lit": [
+      11700,
+      0,
+      0
+    ],
+    "rightSuperior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "rightSuperior_axis": [
+      1,
+      0,
+      0
+    ],
+    "leftSuperior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "leftSuperior_axis": [
+      1,
+      0,
+      0
+    ],
+    "rightInferior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "rightInferior_axis": [
+      1,
+      0,
+      0
+    ],
+    "leftInferior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "leftInferior_axis": [
+      1,
+      0,
+      0
+    ],
+    "yaw+032-lit_shelfView": [
+      3922,
+      0,
+      0
+    ],
+    "yaw180-lit_shelfView": [
+      5022,
+      0,
+      0
+    ]
+  }
+}

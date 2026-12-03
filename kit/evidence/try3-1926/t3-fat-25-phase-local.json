@@ -1,0 +1,237 @@
+{
+  "native": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "sparseDelta": "21d266601c16bf400379bdddee6f9d750e62aa6fabeee0b82a37216544cbc754",
+  "beatTsSHA256": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+  "fps": 30,
+  "beatBpm": 72,
+  "sourceRows": 2222,
+  "incidentTriangles": 4218,
+  "frames": [
+    {
+      "frame": 0,
+      "vent": 0,
+      "atrial": 0.9997812969571659,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5051558664852138,
+      "minAreaRatio": 0.7740549949275123,
+      "maxAreaRatio": 1.5340458915684245,
+      "maximumMovedRowDeltaMm": 2.2126820881079334
+    },
+    {
+      "frame": 1,
+      "vent": 0.09848533053975692,
+      "atrial": 0.9062345732890966,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5027120432914541,
+      "minAreaRatio": 0.7713597598918793,
+      "maxAreaRatio": 1.570174030502799,
+      "maximumMovedRowDeltaMm": 2.259945918215404
+    },
+    {
+      "frame": 2,
+      "vent": 0.2853001136078348,
+      "atrial": 0.670425393861609,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5015722742275003,
+      "minAreaRatio": 0.7668719374014072,
+      "maxAreaRatio": 1.6382875995315151,
+      "maximumMovedRowDeltaMm": 2.3588944254107114
+    },
+    {
+      "frame": 3,
+      "vent": 0.5054425230261484,
+      "atrial": 0.3654305889909872,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5052189953665994,
+      "minAreaRatio": 0.7630167634966399,
+      "maxAreaRatio": 1.711588290983956,
+      "maximumMovedRowDeltaMm": 2.4816028569354733
+    },
+    {
+      "frame": 4,
+      "vent": 0.7173088169343005,
+      "atrial": 0.09484663199254206,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5048842417886549,
+      "minAreaRatio": 0.7531425026920764,
+      "maxAreaRatio": 1.772242781541236,
+      "maximumMovedRowDeltaMm": 2.5986592954514505
+    },
+    {
+      "frame": 5,
+      "vent": 0.8853089772391073,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5035453332686896,
+      "minAreaRatio": 0.7410251785949904,
+      "maxAreaRatio": 1.811255806772137,
+      "maximumMovedRowDeltaMm": 2.6757113802433747
+    },
+    {
+      "frame": 6,
+      "vent": 0.982522040691228,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5029372674720625,
+      "minAreaRatio": 0.7355927789948989,
+      "maxAreaRatio": 1.8328292301617557,
+      "maximumMovedRowDeltaMm": 2.712786421151291
+    },
+    {
+      "frame": 7,
+      "vent": 0.9936872419314098,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5028935176378778,
+      "minAreaRatio": 0.7349958340635329,
+      "maxAreaRatio": 1.8352574170506941,
+      "maximumMovedRowDeltaMm": 2.717055288433503
+    },
+    {
+      "frame": 8,
+      "vent": 0.9170634625314594,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5033014299625846,
+      "minAreaRatio": 0.739203037325487,
+      "maxAreaRatio": 1.8183880299892583,
+      "maximumMovedRowDeltaMm": 2.6878033148636153
+    },
+    {
+      "frame": 9,
+      "vent": 0.7646464467745088,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5048844776211813,
+      "minAreaRatio": 0.7484063096834337,
+      "maxAreaRatio": 1.78622718279242,
+      "maximumMovedRowDeltaMm": 2.6299331941192503
+    },
+    {
+      "frame": 10,
+      "vent": 0.5606924408713193,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.508701103307393,
+      "minAreaRatio": 0.7605775069371978,
+      "maxAreaRatio": 1.7432428205420327,
+      "maximumMovedRowDeltaMm": 2.5531972594808154
+    },
+    {
+      "frame": 11,
+      "vent": 0.3389284724913565,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5108215022016094,
+      "minAreaRatio": 0.7614585926642189,
+      "maxAreaRatio": 1.6925686533175506,
+      "maximumMovedRowDeltaMm": 2.4707522669489053
+    },
+    {
+      "frame": 12,
+      "vent": 0.13955572138897462,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5119070108182646,
+      "minAreaRatio": 0.7625472651636095,
+      "maxAreaRatio": 1.6435060425597992,
+      "maximumMovedRowDeltaMm": 2.3975989788616405
+    },
+    {
+      "frame": 13,
+      "vent": 0.010869046450085946,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5137611797894642,
+      "minAreaRatio": 0.7634485064897575,
+      "maxAreaRatio": 1.6100989819457954,
+      "maximumMovedRowDeltaMm": 2.350909665123176
+    },
+    {
+      "frame": 14,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5139612999784562,
+      "minAreaRatio": 0.763533192404579,
+      "maxAreaRatio": 1.607215852795349,
+      "maximumMovedRowDeltaMm": 2.3469861896101643
+    },
+    {
+      "frame": 15,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5139612999784562,
+      "minAreaRatio": 0.763533192404579,
+      "maxAreaRatio": 1.607215852795349,
+      "maximumMovedRowDeltaMm": 2.3469861896101643
+    },
+    {
+      "frame": 16,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5139612999784562,
+      "minAreaRatio": 0.763533192404579,
+      "maxAreaRatio": 1.607215852795349,
+      "maximumMovedRowDeltaMm": 2.3469861896101643
+    },
+    {
+      "frame": 17,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5139612999784562,
+      "minAreaRatio": 0.763533192404579,
+      "maxAreaRatio": 1.607215852795349,
+      "maximumMovedRowDeltaMm": 2.3469861896101643
+    },
+    {
+      "frame": 18,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5139612999784562,
+      "minAreaRatio": 0.763533192404579,
+      "maxAreaRatio": 1.607215852795349,
+      "maximumMovedRowDeltaMm": 2.3469861896101643
+    },
+    {
+      "frame": 19,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5139612999784562,
+      "minAreaRatio": 0.763533192404579,
+      "maxAreaRatio": 1.607215852795349,
+      "maximumMovedRowDeltaMm": 2.3469861896101643
+    },
+    {
+      "frame": 20,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 3.4739004007774633e-26,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5139612999784562,
+      "minAreaRatio": 0.763533192404579,
+      "maxAreaRatio": 1.607215852795349,
+      "maximumMovedRowDeltaMm": 2.3469861896101643
+    },
+    {
+      "frame": 21,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 0.1169233917878395,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5127407130806798,
+      "minAreaRatio": 0.7645813824368171,
+      "maxAreaRatio": 1.5992736907635132,
+      "maximumMovedRowDeltaMm": 2.331108983907756
+    },
+    {
+      "frame": 22,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 0.39626667421216777,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5100142045050331,
+      "minAreaRatio": 0.767266454486867,
+      "maxAreaRatio": 1.5796567527633845,
+      "maximumMovedRowDeltaMm": 2.293352864066303
+    },
+    {
+      "frame": 23,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 0.698615672255282,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5073913742119045,
+      "minAreaRatio": 0.7704861283002048,
+      "maxAreaRatio": 1.557371994051441,
+      "maximumMovedRowDeltaMm": 2.2527791733366103
+    },
+    {
+      "frame": 24,
+      "vent": 3.4739004007774633e-26,
+      "atrial": 0.9228478842342929,
+      "minOrientedDotAgainstFrozenSamePhase": 0.5056888747176601,
+      "minAreaRatio": 0.7731066594359203,
+      "maxAreaRatio": 1.5401140035939198,
+      "maximumMovedRowDeltaMm": 2.2228938586768727
+    }
+  ],
+  "note": "Both frozen and changed positions passed independently through the actual checkout beatSignals/deformPoint functions. Dot >0 tests relative local facet orientation, not global self-intersection or rendered appearance. No drawing or production mutation."
+}

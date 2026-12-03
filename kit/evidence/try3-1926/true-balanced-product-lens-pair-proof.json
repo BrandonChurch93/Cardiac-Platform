@@ -1,0 +1,39 @@
+{
+  "panel_sha256": "2471d7981ba5241f4361226ae94503effbdac1ad64e4e2e98ce9c8c9e0d81102",
+  "receipt_sha256": "79674a7c20ee8ddd8e982768557705b7e81e2046647ab842e3af70cf3ea8df5d",
+  "rows": [
+    {
+      "frame": 19,
+      "source_png_sha256": "d17991220f926220932b0a09e673ffd8d0a6dc5f2e4a5085aaa375843f030b05",
+      "balanced_model_sha256": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+      "native_size": [
+        652,
+        543
+      ],
+      "export_rect_xyxy": [
+        24,
+        153,
+        676,
+        696
+      ],
+      "source_and_export_crop_rgba_sha256": "1fd88a68458e13c6990ab01f1eafd374aa418772a965a90a832e9ab8f92ffb09"
+    },
+    {
+      "frame": 7,
+      "source_png_sha256": "6db1125ac8c0397cbc79f689570be2b150184ff6df2065b00e9c47834cc4bb48",
+      "balanced_model_sha256": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+      "native_size": [
+        652,
+        543
+      ],
+      "export_rect_xyxy": [
+        700,
+        153,
+        1352,
+        696
+      ],
+      "source_and_export_crop_rgba_sha256": "3263e374e68bc5f8b3abdebdfad6d3e50b851cda8d09c1dfc0f226c312a546de"
+    }
+  ],
+  "note": "One-sample B4 product perspective, vertical FOV 30 degrees. Both rendered viewports 652x543; identical camera rig, per-geometry P and MV agreed at float32 precision. No segmentation or silhouette statistic calculated."
+}

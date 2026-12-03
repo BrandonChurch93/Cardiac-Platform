@@ -1,0 +1,819 @@
+{
+  "geometrySHA": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a",
+  "source": "try3-af81-full-exterior-rest.npz",
+  "method": "Embree exact CPU orthographic native pixel-center receiver rays. Interpolated indexed vertex normal, positive if dot(normal,key)>0. Double-sided center-line ray from point + 0.09mm*Ngouraud +0.004mm*L; not stored GPU PCF or pixel BRDF. Camera misses/holes, signed normals and blockers independently classified. No new scene or raster output.",
+  "analysis": {
+    "left": {
+      "RECTxyxy": [
+        270,
+        840,
+        480,
+        970
+      ],
+      "sampleStride": 1,
+      "candidateRays": 27300,
+      "cameraMiss": 0,
+      "cameraHitsWithExactZero": 0,
+      "nonblackWithoutGeometryHit": 0,
+      "darkStats": {
+        "N": 12359,
+        "vertexNormalLte0": 2634,
+        "positiveNormalBlocked": 9725,
+        "positiveNormalVisible": 0,
+        "positiveBlockedDistanceP10P50P90mm": [
+          1.133,
+          3.907,
+          9.456
+        ],
+        "positiveBlockedBeyond1mm": 8951,
+        "positiveBlockedBeyond5mm": 3464,
+        "allDarkKeyDotP10P50P90": [
+          -0.493,
+          0.768,
+          0.934
+        ],
+        "visiblePositiveKeyDotP10P50P90": [],
+        "flatNormalSignDiffers": 364,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          9725
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          9725
+        ]
+      },
+      "allHitStats": {
+        "N": 27300,
+        "vertexNormalLte0": 3721,
+        "positiveNormalBlocked": 15846,
+        "positiveNormalVisible": 7733,
+        "positiveBlockedDistanceP10P50P90mm": [
+          1.323,
+          5.38,
+          10.489
+        ],
+        "positiveBlockedBeyond1mm": 14796,
+        "positiveBlockedBeyond5mm": 8514,
+        "allDarkKeyDotP10P50P90": [
+          -0.261,
+          0.893,
+          0.973
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.54,
+          0.965,
+          0.977
+        ],
+        "flatNormalSignDiffers": 773,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          15846
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          15846
+        ]
+      },
+      "allNotDarkStats": {
+        "N": 14941,
+        "vertexNormalLte0": 1087,
+        "positiveNormalBlocked": 6121,
+        "positiveNormalVisible": 7733,
+        "positiveBlockedDistanceP10P50P90mm": [
+          2.003,
+          7.184,
+          11.717
+        ],
+        "positiveBlockedBeyond1mm": 5845,
+        "positiveBlockedBeyond5mm": 5050,
+        "allDarkKeyDotP10P50P90": [
+          0.221,
+          0.937,
+          0.975
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.54,
+          0.965,
+          0.977
+        ],
+        "flatNormalSignDiffers": 409,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          6121
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          6121
+        ]
+      },
+      "reprojectTrue32": {
+        "criterion": "project actual N1 geometry hit onto true N2; verify new first hit within 0.16 mm, unique N2 pixel center; same N2 and N5 cameras",
+        "uniqueCorrespondingN2": 9121,
+        "N2dark": 4664,
+        "N2darkThatBecomeAbove20OnN5": 1656,
+        "N2darkThatGainAbove5": 1652,
+        "N2darkLumaN2P10P50P90": [
+          13.461,
+          16.451,
+          18.823
+        ],
+        "N2darkLumaN5P10P50P90": [
+          14.524,
+          18.089,
+          68.31
+        ],
+        "N2darkDeltaP10P50P90": [
+          0.0,
+          0.0,
+          52.921
+        ],
+        "N1darkVisibleAt32N": 4045,
+        "N1darkAt32MediansN2N5": [
+          16.1036,
+          17.8766
+        ],
+        "N2Bbox": [
+          93,
+          798,
+          288,
+          940
+        ]
+      },
+      "examples": [
+        {
+          "type": "keyBlockedPositive",
+          "nativeXY": [
+            399,
+            890
+          ],
+          "RGB": [
+            34,
+            10,
+            7
+          ],
+          "Y": 14.8858,
+          "receiverFace": 1131929,
+          "receiverBank": 1,
+          "pointMm": [
+            -22.3407,
+            11.6271,
+            31.0022
+          ],
+          "normalDotKey": 0.9493216645808799,
+          "blockerFace": 662794,
+          "blockerBank": 1,
+          "blockerDistanceMM": 4.182188510894775
+        },
+        {
+          "type": "keyBackFacing",
+          "nativeXY": [
+            305,
+            843
+          ],
+          "RGB": [
+            39,
+            13,
+            9
+          ],
+          "Y": 18.2388,
+          "receiverFace": 939022,
+          "receiverBank": 1,
+          "pointMm": [
+            -27.2335,
+            15.1675,
+            36.8416
+          ],
+          "normalDotKey": -0.4963254521576089,
+          "blockerFace": 940001,
+          "blockerBank": 1,
+          "blockerDistanceMM": 0.1671333611011505
+        }
+      ]
+    },
+    "right": {
+      "RECTxyxy": [
+        1175,
+        910,
+        1305,
+        990
+      ],
+      "sampleStride": 1,
+      "candidateRays": 10400,
+      "cameraMiss": 0,
+      "cameraHitsWithExactZero": 0,
+      "nonblackWithoutGeometryHit": 0,
+      "darkStats": {
+        "N": 2904,
+        "vertexNormalLte0": 313,
+        "positiveNormalBlocked": 2541,
+        "positiveNormalVisible": 50,
+        "positiveBlockedDistanceP10P50P90mm": [
+          4.318,
+          6.148,
+          8.021
+        ],
+        "positiveBlockedBeyond1mm": 2541,
+        "positiveBlockedBeyond5mm": 1990,
+        "allDarkKeyDotP10P50P90": [
+          -0.017,
+          0.355,
+          0.421
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.008,
+          0.033,
+          0.067
+        ],
+        "flatNormalSignDiffers": 44,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          2541
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          2541
+        ]
+      },
+      "allHitStats": {
+        "N": 10400,
+        "vertexNormalLte0": 2525,
+        "positiveNormalBlocked": 6312,
+        "positiveNormalVisible": 1563,
+        "positiveBlockedDistanceP10P50P90mm": [
+          1.725,
+          4.765,
+          7.451
+        ],
+        "positiveBlockedBeyond1mm": 6202,
+        "positiveBlockedBeyond5mm": 2873,
+        "allDarkKeyDotP10P50P90": [
+          -0.221,
+          0.247,
+          0.412
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.037,
+          0.172,
+          0.395
+        ],
+        "flatNormalSignDiffers": 433,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          6312
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          6312
+        ]
+      },
+      "allNotDarkStats": {
+        "N": 7496,
+        "vertexNormalLte0": 2212,
+        "positiveNormalBlocked": 3771,
+        "positiveNormalVisible": 1513,
+        "positiveBlockedDistanceP10P50P90mm": [
+          1.374,
+          3.456,
+          6.182
+        ],
+        "positiveBlockedBeyond1mm": 3661,
+        "positiveBlockedBeyond5mm": 883,
+        "allDarkKeyDotP10P50P90": [
+          -0.263,
+          0.156,
+          0.39
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.043,
+          0.178,
+          0.396
+        ],
+        "flatNormalSignDiffers": 389,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          3771
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          3771
+        ]
+      },
+      "reprojectTrue32": {
+        "criterion": "project actual N1 geometry hit onto true N2; verify new first hit within 0.16 mm, unique N2 pixel center; same N2 and N5 cameras",
+        "uniqueCorrespondingN2": 10367,
+        "N2dark": 2593,
+        "N2darkThatBecomeAbove20OnN5": 2593,
+        "N2darkThatGainAbove5": 2593,
+        "N2darkLumaN2P10P50P90": [
+          15.677,
+          18.248,
+          19.461
+        ],
+        "N2darkLumaN5P10P50P90": [
+          76.095,
+          90.875,
+          98.855
+        ],
+        "N2darkDeltaP10P50P90": [
+          59.78,
+          73.052,
+          79.776
+        ],
+        "N1darkVisibleAt32N": 2900,
+        "N1darkAt32MediansN2N5": [
+          18.3924,
+          91.70009999999999
+        ],
+        "N2Bbox": [
+          860,
+          922,
+          1106,
+          1012
+        ]
+      },
+      "examples": [
+        {
+          "type": "keyBlockedPositive",
+          "nativeXY": [
+            1278,
+            923
+          ],
+          "RGB": [
+            32,
+            11,
+            11
+          ],
+          "Y": 15.4646,
+          "receiverFace": 1088070,
+          "receiverBank": 1,
+          "pointMm": [
+            31.0572,
+            8.7866,
+            13.3673
+          ],
+          "normalDotKey": 0.3437026300504697,
+          "blockerFace": 983984,
+          "blockerBank": 1,
+          "blockerDistanceMM": 6.153085708618164
+        },
+        {
+          "type": "keyBackFacing",
+          "nativeXY": [
+            1197,
+            929
+          ],
+          "RGB": [
+            43,
+            14,
+            8
+          ],
+          "Y": 19.7322,
+          "receiverFace": 808811,
+          "receiverBank": 1,
+          "pointMm": [
+            28.1623,
+            9.601,
+            24.7894
+          ],
+          "normalDotKey": -0.3011426970695638,
+          "blockerFace": 993435,
+          "blockerBank": 1,
+          "blockerDistanceMM": 0.3303973972797394
+        }
+      ]
+    },
+    "interbase": {
+      "RECTxyxy": [
+        650,
+        650,
+        940,
+        825
+      ],
+      "sampleStride": 1,
+      "candidateRays": 50750,
+      "cameraMiss": 3,
+      "cameraHitsWithExactZero": 0,
+      "nonblackWithoutGeometryHit": 0,
+      "darkStats": {
+        "N": 11768,
+        "vertexNormalLte0": 1916,
+        "positiveNormalBlocked": 9664,
+        "positiveNormalVisible": 188,
+        "positiveBlockedDistanceP10P50P90mm": [
+          6.615,
+          13.481,
+          19.66
+        ],
+        "positiveBlockedBeyond1mm": 9650,
+        "positiveBlockedBeyond5mm": 8894,
+        "allDarkKeyDotP10P50P90": [
+          -0.116,
+          0.342,
+          0.882
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.003,
+          0.022,
+          0.072
+        ],
+        "flatNormalSignDiffers": 520,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          9664
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          9664
+        ]
+      },
+      "allHitStats": {
+        "N": 50747,
+        "vertexNormalLte0": 3779,
+        "positiveNormalBlocked": 12226,
+        "positiveNormalVisible": 34742,
+        "positiveBlockedDistanceP10P50P90mm": [
+          6.652,
+          13.442,
+          19.623
+        ],
+        "positiveBlockedBeyond1mm": 12212,
+        "positiveBlockedBeyond5mm": 11452,
+        "allDarkKeyDotP10P50P90": [
+          0.042,
+          0.568,
+          0.86
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.173,
+          0.668,
+          0.866
+        ],
+        "flatNormalSignDiffers": 1717,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          12226
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          12226
+        ]
+      },
+      "allNotDarkStats": {
+        "N": 38979,
+        "vertexNormalLte0": 1863,
+        "positiveNormalBlocked": 2562,
+        "positiveNormalVisible": 34554,
+        "positiveBlockedDistanceP10P50P90mm": [
+          6.664,
+          12.606,
+          19.513
+        ],
+        "positiveBlockedBeyond1mm": 2562,
+        "positiveBlockedBeyond5mm": 2558,
+        "allDarkKeyDotP10P50P90": [
+          0.081,
+          0.626,
+          0.849
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.181,
+          0.67,
+          0.867
+        ],
+        "flatNormalSignDiffers": 1197,
+        "positiveBlockedReceiverBankCounter": [
+          0,
+          2562
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          0,
+          2562
+        ]
+      },
+      "reprojectTrue32": {
+        "criterion": "project actual N1 geometry hit onto true N2; verify new first hit within 0.16 mm, unique N2 pixel center; same N2 and N5 cameras",
+        "uniqueCorrespondingN2": 28915,
+        "N2dark": 5598,
+        "N2darkThatBecomeAbove20OnN5": 5438,
+        "N2darkThatGainAbove5": 5419,
+        "N2darkLumaN2P10P50P90": [
+          13.673,
+          17.664,
+          19.592
+        ],
+        "N2darkLumaN5P10P50P90": [
+          43.487,
+          65.169,
+          88.659
+        ],
+        "N2darkDeltaP10P50P90": [
+          24.823,
+          47.862,
+          73.083
+        ],
+        "N1darkVisibleAt32N": 5365,
+        "N1darkAt32MediansN2N5": [
+          17.664,
+          66.1692
+        ],
+        "N2Bbox": [
+          394,
+          639,
+          842,
+          823
+        ]
+      },
+      "examples": [
+        {
+          "type": "keyBlockedPositive",
+          "nativeXY": [
+            733,
+            770
+          ],
+          "RGB": [
+            40,
+            13,
+            9
+          ],
+          "Y": 18.4514,
+          "receiverFace": 885819,
+          "receiverBank": 1,
+          "pointMm": [
+            -4.2462,
+            17.7989,
+            13.6834
+          ],
+          "normalDotKey": 0.5724079979678395,
+          "blockerFace": 841412,
+          "blockerBank": 1,
+          "blockerDistanceMM": 14.338896751403809
+        },
+        {
+          "type": "keyBackFacing",
+          "nativeXY": [
+            939,
+            714
+          ],
+          "RGB": [
+            41,
+            12,
+            8
+          ],
+          "Y": 17.8766,
+          "receiverFace": 981274,
+          "receiverBank": 1,
+          "pointMm": [
+            7.8508,
+            20.9766,
+            7.5328
+          ],
+          "normalDotKey": -0.25661513141606596,
+          "blockerFace": 981274,
+          "blockerBank": 1,
+          "blockerDistanceMM": 0.32774415612220764
+        },
+        {
+          "type": "keyVisiblePositive",
+          "nativeXY": [
+            888,
+            790
+          ],
+          "RGB": [
+            36,
+            11,
+            8
+          ],
+          "Y": 16.0984,
+          "receiverFace": 826456,
+          "receiverBank": 1,
+          "pointMm": [
+            6.0111,
+            16.8607,
+            14.6421
+          ],
+          "normalDotKey": 0.3044412680202288,
+          "blockerFace": -1,
+          "blockerBank": null,
+          "blockerDistanceMM": null
+        }
+      ]
+    },
+    "broad": {
+      "RECTxyxy": [
+        100,
+        450,
+        1500,
+        1150
+      ],
+      "sampleStride": 1,
+      "candidateRays": 980000,
+      "cameraMiss": 142885,
+      "cameraHitsWithExactZero": 7,
+      "nonblackWithoutGeometryHit": 10,
+      "darkStats": {
+        "N": 112873,
+        "vertexNormalLte0": 61754,
+        "positiveNormalBlocked": 46302,
+        "positiveNormalVisible": 4817,
+        "positiveBlockedDistanceP10P50P90mm": [
+          1.773,
+          6.167,
+          21.306
+        ],
+        "positiveBlockedBeyond1mm": 44790,
+        "positiveBlockedBeyond5mm": 26302,
+        "allDarkKeyDotP10P50P90": [
+          -0.416,
+          -0.033,
+          0.836
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.006,
+          0.033,
+          0.09
+        ],
+        "flatNormalSignDiffers": 8701,
+        "positiveBlockedReceiverBankCounter": [
+          461,
+          45841
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          255,
+          46047
+        ]
+      },
+      "allHitStats": {
+        "N": 837115,
+        "vertexNormalLte0": 97966,
+        "positiveNormalBlocked": 75987,
+        "positiveNormalVisible": 663162,
+        "positiveBlockedDistanceP10P50P90mm": [
+          1.524,
+          5.394,
+          18.507
+        ],
+        "positiveBlockedBeyond1mm": 72360,
+        "positiveBlockedBeyond5mm": 40331,
+        "allDarkKeyDotP10P50P90": [
+          -0.047,
+          0.603,
+          0.93
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.253,
+          0.666,
+          0.937
+        ],
+        "flatNormalSignDiffers": 20012,
+        "positiveBlockedReceiverBankCounter": [
+          570,
+          75417
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          283,
+          75704
+        ]
+      },
+      "allNotDarkStats": {
+        "N": 724242,
+        "vertexNormalLte0": 36212,
+        "positiveNormalBlocked": 29685,
+        "positiveNormalVisible": 658345,
+        "positiveBlockedDistanceP10P50P90mm": [
+          1.251,
+          4.729,
+          13.102
+        ],
+        "positiveBlockedBeyond1mm": 27570,
+        "positiveBlockedBeyond5mm": 14029,
+        "allDarkKeyDotP10P50P90": [
+          0.151,
+          0.639,
+          0.935
+        ],
+        "visiblePositiveKeyDotP10P50P90": [
+          0.266,
+          0.669,
+          0.937
+        ],
+        "flatNormalSignDiffers": 11311,
+        "positiveBlockedReceiverBankCounter": [
+          109,
+          29576
+        ],
+        "positiveBlockedOccluderBankCounter": [
+          28,
+          29657
+        ]
+      },
+      "reprojectTrue32": {
+        "criterion": "project actual N1 geometry hit onto true N2; verify new first hit within 0.16 mm, unique N2 pixel center; same N2 and N5 cameras",
+        "uniqueCorrespondingN2": 540248,
+        "N2dark": 71002,
+        "N2darkThatBecomeAbove20OnN5": 63850,
+        "N2darkThatGainAbove5": 63607,
+        "N2darkLumaN2P10P50P90": [
+          12.016,
+          16.098,
+          19.104
+        ],
+        "N2darkLumaN5P10P50P90": [
+          19.877,
+          61.047,
+          80.298
+        ],
+        "N2darkDeltaP10P50P90": [
+          2.425,
+          45.858,
+          63.545
+        ],
+        "N1darkVisibleAt32N": 72931,
+        "N1darkAt32MediansN2N5": [
+          16.2388,
+          61.2744
+        ],
+        "N2Bbox": [
+          51,
+          429,
+          1587,
+          1187
+        ]
+      },
+      "examples": [
+        {
+          "type": "keyBlockedPositive",
+          "nativeXY": [
+            1307,
+            926
+          ],
+          "RGB": [
+            31,
+            15,
+            16
+          ],
+          "Y": 18.4738,
+          "receiverFace": 715418,
+          "receiverBank": 1,
+          "pointMm": [
+            32.4027,
+            8.3383,
+            10.7727
+          ],
+          "normalDotKey": 0.3381229592013023,
+          "blockerFace": 886786,
+          "blockerBank": 1,
+          "blockerDistanceMM": 7.139200210571289
+        },
+        {
+          "type": "keyBackFacing",
+          "nativeXY": [
+            1475,
+            1092
+          ],
+          "RGB": [
+            30,
+            6,
+            6
+          ],
+          "Y": 11.1024,
+          "receiverFace": 212658,
+          "receiverBank": 0,
+          "pointMm": [
+            41.5352,
+            -3.0173,
+            2.2114
+          ],
+          "normalDotKey": -0.2696535728072667,
+          "blockerFace": 108334,
+          "blockerBank": 0,
+          "blockerDistanceMM": 0.34410586953163147
+        },
+        {
+          "type": "keyVisiblePositive",
+          "nativeXY": [
+            1308,
+            491
+          ],
+          "RGB": [
+            27,
+            6,
+            4
+          ],
+          "Y": 10.3202,
+          "receiverFace": 644568,
+          "receiverBank": 1,
+          "pointMm": [
+            21.7144,
+            30.1579,
+            -41.2332
+          ],
+          "normalDotKey": 0.15124352592429216,
+          "blockerFace": -1,
+          "blockerBank": null,
+          "blockerDistanceMM": null
+        }
+      ]
+    }
+  }
+}

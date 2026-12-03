@@ -1,0 +1,259 @@
+{
+  "scope": "Artist geometry source only, compared to regions hand-traced on unchanged R4F. Continuous interpolated original-vertex signed normal delta mm on true visible old/new first-hit fragments. Distances from photographic trace approximate; are not actual measured target height. No new GPU draw, no asset/pigment edits or judged frames.",
+  "sparseSHA": "21d266601c16bf400379bdddee6f9d750e62aa6fabeee0b82a37216544cbc754",
+  "tracedRef": "aef4334712d423d2466219949912e2c3e41c89cfb216daa0aad241b2dde85dd6",
+  "nativeSHA": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "maxNormalRiseOnActualOriginalVertices": 2.2834415435791016,
+  "frozenBodyOrCordWrites": 0,
+  "lockedTubeWrites": 0,
+  "changedPositionRowsByRole": {
+    "5": 1694,
+    "6": 302
+  },
+  "regions": {
+    "root-superior-nub": {
+      "referencePixels": 2574,
+      "referenceEligible": 2368,
+      "hostFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 353,
+        "0.1": 108,
+        "0.25": 0,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 361,
+        "0.1": 122,
+        "0.25": 3,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFractionAbove0p25": 0.0012,
+      "distanceAlongFrontViewingRayP50P90P99Mm": [
+        0.1108,
+        0.3266,
+        0.4785
+      ]
+    },
+    "root-main-pear": {
+      "referencePixels": 18524,
+      "referenceEligible": 17802,
+      "hostFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 15923,
+        "0.1": 13870,
+        "0.25": 11538,
+        "0.5": 9189,
+        "1.0": 6033,
+        "1.5": 3631
+      },
+      "candidateFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 15945,
+        "0.1": 13960,
+        "0.25": 11736,
+        "0.5": 9501,
+        "1.0": 6402,
+        "1.5": 3632
+      },
+      "candidateFractionAbove0p25": 0.6336,
+      "distanceAlongFrontViewingRayP50P90P99Mm": [
+        1.0312,
+        2.0403,
+        2.4912
+      ]
+    },
+    "root-to-band-saddle": {
+      "referencePixels": 11101,
+      "referenceEligible": 9277,
+      "hostFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 7717,
+        "0.1": 6759,
+        "0.25": 5868,
+        "0.5": 4805,
+        "1.0": 3015,
+        "1.5": 1551
+      },
+      "candidateFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 7704,
+        "0.1": 6697,
+        "0.25": 5718,
+        "0.5": 4609,
+        "1.0": 2738,
+        "1.5": 1190
+      },
+      "candidateFractionAbove0p25": 0.5151,
+      "distanceAlongFrontViewingRayP50P90P99Mm": [
+        0.9846,
+        1.7372,
+        2.2039
+      ]
+    },
+    "seam-central-island": {
+      "referencePixels": 31082,
+      "referenceEligible": 17095,
+      "hostFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 0,
+        "0.1": 0,
+        "0.25": 0,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 0,
+        "0.1": 0,
+        "0.25": 0,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFractionAbove0p25": 0.0,
+      "distanceAlongFrontViewingRayP50P90P99Mm": null
+    },
+    "seam-inferior-uneven-return": {
+      "referencePixels": 39231,
+      "referenceEligible": 0,
+      "hostFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 0,
+        "0.1": 0,
+        "0.25": 0,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 0,
+        "0.1": 0,
+        "0.25": 0,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFractionAbove0p25": 0.0,
+      "distanceAlongFrontViewingRayP50P90P99Mm": null
+    },
+    "explicit-muscle-window-NO": {
+      "referencePixels": 12070,
+      "referenceEligible": 0,
+      "hostFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 0,
+        "0.1": 0,
+        "0.25": 0,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFirstHitInterpolatedNormalRiseMMGreater": {
+        "0.025": 0,
+        "0.1": 0,
+        "0.25": 0,
+        "0.5": 0,
+        "1.0": 0,
+        "1.5": 0
+      },
+      "candidateFractionAbove0p25": 0.0,
+      "distanceAlongFrontViewingRayP50P90P99Mm": null
+    }
+  },
+  "unionPad": {
+    "0.025": {
+      "candidateVisiblePixels": 22293,
+      "insideUnionThreeTracedPadRegions": 21148,
+      "outsideUnion": 1145,
+      "precisionRelativeToTrace": 0.9486,
+      "tracedUnionCoverage": 0.7265,
+      "outsideUnionDistancePxP50P90P99": [
+        4.47,
+        11.18,
+        15.23
+      ],
+      "outsideBySideX": {
+        "x<1000": 501,
+        "x>1140": 0
+      }
+    },
+    "0.1": {
+      "candidateVisiblePixels": 18770,
+      "insideUnionThreeTracedPadRegions": 18153,
+      "outsideUnion": 617,
+      "precisionRelativeToTrace": 0.9671,
+      "tracedUnionCoverage": 0.6236,
+      "outsideUnionDistancePxP50P90P99": [
+        3.61,
+        8.06,
+        10.44
+      ],
+      "outsideBySideX": {
+        "x<1000": 256,
+        "x>1140": 0
+      }
+    },
+    "0.25": {
+      "candidateVisiblePixels": 15198,
+      "insideUnionThreeTracedPadRegions": 14950,
+      "outsideUnion": 248,
+      "precisionRelativeToTrace": 0.9837,
+      "tracedUnionCoverage": 0.5136,
+      "outsideUnionDistancePxP50P90P99": [
+        2.24,
+        5.0,
+        7.07
+      ],
+      "outsideBySideX": {
+        "x<1000": 68,
+        "x>1140": 0
+      }
+    },
+    "0.5": {
+      "candidateVisiblePixels": 11641,
+      "insideUnionThreeTracedPadRegions": 11606,
+      "outsideUnion": 35,
+      "precisionRelativeToTrace": 0.997,
+      "tracedUnionCoverage": 0.3987,
+      "outsideUnionDistancePxP50P90P99": [
+        1.41,
+        3.29,
+        4.03
+      ],
+      "outsideBySideX": {
+        "x<1000": 0,
+        "x>1140": 0
+      }
+    },
+    "1.0": {
+      "candidateVisiblePixels": 6826,
+      "insideUnionThreeTracedPadRegions": 6826,
+      "outsideUnion": 0,
+      "precisionRelativeToTrace": 1.0,
+      "tracedUnionCoverage": 0.2345,
+      "outsideUnionDistancePxP50P90P99": null,
+      "outsideBySideX": {
+        "x<1000": 0,
+        "x>1140": 0
+      }
+    }
+  },
+  "views": {
+    "F19": {
+      "visibleAbove0p025mm": 1386,
+      "visibleAbove0p25mm": 937,
+      "newSilhouettePixels": 0,
+      "missingSilhouettePixels": 0,
+      "firstHitProtectedMuscleOrCordCoveredByPad": 0,
+      "firstHitOriginalStrictTubeFacesCovered": 0,
+      "join4x197Above0p025": 0,
+      "join4x197MaxNativeRiseMm": 0.010122789070010185,
+      "join4x197MaxDepthChangeMm": 0.0146331787109375,
+      "croppedJoin144_203_461_243PxAbove0p025": 708
+    },
+    "+32": {
+      "visibleAbove0p025mm": 20228,
+      "visibleAbove0p25mm": 12867,
+      "newSilhouettePixels": 0,
+      "missingSilhouettePixels": 0,
+      "firstHitProtectedMuscleOrCordCoveredByPad": 0,
+      "firstHitOriginalStrictTubeFacesCovered": 57
+    }
+  }
+}

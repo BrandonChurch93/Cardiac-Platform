@@ -1,0 +1,893 @@
+{
+  "scope": "Every crossed native triangle segment (no skipped gap), edge-connected carrier; conservative continuous signed thickness lower bound; alpha is material blend on opaque new geometry (not optical visibility). Weighted areas use unfolded strip approximation and only qualified quadrature length, not whole organ surface. No new donor/render or field election.",
+  "contract": "77abd81a",
+  "pigment": "d43a14b1",
+  "fragments": 12716,
+  "n": 215,
+  "components": 6,
+  "extentWeightMM": 29.642181970593,
+  "intervals": {
+    "0.125": {
+      "H0_a0": {
+        "count": 88,
+        "edgeLengthMM": 12.25675,
+        "stripAreaEstimateMM2": 3.06419,
+        "components": {
+          "1": 52,
+          "3": 36
+        }
+      },
+      "H0_a0.01": {
+        "count": 75,
+        "edgeLengthMM": 10.63179,
+        "stripAreaEstimateMM2": 2.65795,
+        "components": {
+          "1": 46,
+          "3": 29
+        }
+      },
+      "H0_a0.5": {
+        "count": 56,
+        "edgeLengthMM": 7.71388,
+        "stripAreaEstimateMM2": 1.92847,
+        "components": {
+          "1": 37,
+          "3": 19
+        }
+      },
+      "H0.01_a0": {
+        "count": 86,
+        "edgeLengthMM": 11.8565,
+        "stripAreaEstimateMM2": 2.96413,
+        "components": {
+          "1": 50,
+          "3": 36
+        }
+      },
+      "H0.01_a0.01": {
+        "count": 75,
+        "edgeLengthMM": 10.63179,
+        "stripAreaEstimateMM2": 2.65795,
+        "components": {
+          "1": 46,
+          "3": 29
+        }
+      },
+      "H0.01_a0.5": {
+        "count": 56,
+        "edgeLengthMM": 7.71388,
+        "stripAreaEstimateMM2": 1.92847,
+        "components": {
+          "1": 37,
+          "3": 19
+        }
+      },
+      "H0.05_a0": {
+        "count": 74,
+        "edgeLengthMM": 10.3743,
+        "stripAreaEstimateMM2": 2.59357,
+        "components": {
+          "1": 45,
+          "3": 29
+        }
+      },
+      "H0.05_a0.01": {
+        "count": 73,
+        "edgeLengthMM": 10.29734,
+        "stripAreaEstimateMM2": 2.57433,
+        "components": {
+          "1": 45,
+          "3": 28
+        }
+      },
+      "H0.05_a0.5": {
+        "count": 56,
+        "edgeLengthMM": 7.71388,
+        "stripAreaEstimateMM2": 1.92847,
+        "components": {
+          "1": 37,
+          "3": 19
+        }
+      },
+      "H0.1_a0": {
+        "count": 63,
+        "edgeLengthMM": 9.15517,
+        "stripAreaEstimateMM2": 2.28879,
+        "components": {
+          "1": 42,
+          "3": 21
+        }
+      },
+      "H0.1_a0.01": {
+        "count": 63,
+        "edgeLengthMM": 9.15517,
+        "stripAreaEstimateMM2": 2.28879,
+        "components": {
+          "1": 42,
+          "3": 21
+        }
+      },
+      "H0.1_a0.5": {
+        "count": 56,
+        "edgeLengthMM": 7.71388,
+        "stripAreaEstimateMM2": 1.92847,
+        "components": {
+          "1": 37,
+          "3": 19
+        }
+      },
+      "H0.25_a0": {
+        "count": 54,
+        "edgeLengthMM": 7.48472,
+        "stripAreaEstimateMM2": 1.87118,
+        "components": {
+          "1": 36,
+          "3": 18
+        }
+      },
+      "H0.25_a0.01": {
+        "count": 54,
+        "edgeLengthMM": 7.48472,
+        "stripAreaEstimateMM2": 1.87118,
+        "components": {
+          "1": 36,
+          "3": 18
+        }
+      },
+      "H0.25_a0.5": {
+        "count": 54,
+        "edgeLengthMM": 7.48472,
+        "stripAreaEstimateMM2": 1.87118,
+        "components": {
+          "1": 36,
+          "3": 18
+        }
+      }
+    },
+    "0.25": {
+      "H0_a0": {
+        "count": 87,
+        "edgeLengthMM": 12.06026,
+        "stripAreaEstimateMM2": 6.03013,
+        "components": {
+          "1": 51,
+          "3": 36
+        }
+      },
+      "H0_a0.01": {
+        "count": 71,
+        "edgeLengthMM": 10.01535,
+        "stripAreaEstimateMM2": 5.00767,
+        "components": {
+          "1": 44,
+          "3": 27
+        }
+      },
+      "H0_a0.5": {
+        "count": 55,
+        "edgeLengthMM": 7.50881,
+        "stripAreaEstimateMM2": 3.75441,
+        "components": {
+          "1": 36,
+          "3": 19
+        }
+      },
+      "H0.01_a0": {
+        "count": 81,
+        "edgeLengthMM": 11.2211,
+        "stripAreaEstimateMM2": 5.61055,
+        "components": {
+          "1": 49,
+          "3": 32
+        }
+      },
+      "H0.01_a0.01": {
+        "count": 71,
+        "edgeLengthMM": 10.01535,
+        "stripAreaEstimateMM2": 5.00767,
+        "components": {
+          "1": 44,
+          "3": 27
+        }
+      },
+      "H0.01_a0.5": {
+        "count": 55,
+        "edgeLengthMM": 7.50881,
+        "stripAreaEstimateMM2": 3.75441,
+        "components": {
+          "1": 36,
+          "3": 19
+        }
+      },
+      "H0.05_a0": {
+        "count": 72,
+        "edgeLengthMM": 9.96997,
+        "stripAreaEstimateMM2": 4.98499,
+        "components": {
+          "1": 43,
+          "3": 29
+        }
+      },
+      "H0.05_a0.01": {
+        "count": 69,
+        "edgeLengthMM": 9.69303,
+        "stripAreaEstimateMM2": 4.84651,
+        "components": {
+          "1": 43,
+          "3": 26
+        }
+      },
+      "H0.05_a0.5": {
+        "count": 55,
+        "edgeLengthMM": 7.50881,
+        "stripAreaEstimateMM2": 3.75441,
+        "components": {
+          "1": 36,
+          "3": 19
+        }
+      },
+      "H0.1_a0": {
+        "count": 60,
+        "edgeLengthMM": 8.6974,
+        "stripAreaEstimateMM2": 4.3487,
+        "components": {
+          "1": 39,
+          "3": 21
+        }
+      },
+      "H0.1_a0.01": {
+        "count": 60,
+        "edgeLengthMM": 8.6974,
+        "stripAreaEstimateMM2": 4.3487,
+        "components": {
+          "1": 39,
+          "3": 21
+        }
+      },
+      "H0.1_a0.5": {
+        "count": 55,
+        "edgeLengthMM": 7.50881,
+        "stripAreaEstimateMM2": 3.75441,
+        "components": {
+          "1": 36,
+          "3": 19
+        }
+      },
+      "H0.25_a0": {
+        "count": 50,
+        "edgeLengthMM": 6.98566,
+        "stripAreaEstimateMM2": 3.49283,
+        "components": {
+          "1": 33,
+          "3": 17
+        }
+      },
+      "H0.25_a0.01": {
+        "count": 50,
+        "edgeLengthMM": 6.98566,
+        "stripAreaEstimateMM2": 3.49283,
+        "components": {
+          "1": 33,
+          "3": 17
+        }
+      },
+      "H0.25_a0.5": {
+        "count": 50,
+        "edgeLengthMM": 6.98566,
+        "stripAreaEstimateMM2": 3.49283,
+        "components": {
+          "1": 33,
+          "3": 17
+        }
+      }
+    },
+    "0.5": {
+      "H0_a0": {
+        "count": 85,
+        "edgeLengthMM": 11.69246,
+        "stripAreaEstimateMM2": 11.69246,
+        "components": {
+          "1": 49,
+          "3": 36
+        }
+      },
+      "H0_a0.01": {
+        "count": 61,
+        "edgeLengthMM": 8.86145,
+        "stripAreaEstimateMM2": 8.86145,
+        "components": {
+          "1": 40,
+          "3": 21
+        }
+      },
+      "H0_a0.5": {
+        "count": 51,
+        "edgeLengthMM": 6.97763,
+        "stripAreaEstimateMM2": 6.97763,
+        "components": {
+          "1": 32,
+          "3": 19
+        }
+      },
+      "H0.01_a0": {
+        "count": 76,
+        "edgeLengthMM": 10.49239,
+        "stripAreaEstimateMM2": 10.49239,
+        "components": {
+          "1": 44,
+          "3": 32
+        }
+      },
+      "H0.01_a0.01": {
+        "count": 61,
+        "edgeLengthMM": 8.86145,
+        "stripAreaEstimateMM2": 8.86145,
+        "components": {
+          "1": 40,
+          "3": 21
+        }
+      },
+      "H0.01_a0.5": {
+        "count": 51,
+        "edgeLengthMM": 6.97763,
+        "stripAreaEstimateMM2": 6.97763,
+        "components": {
+          "1": 32,
+          "3": 19
+        }
+      },
+      "H0.05_a0": {
+        "count": 62,
+        "edgeLengthMM": 8.89058,
+        "stripAreaEstimateMM2": 8.89058,
+        "components": {
+          "1": 39,
+          "3": 23
+        }
+      },
+      "H0.05_a0.01": {
+        "count": 60,
+        "edgeLengthMM": 8.6974,
+        "stripAreaEstimateMM2": 8.6974,
+        "components": {
+          "1": 39,
+          "3": 21
+        }
+      },
+      "H0.05_a0.5": {
+        "count": 51,
+        "edgeLengthMM": 6.97763,
+        "stripAreaEstimateMM2": 6.97763,
+        "components": {
+          "1": 32,
+          "3": 19
+        }
+      },
+      "H0.1_a0": {
+        "count": 56,
+        "edgeLengthMM": 7.78688,
+        "stripAreaEstimateMM2": 7.78688,
+        "components": {
+          "1": 36,
+          "3": 20
+        }
+      },
+      "H0.1_a0.01": {
+        "count": 56,
+        "edgeLengthMM": 7.78688,
+        "stripAreaEstimateMM2": 7.78688,
+        "components": {
+          "1": 36,
+          "3": 20
+        }
+      },
+      "H0.1_a0.5": {
+        "count": 51,
+        "edgeLengthMM": 6.97763,
+        "stripAreaEstimateMM2": 6.97763,
+        "components": {
+          "1": 32,
+          "3": 19
+        }
+      },
+      "H0.25_a0": {
+        "count": 48,
+        "edgeLengthMM": 6.70288,
+        "stripAreaEstimateMM2": 6.70288,
+        "components": {
+          "1": 31,
+          "3": 17
+        }
+      },
+      "H0.25_a0.01": {
+        "count": 48,
+        "edgeLengthMM": 6.70288,
+        "stripAreaEstimateMM2": 6.70288,
+        "components": {
+          "1": 31,
+          "3": 17
+        }
+      },
+      "H0.25_a0.5": {
+        "count": 48,
+        "edgeLengthMM": 6.70288,
+        "stripAreaEstimateMM2": 6.70288,
+        "components": {
+          "1": 31,
+          "3": 17
+        }
+      }
+    },
+    "1.0": {
+      "H0_a0": {
+        "count": 67,
+        "edgeLengthMM": 9.33759,
+        "stripAreaEstimateMM2": 18.67518,
+        "components": {
+          "1": 41,
+          "3": 26
+        }
+      },
+      "H0_a0.01": {
+        "count": 55,
+        "edgeLengthMM": 7.63877,
+        "stripAreaEstimateMM2": 15.27754,
+        "components": {
+          "1": 35,
+          "3": 20
+        }
+      },
+      "H0_a0.5": {
+        "count": 45,
+        "edgeLengthMM": 6.06539,
+        "stripAreaEstimateMM2": 12.13078,
+        "components": {
+          "1": 26,
+          "3": 19
+        }
+      },
+      "H0.01_a0": {
+        "count": 63,
+        "edgeLengthMM": 8.72129,
+        "stripAreaEstimateMM2": 17.44257,
+        "components": {
+          "1": 37,
+          "3": 26
+        }
+      },
+      "H0.01_a0.01": {
+        "count": 55,
+        "edgeLengthMM": 7.63877,
+        "stripAreaEstimateMM2": 15.27754,
+        "components": {
+          "1": 35,
+          "3": 20
+        }
+      },
+      "H0.01_a0.5": {
+        "count": 45,
+        "edgeLengthMM": 6.06539,
+        "stripAreaEstimateMM2": 12.13078,
+        "components": {
+          "1": 26,
+          "3": 19
+        }
+      },
+      "H0.05_a0": {
+        "count": 56,
+        "edgeLengthMM": 7.6679,
+        "stripAreaEstimateMM2": 15.3358,
+        "components": {
+          "1": 34,
+          "3": 22
+        }
+      },
+      "H0.05_a0.01": {
+        "count": 54,
+        "edgeLengthMM": 7.47472,
+        "stripAreaEstimateMM2": 14.94945,
+        "components": {
+          "1": 34,
+          "3": 20
+        }
+      },
+      "H0.05_a0.5": {
+        "count": 45,
+        "edgeLengthMM": 6.06539,
+        "stripAreaEstimateMM2": 12.13078,
+        "components": {
+          "1": 26,
+          "3": 19
+        }
+      },
+      "H0.1_a0": {
+        "count": 50,
+        "edgeLengthMM": 6.8684,
+        "stripAreaEstimateMM2": 13.73679,
+        "components": {
+          "1": 30,
+          "3": 20
+        }
+      },
+      "H0.1_a0.01": {
+        "count": 50,
+        "edgeLengthMM": 6.8684,
+        "stripAreaEstimateMM2": 13.73679,
+        "components": {
+          "1": 30,
+          "3": 20
+        }
+      },
+      "H0.1_a0.5": {
+        "count": 45,
+        "edgeLengthMM": 6.06539,
+        "stripAreaEstimateMM2": 12.13078,
+        "components": {
+          "1": 26,
+          "3": 19
+        }
+      },
+      "H0.25_a0": {
+        "count": 38,
+        "edgeLengthMM": 4.99606,
+        "stripAreaEstimateMM2": 9.99212,
+        "components": {
+          "1": 21,
+          "3": 17
+        }
+      },
+      "H0.25_a0.01": {
+        "count": 38,
+        "edgeLengthMM": 4.99606,
+        "stripAreaEstimateMM2": 9.99212,
+        "components": {
+          "1": 21,
+          "3": 17
+        }
+      },
+      "H0.25_a0.5": {
+        "count": 38,
+        "edgeLengthMM": 4.99606,
+        "stripAreaEstimateMM2": 9.99212,
+        "components": {
+          "1": 21,
+          "3": 17
+        }
+      }
+    },
+    "2.0": {
+      "H0_a0": {
+        "count": 50,
+        "edgeLengthMM": 6.73705,
+        "stripAreaEstimateMM2": 26.9482,
+        "components": {
+          "1": 24,
+          "3": 26
+        }
+      },
+      "H0_a0.01": {
+        "count": 37,
+        "edgeLengthMM": 4.82742,
+        "stripAreaEstimateMM2": 19.30969,
+        "components": {
+          "1": 17,
+          "3": 20
+        }
+      },
+      "H0_a0.5": {
+        "count": 29,
+        "edgeLengthMM": 3.70106,
+        "stripAreaEstimateMM2": 14.80425,
+        "components": {
+          "1": 10,
+          "3": 19
+        }
+      },
+      "H0.01_a0": {
+        "count": 45,
+        "edgeLengthMM": 5.9667,
+        "stripAreaEstimateMM2": 23.86681,
+        "components": {
+          "1": 19,
+          "3": 26
+        }
+      },
+      "H0.01_a0.01": {
+        "count": 37,
+        "edgeLengthMM": 4.82742,
+        "stripAreaEstimateMM2": 19.30969,
+        "components": {
+          "1": 17,
+          "3": 20
+        }
+      },
+      "H0.01_a0.5": {
+        "count": 29,
+        "edgeLengthMM": 3.70106,
+        "stripAreaEstimateMM2": 14.80425,
+        "components": {
+          "1": 10,
+          "3": 19
+        }
+      },
+      "H0.05_a0": {
+        "count": 39,
+        "edgeLengthMM": 5.0206,
+        "stripAreaEstimateMM2": 20.0824,
+        "components": {
+          "1": 17,
+          "3": 22
+        }
+      },
+      "H0.05_a0.01": {
+        "count": 37,
+        "edgeLengthMM": 4.82742,
+        "stripAreaEstimateMM2": 19.30969,
+        "components": {
+          "1": 17,
+          "3": 20
+        }
+      },
+      "H0.05_a0.5": {
+        "count": 29,
+        "edgeLengthMM": 3.70106,
+        "stripAreaEstimateMM2": 14.80425,
+        "components": {
+          "1": 10,
+          "3": 19
+        }
+      },
+      "H0.1_a0": {
+        "count": 33,
+        "edgeLengthMM": 4.25939,
+        "stripAreaEstimateMM2": 17.03756,
+        "components": {
+          "1": 13,
+          "3": 20
+        }
+      },
+      "H0.1_a0.01": {
+        "count": 33,
+        "edgeLengthMM": 4.25939,
+        "stripAreaEstimateMM2": 17.03756,
+        "components": {
+          "1": 13,
+          "3": 20
+        }
+      },
+      "H0.1_a0.5": {
+        "count": 29,
+        "edgeLengthMM": 3.70106,
+        "stripAreaEstimateMM2": 14.80425,
+        "components": {
+          "1": 10,
+          "3": 19
+        }
+      },
+      "H0.25_a0": {
+        "count": 24,
+        "edgeLengthMM": 3.20792,
+        "stripAreaEstimateMM2": 12.83168,
+        "components": {
+          "1": 7,
+          "3": 17
+        }
+      },
+      "H0.25_a0.01": {
+        "count": 24,
+        "edgeLengthMM": 3.20792,
+        "stripAreaEstimateMM2": 12.83168,
+        "components": {
+          "1": 7,
+          "3": 17
+        }
+      },
+      "H0.25_a0.5": {
+        "count": 24,
+        "edgeLengthMM": 3.20792,
+        "stripAreaEstimateMM2": 12.83168,
+        "components": {
+          "1": 7,
+          "3": 17
+        }
+      }
+    },
+    "3.0": {
+      "H0_a0": {
+        "count": 35,
+        "edgeLengthMM": 4.55226,
+        "stripAreaEstimateMM2": 27.31357,
+        "components": {
+          "1": 9,
+          "3": 26
+        }
+      },
+      "H0_a0.01": {
+        "count": 20,
+        "edgeLengthMM": 2.56738,
+        "stripAreaEstimateMM2": 15.40428,
+        "components": {
+          "3": 20
+        }
+      },
+      "H0_a0.5": {
+        "count": 19,
+        "edgeLengthMM": 2.38144,
+        "stripAreaEstimateMM2": 14.28861,
+        "components": {
+          "3": 19
+        }
+      },
+      "H0.01_a0": {
+        "count": 33,
+        "edgeLengthMM": 4.34173,
+        "stripAreaEstimateMM2": 26.05041,
+        "components": {
+          "1": 7,
+          "3": 26
+        }
+      },
+      "H0.01_a0.01": {
+        "count": 20,
+        "edgeLengthMM": 2.56738,
+        "stripAreaEstimateMM2": 15.40428,
+        "components": {
+          "3": 20
+        }
+      },
+      "H0.01_a0.5": {
+        "count": 19,
+        "edgeLengthMM": 2.38144,
+        "stripAreaEstimateMM2": 14.28861,
+        "components": {
+          "3": 19
+        }
+      },
+      "H0.05_a0": {
+        "count": 23,
+        "edgeLengthMM": 2.85789,
+        "stripAreaEstimateMM2": 17.14735,
+        "components": {
+          "1": 1,
+          "3": 22
+        }
+      },
+      "H0.05_a0.01": {
+        "count": 20,
+        "edgeLengthMM": 2.56738,
+        "stripAreaEstimateMM2": 15.40428,
+        "components": {
+          "3": 20
+        }
+      },
+      "H0.05_a0.5": {
+        "count": 19,
+        "edgeLengthMM": 2.38144,
+        "stripAreaEstimateMM2": 14.28861,
+        "components": {
+          "3": 19
+        }
+      },
+      "H0.1_a0": {
+        "count": 20,
+        "edgeLengthMM": 2.56738,
+        "stripAreaEstimateMM2": 15.40428,
+        "components": {
+          "3": 20
+        }
+      },
+      "H0.1_a0.01": {
+        "count": 20,
+        "edgeLengthMM": 2.56738,
+        "stripAreaEstimateMM2": 15.40428,
+        "components": {
+          "3": 20
+        }
+      },
+      "H0.1_a0.5": {
+        "count": 19,
+        "edgeLengthMM": 2.38144,
+        "stripAreaEstimateMM2": 14.28861,
+        "components": {
+          "3": 19
+        }
+      },
+      "H0.25_a0": {
+        "count": 17,
+        "edgeLengthMM": 2.21814,
+        "stripAreaEstimateMM2": 13.30885,
+        "components": {
+          "3": 17
+        }
+      },
+      "H0.25_a0.01": {
+        "count": 17,
+        "edgeLengthMM": 2.21814,
+        "stripAreaEstimateMM2": 13.30885,
+        "components": {
+          "3": 17
+        }
+      },
+      "H0.25_a0.5": {
+        "count": 17,
+        "edgeLengthMM": 2.21814,
+        "stripAreaEstimateMM2": 13.30885,
+        "components": {
+          "3": 17
+        }
+      }
+    }
+  },
+  "examples": {
+    "jointPhysicalAndPigment": [
+      {
+        "sampleIndex": 894,
+        "edge": [
+          128385,
+          133245
+        ],
+        "t": 0.1127016653792583,
+        "minThicknessMM": 0.38167,
+        "minPigmentBlend": 1.0,
+        "component": 1
+      },
+      {
+        "sampleIndex": 895,
+        "edge": [
+          128385,
+          133245
+        ],
+        "t": 0.5,
+        "minThicknessMM": 0.44876,
+        "minPigmentBlend": 1.0,
+        "component": 1
+      },
+      {
+        "sampleIndex": 896,
+        "edge": [
+          128385,
+          133245
+        ],
+        "t": 0.8872983346207417,
+        "minThicknessMM": 0.47976,
+        "minPigmentBlend": 1.0,
+        "component": 1
+      }
+    ],
+    "noPositiveSheet": [
+      {
+        "sampleIndex": 345,
+        "edge": [
+          74212,
+          74214
+        ],
+        "t": 0.1127016653792583,
+        "minThicknessMM": 0.0,
+        "minPigmentBlend": 0.0,
+        "component": -1
+      },
+      {
+        "sampleIndex": 346,
+        "edge": [
+          74212,
+          74214
+        ],
+        "t": 0.5,
+        "minThicknessMM": 0.0,
+        "minPigmentBlend": 0.0,
+        "component": -1
+      },
+      {
+        "sampleIndex": 347,
+        "edge": [
+          74212,
+          74214
+        ],
+        "t": 0.8872983346207417,
+        "minThicknessMM": 0.0,
+        "minPigmentBlend": 0.0,
+        "component": -1
+      }
+    ]
+  }
+}

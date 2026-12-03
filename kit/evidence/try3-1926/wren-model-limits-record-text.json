@@ -1,0 +1,88 @@
+{
+  "dist": "f6bdd7aaec473265e1e5080822cf360e52bfc20cd5e1d846ce554594878db3e8",
+  "outputs": {
+    "recorded": {
+      "selected": "v2",
+      "chip": "Demo data",
+      "content": "Recorded plan v2: safety reference Illustrative proximity marker: 5 mm (this demo only). This is not a clinical cutoff. Nearest artery 11 mm Breathing nerve 23 mm These distances are from the approved demo record, not measured on the displayed heart. The plan is a starting point, not a safety assessment of a new sketch."
+    },
+    "sketch": {
+      "selected": "sketch",
+      "chip": "Demo data",
+      "content": "Recorded plan v2: safety reference Illustrative proximity marker: 5 mm (this demo only). This is not a clinical cutoff. No safety distances are available for this selection. The plan is a starting point, not a safety assessment of a new sketch."
+    },
+    "earlier": {
+      "selected": "v1",
+      "chip": "Demo data",
+      "content": "Recorded plan v2: safety reference Illustrative proximity marker: 5 mm (this demo only). This is not a clinical cutoff. No safety distances are available for this selection. The plan is a starting point, not a safety assessment of a new sketch."
+    },
+    "cold": {
+      "selected": "none",
+      "chip": "Demo data",
+      "content": "Recorded plan v2: safety reference Illustrative proximity marker: 5 mm (this demo only). This is not a clinical cutoff. No safety distances are available for this selection. The plan is a starting point, not a safety assessment of a new sketch."
+    },
+    "restored": {
+      "selected": "v2",
+      "chip": "Demo data",
+      "content": "Recorded plan v2: safety reference Illustrative proximity marker: 5 mm (this demo only). This is not a clinical cutoff. Nearest artery 11 mm Breathing nerve 23 mm These distances are from the approved demo record, not measured on the displayed heart. The plan is a starting point, not a safety assessment of a new sketch."
+    }
+  },
+  "unsupported": [
+    {
+      "path": "/app/case/c-0415/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0412/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0416/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0419/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0420/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0418/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0421/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0188/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0339/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0301/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0274/limits/",
+      "kind": "unknown"
+    },
+    {
+      "path": "/app/case/c-0231/limits/",
+      "kind": "unknown"
+    }
+  ],
+  "footLine": "A design showcase. Every patient and number is invented. Not a medical device.",
+  "footlineChunks": [
+    "index-BSzcbIrT.js",
+    "worker-C7rcLv4u.js"
+  ],
+  "candidate": [
+    "entry-C0Z4c50E.js"
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "view": "product32",
+  "scope": "Matched actual product perspective single-sample F19; real change centers assigned by numeric af81 position picking. Not an election.",
+  "offSHA": "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae",
+  "onSHA": "9f8ead0477c7aaafe4721fe255368d74e355122c5a83abaea6c0aeaad5b4371f",
+  "rgbaHashesVerified": true,
+  "changed": 3049,
+  "absMax": 161,
+  "alphaChanged": 0,
+  "changedBounds": [
+    248,
+    177,
+    1454,
+    877
+  ],
+  "upper": 3049,
+  "stable": 0,
+  "noHit": 0,
+  "changedUpperGuardWeightMin": 0.860702,
+  "changedUpperWeightAtOrBelow085": 0,
+  "changedTouchBackground4Connected": 31,
+  "changedTouch2mmDepthBreak4Connected": 38,
+  "namedVisibleGeometry": {
+    "ear-core": {
+      "face": 237231,
+      "visible": false
+    },
+    "right-loop-core": {
+      "face": 461358,
+      "visible": true,
+      "xy": [
+        907,
+        622
+      ],
+      "maxAbsDelta5x5": 32,
+      "centerDipOffOn": [
+        20.6916,
+        20.6916
+      ]
+    },
+    "rim-row440-after": {
+      "face": 177589,
+      "visible": false
+    },
+    "rim-row440-before": {
+      "face": 653790,
+      "visible": false
+    },
+    "rim-second-after": {
+      "face": 6638,
+      "visible": true,
+      "xy": [
+        753,
+        425
+      ],
+      "maxAbsDelta5x5": 0,
+      "centerDipOffOn": [
+        0.0,
+        0.0
+      ]
+    },
+    "rim-second-before": {
+      "face": 818499,
+      "visible": true,
+      "xy": [
+        724,
+        417
+      ],
+      "maxAbsDelta5x5": 0,
+      "centerDipOffOn": [
+        1.0722,
+        1.0722
+      ]
+    },
+    "rim-surface-core": {
+      "face": 969423,
+      "visible": false
+    },
+    "slit-core-A": {
+      "face": 475300,
+      "visible": false
+    },
+    "slit-core-B": {
+      "face": 461429,
+      "visible": false
+    },
+    "tube-lower-core": {
+      "face": 967623,
+      "visible": true,
+      "xy": [
+        680,
+        463
+      ],
+      "maxAbsDelta5x5": 68,
+      "centerDipOffOn": [
+        1.1352,
+        1.1352
+      ]
+    },
+    "tube-upper-core": {
+      "face": 225801,
+      "visible": true,
+      "xy": [
+        699,
+        335
+      ],
+      "maxAbsDelta5x5": 62,
+      "centerDipOffOn": [
+        6.1404,
+        3.349
+      ]
+    }
+  },
+  "fixedCohorts": {
+    "wall325": {
+      "n": 83,
+      "centerHaloCore": [
+        31.3202,
+        4.349
+      ],
+      "sameHaloControl": [
+        3.6378,
+        3.2218
+      ],
+      "maxIn5x5Median5DipCore": [
+        43.7402,
+        8.878
+      ],
+      "maxIn5x5Median5DipControl": [
+        7.7284,
+        7.4344
+      ]
+    },
+    "wall440": {
+      "n": 47,
+      "centerHaloCore": [
+        36.6102,
+        8.9908
+      ],
+      "sameHaloControl": [
+        3.4344,
+        3.357
+      ],
+      "maxIn5x5Median5DipCore": [
+        43.958,
+        13.9948
+      ],
+      "maxIn5x5Median5DipControl": [
+        8.1628,
+        7.8596
+      ]
+    },
+    "rimInterior": {
+      "n": 6,
+      "centerHaloCore": [
+        26.1916,
+        26.1916
+      ],
+      "sameHaloControl": [
+        2.1444,
+        2.1444
+      ],
+      "maxIn5x5Median5DipCore": [
+        26.1758,
+        26.1758
+      ],
+      "maxIn5x5Median5DipControl": [
+        4.6765,
+        4.6765
+      ]
+    },
+    "leftEar": {
+      "noMatchedSevere": true,
+      "visibleCoreCount": 0,
+      "coreHaloOffOn": null
+    },
+    "rightEar": {
+      "n": 57,
+      "centerHaloCore": [
+        20.6916,
+        2.7874
+      ],
+      "sameHaloControl": [
+        2.643,
+        2.353
+      ],
+      "maxIn5x5Median5DipCore": [
+        32.1076,
+        6.9278
+      ],
+      "maxIn5x5Median5DipControl": [
+        6.4436,
+        5.1404
+      ]
+    },
+    "slit": {
+      "n": 6,
+      "centerHaloCore": [
+        28.6371,
+        28.6371
+      ],
+      "sameHaloControl": [
+        2.0361,
+        2.0361
+      ],
+      "maxIn5x5Median5DipCore": [
+        39.3405,
+        39.3405
+      ],
+      "maxIn5x5Median5DipControl": [
+        27.5308,
+        27.5308
+      ]
+    }
+  }
+}

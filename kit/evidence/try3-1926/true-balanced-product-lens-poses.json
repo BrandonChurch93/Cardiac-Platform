@@ -1,0 +1,2175 @@
+{
+  "scope": "True original B4 maps/geometry/2048, two isolated product perspective F19/F7 controls, not sequence or hardware performance",
+  "startedUTC": "2026-12-03T03:18:38.485Z",
+  "host": "space-sandbox",
+  "decision": null,
+  "releaseSHA": null,
+  "authoritySHA": "52af1173b4ed6771b5f92b1b83e5664d78d425fbad4324ea52172d64f1cc7271",
+  "fieldSHA": "965d46f41cccd3b4f4038d2309eba02c3cc441547468a95d71e67c2f43fbdab7",
+  "nativeGLBSHA": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "carrierSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "faceProvenanceSHA": "018dc4a61bcae81393e61e68984c9b345298d9318c1982ccbff283d0b33d410a",
+  "opticalAuthoritySHA": "656c8f1417fa91c3261828b96a82da65b68323ca2fd4277aac00b1be4b98cad2",
+  "build": {
+    "base": "d8216b842bf10535f20f7d4862c53ac35655f0a8",
+    "pins": {
+      "src/bootstrap.ts": "d15c3811e5bc65cc7c7de73822f67bcc739ed622ee2cba89565efa71fb0cf56e",
+      "src/core/SceneCore.ts": "1d40be9329347293a4f2f27ad69b76c6ec0b26502751cda88ec971c8364490e6",
+      "src/core/sampling.ts": "5eb15d6469d6060e93de3ce2219a93e6225907f8cc101b673bc1e47e7c35f17f",
+      "src/core/visitor.ts": "8935e4d912f1c0ffb0b1497c790d7da6fedbf43589db22b32b26f5e021fb4d63",
+      "src/main.ts": "7584ec79c47881121ee83681f346574980cea4f9b5a38f098b9be004b1e38b3f",
+      "src/world/heart/beat.ts": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+      "src/world/heart/tissue.ts": "ce918680023a38aba235f251d2631d0a328b14135ad363a164ee6f23ef507527",
+      "tools/capture.mjs": "ac6c0e28d041b5a975e9535d152d61459870099af08eea9bcf22dc9838c205f1",
+      "tools/heart-pairs.mjs": "1454db6bbac3ed1edb88ea1a723e8878031590f58fbaea006dcdca8d70c97a5e",
+      "config/showcase.json": "d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94",
+      "package-lock.json": "d78b4427c236b8dfa7d7e77e4fbd511f034ef37335d572e4f5c1f288c1bc26d9"
+    },
+    "transformed": {
+      "src/core/visitor.ts": "3616b1c37cca26a9dce71310888afea35faadf908fa51a6fc7aeafd03d2ea5f0",
+      "src/main.ts": "7648c103646c7fa0ecf7199334782c503475170fca75b27b1e264334972a2c64",
+      "src/core/SceneCore.ts": "5c28b153bd74c5a89f31dfc9ba39909d8f80858c1861b1ad8e515a97ae5c331e"
+    },
+    "contract": "c3-thin-upper-real-groove-native-field/v3",
+    "packageManifest": "52af1173b4ed6771b5f92b1b83e5664d78d425fbad4324ea52172d64f1cc7271",
+    "adapterSources": {
+      "contract.mjs": "2d1bfe60d53b3e4c88f074406fdecff89b89c759770a2486ee1a7b564aefbdf7",
+      "build.mjs": "488c61210f00ca3a9d542f035795977abedb5fe928fcb99ea5e885aa6b3e9958",
+      "runtime.ts": "075c0b8f2dbfd3b7e1e20ee8c7607bdf0fd772022546caf2d2c11e4cc441defc",
+      "beat-material.ts": "d481d244ae1bc784826b36177d85116051e52fb8caa14e5ba0ce3b0f5b6c7782",
+      "try3-witness.mjs": "6661fc33365b693dc2a2d94aa425fb84529e709669bcd92a1413cb67701fecae"
+    }
+  },
+  "inventoriedBuild": {
+    "/index.html": "84f2012659ffe47778f625ed25210d201f491f2a40f1ee33aff77c0b8b893cf8",
+    "/private-build.json": "c782fde7eab791888ea13d9a4bdad4d6d1c7921007614f3fbdd866145e6efc1b",
+    "/assets/SceneCore-DWKNm5eI.js": "71d713373afca9f41c93ec74fd0d922915ed2a842b81629eebdf005159a92936",
+    "/assets/entry-BX3AJCl1.css": "2a0f7c68aa230b8c1f1e44f728f691527b1579af61915b6bb87308da5811c32a",
+    "/assets/entry-BcbUF-NE.js": "e94be6bd02aef4f171583938029021eb83e45d1233f877bd686a765cdf3278c7",
+    "/assets/entry-Zl9DWZb_.css": "7334ddd1fe35681aec29edb387b3611aa8a499751a6699f0439b96dfb1cdd3d6",
+    "/assets/entry-ztqDnNlq.js": "18453c68bc9a275fdea6fa2f1820e5b1d64fc07f749c4f3357d1a3f41e9f2f58",
+    "/assets/index-D4VPBrlo.js": "3651ebe14875d4449a9097b1ce43df1cf73371f0c2a537e18857f4ce8e6e22ae",
+    "/assets/loadSlice-d3tuEhKV.js": "5d8e22976f9343b303baf0a396bad50720870c088b47a342fbe9d44b489acb18",
+    "/assets/main-Dyesi0W0.js": "411bccbe3166b8fa15aeb51a9db73d4e4e02d9aedf99571b4fc3f3c88a3eed2e",
+    "/assets/main-hZzTcy-O.css": "39a4eeef89e2dccca58df07f3ade067c1c4adb954b5d969d9af228bc9ebed218",
+    "/assets/proof-C5l5maRU.js": "e0d405b31c4eb9ba6de5df081b4dfa5ed6a63f44719733f133cfc130c30316ac",
+    "/assets/rolldown-runtime-XKyaHtl9.js": "548d1dbf321e7d2ae804fcc158b588706a7c52f8ca175de1490c6ccb4dbe55b7",
+    "/assets/routes-M1Am6CpP.js": "9b3bd59e4e6acc87bc021e3850d6593cb89579014b23ac9db375632dbd2479f2",
+    "/assets/runtime-BhUBWmW2.js": "486a63e5e9c87b173438417b405adace3d966cc61e133f21884ddf9305ff92cc",
+    "/assets/visitor-DZ4EY5xQ.js": "150e2eb46b4f89548135ef68952ec3b6d3224d4f95bf3eade22db956efff7203",
+    "/assets/worker-naPIlAiX.js": "9a80baf37ef9243903aaf68f98a5dbdfd4df945b34cd34a8bc938eb73a3b17f3"
+  },
+  "packageManifest": "52af1173b4ed6771b5f92b1b83e5664d78d425fbad4324ea52172d64f1cc7271",
+  "referenceHashes": {
+    "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+  },
+  "technical": true,
+  "frame": 19,
+  "order": [
+    "review"
+  ],
+  "format": {
+    "width": 1280,
+    "height": 720
+  },
+  "shutterDeg": 180,
+  "fps": 30,
+  "bpm": 72,
+  "mode": "full-review-only",
+  "paths": {},
+  "errors": [],
+  "outside": [],
+  "browser": "156.0.8078.48",
+  "rows": [
+    {
+      "file": "B4-product-F19.png",
+      "pngSHA": "d17991220f926220932b0a09e673ffd8d0a6dc5f2e4a5085aaa375843f030b05",
+      "sourceFrame": 19,
+      "samples": 1,
+      "rig": {
+        "worldToView": [
+          0.979285039971519,
+          -0.02274484472157514,
+          0.20120507579723665,
+          0,
+          0,
+          0.9936712204077065,
+          0.11232767127230571,
+          0,
+          -0.20248656866068995,
+          -0.11000080805180755,
+          0.973087360795509,
+          0,
+          0.6054435700437268,
+          4.090852976447536,
+          -258.1758224498418,
+          1
+        ],
+        "projection": [
+          3.1081343382053688,
+          0,
+          0,
+          0,
+          0,
+          3.7320508075688776,
+          0,
+          0,
+          0,
+          0,
+          -1.0012507817385867,
+          -1,
+          0,
+          0,
+          -2.0012507817385865,
+          0
+        ],
+        "yaw": 0,
+        "heldFieldMm": [
+          105.87830358182578,
+          138.67134358676103
+        ],
+        "outputFieldMm": [
+          166.50776430675538,
+          138.671343586761
+        ],
+        "productPerspective": {
+          "isPerspectiveCamera": true,
+          "fov": 30,
+          "near": 1,
+          "far": 1600,
+          "aspect": 1.2007366482504604,
+          "cameraWorld": [
+            51.446429910071664,
+            24.935326044987878,
+            251.8002210129727
+          ]
+        },
+        "keyToSource": [
+          -0.439100764207235,
+          0.6786102719566358,
+          0.5887942065506105
+        ],
+        "backgroundRGB": 0,
+        "keyRGB": 16777215,
+        "hemiSkyRGB": 11119017,
+        "hemiGroundRGB": 16777215,
+        "keyIntensity": 4.15,
+        "hemiIntensity": 0.42,
+        "shadowSize": [
+          2048,
+          2048
+        ],
+        "normalBiasMm": 0.09,
+        "bias": -0.00004,
+        "exposure": 1,
+        "toneMapping": 0,
+        "outputColor": "srgb",
+        "shadowType": 1,
+        "shadowEnabled": true
+      },
+      "rows": [
+        {
+          "role": "stable",
+          "P": [
+            3.1081342697143555,
+            0,
+            0,
+            0,
+            0,
+            3.732050895690918,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507438659668,
+            -1,
+            0,
+            0,
+            -2.001250743865967,
+            0
+          ],
+          "MV": [
+            0.9792850613594055,
+            -0.02274484559893608,
+            0.2012050747871399,
+            0,
+            0,
+            0.9936712384223938,
+            0.11232767254114151,
+            0,
+            -0.2024865746498108,
+            -0.11000081151723862,
+            0.9730873703956604,
+            0,
+            0.6054435968399048,
+            4.090853214263916,
+            -258.1758117675781,
+            1
+          ],
+          "ortho": false,
+          "viewport": [
+            0,
+            0,
+            652,
+            543
+          ],
+          "indexCount": 120003
+        },
+        {
+          "role": "upper",
+          "P": [
+            3.1081342697143555,
+            0,
+            0,
+            0,
+            0,
+            3.732050895690918,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507438659668,
+            -1,
+            0,
+            0,
+            -2.001250743865967,
+            0
+          ],
+          "MV": [
+            0.9792850613594055,
+            -0.02274484559893608,
+            0.2012050747871399,
+            0,
+            0,
+            0.9936712384223938,
+            0.11232767254114151,
+            0,
+            -0.2024865746498108,
+            -0.11000081151723862,
+            0.9730873703956604,
+            0,
+            0.6054435968399048,
+            4.090853214263916,
+            -258.1758117675781,
+            1
+          ],
+          "ortho": false,
+          "viewport": [
+            0,
+            0,
+            652,
+            543
+          ],
+          "indexCount": 315003
+        }
+      ],
+      "passes": [
+        {
+          "kind": "shadow",
+          "primitive": "stable-C3",
+          "heartSignal": [
+            3.4739004007774633e-26,
+            3.4739004007774633e-26
+          ],
+          "indices": 120003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false
+        },
+        {
+          "kind": "shadow",
+          "primitive": "changed-upper",
+          "heartSignal": [
+            3.4739004007774633e-26,
+            3.4739004007774633e-26
+          ],
+          "indices": 315003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false
+        },
+        {
+          "kind": "physical",
+          "primitive": "stable-C3",
+          "heartSignal": [
+            3.4739004007774633e-26,
+            3.4739004007774633e-26
+          ],
+          "indices": 120003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false,
+          "cameraJitter": {
+            "enabled": true,
+            "fullWidth": 652,
+            "fullHeight": 543,
+            "offsetX": 0,
+            "offsetY": 0,
+            "width": 652,
+            "height": 543
+          },
+          "actualProjection": [
+            3.1081343382053688,
+            0,
+            0,
+            0,
+            0,
+            3.7320508075688776,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507817385867,
+            -1,
+            0,
+            0,
+            -2.0012507817385865,
+            0
+          ]
+        },
+        {
+          "kind": "physical",
+          "primitive": "changed-upper",
+          "heartSignal": [
+            3.4739004007774633e-26,
+            3.4739004007774633e-26
+          ],
+          "indices": 315003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false,
+          "cameraJitter": {
+            "enabled": true,
+            "fullWidth": 652,
+            "fullHeight": 543,
+            "offsetX": 0,
+            "offsetY": 0,
+            "width": 652,
+            "height": 543
+          },
+          "actualProjection": [
+            3.1081343382053688,
+            0,
+            0,
+            0,
+            0,
+            3.7320508075688776,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507817385867,
+            -1,
+            0,
+            0,
+            -2.0012507817385865,
+            0
+          ]
+        }
+      ],
+      "subsamples": [
+        {
+          "t": 0.6333333333333333,
+          "signal": [
+            3.4739004007774633e-26,
+            3.4739004007774633e-26
+          ],
+          "witness": 1000,
+          "positionMm": [
+            -34.377235412597656,
+            -24.51402473449707,
+            19.67146110534668
+          ],
+          "normal": [
+            -0.8730632196641299,
+            -0.37076804593574625,
+            0.3166886019147067
+          ],
+          "fixedKeyCosine": 0.31822013655845305
+        }
+      ],
+      "linked": [
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position"
+          ],
+          "samplers": []
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position"
+          ],
+          "samplers": []
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position",
+            "normal",
+            "uv",
+            "_restposition",
+            "_restnormal",
+            "_t3body",
+            "_fb2weight",
+            "_mvc",
+            "_mvsafe",
+            "_fb2safe"
+          ],
+          "samplers": [
+            {
+              "name": "t3FilmMap",
+              "slots": 1,
+              "unit": 1
+            },
+            {
+              "name": "hBodyAtlas",
+              "slots": 1,
+              "unit": 2
+            },
+            {
+              "name": "fb2Front",
+              "slots": 1,
+              "unit": 3
+            },
+            {
+              "name": "fb2FrontField",
+              "slots": 1,
+              "unit": 4
+            },
+            {
+              "name": "fb2Rest",
+              "slots": 1,
+              "unit": 5
+            },
+            {
+              "name": "fb2RestField",
+              "slots": 1,
+              "unit": 6
+            },
+            {
+              "name": "mvC0",
+              "slots": 1,
+              "unit": 7
+            },
+            {
+              "name": "mvC1",
+              "slots": 1,
+              "unit": 8
+            },
+            {
+              "name": "mvC2",
+              "slots": 1,
+              "unit": 9
+            },
+            {
+              "name": "mvH0",
+              "slots": 1,
+              "unit": 10
+            },
+            {
+              "name": "mvH1",
+              "slots": 1,
+              "unit": 11
+            },
+            {
+              "name": "mvH2",
+              "slots": 1,
+              "unit": 12
+            },
+            {
+              "name": "fb2Volume",
+              "slots": 1,
+              "unit": 13
+            },
+            {
+              "name": "dfgLUT",
+              "slots": 1,
+              "unit": 14
+            },
+            {
+              "name": "directionalShadowMap[0]",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        },
+        {
+          "linked": true,
+          "R1": 1,
+          "F5": 1,
+          "attrs": [
+            "position",
+            "normal",
+            "_t3response",
+            "_t3chart",
+            "_t3adjf",
+            "_c3d0",
+            "_c3d1",
+            "_c3d2",
+            "_c3d3",
+            "_c3d4",
+            "_c2d0",
+            "_c2d1",
+            "_c2d2",
+            "_c2d3",
+            "_c2d4"
+          ],
+          "samplers": [
+            {
+              "name": "t3FilmMap",
+              "slots": 1,
+              "unit": 1
+            },
+            {
+              "name": "hBodyAtlas",
+              "slots": 1,
+              "unit": 2
+            },
+            {
+              "name": "t3AdjunctAtlas",
+              "slots": 1,
+              "unit": 3
+            },
+            {
+              "name": "t3TopAtlas",
+              "slots": 1,
+              "unit": 4
+            },
+            {
+              "name": "c3fb2Front",
+              "slots": 1,
+              "unit": 5
+            },
+            {
+              "name": "c3fb2FrontField",
+              "slots": 1,
+              "unit": 6
+            },
+            {
+              "name": "c3fb2Rest",
+              "slots": 1,
+              "unit": 7
+            },
+            {
+              "name": "c3fb2RestField",
+              "slots": 1,
+              "unit": 8
+            },
+            {
+              "name": "c3mvC0",
+              "slots": 1,
+              "unit": 9
+            },
+            {
+              "name": "c3mvC1",
+              "slots": 1,
+              "unit": 10
+            },
+            {
+              "name": "c3mvC2",
+              "slots": 1,
+              "unit": 11
+            },
+            {
+              "name": "c3mvH0",
+              "slots": 1,
+              "unit": 12
+            },
+            {
+              "name": "c3mvH1",
+              "slots": 1,
+              "unit": 13
+            },
+            {
+              "name": "c3mvH2",
+              "slots": 1,
+              "unit": 14
+            },
+            {
+              "name": "c3fb2Volume",
+              "slots": 1,
+              "unit": 15
+            },
+            {
+              "name": "c2fb2Front",
+              "slots": 1,
+              "unit": 16
+            },
+            {
+              "name": "c2fb2FrontField",
+              "slots": 1,
+              "unit": 17
+            },
+            {
+              "name": "c2fb2Rest",
+              "slots": 1,
+              "unit": 18
+            },
+            {
+              "name": "c2fb2RestField",
+              "slots": 1,
+              "unit": 19
+            },
+            {
+              "name": "c2mvC0",
+              "slots": 1,
+              "unit": 20
+            },
+            {
+              "name": "c2mvC1",
+              "slots": 1,
+              "unit": 21
+            },
+            {
+              "name": "c2mvC2",
+              "slots": 1,
+              "unit": 22
+            },
+            {
+              "name": "c2mvH0",
+              "slots": 1,
+              "unit": 23
+            },
+            {
+              "name": "c2mvH1",
+              "slots": 1,
+              "unit": 24
+            },
+            {
+              "name": "c2mvH2",
+              "slots": 1,
+              "unit": 25
+            },
+            {
+              "name": "c2fb2Volume",
+              "slots": 1,
+              "unit": 26
+            },
+            {
+              "name": "dfgLUT",
+              "slots": 1,
+              "unit": 27
+            },
+            {
+              "name": "directionalShadowMap[0]",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position",
+            "uv"
+          ],
+          "samplers": [
+            {
+              "name": "frameMap",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position",
+            "uv"
+          ],
+          "samplers": [
+            {
+              "name": "frameMap",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        }
+      ],
+      "coldOrWarm": "cold F19",
+      "geometrySHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+      "unique": 145002,
+      "gpuTriangles": 290008,
+      "gpuCalls": 6,
+      "actualResources": {
+        "/index.html": {
+          "sha256": "84f2012659ffe47778f625ed25210d201f491f2a40f1ee33aff77c0b8b893cf8",
+          "bytes": 1775,
+          "requests": 1
+        },
+        "/assets/index-D4VPBrlo.js": {
+          "sha256": "3651ebe14875d4449a9097b1ce43df1cf73371f0c2a537e18857f4ce8e6e22ae",
+          "bytes": 87629,
+          "requests": 1
+        },
+        "/assets/entry-BcbUF-NE.js": {
+          "sha256": "e94be6bd02aef4f171583938029021eb83e45d1233f877bd686a765cdf3278c7",
+          "bytes": 318944,
+          "requests": 1
+        },
+        "/assets/rolldown-runtime-XKyaHtl9.js": {
+          "sha256": "548d1dbf321e7d2ae804fcc158b588706a7c52f8ca175de1490c6ccb4dbe55b7",
+          "bytes": 726,
+          "requests": 1
+        },
+        "/assets/routes-M1Am6CpP.js": {
+          "sha256": "9b3bd59e4e6acc87bc021e3850d6593cb89579014b23ac9db375632dbd2479f2",
+          "bytes": 1079,
+          "requests": 1
+        },
+        "/assets/entry-BX3AJCl1.css": {
+          "sha256": "2a0f7c68aa230b8c1f1e44f728f691527b1579af61915b6bb87308da5811c32a",
+          "bytes": 49093,
+          "requests": 1
+        },
+        "/assets/visitor-DZ4EY5xQ.js": {
+          "sha256": "150e2eb46b4f89548135ef68952ec3b6d3224d4f95bf3eade22db956efff7203",
+          "bytes": 2953,
+          "requests": 1
+        },
+        "/assets/SceneCore-DWKNm5eI.js": {
+          "sha256": "71d713373afca9f41c93ec74fd0d922915ed2a842b81629eebdf005159a92936",
+          "bytes": 749561,
+          "requests": 1
+        },
+        "/assets/runtime-BhUBWmW2.js": {
+          "sha256": "486a63e5e9c87b173438417b405adace3d966cc61e133f21884ddf9305ff92cc",
+          "bytes": 98861,
+          "requests": 1
+        },
+        "/balanced-model.glb": {
+          "sha256": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+          "bytes": 27100192,
+          "requests": 1
+        },
+        "/orthographic-guide-receipt.json": {
+          "sha256": "67f8e172952ffea12710118d74eb8d997cce5bbc6e19fecbbc048f1715f6b70e",
+          "bytes": 1963,
+          "requests": 1
+        },
+        "/tissue.js": {
+          "sha256": "b79e3506d1cdeefe21117c4198060ff54431db65f5f1b9e01e9087af7d30548a",
+          "bytes": 7737,
+          "requests": 1
+        },
+        "/hybrid.js": {
+          "sha256": "e8ffcc5090dc76211d507453090acb75f62c1b49a6a1f426de4ded1dd840bdb5",
+          "bytes": 6467,
+          "requests": 1
+        },
+        "/mapped-three.mjs": {
+          "sha256": "e1c37e211894f14e148dd15c4feab683350459500996ca17957ce85a2cc2b80d",
+          "bytes": 225,
+          "requests": 1
+        },
+        "/c3/tissue.js": {
+          "sha256": "d5680d7a0042c33ef9942ad8212c4bb0c0156a876ea3d4adc03dd01ff8d12ffb",
+          "bytes": 7746,
+          "requests": 1
+        },
+        "/c2/tissue.js": {
+          "sha256": "4eb3fac2014f2ba24c8a828bcab0c82d850ef224b95d864f444ef7452a5871b4",
+          "bytes": 7746,
+          "requests": 1
+        },
+        "/front-pigment.png": {
+          "sha256": "f22b9d9c34989cd10beb5d6b7c5b4acd11d5f7245f5739e4b5824c17f7ea2645",
+          "bytes": 3030651,
+          "requests": 1
+        },
+        "/front-field.png": {
+          "sha256": "a4a961ba673295c9afecd30ccba301148ba6309276e792a2481f76f256b32aa0",
+          "bytes": 5113781,
+          "requests": 1
+        },
+        "/directional-pigment.png": {
+          "sha256": "88ef30cf754be595ba40b0c626eeeafe57956e4fce6a6875ba3e1159673c6242",
+          "bytes": 960295,
+          "requests": 1
+        },
+        "/directional-field.png": {
+          "sha256": "22f125a3fd816864ad3a95fb0d0e5b0342e5df79043db35d66705403c08ee7fe",
+          "bytes": 1659964,
+          "requests": 1
+        },
+        "/level-090-pigment.png": {
+          "sha256": "7acf1df48808fa632dc192bbddcd0b8ad63e57d5d3f49b0deaf3401092eac479",
+          "bytes": 1445403,
+          "requests": 1
+        },
+        "/level-180-pigment.png": {
+          "sha256": "422847cc9436bef347bd4c4e70beb8b6ebd3a2229d8dd7a615710fe353548d1f",
+          "bytes": 1385706,
+          "requests": 1
+        },
+        "/level-180-field.png": {
+          "sha256": "faf5ec76538a16c308ab6235a65952a6b37ae1722bfb2ec4b4310f92884c3588",
+          "bytes": 2130452,
+          "requests": 1
+        },
+        "/level-090-field.png": {
+          "sha256": "4e5422f2868abdbc7208a69a9278f7e5a3b7c4fcf39d91b25c41cf0f48bb9cd5",
+          "bytes": 2198001,
+          "requests": 1
+        },
+        "/c3/front-pigment.png": {
+          "sha256": "f22b9d9c34989cd10beb5d6b7c5b4acd11d5f7245f5739e4b5824c17f7ea2645",
+          "bytes": 3030651,
+          "requests": 1
+        },
+        "/level-270-pigment.png": {
+          "sha256": "30a6d2ec31a9bee3c74ecd6c96d22df01ac7980048678d6cb660f55f1a9f3826",
+          "bytes": 1376818,
+          "requests": 1
+        },
+        "/level-270-field.png": {
+          "sha256": "ddb9dec661b8e1335812c179dac48c495e2b30832c17262efa0f1ccc56dec357",
+          "bytes": 2101713,
+          "requests": 1
+        },
+        "/c3/front-field.png": {
+          "sha256": "a4a961ba673295c9afecd30ccba301148ba6309276e792a2481f76f256b32aa0",
+          "bytes": 5113781,
+          "requests": 1
+        },
+        "/c3/directional-pigment.png": {
+          "sha256": "88ef30cf754be595ba40b0c626eeeafe57956e4fce6a6875ba3e1159673c6242",
+          "bytes": 960295,
+          "requests": 1
+        },
+        "/c3/directional-field.png": {
+          "sha256": "22f125a3fd816864ad3a95fb0d0e5b0342e5df79043db35d66705403c08ee7fe",
+          "bytes": 1659964,
+          "requests": 1
+        },
+        "/c3/level-090-pigment.png": {
+          "sha256": "7acf1df48808fa632dc192bbddcd0b8ad63e57d5d3f49b0deaf3401092eac479",
+          "bytes": 1445403,
+          "requests": 1
+        },
+        "/c3/level-090-field.png": {
+          "sha256": "4e5422f2868abdbc7208a69a9278f7e5a3b7c4fcf39d91b25c41cf0f48bb9cd5",
+          "bytes": 2198001,
+          "requests": 1
+        },
+        "/c3/level-180-pigment.png": {
+          "sha256": "422847cc9436bef347bd4c4e70beb8b6ebd3a2229d8dd7a615710fe353548d1f",
+          "bytes": 1385706,
+          "requests": 1
+        },
+        "/c3/level-180-field.png": {
+          "sha256": "faf5ec76538a16c308ab6235a65952a6b37ae1722bfb2ec4b4310f92884c3588",
+          "bytes": 2130452,
+          "requests": 1
+        },
+        "/c3/level-270-pigment.png": {
+          "sha256": "30a6d2ec31a9bee3c74ecd6c96d22df01ac7980048678d6cb660f55f1a9f3826",
+          "bytes": 1376818,
+          "requests": 1
+        },
+        "/c3/level-270-field.png": {
+          "sha256": "ddb9dec661b8e1335812c179dac48c495e2b30832c17262efa0f1ccc56dec357",
+          "bytes": 2101713,
+          "requests": 1
+        },
+        "/c2/front-pigment.png": {
+          "sha256": "047dfd80a6d429affe2fb60a4b4bf12595e0b3fdcf663af3dab5c971e31bffe4",
+          "bytes": 2932218,
+          "requests": 1
+        },
+        "/c2/front-field.png": {
+          "sha256": "5d484398019d4bc503626431fa8f423906b526aa16fb86558aa478c9bbb4d9e5",
+          "bytes": 4950063,
+          "requests": 1
+        },
+        "/c2/directional-pigment.png": {
+          "sha256": "5ec013ec0e4c5164ee99410a888dce6f8ca7fffbb845427b2069f5b10bee4c80",
+          "bytes": 889292,
+          "requests": 1
+        },
+        "/c2/directional-field.png": {
+          "sha256": "b361c9b6ef84efea36da43735e9188f01a0f4c14adad4b0f105df29e664f0ab5",
+          "bytes": 1560953,
+          "requests": 1
+        },
+        "/c2/level-090-pigment.png": {
+          "sha256": "7f741a59f4ac89f4ded01969123e4c2a6d7e51fa8add7d9d363fddd503a68f55",
+          "bytes": 1388776,
+          "requests": 1
+        },
+        "/c2/level-090-field.png": {
+          "sha256": "c081a57317dc985acd865825e76105af6bad359bc90faa0df11fd298cc1b81f2",
+          "bytes": 2118685,
+          "requests": 1
+        },
+        "/c2/level-180-pigment.png": {
+          "sha256": "398fea95217104a752d51b049428aa2f8ecd31a83412eb0a6db930bbf3faaf2e",
+          "bytes": 1449720,
+          "requests": 1
+        },
+        "/c2/level-180-field.png": {
+          "sha256": "62885624fc8ca51025eddd68244ee8fcf456db5f9bc0a77a202798c47dd6073c",
+          "bytes": 2209549,
+          "requests": 1
+        },
+        "/c2/level-270-pigment.png": {
+          "sha256": "4745864d826fc1ad08683ecd08856f56c2aca26b6322dbd2790b1b3db3d412fe",
+          "bytes": 1375035,
+          "requests": 1
+        },
+        "/c2/level-270-field.png": {
+          "sha256": "a0603d89fdf79c1d18d75d77f6e2e0d9909dd1f3388acf9cd590834ea479a68d",
+          "bytes": 2120802,
+          "requests": 1
+        },
+        "/exception-same-rgb-volume-64.rgba": {
+          "sha256": "017d068d29db6df377bb6457e5392c7e4a3d85e83e68ce99c95f53c439a73e6f",
+          "bytes": 1048576,
+          "requests": 1
+        },
+        "/c3/exception-same-rgb-volume-64.rgba": {
+          "sha256": "017d068d29db6df377bb6457e5392c7e4a3d85e83e68ce99c95f53c439a73e6f",
+          "bytes": 1048576,
+          "requests": 1
+        },
+        "/c2/exception-same-rgb-volume-64.rgba": {
+          "sha256": "8f3ca3136ac5ec9c407c3c281ec110a26d314d021f8ca3ebbc482a350d495c84",
+          "bytes": 1048576,
+          "requests": 1
+        },
+        "/registration-receipt.json": {
+          "sha256": "5c19fd575da256f400aa6bcce03ef17b0499b87a9c06d803d41390022c425b5a",
+          "bytes": 7783,
+          "requests": 1
+        },
+        "/c3/registration-receipt.json": {
+          "sha256": "5c19fd575da256f400aa6bcce03ef17b0499b87a9c06d803d41390022c425b5a",
+          "bytes": 7783,
+          "requests": 1
+        },
+        "/c2/registration-receipt.json": {
+          "sha256": "0ff5555a19c9d87dc802509927cb9d5fb2b8344f6b0679ddc5f19a4a81766d7b",
+          "bytes": 6059,
+          "requests": 1
+        },
+        "/upper-chart.js": {
+          "sha256": "995b15460c62833774da3a6f11489d5230cbf4b7cd79f28cd6ad3f929126a88a",
+          "bytes": 4733,
+          "requests": 2
+        },
+        "/upper-chart-description.json": {
+          "sha256": "d7e95f327e54e4892bd1710d3ac06f7ed6c1ab4ab882fb40d7deab3bebd41a6c",
+          "bytes": 13769,
+          "requests": 1
+        },
+        "/upper-color-atlas.png": {
+          "sha256": "f82793f4381f81b3705629804fcf1b62f8dda7814002d6b5664fba2210481056",
+          "bytes": 2255315,
+          "requests": 1
+        },
+        "/upper-adjunct.png": {
+          "sha256": "1db1ff595be7a4d7e0f674197d1cf6afd23711c0ec37df4aeb785518ee363701",
+          "bytes": 593486,
+          "requests": 1
+        },
+        "/selected-optics.js": {
+          "sha256": "0ade08bc3d1cb15d3b9092c6d7d058728e94860ad65ece06a32c9221ea31440a",
+          "bytes": 3312,
+          "requests": 1
+        },
+        "/body-optical-atlas.png": {
+          "sha256": "c60e4c68000091c87ef8103120db6b230bcd4da6993c12b884204ff9148ad842",
+          "bytes": 3317281,
+          "requests": 1
+        },
+        "/try3-body.js": {
+          "sha256": "01d9d6928f983b54815ff49dc79c40bf76011de87c726e4b0a729e7eea776fc8",
+          "bytes": 6388,
+          "requests": 2
+        },
+        "/body-film.png": {
+          "sha256": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+          "bytes": 287522,
+          "requests": 1
+        },
+        "/try3-normal-surface.mjs": {
+          "sha256": "a934b82056c9ee853dfd2ad1d6ba7767498f3bc08beb4ac1b37a3b329d141ab1",
+          "bytes": 6539,
+          "requests": 2
+        },
+        "/try3-boundary-response.mjs": {
+          "sha256": "2edc54ba37d0a00eee18206c6d126e1a805e8e13cd7225a61dd9dd03a5916f6f",
+          "bytes": 3809,
+          "requests": 2
+        },
+        "/balanced-nativeIDs.u32": {
+          "sha256": "d31635e1bd129a0f4397867c70e1e7d444e8c2ed8ab2d8312018d1b1d65b8101",
+          "bytes": 214708,
+          "requests": 1
+        },
+        "/response-r1.bin": {
+          "sha256": "3f3857a794a29fab4f6d12e2d88378306ec450749e1094513c141d8c90f9362f",
+          "bytes": 138356,
+          "requests": 1
+        },
+        "/physical-profile.json": {
+          "sha256": "3c7b85a0346f4216edfbdab55acad76c54569e4a7a63b014a6f8abb1dce7e94e",
+          "bytes": 36505,
+          "requests": 1
+        },
+        "/visitor-runtime.mjs": {
+          "sha256": "4af4250780e84d8f155f6596ef6012a07fbd6aa6dbb12e1c69da163cc676da8e",
+          "bytes": 3985,
+          "requests": 2
+        },
+        "/textures/balanced/c3/front-pigment.png": {
+          "sha256": "d59e93b964fec5f7948f2a1ec8c3cea0f562e97625ef620a359d9b5ed1980f5f",
+          "bytes": 2156101,
+          "requests": 2
+        },
+        "/textures/balanced/c3/front-field.png": {
+          "sha256": "f0275545d17cf03dbcbf25b665be6d1c3468d44764fdde003c99c6a113f0d2e0",
+          "bytes": 3691682,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-090-pigment.png": {
+          "sha256": "886abac53470af82b17f0a1077cc0daf5ac1a9852298aabf66cb834e355218a3",
+          "bytes": 825301,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-090-field.png": {
+          "sha256": "353215ece01549310b278200285b206c39e0ee277bcdcf302bbca8c6a2f3e456",
+          "bytes": 1234477,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-180-pigment.png": {
+          "sha256": "9c8036f2ce17902c2b7a105814c9595951ec4eb9e05162c4cf817bb344aaf345",
+          "bytes": 798691,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-180-field.png": {
+          "sha256": "4b1edc5ccf5323737eecd9751d9b142e31c46ea29fbe14caa5501615a18ca4cb",
+          "bytes": 1217840,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-270-pigment.png": {
+          "sha256": "3a3e5933808384d69055a31e3cbcd438ca15cce95160f47e5532925a6d5ac7d8",
+          "bytes": 781681,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-270-field.png": {
+          "sha256": "fa509c142ee87d728364bc6d522569915d637d6d2986a270878959a22198dbde",
+          "bytes": 1185645,
+          "requests": 2
+        },
+        "/textures/balanced/c2/front-pigment.png": {
+          "sha256": "b9f585ce4e90260ce720cfa76b4a4c417b14ab96f3bae3f05a2b16f38169736f",
+          "bytes": 2075008,
+          "requests": 2
+        },
+        "/textures/balanced/c2/front-field.png": {
+          "sha256": "ef274884ab26bf979acc2a70e7a57d468bd7836ca233120e53863cc1c83ee36f",
+          "bytes": 3539695,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-090-pigment.png": {
+          "sha256": "076d78feefb58ba772b266f1434a383b0fa47eb19d0ed76ff237b5c9ec573f0a",
+          "bytes": 797939,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-090-field.png": {
+          "sha256": "b13b132d677b16b853410ebb86b0fdf3eb7de0b5a08c14bd44080852fd03e15d",
+          "bytes": 1200283,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-180-pigment.png": {
+          "sha256": "b074d4a68f22e9560a23be417c7bab031f3a985bab75d52c68af2385cab3d37f",
+          "bytes": 824814,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-180-field.png": {
+          "sha256": "65c0f5dd1d0a633d1da72949f43d03aa429ce596f184d1356b2edc9fddb4f299",
+          "bytes": 1241033,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-270-pigment.png": {
+          "sha256": "8712f4ba5491dbd36c62e7e69eac2f44904530b9085f551d5dcf5925052a699f",
+          "bytes": 775621,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-270-field.png": {
+          "sha256": "2b53e2fe53a5510482ae5c1a23af3bf832de69a1059378120f010fa5987974f8",
+          "bytes": 1187869,
+          "requests": 2
+        }
+      }
+    },
+    {
+      "file": "B4-product-F7.png",
+      "pngSHA": "6db1125ac8c0397cbc79f689570be2b150184ff6df2065b00e9c47834cc4bb48",
+      "sourceFrame": 7,
+      "samples": 1,
+      "rig": {
+        "worldToView": [
+          0.979285039971519,
+          -0.02274484472157514,
+          0.20120507579723665,
+          0,
+          0,
+          0.9936712204077065,
+          0.11232767127230571,
+          0,
+          -0.20248656866068995,
+          -0.11000080805180755,
+          0.973087360795509,
+          0,
+          0.6054435700437268,
+          4.090852976447536,
+          -258.1758224498418,
+          1
+        ],
+        "projection": [
+          3.1081343382053688,
+          0,
+          0,
+          0,
+          0,
+          3.7320508075688776,
+          0,
+          0,
+          0,
+          0,
+          -1.0012507817385867,
+          -1,
+          0,
+          0,
+          -2.0012507817385865,
+          0
+        ],
+        "yaw": 0,
+        "heldFieldMm": [
+          105.87830358182578,
+          138.67134358676103
+        ],
+        "outputFieldMm": [
+          166.50776430675538,
+          138.671343586761
+        ],
+        "productPerspective": {
+          "isPerspectiveCamera": true,
+          "fov": 30,
+          "near": 1,
+          "far": 1600,
+          "aspect": 1.2007366482504604,
+          "cameraWorld": [
+            51.446429910071664,
+            24.935326044987878,
+            251.8002210129727
+          ]
+        },
+        "keyToSource": [
+          -0.439100764207235,
+          0.6786102719566358,
+          0.5887942065506105
+        ],
+        "backgroundRGB": 0,
+        "keyRGB": 16777215,
+        "hemiSkyRGB": 11119017,
+        "hemiGroundRGB": 16777215,
+        "keyIntensity": 4.15,
+        "hemiIntensity": 0.42,
+        "shadowSize": [
+          2048,
+          2048
+        ],
+        "normalBiasMm": 0.09,
+        "bias": -0.00004,
+        "exposure": 1,
+        "toneMapping": 0,
+        "outputColor": "srgb",
+        "shadowType": 1,
+        "shadowEnabled": true
+      },
+      "rows": [
+        {
+          "role": "stable",
+          "P": [
+            3.1081342697143555,
+            0,
+            0,
+            0,
+            0,
+            3.732050895690918,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507438659668,
+            -1,
+            0,
+            0,
+            -2.001250743865967,
+            0
+          ],
+          "MV": [
+            0.9792850613594055,
+            -0.02274484559893608,
+            0.2012050747871399,
+            0,
+            0,
+            0.9936712384223938,
+            0.11232767254114151,
+            0,
+            -0.2024865746498108,
+            -0.11000081151723862,
+            0.9730873703956604,
+            0,
+            0.6054435968399048,
+            4.090853214263916,
+            -258.1758117675781,
+            1
+          ],
+          "ortho": false,
+          "viewport": [
+            0,
+            0,
+            652,
+            543
+          ],
+          "indexCount": 120003
+        },
+        {
+          "role": "upper",
+          "P": [
+            3.1081342697143555,
+            0,
+            0,
+            0,
+            0,
+            3.732050895690918,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507438659668,
+            -1,
+            0,
+            0,
+            -2.001250743865967,
+            0
+          ],
+          "MV": [
+            0.9792850613594055,
+            -0.02274484559893608,
+            0.2012050747871399,
+            0,
+            0,
+            0.9936712384223938,
+            0.11232767254114151,
+            0,
+            -0.2024865746498108,
+            -0.11000081151723862,
+            0.9730873703956604,
+            0,
+            0.6054435968399048,
+            4.090853214263916,
+            -258.1758117675781,
+            1
+          ],
+          "ortho": false,
+          "viewport": [
+            0,
+            0,
+            652,
+            543
+          ],
+          "indexCount": 315003
+        }
+      ],
+      "passes": [
+        {
+          "kind": "shadow",
+          "primitive": "stable-C3",
+          "heartSignal": [
+            0.9936872419314098,
+            3.4739004007774633e-26
+          ],
+          "indices": 120003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false
+        },
+        {
+          "kind": "shadow",
+          "primitive": "changed-upper",
+          "heartSignal": [
+            0.9936872419314098,
+            3.4739004007774633e-26
+          ],
+          "indices": 315003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false
+        },
+        {
+          "kind": "physical",
+          "primitive": "stable-C3",
+          "heartSignal": [
+            0.9936872419314098,
+            3.4739004007774633e-26
+          ],
+          "indices": 120003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false,
+          "cameraJitter": {
+            "enabled": true,
+            "fullWidth": 652,
+            "fullHeight": 543,
+            "offsetX": 0,
+            "offsetY": 0,
+            "width": 652,
+            "height": 543
+          },
+          "actualProjection": [
+            3.1081343382053688,
+            0,
+            0,
+            0,
+            0,
+            3.7320508075688776,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507817385867,
+            -1,
+            0,
+            0,
+            -2.0012507817385865,
+            0
+          ]
+        },
+        {
+          "kind": "physical",
+          "primitive": "changed-upper",
+          "heartSignal": [
+            0.9936872419314098,
+            3.4739004007774633e-26
+          ],
+          "indices": 315003,
+          "depthTest": true,
+          "depthWrite": true,
+          "castShadow": true,
+          "receiveShadow": true,
+          "transparent": false,
+          "cameraJitter": {
+            "enabled": true,
+            "fullWidth": 652,
+            "fullHeight": 543,
+            "offsetX": 0,
+            "offsetY": 0,
+            "width": 652,
+            "height": 543
+          },
+          "actualProjection": [
+            3.1081343382053688,
+            0,
+            0,
+            0,
+            0,
+            3.7320508075688776,
+            0,
+            0,
+            0,
+            0,
+            -1.0012507817385867,
+            -1,
+            0,
+            0,
+            -2.0012507817385865,
+            0
+          ]
+        }
+      ],
+      "subsamples": [
+        {
+          "t": 0.23333333333333334,
+          "signal": [
+            0.9936872419314098,
+            3.4739004007774633e-26
+          ],
+          "witness": 1000,
+          "positionMm": [
+            -30.10406449832407,
+            -30.877949155284437,
+            20.919358257442507
+          ],
+          "normal": [
+            -0.8254310730504034,
+            -0.4224070043297369,
+            0.37448079568388715
+          ],
+          "fixedKeyCosine": 0.296289805855375
+        }
+      ],
+      "linked": [
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position"
+          ],
+          "samplers": []
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position"
+          ],
+          "samplers": []
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position",
+            "normal",
+            "uv",
+            "_restposition",
+            "_restnormal",
+            "_t3body",
+            "_fb2weight",
+            "_mvc",
+            "_mvsafe",
+            "_fb2safe"
+          ],
+          "samplers": [
+            {
+              "name": "t3FilmMap",
+              "slots": 1,
+              "unit": 1
+            },
+            {
+              "name": "hBodyAtlas",
+              "slots": 1,
+              "unit": 2
+            },
+            {
+              "name": "fb2Front",
+              "slots": 1,
+              "unit": 3
+            },
+            {
+              "name": "fb2FrontField",
+              "slots": 1,
+              "unit": 4
+            },
+            {
+              "name": "fb2Rest",
+              "slots": 1,
+              "unit": 5
+            },
+            {
+              "name": "fb2RestField",
+              "slots": 1,
+              "unit": 6
+            },
+            {
+              "name": "mvC0",
+              "slots": 1,
+              "unit": 7
+            },
+            {
+              "name": "mvC1",
+              "slots": 1,
+              "unit": 8
+            },
+            {
+              "name": "mvC2",
+              "slots": 1,
+              "unit": 9
+            },
+            {
+              "name": "mvH0",
+              "slots": 1,
+              "unit": 10
+            },
+            {
+              "name": "mvH1",
+              "slots": 1,
+              "unit": 11
+            },
+            {
+              "name": "mvH2",
+              "slots": 1,
+              "unit": 12
+            },
+            {
+              "name": "fb2Volume",
+              "slots": 1,
+              "unit": 13
+            },
+            {
+              "name": "dfgLUT",
+              "slots": 1,
+              "unit": 14
+            },
+            {
+              "name": "directionalShadowMap[0]",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        },
+        {
+          "linked": true,
+          "R1": 1,
+          "F5": 1,
+          "attrs": [
+            "position",
+            "normal",
+            "_t3response",
+            "_t3chart",
+            "_t3adjf",
+            "_c3d0",
+            "_c3d1",
+            "_c3d2",
+            "_c3d3",
+            "_c3d4",
+            "_c2d0",
+            "_c2d1",
+            "_c2d2",
+            "_c2d3",
+            "_c2d4"
+          ],
+          "samplers": [
+            {
+              "name": "t3FilmMap",
+              "slots": 1,
+              "unit": 1
+            },
+            {
+              "name": "hBodyAtlas",
+              "slots": 1,
+              "unit": 2
+            },
+            {
+              "name": "t3AdjunctAtlas",
+              "slots": 1,
+              "unit": 3
+            },
+            {
+              "name": "t3TopAtlas",
+              "slots": 1,
+              "unit": 4
+            },
+            {
+              "name": "c3fb2Front",
+              "slots": 1,
+              "unit": 5
+            },
+            {
+              "name": "c3fb2FrontField",
+              "slots": 1,
+              "unit": 6
+            },
+            {
+              "name": "c3fb2Rest",
+              "slots": 1,
+              "unit": 7
+            },
+            {
+              "name": "c3fb2RestField",
+              "slots": 1,
+              "unit": 8
+            },
+            {
+              "name": "c3mvC0",
+              "slots": 1,
+              "unit": 9
+            },
+            {
+              "name": "c3mvC1",
+              "slots": 1,
+              "unit": 10
+            },
+            {
+              "name": "c3mvC2",
+              "slots": 1,
+              "unit": 11
+            },
+            {
+              "name": "c3mvH0",
+              "slots": 1,
+              "unit": 12
+            },
+            {
+              "name": "c3mvH1",
+              "slots": 1,
+              "unit": 13
+            },
+            {
+              "name": "c3mvH2",
+              "slots": 1,
+              "unit": 14
+            },
+            {
+              "name": "c3fb2Volume",
+              "slots": 1,
+              "unit": 15
+            },
+            {
+              "name": "c2fb2Front",
+              "slots": 1,
+              "unit": 16
+            },
+            {
+              "name": "c2fb2FrontField",
+              "slots": 1,
+              "unit": 17
+            },
+            {
+              "name": "c2fb2Rest",
+              "slots": 1,
+              "unit": 18
+            },
+            {
+              "name": "c2fb2RestField",
+              "slots": 1,
+              "unit": 19
+            },
+            {
+              "name": "c2mvC0",
+              "slots": 1,
+              "unit": 20
+            },
+            {
+              "name": "c2mvC1",
+              "slots": 1,
+              "unit": 21
+            },
+            {
+              "name": "c2mvC2",
+              "slots": 1,
+              "unit": 22
+            },
+            {
+              "name": "c2mvH0",
+              "slots": 1,
+              "unit": 23
+            },
+            {
+              "name": "c2mvH1",
+              "slots": 1,
+              "unit": 24
+            },
+            {
+              "name": "c2mvH2",
+              "slots": 1,
+              "unit": 25
+            },
+            {
+              "name": "c2fb2Volume",
+              "slots": 1,
+              "unit": 26
+            },
+            {
+              "name": "dfgLUT",
+              "slots": 1,
+              "unit": 27
+            },
+            {
+              "name": "directionalShadowMap[0]",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position",
+            "uv"
+          ],
+          "samplers": [
+            {
+              "name": "frameMap",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        },
+        {
+          "linked": true,
+          "R1": null,
+          "F5": null,
+          "attrs": [
+            "position",
+            "uv"
+          ],
+          "samplers": [
+            {
+              "name": "frameMap",
+              "slots": 1,
+              "unit": 0
+            }
+          ]
+        }
+      ],
+      "coldOrWarm": "warm F7",
+      "geometrySHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+      "unique": 145002,
+      "gpuTriangles": 290008,
+      "gpuCalls": 6,
+      "actualResources": {
+        "/index.html": {
+          "sha256": "84f2012659ffe47778f625ed25210d201f491f2a40f1ee33aff77c0b8b893cf8",
+          "bytes": 1775,
+          "requests": 1
+        },
+        "/assets/index-D4VPBrlo.js": {
+          "sha256": "3651ebe14875d4449a9097b1ce43df1cf73371f0c2a537e18857f4ce8e6e22ae",
+          "bytes": 87629,
+          "requests": 1
+        },
+        "/assets/entry-BcbUF-NE.js": {
+          "sha256": "e94be6bd02aef4f171583938029021eb83e45d1233f877bd686a765cdf3278c7",
+          "bytes": 318944,
+          "requests": 1
+        },
+        "/assets/rolldown-runtime-XKyaHtl9.js": {
+          "sha256": "548d1dbf321e7d2ae804fcc158b588706a7c52f8ca175de1490c6ccb4dbe55b7",
+          "bytes": 726,
+          "requests": 1
+        },
+        "/assets/routes-M1Am6CpP.js": {
+          "sha256": "9b3bd59e4e6acc87bc021e3850d6593cb89579014b23ac9db375632dbd2479f2",
+          "bytes": 1079,
+          "requests": 1
+        },
+        "/assets/entry-BX3AJCl1.css": {
+          "sha256": "2a0f7c68aa230b8c1f1e44f728f691527b1579af61915b6bb87308da5811c32a",
+          "bytes": 49093,
+          "requests": 1
+        },
+        "/assets/visitor-DZ4EY5xQ.js": {
+          "sha256": "150e2eb46b4f89548135ef68952ec3b6d3224d4f95bf3eade22db956efff7203",
+          "bytes": 2953,
+          "requests": 1
+        },
+        "/assets/SceneCore-DWKNm5eI.js": {
+          "sha256": "71d713373afca9f41c93ec74fd0d922915ed2a842b81629eebdf005159a92936",
+          "bytes": 749561,
+          "requests": 1
+        },
+        "/assets/runtime-BhUBWmW2.js": {
+          "sha256": "486a63e5e9c87b173438417b405adace3d966cc61e133f21884ddf9305ff92cc",
+          "bytes": 98861,
+          "requests": 1
+        },
+        "/balanced-model.glb": {
+          "sha256": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+          "bytes": 27100192,
+          "requests": 1
+        },
+        "/orthographic-guide-receipt.json": {
+          "sha256": "67f8e172952ffea12710118d74eb8d997cce5bbc6e19fecbbc048f1715f6b70e",
+          "bytes": 1963,
+          "requests": 1
+        },
+        "/tissue.js": {
+          "sha256": "b79e3506d1cdeefe21117c4198060ff54431db65f5f1b9e01e9087af7d30548a",
+          "bytes": 7737,
+          "requests": 1
+        },
+        "/hybrid.js": {
+          "sha256": "e8ffcc5090dc76211d507453090acb75f62c1b49a6a1f426de4ded1dd840bdb5",
+          "bytes": 6467,
+          "requests": 1
+        },
+        "/mapped-three.mjs": {
+          "sha256": "e1c37e211894f14e148dd15c4feab683350459500996ca17957ce85a2cc2b80d",
+          "bytes": 225,
+          "requests": 1
+        },
+        "/c3/tissue.js": {
+          "sha256": "d5680d7a0042c33ef9942ad8212c4bb0c0156a876ea3d4adc03dd01ff8d12ffb",
+          "bytes": 7746,
+          "requests": 1
+        },
+        "/c2/tissue.js": {
+          "sha256": "4eb3fac2014f2ba24c8a828bcab0c82d850ef224b95d864f444ef7452a5871b4",
+          "bytes": 7746,
+          "requests": 1
+        },
+        "/front-pigment.png": {
+          "sha256": "f22b9d9c34989cd10beb5d6b7c5b4acd11d5f7245f5739e4b5824c17f7ea2645",
+          "bytes": 3030651,
+          "requests": 1
+        },
+        "/front-field.png": {
+          "sha256": "a4a961ba673295c9afecd30ccba301148ba6309276e792a2481f76f256b32aa0",
+          "bytes": 5113781,
+          "requests": 1
+        },
+        "/directional-pigment.png": {
+          "sha256": "88ef30cf754be595ba40b0c626eeeafe57956e4fce6a6875ba3e1159673c6242",
+          "bytes": 960295,
+          "requests": 1
+        },
+        "/directional-field.png": {
+          "sha256": "22f125a3fd816864ad3a95fb0d0e5b0342e5df79043db35d66705403c08ee7fe",
+          "bytes": 1659964,
+          "requests": 1
+        },
+        "/level-090-pigment.png": {
+          "sha256": "7acf1df48808fa632dc192bbddcd0b8ad63e57d5d3f49b0deaf3401092eac479",
+          "bytes": 1445403,
+          "requests": 1
+        },
+        "/level-180-pigment.png": {
+          "sha256": "422847cc9436bef347bd4c4e70beb8b6ebd3a2229d8dd7a615710fe353548d1f",
+          "bytes": 1385706,
+          "requests": 1
+        },
+        "/level-180-field.png": {
+          "sha256": "faf5ec76538a16c308ab6235a65952a6b37ae1722bfb2ec4b4310f92884c3588",
+          "bytes": 2130452,
+          "requests": 1
+        },
+        "/level-090-field.png": {
+          "sha256": "4e5422f2868abdbc7208a69a9278f7e5a3b7c4fcf39d91b25c41cf0f48bb9cd5",
+          "bytes": 2198001,
+          "requests": 1
+        },
+        "/c3/front-pigment.png": {
+          "sha256": "f22b9d9c34989cd10beb5d6b7c5b4acd11d5f7245f5739e4b5824c17f7ea2645",
+          "bytes": 3030651,
+          "requests": 1
+        },
+        "/level-270-pigment.png": {
+          "sha256": "30a6d2ec31a9bee3c74ecd6c96d22df01ac7980048678d6cb660f55f1a9f3826",
+          "bytes": 1376818,
+          "requests": 1
+        },
+        "/level-270-field.png": {
+          "sha256": "ddb9dec661b8e1335812c179dac48c495e2b30832c17262efa0f1ccc56dec357",
+          "bytes": 2101713,
+          "requests": 1
+        },
+        "/c3/front-field.png": {
+          "sha256": "a4a961ba673295c9afecd30ccba301148ba6309276e792a2481f76f256b32aa0",
+          "bytes": 5113781,
+          "requests": 1
+        },
+        "/c3/directional-pigment.png": {
+          "sha256": "88ef30cf754be595ba40b0c626eeeafe57956e4fce6a6875ba3e1159673c6242",
+          "bytes": 960295,
+          "requests": 1
+        },
+        "/c3/directional-field.png": {
+          "sha256": "22f125a3fd816864ad3a95fb0d0e5b0342e5df79043db35d66705403c08ee7fe",
+          "bytes": 1659964,
+          "requests": 1
+        },
+        "/c3/level-090-pigment.png": {
+          "sha256": "7acf1df48808fa632dc192bbddcd0b8ad63e57d5d3f49b0deaf3401092eac479",
+          "bytes": 1445403,
+          "requests": 1
+        },
+        "/c3/level-090-field.png": {
+          "sha256": "4e5422f2868abdbc7208a69a9278f7e5a3b7c4fcf39d91b25c41cf0f48bb9cd5",
+          "bytes": 2198001,
+          "requests": 1
+        },
+        "/c3/level-180-pigment.png": {
+          "sha256": "422847cc9436bef347bd4c4e70beb8b6ebd3a2229d8dd7a615710fe353548d1f",
+          "bytes": 1385706,
+          "requests": 1
+        },
+        "/c3/level-180-field.png": {
+          "sha256": "faf5ec76538a16c308ab6235a65952a6b37ae1722bfb2ec4b4310f92884c3588",
+          "bytes": 2130452,
+          "requests": 1
+        },
+        "/c3/level-270-pigment.png": {
+          "sha256": "30a6d2ec31a9bee3c74ecd6c96d22df01ac7980048678d6cb660f55f1a9f3826",
+          "bytes": 1376818,
+          "requests": 1
+        },
+        "/c3/level-270-field.png": {
+          "sha256": "ddb9dec661b8e1335812c179dac48c495e2b30832c17262efa0f1ccc56dec357",
+          "bytes": 2101713,
+          "requests": 1
+        },
+        "/c2/front-pigment.png": {
+          "sha256": "047dfd80a6d429affe2fb60a4b4bf12595e0b3fdcf663af3dab5c971e31bffe4",
+          "bytes": 2932218,
+          "requests": 1
+        },
+        "/c2/front-field.png": {
+          "sha256": "5d484398019d4bc503626431fa8f423906b526aa16fb86558aa478c9bbb4d9e5",
+          "bytes": 4950063,
+          "requests": 1
+        },
+        "/c2/directional-pigment.png": {
+          "sha256": "5ec013ec0e4c5164ee99410a888dce6f8ca7fffbb845427b2069f5b10bee4c80",
+          "bytes": 889292,
+          "requests": 1
+        },
+        "/c2/directional-field.png": {
+          "sha256": "b361c9b6ef84efea36da43735e9188f01a0f4c14adad4b0f105df29e664f0ab5",
+          "bytes": 1560953,
+          "requests": 1
+        },
+        "/c2/level-090-pigment.png": {
+          "sha256": "7f741a59f4ac89f4ded01969123e4c2a6d7e51fa8add7d9d363fddd503a68f55",
+          "bytes": 1388776,
+          "requests": 1
+        },
+        "/c2/level-090-field.png": {
+          "sha256": "c081a57317dc985acd865825e76105af6bad359bc90faa0df11fd298cc1b81f2",
+          "bytes": 2118685,
+          "requests": 1
+        },
+        "/c2/level-180-pigment.png": {
+          "sha256": "398fea95217104a752d51b049428aa2f8ecd31a83412eb0a6db930bbf3faaf2e",
+          "bytes": 1449720,
+          "requests": 1
+        },
+        "/c2/level-180-field.png": {
+          "sha256": "62885624fc8ca51025eddd68244ee8fcf456db5f9bc0a77a202798c47dd6073c",
+          "bytes": 2209549,
+          "requests": 1
+        },
+        "/c2/level-270-pigment.png": {
+          "sha256": "4745864d826fc1ad08683ecd08856f56c2aca26b6322dbd2790b1b3db3d412fe",
+          "bytes": 1375035,
+          "requests": 1
+        },
+        "/c2/level-270-field.png": {
+          "sha256": "a0603d89fdf79c1d18d75d77f6e2e0d9909dd1f3388acf9cd590834ea479a68d",
+          "bytes": 2120802,
+          "requests": 1
+        },
+        "/exception-same-rgb-volume-64.rgba": {
+          "sha256": "017d068d29db6df377bb6457e5392c7e4a3d85e83e68ce99c95f53c439a73e6f",
+          "bytes": 1048576,
+          "requests": 1
+        },
+        "/c3/exception-same-rgb-volume-64.rgba": {
+          "sha256": "017d068d29db6df377bb6457e5392c7e4a3d85e83e68ce99c95f53c439a73e6f",
+          "bytes": 1048576,
+          "requests": 1
+        },
+        "/c2/exception-same-rgb-volume-64.rgba": {
+          "sha256": "8f3ca3136ac5ec9c407c3c281ec110a26d314d021f8ca3ebbc482a350d495c84",
+          "bytes": 1048576,
+          "requests": 1
+        },
+        "/registration-receipt.json": {
+          "sha256": "5c19fd575da256f400aa6bcce03ef17b0499b87a9c06d803d41390022c425b5a",
+          "bytes": 7783,
+          "requests": 1
+        },
+        "/c3/registration-receipt.json": {
+          "sha256": "5c19fd575da256f400aa6bcce03ef17b0499b87a9c06d803d41390022c425b5a",
+          "bytes": 7783,
+          "requests": 1
+        },
+        "/c2/registration-receipt.json": {
+          "sha256": "0ff5555a19c9d87dc802509927cb9d5fb2b8344f6b0679ddc5f19a4a81766d7b",
+          "bytes": 6059,
+          "requests": 1
+        },
+        "/upper-chart.js": {
+          "sha256": "995b15460c62833774da3a6f11489d5230cbf4b7cd79f28cd6ad3f929126a88a",
+          "bytes": 4733,
+          "requests": 2
+        },
+        "/upper-chart-description.json": {
+          "sha256": "d7e95f327e54e4892bd1710d3ac06f7ed6c1ab4ab882fb40d7deab3bebd41a6c",
+          "bytes": 13769,
+          "requests": 1
+        },
+        "/upper-color-atlas.png": {
+          "sha256": "f82793f4381f81b3705629804fcf1b62f8dda7814002d6b5664fba2210481056",
+          "bytes": 2255315,
+          "requests": 1
+        },
+        "/upper-adjunct.png": {
+          "sha256": "1db1ff595be7a4d7e0f674197d1cf6afd23711c0ec37df4aeb785518ee363701",
+          "bytes": 593486,
+          "requests": 1
+        },
+        "/selected-optics.js": {
+          "sha256": "0ade08bc3d1cb15d3b9092c6d7d058728e94860ad65ece06a32c9221ea31440a",
+          "bytes": 3312,
+          "requests": 1
+        },
+        "/body-optical-atlas.png": {
+          "sha256": "c60e4c68000091c87ef8103120db6b230bcd4da6993c12b884204ff9148ad842",
+          "bytes": 3317281,
+          "requests": 1
+        },
+        "/try3-body.js": {
+          "sha256": "01d9d6928f983b54815ff49dc79c40bf76011de87c726e4b0a729e7eea776fc8",
+          "bytes": 6388,
+          "requests": 2
+        },
+        "/body-film.png": {
+          "sha256": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+          "bytes": 287522,
+          "requests": 1
+        },
+        "/try3-normal-surface.mjs": {
+          "sha256": "a934b82056c9ee853dfd2ad1d6ba7767498f3bc08beb4ac1b37a3b329d141ab1",
+          "bytes": 6539,
+          "requests": 2
+        },
+        "/try3-boundary-response.mjs": {
+          "sha256": "2edc54ba37d0a00eee18206c6d126e1a805e8e13cd7225a61dd9dd03a5916f6f",
+          "bytes": 3809,
+          "requests": 2
+        },
+        "/balanced-nativeIDs.u32": {
+          "sha256": "d31635e1bd129a0f4397867c70e1e7d444e8c2ed8ab2d8312018d1b1d65b8101",
+          "bytes": 214708,
+          "requests": 1
+        },
+        "/response-r1.bin": {
+          "sha256": "3f3857a794a29fab4f6d12e2d88378306ec450749e1094513c141d8c90f9362f",
+          "bytes": 138356,
+          "requests": 1
+        },
+        "/physical-profile.json": {
+          "sha256": "3c7b85a0346f4216edfbdab55acad76c54569e4a7a63b014a6f8abb1dce7e94e",
+          "bytes": 36505,
+          "requests": 1
+        },
+        "/visitor-runtime.mjs": {
+          "sha256": "4af4250780e84d8f155f6596ef6012a07fbd6aa6dbb12e1c69da163cc676da8e",
+          "bytes": 3985,
+          "requests": 2
+        },
+        "/textures/balanced/c3/front-pigment.png": {
+          "sha256": "d59e93b964fec5f7948f2a1ec8c3cea0f562e97625ef620a359d9b5ed1980f5f",
+          "bytes": 2156101,
+          "requests": 2
+        },
+        "/textures/balanced/c3/front-field.png": {
+          "sha256": "f0275545d17cf03dbcbf25b665be6d1c3468d44764fdde003c99c6a113f0d2e0",
+          "bytes": 3691682,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-090-pigment.png": {
+          "sha256": "886abac53470af82b17f0a1077cc0daf5ac1a9852298aabf66cb834e355218a3",
+          "bytes": 825301,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-090-field.png": {
+          "sha256": "353215ece01549310b278200285b206c39e0ee277bcdcf302bbca8c6a2f3e456",
+          "bytes": 1234477,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-180-pigment.png": {
+          "sha256": "9c8036f2ce17902c2b7a105814c9595951ec4eb9e05162c4cf817bb344aaf345",
+          "bytes": 798691,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-180-field.png": {
+          "sha256": "4b1edc5ccf5323737eecd9751d9b142e31c46ea29fbe14caa5501615a18ca4cb",
+          "bytes": 1217840,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-270-pigment.png": {
+          "sha256": "3a3e5933808384d69055a31e3cbcd438ca15cce95160f47e5532925a6d5ac7d8",
+          "bytes": 781681,
+          "requests": 2
+        },
+        "/textures/balanced/c3/level-270-field.png": {
+          "sha256": "fa509c142ee87d728364bc6d522569915d637d6d2986a270878959a22198dbde",
+          "bytes": 1185645,
+          "requests": 2
+        },
+        "/textures/balanced/c2/front-pigment.png": {
+          "sha256": "b9f585ce4e90260ce720cfa76b4a4c417b14ab96f3bae3f05a2b16f38169736f",
+          "bytes": 2075008,
+          "requests": 2
+        },
+        "/textures/balanced/c2/front-field.png": {
+          "sha256": "ef274884ab26bf979acc2a70e7a57d468bd7836ca233120e53863cc1c83ee36f",
+          "bytes": 3539695,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-090-pigment.png": {
+          "sha256": "076d78feefb58ba772b266f1434a383b0fa47eb19d0ed76ff237b5c9ec573f0a",
+          "bytes": 797939,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-090-field.png": {
+          "sha256": "b13b132d677b16b853410ebb86b0fdf3eb7de0b5a08c14bd44080852fd03e15d",
+          "bytes": 1200283,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-180-pigment.png": {
+          "sha256": "b074d4a68f22e9560a23be417c7bab031f3a985bab75d52c68af2385cab3d37f",
+          "bytes": 824814,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-180-field.png": {
+          "sha256": "65c0f5dd1d0a633d1da72949f43d03aa429ce596f184d1356b2edc9fddb4f299",
+          "bytes": 1241033,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-270-pigment.png": {
+          "sha256": "8712f4ba5491dbd36c62e7e69eac2f44904530b9085f551d5dcf5925052a699f",
+          "bytes": 775621,
+          "requests": 2
+        },
+        "/textures/balanced/c2/level-270-field.png": {
+          "sha256": "2b53e2fe53a5510482ae5c1a23af3bf832de69a1059378120f010fa5987974f8",
+          "bytes": 1187869,
+          "requests": 2
+        }
+      }
+    }
+  ],
+  "sequenceStarted": false,
+  "completed": true,
+  "elapsedSeconds": 10.980981965
+}

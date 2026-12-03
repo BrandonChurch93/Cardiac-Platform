@@ -1,0 +1,31 @@
+{
+  "sourceProgramsSHA": "b7423cb6fe8bcdefb0c807974c70d555577302953746fc600abf067ab8f68e0c",
+  "frozenUpperSHA": "a17dbe0446f68e8ea2e320c46242bf559aeb644334ff881bbe5efb7a4303a7c9",
+  "transformedFrozenUpperSHA": "222302771e25feaed0dec3bb91412fc76711d070afd125996a3a794fe8bc8392",
+  "frozenUpperVertexSHA": "88f188de6a20cb17f3b304201946c02d892214c28e412e61329a6bbc3bc6a87b",
+  "frozenStableSHA": "406dfbbda8a01c84464f1e5e4b1b63e735e54b704da98885fd940baaac6ff178",
+  "stableHookBypass": true,
+  "programKey": "orig|T3_PROJECTION_DC_V1",
+  "numericalUniformOff": 0,
+  "uniformMode1Only": true,
+  "samplingCallListIdentical": true,
+  "sourceCounts": {
+    "samplers": 14,
+    "fineScalarResults": 3,
+    "Happlication": 2,
+    "chartColor": 2,
+    "film": 2,
+    "sidecar": 1,
+    "dcWrites": 0
+  },
+  "afterCounts": {
+    "samplers": 14,
+    "fineScalarResults": 3,
+    "Happlication": 2,
+    "chartColor": 2,
+    "film": 2,
+    "sidecar": 1,
+    "dcWrites": 2
+  },
+  "actualGPULinkTested": false
+}

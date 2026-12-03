@@ -1,0 +1,115 @@
+{
+  "scope": "ONE bounded source-only modifier for newly added companion count/order as in exact Atlas contract. Linear premultiplied f32 RGBA, use baseLinearRGB*(1-alpha)+fieldRGB on new faces only. VERY IMPORTANT: base must evaluate inherited ORIGINAL native material (including ordinary F5/R1/locked C3 as appropriate) at each mapped rest point; do not make a black/unshaded primitive with this RGB. 1005 (or contract-specific) boundary rows exactly zero so inherited base is preserved; do not alpha blend/discard geometry. On lower retained body, ZERO host XYZ/N/color/weights replaced; only new companion rows receive field. Low-confidence positive fallback is explicitly inferred; unseen sides uniform. No vessel overlay or R4-F brightness; no geometry/height estimates from color. Dirty no-cover or unproven crossing must fail geometry and both-light perspective actuals, do not misread clamp as hiding bad geometry. No draw/slot/sample change; no source election. If geometry changes, re-run on full new contract, do not silently reuse.",
+  "contract": "dcc4994f78ac00be218d5d987a9c202a058b8c47eb67f4c4e1972e2c18dce1ca",
+  "basis": "ff61c84ffd7b390f05f4bfa4e63024a91ac0ab5db64821d49f60b83ccb8214ad",
+  "host": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "pigmentSHA": "d078ed6dcfe44a51c2b8ed6b3b636be6d50c2f709f3ac0da7a544ead834e007d",
+  "provenanceSHA": "48421f3ab4d1a2c831f8f3eea51bd345ece690bbc5e034f0987e4b01f7f12736",
+  "boundaryZeros": 191,
+  "totalBoundary": 191,
+  "guardOrTubeOrEarRowGraftAnchors": 0,
+  "maxIndependentSourceFrontXYErrorPx": 5.870488894288428e-05,
+  "nativeXYZSourceExact": true,
+  "nativeTripletsExact": true,
+  "coveredRedLaneOrNoCoverActiveRows": 0,
+  "coverageByRow": {
+    "all": {
+      "rows": 750,
+      "alphaAbove1Pct": 286,
+      "alphaAbove50Pct": 152,
+      "visibleFrontSeeded": 274,
+      "assignedSpatialReferenceChromaAndDonorPaletteOnly": 274,
+      "qualifiedExistingF5orC3LocalChromaticVariation": 0,
+      "assignedUniformArtistFallback": 12,
+      "highOpacityIntrinsicSRGBP10P50P90": [
+        [
+          183.0,
+          123.0,
+          87.0
+        ],
+        [
+          185.0,
+          125.0,
+          90.0
+        ],
+        [
+          188.0,
+          125.0,
+          91.0
+        ]
+      ]
+    },
+    "protectedLowerHostAnchor": {
+      "rows": 0,
+      "alphaAbove1Pct": 0,
+      "alphaAbove50Pct": 0,
+      "visibleFrontSeeded": 0,
+      "assignedSpatialReferenceChromaAndDonorPaletteOnly": 0,
+      "qualifiedExistingF5orC3LocalChromaticVariation": 0,
+      "assignedUniformArtistFallback": 0,
+      "highOpacityIntrinsicSRGBP10P50P90": null
+    },
+    "originalUpperOrTransition": {
+      "rows": 750,
+      "alphaAbove1Pct": 286,
+      "alphaAbove50Pct": 152,
+      "visibleFrontSeeded": 274,
+      "assignedSpatialReferenceChromaAndDonorPaletteOnly": 274,
+      "qualifiedExistingF5orC3LocalChromaticVariation": 0,
+      "assignedUniformArtistFallback": 12,
+      "highOpacityIntrinsicSRGBP10P50P90": [
+        [
+          183.0,
+          123.0,
+          87.0
+        ],
+        [
+          185.0,
+          125.0,
+          90.0
+        ],
+        [
+          188.0,
+          125.0,
+          91.0
+        ]
+      ]
+    },
+    "photoGuidedGold": {
+      "rows": 680,
+      "alphaAbove1Pct": 282,
+      "alphaAbove50Pct": 152,
+      "visibleFrontSeeded": 274,
+      "assignedSpatialReferenceChromaAndDonorPaletteOnly": 274,
+      "qualifiedExistingF5orC3LocalChromaticVariation": 0,
+      "assignedUniformArtistFallback": 8,
+      "highOpacityIntrinsicSRGBP10P50P90": [
+        [
+          183.0,
+          123.0,
+          87.0
+        ],
+        [
+          185.0,
+          125.0,
+          90.0
+        ],
+        [
+          188.0,
+          125.0,
+          91.0
+        ]
+      ]
+    },
+    "transitionalOrOther": {
+      "rows": 70,
+      "alphaAbove1Pct": 4,
+      "alphaAbove50Pct": 0,
+      "visibleFrontSeeded": 0,
+      "assignedSpatialReferenceChromaAndDonorPaletteOnly": 0,
+      "qualifiedExistingF5orC3LocalChromaticVariation": 0,
+      "assignedUniformArtistFallback": 4,
+      "highOpacityIntrinsicSRGBP10P50P90": null
+    }
+  }
+}

@@ -1,0 +1,1338 @@
+{
+  "native": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "n1": "74020ca8bfccc846ea325a1b200e1bbf9b8040c26b9b090cfb5526ba10584566",
+  "n2": "ae8bbf16543f1b53e8a73f71b3672200d1dd4afabafcd1c8ec5ddb608d611c83",
+  "n5": "81831289992bbfa5162e731816574c1cf3807db5b005333120285ebb8adb7cfb",
+  "traceSHA256": "d0658305fea24e9917cef75da5aaab1d2d9cbcad57ede58f1a58c5ad61e92643",
+  "ROIsInclusive": {
+    "viewerLeft": [
+      270,
+      840,
+      479,
+      969
+    ],
+    "viewerRight": [
+      1175,
+      910,
+      1304,
+      989
+    ],
+    "betweenRoots": [
+      650,
+      650,
+      939,
+      824
+    ]
+  },
+  "roles": {
+    "0": "217d inherited native",
+    "1": "aorta",
+    "2": "pulmonary",
+    "3": "viewer-left ear",
+    "4": "viewer-right ear",
+    "5": "collar/seat",
+    "6": "transition",
+    "7": "no majority"
+  },
+  "method": "Every native orthographic N1 pixel in physical front ROIs. Separate key occlusion (>0.055mm; facet dot >.025), facing away/grazing, and positive key untouched. Vertical air distances count only outward-going pre-hit rays against native sealed exterior; not loose components. +32 same-point tracking accepts nearest true N2 surface within .20 mm in depth of the source; N5 is N2 same camera but alternate camera-side key. Numeric diagnostic, not render. Luma code values, not radiometric. Cast blockers via geometric key rays; not a replay of shader bias, AO or pigment.",
+  "regions": {
+    "viewerLeft": {
+      "allNativeRayMisses": 0,
+      "all": {
+        "samples": 27300,
+        "receiverRoles": {
+          "0": 15912,
+          "3": 4675,
+          "5": 28,
+          "6": 6622,
+          "7": 63
+        },
+        "directUnblocked": 7387,
+        "grazingOrBackFacing": 4521,
+        "keyOccludedFrontFacing": 15359,
+        "blockerRoles": {
+          "0": 62,
+          "3": 14914,
+          "5": 221,
+          "6": 151,
+          "7": 11
+        },
+        "keyAirP10P50P90mm": [
+          1.3474,
+          5.5527,
+          10.6303
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.2612,
+          0.8933,
+          0.9726
+        ],
+        "N1LumaP10P50P90": [
+          15.601,
+          20.8838,
+          123.8227
+        ],
+        "verticalUpwardAirToNextSurface": 17842,
+        "upwardBlockerRoles": {
+          "0": 895,
+          "3": 13590,
+          "6": 3173,
+          "7": 184
+        },
+        "upwardAirP10P50P90": [
+          0.7925,
+          4.0492,
+          7.6978
+        ],
+        "downwardUnderfaceAirToNextSurface": 7812,
+        "downwardReceiverRoles": {
+          "0": 5447,
+          "3": 2,
+          "6": 2363
+        },
+        "downwardAirP10P50P90": [
+          0.4117,
+          2.3659,
+          10.7237
+        ],
+        "tracked32": 20581,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          -23.9776,
+          0.0,
+          54.1298
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 5298
+      },
+      "darkYbelow55": {
+        "samples": 19833,
+        "receiverRoles": {
+          "0": 9043,
+          "3": 4672,
+          "5": 28,
+          "6": 6027,
+          "7": 63
+        },
+        "directUnblocked": 164,
+        "grazingOrBackFacing": 4454,
+        "keyOccludedFrontFacing": 15182,
+        "blockerRoles": {
+          "0": 52,
+          "3": 14747,
+          "5": 221,
+          "6": 151,
+          "7": 11
+        },
+        "keyAirP10P50P90mm": [
+          1.3438,
+          5.5073,
+          10.5416
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.3911,
+          0.8307,
+          0.9502
+        ],
+        "N1LumaP10P50P90": [
+          15.0984,
+          18.6732,
+          28.0944
+        ],
+        "verticalUpwardAirToNextSurface": 11107,
+        "upwardBlockerRoles": {
+          "0": 506,
+          "3": 7500,
+          "6": 2917,
+          "7": 184
+        },
+        "upwardAirP10P50P90": [
+          0.5561,
+          2.7712,
+          5.8643
+        ],
+        "downwardUnderfaceAirToNextSurface": 7156,
+        "downwardReceiverRoles": {
+          "0": 4794,
+          "3": 2,
+          "6": 2360
+        },
+        "downwardAirP10P50P90": [
+          0.4308,
+          2.3742,
+          10.9787
+        ],
+        "tracked32": 13860,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          0.0,
+          0.0,
+          57.8714
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 5202
+      },
+      "deepYbelow35": {
+        "samples": 19479,
+        "receiverRoles": {
+          "0": 8706,
+          "3": 4669,
+          "5": 28,
+          "6": 6013,
+          "7": 63
+        },
+        "directUnblocked": 12,
+        "grazingOrBackFacing": 4355,
+        "keyOccludedFrontFacing": 15079,
+        "blockerRoles": {
+          "0": 40,
+          "3": 14656,
+          "5": 221,
+          "6": 151,
+          "7": 11
+        },
+        "keyAirP10P50P90mm": [
+          1.346,
+          5.4902,
+          10.4956
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.3952,
+          0.8344,
+          0.9505
+        ],
+        "N1LumaP10P50P90": [
+          15.0984,
+          18.664,
+          27.3752
+        ],
+        "verticalUpwardAirToNextSurface": 11041,
+        "upwardBlockerRoles": {
+          "0": 499,
+          "3": 7442,
+          "6": 2916,
+          "7": 184
+        },
+        "upwardAirP10P50P90": [
+          0.5546,
+          2.7652,
+          5.8463
+        ],
+        "downwardUnderfaceAirToNextSurface": 6871,
+        "downwardReceiverRoles": {
+          "0": 4512,
+          "3": 2,
+          "6": 2357
+        },
+        "downwardAirP10P50P90": [
+          0.4192,
+          2.3949,
+          11.0748
+        ],
+        "tracked32": 13590,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          0.0,
+          0.0,
+          57.9264
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 5150
+      },
+      "lightingDeep20": {
+        "samples": 12359,
+        "receiverRoles": {
+          "0": 3598,
+          "3": 3482,
+          "5": 27,
+          "6": 5195,
+          "7": 57
+        },
+        "directUnblocked": 0,
+        "grazingOrBackFacing": 3066,
+        "keyOccludedFrontFacing": 9275,
+        "blockerRoles": {
+          "0": 12,
+          "3": 8886,
+          "5": 221,
+          "6": 146,
+          "7": 10
+        },
+        "keyAirP10P50P90mm": [
+          1.1266,
+          4.0202,
+          9.5749
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.4929,
+          0.768,
+          0.9337
+        ],
+        "N1LumaP10P50P90": [
+          14.7362,
+          16.9488,
+          19.3018
+        ],
+        "verticalUpwardAirToNextSurface": 6201,
+        "upwardBlockerRoles": {
+          "0": 469,
+          "3": 3542,
+          "6": 2066,
+          "7": 124
+        },
+        "upwardAirP10P50P90": [
+          0.3515,
+          1.5637,
+          4.653
+        ],
+        "downwardUnderfaceAirToNextSurface": 4708,
+        "downwardReceiverRoles": {
+          "0": 3173,
+          "3": 2,
+          "6": 1533
+        },
+        "downwardAirP10P50P90": [
+          0.4198,
+          2.1735,
+          12.0963
+        ],
+        "tracked32": 8379,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          0.0,
+          0.0,
+          52.7046
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 3358
+      },
+      "litYabove75": {
+        "samples": 6749,
+        "receiverRoles": {
+          "0": 6172,
+          "6": 577
+        },
+        "directUnblocked": 6667,
+        "grazingOrBackFacing": 1,
+        "keyOccludedFrontFacing": 81,
+        "blockerRoles": {
+          "3": 81
+        },
+        "keyAirP10P50P90mm": [
+          7.7286,
+          10.248,
+          13.817
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          0.901,
+          0.9687,
+          0.9786
+        ],
+        "N1LumaP10P50P90": [
+          94.16,
+          119.1256,
+          146.2822
+        ],
+        "verticalUpwardAirToNextSurface": 6616,
+        "upwardBlockerRoles": {
+          "0": 337,
+          "3": 6034,
+          "6": 245
+        },
+        "upwardAirP10P50P90": [
+          3.1699,
+          6.5792,
+          10.985
+        ],
+        "downwardUnderfaceAirToNextSurface": 79,
+        "downwardReceiverRoles": {
+          "0": 79
+        },
+        "downwardAirP10P50P90": [
+          0.1141,
+          0.3208,
+          7.7016
+        ],
+        "tracked32": 6143,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          -27.9042,
+          -20.769,
+          -11.9908
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 46
+      },
+      "examples": [
+        {
+          "xy": [
+            280,
+            903
+          ],
+          "N1RGB": [
+            44,
+            16,
+            12
+          ],
+          "receiverFace": 237344,
+          "receiverRole": 0,
+          "receiverWorldMm": [
+            -31.26455,
+            9.94832,
+            25.19297
+          ],
+          "keyBlockerFace": 1036697,
+          "keyBlockerRole": 0,
+          "keyAirMm": 0.5218,
+          "keyBlockerWorldMm": [
+            -31.4937,
+            10.3024,
+            25.5002
+          ],
+          "keyDot": 0.3924,
+          "verticalUpClearanceMm": null,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            210,
+            865
+          ]
+        },
+        {
+          "xy": [
+            343,
+            917
+          ],
+          "N1RGB": [
+            38,
+            11,
+            7
+          ],
+          "receiverFace": 887119,
+          "receiverRole": 0,
+          "receiverWorldMm": [
+            -26.59513,
+            9.47083,
+            28.00252
+          ],
+          "keyBlockerFace": 1120158,
+          "keyBlockerRole": 3,
+          "keyAirMm": 7.0387,
+          "keyBlockerWorldMm": [
+            -29.6858,
+            14.2473,
+            32.1468
+          ],
+          "keyDot": 0.7276,
+          "verticalUpClearanceMm": null,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            233,
+            882
+          ]
+        },
+        {
+          "xy": [
+            407,
+            895
+          ],
+          "N1RGB": [
+            39,
+            15,
+            11
+          ],
+          "receiverFace": 841398,
+          "receiverRole": 0,
+          "receiverWorldMm": [
+            -21.66414,
+            11.40707,
+            31.76322
+          ],
+          "keyBlockerFace": 150874,
+          "keyBlockerRole": 3,
+          "keyAirMm": 4.9336,
+          "keyBlockerWorldMm": [
+            -23.8305,
+            14.7551,
+            34.6681
+          ],
+          "keyDot": 0.9617,
+          "verticalUpClearanceMm": 2.5288,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            248,
+            862
+          ]
+        },
+        {
+          "xy": [
+            470,
+            855
+          ],
+          "N1RGB": [
+            39,
+            11,
+            8
+          ],
+          "receiverFace": 446192,
+          "receiverRole": 3,
+          "receiverWorldMm": [
+            -17.24476,
+            14.24366,
+            33.36345
+          ],
+          "keyBlockerFace": 1015011,
+          "keyBlockerRole": 3,
+          "keyAirMm": 1.8702,
+          "keyBlockerWorldMm": [
+            -18.066,
+            15.5128,
+            34.4646
+          ],
+          "keyDot": 0.6781,
+          "verticalUpClearanceMm": null,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            281,
+            826
+          ]
+        }
+      ]
+    },
+    "viewerRight": {
+      "allNativeRayMisses": 0,
+      "all": {
+        "samples": 10400,
+        "receiverRoles": {
+          "0": 10400
+        },
+        "directUnblocked": 1244,
+        "grazingOrBackFacing": 2755,
+        "keyOccludedFrontFacing": 6390,
+        "blockerRoles": {
+          "0": 4056,
+          "5": 428,
+          "6": 1906
+        },
+        "keyAirP10P50P90mm": [
+          1.4857,
+          4.8218,
+          7.569
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.2212,
+          0.2468,
+          0.4118
+        ],
+        "N1LumaP10P50P90": [
+          17.252,
+          23.7546,
+          47.6677
+        ],
+        "verticalUpwardAirToNextSurface": 7332,
+        "upwardBlockerRoles": {
+          "0": 1683,
+          "4": 4750,
+          "5": 674,
+          "6": 225
+        },
+        "upwardAirP10P50P90": [
+          2.0106,
+          13.8938,
+          17.7878
+        ],
+        "downwardUnderfaceAirToNextSurface": 1900,
+        "downwardReceiverRoles": {
+          "0": 1900
+        },
+        "downwardAirP10P50P90": [
+          0.5001,
+          3.3768,
+          5.573
+        ],
+        "tracked32": 10400,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          49.304,
+          75.7756,
+          90.6379
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 6390
+      },
+      "darkYbelow55": {
+        "samples": 9525,
+        "receiverRoles": {
+          "0": 9525
+        },
+        "directUnblocked": 507,
+        "grazingOrBackFacing": 2743,
+        "keyOccludedFrontFacing": 6264,
+        "blockerRoles": {
+          "0": 4029,
+          "5": 415,
+          "6": 1820
+        },
+        "keyAirP10P50P90mm": [
+          1.4707,
+          4.7845,
+          7.4132
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.2407,
+          0.2409,
+          0.4134
+        ],
+        "N1LumaP10P50P90": [
+          17.1116,
+          23.1758,
+          32.8136
+        ],
+        "verticalUpwardAirToNextSurface": 6894,
+        "upwardBlockerRoles": {
+          "0": 1351,
+          "4": 4644,
+          "5": 674,
+          "6": 225
+        },
+        "upwardAirP10P50P90": [
+          2.0756,
+          14.0672,
+          17.6988
+        ],
+        "downwardUnderfaceAirToNextSurface": 1877,
+        "downwardReceiverRoles": {
+          "0": 1877
+        },
+        "downwardAirP10P50P90": [
+          0.4893,
+          3.3433,
+          5.5034
+        ],
+        "tracked32": 9525,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          55.2815,
+          77.0656,
+          90.9958
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 6264
+      },
+      "deepYbelow35": {
+        "samples": 8853,
+        "receiverRoles": {
+          "0": 8853
+        },
+        "directUnblocked": 234,
+        "grazingOrBackFacing": 2521,
+        "keyOccludedFrontFacing": 6087,
+        "blockerRoles": {
+          "0": 3942,
+          "5": 383,
+          "6": 1762
+        },
+        "keyAirP10P50P90mm": [
+          1.4982,
+          4.7708,
+          7.3108
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.2452,
+          0.261,
+          0.4144
+        ],
+        "N1LumaP10P50P90": [
+          16.8386,
+          22.6102,
+          29.816
+        ],
+        "verticalUpwardAirToNextSurface": 6588,
+        "upwardBlockerRoles": {
+          "0": 1082,
+          "4": 4608,
+          "5": 674,
+          "6": 224
+        },
+        "upwardAirP10P50P90": [
+          2.5844,
+          14.2413,
+          17.6884
+        ],
+        "downwardUnderfaceAirToNextSurface": 1682,
+        "downwardReceiverRoles": {
+          "0": 1682
+        },
+        "downwardAirP10P50P90": [
+          0.7849,
+          3.2972,
+          5.3445
+        ],
+        "tracked32": 8853,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          56.138,
+          77.2874,
+          90.8358
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 6087
+      },
+      "lightingDeep20": {
+        "samples": 2904,
+        "receiverRoles": {
+          "0": 2904
+        },
+        "directUnblocked": 28,
+        "grazingOrBackFacing": 327,
+        "keyOccludedFrontFacing": 2549,
+        "blockerRoles": {
+          "0": 1009,
+          "5": 364,
+          "6": 1176
+        },
+        "keyAirP10P50P90mm": [
+          4.2496,
+          6.1058,
+          7.931
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.0174,
+          0.3552,
+          0.4214
+        ],
+        "N1LumaP10P50P90": [
+          15.252,
+          17.8858,
+          19.3884
+        ],
+        "verticalUpwardAirToNextSurface": 2420,
+        "upwardBlockerRoles": {
+          "0": 10,
+          "4": 1764,
+          "5": 646
+        },
+        "upwardAirP10P50P90": [
+          3.6729,
+          15.5913,
+          17.3927
+        ],
+        "downwardUnderfaceAirToNextSurface": 353,
+        "downwardReceiverRoles": {
+          "0": 353
+        },
+        "downwardAirP10P50P90": [
+          1.601,
+          3.3515,
+          4.8884
+        ],
+        "tracked32": 2904,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          59.7796,
+          73.4908,
+          80.0564
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 2549
+      },
+      "litYabove75": {
+        "samples": 145,
+        "receiverRoles": {
+          "0": 145
+        },
+        "directUnblocked": 141,
+        "grazingOrBackFacing": 0,
+        "keyOccludedFrontFacing": 4,
+        "blockerRoles": {
+          "0": 1,
+          "6": 3
+        },
+        "keyAirP10P50P90mm": [
+          7.7201,
+          7.9885,
+          9.1068
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          0.1593,
+          0.1948,
+          0.3823
+        ],
+        "N1LumaP10P50P90": [
+          75.8674,
+          78.9184,
+          86.2462
+        ],
+        "verticalUpwardAirToNextSurface": 126,
+        "upwardBlockerRoles": {
+          "0": 119,
+          "4": 7
+        },
+        "upwardAirP10P50P90": [
+          2.169,
+          2.5608,
+          3.0766
+        ],
+        "downwardUnderfaceAirToNextSurface": 0,
+        "downwardReceiverRoles": {},
+        "downwardAirP10P50P90": [],
+        "tracked32": 145,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          26.4751,
+          65.7374,
+          70.0326
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 4
+      },
+      "examples": [
+        {
+          "xy": [
+            1184,
+            962
+          ],
+          "N1RGB": [
+            43,
+            20,
+            17
+          ],
+          "receiverFace": 625029,
+          "receiverRole": 0,
+          "receiverWorldMm": [
+            27.41914,
+            7.52723,
+            25.2754
+          ],
+          "keyBlockerFace": 780524,
+          "keyBlockerRole": 0,
+          "keyAirMm": 0.2965,
+          "keyBlockerWorldMm": [
+            27.2889,
+            7.7285,
+            25.45
+          ],
+          "keyDot": -0.0117,
+          "verticalUpClearanceMm": 0.1542,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            877,
+            975
+          ]
+        },
+        {
+          "xy": [
+            1223,
+            970
+          ],
+          "N1RGB": [
+            45,
+            24,
+            21
+          ],
+          "receiverFace": 997113,
+          "receiverRole": 0,
+          "receiverWorldMm": [
+            29.22249,
+            6.66729,
+            21.75638
+          ],
+          "keyBlockerFace": 436715,
+          "keyBlockerRole": 0,
+          "keyAirMm": 1.7056,
+          "keyBlockerWorldMm": [
+            28.4736,
+            7.8247,
+            22.7606
+          ],
+          "keyDot": 0.1667,
+          "verticalUpClearanceMm": 4.6043,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            936,
+            986
+          ]
+        },
+        {
+          "xy": [
+            1259,
+            924
+          ],
+          "N1RGB": [
+            36,
+            17,
+            15
+          ],
+          "receiverFace": 1011154,
+          "receiverRole": 0,
+          "receiverWorldMm": [
+            30.22654,
+            8.91905,
+            15.31335
+          ],
+          "keyBlockerFace": 122732,
+          "keyBlockerRole": 6,
+          "keyAirMm": 4.3814,
+          "keyBlockerWorldMm": [
+            28.3027,
+            11.8923,
+            17.8931
+          ],
+          "keyDot": 0.2979,
+          "verticalUpClearanceMm": 13.0396,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            1017,
+            944
+          ]
+        },
+        {
+          "xy": [
+            1294,
+            929
+          ],
+          "N1RGB": [
+            90,
+            39,
+            38
+          ],
+          "receiverFace": 664771,
+          "receiverRole": 0,
+          "receiverWorldMm": [
+            31.90995,
+            8.323,
+            12.4697
+          ],
+          "keyBlockerFace": 416169,
+          "keyBlockerRole": 5,
+          "keyAirMm": 7.7039,
+          "keyBlockerWorldMm": [
+            28.5272,
+            13.551,
+            17.0057
+          ],
+          "keyDot": 0.3633,
+          "verticalUpClearanceMm": null,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            1067,
+            951
+          ]
+        }
+      ]
+    },
+    "betweenRoots": {
+      "allNativeRayMisses": 3,
+      "all": {
+        "samples": 50747,
+        "receiverRoles": {
+          "0": 5,
+          "2": 24361,
+          "5": 23701,
+          "6": 2653,
+          "7": 27
+        },
+        "directUnblocked": 34382,
+        "grazingOrBackFacing": 4018,
+        "keyOccludedFrontFacing": 12326,
+        "blockerRoles": {
+          "0": 1879,
+          "1": 438,
+          "2": 2284,
+          "3": 4323,
+          "5": 3281,
+          "6": 61,
+          "7": 60
+        },
+        "keyAirP10P50P90mm": [
+          6.2139,
+          13.5351,
+          19.7199
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          0.0419,
+          0.5684,
+          0.86
+        ],
+        "N1LumaP10P50P90": [
+          17.2388,
+          66.0196,
+          109.5094
+        ],
+        "verticalUpwardAirToNextSurface": 3181,
+        "upwardBlockerRoles": {
+          "1": 76,
+          "2": 2690,
+          "5": 405,
+          "6": 10
+        },
+        "upwardAirP10P50P90": [
+          0.3222,
+          3.2293,
+          16.4263
+        ],
+        "downwardUnderfaceAirToNextSurface": 29523,
+        "downwardReceiverRoles": {
+          "0": 12740,
+          "2": 13026,
+          "5": 2888,
+          "6": 869
+        },
+        "downwardAirP10P50P90": [
+          1.6698,
+          6.0813,
+          64.5206
+        ],
+        "tracked32": 38078,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          -14.4882,
+          14.6286,
+          56.1246
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 7899
+      },
+      "darkYbelow55": {
+        "samples": 20812,
+        "receiverRoles": {
+          "0": 5,
+          "2": 6548,
+          "5": 12046,
+          "6": 2186,
+          "7": 27
+        },
+        "directUnblocked": 4528,
+        "grazingOrBackFacing": 3970,
+        "keyOccludedFrontFacing": 12294,
+        "blockerRoles": {
+          "0": 1879,
+          "1": 431,
+          "2": 2280,
+          "3": 4310,
+          "5": 3273,
+          "6": 61,
+          "7": 60
+        },
+        "keyAirP10P50P90mm": [
+          6.2157,
+          13.5187,
+          19.7077
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.124,
+          0.1919,
+          0.8066
+        ],
+        "N1LumaP10P50P90": [
+          14.0984,
+          19.5918,
+          45.4868
+        ],
+        "verticalUpwardAirToNextSurface": 498,
+        "upwardBlockerRoles": {
+          "1": 13,
+          "2": 100,
+          "5": 385
+        },
+        "upwardAirP10P50P90": [
+          0.1523,
+          1.2136,
+          6.2723
+        ],
+        "downwardUnderfaceAirToNextSurface": 15819,
+        "downwardReceiverRoles": {
+          "0": 11992,
+          "2": 1564,
+          "5": 1436,
+          "6": 827
+        },
+        "downwardAirP10P50P90": [
+          3.515,
+          58.9727,
+          65.5611
+        ],
+        "tracked32": 12912,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          18.832,
+          46.2204,
+          67.8526
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 7884
+      },
+      "deepYbelow35": {
+        "samples": 17452,
+        "receiverRoles": {
+          "0": 5,
+          "2": 4795,
+          "5": 11122,
+          "6": 1503,
+          "7": 27
+        },
+        "directUnblocked": 1537,
+        "grazingOrBackFacing": 3690,
+        "keyOccludedFrontFacing": 12211,
+        "blockerRoles": {
+          "0": 1879,
+          "1": 420,
+          "2": 2265,
+          "3": 4276,
+          "5": 3250,
+          "6": 61,
+          "7": 60
+        },
+        "keyAirP10P50P90mm": [
+          6.2421,
+          13.5183,
+          19.6892
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.1523,
+          0.2013,
+          0.8312
+        ],
+        "N1LumaP10P50P90": [
+          13.8858,
+          18.8766,
+          23.8124
+        ],
+        "verticalUpwardAirToNextSurface": 387,
+        "upwardBlockerRoles": {
+          "1": 11,
+          "2": 5,
+          "5": 371
+        },
+        "upwardAirP10P50P90": [
+          0.1442,
+          0.9485,
+          2.1605
+        ],
+        "downwardUnderfaceAirToNextSurface": 13249,
+        "downwardReceiverRoles": {
+          "0": 11256,
+          "2": 817,
+          "5": 678,
+          "6": 498
+        },
+        "downwardAirP10P50P90": [
+          4.3382,
+          62.1407,
+          65.7761
+        ],
+        "tracked32": 10248,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          22.3294,
+          45.7178,
+          70.7294
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 7841
+      },
+      "lightingDeep20": {
+        "samples": 11768,
+        "receiverRoles": {
+          "0": 5,
+          "2": 2202,
+          "5": 9197,
+          "6": 360,
+          "7": 4
+        },
+        "directUnblocked": 277,
+        "grazingOrBackFacing": 1958,
+        "keyOccludedFrontFacing": 9527,
+        "blockerRoles": {
+          "0": 1793,
+          "1": 416,
+          "2": 1235,
+          "3": 2869,
+          "5": 3148,
+          "6": 17,
+          "7": 49
+        },
+        "keyAirP10P50P90mm": [
+          6.5046,
+          13.6051,
+          19.7764
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          -0.1158,
+          0.3423,
+          0.8822
+        ],
+        "N1LumaP10P50P90": [
+          13.0984,
+          17.5236,
+          19.664
+        ],
+        "verticalUpwardAirToNextSurface": 370,
+        "upwardBlockerRoles": {
+          "1": 11,
+          "2": 2,
+          "5": 357
+        },
+        "upwardAirP10P50P90": [
+          0.159,
+          0.9749,
+          2.2409
+        ],
+        "downwardUnderfaceAirToNextSurface": 8130,
+        "downwardReceiverRoles": {
+          "0": 7043,
+          "2": 503,
+          "5": 508,
+          "6": 76
+        },
+        "downwardAirP10P50P90": [
+          3.941,
+          63.4182,
+          66.2495
+        ],
+        "tracked32": 7426,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          24.8228,
+          47.143,
+          71.1928
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 6305
+      },
+      "litYabove75": {
+        "samples": 20203,
+        "receiverRoles": {
+          "2": 14614,
+          "5": 5506,
+          "6": 83
+        },
+        "directUnblocked": 20201,
+        "grazingOrBackFacing": 1,
+        "keyOccludedFrontFacing": 1,
+        "blockerRoles": {
+          "5": 1
+        },
+        "keyAirP10P50P90mm": [
+          22.6882,
+          22.6882,
+          22.6882
+        ],
+        "surfaceSmoothKeyCosP10P50P90": [
+          0.479,
+          0.7441,
+          0.9265
+        ],
+        "N1LumaP10P50P90": [
+          78.0734,
+          96.0918,
+          119.3743
+        ],
+        "verticalUpwardAirToNextSurface": 1842,
+        "upwardBlockerRoles": {
+          "1": 57,
+          "2": 1785
+        },
+        "upwardAirP10P50P90": [
+          0.3519,
+          2.3871,
+          16.7301
+        ],
+        "downwardUnderfaceAirToNextSurface": 10191,
+        "downwardReceiverRoles": {
+          "2": 10050,
+          "5": 140,
+          "6": 1
+        },
+        "downwardAirP10P50P90": [
+          1.0075,
+          3.5782,
+          5.6584
+        ],
+        "tracked32": 16365,
+        "N5MinusN2TrackedLumaP10P50P90": [
+          -19.2664,
+          -4.231,
+          24.1902
+        ],
+        "trackedFixedKeyBlockedButAlternateDirect": 0
+      },
+      "examples": [
+        {
+          "xy": [
+            661,
+            751
+          ],
+          "N1RGB": [
+            42,
+            13,
+            13
+          ],
+          "receiverFace": 457207,
+          "receiverRole": 5,
+          "receiverWorldMm": [
+            -8.76169,
+            18.99485,
+            14.44289
+          ],
+          "keyBlockerFace": 196321,
+          "keyBlockerRole": 3,
+          "keyAirMm": 7.2645,
+          "keyBlockerWorldMm": [
+            -11.9515,
+            23.9246,
+            18.7202
+          ],
+          "keyDot": 0.1575,
+          "verticalUpClearanceMm": null,
+          "actualTurnedVisible": true,
+          "N2xy": [
+            583,
+            737
+          ]
+        },
+        {
+          "xy": [
+            749,
+            805
+          ],
+          "N1RGB": [
+            41,
+            15,
+            10
+          ],
+          "receiverFace": 874424,
+          "receiverRole": 2,
+          "receiverWorldMm": [
+            -3.13423,
+            15.62529,
+            14.03929
+          ],
+          "keyBlockerFace": 630312,
+          "keyBlockerRole": 3,
+          "keyAirMm": 15.7205,
+          "keyBlockerWorldMm": [
+            -10.0371,
+            26.2934,
+            23.2954
+          ],
+          "keyDot": 0.2236,
+          "verticalUpClearanceMm": null,
+          "actualTurnedVisible": false,
+          "N2xy": [
+            651,
+            796
+          ]
+        },
+        {
+          "xy": [
+            930,
+            722
+          ],
+          "N1RGB": [
+            41,
+            15,
+            11
+          ],
+          "receiverFace": 72049,
+          "receiverRole": 2,
+          "receiverWorldMm": [
+            4.49591,
+            18.90465,
+            -5.86775
+          ],
+          "keyBlockerFace": 1032118,
+          "keyBlockerRole": 2,
+          "keyAirMm": 20.3161,
+          "keyBlockerWorldMm": [
+            -4.4249,
+            32.6914,
+            6.0943
+          ],
+          "keyDot": 0.4093,
+          "verticalUpClearanceMm": null,
+          "actualTurnedVisible": false,
+          "N2xy": [
+            954,
+            729
+          ]
+        }
+      ]
+    }
+  },
+  "actualRayGeometry": "Full native-rest af81 P/N/I extraction (includes preexisting lower relief). Physical bank triplets restored in original native-face ID order, by authority map.",
+  "af81": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "packedAccessorSHA": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a",
+  "nativeRowsSHA": "633ed3a77dc10574c459b6e398d7d7a429b7dab0907025b8c541637f8a963619"
+}

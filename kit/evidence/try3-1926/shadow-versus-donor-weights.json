@@ -1,0 +1,232 @@
+{
+  "meaning": "Barycentric elected five upper donor coefficients at N1-origin 3D hit (strict transferrable physical points for product rosters). Zero is no added top texture, not no underlying color. Does not estimate full GPU shading.",
+  "nativeFieldsMatchMappedUpperRowByRow": true,
+  "rawUpperFieldsSHA": "f4784fadd434bb0a7065a03d6d798a7d55fbd26a7dde376d0b10e88be60df4ce",
+  "groups": {
+    "left_N1": {
+      "countOriginDarkPoints": 12359,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 7987,
+      "anyTopFive": 4372,
+      "moreThanOnePercent": 2810,
+      "moreThan50Percent": 8,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.12936,
+        0.65363
+      ],
+      "anyGeodesicRGBResponse": 2508,
+      "maxAbsResponse": 0.2854969238624946,
+      "anyAdjunctF5": 1863
+    },
+    "left_0": {
+      "countOriginDarkPoints": 9517,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 6083,
+      "anyTopFive": 3434,
+      "moreThanOnePercent": 2292,
+      "moreThan50Percent": 6,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.13984,
+        0.62591
+      ],
+      "anyGeodesicRGBResponse": 2048,
+      "maxAbsResponse": 0.2781834265021862,
+      "anyAdjunctF5": 1422
+    },
+    "left_32": {
+      "countOriginDarkPoints": 2155,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 1215,
+      "anyTopFive": 940,
+      "moreThanOnePercent": 503,
+      "moreThan50Percent": 3,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.10323,
+        0.5684
+      ],
+      "anyGeodesicRGBResponse": 598,
+      "maxAbsResponse": 0.2781834265021862,
+      "anyAdjunctF5": 647
+    },
+    "right_N1": {
+      "countOriginDarkPoints": 2904,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 2904,
+      "anyTopFive": 0,
+      "moreThanOnePercent": 0,
+      "moreThan50Percent": 0,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "anyGeodesicRGBResponse": 0,
+      "maxAbsResponse": 0.0,
+      "anyAdjunctF5": 0
+    },
+    "right_0": {
+      "countOriginDarkPoints": 2022,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 2022,
+      "anyTopFive": 0,
+      "moreThanOnePercent": 0,
+      "moreThan50Percent": 0,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "anyGeodesicRGBResponse": 0,
+      "maxAbsResponse": 0.0,
+      "anyAdjunctF5": 0
+    },
+    "right_32": {
+      "countOriginDarkPoints": 2383,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 2383,
+      "anyTopFive": 0,
+      "moreThanOnePercent": 0,
+      "moreThan50Percent": 0,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "anyGeodesicRGBResponse": 0,
+      "maxAbsResponse": 0.0,
+      "anyAdjunctF5": 0
+    },
+    "interbase_N1": {
+      "countOriginDarkPoints": 11768,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 9959,
+      "anyTopFive": 1809,
+      "moreThanOnePercent": 1156,
+      "moreThan50Percent": 259,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.00863,
+        1.0
+      ],
+      "anyGeodesicRGBResponse": 0,
+      "maxAbsResponse": 0.0,
+      "anyAdjunctF5": 1629
+    },
+    "interbase_0": {
+      "countOriginDarkPoints": 5457,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 4150,
+      "anyTopFive": 1307,
+      "moreThanOnePercent": 895,
+      "moreThan50Percent": 187,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.08483,
+        0.99097
+      ],
+      "anyGeodesicRGBResponse": 0,
+      "maxAbsResponse": 0.0,
+      "anyAdjunctF5": 1171
+    },
+    "interbase_32": {
+      "countOriginDarkPoints": 3726,
+      "stableBankRows": 0,
+      "exactNoDirectTopFive": 2892,
+      "anyTopFive": 834,
+      "moreThanOnePercent": 570,
+      "moreThan50Percent": 158,
+      "medianDirectByChart": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sumDirectPercentiles0_10_50_90_100": [
+        0.0,
+        0.0,
+        0.0,
+        0.09431,
+        0.99077
+      ],
+      "anyGeodesicRGBResponse": 0,
+      "maxAbsResponse": 0.0,
+      "anyAdjunctF5": 819
+    }
+  }
+}
