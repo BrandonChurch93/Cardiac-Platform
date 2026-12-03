@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Directions on the flat wall chart · December 3, 9:15 AM MT
+
+UI-027 · Additional wording inside the approved Draw screen, low priority and open. With the key closed, the four endpoint labels identify `u` and `v` but do not say which way those numbers run. The manager's acceptance is that each label, on its own, states its direction. Use chart edges rather than anatomical terms, retain millimetres and start/end order, and check that all four remain readable in the actual short-phone editor. The screen codes above and below the stage remain in UI-027's original scope; no new stop or request on the heart.
+
+9:24 AM MT · The [ordinary chart after removal](https://www.perplexity.ai/computer/a/4a1d65df-0068-471f-91c7-a0d4cb3078ae) still shows the four former labels. On private `842d68b` the visible native labels are “Start from left (mm)”, “Start from top (mm)”, “End from left (mm)” and “End from top (mm)”; the lead validated which coordinate each one actually changes. Keep this item open until the native private form is seen with its key closed and all four targets aligned. A separate minor limitation surfaced in the ordinary PL-4 visit: the selected v2 option loses its last letter at the right boundary of the 375-pixel selector; identity and all numeric rows are readable, and the v1 option fits. No repair or photo of either change is claimed. [Status 075](evidence/2026-12-03-0924-one-line-comparison-and-chart-directions.md).
+
 ## Wall-sketch wording and applied measurements · December 3, 9:03 AM MT
 
 UI-030 · OPEN on ordinary `3cfaebd`. Draw, Run and Before and after say “User sketch · 1 lines” for exactly one line; zero and two use the correct plural. The [private repair](evidence/2026-12-03-0903-applied-sketch-measurements.md) passes component checks for all three counts on all three screens. Even on that build, the editor can be showing “Last line removed.” rather than its default count immediately after Remove. No changed screen has been photographed or promoted.
