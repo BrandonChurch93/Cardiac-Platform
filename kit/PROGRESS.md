@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 12:50 AM MT — manager chose the original five-source material over whole F6. Formal readers remain held for one private, reversible third pair: retain original along the groove and at upper left, use the sixth source where it improved the band beneath the two roots. No new source or shape. If this exceeds 30 minutes or endangers a kept file, release the original immediately; absent a delivered third pair at 1:45 AM MT, use original then. With delivery, the manager has ten minutes from receipt to choose.
+
 - 12:46 AM MT — the manager explicitly confirmed receipt and download of the actual whole-image front/+32° comparisons from the genuine lighter heart. His choice is due **1:01 AM MT**. If silent then, the lead must choose whichever is closer to R4-F by the kit test, tell him which in one line and keep the other selectable. The 1:45 no-pair fallback no longer applies. No drawing or generation meanwhile. The experiment, pictures and shader remain private, off main.
 
 - 12:40–12:41 AM MT — [Manager held formal and canceled the 12:51 silence release](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#manager-held-formal-capture-at-1240-am-mt). Sole renderer is preparing one isolated whole-F6 projective comparison, front/+32°, on the actual frozen lighter tier. No candidate images or changes to the kept five-source material on main. If destructive or over 45 minutes, proceed with original at once; if the new pair has not reached the manager by 1:45, use original then. Three accounts due with him by 6:30.
@@ -477,6 +479,8 @@ none
 
 ## Decisions made by the Builder
 
+- December 3, 12:50–12:52 AM MT — accept the manager’s one bounded request to combine the two materials’ strengths via smooth weights on fixed root tissue, not a screen overlay or another take. The sole renderer estimated 8–18 minutes from 12:50, preserving both previous choices. Sent the requested one-line cost/risk answer. A hard blend edge in the turn or insufficient collar coverage would count against this alternative; color alone cannot establish geometry, motion or realism.
+
 - December 3, 12:40 AM MT — the manager’s express hold supersedes the earlier selected-pair silence window. Test the whole existing F6 under the fixed light, as `03-METHOD.md` specifies, without treating a single positive or negative pixel match as the verdict. Original shape, five-source material, formal preflight and 6:30 AM MT deadline remain. Keep the alternative and its files private, off main.
 
 - Dec 3, 12:22 AM MT, manager delegated routine decision: one strictly flat conforming shared-edge test in the actual lighter model. Do not change any original point; do not split an edge adjoining a triangle outside the registered left region. Validate the apparent and protected readings, not merely the new triangle count. A failed test ends the left construction immediately and triggers the previously reviewed original/front-only F6 path; a clean one returns to the 12:11 permission. [Scope and triggers](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#one-flat-shared-edge-test-and-what-happens-if-it-fails).
@@ -728,6 +732,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 12:52 AM MT — original won the two-way comparison. One private third pair only, on the same lighter geometry, frame and fixed light. Renderer must pre-pin one recipe, draw front/+32° serially and send both with receipts; editor then lays out the actual six product frames beside the one approved front. No parameter search, formal capture, generation, audio, public experiment or final.
 
 - 12:46 AM MT — two alternative lighter-tier frames and one missing matched original turn finished on one renderer; existing original front was independently verified. All four views and their native comparison were delivered for the manager’s choice. Prepare the separate formal paths without drawing. Do not reuse the one-sample color test as four-sample motion.
 
