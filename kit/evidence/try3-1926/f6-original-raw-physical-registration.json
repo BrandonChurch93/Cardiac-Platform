@@ -1,0 +1,252 @@
+{
+  "subject": "7f583de27a80f2644df9e7d46f3e12d8c8e4ab51977ee6a2fbecedbee5b29b79",
+  "originalPoseGuide": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+  "photoGuide": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "promptSHA": "a7902a0bc37ecd3793c3c981b5212b47301ed6efb4e91a6fac20a8575d160e85",
+  "acceptanceSHA": "e1369e5c22699537e3bdfa5b822fd644f08b48cc4a6154ab1223ae22b7e969d3",
+  "previousExclusiveChain": "879c5ad42e802e33f8a89002780086876991b0dd319c2aa04eda53e73a86d101",
+  "slot": "six of six; raw returned",
+  "previousPhysicalOccupancyWitness": "f4753f4144cf37ed332403ea5031ff45bac9b59395f9517948cbcdc97e94647d",
+  "sourceMask": "Two actual af81 banks, exact unchanged F19 geometric occupancy (matches authenticated BVH hash), no dilation or external fill; raw threshold=max(12,min(40,p25 of upper-corner maxRGB+13)), keep all substantive >=.0001 frame components; preserve holes. No union with photo.",
+  "guideWH": [
+    1666,
+    2182
+  ],
+  "rawWH": [
+    1096,
+    1435
+  ],
+  "globalRawCenterIndexToGuideCenterIndex": [
+    [
+      1.5200729370117188,
+      0.0,
+      0.26003649830818176
+    ],
+    [
+      0.0,
+      1.5200729370117188,
+      0.6076642274856567
+    ]
+  ],
+  "globalRule": "Previous official sensor.py center-locked isotropic min-scale; no feature fitting, warp, recentering, or scaling to silhouette. Unsampled border excluded, never extended.",
+  "validSensorGuidePixels": 3635212,
+  "noFillGuidePixels": 0,
+  "physicalOutsideRawSensor": 0,
+  "rawNativeCount": 803758,
+  "registeredRawForeground": 1857234,
+  "physicalOriginalPixels": 1856185,
+  "rawOnly": 6302,
+  "physicalOnly": 5253,
+  "originalAndRaw": 1850932,
+  "foregroundSourceSamplesElected": 0,
+  "rawPixelsElected": 0,
+  "rawPixelsUnassigned": 1572760,
+  "eligibleOnFull": 0,
+  "eligibleOnTrueLighter": 0,
+  "allOriginalMaterialFallback": true,
+  "rawGate": {
+    "threshold": 13.0,
+    "IoU": 0.9937959298507856,
+    "absoluteRelativeAspectError": 0.00031873376528324115,
+    "p95BidirectionalBoundaryPX": 4.242640687119285,
+    "p95BidirectionalBoundaryMM": 0.2680764516038777,
+    "maxBoundaryMM": 0.41768343654762075,
+    "passesGlobal": true,
+    "calibration": "Per sample perpendicular image-plane mm at original silhouette depth (perspective-correct native-F19 triangle). Raw-boundary samples calibrated at nearest original occupied-boundary sample. Not geodesic distance.",
+    "thresholdSensitivity": {
+      "6": 0.993668770100367,
+      "12": 0.9937940953977303,
+      "24": 0.9938837591943709
+    }
+  },
+  "namedP1ContextWindowsNotWriteMasks": {
+    "leftEarAndWall": {
+      "bounds": [
+        95,
+        405,
+        630,
+        1010
+      ],
+      "guidePhysicalPixels": 245897,
+      "coregRawForegroundPixels": 246827,
+      "maskIoU": 0.9944948632216384,
+      "outerOrHoleBoundarySamples": 1542,
+      "p95BoundaryMM": 0.22685038134636484
+    },
+    "rightEarNotchAndWall": {
+      "bounds": [
+        960,
+        420,
+        1450,
+        1005
+      ],
+      "guidePhysicalPixels": 200635,
+      "coregRawForegroundPixels": 199200,
+      "maskIoU": 0.9917358665384788,
+      "outerOrHoleBoundarySamples": 1713,
+      "p95BoundaryMM": 0.2592165458753198
+    },
+    "twoTubeMouths": {
+      "bounds": [
+        465,
+        75,
+        1115,
+        570
+      ],
+      "guidePhysicalPixels": 192527,
+      "coregRawForegroundPixels": 193462,
+      "maskIoU": 0.9880968323461241,
+      "outerOrHoleBoundarySamples": 2443,
+      "p95BoundaryMM": 0.26319186792238713
+    },
+    "centralUnderEarAndCrossing": {
+      "bounds": [
+        360,
+        740,
+        1035,
+        1110
+      ],
+      "guidePhysicalPixels": 249750,
+      "coregRawForegroundPixels": 249750,
+      "maskIoU": 1.0,
+      "outerOrHoleBoundarySamples": 0,
+      "p95BoundaryMM": null
+    },
+    "lowerBodyAndApex": {
+      "bounds": [
+        170,
+        1230,
+        1510,
+        2130
+      ],
+      "guidePhysicalPixels": 821418,
+      "coregRawForegroundPixels": 823225,
+      "maskIoU": 0.9947325204701556,
+      "outerOrHoleBoundarySamples": 4209,
+      "p95BoundaryMM": 0.22561188521135506
+    }
+  },
+  "sixPreregisteredPhysicalSourceWitnessesNotWriteRights": [
+    {
+      "originalBrightSite": 1,
+      "physicalFullFace": 84324,
+      "originalMaterialVisible": true,
+      "originalP1CornerXY": [
+        634.0189559170062,
+        954.1389234241818
+      ],
+      "rawCenterIndexXY": [
+        416.5977197539016,
+        626.9641646737304
+      ],
+      "rawFilteredPixelAtNearestNativeCenter": [
+        168,
+        102,
+        73
+      ],
+      "eligible": false
+    },
+    {
+      "originalBrightSite": 2,
+      "physicalFullFace": 843613,
+      "originalMaterialVisible": true,
+      "originalP1CornerXY": [
+        587.3111131905936,
+        959.5276501237281
+      ],
+      "rawCenterIndexXY": [
+        385.8703503039627,
+        630.5092094991055
+      ],
+      "rawFilteredPixelAtNearestNativeCenter": [
+        167,
+        88,
+        60
+      ],
+      "eligible": false
+    },
+    {
+      "originalBrightSite": 3,
+      "physicalFullFace": 1100607,
+      "originalMaterialVisible": true,
+      "originalP1CornerXY": [
+        612.8754358575919,
+        902.9037146737861
+      ],
+      "rawCenterIndexXY": [
+        402.6881766362009,
+        593.2584078624039
+      ],
+      "rawFilteredPixelAtNearestNativeCenter": [
+        201,
+        147,
+        114
+      ],
+      "eligible": false
+    },
+    {
+      "originalBrightSite": 4,
+      "physicalFullFace": 453094,
+      "originalMaterialVisible": true,
+      "originalP1CornerXY": [
+        541.1994853979369,
+        927.7436677250885
+      ],
+      "rawCenterIndexXY": [
+        355.535208699964,
+        609.5996981034727
+      ],
+      "rawFilteredPixelAtNearestNativeCenter": [
+        193,
+        133,
+        94
+      ],
+      "eligible": false
+    },
+    {
+      "originalBrightSite": 5,
+      "physicalFullFace": 857522,
+      "originalMaterialVisible": true,
+      "originalP1CornerXY": [
+        696.7993841665653,
+        879.8557416228493
+      ],
+      "rawCenterIndexXY": [
+        457.89865125589773,
+        578.0959952638043
+      ],
+      "rawFilteredPixelAtNearestNativeCenter": [
+        177,
+        106,
+        68
+      ],
+      "eligible": false
+    },
+    {
+      "originalBrightSite": 6,
+      "physicalFullFace": 81953,
+      "originalMaterialVisible": true,
+      "originalP1CornerXY": [
+        461.5504442658503,
+        966.4764225899343
+      ],
+      "rawCenterIndexXY": [
+        303.1370380643713,
+        635.0805509768813
+      ],
+      "rawFilteredPixelAtNearestNativeCenter": [
+        174,
+        105,
+        86
+      ],
+      "eligible": false
+    }
+  ],
+  "visualQA": {
+    "tubeMouths": "Both openings visibly remain; return adds directional tonal gradients and vascular-looking markings on walls.",
+    "ears": "Outer left edge and visible right notched profile remain legible. Ochre lobulated color pushes up against both inner ear/body boundaries; contour agreement cannot establish inner wall or under-ear tissue ownership.",
+    "middle": "Exposed central red remains, but rounded yellow/orange regions with center/rim contrast cross the broad smooth original superior body. A film-like pink band is visible; no separable proof its width, edge, or single crossing is preserved at every material point.",
+    "lower": "Shaded red fiber pattern and a yellow/violet branched stripe extend down the lower body on the raw. Original lower appearance and groove were frozen, not a permitted front transfer.",
+    "decision": "Do not elect the raw as a material. No express positive subface/write region independent of the failed flat route exists on both original tiers. No local optical flow, tier-borrowing, artificial height, grade/fit, redraw or mount."
+  }
+}

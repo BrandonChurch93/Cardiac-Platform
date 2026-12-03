@@ -4,6 +4,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 12:28 AM MT — [Status 048: The original heart and the sixth front color study](evidence/Status%20048%20-%20The%20original%20heart%20and%20the%20sixth%20front%20color%20study.md). The geometry is closed on the original. The actual F6 PNG returned; [global framing passed, local material not elected](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#the-actual-raw-not-a-fitted-model). No next take. Phase 1 reran 5/8; no lit review period, public release, audio or final.
+
+- 12:24–12:25 AM MT — [original selected, sixth front source invoked](evidence/2026-12-03-0025-original-shape-and-sixth-source.md). Neither required edge has both true lighter faces inside the field; the last geometry attempt closed with zero changes. Sent the one gap notice, then the sole F6 operator used front slot 6/6 on the actual reviewed bare front and approved R4-F. The visual gaps remain; an image return is not a repair. No lit review window yet.
+
+- 12:22 AM MT, [manager authorizes one final flat shared-edge test](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#one-flat-shared-edge-test-and-what-happens-if-it-fails). Both neighboring triangles must be within the registered left field; the original points and protected readings stay fixed. If the test itself fails, immediately use the original, send the one gaps message and dispatch F6, without another wait. If it passes, continue the same two-model construction under the 1:00 AM cutoff. No raised model or F6 at this entry.
+
 - 12:20 AM MT — [a finer cut wholly inside the second lighter triangle still cannot connect it to either neighbor](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-held-the-four-center-attempt). Its three exit edges are fixed. The single-triangle route is closed; the manager has the exact scope question about two-sided shared edges. Neither model received a positive change.
 
 - 12:19 AM MT, manager clarification: [software timing and budgets accompany a qualifying shape; native FPS stays open](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-counts-as-a-performance-check). The missing Mac probe code is not a hold and will not be requested again tonight. The unresolved issue is the shared shape on the lighter model, not access to a device.
@@ -142,6 +148,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 12:28 AM MT, Status 048 — [actual F6 source, byte-identical to the untouched generator return](https://www.perplexity.ai/computer/a/7081a16b-9ab8-4bad-9f82-8d980ae060a4), [complete source beside its two original guides](https://www.perplexity.ai/computer/a/2df504b2-a000-4b30-9444-de74010fcb4d) and [latest finished two-beat clip, earlier camera](https://www.perplexity.ai/computer/a/501604b8-b17d-46fd-84e5-f07d0fdf059f). No fitted F6 shown. No repeat of the already-reviewed plain pair.
 
 - Status 047: [front and turn beside original and R4-F with six tracked sites](https://www.perplexity.ai/computer/a/7e832b60-82fb-4d15-aa41-ece1816b8682), [whole front](https://www.perplexity.ai/computer/a/cac6505c-555e-4ae9-abe2-55f5afe662ea), [whole +32°](https://www.perplexity.ai/computer/a/69d1673e-bcbd-41aa-bfe4-3a4e6161fcbc), [four untouched PNGs and physical/camera records](https://www.perplexity.ai/computer/a/982ce59b-c5e1-49f9-81fb-6314b8e11405) and [last finished silent preview, earlier heart](https://www.perplexity.ai/computer/a/68d89611-c62f-40ef-b886-3d77b87f9cd0). Neither the study nor its six brightness witnesses is a formal pass.
 
@@ -453,6 +461,8 @@ none
 
 ## Decisions made by the Builder
 
+- Dec 3, 12:22 AM MT, manager delegated routine decision: one strictly flat conforming shared-edge test in the actual lighter model. Do not change any original point; do not split an edge adjoining a triangle outside the registered left region. Validate the apparent and protected readings, not merely the new triangle count. A failed test ends the left construction immediately and triggers the previously reviewed original/front-only F6 path; a clean one returns to the 12:11 permission. [Scope and triggers](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#one-flat-shared-edge-test-and-what-happens-if-it-fails).
+
 12:09–12:12 AM MT Dec 3: [follow the manager's unchanged-shape exception and tightly bounded last test](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md). Private wide full `43665a23` passes the original tissue/case controls but fails the rounded-mass visual check. Keep it out. A larger connected original interior requires a credible flat result first, and a matched lighter source plus measured visitor cost before retention.
 
 11:51 PM MT: [one broader field, no patch-by-patch extension](evidence/2026-12-02-2351-wider-fat-field-and-hard-stops.md). Four to six unequal, softly joined lobules are the manager's visual read, not screen coordinates to stamp on the model. Bind their original 3D support first; full and lighter must establish their own protected sites. Freeze both sides by 1:00 AM, cords by 1:30 AM, then send the plain pair and registered sheet, naming whatever stayed original. The actual manager windows, formal handoff and 6:30 AM reader return do not move.
@@ -700,6 +710,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 12:25 AM MT — front source slot 6/6 has been used. Micro owns the raw return, registration and actual permitted source area. Mapper prepares only the exact existing-light full front/+32° manifests for zero or a separately accepted source area; no new plain draws. True lighter owner on standby for independent original UV and case checks only. All left/right/groove geometry is closed. No more F6 calls or substitutes.
+
+- 12:22 AM MT — Tier is testing both neighbors of the two relevant original edges. Case and optical owners check the same actual lighter subject independently. Atlas is held pending all four centers, all three connections and unchanged flat appearance/protections. Mapper is the sole, currently idle renderer. The original, reviewed front and approved color guide are locally staged for the explicit failure path only.
 
 - 12:18 AM MT — Atlas held, no positive construction, no renderer. Tier measures whether an original local subdivision can separate the second center and its two joins from the real vessel/cord; no relocation or other design. Case independently reproduced the zero row. 12:35 return; unchanged shape at both cutoffs uses the already-reviewed originals, per the manager.
 
@@ -1118,6 +1132,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+The [Status 048 report](https://www.perplexity.ai/computer/a/a9839c92-8c86-4ebb-8c56-d7461e5bb63c) and three media files were delivered in this chat and sent to the manager at 12:30 AM MT, mail `cdd52382-10d6-52e7-a1a2-60368f8b22b9`. The downloaded report, raw PNG and silent clip match their original file bytes; the delivered exhibit matches all original decoded pixels, including all three source slots. This is the new raw source, **not** the selected lit pair or the start of its fifteen-minute window.
 
 The [Status 047 report](https://www.perplexity.ai/computer/a/2dedfc5b-1f09-4186-b9ec-146a1e5f1cc1) and five media links were sent to the manager at 12:15 AM MT, mail `0b361430-879d-595e-a7c5-a50313ffe57d`. All six downloaded delivery files matched their local delivery bytes; the actual full raster and all five crop slots were replayed against the archive and approved reference.
 

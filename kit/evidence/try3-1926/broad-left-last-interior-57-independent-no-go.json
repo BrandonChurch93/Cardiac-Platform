@@ -1,0 +1,172 @@
+{
+  "candidateSource": "d6035af3e825d92e62c770d453d6818404fe1d19e7d37a8a137a93d12be95d34",
+  "pristineProjectionMaxValidationPx": 1.0309835532784413e-11,
+  "regionOriginalTriangles": 1895,
+  "parents": {
+    "141395": {
+      "originalUpperLocal": 101394,
+      "orderedPackedRows": [
+        36327,
+        34517,
+        37645
+      ],
+      "actualAncestor": 1100483,
+      "ancestorInside1895": true,
+      "physicalAreaMm2": 10.165951899955902,
+      "uncoveredAreaFractionLowerBound": 0.3211481261966965,
+      "uncoveredAreaLowerBoundMm2": 3.2647764036765845,
+      "outsideWitnessXYZErrorMm": 0.0,
+      "witnessDistanceToEntireRegistered1895N1Px": 14.413594956842507,
+      "numericalDifferenceFromOwnersOutsideFraction": 8.52572912268812e-09,
+      "protectedN1DonorParentMembership": [
+        "frozenTransverse8_trueLiteN1Merged",
+        "frozenTransverse8_trueLiteDonorInBoxMerged",
+        "localCross9_trueLiteN1Merged",
+        "localCross9_trueLiteDonorInBoxMerged",
+        "chromaticCord_trueLiteN1Merged",
+        "chromaticCord_trueLiteDonorInBoxMerged"
+      ],
+      "hasSixWinner": false
+    },
+    "95207": {
+      "originalUpperLocal": 55206,
+      "orderedPackedRows": [
+        36327,
+        34524,
+        34517
+      ],
+      "actualAncestor": 601431,
+      "ancestorInside1895": true,
+      "physicalAreaMm2": 6.526475620077112,
+      "uncoveredAreaFractionLowerBound": 0.6442079502655662,
+      "uncoveredAreaLowerBoundMm2": 4.204407481668066,
+      "outsideWitnessXYZErrorMm": 0.0,
+      "witnessDistanceToEntireRegistered1895N1Px": 10.01909623461532,
+      "numericalDifferenceFromOwnersOutsideFraction": 5.9115201622716995e-09,
+      "protectedN1DonorParentMembership": [
+        "frozenTransverse8_trueLiteN1Merged",
+        "frozenTransverse8_trueLiteDonorInBoxMerged",
+        "localCross9_trueLiteN1Merged",
+        "localCross9_trueLiteDonorInBoxMerged",
+        "chromaticCord_trueLiteN1Merged",
+        "chromaticCord_trueLiteDonorInBoxMerged"
+      ],
+      "hasSixWinner": false
+    },
+    "117204": {
+      "originalUpperLocal": 77203,
+      "orderedPackedRows": [
+        34517,
+        36885,
+        37645
+      ],
+      "actualAncestor": 843584,
+      "ancestorInside1895": true,
+      "physicalAreaMm2": 8.600983855748327,
+      "uncoveredAreaFractionLowerBound": 0.0026480653621639982,
+      "uncoveredAreaLowerBoundMm2": 0.022775967428938896,
+      "outsideWitnessXYZErrorMm": 0.0,
+      "witnessDistanceToEntireRegistered1895N1Px": 0.22921597428116325,
+      "numericalDifferenceFromOwnersOutsideFraction": 2.9300609963485436e-09,
+      "protectedN1DonorParentMembership": [],
+      "hasSixWinner": false
+    },
+    "127880": {
+      "originalUpperLocal": 87879,
+      "orderedPackedRows": [
+        36899,
+        36327,
+        37645
+      ],
+      "actualAncestor": 968127,
+      "ancestorInside1895": false,
+      "physicalAreaMm2": 0.8471457650619707,
+      "uncoveredAreaFractionLowerBound": 0.9448145310865744,
+      "uncoveredAreaLowerBoundMm2": 0.8003956287790032,
+      "outsideWitnessXYZErrorMm": 0.0,
+      "witnessDistanceToEntireRegistered1895N1Px": 15.429292506068249,
+      "numericalDifferenceFromOwnersOutsideFraction": 3.404439952170435e-09,
+      "protectedN1DonorParentMembership": [
+        "frozenTransverse8_trueLiteN1Merged",
+        "frozenTransverse8_trueLiteDonorInBoxMerged",
+        "localCross9_trueLiteN1Merged",
+        "localCross9_trueLiteDonorInBoxMerged",
+        "chromaticCord_trueLiteN1Merged",
+        "chromaticCord_trueLiteDonorInBoxMerged"
+      ],
+      "hasSixWinner": false
+    }
+  },
+  "case": {
+    "scar": {
+      "beforeThicknessMm": 2.1329096794477174,
+      "closestOriginalAffectedTriangleToFiniteRay": [
+        74.689849418175,
+        "upper",
+        77203
+      ],
+      "closestAffectedTriangleToEachEndpointOneRing": {
+        "outer": [
+          76.47330742715617,
+          "upper",
+          77203,
+          "stable",
+          36394
+        ],
+        "inner": [
+          74.32799764707691,
+          "upper",
+          77203,
+          "LV",
+          18094
+        ]
+      },
+      "noExactEndpointOrStencilTouch": true
+    },
+    "healthy": {
+      "beforeThicknessMm": 9.000219752127784,
+      "closestOriginalAffectedTriangleToFiniteRay": [
+        67.44504639484984,
+        "upper",
+        77203
+      ],
+      "closestAffectedTriangleToEachEndpointOneRing": {
+        "outer": [
+          75.04470920477351,
+          "upper",
+          77203,
+          "stable",
+          4262
+        ],
+        "inner": [
+          67.16766917851724,
+          "upper",
+          77203,
+          "LV",
+          114139
+        ]
+      },
+      "noExactEndpointOrStencilTouch": true
+    }
+  },
+  "edges": {
+    "[36327, 34517]": {
+      "realIncidentParents": [
+        95207,
+        141395
+      ],
+      "wholeBothSidesIn1895": false
+    },
+    "[34517, 37645]": {
+      "realIncidentParents": [
+        117204,
+        141395
+      ],
+      "wholeBothSidesIn1895": false
+    }
+  },
+  "result": "0/2 eligible: cannot add edge or make four-centers/three positive joins. No new node, child, geometry or displacement; no after cast or new after measurement asserted.",
+  "newSharedNodes": 0,
+  "newChildren": 0,
+  "geometryDisplacementMm": 0
+}

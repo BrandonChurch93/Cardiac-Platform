@@ -1,0 +1,348 @@
+{
+  "scope": "Original true native BALANCED; exhaustive global chord-distance proof using all 145002 triangle AABBs and evaluating each of 37 whose AABB could be within 3mm. All others rigorously >=3mm. Paired N1/donor restrictions intersect each actual planar triangle; chromatic, transverse8 and local9 queried separately in both material and physical charts, across all banks. Global ambient chord is a LOWER bound on intrinsic distance. Specific same-parent witness is an UPPER bound; no coverage rights inferred. No ray cast on a modified shape, no device work.",
+  "targetNativeMerged": 141395,
+  "centerTrueWorld": [
+    -7.019117088232709,
+    9.20391576956364,
+    40.73692473974465
+  ],
+  "wantedRadiusMm": 1.4745998951457324,
+  "allOriginalTriangles": 145002,
+  "bboxWithin3mm": 37,
+  "bboxWithinRequestedRadius": [
+    95207,
+    117204,
+    127880,
+    141395
+  ],
+  "results": {
+    "actual1820-outsidePhysical": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.4685657631108748,
+      "nearestOldFace": 117204,
+      "nearestMaterialXYZ": [
+        -6.288666636270186,
+        8.161684716550635,
+        41.46964704044566
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.4791915808502596,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.469536335869591,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395,
+          117204
+        ],
+        "orderedNativeRows": [
+          34517,
+          37645
+        ],
+        "crossingFraction": 0.4877071481641432,
+        "end": [
+          -6.288666636270186,
+          8.161684716550635,
+          41.46964704044566
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": -0.006034132034857587
+    },
+    "actual1820-outsideDonor": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.4762063519836424,
+      "nearestOldFace": 117204,
+      "nearestMaterialXYZ": [
+        -6.282689198643814,
+        8.157545265991027,
+        41.47310944912518
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.4783028355078613,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.4771793968495723,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395,
+          117204
+        ],
+        "orderedNativeRows": [
+          34517,
+          37645
+        ],
+        "crossingFraction": 0.4878424130040329,
+        "end": [
+          -6.282689198643814,
+          8.157545265991027,
+          41.47310944912518
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.001606456837909942
+    },
+    "outsideClosedPositiveAndNamedSourceN1": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.4685657631108748,
+      "nearestOldFace": 117204,
+      "nearestMaterialXYZ": [
+        -6.288666636270186,
+        8.161684716550635,
+        41.46964704044566
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.4791915808502596,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.469536335869591,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395,
+          117204
+        ],
+        "orderedNativeRows": [
+          34517,
+          37645
+        ],
+        "crossingFraction": 0.4877071481641432,
+        "end": [
+          -6.288666636270186,
+          8.161684716550635,
+          41.46964704044566
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": -0.006034132034857587
+    },
+    "outsideClosedPositiveAndNamedSourceDonor": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.4762063519836424,
+      "nearestOldFace": 117204,
+      "nearestMaterialXYZ": [
+        -6.282689198643814,
+        8.157545265991027,
+        41.47310944912518
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.4783028355078613,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.4771793968495723,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395,
+          117204
+        ],
+        "orderedNativeRows": [
+          34517,
+          37645
+        ],
+        "crossingFraction": 0.4878424130040329,
+        "end": [
+          -6.282689198643814,
+          8.157545265991027,
+          41.47310944912518
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.001606456837909942
+    },
+    "actual1820-outsideJoint": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.4685657396453762,
+      "nearestOldFace": 117204,
+      "nearestMaterialXYZ": [
+        -6.2886666451305056,
+        8.161684735344808,
+        41.46964702898056
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.4783028280080048,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.469536312397227,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395,
+          117204
+        ],
+        "orderedNativeRows": [
+          34517,
+          37645
+        ],
+        "crossingFraction": 0.4877071483495326,
+        "end": [
+          -6.2886666451305056,
+          8.161684735344808,
+          41.46964702898056
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": -0.006034155500356242
+    },
+    "frozen44N1": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.4685656927143713,
+      "nearestOldFace": 117204,
+      "nearestMaterialXYZ": [
+        -6.28866666285116,
+        8.161684772933155,
+        41.469647006050366
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": null,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.4695362654524904,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395,
+          117204
+        ],
+        "orderedNativeRows": [
+          34517,
+          37645
+        ],
+        "crossingFraction": 0.487707148723639,
+        "end": [
+          -6.28866666285116,
+          8.161684772933155,
+          41.469647006050366
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": -0.006034202431361102
+    },
+    "frozen44Donor": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.4762062813160668,
+      "nearestOldFace": 117204,
+      "nearestMaterialXYZ": [
+        -6.282689225393815,
+        8.157545322566676,
+        41.47310941459392
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": null,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.477179326161524,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395,
+          117204
+        ],
+        "orderedNativeRows": [
+          34517,
+          37645
+        ],
+        "crossingFraction": 0.4878424135687168,
+        "end": [
+          -6.282689225393815,
+          8.157545322566676,
+          41.47310941459392
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.001606386170334373
+    },
+    "frozenClass6-chromaticCord_N1": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.7605752179573535,
+      "nearestOldFace": 141395,
+      "nearestMaterialXYZ": [
+        -7.645570168313208,
+        10.535797356254314,
+        39.770864143520186
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.7605752179573535,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.7605752179573535,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395
+        ],
+        "end": [
+          -7.645570168313208,
+          10.535797356254314,
+          39.770864143520186
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.2859753228116211
+    },
+    "frozenClass6-chromaticCord_donor": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.753409516094553,
+      "nearestOldFace": 141395,
+      "nearestMaterialXYZ": [
+        -7.6399753155489485,
+        10.531836628202305,
+        39.77484044723332
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.753409516094553,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.753409516094553,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395
+        ],
+        "end": [
+          -7.6399753155489485,
+          10.531836628202305,
+          39.77484044723332
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.27880962094882067
+    },
+    "frozen-crossing-transverse-width8_N1": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.7605752179573535,
+      "nearestOldFace": 141395,
+      "nearestMaterialXYZ": [
+        -7.645570168313208,
+        10.535797356254314,
+        39.770864143520186
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.7605752179573535,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.7605752179573535,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395
+        ],
+        "end": [
+          -7.645570168313208,
+          10.535797356254314,
+          39.770864143520186
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.2859753228116211
+    },
+    "frozen-crossing-transverse-width8_donor": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.753409516094553,
+      "nearestOldFace": 141395,
+      "nearestMaterialXYZ": [
+        -7.6399753155489485,
+        10.531836628202305,
+        39.77484044723332
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.753409516094553,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.753409516094553,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395
+        ],
+        "end": [
+          -7.6399753155489485,
+          10.531836628202305,
+          39.77484044723332
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.27880962094882067
+    },
+    "localLeftCrossingApprox-width9_N1": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.6534880129548577,
+      "nearestOldFace": 141395,
+      "nearestMaterialXYZ": [
+        -7.370931425697956,
+        10.550142260847819,
+        39.84365909330795
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.6534880129548577,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.6534880129548577,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395
+        ],
+        "end": [
+          -7.370931425697956,
+          10.550142260847819,
+          39.84365909330795
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.17888811780912528
+    },
+    "localLeftCrossingApprox-width9_donor": {
+      "globalAmbientLowerOnTrueSurfaceMm": 1.6478475754814028,
+      "nearestOldFace": 141395,
+      "nearestMaterialXYZ": [
+        -7.36610217877907,
+        10.546741415748457,
+        39.847080785499415
+      ],
+      "intrinsicUpperFromConfirmedSamePlanarParentMm": 1.6478475754814028,
+      "intrinsicUpperFromActualOneOrTwoFaceSurfacePathMm": 1.6478475754814028,
+      "surfacePathWitness": {
+        "faceChain": [
+          141395
+        ],
+        "end": [
+          -7.36610217877907,
+          10.546741415748457,
+          39.847080785499415
+        ]
+      },
+      "globalLowerMinusRequestedRadiusMm": 0.1732476803356704
+    }
+  }
+}

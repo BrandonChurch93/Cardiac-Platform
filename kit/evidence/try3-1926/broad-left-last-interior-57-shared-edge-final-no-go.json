@@ -1,0 +1,368 @@
+{
+  "managerGate": "Both incident original triangles must lie inside the registered left field; partial material does not establish membership. Independently compare 1895 registered source parents, versus 1820 potential influenced, versus named optical holds. Whole-triangle gate before any new node.",
+  "fullDomainSHA": "74c27b434ff85a17486f428ac2078a3ef5471fa98811bd7004ce8037cb062e32",
+  "sourceScopeSHA": "adce038ac8fcff1a24605f34380e071b364a2facb60d832ffd1d1b06cd044a20",
+  "registeredOriginalFullParents": 1895,
+  "movableSubsetOriginalFullParents": 1820,
+  "nativeOriginalDrawTriangles": 145002,
+  "station2NativeParent": 141395,
+  "nativeFaces": [
+    {
+      "mergedOriginalNativeTriangle": 141395,
+      "bank": "upper",
+      "bankLocalOriginalFace": 101394,
+      "orderedPackedDrawRows": [
+        36327,
+        34517,
+        37645
+      ],
+      "orderedBankLocalRows": [
+        15106,
+        13296,
+        16424
+      ],
+      "orderedNativeVertexIDs": [
+        178596,
+        160406,
+        190562
+      ],
+      "ancestorFullFace": 1100483,
+      "ancestorIn1895": true,
+      "ancestorIn1820": true,
+      "physicalAreaMm2": 10.165951899955902,
+      "whole1895PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.3211481176709674,
+        "outsideMm2": 3.2647763170044324,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.7323477412389451,
+          0.07299607720429709,
+          0.19465618155675782
+        ],
+        "outsideWitnessXYZ": [
+          -6.512155926795833,
+          11.725980256725288,
+          39.40823139380886
+        ],
+        "witnessDistanceToRegionChartPx": 14.41359461378254
+      },
+      "whole1895AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.32038546691299713,
+        "outsideMm2": 3.2570232460824418,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.7322366129635984,
+          0.07322585404261288,
+          0.19453753299378868
+        ],
+        "outsideWitnessXYZ": [
+          -6.512970476904578,
+          11.724985168644709,
+          39.408573931179184
+        ],
+        "witnessDistanceToRegionChartPx": 14.364224237244773
+      },
+      "subset1820PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.3236038961572594,
+        "outsideMm2": 3.289741642973023,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.7323477411208786,
+          0.07299607723649734,
+          0.19465618164262402
+        ],
+        "outsideWitnessXYZ": [
+          -6.512155926658751,
+          11.725980256401368,
+          39.4082313940393
+        ],
+        "witnessDistanceToRegionChartPx": 15.903076215354384
+      },
+      "subset1820AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.3228333513038909,
+        "outsideMm2": 3.2819083210569207,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.7322366129635984,
+          0.07322585404261288,
+          0.19453753299378868
+        ],
+        "outsideWitnessXYZ": [
+          -6.512970476904578,
+          11.724985168644709,
+          39.408573931179184
+        ],
+        "witnessDistanceToRegionChartPx": 15.864582145004649
+      }
+    },
+    {
+      "mergedOriginalNativeTriangle": 95207,
+      "bank": "upper",
+      "bankLocalOriginalFace": 55206,
+      "orderedPackedDrawRows": [
+        36327,
+        34524,
+        34517
+      ],
+      "orderedBankLocalRows": [
+        15106,
+        13303,
+        13296
+      ],
+      "orderedNativeVertexIDs": [
+        178596,
+        160520,
+        160406
+      ],
+      "ancestorFullFace": 601431,
+      "ancestorIn1895": true,
+      "ancestorIn1820": true,
+      "physicalAreaMm2": 6.526475620077112,
+      "whole1895PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.644207944354046,
+        "outsideMm2": 4.204407443086675,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3329811126253882,
+          0.4439748141185006,
+          0.22304407325611114
+        ],
+        "outsideWitnessXYZ": [
+          -8.548633223319376,
+          10.660022927845276,
+          39.499835020857816
+        ],
+        "witnessDistanceToRegionChartPx": 10.0190959227743
+      },
+      "whole1895AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.6437106131018819,
+        "outsideMm2": 4.201161622794323,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3320662784475801,
+          0.4445768704422055,
+          0.22335685111021442
+        ],
+        "outsideWitnessXYZ": [
+          -8.550996909447287,
+          10.657527386427926,
+          39.50069248949959
+        ],
+        "witnessDistanceToRegionChartPx": 9.932261104686171
+      },
+      "subset1820PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.644207944354046,
+        "outsideMm2": 4.204407443086675,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3329811126253882,
+          0.4439748141185006,
+          0.22304407325611114
+        ],
+        "outsideWitnessXYZ": [
+          -8.548633223319376,
+          10.660022927845276,
+          39.499835020857816
+        ],
+        "witnessDistanceToRegionChartPx": 10.0190959227743
+      },
+      "subset1820AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.6437106131018819,
+        "outsideMm2": 4.201161622794323,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3320662784475801,
+          0.4445768704422055,
+          0.22335685111021442
+        ],
+        "outsideWitnessXYZ": [
+          -8.550996909447287,
+          10.657527386427926,
+          39.50069248949959
+        ],
+        "witnessDistanceToRegionChartPx": 9.932261104686171
+      }
+    },
+    {
+      "mergedOriginalNativeTriangle": 117204,
+      "bank": "upper",
+      "bankLocalOriginalFace": 77203,
+      "orderedPackedDrawRows": [
+        34517,
+        36885,
+        37645
+      ],
+      "orderedBankLocalRows": [
+        13296,
+        15664,
+        16424
+      ],
+      "orderedNativeVertexIDs": [
+        160406,
+        182763,
+        190562
+      ],
+      "ancestorFullFace": 843584,
+      "ancestorIn1895": true,
+      "ancestorIn1820": true,
+      "physicalAreaMm2": 8.600983855748327,
+      "whole1895PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.002648062432103002,
+        "outsideMm2": 0.02277594222753157,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.44389334125504537,
+          0.43343832851778213,
+          0.12266833022717251
+        ],
+        "outsideWitnessXYZ": [
+          -6.918426811064775,
+          7.417584634634999,
+          41.695309017984926
+        ],
+        "witnessDistanceToRegionChartPx": 0.2292156621549323
+      },
+      "whole1895AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.0026305556563845575,
+        "outsideMm2": 0.022625366732211022,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.44063755607305916,
+          0.4381383821131154,
+          0.12122406181382539
+        ],
+        "outsideWitnessXYZ": [
+          -6.907871374001056,
+          7.410341240861817,
+          41.701390007408484
+        ],
+        "witnessDistanceToRegionChartPx": 0.22816990948493984
+      },
+      "subset1820PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.004018460450657814,
+        "outsideMm2": 0.034562713461071,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.450606978442167,
+          0.4278436265528288,
+          0.12154939500500418
+        ],
+        "outsideWitnessXYZ": [
+          -6.9444170225596995,
+          7.416386332882163,
+          41.689858235309934
+        ],
+        "witnessDistanceToRegionChartPx": 0.4815487769034388
+      },
+      "subset1820AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.0040070440059069255,
+        "outsideMm2": 0.034464520804078566,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.4473513528431901,
+          0.4325491431761818,
+          0.1200995039806281
+        ],
+        "outsideWitnessXYZ": [
+          -6.933867972918,
+          7.409120873211722,
+          41.69594877710265
+        ],
+        "witnessDistanceToRegionChartPx": 0.48177682964191676
+      }
+    },
+    {
+      "mergedOriginalNativeTriangle": 127880,
+      "bank": "upper",
+      "bankLocalOriginalFace": 87879,
+      "orderedPackedDrawRows": [
+        36899,
+        36327,
+        37645
+      ],
+      "orderedBankLocalRows": [
+        15678,
+        15106,
+        16424
+      ],
+      "orderedNativeVertexIDs": [
+        182931,
+        178596,
+        190562
+      ],
+      "ancestorFullFace": 968127,
+      "ancestorIn1895": false,
+      "ancestorIn1820": false,
+      "physicalAreaMm2": 0.8471457650619707,
+      "whole1895PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.9448145276821345,
+        "outsideMm2": 0.8003956258949463,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3123211790744748,
+          0.312321139065532,
+          0.3753576818599932
+        ],
+        "outsideWitnessXYZ": [
+          -5.673834769579261,
+          11.796449930727158,
+          39.612672883815186
+        ],
+        "witnessDistanceToRegionChartPx": 15.429292205641492
+      },
+      "whole1895AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.9446170306761635,
+        "outsideMm2": 0.8002283171427256,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3124104149992617,
+          0.31219991751059856,
+          0.3753896674901398
+        ],
+        "outsideWitnessXYZ": [
+          -5.673690934124611,
+          11.796395716310647,
+          39.6127465914573
+        ],
+        "witnessDistanceToRegionChartPx": 15.401253687895258
+      },
+      "subset1820PhysicalN1": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.9448145278955842,
+        "outsideMm2": 0.8003956260757693,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3123211789301222,
+          0.31232113892117935,
+          0.3753576821486985
+        ],
+        "outsideWitnessXYZ": [
+          -5.673834768977437,
+          11.796449930202108,
+          39.61267288430193
+        ],
+        "witnessDistanceToRegionChartPx": 15.42929219916068
+      },
+      "subset1820AuthenticUV": {
+        "fullTriangleInside": false,
+        "outsideFraction": 0.9446170306761635,
+        "outsideMm2": 0.8002283171427256,
+        "largestOutsideComponentInteriorOrderedBary": [
+          0.3124104149992617,
+          0.31219991751059856,
+          0.3753896674901398
+        ],
+        "outsideWitnessXYZ": [
+          -5.673690934124611,
+          11.796395716310647,
+          39.6127465914573
+        ],
+        "witnessDistanceToRegionChartPx": 15.401253687895258
+      }
+    }
+  ],
+  "eligibleStation2ExitEdgesUnderWholeRegisteredGate": [],
+  "newSharedNodes": 0,
+  "newChildren": 0,
+  "geometryDisplacementMm": 0,
+  "result": "STOP before topology: neither cut-crossing shared edge satisfies whole registered incident triangle gate."
+}

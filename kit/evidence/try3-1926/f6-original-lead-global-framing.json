@@ -1,0 +1,104 @@
+{
+  "scope": "Global framing screen only, not a local tissue registration, shape, measured 3D boundary distance or authorization to bind.",
+  "guideSha256": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+  "rawSha256": "7f583de27a80f2644df9e7d46f3e12d8c8e4ab51977ee6a2fbecedbee5b29b79",
+  "guideWidthHeight": [
+    1666,
+    2182
+  ],
+  "rawWidthHeight": [
+    1096,
+    1435
+  ],
+  "transform": {
+    "uniformScale": 1.52007299270073,
+    "translateXyPx": [
+      0.0,
+      0.3476277372262757
+    ],
+    "method": "Uniform full-canvas contain, centered; no parameters fit to the heart or the photograph. Nearest pixel-center samples; outside guide area remains invalid."
+  },
+  "mask": "Largest 8-connected component on max(R,G,B)>threshold for each source at its native resolution, no fill or smoothing.",
+  "readings": [
+    {
+      "maxRgbGreaterThan": 8,
+      "guideAreaPx": 1856196,
+      "rawOnGuideAreaPx": 1858326,
+      "intersectionPx": 1851400,
+      "unionPx": 1863122,
+      "iou": 0.99370841,
+      "guideBoundsXyxyExclusive": [
+        117,
+        152,
+        1522,
+        2070
+      ],
+      "rawOnGuideBoundsXyxyExclusive": [
+        117,
+        149,
+        1519,
+        2072
+      ]
+    },
+    {
+      "maxRgbGreaterThan": 16,
+      "guideAreaPx": 1856196,
+      "rawOnGuideAreaPx": 1856739,
+      "intersectionPx": 1850736,
+      "unionPx": 1862199,
+      "iou": 0.993844374,
+      "guideBoundsXyxyExclusive": [
+        117,
+        152,
+        1522,
+        2070
+      ],
+      "rawOnGuideBoundsXyxyExclusive": [
+        117,
+        149,
+        1519,
+        2071
+      ]
+    },
+    {
+      "maxRgbGreaterThan": 24,
+      "guideAreaPx": 1856196,
+      "rawOnGuideAreaPx": 1855631,
+      "intersectionPx": 1850224,
+      "unionPx": 1861603,
+      "iou": 0.993887526,
+      "guideBoundsXyxyExclusive": [
+        117,
+        152,
+        1522,
+        2070
+      ],
+      "rawOnGuideBoundsXyxyExclusive": [
+        117,
+        149,
+        1517,
+        2071
+      ]
+    },
+    {
+      "maxRgbGreaterThan": 32,
+      "guideAreaPx": 1856196,
+      "rawOnGuideAreaPx": 1854694,
+      "intersectionPx": 1849793,
+      "unionPx": 1861097,
+      "iou": 0.993926163,
+      "guideBoundsXyxyExclusive": [
+        117,
+        152,
+        1522,
+        2070
+      ],
+      "rawOnGuideBoundsXyxyExclusive": [
+        119,
+        149,
+        1517,
+        2071
+      ]
+    }
+  ]
+}

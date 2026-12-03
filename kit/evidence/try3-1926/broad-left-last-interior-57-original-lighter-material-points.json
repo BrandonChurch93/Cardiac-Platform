@@ -1,0 +1,779 @@
+{
+  "originalFull": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "originalTrueLite": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "sealedFull": "adce038ac8fcff1a24605f34380e071b364a2facb60d832ffd1d1b06cd044a20",
+  "edgeSource": "e6bd54826d3d38cd8c3405052436630b898a3c6aa1ba932619cd09a75741047e",
+  "scope": "Input only, zero new geometry. All four original full sites and corresponding real original lite material at same C3 fractional source UV. RGB samples from linearized pigment; finish raw linear UNORM. Base-LOD scalar only; no perceived color/edge-equivalence claim. The conservative whole incident-parent eligibility is shown separately from any local clipped interval. No M0-positive veto outside the 44 fixed faces.",
+  "samplers": {
+    "0": {
+      "pigment": "f22b9d9c34989cd10beb5d6b7c5b4acd11d5f7245f5739e4b5824c17f7ea2645",
+      "field": "a4a961ba673295c9afecd30ccba301148ba6309276e792a2481f76f256b32aa0"
+    },
+    "90": {
+      "pigment": "7acf1df48808fa632dc192bbddcd0b8ad63e57d5d3f49b0deaf3401092eac479",
+      "field": "4e5422f2868abdbc7208a69a9278f7e5a3b7c4fcf39d91b25c41cf0f48bb9cd5"
+    },
+    "180": {
+      "pigment": "422847cc9436bef347bd4c4e70beb8b6ebd3a2229d8dd7a615710fe353548d1f",
+      "field": "faf5ec76538a16c308ab6235a65952a6b37ae1722bfb2ec4b4310f92884c3588"
+    },
+    "270": {
+      "pigment": "30a6d2ec31a9bee3c74ecd6c96d22df01ac7980048678d6cb660f55f1a9f3826",
+      "field": "ddb9dec661b8e1335812c179dac48c495e2b30832c17262efa0f1ccc56dec357"
+    }
+  },
+  "otherOriginalInputs": {
+    "directional-field.png": "22f125a3fd816864ad3a95fb0d0e5b0342e5df79043db35d66705403c08ee7fe",
+    "body-optical-atlas.png": "c60e4c68000091c87ef8103120db6b230bcd4da6993c12b884204ff9148ad842",
+    "body-film.png": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+    "selected-optics.js": "0ade08bc3d1cb15d3b9092c6d7d058728e94860ad65ece06a32c9221ea31440a",
+    "try3-body.js": "01d9d6928f983b54815ff49dc79c40bf76011de87c726e4b0a729e7eea776fc8",
+    "tissue.js": "b79e3506d1cdeefe21117c4198060ff54431db65f5f1b9e01e9087af7d30548a",
+    "hybrid.js": "e8ffcc5090dc76211d507453090acb75f62c1b49a6a1f426de4ded1dd840bdb5"
+  },
+  "parents": {
+    "141395": {
+      "originalUpperOrderedDrawCorners": [
+        15106,
+        13296,
+        16424
+      ],
+      "fracOfActualParentInOriginalN1andDonor": 0.6786481786550739,
+      "fractionOfEachInN1UVP1": [
+        0.6788518738031557,
+        0.6796145248545873,
+        0.6811183737583698
+      ],
+      "intersectionRepeatP1BaryAffineApproxNotVisibility": 0.6785920101249662,
+      "frozen44PositiveFaceProjectionFractionsN1AndDonor": [
+        0.0,
+        0.0
+      ],
+      "closedCellsOnHeldFeatures": {
+        "N1": {
+          "frozenClass6-chromaticCord": 241,
+          "frozen-crossing-transverse-width8": 241,
+          "localLeftCrossingApprox-width9": 294
+        },
+        "donor": {
+          "frozenClass6-chromaticCord": 241,
+          "frozen-crossing-transverse-width8": 241,
+          "localLeftCrossingApprox-width9": 294
+        }
+      },
+      "whollyContainedInRegisteredN1AndOriginalDonor": false
+    },
+    "95207": {
+      "originalUpperOrderedDrawCorners": [
+        15106,
+        13303,
+        13296
+      ],
+      "fracOfActualParentInOriginalN1andDonor": 0.35560563930754346,
+      "fractionOfEachInN1UVP1": [
+        0.3557920497342776,
+        0.35628938077250294,
+        0.3587533066646585
+      ],
+      "intersectionRepeatP1BaryAffineApproxNotVisibility": 0.35560563930754346,
+      "frozen44PositiveFaceProjectionFractionsN1AndDonor": [
+        0.0,
+        0.0
+      ],
+      "closedCellsOnHeldFeatures": {
+        "N1": {
+          "frozenClass6-chromaticCord": 266,
+          "frozen-crossing-transverse-width8": 266,
+          "localLeftCrossingApprox-width9": 303
+        },
+        "donor": {
+          "frozenClass6-chromaticCord": 266,
+          "frozen-crossing-transverse-width8": 266,
+          "localLeftCrossingApprox-width9": 303
+        }
+      },
+      "whollyContainedInRegisteredN1AndOriginalDonor": false
+    },
+    "117204": {
+      "originalUpperOrderedDrawCorners": [
+        13296,
+        15664,
+        16424
+      ],
+      "fracOfActualParentInOriginalN1andDonor": 0.9968913181163339,
+      "fractionOfEachInN1UVP1": [
+        0.997351934637837,
+        0.9973694414175328,
+        0.9973418396563788
+      ],
+      "intersectionRepeatP1BaryAffineApproxNotVisibility": 0.9963824606493432,
+      "frozen44PositiveFaceProjectionFractionsN1AndDonor": [
+        0.0007278951676702192,
+        0.0007268289445450744
+      ],
+      "closedCellsOnHeldFeatures": {
+        "N1": {},
+        "donor": {}
+      },
+      "whollyContainedInRegisteredN1AndOriginalDonor": false
+    }
+  },
+  "fourOriginalSites": [
+    {
+      "full": {
+        "originalFace": 465186,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          85570,
+          82938,
+          82924
+        ],
+        "orderedBary": [
+          0.16666666666665308,
+          0.6666666666666633,
+          0.1666666666666836
+        ],
+        "physicalWorld": [
+          -9.533788998921715,
+          7.129793882369991,
+          41.179698308308915
+        ],
+        "frozenC3DonorXY": [
+          564.3689689735572,
+          982.981953471899
+        ],
+        "rawGeometricNormal": [
+          -0.2979511519273124,
+          0.41887291769186624,
+          0.8577054043610891
+        ],
+        "normalizedGeometricNormal": [
+          -0.29796784294720263,
+          0.4188963826664282,
+          0.8577534524316254
+        ],
+        "frozenOpticalNormal": [
+          -0.29621457126775536,
+          0.4110650448670394,
+          0.8621383048311442
+        ],
+        "fourC3ViewWeights": [
+          0.9563797224629218,
+          0.0,
+          0.0,
+          0.043620277537078186
+        ],
+        "observedC3": 1.0,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.24877227911695943,
+          0.0345635248576355,
+          0.023201556580461524
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.2468135376726602,
+          0.03428115268321892,
+          0.02330531117856421
+        ],
+        "M0OriginalFrontFinish": [
+          0.47001613827255645,
+          0.0,
+          0.1992977714432259
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.46578651349408423,
+          0.0,
+          0.20229546004283946
+        ],
+        "M0C3BaseWetInput": 0.3119413218280704,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.48056433022163675,
+          0.35367630198046096,
+          0.3003693434478769
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      },
+      "lite": {
+        "originalFace": 48044,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          13296,
+          11692,
+          11687
+        ],
+        "orderedBary": [
+          0.8047945214974056,
+          0.11436331425060951,
+          0.08084216425198486
+        ],
+        "physicalWorld": [
+          -9.535177506810598,
+          7.127800605779106,
+          41.16819144793221
+        ],
+        "frozenC3DonorXY": [
+          564.3689689735572,
+          982.981953471899
+        ],
+        "rawGeometricNormal": [
+          -0.28552979450445803,
+          0.4252185501721648,
+          0.8586214443813639
+        ],
+        "normalizedGeometricNormal": [
+          -0.28559136554218933,
+          0.42531024339613166,
+          0.8588065956838424
+        ],
+        "frozenOpticalNormal": [
+          -0.28452318596110987,
+          0.4182778478409872,
+          0.8626066303107411
+        ],
+        "fourC3ViewWeights": [
+          0.9650537608736062,
+          0.0,
+          0.0,
+          0.034946239126393795
+        ],
+        "observedC3": 0.9999999963599076,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.24877227911695943,
+          0.0345635248576355,
+          0.023201556580461524
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.24718166642803696,
+          0.034331545913650834,
+          0.02328263785346038
+        ],
+        "M0OriginalFrontFinish": [
+          0.47001613827255645,
+          0.0,
+          0.1992977714432259
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.46636534084846953,
+          0.0,
+          0.20158892120360755
+        ],
+        "M0C3BaseWetInput": 0.3119019226931603,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.48037387886440336,
+          0.35306601023571205,
+          0.3004904734604784
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      }
+    },
+    {
+      "full": {
+        "originalFace": 709794,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          93577,
+          93574,
+          93560
+        ],
+        "orderedBary": [
+          0.3333333333333529,
+          0.33333333333332354,
+          0.33333333333332354
+        ],
+        "physicalWorld": [
+          -7.009625434875481,
+          9.205324172973635,
+          40.77173868815104
+        ],
+        "frozenC3DonorXY": [
+          604.552008509636,
+          950.7053320407867
+        ],
+        "rawGeometricNormal": [
+          -0.23433071374893183,
+          0.48903422554334003,
+          0.8401974042256674
+        ],
+        "normalizedGeometricNormal": [
+          -0.23433106111846025,
+          0.48903495048283085,
+          0.8401986497259751
+        ],
+        "frozenOpticalNormal": [
+          -0.23086296130386286,
+          0.4847579326495328,
+          0.8436302743686728
+        ],
+        "fourC3ViewWeights": [
+          0.9903247897216337,
+          0.0,
+          0.0,
+          0.009675210278366209
+        ],
+        "observedC3": 0.9999999843018652,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.4259528980536284,
+          0.1357489870104724,
+          0.05463531245927203
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.4242361888281997,
+          0.13478367615388973,
+          0.05440715948426116
+        ],
+        "M0OriginalFrontFinish": [
+          0.42049636336773805,
+          0.2787241497286024,
+          0.6252966269595432
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.42021955541104206,
+          0.2760274349703193,
+          0.6228912977241646
+        ],
+        "M0C3BaseWetInput": 0.47008671915055145,
+        "M0OldUpperFilm": 0.5037583628769456,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.3566064694512331,
+          0.6051433660956392,
+          0.23336484772301994
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      },
+      "lite": {
+        "originalFace": 141395,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          15106,
+          13296,
+          16424
+        ],
+        "orderedBary": [
+          0.13358983043838618,
+          0.49042641568911033,
+          0.37598375387250355
+        ],
+        "physicalWorld": [
+          -7.019117088232709,
+          9.203915769563642,
+          40.73692473974465
+        ],
+        "frozenC3DonorXY": [
+          604.5520085096362,
+          950.7053320407867
+        ],
+        "rawGeometricNormal": [
+          -0.2531489846219329,
+          0.4618120015257233,
+          0.8490686258376405
+        ],
+        "normalizedGeometricNormal": [
+          -0.253367955643233,
+          0.4622114637071488,
+          0.8498030606386775
+        ],
+        "frozenOpticalNormal": [
+          -0.2493315042639859,
+          0.45926876444909737,
+          0.8525878271373908
+        ],
+        "fourC3ViewWeights": [
+          0.9895219758424023,
+          0.0,
+          0.0,
+          0.010478024157597694
+        ],
+        "observedC3": 1.0,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.42595289805362935,
+          0.13574898701047267,
+          0.054635312459272375
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.42405448373743054,
+          0.13467708872585013,
+          0.054366661829916195
+        ],
+        "M0OriginalFrontFinish": [
+          0.42049636336774276,
+          0.27872414972860143,
+          0.6252966269595468
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.4195662009166613,
+          0.2758036713544393,
+          0.6223281372534315
+        ],
+        "M0C3BaseWetInput": 0.46996002565669553,
+        "M0OldUpperFilm": 0.503760526110039,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.35666710321502737,
+          0.6049712690928519,
+          0.23340382683750444
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      }
+    },
+    {
+      "full": {
+        "originalFace": 1100633,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          104485,
+          104487,
+          104506
+        ],
+        "orderedBary": [
+          0.08333333333331483,
+          0.33333333333335385,
+          0.5833333333333313
+        ],
+        "physicalWorld": [
+          -3.0467058618863425,
+          7.954480965932202,
+          42.27780946095785
+        ],
+        "frozenC3DonorXY": [
+          660.9354986647764,
+          974.4033337285122
+        ],
+        "rawGeometricNormal": [
+          -0.14018114780386268,
+          0.41389528661966324,
+          0.8993858993053436
+        ],
+        "normalizedGeometricNormal": [
+          -0.1401913079514373,
+          0.4139252852126152,
+          0.8994510856275179
+        ],
+        "frozenOpticalNormal": [
+          -0.14041460457543684,
+          0.41043842148615634,
+          0.9010127862521575
+        ],
+        "fourC3ViewWeights": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "observedC3": 1.0,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.2672882252817602,
+          0.04998738393690468,
+          0.03468232894034763
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.2672882252817602,
+          0.04998738393690468,
+          0.03468232894034763
+        ],
+        "M0OriginalFrontFinish": [
+          0.36748736296866835,
+          0.0,
+          0.2566215965972563
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.36748736296866835,
+          0.0,
+          0.2566215965972563
+        ],
+        "M0C3BaseWetInput": 0.2779224226344323,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.4854768028566401,
+          0.3831028743730135,
+          0.28632716947061787
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      },
+      "lite": {
+        "originalFace": 141416,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          16773,
+          16762,
+          18502
+        ],
+        "orderedBary": [
+          0.429666647693565,
+          0.4637154399524809,
+          0.10661791235395411
+        ],
+        "physicalWorld": [
+          -3.0578713365115555,
+          7.95046031224024,
+          42.22954303057008
+        ],
+        "frozenC3DonorXY": [
+          660.9354986647766,
+          974.4033337285122
+        ],
+        "rawGeometricNormal": [
+          -0.11651186419565944,
+          0.41778992847295854,
+          0.8974191723224418
+        ],
+        "normalizedGeometricNormal": [
+          -0.11689328919637043,
+          0.41915764775944453,
+          0.9003570543210194
+        ],
+        "frozenOpticalNormal": [
+          -0.12142000574100512,
+          0.41957643373862236,
+          0.89956255950158
+        ],
+        "fourC3ViewWeights": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "observedC3": 1.0,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.2672882252817598,
+          0.04998738393690455,
+          0.03468232894034752
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.2672882252817598,
+          0.04998738393690455,
+          0.03468232894034752
+        ],
+        "M0OriginalFrontFinish": [
+          0.36748736296866397,
+          0.0,
+          0.2566215965972547
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.36748736296866397,
+          0.0,
+          0.2566215965972547
+        ],
+        "M0C3BaseWetInput": 0.27801001152757604,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.4857583331189728,
+          0.38315414880144943,
+          0.2867104931855451
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      }
+    },
+    {
+      "full": {
+        "originalFace": 991127,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          112406,
+          112409,
+          112412
+        ],
+        "orderedBary": [
+          0.16666666666667473,
+          0.41666666666666263,
+          0.41666666666666263
+        ],
+        "physicalWorld": [
+          -0.29503878609587997,
+          7.988428672154745,
+          42.40006923675537
+        ],
+        "frozenC3DonorXY": [
+          702.8883776764075,
+          975.0114438931148
+        ],
+        "rawGeometricNormal": [
+          0.04566739189128066,
+          0.3825429131587347,
+          0.9226889659961064
+        ],
+        "normalizedGeometricNormal": [
+          0.04567242711864565,
+          0.3825850918438938,
+          0.9227907004840757
+        ],
+        "frozenOpticalNormal": [
+          0.04475850177341765,
+          0.38251854205740315,
+          0.9228630675789761
+        ],
+        "fourC3ViewWeights": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "observedC3": 0.9999999751647313,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.36278474381541503,
+          0.11299449005433469,
+          0.09323106534667061
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.36278474381541503,
+          0.11299449005433469,
+          0.09323106534667061
+        ],
+        "M0OriginalFrontFinish": [
+          0.7623156791490027,
+          0.0,
+          0.7755763601663805
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.7623156791490027,
+          0.0,
+          0.7755763601663805
+        ],
+        "M0C3BaseWetInput": 0.3419940646236449,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.48681566942963267,
+          0.4217764981279505,
+          0.2851198036546163
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      },
+      "lite": {
+        "originalFace": 128118,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          19425,
+          18502,
+          18495
+        ],
+        "orderedBary": [
+          0.17121724906364755,
+          0.10906927949575336,
+          0.719713471440599
+        ],
+        "physicalWorld": [
+          -0.2973023453008125,
+          7.987195390210851,
+          42.38916821626339
+        ],
+        "frozenC3DonorXY": [
+          702.8883776764075,
+          975.0114438931148
+        ],
+        "rawGeometricNormal": [
+          0.04715200869870522,
+          0.3837938900541509,
+          0.921433885693822
+        ],
+        "normalizedGeometricNormal": [
+          0.047185960177745435,
+          0.3840702382007844,
+          0.9220973578155925
+        ],
+        "frozenOpticalNormal": [
+          0.045973011195904294,
+          0.3840112345975146,
+          0.9221831997734906
+        ],
+        "fourC3ViewWeights": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "observedC3": 1.0,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.36278474381541503,
+          0.11299449005433469,
+          0.09323106534667061
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.36278474381541503,
+          0.11299449005433469,
+          0.09323106534667061
+        ],
+        "M0OriginalFrontFinish": [
+          0.7623156791490027,
+          0.0,
+          0.7755763601663805
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.7623156791490027,
+          0.0,
+          0.7755763601663805
+        ],
+        "M0C3BaseWetInput": 0.3419966934821224,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.4868716659771141,
+          0.4217780491544522,
+          0.2851966845520596
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification."
+      }
+    }
+  ]
+}

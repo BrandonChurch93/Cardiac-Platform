@@ -1,0 +1,128 @@
+{
+  "output": "F6-raw-not-fitted-three-complete-fronts.png",
+  "output_sha256": "30bf643155b751e25cdb811d26b79135909daa509a4d0b286f433ce9ac34e3f6",
+  "sheet_size": [
+    2310,
+    1312
+  ],
+  "Pillow": "13.0.0",
+  "replay": "Read each original PNG, convert opaque source to RGB (no color profile transform), repeat its final row once only when height is odd, reduce the full frame exactly 2:1 on both axes with Pillow BOX, paste unmasked at the sheet corner shown. Assert raw bytes and SHA of each reopened RGB slot. Bounds are half-open in native upper-left pixel-edge coordinates. The final raw image row covers a half-height native edge sample; no source pixel excluded.",
+  "verification": "All three independently replayed slots equal the reopened output bytes.",
+  "design": "Private documentary comparison; no source registration, fit, grading, transfer, new geometry, or candidate render.",
+  "slots": [
+    {
+      "original": "raw-original-F6.png",
+      "source_png_sha256": "7f583de27a80f2644df9e7d46f3e12d8c8e4ab51977ee6a2fbecedbee5b29b79",
+      "native_mode": "RGB",
+      "native_wh": [
+        1096,
+        1435
+      ],
+      "decoded_native_sha256": "bad21777bc81a0b74b6f350f0ed236004dbe13cf56319213cb14e0409aa1c5e9",
+      "decoded_native_rgb_sha256": "bad21777bc81a0b74b6f350f0ed236004dbe13cf56319213cb14e0409aa1c5e9",
+      "source_xyxy": [
+        0,
+        0,
+        1096,
+        1435
+      ],
+      "sheet_xyxy": [
+        24,
+        179,
+        572,
+        897
+      ],
+      "source_edge_to_sheet_affine": [
+        [
+          0.5,
+          0,
+          24
+        ],
+        [
+          0,
+          0.5,
+          179
+        ]
+      ],
+      "right_padding": 0,
+      "bottom_repeated_rows": 1,
+      "displayed_RGB_sha256": "ab30eaed6a3d3e0c7427e14d9f7ca85767e7671a1a9ead864c5efb7f0a1bbaca"
+    },
+    {
+      "original": "01-reviewed-bare-front.png",
+      "source_png_sha256": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+      "native_mode": "RGBA",
+      "native_wh": [
+        1666,
+        2182
+      ],
+      "decoded_native_sha256": "3b1b6ed3cba5c287a4bac273a29730e00ae9a28cfb4a8e98bc078849f7df57aa",
+      "decoded_native_rgb_sha256": "0536df1e52e178e03183ddbe91a2c7f8401c847dd4e6d3608cbc40a909a218be",
+      "source_xyxy": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "sheet_xyxy": [
+        596,
+        179,
+        1429,
+        1270
+      ],
+      "source_edge_to_sheet_affine": [
+        [
+          0.5,
+          0,
+          596
+        ],
+        [
+          0,
+          0.5,
+          179
+        ]
+      ],
+      "right_padding": 0,
+      "bottom_repeated_rows": 0,
+      "displayed_RGB_sha256": "0fc19b3dce96179b27d37b739933cec270fa3a4c4ca81a3c5c79e88d2b6c7b9e"
+    },
+    {
+      "original": "02-approved-r4-f-front.png",
+      "source_png_sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "native_mode": "RGB",
+      "native_wh": [
+        1666,
+        2182
+      ],
+      "decoded_native_sha256": "5148c57f4189640a6681d2e39e05b7b546d9692a699b414dc4b54fe3847b2034",
+      "decoded_native_rgb_sha256": "5148c57f4189640a6681d2e39e05b7b546d9692a699b414dc4b54fe3847b2034",
+      "source_xyxy": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "sheet_xyxy": [
+        1453,
+        179,
+        2286,
+        1270
+      ],
+      "source_edge_to_sheet_affine": [
+        [
+          0.5,
+          0,
+          1453
+        ],
+        [
+          0,
+          0.5,
+          179
+        ]
+      ],
+      "right_padding": 0,
+      "bottom_repeated_rows": 0,
+      "displayed_RGB_sha256": "26c2fa7903ccc5d9ae76aba29ea4dce490c107b82b45c9fea2965075caf781a1"
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "status": "NEGATIVE/STOP. No new edge degree, topology, shape, or permission. Existing-edge interval inventory is registered material geometry only. Zero-height stocks, finite-case and six guards stay in force. Positive joins and GPU/perceived color/shape are not inferred.",
+  "sourceFullScope": "adce038ac8fcff1a24605f34380e071b364a2facb60d832ffd1d1b06cd044a20",
+  "flatLedger": "20ab41ded6a73746ada5b228cc545b9b300997902983705b51e0b64123e08af4",
+  "caseBefore": "4e78f1c4",
+  "oldTrueMergedParent": 141395,
+  "oldOriginalPackedRows": [
+    36327,
+    34517,
+    37645
+  ],
+  "caseRows": {
+    "scar": 0,
+    "healthy": 0
+  },
+  "trueCenter": [
+    -7.019117088232709,
+    9.20391576956364,
+    40.73692473974465
+  ],
+  "trueUVcorner": [
+    604.552008509636,
+    950.7053320407867
+  ],
+  "originalFullSourceParent": 709794,
+  "originalFullOrderedBary": [
+    0.3333333333333529,
+    0.33333333333332354,
+    0.33333333333332354
+  ],
+  "originalTierOrderedBary": [
+    0.13358983043838601,
+    0.4904264156891104,
+    0.3759837538725036
+  ],
+  "desiredDiskRadiusMm": 1.4745998951457324,
+  "edges": [
+    {
+      "originalDrawRows": [
+        36327,
+        34517
+      ],
+      "originalNativeIDs": [
+        178596,
+        160406
+      ],
+      "otherParent": 95207,
+      "orderedStartWorld": [
+        -6.822918891906738,
+        12.460293769836426,
+        38.88584518432617
+      ],
+      "orderedEndWorld": [
+        -9.1021728515625,
+        7.200246810913086,
+        41.295684814453125
+      ],
+      "lengthMm": 6.21855446752825,
+      "distanceCenterToOriginalEdgeMm": 1.2292994383152815,
+      "footFraction": 0.5698591268212314,
+      "edgeFractionsInsideStraightSameParentDisk": [
+        [
+          0.4388942028196098,
+          0.700824050822853
+        ]
+      ],
+      "bothParents": [
+        {
+          "parent": 95207,
+          "existsInOldFlat92": false,
+          "pairedGeometricN1P1supportFractions": [
+            [
+              0.4180755562915392,
+              1.0
+            ]
+          ],
+          "ownPhysicalDonorAndP1JointFractions": [
+            [
+              0.41866146390378434,
+              1.0
+            ]
+          ]
+        },
+        {
+          "parent": 141395,
+          "existsInOldFlat92": false,
+          "pairedGeometricN1P1supportFractions": [
+            [
+              0.4180755555168452,
+              1.0
+            ]
+          ],
+          "ownPhysicalDonorAndP1JointFractions": [
+            [
+              0.41866146390378434,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "bothSidesMaterialFractions": [
+        [
+          0.41866146390378434,
+          1.0
+        ]
+      ],
+      "bothSidesMaterialLengthMm": 3.6150853507874547,
+      "bothSidesInsideRequestedDiskFractions": [
+        [
+          0.4388942028196098,
+          0.700824050822853
+        ]
+      ],
+      "oldFlatInteriorNodeIDs": [],
+      "native44FixedCornerShared": [],
+      "namedGuardFractions": {
+        "frozenClass6-chromaticCord": {
+          "N1": [
+            [
+              0.22579586722114725,
+              0.3543025573575132
+            ],
+            [
+              0.3620642407637315,
+              0.3659849837335464
+            ]
+          ],
+          "donor": [
+            [
+              0.22669639739011224,
+              0.35514335447850925
+            ],
+            [
+              0.3603264447600549,
+              0.3668203505774543
+            ]
+          ]
+        },
+        "frozen-crossing-transverse-width8": {
+          "N1": [
+            [
+              0.22579586722114725,
+              0.3543025573575132
+            ],
+            [
+              0.3620642407637315,
+              0.3659849837335464
+            ]
+          ],
+          "donor": [
+            [
+              0.22669639739011224,
+              0.35514335447850925
+            ],
+            [
+              0.3603264447600549,
+              0.3668203505774543
+            ]
+          ]
+        },
+        "localLeftCrossingApprox-width9": {
+          "N1": [
+            [
+              0.24916071997321357,
+              0.37766741010958005
+            ],
+            [
+              0.38542909946371595,
+              0.3893498364856132
+            ]
+          ],
+          "donor": [
+            [
+              0.25005038958800246,
+              0.3784973466763994
+            ],
+            [
+              0.3837028524725962,
+              0.390174342775345
+            ]
+          ]
+        }
+      },
+      "frozen44Fractions": {
+        "N1": [],
+        "donor": []
+      },
+      "oldEndpointMovable": [
+        false,
+        false
+      ]
+    },
+    {
+      "originalDrawRows": [
+        34517,
+        37645
+      ],
+      "originalNativeIDs": [
+        160406,
+        190562
+      ],
+      "otherParent": 117204,
+      "orderedStartWorld": [
+        -9.1021728515625,
+        7.200246810913086,
+        41.295684814453125
+      ],
+      "orderedEndWorld": [
+        -4.371727466583252,
+        10.660449981689453,
+        40.66579055786133
+      ],
+      "lengthMm": 5.894648954586661,
+      "distanceCenterToOriginalEdgeMm": 0.4607798703612956,
+      "footFraction": 0.49324831068845254,
+      "edgeFractionsInsideStraightSameParentDisk": [
+        [
+          0.25561594909145396,
+          0.7308806722854511
+        ]
+      ],
+      "bothParents": [
+        {
+          "parent": 117204,
+          "existsInOldFlat92": true,
+          "pairedGeometricN1P1supportFractions": [
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "ownPhysicalDonorAndP1JointFractions": [
+            [
+              3.7401544552858664e-09,
+              1.0
+            ]
+          ]
+        },
+        {
+          "parent": 141395,
+          "existsInOldFlat92": false,
+          "pairedGeometricN1P1supportFractions": [
+            [
+              0.0,
+              1.0
+            ]
+          ],
+          "ownPhysicalDonorAndP1JointFractions": [
+            [
+              3.7401544552858664e-09,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "bothSidesMaterialFractions": [
+        [
+          3.7401544552858664e-09,
+          1.0
+        ]
+      ],
+      "bothSidesMaterialLengthMm": 5.894648932539764,
+      "bothSidesInsideRequestedDiskFractions": [
+        [
+          0.25561594909145396,
+          0.7308806722854511
+        ]
+      ],
+      "oldFlatInteriorNodeIDs": [],
+      "native44FixedCornerShared": [],
+      "namedGuardFractions": {
+        "frozenClass6-chromaticCord": {
+          "N1": [],
+          "donor": []
+        },
+        "frozen-crossing-transverse-width8": {
+          "N1": [],
+          "donor": []
+        },
+        "localLeftCrossingApprox-width9": {
+          "N1": [],
+          "donor": []
+        }
+      },
+      "frozen44Fractions": {
+        "N1": [],
+        "donor": []
+      },
+      "oldEndpointMovable": [
+        false,
+        false
+      ]
+    },
+    {
+      "originalDrawRows": [
+        37645,
+        36327
+      ],
+      "originalNativeIDs": [
+        190562,
+        178596
+      ],
+      "otherParent": 127880,
+      "orderedStartWorld": [
+        -4.371727466583252,
+        10.660449981689453,
+        40.66579055786133
+      ],
+      "orderedEndWorld": [
+        -6.822918891906738,
+        12.460293769836426,
+        38.88584518432617
+      ],
+      "lengthMm": 3.5236320179723415,
+      "distanceCenterToOriginalEdgeMm": 2.8298365589447947,
+      "footFraction": 0.30131402800085194,
+      "edgeFractionsInsideStraightSameParentDisk": [],
+      "bothParents": [
+        {
+          "parent": 127880,
+          "existsInOldFlat92": false,
+          "pairedGeometricN1P1supportFractions": [
+            [
+              0.0,
+              0.22137527087633832
+            ]
+          ],
+          "ownPhysicalDonorAndP1JointFractions": [
+            [
+              0.0,
+              0.22137526647399985
+            ]
+          ]
+        },
+        {
+          "parent": 141395,
+          "existsInOldFlat92": false,
+          "pairedGeometricN1P1supportFractions": [
+            [
+              0.0,
+              0.22137527111100436
+            ]
+          ],
+          "ownPhysicalDonorAndP1JointFractions": [
+            [
+              0.0,
+              0.22137526647399985
+            ]
+          ]
+        }
+      ],
+      "bothSidesMaterialFractions": [
+        [
+          0.0,
+          0.22137526647399985
+        ]
+      ],
+      "bothSidesMaterialLengthMm": 0.7800449769349449,
+      "bothSidesInsideRequestedDiskFractions": [],
+      "oldFlatInteriorNodeIDs": [],
+      "native44FixedCornerShared": [],
+      "namedGuardFractions": {
+        "frozenClass6-chromaticCord": {
+          "N1": [
+            [
+              0.4913371619735592,
+              0.6782559606354709
+            ]
+          ],
+          "donor": [
+            [
+              0.4908066784232526,
+              0.6769388070464307
+            ]
+          ]
+        },
+        "frozen-crossing-transverse-width8": {
+          "N1": [
+            [
+              0.4913371619735592,
+              0.6782559606354709
+            ]
+          ],
+          "donor": [
+            [
+              0.4908066784232526,
+              0.6769388070464307
+            ]
+          ]
+        },
+        "localLeftCrossingApprox-width9": {
+          "N1": [
+            [
+              0.3044183633116493,
+              0.5224902950838792
+            ]
+          ],
+          "donor": [
+            [
+              0.3046745498000744,
+              0.5218286998604478
+            ]
+          ]
+        }
+      },
+      "frozen44Fractions": {
+        "N1": [],
+        "donor": []
+      },
+      "oldEndpointMovable": [
+        false,
+        false
+      ]
+    }
+  ],
+  "bothPositiveJoinUpperBoundMmWithOnlyLocalSplit": [
+    0,
+    0
+  ],
+  "entirelyPositiveCenteredDiskDiameterUpperMm": 0.9215597407225912,
+  "proof": "Every original edge has exactly its two frozen existing endpoints, no corner is mobile. Both incident faces use that same straight original segment. Any strictly interior new degree has identically zero trace along each original edge; an interior positive patch cannot have a positive saddle to another parent. Complete patch needs multi-parent shared motion, which is not authorized by this receipt."
+}
