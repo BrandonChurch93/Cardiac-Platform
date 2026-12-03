@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 4:02 AM MT — Status 060, planning chat only. The lead independently rebuilt the ordinary wide Export footer candidate, matched all 70 distributed files, passed 15 targeted program checks and typechecked it. This is not a new screenshot or a fix of UI-023. The next ordinary visit must use the real maximum and actual disclosure controls. The genuine Phase 1 gate reran with six verified and two held; the protected journeys and native close-up remain open. No product switch or public address.
+
 - 3:46 AM MT — Status 059: [the wide Export crown at the actual expanded bottom](evidence/2026-12-03-0342-expanded-export-bottom.md). One signed 1920 × 1080 visit reached eight distinct open-form positions and returned to the starting one. At the 587 px bottom the crown loses 126 rows; on return the full original screenshot is restored byte for byte. Whole-heart framing UI-023 stays open. Scope is one private wide candidate, not product promotion. Phase 1 remains 6/8.
 
 - 3:36 AM MT — Status 058: [the exact card return and the two Export poses](evidence/2026-12-03-0336-directory-and-export.md). On a private 390 × 844 candidate, Enter and actual Back restored Lucia’s link and the next Tab went to Ines. On the wide candidate, the square form was hovered; both working panels were angled in the untouched rest original. The deeper open-panel bottom and the broader protected journeys are unverified. The current ordinary check is still 6/8. No mounted product or film change.
@@ -202,6 +204,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 060: full-resolution attachments and the existing two-beat clip are in the planning chat only. The last actual ordinary Export images remain the measured bottom and exact return in Status 059; rebuilding a repair did not produce or replace a visitor screenshot. No private images, source packages, design recommendations or recordings go in Git.
 
 - 3:46 AM MT — Status 059: two untouched 1920 × 1080 PNGs, the first at the measured 587 px bottom (`f0ea6ccb…`), the second after scrolling back to 446 (`8677ae28…`), with the 16-original ZIP and unchanged latest two-beat preview. The [screen evidence](evidence/2026-12-03-0342-expanded-export-bottom.md) records the first clipped row and complete return. No new heart render.
 
