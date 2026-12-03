@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Desktop comparison and second-case wording · December 3, 12:18 PM MT
+
+The new `main` source `2d4a610` has one 1920 × 1080 original reached from Cases: the named After and all six results fit at scroll zero, as do the upper vessel rims and apex. The right card's bottom edge does not fit. The enrolled checker remains HOLD/75; offline route/pixel replay and a fresh reader independently support this narrow observation. It is not a full screen sweep, ordinary mount switch, approval of the tissue or completion of the Phase 4 result-card design. [Status 082 and controls](evidence/2026-12-03-1218-comparison-from-cases.md).
+
+UI-027 remains OPEN. Add “FINDINGS / FLOW / FI-7”, “SCENE FI-7”, “RECORD / FI-7”, “PLAN / FLOW / PL-6”, “SCENE PL-6” and “RECORD / PL-6” to the three FI-1 and other visitor-facing codes. The card's “Demo threshold” must not imply a clinical threshold; the config says “Demo reference marker: 0.80”. The three phone stage crops (FI-7, PL-6 and 080 FI-1) differ by at most one RGB level: no artery tree, pin, line or stent is evidenced. Maintain the Phase 4 tree, pin line, draggable landing, size and recorded planned/missed result requirements. Next natural Osei visit: preserve one FI-8 Narrowing original; no special visit for this request.
+
 ## Phone Findings: measured lower safe margin · December 3, 11:32 AM MT
 
 11:55 AM MT · The manager’s review and lead’s independent pixel count on the unchanged original agree: the fifth pair's light ink is on rows 827–837 and the fourth ends at 802. The top brand/navigation line has light ink at y16–33, including 47 pixels in the 20 px top band. UI-032's opening verification must now cover both margins: all five pairs above y810, the top line outside rows 0–19 or a documented reason otherwise, and the heart no smaller and no lower. The case-strip controls alone do not measure the top line. UI-027 also covers the third code line “FINDINGS / OVERVIEW / FI-1”; “SCENE FI-1” and “RECORD / FI-1” were already logged. The colored heart spanning y315–505 against the 0.55 share is a Phase 2 layout item only; no heart edit or gate change. [Measured scope](evidence/2026-12-03-1157-osei-flow-and-recorded-stent.md#what-changed-in-the-build).

@@ -1,0 +1,125 @@
+{
+  "method": "CPU recording ports; scheduled gain not sample peak; no browser, PCM or hearing",
+  "ledger": [
+    {
+      "from": "Rhythm",
+      "to": "Flow",
+      "frequencyHz": 440,
+      "start": 1,
+      "stop": 1.08,
+      "gainRamps": [
+        [
+          0.03162277660168379,
+          1.006
+        ],
+        [
+          0,
+          1.08
+        ]
+      ],
+      "peakGainDb": -30,
+      "visits": 1,
+      "oscillators": 1
+    },
+    {
+      "from": "Rhythm",
+      "to": "Structure",
+      "frequencyHz": 550,
+      "start": 1,
+      "stop": 1.08,
+      "gainRamps": [
+        [
+          0.03162277660168379,
+          1.006
+        ],
+        [
+          0,
+          1.08
+        ]
+      ],
+      "peakGainDb": -30,
+      "visits": 1,
+      "oscillators": 1
+    },
+    {
+      "from": "Flow",
+      "to": "Rhythm",
+      "frequencyHz": 330,
+      "start": 1,
+      "stop": 1.08,
+      "gainRamps": [
+        [
+          0.03162277660168379,
+          1.006
+        ],
+        [
+          0,
+          1.08
+        ]
+      ],
+      "peakGainDb": -30,
+      "visits": 1,
+      "oscillators": 1
+    },
+    {
+      "from": "Flow",
+      "to": "Structure",
+      "frequencyHz": 550,
+      "start": 1,
+      "stop": 1.08,
+      "gainRamps": [
+        [
+          0.03162277660168379,
+          1.006
+        ],
+        [
+          0,
+          1.08
+        ]
+      ],
+      "peakGainDb": -30,
+      "visits": 1,
+      "oscillators": 1
+    },
+    {
+      "from": "Structure",
+      "to": "Rhythm",
+      "frequencyHz": 330,
+      "start": 1,
+      "stop": 1.08,
+      "gainRamps": [
+        [
+          0.03162277660168379,
+          1.006
+        ],
+        [
+          0,
+          1.08
+        ]
+      ],
+      "peakGainDb": -30,
+      "visits": 1,
+      "oscillators": 1
+    },
+    {
+      "from": "Structure",
+      "to": "Flow",
+      "frequencyHz": 440,
+      "start": 1,
+      "stop": 1.08,
+      "gainRamps": [
+        [
+          0.03162277660168379,
+          1.006
+        ],
+        [
+          0,
+          1.08
+        ]
+      ],
+      "peakGainDb": -30,
+      "visits": 1,
+      "oscillators": 1
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Cardiac Platform — Application sound measurements
 
-December 3, 2026 · Updated 11:28 AM MT. Three of the 43 configured interactions have positive scheduling measurements: the start and result of a local study on private source `f93337e6db9350780900f29a7f6929c7a8a756ea`, and the workspace Demo data dialog opening on a separately checked private source, `8428b80481316e414bc9b25bf8d18df04a509830`. Closing that dialog scheduled no additional note in the exercised paths. No row has a measured browser audio-output peak. No ordinary deployment, soundtrack, audio file, native browser, audio backend, acoustic output or listening test is represented here.
+December 3, 2026 · Updated 12:03 PM MT. Four of the 43 configured interactions have positive scheduling measurements on private source: local study start and result (`f93337e`), the workspace Demo data dialog opening (`8428b80`), and switches between the three named Findings views in Wren’s case (`1ce14ae`). Closing that dialog scheduled no additional note in the exercised paths. No row has a measured browser audio-output peak. This record does not represent an ordinary deployment, soundtrack, audio file, acoustic output or listening test.
 
 ## What was measured
 
@@ -9,6 +9,7 @@ The CPU harness called the real `createStudySounds` with an injected Web Audio s
 | Cue | Scheduled span | Notes and timing, relative to cue start | Maximum requested gain | Margin to configured limit |
 |---|---:|---|---:|---:|
 | 1 · Workspace Demo data opens (only) | 128 ms | One 1046.5 Hz sine; gain reaches peak at 4 ms, falls to 24% at 32 ms, and reaches zero at 128 ms. | 0.03162277660 (−30 dB relative to unity) | 12 dB below −18 dBFS |
+| 23 · Wren switches Findings views using the word links | 80 ms | One sine for the destination: Rhythm 330 Hz, Flow 440 Hz, Structure 550 Hz. Peak requested at 6 ms; zero at 80 ms. | 0.03162277660 (−30 dB relative to unity) | 12 dB below −18 dBFS |
 | 26 · Simulation run | 100 ms | One sine voice, 220 Hz rising linearly to 330 Hz; gain rises from 0 to peak at 8 ms, falls to 0 at 100 ms. | 0.06309573445 (−24 dB relative to unity) | 6 dB below −18 dBFS |
 | 27 · Simulation result | 150 ms | One sine oscillator, two note envelopes: 392 Hz at 0–55 ms; 30 ms at zero gain; 523.25 Hz at 85–150 ms. Peaks at 8 and 93 ms. | 0.06309573445 (−24 dB relative to unity) | 6 dB below −18 dBFS |
 
@@ -22,9 +23,11 @@ The opted-in, trusted-flag Run scheduled the rising cue only after successful su
 
 For the Demo data chip, the test exercised the real workspace and shell handlers and explicitly committed the production dialog effect against simulated input, dialog and focus ports. The modal opened before its one oscillator started. Default off, an untrusted click, another target, a guided or programmatic opening and a refused modal created no opening voice. Repeated effects did not replay the note. Closing via the button or cancel handler added no new voice, disconnected the opening voice and returned focus to the same simulated invoker. This checks neither physical keyboard input nor other panels nor a silent audio buffer.
 
+For the Findings words, the lead replayed all six directions between Rhythm, Flow and Structure on Wren’s record. Each accepted change produced one route visit and one oscillator for its destination. The scoped tests also check default-off, simulated untrusted input, same-view and wrong-origin navigation, history Back and duplicate delivery. Osei offers only Flow here; no Osei view-switch result is claimed. The orb, numeric shortcuts, Plan views, physical gestures and actual samples were not measured.
+
 ## All configured interactions
 
-The recipe column reproduces `config/showcase.json → motion.interactions` in order. Rows 1 and 2 have evidence for this one dialog only. The other 39 rows without any direct scheduling evidence comprise 19 prescribed cues, 19 “None” rows and one “Unchanged” row. “None” is not a measured silent recording; “Unchanged” is a reduced-motion policy, not a sound. Another “Rising tone” is not covered by Run's evidence.
+The recipe column reproduces `config/showcase.json → motion.interactions` in order. Rows 1 and 2 have evidence for this one dialog only; row 23 has evidence for the three Findings words only. The 38 rows without any direct scheduling evidence comprise 18 prescribed cues, 19 “None” rows and one “Unchanged” row. “None” is not a measured silent recording; “Unchanged” is a reduced-motion policy, not a sound. Another “Rising tone” is not covered by Run's evidence.
 
 | No. | Interaction | Configured sound | Evidence status |
 |---:|---|---|---|
@@ -50,7 +53,7 @@ The recipe column reproduces `config/showcase.json → motion.interactions` in o
 | 20 | Play or pause | None | Pending — silence not verified |
 | 21 | Case card hover | None | Pending — silence not verified |
 | 22 | Case select, heart flies to stage | A whoosh that peaks just before the landing, then a low hit | Pending — cue not measured |
-| 23 | View switch | One note per view | Pending — cue not measured |
+| 23 | View switch | One note per view | CPU schedule: six Wren Findings word-link directions, one 80 ms destination note, −30 dB envelope. All other entry methods and actual output pending. |
 | 24 | Draw treatment line | Rate-limited ticks | Pending — cue not measured |
 | 25 | Edit or erase point | None | Pending — silence not verified |
 | 26 | Simulation run | Rising tone | CPU schedule — 100 ms; 1 note; −24 dB envelope |
@@ -79,3 +82,5 @@ Run the candidate's `tools/app-cue-record.test.mjs` together with the private ch
 The scheduling recipe is `src/app/studySounds.ts`; the opt-in switch and acceptance checks are in `src/app/StudySoundSettings.tsx` and `src/app/LocalStudy.tsx` on the named private source. The [measured instruction timings](study-cue-schedule.json) were independently reproduced byte-for-byte, SHA-256 `40d8d240869adffd9cf29bb8ff63c8f80d218f6b243aa8e9ce9f335459401892`. The lead reran all 11 focused tests and separately checked that raising the gain, shifting the attack, replacing the second pitch, accepting a stale result and removing the trust check each failed its intended test. The public product, soundtrack and film are outside this result; there is no listening, clinical, aesthetic or phase approval.
 
 Separately, on `8428b80`, run `tools/demo-dialog-cue.test.tsx` under Vitest with `DEMO_DIALOG_CUE_LEDGER` set to a new path. The lead reproduced the [dialog scheduler trace](demo-dialog-cue-schedule.json) byte-for-byte, SHA-256 `a94035e23b813c150276476e066e2658347263aeba785c79ce995d3c1d29bf3a`. All three focused dialog tests and all 151 selected app/core/dialog/study tests passed; the app and film type checks passed. The six separate negative controls (`trust`, `target`, `replay`, `level`, `disposal`, `focus`) all failed at their intended assertions. No private implementation or browser measurement is implied by keeping these two JSON traces with this record.
+
+For the Findings words use private `1ce14ae366ec6a63d3a0645a284996ad37df5cd6`, its tracked `tools/findings-word-cue.test.tsx`, and `FINDINGS_WORD_LEDGER` set to a fresh path. The [six-direction scheduler trace](findings-word-cue-schedule.json) matched byte-for-byte on the independent run (SHA-256 `481265cbe33aed5028577fcaad34d30255123e7cd6feed6e8143d14a2f41a168`); 42 selected tests and both application and film type checks passed. In nine separate runs an in-memory fault in trust, same-view filtering, pitch, level, duration, navigation cancellation, Back cancellation, origin or duplicate delivery failed the intended test. These are instructions sent to recording doubles, not sound heard or samples produced by a browser.
