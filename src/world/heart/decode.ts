@@ -1,11 +1,11 @@
 import type * as Three from 'three';
-import url from './geometry.field?url&inline';
+import {geometryBytes} from './geometry-source';
 import {unpackGeometry} from './unpack';
 
 /** Project-authored reader for the small, known glTF subset in our checked artifact.
- * The module embeds this binary: setup is synchronous and never calls fetch(). */
+ * The complete packed source is available before construction; no draw-time I/O. */
 export function decodeAtlas(T:typeof Three) {
-  const txt=atob(url.slice(url.indexOf(',')+1)),buf=unpackGeometry(Uint8Array.from(txt,c=>c.charCodeAt(0)));
+  const buf=unpackGeometry(geometryBytes());
   const h=new DataView(buf.buffer);
   if(h.getUint32(0,true)!==0x46546c67||h.getUint32(4,true)!==2||buf.length!==h.getUint32(8,true))throw Error('Invalid cardiac atlas GLB');
   const jl=h.getUint32(12,true),doc=JSON.parse(new TextDecoder().decode(buf.subarray(20,20+jl))),offset=28+jl;
