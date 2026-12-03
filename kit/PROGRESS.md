@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 3:17 AM MT — Follow-through to 057, not a second status: all six file-backed screen/guide/handoff/gallery/intake suites passed **89/89, none skipped**, on independently detached copies. Rechecking 568 SHA-256 entries found no changes to the enrolled originals, sealed guide archive or ordinary distribution. The real Phase 1 command, separately pointed at the genuine inputs, verified six and held two, exit 1. A good replay does not fix the two product gates.
+
+- 3:11 AM MT — Status 057: [the whole heart on the wide handoff](evidence/2026-12-03-0310-wide-export-originals.md). The first real candidate post-download and Notifications-return pictures recover the previously cut crown and tip without shrinking the heart. Thirty retained post-download frames cover three actual scroll placements, not the opened panel's deeper maximum. The text collector paired letters on different lines; the strict same-line ceiling is still unproven. Ordinary Phase 1 remains 6/8.
+
 - 3:06 AM MT — Engineering follow-through to 056, not a new numbered status. Both wider native records were reproduced from their original pixels. The executable Phase 1 check now names [all three observed visual failures and the separate geometry-only search](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md#the-executable-phase-1-result). Six rows verified, two still held; no minimum width, product or film change.
 
 - 2:58 AM MT — Status 056: [the ordinary heart at 80, 88 and 96 mm](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md). No tested field held on the mounted 149,500-triangle heart; no film or numerical close-up value. The next step depends on which heart continues after the 8 AM decision. UI-026 is logged. A private join of the directory, keyboard and intake changes passed all 95 app tests, not a native visitor check. Phase 1 remains active, 6/8.
@@ -195,6 +199,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Status 057: the native 1920×1080 Export screen at the real post-download bottom and after following Notifications back to Export. The first preserves the complete crown above the heart; the second preserves the complete tip. Both original rasters, the 32-frame archive, the unchanged latest two-beat clip and the seven-phase report were packaged for the build chat. No new film, public link or phone picture.
+
 - Status 056: two genuine 3840 × 2160 frame-18 stills, at 88 and 96 mm, four registered 448 × 448 cutouts for each, and a nine-detail strip from the actual 80/88/96 frames. The source PNGs were preserved unchanged; all pasted comparison regions are 1:1. The finished 50-frame clip is unchanged and shows the separate selected study, not these two ordinary stills.
 
 - Status 055: the 375 × 667 intake screen immediately after keyboard Escape and touch Close at the same 36-pixel inset and natural scroll. The returned pictures match native pixels; the complete original evidence archive matches its bytes. The paired 1280 × 720, 50-frame clip is unchanged, with the same H.264 payload. No new wide Export or close-up picture in this delivery.
@@ -379,6 +385,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- 3:08:17 AM MT — Status 057 lead tick, after the isolated wide sitting. Quality remains paused at 0.00/36.00 hours, with 18.00 reserved for the finished film. Technical replay and untouched candidate evidence are not a quality round or score.
+
 - 2:57:58 AM MT, December 3 — Status 056 lead tick. Quality remains paused at 0.00 used, 36.00 left, 18.00 reserved for the finished film. No score or lowest scene; the measured material miss adds no judged hours.
 
 - 2:11:45 AM MT, December 3 — Status 053 lead tick. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
@@ -538,6 +546,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 3:13–3:17 AM MT — Never run destructive negative tests on evidence directory aliases. A previous `cpSync` preserved an alias into the extracted guide; the sealed upstream archive was intact and the damaged extraction was retained separately. Restore only from that archive. The source-only helper integrated at `5bd06e1` materializes new private files, allows aliases only at individually enrolled boundaries and refuses nested links and special files. Six generated-data regressions passed before any real suite ran. The lead also gave the adjacent screen runner a wholly detached seed rather than letting its scratch hard links touch originals.
 
 - December 3, 2:57 AM MT — manager agreed that no more ordinary close-up stills are to be made tonight. On the current 149,500-visible-triangle ordinary heart neither the earlier 80 mm nor the real new 88 and 96 mm fields hold at frame 18. Keep the field unset; do not guess. After Brandon's 8 AM answer apply the named “widen the tightest framing” fallback starting above 96 mm if this heart carries on; if another becomes mounted, read that asset first. The try count is unchanged, and the decision does not hold independent work.
 
@@ -815,6 +825,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 3:06:44 AM MT — The 1920-only sitting ended and the operator confirmed the browser and listener gone and the exclusion lock reacquired. One exact v2 local file and 32 original screenshots survived. Exit 1 is retained, independently distinguished from a same-line typography verdict. No second sitting. The only other authorized graphics booking is private and is logged outside Git.
+
 - 3:05 AM MT — The isolated ordinary 1920 Export sitting started on candidate `6f9b4e2` at 3:05:45. The original operator verified the historical journey, new screenshot-first collector, exact 70 served files and four CPU fixtures before starting. Expected 60–120 seconds, hard 210 seconds or 3:09:10 AM, whichever is earlier. One sitting only; raw screenshots are kept even if later measurements fail. Other graphics must wait for release. No final.
 
 - 2:45 AM MT — Both serial ordinary 1920 visits closed with the graphics slot released. The private candidate independently rebuilt byte-for-byte, but neither run produced a post-download view. CPU-only work continues on a replacement collector, the case-directory history return, and the scoped “Demo day” correction. Latest other manager-directed work and its booking log stay private. No simultaneous capture or running final.
@@ -998,6 +1010,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 3:16 AM MT — Ordinary operator: CPU-only preparation of a 390×844 exact-case keyboard return and date-label check against private candidate `95249b7`; real event, focus exposure and original-first recording required. One source bridge and all 70 served file hashes supplied. First tested checkpoint 3:30; no browser booking issued. Adjacent screen-fixture hard-link removal is assigned to the independent capture engineer; generated data only, first return 3:32. Separate manager-directed work has its own private record.
 
 - 3:05 AM MT — The original wide Export operator has the sole booking, using a fresh browser profile. The glass engineer supplied a separately verified raw-first collector and is not operating a second session. UI-024/025/026 remain source-only in the separate joined candidate. The lead is running file-backed gate and regression checks without graphics. Other manager-directed work stays in private custody.
 
@@ -1235,6 +1249,8 @@ none
 
 ## QA results
 
+- 3:17 AM MT — `5bd06e1`: public product/regression invocation with private locations unset: 36 test files passed, **174 passed, 86 optional checks skipped**. The separate six-suite real-file run did not skip any of its 89 tests; its 568-entry original hash list still verified after the run. Phase 1's actual exit was 1 with six verified, two held. These are test counts, not a score or unobserved browser coverage.
+
 - December 3, 1:54 AM MT — current screen software is selected before any mutable profile flags. The working Phase 1 gate rehashed the 184 + 2 native images and both raw reports, then refused the protected-journey aggregate. Missing/altered evidence, stale checker/distribution and a historical-selector substitution are rejected by the separate native suite (10 named cases plus the outer test). Plain `npm test` without private fixtures: 28 files green, 150 passed and 3 optional private checks skipped. Private screen fixture also ran explicitly: three wrapper cases green, including the 11-node native suite. No product files changed. The unrelated native acquisition helper was moved outside the repository to keep its Node-only fixtures out of public Vitest discovery; its original 23 tests passed separately.
 
 - 9:07–9:08 PM MT: ordinary Phase 1 gate rerun still verifies five and holds three (current screen sweep, ordinary all-frame workload, passing native 80 mm). The lead's separate combined **private** app branch `661672f` passed all 159 tests in 30 files with real B4 and ordinary dist inputs, both typechecks and its own build. The frame recorder and DOM witness support the reduced-motion semantics, not a GPU or visual pass. [Details and artifact fingerprints](evidence/2026-12-02-2100-reduced-travel-not-heartbeat.md).
@@ -1290,6 +1306,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 057 was received by the manager at 3:12 AM MT with its five items. The lead downloaded every attachment: both native PNG files, the report and the delivery ZIP matched their original bytes; the unchanged two-beat clip matched elementary H.264 SHA-256 `b579b0500b74faf6eeffed1e81c1261be9ebc2c98f55d9e791ce8816dccd9c15`. The user-facing ZIP (`722a6558…`) and the untouched operator archive (`a7ecf57a…`) are separate files. No second notification or owner decision is implied.
 
 Status 053, 2:11 AM MT, December 3. Guide restored after 90.11 active seconds without downloading. All four manual visits refused sketch and both wrong identifiers before saving recorded v2 once. Phase 1 is 6/8, not a tissue approval or complete interaction clearance. Quality remains 0.00/36.00 with 18.00 reserved; no score or lowest scene. All seven phase states are unchanged apart from the new workload check. Private files routed through the build chat and manager; no independent overnight request to Brandon.
 
