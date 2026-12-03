@@ -303,3 +303,10 @@
     inline-size:max(100%,346px);padding-inline:10px
   }
 }
+
+/* Keep the following action row together below the wide completed card. */
+@media(min-width:1920px) and (min-height:1080px){
+  .workmain[data-screen="PL-4"]:not([data-guided] *):has([data-guide-target="computed-before"]):has([data-computed-study])>.workflow{
+    padding-block-start:clamp(34px,2vh,35px)
+  }
+}
