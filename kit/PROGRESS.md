@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 7:31 AM MT — Status 070: [chapter eight’s heart reaches the first case card](evidence/2026-12-03-0731-chapter-eight-first-card.md). In one wide private visit the actual site canvas settled in Tobias’s 76 × 76 px circle. All eight card links were reached by Tab; Back restored the original chapter-eight entry. The first directory exposure began 2.47 seconds after the click, already outside the intended 1.2-second move. No motion pass, public product change, phase promotion or decision.
+
 - 7:19 AM MT — Status 069: [the first-card fix passes its tests](evidence/2026-12-03-0719-first-card-placement-and-baseline.md). In the earlier wide screenshot the same live canvas was 944.06 CSS pixels beyond the first card. The exact source tests went from two failures to all three passing on the revised private build; a new 1:1 crop sheet shows the original failure, not the repair. No fresh native endpoint, flight, or mounted-product result. Phase 1 remains 6/8.
 
 - 7:11 AM MT — Engineering follow-through to 067, not a numbered status. On the unchanged private build, two tests failed: the site’s chapter buttons were not distinguished from ordinary navigation, and the first Upcoming card had no place for the live heart. A third check for ordinary Cases passed. The revision reserves that place for the two chapter buttons only. It keeps the first thumbnail visible until the ready canvas is attached over it; the other seven thumbnails stay unchanged. The lead rebuilt the revision: all 70 files matched, 136/136 app and core tests passed, and the full suite had 227 passes, the same two known failures and 86 skips. No new browser pictures, public product change or proof of movement. UI-029 and the two remaining Phase 1 checks stay open.
@@ -237,6 +239,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 7:31 AM MT — [Chapter eight before the click](https://www.perplexity.ai/computer/a/e5d94af8-7f3c-47ca-8f5b-23bcf4413bea), [the heart on the first case](https://www.perplexity.ai/computer/a/0c463864-c70f-4ba6-86ee-5bfaa0586c39), [eleven native-scale crops](https://www.perplexity.ai/computer/a/54ca3acc-e830-4bd7-b132-d8fd924e34e7), and [all 14 original desktop screens](https://www.perplexity.ai/computer/a/a8175529-7a12-4a47-8da8-fdb6a531a111). The latest phone keyboard picture and two-beat preview are unchanged.
+
 - 7:19 AM MT — Status 069: the earlier wide Cases original, plus two verified unscaled crops of its first case card and right-hand live canvas. The latest phone view of Ines and two-beat heart preview are unchanged. None of these pictures or the preview is from the new first-card build.
 
 - 6:54 AM MT — Status 068: three native phone views: Lucia before Enter, Ines immediately after Tab from the returned Lucia, and Dara at the last card. The private chat ZIP holds all 17 untouched phone screenshots, the order, movement and independent checks. The attached two-beat product-camera clip is unchanged, not footage of the keyboard visit.
@@ -444,6 +448,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+7:31:19 AM MT, December 3 — Status 070 tick on Phase 1, 11 minutes 56 seconds after Status 069. Quality remains paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored; no lowest scene. Fresh mounted gate: six verified, two held.
 
 6:54 AM MT, December 3 — lead Status 068 tick. Quality stays paused: 0.00 used of 36.00 hours; 18.00 reserved for the finished film. No numeric score or lowest scene. The mounted gate returned six verified and two holds.
 
@@ -905,6 +911,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 7:31 AM MT — The single ordinary desktop visit finished and was separately verified and closed. All 14 original pictures matched their file and capture records. No graphics job is active or booked; no rerun. CPU-only follow-through checks the remaining protected journeys and old integration guards on the correct revision, without changing their expectations.
+
 - 6:54 AM MT — The ordinary private 390 × 844 keyboard visit completed once and closed. All 17 original viewport pictures, the ordered input and same-entry Back record, independent visual check and post-unlock physical closure were verified. No active graphics reservation; no retry.
 
 - 6:00 AM MT — One CPU-only preparation is open: bind the preserved 390 × 844 keyboard journey to the combined product without changing the historical operator or its thresholds. The original loader is pinned to a different product. Review the separate binding before any new booking; no browser, public deployment or renderer is running for this step.
@@ -1104,6 +1112,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 7:31 AM MT — The desktop operator and independent pixel reader completed the chapter-eight visit. The screen owner checked why the private branch can place the canvas but does not implement the five-part transition. No fourth M8 trial; no product expectations changed. CPU-only comparison of current screen-sweep coverage is separate from the finished native visit.
 
 - 6:54 AM MT — The phone operator returned the complete actual visit. A separate reader independently checked original-pixel names and outline edges, active recipients, browser history and mouse movement. All 10 focused poses passed this scoped check; this is not a second run.
 
@@ -1414,6 +1424,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 070 · 7:31 AM MT · Revised private desktop endpoint verified; no picture overlaps the prescribed transition. Attachment set includes the chapter-eight and Cases originals, original-size crop sheet, 14-screen ZIP, unchanged phone picture, unchanged latest preview and report. Ordinary build continues, Phase 1 6/8. No decision or public release.
 
 - Status 069 · 7:19 AM MT · A measured 944.06 CSS-pixel gap on the earlier wide visit; a private fix passes the exact source regression but its visual result and transition have not been seen. The ordinary build continues. No decision, launch, score or phase promotion.
 

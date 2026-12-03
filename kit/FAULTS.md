@@ -1,5 +1,7 @@
 # Carried visual faults
 
+7:31 AM MT, December 3 — UI-029 endpoint verified on [one revised private desktop visit](evidence/2026-12-03-0731-chapter-eight-first-card.md), not on the mounted product. The original painted canvas is now in the first Upcoming card after the chapter-eight entry. The underlying link and all seven neighboring thumbnails remain usable. No screenshot overlaps the intended 1.2-second move; neither the prescribed forward choreography nor timed reverse is verified. Do not treat the endpoint as a fix to UI-016 or a fourth choreography trial.
+
 UI-029 · OPEN on the combined private build, 1920 × 1080 normal motion. The signed-out opening correctly goes to Cases without reloading, but the live heart settles on the separate right-hand stage; the first case card has its own small atlas image. This is not the configured first-card endpoint of “Site to application”. No native screenshot fell wholly inside the 1200 ms change, so the intermediate flight and text timing are unknown. This is not UI-016’s older overlapping-text observation or a result for a privately prototyped transition. [Opening and destination evidence](evidence/2026-12-03-0627-signed-out-opening-to-cases.md).
 
 ## Phone keyboard focus in the case gallery · December 3, 6:12 AM MT
