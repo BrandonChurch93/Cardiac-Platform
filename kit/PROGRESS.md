@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 5:59 AM MT — Engineering follow-through, not a second status: the lead replayed the original 390 × 844 phone operator’s evidence and nine focused tests on the combined candidate. The earlier ordinary phone returned keyboard focus to Lucia after real browser Back and continued to Ines with the next Tab. That earlier visit and the nine CPU checks do not prove the combined product does this in a browser. The next fresh visit is being prepared; no new native reservation was issued.
+
 - 5:55 AM MT — Status 065: [the same build on phone and desktop](evidence/2026-12-03-0555-combined-phone-and-desktop.md). The combined private build retained both behaviors previously measured on different branches: a kept shifted outline blocked signing on the short phone, and the wide signed handoff retained the full heart, working pointer target and four-sided keyboard outline. Both sequential visits are closed. Two complete fictional film-controller paths also matched both historical controls. Phase 1 remains 6/8; no promotion.
 
 - 5:32 AM MT — Engineering follow-through to 064, not a new numbered status. The lead independently rebuilt the combined ordinary phone and desktop changes. All 70 distributed files matched the engineer’s files byte for byte; the 102 app tests and both app and film type checks passed. The unmodified full suite did not pass: 199 passed, 2 failed, 86 skipped. One film test expects the older scan-intake source; one gallery test rejects the changed product before it reaches its expected empty-packet error. Neither assertion was changed. The combined build remains private, has not been exercised in a browser, and inherits neither parent’s screenshots as proof. Phase 1 remains 6/8.
@@ -876,6 +878,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 6:00 AM MT — One CPU-only preparation is open: bind the preserved 390 × 844 keyboard journey to the combined product without changing the historical operator or its thresholds. The original loader is pinned to a different product. Review the separate binding before any new booking; no browser, public deployment or renderer is running for this step.
 
 - 5:55 AM MT — Both serial native visits on the combined build are closed: short phone first, then wide desktop, confirmed by its separate lock reacquisition at 5:53 AM MT. Both offline desktop readers were replayed on the transferred originals. No active graphics reservation. CPU-only preparation of the 390 × 844 directory keyboard-Back visit continues; historical pictures are not fresh combined evidence.
 
