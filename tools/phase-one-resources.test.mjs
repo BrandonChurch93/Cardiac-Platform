@@ -4,6 +4,7 @@
 const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {copyFileSync,cpSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
@@ -41,19 +42,20 @@ test('per-tier arithmetic: measured plus derived; 90 warm including last signatu
 
 const git=(cwd,...args)=>execFileSync('git',['-C',cwd,...args],{stdio:'pipe',encoding:'utf8'}).trim();
 const project=realpathSync('.');
-function fixture(rev,fn){
+function fixture(rev,fn,isolated=false){
   const scratch=mkdtempSync(join(tmpdir(),'phase1-resources-')),other=join(scratch,'checkout');
   try{
-    git(project,'worktree','add','-q','--detach','--no-checkout',other,rev);
+    if(isolated)git(project,'clone','-q','--shared','--no-checkout',project,other);
+    else git(project,'worktree','add','-q','--detach','--no-checkout',other,rev);
     git(other,'sparse-checkout','init','--cone');
     git(other,'sparse-checkout','set','tools','src','config','cut','parts','kit','out/kept','references/approved','review');
-    git(other,'checkout','-q','--detach');
+    git(other,'checkout','-q','--detach',git(project,'rev-parse',rev));
     // On historical commits the new wrapper imports companion modules absent
     // from that tree. Only copy verifier code; never copy product or old receipts over it.
     for(const n of ['phase-one-check.mjs','current-screen-witness.mjs','resource-subjects.mjs','resource-subject-replay.mjs'])
       copyFileSync(join(project,'tools',n),join(other,'tools',n));
     fn(other,scratch);
-  }finally{if(existsSync(join(other,'.git')))git(project,'worktree','remove','--force',other);rmSync(scratch,{recursive:true,force:true});}
+  }finally{if(!isolated&&existsSync(join(other,'.git')))git(project,'worktree','remove','--force',other);rmSync(scratch,{recursive:true,force:true});}
 }
 const wrapper="import {guardResourceRow} from './tools/phase-one-check.mjs'; console.log(guardResourceRow(()=>{console.log('LEGACY CALLED');return 'historical replay'}));";
 const invoke=(cwd,root,all=false)=>spawnSync(process.execPath,all?['tools/gate.mjs','--phase=1']:['--input-type=module','-e',wrapper],
@@ -68,6 +70,35 @@ test('historical ancestor selects legacy only on unchanged profile/workload', {t
 const source=process.env.CARDIAC_CURRENT_RESOURCE_ROOT;
 const files=['ordinary.raw.json','canonical.json','floor.raw.json','floor.projection.json','gallery.raw.json',
   'gallery.raw.json.gallery.png','gallery.raw.json.gallery-dom.png','b4/2-checkpoint.json','b4/try3-source-spec.json','b4/warm-ledger.json'];
+// Once the administrative edit is committed the checkout itself supplies it;
+// before then the explicit fixture override is for tests only, never the gate.
+const register='parts/PARTS.json',adminFile=process.env.CARDIAC_TEST_CLOSED_REGISTER??join(project,register);
+const hasAdmin=existsSync(adminFile)&&createHash('sha256').update(readFileSync(adminFile)).digest('hex')==='59efc1f501cc1c99c8bf42b1ec9345748520064c72fa8c2c210163442aec1e51';
+test('only the exact reviewed administrative change is admitted, including index and live file; all other parts stay pinned',
+  {skip:!source||!hasAdmin,timeout:30000},()=>{
+    fixture('HEAD',(other)=>{
+      cpSync(join(project,'dist'),join(other,'dist'),{recursive:true});
+      const path=join(other,register),b=readFileSync(adminFile),raw=resolve(source);
+      // Detached throwaway clone; no test commit or object is written to the real repo.
+      const commit=()=>git(other,'-c','user.name='+git(project,'log','-1','--format=%an'),
+        '-c','user.email='+git(project,'log','-1','--format=%ae'),'-c','core.hooksPath=/dev/null','-c','commit.gpgsign=false',
+        'commit','--allow-empty','-qm','Isolated register test fixture','-m','Co-authored-by: Perplexity <noreply@perplexity.ai>');
+      writeFileSync(path,b);git(other,'add','--',register);
+      commit();
+      const ok=invoke(other,raw);assert.equal(ok.status,0,ok.stderr);assert.match(ok.stdout,/ordinary cold \+ 90/);
+      const fail=reason=>{const r=invoke(other,raw);assert.notEqual(r.status,0);assert.match(r.stderr,reason);};
+      for(const mutate of [h=>h.privateBuild.status+='.',h=>h.state='built',h=>h.files.push('src/new-mount.ts')]){
+        const doc=JSON.parse(b);mutate(doc.parts.find(p=>p.id==='heart-mesh'));writeFileSync(path,JSON.stringify(doc,null,2)+'\n');
+        fail(/Unregistered parts register/);
+      }
+      git(other,'add','--',register);writeFileSync(path,b);fail(/Unregistered parts register/); // unreleased roster staged only
+      git(other,'add','--',register);writeFileSync(join(other,'parts/another-register.json'),'{}');fail(/Visitor workload changed/);
+      rmSync(join(other,'parts/another-register.json'));writeFileSync(join(other,'dist/index.html'),'stale');fail(/artifact: current served tree/);
+      copyFileSync(join(project,'dist/index.html'),join(other,'dist/index.html'));
+      writeFileSync(path,Buffer.concat([b,Buffer.from('\n')]));git(other,'add','--',register);commit();
+      writeFileSync(path,b);git(other,'add','--',register);fail(/Unregistered parts register/); // HEAD alone differs
+    },true);
+  });
 test('real gate row: only authentic mounted subjects; no selector downgrade, stale build, silent mount, cap edit or substitution',
   {skip:!source,timeout:120000},()=>{
     fixture('HEAD',(other,scratch)=>{

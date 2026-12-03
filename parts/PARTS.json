@@ -54,14 +54,14 @@
       "state": "stand-in",
       "privateBuild": {
         "state": "fallback",
-        "attempt": 1,
+        "attempt": 3,
         "limit": 3,
-        "status": "in progress",
-        "reviewedTriesCompleted": 0,
-        "countBasis": "One mapped base taken through the kit heart test with three fresh reviewers. The first two internal material studies belong to try 1.",
-        "hardReturn": "2026-12-02T18:20:00-07:00",
-        "method": "Private comparison of held closed construction 2 and a local repair to retained construction 3, with the same mapped colour, roughness and height/normal method. Only the better eligible base goes to the heart test; no visitor promotion.",
-        "openFaults": "Construction 3 passes the kit outline overlap of 0.85 but its pre-repair wall is not closed; rods, soft undercut, rims and open bores need repair. Construction 2 is closed but has lower-body bands, imperfect side outline, thick lips and unproven side/rear material. Rights and the native tissue gate are open."
+        "status": "general fallback closed after three reviewed tries; tissue target not met",
+        "reviewedTriesCompleted": 3,
+        "countBasis": "One moving mapped heart taken through the kit test with three fresh readers per counted try. Internal material comparisons are not additional tries. The third packet and the readers' words were delivered December 3 at 1:44 AM MT.",
+        "method": "Three reviewed attempts at live, lit geometry with tissue maps. The final attempt kept the original carrier and used localized sixth-source color beneath the roots. It did not replace the ordinary visitor's mesh.",
+        "openFaults": "Vessel mouths and root continuity, and T3-FAT / anterior groove, in kit/FAULTS.md. All three final readers first saw sleeve-like upper vessel ends; the nearer base looks separated during the beat. Lower gold reads as flat and scored in comparison. The physical cause of the apparent gap is not established by the images. A completed review is not a finished heart. The product part stays stand-in; no fourth general-fallback attempt or shipping election.",
+        "evidence": "kit/evidence/2026-12-03-0145-third-moving-heart-and-ordinary-screens.md"
       },
       "basis": "study",
       "files": [

@@ -23,10 +23,34 @@ const surfaceInputs=['src/world/heart/*.ts','src/world/heart/*.glb','src/world/h
 const mounted=['src','config','parts','cut/DEFAULT-GRID.json','public','index.html','vite.config.ts',
   'package.json','package-lock.json','vercel.json','tools/route-files.mjs','tools/validate.mjs','tools/credits.mjs'];
 const productPaths=[...mounted,'vite.config.*','tsconfig*.json','.env*','.npmrc'];
-function unchangedMount(rev){
+const registry='parts/PARTS.json';
+const measuredRegister='c58f51b9a3bd59757da45cccdaa9ce3c075b06c7ec7935817de7057b3a63ed91';
+const closedRegister='59efc1f501cc1c99c8bf42b1ec9345748520064c72fa8c2c210163442aec1e51';
+function checkRegisteredAdministration(rev){
+  const blob=spec=>execFileSync('git',['show',spec+':'+registry]);
+  const digest=b=>createHash('sha256').update(b).digest('hex');
+  const mountedFields=b=>{
+    const r=JSON.parse(b),hearts=r.parts.filter(p=>p.id==='heart-mesh');assert.equal(hearts.length,1);
+    const [heart]=hearts;assert.equal(heart.state,'stand-in');assert.equal(heart.privateBuild.state,'fallback');
+    assert.equal(heart.privateBuild.limit,3);delete heart.privateBuild;return r;
+  };
+  const baseline=blob(rev);assert.equal(digest(baseline),measuredRegister);const expected=mountedFields(baseline);
+  assert.match(git('ls-tree','HEAD','--',registry),/^100644 blob /);
+  assert.match(git('ls-files','--stage','--',registry),/^100644 [a-f0-9]+ 0\t/);
+  const stat=lstatSync(registry);assert(stat.isFile()&&!(stat.mode&0o111),'Changed register type or mode');
+  for(const b of [blob('HEAD'),blob(''),readFileSync(registry)]){
+    // This is NOT a free-text exception: even a one-byte edit inside privateBuild
+    // is unregistered. All other fields, including file rosters and baseline
+    // asset hashes, must still equal the measured registry. Dist pin is unchanged.
+    assert([measuredRegister,closedRegister].includes(digest(b)),'Unregistered parts register; no different mount');
+    assert.deepEqual(mountedFields(b),expected,'Mounted part declarations changed');
+  }
+}
+function unchangedMount(rev,allowReviewedRegister=false){
   const why='Visitor workload changed; measure every moving frame before any different mount';
-  assert.equal(git('diff','--name-only',rev,'HEAD','--',...productPaths),'',why);
-  assert.equal(git('diff','--name-only',rev,'--',...productPaths),'',why);
+  const paths=allowReviewedRegister?[...productPaths,':(exclude)'+registry]:productPaths;
+  assert.equal(git('diff','--name-only',rev,'HEAD','--',...paths),'',why);
+  assert.equal(git('diff','--name-only',rev,'--',...paths),'',why);
   // Do not ignore untracked entry points, local fixtures, or ignored .env overrides.
   assert.equal(git('ls-files','--others','--',...productPaths),'',why);
   // Git status/diff may trust the index (assume-unchanged or sparse checkout).
@@ -34,6 +58,7 @@ function unchangedMount(rev){
   const entries=execFileSync('git',['ls-tree','-rz',rev,'--',...mounted],{encoding:'utf8'}).split('\0').filter(Boolean);
   for(const entry of entries){
     const [meta,path]=entry.split('\t'),[mode,type,id]=meta.split(' ');
+    if(allowReviewedRegister&&path===registry){checkRegisteredAdministration(rev);continue;}
     assert(type==='blob'&&/^100(644|755)$/.test(mode)&&lstatSync(path).isFile(),why);
     const b=readFileSync(path),h=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
     assert.equal(h,id,why+': '+path);
@@ -48,7 +73,7 @@ export function guardResourceRow(legacy){
     assert.equal(git('diff','--name-only','HEAD','--','kit/evidence'),'','Historical resource selector changed');
     unchangedMount('HEAD');return legacy();
   }
-  unchangedMount(pin);
+  unchangedMount(pin,true);
   const cfg=json('config/showcase.json'),canonical=JSON.parse(git('show',pin+':config/showcase.json'));
   assert.deepEqual(cfg.perf.budgets,canonical.perf.budgets,'Published policy changed; review and remeasure');
   const root=process.env.CARDIAC_CURRENT_RESOURCE_ROOT??'out/work/ordinary-current-resource-originals';
