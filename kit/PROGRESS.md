@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 4:23 AM MT — Status 061: [the full heart and the remaining pointer-target miss](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md). The open Export page naturally stopped at 446 instead of 587 px. The entire heart and floor ring survived all 63 measured poses. Fourteen keyboard focus outlines, both notes, both Room links, the Notifications round trip and one real local file were verified. Two points inside the tilted Notifications target still miss at rest; the recipient was not recorded. No product promotion, new heart render, public address or phase change.
+
 - 4:02 AM MT — Status 060, planning chat only. The lead independently rebuilt the ordinary wide Export footer candidate, matched all 70 distributed files, passed 15 targeted program checks and typechecked it. This is not a new screenshot or a fix of UI-023. The next ordinary visit must use the real maximum and actual disclosure controls. The genuine Phase 1 gate reran with six verified and two held; the protected journeys and native close-up remain open. No product switch or public address.
 
 - 3:46 AM MT — Status 059: [the wide Export crown at the actual expanded bottom](evidence/2026-12-03-0342-expanded-export-bottom.md). One signed 1920 × 1080 visit reached eight distinct open-form positions and returned to the starting one. At the 587 px bottom the crown loses 126 rows; on return the full original screenshot is restored byte for byte. Whole-heart framing UI-023 stays open. Scope is one private wide candidate, not product promotion. Phase 1 remains 6/8.
@@ -204,6 +206,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 061, planning chat: two untouched 1920 × 1080 screens (actual page bottom and keyboard focus on Open notifications), a curated ZIP with 64 original PNGs, the local demo JSON and interaction records, plus the unchanged latest two-beat clip. The bottom and focused frames are different real states. [Original file digests and limits](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md#evidence-and-gate).
 
 - Status 060: full-resolution attachments and the existing two-beat clip are in the planning chat only. The last actual ordinary Export images remain the measured bottom and exact return in Status 059; rebuilding a repair did not produce or replace a visitor screenshot. No private images, source packages, design recommendations or recordings go in Git.
 
@@ -561,6 +565,8 @@ none
 
 ## Decisions made by the Builder
 
+- 4:23 AM MT — Treat the wide crown repair and the signed receipt’s pointer target as different results. A measured return and a working center click do not validate the whole target. Preserve the failing probes while investigating the real anchor; no repair by fixture coordinates, document shrink, full-panel flattening or relabeling the test.
+
 - 3:13–3:17 AM MT — Never run destructive negative tests on evidence directory aliases. A previous `cpSync` preserved an alias into the extracted guide; the sealed upstream archive was intact and the damaged extraction was retained separately. Restore only from that archive. The source-only helper integrated at `5bd06e1` materializes new private files, allows aliases only at individually enrolled boundaries and refuses nested links and special files. Six generated-data regressions passed before any real suite ran. The lead also gave the adjacent screen runner a wholly detached seed rather than letting its scratch hard links touch originals.
 
 - December 3, 2:57 AM MT — manager agreed that no more ordinary close-up stills are to be made tonight. On the current 149,500-visible-triangle ordinary heart neither the earlier 80 mm nor the real new 88 and 96 mm fields hold at frame 18. Keep the field unset; do not guess. After Brandon's 8 AM answer apply the named “widen the tightest framing” fallback starting above 96 mm if this heart carries on; if another becomes mounted, read that asset first. The try count is unchanged, and the decision does not hold independent work.
@@ -839,6 +845,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 4:23 AM MT — The signed 1920 × 1080 candidate visit closed at 4:16:18 AM MT; both graphics guards were released and there was no retry. Two independent reads of the closed originals agree. CPU-only investigation of the signed receipt's resting link is in progress; no second viewport or graphics booking.
+
 - 3:42 AM MT — Wide sitting **closed**, single visitor, 38.645 s, no live browser/listener or held graphics lock. Sixteen primary PNGs, 15 depth originals with matching separately stored copies, one signed local file. The actual y587 bottom was reached and the visitor returned to y446. [The independent native check failed the product](evidence/2026-12-03-0342-expanded-export-bottom.md): 126 rows missing at the top. The operator’s exit 0 only records successful acquisition. CPU-only scoped layout repair assigned; another physical visit would require a distinct release.
 
 - 3:41 AM MT — One separate 1920 × 1080 ordinary Export visit released to the isolated screen operator on `6f9b4e2` only. Open Working copy through the real signed-download journey, scroll down with the wheel to its measured maximum and reverse to the start; save native files before reading geometry, including partials on failure. The lead independently reproduced the sealed actor, eight actor tests, nine generated raster fixtures, the archived calibration and the host's 19 no-graphics controls. This is the only graphics booking; 150 s plus at most 5 s teardown, no retry. A release is not a result; the previous maximum of 587 is not yet a photographed position.
@@ -1028,6 +1036,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 4:23 AM MT — `intake_case_witness` returned the complete signed desktop visit, and `workspace_header_witness` independently verified the originals. `glass_type_engineer` reproduced the two failed rest points inside the projected anchor and is investigating a narrowly scoped ordinary repair. The current product and historical failures remain unchanged.
 
 - 3:44–3:46 AM MT — The wide operator and independent pixel witness have finished. The layout engineer is making a private source-only repair for UI-023 on the same wide baseline and may not open a browser. The separate phone/copy integration reproduces all 70 files; all 95 application tests passed, while the default cross-project run reported 192 passed, two failed and 86 skipped. The three commits and both failures were preserved; no enrollment, default-branch product change, or hosting.
 
