@@ -1,0 +1,163 @@
+{
+  "output": "F19-right-only-490e-bare-264a-front-plus32-native.png",
+  "output_sha256": "cf46e44f1423523a774a8a91b8a3c753e08ac5362de8aff9d154bcb00c5c6b02",
+  "candidate": "490edcadc2295c900d9dac9006c4a62abc2c2936662e237e6d6d43454a923488",
+  "manifest_sha256": "303ca4dc2d700cd2e0da93a6f2f21a2990a99de052f9aa88e1688aa88340574b",
+  "receipt_sha256": "caedf7af46eaa296624712893d24beae1bc1c99a410cb12e17181298b96b074f",
+  "historical_264a_manifest_sha256": "06f6dedb462fc74a824b0c91be10b9e9452426c9f1398e529cd2b80dbfe7a0d3",
+  "historical_264a_receipt_sha256": "a242837079e9f22a316a1dbe4de2a4f6ea905e1ab1caf98dfa32eab30ff511b8",
+  "original_address_ledger_sha256": "c18630a4d3a44f03809af5a55a6d93e545202c6c3defb32830f926b3d70f73c4",
+  "actual_reads_sha256": "700861a6267ed701e20e88c24e28b4d45fa66cf54fd81724065efdc16f28b630",
+  "decision_receipt_sha256": "17140e57aaa0ea2ae1cee6abbc6fdc52ed0a581818a1e8047c758f31fcc0da62",
+  "views": [
+    {
+      "view": "P1",
+      "angle": 0,
+      "originals": [
+        "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+        "85c206ccc1bffef5c32c6499bda85779a291eb6e0cd6e4c1b3bd174046858d0d",
+        "6f0a3bae9c6445b7db3e88c533e560cbf652a84672a156900d9dce25860658fa"
+      ],
+      "verified_site_count": 67
+    },
+    {
+      "view": "P2",
+      "angle": 32,
+      "originals": [
+        "a35762bd20a02c0408827fbbe6e86b034a3e13d23f8e4ff56bcc89d9443cf61e",
+        "40c042c261be4869e11f9c2b1d0a68da39737487352243715c2ac33ecea1e74e",
+        "aa240486bb18560d6df83b0d594a9574a7addcc6d4ed4e133e24d4f4e3174b89"
+      ],
+      "verified_site_count": 93
+    }
+  ],
+  "coordinates": "XYXY half-open, upper-left native origin; no resampling; old 264a context, not identical candidate shading. R4-F source view only.",
+  "slots": [
+    {
+      "view": "P1",
+      "path": "corrected-host-0.png",
+      "sha256": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+      "roi": [
+        1010,
+        947,
+        1262,
+        1111
+      ],
+      "slot": [
+        20,
+        156,
+        272,
+        320
+      ],
+      "rgba_sha256": "09e9973ea46414ab06e12c434e688573bcfa239780b813aef7f9f75b7479df1d"
+    },
+    {
+      "view": "P1",
+      "path": "single-surface-0.png",
+      "sha256": "85c206ccc1bffef5c32c6499bda85779a291eb6e0cd6e4c1b3bd174046858d0d",
+      "roi": [
+        1010,
+        947,
+        1262,
+        1111
+      ],
+      "slot": [
+        304,
+        156,
+        556,
+        320
+      ],
+      "rgba_sha256": "c10cc8b539bcc319dab901fadd533ce7974144d3339e263c05f2a5943fcaafab"
+    },
+    {
+      "view": "P1",
+      "path": "single-surface-0.png",
+      "sha256": "6f0a3bae9c6445b7db3e88c533e560cbf652a84672a156900d9dce25860658fa",
+      "roi": [
+        1010,
+        947,
+        1262,
+        1111
+      ],
+      "slot": [
+        588,
+        156,
+        840,
+        320
+      ],
+      "rgba_sha256": "35d534ed83eac24a925abce7a0af3d828ca9fe06623abfd786856ca66f102b40"
+    },
+    {
+      "view": "P2",
+      "path": "corrected-host-32.png",
+      "sha256": "a35762bd20a02c0408827fbbe6e86b034a3e13d23f8e4ff56bcc89d9443cf61e",
+      "roi": [
+        610,
+        952,
+        862,
+        1116
+      ],
+      "slot": [
+        20,
+        385,
+        272,
+        549
+      ],
+      "rgba_sha256": "13f93781cff797d334f5cdcfcb24120d1a480d27d9c8517baf86f6cd40d5906d"
+    },
+    {
+      "view": "P2",
+      "path": "single-surface-32.png",
+      "sha256": "40c042c261be4869e11f9c2b1d0a68da39737487352243715c2ac33ecea1e74e",
+      "roi": [
+        610,
+        952,
+        862,
+        1116
+      ],
+      "slot": [
+        304,
+        385,
+        556,
+        549
+      ],
+      "rgba_sha256": "8de1211cd1bcac727f7bed57895eded88750234a41bfaeed004f7c8ac6a3c203"
+    },
+    {
+      "view": "P2",
+      "path": "single-surface-32.png",
+      "sha256": "aa240486bb18560d6df83b0d594a9574a7addcc6d4ed4e133e24d4f4e3174b89",
+      "roi": [
+        610,
+        952,
+        862,
+        1116
+      ],
+      "slot": [
+        588,
+        385,
+        840,
+        549
+      ],
+      "rgba_sha256": "94b7bd568b1698411144b12e560401d0de59dd65701917e657cdc782251ffbf4"
+    },
+    {
+      "view": "Reference only",
+      "path": "R4-F.png",
+      "sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "roi": [
+        1012,
+        965,
+        1264,
+        1129
+      ],
+      "slot": [
+        20,
+        605,
+        272,
+        769
+      ],
+      "rgba_sha256": "18ce56deee2daf9fe9aab818b00173436e66977b3a62ec7195b9a751104d71d1"
+    }
+  ]
+}

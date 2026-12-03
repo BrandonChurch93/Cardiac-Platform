@@ -1,0 +1,67 @@
+{
+  "scopes": [
+    "private/numeric-section/af81-rest-mm/b5323ef2/left-v1",
+    "private/numeric-section/af81-rest-mm/6ed8663a/north-v1"
+  ],
+  "replaySHA256": [
+    "1683e654aab50039ac8c509224d087c27cf3826c33e1f998d7b4dcfee161a8f9",
+    "d3e96b6992e1defa2a9b550030d5f6835021865823b3245e9afceaa0e4d1ba32"
+  ],
+  "newOnlyVersusPrior": [],
+  "oldPositiveCentersNoLongerInAmendedExterior": [
+    [
+      150,
+      39,
+      111
+    ],
+    [
+      150,
+      39,
+      113
+    ],
+    [
+      150,
+      40,
+      114
+    ],
+    [
+      151,
+      39,
+      112
+    ],
+    [
+      151,
+      39,
+      113
+    ],
+    [
+      151,
+      40,
+      114
+    ],
+    [
+      152,
+      39,
+      112
+    ],
+    [
+      152,
+      39,
+      113
+    ],
+    [
+      153,
+      40,
+      112
+    ],
+    [
+      153,
+      40,
+      113
+    ]
+  ],
+  "preservedAboveOldHost": 43,
+  "preservedPriorOverlap": 25,
+  "canonicalWrenAndFlagsIdentical": true,
+  "cavityLabelsOnAf81DiagnosticPlanesIdentical": true
+}

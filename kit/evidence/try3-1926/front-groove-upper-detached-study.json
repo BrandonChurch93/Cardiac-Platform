@@ -1,0 +1,94 @@
+{
+  "full": {
+    "rest": {
+      "oldChordTurnDeg": 47.64080167984762,
+      "newChordTurnDeg": 11.72818688978992,
+      "oldArcLengthMm": 3.7087243244482964,
+      "newArcLengthMm": 3.4419484524375474,
+      "maxPointMoveMm": 0.11875263992749262,
+      "maxShoulderOrEndChangeMm": 0.0,
+      "flippedOrDegenerateTriangles": 0,
+      "sectionWidthMm": [
+        1.7439108822354754,
+        1.7668174398650227,
+        1.7942186119438048
+      ],
+      "crestAboveShoulderChordMm": [
+        0.19027809643407256,
+        0.21650848775368337,
+        0.2361194689257833
+      ]
+    },
+    "xyz": {
+      "oldChordTurnDeg": 47.64079153169907,
+      "newChordTurnDeg": 11.728150185976757,
+      "oldArcLengthMm": 3.708723956203563,
+      "newArcLengthMm": 3.4419483145961607,
+      "maxPointMoveMm": 0.11875256580672817,
+      "maxShoulderOrEndChangeMm": 0.0,
+      "flippedOrDegenerateTriangles": 0,
+      "sectionWidthMm": [
+        1.7439108822354754,
+        1.766817466350504,
+        1.794218624518179
+      ],
+      "crestAboveShoulderChordMm": [
+        0.1902781340193631,
+        0.21650860017036247,
+        0.2361198994524611
+      ]
+    },
+    "turnedDetachedCenterMaxShiftPx": 2.1212220650493654,
+    "oldSourceParents": 147,
+    "oldNonStableOrNonRole0": 0,
+    "originalHostVerticesModified": 0,
+    "outputKinds": "Detached unmounted geometric section grid. Stored old rows, barycentric parent anchors, new XYZ, no native substitute or optical data."
+  },
+  "tier": {
+    "rest": {
+      "oldChordTurnDeg": 47.64080167984762,
+      "newChordTurnDeg": 11.72818688978992,
+      "oldArcLengthMm": 3.7087243244482964,
+      "newArcLengthMm": 3.4419484524375474,
+      "maxPointMoveMm": 0.11875263992749262,
+      "maxShoulderOrEndChangeMm": 0.0,
+      "flippedOrDegenerateTriangles": 0,
+      "sectionWidthMm": [
+        1.7439108822354754,
+        1.7668174398650227,
+        1.7942186119438048
+      ],
+      "crestAboveShoulderChordMm": [
+        0.19027809643407256,
+        0.21650848775368337,
+        0.2361194689257833
+      ]
+    },
+    "xyz": {
+      "oldChordTurnDeg": 47.64079153169907,
+      "newChordTurnDeg": 11.728150185976757,
+      "oldArcLengthMm": 3.708723956203563,
+      "newArcLengthMm": 3.4419483145961607,
+      "maxPointMoveMm": 0.11875256580672817,
+      "maxShoulderOrEndChangeMm": 0.0,
+      "flippedOrDegenerateTriangles": 0,
+      "sectionWidthMm": [
+        1.7439108822354754,
+        1.766817466350504,
+        1.794218624518179
+      ],
+      "crestAboveShoulderChordMm": [
+        0.1902781340193631,
+        0.21650860017036247,
+        0.2361198994524611
+      ]
+    },
+    "turnedDetachedCenterMaxShiftPx": 2.1212220650493654,
+    "oldSourceParents": 147,
+    "oldNonStableOrNonRole0": 0,
+    "originalHostVerticesModified": 0,
+    "outputKinds": "Detached unmounted geometric section grid. Stored old rows, barycentric parent anchors, new XYZ, no native substitute or optical data."
+  },
+  "independentTierMaxRestDeltaMm": 0.0,
+  "seconds": 0.51
+}

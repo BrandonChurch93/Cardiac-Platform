@@ -1,0 +1,558 @@
+{
+  "model": "550cdc50a4c788dad5e5b18c67fb2add77458ed6e8dbf329c1e2b684f0562622",
+  "notVisualization": "Smooth normals are approximate interpolated authored vertex normals, not a shader render; geometry cannot be cleared by normal editing. No image issued.",
+  "fourViews": [
+    {
+      "frame": 19,
+      "view": "P1",
+      "extremeAdjacentPixelPair": [
+        [
+          592,
+          922
+        ],
+        [
+          592,
+          921
+        ]
+      ],
+      "beforeFirstNativeParents": [
+        841827,
+        841827
+      ],
+      "afterFirstNativeParents": [
+        453181,
+        841827
+      ],
+      "afterFirstSourceDomainN1": [
+        [
+          631.7827056638529,
+          950.3169484378427
+        ],
+        [
+          631.316080074803,
+          949.0716236271119
+        ]
+      ],
+      "original264aDoesNotApply": true,
+      "afterParentOriginalFootCentroidsN1": [
+        [
+          630.1212340861965,
+          952.6730829813522
+        ],
+        [
+          630.1212287290931,
+          948.906279790613
+        ]
+      ],
+      "sharedOrderedNativeRows": [
+        182839
+      ],
+      "footOriginalFaceRows": [
+        [
+          186663,
+          182839,
+          182818
+        ],
+        [
+          182836,
+          182839,
+          186664
+        ]
+      ],
+      "rowDeltaNormsMm": [
+        [
+          0.17098644132763477,
+          0.23348292693623351,
+          0.0
+        ],
+        [
+          0.15810386898366546,
+          0.23348292693623351,
+          0.0
+        ]
+      ],
+      "C37OnEachFace": [
+        [
+          false,
+          false,
+          true
+        ],
+        [
+          false,
+          false,
+          true
+        ]
+      ],
+      "beforeTrueAngleAtSameTwoNativeAfterParents": 0.6430631619271399,
+      "rayGeomEdgeTurnBeforeAfterDeg": [
+        0.0,
+        80.48813290428203
+      ],
+      "sameAfterGeometryCellVsOldTiltDeg": [
+        34.901952075848705,
+        45.54173609842388
+      ],
+      "firstsInterpolatedShadingNormalAngleBeforeAfterDeg": [
+        0.22659179001587082,
+        2.559437508235531
+      ],
+      "peakInterpolatedNormalAngleBeforeAfterDeg": [
+        0.23321251834035306,
+        32.544804730725204
+      ],
+      "minAltitudesBeforeMm": [
+        0.15341187287627586,
+        0.17031777729579203
+      ],
+      "minAltitudesAfterMm": [
+        0.1849864407410787,
+        0.24239758569772718
+      ],
+      "trueFootCentroidSeparationMm": 0.2597970333907191,
+      "candidateTopCentroidSeparationMm": 0.26159924932230666
+    },
+    {
+      "frame": 19,
+      "view": "P2",
+      "extremeAdjacentPixelPair": [
+        [
+          270,
+          906
+        ],
+        [
+          270,
+          905
+        ]
+      ],
+      "beforeFirstNativeParents": [
+        843614,
+        968314
+      ],
+      "afterFirstNativeParents": [
+        453181,
+        841827
+      ],
+      "afterFirstSourceDomainN1": [
+        [
+          632.454421948022,
+          950.3422673152625
+        ],
+        [
+          629.5443475122479,
+          948.9909320689563
+        ]
+      ],
+      "original264aDoesNotApply": true,
+      "afterParentOriginalFootCentroidsN1": [
+        [
+          630.1212340861965,
+          952.6730829813522
+        ],
+        [
+          630.1212287290931,
+          948.906279790613
+        ]
+      ],
+      "sharedOrderedNativeRows": [
+        182839
+      ],
+      "footOriginalFaceRows": [
+        [
+          186663,
+          182839,
+          182818
+        ],
+        [
+          182836,
+          182839,
+          186664
+        ]
+      ],
+      "rowDeltaNormsMm": [
+        [
+          0.17098644132763477,
+          0.23348292693623351,
+          0.0
+        ],
+        [
+          0.15810386898366546,
+          0.23348292693623351,
+          0.0
+        ]
+      ],
+      "C37OnEachFace": [
+        [
+          false,
+          false,
+          true
+        ],
+        [
+          false,
+          false,
+          true
+        ]
+      ],
+      "beforeTrueAngleAtSameTwoNativeAfterParents": 0.6430631619271399,
+      "rayGeomEdgeTurnBeforeAfterDeg": [
+        1.47720742476715,
+        80.48813290428203
+      ],
+      "sameAfterGeometryCellVsOldTiltDeg": [
+        34.901952075848705,
+        45.54173609842388
+      ],
+      "firstsInterpolatedShadingNormalAngleBeforeAfterDeg": [
+        0.28508335457955963,
+        6.417168737016964
+      ],
+      "peakInterpolatedNormalAngleBeforeAfterDeg": [
+        0.40478451220799816,
+        23.40737741316335
+      ],
+      "minAltitudesBeforeMm": [
+        0.15341187287627586,
+        0.17031777729579203
+      ],
+      "minAltitudesAfterMm": [
+        0.1849864407410787,
+        0.24239758569772718
+      ],
+      "trueFootCentroidSeparationMm": 0.2597970333907191,
+      "candidateTopCentroidSeparationMm": 0.26159924932230666
+    },
+    {
+      "frame": 7,
+      "view": "P1",
+      "extremeAdjacentPixelPair": [
+        [
+          546,
+          1158
+        ],
+        [
+          546,
+          1157
+        ]
+      ],
+      "beforeFirstNativeParents": [
+        841827,
+        841827
+      ],
+      "afterFirstNativeParents": [
+        453181,
+        217571
+      ],
+      "afterFirstSourceDomainN1": [
+        [
+          631.7251874132594,
+          950.8561954524423
+        ],
+        [
+          632.0299899156603,
+          950.0239774020581
+        ]
+      ],
+      "original264aDoesNotApply": true,
+      "afterParentOriginalFootCentroidsN1": [
+        [
+          630.1212340861965,
+          952.6730829813522
+        ],
+        [
+          633.687851504615,
+          949.7923817173175
+        ]
+      ],
+      "sharedOrderedNativeRows": [
+        182839,
+        186663
+      ],
+      "footOriginalFaceRows": [
+        [
+          186663,
+          182839,
+          182818
+        ],
+        [
+          182839,
+          186663,
+          186665
+        ]
+      ],
+      "rowDeltaNormsMm": [
+        [
+          0.17098644132763477,
+          0.23348292693623351,
+          0.0
+        ],
+        [
+          0.23348292693623351,
+          0.17098644132763477,
+          0.10469249012444201
+        ]
+      ],
+      "C37OnEachFace": [
+        [
+          false,
+          false,
+          true
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "beforeTrueAngleAtSameTwoNativeAfterParents": 1.0510793847697322,
+      "rayGeomEdgeTurnBeforeAfterDeg": [
+        0.0,
+        81.00120318347767
+      ],
+      "sameAfterGeometryCellVsOldTiltDeg": [
+        35.670296282827124,
+        50.73666837941512
+      ],
+      "firstsInterpolatedShadingNormalAngleBeforeAfterDeg": [
+        0.2057871086896,
+        7.3650118489982646
+      ],
+      "peakInterpolatedNormalAngleBeforeAfterDeg": [
+        0.25812125170877787,
+        28.27373010790311
+      ],
+      "minAltitudesBeforeMm": [
+        0.14959596128330083,
+        0.06824080320622673
+      ],
+      "minAltitudesAfterMm": [
+        0.19454445286691233,
+        0.08889715712332902
+      ],
+      "trueFootCentroidSeparationMm": 0.2501940230000416,
+      "candidateTopCentroidSeparationMm": 0.2533748277620822
+    },
+    {
+      "frame": 7,
+      "view": "P2",
+      "extremeAdjacentPixelPair": [
+        [
+          259,
+          1127
+        ],
+        [
+          259,
+          1126
+        ]
+      ],
+      "beforeFirstNativeParents": [
+        709953,
+        841827
+      ],
+      "afterFirstNativeParents": [
+        453181,
+        217571
+      ],
+      "afterFirstSourceDomainN1": [
+        [
+          633.5933821884137,
+          950.6976724069451
+        ],
+        [
+          633.4220383735362,
+          949.774294359027
+        ]
+      ],
+      "original264aDoesNotApply": true,
+      "afterParentOriginalFootCentroidsN1": [
+        [
+          630.1212340861965,
+          952.6730829813522
+        ],
+        [
+          633.687851504615,
+          949.7923817173175
+        ]
+      ],
+      "sharedOrderedNativeRows": [
+        182839,
+        186663
+      ],
+      "footOriginalFaceRows": [
+        [
+          186663,
+          182839,
+          182818
+        ],
+        [
+          182839,
+          186663,
+          186665
+        ]
+      ],
+      "rowDeltaNormsMm": [
+        [
+          0.17098644132763477,
+          0.23348292693623351,
+          0.0
+        ],
+        [
+          0.23348292693623351,
+          0.17098644132763477,
+          0.10469249012444201
+        ]
+      ],
+      "C37OnEachFace": [
+        [
+          false,
+          false,
+          true
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "beforeTrueAngleAtSameTwoNativeAfterParents": 1.0510793847697322,
+      "rayGeomEdgeTurnBeforeAfterDeg": [
+        1.2617463307730887,
+        81.00120318347767
+      ],
+      "sameAfterGeometryCellVsOldTiltDeg": [
+        35.670296282827124,
+        50.73666837941512
+      ],
+      "firstsInterpolatedShadingNormalAngleBeforeAfterDeg": [
+        0.30243550366600364,
+        19.717983474853245
+      ],
+      "peakInterpolatedNormalAngleBeforeAfterDeg": [
+        0.5245853693841724,
+        29.12917300468285
+      ],
+      "minAltitudesBeforeMm": [
+        0.14959596128330083,
+        0.06824080320622673
+      ],
+      "minAltitudesAfterMm": [
+        0.19454445286691233,
+        0.08889715712332902
+      ],
+      "trueFootCentroidSeparationMm": 0.2501940230000416,
+      "candidateTopCentroidSeparationMm": 0.2533748277620822
+    }
+  ],
+  "trackedNamedGuards": [
+    {
+      "frame": 19,
+      "view": "P1",
+      "guardFamilies": {
+        "foldForwardRim": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "originalRegisteredCrossingKnots": {
+          "reprojectedExistingNamedRegisteredSamples": 10,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "rightTipNotchAndLitRidge": {
+          "reprojectedExistingNamedRegisteredSamples": 3,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "updatedOriginalContact": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        }
+      },
+      "referencePixelsWithoutNativeSubjectHit": 1,
+      "unverifiedDeclaredParent": []
+    },
+    {
+      "frame": 19,
+      "view": "P2",
+      "guardFamilies": {
+        "foldForwardRim": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "originalRegisteredCrossingKnots": {
+          "reprojectedExistingNamedRegisteredSamples": 10,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "rightTipNotchAndLitRidge": {
+          "reprojectedExistingNamedRegisteredSamples": 3,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "updatedOriginalContact": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        }
+      },
+      "referencePixelsWithoutNativeSubjectHit": 1,
+      "unverifiedDeclaredParent": []
+    },
+    {
+      "frame": 7,
+      "view": "P1",
+      "guardFamilies": {
+        "foldForwardRim": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "originalRegisteredCrossingKnots": {
+          "reprojectedExistingNamedRegisteredSamples": 10,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "rightTipNotchAndLitRidge": {
+          "reprojectedExistingNamedRegisteredSamples": 3,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "updatedOriginalContact": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        }
+      },
+      "referencePixelsWithoutNativeSubjectHit": 1,
+      "unverifiedDeclaredParent": []
+    },
+    {
+      "frame": 7,
+      "view": "P2",
+      "guardFamilies": {
+        "foldForwardRim": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "originalRegisteredCrossingKnots": {
+          "reprojectedExistingNamedRegisteredSamples": 10,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "rightTipNotchAndLitRidge": {
+          "reprojectedExistingNamedRegisteredSamples": 3,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        },
+        "updatedOriginalContact": {
+          "reprojectedExistingNamedRegisteredSamples": 6,
+          "newFirstIDDifferences": 0,
+          "largestAbsZdeltaMm": 0.0
+        }
+      },
+      "referencePixelsWithoutNativeSubjectHit": 1,
+      "unverifiedDeclaredParent": []
+    }
+  ]
+}

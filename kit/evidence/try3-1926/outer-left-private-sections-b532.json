@@ -1,0 +1,625 @@
+{
+  "version": 1,
+  "testOnly": true,
+  "pins": {
+    "src/app/sliceMesh.ts": "279eeb7ba62d8d78e86556b2a21b8752625e0d167c8e070c113c4eac383141d0",
+    "src/app/loadSlice.ts": "91b050dcd142b1f75b7119df9b4d61996bf8e46f68349ef0aa04d0cb168a329c",
+    "src/app/TwinIntake.tsx": "4ee9ff3964a39d985258659ebd6c4de1b979fd16ca8de580b093bf786cb83953",
+    "src/app/entry.tsx": "859f5a6cc0bde56dc696780f62293b8deeaaa4877b57146422e4aab7bf695d9f",
+    "src/app/intake.ts": "c4a65f920bf568aa1879a2559a083aea6c4275cf63e8cd9c0f610f565c028a53",
+    "src/app/caseSession.ts": "c22cb0364e18f35cf7f5117260e5394c6712471b421d73fedbbe4e84a9f79476",
+    "src/app/routes.ts": "d6469bda1dd7435f774605f45d1615445bbcc6df4304ab5776d5a02e2f2cbaaa",
+    "config/showcase.json": "bc7400fe2c978ec2efe559c54fb08d54b6501f6957bec0deea7441a6f3dafcda"
+  },
+  "allowedScope": "private/numeric-section/af81-rest-mm/b5323ef2/left-v1",
+  "denied": [
+    "wrong scope undefined",
+    "wrong scope ",
+    "wrong scope clinical/default",
+    "wrong scope 923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "literal Wren even with allowed test token",
+    "wrong cavity asset",
+    "truncated brush",
+    "mutated host 1-ULP",
+    "mutated brush 1-ULP",
+    "mutated host winding-swapped",
+    "mutated brush winding-swapped"
+  ],
+  "scope": "No render, DOM, mount, production change or case attachment. Separate private af81 analytic exterior UNION; no clinical, material, pigment, electrical, or acceptance claim.",
+  "literalWren": {
+    "sha": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "planes": 320,
+    "size": 176,
+    "cells": 9912320,
+    "bytes": 39649280,
+    "frame": {
+      "low": -60.085750579833984,
+      "high": 60,
+      "rad": 55
+    },
+    "brushBinding": "REFUSED: wrong host; zero-brush original-byte replay only",
+    "digests": {
+      "originalBytes": "38565bd8b65ffd758adf56b5535f71fa841bfa4a2dd96fe796091a3c234660ee",
+      "zeroBrushBytes": "38565bd8b65ffd758adf56b5535f71fa841bfa4a2dd96fe796091a3c234660ee",
+      "outlineAndLabelSegments": "c921c7deceebbc2d3664018911e96f3360f7f0fe0834e810504fe5d1a59da33c"
+    },
+    "flagChecks": [
+      {
+        "s": 97,
+        "n": "LV",
+        "ref": "4b1f8c99",
+        "proposal": "93890971"
+      },
+      {
+        "s": 142,
+        "n": "Fused epicardium and outflow walls",
+        "ref": "e9a97f15",
+        "proposal": "d65934f5"
+      },
+      {
+        "s": 177,
+        "n": "RV",
+        "ref": "4d640331",
+        "proposal": "b0d38521"
+      },
+      {
+        "s": 212,
+        "n": "Fused epicardium and outflow walls",
+        "ref": "3b051f5d",
+        "proposal": "f61e3b4d"
+      }
+    ]
+  },
+  "sourceAf81": {
+    "sha": {
+      "left-native-swell.npz": "b5323ef2bfe3d5bfd53d2b932d051e2f14f87c1f5426c33ffa473ff263bbb894",
+      "try3-af81-full-exterior-rest.npz": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a",
+      "native-rows.npz": "633ed3a77dc10574c459b6e398d7d7a429b7dab0907025b8c541637f8a963619"
+    },
+    "root": 401,
+    "registrationErrorMm": 7.105427357601002e-15,
+    "geometryRows": [
+      577602,
+      1155272,
+      7094,
+      14184
+    ],
+    "frame": [
+      -56.39495849609375,
+      57.236080169677734,
+      68
+    ],
+    "planes": 320,
+    "cells": 9912320,
+    "originalCavitiesAsNumericControls": [
+      "LV",
+      "RV",
+      "RA",
+      "LA"
+    ],
+    "oldCavityLabeledCellsPreserved": 195008,
+    "addedCavityLabels": 0,
+    "addedToBare": 53,
+    "xorFalseHolesAvoided": 25,
+    "unchangedCells": 9912267,
+    "changedChannelsOutsideAddedCells": 0,
+    "operandPresentPlanes": 18,
+    "planesWithGridAdditions": 15,
+    "perPlane": [
+      {
+        "slice": 137,
+        "y": -7.924218565225601,
+        "added": 0,
+        "oldXorHoles": 0
+      },
+      {
+        "slice": 138,
+        "y": -7.569121569395065,
+        "added": 0,
+        "oldXorHoles": 0
+      },
+      {
+        "slice": 139,
+        "y": -7.214024573564529,
+        "added": 1,
+        "oldXorHoles": 1
+      },
+      {
+        "slice": 140,
+        "y": -6.8589275777339935,
+        "added": 1,
+        "oldXorHoles": 1
+      },
+      {
+        "slice": 141,
+        "y": -6.503830581903458,
+        "added": 2,
+        "oldXorHoles": 1
+      },
+      {
+        "slice": 142,
+        "y": -6.148733586072922,
+        "added": 3,
+        "oldXorHoles": 1
+      },
+      {
+        "slice": 143,
+        "y": -5.793636590242386,
+        "added": 4,
+        "oldXorHoles": 2
+      },
+      {
+        "slice": 144,
+        "y": -5.43853959441185,
+        "added": 4,
+        "oldXorHoles": 2
+      },
+      {
+        "slice": 145,
+        "y": -5.083442598581314,
+        "added": 4,
+        "oldXorHoles": 3
+      },
+      {
+        "slice": 146,
+        "y": -4.728345602750778,
+        "added": 6,
+        "oldXorHoles": 1
+      },
+      {
+        "slice": 147,
+        "y": -4.373248606920242,
+        "added": 5,
+        "oldXorHoles": 2
+      },
+      {
+        "slice": 148,
+        "y": -4.018151611089706,
+        "added": 4,
+        "oldXorHoles": 1
+      },
+      {
+        "slice": 149,
+        "y": -3.6630546152591705,
+        "added": 4,
+        "oldXorHoles": 2
+      },
+      {
+        "slice": 150,
+        "y": -3.3079576194286346,
+        "added": 5,
+        "oldXorHoles": 1
+      },
+      {
+        "slice": 151,
+        "y": -2.9528606235980988,
+        "added": 4,
+        "oldXorHoles": 2
+      },
+      {
+        "slice": 152,
+        "y": -2.597763627767563,
+        "added": 4,
+        "oldXorHoles": 3
+      },
+      {
+        "slice": 153,
+        "y": -2.242666631937027,
+        "added": 2,
+        "oldXorHoles": 2
+      },
+      {
+        "slice": 154,
+        "y": -1.887569636106491,
+        "added": 0,
+        "oldXorHoles": 0
+      }
+    ],
+    "directWindingsEvaluated": 432,
+    "otherGridCentersExcludedByAabb": 9911888,
+    "oracleInsideCount": 78,
+    "oracleMaxIntegerError": 4.440892098500626e-16,
+    "correctedIndependentCoordinateOracle": "4caf9667cef52d2ce625b6ea3369b3f7fecd1bdaff9bccbd0e5256e02e9d4144",
+    "addedGridCoordinates": [
+      [
+        139,
+        39,
+        113
+      ],
+      [
+        140,
+        39,
+        113
+      ],
+      [
+        141,
+        38,
+        112
+      ],
+      [
+        141,
+        39,
+        113
+      ],
+      [
+        142,
+        38,
+        112
+      ],
+      [
+        142,
+        38,
+        113
+      ],
+      [
+        142,
+        39,
+        113
+      ],
+      [
+        143,
+        38,
+        112
+      ],
+      [
+        143,
+        39,
+        112
+      ],
+      [
+        143,
+        38,
+        113
+      ],
+      [
+        143,
+        39,
+        113
+      ],
+      [
+        144,
+        38,
+        112
+      ],
+      [
+        144,
+        39,
+        112
+      ],
+      [
+        144,
+        38,
+        113
+      ],
+      [
+        144,
+        39,
+        113
+      ],
+      [
+        145,
+        38,
+        112
+      ],
+      [
+        145,
+        39,
+        112
+      ],
+      [
+        145,
+        38,
+        113
+      ],
+      [
+        145,
+        39,
+        113
+      ],
+      [
+        146,
+        39,
+        111
+      ],
+      [
+        146,
+        38,
+        112
+      ],
+      [
+        146,
+        39,
+        112
+      ],
+      [
+        146,
+        38,
+        113
+      ],
+      [
+        146,
+        39,
+        113
+      ],
+      [
+        146,
+        40,
+        114
+      ],
+      [
+        147,
+        39,
+        111
+      ],
+      [
+        147,
+        38,
+        112
+      ],
+      [
+        147,
+        39,
+        112
+      ],
+      [
+        147,
+        39,
+        113
+      ],
+      [
+        147,
+        40,
+        114
+      ],
+      [
+        148,
+        39,
+        111
+      ],
+      [
+        148,
+        39,
+        112
+      ],
+      [
+        148,
+        39,
+        113
+      ],
+      [
+        148,
+        40,
+        114
+      ],
+      [
+        149,
+        39,
+        111
+      ],
+      [
+        149,
+        39,
+        112
+      ],
+      [
+        149,
+        39,
+        113
+      ],
+      [
+        149,
+        40,
+        114
+      ],
+      [
+        150,
+        39,
+        111
+      ],
+      [
+        150,
+        39,
+        112
+      ],
+      [
+        150,
+        39,
+        113
+      ],
+      [
+        150,
+        40,
+        113
+      ],
+      [
+        150,
+        40,
+        114
+      ],
+      [
+        151,
+        39,
+        112
+      ],
+      [
+        151,
+        39,
+        113
+      ],
+      [
+        151,
+        40,
+        113
+      ],
+      [
+        151,
+        40,
+        114
+      ],
+      [
+        152,
+        39,
+        112
+      ],
+      [
+        152,
+        40,
+        112
+      ],
+      [
+        152,
+        39,
+        113
+      ],
+      [
+        152,
+        40,
+        113
+      ],
+      [
+        153,
+        40,
+        112
+      ],
+      [
+        153,
+        40,
+        113
+      ]
+    ],
+    "preservedOverlapCoordinates": [
+      [
+        139,
+        39,
+        112
+      ],
+      [
+        140,
+        39,
+        112
+      ],
+      [
+        141,
+        39,
+        112
+      ],
+      [
+        142,
+        39,
+        112
+      ],
+      [
+        143,
+        39,
+        111
+      ],
+      [
+        143,
+        40,
+        114
+      ],
+      [
+        144,
+        39,
+        111
+      ],
+      [
+        144,
+        40,
+        114
+      ],
+      [
+        145,
+        39,
+        110
+      ],
+      [
+        145,
+        39,
+        111
+      ],
+      [
+        145,
+        40,
+        114
+      ],
+      [
+        146,
+        39,
+        110
+      ],
+      [
+        147,
+        39,
+        110
+      ],
+      [
+        147,
+        40,
+        113
+      ],
+      [
+        148,
+        40,
+        113
+      ],
+      [
+        149,
+        40,
+        112
+      ],
+      [
+        149,
+        40,
+        113
+      ],
+      [
+        150,
+        40,
+        112
+      ],
+      [
+        151,
+        40,
+        111
+      ],
+      [
+        151,
+        40,
+        112
+      ],
+      [
+        152,
+        40,
+        110
+      ],
+      [
+        152,
+        40,
+        111
+      ],
+      [
+        152,
+        41,
+        114
+      ],
+      [
+        153,
+        40,
+        110
+      ],
+      [
+        153,
+        41,
+        114
+      ]
+    ],
+    "digests": {
+      "bare": "7a9c3cf4e80d3578a8fd4b31e16eef9d4cde112d1b65c806cd380c1f5acd2ae5",
+      "union": "7add5d2324e7fc8ea6b0be358a615bc709fa3dd62e154dcfae8ecd9d7d606755",
+      "beforeLabels": "99d0f4a545275089908a88dfc4b9b8c7162e1e3eba5b35485adfd30bd45f749c",
+      "afterLabels": "99d0f4a545275089908a88dfc4b9b8c7162e1e3eba5b35485adfd30bd45f749c",
+      "cellsXYZIJ": "1bc7b08579266b9b3bc2cd6d71b91b862ac00d21abb55bdd0e93e091333476be"
+    }
+  }
+}

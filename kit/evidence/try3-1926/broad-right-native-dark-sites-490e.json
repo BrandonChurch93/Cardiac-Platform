@@ -1,0 +1,87 @@
+{
+ "manifest": "303ca4dc2d700cd2e0da93a6f2f21a2990a99de052f9aa88e1688aa88340574b",
+ "source": "490edcadc2295c900d9dac9006c4a62abc2c2936662e237e6d6d43454a923488",
+ "actualReceipt": "caedf7af46eaa296624712893d24beae1bc1c99a410cb12e17181298b96b074f",
+ "oldDarkXYAndNormals": "5773b03d406b5132b86be099edbd09ea60daf15227e81da9bc6570611edbb952",
+ "timesUTC": [
+  "2026-12-03T06:36:02.823658+00:00",
+  "2026-12-03T06:36:04.859658+00:00",
+  "2026-12-03T06:36:06.855658+00:00",
+  "2026-12-03T06:36:09.039658+00:00"
+ ],
+ "noFurtherDraw": true,
+ "views": {
+  "P1": {
+   "orig": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+   "old264a": "85c206ccc1bffef5c32c6499bda85779a291eb6e0cd6e4c1b3bd174046858d0d",
+   "rightOnly": "6f0a3bae9c6445b7db3e88c533e560cbf652a84672a156900d9dce25860658fa",
+   "oldDarkCount": 67,
+   "bareOldNewLumaMedian": [
+    176.8464,
+    62.353,
+    148.63379999999998
+   ],
+   "bareOldNewLumaMin": [
+    173.63379999999998,
+    51.14039999999999,
+    128.706
+   ],
+   "bareOldNewLumaMax": [
+    179.63379999999998,
+    78.2808,
+    179.8464
+   ],
+   "allBrighterVsOldCount": 67,
+   "still40BelowBare": 8,
+   "signedNewMinusOldRange": [
+    59.140399999999985,
+    112.49339999999998
+   ],
+   "anyRGBChangedVsBare": 6533,
+   "changeBoundsInclusive": [
+    1077,
+    975,
+    1187,
+    1087
+   ],
+   "anyChangedOutsideRightCrop": 0,
+   "identicalBareHistorical": true
+  },
+  "P2": {
+   "orig": "a35762bd20a02c0408827fbbe6e86b034a3e13d23f8e4ff56bcc89d9443cf61e",
+   "old264a": "40c042c261be4869e11f9c2b1d0a68da39737487352243715c2ac33ecea1e74e",
+   "rightOnly": "aa240486bb18560d6df83b0d594a9574a7addcc6d4ed4e133e24d4f4e3174b89",
+   "oldDarkCount": 93,
+   "bareOldNewLumaMedian": [
+    176.8464,
+    62.353,
+    140.706
+   ],
+   "bareOldNewLumaMin": [
+    173.63379999999998,
+    57.352999999999994,
+    93.2808
+   ],
+   "bareOldNewLumaMax": [
+    179.63379999999998,
+    79.2808,
+    169.9186
+   ],
+   "allBrighterVsOldCount": 93,
+   "still40BelowBare": 35,
+   "signedNewMinusOldRange": [
+    29.927800000000005,
+    109.56559999999999
+   ],
+   "anyRGBChangedVsBare": 6925,
+   "changeBoundsInclusive": [
+    677,
+    982,
+    796,
+    1091
+   ],
+   "anyChangedOutsideRightCrop": 0,
+   "identicalBareHistorical": true
+  }
+ }
+}

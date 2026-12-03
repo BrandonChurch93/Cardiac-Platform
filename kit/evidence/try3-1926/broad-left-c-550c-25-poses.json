@@ -1,0 +1,889 @@
+{
+  "source": "550cdc50a4c788dad5e5b18c67fb2add77458ed6e8dbf329c1e2b684f0562622",
+  "base": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "normalAudit": "Independent complete all-incident triangle area weighted shortest rotation of authored original normals, not blanket normal rebuild.",
+  "maxNormalAngleBetweenStoredAndIndependentDegrees": 1.2074182697257333e-06,
+  "maxStoredComponentDifference": 2.9750803154371397e-08,
+  "nativeFaceCount": 1155272,
+  "actualChangedNativePositions": 20,
+  "actualChangedNativeNormals": 18,
+  "computedIncidentNativeFaces": 72,
+  "allChangedContainedInC79": true,
+  "unchangedC37Bits": true,
+  "unchangedAllOutsideC20PAndN": true,
+  "fullyUnchangedBRows": true,
+  "sparseFieldsOnlyPositionsNormals": true,
+  "scopeOrderMatches": true,
+  "upperPackedAfterSHA": [
+    "a063392941ae27f706bb1b6c2495b2b310cc60fc21017ba3c9824c8d3ad3ab48",
+    "423b2932495b9cce14324a104708403055702c079499462b93386b1d11ae85f9"
+  ],
+  "changedCenterNormalCount": 18,
+  "rowsTouchingChangedFacet": 52,
+  "impliedGeometricNormalFacesAcrossPerimeter": "Geometric face normals on C-side C37 rim can change; stored surface normal fixed on every such rim row.",
+  "incrementMmStats": [
+    0.0022235646298271565,
+    0.06742297389771978,
+    0.16632211146063017,
+    0.17411126560806475,
+    0.22160859467059968,
+    0.23348292693623351
+  ],
+  "maxLiftRow": 182839,
+  "fullIndexArrayUntouched": true,
+  "25states": [
+    {
+      "state": 0,
+      "minPairedNormalCos": 0.7131206383106734,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.324361805155671,
+        29.077223623555508,
+        34.7725313608048,
+        42.622858190388634,
+        44.510610378773066
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.578521718349783,
+      "changedAreaMM2": 4.75046411910295,
+      "minAfterArea": 0.0029901197013763037,
+      "areaRatio": [
+        0.9988786618979872,
+        1.0112041293235514,
+        1.1412857936288314,
+        1.2230721854623663,
+        1.423114020473602,
+        1.483736062720898
+      ],
+      "maxNewEdgeTurn": 72.78097808171769,
+      "largestNewEdgeTurnDeltaDeg": 72.39269919848138,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.3882788832363097,
+        72.78097808171769
+      ]
+    },
+    {
+      "state": 1,
+      "minPairedNormalCos": 0.7039754371266512,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.448724618554251,
+        29.56162156176707,
+        35.38126020404584,
+        43.387539572525206,
+        45.25316950548206
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.519262759348857,
+      "changedAreaMM2": 4.692772336136763,
+      "minAfterArea": 0.0029361571603380315,
+      "areaRatio": [
+        0.9993223488599271,
+        1.0116252681192448,
+        1.1462361533310506,
+        1.2255891176829938,
+        1.4278966101619517,
+        1.485499485334913
+      ],
+      "maxNewEdgeTurn": 73.57287985731661,
+      "largestNewEdgeTurnDeltaDeg": 73.11357349751589,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.4593063598007233,
+        73.57287985731661
+      ]
+    },
+    {
+      "state": 2,
+      "minPairedNormalCos": 0.6849821048677744,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.689256903308892,
+        30.517108639118643,
+        35.72972248415124,
+        44.94181579544677,
+        46.765800185405965
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.416360940106752,
+      "changedAreaMM2": 4.593027143262097,
+      "minAfterArea": 0.002839361277128641,
+      "areaRatio": [
+        0.9999869574518631,
+        1.0101711479698166,
+        1.1570846894959033,
+        1.2474182768403905,
+        1.4346855995907979,
+        1.4862541359709818
+      ],
+      "maxNewEdgeTurn": 75.08800768669742,
+      "largestNewEdgeTurnDeltaDeg": 74.48113941224697,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.606868274450442,
+        75.08800768669742
+      ]
+    },
+    {
+      "state": 3,
+      "minPairedNormalCos": 0.6607056179993398,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.962412041222097,
+        31.607433390843713,
+        36.51894231317093,
+        46.86904198734664,
+        48.64629054542823
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.304823493680531,
+      "changedAreaMM2": 4.485258293607679,
+      "minAfterArea": 0.0027318994079298404,
+      "areaRatio": [
+        0.9990343453049256,
+        1.0087385575441763,
+        1.1661865010401535,
+        1.2738179812838306,
+        1.4402684017029541,
+        1.484649534497547
+      ],
+      "maxNewEdgeTurn": 76.88497628014964,
+      "largestNewEdgeTurnDeltaDeg": 76.11277918065198,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.7721970994976662,
+        76.88497628014964
+      ]
+    },
+    {
+      "state": 4,
+      "minPairedNormalCos": 0.6359914773310926,
+      "pairedFaceAngleDeg": [
+        0.0,
+        8.216333018882207,
+        32.501860714556045,
+        38.02996110041823,
+        48.77906035742979,
+        50.50644066376825
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.202372403721793,
+      "changedAreaMM2": 4.386321313113342,
+      "minAfterArea": 0.0026324511916794397,
+      "areaRatio": [
+        0.9975001242307671,
+        1.0114013266932658,
+        1.1871590759490698,
+        1.280171532590335,
+        1.444736817852632,
+        1.4820051219546186
+      ],
+      "maxNewEdgeTurn": 78.62770443816625,
+      "largestNewEdgeTurnDeltaDeg": 77.71424885312763,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.9134555850386125,
+        78.62770443816625
+      ]
+    },
+    {
+      "state": 5,
+      "minPairedNormalCos": 0.6168217773378748,
+      "pairedFaceAngleDeg": [
+        0.0,
+        8.415717297521113,
+        33.22735073658849,
+        39.22110764530839,
+        50.25277654607796,
+        51.915586537856385
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.112634439229233,
+      "changedAreaMM2": 4.299118393976491,
+      "minAfterArea": 0.002550879927237704,
+      "areaRatio": [
+        0.9957007726685386,
+        1.0138863805124936,
+        1.2000653693045735,
+        1.2864260301143458,
+        1.4516675206709528,
+        1.4830010994481702
+      ],
+      "maxNewEdgeTurn": 80.0515232777054,
+      "largestNewEdgeTurnDeltaDeg": 79.05071634719253,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        1.0008069305128635,
+        80.0515232777054
+      ]
+    },
+    {
+      "state": 6,
+      "minPairedNormalCos": 0.6059846121006038,
+      "pairedFaceAngleDeg": [
+        0.0,
+        8.534770023753696,
+        33.66636384254867,
+        39.91127967231879,
+        51.08926093426513,
+        52.70027285067858
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.056115309722712,
+      "changedAreaMM2": 4.243981667634058,
+      "minAfterArea": 0.0025020213421801463,
+      "areaRatio": [
+        0.9947433878224028,
+        1.0152497587135159,
+        1.2055675058968331,
+        1.2902905620047636,
+        1.45736755369768,
+        1.4853316982344855
+      ],
+      "maxNewEdgeTurn": 80.90111346647369,
+      "largestNewEdgeTurnDeltaDeg": 79.8554556857559,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        1.0456577807177854,
+        80.90111346647369
+      ]
+    },
+    {
+      "state": 7,
+      "minPairedNormalCos": 0.6047047099369711,
+      "pairedFaceAngleDeg": [
+        0.0,
+        8.546146196137315,
+        33.715616163638124,
+        39.99127885014333,
+        51.18893021171746,
+        52.792403980789395
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.049693675369969,
+      "changedAreaMM2": 4.237720270301469,
+      "minAfterArea": 0.0024965470725026805,
+      "areaRatio": [
+        0.9945768243452322,
+        1.0153583403806938,
+        1.2067748507789788,
+        1.2907130316860465,
+        1.4580882578502357,
+        1.4855858292772435
+      ],
+      "maxNewEdgeTurn": 81.00120318347767,
+      "largestNewEdgeTurnDeltaDeg": 79.95012379870793,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        1.0510793847697322,
+        81.00120318347767
+      ]
+    },
+    {
+      "state": 8,
+      "minPairedNormalCos": 0.6133297394642522,
+      "pairedFaceAngleDeg": [
+        0.0,
+        8.453266860042788,
+        33.371030008827105,
+        39.445747587937994,
+        50.52558689983452,
+        52.169343811697175
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.09405212793491,
+      "changedAreaMM2": 4.280984416626229,
+      "minAfterArea": 0.0025348606814230216,
+      "areaRatio": [
+        0.9954177437944453,
+        1.0143438073535183,
+        1.2005106002319599,
+        1.2877139541066671,
+        1.453483466433216,
+        1.4838010612533554
+      ],
+      "maxNewEdgeTurn": 80.32692166207916,
+      "largestNewEdgeTurnDeltaDeg": 79.30801780001913,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        1.018903862060027,
+        80.32692166207916
+      ]
+    },
+    {
+      "state": 9,
+      "minPairedNormalCos": 0.6297948762663257,
+      "pairedFaceAngleDeg": [
+        0.0,
+        8.269473791593802,
+        32.67877209428393,
+        38.38694220996459,
+        49.2449891233435,
+        50.96500949981413
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.184300446264398,
+      "changedAreaMM2": 4.369081885644871,
+      "minAfterArea": 0.002612933977876371,
+      "areaRatio": [
+        0.9967834321966079,
+        1.0124154834417713,
+        1.1926974063547335,
+        1.280567871220539,
+        1.4442857428768487,
+        1.4798705143247424
+      ],
+      "maxNewEdgeTurn": 79.00949305124438,
+      "largestNewEdgeTurnDeltaDeg": 78.06134295665933,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.9481500945850434,
+        79.00949305124438
+      ]
+    },
+    {
+      "state": 10,
+      "minPairedNormalCos": 0.6505136754435725,
+      "pairedFaceAngleDeg": [
+        0.0,
+        8.020966049265422,
+        31.745794742100664,
+        37.030838126035704,
+        47.60745027183843,
+        49.41965799622305
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.309158804483659,
+      "changedAreaMM2": 4.491138155517305,
+      "minAfterArea": 0.002720942648815004,
+      "areaRatio": [
+        0.9981831491484844,
+        1.0101729421537482,
+        1.1754924206443986,
+        1.2690649654294646,
+        1.4314427241301373,
+        1.473966672838695
+      ],
+      "maxNewEdgeTurn": 77.28428275158433,
+      "largestNewEdgeTurnDeltaDeg": 76.42906659940144,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.8552161521828846,
+        77.28428275158433
+      ]
+    },
+    {
+      "state": 11,
+      "minPairedNormalCos": 0.6714332415580548,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.754231468489025,
+        30.722046102475844,
+        35.63269793816297,
+        45.91728750372183,
+        47.82222032695615
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.450070831225585,
+      "changedAreaMM2": 4.629111726659863,
+      "minAfterArea": 0.002843078756152912,
+      "areaRatio": [
+        0.9992074274371513,
+        1.008471538749886,
+        1.1595502827254998,
+        1.2562208963140093,
+        1.4171167689393032,
+        1.4668424138272749
+      ],
+      "maxNewEdgeTurn": 75.46075849136855,
+      "largestNewEdgeTurnDeltaDeg": 74.71484607759832,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.7459124137702291,
+        75.46075849136855
+      ]
+    },
+    {
+      "state": 12,
+      "minPairedNormalCos": 0.688899155001738,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.518355719800064,
+        29.803823833102747,
+        35.17482270871184,
+        44.47086240770665,
+        46.45696950031146
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.581191000628251,
+      "changedAreaMM2": 4.75770744185363,
+      "minAfterArea": 0.002956408232490344,
+      "areaRatio": [
+        0.9999434558573971,
+        1.0092629309843948,
+        1.150244019207227,
+        1.242694103550598,
+        1.4039758942970828,
+        1.4600377286250437
+      ],
+      "maxNewEdgeTurn": 73.87021685129017,
+      "largestNewEdgeTurnDeltaDeg": 73.2296163021184,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.6406005491717595,
+        73.87021685129017
+      ]
+    },
+    {
+      "state": 13,
+      "minPairedNormalCos": 0.6995029800161725,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.367101776073854,
+        29.213412184479573,
+        34.9648111327702,
+        43.57775472221095,
+        45.612858392658765
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.667986513736724,
+      "changedAreaMM2": 4.842930787435238,
+      "minAfterArea": 0.0030318261883895033,
+      "areaRatio": [
+        0.9999842140627405,
+        1.0091374796935453,
+        1.1494570400808184,
+        1.2305938047364184,
+        1.3953648722269922,
+        1.4554554538095672
+      ],
+      "maxNewEdgeTurn": 72.86590934875595,
+      "largestNewEdgeTurnDeltaDeg": 72.28796327830021,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5779460704557434,
+        72.86590934875595
+      ]
+    },
+    {
+      "state": 14,
+      "minPairedNormalCos": 0.7003895237000762,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.354564189088082,
+        29.16427719527955,
+        34.94558897151167,
+        43.50220544424999,
+        45.54173609842388
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.675393455935392,
+      "changedAreaMM2": 4.850206258003413,
+      "minAfterArea": 0.003038229559873491,
+      "areaRatio": [
+        0.9999817900865016,
+        1.0092561154493547,
+        1.1494820433031092,
+        1.2295952005289108,
+        1.3946368953954262,
+        1.4550438684418248
+      ],
+      "maxNewEdgeTurn": 72.78153404559254,
+      "largestNewEdgeTurnDeltaDeg": 72.21085116973714,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5706828758554023,
+        72.78153404559254
+      ]
+    },
+    {
+      "state": 15,
+      "minPairedNormalCos": 0.7003895237000762,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.354564189088082,
+        29.16427719527955,
+        34.94558897151167,
+        43.50220544424999,
+        45.54173609842388
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.675393455935392,
+      "changedAreaMM2": 4.850206258003413,
+      "minAfterArea": 0.003038229559873491,
+      "areaRatio": [
+        0.9999817900865016,
+        1.0092561154493547,
+        1.1494820433031092,
+        1.2295952005289108,
+        1.3946368953954262,
+        1.4550438684418248
+      ],
+      "maxNewEdgeTurn": 72.78153404559254,
+      "largestNewEdgeTurnDeltaDeg": 72.21085116973714,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5706828758554023,
+        72.78153404559254
+      ]
+    },
+    {
+      "state": 16,
+      "minPairedNormalCos": 0.7003895237000762,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.354564189088082,
+        29.16427719527955,
+        34.94558897151167,
+        43.50220544424999,
+        45.54173609842388
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.675393455935392,
+      "changedAreaMM2": 4.850206258003413,
+      "minAfterArea": 0.003038229559873491,
+      "areaRatio": [
+        0.9999817900865016,
+        1.0092561154493547,
+        1.1494820433031092,
+        1.2295952005289108,
+        1.3946368953954262,
+        1.4550438684418248
+      ],
+      "maxNewEdgeTurn": 72.78153404559254,
+      "largestNewEdgeTurnDeltaDeg": 72.21085116973714,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5706828758554023,
+        72.78153404559254
+      ]
+    },
+    {
+      "state": 17,
+      "minPairedNormalCos": 0.7003895237000762,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.354564189088082,
+        29.16427719527955,
+        34.94558897151167,
+        43.50220544424999,
+        45.54173609842388
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.675393455935392,
+      "changedAreaMM2": 4.850206258003413,
+      "minAfterArea": 0.003038229559873491,
+      "areaRatio": [
+        0.9999817900865016,
+        1.0092561154493547,
+        1.1494820433031092,
+        1.2295952005289108,
+        1.3946368953954262,
+        1.4550438684418248
+      ],
+      "maxNewEdgeTurn": 72.78153404559254,
+      "largestNewEdgeTurnDeltaDeg": 72.21085116973714,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5706828758554023,
+        72.78153404559254
+      ]
+    },
+    {
+      "state": 18,
+      "minPairedNormalCos": 0.7003895237000762,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.354564189088082,
+        29.16427719527955,
+        34.94558897151167,
+        43.50220544424999,
+        45.54173609842388
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.675393455935392,
+      "changedAreaMM2": 4.850206258003413,
+      "minAfterArea": 0.003038229559873491,
+      "areaRatio": [
+        0.9999817900865016,
+        1.0092561154493547,
+        1.1494820433031092,
+        1.2295952005289108,
+        1.3946368953954262,
+        1.4550438684418248
+      ],
+      "maxNewEdgeTurn": 72.78153404559254,
+      "largestNewEdgeTurnDeltaDeg": 72.21085116973714,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5706828758554023,
+        72.78153404559254
+      ]
+    },
+    {
+      "state": 19,
+      "minPairedNormalCos": 0.7003895237000762,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.354564189088082,
+        29.16427719527955,
+        34.94558897151167,
+        43.50220544424999,
+        45.54173609842388
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.675393455935392,
+      "changedAreaMM2": 4.850206258003413,
+      "minAfterArea": 0.003038229559873491,
+      "areaRatio": [
+        0.9999817900865016,
+        1.0092561154493547,
+        1.1494820433031092,
+        1.2295952005289108,
+        1.3946368953954262,
+        1.4550438684418248
+      ],
+      "maxNewEdgeTurn": 72.78153404559254,
+      "largestNewEdgeTurnDeltaDeg": 72.21085116973714,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5706828758554023,
+        72.78153404559254
+      ]
+    },
+    {
+      "state": 20,
+      "minPairedNormalCos": 0.7003895237000762,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.354564189088082,
+        29.16427719527955,
+        34.94558897151167,
+        43.50220544424999,
+        45.54173609842388
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.675393455935392,
+      "changedAreaMM2": 4.850206258003413,
+      "minAfterArea": 0.003038229559873491,
+      "areaRatio": [
+        0.9999817900865016,
+        1.0092561154493547,
+        1.1494820433031092,
+        1.2295952005289108,
+        1.3946368953954262,
+        1.4550438684418248
+      ],
+      "maxNewEdgeTurn": 72.78153404559254,
+      "largestNewEdgeTurnDeltaDeg": 72.21085116973714,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5706828758554023,
+        72.78153404559254
+      ]
+    },
+    {
+      "state": 21,
+      "minPairedNormalCos": 0.7018583815447995,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.352570816352742,
+        29.18274854513368,
+        34.99252810987831,
+        43.40146581061993,
+        45.423706979927864
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.663821267585035,
+      "changedAreaMM2": 4.838310125183689,
+      "minAfterArea": 0.003032655548406565,
+      "areaRatio": [
+        0.999999979982587,
+        1.0089119510395659,
+        1.1486390336610035,
+        1.2279345586770951,
+        1.3979298194737533,
+        1.458374851078086
+      ],
+      "maxNewEdgeTurn": 72.7836298701647,
+      "largestNewEdgeTurnDeltaDeg": 72.23475582333907,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5488740468256275,
+        72.7836298701647
+      ]
+    },
+    {
+      "state": 22,
+      "minPairedNormalCos": 0.7053543218619032,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.345807860940152,
+        29.222851785284785,
+        35.094633026835524,
+        43.162562834416896,
+        45.141823712559535
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.6364292842103305,
+      "changedAreaMM2": 4.810130438941145,
+      "minAfterArea": 0.003019021278629239,
+      "areaRatio": [
+        0.9996759264043081,
+        1.0095297533623688,
+        1.1463638094451785,
+        1.223876523363352,
+        1.4059152899657703,
+        1.466413522273265
+      ],
+      "maxNewEdgeTurn": 72.78755792590185,
+      "largestNewEdgeTurnDeltaDeg": 72.28565400106763,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.5019039248342216,
+        72.78755792590185
+      ]
+    },
+    {
+      "state": 23,
+      "minPairedNormalCos": 0.7092278032775068,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.336674218895091,
+        29.158896365278686,
+        34.93546696219092,
+        42.89458983080074,
+        44.827878034348906
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.607202264085386,
+      "changedAreaMM2": 4.780032776186342,
+      "minAfterArea": 0.0030044359462954298,
+      "areaRatio": [
+        0.9993121406699419,
+        1.0110046225642988,
+        1.1438558791206919,
+        1.2194287458859039,
+        1.4145322522773565,
+        1.475093219438712
+      ],
+      "maxNewEdgeTurn": 72.78692738992494,
+      "largestNewEdgeTurnDeltaDeg": 72.34208481044301,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.44484257948192346,
+        72.78692738992494
+      ]
+    },
+    {
+      "state": 24,
+      "minPairedNormalCos": 0.7121213863901711,
+      "pairedFaceAngleDeg": [
+        0.0,
+        7.327487635439758,
+        29.099106643491492,
+        34.81446603534586,
+        42.692576137426926,
+        44.5922196754484
+      ],
+      "nonpositivePairedCos": 0,
+      "originalAreaMM2": 4.585807400194815,
+      "changedAreaMM2": 4.757979641859776,
+      "minAfterArea": 0.00299380748571172,
+      "areaRatio": [
+        0.9990137910220871,
+        1.0115154617625188,
+        1.141956689949951,
+        1.2213190789408723,
+        1.4209096857073122,
+        1.4815352580763375
+      ],
+      "maxNewEdgeTurn": 72.78288922392771,
+      "largestNewEdgeTurnDeltaDeg": 72.37982746561701,
+      "largestNewEdgeLocationNativeParents": [
+        453181,
+        217571
+      ],
+      "anglesAtWorstDelta": [
+        0.40306175831070296,
+        72.78288922392771
+      ]
+    }
+  ],
+  "poseMinimumCos": 0.6047047099369711,
+  "posedMinimumFaceAreaMm2": 0.0024965470725026805,
+  "maxNewEdgeTurnAnyStateDeg": 81.00120318347767
+}

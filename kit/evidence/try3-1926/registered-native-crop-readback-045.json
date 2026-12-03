@@ -1,0 +1,167 @@
+{
+  "scope": "Eight native, unannotated slots; two annotated overview pictures are not counted. No inferred equality of photo and product x/y. No new geometry rendered.",
+  "approved": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "originalP1": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+  "registeredSites": [
+    [
+      [
+        605,
+        882
+      ],
+      [
+        566.6316258085941,
+        846.8807913288568
+      ],
+      967933,
+      0.0
+    ],
+    [
+      [
+        603,
+        906
+      ],
+      [
+        563.3999460778626,
+        874.271302943794
+      ],
+      967931,
+      1.0
+    ],
+    [
+      [
+        638,
+        945
+      ],
+      [
+        602.1626459924678,
+        918.2898136018393
+      ],
+      455023,
+      0.5671045006012162
+    ]
+  ],
+  "stationaryCropSlots": [
+    {
+      "sourceXYXY": [
+        425,
+        825,
+        765,
+        1025
+      ],
+      "plateXYXY": [
+        18,
+        118,
+        358,
+        318
+      ],
+      "rgba": "a5cd9da8d7fb27140f19c788f4cc08c21164ddc2e60788124b506f632320e4e6"
+    },
+    {
+      "sourceXYXY": [
+        385,
+        792,
+        725,
+        992
+      ],
+      "plateXYXY": [
+        374,
+        118,
+        714,
+        318
+      ],
+      "rgba": "554df18a5e102d1eac567f16aa0fab3844e416d51804f547a5eefc085c473564"
+    }
+  ],
+  "grooveSlots": [
+    {
+      "sourceXYXY": [
+        1020,
+        1110,
+        1290,
+        1340
+      ],
+      "plateXYXY": [
+        20,
+        471,
+        290,
+        701
+      ],
+      "rgba": "9ad1bdbe11b5d41f3240b0c3c6117b27eb37690c83cfb3d745971ca2536cc4a6"
+    },
+    {
+      "sourceXYXY": [
+        1020,
+        1110,
+        1290,
+        1340
+      ],
+      "plateXYXY": [
+        310,
+        471,
+        580,
+        701
+      ],
+      "rgba": "ce5959b171ff31b321bfe15b3b02a9f0dc87ba094a5ba9b5722bf0a0ecebc49a"
+    },
+    {
+      "sourceXYXY": [
+        1020,
+        1110,
+        1290,
+        1340
+      ],
+      "plateXYXY": [
+        600,
+        471,
+        870,
+        701
+      ],
+      "rgba": "026de5ddd5dfbc606601420a5467d8409de8b822226d85693de999f51d32ab48"
+    },
+    {
+      "sourceXYXY": [
+        875,
+        1495,
+        1145,
+        1725
+      ],
+      "plateXYXY": [
+        20,
+        753,
+        290,
+        983
+      ],
+      "rgba": "7629081a4a5fd07465befc8226cbb1c10a14a823b20fa8a5014c30aacb36a5f6"
+    },
+    {
+      "sourceXYXY": [
+        875,
+        1495,
+        1145,
+        1725
+      ],
+      "plateXYXY": [
+        310,
+        753,
+        580,
+        983
+      ],
+      "rgba": "8cfa209f339130c54b75515b4d77e748c6eb56c708403c2cc3408fad8ca7362b"
+    },
+    {
+      "sourceXYXY": [
+        875,
+        1495,
+        1145,
+        1725
+      ],
+      "plateXYXY": [
+        600,
+        753,
+        870,
+        983
+      ],
+      "rgba": "b803e5230a1b036430aab39c514058ce5766edae5bd3fb82462a428f85d716a8"
+    }
+  ]
+}

@@ -1,0 +1,488 @@
+{
+  "packet": "550cdc50a4c788dad5e5b18c67fb2add77458ed6e8dbf329c1e2b684f0562622",
+  "sourceAf81": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "frozenOpticalShader": "01d9d6928f983b54815ff49dc79c40bf76011de87c726e4b0a729e7eea776fc8",
+  "filmTexture": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+  "material": {
+    "originalN1MatchedSamples": 980,
+    "closedBaryLatticeSamples": 12087,
+    "identicalAllOpticalResults": {
+      "originalUpperFilm": true,
+      "originalStableBedCord": true,
+      "oldFilmMaskR": true,
+      "oldC3Observed": true,
+      "oldC2Blend": true,
+      "guardFilmAbove1pct": true,
+      "guardBedCordAbove1pct": true,
+      "unresolvedHold": true,
+      "filmPotentialIndependentOfMip": true
+    },
+    "M0MinMax": [
+      0.06324607609737394,
+      0.9734055357206466
+    ],
+    "allUpperPackedSourceAttributesEqual": {
+      "_C2D0": true,
+      "_C2D1": true,
+      "_C2D2": true,
+      "_C2D3": true,
+      "_C2D4": true,
+      "_C3D0": true,
+      "_C3D1": true,
+      "_C3D2": true,
+      "_C3D3": true,
+      "_C3D4": true,
+      "_T3CHART": true,
+      "_T3ADJF": true
+    },
+    "affineContinuity": "All ordered corner UV/C2/C3/4+1/rest values and every original index untouched, so same interpolant for every barycentric point; mip choice in SCREEN space can change. M0 probe uses original sampler and unchanged shader. Not a post-device color claim."
+  },
+  "strictOneRingLocalHeightMaxima": [
+    [
+      182839,
+      0.23348292693623351
+    ],
+    [
+      182857,
+      0.02410848359181377
+    ],
+    [
+      186662,
+      0.01818112916228469
+    ],
+    [
+      190547,
+      0.002547518706013677
+    ]
+  ],
+  "firstHitKernel": "8cf3f4c9d114b55f09896db0570274e025e725af46b0448c6c62d524fd0c889e",
+  "poseInputMotionSHA": "f69eddc088c0647caf180cc1818383cceca58bc197f4b4de4f6684a3c67cc373",
+  "beatSourceSHA": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+  "camera": "1317b8763fcd7ae2d462e6a7fcd4bd9c70f14bc9c7794799437266f6ca4ca67b",
+  "mode": "CPU proper front-facing exterior triangles, 1666x2182 pixel-center front/+32 inclusive whole scene, old and new exact same depth tie handling. No render, colors or device check. R4-F matte only comparable at P1. Before/after crossing native geometry and UV are fixed; screen occlusion is checked separately.",
+  "poses": {
+    "F19P1": {
+      "signal": [
+        3.4739002971971565e-26,
+        3.4739002971971565e-26
+      ],
+      "oldFg": 1856185,
+      "newFg": 1856185,
+      "silhouetteXor": 0,
+      "changedID": 224,
+      "changedDepthCount": 1170,
+      "changedDepthOrIDOverallBoundsXY": [
+        574,
+        899,
+        621,
+        936
+      ],
+      "oldOutsideCBecomesC": 0,
+      "oldCBecomesOutsideC": 0,
+      "anyChangeHitsNamedGuard": {
+        "B": 0,
+        "sixP2Parent": 0,
+        "nativeCord": 0,
+        "nativeMuscle": 0,
+        "cross8": 0,
+        "cross7": 0,
+        "cross9": 0,
+        "rightWarm7": 0,
+        "earL": 0,
+        "wallEarR": 0,
+        "foldRimContact": 0,
+        "d819": 0,
+        "0fe7": 0,
+        "E066": 0,
+        "264a": 0,
+        "fixedClinicalOuterParents": 0
+      },
+      "sameIDOutsideCWithChangedDepth": 0,
+      "maxAbsDepthDeltaMm": 0.2785367041054485,
+      "uniqueOutsideOldOrNewParentsOnChangedID": [],
+      "sixP2FirstIDOldNew": null,
+      "sixP2MaxAbsInverseDepthDiff": null,
+      "oldVsArchivedForegroundXor": 0,
+      "oldVsArchivedFirstIDdiffWholeFrame": 40,
+      "oldVsArchivedOnAllChangedPixels": 0,
+      "P1SilhouetteIoU_vsFixedPhoto24": [
+        0.9584891592122695,
+        0.9584891592122695
+      ],
+      "unsignedContinuousSeparationToEntireCrossingParentTrianglesPx": {
+        "cross7": [
+          15.514349148220306,
+          15.514349148220306
+        ],
+        "cross8": [
+          12.814416917911947,
+          12.814416917911947
+        ],
+        "cross9": [
+          7.682189975855686,
+          7.682189975855686
+        ]
+      },
+      "screenM0FilmAbsoluteDifferenceP50P95Max": [
+        0.003506832153430603,
+        0.034574070633998234,
+        0.05541235019420915
+      ],
+      "AtlasFlaggedRidgeFilmM0AtMatchedScreenCenters": {
+        "xy": [
+          [
+            592,
+            922
+          ],
+          [
+            592,
+            921
+          ]
+        ],
+        "oldParent": [
+          841827,
+          841827
+        ],
+        "newParent": [
+          453181,
+          841827
+        ],
+        "oldFilm": [
+          0.4423988568988248,
+          0.4755871243511313
+        ],
+        "newFilm": [
+          0.39140472802451576,
+          0.43681659172352916
+        ]
+      }
+    },
+    "F19P2": {
+      "signal": [
+        3.4739002971971565e-26,
+        3.4739002971971565e-26
+      ],
+      "oldFg": 1949210,
+      "newFg": 1949210,
+      "silhouetteXor": 0,
+      "changedID": 213,
+      "changedDepthCount": 520,
+      "changedDepthOrIDOverallBoundsXY": [
+        265,
+        884,
+        287,
+        919
+      ],
+      "oldOutsideCBecomesC": 0,
+      "oldCBecomesOutsideC": 0,
+      "anyChangeHitsNamedGuard": {
+        "B": 0,
+        "sixP2Parent": 0,
+        "nativeCord": 0,
+        "nativeMuscle": 0,
+        "cross8": 0,
+        "cross7": 0,
+        "cross9": 0,
+        "rightWarm7": 0,
+        "earL": 0,
+        "wallEarR": 0,
+        "foldRimContact": 0,
+        "d819": 0,
+        "0fe7": 0,
+        "E066": 0,
+        "264a": 0,
+        "fixedClinicalOuterParents": 0
+      },
+      "sameIDOutsideCWithChangedDepth": 0,
+      "maxAbsDepthDeltaMm": 0.5473962355307833,
+      "uniqueOutsideOldOrNewParentsOnChangedID": [],
+      "sixP2FirstIDOldNew": [
+        [
+          841683,
+          841683
+        ],
+        [
+          841683,
+          841683
+        ],
+        [
+          26314,
+          26314
+        ],
+        [
+          841683,
+          841683
+        ],
+        [
+          26314,
+          26314
+        ],
+        [
+          26314,
+          26314
+        ]
+      ],
+      "sixP2MaxAbsInverseDepthDiff": 0.0,
+      "oldVsArchivedForegroundXor": 0,
+      "oldVsArchivedFirstIDdiffWholeFrame": 28,
+      "oldVsArchivedOnAllChangedPixels": 0,
+      "unsignedContinuousSeparationToEntireCrossingParentTrianglesPx": {
+        "cross7": [
+          15.769264278182655,
+          15.769264278182655
+        ],
+        "cross8": [
+          7.5292949823432656,
+          7.5292949823432656
+        ],
+        "cross9": [
+          5.349647184623167,
+          5.349647184623167
+        ]
+      },
+      "screenM0FilmAbsoluteDifferenceP50P95Max": [
+        0.0047329212350783675,
+        0.04118230596080358,
+        0.0636460275276205
+      ],
+      "AtlasFlaggedRidgeFilmM0AtMatchedScreenCenters": {
+        "xy": [
+          [
+            270,
+            906
+          ],
+          [
+            270,
+            905
+          ]
+        ],
+        "oldParent": [
+          843614,
+          968314
+        ],
+        "newParent": [
+          453181,
+          841827
+        ],
+        "oldFilm": [
+          0.44502165264704036,
+          0.47984883244829996
+        ],
+        "newFilm": [
+          0.38953302314575605,
+          0.4421647908454885
+        ]
+      }
+    },
+    "F7P1": {
+      "signal": [
+        0.9936872124671936,
+        3.4739002971971565e-26
+      ],
+      "oldFg": 1719596,
+      "newFg": 1719596,
+      "silhouetteXor": 0,
+      "changedID": 206,
+      "changedDepthCount": 996,
+      "changedDepthOrIDOverallBoundsXY": [
+        529,
+        1135,
+        572,
+        1170
+      ],
+      "oldOutsideCBecomesC": 0,
+      "oldCBecomesOutsideC": 0,
+      "anyChangeHitsNamedGuard": {
+        "B": 0,
+        "sixP2Parent": 0,
+        "nativeCord": 0,
+        "nativeMuscle": 0,
+        "cross8": 0,
+        "cross7": 0,
+        "cross9": 0,
+        "rightWarm7": 0,
+        "earL": 0,
+        "wallEarR": 0,
+        "foldRimContact": 0,
+        "d819": 0,
+        "0fe7": 0,
+        "E066": 0,
+        "264a": 0,
+        "fixedClinicalOuterParents": 0
+      },
+      "sameIDOutsideCWithChangedDepth": 0,
+      "maxAbsDepthDeltaMm": 0.291390265842864,
+      "uniqueOutsideOldOrNewParentsOnChangedID": [],
+      "sixP2FirstIDOldNew": null,
+      "sixP2MaxAbsInverseDepthDiff": null,
+      "P1SilhouetteIoU_vsFixedPhoto24": [
+        0.8965349469070935,
+        0.8965349469070935
+      ],
+      "unsignedContinuousSeparationToEntireCrossingParentTrianglesPx": {
+        "cross7": [
+          15.505268245916675,
+          15.505268245916675
+        ],
+        "cross8": [
+          13.34534787530596,
+          13.34534787530596
+        ],
+        "cross9": [
+          8.064802369475641,
+          8.064802369475641
+        ]
+      },
+      "screenM0FilmAbsoluteDifferenceP50P95Max": [
+        0.0027057629813449363,
+        0.028045505457097525,
+        0.045743800601366125
+      ],
+      "AtlasFlaggedRidgeFilmM0AtMatchedScreenCenters": {
+        "xy": [
+          [
+            546,
+            1158
+          ],
+          [
+            546,
+            1157
+          ]
+        ],
+        "oldParent": [
+          841827,
+          841827
+        ],
+        "newParent": [
+          453181,
+          217571
+        ],
+        "oldFilm": [
+          0.4081124533135615,
+          0.4412434955015888
+        ],
+        "newFilm": [
+          0.3728490543621056,
+          0.4019788581659431
+        ]
+      }
+    },
+    "F7P2": {
+      "signal": [
+        0.9936872124671936,
+        3.4739002971971565e-26
+      ],
+      "oldFg": 1836537,
+      "newFg": 1836537,
+      "silhouetteXor": 0,
+      "changedID": 168,
+      "changedDepthCount": 391,
+      "changedDepthOrIDOverallBoundsXY": [
+        256,
+        1105,
+        271,
+        1139
+      ],
+      "oldOutsideCBecomesC": 0,
+      "oldCBecomesOutsideC": 0,
+      "anyChangeHitsNamedGuard": {
+        "B": 0,
+        "sixP2Parent": 0,
+        "nativeCord": 0,
+        "nativeMuscle": 0,
+        "cross8": 0,
+        "cross7": 0,
+        "cross9": 0,
+        "rightWarm7": 0,
+        "earL": 0,
+        "wallEarR": 0,
+        "foldRimContact": 0,
+        "d819": 0,
+        "0fe7": 0,
+        "E066": 0,
+        "264a": 0,
+        "fixedClinicalOuterParents": 0
+      },
+      "sameIDOutsideCWithChangedDepth": 0,
+      "maxAbsDepthDeltaMm": 0.6356619237413099,
+      "uniqueOutsideOldOrNewParentsOnChangedID": [],
+      "sixP2FirstIDOldNew": [
+        [
+          463842,
+          463842
+        ],
+        [
+          463842,
+          463842
+        ],
+        [
+          65249,
+          65249
+        ],
+        [
+          65249,
+          65249
+        ],
+        [
+          65249,
+          65249
+        ],
+        [
+          65249,
+          65249
+        ]
+      ],
+      "sixP2MaxAbsInverseDepthDiff": 0.0,
+      "unsignedContinuousSeparationToEntireCrossingParentTrianglesPx": {
+        "cross7": [
+          14.992390811772498,
+          14.992390811772498
+        ],
+        "cross8": [
+          7.791538063461877,
+          7.791538063461877
+        ],
+        "cross9": [
+          5.777773906452715,
+          5.777773906452715
+        ]
+      },
+      "screenM0FilmAbsoluteDifferenceP50P95Max": [
+        0.0029632945225179785,
+        0.02471519410231207,
+        0.04303608178085783
+      ],
+      "AtlasFlaggedRidgeFilmM0AtMatchedScreenCenters": {
+        "xy": [
+          [
+            259,
+            1127
+          ],
+          [
+            259,
+            1126
+          ]
+        ],
+        "oldParent": [
+          709953,
+          841827
+        ],
+        "newParent": [
+          453181,
+          217571
+        ],
+        "oldFilm": [
+          0.4023113538971587,
+          0.43505948463815153
+        ],
+        "newFilm": [
+          0.3742392546553227,
+          0.4091691300046794
+        ]
+      }
+    }
+  },
+  "exactChangedFirstAddressLedger": "e1ebe531f7f051981aff31a2e398791b3e7125c7828e0e78bbf292c6f996acba",
+  "actualPackedBothBankPositions": true,
+  "actualCanonicalF32PoseSource": "9cb91402674428c53d5a5659a0462a2759a389767e7ca03c75a93552c00c75d0"
+}

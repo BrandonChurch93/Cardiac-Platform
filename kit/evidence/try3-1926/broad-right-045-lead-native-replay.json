@@ -1,0 +1,49 @@
+{
+  "scope": "Native RGB readback, not case or look approval. Earlier 264a candidate used a different neutral shader hook; only fresh bare and right-only are a same-code controlled comparison.",
+  "frame": 19,
+  "freshSerialDraws": 4,
+  "views": [
+    {
+      "view": "P1",
+      "freshBareMatchesEarlierPng": true,
+      "oldAddresses": 67,
+      "newBrighter": 67,
+      "medianLumaBareOldNew": [
+        176.8464,
+        62.353,
+        148.6338
+      ],
+      "newStillBelow80AtOldDarkSites": 0,
+      "newStillAtLeast40BelowBareAtOldSites": 8,
+      "allNewRGBChanges": 6533,
+      "changedBoundsInclusive": [
+        1077,
+        975,
+        1187,
+        1087
+      ]
+    },
+    {
+      "view": "P2",
+      "freshBareMatchesEarlierPng": true,
+      "oldAddresses": 93,
+      "newBrighter": 93,
+      "medianLumaBareOldNew": [
+        176.8464,
+        62.353,
+        140.706
+      ],
+      "newStillBelow80AtOldDarkSites": 0,
+      "newStillAtLeast40BelowBareAtOldSites": 35,
+      "allNewRGBChanges": 6925,
+      "changedBoundsInclusive": [
+        677,
+        982,
+        796,
+        1091
+      ]
+    }
+  ],
+  "nativeUnalteredPlateSlots": 7,
+  "fourPngArchive": "f3fc5229e3ae6c91dbb339be85a138470f421d7e4ce393d3cd119b8164bbac98"
+}

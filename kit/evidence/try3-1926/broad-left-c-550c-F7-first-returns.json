@@ -1,0 +1,438 @@
+[
+  {
+    "frame": 7,
+    "view": "P1",
+    "bbox": [
+      522,
+      1128,
+      581,
+      1177
+    ],
+    "totalRegionRays": 3000,
+    "originalOrChangedCFirsts": 1117,
+    "changeOfNativeFirstID": 206,
+    "absRayDepthDeltaMMQuantiles": [
+      0.0,
+      0.017907565660379987,
+      0.14776362715858224,
+      0.17652312128855102,
+      0.22684132566650517,
+      0.29215452776779216
+    ],
+    "signedDepthMmMinMax": [
+      -0.29215452776779216,
+      0.0
+    ],
+    "originalOutsideCNowCovered": 0,
+    "originalCFirstNowOutside": 0,
+    "outerContourDeltaCount": 0,
+    "sameRayPhysicalRestFootDriftMm": [
+      0.0,
+      0.01167004794207807,
+      0.0928346380902915,
+      0.109703329426066,
+      0.14277288742330646,
+      0.1843245054567196
+    ],
+    "normalChangeOnCorrespondingRayDeg": [
+      0.0,
+      7.896648523282144,
+      27.615299631414338,
+      33.56508259115081,
+      51.232605010730786,
+      52.84980626264808
+    ],
+    "actualAdjacentSourceSmoothnessOriginal": [
+      0.0,
+      8.537736462515939e-07,
+      0.9986605533497586,
+      1.4456108767094735,
+      2.1735514057906005,
+      3.084381671036769
+    ],
+    "actualAdjacentSourceSmoothnessAfter": [
+      0.0,
+      8.537736462515939e-07,
+      17.07411377500988,
+      26.81573758893482,
+      43.66184494060915,
+      81.00120318347767
+    ],
+    "largestIntroducedFirstPair": [
+      [
+        [
+          546,
+          1158
+        ],
+        [
+          546,
+          1157
+        ]
+      ],
+      0.0,
+      81.00120318347767
+    ],
+    "strongPosteriorGates": {
+      "visibleCrossing": {
+        "allReferenceSamples": 2454,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "39lowerOriginalBed": {
+        "allReferenceSamples": 0,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "five": {
+        "allReferenceSamples": 2654,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "B_control": {
+        "allReferenceSamples": 549,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "underEar": {
+        "allReferenceSamples": 5473,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      }
+    },
+    "originalThreeStationControls": [
+      {
+        "source": [
+          605,
+          882
+        ],
+        "trueOriginalPhysicalNativeParent": 967933,
+        "fixedPixel": [
+          515,
+          1077
+        ],
+        "sourcePhysicalTravelMm": 0.0,
+        "projectedScreenTravelPx": 0.0,
+        "samePixelFirsts": null,
+        "fixedPixelDepthDeltaMm": null
+      },
+      {
+        "source": [
+          603,
+          906
+        ],
+        "trueOriginalPhysicalNativeParent": 967931,
+        "fixedPixel": [
+          514,
+          1107
+        ],
+        "sourcePhysicalTravelMm": 0.0,
+        "projectedScreenTravelPx": 0.0,
+        "samePixelFirsts": null,
+        "fixedPixelDepthDeltaMm": null
+      },
+      {
+        "source": [
+          638,
+          945
+        ],
+        "trueOriginalPhysicalNativeParent": 455023,
+        "fixedPixel": [
+          554,
+          1153
+        ],
+        "sourcePhysicalTravelMm": 0.04363884435997131,
+        "projectedScreenTravelPx": 0.5035104337379763,
+        "samePixelFirsts": [
+          455023,
+          455023
+        ],
+        "fixedPixelDepthDeltaMm": -0.044906013384547805
+      }
+    ],
+    "namedSameCameraControls": [
+      {
+        "name": "R4F_605_882",
+        "pixelXY": [
+          515.0,
+          1077.0
+        ],
+        "before": 967933,
+        "after": 967933,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "R4F_603_906",
+        "pixelXY": [
+          514.0,
+          1107.0
+        ],
+        "before": 967931,
+        "after": 967931,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "R4F_638_945",
+        "pixelXY": [
+          554.0,
+          1153.0
+        ],
+        "before": 455023,
+        "after": 455023,
+        "absoluteDepthDeltaMm": -0.044906013384547805
+      }
+    ]
+  },
+  {
+    "frame": 7,
+    "view": "P2",
+    "bbox": [
+      247,
+      1099,
+      281,
+      1146
+    ],
+    "totalRegionRays": 1680,
+    "originalOrChangedCFirsts": 442,
+    "changeOfNativeFirstID": 168,
+    "absRayDepthDeltaMMQuantiles": [
+      0.0,
+      0.04105730832331744,
+      0.3355380861360203,
+      0.37803305815452004,
+      0.500153341633868,
+      0.6420039866526395
+    ],
+    "signedDepthMmMinMax": [
+      -0.6420039866526395,
+      0.0
+    ],
+    "originalOutsideCNowCovered": 0,
+    "originalCFirstNowOutside": 0,
+    "outerContourDeltaCount": 0,
+    "sameRayPhysicalRestFootDriftMm": [
+      0.0,
+      0.04030564423380679,
+      0.3265756410252214,
+      0.36806562027499545,
+      0.48803441303591827,
+      0.6270221208143082
+    ],
+    "normalChangeOnCorrespondingRayDeg": [
+      0.0,
+      7.706327941179893,
+      27.136339473265895,
+      33.4298190105717,
+      49.439844145920965,
+      52.84980626264808
+    ],
+    "actualAdjacentSourceSmoothnessOriginal": [
+      0.0,
+      0.08924956399077441,
+      1.3675279662162885,
+      1.6589214487283628,
+      2.3336626784546755,
+      3.1316778887254095
+    ],
+    "actualAdjacentSourceSmoothnessAfter": [
+      0.0,
+      0.8711873971200482,
+      17.675476354193496,
+      25.747683915526604,
+      43.24027566998776,
+      81.00120318347767
+    ],
+    "largestIntroducedFirstPair": [
+      [
+        [
+          259,
+          1127
+        ],
+        [
+          259,
+          1126
+        ]
+      ],
+      1.2617463307730887,
+      81.00120318347767
+    ],
+    "strongPosteriorGates": {
+      "visibleCrossing": {
+        "allReferenceSamples": 2454,
+        "poseProjectedInsideQuery": 92,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "39lowerOriginalBed": {
+        "allReferenceSamples": 0,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "five": {
+        "allReferenceSamples": 2654,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "B_control": {
+        "allReferenceSamples": 549,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      },
+      "underEar": {
+        "allReferenceSamples": 5473,
+        "poseProjectedInsideQuery": 0,
+        "anyFirstIDChange": 0,
+        "anyDepthChangeGt1eMinus5": 0
+      }
+    },
+    "originalThreeStationControls": [
+      {
+        "source": [
+          605,
+          882
+        ],
+        "trueOriginalPhysicalNativeParent": 967933,
+        "fixedPixel": [
+          267,
+          1050
+        ],
+        "sourcePhysicalTravelMm": 0.0,
+        "projectedScreenTravelPx": 0.0,
+        "samePixelFirsts": null,
+        "fixedPixelDepthDeltaMm": null
+      },
+      {
+        "source": [
+          603,
+          906
+        ],
+        "trueOriginalPhysicalNativeParent": 967931,
+        "fixedPixel": [
+          260,
+          1078
+        ],
+        "sourcePhysicalTravelMm": 0.0,
+        "projectedScreenTravelPx": 0.0,
+        "samePixelFirsts": null,
+        "fixedPixelDepthDeltaMm": null
+      },
+      {
+        "source": [
+          638,
+          945
+        ],
+        "trueOriginalPhysicalNativeParent": 455023,
+        "fixedPixel": [
+          265,
+          1123
+        ],
+        "sourcePhysicalTravelMm": 0.04363884435997131,
+        "projectedScreenTravelPx": 0.7228060524604561,
+        "samePixelFirsts": [
+          455023,
+          83982
+        ],
+        "fixedPixelDepthDeltaMm": -0.15509203938128735
+      }
+    ],
+    "namedSameCameraControls": [
+      {
+        "name": "P2six_213_973",
+        "pixelXY": [
+          213.0,
+          973.0
+        ],
+        "before": 463842,
+        "after": 463842,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "P2six_213_974",
+        "pixelXY": [
+          213.0,
+          974.0
+        ],
+        "before": 65249,
+        "after": 65249,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "P2six_213_975",
+        "pixelXY": [
+          213.0,
+          975.0
+        ],
+        "before": 65249,
+        "after": 65249,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "P2six_214_972",
+        "pixelXY": [
+          214.0,
+          972.0
+        ],
+        "before": 463842,
+        "after": 463842,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "P2six_214_973",
+        "pixelXY": [
+          214.0,
+          973.0
+        ],
+        "before": 65249,
+        "after": 65249,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "P2six_214_974",
+        "pixelXY": [
+          214.0,
+          974.0
+        ],
+        "before": 65249,
+        "after": 65249,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "R4F_605_882",
+        "pixelXY": [
+          267.0,
+          1050.0
+        ],
+        "before": 967933,
+        "after": 967933,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "R4F_603_906",
+        "pixelXY": [
+          260.0,
+          1078.0
+        ],
+        "before": 843565,
+        "after": 843565,
+        "absoluteDepthDeltaMm": 0.0
+      },
+      {
+        "name": "R4F_638_945",
+        "pixelXY": [
+          265.0,
+          1123.0
+        ],
+        "before": 455023,
+        "after": 83982,
+        "absoluteDepthDeltaMm": -0.15509203938128735
+      }
+    ]
+  }
+]

@@ -1,0 +1,384 @@
+{
+  "originalR4F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "canvas": [
+    1666,
+    2182
+  ],
+  "fullNativeCanvasPixels": 3635212,
+  "sourceMode": "RGB",
+  "sourceCornerRGB": [
+    0,
+    0,
+    0
+  ],
+  "sourceAlphaRange": null,
+  "registeredModelAsset": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "nativeAccessorFile": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a",
+  "orderMapSHA": "633ed3a77dc10574c459b6e398d7d7a429b7dab0907025b8c541637f8a963619",
+  "plainCameraAuthoritySHA": "f02d9c721a7b6527ccd9265239ab6af0206563b0b98ec0546facc904919c42c0",
+  "plainCameraReceiptSHA": "17933e7de4104392057c826c322f4af18ba045462410069a8a516c65d80dc4f3",
+  "nativeModelBankCoverage": {
+    "stable": 592703,
+    "upper": 562569,
+    "bothExteriorBanks": true
+  },
+  "posedF19ReferenceXYZF32SHA": "f08245ebbd7b0197e2592f2506ca2a33ce30ab01ce04a48c753d08b6a921a283",
+  "F19Signals": [
+    3.4739002971971565e-26,
+    3.4739002971971565e-26
+  ],
+  "camera": {
+    "drawCalls": 2,
+    "triangles": 2310544,
+    "worldToView": [
+      0.9792850399715191,
+      -0.022744844721575137,
+      0.20120507579723668,
+      0,
+      0,
+      0.9936712204077065,
+      0.11232767127230568,
+      0,
+      -0.20248656866068998,
+      -0.11000080805180752,
+      0.973087360795509,
+      0,
+      0.6054435700437281,
+      4.090852976447529,
+      -258.17582244984186,
+      1
+    ],
+    "projection": [
+      4.887956099709059,
+      0,
+      0,
+      0,
+      0,
+      3.7320508075688776,
+      0,
+      0,
+      0,
+      0,
+      -1.0012507817385867,
+      -1,
+      0,
+      0,
+      -2.0012507817385865,
+      0
+    ],
+    "file": "neutral-yaw000-lit.png",
+    "key": [
+      -0.34034369173334517,
+      0.7572097745445576,
+      0.5574939720135977
+    ],
+    "sha256": "9b4020d6bacfddc2e6349d6cecde6b9bb5c6ed38678ff051308a6c3f8fd7f520",
+    "originalMatrixReceiptFrame": "yaw000-lit"
+  },
+  "projectedSubjectIncludingTwoPixelConservativePadding": [
+    [
+      114,
+      150
+    ],
+    [
+      1525,
+      2072
+    ]
+  ],
+  "sourceConvention": "Official native RGB max>24 inclusive of all three channels via OR; largest 8-connected foreground, fill external contour. No warp/crop/scale/translation. True pixel coordinate axes, centers (x+.5,y+.5).",
+  "modelConvention": "No GPU, new image scene or hardware alpha. Original two af81 banks; immutable Float32 original reference deformation at F19, original full P1 perspective. BVH geometric hit at exact pixel centers; external fill separately using same OpenCV operation as reference. Ear/body/entire exterior included, camera not adapted. Unrendered CPU binary occupancy, not a product frame.",
+  "matchedExternalOutlines": {
+    "reference": 1855854,
+    "model": 1856185,
+    "intersection": 1837038,
+    "union": 1875001,
+    "referenceOnly": 18816,
+    "modelOnly": 19147,
+    "IoU": 0.9797530774650254
+  },
+  "rawModelOccupancyVsOfficialReference": {
+    "reference": 1855854,
+    "model": 1856185,
+    "intersection": 1837038,
+    "union": 1875001,
+    "referenceOnly": 18816,
+    "modelOnly": 19147,
+    "IoU": 0.9797530774650254
+  },
+  "exactBlackRangeSensitivity": [
+    {
+      "maxRgbStrictlyAbove": 0,
+      "raw": {
+        "reference": 2270465,
+        "model": 1856185,
+        "intersection": 1847031,
+        "union": 2279619,
+        "referenceOnly": 423434,
+        "modelOnly": 9154,
+        "IoU": 0.8102367106082201
+      },
+      "externalBoth": {
+        "reference": 1960421,
+        "model": 1856185,
+        "intersection": 1846793,
+        "union": 1969813,
+        "referenceOnly": 113628,
+        "modelOnly": 9392,
+        "IoU": 0.9375473712479306
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 1,
+      "raw": {
+        "reference": 1873266,
+        "model": 1856185,
+        "intersection": 1843046,
+        "union": 1886405,
+        "referenceOnly": 30220,
+        "modelOnly": 13139,
+        "IoU": 0.9770150100323102
+      },
+      "externalBoth": {
+        "reference": 1873191,
+        "model": 1856185,
+        "intersection": 1843254,
+        "union": 1886122,
+        "referenceOnly": 29937,
+        "modelOnly": 12931,
+        "IoU": 0.9772718837911863
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 5,
+      "raw": {
+        "reference": 1861245,
+        "model": 1856185,
+        "intersection": 1839278,
+        "union": 1878152,
+        "referenceOnly": 21967,
+        "modelOnly": 16907,
+        "IoU": 0.9793019947267314
+      },
+      "externalBoth": {
+        "reference": 1861295,
+        "model": 1856185,
+        "intersection": 1839308,
+        "union": 1878172,
+        "referenceOnly": 21987,
+        "modelOnly": 16877,
+        "IoU": 0.97930753945858
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 8,
+      "raw": {
+        "reference": 1859298,
+        "model": 1856185,
+        "intersection": 1838483,
+        "union": 1877000,
+        "referenceOnly": 20815,
+        "modelOnly": 17702,
+        "IoU": 0.9794794885455514
+      },
+      "externalBoth": {
+        "reference": 1859399,
+        "model": 1856185,
+        "intersection": 1838599,
+        "union": 1876985,
+        "referenceOnly": 20800,
+        "modelOnly": 17586,
+        "IoU": 0.9795491173344486
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 12,
+      "raw": {
+        "reference": 1857553,
+        "model": 1856185,
+        "intersection": 1837385,
+        "union": 1876353,
+        "referenceOnly": 20168,
+        "modelOnly": 18800,
+        "IoU": 0.9792320528173537
+      },
+      "externalBoth": {
+        "reference": 1858352,
+        "model": 1856185,
+        "intersection": 1838179,
+        "union": 1876358,
+        "referenceOnly": 20173,
+        "modelOnly": 18006,
+        "IoU": 0.9796526036076271
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 16,
+      "raw": {
+        "reference": 1845477,
+        "model": 1856185,
+        "intersection": 1825787,
+        "union": 1875875,
+        "referenceOnly": 19690,
+        "modelOnly": 30398,
+        "IoU": 0.9732988605317519
+      },
+      "externalBoth": {
+        "reference": 1857552,
+        "model": 1856185,
+        "intersection": 1837851,
+        "union": 1875886,
+        "referenceOnly": 19701,
+        "modelOnly": 18334,
+        "IoU": 0.9797242476355172
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 20,
+      "raw": {
+        "reference": 1830224,
+        "model": 1856185,
+        "intersection": 1810988,
+        "union": 1875421,
+        "referenceOnly": 19236,
+        "modelOnly": 45197,
+        "IoU": 0.9656434475245825
+      },
+      "externalBoth": {
+        "reference": 1856809,
+        "model": 1856185,
+        "intersection": 1837551,
+        "union": 1875443,
+        "referenceOnly": 19258,
+        "modelOnly": 18634,
+        "IoU": 0.9797957069343083
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 24,
+      "raw": {
+        "reference": 1815896,
+        "model": 1856185,
+        "intersection": 1797125,
+        "union": 1874956,
+        "referenceOnly": 18771,
+        "modelOnly": 59060,
+        "IoU": 0.9584891592122695
+      },
+      "externalBoth": {
+        "reference": 1855854,
+        "model": 1856185,
+        "intersection": 1837038,
+        "union": 1875001,
+        "referenceOnly": 18816,
+        "modelOnly": 19147,
+        "IoU": 0.9797530774650254
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 28,
+      "raw": {
+        "reference": 1799180,
+        "model": 1856185,
+        "intersection": 1781021,
+        "union": 1874344,
+        "referenceOnly": 18159,
+        "modelOnly": 75164,
+        "IoU": 0.9502103135817118
+      },
+      "externalBoth": {
+        "reference": 1853358,
+        "model": 1856185,
+        "intersection": 1835112,
+        "union": 1874431,
+        "referenceOnly": 18246,
+        "modelOnly": 21073,
+        "IoU": 0.9790235009984364
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 32,
+      "raw": {
+        "reference": 1784043,
+        "model": 1856185,
+        "intersection": 1766510,
+        "union": 1873718,
+        "referenceOnly": 17533,
+        "modelOnly": 89675,
+        "IoU": 0.9427832790206424
+      },
+      "externalBoth": {
+        "reference": 1850614,
+        "model": 1856185,
+        "intersection": 1833267,
+        "union": 1873532,
+        "referenceOnly": 17347,
+        "modelOnly": 22918,
+        "IoU": 0.9785085069270234
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 40,
+      "raw": {
+        "reference": 1752062,
+        "model": 1856185,
+        "intersection": 1735900,
+        "union": 1872347,
+        "referenceOnly": 16162,
+        "modelOnly": 120285,
+        "IoU": 0.9271251536173584
+      },
+      "externalBoth": {
+        "reference": 1845517,
+        "model": 1856185,
+        "intersection": 1829156,
+        "union": 1872546,
+        "referenceOnly": 16361,
+        "modelOnly": 27029,
+        "IoU": 0.9768283395975319
+      }
+    },
+    {
+      "maxRgbStrictlyAbove": 48,
+      "raw": {
+        "reference": 1714401,
+        "model": 1856185,
+        "intersection": 1699372,
+        "union": 1871214,
+        "referenceOnly": 15029,
+        "modelOnly": 156813,
+        "IoU": 0.9081655011131811
+      },
+      "externalBoth": {
+        "reference": 1840945,
+        "model": 1856185,
+        "intersection": 1825474,
+        "union": 1871656,
+        "referenceOnly": 15471,
+        "modelOnly": 30711,
+        "IoU": 0.9753255940194139
+      }
+    }
+  ],
+  "modelHoleOrDisconnectedAdjustment": {
+    "externalAdded": 0,
+    "externalRemoved": 0
+  },
+  "referenceHoleAdjustment": {
+    "externalAdded": 39958,
+    "externalRemoved": 0
+  },
+  "binaryFiles": {
+    "authenticated-r4f-external-fill-gt24.png": {
+      "PNGSHA256": "08e3e8008253a1d86cb7751ed8a1e759b3f64643c8c148ee445b35d0d4ed6225",
+      "unpackedRowMajorU8zeroOneSHA256": "5ba0ffa4d52f09ba26e4bc8eef546a7087b38ca761c2ac84db66169e2594eeab"
+    },
+    "af81-F19-P1-physical-center-occupancy.png": {
+      "PNGSHA256": "81714eb03f11d16065dcbe95d33181c77d6fbe95d2184c872a62ffb0b1bd295f",
+      "unpackedRowMajorU8zeroOneSHA256": "f4753f4144cf37ed332403ea5031ff45bac9b59395f9517948cbcdc97e94647d"
+    },
+    "af81-F19-P1-external-filled-center-outline.png": {
+      "PNGSHA256": "81714eb03f11d16065dcbe95d33181c77d6fbe95d2184c872a62ffb0b1bd295f",
+      "unpackedRowMajorU8zeroOneSHA256": "f4753f4144cf37ed332403ea5031ff45bac9b59395f9517948cbcdc97e94647d"
+    }
+  }
+}

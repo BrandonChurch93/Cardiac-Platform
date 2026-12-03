@@ -1,0 +1,30 @@
+{
+ "frozenReceipt": "92fdce88de3fd092bc8ce2234e56286029232a88e683273ab880bf73d623bcac",
+ "newReceipt": "9dd172d92329d5fd841f06175c8fd619788257c9bbaea13df2c5ec8cbc02dfb4",
+ "identityDelta": "3e3ff06966ead1aa649e62676fa6f87cdb18ec21a84593e84f2cb7953eaa536b",
+ "frozen17": "427799ec0f0cccd5746371cd593e7e926b0cbab69dd60f3f0e761cb9a12fb0e4",
+ "storedChangedPositions": 692,
+ "storedChangedNormals": 825,
+ "positionAffectedChildren": 1649,
+ "allNewlyFlat": 675,
+ "maxMovementMm": 0.0013574426386471425,
+ "formerlyPositiveParentsNowEntirelyFlat": 7,
+ "banks": {
+  "stable": {
+   "oldSHA": "55d8fa09071a5b1bf3ea31002e21b3d8723a9d52754ea91d94e88ea7fa431205",
+   "newSHA": "ad2d40c233389a7ed839c062556c4ea94f17367310db0945cb4cb606bbfea4da",
+   "leftIndicesAndAllUsedLeftRowsByteIdentical": 0,
+   "leftChildrenUnchanged": 0,
+   "rightFormerPositiveNowFlatDenied": 558,
+   "alignedOriginalSlots": true
+  },
+  "upper": {
+   "oldSHA": "76e1bff9d3208a6aa789b0a3cfd0f8c79712fcea23538fc216ce5af13cf7d33b",
+   "newSHA": "8889c89822a23c3b3c7ce8a6315e7016f62be94a99221524ce3a96b8f8305115",
+   "leftIndicesAndAllUsedLeftRowsByteIdentical": 13371,
+   "leftChildrenUnchanged": 21377,
+   "rightFormerPositiveNowFlatDenied": 117,
+   "alignedOriginalSlots": true
+  }
+ }
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "Independent static reconstruction on original packed rows, not a pose, ray, visual or film test.",
+  "packetSHA256": "550cdc50a4c788dad5e5b18c67fb2add77458ed6e8dbf329c1e2b684f0562622",
+  "packedUpperSHA256After": [
+    "a063392941ae27f706bb1b6c2495b2b310cc60fc21017ba3c9824c8d3ad3ab48",
+    "423b2932495b9cce14324a104708403055702c079499462b93386b1d11ae85f9"
+  ],
+  "candidateFaces": 79,
+  "changedPositionRows": 20,
+  "changedAuthoredNormalRows": 18,
+  "lockedRimRowsBitExact": 37,
+  "interiorOrRimRowsSharedWithB": 0,
+  "observedAffectedTriangles": 72,
+  "positiveOutwardDisplacementsMmMinMax": [
+    0.0022235646298271565,
+    0.23348292693623351
+  ],
+  "peakNativeRow": 182839,
+  "minimumAreaRatio": 0.9999817900865016,
+  "largestBeforeAfterFaceNormalTurnDeg": 45.5417360984239
+}

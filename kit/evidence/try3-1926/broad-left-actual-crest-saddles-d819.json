@@ -1,0 +1,353 @@
+{
+  "candidate": "d819a66e59e50dd61e458e36b684de162d37f955b59ce5dd2a02229a9f681bed",
+  "definition": "Exact original-foot bary profile every half N1 pixel on reported curving path. Six crests = scipy peak prominence\u2265.028mm. Width is 3D arc length along actual sampled original face mesh. Graph path connection gives a rigorous achievable lower bound on the optimal continuous saddle because height linear along each actual edge. Zero at a single section point does not imply two separate surfaces.",
+  "longitudinalTieSections": [
+    {
+      "crestsN1AndTotalHeights": [
+        [
+          574.5,
+          1009.0,
+          0.15108219603043047
+        ],
+        [
+          598.0,
+          1005.7272727272727,
+          0.3041654490727223
+        ]
+      ],
+      "trueFootPolylineLengthMm": 1.643170675490621,
+      "saddleOnSectionXY": [
+        581.5,
+        1008.7272727272727
+      ],
+      "saddleOnSectionTotalMm": 0.04102270770293867,
+      "saddleIncumbentMm": 0.026642201785956797,
+      "saddleNativeFace": 582159,
+      "saddleCandidateLocal": 1816,
+      "saddleAllowedOriginalPixel": true,
+      "saddlePermittedSubdivision": true,
+      "saddleOriginalExclusions": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "closestCellOutsideStrictPreregPixels": 19.52752877773551,
+      "closestOutsideXY": [
+        591,
+        1025
+      ],
+      "closestOutsideFlags": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 0,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "vertexGraphWidestPathConservativeSaddleMm": 0.10931097114625546,
+      "exampleGraphBottleneckN1": [
+        581.3966089818216,
+        1014.3703277436655
+      ],
+      "examplePathLengthUpperBoundMm": 3.52856871452614,
+      "pathNodeCount": 47,
+      "pathMinAboveZero": true,
+      "peakAnchorsDistanceMm": [
+        0.031328847899120105,
+        0.013571345097611499
+      ]
+    },
+    {
+      "crestsN1AndTotalHeights": [
+        [
+          598.0,
+          1005.7272727272727,
+          0.3041654490727223
+        ],
+        [
+          634.5,
+          992.4090909090909,
+          0.19175995806714374
+        ]
+      ],
+      "trueFootPolylineLengthMm": 2.5680932757939616,
+      "saddleOnSectionXY": [
+        616.0,
+        998.9130434782609
+      ],
+      "saddleOnSectionTotalMm": 9.884369541603073e-05,
+      "saddleIncumbentMm": 2.4562937886917475e-05,
+      "saddleNativeFace": 454965,
+      "saddleCandidateLocal": 1622,
+      "saddleAllowedOriginalPixel": true,
+      "saddlePermittedSubdivision": true,
+      "saddleOriginalExclusions": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "closestCellOutsideStrictPreregPixels": 2.533891259492767,
+      "closestOutsideXY": [
+        613,
+        998
+      ],
+      "closestOutsideFlags": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 0,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "vertexGraphWidestPathConservativeSaddleMm": 0.08939714781776037,
+      "exampleGraphBottleneckN1": [
+        623.4950539924164,
+        1005.1303002813422
+      ],
+      "examplePathLengthUpperBoundMm": 3.534234273211635,
+      "pathNodeCount": 52,
+      "pathMinAboveZero": true,
+      "peakAnchorsDistanceMm": [
+        0.013571345097611499,
+        0.03209822718502677
+      ]
+    },
+    {
+      "crestsN1AndTotalHeights": [
+        [
+          634.5,
+          992.4090909090909,
+          0.19175995806714374
+        ],
+        [
+          651.5,
+          987.5681818181819,
+          0.07831653698113467
+        ]
+      ],
+      "trueFootPolylineLengthMm": 1.1675722779091602,
+      "saddleOnSectionXY": [
+        645.0,
+        989.5454545454545
+      ],
+      "saddleOnSectionTotalMm": 0.0005025512382674777,
+      "saddleIncumbentMm": 0.0,
+      "saddleNativeFace": 277362,
+      "saddleCandidateLocal": 22821,
+      "saddleAllowedOriginalPixel": true,
+      "saddlePermittedSubdivision": true,
+      "saddleOriginalExclusions": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "closestCellOutsideStrictPreregPixels": 13.607393469169413,
+      "closestOutsideXY": [
+        651,
+        1001
+      ],
+      "closestOutsideFlags": {
+        "frozenPhotoClassAtXY": 0,
+        "conservativePhotoInspectionHold": 1,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "vertexGraphWidestPathConservativeSaddleMm": 0.058993923169201906,
+      "exampleGraphBottleneckN1": [
+        650.9455118295783,
+        986.2965449522995
+      ],
+      "examplePathLengthUpperBoundMm": 1.907384515777323,
+      "pathNodeCount": 33,
+      "pathMinAboveZero": true,
+      "peakAnchorsDistanceMm": [
+        0.03209822718502677,
+        0.030778864539810883
+      ]
+    },
+    {
+      "crestsN1AndTotalHeights": [
+        [
+          651.5,
+          987.5681818181819,
+          0.07831653698113467
+        ],
+        [
+          670.5,
+          981.94,
+          0.26050267587830206
+        ]
+      ],
+      "trueFootPolylineLengthMm": 1.292199261124595,
+      "saddleOnSectionXY": [
+        658.5,
+        985.3409090909091
+      ],
+      "saddleOnSectionTotalMm": 0.03442683285981641,
+      "saddleIncumbentMm": 0.0,
+      "saddleNativeFace": 616980,
+      "saddleCandidateLocal": 19833,
+      "saddleAllowedOriginalPixel": true,
+      "saddlePermittedSubdivision": true,
+      "saddleOriginalExclusions": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "closestCellOutsideStrictPreregPixels": 13.159090909090878,
+      "closestOutsideXY": [
+        658,
+        998
+      ],
+      "closestOutsideFlags": {
+        "frozenPhotoClassAtXY": 0,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "vertexGraphWidestPathConservativeSaddleMm": 0.07169170875032174,
+      "exampleGraphBottleneckN1": [
+        651.4448310502969,
+        987.1214311771048
+      ],
+      "examplePathLengthUpperBoundMm": 1.738420407925537,
+      "pathNodeCount": 26,
+      "pathMinAboveZero": true,
+      "peakAnchorsDistanceMm": [
+        0.030778864539810883,
+        0.027814828808210613
+      ]
+    },
+    {
+      "crestsN1AndTotalHeights": [
+        [
+          670.5,
+          981.94,
+          0.26050267587830206
+        ],
+        [
+          694.0,
+          981.0,
+          0.06870745985841045
+        ]
+      ],
+      "trueFootPolylineLengthMm": 1.5326593782864213,
+      "saddleOnSectionXY": [
+        688.0,
+        981.24
+      ],
+      "saddleOnSectionTotalMm": 0.0,
+      "saddleIncumbentMm": 0.0,
+      "saddleNativeFace": 969337,
+      "saddleCandidateLocal": -1,
+      "saddleAllowedOriginalPixel": true,
+      "saddlePermittedSubdivision": false,
+      "saddleOriginalExclusions": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "closestCellOutsideStrictPreregPixels": 7.756133057136149,
+      "closestOutsideXY": [
+        688,
+        973
+      ],
+      "closestOutsideFlags": {
+        "frozenPhotoClassAtXY": 1,
+        "conservativePhotoInspectionHold": 0,
+        "leftVisibleCrossingInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "N1_originalUpperFilm": 0.0,
+        "N1_originalStableBedCord": 0.0,
+        "N1_unresolvedHold": 0.0,
+        "N1toP1continuousVisibility": 1,
+        "N1Face_oldFilmBaseLevelPossibleAny": 0,
+        "N1Face_allRole0": 1
+      },
+      "vertexGraphWidestPathConservativeSaddleMm": 0.038276599631281605,
+      "exampleGraphBottleneckN1": [
+        691.722875853147,
+        982.9262034844834
+      ],
+      "examplePathLengthUpperBoundMm": 3.214613775435834,
+      "pathNodeCount": 50,
+      "pathMinAboveZero": true,
+      "peakAnchorsDistanceMm": [
+        0.027814828808210613,
+        0.017226535222163067
+      ]
+    }
+  ],
+  "largestUnchangedConnectedClass1Over8neighbors": {
+    "samples": 12168,
+    "N1Bounds": [
+      478,
+      916,
+      700,
+      1030
+    ],
+    "sourceWeakFilmPositive": 9940,
+    "sourceFivePositive": 0,
+    "nativeRole0": 12168,
+    "nativeM0WholePossible": 10933,
+    "microsConservativePhotoHold": 528,
+    "visibleCrossingApproxHold": 261,
+    "palePinkEnvelopeHold": 0,
+    "preGeometryApprovedButNotMoved": 983
+  }
+}

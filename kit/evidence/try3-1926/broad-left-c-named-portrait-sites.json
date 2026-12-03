@@ -1,0 +1,723 @@
+{
+  "scope": "Static named portrait guard audit. Uses actual original source IDs and registered closed-cell overlaps. Native-wide lookup only authoritative inside its registered crop. No global-list inference. No permission to model. No position, normal, mask or donor writes.",
+  "sourceSHA": {
+    "BC-readonly-original-neighborhood-IDs-not-a-mesh.npz": "8c5ccb04e5f359dbfb71f34bfa4115de4188f5a1187c53173482c331869a8d44",
+    "6be7-original-material-ownership-untransferred.npz": "a00e3ef71cb4b75ec751a5d88a0d126f3b462dc5af9eb4ca2dcf918096c55c58",
+    "264a5f30-native-plane-only-material-rights.npz": "2726720a8fd72fff87c2637969fc375baeb43f417fb6a706522ed9aa8f31e5f5",
+    "47834479-retained-ear-fragments-verified-source-corners.npz": "8b87eaa102efb0e7c3a1fca2f4f5d9ee1ee362250a4d0591ee8d087109e77115",
+    "ear396-physical-seam.npz": "f1fb0a3007ad7b87c9c4dc17dbab05a5ed553281aa4c878bbebd4a004da56118",
+    "joined-lower-left-native-surface.npz": "d819a66e59e50dd61e458e36b684de162d37f955b59ce5dd2a02229a9f681bed",
+    "registered-joined-field-scope.npz": "e06689b1f83aa8716c8c17031fbdb675cd8aa60957e29781a59576c2d3e92c9c",
+    "right1113-native-partition.npz": "0fe7b64d9e21abb4d154dfcf596e1cb8f63bba3f4a522c4e0a40b62eec2d6e58",
+    "264a-five-orbit-original-frozen-material.json": "8e8e41e9f5b9f04e68cc9d75074364b99ad6810d3fd7cdc6924a56728a6e6b66",
+    "627a-native-deny.npz": "afc2c015a939b04bb46f616a50617e56dab15db9a31a52a8066d0894c3f54631",
+    "final-collar-217d-identity.npz": "018dc4a61bcae81393e61e68984c9b345298d9318c1982ccbff283d0b33d410a",
+    "level-000.json": "861a77490ac76837bd5dc7d2844064f2a52304a8ab2a3a9907e1aa485d062dd9",
+    "descriptor.json": "1317b8763fcd7ae2d462e6a7fcd4bd9c70f14bc9c7794799437266f6ca4ca67b",
+    "native-wide-addresses.npz": "d2c2d03b1b5749e193eaf07d08dfa47f21394fc809715e1d5e4e0ebf17daa1ed",
+    "native-hand-traces.json": "ab52a98d6cf2c1fdeee97582bdb42c6d1c33455433757ef9482a86ef5f8b0533",
+    "red-left-lower-ear.png": "e49765cf4f11f6190e2c454a50058279ed40f16cdc7665dd45f12792629bd157",
+    "red-right-hollow-ridge-wall.png": "907c878bf2bad3e2597a50ce3bad9b91d9e2b4e76156cfdc32e9c7a192e3e22c",
+    "R4F-1034-photo-only-contact-and-fold.npz": "a94c937d5ac79fdecc1e878906993195fd1e48245a8168e4240a3aff2562d36c",
+    "wide-source-and-guards.json": "a14ece65417fcb6aa6c8aa4c17ff7e810c1c274d5ed01b5ffd4acfa0bc1e8d1f",
+    "companion-contact-envelope.npz": "4f03a382192f3f8cb777046974b3b243369dd7925b0cd7b098de2007ae69e155",
+    "1113-two-regions-field-guide.json": "da585921351c94c12c6dfc7649fe9f32838c1373846895f1eaf50ac97baef5a7",
+    "1113-left-source-cameras.npz": "379a82733f398641279c453c99c289b425b7fdd8004db78f372a2080c080b686",
+    "P1-frozen-first-native.npz": "cd4fcbc9770d8771383c05579937d1b7daa467354533a4ed7abfe746344a8c48",
+    "predeclared-P1-intended-fat-subgroups.npz": "9fffea9c91ee86c31807a6aa8e8a165ea6866299e0063ab6869f941d704941cb",
+    "P2-frozen-first-native.npz": "a98ae8ed7a800a52b9f361f370a520d9a56e5c0df70a0432f347111409034628",
+    "C-1134-af81-fixed-portrait-gate-HOLD.json": "8d9e4421180eaa09a1305ee5faa4ff59dc0ee8cf48c347c585691ef9dc4d54c0"
+  },
+  "C20": [
+    182816,
+    182821,
+    182836,
+    182837,
+    182839,
+    182854,
+    182855,
+    182857,
+    186647,
+    186649,
+    186662,
+    186663,
+    186665,
+    186666,
+    186667,
+    186685,
+    186686,
+    190503,
+    190523,
+    190547
+  ],
+  "C37": [
+    178468,
+    178489,
+    178490,
+    178492,
+    178493,
+    178508,
+    178510,
+    178511,
+    182817,
+    182818,
+    182819,
+    182820,
+    182838,
+    182852,
+    182853,
+    182856,
+    182877,
+    186646,
+    186648,
+    186664,
+    186684,
+    186687,
+    186703,
+    186706,
+    190502,
+    190522,
+    190524,
+    190525,
+    190544,
+    190545,
+    190546,
+    190548,
+    190549,
+    190562,
+    194404,
+    194424,
+    194425
+  ],
+  "C79": [
+    26531,
+    26569,
+    26599,
+    83623,
+    83624,
+    83800,
+    83801,
+    83802,
+    83981,
+    83982,
+    83983,
+    217482,
+    217571,
+    217657,
+    225895,
+    226043,
+    226044,
+    226197,
+    226198,
+    226350,
+    240624,
+    240772,
+    240773,
+    240926,
+    240927,
+    241079,
+    277120,
+    277121,
+    277238,
+    277364,
+    453181,
+    453182,
+    454967,
+    454995,
+    454996,
+    455023,
+    466078,
+    466399,
+    466400,
+    582679,
+    582680,
+    582805,
+    582931,
+    601930,
+    602083,
+    602084,
+    602234,
+    616533,
+    616686,
+    616687,
+    616837,
+    709953,
+    710037,
+    710125,
+    770878,
+    771052,
+    771053,
+    771210,
+    771211,
+    771369,
+    841798,
+    841827,
+    841854,
+    843585,
+    843614,
+    843641,
+    843662,
+    968313,
+    968314,
+    968315,
+    968494,
+    968495,
+    968496,
+    968668,
+    968669,
+    1088571,
+    1100553,
+    1100554,
+    1100582
+  ],
+  "C20Incident": [
+    26531,
+    26569,
+    26599,
+    83623,
+    83624,
+    83800,
+    83801,
+    83802,
+    83981,
+    83982,
+    83983,
+    217482,
+    217571,
+    217657,
+    225895,
+    226043,
+    226044,
+    226197,
+    226198,
+    240624,
+    240772,
+    240773,
+    240926,
+    240927,
+    277120,
+    277121,
+    277238,
+    277364,
+    453181,
+    453182,
+    454995,
+    454996,
+    455023,
+    466078,
+    466399,
+    466400,
+    582679,
+    582680,
+    582805,
+    582931,
+    601930,
+    602083,
+    602084,
+    602234,
+    616533,
+    616686,
+    616687,
+    616837,
+    709953,
+    710037,
+    710125,
+    771052,
+    771053,
+    771210,
+    771211,
+    841798,
+    841827,
+    843585,
+    843614,
+    843641,
+    968313,
+    968314,
+    968315,
+    968494,
+    968495,
+    968496,
+    968668,
+    968669,
+    1088571,
+    1100553,
+    1100554,
+    1100582
+  ],
+  "nativeReferenceIntersections": {
+    "B53Seed967931": {
+      "parentCount": 53,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "sixP2OriginalParents": {
+      "parentCount": 2,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "strict436SourceParents": {
+      "parentCount": 436,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "264aParentIDs": {
+      "parentCount": 221,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "earRetainedFragments": {
+      "parentCount": 231,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "earAndReceiverDeleteParents": {
+      "parentCount": 6385,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "d819": {
+      "parentCount": 740,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "E066Permitted": {
+      "parentCount": 593,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "0fe7": {
+      "parentCount": 1074,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "fiveOrbitalComparatorsNotSixFixed": {
+      "parentCount": 5,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "red-left-lower-ear": {
+      "parentCount": 15942,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "red-right-hollow-ridge-wall": {
+      "parentCount": 16930,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "rightTipNotchAndLitRidge": {
+      "parentCount": 3,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "updatedOriginalContact": {
+      "parentCount": 6,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "openFold1327Cells": {
+      "parentCount": 124,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "foldForwardRim": {
+      "parentCount": 6,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "originalFrozenTransverse8px": {
+      "parentCount": 698,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "originalRegisteredCenterline7px": {
+      "parentCount": 170,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "originalRegisteredCrossingKnots": {
+      "parentCount": 10,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "originalContactEnvelopeRedNoSecondCover": {
+      "parentCount": 616,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "leftVisibleCrossingInspectionHold": {
+      "parentCount": 281,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "oldSubauricularPalePinkApproxEnvelope": {
+      "parentCount": 530,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    },
+    "oldExplicitMuscleNo": {
+      "parentCount": 0,
+      "C79Overlap": [],
+      "C20OverlapInParentCorners": [],
+      "C37OverlapInParentCorners": []
+    }
+  },
+  "measurements": {
+    "nativeRings": {
+      "cordSupportVertex": {
+        "totalTrue": 6648,
+        "intersectionsInterior": 0,
+        "intersectionsAll57": 0
+      },
+      "cordIncidentFace": {
+        "totalTrue": 14023,
+        "intersectionsAll79": 0
+      },
+      "cordIncidentVertexRing": {
+        "totalTrue": 7350,
+        "intersectionsInterior": 0,
+        "intersectionsAll57": 0
+      },
+      "lockedMuscleFirsthitVertexPlusRing": {
+        "totalTrue": 5003,
+        "intersectionsInterior": 0,
+        "intersectionsAll57": 0
+      },
+      "lockedMuscleIncidentFace": {
+        "totalTrue": 9635,
+        "intersectionsAll79": 0
+      }
+    },
+    "all57Roles": [
+      0
+    ],
+    "red-left-lower-ear": {
+      "guardPixels": 136200,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 121.16517651536682,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "red-right-hollow-ridge-wall": {
+      "guardPixels": 94292,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 492.0894227678543,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "rightTipNotchAndLitRidge": [
+      {
+        "xy": [
+          1342,
+          660
+        ],
+        "nativeFirstHit": -1
+      },
+      {
+        "xy": [
+          1299,
+          708
+        ],
+        "nativeFirstHit": 1021081
+      },
+      {
+        "xy": [
+          1210,
+          766
+        ],
+        "nativeFirstHit": 249749
+      },
+      {
+        "xy": [
+          1270,
+          819
+        ],
+        "nativeFirstHit": 782025
+      }
+    ],
+    "updatedOriginalContact": [
+      {
+        "xy": [
+          300,
+          970
+        ],
+        "nativeFirstHit": 268534
+      },
+      {
+        "xy": [
+          350,
+          920
+        ],
+        "nativeFirstHit": 445458
+      },
+      {
+        "xy": [
+          410,
+          885
+        ],
+        "nativeFirstHit": 1087379
+      },
+      {
+        "xy": [
+          460,
+          870
+        ],
+        "nativeFirstHit": 74652
+      },
+      {
+        "xy": [
+          500,
+          855
+        ],
+        "nativeFirstHit": 446439
+      },
+      {
+        "xy": [
+          530,
+          850
+        ],
+        "nativeFirstHit": 966757
+      }
+    ],
+    "openFold1327Cells": {
+      "guardPixels": 1327,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 144.26711336961034,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "foldForwardRim": [
+      {
+        "xy": [
+          540,
+          821
+        ],
+        "nativeFirstHit": 841673
+      },
+      {
+        "xy": [
+          550,
+          806
+        ],
+        "nativeFirstHit": 967072
+      },
+      {
+        "xy": [
+          560,
+          801
+        ],
+        "nativeFirstHit": 1100354
+      },
+      {
+        "xy": [
+          570,
+          796
+        ],
+        "nativeFirstHit": 26366
+      },
+      {
+        "xy": [
+          580,
+          792
+        ],
+        "nativeFirstHit": 82890
+      },
+      {
+        "xy": [
+          590,
+          789
+        ],
+        "nativeFirstHit": 225385
+      }
+    ],
+    "originalFrozenTransverse8px": {
+      "guardPixels": 5390,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 13.341664064126334,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "originalRegisteredCenterline7px": {
+      "guardPixels": 1124,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 16.15549442140351,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "originalRegisteredCrossingKnots": [
+      {
+        "xy": [
+          650,
+          910
+        ],
+        "nativeFirstHit": 455047
+      },
+      {
+        "xy": [
+          665,
+          906
+        ],
+        "nativeFirstHit": 226500
+      },
+      {
+        "xy": [
+          680,
+          903
+        ],
+        "nativeFirstHit": 969180
+      },
+      {
+        "xy": [
+          700,
+          898
+        ],
+        "nativeFirstHit": 602943
+      },
+      {
+        "xy": [
+          720,
+          892
+        ],
+        "nativeFirstHit": 969776
+      },
+      {
+        "xy": [
+          740,
+          887
+        ],
+        "nativeFirstHit": 85349
+      },
+      {
+        "xy": [
+          760,
+          886
+        ],
+        "nativeFirstHit": 467938
+      },
+      {
+        "xy": [
+          780,
+          886
+        ],
+        "nativeFirstHit": 618372
+      },
+      {
+        "xy": [
+          800,
+          885
+        ],
+        "nativeFirstHit": 242892
+      },
+      {
+        "xy": [
+          818,
+          885
+        ],
+        "nativeFirstHit": 198486
+      }
+    ],
+    "originalContactEnvelopeRedNoSecondCover": {
+      "guardPixels": 3682,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 16.15549442140351,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "leftVisibleCrossingInspectionHold": {
+      "guardPixels": 2454,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 8.246211251235321,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "oldSubauricularPalePinkApproxEnvelope": {
+      "guardPixels": 5473,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 74.4043009509531,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "oldExplicitMuscleNo": {
+      "guardPixels": 0,
+      "closedC79TouchedCells": 0,
+      "nearestGuardPixelCenterToTouchedCellCenterPx": 1119.3855457348018,
+      "firstHitCoverage": "native-wide original N1 cropped source register; photo polygon tested in full"
+    },
+    "closedC79CellsByOriginalClass": {
+      "1": 1104
+    },
+    "frontNativeOriginalOutline": {
+      "N1WideCropMinLowerBoundToBackgroundPx": 275.80427842946887,
+      "P1AllTouchedCellsMinDistanceToBackgroundPx": 382.5728688759829,
+      "P2AllTouchedCellsMinDistanceToBackgroundPx": 67.47592163134935
+    },
+    "P1ProjectedBroadRegisteredLane": 0,
+    "sixFixedP2": {
+      "actualXYOriginalFace": [
+        [
+          214,
+          972,
+          841683
+        ],
+        [
+          213,
+          973,
+          841683
+        ],
+        [
+          214,
+          973,
+          26314
+        ],
+        [
+          213,
+          974,
+          841683
+        ],
+        [
+          214,
+          974,
+          26314
+        ],
+        [
+          213,
+          975,
+          26314
+        ]
+      ],
+      "closedC79CellsContainingAnyOfSix": 0
+    }
+  },
+  "opticalBefore": {
+    "POSITION": "a868886bc694266782cd446e4bbedc8f612c443345b564c4122ae1d50269c7cb",
+    "NORMAL": "51bd23ef320f1681cd6d3bea55acb3a9bac74edcfaefa88ae9eaea6ffc2ba893",
+    "_C2D0": "9334fd4afa56a0393805617e8b469b5932c927e8438b3c8ae55b06e22796c1cb",
+    "_C2D1": "e31f86894b2afbaf8eb29875208508b360497ab10fce51b42b5394bf2f522f16",
+    "_C2D2": "57e524bb0b833bc474aa7f7ad03d7fe03609e41007d316971561c7bf3951c82a",
+    "_C2D3": "7b6436b0c98f62380866d9432c2af0ee08ce16a171bda6951aecd95ee1307d61",
+    "_C2D4": "f6dabb2c645a6464c2b4a484897213b44f7709f683fe016c6cdf10ab9819a62d",
+    "_C3D0": "7bf3758377a5994ccc7bd37a654bdf473d9d650ea74ad2025ee4ade911d51610",
+    "_C3D1": "062ec0cacb37720584d60bf814722c64d7c7df294b9d9ff66543a23aa3de557a",
+    "_C3D2": "a22dd9837856e2f6cd8c316e500b84894c7d88656d50333fa1d2b2381ac27b09",
+    "_C3D3": "a525f606e5e8c60a74646a42182b39d4cfb20849d9a60eb634f88f3b204fcd50",
+    "_C3D4": "c6d0814d6966fdd367de70eddc2b80d5460f7681ab50dc47794fa703434384d3",
+    "_T3CHART": "7b6436b0c98f62380866d9432c2af0ee08ce16a171bda6951aecd95ee1307d61",
+    "_T3ADJF": "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+  },
+  "CopticalALL": "Original C3/C2, 4+1, UV, rest optical inputs, film texture/sampler travel unchanged; C79 zero five weights at all original corners; no new donor. Outside C20 and all C37 lock P/N, no ties to B. Exact positions/optics C-overlap is intentional, not permission to change source values or a screen pigment footprint lock.",
+  "rule": "Repeat candidate posed full named guard first-hits, outline, crossing width and occlusion, separation, optical continuity, film/UV at like original face+bary, and all outside P/N/UV/indices bytes before extension. No current before-only result guarantees occlusion, cast shadow, contour or silhouette after unknown relief. No extra permanent portrait landmark in C or master register requirement specifically documented in examined source, not a proof of universal absence."
+}

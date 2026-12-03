@@ -1,0 +1,139 @@
+{
+  "scope": "Evidence-only local connected native neighborhoods. Original triangles and IDs only, no changed XYZ, new mesh triangles, proposed lift, given move direction, shader transfer or generated color. Search ellipses predeclared as small neighborhoods, not anatomy or replacement masks. Require on all closed touched native photo cells: frozen exposed class1, no old source cord, visible crossing inspection, old pale-sheet or explicit-muscle hold; pure native role0, no cord/muscle incident/rings or bed/collar; zero upper direct five+C2 at every corner; no d819 deleted parent. Verify original N1 centers of each constituent face reproject as original P1 continuous first hit. A excluded (non-role0). BVH/clearance against any newly moved surface and separate protected portrait/clinical vertices are NOT cleared.",
+  "nativeIDPacketSHA": "8c5ccb04e5f359dbfb71f34bfa4115de4188f5a1187c53173482c331869a8d44",
+  "local": {
+    "B": {
+      "sourceSeed": [
+        603,
+        906
+      ],
+      "seedNativeFace": 967931,
+      "searchEllipseRadiiPxOnly": [
+        24,
+        16
+      ],
+      "originalFaces": 53,
+      "actualN1CornerBounds": [
+        [
+          579.961785230962,
+          896.6721734071882
+        ],
+        [
+          613.4961093643753,
+          919.231838945382
+        ]
+      ],
+      "exactOldPhysicalAreaMm2": 2.7582063020303726,
+      "nativeCornerRows": 40,
+      "pinnedPerimeterRows": 25,
+      "interiorNativeRows": 15,
+      "originalFilmAtRepresentedN1Centers": {
+        "n": 549,
+        "min": 0.9999999506996973,
+        "max": 1.0,
+        "positive": 549,
+        "above1pct": 549
+      },
+      "C3observedRange": [
+        0.9999999506996973,
+        1.0
+      ],
+      "originalFiveAtAllCornersZero": true,
+      "cameraOriginalOnly": {
+        "1": {
+          "originalProjectedCornerBounds": [
+            [
+              536.6094644465464,
+              862.7526709520866
+            ],
+            [
+              575.1821660183099,
+              889.1660647044483
+            ]
+          ],
+          "minProjectedCornerPixelDistanceToOriginalBackground": 364.00274724238005
+        },
+        "2": {
+          "originalProjectedCornerBounds": [
+            [
+              263.10702404362814,
+              849.9128058997
+            ],
+            [
+              285.7703283349496,
+              874.0312553939602
+            ]
+          ],
+          "minProjectedCornerPixelDistanceToOriginalBackground": 66.18912297349165
+        }
+      }
+    },
+    "C": {
+      "sourceSeed": [
+        638,
+        945
+      ],
+      "seedNativeFace": 455023,
+      "searchEllipseRadiiPxOnly": [
+        30,
+        18
+      ],
+      "originalFaces": 79,
+      "actualN1CornerBounds": [
+        [
+          613.4961032312768,
+          928.7716693298871
+        ],
+        [
+          656.2954319140346,
+          960.8711696603348
+        ]
+      ],
+      "exactOldPhysicalAreaMm2": 4.675393455935392,
+      "nativeCornerRows": 57,
+      "pinnedPerimeterRows": 37,
+      "interiorNativeRows": 20,
+      "originalFilmAtRepresentedN1Centers": {
+        "n": 980,
+        "min": 0.06983884360889225,
+        "max": 0.9676463788621391,
+        "positive": 980,
+        "above1pct": 980
+      },
+      "C3observedRange": [
+        0.9999999460349865,
+        1.0
+      ],
+      "originalFiveAtAllCornersZero": true,
+      "cameraOriginalOnly": {
+        "1": {
+          "originalProjectedCornerBounds": [
+            [
+              573.1935786019117,
+              898.6891155470945
+            ],
+            [
+              623.0606110252071,
+              936.553211832823
+            ]
+          ],
+          "minProjectedCornerPixelDistanceToOriginalBackground": 382.5728688759829
+        },
+        "2": {
+          "originalProjectedCornerBounds": [
+            [
+              263.3747323079461,
+              884.4777051168983
+            ],
+            [
+              292.28990828273527,
+              919.7696622222493
+            ]
+          ],
+          "minProjectedCornerPixelDistanceToOriginalBackground": 67.60177512462228
+        }
+      }
+    }
+  },
+  "managerDecision": "One conditional option is to permit ORIGINAL B or C skin to advect with its original material. Original pre-relief _C3D0/_C3D1, C3 weights/UV, C2/five and optical sampler stay at original native corners; no new geometry, original donor nor adjacent pigment on a new branch. Existing triangles/boundaries stay original; a nonzero interior normal change must change world position, depth, normals or shading and generally shifts the projected material/pigment footprint at oblique views. Source-UV footprint can remain identical, not guaranteed two-camera on-screen footprint/first-hit/barrier. Fixed perimeter can preserve local outline if no overhang/escape, not proof in orbit/beat. If old first-hit depth/portrait must remain numerically identical, NO to this option. Pure role0 without separate certified fixed clinical/portrait register is NOT clearance. Existing project brief forbids moving protected optical/portrait surfaces; explicit narrowly scoped manager permission and owner validation needed before any work."
+}

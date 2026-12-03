@@ -1,0 +1,54 @@
+{
+  "geometryLeftRightSHA": [
+    "60a3d018b2a0e4543c6be96b8f8c4a1227dd7954b1b2d916d412a47e46a6b80a",
+    "66804a8473028136f366ec98608dc35fdbc1c523ae6d8fda5dbc5a13bf04a103"
+  ],
+  "trueOriginalTierSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "registeredFulls": [
+    "d819a66e (mantle) + 264a5f30 (soft ridge section controls)",
+    "0fe7b64d field with independent 3.5px physical native roof/foot rim clearance"
+  ],
+  "semantics": "Both physical sources combined across disjoint original BALANCED face sets, not full row transfer. Merged original faces/vertices are stable first, upper second. For each actual bank emit old faces in original order, replace only named original face with its ordered child faces. Old original stored rows unchanged. Original interpolation on flat classes only; new raised physical faces have no original map/F4/F5/response/clinical rights. Posed flat normals are original individually transformed corner normals affine interpolation, no preliminary renormalization. New shading normals from actual posed physical derivatives; attribution and GPU still separate.",
+  "perBank": {
+    "stable": {
+      "indexABI": "stable-bilateral-native-index-ABI.npz",
+      "sha": "68d31b7a0540198e26c9c0fa2598cc3a1f4463e4d39a9a1fc4dd8364b293074e",
+      "oldTriangles": 40001,
+      "removed": 24,
+      "flat": 77,
+      "raised": 514,
+      "joinedTriangles": 40568,
+      "joinedIndexCount": 121704,
+      "originalRetainedIndexSHA": "febaf066a1315ec0e415c86f251e0cdd19b5a603f54e41167009a325db2855bf",
+      "originalRetainedOrderedRowsBitwise": true
+    },
+    "upper": {
+      "indexABI": "upper-bilateral-native-index-ABI.npz",
+      "sha": "27b77f7cebdc2abb5690310fe7c43217389938fadc92c758b9adb7c2f2c12e0e",
+      "oldTriangles": 105001,
+      "removed": 64,
+      "flat": 1171,
+      "raised": 28944,
+      "joinedTriangles": 135052,
+      "joinedIndexCount": 405156,
+      "originalRetainedIndexSHA": "b6d96de094cdc0c9e605d1e7799e69d5d9d55b07d8c3652f708873fef96bf990",
+      "originalRetainedOrderedRowsBitwise": true
+    }
+  },
+  "shared-physical-nodes-pose26": {
+    "sha": "559330cac6f7a2c711a3fea8e0c489c5dc87fed572f1744eec3e724463785f1b",
+    "bytes": 4190554
+  },
+  "stable-draw-normals-pose26": {
+    "sha": "5d028efb85d6eaf27c3ca9e4ba08b97b63deb3cf9ac4c642ca9cea1006634443",
+    "bytes": 123328
+  },
+  "upper-draw-normals-pose26": {
+    "sha": "83b34d6827bc2845a5e40398c427bf3c67ce0acc02422303cde9ca52e1ac47b6",
+    "bytes": 4681166
+  },
+  "joinedExteriorTriangleCount": 175620,
+  "joinedExteriorActualNativeIndexCount": 526860,
+  "feetPreserveOriginalCorners": true,
+  "separateRequiredMips": "left conditional 8.4679e-8 mm2 explicit subtract on upper8043; expanded two-pixel envelope 2.1937011 mm2 uncertainty; right 11 registry held; no color approval"
+}

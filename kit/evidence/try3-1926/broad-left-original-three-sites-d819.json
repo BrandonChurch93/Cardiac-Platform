@@ -1,0 +1,274 @@
+{
+  "scope": "No new mask. Within x430..700/y870..1030, pixels are frozen exposed core class1; original af81 N1 first surface, P1 continuous first hit must be same native ID/depth; unknown unresolved sites excluded not filled. Four-neighbor largest mask uses only unshaped d819 total height <=1e-8 mm on original foot, incl incumbent. Component is a source diagnostic not anatomical connected mass or geometry permission. Photo-vessel and pale-sheet annotations approximate; counts overlap. Frozen role3 on N1 means original ear mesh, not a medical assertion that lit yellow at same photo XY is ear.",
+  "fieldSHA": "d819a66e59e50dd61e458e36b684de162d37f955b59ce5dd2a02229a9f681bed",
+  "photoClass1Total": 28567,
+  "unregisteredOrUnresolvedExposed": 297,
+  "class1OriginalN1WithAnyD819Height": 5470,
+  "largestRegisteredUnshaped": {
+    "nAll": 22808,
+    "largest4Connected": 11472,
+    "boundInclusive": [
+      478,
+      916,
+      700,
+      1030
+    ],
+    "nextComponentCounts": [
+      11472,
+      10185,
+      673,
+      158,
+      62,
+      24
+    ]
+  },
+  "largestReasonsOverlap": {
+    "nativeRole3EarIncident": 0,
+    "otherMixedOrNonzeroRole": 0,
+    "sourceVisibleVesselOrOldClass6": 257,
+    "sourceApproxPinkSheet": 0,
+    "observedOldFilmAny": 9792,
+    "m0AtPointZeroButWholeNativeM0Possible": 988,
+    "m0PointAndWholeZeroArbitraryMipOnly": 692,
+    "noMipPossibility": 0,
+    "frozenCordOrMuscleOrRings": 0,
+    "sourceUnknownOrAmbiguous": 0,
+    "nominalColorCorePassedBeforeGeometry": 508,
+    "insideHistoricalStudy32Eligible": 9708,
+    "outsideOldStudy32": 1499,
+    "d819ParentInRoster": 668
+  },
+  "allMissingReasonsOverlap": {
+    "nativeRole3EarIncident": 0,
+    "otherMixedOrNonzeroRole": 5633,
+    "sourceVisibleVesselOrOldClass6": 257,
+    "sourceApproxPinkSheet": 3209,
+    "observedOldFilmAny": 15206,
+    "m0AtPointZeroButWholeNativeM0Possible": 1035,
+    "m0PointAndWholeZeroArbitraryMipOnly": 1793,
+    "noMipPossibility": 4774,
+    "frozenCordOrMuscleOrRings": 0,
+    "sourceUnknownOrAmbiguous": 0,
+    "nominalColorCorePassedBeforeGeometry": 1607,
+    "insideHistoricalStudy32Eligible": 11074,
+    "outsideOldStudy32": 11469,
+    "d819ParentInRoster": 1769
+  },
+  "excludingPhotoVesselAndSheetForSensitivity": {
+    "nAll": 19342,
+    "largest4Connected": 11215,
+    "boundInclusive": [
+      478,
+      916,
+      700,
+      1030
+    ],
+    "nextComponentCounts": [
+      11215,
+      6455,
+      673,
+      255,
+      158,
+      144
+    ]
+  },
+  "upperBandRegisteredMissing": {
+    "nAll": 15330,
+    "largest4Connected": 10052,
+    "boundInclusive": [
+      451,
+      870,
+      700,
+      960
+    ],
+    "nextComponentCounts": [
+      10052,
+      5277,
+      1
+    ]
+  },
+  "upperBandLargestReasons": {
+    "nativeRole3EarIncident": 0,
+    "otherMixedOrNonzeroRole": 5633,
+    "sourceVisibleVesselOrOldClass6": 0,
+    "sourceApproxPinkSheet": 3209,
+    "observedOldFilmAny": 5278,
+    "m0AtPointZeroButWholeNativeM0Possible": 0,
+    "m0PointAndWholeZeroArbitraryMipOnly": 0,
+    "noMipPossibility": 4774,
+    "frozenCordOrMuscleOrRings": 0,
+    "sourceUnknownOrAmbiguous": 0,
+    "nominalColorCorePassedBeforeGeometry": 0,
+    "insideHistoricalStudy32Eligible": 869,
+    "outsideOldStudy32": 9183,
+    "d819ParentInRoster": 0
+  },
+  "witnesses": [
+    {
+      "R4F": [
+        605,
+        882
+      ],
+      "rgb": [
+        194,
+        131,
+        93
+      ],
+      "class": 1,
+      "N1cameraNativeFace": 967933,
+      "N1nativeRoles": [
+        6,
+        6,
+        6
+      ],
+      "oldUpperLocalFace": 470335,
+      "N1OriginalBary": [
+        0.3359375298023224,
+        0.14556393027305603,
+        0.5184985399246216
+      ],
+      "N1toP1ContinuousXYCorner": [
+        566.6316258085941,
+        846.8807913288568
+      ],
+      "N1toP1SameParentVisible": true,
+      "N1toP1NearestIntegerXY": [
+        566,
+        846
+      ],
+      "P1NearestCenterNativeFace": 967933,
+      "P1SameIntegerPhotoXYParentNotTransfer": 843642,
+      "C3observed": 0.0,
+      "C2blend": 0.0,
+      "five": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oldM0Film": 0.0,
+      "oldBedCord": 0.0,
+      "wholeBasePossible": false,
+      "arbitraryMipPossible": false,
+      "inPhotoApproxSubauricularSheet": false,
+      "inVisibleCrossingReview": false,
+      "frozenNativeCordMuscleRing": false,
+      "d819TotalAtSourceMm": 0.0,
+      "d819AdditionAtSourceMm": 0.0,
+      "d819OriginalParentReplacedHere": false,
+      "inLargestRegisteredMissingComponent": false
+    },
+    {
+      "R4F": [
+        603,
+        906
+      ],
+      "rgb": [
+        200,
+        132,
+        87
+      ],
+      "class": 1,
+      "N1cameraNativeFace": 967931,
+      "N1nativeRoles": [
+        0,
+        0,
+        0
+      ],
+      "oldUpperLocalFace": 470333,
+      "N1OriginalBary": [
+        0.08396944031119347,
+        0.03333333507180214,
+        0.8826972246170044
+      ],
+      "N1toP1ContinuousXYCorner": [
+        563.3999460778626,
+        874.271302943794
+      ],
+      "N1toP1SameParentVisible": true,
+      "N1toP1NearestIntegerXY": [
+        563,
+        874
+      ],
+      "P1NearestCenterNativeFace": 843565,
+      "P1SameIntegerPhotoXYParentNotTransfer": 843641,
+      "C3observed": 1.0,
+      "C2blend": 0.0,
+      "five": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oldM0Film": 1.0,
+      "oldBedCord": 0.0,
+      "wholeBasePossible": true,
+      "arbitraryMipPossible": true,
+      "inPhotoApproxSubauricularSheet": false,
+      "inVisibleCrossingReview": false,
+      "frozenNativeCordMuscleRing": false,
+      "d819TotalAtSourceMm": 0.0,
+      "d819AdditionAtSourceMm": 0.0,
+      "d819OriginalParentReplacedHere": false,
+      "inLargestRegisteredMissingComponent": false
+    },
+    {
+      "R4F": [
+        638,
+        945
+      ],
+      "rgb": [
+        210,
+        150,
+        93
+      ],
+      "class": 1,
+      "N1cameraNativeFace": 455023,
+      "N1nativeRoles": [
+        0,
+        0,
+        0
+      ],
+      "oldUpperLocalFace": 225501,
+      "N1OriginalBary": [
+        0.45044225454330444,
+        0.2665003538131714,
+        0.28305739164352417
+      ],
+      "N1toP1ContinuousXYCorner": [
+        602.1626459924678,
+        918.2898136018393
+      ],
+      "N1toP1SameParentVisible": true,
+      "N1toP1NearestIntegerXY": [
+        602,
+        918
+      ],
+      "P1NearestCenterNativeFace": 455023,
+      "P1SameIntegerPhotoXYParentNotTransfer": 84491,
+      "C3observed": 1.0,
+      "C2blend": 0.0,
+      "five": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oldM0Film": 0.5671045006012162,
+      "oldBedCord": 0.0,
+      "wholeBasePossible": true,
+      "arbitraryMipPossible": true,
+      "inPhotoApproxSubauricularSheet": false,
+      "inVisibleCrossingReview": false,
+      "frozenNativeCordMuscleRing": false,
+      "d819TotalAtSourceMm": 0.0,
+      "d819AdditionAtSourceMm": 0.0,
+      "d819OriginalParentReplacedHere": false,
+      "inLargestRegisteredMissingComponent": true
+    }
+  ],
+  "uncertainty": "Not under-film identity or quantitative physical source height. Can retain old original thin film on tracked, unmodified original fragments; lifting a donor-free cap at a true film-bearing first hit must either hide, displace or transfer the original shader/portrait there. No approved path for moving both while fixing that original and giving new positive zero optical rights. Do not equate unrestricted-mip possibility with observed film."
+}

@@ -1,0 +1,571 @@
+{
+  "full": [
+    [
+      {
+        "nativeEdge": [
+          405992,
+          405993
+        ],
+        "nativeParents": [
+          204772,
+          414352
+        ],
+        "packedStableFaces": [
+          103838,
+          208892
+        ],
+        "endpointsP1": [
+          [
+            1127.1546444591997,
+            1189.269752919024
+          ],
+          [
+            1121.2243218536107,
+            1189.3841831467446
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            23.151351928710938,
+            -4.754059314727783,
+            37.246131896972656
+          ],
+          [
+            22.846141815185547,
+            -4.754626274108887,
+            37.35087966918945
+          ]
+        ],
+        "tangentXYZ": [
+          -0.9458452737533896,
+          -0.0017570055095251474,
+          0.32461304818200853
+        ],
+        "facetNormalJumpDeg": 24.255698137586872,
+        "distanceFromSampleMidpointPx": 0.21757470175749996,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9998138883171961,
+        "qualifiedNearRidge": true
+      },
+      {
+        "nativeEdge": [
+          410926,
+          410929
+        ],
+        "nativeParents": [
+          778803,
+          975967
+        ],
+        "packedStableFaces": [
+          399892,
+          501654
+        ],
+        "endpointsP1": [
+          [
+            1132.744665064639,
+            1189.2755381046384
+          ],
+          [
+            1140.3649010068902,
+            1181.3269797718026
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            23.435897827148438,
+            -4.7631635665893555,
+            37.12202835083008
+          ],
+          [
+            23.802326202392578,
+            -4.365128517150879,
+            36.81221008300781
+          ]
+        ],
+        "tangentXYZ": [
+          0.5877436749149552,
+          0.6384401386657267,
+          -0.49694221186970144
+        ],
+        "facetNormalJumpDeg": 20.81763801732796,
+        "distanceFromSampleMidpointPx": 0.27784614649819855,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9984499061078691,
+        "qualifiedNearRidge": true
+      }
+    ],
+    [
+      {
+        "nativeEdge": [
+          376875,
+          376877
+        ],
+        "nativeParents": [
+          622359,
+          974781
+        ],
+        "packedStableFaces": [
+          316978,
+          500848
+        ],
+        "endpointsP1": [
+          [
+            1058.3353023960804,
+            1286.5418646918008
+          ],
+          [
+            1063.49077639961,
+            1287.6172904898945
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            19.913339614868164,
+            -9.651698112487793,
+            40.23301696777344
+          ],
+          [
+            20.17109489440918,
+            -9.721158981323242,
+            40.10604476928711
+          ]
+        ],
+        "tangentXYZ": [
+          0.8719473824479311,
+          -0.2349756826377298,
+          -0.42952786965589823
+        ],
+        "facetNormalJumpDeg": 3.4477371764993885,
+        "distanceFromSampleMidpointPx": 0.6872243287579323,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9789284958770977,
+        "qualifiedNearRidge": true
+      },
+      {
+        "nativeEdge": [
+          376877,
+          383310
+        ],
+        "nativeParents": [
+          90174,
+          472736
+        ],
+        "packedStableFaces": [
+          40089,
+          238054
+        ],
+        "endpointsP1": [
+          [
+            1063.49077639961,
+            1287.6172904898945
+          ],
+          [
+            1070.7617862031445,
+            1280.0519559798468
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            20.17109489440918,
+            -9.721158981323242,
+            40.10604476928711
+          ],
+          [
+            20.517873764038086,
+            -9.346562385559082,
+            39.83197021484375
+          ]
+        ],
+        "tangentXYZ": [
+          0.5985220495635986,
+          0.6465339785444156,
+          -0.4730382339449087
+        ],
+        "facetNormalJumpDeg": 10.10850258385485,
+        "distanceFromSampleMidpointPx": 1.376361717720614,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9547687963265589,
+        "qualifiedNearRidge": true
+      }
+    ],
+    [
+      {
+        "nativeEdge": [
+          340891,
+          345705
+        ],
+        "nativeParents": [
+          88974,
+          245588
+        ],
+        "packedStableFaces": [
+          39280,
+          124786
+        ],
+        "endpointsP1": [
+          [
+            985.8622381662276,
+            1460.6037434375764
+          ],
+          [
+            995.3765531706119,
+            1460.7973126586362
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            16.703693389892578,
+            -18.398672103881836,
+            44.1027946472168
+          ],
+          [
+            17.193567276000977,
+            -18.408750534057617,
+            44.00281524658203
+          ]
+        ],
+        "tangentXYZ": [
+          0.9796030375536,
+          -0.02015388265007971,
+          -0.19992926206507916
+        ],
+        "facetNormalJumpDeg": 28.89723268831668,
+        "distanceFromSampleMidpointPx": 0.24081607647561526,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9999157771860953,
+        "qualifiedNearRidge": true
+      },
+      {
+        "nativeEdge": [
+          351974,
+          352003
+        ],
+        "nativeParents": [
+          607012,
+          621615
+        ],
+        "packedStableFaces": [
+          308321,
+          316431
+        ],
+        "endpointsP1": [
+          [
+            1008.599130472615,
+            1461.7426757415806
+          ],
+          [
+            1010.413818473594,
+            1450.6946466241686
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            17.85456657409668,
+            -18.484718322753906,
+            43.74010467529297
+          ],
+          [
+            17.92668342590332,
+            -17.91783905029297,
+            43.60648727416992
+          ]
+        ],
+        "tangentXYZ": [
+          0.12288561644440274,
+          0.9659504970168751,
+          -0.22768127411785744
+        ],
+        "facetNormalJumpDeg": 21.707765283694684,
+        "distanceFromSampleMidpointPx": 0.5325998518860454,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.991735220245698,
+        "qualifiedNearRidge": true
+      }
+    ]
+  ],
+  "tier": [
+    [
+      {
+        "nativeEdge": [
+          405992,
+          405993
+        ],
+        "nativeParents": [
+          204772,
+          414352
+        ],
+        "packedStableFaces": [
+          6718,
+          14029
+        ],
+        "endpointsP1": [
+          [
+            1127.1546444591997,
+            1189.269752919024
+          ],
+          [
+            1121.2243218536107,
+            1189.3841831467446
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            23.151351928710938,
+            -4.754059314727783,
+            37.246131896972656
+          ],
+          [
+            22.846141815185547,
+            -4.754626274108887,
+            37.35087966918945
+          ]
+        ],
+        "tangentXYZ": [
+          -0.9458452737533896,
+          -0.0017570055095251474,
+          0.32461304818200853
+        ],
+        "facetNormalJumpDeg": 24.255698137586872,
+        "distanceFromSampleMidpointPx": 0.21757470175749996,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9998138883171961,
+        "qualifiedNearRidge": true
+      },
+      {
+        "nativeEdge": [
+          410926,
+          410929
+        ],
+        "nativeParents": [
+          778803,
+          975967
+        ],
+        "packedStableFaces": [
+          28605,
+          34532
+        ],
+        "endpointsP1": [
+          [
+            1132.744665064639,
+            1189.2755381046384
+          ],
+          [
+            1140.3649010068902,
+            1181.3269797718026
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            23.435897827148438,
+            -4.7631635665893555,
+            37.12202835083008
+          ],
+          [
+            23.802326202392578,
+            -4.365128517150879,
+            36.81221008300781
+          ]
+        ],
+        "tangentXYZ": [
+          0.5877436749149552,
+          0.6384401386657267,
+          -0.49694221186970144
+        ],
+        "facetNormalJumpDeg": 20.81763801732796,
+        "distanceFromSampleMidpointPx": 0.27784614649819855,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9984499061078691,
+        "qualifiedNearRidge": true
+      }
+    ],
+    [
+      {
+        "nativeEdge": [
+          376875,
+          376877
+        ],
+        "nativeParents": [
+          622359,
+          974781
+        ],
+        "packedStableFaces": [
+          22711,
+          34257
+        ],
+        "endpointsP1": [
+          [
+            1058.3353023960804,
+            1286.5418646918008
+          ],
+          [
+            1063.49077639961,
+            1287.6172904898945
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            19.913339614868164,
+            -9.651698112487793,
+            40.23301696777344
+          ],
+          [
+            20.17109489440918,
+            -9.721158981323242,
+            40.10604476928711
+          ]
+        ],
+        "tangentXYZ": [
+          0.8719473824479311,
+          -0.2349756826377298,
+          -0.42952786965589823
+        ],
+        "facetNormalJumpDeg": 3.4477371764993885,
+        "distanceFromSampleMidpointPx": 0.6872243287579323,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9789284958770977,
+        "qualifiedNearRidge": true
+      },
+      {
+        "nativeEdge": [
+          376877,
+          383310
+        ],
+        "nativeParents": [
+          90174,
+          472736
+        ],
+        "packedStableFaces": [
+          3196,
+          16630
+        ],
+        "endpointsP1": [
+          [
+            1063.49077639961,
+            1287.6172904898945
+          ],
+          [
+            1070.7617862031445,
+            1280.0519559798468
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            20.17109489440918,
+            -9.721158981323242,
+            40.10604476928711
+          ],
+          [
+            20.517873764038086,
+            -9.346562385559082,
+            39.83197021484375
+          ]
+        ],
+        "tangentXYZ": [
+          0.5985220495635986,
+          0.6465339785444156,
+          -0.4730382339449087
+        ],
+        "facetNormalJumpDeg": 10.10850258385485,
+        "distanceFromSampleMidpointPx": 1.376361717720614,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9547687963265589,
+        "qualifiedNearRidge": true
+      }
+    ],
+    [
+      {
+        "nativeEdge": [
+          340891,
+          345705
+        ],
+        "nativeParents": [
+          88974,
+          245588
+        ],
+        "packedStableFaces": [
+          2835,
+          9107
+        ],
+        "endpointsP1": [
+          [
+            985.8622381662276,
+            1460.6037434375764
+          ],
+          [
+            995.3765531706119,
+            1460.7973126586362
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            16.703693389892578,
+            -18.398672103881836,
+            44.1027946472168
+          ],
+          [
+            17.193567276000977,
+            -18.408750534057617,
+            44.00281524658203
+          ]
+        ],
+        "tangentXYZ": [
+          0.9796030375536,
+          -0.02015388265007971,
+          -0.19992926206507916
+        ],
+        "facetNormalJumpDeg": 28.89723268831668,
+        "distanceFromSampleMidpointPx": 0.24081607647561526,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.9999157771860953,
+        "qualifiedNearRidge": true
+      },
+      {
+        "nativeEdge": [
+          351974,
+          352003
+        ],
+        "nativeParents": [
+          607012,
+          621615
+        ],
+        "packedStableFaces": [
+          20883,
+          22449
+        ],
+        "endpointsP1": [
+          [
+            1008.599130472615,
+            1461.7426757415806
+          ],
+          [
+            1010.413818473594,
+            1450.6946466241686
+          ]
+        ],
+        "endpointsXYZ": [
+          [
+            17.85456657409668,
+            -18.484718322753906,
+            43.74010467529297
+          ],
+          [
+            17.92668342590332,
+            -17.91783905029297,
+            43.60648727416992
+          ]
+        ],
+        "tangentXYZ": [
+          0.12288561644440274,
+          0.9659504970168751,
+          -0.22768127411785744
+        ],
+        "facetNormalJumpDeg": 21.707765283694684,
+        "distanceFromSampleMidpointPx": 0.5325998518860454,
+        "orientedConvex": true,
+        "projectedDirectionAlignment": 0.991735220245698,
+        "qualifiedNearRidge": true
+      }
+    ]
+  ],
+  "method": "Actual shared stable-bank triangle edges in F19. Two incident faces; positive outward convex dihedral >0.8 degrees. Select near each measured chord midpoint with approximate directional agreement; not proof of a continuous biological centerline. If nearest qualifying edge >3px, withhold pin-level attribution."
+}

@@ -1,0 +1,260 @@
+{
+  "policy": "Reference-only hold. No guard conflict or film exclusion inferred purely from a steep edge. These are exact currently failed supports, not a mechanically safe partial replacement permission. All A retained; no more global/local edits. Any future original-panel cross-sector change is a separate decision.",
+  "actualRaySectors": [
+    {
+      "view": "P1",
+      "actualAdjacentPixelPair": [
+        [
+          665,
+          958
+        ],
+        [
+          665,
+          959
+        ]
+      ],
+      "mapperActualOriginal264a": 0.0,
+      "mapperActualF19Global": 67.74,
+      "A_exactSubsource": {
+        "angleDegrees": 51.92998123168945,
+        "children": [
+          22290,
+          9427
+        ],
+        "nativeParents": [
+          841955,
+          26721
+        ],
+        "actualBary": [
+          [
+            0.3802682132747085,
+            0.09115197195764768,
+            0.5285798147676438
+          ],
+          [
+            0.09827160674959545,
+            0.4624910619499436,
+            0.43923733130046094
+          ]
+        ],
+        "sourceN1AtWins": [
+          [
+            693.3496465552892,
+            980.669965639871
+          ],
+          [
+            693.3392745470538,
+            981.4829767039919
+          ]
+        ],
+        "commonVertexCount": 0
+      },
+      "globalExactSubsource": {
+        "angleDegrees": 67.74193572998047,
+        "children": [
+          22304,
+          9427
+        ],
+        "nativeParents": [
+          841955,
+          26721
+        ],
+        "actualBary": [
+          [
+            0.18077005912049726,
+            0.023632458282523815,
+            0.7955974825969789
+          ],
+          [
+            0.08955330193837563,
+            0.4598600870740491,
+            0.45058661098757535
+          ]
+        ],
+        "sourceN1AtWins": [
+          [
+            693.3015020816404,
+            980.6013593006991
+          ],
+          [
+            693.3359373640462,
+            981.4782766355495
+          ]
+        ],
+        "commonVertexCount": 0
+      },
+      "originalSubsourcePairFootAreaMm2": 0.002444746349454094,
+      "originalSubsourceFootBBox": [
+        692.4764204616379,
+        979.9742040571009,
+        694.7746072386651,
+        982.0968842200178
+      ],
+      "incumbentFamilies": [
+        -1,
+        -1
+      ],
+      "globalNewIncrementMarked": [
+        true,
+        true
+      ],
+      "pinnedSixthOrOtherCrestCorner": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          true,
+          true
+        ]
+      ],
+      "wholeSourceMip0Possible": [
+        false,
+        false
+      ],
+      "unrestrictedMipPossible": [
+        true,
+        true
+      ]
+    },
+    {
+      "view": "P2",
+      "actualAdjacentPixelPair": [
+        [
+          230,
+          960
+        ],
+        [
+          231,
+          960
+        ]
+      ],
+      "mapperActualOriginal264a": 0.288,
+      "mapperActualF19Global": 59.44,
+      "A_exactSubsource": {
+        "angleDegrees": 47.0894889831543,
+        "children": [
+          25047,
+          9964
+        ],
+        "nativeParents": [
+          1082084,
+          75392
+        ],
+        "actualBary": [
+          [
+            0.6639311007745795,
+            0.12206166235764923,
+            0.2140072368677713
+          ],
+          [
+            0.38033841347367936,
+            0.4755510482265378,
+            0.1441105382997828
+          ]
+        ],
+        "sourceN1AtWins": [
+          [
+            585.6623654170018,
+            999.2736938152875
+          ],
+          [
+            591.4262479958174,
+            999.8227985451863
+          ]
+        ],
+        "commonVertexCount": 0
+      },
+      "globalExactSubsource": {
+        "angleDegrees": 59.44356918334961,
+        "children": [
+          25065,
+          9974
+        ],
+        "nativeParents": [
+          1082084,
+          75392
+        ],
+        "actualBary": [
+          [
+            0.07352457707619542,
+            0.7677888745779229,
+            0.15868654834588167
+          ],
+          [
+            0.0052758279968067034,
+            0.7439448057561897,
+            0.2507793662470036
+          ]
+        ],
+        "sourceN1AtWins": [
+          [
+            585.5263621367108,
+            999.2531864168933
+          ],
+          [
+            591.0479999468685,
+            999.7641331751371
+          ]
+        ],
+        "commonVertexCount": 0
+      },
+      "originalSubsourcePairFootAreaMm2": 0.00467002122515922,
+      "originalSubsourceFootBBox": [
+        583.0306470686628,
+        998.1149333195386,
+        592.096442828811,
+        1001.8871864125861
+      ],
+      "incumbentFamilies": [
+        -1,
+        -1
+      ],
+      "globalNewIncrementMarked": [
+        true,
+        true
+      ],
+      "pinnedSixthOrOtherCrestCorner": [
+        [
+          false,
+          false,
+          false
+        ],
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "wholeSourceMip0Possible": [
+        false,
+        false
+      ],
+      "unrestrictedMipPossible": [
+        true,
+        true
+      ]
+    }
+  ],
+  "physicalEdgeResidual": {
+    "local": [
+      22277,
+      9411
+    ],
+    "parents": [
+      841955,
+      26721
+    ],
+    "pinnedNodes": [
+      4871,
+      4872,
+      4881
+    ],
+    "notPinnedNode": 11858,
+    "AandB3heightMmAtThatNode": 0.0504943,
+    "globalHeightMmAtThatNode": 0.03971532498144663,
+    "reason": "Fixed actual sixth station atop a thin sliver with adjacent free corner lowered by slope optimization, not a native impossibility: the A local arrangement had the same three exact pins at 33.61 degrees; global solver changed other constraints and amplified. Keep A immutable; cannot mix just two cells without common-vertex continuity/rights re-audit."
+  }
+}

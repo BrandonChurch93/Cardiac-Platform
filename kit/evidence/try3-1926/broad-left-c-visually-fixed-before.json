@@ -1,0 +1,59 @@
+{
+  "scope": "Static named portrait reference checks; NOT a model release, after comparison, or visual pass. Byte-level exterior guard/firstHit without lighting, beat, refit, alpha/color threshold on the geometry mask. Cannot use .856239 old scored pose as a proxy.",
+  "sources": {
+    "R4-F-native.png": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "fit-pose.py": "2581a078aa49535afd85bc3b763030ac6d53877d138a93c0f03b2c827d2d8d1c",
+    "P1-frozen-first-native.npz": "cd4fcbc9770d8771383c05579937d1b7daa467354533a4ed7abfe746344a8c48",
+    "descriptor.json": "1317b8763fcd7ae2d462e6a7fcd4bd9c70f14bc9c7794799437266f6ca4ca67b",
+    "level-000.json": "861a77490ac76837bd5dc7d2844064f2a52304a8ab2a3a9907e1aa485d062dd9",
+    "1113-two-regions-field-guide.json": "da585921351c94c12c6dfc7649fe9f32838c1373846895f1eaf50ac97baef5a7",
+    "BC-readonly-original-neighborhood-IDs-not-a-mesh.npz": "8c5ccb04e5f359dbfb71f34bfa4115de4188f5a1187c53173482c331869a8d44",
+    "native-wide-addresses.npz": "d2c2d03b1b5749e193eaf07d08dfa47f21394fc809715e1d5e4e0ebf17daa1ed",
+    "627a-adjunct.glb": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+    "C-1139-named-portrait-before.json": "3c7ab7670d10b8e631e30d4e22b9f3b51c314b0f0a29356ee8e8e5b2aa37b585"
+  },
+  "beforeOutline": {
+    "targetRule": "Existing original fit-pose.py max RGB strictly above 24, no inpainting/fill/denoising or refit. RGB original. Actual af81 P1 exterior frozen first-hit >=0, physical native rest. Does not include chamber-only pixels except if exterior ray also hits.",
+    "native1666x2182": {
+      "referenceTrue": 1815896,
+      "af81P1ExteriorTrue": 1856185,
+      "intersection": 1797125,
+      "union": 1874956,
+      "jaccard": 0.9584891592122695,
+      "referenceRawU8RowMajorSHA": "5713d7312a96c4fb22a1df90506a1c29b9369448b4a8fe06fdfc638271a25484",
+      "af81P1RawU8RowMajorSHA": "f4753f4144cf37ed332403ea5031ff45bac9b59395f9517948cbcdc97e94647d"
+    },
+    "nearest180x236Sensitivity": {
+      "referenceTrue": 21251,
+      "af81P1ExteriorTrue": 21694,
+      "intersection": 21020,
+      "union": 21925,
+      "jaccard": 0.9587229190421893,
+      "referenceRawU8RowMajorSHA": "fff8ff7713b5486d48045f5616e41206af0f0931bd22440e7184cf529f4b3d6c",
+      "af81P1RawU8RowMajorSHA": "72a5cf4f38dfef2975d59c315b9b23abf8febb73c80e64aca4d56539ba762077"
+    },
+    "smallSensitivityScope": "Both full-resolution masks nearest-resized; NOT rerasterizing af81 at 180x236. The old historic fit score used another source at low resolution.",
+    "originalProductCamera": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047"
+  },
+  "rightWarmGuard": {
+    "actualRightRimFlatRadius3p5": {
+      "distClosedC79InN1Px": 417.3769291168264,
+      "nativeFirstHitInAvailableOriginalWideCrop": 67,
+      "C79sharedOriginalFaces": [],
+      "C20sharedRowsAtAnyOriginalParentCorner": [],
+      "C37sharedRowsAtAnyOriginalParentCorner": [],
+      "N1fullChartClosedGeometryOverlap": false
+    },
+    "extendedRightInferiorVerticalVeto": {
+      "distClosedC79InN1Px": 361.4904329531998,
+      "nativeFirstHitInAvailableOriginalWideCrop": 2639,
+      "C79sharedOriginalFaces": [],
+      "C20sharedRowsAtAnyOriginalParentCorner": [],
+      "C37sharedRowsAtAnyOriginalParentCorner": [],
+      "N1fullChartClosedGeometryOverlap": false
+    }
+  },
+  "namedApertureConclusion": "All named original optical/portrait source guards checked in before state for C79/C20, independent case endpoints verified separately. No separately documented additional permanent C pin or mandatory master roster found in reviewed source. Do not equate this scoped conclusion with absence of every conceivable guard. No independent named original portrait-row trace pending in this custody. Await manager joint decision.",
+  "postTests": "No displacement of protected original landmarks/rim/outside, no change to any external normals including if geometry helper recomputes 52 or 137 stencils. UV/old material bytes remain unchanged on C; do not constrain screen pigment to its old footprint. Full named checks and phase/outline/occlusion/continuous film after any separately authorized proposal.",
+  "correctionToPreviousJSON": "oldExplicitMuscleNo inside the 1113 local source window was an empty mask: no nearest distance is defined there. Ignore the EDT distance placeholder in 3c7ab767 for that key. The independent physical muscle ring/incident zero and explicit source masks remain as recorded."
+}

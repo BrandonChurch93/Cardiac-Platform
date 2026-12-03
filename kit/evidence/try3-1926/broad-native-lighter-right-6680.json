@@ -1,0 +1,72 @@
+{
+  "side": "right",
+  "sha": "66804a8473028136f366ec98608dc35fdbc1c523ae6d8fda5dbc5a13bf04a103",
+  "nativeParents": 69,
+  "heldFaces": [
+    14787,
+    35668,
+    9789,
+    9747,
+    8241,
+    28655,
+    3435,
+    9708,
+    28571,
+    16845,
+    8166
+  ],
+  "sourcePositiveComponents": 1,
+  "componentAreasMm2": [
+    21.46437095637772
+  ],
+  "componentSignedIntegralMm3": [
+    4.65540889862646
+  ],
+  "areaMm2": 21.46437095637772,
+  "signedIntegralMm3": 4.655408898626462,
+  "peakMm": 0.7330244954050052,
+  "ridgePeak": 0.0,
+  "mantlePeak": 0.0,
+  "ridgeIntegral": 0.0,
+  "mantleIntegral": 0.0,
+  "positiveFaces": 7909,
+  "flatFaces": 274,
+  "formFlip": 0,
+  "minDot": 0.7444374979483653,
+  "seamErrorMm": 2.285657748838647e-14,
+  "boundaryNonOldCorner": 0,
+  "boundaryNonzero": 0,
+  "nonManifold": 0,
+  "parentPartitionError": 2.6095792193814304e-12,
+  "topAdjacentP50P95P99MaxDeg": [
+    1.397624945330226,
+    6.244716263775434,
+    27.512397997739974,
+    68.83948440795895
+  ],
+  "returnAdjacentP50P95P99MaxDeg": [
+    1.238683391559211,
+    6.406814112140623,
+    10.669850866796546,
+    68.83948440795895
+  ],
+  "newMinusOldTopDeg": [
+    1.035938757181854,
+    5.4985541213869125,
+    8.894123525854944,
+    15.597937213370297
+  ],
+  "newMinusOldReturnDeg": [
+    0.958980624208038,
+    6.1083677196567825,
+    10.636819301188913,
+    15.597937213370297
+  ],
+  "maxInternalSameParent": [
+    1.3423804966958643,
+    5.835130929563475,
+    9.075489523449432,
+    15.597937213370297
+  ],
+  "worldChartMmPerSample": 0.08579574419895847
+}
