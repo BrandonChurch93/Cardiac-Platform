@@ -1,0 +1,172 @@
+{
+  "geometry": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+  "original": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "predeclaration": "d498a51f7823938e38bc3d1222341021ed3ce8077de8a78236615fde174098cc",
+  "boundsF19": {
+    "P1": {
+      "fourWindowsXYinclusive": [
+        [
+          [
+            500,
+            980
+          ],
+          [
+            585,
+            1020
+          ]
+        ],
+        [
+          [
+            665,
+            940
+          ],
+          [
+            681,
+            950
+          ]
+        ],
+        [
+          [
+            1115,
+            1044
+          ],
+          [
+            1173,
+            1070
+          ]
+        ],
+        [
+          [
+            1124,
+            1022
+          ],
+          [
+            1155,
+            1043
+          ]
+        ]
+      ],
+      "advancedFirstHitCenters": 1876,
+      "maxAdvancementMm": 0.44723449877645294,
+      "airGainedCentersPermitted": 0,
+      "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+    },
+    "P2": {
+      "fourWindowsXYinclusive": [
+        [
+          [
+            204,
+            959
+          ],
+          [
+            252,
+            995
+          ]
+        ],
+        [
+          [
+            304,
+            925
+          ],
+          [
+            317,
+            935
+          ]
+        ],
+        [
+          [
+            700,
+            1049
+          ],
+          [
+            759,
+            1076
+          ]
+        ],
+        [
+          [
+            717,
+            1028
+          ],
+          [
+            746,
+            1049
+          ]
+        ]
+      ],
+      "advancedFirstHitCenters": 1338,
+      "maxAdvancementMm": 1.0482177608276118,
+      "airGainedCentersPermitted": 0,
+      "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+    }
+  },
+  "sixP2HalfOffsetPixelAddresses": [
+    [
+      214,
+      972
+    ],
+    [
+      213,
+      973
+    ],
+    [
+      214,
+      973
+    ],
+    [
+      213,
+      974
+    ],
+    [
+      214,
+      974
+    ],
+    [
+      213,
+      975
+    ]
+  ],
+  "sixMaxDepthDifferenceMmAll26": 4.093637045343712e-06,
+  "sixRestOldBankFaceNative": [
+    1,
+    8058,
+    75279
+  ],
+  "perBank": {
+    "stable": {
+      "oldVertices": 21221,
+      "newDrawRows": 402,
+      "oldTriangles": 40001,
+      "oldIndices": 120003,
+      "removedTriangles": 14,
+      "replacementTriangles": 504,
+      "raisedTriangles": 239,
+      "flatTriangles": 265,
+      "joinedTriangles": 40491,
+      "joinedIndices": 121473,
+      "outsideOriginalU32SHA": "c9c21acdfb67538ec4642ec4acac3170a7447b1317d5bb8d8246848a3ce3ca20",
+      "minF19PosedFacetDot": 0.30321590662687975,
+      "file": "stable-08a5-sparse-bridge.npz",
+      "sha256": "1f064f854c4090d1226d7c48a4010630cff246f61f9b845a16841959baa2bde5",
+      "sizeBytes": 739646
+    },
+    "upper": {
+      "oldVertices": 53677,
+      "newDrawRows": 6146,
+      "oldTriangles": 105001,
+      "oldIndices": 315003,
+      "removedTriangles": 40,
+      "replacementTriangles": 9118,
+      "raisedTriangles": 5638,
+      "flatTriangles": 3480,
+      "joinedTriangles": 114079,
+      "joinedIndices": 342237,
+      "outsideOriginalU32SHA": "a4667c475fc57a33262f5aaafae6e01aa5ee4f93bc40782f50fa7077fa168f7a",
+      "minF19PosedFacetDot": 0.30321590662687975,
+      "file": "upper-08a5-sparse-bridge.npz",
+      "sha256": "b31bfec0f177e5c53e34ad5bfdd85cb8fb7084660a06e42136539fc31b753b7f",
+      "sizeBytes": 4853100
+    }
+  },
+  "instructions": "Original indices stay ordered; each removed actual bank face is replaced IN ITS ORIGINAL ORDER by its designated flat/raised triangles; indices are bank-local. Appended vertex block begins at old vertex count. Draw ABI rows split by parent and class while sharing certified geometry only. Per-bank primitive/material namespace unchanged, dispatch typed class by face/row to compatible branch; no structural actor implied. Raw stored flat attrs reconstructed from original ordered rows and exact bary. Flat posed original NORMAL per draw vertex is affine interpolation of the THREE individually transformed original normals (not normalized again before interpolation). Raised normals area-weighted over only raised faces, actual posed position per stamp, partition by bank and lobe; no original photograph/F4/F5/response/FI/clinical/wave row. No shader compile/optics/device clearance. Normal construction supplied as private source-level recipe."
+}

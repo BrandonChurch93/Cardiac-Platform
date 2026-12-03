@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 11:18 PM MT — [Status 044: The lower-fat field is still missing](evidence/Status%20044%20-%20The%20lower-fat%20field%20is%20still%20missing.md). Four native, serial, true lighter-model draws joined the prior full controls. The picture comparison and camera rays locate the full model’s dark marks on raised tissue, not inside holes. The lighter ridges actually fold steeply. The manager closed the left-ear construction for this try, original notch included. The isolated lower-fat studies are not elected for the sixth source. Joined non-ear fields, genuine tier transfer and test-only section union advance; no stop, formal pack or new review window.
+
+- 11:10–11:12 PM MT, unnumbered follow-through: the [one corrective reseat failed](evidence/2026-12-02-2302-buried-ear-and-adjacent-crease.md#1110-pm-mt--the-one-correction-fails-both-ears-stay-frozen). Original ear retained on both tiers and final single line sent, ahead of the hard return. The four-lobe true lighter non-ear fat `08a50e32` now has connected native source and 25 sampled poses; its two right lobes retain just 55.1% and 48.2% of the full integrated height. A separate neutral comparison is being prepared; earlier Status 043 showed full only. No scored or review clock, new public build or stop.
+
 - 11:08 PM MT, not a second status: first newly commissioned ear failed buried contact at native product (541.17,815.75). It also covers visible original film in two views. The [required one-line return and sole corrective reseat](evidence/2026-12-02-2302-buried-ear-and-adjacent-crease.md#1108-pm-mt--first-new-ear-attempt-withheld) were sent before the hard return; no ear render. The manager also has [Status 043](https://www.perplexity.ai/computer/a/96697917-f440-49dd-a73d-f624570bb5ba) and the original fat comparisons (`19edfced-669d-55dd-a8aa-bfb343be3655`).
 
 - 11:05 PM MT — [Status 043: The lower fat at rest and during the beat](evidence/Status%20043%20-%20The%20lower%20fat%20at%20rest%20and%20during%20the%20beat.md). Eight true native neutral frames delivered in four matched pairs; the manager has the side views, no clock. The fat crosses the old silhouette legitimately in the two side views but reads as small lobes, not a finished tissue field. The manager commissioned [one new always-buried ear-owned belly](evidence/2026-12-02-2302-buried-ear-and-adjacent-crease.md); the original ear is mounted and the wall split is permanently closed. Hard return 11:22 PM MT. Phase 1 remains 5/8; no final, sixth photo, score or public mount.
@@ -114,6 +118,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 044: [approved front and both actual lower-fat models](https://www.perplexity.ai/computer/a/96b13a19-9744-4376-a911-299f0a2c8a19), [four native sites in two views](https://www.perplexity.ai/computer/a/955142ca-065d-452b-86bc-d7063affe9c7), [whole front](https://www.perplexity.ai/computer/a/807cd208-41a9-45df-8903-8117545d271f), [whole +32°](https://www.perplexity.ai/computer/a/f254193a-cdb5-49b2-956b-e8922230b0b5), [eight separate originals with controls](https://www.perplexity.ai/computer/a/d3986b00-6ede-4363-809d-1506b150a1a2) and the [unchanged older silent two-beat preview](https://www.perplexity.ai/computer/a/363fdae6-2de7-4112-aa0f-540199ed1dc4). No moving footage of this fat.
 
 - Status 043: [R4-F with the new front crests](https://www.perplexity.ai/computer/a/760e6794-e06a-44a4-956e-c9cf7600515d), [native rest side pair](https://www.perplexity.ai/computer/a/a36c673e-f99c-4319-9691-68a079848940), [native beat side pair](https://www.perplexity.ai/computer/a/7ada85bf-280e-4206-89cf-9398ab3fdba7), [the eight actual native images and both draw records](https://www.perplexity.ai/computer/a/4e95078e-2a53-4c4f-8e42-fc7f66745fb6) and [the unchanged, earlier silent clip](https://www.perplexity.ai/computer/a/798472c0-20cb-4290-8a40-a29fa5d8ae38). An isolated fat diagnostic; not the new ear, formal plain/color set or a moving test of this surface.
 
@@ -267,6 +273,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+11:17:53 PM MT — lead counted Status 044 following four genuine lighter-model diagnostics. 0.00 of 36.00 quality hours used, 36.00 left, 18.00 reserved; no placeholder-free scored scene or lowest scene established.
+
 11:04:54 PM MT Status 043. 0.00/36.00 quality hours used, 36.00 left, 18.00 reserved for the finished film. Build clock only; no official manager window started with the delivered side studies. Previous numbered clock status 10:40:52 PM MT, more than the ten-minute minimum. No overnight device notice.
 
 10:46:59 PM MT active-build poll; no duplicate numbered status, no billed quality time. The 11:00 PM hard ear return was satisfied by the 10:43 failure callback. The overnight notification was suppressed for the specific occurrence only. The heartbeat stays active because meaningful independent build work continues.
@@ -411,6 +419,8 @@ none
 
 ## Decisions made by the Builder
 
+11:13–11:18 PM MT: [freeze the original ear completely and build the actual field](evidence/2026-12-02-2313-frozen-ear-and-broad-fat-field.md). Reject the isolated full/lighter studies as the shape to fit with the sixth photograph. Preserve old film, printed vessel, exposed fold and central muscle. Build stable neighboring physical lobules on real registered native supports; separate the optical and geometric reasons for the crack-like appearance. Do not mount the outer-left closed volume until boolean section union is shown, and do not relight the frozen ear to hide an unsupported upper addition.
+
 11:02 PM MT: take the [manager's always-buried ear construction](evidence/2026-12-02-2302-buried-ear-and-adjacent-crease.md), not a revival of the failed split. Preserve the uncovered original fold strip, independently register photo and product cameras, require real tier-specific surface/beat/inside evidence, and separate old near-continuous cast-shadow edges beside the ear from the other actual large depth discontinuities. The lead reproduced the shadow component and reference fold from native pixels. No color-only face repaint or six-specific-ear override. On the disjoint lighter mesh, one bounded orientation correction on its predeclared native support is permitted; keep the six original +32° guards and report any failure honestly.
 
 10:59 PM MT: apply the manager’s clarification to fat off the front. Select the full `264a5f30` source for the private pictures; do not use the silhouette-sparing taper. Leave the old body, ears, tubes and tip in place. On the lighter model, measure a separate genuine native solution against the reference footprint instead of calling a small same-support patch parity. Keep two different meanings of F6 separate: the mandated side picture uses **beat frame six**; the sixth front photographic source is still on hold.
@@ -513,6 +523,8 @@ none
 - 08:56–08:58 MT, outside Status 004: the lead inspected an inexpensive before/after and the 448 × 448 native-density patch from `717bcc3` (private SHA `fbc24e4387239d92b37d1b8ec229281b94416e32bf58c898a6f344165b27411a`). The openings now point different ways but the thick lip still looks sculpted. The polygonal seams are not obvious in this patch; the replacement instead looks like a cloudy surface with straight-edged glints and a pinched vessel. The reference and simulated patch are not anatomically registered, and the reference has no known physical scale. Reject promotion, not the live route; no full 4K or clip for this candidate. Change to local material drawn from the suitable Round 7 source squares as allowed in `03-METHOD`, remove the source lighting and keep geometry-based relief. Record actual crop provenance, inspect a relit view, and reduce shipped bytes before considering another full native measurement. No fault is closed on this evidence.
 
 ## Notes from Brandon
+
+11:13 PM MT, [manager acting for Brandon](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), not a direct Brandon quote: “The frozen ear is the shape for the plain pair.” “The eligible pair should carry the fat in the form you mean to keep, since the sixth picture is fitted to it.” The left notch exception ended with the failed attempts; preserve the right-ear lines, exposed fold, non-fat tissue under both ears and the distinct upper-neighbor job. His look at the eight full frames: one appropriately scaled lobule but no contiguous fat mass, and dark cores in the right cluster. He will take a persistent lit under-lip gap to Brandon rather than reopen tonight’s attempts. See the [complete scope and tests](evidence/2026-12-02-2313-frozen-ear-and-broad-fat-field.md).
 
 11:02 PM MT, [manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc): “Make one more ear-owned belly with my 10:34 PM item 4 withdrawn: the edge does not have to leave the wall anywhere.” The fold is the bare strip beside the terminal edge, not a free flap. The 60 protected film samples rule out the split without exception. Separately, the pale lobule, branching vessel and pink film beside the ear should read as one surface without a thrown band. The left missing outer swell is rounded fat, not the old fin. He confirmed native viewing of Status 042 and the three plates. Next hard return 11:22 PM MT; no other review conditions or reader deadline changed.
 
@@ -640,6 +652,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 11:18 PM MT — Atlas: continuous supported non-ear left mass; multiview: physical right flank after tracing dark centers; texture: independent left-edge swell and section truth; case: private union without an artificial empty cell; tier engineer: transfer only from declared physical full feet; mapper: released its four-draw lock and returned a CPU-only facet diagnosis. Source guide arrived 11:17. Initial joined-field/section returns expected 11:34–11:38 PM MT, no new renderer running, no ear retries, sixth photograph or public promotion.
+
+- 11:12 PM MT — Ear owners have stopped with the old model retained and no third variant. Sole mapper preflights matched original/revised true 8d16 lower-fat pictures only, separately from the eight full draws already delivered. New left edge and neighboring pale-lobule/film work stays focused on actual authorized root support, not arbitrary substitution elsewhere. No parallel renderer, sixth front source, formal readers or final work.
 
 - 11:05 PM MT — Eight full-tier fat diagnostic frames complete; GPU host is idle. Atlas owns one old-wall-preserving, fully buried belly; mapper and multiview verify original camera footprints, the genuinely uncovered strip and perspectives; case owner tests the actual section/port coverage; tier owner proves separate real 8d16 ancestry and topology. Internal return by 11:16, manager hard return by 11:22. Light/material owners map the separate neighboring shade/film feature. Real lighter fat work continues separately; a wider non-ear source is not qualified merely by having four lobes.
 
@@ -1040,6 +1056,10 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 044 delivery verification, 11:21 PM MT: [report as delivered](https://www.perplexity.ai/computer/a/a40895b4-f517-4cca-8c77-2908dcbef7db); all four decoded pictures, eight-original ZIP, last movie and report verified on return. Manager callback `2799320f-bb13-5ed7-9dee-c0e3b3f02755`. No extra owner alert. The new broad left and right sources are separate from these pictures; the [source follow-through](evidence/2026-12-02-2313-frozen-ear-and-broad-fat-field.md#1121-pm-mt-source-follow-through) records their actual extent and limitations.
+
+Status 044 at 11:18 PM MT: [The lower-fat field is still missing](evidence/Status%20044%20-%20The%20lower-fat%20field%20is%20still%20missing.md). Four new private stills, four comparison pictures, native controls and the last moving preview; no new motion, color, score or decision for Brandon. Phase 1 gate reran **5/8**, Phase 0 complete, Phase 2 private, Phases 3–6 pending. No owner/device push after 9 PM.
 
 Status 043 at 11:05 PM MT: phase 0 complete, phase 1 five/eight, phase 2 private, phases 3–6 pending. Four actual before/after pairs, approved front comparison, native archive and the earlier silent clip attached. Both new oblique profiles carry real tissue. The true but small lighter study and the original ear are explicitly different from the new pictured geometry. The manager has the sides; no decision from Brandon, no formal review clock or final approval. Next ear return 11:22 PM MT.
 

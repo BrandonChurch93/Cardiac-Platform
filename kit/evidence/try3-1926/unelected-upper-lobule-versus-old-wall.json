@@ -1,0 +1,305 @@
+{
+  "nativeGuideAnchors": [
+    {
+      "locator": [
+        608,
+        625
+      ],
+      "face": 5566,
+      "role": 5,
+      "xyz": [
+        -11.95527,
+        25.24899,
+        12.13847
+      ],
+      "normal": [
+        0.6075800061225891,
+        0.7938200235366821,
+        -0.026329999789595604
+      ]
+    },
+    {
+      "locator": [
+        619,
+        638
+      ],
+      "face": 407128,
+      "role": 5,
+      "xyz": [
+        -11.09342,
+        24.47018,
+        12.82911
+      ],
+      "normal": [
+        0.7082099914550781,
+        0.6991299986839294,
+        0.09828999638557434
+      ]
+    },
+    {
+      "locator": [
+        629,
+        654
+      ],
+      "face": 817729,
+      "role": 5,
+      "xyz": [
+        -10.38322,
+        23.51511,
+        13.19369
+      ],
+      "normal": [
+        0.8222000002861023,
+        0.5113099813461304,
+        0.25009000301361084
+      ]
+    },
+    {
+      "locator": [
+        640,
+        681
+      ],
+      "face": 5806,
+      "role": 5,
+      "xyz": [
+        -9.65618,
+        21.90427,
+        13.40421
+      ],
+      "normal": [
+        0.802299976348877,
+        0.4658699929714203,
+        0.373199999332428
+      ]
+    },
+    {
+      "locator": [
+        650,
+        706
+      ],
+      "face": 616998,
+      "role": 5,
+      "xyz": [
+        -8.61304,
+        20.44331,
+        15.10554
+      ],
+      "normal": [
+        0.15966999530792236,
+        0.04349000006914139,
+        0.9862099885940552
+      ]
+    },
+    {
+      "locator": [
+        645,
+        728
+      ],
+      "face": 595046,
+      "role": 5,
+      "xyz": [
+        -9.06696,
+        19.12069,
+        14.55895
+      ],
+      "normal": [
+        0.14160999655723572,
+        -0.44964998960494995,
+        0.8819100260734558
+      ]
+    },
+    {
+      "locator": [
+        641,
+        752
+      ],
+      "face": 1135873,
+      "role": 5,
+      "xyz": [
+        -9.51534,
+        17.66399,
+        13.80264
+      ],
+      "normal": [
+        0.15479999780654907,
+        -0.5345699787139893,
+        0.8308299779891968
+      ]
+    },
+    {
+      "locator": [
+        644,
+        765
+      ],
+      "face": 885326,
+      "role": 5,
+      "xyz": [
+        -9.48052,
+        16.86661,
+        13.22755
+      ],
+      "normal": [
+        0.11460000276565552,
+        -0.608020007610321,
+        0.785610020160675
+      ]
+    }
+  ],
+  "sketch": {
+    "description": "A single bounded asymmetric spindle swept in world space along native role5/collar guides; width/rise larger at pale lobe and taper on west side of photo fork to a behind-rim endpoint. Mathematical shell used for CPU intersection only; no donor, no rendered appearance, no populated material or stored mesh. Nominal base is slightly interpenetrating to test support, NOT a union or permission.",
+    "pathLengthMM": 11.535857429477689,
+    "nominalMaxFullWidthMM": 2.4,
+    "nominalMaxRiseMM": 0.86,
+    "maxBaseInsetMm": 0.12,
+    "worldBounds": [
+      [
+        -11.9553,
+        16.4613,
+        12.0716
+      ],
+      [
+        -7.9144,
+        25.2513,
+        15.4665
+      ]
+    ]
+  },
+  "views": {
+    "0": {
+      "box": [
+        606,
+        623,
+        665,
+        775
+      ],
+      "seen": 2692,
+      "firstRoleDisplaced": {
+        "5": 2692
+      },
+      "origDistinctFaces": 496,
+      "silhouetteGain": 0,
+      "visibleBounds": [
+        [
+          609,
+          626
+        ],
+        [
+          661,
+          770
+        ]
+      ],
+      "trackedOriginalMaterialSites": 2692,
+      "changedFrontF5gt1percent": 2421,
+      "changedFrontC2gt1percent": 1108,
+      "sourceFrozenSameAddressPhotoClass": {
+        "2": 2625,
+        "3": 59,
+        "0": 8
+      },
+      "distanceToNearestOfElevenPhotoForkLandmarksPx": 16.15549442140351,
+      "branchFirstHitCovered": 0
+    },
+    "1": {
+      "box": [
+        554,
+        623,
+        598,
+        770
+      ],
+      "seen": 2900,
+      "firstRoleDisplaced": {
+        "5": 2900
+      },
+      "origDistinctFaces": 396,
+      "silhouetteGain": 0,
+      "visibleBounds": [
+        [
+          557,
+          626
+        ],
+        [
+          595,
+          766
+        ]
+      ]
+    }
+  },
+  "actualEndUnderRim": {
+    "endWorld": [
+      -9.46282,
+      16.46134,
+      12.93526
+    ],
+    "P1": [
+      646.019,
+      772.081
+    ],
+    "firstOldID": 583190,
+    "firstRole": 5,
+    "endBehindFirstHitMm": 21.08059818450556
+  },
+  "guidesOriginalPortrait": {
+    "0": {
+      "frontSeen": false,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.0002516978818104583,
+      "oldC2": 0.0
+    },
+    "1": {
+      "frontSeen": true,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.16433882036287117,
+      "oldC2": 0.0
+    },
+    "2": {
+      "frontSeen": true,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.7449833217125916,
+      "oldC2": 0.0
+    },
+    "3": {
+      "frontSeen": true,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.9834056730165615,
+      "oldC2": 0.0
+    },
+    "4": {
+      "frontSeen": true,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.3538606891890682,
+      "oldC2": 0.30882514773477937
+    },
+    "5": {
+      "frontSeen": true,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.9804986530967048,
+      "oldC2": 0.43078081391728285
+    },
+    "6": {
+      "frontSeen": true,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.6056995398599538,
+      "oldC2": 0.5319314829962007
+    },
+    "7": {
+      "frontSeen": true,
+      "frontRetainedRole": 5,
+      "oldF5max": 0.0,
+      "oldC2": 0.5541087567669356
+    }
+  },
+  "newKeyBlockAtPhotoFork": 0,
+  "directSeatingEvidence": {
+    "beforeTopAndAfterBottomOnOriginalNative": 1435,
+    "originalPhysicalRoles": {
+      "5": 1435
+    },
+    "freeGapAboveOldNativeRays": 1243,
+    "depthGapMmP10MedianP90": [
+      0.0388,
+      0.3692,
+      9.532
+    ],
+    "note": "Wall inside closed shell at a camera ray proves volumetric overlap, not a joined contact or mask authorization."
+  }
+}

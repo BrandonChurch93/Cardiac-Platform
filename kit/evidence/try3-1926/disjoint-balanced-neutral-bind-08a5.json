@@ -1,0 +1,504 @@
+{
+  "frame": 19,
+  "samples": 1,
+  "angles": [
+    0,
+    32
+  ],
+  "sideDisabled": true,
+  "rig": {
+    "worldToView": [
+      0.979285039971519,
+      -0.02274484472157514,
+      0.20120507579723668,
+      0,
+      0,
+      0.9936712204077065,
+      0.1123276712723057,
+      0,
+      -0.20248656866068998,
+      -0.11000080805180754,
+      0.973087360795509,
+      0,
+      0.6054435700437341,
+      4.090852976447536,
+      -258.17582244984186,
+      1
+    ],
+    "projection": [
+      4.887956099709059,
+      0,
+      0,
+      0,
+      0,
+      3.7320508075688776,
+      0,
+      0,
+      0,
+      0,
+      -1.0012507817385867,
+      -1,
+      0,
+      0,
+      -2.0012507817385865,
+      0
+    ],
+    "yaw": 0,
+    "heldFieldMm": [
+      105.87830358182578,
+      138.67134358676103
+    ],
+    "outputFieldMm": [
+      105.87830358182578,
+      138.67134358676103
+    ],
+    "productPerspective": {
+      "isPerspectiveCamera": true,
+      "fov": 30,
+      "near": 1,
+      "far": 1600,
+      "aspect": 0.763519706691109,
+      "cameraWorld": [
+        51.44642991007168,
+        24.93532604498788,
+        251.80022101297277
+      ]
+    },
+    "keyToSource": [
+      -0.439100764207235,
+      0.6786102719566358,
+      0.5887942065506105
+    ],
+    "backgroundRGB": 0,
+    "keyRGB": 16777215,
+    "hemiSkyRGB": 11119017,
+    "hemiGroundRGB": 16777215,
+    "keyIntensity": 4.15,
+    "hemiIntensity": 0.42,
+    "shadowSize": [
+      3072,
+      3072
+    ],
+    "normalBiasMm": 0.09,
+    "bias": -4e-05,
+    "exposure": 1,
+    "toneMapping": 0,
+    "outputColor": "srgb",
+    "shadowType": 1,
+    "shadowEnabled": true
+  },
+  "rigs": [
+    {
+      "worldToView": [
+        0.979285039971519,
+        -0.02274484472157514,
+        0.20120507579723668,
+        0,
+        0,
+        0.9936712204077065,
+        0.1123276712723057,
+        0,
+        -0.20248656866068998,
+        -0.11000080805180754,
+        0.973087360795509,
+        0,
+        0.6054435700437341,
+        4.090852976447536,
+        -258.17582244984186,
+        1
+      ],
+      "projection": [
+        4.887956099709059,
+        0,
+        0,
+        0,
+        0,
+        3.7320508075688776,
+        0,
+        0,
+        0,
+        0,
+        -1.0012507817385867,
+        -1,
+        0,
+        0,
+        -2.0012507817385865,
+        0
+      ],
+      "yaw": 0,
+      "heldFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "outputFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "productPerspective": {
+        "isPerspectiveCamera": true,
+        "fov": 30,
+        "near": 1,
+        "far": 1600,
+        "aspect": 0.763519706691109,
+        "cameraWorld": [
+          51.44642991007168,
+          24.93532604498788,
+          251.80022101297277
+        ]
+      },
+      "keyToSource": [
+        -0.439100764207235,
+        0.6786102719566358,
+        0.5887942065506105
+      ],
+      "backgroundRGB": 0,
+      "keyRGB": 16777215,
+      "hemiSkyRGB": 11119017,
+      "hemiGroundRGB": 16777215,
+      "keyIntensity": 4.15,
+      "hemiIntensity": 0.42,
+      "shadowSize": [
+        3072,
+        3072
+      ],
+      "normalBiasMm": 0.09,
+      "bias": -4e-05,
+      "exposure": 1,
+      "toneMapping": 0,
+      "outputColor": "srgb",
+      "shadowType": 1,
+      "shadowEnabled": true
+    },
+    {
+      "worldToView": [
+        0.7231792802605371,
+        -0.0775802695313772,
+        0.6862893197342432,
+        0,
+        -6.938893903907228e-18,
+        0.9936712204077066,
+        0.11232767127230572,
+        0,
+        -0.6906603569062377,
+        -0.08123304446404826,
+        0.7186024379900547,
+        0,
+        0.4471060287363625,
+        4.056950941793073,
+        -257.87591882175246,
+        1
+      ],
+      "projection": [
+        4.887956099709059,
+        0,
+        0,
+        0,
+        0,
+        3.7320508075688776,
+        0,
+        0,
+        0,
+        0,
+        -1.0012507817385867,
+        -1,
+        0,
+        0,
+        -2.0012507817385865,
+        0
+      ],
+      "yaw": 0,
+      "heldFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "outputFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "productPerspective": {
+        "isPerspectiveCamera": true,
+        "fov": 30,
+        "near": 1,
+        "far": 1600,
+        "aspect": 0.763519706691109,
+        "cameraWorld": [
+          176.9688904355016,
+          24.93532604498788,
+          185.94862084986187
+        ]
+      },
+      "keyToSource": [
+        -0.439100764207235,
+        0.6786102719566358,
+        0.5887942065506105
+      ],
+      "backgroundRGB": 0,
+      "keyRGB": 16777215,
+      "hemiSkyRGB": 11119017,
+      "hemiGroundRGB": 16777215,
+      "keyIntensity": 4.15,
+      "hemiIntensity": 0.42,
+      "shadowSize": [
+        3072,
+        3072
+      ],
+      "normalBiasMm": 0.09,
+      "bias": -4e-05,
+      "exposure": 1,
+      "toneMapping": 0,
+      "outputColor": "srgb",
+      "shadowType": 1,
+      "shadowEnabled": true
+    }
+  ],
+  "center": [
+    -0.6182506066480187,
+    -4.131059555906731,
+    2.842170943040401e-14
+  ],
+  "azimuth": 0.203896424716669,
+  "elevation": 0.11256523847662601,
+  "lightCenter": [
+    -0.6182506066480269,
+    -4.131059555906731,
+    0
+  ],
+  "privateOnly": true,
+  "status": "NOT DRAWN / private source and offline hooks only; no shader-link, image or visual parity claim",
+  "tier": "balanced",
+  "ear": "native both ends unchanged",
+  "host": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "geometry": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+  "perBank": [
+    {
+      "bank": "stable",
+      "sourceSHA": "1f064f854c4090d1226d7c48a4010630cff246f61f9b845a16841959baa2bde5",
+      "originalRows": 21221,
+      "appendedRows": 402,
+      "originalTriangles": 40001,
+      "joinedTriangles": 40491,
+      "originalAfterExact": 39987,
+      "flat": 265,
+      "raised": 239,
+      "maxIndependentPosedRowMm": 5.394796517066425e-06,
+      "maxIndependentFlatNormalDelta": 1.2821685077927756e-05,
+      "minFlatNormalMagnitude": 0.9997368454933167
+    },
+    {
+      "bank": "upper",
+      "sourceSHA": "b31bfec0f177e5c53e34ad5bfdd85cb8fb7084660a06e42136539fc31b753b7f",
+      "originalRows": 53677,
+      "appendedRows": 6146,
+      "originalTriangles": 105001,
+      "joinedTriangles": 114079,
+      "originalAfterExact": 104961,
+      "flat": 3480,
+      "raised": 5638,
+      "maxIndependentPosedRowMm": 7.64428114052862e-06,
+      "maxIndependentFlatNormalDelta": 1.5157198650533446e-05,
+      "minFlatNormalMagnitude": 0.9964720606803894
+    }
+  ],
+  "sourceBridgeManifest": "2fb5e4fba47267540fd45c4b40cfbbc73f996aeba2e81294b2c07e4f3d727152",
+  "bundle": "fa9a405a95d29a55e1bdf6a50afc298a528717df0f97ee714d5bc827b4f2bd7c",
+  "files": {
+    "stableP": "90004950c6143c36331cf6559cddc6c7e95c5a92e71890cbf4cd6c6e39106e15",
+    "stableN": "344d14c4d699bfe68e813f5d02709e0ba152fca1690bd7b52cc1a231eb918f0d",
+    "stableposedP": "0c9a8b3fe0297cb372b2ab330f238cb5c68e41eff18f81a365729f805343d86b",
+    "stableposedN": "1915ac4a1dbbf82d1d5bb3da5383216b3c013452dc541fafbbfe5f29da50b489",
+    "stableflat": "b85fc976059f3a2d6cffda8334c14e4329ae5f7e611ad9842681d0e4ef55c271",
+    "stablebefore": "e46c731575dc3f7eb69037a88bc2011088d5585f98435b4bbbe9a969f6410d8a",
+    "stableafter": "fc992f90e12808b1e93d992ed968af2a6ed94c8d9b5778808f02f6a8b960323f",
+    "upperP": "911bef049e38a9cfd54c60ce1217144be4626c635080c2259f03ba05d3d1fb25",
+    "upperN": "0638480385b04fce8cc7890d69fec20ec0f57f4ecc6bdebad9e541a3bbc68871",
+    "upperposedP": "ca9d155a093f92724eea1949259d60324861bcec367a2ba8aac0c16ff9e624e1",
+    "upperposedN": "dd1b30e48a38996f0f1997bad47a79d95d064b636556c059cc02229213520924",
+    "upperflat": "8e598b48ab36f45feb7db408001a6964302ae2fbaa3d447dbe26ecf5a5030aa7",
+    "upperbefore": "893b744d78cedba97b5261c757e33171d5848ee6d170187977eda42402ce7c3a",
+    "upperafter": "8d244b149b285ea8e4eac5f6ef9231b6e6d96c5888babc4a6980cc25f711402f"
+  },
+  "declaredGeometryWindows": {
+    "P1": {
+      "fourWindowsXYinclusive": [
+        [
+          [
+            500,
+            980
+          ],
+          [
+            585,
+            1020
+          ]
+        ],
+        [
+          [
+            665,
+            940
+          ],
+          [
+            681,
+            950
+          ]
+        ],
+        [
+          [
+            1115,
+            1044
+          ],
+          [
+            1173,
+            1070
+          ]
+        ],
+        [
+          [
+            1124,
+            1022
+          ],
+          [
+            1155,
+            1043
+          ]
+        ]
+      ],
+      "advancedFirstHitCenters": 1876,
+      "maxAdvancementMm": 0.44723449877645294,
+      "airGainedCentersPermitted": 0,
+      "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+    },
+    "P2": {
+      "fourWindowsXYinclusive": [
+        [
+          [
+            204,
+            959
+          ],
+          [
+            252,
+            995
+          ]
+        ],
+        [
+          [
+            304,
+            925
+          ],
+          [
+            317,
+            935
+          ]
+        ],
+        [
+          [
+            700,
+            1049
+          ],
+          [
+            759,
+            1076
+          ]
+        ],
+        [
+          [
+            717,
+            1028
+          ],
+          [
+            746,
+            1049
+          ]
+        ]
+      ],
+      "advancedFirstHitCenters": 1338,
+      "maxAdvancementMm": 1.0482177608276118,
+      "airGainedCentersPermitted": 0,
+      "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+    }
+  },
+  "six": [
+    {
+      "pixel": [
+        214,
+        972
+      ],
+      "oldBankLocal": 8058,
+      "afterParentBankLocal": 8058,
+      "child": 969,
+      "flat": true,
+      "axialLeadMm": -6.790756128419035e-06,
+      "codeDifference": 0
+    },
+    {
+      "pixel": [
+        213,
+        973
+      ],
+      "oldBankLocal": 8058,
+      "afterParentBankLocal": 8058,
+      "child": 969,
+      "flat": true,
+      "axialLeadMm": -6.295258277697617e-06,
+      "codeDifference": 0
+    },
+    {
+      "pixel": [
+        214,
+        973
+      ],
+      "oldBankLocal": 8058,
+      "afterParentBankLocal": 8058,
+      "child": 978,
+      "flat": true,
+      "axialLeadMm": -6.287421512943196e-06,
+      "codeDifference": 0
+    },
+    {
+      "pixel": [
+        213,
+        974
+      ],
+      "oldBankLocal": 8058,
+      "afterParentBankLocal": 8058,
+      "child": 978,
+      "flat": true,
+      "axialLeadMm": -5.530876699308046e-06,
+      "codeDifference": 0
+    },
+    {
+      "pixel": [
+        214,
+        974
+      ],
+      "oldBankLocal": 8058,
+      "afterParentBankLocal": 8058,
+      "child": 1593,
+      "flat": true,
+      "axialLeadMm": -2.4372713503393015e-06,
+      "codeDifference": 0
+    },
+    {
+      "pixel": [
+        213,
+        975
+      ],
+      "oldBankLocal": 8058,
+      "afterParentBankLocal": 8058,
+      "child": 978,
+      "flat": true,
+      "axialLeadMm": -3.7076587200705615e-06,
+      "codeDifference": 0
+    }
+  ],
+  "viewport": [
+    1666,
+    2182
+  ],
+  "comparison": "Actual reduced 8d16 host before/after on same fixed camera and native output as full diagnostic; not a normal visitor resolution or case release.",
+  "outputs": [
+    "corrected-host-0.png",
+    "single-surface-0.png",
+    "corrected-host-32.png",
+    "single-surface-32.png"
+  ],
+  "material": "Only neutral Lambert; raised normal from current same-bank/same-lobe posed triangle area sum. Flat normals carry unnormalized original parent corner affine averages across shader varyings/bias. No photographic field on raised children. Not clinical/optical integration."
+}

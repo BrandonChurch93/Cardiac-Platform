@@ -1,0 +1,844 @@
+{
+  "study": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+  "tierOriginalSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "proofSemantics": "Exact ray-triangle IDs for immutable original; all six fixed product-pixel centers separately per pose; old-vs-new mesh transverse pair IDs. Original R-film/bed-cord evaluated only at advanced center rays on approved rest/F0-24 P1/P2. No all-mip, continuous motion, RGB/shadow/clinical approval.",
+  "perPose": {
+    "rest": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f0": {
+      "originalProperCount": 5,
+      "newProperCount": 5,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 2.092235291684119e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1872,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f1": {
+      "originalProperCount": 4,
+      "newProperCount": 4,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1833,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1313,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f2": {
+      "originalProperCount": 5,
+      "newProperCount": 5,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1731,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1225,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f3": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1640,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1142,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f4": {
+      "originalProperCount": 7,
+      "newProperCount": 7,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": null,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1510,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1056,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 6,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f5": {
+      "originalProperCount": 7,
+      "newProperCount": 7,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1445,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1006,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f6": {
+      "originalProperCount": 7,
+      "newProperCount": 7,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1391,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 979,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f7": {
+      "originalProperCount": 7,
+      "newProperCount": 7,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1403,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 961,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f8": {
+      "originalProperCount": 8,
+      "newProperCount": 8,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1420,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 976,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f9": {
+      "originalProperCount": 7,
+      "newProperCount": 7,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": null,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1512,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1042,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 6,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f10": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1604,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1131,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f11": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1719,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1217,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f12": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 0.0,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1822,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1302,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f13": {
+      "originalProperCount": 8,
+      "newProperCount": 8,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 9.32747639126319e-08,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1880,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f14": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f15": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f16": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f17": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f18": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f19": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f20": {
+      "originalProperCount": 6,
+      "newProperCount": 6,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 4.093637045343712e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1876,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f21": {
+      "originalProperCount": 5,
+      "newProperCount": 5,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 2.1503932998712116e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1875,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1337,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f22": {
+      "originalProperCount": 4,
+      "newProperCount": 4,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 2.7488711396017607e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1872,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1337,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f23": {
+      "originalProperCount": 5,
+      "newProperCount": 5,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 6.253538060718711e-07,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1872,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1337,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    },
+    "f24": {
+      "originalProperCount": 5,
+      "newProperCount": 5,
+      "sixParentMismatches": 0,
+      "sixMaxDepthDifferenceMm": 3.3768888272334152e-06,
+      "eyes": {
+        "P1": {
+          "originalAdvancedCenterHits": 1872,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        },
+        "P2": {
+          "originalAdvancedCenterHits": 1338,
+          "nonzeroBaseFilmCount": 0,
+          "nonzeroOriginalBedCordCount": 0,
+          "baseFilmMax": 0,
+          "bedCordMax": 0,
+          "gainMaxNoMipIndependence": 1.0
+        }
+      },
+      "sixBeforeAndAfterBothBackground": 0,
+      "sixHitVsBackgroundMismatches": 0
+    }
+  },
+  "materialClassTopAndFoot": {
+    "0": {
+      "footWorldMm": {
+        "closedTouchedCellCount": 958,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      },
+      "positionWorldMm": {
+        "closedTouchedCellCount": 945,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      }
+    },
+    "1": {
+      "footWorldMm": {
+        "closedTouchedCellCount": 62,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      },
+      "positionWorldMm": {
+        "closedTouchedCellCount": 68,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      }
+    },
+    "2": {
+      "footWorldMm": {
+        "closedTouchedCellCount": 518,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      },
+      "positionWorldMm": {
+        "closedTouchedCellCount": 505,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      }
+    },
+    "3": {
+      "footWorldMm": {
+        "closedTouchedCellCount": 231,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      },
+      "positionWorldMm": {
+        "closedTouchedCellCount": 233,
+        "outsideStudy32Treatment1": 0,
+        "outsideOriginalClass1ExposedFat": 0
+      }
+    }
+  },
+  "normalPhysical": {
+    "0": {
+      "full": {
+        "signedParentNormalIntegralMm3": 0.4943363083165835,
+        "maxSignedNormalHeightMm": 0.3730636384007332,
+        "areaWeightedMeanDirection": [
+          -0.20958020223091556,
+          0.3877944857275181,
+          0.8976032395619894
+        ]
+      },
+      "balanced": {
+        "signedParentNormalIntegralMm3": 0.5262512401281674,
+        "maxSignedNormalHeightMm": 0.36974060938183206,
+        "areaWeightedMeanDirection": [
+          -0.23314378610578043,
+          0.3722103691916306,
+          0.8983893454769442
+        ]
+      }
+    },
+    "1": {
+      "full": {
+        "signedParentNormalIntegralMm3": 0.009896429070677459,
+        "maxSignedNormalHeightMm": 0.12431457744977116,
+        "areaWeightedMeanDirection": [
+          0.028598970315983383,
+          0.39127543843529783,
+          0.9198291309662523
+        ]
+      },
+      "balanced": {
+        "signedParentNormalIntegralMm3": 0.010495839225465218,
+        "maxSignedNormalHeightMm": 0.11828986821326307,
+        "areaWeightedMeanDirection": [
+          0.01539491187956469,
+          0.4004799875561628,
+          0.9161761709710835
+        ]
+      }
+    },
+    "2": {
+      "full": {
+        "signedParentNormalIntegralMm3": 0.21545763086493425,
+        "maxSignedNormalHeightMm": 0.28568818188050715,
+        "areaWeightedMeanDirection": [
+          0.3641944039269334,
+          0.47660989719088165,
+          0.8001283909773499
+        ]
+      },
+      "balanced": {
+        "signedParentNormalIntegralMm3": 0.11863008596320626,
+        "maxSignedNormalHeightMm": 0.2731472234826852,
+        "areaWeightedMeanDirection": [
+          0.36568141056891285,
+          0.48775183871502,
+          0.7927012361504473
+        ]
+      }
+    },
+    "3": {
+      "full": {
+        "signedParentNormalIntegralMm3": 0.10537713567503054,
+        "maxSignedNormalHeightMm": 0.3070609633171535,
+        "areaWeightedMeanDirection": [
+          0.3989622301973763,
+          0.5160072993884883,
+          0.7580010592695333
+        ]
+      },
+      "balanced": {
+        "signedParentNormalIntegralMm3": 0.05081432107785332,
+        "maxSignedNormalHeightMm": 0.23842399256631397,
+        "areaWeightedMeanDirection": [
+          0.3791669737429631,
+          0.5108275536721595,
+          0.7715488425446052
+        ]
+      }
+    }
+  },
+  "referenceDirection": {
+    "0": {
+      "fullVsBalancedPhysicalAxisDegrees": 1.6193314952619624
+    },
+    "1": {
+      "fullVsBalancedPhysicalAxisDegrees": 0.9456775324676804
+    },
+    "2": {
+      "fullVsBalancedPhysicalAxisDegrees": 0.7719411367571061
+    },
+    "3": {
+      "fullVsBalancedPhysicalAxisDegrees": 1.4060886272178756
+    }
+  },
+  "comparatorFull": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "packedLedgerSHA": "b530a01429bd8baf5498602b675b69712bc1693024853b78fe628fbcbe331c7f",
+  "packedMissingSemantics": "Both 8d16 baseline and 08a50e32 have empty space at all six original pixel addresses during F4 and F9; -1=absent, +inf=no native ray depth; compare only two finite hits. All other 144 of 156 marker-pose hits preserve original mapped parent. Listed maximum absolute physical depth difference is over finite true hits only.",
+  "fullAncestorOnlyGuardCrosscheckNotTierAuthority": {
+    "oldFilmBaseLevelPossibleAny": 0,
+    "oldFilmArbitraryMipPossibleAny": 54,
+    "oldLowerBedCordMax": 0,
+    "role5Incident": 0,
+    "cordIncident": 0,
+    "lockedMuscleIncident": 0,
+    "anyCordVertexRing": 0,
+    "anyLockedMuscleVertexRing": 0,
+    "rows": 54,
+    "note": "Only ancestral full face bit cross-check, not an optical authorization or actual tier material evaluation. Actual reduced source and tested old perspective rays separately evaluated; nonzero gain keeps unrestricted-mip clearance OPEN."
+  }
+}

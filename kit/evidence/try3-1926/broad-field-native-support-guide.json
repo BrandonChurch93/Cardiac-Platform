@@ -1,0 +1,343 @@
+{
+  "scope": "Current original R4-F only. Bounds include integer endpoints per request. No new donor/image, color, operation, retained hidden tissue, fissure depth, or clinical ownership. Dense source masks are photographic observations or approximate exclusion envelopes; preserve all prior named clinical routes independently. P1direct uses genuine P1 center at same integer photo XY and is NOT geometric transfer. Actual N1-to-P1 uses the N1 old first-hit barycentric surface point projected to continuous true P1 and tested for foreground at that exact continuous XY; nearby integer center returned separately. All fields are old af81 at rest. Nominal N1 fixed 1/16-px, left/right IDs unchanged from original array. No thickness/photogrammetry. Pixel counts are not physical areas.",
+  "photoSHA": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "cameraN1": "861a77490ac76837bd5dc7d2844064f2a52304a8ab2a3a9907e1aa485d062dd9",
+  "cameraP1": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "frozenClasses": "0 unannotated; 1 exposed optical core; 2 historical inner-pink; 3 inner-pink uncertain fringe; 4 left ear red; 5 right wall red; 6 old chromatic vessel only within old corridor; 7 muscle/wall exclusions; 8 ambiguous dark; 9 possible exposed transition; 10 other uncertain. Absence of 2/3/6 does not exclude film or visible strand. No inference under film.",
+  "approximatePhotoTraces": {
+    "leftVisibleCrossingApprox": [
+      [
+        430,
+        992
+      ],
+      [
+        450,
+        987
+      ],
+      [
+        470,
+        980
+      ],
+      [
+        490,
+        974
+      ],
+      [
+        510,
+        966
+      ],
+      [
+        530,
+        954
+      ],
+      [
+        550,
+        944
+      ],
+      [
+        570,
+        936
+      ],
+      [
+        590,
+        927
+      ],
+      [
+        610,
+        919
+      ],
+      [
+        630,
+        915
+      ],
+      [
+        650,
+        911
+      ],
+      [
+        670,
+        907
+      ],
+      [
+        690,
+        903
+      ],
+      [
+        700,
+        900
+      ]
+    ],
+    "rightInferiorRedLineApproxIncludesBeyondROI": [
+      [
+        1060,
+        1063
+      ],
+      [
+        1065,
+        1073
+      ],
+      [
+        1070,
+        1079
+      ],
+      [
+        1075,
+        1082
+      ],
+      [
+        1080,
+        1085
+      ],
+      [
+        1085,
+        1084
+      ],
+      [
+        1090,
+        1083
+      ],
+      [
+        1095,
+        1082
+      ],
+      [
+        1100,
+        1083
+      ],
+      [
+        1105,
+        1086
+      ],
+      [
+        1110,
+        1086
+      ]
+    ],
+    "rightShallowForkVisualApprox": [
+      [
+        1109,
+        1000
+      ],
+      [
+        1104,
+        1009
+      ],
+      [
+        1098,
+        1017
+      ],
+      [
+        1092,
+        1025
+      ],
+      [
+        1087,
+        1032
+      ],
+      [
+        1084,
+        1039
+      ],
+      [
+        1085,
+        1046
+      ],
+      [
+        1085,
+        1050
+      ]
+    ]
+  },
+  "widths": "9px left crossing, 7px right lower rim and shallow cleft inspection envelopes, not exact vessel widths or new source-ownership masks. Right red rim falls mostly below the requested crop, explicitly NOT a vessel confirmation; shallow soft groove likewise not evidence of cleft depth.",
+  "continuousVisibility": "1 same face, depth agrees to 0.00002 mm; 2 intervening old P1 surface at least 0.00002 mm closer; 0 unresolved/adjacent tie or rear-facing; -1 no source. No candidate.",
+  "nominalNeighborCentersCompared": 48572,
+  "nominalCenterNativeIDAgreement": 48572,
+  "sourceWindows": {
+    "left": {
+      "fileSHA": "379a82733f398641279c453c99c289b425b7fdd8004db78f372a2080c080b686",
+      "xyxyHalfOpen": [
+        430,
+        870,
+        701,
+        1031
+      ],
+      "area": 43631,
+      "frozenPhotoCounts": {
+        "0": 1870,
+        "1": 28567,
+        "4": 160,
+        "6": 2165,
+        "7": 441,
+        "9": 4246,
+        "10": 6182
+      },
+      "Study32TreatmentCounts": {
+        "0": 23149,
+        "1": 16749,
+        "3": 1134,
+        "4": 2009,
+        "7": 590
+      },
+      "visiblePhotoApproxHolds": {
+        "leftVisibleCrossingInspectionHold": 2454,
+        "rightRimRedLineInspectionHold": 0,
+        "rightCleftInspectionHold": 0,
+        "oldSubauricularPalePinkApproxEnvelope": 5473,
+        "oldExplicitMuscleNo": 0
+      },
+      "class1WithoutOpticalHoldsNotPermission": 24800,
+      "N1toP1continuousVisibility": {
+        "0": 407,
+        "1": 43224
+      },
+      "sameXYNativeIdentityN1vsP1": 0,
+      "material": {
+        "P1direct": {
+          "cord": 0,
+          "lockedMuscle": 0,
+          "role5": 0,
+          "originalUpperFilm": 24404,
+          "originalStableBedCord": 0,
+          "fiveAbove1pct": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unresolved": 0,
+          "arbitraryMipPossibleNotObserved": 43631
+        },
+        "N1": {
+          "cord": 0,
+          "lockedMuscle": 0,
+          "role5": 0,
+          "originalUpperFilm": 24414,
+          "originalStableBedCord": 0,
+          "fiveAbove1pct": [
+            0,
+            0,
+            0,
+            2467,
+            0
+          ],
+          "unresolved": 77,
+          "arbitraryMipPossibleNotObserved": 37564
+        }
+      },
+      "photoClassInteriorSeedsXY": {
+        "0": [
+          655,
+          1013
+        ],
+        "1": [
+          586,
+          983
+        ],
+        "4": [
+          433,
+          873
+        ],
+        "6": [
+          648,
+          901
+        ],
+        "7": [
+          693,
+          1024
+        ],
+        "9": [
+          443,
+          890
+        ],
+        "10": [
+          452,
+          957
+        ]
+      }
+    },
+    "right": {
+      "fileSHA": "0749fa86d34b699d92ddd5e5826eccefee5ab03b401ed88d5b5b3aac5e1b4e03",
+      "xyxyHalfOpen": [
+        1070,
+        1000,
+        1131,
+        1081
+      ],
+      "area": 4941,
+      "frozenPhotoCounts": {
+        "1": 4862,
+        "9": 79
+      },
+      "Study32TreatmentCounts": {
+        "1": 4862,
+        "4": 79
+      },
+      "visiblePhotoApproxHolds": {
+        "leftVisibleCrossingInspectionHold": 0,
+        "rightRimRedLineInspectionHold": 48,
+        "rightCleftInspectionHold": 386,
+        "oldSubauricularPalePinkApproxEnvelope": 0,
+        "oldExplicitMuscleNo": 0
+      },
+      "class1WithoutOpticalHoldsNotPermission": 4428,
+      "N1toP1continuousVisibility": {
+        "0": 34,
+        "1": 4907
+      },
+      "sameXYNativeIdentityN1vsP1": 0,
+      "material": {
+        "P1direct": {
+          "cord": 0,
+          "lockedMuscle": 0,
+          "role5": 0,
+          "originalUpperFilm": 0,
+          "originalStableBedCord": 0,
+          "fiveAbove1pct": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unresolved": 0,
+          "arbitraryMipPossibleNotObserved": 4941
+        },
+        "N1": {
+          "cord": 0,
+          "lockedMuscle": 0,
+          "role5": 0,
+          "originalUpperFilm": 0,
+          "originalStableBedCord": 0,
+          "fiveAbove1pct": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unresolved": 5,
+          "arbitraryMipPossibleNotObserved": 4936
+        }
+      },
+      "photoClassInteriorSeedsXY": {
+        "1": [
+          1100,
+          1030
+        ],
+        "9": [
+          1127,
+          1071
+        ]
+      }
+    }
+  },
+  "oldFiveOrder": [
+    "front F4 tubes",
+    "+90 S3 tubes",
+    "rear R4 adjacent",
+    "+270 S3 adjacent",
+    "front F5 adjacent"
+  ]
+}

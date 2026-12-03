@@ -1,0 +1,130 @@
+{
+  "manifest": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "pose": "f95c8cd48f152ac2a3693d1fa74f759fa5197488e6ab9b0a8bc82a91049025b2",
+  "frames": "sealed actual F19 product matrices, bank Float32 P/N and indices",
+  "warning": "key blocker is light-most actual surface on ray, not nearest; single geometric ray not PCF/GPU luminance decomposition. Shading-vs-facet difference alone not proof of a discontinuity.",
+  "views": {
+    "0": {
+      "n": 67,
+      "receiver": {
+        "raised": 67
+      },
+      "backfaces": 0,
+      "physicalKeyBlockedUnbiased": {
+        "unblocked": 26,
+        "raised": 41
+      },
+      "physicalKeyBlockedNormalBias": {
+        "unblocked": 67
+      },
+      "negativeShadingDotKey": 46,
+      "darkest": {
+        "x": 1162,
+        "y": 1053,
+        "lumaOldNew": [
+          174.8464,
+          51.1404
+        ],
+        "original": {
+          "receiver": "original",
+          "bank": "upper",
+          "bankTriangle": 235095,
+          "parent": 474290,
+          "child": -1,
+          "lobe": null,
+          "bary": [
+            0.197918,
+            0.050965,
+            0.751117
+          ],
+          "faceDotCamera": 0.84164,
+          "faceDotKey": 0.61276,
+          "interpolatedNormalDotKey": 0.60627,
+          "facetVsShadingDeg": 0.537,
+          "keyBlocker_unbiased": null,
+          "keyBlocker_normalBias009": null
+        },
+        "revised": {
+          "receiver": "raised",
+          "bank": "upper",
+          "bankTriangle": 239388,
+          "parent": 474290,
+          "child": 5220,
+          "lobe": 2,
+          "bary": [
+            0.092863,
+            0.696042,
+            0.211095
+          ],
+          "faceDotCamera": 0.23726,
+          "faceDotKey": 0.64177,
+          "interpolatedNormalDotKey": -0.06513,
+          "facetVsShadingDeg": 44.057,
+          "keyBlocker_unbiased": null,
+          "keyBlocker_normalBias009": null
+        }
+      }
+    },
+    "32": {
+      "n": 93,
+      "receiver": {
+        "raised": 93
+      },
+      "backfaces": 0,
+      "physicalKeyBlockedUnbiased": {
+        "unblocked": 32,
+        "raised": 61
+      },
+      "physicalKeyBlockedNormalBias": {
+        "unblocked": 93
+      },
+      "negativeShadingDotKey": 66,
+      "darkest": {
+        "x": 745,
+        "y": 1061,
+        "lumaOldNew": [
+          174.9186,
+          57.353
+        ],
+        "original": {
+          "receiver": "original",
+          "bank": "upper",
+          "bankTriangle": 493051,
+          "parent": 1008770,
+          "child": -1,
+          "lobe": null,
+          "bary": [
+            0.054143,
+            0.024157,
+            0.9217
+          ],
+          "faceDotCamera": 0.8785,
+          "faceDotKey": 0.61165,
+          "interpolatedNormalDotKey": 0.60918,
+          "facetVsShadingDeg": 1.882,
+          "keyBlocker_unbiased": null,
+          "keyBlocker_normalBias009": null
+        },
+        "revised": {
+          "receiver": "raised",
+          "bank": "upper",
+          "bankTriangle": 428592,
+          "parent": 862016,
+          "child": 6268,
+          "lobe": 2,
+          "bary": [
+            0.175673,
+            0.514098,
+            0.310229
+          ],
+          "faceDotCamera": 0.88901,
+          "faceDotKey": 0.1302,
+          "interpolatedNormalDotKey": -0.19678,
+          "facetVsShadingDeg": 19.017,
+          "keyBlocker_unbiased": null,
+          "keyBlocker_normalBias009": null
+        }
+      }
+    }
+  }
+}

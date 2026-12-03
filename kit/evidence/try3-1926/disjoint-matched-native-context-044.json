@@ -1,0 +1,208 @@
+{
+  "metrics": {
+    "full 0": {
+      "diff": 2264,
+      "gt6": 1654,
+      "afterBelow80": 67,
+      "darkBox": [
+        1133,
+        1036,
+        1167,
+        1065
+      ],
+      "darkestActual": [
+        1162,
+        1053,
+        51.1404
+      ],
+      "minOriginalOnDark": 173.6338
+    },
+    "full 32": {
+      "diff": 1548,
+      "gt6": 1217,
+      "afterBelow80": 93,
+      "darkBox": [
+        713,
+        1039,
+        751,
+        1071
+      ],
+      "darkestActual": [
+        745,
+        1061,
+        57.353
+      ],
+      "minOriginalOnDark": 173.6338
+    },
+    "full 64": {
+      "diff": 580,
+      "gt6": 503,
+      "afterBelow80": 79,
+      "darkBox": [
+        348,
+        1023,
+        373,
+        1054
+      ],
+      "darkestActual": [
+        369,
+        1044,
+        53.353
+      ],
+      "minOriginalOnDark": 173.6338
+    },
+    "full 48": {
+      "diff": 723,
+      "gt6": 604,
+      "afterBelow80": 86,
+      "darkBox": [
+        503,
+        1251,
+        532,
+        1277
+      ],
+      "darkestActual": [
+        518,
+        1275,
+        53.353
+      ],
+      "minOriginalOnDark": 174.6338
+    },
+    "balanced 0": {
+      "diff": 1902,
+      "gt6": 1625,
+      "afterBelow80": 87,
+      "darkBox": [
+        531,
+        997,
+        1158,
+        1067
+      ],
+      "darkestActual": [
+        1140,
+        1029,
+        53.353
+      ],
+      "minOriginalOnDark": 175.8464
+    },
+    "balanced 32": {
+      "diff": 1358,
+      "gt6": 1211,
+      "afterBelow80": 163,
+      "darkBox": [
+        706,
+        1031,
+        744,
+        1073
+      ],
+      "darkestActual": [
+        737,
+        1036,
+        52.353
+      ],
+      "minOriginalOnDark": 174.9186
+    }
+  },
+  "eightOriginalHashesAndTwoPairReceipts": true,
+  "independentComparisonSlots": 16,
+  "contextSlots": [
+    {
+      "source": "Approved photograph: R4-F",
+      "sourceBox": [
+        390,
+        859,
+        738,
+        1039
+      ],
+      "pageBox": [
+        24,
+        187,
+        372,
+        367
+      ],
+      "rawRGB": "bad75df10d126e967e674d0daaa475c46e67e09b78a6df889a94e16ac3ffdc11"
+    },
+    {
+      "source": "Full-detail heart",
+      "sourceBox": [
+        390,
+        859,
+        738,
+        1039
+      ],
+      "pageBox": [
+        415,
+        187,
+        763,
+        367
+      ],
+      "rawRGB": "f60e65e764b7236c49a0e07a4a6260a8a606e7493f7878cf60c9acb1189b25ef"
+    },
+    {
+      "source": "Lighter heart",
+      "sourceBox": [
+        390,
+        859,
+        738,
+        1039
+      ],
+      "pageBox": [
+        806,
+        187,
+        1154,
+        367
+      ],
+      "rawRGB": "7fd58bcf3f7bef05eb98f8111eb91b820923afd2c73b85ec701d7757144fe148"
+    },
+    {
+      "source": "Approved photograph: R4-F",
+      "sourceBox": [
+        915,
+        949,
+        1263,
+        1129
+      ],
+      "pageBox": [
+        24,
+        414,
+        372,
+        594
+      ],
+      "rawRGB": "cc59f2ff4384c76a0a260c379fb8da622d78fa4f0e49f6d1e3dab5fe3c619c95"
+    },
+    {
+      "source": "Full-detail heart",
+      "sourceBox": [
+        915,
+        949,
+        1263,
+        1129
+      ],
+      "pageBox": [
+        415,
+        414,
+        763,
+        594
+      ],
+      "rawRGB": "34cdb1ddc368622eaebef17e0a141939de027d8d948e0faf6794339ad6fc6132"
+    },
+    {
+      "source": "Lighter heart",
+      "sourceBox": [
+        915,
+        949,
+        1263,
+        1129
+      ],
+      "pageBox": [
+        806,
+        414,
+        1154,
+        594
+      ],
+      "rawRGB": "1f5e05d1cbf37471836f1d64f18e7c6b15c4e1f8990fc9dc22a531851f110830"
+    }
+  ],
+  "contextFile": "Cardiac Platform - Heart shape study 40 - Reference and both lower-fat models.png",
+  "contextFileSHA256": "b8f7b32f6b8263cdfd1627158af4d3fe5dfbf739db66192540cc01807a0301f2"
+}

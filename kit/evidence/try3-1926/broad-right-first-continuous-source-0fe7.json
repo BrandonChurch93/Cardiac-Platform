@@ -1,0 +1,40 @@
+{
+  "status": "INITIAL right physical source, no product mutation, no visual pass",
+  "sha": "0fe7b64d9e21abb4d154dfcf596e1cb8f63bba3f4a522c4e0a40b62eec2d6e58",
+  "frozenSpecSHA": "b7a24b7075b655db97ea16cd4e287eb7725b8508d4d15b01b339a404caf17238",
+  "originalFacesRepartitioned": 1074,
+  "nativeParentsWithPositiveChild": 709,
+  "vertices": 32210,
+  "topTri": 64282,
+  "positiveTriangles": 41231,
+  "positiveVertices": 20326,
+  "positiveN1VertexRange": [
+    [
+      1053.305,
+      997.597
+    ],
+    [
+      1128.335,
+      1081.374
+    ]
+  ],
+  "heightMaxMm": 0.733090427492818,
+  "positiveFootAreaMm2": 24.04078297064966,
+  "positiveFacetTiltQuantilesDeg": [
+    0.0,
+    14.026,
+    30.711,
+    34.286,
+    35.965
+  ],
+  "intactOriginalBoundaryEdges": 136,
+  "boundaryMaxRiseMm": 0,
+  "physicalEdgeCounts": {
+    "1": 136,
+    "2": 96355
+  },
+  "originalAreaFractionMaxResidual": 4.440892098500626e-16,
+  "positiveFootParentsAnyMandatoryNativeGuard": 0,
+  "positiveFootParentsArbitraryMipPossibleNotObserved": 709,
+  "unmodifiedOuterComplement": 1154198
+}

@@ -1,0 +1,254 @@
+{
+  "sourceCore": {
+    "n": 816,
+    "roleClass": [
+      3
+    ],
+    "uniqueParents": 150,
+    "photoBox": [
+      [
+        570,
+        610
+      ],
+      [
+        593,
+        662
+      ]
+    ],
+    "realP1Box": [
+      [
+        531.432,
+        541.66
+      ],
+      [
+        559.914,
+        601.341
+      ]
+    ],
+    "positiveClear": 582,
+    "positiveBlocked": 0,
+    "away": 234,
+    "keyDotP0P50P100": [
+      -0.1627,
+      0.1151,
+      0.4697
+    ],
+    "principalCoordinateSpansMm": [
+      3.4709,
+      2.2332,
+      0.3249
+    ],
+    "planeDeviationRMSmm": 0.07010614853539406,
+    "representativeOriginalContactPoint_NOTAuthorized": {
+      "sourcePhotoAddress": [
+        582,
+        632
+      ],
+      "actualP1": [
+        546.3943,
+        566.4143
+      ],
+      "nativeFace": 615890,
+      "sourceNativeCorners": [
+        166151,
+        166305,
+        166147
+      ],
+      "bary": [
+        0.31045742,
+        0.58278275,
+        0.10675983
+      ],
+      "world": [
+        -10.31215,
+        28.485,
+        31.73931
+      ],
+      "normal": [
+        0.8464,
+        0.32597,
+        0.42114
+      ],
+      "normalDotKey": 0.0975174214859774,
+      "caster": -1,
+      "casterRole": null
+    }
+  },
+  "nearestOriginalVisibleSampleWithinWindowNotAttachmentAuthority": {
+    "nonEarPureCollar": {
+      "nearestMm": 1.6625717552714607,
+      "candidateP1": [
+        565,
+        626
+      ],
+      "candidateFace": 406687,
+      "candidateNativeCornerRoles": [
+        5,
+        5,
+        5
+      ],
+      "candidateXYZ": [
+        -9.5097,
+        25.16979,
+        30.75752
+      ],
+      "sourceCore": {
+        "sourcePhotoAddress": [
+          589,
+          662
+        ],
+        "actualP1": [
+          554.7458,
+          601.3412
+        ],
+        "nativeFace": 465554,
+        "sourceNativeCorners": [
+          170672,
+          166016,
+          165973
+        ],
+        "bary": [
+          0.03576624,
+          0.51605499,
+          0.44817877
+        ],
+        "world": [
+          -9.88917,
+          26.55921,
+          31.58797
+        ],
+        "normal": [
+          0.93342,
+          0.05686,
+          0.35424
+        ],
+        "normalDotKey": -0.16270550801296707,
+        "caster": 427498,
+        "casterRole": 3
+      },
+      "originalCandidateNormalDotKey": -0.1542527375938058,
+      "candidateBary": [
+        0.13307969272136688,
+        0.014044100418686867,
+        0.8528761863708496
+      ]
+    },
+    "mixedEarCollar": {
+      "nearestMm": 1.3117783462162484,
+      "candidateP1": [
+        560,
+        623
+      ],
+      "candidateFace": 796277,
+      "candidateNativeCornerRoles": [
+        3,
+        3,
+        5
+      ],
+      "candidateXYZ": [
+        -9.68555,
+        25.33556,
+        31.16138
+      ],
+      "sourceCore": {
+        "sourcePhotoAddress": [
+          589,
+          662
+        ],
+        "actualP1": [
+          554.7458,
+          601.3412
+        ],
+        "nativeFace": 465554,
+        "sourceNativeCorners": [
+          170672,
+          166016,
+          165973
+        ],
+        "bary": [
+          0.03576624,
+          0.51605499,
+          0.44817877
+        ],
+        "world": [
+          -9.88917,
+          26.55921,
+          31.58797
+        ],
+        "normal": [
+          0.93342,
+          0.05686,
+          0.35424
+        ],
+        "normalDotKey": -0.16270550801296707,
+        "caster": 427498,
+        "casterRole": 3
+      },
+      "originalCandidateNormalDotKey": -0.15830048303677433,
+      "candidateBary": [
+        0.962951123714447,
+        0.0022581000812351704,
+        0.034790799021720886
+      ]
+    },
+    "nonEarBodyOrTransition": {
+      "nearestMm": 13.348878431444028,
+      "candidateP1": [
+        527,
+        827
+      ],
+      "candidateFace": 841708,
+      "candidateNativeCornerRoles": [
+        6,
+        6,
+        6
+      ],
+      "candidateXYZ": [
+        -10.10667,
+        14.23154,
+        36.704
+      ],
+      "sourceCore": {
+        "sourcePhotoAddress": [
+          589,
+          662
+        ],
+        "actualP1": [
+          554.7458,
+          601.3412
+        ],
+        "nativeFace": 465554,
+        "sourceNativeCorners": [
+          170672,
+          166016,
+          165973
+        ],
+        "bary": [
+          0.03576624,
+          0.51605499,
+          0.44817877
+        ],
+        "world": [
+          -9.88917,
+          26.55921,
+          31.58797
+        ],
+        "normal": [
+          0.93342,
+          0.05686,
+          0.35424
+        ],
+        "normalDotKey": -0.16270550801296707,
+        "caster": 427498,
+        "casterRole": 3
+      },
+      "originalCandidateNormalDotKey": 0.9808186800584264,
+      "candidateBary": [
+        0.06930450350046158,
+        0.12817509472370148,
+        0.8025203943252563
+      ]
+    }
+  },
+  "methods": "True N1 native positions projected to actual P1; the photo-to-N1 same-address correspondence remains an assumption. Candidate distances measured to all original P1 camera-center first-hit samples in [390,430,800,850), not to inferred hidden tissue nor a proof that these surfaces permit positive additions. Old P1 source faces not the same-address R4-F crop. No additional mesh model was created."
+}

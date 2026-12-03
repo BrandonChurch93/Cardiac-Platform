@@ -1,0 +1,325 @@
+{
+  "manifest": "d465729eba25a40ea9cf8742b84345f84104b65e704fb4392806c8431d907f44",
+  "receipt": "69f76c4a088d43119a78e69853ab485c9c7d511df3e016cb22fda918318d7f91",
+  "host": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "candidate": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+  "matchesFullLightRecipe": true,
+  "linkedChecks": "Both GPU programs active position & gate==1. Actual beauty also active posed normal and flat class. Not per-vertex GPU readback or per-light uniform dump.",
+  "maxIndependentPositionDifferenceMm": 7.64428114052862e-06,
+  "maxIndependentFlatNormalVectorDifference": 1.5157198650533446e-05,
+  "outcomes": [
+    {
+      "yaw": 0,
+      "files": [
+        {
+          "name": "corrected-host-0.png",
+          "sha": "b94bd54017535936921661b4fb00e3f28e365dc6201896240c78d399f1e09037",
+          "utc": "2026-12-03T06:13:34.427658+00:00"
+        },
+        {
+          "name": "single-surface-0.png",
+          "sha": "0ef6bdc0dbbf88ea1dee6ded3ddcadb9782f0ae75e2542a6b4051f2894c784c4",
+          "utc": "2026-12-03T06:13:35.663658+00:00"
+        }
+      ],
+      "maxMatrixError": {
+        "MV": 5.684341886080802e-14,
+        "P": 0.0
+      },
+      "maxBeforeAfterMatrixDelta": 0,
+      "sampleSeconds": 0.6333333333333333,
+      "changedPixels": 1902,
+      "bbox": [
+        501,
+        923,
+        1170,
+        1067
+      ],
+      "declaredRegionChangedPixels": [
+        1069,
+        65,
+        533,
+        224
+      ],
+      "notASilhouetteOrRawOutsideFailureTest": true
+    },
+    {
+      "yaw": 32,
+      "files": [
+        {
+          "name": "corrected-host-32.png",
+          "sha": "12e4c55d9676213589f3b8bb0fdbb607226f1ae945d25926a5445d8844ebc970",
+          "utc": "2026-12-03T06:13:36.811658+00:00"
+        },
+        {
+          "name": "single-surface-32.png",
+          "sha": "031ae159cbb9337efc4898b0ec6b84e0f45e811fef151ce0ef17b728fb17b784",
+          "utc": "2026-12-03T06:13:38.163658+00:00"
+        }
+      ],
+      "maxMatrixError": {
+        "MV": 1.454392162258955e-14,
+        "P": 0.0
+      },
+      "maxBeforeAfterMatrixDelta": 0,
+      "sampleSeconds": 0.6333333333333333,
+      "changedPixels": 1358,
+      "bbox": [
+        206,
+        920,
+        759,
+        1074
+      ],
+      "declaredRegionChangedPixels": [
+        547,
+        40,
+        518,
+        238
+      ],
+      "notASilhouetteOrRawOutsideFailureTest": true
+    }
+  ],
+  "centroidConvention": "Derived height-volume-weighted physical FOOT location from each held source, projected in same rigid product camera. It is not an artist-selected seed, shifted pixel or new image registration. No cross-tier brightness equality inferred.",
+  "centroids": [
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 0,
+      "lobe": 0,
+      "heightVolumeWeightedFootWorldMm": [
+        -7.148969714672684,
+        5.676955653449643,
+        42.485456259480316
+      ],
+      "projectedContinuousXY": [
+        552.4031197548305,
+        993.3207608297331
+      ]
+    },
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 0,
+      "lobe": 1,
+      "heightVolumeWeightedFootWorldMm": [
+        -0.5563814590010162,
+        8.314988674104406,
+        42.27209957753278
+      ],
+      "projectedContinuousXY": [
+        672.9547414129348,
+        945.7002657473188
+      ]
+    },
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 0,
+      "lobe": 2,
+      "heightVolumeWeightedFootWorldMm": [
+        23.341391092130166,
+        1.9447261154509208,
+        33.54667496129845
+      ],
+      "projectedContinuousXY": [
+        1140.668805509781,
+        1057.738689153274
+      ]
+    },
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 0,
+      "lobe": 3,
+      "heightVolumeWeightedFootWorldMm": [
+        23.280092444596292,
+        3.235627843016005,
+        32.76683210135204
+      ],
+      "projectedContinuousXY": [
+        1141.599331315108,
+        1032.6215994592235
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 0,
+      "lobe": 0,
+      "heightVolumeWeightedFootWorldMm": [
+        -7.674447003757462,
+        5.516142516123208,
+        42.39502204081689
+      ],
+      "projectedContinuousXY": [
+        543.4001658660638,
+        995.9930716893696
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 0,
+      "lobe": 1,
+      "heightVolumeWeightedFootWorldMm": [
+        -0.5214757674115393,
+        8.33036412965171,
+        42.24627753839984
+      ],
+      "projectedContinuousXY": [
+        673.7089669444925,
+        945.3850507167703
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 0,
+      "lobe": 2,
+      "heightVolumeWeightedFootWorldMm": [
+        23.0792328171698,
+        1.979411351084879,
+        33.640903461142926
+      ],
+      "projectedContinuousXY": [
+        1135.6373200947273,
+        1057.1772794543851
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 0,
+      "lobe": 3,
+      "heightVolumeWeightedFootWorldMm": [
+        23.197927179970616,
+        3.2883342733923397,
+        32.74239873741616
+      ],
+      "projectedContinuousXY": [
+        1140.161829365592,
+        1031.5831303465827
+      ]
+    },
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 32,
+      "lobe": 0,
+      "heightVolumeWeightedFootWorldMm": [
+        -7.148969714672684,
+        5.676955653449643,
+        42.485456259480316
+      ],
+      "projectedContinuousXY": [
+        234.1380517118642,
+        971.4351504051585
+      ]
+    },
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 32,
+      "lobe": 1,
+      "heightVolumeWeightedFootWorldMm": [
+        -0.5563814590010162,
+        8.314988674104406,
+        42.27209957753278
+      ],
+      "projectedContinuousXY": [
+        310.00169265985943,
+        930.8116880306874
+      ]
+    },
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 32,
+      "lobe": 2,
+      "heightVolumeWeightedFootWorldMm": [
+        23.341391092130166,
+        1.9447261154509208,
+        33.54667496129845
+      ],
+      "projectedContinuousXY": [
+        723.6474066563519,
+        1063.7951423536913
+      ]
+    },
+    {
+      "tier": "full",
+      "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+      "yaw": 32,
+      "lobe": 3,
+      "heightVolumeWeightedFootWorldMm": [
+        23.280092444596292,
+        3.235627843016005,
+        32.76683210135204
+      ],
+      "projectedContinuousXY": [
+        733.1091326873718,
+        1038.6209132123356
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 32,
+      "lobe": 0,
+      "heightVolumeWeightedFootWorldMm": [
+        -7.674447003757462,
+        5.516142516123208,
+        42.39502204081689
+      ],
+      "projectedContinuousXY": [
+        229.71124761365357,
+        973.6233200950043
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 32,
+      "lobe": 1,
+      "heightVolumeWeightedFootWorldMm": [
+        -0.5214757674115393,
+        8.33036412965171,
+        42.24627753839984
+      ],
+      "projectedContinuousXY": [
+        310.758145758199,
+        930.5434942256209
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 32,
+      "lobe": 2,
+      "heightVolumeWeightedFootWorldMm": [
+        23.0792328171698,
+        1.979411351084879,
+        33.640903461142926
+      ],
+      "projectedContinuousXY": [
+        718.9374433286805,
+        1062.9265945158968
+      ]
+    },
+    {
+      "tier": "balanced",
+      "source": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+      "yaw": 32,
+      "lobe": 3,
+      "heightVolumeWeightedFootWorldMm": [
+        23.197927179970616,
+        3.2883342733923397,
+        32.74239873741616
+      ],
+      "projectedContinuousXY": [
+        732.3458740952149,
+        1037.5032363431978
+      ]
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "terminalCount": 218,
+  "trueTerminalEdges": 217,
+  "actualFullyBoundVertices": 121,
+  "unbound": 97,
+  "correctiveMovableVertices": 3110,
+  "changedF32Vertices": 2300,
+  "allOriginalPNUnwritten": true,
+  "actualTerminalOutsideEvenAll3": [
+    {
+      "index": 196,
+      "local": 39235,
+      "parity": [
+        0,
+        2,
+        2
+      ],
+      "world": [
+        -9.050375938415527,
+        22.079662322998047,
+        26.2640438079834
+      ],
+      "P1": [
+        594.7031324176228,
+        681.1718595721363
+      ],
+      "nearestPureWall": 641331,
+      "pureWallDistance": 1.1964839550704998,
+      "attemptTravel": 1.1742227569557042
+    }
+  ],
+  "maxRequestedTravelMm": 4.903813081200738,
+  "mostDistant": {
+    "index": 157,
+    "local": 39223,
+    "targetTravelMm": 4.903813081200738,
+    "P1": [
+      590.4374985799086,
+      739.0624921594026
+    ],
+    "eligibleWall": 1015696
+  },
+  "correctedSource": "f225358609df1a6478ac55ac1ef12df5940ecbf04578284bf37babc33831c506",
+  "contract": "6b79d771f30b2be5e3f97875fc64f8e23fd22137de628984975d5ad832509e58",
+  "band": "07b722082981052c67040c885026effcf260d15678a24761e6565050dd9b00a8",
+  "immutableOccluders": {
+    "P1": {
+      "Film": {
+        "priorCount": 647,
+        "strictFixedOccluders": 264,
+        "immutableFrontfacingOccluderOriginallyOnSameSource": 264,
+        "first": {
+          "xy": [
+            456,
+            856
+          ],
+          "originalFace": 843380,
+          "oldBary": [
+            0.027477811344911007,
+            0.37224896272158187,
+            0.6002732259335071
+          ],
+          "oldWorld": [
+            -14.475807985829114,
+            12.541426701651643,
+            35.701995794422146
+          ],
+          "fixedBellyTriangle": 50746,
+          "fixedTriangleVertexIDs": [
+            25280,
+            25290,
+            25297
+          ],
+          "allThreeOutsideAuthorizedTerminalBand": true,
+          "fixedBary": [
+            0.17692822597961727,
+            0.7229039840191113,
+            0.10016779000127148
+          ],
+          "fixedHitWorld": [
+            -14.096783213524681,
+            12.612686340682558,
+            36.9444684898757
+          ],
+          "depthLeadMm": 1.3009520026207326,
+          "oldRayFrontCos": 0.6145901832385786,
+          "fixedRayFrontCos": 0.7184946167181437,
+          "actualNearestCandidateLocal": 50746
+        }
+      },
+      "Collar": {
+        "priorCount": 5877,
+        "strictFixedOccluders": 5376,
+        "immutableFrontfacingOccluderOriginallyOnSameSource": 5360,
+        "first": {
+          "xy": [
+            590,
+            655
+          ],
+          "originalFace": 796600,
+          "oldBary": [
+            0.05408446521643828,
+            0.13308947571395424,
+            0.8128260590696075
+          ],
+          "oldWorld": [
+            -8.806509149125617,
+            23.544718440475382,
+            28.051547741617583
+          ],
+          "fixedBellyTriangle": 71591,
+          "fixedTriangleVertexIDs": [
+            35880,
+            35870,
+            35871
+          ],
+          "allThreeOutsideAuthorizedTerminalBand": true,
+          "fixedBary": [
+            0.014081695703532758,
+            0.9313249829473526,
+            0.05459332134911469
+          ],
+          "fixedHitWorld": [
+            -8.73569706988588,
+            23.54635274773773,
+            28.314507674010457
+          ],
+          "depthLeadMm": 0.2723324210786302,
+          "oldRayFrontCos": 0.13728512646684565,
+          "fixedRayFrontCos": 0.26288204385363767,
+          "actualNearestCandidateLocal": 71591
+        }
+      }
+    },
+    "P2": {
+      "Film": {
+        "priorCount": 129,
+        "strictFixedOccluders": 0
+      },
+      "Collar": {
+        "priorCount": 4329,
+        "strictFixedOccluders": 3476,
+        "immutableFrontfacingOccluderOriginallyOnSameSource": 3474,
+        "first": {
+          "xy": [
+            403,
+            653
+          ],
+          "originalFace": 796600,
+          "oldBary": [
+            0.19401240414382165,
+            0.47302546222449676,
+            0.33296213363168164
+          ],
+          "oldWorld": [
+            -8.786009308089746,
+            23.596129443319718,
+            28.24895810177378
+          ],
+          "fixedBellyTriangle": 71591,
+          "fixedTriangleVertexIDs": [
+            35880,
+            35870,
+            35871
+          ],
+          "allThreeOutsideAuthorizedTerminalBand": true,
+          "fixedBary": [
+            0.020472229358645233,
+            0.10970397046640251,
+            0.8698238001749523
+          ],
+          "fixedHitWorld": [
+            -8.744801291447999,
+            23.596426531772966,
+            28.28394232203334
+          ],
+          "depthLeadMm": 0.05405630919941018,
+          "oldRayFrontCos": 0.673495518356748,
+          "fixedRayFrontCos": 0.7546006324699478,
+          "actualNearestCandidateLocal": 71591
+        }
+      }
+    }
+  },
+  "fullResolutionOnly": true,
+  "real8d16": "not constructed: 181 native attach parents/77 perimeter != full 396/122; no full substitution."
+}

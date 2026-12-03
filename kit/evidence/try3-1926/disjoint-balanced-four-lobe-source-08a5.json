@@ -1,0 +1,3050 @@
+{
+  "sha": "08a50e324011ed2a58b919c43354f9ae8ea866f0dd39a8788dc2a56c449ea4bd",
+  "states": {
+    "rest": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f0": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 2.092235291684119e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f1": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.2862126666026416,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f2": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.25315584051393947,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f3": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.2129597449982832,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f4": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.1721309248930947,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": null,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 6
+    },
+    "f5": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.1386367834416093,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f6": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.12008390041219495,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f7": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.11752516252181115,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f8": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.13265593832338268,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f9": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.16272814306369338,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": null,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 6
+    },
+    "f10": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.2018977611023336,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f11": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.24329269787556598,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f12": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.27854723187216907,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 0.0,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f13": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.3011050361937384,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 9.32747639126319e-08,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f14": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f15": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f16": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f17": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f18": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f19": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f20": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 4.093637045343712e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f21": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 2.1503932998712116e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f22": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 2.7488711396017607e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f23": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 6.253538060718711e-07,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    },
+    "f24": {
+      "newProperPairIDs": 0,
+      "lostProperPairIDs": 0,
+      "localProperCrossings": 0,
+      "minCosine": 0.30321590662687975,
+      "flippedOrZero": 0,
+      "worstParent": 84926,
+      "sixMaxAbsDepthDeltaMm": 3.3768888272334152e-06,
+      "exactFlatBindMm": 0.0,
+      "sixBothBackground": 0
+    }
+  },
+  "views": {
+    "rest": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f0": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              951
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1872,
+        "maxAdvancementMm": 0.4472863732950145,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              926
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0483675371831396,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f1": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              498,
+              1003
+            ],
+            [
+              581,
+              1042
+            ]
+          ],
+          [
+            [
+              660,
+              964
+            ],
+            [
+              676,
+              974
+            ]
+          ],
+          [
+            [
+              1110,
+              1066
+            ],
+            [
+              1167,
+              1091
+            ]
+          ],
+          [
+            [
+              1119,
+              1045
+            ],
+            [
+              1150,
+              1065
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1833,
+        "maxAdvancementMm": 0.4476196941202204,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              205,
+              981
+            ],
+            [
+              252,
+              1015
+            ]
+          ],
+          [
+            [
+              303,
+              948
+            ],
+            [
+              315,
+              958
+            ]
+          ],
+          [
+            [
+              698,
+              1071
+            ],
+            [
+              756,
+              1098
+            ]
+          ],
+          [
+            [
+              714,
+              1050
+            ],
+            [
+              743,
+              1072
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1313,
+        "maxAdvancementMm": 1.0344970337776829,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f2": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              493,
+              1046
+            ],
+            [
+              574,
+              1082
+            ]
+          ],
+          [
+            [
+              651,
+              1009
+            ],
+            [
+              667,
+              1019
+            ]
+          ],
+          [
+            [
+              1101,
+              1108
+            ],
+            [
+              1158,
+              1132
+            ]
+          ],
+          [
+            [
+              1109,
+              1088
+            ],
+            [
+              1140,
+              1107
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1731,
+        "maxAdvancementMm": 0.4467362529375407,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              207,
+              1021
+            ],
+            [
+              251,
+              1053
+            ]
+          ],
+          [
+            [
+              300,
+              991
+            ],
+            [
+              311,
+              1000
+            ]
+          ],
+          [
+            [
+              692,
+              1113
+            ],
+            [
+              750,
+              1139
+            ]
+          ],
+          [
+            [
+              708,
+              1093
+            ],
+            [
+              737,
+              1114
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1225,
+        "maxAdvancementMm": 1.061969465693096,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f3": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              489,
+              1096
+            ],
+            [
+              567,
+              1130
+            ]
+          ],
+          [
+            [
+              640,
+              1061
+            ],
+            [
+              655,
+              1071
+            ]
+          ],
+          [
+            [
+              1090,
+              1157
+            ],
+            [
+              1146,
+              1181
+            ]
+          ],
+          [
+            [
+              1098,
+              1138
+            ],
+            [
+              1128,
+              1157
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1640,
+        "maxAdvancementMm": 0.44788047104037787,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              210,
+              1068
+            ],
+            [
+              252,
+              1098
+            ]
+          ],
+          [
+            [
+              296,
+              1040
+            ],
+            [
+              308,
+              1050
+            ]
+          ],
+          [
+            [
+              687,
+              1162
+            ],
+            [
+              743,
+              1188
+            ]
+          ],
+          [
+            [
+              701,
+              1143
+            ],
+            [
+              729,
+              1163
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1142,
+        "maxAdvancementMm": 1.0938446521738285,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f4": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              485,
+              1143
+            ],
+            [
+              560,
+              1176
+            ]
+          ],
+          [
+            [
+              630,
+              1112
+            ],
+            [
+              645,
+              1121
+            ]
+          ],
+          [
+            [
+              1080,
+              1204
+            ],
+            [
+              1136,
+              1227
+            ]
+          ],
+          [
+            [
+              1087,
+              1186
+            ],
+            [
+              1117,
+              1204
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1510,
+        "maxAdvancementMm": 0.4483865349073426,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              212,
+              1112
+            ],
+            [
+              252,
+              1140
+            ]
+          ],
+          [
+            [
+              293,
+              1087
+            ],
+            [
+              304,
+              1097
+            ]
+          ],
+          [
+            [
+              681,
+              1209
+            ],
+            [
+              736,
+              1234
+            ]
+          ],
+          [
+            [
+              694,
+              1191
+            ],
+            [
+              723,
+              1210
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1056,
+        "maxAdvancementMm": 1.0996499741087575,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f5": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              481,
+              1181
+            ],
+            [
+              554,
+              1212
+            ]
+          ],
+          [
+            [
+              622,
+              1151
+            ],
+            [
+              637,
+              1161
+            ]
+          ],
+          [
+            [
+              1072,
+              1242
+            ],
+            [
+              1127,
+              1263
+            ]
+          ],
+          [
+            [
+              1078,
+              1224
+            ],
+            [
+              1109,
+              1241
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1445,
+        "maxAdvancementMm": 0.4484851104747918,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              214,
+              1148
+            ],
+            [
+              252,
+              1174
+            ]
+          ],
+          [
+            [
+              291,
+              1125
+            ],
+            [
+              302,
+              1134
+            ]
+          ],
+          [
+            [
+              677,
+              1246
+            ],
+            [
+              732,
+              1270
+            ]
+          ],
+          [
+            [
+              689,
+              1229
+            ],
+            [
+              717,
+              1247
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1006,
+        "maxAdvancementMm": 1.1386771632126909,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f6": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              479,
+              1203
+            ],
+            [
+              551,
+              1233
+            ]
+          ],
+          [
+            [
+              617,
+              1174
+            ],
+            [
+              632,
+              1184
+            ]
+          ],
+          [
+            [
+              1067,
+              1263
+            ],
+            [
+              1122,
+              1284
+            ]
+          ],
+          [
+            [
+              1073,
+              1246
+            ],
+            [
+              1104,
+              1263
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1391,
+        "maxAdvancementMm": 0.44899451091635,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              216,
+              1168
+            ],
+            [
+              252,
+              1193
+            ]
+          ],
+          [
+            [
+              290,
+              1146
+            ],
+            [
+              301,
+              1155
+            ]
+          ],
+          [
+            [
+              675,
+              1267
+            ],
+            [
+              729,
+              1291
+            ]
+          ],
+          [
+            [
+              686,
+              1250
+            ],
+            [
+              714,
+              1269
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 979,
+        "maxAdvancementMm": 1.1528798695684657,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f7": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              479,
+              1205
+            ],
+            [
+              551,
+              1235
+            ]
+          ],
+          [
+            [
+              617,
+              1177
+            ],
+            [
+              632,
+              1186
+            ]
+          ],
+          [
+            [
+              1067,
+              1266
+            ],
+            [
+              1122,
+              1286
+            ]
+          ],
+          [
+            [
+              1073,
+              1248
+            ],
+            [
+              1103,
+              1265
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1403,
+        "maxAdvancementMm": 0.4500832961142578,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              216,
+              1170
+            ],
+            [
+              253,
+              1195
+            ]
+          ],
+          [
+            [
+              290,
+              1149
+            ],
+            [
+              300,
+              1158
+            ]
+          ],
+          [
+            [
+              675,
+              1270
+            ],
+            [
+              728,
+              1293
+            ]
+          ],
+          [
+            [
+              686,
+              1253
+            ],
+            [
+              714,
+              1271
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 961,
+        "maxAdvancementMm": 1.1570649130175639,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f8": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              481,
+              1188
+            ],
+            [
+              553,
+              1219
+            ]
+          ],
+          [
+            [
+              620,
+              1159
+            ],
+            [
+              635,
+              1168
+            ]
+          ],
+          [
+            [
+              1070,
+              1249
+            ],
+            [
+              1126,
+              1270
+            ]
+          ],
+          [
+            [
+              1077,
+              1231
+            ],
+            [
+              1107,
+              1248
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1420,
+        "maxAdvancementMm": 0.4498075935274244,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              215,
+              1154
+            ],
+            [
+              252,
+              1180
+            ]
+          ],
+          [
+            [
+              291,
+              1132
+            ],
+            [
+              301,
+              1141
+            ]
+          ],
+          [
+            [
+              677,
+              1253
+            ],
+            [
+              731,
+              1277
+            ]
+          ],
+          [
+            [
+              688,
+              1236
+            ],
+            [
+              716,
+              1254
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 976,
+        "maxAdvancementMm": 1.1011817555749701,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f9": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              484,
+              1154
+            ],
+            [
+              558,
+              1186
+            ]
+          ],
+          [
+            [
+              627,
+              1123
+            ],
+            [
+              643,
+              1132
+            ]
+          ],
+          [
+            [
+              1077,
+              1215
+            ],
+            [
+              1133,
+              1237
+            ]
+          ],
+          [
+            [
+              1084,
+              1197
+            ],
+            [
+              1115,
+              1214
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1512,
+        "maxAdvancementMm": 0.44860707005094014,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              213,
+              1122
+            ],
+            [
+              252,
+              1150
+            ]
+          ],
+          [
+            [
+              293,
+              1098
+            ],
+            [
+              304,
+              1107
+            ]
+          ],
+          [
+            [
+              680,
+              1220
+            ],
+            [
+              735,
+              1244
+            ]
+          ],
+          [
+            [
+              693,
+              1202
+            ],
+            [
+              721,
+              1221
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1042,
+        "maxAdvancementMm": 1.123569850031231,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f10": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              488,
+              1108
+            ],
+            [
+              565,
+              1142
+            ]
+          ],
+          [
+            [
+              637,
+              1074
+            ],
+            [
+              653,
+              1084
+            ]
+          ],
+          [
+            [
+              1087,
+              1170
+            ],
+            [
+              1144,
+              1193
+            ]
+          ],
+          [
+            [
+              1095,
+              1150
+            ],
+            [
+              1125,
+              1169
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1604,
+        "maxAdvancementMm": 0.4459626312694809,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              210,
+              1079
+            ],
+            [
+              252,
+              1109
+            ]
+          ],
+          [
+            [
+              295,
+              1052
+            ],
+            [
+              307,
+              1062
+            ]
+          ],
+          [
+            [
+              685,
+              1175
+            ],
+            [
+              741,
+              1200
+            ]
+          ],
+          [
+            [
+              699,
+              1156
+            ],
+            [
+              728,
+              1175
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1131,
+        "maxAdvancementMm": 1.0810668400647216,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f11": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              492,
+              1058
+            ],
+            [
+              572,
+              1094
+            ]
+          ],
+          [
+            [
+              648,
+              1022
+            ],
+            [
+              664,
+              1031
+            ]
+          ],
+          [
+            [
+              1098,
+              1120
+            ],
+            [
+              1155,
+              1144
+            ]
+          ],
+          [
+            [
+              1106,
+              1100
+            ],
+            [
+              1137,
+              1119
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1719,
+        "maxAdvancementMm": 0.4477912560494133,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              208,
+              1032
+            ],
+            [
+              251,
+              1064
+            ]
+          ],
+          [
+            [
+              299,
+              1002
+            ],
+            [
+              310,
+              1012
+            ]
+          ],
+          [
+            [
+              691,
+              1125
+            ],
+            [
+              748,
+              1151
+            ]
+          ],
+          [
+            [
+              706,
+              1105
+            ],
+            [
+              735,
+              1126
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1217,
+        "maxAdvancementMm": 1.0748954453675879,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f12": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              497,
+              1012
+            ],
+            [
+              579,
+              1051
+            ]
+          ],
+          [
+            [
+              658,
+              974
+            ],
+            [
+              674,
+              984
+            ]
+          ],
+          [
+            [
+              1108,
+              1075
+            ],
+            [
+              1165,
+              1100
+            ]
+          ],
+          [
+            [
+              1117,
+              1054
+            ],
+            [
+              1147,
+              1074
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1822,
+        "maxAdvancementMm": 0.44814593008649695,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              206,
+              989
+            ],
+            [
+              251,
+              1023
+            ]
+          ],
+          [
+            [
+              302,
+              957
+            ],
+            [
+              314,
+              967
+            ]
+          ],
+          [
+            [
+              696,
+              1081
+            ],
+            [
+              754,
+              1107
+            ]
+          ],
+          [
+            [
+              713,
+              1060
+            ],
+            [
+              742,
+              1081
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1302,
+        "maxAdvancementMm": 1.0491946095304172,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f13": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              982
+            ],
+            [
+              584,
+              1022
+            ]
+          ],
+          [
+            [
+              664,
+              943
+            ],
+            [
+              681,
+              953
+            ]
+          ],
+          [
+            [
+              1115,
+              1047
+            ],
+            [
+              1172,
+              1072
+            ]
+          ],
+          [
+            [
+              1123,
+              1025
+            ],
+            [
+              1154,
+              1045
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1880,
+        "maxAdvancementMm": 0.4479880940386636,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              962
+            ],
+            [
+              252,
+              997
+            ]
+          ],
+          [
+            [
+              304,
+              928
+            ],
+            [
+              316,
+              938
+            ]
+          ],
+          [
+            [
+              700,
+              1052
+            ],
+            [
+              758,
+              1079
+            ]
+          ],
+          [
+            [
+              717,
+              1030
+            ],
+            [
+              746,
+              1052
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0471540601279798,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f14": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f15": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f16": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f17": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f18": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f19": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f20": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1876,
+        "maxAdvancementMm": 0.44723449877645294,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.0482177608276118,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f21": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1875,
+        "maxAdvancementMm": 0.4472410679559289,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              925
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1337,
+        "maxAdvancementMm": 1.0482363071619716,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f22": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1872,
+        "maxAdvancementMm": 0.4472556807210424,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              926
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1337,
+        "maxAdvancementMm": 1.0482755139176732,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f23": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1872,
+        "maxAdvancementMm": 0.4472725134582447,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              926
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1337,
+        "maxAdvancementMm": 1.0483249585422527,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    },
+    "f24": {
+      "P1": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              500,
+              980
+            ],
+            [
+              585,
+              1020
+            ]
+          ],
+          [
+            [
+              665,
+              940
+            ],
+            [
+              681,
+              950
+            ]
+          ],
+          [
+            [
+              1115,
+              1044
+            ],
+            [
+              1173,
+              1070
+            ]
+          ],
+          [
+            [
+              1124,
+              1022
+            ],
+            [
+              1155,
+              1043
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1872,
+        "maxAdvancementMm": 0.4472822647399539,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      },
+      "P2": {
+        "fourWindowsXYinclusive": [
+          [
+            [
+              204,
+              959
+            ],
+            [
+              252,
+              995
+            ]
+          ],
+          [
+            [
+              304,
+              926
+            ],
+            [
+              317,
+              935
+            ]
+          ],
+          [
+            [
+              700,
+              1049
+            ],
+            [
+              759,
+              1076
+            ]
+          ],
+          [
+            [
+              717,
+              1028
+            ],
+            [
+              746,
+              1049
+            ]
+          ]
+        ],
+        "advancedFirstHitCenters": 1338,
+        "maxAdvancementMm": 1.048354733401169,
+        "airGainedCentersPermitted": 0,
+        "originalProtectedRoleOrCordMuscleNewlyCovered": 0
+      }
+    }
+  },
+  "profiles": {
+    "0": {
+      "trueSideSectionStationsMm": [
+        0.47762353106450744,
+        0.9552470621290147,
+        1.4328705931935217,
+        1.9104941242580293,
+        2.3881176553225365,
+        2.8657411863870434,
+        3.3433647174515513,
+        3.8209882485160587,
+        4.298611779580566
+      ],
+      "definition": "N1 foot-axis planes across registered long direction, exact piecewise-linear intersections; reported maximum local normal relief in each orthogonal section (mm), no photograph or rendered side silhouette.",
+      "full": [
+        0.01897891435080998,
+        0.07625544828815684,
+        0.19095170313283863,
+        0.10410147207427053,
+        0.165826828250525,
+        0.3258380745657325,
+        0.33166430732542695,
+        0.36094015891303616,
+        0.32920854901928387
+      ],
+      "balanced": [
+        0.30927113964356906,
+        0.3419051464917757,
+        0.21335413625538086,
+        0.18492911821533714,
+        0.31375654883256004,
+        0.3258992152985143,
+        0.25551821691690885,
+        0.34588197847057933,
+        0.33468646133293467
+      ]
+    },
+    "1": {
+      "trueSideSectionStationsMm": [
+        0.07572468650525996,
+        0.15144937301051992,
+        0.22717405951577985,
+        0.30289874602103983,
+        0.37862343252629976,
+        0.4543481190315597,
+        0.5300728055368197,
+        0.6057974920420797,
+        0.6815221785473395
+      ],
+      "definition": "N1 foot-axis planes across registered long direction, exact piecewise-linear intersections; reported maximum local normal relief in each orthogonal section (mm), no photograph or rendered side silhouette.",
+      "full": [
+        0.03339633496103432,
+        0.07241256337457949,
+        0.10360270986854567,
+        0.09966842195149421,
+        0.10461089669690912,
+        0.11972607320307353,
+        0.09099877963839656,
+        0.046520835681001946,
+        0.021802468659675937
+      ],
+      "balanced": [
+        0.04566614570110883,
+        0.1001494943693149,
+        0.09260200098838231,
+        0.10056811541504058,
+        0.11225839336328784,
+        0.11762680841973924,
+        0.11757718979773854,
+        0.11182247946894296,
+        0.05476475463017774
+      ]
+    },
+    "2": {
+      "trueSideSectionStationsMm": [
+        0.3035939158229736,
+        0.6071878316459473,
+        0.9107817474689209,
+        1.2143756632918945,
+        1.5179695791148682,
+        1.8215634949378419,
+        2.1251574107608153,
+        2.428751326583789,
+        2.7323452424067627
+      ],
+      "definition": "N1 foot-axis planes across registered long direction, exact piecewise-linear intersections; reported maximum local normal relief in each orthogonal section (mm), no photograph or rendered side silhouette.",
+      "full": [
+        0.11344364855723085,
+        0.21884233371948483,
+        0.26435966882510337,
+        0.09266712988359552,
+        0.17578912422938645,
+        0.2673476889074035,
+        0.2346653029305692,
+        0.13256157313911537,
+        0.08640161681208978
+      ],
+      "balanced": [
+        0.23873328707558378,
+        0.2658483850372704,
+        0.21678067119319297,
+        0.031104577588713954,
+        0.08510799681207801,
+        0.14693781402112432,
+        0.14327535016075713,
+        0.1250056134056421,
+        0.012093035310859342
+      ]
+    },
+    "3": {
+      "trueSideSectionStationsMm": [
+        0.160035166370869,
+        0.3200703327417379,
+        0.48010549911260686,
+        0.6401406654834758,
+        0.8001758318543447,
+        0.9602109982252137,
+        1.1202461645960828,
+        1.2802813309669516,
+        1.4403164973378206
+      ],
+      "definition": "N1 foot-axis planes across registered long direction, exact piecewise-linear intersections; reported maximum local normal relief in each orthogonal section (mm), no photograph or rendered side silhouette.",
+      "full": [
+        0.08053483746739794,
+        0.14809554136691322,
+        0.17085470873733408,
+        0.18595059460144564,
+        0.22697165108926795,
+        0.2653600792967192,
+        0.303511583272948,
+        0.21771948634827468,
+        0.09190993240775758
+      ],
+      "balanced": [
+        0.13662344190119802,
+        0.2144243241559617,
+        0.161251842837236,
+        0.024323020935041312,
+        0.14262906739903455,
+        0.13026857477253403,
+        0.2175213132091784,
+        0.22599034470323714,
+        0.07256179172537591
+      ]
+    }
+  },
+  "physical": {
+    "0": {
+      "full": {
+        "areaMm2": 4.271474679133357,
+        "integralMm3": 0.49437151990836603,
+        "peakMm": 0.3730718153000305
+      },
+      "balanced": {
+        "areaMm2": 3.677566129007804,
+        "integralMm3": 0.5267389527317771,
+        "peakMm": 0.3698797573074477
+      }
+    },
+    "1": {
+      "full": {
+        "areaMm2": 0.25636007860250176,
+        "integralMm3": 0.00989796938580717,
+        "peakMm": 0.12433689452001392
+      },
+      "balanced": {
+        "areaMm2": 0.1873911260811004,
+        "integralMm3": 0.010508508054584111,
+        "peakMm": 0.11839760195929987
+      }
+    },
+    "2": {
+      "full": {
+        "areaMm2": 2.2417570274628407,
+        "integralMm3": 0.21550080955843118,
+        "peakMm": 0.2857401860870272
+      },
+      "balanced": {
+        "areaMm2": 1.7449051808686777,
+        "integralMm3": 0.1187235103592622,
+        "peakMm": 0.27328209836589235
+      }
+    },
+    "3": {
+      "full": {
+        "areaMm2": 1.0183434656278672,
+        "integralMm3": 0.10539827502285601,
+        "peakMm": 0.30707296408033374
+      },
+      "balanced": {
+        "areaMm2": 0.7724122582984541,
+        "integralMm3": 0.050830724481728276,
+        "peakMm": 0.23844652938146477
+      }
+    }
+  },
+  "type": "CPU geometry. No draw/mip/color/clinical/orbit certification.",
+  "restWeldedEulerNonTwoWinding": {
+    "before": [
+      -34,
+      0,
+      0
+    ],
+    "after": [
+      -34,
+      0,
+      0
+    ]
+  }
+}

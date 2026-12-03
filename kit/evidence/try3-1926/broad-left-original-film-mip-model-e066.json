@@ -1,0 +1,117 @@
+{
+  "scope": "e066 complete permitted increment after exclusion of all first 8967 incumbent cells. No replacements, source expansion, lights, ear, render, physical shader mip verdict or clinical fields. P1/+32 rest only, actual frozen pre-relief original position->UV and physical old parent XYZ. Saturating Boolean child OR on non-overlapping 2x2 original red blocks (safe over box-averaged/quantized photographs, not proof hardware uses this kernel); bilinear SAT plus .0005 texel pad on each level. Whole and partial counts on same new cells, not duplicated units. Expanded level: bounds a stipulated +/-2 original screen pixels over original face derivative; no vendor tap bound, displaced or deformed surface, neighboring across-triangle derivative, resolution scaling or arbitrary mip certificate.",
+  "sourceSHA": "e06689b1f83aa8716c8c17031fbdb675cd8aa60957e29781a59576c2d3e92c9c",
+  "originalCornerSHA": "adcc44d4d720ff40d06cec230117f5555838b1554634b136d8bcaa51094afc19",
+  "filmMapSHA": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+  "npzSHA": "ddc265da9cb57f23cd670d6f0aff76ad475b9b1f2649c5f9f48027c41f5fa66a",
+  "summary": {
+    "rhoUpperOnIncrementalMovable": {
+      "1": {
+        "p0_50_95_100": [
+          0.5162759777149116,
+          0.5310725579106335,
+          0.5876030206209152,
+          0.6341832283137891
+        ],
+        "lodUpperP0_50_95_100": [
+          -0.9537856237256169,
+          -0.9130191118508764,
+          -0.7670862826834115,
+          -0.6570283706283155
+        ]
+      },
+      "2": {
+        "p0_50_95_100": [
+          0.7614372181510934,
+          1.0846036858653112,
+          2.4915090029488605,
+          13.223101223109888
+        ],
+        "lodUpperP0_50_95_100": [
+          -0.3932030060356089,
+          0.11716797825925931,
+          1.3170197871405334,
+          3.7249886676861563
+        ]
+      }
+    },
+    "levels0to3": [
+      {
+        "allNewPermitted": {
+          "n": 13428,
+          "wholeClear": 13428,
+          "subClear": 13428,
+          "onlySubClears": 0,
+          "subHolds": 0
+        },
+        "newMovableOnly": {
+          "n": 13252,
+          "wholeClear": 13252,
+          "subClear": 13252,
+          "onlySubClears": 0,
+          "subHolds": 0
+        },
+        "model2PxExpandedMovableClear": 11606
+      },
+      {
+        "allNewPermitted": {
+          "n": 13428,
+          "wholeClear": 12953,
+          "subClear": 13387,
+          "onlySubClears": 434,
+          "subHolds": 41
+        },
+        "newMovableOnly": {
+          "n": 13252,
+          "wholeClear": 12793,
+          "subClear": 13214,
+          "onlySubClears": 421,
+          "subHolds": 38
+        },
+        "model2PxExpandedMovableClear": 10487
+      },
+      {
+        "allNewPermitted": {
+          "n": 13428,
+          "wholeClear": 10825,
+          "subClear": 12054,
+          "onlySubClears": 1229,
+          "subHolds": 1374
+        },
+        "newMovableOnly": {
+          "n": 13252,
+          "wholeClear": 10702,
+          "subClear": 11911,
+          "onlySubClears": 1209,
+          "subHolds": 1341
+        },
+        "model2PxExpandedMovableClear": 8617
+      },
+      {
+        "allNewPermitted": {
+          "n": 13428,
+          "wholeClear": 6763,
+          "subClear": 8247,
+          "onlySubClears": 1484,
+          "subHolds": 5181
+        },
+        "newMovableOnly": {
+          "n": 13252,
+          "wholeClear": 6700,
+          "subClear": 8166,
+          "onlySubClears": 1466,
+          "subHolds": 5086
+        },
+        "model2PxExpandedMovableClear": 4923
+      }
+    ],
+    "newPermitted": 13428,
+    "newMovable": 13252,
+    "activeParents": 487,
+    "allNewPermittedParents": 499,
+    "incumbentPrefixNumberExcluded": 8967,
+    "incumbentMovableSlotsExcluded": 3591,
+    "allMovableArbitraryMipPossible": true,
+    "allMovableWholeNativeBasePossibleFalse": true
+  }
+}

@@ -1,0 +1,651 @@
+{
+  "appSectionSourceSHA": "279eeb7ba62d8d78e86556b2a21b8752625e0d167c8e070c113c4eac383141d0",
+  "appSectionGIToid": "620c6f3c72bd6cdb7a74ffd6dbc098cf17db9c33",
+  "appGLB": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "appLoadedNamedMeshes": [
+    "LV",
+    "RV",
+    "RA",
+    "LA",
+    "Fused epicardium and outflow walls"
+  ],
+  "af81ExteriorHostPositionSHA": "31d1b20efa30c71a5b4eddb1de0bf9adfaed4dbf0a7c82b271b3ed805517fef0",
+  "sliceCount": 320,
+  "volumeY": [
+    -8.246589660644531,
+    -1.7812037467956543
+  ],
+  "tested": [
+    {
+      "index": 137,
+      "y": -7.924218565225601,
+      "oldSegments": 3978,
+      "fatSegments": 61,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 0,
+          "overlapCells": 0,
+          "evenOddDisagreesWithBooleanUnion": 0,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 0,
+          "overlapCells": 0,
+          "evenOddDisagreesWithBooleanUnion": 0,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 4,
+          "overlapCells": 4,
+          "evenOddDisagreesWithBooleanUnion": 4,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4856.550115640166,
+      "wholeClosedCrossSectionMm2": 0.18739175165199998,
+      "actualExternalFatAreaMm2": 0.0,
+      "buriedOverlapAreaMm2": 0.187391751652,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 138,
+      "y": -7.569121569395065,
+      "oldSegments": 3986,
+      "fatSegments": 180,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 0,
+          "overlapCells": 0,
+          "evenOddDisagreesWithBooleanUnion": 0,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 9,
+          "overlapCells": 9,
+          "evenOddDisagreesWithBooleanUnion": 9,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4840.077822346567,
+      "wholeClosedCrossSectionMm2": 0.610435128546999,
+      "actualExternalFatAreaMm2": 0.0,
+      "buriedOverlapAreaMm2": 0.6104351285469988,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 139,
+      "y": -7.214024573564529,
+      "oldSegments": 3966,
+      "fatSegments": 226,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 0,
+          "overlapCells": 0,
+          "evenOddDisagreesWithBooleanUnion": 0,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 1,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 12,
+          "overlapCells": 12,
+          "evenOddDisagreesWithBooleanUnion": 12,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4822.870595014028,
+      "wholeClosedCrossSectionMm2": 1.0161463688804993,
+      "actualExternalFatAreaMm2": 0.20562064086581203,
+      "buriedOverlapAreaMm2": 0.8105257280146875,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 140,
+      "y": -6.8589275777339935,
+      "oldSegments": 3964,
+      "fatSegments": 241,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 1,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 12,
+          "naiveAppendGeometryFalseHoleCells": 13,
+          "overlapCells": 13,
+          "evenOddDisagreesWithBooleanUnion": 13,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4804.694812186742,
+      "wholeClosedCrossSectionMm2": 1.7070168066534988,
+      "actualExternalFatAreaMm2": 0.8146573432587421,
+      "buriedOverlapAreaMm2": 0.8923594633947567,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 141,
+      "y": -6.503830581903458,
+      "oldSegments": 3939,
+      "fatSegments": 254,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 2,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 2,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 19,
+          "naiveAppendGeometryFalseHoleCells": 13,
+          "overlapCells": 13,
+          "evenOddDisagreesWithBooleanUnion": 13,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4785.574799935269,
+      "wholeClosedCrossSectionMm2": 2.3883603598139986,
+      "actualExternalFatAreaMm2": 1.453041846670026,
+      "buriedOverlapAreaMm2": 0.9353185131439746,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 142,
+      "y": -6.148733586072922,
+      "oldSegments": 3946,
+      "fatSegments": 273,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 28,
+          "naiveAppendGeometryFalseHoleCells": 13,
+          "overlapCells": 13,
+          "evenOddDisagreesWithBooleanUnion": 13,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4765.295510008763,
+      "wholeClosedCrossSectionMm2": 2.9674593628649975,
+      "actualExternalFatAreaMm2": 1.9859930558343033,
+      "buriedOverlapAreaMm2": 0.9814663070306956,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 143,
+      "y": -5.793636590242386,
+      "oldSegments": 3919,
+      "fatSegments": 309,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 2,
+          "overlapCells": 2,
+          "evenOddDisagreesWithBooleanUnion": 2,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 32,
+          "naiveAppendGeometryFalseHoleCells": 16,
+          "overlapCells": 16,
+          "evenOddDisagreesWithBooleanUnion": 16,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4744.226905872621,
+      "wholeClosedCrossSectionMm2": 3.4048187644725028,
+      "actualExternalFatAreaMm2": 2.3689410183707658,
+      "buriedOverlapAreaMm2": 1.0358777461017352,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 144,
+      "y": -5.43853959441185,
+      "oldSegments": 3914,
+      "fatSegments": 312,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 2,
+          "overlapCells": 2,
+          "evenOddDisagreesWithBooleanUnion": 2,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 37,
+          "naiveAppendGeometryFalseHoleCells": 13,
+          "overlapCells": 13,
+          "evenOddDisagreesWithBooleanUnion": 13,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4722.382347024317,
+      "wholeClosedCrossSectionMm2": 3.642034222817498,
+      "actualExternalFatAreaMm2": 2.5868699148940277,
+      "buriedOverlapAreaMm2": 1.0551643079234738,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 145,
+      "y": -5.083442598581314,
+      "oldSegments": 3900,
+      "fatSegments": 315,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 3,
+          "overlapCells": 3,
+          "evenOddDisagreesWithBooleanUnion": 3,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 39,
+          "naiveAppendGeometryFalseHoleCells": 15,
+          "overlapCells": 15,
+          "evenOddDisagreesWithBooleanUnion": 15,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4699.933681529309,
+      "wholeClosedCrossSectionMm2": 3.7492919840535,
+      "actualExternalFatAreaMm2": 2.684083448338568,
+      "buriedOverlapAreaMm2": 1.065208535714935,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 146,
+      "y": -4.728345602750778,
+      "oldSegments": 3900,
+      "fatSegments": 296,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 6,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 40,
+          "naiveAppendGeometryFalseHoleCells": 15,
+          "overlapCells": 15,
+          "evenOddDisagreesWithBooleanUnion": 15,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4676.663061731126,
+      "wholeClosedCrossSectionMm2": 3.789051010179504,
+      "actualExternalFatAreaMm2": 2.7095456166595016,
+      "buriedOverlapAreaMm2": 1.0795053935199985,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 147,
+      "y": -4.373248606920242,
+      "oldSegments": 3891,
+      "fatSegments": 276,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 5,
+          "naiveAppendGeometryFalseHoleCells": 2,
+          "overlapCells": 2,
+          "evenOddDisagreesWithBooleanUnion": 2,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 38,
+          "naiveAppendGeometryFalseHoleCells": 14,
+          "overlapCells": 14,
+          "evenOddDisagreesWithBooleanUnion": 14,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4652.869725666978,
+      "wholeClosedCrossSectionMm2": 3.7769586495014966,
+      "actualExternalFatAreaMm2": 2.7050840905505433,
+      "buriedOverlapAreaMm2": 1.071874558950953,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 148,
+      "y": -4.018151611089706,
+      "oldSegments": 3854,
+      "fatSegments": 265,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 2,
+          "overlapCells": 2,
+          "evenOddDisagreesWithBooleanUnion": 2,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 39,
+          "naiveAppendGeometryFalseHoleCells": 15,
+          "overlapCells": 15,
+          "evenOddDisagreesWithBooleanUnion": 15,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4628.60804034548,
+      "wholeClosedCrossSectionMm2": 3.7385970261525014,
+      "actualExternalFatAreaMm2": 2.6980804250854136,
+      "buriedOverlapAreaMm2": 1.0405166010670848,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 149,
+      "y": -3.6630546152591705,
+      "oldSegments": 3850,
+      "fatSegments": 263,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 2,
+          "overlapCells": 2,
+          "evenOddDisagreesWithBooleanUnion": 2,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 38,
+          "naiveAppendGeometryFalseHoleCells": 13,
+          "overlapCells": 13,
+          "evenOddDisagreesWithBooleanUnion": 13,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4604.277075447876,
+      "wholeClosedCrossSectionMm2": 3.6806311842254993,
+      "actualExternalFatAreaMm2": 2.6826757600950275,
+      "buriedOverlapAreaMm2": 0.9979554241304712,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 150,
+      "y": -3.3079576194286346,
+      "oldSegments": 3838,
+      "fatSegments": 269,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 2,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 5,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 38,
+          "naiveAppendGeometryFalseHoleCells": 15,
+          "overlapCells": 15,
+          "evenOddDisagreesWithBooleanUnion": 15,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4579.930440193602,
+      "wholeClosedCrossSectionMm2": 3.6579617829064994,
+      "actualExternalFatAreaMm2": 2.6315089982753204,
+      "buriedOverlapAreaMm2": 1.0264527846311775,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 151,
+      "y": -2.9528606235980988,
+      "oldSegments": 3830,
+      "fatSegments": 293,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 0,
+          "overlapCells": 0,
+          "evenOddDisagreesWithBooleanUnion": 0,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 2,
+          "overlapCells": 2,
+          "evenOddDisagreesWithBooleanUnion": 2,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 37,
+          "naiveAppendGeometryFalseHoleCells": 13,
+          "overlapCells": 13,
+          "evenOddDisagreesWithBooleanUnion": 13,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4555.56376534689,
+      "wholeClosedCrossSectionMm2": 3.5532352863735013,
+      "actualExternalFatAreaMm2": 2.5112067719305977,
+      "buriedOverlapAreaMm2": 1.042028514442902,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 152,
+      "y": -2.597763627767563,
+      "oldSegments": 3827,
+      "fatSegments": 284,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 3,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 4,
+          "naiveAppendGeometryFalseHoleCells": 3,
+          "overlapCells": 3,
+          "evenOddDisagreesWithBooleanUnion": 3,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 31,
+          "naiveAppendGeometryFalseHoleCells": 16,
+          "overlapCells": 16,
+          "evenOddDisagreesWithBooleanUnion": 16,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4531.066812735586,
+      "wholeClosedCrossSectionMm2": 3.318745614662001,
+      "actualExternalFatAreaMm2": 2.2478751696573047,
+      "buriedOverlapAreaMm2": 1.070870445004696,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 153,
+      "y": -2.242666631937027,
+      "oldSegments": 3802,
+      "fatSegments": 251,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 2,
+          "naiveAppendGeometryFalseHoleCells": 3,
+          "overlapCells": 3,
+          "evenOddDisagreesWithBooleanUnion": 3,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 2,
+          "naiveAppendGeometryFalseHoleCells": 2,
+          "overlapCells": 2,
+          "evenOddDisagreesWithBooleanUnion": 2,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 21,
+          "naiveAppendGeometryFalseHoleCells": 12,
+          "overlapCells": 12,
+          "evenOddDisagreesWithBooleanUnion": 12,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4506.651805933454,
+      "wholeClosedCrossSectionMm2": 2.390514530533,
+      "actualExternalFatAreaMm2": 1.4208614828595896,
+      "buriedOverlapAreaMm2": 0.9696530476734094,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    },
+    {
+      "index": 154,
+      "y": -1.887569636106491,
+      "oldSegments": 3782,
+      "fatSegments": 51,
+      "sizes": {
+        "144": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 1,
+          "overlapCells": 1,
+          "evenOddDisagreesWithBooleanUnion": 1,
+          "parityImplementationDifference": 0
+        },
+        "176": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 0,
+          "overlapCells": 0,
+          "evenOddDisagreesWithBooleanUnion": 0,
+          "parityImplementationDifference": 0
+        },
+        "512": {
+          "currentNamedFatExcludedMissingExteriorCells": 0,
+          "naiveAppendGeometryFalseHoleCells": 0,
+          "overlapCells": 0,
+          "evenOddDisagreesWithBooleanUnion": 0,
+          "parityImplementationDifference": 0
+        }
+      },
+      "originalAreaMm2": 4482.314832624314,
+      "wholeClosedCrossSectionMm2": 0.05999115846349994,
+      "actualExternalFatAreaMm2": 0.0,
+      "buriedOverlapAreaMm2": 0.05999115846349995,
+      "polygonizationClosedHost": true,
+      "polygonizationClosedBlob": true
+    }
+  ],
+  "interpretation": "Actual source code section()/pixels() on af81 plus closed source at unmodified shared rest planes. Default import handles named external mesh and cavities only, ignores ordinary separate fat. Whole closed blob concatenated into same parity exterior produces XOR overlap instead of union. These are geometric section-path tests, no image, product, case, or field changed. Existing shipped asset is independently named; not a claim that af81 is currently mounted in app."
+}

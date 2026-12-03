@@ -1,0 +1,52 @@
+{
+  "final": "6b79d771f30b2be5e3f97875fc64f8e23fd22137de628984975d5ad832509e58",
+  "band": "07b722082981052c67040c885026effcf260d15678a24761e6565050dd9b00a8",
+  "source": "f225358609df1a6478ac55ac1ef12df5940ecbf04578284bf37babc33831c506",
+  "terminalBound": 121,
+  "totalTerminal": 218,
+  "rows": [
+    {
+      "cameraSHA": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+      "pixel": [
+        456,
+        856
+      ],
+      "original": 843380,
+      "originalRole": [
+        0,
+        6,
+        6
+      ],
+      "localRaised": 50746,
+      "originalFacing": -0.6145901679992676,
+      "addedFacing": -0.7184946537017822,
+      "actualAxialLeadMm": 1.2932977550879001,
+      "actualRayLeadMm": 1.3009490966796875,
+      "all3Immutable": true,
+      "oldUpperFilmNoMip": 0.027213536202907562,
+      "guardBits": 9
+    },
+    {
+      "cameraSHA": "5b524b28c9b8cfdb228a63a2b39ab9aa655ccc6e52176703fb812f8253a59245",
+      "pixel": [
+        403,
+        653
+      ],
+      "original": 796600,
+      "originalRole": [
+        3,
+        5,
+        3
+      ],
+      "localRaised": 71591,
+      "originalFacing": -0.6734955310821533,
+      "addedFacing": -0.7546005845069885,
+      "actualAxialLeadMm": 0.05344417001515049,
+      "actualRayLeadMm": 0.054046630859375,
+      "all3Immutable": true,
+      "oldUpperFilmNoMip": null,
+      "guardBits": 0
+    }
+  ],
+  "scope": "Independent two receipt rays; full 264/3476 counts are owner totals, not exhaustively recounted."
+}

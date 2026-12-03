@@ -1,0 +1,47 @@
+{
+  "priorCellModelSHA": "ddc265da9cb57f23cd670d6f0aff76ad475b9b1f2649c5f9f48027c41f5fa66a",
+  "thisCellMasksSHA": "9cf45e2c262b54a49823e741afdd3044031f1879e29c3667038d6280a43ca74b",
+  "scope": "Mathematical current source/rest bound ONLY; conservative simultaneous M0 through ceil(log2 upper rho) including trilinear neighbors. Assumed Boolean 2x2 box mip, bilinear/isotropic center, plus separate expanded-stencil model as in prior packet. Device anisotropy taps, deformed/candidate geometry or non-native resolution NOT certified. No released rights. 264a baseline completely excluded.",
+  "combined": {
+    "P1": {
+      "movableCellsByLargestMip0to4": [
+        13252,
+        0,
+        0,
+        0,
+        0
+      ],
+      "safeAllModesM0ThroughLocalLODAtCenter": 13252,
+      "wholeParentSafeSameModes": 13252,
+      "incrementOnlySubfaceClear": 0,
+      "modelCouldTouchAtCenter": 0,
+      "bothCameras2PxExpandedModelSafeAtThisCameraLod": 11606
+    },
+    "P2": {
+      "movableCellsByLargestMip0to4": [
+        3645,
+        8075,
+        1436,
+        92,
+        4
+      ],
+      "safeAllModesM0ThroughLocalLODAtCenter": 13218,
+      "wholeParentSafeSameModes": 12775,
+      "incrementOnlySubfaceClear": 443,
+      "modelCouldTouchAtCenter": 34,
+      "bothCameras2PxExpandedModelSafeAtThisCameraLod": 10219
+    },
+    "bothCameraModelCleanCells": 13218,
+    "bothCamera2PxExpandedModelCleanCells": 10219
+  },
+  "finiteDifferenceCrosscheck": {
+    "1": {
+      "n": 1000,
+      "maxMeasuredMinusBound": -4.8709324703688495e-06
+    },
+    "2": {
+      "n": 1000,
+      "maxMeasuredMinusBound": -1.7447614269139322e-05
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "registeredScope": "e06689b1f83aa8716c8c17031fbdb675cd8aa60957e29781a59576c2d3e92c9c",
+  "old264a": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "originalReference": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "guard": "d4f269daea15c45adfd13cb017a55f3999fa9f59ad753364bd207815f741327c",
+  "registeredPixelFootprint": 7029,
+  "wholeBoxClass1": 28567,
+  "boxTotal": 43631,
+  "preTriParents": 613,
+  "fullCoverageParents": 740,
+  "actualNewFieldParents": 581,
+  "originalRidgeParentsInField": 94,
+  "preGeometryEligibleCells": 17023,
+  "usableCells": 16843,
+  "usableNativeAreaMm2": 28.89413309182973,
+  "maxIncrementMm": 0.72,
+  "potentialXYN1": [
+    430.2503277310817,
+    961.5200886176265,
+    700.806784435054,
+    1030.856408712575
+  ],
+  "potentialXYP1": [
+    367.5977367653249,
+    936.1475367418462,
+    674.6728478639706,
+    1020.9008637659963
+  ],
+  "protect": "Only conservative safe whole-image-cell subsets: source class1, no red crossing/class exclusions/pink/under-ear/ambiguous, no native weak bed/cord/muscle/collar or mip0 possible, no measured original photo5; N1 orig first parent and P1 original recheck. All beyond class1, two named native guards, all nonfamily0 prior positives, exterior and unconfirmed cells frozen. Unrestricted mip optical proof outstanding; no photograph on ANY raised child. One physical parent partition, all prior four family rows in authority package only for joined rollback, no additive sheet. No ear/notch/tube edits."
+}

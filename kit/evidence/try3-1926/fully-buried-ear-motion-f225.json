@@ -1,0 +1,16 @@
+{
+  "source": "f225358609df1a6478ac55ac1ef12df5940ecbf04578284bf37babc33831c506",
+  "physicalLedger": "6b79d771f30b2be5e3f97875fc64f8e23fd22137de628984975d5ad832509e58",
+  "coverage": "CPU original Float32 input, actual beat.ts mapped to Float32 positions: separate undriven rest and F0..F24. Actual FULL candidate only; original AF81 and actual 8d16 BALANCED each registered and sampled under motion. Neither a continuous-time nor a GPU visual result.",
+  "newFinding": {
+    "previous640ffc5eProperNewNewPerSample": 0,
+    "correctiveProperNewNewPerSample": 39,
+    "same39PairsAtAll26Samples": true,
+    "example": {"undersideFace":58713,"frontFace":58728,"commonVertexCount":0,"restPhysicalP1Segment":[[536.7803,825.3102],[536.8606,826.8659]],"restSegmentLengthMm":0.09182}
+  },
+  "protectedPocket": {"predeclaredNativeCenters":1112,"boundaryExcluded":true,"boundaries":"six turn-up stations x545..585 vs separate 10:34 steepest-rim table","originalVisibleEverySampleBothViewsBothTiers":true,"fullCandidateNewOverOriginalAtAnyTestedSample":{"P1":0,"plus32":0},"balancedCandidate":"not supplied; no post-edit verdict"},
+  "fullFrontRest": {"authorizedNewSilhouetteCenters":228,"elsewhereGainedOrLost":0,"originalOverhangCentersWithoutGrowthFirst":1464,"twoAdditionalR4FDeepShadeCentersOutsidePredeclaredInteriorWithGrowthFirst":[[541,807],[541,808]]},
+  "fullPerimeter": {"terminalStations":218,"connectedWalkSegments":217,"outsideHostAtEverySample":1,"outsideLocal":39235,"restDistanceOutsideMm":0.042917,"restCrossingEdgesAndNativeFaces":[[39234,39235,796578],[39235,39233,406832]]},
+  "plus32": {"restVisibleGrowthComponentSizes":[25157,2257,7,1],"restUndersideCenters":225,"byEyeNoThinSliver":"not evaluated; no eligible render"},
+  "disposition":"Held. No further ear work, fallback, asset changes, or rendering."
+}
