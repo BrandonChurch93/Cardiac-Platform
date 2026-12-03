@@ -90,8 +90,13 @@ it('keeps three loops but owns a nonempty off-channel line on the real PL-4 comp
   const rows=Object.fromEntries([...comparison.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(m=>[m[1],m[2]]));
   const length=Math.hypot(8-2,8-2),points=1+Math.ceil(length/config.plan.maxPointGapMm);
   expect(points).toBe(4);
-  expect(rows,'An empty baseline copy has identical loops but cannot own the applied sketch measurements').toEqual({
-    Pacing:'All sites','Sites tested':'26','Loops found':'3',Lines:'1',Length:length+' mm',Points:String(points)});
+  // The actual calculation is exact. A visitor's label can legitimately be
+  // rounded to a tenth without changing which geometry owns this result.
+  expect(book.current!.result).toMatchObject({siteId:null,lineCount:1,lengthMm:length,pointCount:points,tested:26,loops});
+  const {Length:shownLength,...otherRows}=rows;
+  expect([length+' mm',Number(length.toFixed(1))+' mm']).toContain(shownLength);
+  expect(otherRows,'An empty baseline copy has identical loops but cannot own the applied sketch measurements').toEqual({
+    Pacing:'All sites','Sites tested':'26','Loops found':'3',Lines:'1',Points:String(points)});
   expect([...comparison.matchAll(/<li>([^<]+)<\/li>/g)].map(m=>m[1])).toEqual(loops.map(l=>l.name+' · '+l.ms+' ms'));
   expect(comparison).not.toMatch(/improved|successful treatment|no loops|fewer loops/i);
 });

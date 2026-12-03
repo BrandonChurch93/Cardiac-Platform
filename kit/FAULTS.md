@@ -1,6 +1,12 @@
 # Carried visual faults
 
+## Phone Findings: measured lower safe margin · December 3, 11:32 AM MT
+
+UI-032 · OPEN on ordinary `3cfaebd`, 390 × 844, on arrival only. “Lowest flow score / 0.84” has legible complete letters/numbers in the original but its label and value text ranges both span y822.140625–842.140625, inside the measured 34 px bottom band beginning at y810. The other four finding pairs and the case-strip controls are clear in that same shot. Top and bottom respond and reverse on real elements of the same document; `--safe-bottom` and footer bottom padding also respond. Neither CSS hit tests nor the zero generic environment table solve the margin miss. Do not call it physical glyph clipping or use it to certify scrolled states. Preserve heart/stage, type, controls and zero-inset layouts in any correction. [Original measurement and limits](evidence/2026-12-03-1132-phone-findings-and-the-measured-bottom-band.md).
+
 ## Before and after · December 3, 11:21 AM MT
+
+Manager review at 11:33 AM MT: the complete result and heart now read together on the narrow candidate; confirm the same on the ordinary app. Add two terminology checks to UI-027: “Computed from the selected coordinates by the local demo worker” describes a calculation of the selected drawing; “Before · 3 loops from 26 sites in the completed no-cut calculation” describes the simulation before any treatment lines. Both should say that in a doctor's words. Do not lose the simulated-data scope or turn the numbers into promises. For Phase 4 only, compare the ten current pairs (Lines, Length and Points twice) to the drawing's three primary results, explanation and Confirm plan. Not a request to change layout now.
 
 The 1920 × 1080 opening on the narrow, ordinary-derived comparison candidate now shows both complete upper vessel rims to the tip, the Before sentence, named After v2 and all six legible calculated pairs on one unscrolled picture. The right card’s bottom edge is not shown and was not a check. This resolves the specific opening-fit question on that candidate only. The three plan codes remain visible and open in UI-027; no other screen size, Phase 4 stage composition, public mount or heart quality is approved.
 

@@ -1,6 +1,6 @@
 # Cardiac Platform — Application sound measurements
 
-December 3, 2026 · 11:05 AM MT. Only the local-study start and accepted-result cues were exercised on private source `f93337e6db9350780900f29a7f6929c7a8a756ea`. Two of 43 rows have scheduler measurements; no row has a measured browser audio-output peak yet. This record does not say these sounds ship on the ordinary app. No soundtrack, audio file, native browser, audio backend, electrical signal, acoustic output or listener was used.
+December 3, 2026 · Updated 11:28 AM MT. Three of the 43 configured interactions have positive scheduling measurements: the start and result of a local study on private source `f93337e6db9350780900f29a7f6929c7a8a756ea`, and the workspace Demo data dialog opening on a separately checked private source, `8428b80481316e414bc9b25bf8d18df04a509830`. Closing that dialog scheduled no additional note in the exercised paths. No row has a measured browser audio-output peak. No ordinary deployment, soundtrack, audio file, native browser, audio backend, acoustic output or listening test is represented here.
 
 ## What was measured
 
@@ -8,6 +8,7 @@ The CPU harness called the real `createStudySounds` with an injected Web Audio s
 
 | Cue | Scheduled span | Notes and timing, relative to cue start | Maximum requested gain | Margin to configured limit |
 |---|---:|---|---:|---:|
+| 1 · Workspace Demo data opens (only) | 128 ms | One 1046.5 Hz sine; gain reaches peak at 4 ms, falls to 24% at 32 ms, and reaches zero at 128 ms. | 0.03162277660 (−30 dB relative to unity) | 12 dB below −18 dBFS |
 | 26 · Simulation run | 100 ms | One sine voice, 220 Hz rising linearly to 330 Hz; gain rises from 0 to peak at 8 ms, falls to 0 at 100 ms. | 0.06309573445 (−24 dB relative to unity) | 6 dB below −18 dBFS |
 | 27 · Simulation result | 150 ms | One sine oscillator, two note envelopes: 392 Hz at 0–55 ms; 30 ms at zero gain; 523.25 Hz at 85–150 ms. Peaks at 8 and 93 ms. | 0.06309573445 (−24 dB relative to unity) | 6 dB below −18 dBFS |
 
@@ -19,14 +20,16 @@ In the CPU controls the workspace began off and constructing the controller crea
 
 The opted-in, trusted-flag Run scheduled the rising cue only after successful submission. A reply alone did not schedule completion: the committed result object, route code and site had to match the pending result. The accepted test case completed at 26 sites and three loops before the second cue. A stale reply after selecting another version, cancellation, muting and re-enabling during a run, a failed submission, synthetic Run, Undo and Redo did not add a completion cue. Guided mode supplied no cue controller. These results neither certify every interaction nor establish silence at an output device.
 
+For the Demo data chip, the test exercised the real workspace and shell handlers and explicitly committed the production dialog effect against simulated input, dialog and focus ports. The modal opened before its one oscillator started. Default off, an untrusted click, another target, a guided or programmatic opening and a refused modal created no opening voice. Repeated effects did not replay the note. Closing via the button or cancel handler added no new voice, disconnected the opening voice and returned focus to the same simulated invoker. This checks neither physical keyboard input nor other panels nor a silent audio buffer.
+
 ## All configured interactions
 
-The recipe column reproduces `config/showcase.json → motion.interactions` in order. “Pending — silence” means the design requests no cue, not that zero duration or a silent recording was measured. “Unchanged” is a reduced-motion policy to compare, not a sound. The 41 pending rows comprise 20 other prescribed cues, 20 “None” rows and one “Unchanged” row; even another “Rising tone” is not covered by Run's evidence.
+The recipe column reproduces `config/showcase.json → motion.interactions` in order. Rows 1 and 2 have evidence for this one dialog only. The other 39 rows without any direct scheduling evidence comprise 19 prescribed cues, 19 “None” rows and one “Unchanged” row. “None” is not a measured silent recording; “Unchanged” is a reduced-motion policy, not a sound. Another “Rising tone” is not covered by Run's evidence.
 
 | No. | Interaction | Configured sound | Evidence status |
 |---:|---|---|---|
-| 1 | Panel opens | Soft glass chime | Pending — cue not measured |
-| 2 | Panel closes | None | Pending — silence not verified |
+| 1 | Panel opens | Soft glass chime | Workspace Demo data only: 1 scheduled note, 128 ms, −30 dB envelope. Other opens pending. |
+| 2 | Panel closes | None | Workspace Demo data Close/cancel only: zero additional oscillator starts. No output-silence measurement; other closes pending. |
 | 3 | Panel turns to pointer | None | Pending — silence not verified |
 | 4 | Panel parallax | None | Pending — silence not verified |
 | 5 | Control hover | None | Pending — silence not verified |
@@ -74,3 +77,5 @@ The recipe column reproduces `config/showcase.json → motion.interactions` in o
 Run the candidate's `tools/app-cue-record.test.mjs` together with the private checkout's tracked `tools/study-sound.test.ts` and `tools/study-run-sound.test.tsx` on the source above. Set `APP_CUE_LEDGER` to an output path to retain the intercepted scheduling calls as JSON. For negative controls run the record test under `--config tools/app-cue-negative.config.mjs` with `APP_CUE_FAULT=level`, `envelope` or `signal`; run the worker/component test with `stale` or `trust`. Each intentional fault must make its targeted test fail. The controls change code in memory and do not produce audio.
 
 The scheduling recipe is `src/app/studySounds.ts`; the opt-in switch and acceptance checks are in `src/app/StudySoundSettings.tsx` and `src/app/LocalStudy.tsx` on the named private source. The [measured instruction timings](study-cue-schedule.json) were independently reproduced byte-for-byte, SHA-256 `40d8d240869adffd9cf29bb8ff63c8f80d218f6b243aa8e9ce9f335459401892`. The lead reran all 11 focused tests and separately checked that raising the gain, shifting the attack, replacing the second pitch, accepting a stale result and removing the trust check each failed its intended test. The public product, soundtrack and film are outside this result; there is no listening, clinical, aesthetic or phase approval.
+
+Separately, on `8428b80`, run `tools/demo-dialog-cue.test.tsx` under Vitest with `DEMO_DIALOG_CUE_LEDGER` set to a new path. The lead reproduced the [dialog scheduler trace](demo-dialog-cue-schedule.json) byte-for-byte, SHA-256 `a94035e23b813c150276476e066e2658347263aeba785c79ce995d3c1d29bf3a`. All three focused dialog tests and all 151 selected app/core/dialog/study tests passed; the app and film type checks passed. The six separate negative controls (`trust`, `target`, `replay`, `level`, `disposal`, `focus`) all failed at their intended assertions. No private implementation or browser measurement is implied by keeping these two JSON traces with this record.
