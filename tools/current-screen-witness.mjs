@@ -131,15 +131,33 @@ function reportCurrentManual(repo){
  try{replayCurrentManualSync(repo);console.log('MANUAL HANDOFFS VERIFIED (screen subcheck only): four independent browser sittings, 60 native originals, 8 local worker runs and 4 local demo files; other protected journeys and broad operator coverage HOLD.');return true;}
  catch(e){console.log('MANUAL HANDOFFS HOLD (screen subcheck only): '+e.message+'; other protected journeys and broad operator coverage HOLD.');return false;}
 }
+function reportCurrentGallery(repo){
+ try{
+   const product=realpathSync(repo),root=realpathSync(resolve(product,process.env.CARDIAC_CURRENT_GALLERY_ROOT??'out/work/ordinary-current-gallery'));
+   const script=join(product,'tools/current-gallery-witness.mjs');
+   for(const [p,h] of [[script,'5085bd9f9d5b7cdaf384254b5efee5b22bb280d3fd38e5f2291af38f863d1bb4'],[join(product,'tools/static-fingerprint.mjs'),'122ec475d68d6a36903e214395de8dafe5df0c4e039426e6c06c845655c75c3d']]){
+     assert.equal(realpathSync(p),p,'Redirected gallery reader');assert.equal(sha(read(p)),h,'Gallery reader source drift');
+   }
+   const run=spawnSync(process.execPath,[script,product,root],{cwd:product,env:{PATH:process.env.PATH,HOME:process.env.HOME,LANG:'C'},
+     encoding:'utf8',timeout:12000,killSignal:'SIGKILL',maxBuffer:128*1024});
+   assert(!run.error&&run.status===0&&run.signal===null,'Gallery originals or bound source rejected');
+   const g=JSON.parse(run.stdout);assert.deepEqual([g.status,g.dist,g.viewport,g.motion,g.originalPNGs],['VERIFIED',dist,[390,844],'reduce',8]);
+   assert.deepEqual(g.enabled,{routes:8,keyboardDestination:'HO-3',backFocus:'Cases H1, not opener',sampledLiveContexts:[1,1],sharedPNG:[192,192],observedCanvasBlobEncodes:1});
+   assert.deepEqual(g.disabled,{nativeWebGL2:false,routeBackPairs:8,directorySlots:8,accessibleLinks:8,atlasImages:0,observedCanvasBlobEncodes:0});
+   console.log('GALLERY JOURNEYS VERIFIED (screen subcheck only): 390×844 reduced motion; Tab/Enter to HO-3, Back focused Cases H1, not the opener. WebGL disabled: 8 links, 8 visits/Backs, 8 unavailable slots, 0 observed canvas blob encodes.');return true;
+ }catch(e){console.log('GALLERY JOURNEYS HOLD (screen subcheck only): '+e.message);return false;}
+}
 export function currentScreenAggregate(repo='.',evidence){
  let result;
- try{result=currentScreenComponents(repo,evidence);}catch(e){reportCurrentManual(repo);throw e;}
+ try{result=currentScreenComponents(repo,evidence);}catch(e){reportCurrentManual(repo);reportCurrentGallery(repo);throw e;}
  console.log('NATIVE COVERAGE VERIFIED (screen subcheck only): '+result.native.folders.standard.native+' standard + '+result.native.folders.fold.native+' FI-4; all original files verified.');
  if(result.guide.status==='VERIFIED')console.log('TIMED GUIDE VERIFIED (screen subcheck only): '+(result.guide.activeMs/1000).toFixed(4)+' active seconds; 12 routes, 4 captions, 2 workers; directory, v1 and same canvas restored.');
  else console.log('TIMED GUIDE HOLD (screen subcheck only): '+result.guide.reason);
- const verified=reportCurrentManual(repo),manual='four independent guarded local handoffs and press states';
+ const verified=reportCurrentManual(repo),gallery=reportCurrentGallery(repo),manual='four independent guarded local handoffs and press states';
  const pending=result.unresolved.split('; ');assert(pending.includes(manual));
- throw Error('Current protected journeys not verified: '+(verified?pending.filter(s=>s!==manual):pending).join('; '));
+ const old='outline focus and gallery/fallback journeys';assert(pending.includes(old));
+ const held=pending.filter(s=>!verified||s!==manual).map(s=>gallery&&s===old?'outline focus; other gallery configurations, opener-focus restoration and visual fidelity':s);
+ throw Error('Current protected journeys not verified: '+held.join('; '));
 }
 export function guardScreenAggregate(legacy,repo='.',evidence){
  if(appliesToCurrent(repo))return currentScreenAggregate(repo,evidence);

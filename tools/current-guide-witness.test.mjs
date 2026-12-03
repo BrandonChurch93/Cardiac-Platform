@@ -70,16 +70,17 @@ test('actual aggregate prints isolated guide status with or without originals; n
 const manualAvailable=process.env.CARDIAC_MANUAL_FOUR!==undefined||process.env.CARDIAC_CURRENT_MANUAL_ROOT!==undefined
   ||existsSync(join(product,'out/work/ordinary-current-manual'));
 test('real guide and four real handoffs clear only those two clauses of the held screen row',
- {skip:!(native&&guide&&manualAvailable),timeout:60_000},()=>{
- const env={...process.env,CARDIAC_CURRENT_SCREEN_ROOT:resolve(native),CARDIAC_CURRENT_GUIDE_ROOT:resolve(guide)};
+ {skip:!(native&&guide&&manualAvailable),timeout:60_000},()=>scratch(p=>{
+ const env={...process.env,CARDIAC_CURRENT_SCREEN_ROOT:resolve(native),CARDIAC_CURRENT_GUIDE_ROOT:resolve(guide),CARDIAC_CURRENT_GALLERY_ROOT:join(p,'no-gallery')};
  const r=spawnSync(process.execPath,['tools/gate.mjs','--phase=1'],{cwd:product,env,encoding:'utf8',timeout:45000});
  assert.equal(r.status,1,r.stdout+'\n'+r.stderr);
  assert.match(r.stdout,/^NATIVE COVERAGE VERIFIED .*184 standard \+ 2 FI-4/m);
  assert.match(r.stdout,/^TIMED GUIDE VERIFIED .*90\.1101 active seconds/m);
  assert.match(r.stdout,/^MANUAL HANDOFFS VERIFIED .*four independent browser sittings/m);
+ assert.match(r.stdout,/^GALLERY JOURNEYS HOLD /m);
  assert.match(r.stdout,/other protected journeys and broad operator coverage HOLD/);
  assert.deepEqual(r.stderr.split('\n').filter(l=>l.startsWith('HOLD: screen sweep:')),[
    'HOLD: screen sweep: Current protected journeys not verified: protected touch/keyboard/contour, chart, sticky-header, first-entry, fit and dialog returns; outline focus and gallery/fallback journeys']);
  assert.match(r.stderr,/^HOLD: passing native close-up on the current surface:/m);
  assert.doesNotMatch(r.stdout,/VERIFIED: screen sweep|PASS: Phase 1/);
-});
+}));
