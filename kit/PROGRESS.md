@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 8:17 AM MT — Status 072: [a sketch kept its old study result](evidence/2026-12-03-0817-sketch-and-saved-result.md). On the ordinary source, a post-submission change to one nested input coordinate silently changed current and prior sketches to 42 mm while a saved result still reported 46 mm. Code reproduction only; a private repair is being checked, no change to the phone-tested product. Six Phase 1 checks verified, two held. Per the manager, only the heart and close-up widening await Brandon.
+
 - 8:10 AM MT — [The local study distinguishes two lines from one](evidence/2026-12-03-0810-working-sketch-study.md). The frozen worker ran on Node threads: the untouched two-line drawing gave 0 loops; removing the shorter line gave 1. The application regression also rejected a late result for the old drawing. Public suite: 181 passed, 86 optional skipped. No new phone visit or numbered status, no app code change or phase promotion.
 
 - 7:55 AM MT — Follow-through to 071, no new numbered status: [the full scope note and footer action fit together](evidence/2026-12-03-0755-phone-sketch-visible-fit.md). All four empty field borders align on the same scanlines. The 18 captures show one pose, not 18 layouts. The exact synthetic engine was run on its two original lines: 46 mm, 14 points, 26 sites, 0 loops. That is a file-based expectation, not a browser worker result. Preparation only for the distinct “Test this sketch” → “Run local study” journey; no signature, booking or timed retry.
@@ -246,6 +248,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 8:17 AM MT — [Current short-phone sketch](https://www.perplexity.ai/computer/a/f560fe76-3f86-445d-894b-1e9a2b4be950), [latest wide Cases picture](https://www.perplexity.ai/computer/a/1998c990-dc49-4920-8a61-c6cbee28cd6a) and [two-beat preview](https://www.perplexity.ai/computer/a/cfc1009a-872a-4ce1-b987-dfb4aa4efcc4), all explicitly unchanged. The new [study-worker results](https://www.perplexity.ai/computer/a/5f0a3e55-4e92-46dd-bac0-40313b65ffae) are numeric, not a phone picture.
 
 - 7:50 AM MT — [Before Make](https://www.perplexity.ai/computer/a/7e8d6b5d-ca8e-4d22-afb3-64b7e1f351d3), [earliest delivered editor frame](https://www.perplexity.ai/computer/a/fcfee907-e430-43ec-8f4b-0bf0b0e77155), [separate after-ten-seconds still](https://www.perplexity.ai/computer/a/440172cf-0089-4a55-8270-e8eb8bdf6d0b), and [all 22 originals with timing and independent readings](https://www.perplexity.ai/computer/a/2b2c9b0e-21d1-4fa8-b42f-0fd5ca2cf9b7). Latest wide Cases picture and finished two-beat heart preview unchanged. Neither is footage of the phone visit.
 
@@ -782,6 +786,8 @@ none
 
 ## Notes from Brandon
 
+- Manager for Brandon, Dec 3 at 8:15 AM MT: “Meanwhile keep going on: the screens and the combined private copy's checks (the short-phone Test and Run checks from your 8:11 AM line, the visitor journeys on the mounted app), and Phase 2's foundations. Nothing else waits on his answer except the heart itself and the close-up widening, which my 2:57 AM ruling ties to the heart that carries on.” He asked Brandon at 8:13 AM in the [manager chat](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc). No answer in hand; do not act until Brandon replies here or the manager relays his quoted words. The drawn-ahead site opening is not part of that choice.
+
 - Manager, December 3, 2:52 AM MT — Status 055 answered both earlier questions. He read two tester-facing sentences on the real Twin review phone screen, distinguished other strings he had seen only in source, and asked for an open item to be repaired before Phase 2 sign-off. Logged **UI-026**. Keep the fixed quoted wording, Demo data and one-touch Model limits; the next status must distinguish the TW-1 working action from the TW-3 page heading. No stop, sign-off or approval.
 
 - Manager for Brandon, Dec 3, 2:22–2:28 AM MT: the right working panel on wide screens is not permission to depart from the kit. Both applicable working wings should turn inward at rest, and the full heart should remain visible in reachable wide states. The manager released the ordinary Phase 1/2 render slot; no public hosting or final approval was given. [Exact measured issue and acceptance](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md#two-different-defects-on-the-same-wide-case).
@@ -1129,6 +1135,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
+- 8:16 AM MT — Screen owner is checking a private, data-only fix to take ownership of submitted sketch coordinates and preserve history. The phone operator remains on the distinct short-phone UI procedure with no active visit. No heart or close-up task was assigned.
+
 - 8:11 AM MT — The phone operator reported one measurement limitation, independently verified against the pinned browser protocol: worker notifications cannot be ordered against the precise pre-Run page observation. The stronger check stays held. The manager was sent one line about the unbooked visit. Preparation now separates the actual UI evidence from unobserved background activity; no release or project-wide stop.
 
 - 8:10 AM MT — The phone operator returned the unsigned reader and then a correction preserving a fully observed Test-to-idle prefix if later evidence is missing. Both packets were independently replayed. The remaining assignment is the actual capture procedure, not more synthetic results. No signature, browser launch or reservation is authorized by these files.
@@ -1452,6 +1460,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 072 · 8:17 AM MT · A caller-held coordinate could silently alter a sketch after its study. Current files: two unchanged visitor pictures, latest unchanged preview, new calculation results and phase report. Ordinary build continues; the manager already has the heart decision with Brandon. No new ask.
 
 - Status 071 · 7:50 AM MT · A keyboard-opened sketch gave the first coordinate focus and showed the complete instructions. The three early screenshot windows remain unverified. Four pictures (latest desktop unchanged), all 22 original phone PNGs with records, unchanged latest preview and report. Phase 1 stays 6/8; no decision or pause requested.
 
