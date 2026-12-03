@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 9:03:56 AM MT — [Status 074: Measuring a sketch before Run](evidence/2026-12-03-0903-applied-sketch-measurements.md). The new private Draw readout changes from 46 mm/14 points to 28 mm/8 on removal and returns to 46/14 on Undo, without running a study. A preview did not change the applied total. After a separate study, recorded v1 did not inherit the local sketch result. Private `8c36c6b`: 168 focused passes, both type checks and static build; full suite 241 passed, two failed, 86 skipped. Ordinary product unchanged. Lead independently replayed the different, unsigned Before-and-after procedure offline; no booking or native evidence.
+
 - 8:51 AM MT — [Recorded plan, one-line calculation and comparison after switching](evidence/2026-12-03-0851-comparison-state-and-line-count.md). Two new regression checks passed on ordinary, private combined and public sources. The public suite passed 183 tests, 86 skipped. Private controls proved the regressions detect a stale result and a missing real baseline. Independent static output on PL-3 and PL-4 says “User sketch · 1 lines” for exactly one line; correction assigned privately. No new browser visit or numbered status.
 
 - 8:43 AM MT — Before delivering 073, the lead independently replayed the actual comparison, safety, and handoff panels against the solver and reducers on two isolated source snapshots. A separate one-line sketch showed 1 loop, 28 mm, 8 points without recorded safety or signing rights. Changing plans cleared the computed after-result; signed recorded v2 remained the positive control. All 13 selected tests on mounted-source `3cfaebd` and all 15 on the private child `30ab5f6` passed. No second browser visit, physical file download, new defect or promoted change.
@@ -259,6 +261,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 9:03 AM MT — The [two-line sketch before Run](https://www.perplexity.ai/computer/a/0ae1fe7d-bd4f-4372-a0ca-221dd9f32860), [two-line result](https://www.perplexity.ai/computer/a/f8ad28a7-b955-4e47-9288-217933aa1714), [wide Cases screen](https://www.perplexity.ai/computer/a/03487f0d-a37e-4186-a0f8-b408ef102be6) and [two-beat clip](https://www.perplexity.ai/computer/a/37eacfa1-9195-4a18-807f-209f0a0203a1) are unchanged originals. The new [Draw measurements](https://www.perplexity.ai/computer/a/f58b6d90-1c81-41dc-b0d1-b4cd8b029d42) and [comparison text](https://www.perplexity.ai/computer/a/ecab5cb9-d458-4400-b1ad-83b8e948571d) are data files, not screenshots.
+
 - 8:40 AM MT — [Test this sketch](https://www.perplexity.ai/computer/a/830f66cf-b3f4-4231-b186-534011e7eb6a), [the unsaved selection before Run](https://www.perplexity.ai/computer/a/d96b6da9-3fdb-4484-ab97-ebc8e3c00145), [all six result rows](https://www.perplexity.ai/computer/a/84ff9dd5-35d3-4b9b-9eff-86e128bc0a79), and the [eight unedited originals and checked input/result index](https://www.perplexity.ai/computer/a/d3583f28-0326-4e14-b993-dd113c903f51). The [wide Cases frame](https://www.perplexity.ai/computer/a/af795f7f-f65a-4189-8098-52e54c7b0074) and [two-beat preview](https://www.perplexity.ai/computer/a/a3809d02-fb52-447c-9ff8-160c0fdb7670) are attached unchanged and come from earlier visits.
 
 - 8:17 AM MT — [Current short-phone sketch](https://www.perplexity.ai/computer/a/f560fe76-3f86-445d-894b-1e9a2b4be950), [latest wide Cases picture](https://www.perplexity.ai/computer/a/1998c990-dc49-4920-8a61-c6cbee28cd6a) and [two-beat preview](https://www.perplexity.ai/computer/a/cfc1009a-872a-4ce1-b987-dfb4aa4efcc4), all explicitly unchanged. The new [study-worker results](https://www.perplexity.ai/computer/a/5f0a3e55-4e92-46dd-bac0-40313b65ffae) are numeric, not a phone picture.
@@ -475,6 +479,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+9:03:56 AM MT, December 3 — Status 074. Build-only restart tick at 8:57:22 AM; no charge to quality. About 23½ minutes since the previous status. Quality paused at 0.00 used of 36.00 hours, 18.00 reserved. Phase 1 remains 6/8 with no score or lowest scene.
+
 8:49:17 AM MT, December 3 — Non-status build tick. Quality remains paused at 0.00/36.00 hours, half reserved. The 8:40 AM Status 073 tick is unchanged.
 
 8:40:23 AM MT, December 3 — Status 073, 22 minutes 40 seconds after the previous status tick. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Six Phase 1 checks verified, two held. No score or lowest scene.
@@ -656,6 +662,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 9:03 AM MT — Keep the two private app changes distinct from ordinary `3cfaebd`. The applied total counts each stroke’s engine-spaced points, not input vertices, and only the committed flat-chart geometry. Anatomical clearance is unavailable for an unregistered sketch. Do not book the PL-4 comparison on the strength of its synthetic checks; if separately released, use the ordinary source, require one chart close, compare exact path/labelled rows and do not retry an incomplete step.
 
 - 7:50 AM MT — Keep the three early still windows unverified. The first physical screenshot call took 172.406 ms, longer than the whole 130 ms band even without surrounding overhead. A compositor frame with clean pixels cannot replace it. Do not retry the same collector, change the product on a timing-only finding, or relax the acceptance rule. The independent scope/field fit reading uses already captured pixels only.
 
@@ -947,6 +955,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 9:03 AM MT — Private app builds and tests completed; application code was neither mounted nor pushed. The unsigned ordinary 375 × 667 PL-4 packet was independently reviewed and replayed offline. Next eligible physical step is a separate admission decision with fresh dual-storage checks and explicit post-release scope. There is no active booking, physical inspection or launch on either machine.
+
 - 8:47–8:51 AM MT — Lead narrowed the next private proposal to a distinguishable local result: cold recorded v2 → real Remove last line on its editable copy → ordinary Run it / one local calculation → Before and after → recorded v1. The operator is preparing the unsigned procedure only. The lead independently verified the three-state expectation in code; no new native evidence, booking or approval to launch.
 
 - 8:45 AM MT — Next authorized work is preparation only: the phone operator is scoping a different “Before and after” visit that would distinguish recorded plan values from a visitor's local result after a selection change. No second Test/Run, no browser now, no booking, no authorization to execute the proposed visit. The lead will first check the proposed question against the CPU results.
@@ -1160,6 +1170,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 9:03 AM MT — Screen-flow engineer returned private `29e5a29` and its applied-measurement child `8c36c6b` within the limit. The lead verified parentage, exact changes, negative parent controls, candidate app/core and full suites, types and builds. Meridian returned the unsigned comparison package at 9:00 AM MT; all 53 members were accounted for and the two offline output files matched the lead’s replay byte for byte. No operator was released. Preserve private bundles, fixtures and logs in the ignored working record.
 
 - 8:51 AM MT — Screen-flow engineer is privately correcting the one-line noun on the combined child, with positive zero/two controls. Only PL-3/PL-4 static output has been independently reproduced so far. The operator's separate unsigned comparison procedure is in preparation. No one is rendering.
 
@@ -1494,6 +1506,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- [Status 074 · 9:03:56 AM MT](https://www.perplexity.ai/computer/a/fd02e4ec-d49d-43dc-b483-d20011698fdb) · Applied sketch measurements before Run, the recorded/local comparison, and the next unsigned phone procedure. The two new readout files, three unchanged native screenshots, unchanged latest two-beat preview and phase report were attached. One in-app status notice was accepted. Phase 1 remains 6/8. No new ask or pause.
 
 - [Status 073 · 8:40 AM MT](https://www.perplexity.ai/computer/a/6a3340c5-190f-4d88-9237-b46f0caf69fc) · The ordinary short-phone UI showed the sketch selection without a saved result, then the six invented study values after a separate Run. The report, four stills, eight-original ZIP and unchanged two-beat preview were attached; one in-app notice was accepted. The phase check is 6/8; no new ask or release.
 
