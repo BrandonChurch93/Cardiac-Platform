@@ -1,0 +1,69 @@
+{
+  "scope": "Third attempt, shoulders-only rest diagnostic cae96933, not the manager's three-defect revision; no F6, selection or review clock. Numerical receipt only. No private mesh, color, or image bytes.",
+  "timeMT": {"actualNeutralArrival": "2026-12-02 21:13", "nativePlatesAssembled": "2026-12-02 21:14", "diagnosticMailToManager": "2026-12-02 21:15", "managerConfirmedSeen": "2026-12-02 21:17", "statusClock": "2026-12-02 21:19:14"},
+  "source": {
+    "glb": "cae969339b71735c52b991db432d0e08c1b96cc98279f0b8a00895071049af2a",
+    "contract": "1ec1282ea10cfba72ad4ef107993f0bf00bc1617ad93842fd5498fc41b2e751b",
+    "groupCount": 6, "drawTriangles": 36578, "originalBodyRowsOverwritten": 0,
+    "images": {
+      "approvedFront": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "bareFront": "fd6af8f0996c547a26682579cbbb9c36fab031e03b9b6e6739c1dc47e20698f7",
+      "firstBroadFront": "8c37ede0d0c4b75b2efff029046310a0eb3c7e6b523949855a1504f4306dc386",
+      "intermediateFront": "d2110f470d4d73506be74533d16220baf4f8f4ce05f490d0bf23e31449097049",
+      "barePlus32": "85cea772174c73521080d5d97cbbccf743ee2b1bc0d71a0fb769291a79e107a8",
+      "firstBroadPlus32": "60aa19e8c7c8e4b766bc65547276d670e1d6d23f9f8c96c6bf3f3f277ee448e5",
+      "intermediatePlus32": "54b8138e5b46c8e16f3fd03f38bfecd8fc41cfa394036ad66d1f6061f2bd6170"
+    }
+  },
+  "actualDrawnNativeRGB": {
+    "recipe": "Decode 1666x2182 RGB; foreground=max(R,G,B)>8 on original native frames. No resizing. Half-open XYXY windows. For each frame's own foreground use unrounded Y=.2126R+.7152G+.0722B. Color target Y<=20 is not comparable to plain Y<=80.",
+    "windows": [[230,760,590,960],[1180,720,1250,800],[1200,890,1350,990]],
+    "ownedPixels": [72000,5600,15000],
+    "plainY80OrLess": {"bare":[29154,2716,9900],"firstBroad":[25296,2485,3328],"intermediate":[20372,0,14480]},
+    "coloredTargetY20OrLess": [989,0,482],
+    "foregroundPairs": {
+      "frontBareToIntermediate": {"gained":20894,"lost":0,"anyRGBChange":260258,"maxAbsRGBCrossing8":193172},
+      "frontFirstBroadToIntermediate": {"gained":3877,"lost":188,"anyRGBChange":148378,"maxAbsRGBCrossing8":114247},
+      "plus32BareToIntermediate": {"gained":7392,"lost":0,"anyRGBChange":218090,"maxAbsRGBCrossing8":169854},
+      "plus32FirstBroadToIntermediate": {"gained":3361,"lost":32,"anyRGBChange":163643,"maxAbsRGBCrossing8":122555}
+    },
+    "approvedFrontIntersectionUnionIoU": {
+      "bare":[1838491,1877003,0.9794821851643285], "firstBroad":[1841321,1891378,0.9735341111084088],
+      "intermediate":[1841453,1894935,0.9717763406132665], "approvedTurn":null
+    },
+    "largestLeftGainedComponentVsBare": {"areaPixels":16684,"bboxXYXYInclusive":[128,938,223,1446],"identicalBeforeAndAfterShoulders":true},
+    "leftmostRowOutsideHostPixels": {"rowsInclusive":[940,1440],"intermediateMinMedianMax":[1,35,61],"targetMinMedianMax":[-11,4,21],"isGate":false}
+  },
+  "hardenedChecksAtRest": {
+    "contactAreaMm2SourceApprox":{"firstBroad":[2.985,0.898],"intermediate":[115.759,32.365]},
+    "strictMatchedBearing": {"recipe":"Native original floor and downward ear underface; same every-2-pixel front samples, outward/upward seat to true Boolean underface within .03 mm. Right box columns overlap in x; never add them.","samples":[4832,627,875],"firstBroad":[138,0,0],"intermediate":[3782,538,209],"distalLeftX482to554":[0,143],"distalRightX1320to1350":[0,324]},
+    "rightLowerFixedKey": {"darkVisible":14480,"originalDark":9278,"newDark":5202,"darkOriginalPositiveFacingBlockedByNewCheek":8167,"darkNewFacingAway":5039,"previouslyNotDarkNowDark":11153,"newlyDarkContributions":[6144,3781],"qualification":"Geometry center rays, not GPU PCF replay, not distance inferred from luma."},
+    "exteriorFoot": {"visibleRightLowerCheek":5382,"downFacingRightLower":5261,"rightLowerExteriorAirToOriginalBodyAbove2mm":4866,"medianMmAllDownwardRightLower":4.882,"leftExteriorAirToOriginalBodyAbove2mm":4774,"qualification":"Rest; real open space below visible foot does not imply a disconnected manifold."},
+    "rightLowerContinuousFloorToEar": {"samples":875,"continuous":130,"onFloorButShortOfEar":88,"touchesEarButGapAtFoot":82,"bothGaps":575,"qualification":"Independent closed-solid column intersection; different question from underface distance. Not every sampled column is camera-visible."},
+    "outerEarProtection": {"originallyVisibleUpFacingLeftContactMm2":14.295,"leftAllRestContactMm2":115.759,"rightOriginallyVisibleUpFacingContactMm2":0,"rightAllRestContactMm2":32.365},
+    "steps": {"nativeFrontCentralRect":[480,780,840,1040],"nativeFrontRightRect":[1060,880,1200,1080],"nativeTurnRect":[100,760,460,1020],"examplesUnchangedFront":[[574,1024,22],[725,782,19]],"exampleUnchangedPlus32":[400,776,18],"qualification":"Lengths of exact projected frontier runs in pixels; not a gate or proof all shading is stepped."},
+    "peakMotionClearance":null
+  },
+  "independentProjectedFatIntent": {
+    "sha256Mask":"cf2c577523eb83ba4d34c7c0ff5c1b824c30e219df57a440b6ada41af4c05afa","total":233220,"gross":235492,"excluded":2272,"outsideOriginalSilhouetteStillCounted":11437,
+    "recipe":"Before examining the revised shape, transfer 12 existing R4-F lobule traces plus separately specified under-ear and inner-left deposits via the frozen original product registration; extrapolate original depth to off-host centers. Two bare windows, four single narrow courses, pink-only film, contact creases and original tube/ear material are not fat. The trace already avoids the bare windows. Do not select by pigment, candidate height, new face or silhouette. Subgroups overlap.",
+    "numerator":"Count visibly supported intended centers only: positive source-normal displacement on corresponding anchored surfaces, signed exact shortest physical clearance to frozen original host on free cheeks. Verified inherited original hFat may count on first-hit original host only; no double counting or cord/optical-map credit. At 0.25 mm it adds zero here.",
+    "strictlyGreaterThanMm":[0.10,0.25,0.50],"pctFirstBroad":[53.296,46.530,37.191],"pctIntermediate":[53.247,47.474,39.683],
+    "at025":{"firstBroad":108518,"intermediate":110718,"anchoredIntermediate":82383,"freeCheekIntermediate":28335,"intermediateOverOriginal":101801,"intermediateOutsideOriginal":8917,"closestOnlyAlternativeIntermediate":110701},
+    "medialLeftAbove001":[0,9083],"distalLeftAbove025":[6170,6908],
+    "limitations":"Projected rest front area, not surface area, bearing or motion. No approved side image. Descriptive threshold, not an acceptance test. Neither version is the pending three-defect candidate or its F6 guide."
+  },
+  "receiptHashes":{
+    "underEarRayCheck":"6c6d7c079d899d922fde8735de7b68747416acdad8e5e673d50110036352a0ec",
+    "fixedKey":"bdf7d81a484df584a37d18763ecf2e9045bd97ba1855e07b56695730082634a5",
+    "outerRoll":"adf69630ec9daa4ea9d6ed0f91fd25477ac1856315fb190d7a092b5613f9b3ea",
+    "exteriorFoot":"3b8c16100051ff761558a19c4d6f5111d171ed0124a1cf422f8b83f949096a42",
+    "floorToEarColumns":"5f79e98e7001070829a8a849c58cbf5055b1d35da4ef1cb2dc1751d9413cb7ed",
+    "firstBroadFat":"38ecfa8c50f688ba1aa6c0a63bbad5655263105af8dc27bf19396be416601330",
+    "intermediateFat":"a1c1d92cfb28f81ba639aba91134fa3523467fdf847ad7cf3becf060b2729bdc",
+    "nativePlates":"50e8fc1ed66289af953fb3708322f54632b0c5a85f3dc39d6acc061b92857ad4",
+    "eightDetailSlots":"382b67dc9b4a4406e1f1fde3c614c82f827dde360a619d4dbe86a6e2f747b648",
+    "heldNeverSentF6Prompt":"8756c276fe7168bdebcb2e632abd6d480c5f400412d0ab3c0c7f30b0d349448f"
+  },
+  "delivery":{"wholePlateFrontAndTurn":"Reference and subject 1666x2182 RGBA slots verified at [40,210,1706,2392] and [1754,210,3420,2392] on both. All eight cropped slots match originals. All three downloaded assets decoded pixel-identically.","previousMovie":"50 silent 1280x720 RGB frames; decoded stream SHA-256 421ccaa014251e06ca48a290d6ad64cc714ee76251ca3c3c834e2129540960ab. Historical orthographic try two; not current mesh motion.","managerMail":"38f285bd-a911-5a2a-a582-53cfad7ebfd0","status":"diagnostic only","f6TimerStarted":false,"preformalTimerStarted":false}
+}
