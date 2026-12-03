@@ -1,6 +1,7 @@
 const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';
-import {cpSync,copyFileSync,existsSync,mkdtempSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
+import {copyFileSync,existsSync,mkdtempSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
+import {copyDetachedFixture} from './test-support/detached-fixture.mjs';
 import {join,resolve} from 'node:path';import {tmpdir} from 'node:os';import {spawnSync} from 'node:child_process';
 import {replayCurrentGuide,currentScreenComponents} from './current-screen-witness.mjs';
 const product=realpathSync('.'),native=process.env.CARDIAC_CURRENT_SCREEN_ROOT,guide=process.env.CARDIAC_CURRENT_GUIDE_ROOT;
@@ -44,7 +45,7 @@ const scenarios=[
  ['browser never returned to original directory',p=>change(trace(p),s=>{s.routes.splice(-2,1);}),/Guide browser route\/return mismatch/]
 ];
 for(const [name,mutate,why] of scenarios)test('withhold only the guide: '+name,privateOnly,()=>scratch(p=>{
- const copy=join(p,'copy');cpSync(guide,copy,{recursive:true});mutate(copy);
+ const copy=copyDetachedFixture(guide,join(p,'copy'));mutate(copy);
  const r=currentScreenComponents(product,native,copy);checkNativeHeldAggregate(r);
  assert.equal(r.guide.status,'HOLD');assert.match(r.guide.reason,why);assert(r.unresolved.includes('timed guide'));
 }));

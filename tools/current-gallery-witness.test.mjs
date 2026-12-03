@@ -1,13 +1,14 @@
 const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';import {execFileSync,spawnSync} from 'node:child_process';
-import {cpSync,copyFileSync,existsSync,mkdtempSync,mkdirSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
+import {copyFileSync,existsSync,mkdtempSync,mkdirSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
+import {copyDetachedFixture} from './test-support/detached-fixture.mjs';
 import {join,resolve} from 'node:path';import {tmpdir} from 'node:os';
 import {replayCurrentGallery} from './current-gallery-witness.mjs';
 const product=realpathSync('.'),root=process.env.CARDIAC_CURRENT_GALLERY_ROOT&&resolve(process.env.CARDIAC_CURRENT_GALLERY_ROOT);
 const privateOnly={skip:!root,timeout:60000},native=process.env.CARDIAC_CURRENT_SCREEN_ROOT,guide=process.env.CARDIAC_CURRENT_GUIDE_ROOT;
 const manual=process.env.CARDIAC_MANUAL_FOUR||process.env.CARDIAC_CURRENT_MANUAL_ROOT||existsSync(join(product,'out/work/ordinary-current-manual'));
 function scratch(fn){const p=mkdtempSync(join(tmpdir(),'cpu-gallery-test-'));try{return fn(p);}finally{rmSync(p,{recursive:true,force:true});}}
-function copied(p){for(const k of ['standard','disabled','harness'])cpSync(realpathSync(join(root,k)),join(p,k),{recursive:true});}
+function copied(p){return copyDetachedFixture(root,join(p,'packet'),['standard','disabled','harness']);}
 function mutate(p,fn){const x=JSON.parse(read(p));fn(x);write(p,JSON.stringify(x));}
 function trace(p,fn){const x=read(p,'utf8').trim().split('\n').map(l=>JSON.parse(l));fn(x);write(p,x.map(v=>JSON.stringify(v)).join('\n')+'\n');}
 function phase(r,extra={}){const env={...process.env,...extra,CARDIAC_CURRENT_GALLERY_ROOT:r};delete env.NODE_TEST_CONTEXT;
@@ -39,7 +40,7 @@ const changes=[
  ['damaged original product payload manifest',p=>write(join(p,'harness/PRODUCT.sha256'),'changed')],
 ];
 for(const [title,edit] of changes)test('fail closed: '+title,privateOnly,()=>scratch(p=>{
- copied(p);edit(p);assert.throws(()=>replayCurrentGallery(product,p),/Original SHA|ENOENT|Redirected original|strictly equal|deep-equal/);
+ const packet=copied(p);edit(packet);assert.throws(()=>replayCurrentGallery(product,packet),/Original SHA|ENOENT|Redirected original|strictly equal|deep-equal/);
 }));
 test('real packets cannot bless stale product sources or a different local payload',privateOnly,()=>scratch(p=>{
  // No network access, no worktree registration and no changes to the caller's checkout.
@@ -48,11 +49,11 @@ test('real packets cannot bless stale product sources or a different local paylo
  git('-C',checkout,'restore','--source=HEAD','--staged','--worktree','--','config','src','package.json','package-lock.json','index.html','vite.config.ts','tools/route-files.mjs','tools/credits.mjs','tools/static-fingerprint.mjs');
  const f=join(checkout,'config/showcase.json');write(f,Buffer.concat([read(f),Buffer.from(' ')]));
  assert.throws(()=>replayCurrentGallery(checkout,root),/Product drift/);
- git('-C',checkout,'restore','config/showcase.json');cpSync(join(product,'dist'),join(checkout,'dist'),{recursive:true});
+ git('-C',checkout,'restore','config/showcase.json');copyDetachedFixture(join(product,'dist'),join(checkout,'dist'));
  write(join(checkout,'dist/index.html'),'changed local payload');assert.throws(()=>replayCurrentGallery(checkout,root),/Wrong gallery distribution/);
 }));
 test('actual phase CLI: gallery evidence changes no independent subcheck or other phase row',privateOnly,()=>scratch(p=>{
- const yes=phase(root),no=phase(p);copied(p);unlinkSync(join(p,'disabled/evidence/trace.ndjson'));const partial=phase(p);
+ const yes=phase(root),no=phase(p),packet=copied(p);unlinkSync(join(packet,'disabled/evidence/trace.ndjson'));const partial=phase(packet);
  for(const r of [yes,no,partial]){assert.equal(r.status,1,r.stderr);assert.match(r.stderr,/HOLD: screen sweep/);assert.doesNotMatch(r.stdout,/PASS: Phase 1|VERIFIED: screen sweep/);}
  assert.match(yes.stdout,/^GALLERY JOURNEYS VERIFIED .*Back focused Cases H1, not the opener.*8 visits\/Backs/m);
  for(const r of [no,partial])assert.match(r.stdout,/^GALLERY JOURNEYS HOLD /m);

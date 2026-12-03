@@ -1,11 +1,12 @@
 const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';import {execFileSync,spawnSync} from 'node:child_process';
-import {cpSync,copyFileSync,linkSync,mkdtempSync,mkdirSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
+import {copyFileSync,linkSync,mkdtempSync,mkdirSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
+import {copyDetachedFixture} from './test-support/detached-fixture.mjs';
 import {join,resolve} from 'node:path';import {tmpdir} from 'node:os';
 import {replayCurrentOutline,verifyOutlineTabPath,inspectOutlinePair} from './current-outline-witness.mjs';
 const product=realpathSync('.'),root=process.env.CARDIAC_CURRENT_OUTLINE_ROOT&&resolve(process.env.CARDIAC_CURRENT_OUTLINE_ROOT),prv={skip:!root,timeout:60000};
 function scratch(fn){const p=mkdtempSync(join(tmpdir(),'cpu-outline-test-'));try{return fn(p);}finally{rmSync(p,{recursive:true,force:true});}}
-function copy(p){for(const k of ['harness','small','wide','disabled'])cpSync(join(root,k),join(p,k),{recursive:true});}
+function copy(p){return copyDetachedFixture(root,join(p,'packet'),['harness','small','wide','disabled']);}
 const path=(p,c='small',f='trace.ndjson')=>join(p,c,'evidence',f);
 function trace(p){return read(path(p),'utf8').trim().split('\n').map(l=>JSON.parse(l));}
 function changeTrace(p,fn){const t=trace(p);fn(t);write(path(p),t.map(e=>JSON.stringify(e)).join('\n')+'\n');}
@@ -55,16 +56,16 @@ const changes=[
  ['unexpected download',p=>write(join(p,'small/downloads','unexpected'),'data')],
 ];
 for(const [name,alter] of changes)test('fail closed: '+name,prv,()=>scratch(p=>{
- copy(p);alter(p);assert.throws(()=>replayCurrentOutline(product,p),/SHA-256 mismatch|ENOENT|Redirected evidence|independent regular file|deep-equal/);
+ const packet=copy(p);alter(packet);assert.throws(()=>replayCurrentOutline(product,packet),/SHA-256 mismatch|ENOENT|Redirected evidence|independent regular file|deep-equal/);
 }));
 test('approved cell packets cannot verify a different locally served payload',prv,()=>scratch(p=>{
  const chk=join(p,'checkout'),g=(...args)=>execFileSync('git',args,{env:{...process.env,GIT_ALLOW_PROTOCOL:'file',GIT_NO_LAZY_FETCH:'1'}});
  g('clone','--local','--shared','--quiet','--no-checkout',product,chk);g('-C',chk,'restore','--source=HEAD','--staged','--worktree','--','src','config','package.json','package-lock.json','index.html','vite.config.ts','tools/route-files.mjs','tools/credits.mjs','tools/static-fingerprint.mjs');
- cpSync(join(product,'dist'),join(chk,'dist'),{recursive:true});write(join(chk,'dist/app/index.html'),'different local page');
+ copyDetachedFixture(join(product,'dist'),join(chk,'dist'));write(join(chk,'dist/app/index.html'),'different local page');
  assert.throws(()=>replayCurrentOutline(chk,root),/Wrong outline distribution/);
 }));
 test('actual synchronous phase CLI: present vs absent vs partial changes only UI-015',prv,()=>scratch(p=>{
- const ok=phase(root),no=phase(p);copy(p);unlinkSync(path(p,'disabled','trace.ndjson'));const partial=phase(p);
+ const ok=phase(root),no=phase(p),packet=copy(p);unlinkSync(path(packet,'disabled','trace.ndjson'));const partial=phase(packet);
  assert.match(ok.stdout,/^OUTLINE UI-015 VERIFIED .*3 reduced-motion Chromium cells, 7 tested inset poses/m);
  for(const r of [no,partial]){assert.match(r.stdout,/^OUTLINE UI-015 HOLD /m);assert.deepEqual(others(ok),others(r));}
 }));

@@ -1,6 +1,7 @@
 const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,cpSync,readFileSync as read,writeFileSync as write,unlinkSync,symlinkSync,readdirSync as ls,mkdirSync,copyFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,readFileSync as read,writeFileSync as write,unlinkSync,symlinkSync,readdirSync as ls,mkdirSync,copyFileSync} from 'node:fs';
+import {copyDetachedFixture} from './test-support/detached-fixture.mjs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {replayCurrentManual,withCurrentManual} from './current-manual-witness.mjs';
@@ -34,7 +35,7 @@ test('independent source-only integration removes only its clause, keeps other h
  assert.equal(r.unresolved,other);assert.equal(r.broadOperator,'HOLD');assert.equal(r.native,held.native);assert.equal(r.guide,held.guide);
 });
 test('same authenticated sitting in a different folder cannot supply a missing cell',privateOnly,()=>scratch(async d=>{
- const copy=join(d,'different-directory');cpSync(roots[0],copy,{recursive:true});
+ const copy=copyDetachedFixture(roots[0],join(d,'different-directory'));
  await assert.rejects(replayCurrentManual(product,[copy,roots[0],...roots.slice(2)]),/Four distinct authenticated/);
 }));
 test('refuse missing local distribution before reading a browser sitting',privateOnly,()=>scratch(async d=>{
@@ -53,6 +54,6 @@ const edits=[
  ['summary alone',d=>{for(const n of ls(join(d,'evidence')))if(n!=='bound.json')unlinkSync(join(d,'evidence',n));}]
 ];
 for(const [title,edit] of edits)test('reject '+title,privateOnly,()=>scratch(async d=>{
- const copy=join(d,'modified');cpSync(roots[0],copy,{recursive:true});edit(copy);
+ const copy=copyDetachedFixture(roots[0],join(d,'modified'));edit(copy);
  await assert.rejects(replayCurrentManual(product,[copy,...roots.slice(1)]),/Original SHA|ENOENT|Redirected original|Final download census/);
 }));
