@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 12:40–12:41 AM MT — [Manager held formal and canceled the 12:51 silence release](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#manager-held-formal-capture-at-1240-am-mt). Sole renderer is preparing one isolated whole-F6 projective comparison, front/+32°, on the actual frozen lighter tier. No candidate images or changes to the kept five-source material on main. If destructive or over 45 minutes, proceed with original at once; if the new pair has not reached the manager by 1:45, use original then. Three accounts due with him by 6:30.
+
+- 12:40 AM MT — [Status 049: The selected heart through the studio camera](evidence/Status%20049%20-%20The%20selected%20heart%20through%20the%20studio%20camera.md). The manager has the selected stills, not an accepted appearance or a moving-heart verdict. Refreshed the gate: 5/8; current macro detail, all-frame visitor workload and screen sweep remain open. No audio or final.
+
 - 12:36 AM MT — [The manager confirmed receipt of the selected studio pair](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#selected-studio-pair-received-at-1236-am-mt). These are two fresh, native draws of the unchanged 3D heart, not the generated F6 front. No formal run has started. An earlier affirmative reply or no objection by 12:51 AM MT releases formal capture; the three accounts are due with the manager by 6:30 AM MT.
 
 - 12:31 AM MT — [F6 closed with zero material writes on either heart](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#color-decision-keep-the-original-five-source-material). A real cross-tier color match covered only 2.31 native guide pixels² of already similar exposed pigment, not the missing film transition. The sole renderer was released for the actual selected full front/+32° using the unchanged five-source material. A pair still in the renderer is not a manager handoff.
@@ -152,6 +156,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 12:42 AM MT — [Status 049, including the manager’s explicit hold](https://www.perplexity.ai/computer/a/8d5a40f4-73ce-47b6-801a-0b84806de321) was delivered with links to the two fresh studio views, their 1:1 sheet and the [earlier silent two-beat clip](https://www.perplexity.ai/computer/a/501604b8-b17d-46fd-84e5-f07d0fdf059f). Manager mail `4e2c715c-e4e0-5134-9537-8408abf3e06d`. The new projection was not yet drawn.
 
 - 12:35 AM MT — Heart study 17: [selected front](https://www.perplexity.ai/computer/a/564d2e35-07d9-43fb-be3e-352f2fd05501), [selected +32°](https://www.perplexity.ai/computer/a/1a2ca228-2b5e-47d8-896a-9c1deb56e9ff), [R4-F front and both actual product views, native 1:1](https://www.perplexity.ai/computer/a/2ceeb335-97af-4e91-b9b0-959eb6ac8057). All three downloaded assets are byte-identical to their originals. No selected motion clip yet.
 
@@ -317,6 +323,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- 12:40:03 AM MT, December 3 — lead Status 049 tick. Phase 1 active: 0.00/36.00 quality hours used, 18.00 held back for the finished film. Project not scored; lowest scene not established.
+
 12:07:32 AM MT active-build poll; 12:12:17 AM MT, Status 047. The last status was 11:59:38 PM MT. Quality remains 0.00/36.00, 18.00 reserved, project unscored and lowest unknown. F6 not dispatched; neither manager window has begun.
 
 11:59:38 PM MT, December 2 — Status 046, 18m22s after Status 045. Unscored, no lowest scene; quality paused at 0.00/36.00, 18.00 reserved. This diagnostic did not start either manager review window.
@@ -466,6 +474,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 3, 12:40 AM MT — the manager’s express hold supersedes the earlier selected-pair silence window. Test the whole existing F6 under the fixed light, as `03-METHOD.md` specifies, without treating a single positive or negative pixel match as the verdict. Original shape, five-source material, formal preflight and 6:30 AM MT deadline remain. Keep the alternative and its files private, off main.
 
 - Dec 3, 12:22 AM MT, manager delegated routine decision: one strictly flat conforming shared-edge test in the actual lighter model. Do not change any original point; do not split an edge adjoining a triangle outside the registered left region. Validate the apparent and protected readings, not merely the new triangle count. A failed test ends the left construction immediately and triggers the previously reviewed original/front-only F6 path; a clean one returns to the 12:11 permission. [Scope and triggers](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#one-flat-shared-edge-test-and-what-happens-if-it-fails).
 
@@ -716,6 +726,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 12:41 AM MT — sole renderer: private whole-F6 projection using fixed source coordinates on the genuine lighter heart, same light front/+32°, toggle back to the untouched original. Estimate 15–35 min from 12:40; conditional limit 45 min. Tissue owner: CPU-only camera registration/foreground support; editor: post-capture comparison only. Formal sequence and readers remain stopped. No second renderer.
+
+- 12:39 AM MT — Formal no-draw preflight `16608707…` checked. The capture host reported over 10.48 GB usable against a 3 GB floor. One 1280 × 720, four-sample 50-frame review movie, plus the real 652 × 543 lighter F19 still; both whole-front and two reference crops. The projected regions were independently calculated from the native vertical perspective; pixel registration and mesh counts must still be verified on actual results. The legacy orthographic driver and archive PNGs are not formal substitutes.
 
 - 12:36 AM MT — Sole renderer finished the two stills. Only no-draw preparation for the formal two-tier pack is open while the manager reviews the delivered pair. Actual receipt: 12:36; silent release: 12:51 unless held; affirmative release may be earlier. The lead records the actual decision and dispatch separately. No final, new shape, source or second renderer.
 
