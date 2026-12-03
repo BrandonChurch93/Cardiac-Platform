@@ -2,6 +2,8 @@
 
 ## Phone Findings: measured lower safe margin · December 3, 11:32 AM MT
 
+11:48 AM MT · A responsive private repair now projects 6.58 px clearance at the measured 390 × 844 / 34 px bottom inset, against the ordinary −32.14 px. At 64 px the projection is still negative. This is not a candidate screenshot or a physical device reading; UI-032 stays open. [Replay, inputs and limits](evidence/2026-12-03-1148-ordinary-integration-and-recorded-flow.md#phone-margin-and-application-sound).
+
 UI-032 · OPEN on ordinary `3cfaebd`, 390 × 844, on arrival only. “Lowest flow score / 0.84” has legible complete letters/numbers in the original but its label and value text ranges both span y822.140625–842.140625, inside the measured 34 px bottom band beginning at y810. The other four finding pairs and the case-strip controls are clear in that same shot. Top and bottom respond and reverse on real elements of the same document; `--safe-bottom` and footer bottom padding also respond. Neither CSS hit tests nor the zero generic environment table solve the margin miss. Do not call it physical glyph clipping or use it to certify scrolled states. Preserve heart/stage, type, controls and zero-inset layouts in any correction. [Original measurement and limits](evidence/2026-12-03-1132-phone-findings-and-the-measured-bottom-band.md).
 
 ## Before and after · December 3, 11:21 AM MT

@@ -92,11 +92,14 @@ function sitting(root,kind,cases){
 export function replayCurrentGallery(repo='.',root){
  repo=realpathSync(repo);root=realpathSync(resolve(repo,root??process.env.CARDIAC_CURRENT_GALLERY_ROOT??'out/work/ordinary-current-gallery'));
  const h=realpathSync(join(root,'harness')),s=realpathSync(join(root,'standard')),d=realpathSync(join(root,'disabled'));eq(new Set([h,s,d]).size,3);
+ // Check that an enrolled packet exists before deciding which build it can
+ // speak for. A generic summary in empty folders is not a historical packet.
+ const sm=inventory(verified(h,'SOURCE.sha256',sourceManifest));
  assert.equal(git(repo,'merge-base',lineage,'HEAD'),lineage,'Wrong product lineage');
  const inputs=['config','src','package.json','package-lock.json','index.html','vite.config.ts','tools/route-files.mjs','tools/credits.mjs','tools/static-fingerprint.mjs'];
  eq(git(repo,'diff','--name-only',productPin,'--',...inputs),'','Product drift');eq(git(repo,'ls-files','--others','--exclude-standard','--',...inputs),'','Untracked product inputs');
  eq(staticFingerprint(join(repo,'dist')),dist,'Wrong gallery distribution');
- const sm=inventory(verified(h,'SOURCE.sha256',sourceManifest));for(const [p,v] of sm)verified(h,p,v);
+ for(const [p,v] of sm)verified(h,p,v);
  const pm=inventory(verified(h,'PRODUCT.sha256',productManifest));for(const [p,v] of pm)verified(repo,p,v);
  const cfg=JSON.parse(bytes(repo,'config/showcase.json')),cases=cfg.cases.list.filter(c=>c.group==='upcoming').map(c=>({...c,path:cfg.routes.app+cfg.screens.find(s=>s.code===c.opensOn).pattern.replace('{case}',c.slug)}));eq(cases.length,8);
  const standard=sitting(s,'standard',cases),disabled=sitting(d,'disabled',cases);

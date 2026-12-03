@@ -16,7 +16,9 @@ function phase(r,extra={}){const env={...process.env,...extra,CARDIAC_CURRENT_GA
 test('absent private originals or empty packet dirs cannot verify a gallery',()=>scratch(p=>{
  assert.throws(()=>replayCurrentGallery(product,p),/ENOENT/);
  for(const k of ['standard','disabled','harness'])mkdirSync(join(p,k));write(join(p,'standard','summary.json'),'{"complete":true}');
- assert.throws(()=>replayCurrentGallery(product,p),/ENOENT|Wrong gallery distribution/);
+ assert.throws(()=>replayCurrentGallery(product,p),/ENOENT.*SOURCE\.sha256/);
+ write(join(p,'harness','SOURCE.sha256'),'0'.repeat(64)+'  summary.json\n');
+ assert.throws(()=>replayCurrentGallery(product,p),/Original SHA-256 mismatch: SOURCE\.sha256/);
 }));
 test('both authentic originals and frozen source reproduce separate, bounded observations',privateOnly,()=>{
  const r=replayCurrentGallery(product,root);assert.equal(r.status,'VERIFIED');assert.equal(r.enabled.backFocus,'Cases H1, not opener');assert.deepEqual(r.enabled.sampledLiveContexts,[1,1]);

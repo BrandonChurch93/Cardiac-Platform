@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 11:48 AM MT — [Ordinary-build integration and second-case flow records](evidence/2026-12-03-1148-ordinary-integration-and-recorded-flow.md), not a numbered status. All 70 desktop candidate files rebuilt identically from current main plus its narrow change. Ordinary default suite: 192 passed / 86 skipped; desktop integration: 193 / 90. Old originals still reject the changed product. Two cross-case journey checks now follow Osei’s actual record links independently of Wren’s numbers. No new native picture, product promotion or phase change.
+
 - 11:32 AM MT — [Status 080: The fifth finding and the phone’s bottom margin](evidence/2026-12-03-1132-phone-findings-and-the-measured-bottom-band.md). In one untouched ordinary 390 × 844 opening, both existing elements resolved top 0 → 20 → 0, bottom 0 → 34 → 0; footer padding also reversed. All five pairs can be read in the original, but “Lowest flow score / 0.84” spans y822.14–842.14, 32.14 px beyond the measured lower limit of y810. First four pairs and the case-strip controls clear. One native original, no scroll or post-arrival input; no physical handset claim. Phase 1 **6/8**, not a screen-wide pass.
 
 - 11:26 AM MT — Engineering follow-through to 079, not a second status: the full default public suite passed on a fresh temporary volume (42 test files, 190 passed, 86 skipped). The first run exhausted disk while copying working fixtures and instrumenting assets (168 passed, 3 failed, 86 skipped, 6 suite-import failures); the failed log is retained. The successful run used the same tests and inputs, one worker and no cache. The new off-channel regression checks both actual worker submissions, calculated line length/point count and all three unchanged simulated loops; substituting the empty baseline for the nonempty sketch failed the named geometry assertion.
@@ -509,6 +511,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+11:46 AM MT, December 3 — Build-only tick. Quality remains paused at 0.00 used of 36.00 hours, 18.00 reserved for the finished film. The last delivered status is 080; the two source replays did not create an image or a new clocked quality round.
+
 11:32:15 AM MT, December 3 — Status 080, 10 minutes 35 seconds after 079. This is build time: 0.00 quality hours used, 36.00 remaining, 18.00 reserved for the finished film. No score or lowest established scene.
 
 9:24:28 AM MT, December 3 — Status 075, 20 minutes 32 seconds after 074. Build-only restart at 9:15 AM. The quality clock is paused: 0.00 of 36.00 hours used, 18.00 reserved for the finished film, no score or lowest scene.
@@ -653,6 +657,8 @@ MEASURED Dec 2, 09:48–09:56 MT: [`parts/PARTS.json`](../parts/PARTS.json) now 
 `npm run parts -- --phase=1 --source-proof` independently hashes original Git objects and checks current paths; the Phase 2 inventory check passes, not the Phase 2 gate. Five new adversarial tests cover duplicate/absent ids, units, invalid paths, wrong original hashes, unsupported promotions and the final-only exemptions. A `built` or `fallback` relabel is refused until per-part removal evidence can actually be verified. No complete scene, quality interval, visual acceptance or clinical result follows from this inventory.
 
 ## Sound
+
+- 11:48 AM MT — [Offline cue-measurement preparation](evidence/2026-12-03-1148-ordinary-integration-and-recorded-flow.md#phone-margin-and-application-sound): exact-owner module reproduced byte for byte, seven CPU fixtures passed. The separate receiver did not meet its admission floor; no native sample, final row, audio device, file, retry or credit spend. The 43-row record remains unchanged.
 
 - 11:28 AM MT — Extended [the 43-row application sound record](../audio/records/app-sounds.md) for private child `8428b80` only. The lead independently matched the [Demo data dialog's 128 ms, 1046.5 Hz, −30 dB scheduler trace](../audio/records/demo-dialog-cue-schedule.json); its tested closes started zero additional voices. All 151 selected tests, both type checks and six deliberately broken variants behaved as expected. Three rows now have positive schedule measurements, one additional row has limited no-new-voice evidence, and 39 have no direct measurements. No native audio, sound rendered, credits or all-panel claim.
 
@@ -1243,6 +1249,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 3, 11:48 AM MT — The screen-flow engineer returned private FI-7 `71f0805`; the lead independently verified its case isolation and parent failures. New bounded private assignment: PL-6 Choose/Clear and schematic placement, with no invented score for an edited placement; 45-minute return limit, 15-minute handoffs, no capture or public push. Meridian is preparing the separately scoped ordinary Cases → Osei Flow → Narrowing → Stent → browser Back visit; source checks are not that visit. No graphics admission at this checkpoint.
 
 - 11:36 AM MT — While the narrow phone margin adjustment is checked, the app owner is testing which configured flow-score choices the second fictional case can actually support. A separate operator is preparing its ordinary mobile journey from the Cases screen; no fresh native run authorized. The sound owner is preparing an offline digital sample check of the three existing opt-in cues and silence controls. No heart, speakers, audio files, new deployment or graphics booking.
 

@@ -25,7 +25,8 @@ function compare(book: WallBook, checkpoint: string) {
     recordedCaption: beforeLocal.includes('The plan details above are recorded values.'),
     sketchCaption: beforeLocal.includes('No recorded plan values apply.'),
     noSaved: local[1].includes('No calculation saved for this selection.'),
-    calcHeading: local[1].includes('<h3>Last completed calculation</h3>'),
+    // Read the result's own heading, not any heading elsewhere in the panel.
+    calcHeading: /<div data-computed-study[^>]*>\s*<h3>([^<]+)<\/h3>/.exec(local[1])?.[1] ?? null,
     before: /data-guide-target="computed-before">([^<]+)<\/p>/.exec(local[1])?.[1] ?? null,
   };
   // Optional evidence output, from the panel under test, not the expected rows.
@@ -52,7 +53,7 @@ it('keeps the recorded plan, the edited sketch calculation and an unrun comparis
   expect(compare(cold, 'Recorded v2 on entry')).toEqual({
     selection: 'Plan v2 — recorded approved version',
     recorded: {Lines: '2', Length: '46 mm', Points: '14', 'Recorded result': '0 loops'}, calculated: {},
-    recordedCaption: true, sketchCaption: false, noSaved: true, calcHeading: false, before: null,
+    recordedCaption: true, sketchCaption: false, noSaved: true, calcHeading: null, before: null,
   });
   const draw = enter(cold, 'PL-2');
   const copy = reduce(draw, {type: 'editSketch', paths: fixturePaths('v2')});
@@ -64,13 +65,14 @@ it('keeps the recorded plan, the edited sketch calculation and an unrun comparis
   expect(compare(result, 'One-line sketch after its own calculation')).toEqual({
     selection: 'Wall sketch — this sitting only', recorded: {},
     calculated: {Pacing: 'All sites', 'Sites tested': '26', 'Loops found': '1', Lines: '1', Length: '28 mm', Points: '8'},
-    recordedCaption: false, sketchCaption: true, noSaved: false, calcHeading: true, before: null,
+    recordedCaption: false, sketchCaption: true, noSaved: false,
+    calcHeading: expect.stringMatching(/^(?:Last completed calculation|After · Calculated for the applied sketch)$/), before: null,
   });
   const switched = reduce(result, {type: 'choose', version: 'v1'});
   expect(compare(switched, 'Recorded v1 selected after that calculation')).toEqual({
     selection: 'Plan v1 — recorded comparison',
     recorded: {Lines: '3', Length: '61 mm', Points: 'Not in record', 'Recorded result': 'Loop 2 still starts'}, calculated: {},
-    recordedCaption: true, sketchCaption: false, noSaved: true, calcHeading: false, before: null,
+    recordedCaption: true, sketchCaption: false, noSaved: true, calcHeading: null, before: null,
   });
   expect(reduce(switched, completed)).toBe(switched);
   expect(switched.current!.sketch).toEqual(result.current!.sketch);
