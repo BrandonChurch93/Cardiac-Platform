@@ -1,5 +1,9 @@
 # Carried visual faults
 
+H-011 / H-012, 5:26 PM MT: separate body-finish worker assigned to genuine fat/fine-branch relief and spatially variable wet response, independent of the upper graft. Current live shape and pigment are to remain measured-identical. Hard return 5:52 PM MT; no closure until the native before/after and fresh reading support it.
+
+December 2, 5:24 PM MT · **UI-021 is fixed at the tested 1080-high poses.** An independent reviewer saw both formerly lost FI-4 centers return the actual intended links, and real same-case mouse clicks opened FI-3 and FI-5. Each box remains 44 px; 23.59375 px is visible on the first fold, not the whole box. The remaining PL-5 footer contacts, smaller off-gate viewports and all 1,672 unproven full layout cells are not closed by this decision. [Full source, scoped native evidence and limits](evidence/2026-12-02-1724-wide-workspace-and-first-upper-graft.md).
+
 December 2, 5:14 PM MT · Selected original C3, general-fallback moving heart try 1/3. The 4:01 outline/closure failure below is **historical**: the subsequently repaired carrier reached 98.23% front overlap, and the exterior/four chambers, two sampled cuts and wall samples (2.133/9.000 mm) passed their shape checks. It is not approved tissue. See [Status 025, the three independent replies and the native crops](evidence/Status%20025%20-%20Two%20beats%20and%20the%20vessel%20mouths%20that%20give%20the%20heart%20away.md).
 
 | Fault | Time and native crop | Finding and severity | State |
