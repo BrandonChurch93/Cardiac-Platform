@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 1:34 AM MT — The ordinary workload checker had required an impossible combination: the site's Rhythm section with the app's Findings screen ID. On the fixed visitor build, S-4 has the wave state and no app screen. The corrected checker requires exactly that pair and rejects the former FI-4/S-4 combination, an arbitrary section and the real but wrong S-6/PL-2 pair. The regression failed before the change; all eleven resource-subject tests pass with their original external fixtures. The 70-file visitor build is unchanged. Current wide-floor and probe receipts are still missing; no screen, workload or appearance gate passed. Separately, independent decoding of the first 25 heart originals reproduced all 75 apparent-outline measurements at thresholds 2, 4 and 8. These are rendered pixels, not a physical section or volume.
+
 - 1:26 AM MT — Status 051. The actual four-sample full-detail F19 and fresh one-sample lighter F19 were compared with the approved front in the same fixed framing. Their apparent external silhouette overlaps are 98.00% and 97.96% at threshold 13; both still show a straight upper ledge, deep under-fold shadow and incomplete gold lobules. The lead checked every display panel and downloaded image, the recorded full camera/lighting, four shutter offsets/times and sixteen original surface/shadow draws. The first 25 native frames matched the sealed index; nineteen distinct PNGs, with frames 14–20 equal during rest. Not yet a complete video or reader account. Independent static replay also identified the 184 + 2 current ordinary screen checks; it accepts no current screen pixels. Phase 1 remains 5/8. No public experimental assets, renderer overlap, audio or final.
 
 - 1:11 AM MT — the new lighter F19 capture hashes to the selected front and repeats its bound draw order. A separate read-only reconstruction checked the full native material map, all 1,687,707 ordered upper corners and ten protected sites before the full sequence began at 1:10. The full-detail first frame has landed: four scheduled shutter inputs (the first two clamp to time zero as configured), 1,155,272 unique exterior triangles, 9,242,186 submitted including all passes. These are capture figures, not a Mac speed result, tissue verdict, finished movie or reader response.
@@ -172,6 +174,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 1:26 AM MT — Status 051 was attached privately with the new full and lighter native frames and the three-way front comparison. The manager was sent the report and all three images (`fc4ee346-1f1e-5327-9eae-18d445f52161`); the earlier-camera clip remains explicitly labeled as the previous finished movie. No experimental interface, image, model or video is added to the public distribution.
 
 - 1:03 AM MT — Status 050 privately attached the third material's native front and 32-degree turn, all three material pairs with the approved front, the native-capture archive, the phase report, and the unchanged earlier-camera two-beat clip. All downloaded files were checked: both native image colors, all seven display panels, the ten exact archive members, the original report bytes and the 50-frame earlier video. Manager routing `bda95586-fa30-5edf-adb1-8559befedb2f`; no direct overnight push to Brandon.
 
@@ -926,6 +930,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 1:32 AM MT — The visitor-workload witness is preparing the missing ordinary wide Findings and separate gallery acquisition off the renderer, using the original nine-state floor archive and the gallery recorder. Only a source/fixture replay is authorized; the ordinary visitor's screen sweep is next in line for the exclusive slot after the sole heart renderer releases it. Native source receipts, not mocked data, are still required. First useful checkpoint by 1:47 AM MT; forty-five-minute assignment limit.
 
 - 1:13 AM MT — alongside the single rendering process, the screen-flow engineer is doing a CPU-only audit of visitor-build freshness and the last 38-screen/eight-section sweep. Deliver the current source/asset fingerprint and a saved next-sweep manifest if the prior visual evidence is stale; first return by 1:27, hard return 1:45 AM MT. No browser, new images, deployment or UI changes. No green gate from a static audit. The evidence editor separately verified the three native lighter-tier F19 crop windows from the actual camera matrices before seeing the full-tier frames.
 

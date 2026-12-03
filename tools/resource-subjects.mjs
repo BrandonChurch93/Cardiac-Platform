@@ -80,8 +80,10 @@ export function policyRows(results,cfg){
 // backingPx, one completed cold/first-use and at least one warm signature, and
 // peak resources in visitor-ledger format. Native mirror target, not a label
 // or the renderer's aggregate, must receive the 11,053-indexed-triangle pass.
+// Site S-4 uses the wave state without opening an app screen. The ordinary
+// route emits screen="" and section="S-4"; never forge FI-4 to test a veto.
 const states=[
- ['launch','FI-4','',true],['sibling','FI-3','',false],['site','FI-4','site',false],
+ ['launch','FI-4','',true],['sibling','FI-3','',false],['site','','S-4',false],
  ['belowWidth','FI-4','',false],['belowHeight','FI-4','',false],['return','FI-4','',true],
 ];
 export function floorFacts(r,ceilingPolicy){
@@ -90,7 +92,7 @@ export function floorFacts(r,ceilingPolicy){
   same(r.external,[]);same(r.errors,[]);same(r.states.map(v=>v.stage),states.map(x=>x[0]));
   let context;const observed=[];
   for(const [i,v] of r.states.entries()){
-    const [stage,screen,section,on]=states[i];same(v.screen,screen);if(section==='site')assert(typeof v.section==='string'&&v.section.length>0);else same(v.section,section);
+    const [stage,screen,section,on]=states[i];same(v.screen,screen);same(v.section,section);
     const [w,h]=v.viewportCss.map(x=>nat(x,1));same(v.viewportCss.length,2);
     if(stage==='belowWidth'){same(w,1439);assert(h>=1080);}else if(stage==='belowHeight'){same(h,1079);assert(w>=1440);}
     else assert(w>=1440&&h>=1080,'not a wide control');

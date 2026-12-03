@@ -26,7 +26,7 @@ const probe=()=>({...subject(),route:'/probe/',passing:true,ledgerRevision:'nati
   framesRequested:90,viewport:{width:832,height:840},deviceScaleFactor:2,errors:[],external:[],label:'Check complete',
   code:encodeProbeCode([1,1,1,1]),rows:ids.map(tier=>({tier,...ledger({f1:draw(1,149500),f2:draw(1,2),default:draw(1,2)},90)}))});
 const states=[['launch','FI-4','',1920,1080,true],['sibling','FI-3','',1920,1080,false],
-  ['site','FI-4','section',1920,1080,false],['belowWidth','FI-4','',1439,1080,false],
+  ['site','','S-4',1920,1080,false],['belowWidth','FI-4','',1439,1080,false],
   ['belowHeight','FI-4','',1920,1079,false],['return','FI-4','',1920,1080,true]];
 function floor(){return {...subject(),tier:'balanced',samples:1,schema:'ordinary-wide-floor/native-v1',carrierSHA:pins.atlas,
   floorSourceSHA:pins.floorSource,errors:[],external:[],states:states.map(([stage,screen,section,w,h,on])=>{
@@ -75,6 +75,17 @@ test('rejects ordinary counts presented as wide mirror, aggregate-only, or ordin
     x=>{x.states[0].cold.mirror=draw(1,11052);},x=>{x.states.pop();},
     x=>{x.states[0].viewportCss=[1439,1080];},x=>{x.states[0].peakList.push([1,4]);}])
     assert.throws(()=>floorFacts(mut(floor,edit),cap));
+});
+test('ordinary Rhythm control is the real S-4 site scene, not an app screen or an arbitrary section',()=>{
+  const rhythm=cfg.site.sections.find(s=>s.code==='S-4');
+  assert(rhythm);assert.equal(rhythm.heartState,'wave');assert.equal(rhythm.opensOn??'','');
+  const product=execFileSync('git',['show',pins.publicCommit+':src/app/entry.tsx'],{encoding:'utf8'});
+  assert.match(product,/screen:route\.kind==='site'&&active\.opensOn\?active\.opensOn:''/);
+  assert.match(product,/state:active\.heartState,section:active\.code/);
+  assert.equal(floorFacts(floor(),cap).observed[2].stage,'site');
+  for(const [screen,section] of [['FI-4','S-4'],['FI-4','section'],['','section'],['','S-6'],['PL-2','S-6'],['','']]){
+    assert.throws(()=>floorFacts(mut(floor,x=>Object.assign(x.states[2],{screen,section})),cap));
+  }
 });
 test('wide branch rejects observed costs above policy; is not a timing score',()=>{
   assert.throws(()=>floorFacts(floor(),{...cap,maxTriangles:160558}),/published policy/);
