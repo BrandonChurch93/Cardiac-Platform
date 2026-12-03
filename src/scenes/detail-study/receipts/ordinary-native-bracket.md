@@ -1,0 +1,17 @@
+# Ordinary enrolled atlas: no passing field in the tested 80 / 88 / 96 mm bracket
+
+The original 80 mm control and two expressly authorized wider 4K samples on the same ordinary `makeAtlasHeart` surface all miss the material criterion. The 96 mm composition gives both lateral contours more breathing room and shows the long coronary course clearly; background was allowed and is not the reason for the miss. At native pixel scale its central red tissue still carries conspicuously repeated, returning bundles of pale lines; the hard white diagonal persists; straight lipid septa describe polygon cells; and the visible raised flank/contact edge is difficult to trace through its lower fork. Widening changes feature scale, not those underlying visual distinctions.
+
+|Measured field at target|Result and adjacent tighter evidence|Draw/readback, s|Native frame SHA-256|
+|---|---|---:|---|
+|80 mm|Actual historical failure; matched both original PNGs and all four decoded physical crop hashes.|67.4645|298ef7ba5bb3c705b094492895b78bc41f2ec7add77d17dedbe3f201c5477b9f|
+|88 mm|Actual visual miss. Relative to 80, more context around an equally conspicuous repetitive mantle, polygonal lipid and harsh reflected band.|63.668|821084d1e8392e11e47b898c999ece71bf6bc07830204cf2e3471d2a69b75a03|
+|96 mm|Actual visual miss. Adjacent tighter 88 already showed the leaf pattern (registered crop 2), hard highlight (3), straight lipid divides and loss of the contact edge at the junction (4). These persist at 96.|59.268|ad9c8b79b464f5a21627be28290331b04c37a1d7709d46a4a50843c87fb2bff9|
+
+The 96 mm source was 3840×2160, F18, target [4,−5,46.02387211944642] mm, camera [4,−5,146.7892439238061] mm, +Z/on-axis view, 30° vertical FOV, 180° shutter, seed 20261201, normal/non-heavy ordinary source. Its 448×448 native rectangles at x,y (1013,849), (1696,856), (2269,517), (2059,1242) match their raw pixels and 904×904 sheet exactly; sheet SHA-256 `a987a1ffef42acee70d6f79d248a9d92381281aa31a63c554690f13f5f8b9f10`. No screenshot upscaling. CPU-side GL submission observer and engine both report 75 calls, including 16 draws of the 149,500-triangle shell (2,392,538 total submitted triangles). Zero engine errors. Pinned sampler times cover 0.5921875–0.6078125 seconds; individual GL dispatch timestamps are CPU submission observations, not GPU timing.
+
+Machine receipt and independent numeric replay for both captures are in this directory. The private original frames, full individual crops and sheets were delivered to the lead and are not in Git. From the repository root, `node src/scenes/detail-study/verify-native-field-one.mjs <private-capture-directory>` replays each capture's pixel checks and independently counts its real shell submissions off-line.
+
+The ordinary 96 booking ran alone. Pre-launch host free disk at 02:51:57 MT: 18,570,686,464 B; no active Chrome, Chromium or ffmpeg, nonblocking local exclusion lock. At 02:53:10 the runner was gone, former listener 41223 closed, lock could be reacquired and 18,561,089,536 B remained. No further sample, price, publication, surface substitution or field entry.
+
+This conclusion is finite: the three actually tested widths on this one ordinary, 149,500-triangle surface, camera and case. It does not imply a continuous minimum or a failure of all wider/alternate compositions, nor say anything about the selected but unmounted af81 hybrid or private D. It is not a film render or a change to the kit's unset minimum field, to the product, or to the reader.
