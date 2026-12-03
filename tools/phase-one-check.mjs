@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {existsSync, lstatSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {decodeProbeCode} from '../src/probe/code.js';
 import {staticFingerprint} from './static-fingerprint.mjs';
 import {guardScreenAggregate} from './current-screen-witness.mjs';
+import {pins as resourcePins,validate as verifyResourceOriginals} from './resource-subjects.mjs';
 
 const json=p=>JSON.parse(readFileSync(p,'utf8'));
 const string=p=>readFileSync(p,'utf8');
@@ -16,6 +17,90 @@ const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const add=(a,b)=>a+b;
 const sumSightings=(entries,key)=>entries.map(x=>x[key].matched).reduce(add,0);
 const surfaceInputs=['src/world/heart/*.ts','src/world/heart/*.glb','src/world/heart/*.field'];
+
+// This is an allowlist of measured software, not an operator-selected profile.
+// Include entry/build/routing inputs as well as the entire mounted source tree.
+const mounted=['src','config','parts','cut/DEFAULT-GRID.json','public','index.html','vite.config.ts',
+  'package.json','package-lock.json','vercel.json','tools/route-files.mjs','tools/validate.mjs','tools/credits.mjs'];
+const productPaths=[...mounted,'vite.config.*','tsconfig*.json','.env*','.npmrc'];
+function unchangedMount(rev){
+  const why='Visitor workload changed; measure every moving frame before any different mount';
+  assert.equal(git('diff','--name-only',rev,'HEAD','--',...productPaths),'',why);
+  assert.equal(git('diff','--name-only',rev,'--',...productPaths),'',why);
+  // Do not ignore untracked entry points, local fixtures, or ignored .env overrides.
+  assert.equal(git('ls-files','--others','--',...productPaths),'',why);
+  // Git status/diff may trust the index (assume-unchanged or sparse checkout).
+  // Read every enrolled blob from the working source, not just its tree entry.
+  const entries=execFileSync('git',['ls-tree','-rz',rev,'--',...mounted],{encoding:'utf8'}).split('\0').filter(Boolean);
+  for(const entry of entries){
+    const [meta,path]=entry.split('\t'),[mode,type,id]=meta.split(' ');
+    assert(type==='blob'&&/^100(644|755)$/.test(mode)&&lstatSync(path).isFile(),why);
+    const b=readFileSync(path),h=createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+    assert.equal(h,id,why+': '+path);
+  }
+}
+// No dist/source/subject/cap override. The only external input is a directory
+// of private bytes, which cannot choose their own identity or workload.
+export function guardResourceRow(legacy){
+  const pin=resourcePins.publicCommit,ancestor=git('merge-base',pin,'HEAD');
+  if(ancestor!==pin){
+    assert.equal(ancestor,git('rev-parse','HEAD'),'Unregistered visitor lineage');
+    assert.equal(git('diff','--name-only','HEAD','--','kit/evidence'),'','Historical resource selector changed');
+    unchangedMount('HEAD');return legacy();
+  }
+  unchangedMount(pin);
+  const cfg=json('config/showcase.json'),canonical=JSON.parse(git('show',pin+':config/showcase.json'));
+  assert.deepEqual(cfg.perf.budgets,canonical.perf.budgets,'Published policy changed; review and remeasure');
+  const root=process.env.CARDIAC_CURRENT_RESOURCE_ROOT??'out/work/ordinary-current-resource-originals';
+  const r=verifyResourceOriginals('dist',root);
+  for(const key of ['artifact','ordinaryProbe','wideFloor','gallery','privateB4']){
+    assert.equal(r[key].status,'verified',key+': '+(r[key].reason??'original evidence required'));
+  }
+  // Re-open native frame lists only against the independently enrolled digests.
+  const original=(name,pin)=>{const b=readFileSync(join(root,name));assert.equal(createHash('sha256').update(b).digest('hex'),pin);return JSON.parse(b);};
+  compareCurrentResourceLoads(cfg.perf.budgets,r.ordinaryProbe.evidence,r.privateB4.evidence,
+    original('ordinary.raw.json',resourcePins.ordinaryRaw),original('floor.raw.json',resourcePins.floorRaw),
+    original('gallery.raw.json',resourcePins.galleryRaw));
+  return 'ordinary cold + 90 moving frames per tier; wide floor and gallery checked per presentation; private balanced F19 only. Provisional ceilings unchanged; no different mount, all-frame B4 or native FPS certified';
+}
+
+// Pure arithmetic after enrollment. No function result here enrolls evidence.
+export function compareCurrentResourceLoads(policy,ordinary,b4,probe,floor,gallery){
+  const fits=(value,cap,label)=>assert(Number.isSafeInteger(value)&&value>=0&&Number.isSafeInteger(cap)&&cap>0&&value<=cap,label+' exceeds or lacks its measured-tier ceiling');
+  const draw=(calls,triangles,bytes,cap,label)=>{
+    fits(calls,cap.maxDrawCalls,label+' calls');fits(triangles,cap.maxTriangles,label+' triangles');
+    fits(bytes,cap.maxTextureMb*1e6,label+' logical image bytes');
+  };
+  const derived=(row,cap,label)=>{for(const k of ['maxDrawCalls','maxTriangles','maxTextureMb'])fits(row[k],cap[k],label+' '+k);};
+  const targets=(t,b,cap,label)=>{
+    const rows=Object.values(t);assert(rows.length);draw(rows.reduce((n,r)=>n+r.calls,0),rows.reduce((n,r)=>n+r.triangles,0),b,cap,label);
+  };
+  // For live branches only the observed backing/explicit allocation is known.
+  // Use the ordinary headroom/rounding on that lower bound, NOT a fabricated
+  // all-tier run or a projected allocation for some larger untested viewport.
+  const live=(calls,triangles,bytes,cap,label)=>{
+    draw(calls,triangles,bytes,cap,label);
+    derived({maxDrawCalls:4*Math.ceil(1.25*calls/4),maxTriangles:10000*Math.ceil(1.25*triangles/10000),
+      maxTextureMb:4*Math.ceil(1.30*bytes/4e6)},cap,label+' observed headroom');
+  };
+  const tiers=['low','balanced','high','ultra'];
+  assert.deepEqual(probe.rows.map(v=>v.tier),tiers);assert.deepEqual(ordinary.rows.map(v=>v.tier),tiers);
+  assert.deepEqual(probe.rows.map(v=>v.samples),[1,1,2,4]);assert.equal(ordinary.physicalFrames,364);
+  for(const [i,v] of probe.rows.entries()){
+    const cap=policy[v.tier],r=ordinary.rows[i];assert.deepEqual(r.publishedPolicyCeiling,cap);
+    assert.equal(v.frames,91);let n=0;targets(v.cold,v.peakBytes,cap,v.tier+' cold');
+    for(const s of v.warmSignatures){assert(Number.isSafeInteger(s.n)&&s.n>0);n+=s.n;targets(s.targets,v.peakBytes,cap,v.tier+' warm');}
+    assert.equal(n,90);derived(r.derivedOrdinaryMinimum,cap,v.tier+' derived');
+  }
+  const cap=policy.balanced;
+  for(const f of floor.frames){const t=Object.values(f.targets);assert(t.length);
+    live(t.reduce((n,p)=>n+p.calls,0),t.reduce((n,p)=>n+p.triangles,0),f.framePeak,cap,'wide floor');} // includes intervening resize/exit frames
+  for(const f of gallery.frames)live(...f.draws,f.imageHighWater,cap,'gallery'); // encode is NOT a draw; mini + restore are two
+  // These two observed F19 draws are identical (checked by privateB4); this
+  // extrapolation is NOT wide measured, NOT 90 moving frames and NOT mount permission.
+  assert.deepEqual(b4.publishedBalancedPolicyCeiling,cap);draw(b4.calls,b4.triangles,b4.explicitPeakBytes,cap,'private B4 F19');
+  derived(b4.derivedFromObservedF19Only,cap,'private B4 F19 derived');
+}
 
 // Replay measured receipts rather than starting another renderer. Changed product views
 // must have fresh evidence, not a number typed into the config. Run from repository root.
@@ -194,7 +279,7 @@ export function checkPhaseOne(){
     assert.equal(log.reading.blindFixedPlates,4);
     return `${t.tests.length} geometry tests; exact OCR ${sumSightings(t.tests,'ocr')}/${t.tests.map(x=>x.ocr.total).reduce(add,0)} whole-panel; resting plates read separately`;
   });
-  line('all-frame visitor limits',()=>{
+  line('all-frame visitor limits',()=>guardResourceRow(()=>{
     const r=json(log.visitorBudgetReceipt);assert.equal(sha(log.visitorBudgetReceipt),log.visitorBudgetReceiptSha256);
     const raw=`out/work/phase-1-evidence/${r.subject.slice(0,7)}-budget-raw.json`;if(existsSync(raw))assert.equal(sha(raw),r.rawSha256);
     assert.equal(r.offlineValidation,'PASS');assert.equal(r.framesRequested,cfg.perf.probeFrames);
@@ -220,7 +305,7 @@ export function checkPhaseOne(){
       assert.equal(b.maxTextureMb,4*Math.ceil((x.fixedBytes+28*W*H)*1.3/4e6));
     }
     return 'warm and cold draws counted; wide memory is a calculated allowance, not physical VRAM';
-  });
+  }));
   line('passing native close-up on the current surface',()=>{
     const a=json(log.closeUpAssessment),p=json(join(dirname(log.closeUpAssessment),a.receipt));
     assert.equal(p.revision,a.revision);assert.equal(p.info.samples,cfg.capture.tiers.final.samples);
