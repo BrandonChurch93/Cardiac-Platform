@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 2:30 AM MT — [Status 054: the wide handoff and phone gallery](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md). Private delivery at 2:31 MT: four native screenshots, the paired unmodified gallery packets and collector, and the unchanged two-beat clip. Returned images were pixel-identical and the returned clip had the same elementary video payload; report and ZIP were byte-identical. Two wide defects remain open. Next sole ordinary-product slot: UI-015 short-phone outline/focus and dialog returns at the actual browser scroll.
+
+- December 3, 2:28 AM MT — [Ordinary gallery and two wide handoff defects](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md). The lead replayed all eight actual visits and returns with graphics on, then all eight in a different profile with graphics off. The keyboard opened Lucia's Export and browser Back focused the Cases heading, not her link. The flat working wing and the heart clipped by the sticky header are separate open defects; the companion scroll-zero original clips the tip instead. Both are now assigned. Rechecked actual Phase 1 gate **6/8**: protected journeys and the native tissue field still held. No release, final or audio.
+
 - 2:11 AM MT — [Status 053: the guide and four guarded handoffs](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md#status-053-four-actual-manual-visits-not-a-guided-export). The phone guide restored the directory, original v1 and same canvas with zero downloads. Four fresh manual profiles refused sketch, wrong case ID and wrong surname; only matching recorded v2 saved a 2,335-byte demo file. The edited sketch was never exported. Second reader independently replayed the same original evidence, not four more sittings. **Phase 1: 6/8**, up solely on the current ordinary visitor workload; protected interactions and the native tissue close-up stay open. Final general-heart try 3/3 closed without passing appearance. No decision needed overnight.
 
 - 2:01 AM MT — [One actual 90.11-second phone guide; manager settles how the two graphics workloads are judged](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md). Twelve addresses, four captions, two workers; the original list, preselected v1 and same canvas were restored. The guide submitted and downloaded nothing. The ordinary gallery and four-tier probe are now independently replayable on main. The unchanged ceiling is provisional; no private moving heart may mount on the strength of frame 19. General fallback closed 3/3, no fourth try; only Brandon decides the new direction. The public product and all heart part states are unchanged.
@@ -182,6 +186,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 054 ordinary originals: same post-download 1920 × 1080 Export screen at document scroll 0 and 446, and two 390 × 844 case galleries with native WebGL enabled versus genuinely disabled. The latest finished two-beat clip remains unchanged. [Evidence, input scopes and filenames](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md). The screenshots are before-states, not pictures of completed repairs.
 
 - 2:11 AM MT — Status 053: actual guide chart and comparison at 390 × 844, ordinary desktop gallery, short-phone saved-file dock, ZIP of all four actual post-download screens and local JSONs. Latest finished silent two-beat clip is the unchanged Status 052 movie. The four screenshots/clip were replayed on delivery; the ZIP downloaded byte-for-byte and its members passed CRC and SHA checks. These are private build deliveries, not a public release or a new rendering of the heart.
 
@@ -519,6 +525,8 @@ none
 
 ## Decisions made by the Builder
 
+- December 3, 2:28 AM MT — Treat the wide active Export wing as an open defect, not permission to depart from K1. Repair and test it separately from the whole-heart viewport problem. A squared panel while a control is focused can be correct; acceptance needs both native resting edges, retained readability and real focus/scroll tests. Keep genuinely flat documents/lists and phones out of any blanket perspective rule.
+
 - Dec 3, 2:11 AM MT — [Keep the four fresh manual profiles and the separate timed guide distinct](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md). Protect the other screen journeys even after a second operator independently replays the saved data. Never present the visitor's sketch as what the recorded handoff exported. The approved administrative register correction does not change a mounted byte; it cannot unlock moving the private heart into the product.
 
 - Dec 3, 1:58–1:59 AM MT — applied [both manager rulings](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md#decisions-and-limits): correct the historical register to 3 reviewed tries leaving the visitor part a stand-in; leave the heart decision to Brandon; do the single authorized private comparison and keep other work moving. Compare the ordinary and private graphics measurements separately against the published ceiling, not for equality with each other. Do not mount a different heart without all moving frames. No new limit, approval, final, publication or overnight owner request.
@@ -643,6 +651,8 @@ none
 - 08:56–08:58 MT, outside Status 004: the lead inspected an inexpensive before/after and the 448 × 448 native-density patch from `717bcc3` (private SHA `fbc24e4387239d92b37d1b8ec229281b94416e32bf58c898a6f344165b27411a`). The openings now point different ways but the thick lip still looks sculpted. The polygonal seams are not obvious in this patch; the replacement instead looks like a cloudy surface with straight-edged glints and a pinched vessel. The reference and simulated patch are not anatomically registered, and the reference has no known physical scale. Reject promotion, not the live route; no full 4K or clip for this candidate. Change to local material drawn from the suitable Round 7 source squares as allowed in `03-METHOD`, remove the source lighting and keep geometry-based relief. Record actual crop provenance, inspect a relit view, and reduce shipped bytes before considering another full native measurement. No fault is closed on this evidence.
 
 ## Notes from Brandon
+
+- Manager for Brandon, Dec 3, 2:22–2:28 AM MT: the right working panel on wide screens is not permission to depart from the kit. Both applicable working wings should turn inward at rest, and the full heart should remain visible in reachable wide states. The manager released the ordinary Phase 1/2 render slot; no public hosting or final approval was given. [Exact measured issue and acceptance](evidence/2026-12-03-0228-phone-gallery-and-wide-handoff.md#two-different-defects-on-the-same-wide-case).
 
 - Manager for Brandon, Dec 3, 12:19 AM MT: “The form is kept or left out on the look and the protections, with those counts beside it; it does not wait for the probe, and it is not called proven on visitor hardware until the probe says so.” Use only the already-delivered Mac Offline Device Check for hardware; the manager handles the morning follow-up. [Decision and kit route](evidence/2026-12-03-0011-unchanged-shape-and-last-interior-test.md#what-counts-as-a-performance-check).
 
