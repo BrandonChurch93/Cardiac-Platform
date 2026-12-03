@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 11:57 AM MT — [Status 081: Osei’s flow record and stent trial](evidence/2026-12-03-1157-osei-flow-and-recorded-stent.md). Ordinary 390 × 844: Cases → Osei’s 0.71 flow map → 65% narrowing → 0.71/0.88 recorded stent trial → genuine browser Back to the same narrowing entry at y171. Two original screenshots verified independently, Demo data at all arrivals, no selectable native pin or stent control. Separate private controls withdraw the active 0.88 as soon as a schematic marker moves. Gate rerun: 6/8; no new render or publication.
+
 - 11:48 AM MT — [Ordinary-build integration and second-case flow records](evidence/2026-12-03-1148-ordinary-integration-and-recorded-flow.md), not a numbered status. All 70 desktop candidate files rebuilt identically from current main plus its narrow change. Ordinary default suite: 192 passed / 86 skipped; desktop integration: 193 / 90. Old originals still reject the changed product. Two cross-case journey checks now follow Osei’s actual record links independently of Wren’s numbers. No new native picture, product promotion or phase change.
 
 - 11:32 AM MT — [Status 080: The fifth finding and the phone’s bottom margin](evidence/2026-12-03-1132-phone-findings-and-the-measured-bottom-band.md). In one untouched ordinary 390 × 844 opening, both existing elements resolved top 0 → 20 → 0, bottom 0 → 34 → 0; footer padding also reversed. All five pairs can be read in the original, but “Lowest flow score / 0.84” spans y822.14–842.14, 32.14 px beyond the measured lower limit of y810. First four pairs and the case-strip controls clear. One native original, no scroll or post-arrival input; no physical handset claim. Phase 1 **6/8**, not a screen-wide pass.
@@ -277,6 +279,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Status 081, December 3, 11:57 AM MT: [Osei’s original flow map](https://www.perplexity.ai/computer/a/54c499c4-81c9-4fcd-8f0f-e8e5ec0dff25), [his recorded stent trial](https://www.perplexity.ai/computer/a/29a7eea5-4033-488b-9115-d1b2033e6731), [the untouched originals and route measurements](https://www.perplexity.ai/computer/a/0527cba5-6987-4d8a-9200-481fd25cc2e5), [the seven-phase report](https://www.perplexity.ai/computer/a/aa03c360-9d1d-4122-a4ba-64d262273e03) and [the same latest silent two-beat clip](https://www.perplexity.ai/computer/a/21eb2132-dd1d-4cdd-b14f-f0ce2570052a). Both returned display images preserve every RGB pixel. The downloaded ZIP matches `d45a57a94f666586f3de430f2fad921ee914e7a5fba8e3494ab2b5e7075c300a`; the returned report and video are byte-identical.
+
 - Status 080, December 3, 11:32 AM MT: [the ordinary phone opening](https://www.perplexity.ai/computer/a/6461c6f1-fcec-497b-be51-381f6418bf79), [the last finding with the 34 px margin marked outside the crop](https://www.perplexity.ai/computer/a/06000275-fa34-4fe3-acd2-f3a4bd9dc050), [the unchanged original, measurements and checksums](https://www.perplexity.ai/computer/a/8a73958d-5d41-4783-aa65-80c3fcbf760b), [updated application sound measurements](https://www.perplexity.ai/computer/a/7e91ddff-0a39-4a06-aa54-4b64103f93b6), and [the same latest silent two-beat clip](https://www.perplexity.ai/computer/a/764c9827-a689-4a98-940e-f450099097e6). The ZIP passed an integrity check; SHA-256 `e80bd6ac87e985ed8da91fc4a4e7ade9f55105276a960c6c49a1761574a1aa25`. One new original: the fifth value is readable, not safely placed.
 
 - Status 079, December 3, 11:21 AM MT: [the full heart and calculated result on arrival](https://www.perplexity.ai/computer/a/5172763c-6dba-4c64-bfcf-3b00f33db663), [earlier opening with only three calculated rows](https://www.perplexity.ai/computer/a/5457b523-e796-4039-8b8c-94da228bbec9), [earlier scroll with the upper rim cut](https://www.perplexity.ai/computer/a/cfb7a54f-4875-411f-ac46-6d7fbc1979d4), [all three untouched 1920 × 1080 originals](https://www.perplexity.ai/computer/a/a7c93938-6b35-4c66-9282-70a63d25059a), and [the unchanged two-beat silent clip](https://www.perplexity.ai/computer/a/993db0ad-3530-479f-b716-e610c396b238). Original ZIP SHA-256 `126f9dd0f1d80286ac91998a8c9ebd3a55f823bdc4460f1449456b3e4d2e4aae`. Only the first desktop picture is new. The [application sound record](https://www.perplexity.ai/computer/a/3192351e-b18b-4151-9ec6-026b707107d8) is a separate scheduling measurement, not a listening result.
@@ -510,6 +514,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+11:57:19 AM MT, December 3 — Status 081, 25 minutes 4 seconds after 080. Build time only: 0.00 quality hours used, 36.00 left, 18.00 reserved for the finished film. No score or lowest established scene.
 
 11:46 AM MT, December 3 — Build-only tick. Quality remains paused at 0.00 used of 36.00 hours, 18.00 reserved for the finished film. The last delivered status is 080; the two source replays did not create an image or a new clocked quality round.
 
@@ -863,6 +869,8 @@ none
 
 ## Notes from Brandon
 
+- Manager, December 3, 11:55 AM MT ([manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc)). He reviewed the original FI-1 phone opening, detail, evidence and sound record. For its repaired opening, check both measured strips: all five pairs’ lettering above row 810, the heart no smaller/no lower, and the top brand/navigation line clear of rows 0–19 or explain why the strip would not apply. The lead independently matched the fifth ink rows 827–837, fourth through 802, top ink 16–33 with 47 pixels inside the top band, and the heart-color group at y315–505. Add “FINDINGS / OVERVIEW / FI-1” to the other two UI-027 code lines. Heart position relative to `layout.phone.heartTopShare` is for Phase 2's layout gate, not a Phase 1 repair. The three scheduled sounds still have no measured output peak. Nothing in this note holds the build or changes the heart.
+
 - Manager, December 3, 11:33 AM MT ([manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc)). On the three [079 originals](https://www.perplexity.ai/computer/a/a7c93938-6b35-4c66-9282-70a63d25059a), he confirmed the whole heart, named After and complete result at scroll zero on the narrow candidate. He wants that on the ordinary app. “Worker” and “no-cut” are builder terms; replace both when UI-027 closes, without changing the meaning. The density of the result card belongs to Phase 4: three primary result numbers, an explanation and Confirm plan, as in the drawing; no redesign requested now. All application sound rows still require measurements, not just a scheduled length and gain. This is the manager's direction, not Brandon's film approval or a new hold.
 
 - Manager, December 3, 11:06 AM MT. He checked all three Findings originals at their own size and independently found all 2,432 visibly changed pixels in the right scrollbar (x386–389 / y232–839). The lead reproduced that exact result. The first notice paragraph matches `brand.footLine`; leave it intact. Use visitor wording for its second paragraph (“screen-flow study”), without overlooking the calculation on the visitor’s own sketch. Log “SCENE FI-1” and “RECORD / FI-1” with the other UI-027 labels for the pre-Phase-5 wording pass. No stop, no heart change, and no claim about the 20/34 bands without effective insets on a page element. [Manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc).
@@ -1021,6 +1029,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 11:53–11:55 AM MT — One ordinary Osei visit finished on the isolated phone operator. Lead matched the existing issuer and enrollment, 70 distribution files, 30 source blobs and the bounded CPU controls before release. Both native picture replies, retained PNGs and independent closed copies match. Independent replay reproduced the five actual arrivals, two swipes and real same-entry Back. A different process physically took and released the correct lock at 11:53:46 after the dispatcher exited, with both storage floors satisfied and no remaining renderer. Booking closed; no other slot issued by this record.
 
 - 11:27–11:30 AM MT — The ordinary final-document Findings measurement on the separate host is finished and the coordinator is closed. Actor and reader both returned 0; the lead reproduced the exact readout and raw PNG and checked a fresh process physically reacquired and released the guard after the dispatcher exited. No native retry, private fold, heart job or active graphics booking. The opening safe-band miss is tracked below.
 
@@ -1249,6 +1259,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 11:57 AM MT — Meridian's ordinary Osei visit is closed; the new file-only reader transcribed both native pictures independently and found no visible pin or stent. The screen-flow engineer returned private `cfaa568` after implementing the recorded trial versus unscored placement; the lead reproduced 55 selected passes and the stale-score failure. The workspace engineer is now addressing the manager's two-ended FI-1 criterion, no native booking. The application-sound engineer returned a separate candidate for switches between Findings views, awaiting independent source replay.
 
 - December 3, 11:48 AM MT — The screen-flow engineer returned private FI-7 `71f0805`; the lead independently verified its case isolation and parent failures. New bounded private assignment: PL-6 Choose/Clear and schematic placement, with no invented score for an edited placement; 45-minute return limit, 15-minute handoffs, no capture or public push. Meridian is preparing the separately scoped ordinary Cases → Osei Flow → Narrowing → Stent → browser Back visit; source checks are not that visit. No graphics admission at this checkpoint.
 
@@ -1604,6 +1616,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 081: 11:57 AM MT. Five delivered attachments and the original-file pack were checked on return. The substantive in-app notice was accepted; the [manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) received a queued callback (`3dd6074a-ca41-5903-8216-5010c090ca76`). No release, stop, new heart result or decision. Work continues on the ordinary desktop opening, the two-ended phone correction and Phase 2 interactions.
 
 - [Status 080 · 11:32:15 AM MT](https://www.perplexity.ai/computer/a/c0831c88-551f-4020-a212-14f952873c74). One original Findings opening, the outside-marked detail, original-file ZIP, updated sound record and unchanged silent clip attached. In-app status accepted; manager packet queued as `5013dc99-d7b7-5cc5-beb5-b68e9114197d`. The 0.84 text ends 32.14 px inside the measured 34 px band. Phase 1 remains six of eight.
 
