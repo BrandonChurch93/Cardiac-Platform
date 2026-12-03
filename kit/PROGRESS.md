@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 7:35 AM MT — Follow-through to 070, not another status: the next ordinary check is a 375 × 667 keyboard visit to open the wall chart and make an editable sketch. It asks whether the first coordinate receives focus and the instructions remain visible for ten seconds without typing or a premature warning. The phone operator independently rebuilt the same 70-file ordinary product; the lead reproduced its fingerprint and 7,893,570-byte size. Old first-entry images passed their historical reader and were rejected against this product, as they should be. Preparation only: no new phone visit or gate pass.
+
 - 7:31 AM MT — Status 070: [chapter eight’s heart reaches the first case card](evidence/2026-12-03-0731-chapter-eight-first-card.md). In one wide private visit the actual site canvas settled in Tobias’s 76 × 76 px circle. All eight card links were reached by Tab; Back restored the original chapter-eight entry. The first directory exposure began 2.47 seconds after the click, already outside the intended 1.2-second move. No motion pass, public product change, phase promotion or decision.
 
 - 7:19 AM MT — Status 069: [the first-card fix passes its tests](evidence/2026-12-03-0719-first-card-placement-and-baseline.md). In the earlier wide screenshot the same live canvas was 944.06 CSS pixels beyond the first card. The exact source tests went from two failures to all three passing on the revised private build; a new 1:1 crop sheet shows the original failure, not the repair. No fresh native endpoint, flight, or mounted-product result. Phase 1 remains 6/8.
@@ -1112,6 +1114,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 7:35 AM MT — The screen owner separated the intake film digest and historical gallery fingerprint from observed visitor behavior. The phone operator is preparing one mounted-product PL-2 keyboard cell, with native event times and unaltered pictures; no new native booking. A single cell is not the four-cell first-entry matrix or the broader protected sweep.
 
 - 7:31 AM MT — The desktop operator and independent pixel reader completed the chapter-eight visit. The screen owner checked why the private branch can place the canvas but does not implement the five-part transition. No fourth M8 trial; no product expectations changed. CPU-only comparison of current screen-sweep coverage is separate from the finished native visit.
 
