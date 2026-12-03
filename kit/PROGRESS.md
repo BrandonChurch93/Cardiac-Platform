@@ -5,6 +5,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
+- 5:59 PM MT — [Ordinary Findings now has a bounded, heart-only floor reflection](evidence/2026-12-02-1759-findings-floor.md). It stays inside the tested wide aperture; same-canvas siblings/phone/thumbnail remain unchanged. The integrated version adds 11,055 submitted triangles rather than a second full atlas. It is not approval of K1, the new heart, or the device check. The separate try-2 sequence started 5:55 and reported 12/50 at 5:57, after both released presequence tests.
 - 5:52 PM MT — [Status 027: The studio light and the repaired vessel rims](evidence/Status%20027%20-%20The%20studio%20light%20and%20the%20repaired%20vessel%20rims.md). Lead elected `02ca5694…` under R4-F rig `69f981db…` for the second build test, not for shipping. Repaired portable upper `e8ffcc50…`, `c60e4c68…` body, both optical switches 1. Brightness ratio 0.575 vs target 0.569; right-flank and glint faults persist. The manager now takes the two asks **after the 7:05 PM MT device-file return, not with the 6:20 PM reading**. No ask now; no old/stress file issued.
 - 5:45 PM MT — [Manager’s latest try-2 call and corrected R4-F measure](evidence/2026-12-02-1745-light-lips-and-visitor-budgets.md). The old even key is not the reference light; fit the black-ground, upper-left key on full R4-F. Clear both real upper lip seams; the first cause has been reproduced inside the same triangle. State actual mesh and frame submissions for every level. Do not hold the 6:20 PM reading for reduced meshes; the corrected offline file reports by 7:05 PM MT, qualified or explicitly blocked. If the light, surface or lips miss, give one revised reading time before 6:00.
 - 5:37 PM MT — [Retain the first rebuilt fold; actual combined surface switches now observed](evidence/2026-12-02-1737-retained-fold-and-first-tissue-response.md). The single optional subtraction produces a torn-looking edge in two identically lit views. Keep 217d/0c82; the extra lower bulge stays logged. The combined body has measurable new relief and wet response with identical pigment, but native grooves and raking pinpoints still read too hard. No formal sequence or new rating yet.
@@ -28,6 +29,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+Status 027 delivery confirmed at 5:55 PM MT: four native comparisons, the earlier 50-frame silent clip and the seven-phase report were attached. One substantive in-app notice accepted; no push/email. The lead compared each attached decoded RGB to its master (`f2560815`, `68c4db52`, `52b1f033`, `80a35e4d`), the complete 50 decoded video frames (`292872c0…`), report (`0e72e399…`) and both approved masters. The manager was sent the actual release and the still-on-time reading risk check, not a duplicate device or rating request. The separately verified f6 floor crop is for the next update.
 
 December 2, 5:52 PM MT — [Status 027: The studio light and the repaired vessel rims](evidence/Status%20027%20-%20The%20studio%20light%20and%20the%20repaired%20vessel%20rims.md). Heart comparisons 09–11 separate the retained fold, the new physical light and the repaired mapping on the outlet rims. Tissue map study 18 shows the selected lower branch at native scale. Heart study 08 remains the latest finished movie, **not** the repaired heart. The reduced 82,500-triangle balanced mesh draws 165,004 triangles per frame; its 406.09 MB allocation still exceeds 200 MB.
 
@@ -226,6 +229,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 5:59 PM MT: carry the verified `58ba206…` floor source into the workspace, not its superseded full-mesh reflection. Independent route/visibility/cost and lead native pixel, static, build and test receipts agree. Keep the candidate graft and its device file separate. Assign only the remaining first-fold link issue to the screen-flow owner: all of each true target together above the fold if feasible, otherwise below it; no weakening the existing heart height or controls.
 
 - 5:51–52 PM MT: take elected body atlas `c60e4c68000091c87ef8103120db6b230bcd4da6993c12b884204ff9148ad842` with adapter `0ade08bc…` at 1/1 and repaired upper `e8ffcc50…`. Combined immutable material identity `02ca56949144c24b43512bee26cb262c9b86dc453978069b62c7ac8d5b35d696`, rig `69f981db089c67242d68a442233e840d3928db9f736780449abbf78d74eef283`. Lead verified the canonical material identity, actual review PNG `8feb28d2…` and offline engineering ledger `9e83076e…`. `a97f7cfb…` is the immediate fallback. Do not issue the engineering ledger as a formal-run receipt. At 7:05 use a true matched budgeted/full native pair or name the obstacle; hold the questions until the manager's return then.
 
@@ -439,6 +444,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 5:59 PM MT: `glass_type_engineer` and independent `screen_flow_engineer` returned the bounded floor and its native positive/negative controls. Screen flow now owns the separate CSS-only half-visible link repair, first return 6:20, hard return 6:36. `pair_evidence_editor` made the ungraded full/1:1 floor comparison from the independently transmitted images. No renderer on the lead host. `mapped_pack_engineer` has the sole 50-frame formal run; `micro_tissue_artist` stages three verified native-angle pairs for its readers.
 
 - 5:26 PM MT: multi-view surface owner now makes the isolated physical body finish after finishing the independent graft-source audit; micro-tissue maps the top and integrates the selected finish; mapped-pack verifies and captures only on release. Hardware-probe owner audits the old offline file and prepares a single current offline check; pair editor assembles matched originals. Atlas does only the identified anterior lower-fold correction. No duplicate formal readers or new colour takes.
 
