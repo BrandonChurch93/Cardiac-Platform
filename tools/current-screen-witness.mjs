@@ -164,7 +164,24 @@ function reportCurrentOutline(repo){
    console.log('OUTLINE UI-015 VERIFIED (screen subcheck only): 3 reduced-motion Chromium cells, 7 tested inset poses; two Tabs via Model limits to Demo data; same-invoker Escape visibly focused, touch Close not focus-visible. Ring and label had 0 unsafe pixels by the recorded masks; local Hold/Keep A→B→C.');return true;
  }catch(e){console.log('OUTLINE UI-015 HOLD (screen subcheck only): '+e.message);return false;}
 }
+function reportCurrentPacing(repo){
+ try{
+   const product=realpathSync(repo),root=resolve(product,process.env.CARDIAC_CURRENT_PACING_ROOT??'out/work/ordinary-current-pacing');
+   const script=join(product,'tools/current-pacing-witness.mjs');
+   assert.equal(realpathSync(script),script,'Redirected pacing reader');
+   assert.equal(sha(read(script)),'4b7ea2c17e1341e9bcfe4d407165b97a2f79e80ade6d0148938598586f2e2116','Pacing reader source drift');
+   assert.equal(sha(read(join(product,'tools/static-fingerprint.mjs'))),'122ec475d68d6a36903e214395de8dafe5df0c4e039426e6c06c845655c75c3d','Fingerprint reader drift');
+   const run=spawnSync(process.execPath,[script,product,root],{cwd:product,env:{PATH:process.env.PATH,HOME:process.env.HOME,LANG:'C'},
+     encoding:'utf8',timeout:12000,killSignal:'SIGKILL',maxBuffer:128*1024});
+   assert(!run.error&&run.status===0&&run.signal===null,run.stderr?.trim()||'Pacing replay failed');
+   const r=JSON.parse(run.stdout);assert.deepEqual(r,{status:'VERIFIED',source:rev,dist,viewport:[1920,1080],workerStarts:3,originalPNGs:6,screenAggregate:'HOLD',clinicalOrAestheticApproval:false});
+   console.log('DESKTOP PACING VERIFIED (screen subcheck only): PL-1 → PL-3 → PL-4, three trusted Runs / three worker starts. No-cut: Site 1 (1 site, 3 loops), then all 26 sites (3 loops). Recorded v2: 26 sites, 0 loops, 2 lines, 46 mm, 14 points; comparison retains the full baseline. Six native 1920×1080 originals.');
+ }catch(e){console.log('DESKTOP PACING HOLD (screen subcheck only): '+e.message.split('\n')[0]);}
+}
 export function currentScreenAggregate(repo='.',evidence){
+ // Independent even if the native sweep is absent. Neither result can
+ // substitute for the other; pacing cannot change any aggregate or visual row.
+ reportCurrentPacing(repo);
  let result;
  try{result=currentScreenComponents(repo,evidence);}catch(e){reportCurrentManual(repo);reportCurrentGallery(repo);reportCurrentOutline(repo);throw e;}
  console.log('NATIVE COVERAGE VERIFIED (screen subcheck only): '+result.native.folders.standard.native+' standard + '+result.native.folders.fold.native+' FI-4; all original files verified.');

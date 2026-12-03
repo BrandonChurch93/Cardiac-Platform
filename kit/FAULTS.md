@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Plan comparison and screen wording · December 3, 10:52 AM MT
+
+UI-027 remains open. On the ordinary desktop Plan comparison, the plan code appears in three visitor-facing places: “PLAN / RHYTHM / PL-4” above the title, “SCENE PL-4” beneath the stage and “WORKING COPY / PL-4” atop the result panel. The manager asks for all three in a doctor’s words when UI-027 closes. On the next 1920 × 1080 opening picture, check for both the whole heart and the whole result, with After named. On the earlier arrival only three of six current rows fit; when scrolled, the sixth row fits but the taller vessel meets the top image boundary. These are separate from the Phase 4 plan-unit composition: the latest PL-4b drawing guides its named Before/After stage, the two states and one result card together. No redesign, closure or visual acceptance is claimed here.
+
+The independent ordinary Findings return established a working sticky strip and dialog at 390 × 844. The default-environment table returned zero on every side; the effective CSS insets at an element were not measured. It did not establish clearance at top 20 / bottom 34. Do not report a physical notch collision or an accepted nonzero-inset cell from that visit.
+
 ## Naming the current result on Before and after · December 3, 10:35 AM MT
 
 PL-4, clarity, open on the ordinary interface. In [the ordinary comparison](https://www.perplexity.ai/computer/a/eea0d7d3-9745-4c81-9c7b-fb7f86f2e73f), the no-cut baseline explicitly says Before. The selected plan's new result is under “Last completed calculation,” without the word After. The file-only reader could distinguish recorded history from the fresh numbers, but had to infer which was After. The arrival picture shows the first three current rows; a small scroll shows all six and crops the crown. Those are two actual poses, not one whole-screen pass. Private `a9743d3` now names only a saved plan or sketch calculation as After; independently tested in code, not photographed or promoted. No numerical or clinical fault is inferred.
