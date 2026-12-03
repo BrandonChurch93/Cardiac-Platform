@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFileSync as read,realpathSync,statSync} from 'node:fs';
+import {readFileSync as read,readdirSync,realpathSync,statSync} from 'node:fs';
 import {join,resolve,relative} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -10,7 +10,8 @@ const pin='66ee60a6591c287b9278ca79c9d6d7c40e0c97b1',rev='3cfaebd6152eb6ca86e9bc
 const dist='f6bdd7aaec473265e1e5080822cf360e52bfc20cd5e1d846ce554594878db3e8';
 const reports={standard:'257ca41d84fbe4ebd800a3d214155420277e3921acbe1559d66527ec0f5fa893',fold:'deb5408a04479c1dade22558d2becbc42471efc2b506acb2bd5ab05041a1cf19'};
 const checkers={screens:'ade71f063b6879c4e744562031a42b10887d5714d1b01f6a2288c45cd7ad3040','phone-fold':'608067c5ad0e6b374e0b1b0cff0a06195d2de95d0c7d0d812f1eb70a5f337cd3'};
-const unresolved='timed guide; four independent guarded local handoffs and press states; protected touch/keyboard/contour, chart, sticky-header, first-entry, fit and dialog returns; outline focus and gallery/fallback journeys';
+const remaining='four independent guarded local handoffs and press states; protected touch/keyboard/contour, chart, sticky-header, first-entry, fit and dialog returns; outline focus and gallery/fallback journeys';
+const unresolved='timed guide; '+remaining;
 const git=(repo,...args)=>execFileSync('git',['-C',repo,...args],{encoding:'utf8'}).trim(),sha=b=>createHash('sha256').update(b).digest('hex');
 export function appliesToCurrent(repo='.'){return git(repo,'merge-base',pin,'HEAD')===pin;}
 export function replayCurrentNative(repo='.',evidence=process.env.CARDIAC_CURRENT_SCREEN_ROOT??'out/work/ordinary-current-3cfaebd6152e-f6bdd7aaec47'){
@@ -51,12 +52,59 @@ export function replayCurrentNative(repo='.',evidence=process.env.CARDIAC_CURREN
  }
  assert.equal(phone.length,3);return {scope:'NATIVE COVERAGE ONLY',revision:rev,dist,folders,phone,aggregate:'HOLD',unresolved};
 }
-// New journey evidence requires a separate, reviewed, pinned reader. Never accept a report's flag,
-// a missing optional profile field, an old signed artifact alone, or speculative future evidence.
+// Current guide only. All candidates are data; never import a program from private evidence.
+// The observer is hashed, not executed. The ignored default directory is a private extraction.
+export function replayCurrentGuide(repo='.',evidence=process.env.CARDIAC_CURRENT_GUIDE_ROOT??'out/work/current-guide'){
+ repo=realpathSync(repo);const root=realpathSync(resolve(repo,evidence));
+ assert(appliesToCurrent(repo),'Not the integrated guide lineage');
+ assert.equal(git(repo,'diff','--name-only',rev,'--','package-lock.json','config/showcase.json','src/app','src/ui','src/engine','src/core','src/world','src/bootstrap.ts'),'','Guide product inputs changed');
+ assert.equal(staticFingerprint(join(repo,'dist')),dist,'Wrong guide product distribution');
+ const file=(p,max=1<<20)=>{const f=realpathSync(join(root,p));assert.equal(relative(root,f),p,'Redirected guide evidence');const s=statSync(f);assert(s.isFile()&&s.size<=max,'Invalid guide evidence file: '+p);return read(f);};
+ const raw=file('native/audit.json'),trace=file('storage-and-traffic.json');
+ const rawHash='3bc88c1eae01b571c57562065f7390e9bba1e359c528d4dca4cfdd2294e559c6',observerHash='11160e50189641a5c6880a807f53678b9aa234895cdc42e304561b395a9eae9c';
+ assert.equal(sha(read(join(repo,'src/scenes/route-audit/guide-visitor.mjs'))),'e44ddbd35e9ac02aa1fe73ec846d4aaeefbb21dbfac3452d6ecd719fcdba6c03','Guide harness drift');
+ assert.equal(sha(file('guide-storage-observer.mjs')),'a69c9c1eb2e88463010bdf3d4fd8e4a333939d2a2bed624f76c49a62e59bacb2','Guide observer source drift');
+ const r=JSON.parse(raw),s=JSON.parse(trace),o=r.obs,cfg=JSON.parse(read(join(repo,'config/showcase.json'))),wall=JSON.parse(read(join(repo,'src/engine/wall.json'))),w=cfg.cases.wren;
+ assert.equal(r.rev,rev,'Guide checkout mismatch');assert.equal(r.browser,'156.0.8078.48');assert.deepEqual(r.viewport,{width:390,height:844});assert(r.passed===true&&!r.failure,'Guide raw reports failure');
+ const codes=cfg.guidedCase.steps.flatMap(step=>step.screens),url=code=>cfg.routes.app+cfg.screens.find(v=>v.code===code).address;
+ assert.equal(codes.length,12);assert.deepEqual(o.routes.map(e=>[e.code,e.path]),codes.map(c=>[c,url(c)]),'Guide case/route sequence mismatch');
+ assert.deepEqual(o.captions,cfg.guidedCase.steps.map(x=>x.caption));assert.equal(o.captions.length,4);assert.deepEqual(o.review,['4','3','2','1','0']);
+ assert.deepEqual([r.takeover.key,r.takeover.resume,r.takeover.paused.aims],['Tab','Enter on focused Resume',0]);assert(['FI-2','FI-3','FI-4'].includes(r.takeover.code));assert(r.takeover.pausedMs>=700);
+ assert(Math.abs(r.elapsedMs-(o.ended-o.started))<1e-5&&Math.abs(r.activeMs-(r.elapsedMs-r.takeover.pausedMs))<1e-5&&Math.abs(r.activeMs-cfg.guidedCase.seconds*1000)<=cfg.guidedCase.toleranceSeconds*1000,'Guide timing outside measured contract');
+ assert.deepEqual(o.lines,wall.planPaths.v2);assert.deepEqual(o.pointers.map(p=>p.uv),wall.planPaths.v2.flat());assert(o.pointers.every(p=>p.code==='PL-2'&&p.trusted===false));
+ assert.equal(o.actions.filter(a=>a.k==='run-study'&&a.kind==='click').length,2);assert.equal(o.actions.filter(a=>a.k==='review-item'&&a.kind==='click').length,w.twinReview.toReview.value);assert(o.deliveryOpen);
+ const a=o.results['PL-1'],b=o.results['PL-3'],kept=o.results['PL-4'];assert.deepEqual([a.selection,b.selection],['none','sketch']);assert.deepEqual(kept.counts,b.counts,'Guide comparison lost result');assert(kept.before.includes(a.counts['Loops found']+' loops'));
+ for(const x of [a,b])assert.equal(+x.counts['Sites tested'],w.twinTest.pacingPoints.value,'Guide worker site count');
+ assert.equal(+a.counts['Loops found'],w.twinTest.loops.length,'Guide before worker result');assert.equal(+b.counts['Loops found'],w.result.loops.value,'Guide after worker result');assert.equal(+b.counts.Points,w.plans.v2.points.value);assert.equal(b.counts.Length,w.plans.v2.length.value+' '+w.plans.v2.length.unit);
+ const worker='/assets/worker-C7rcLv4u.js';assert.deepEqual(r.workers,[worker,worker],'Guide worker identities');assert.equal(sha(read(join(repo,'dist',worker.slice(1)))),'6230e903f922dcdb13d2060413c8f1bffb00c71aa821af72d09b87fd61975dca','Guide worker bytes');
+ const downloads=realpathSync(join(root,'native/downloads'));assert.equal(relative(root,downloads),'native/downloads');assert.equal(o.submits,0);for(const v of [o.seenNonempty,r.errors,r.outside,r.downloads,r.downloadFiles,r.requestsOtherThanRead,readdirSync(downloads)])assert.deepEqual(v,[]);
+ assert(r.restore?.plan==='v1'&&r.restore?.returned==='IN-2'&&r.restore?.sameCanvas===true,'Guide did not restore original selection, directory and canvas');
+ const origin=new URL(r.restore.origin);assert.equal(origin.pathname,url('IN-2'));assert.equal(origin.hostname,'127.0.0.1');
+ const pictures=[['phone-guided-chart.png','7a569a3ad15f46770f7df02ea71338fbe41a44a83fe3c889e2fa0a0cce100195'],['phone-guided-before-after.png','a828e4dfa0ec6c4cd7b65e5ba222ceb863dfec7d8b724aa29f183d431b14f871']];
+ assert.deepEqual(r.pictures.map(p=>[p.file,p.sha256]),pictures,'Guide picture anchors or order');
+ for(const [i,[name,h]] of pictures.entries()){const p=file('native/'+name);assert.equal(sha(p),h,'Guide native PNG bytes: '+name);assert.equal(p.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(p.toString('ascii',12,16),'IHDR');assert.deepEqual([p.readUInt32BE(16),p.readUInt32BE(20),r.pictures[i].width,r.pictures[i].height],[390,844,390,844]);}
+ assert.deepEqual(s.warnings,[]);assert.deepEqual(s.initialContext,{cookies:0,pages:0});assert.equal(s.snapshots.length,2);
+ for(const f of s.snapshots){assert.deepEqual([f.origin,f.path],[origin.origin,url('PL-2')]);assert.deepEqual([f.localCount,f.sessionCount,f.cookieCount,f.idb.length,f.cacheNames.length],[0,0,0,0,0]);}
+ assert.deepEqual(s.routes.map(x=>{const u=new URL(x.url);assert.equal(u.origin,origin.origin);return u.pathname;}),[url('PL-2'),url('IN-2'),...codes.map(url),url('IN-2'),url('PL-2')],'Guide browser route/return mismatch');
+ assert.deepEqual(s.events,[]);assert.deepEqual(s.storageSignals.map(x=>x.kind),['indexedDBListUpdated']);assert(s.storageSignals[0].ts<=s.snapshots[0].ts);assert.equal(s.requests.length,13);assert(s.requests.every(x=>x.method==='GET'&&new URL(x.url).origin===origin.origin),'Unexpected guide request');
+ // Reject even semantically plausible, relabelled, reordered or reserialized raw records.
+ assert.equal(sha(raw),rawHash,'Unreviewed guide raw');assert.equal(sha(trace),observerHash,'Unreviewed guide observer raw');
+ return {status:'VERIFIED',scope:'one timed guide only',activeMs:r.activeMs,pausedMs:r.takeover.pausedMs,routes:codes.length,captions:o.captions.length,workers:r.workers.length,rawSha256:rawHash,observerRawSha256:observerHash,pictures};
+}
+export function currentScreenComponents(repo='.',nativeRoot,guideRoot){
+ // Keep the accepted native reader and its immutable receipts unchanged. A missing, old or
+ // corrupted guide cannot discard its result; neither component can approve other journeys.
+ const {revision,dist:bundle,folders,phone,scope}=replayCurrentNative(repo,nativeRoot);
+ const native={status:'VERIFIED',scope,revision,dist:bundle,folders,phone};let guide;
+ try{guide=replayCurrentGuide(repo,guideRoot);}catch(e){guide={status:'HOLD',reason:e.message};}
+ return {native,guide,aggregate:'HOLD',unresolved:guide.status==='VERIFIED'?remaining:unresolved};
+}
 export function currentScreenAggregate(repo='.',evidence){
- const result=replayCurrentNative(repo,evidence);
- console.log('NATIVE COVERAGE VERIFIED (screen subcheck only): '+result.folders.standard.native+' standard + '+result.folders.fold.native+' FI-4; all original files verified.');
- throw Error('Current protected journeys not verified: '+unresolved);
+ const result=currentScreenComponents(repo,evidence);
+ console.log('NATIVE COVERAGE VERIFIED (screen subcheck only): '+result.native.folders.standard.native+' standard + '+result.native.folders.fold.native+' FI-4; all original files verified.');
+ if(result.guide.status==='VERIFIED')console.log('TIMED GUIDE VERIFIED (screen subcheck only): '+(result.guide.activeMs/1000).toFixed(4)+' active seconds; 12 routes, 4 captions, 2 workers; directory, v1 and same canvas restored.');
+ else console.log('TIMED GUIDE HOLD (screen subcheck only): '+result.guide.reason);
+ throw Error('Current protected journeys not verified: '+result.unresolved);
 }
 export function guardScreenAggregate(legacy,repo='.',evidence){
  if(appliesToCurrent(repo))return currentScreenAggregate(repo,evidence);
@@ -66,6 +114,10 @@ export function guardScreenAggregate(legacy,repo='.',evidence){
  return legacy();
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
- assert.equal(process.argv.length,4,'node tools/current-screen-witness.mjs PRODUCT EVIDENCE');
- console.log(JSON.stringify(replayCurrentNative(process.argv[2],process.argv[3]),null,2));
+ if(process.argv[2]==='--components'){
+   assert([5,6].includes(process.argv.length),'--components PRODUCT NATIVE_EVIDENCE [GUIDE_EVIDENCE]');
+   const r=currentScreenComponents(...process.argv.slice(3));console.log(JSON.stringify(r,null,2));
+   if(r.guide.status!=='VERIFIED')process.exitCode=1; // 0 certifies the two components, never the aggregate.
+ }
+ else{assert.equal(process.argv.length,4,'node tools/current-screen-witness.mjs PRODUCT EVIDENCE');console.log(JSON.stringify(replayCurrentNative(process.argv[2],process.argv[3]),null,2));}
 }
