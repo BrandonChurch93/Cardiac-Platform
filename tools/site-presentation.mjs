@@ -45,7 +45,15 @@ export function joinSitePresentation(raw,events) {
     return last?.ph==='b'?last:null;
   }
   const displays=named('Display::FrameDisplayed').sort((a,b)=>a.ts-b.ts);
-  const presentations=named('AnimationFrame::Presentation').filter(e=>e.pid===renderer);
+  // Chromium can acknowledge several independent animation callbacks on one
+  // actual display. Collapse only identical picture identities on one thread
+  // at one instant; different sequences, sources or display times still conflict.
+  const pictureKeys=new Map();
+  for(const e of named('AnimationFrame::Presentation').filter(e=>e.pid===renderer)){
+    const k=e.args?.begin_frame_id;
+    pictureKeys.set(JSON.stringify([e.pid,e.tid,e.ts,k?.source_id,k?.sequence_number]),e);
+  }
+  const presentations=[...pictureKeys.values()];
   const draws=named('DrawFrame').filter(e=>e.pid===renderer&&e.ts>=commit.ts);
   const shots=named('Screenshot').filter(e=>types.get(e.pid)==='Browser');
   const first=one(presentations.filter(e=>e.ts===fp.ts
@@ -67,6 +75,31 @@ export function joinSitePresentation(raw,events) {
       return b&&(types.get(e.pid)==='Browser'||(e.pid===renderer&&b.ts<nav.ts));
     });
   });
+  const pipes=named('PipelineReporter').filter(e=>e.pid===renderer).sort((a,b)=>a.ts-b.ts);
+  const timeline=displays.filter(e=>e.pid===firstDisplay.pid&&e.tid===firstDisplay.tid);
+  function pipelineOwner(source,seq,shotAt){
+    const result=[];
+    for(const b of pipes){
+      const report=b.args?.frame_reporter,id=b.id2?.local;
+      if(b.ph!=='b'||!id||report?.frame_source!==source||report?.frame_sequence!==seq
+        ||report.state!=='STATE_PRESENTED_ALL')continue;
+      const same=e=>e.pid===b.pid&&e.tid===b.tid&&e.id2?.local===id;
+      const end=pipes.find(e=>same(e)&&e.ts>b.ts);
+      if(end?.ph!=='e'||end.ts>shotAt)continue;
+      const span=flows.filter(e=>same(e)&&e.ts>=b.ts&&e.ts<=end.ts).sort((a,z)=>a.ts-z.ts);
+      if(span.length!==2||span[0].ph!=='b'||span[1].ph!=='e')continue;
+      const [submit,receipt]=span,t=receipt.ts;
+      // Require an exact Viz display at this submission's receipt and no intervening
+      // display before the matching screenshot. "Nearest display" alone is not proof.
+      if(timeline.filter(e=>e.ts===t).length!==1||timeline.some(e=>e.ts>t&&e.ts<=shotAt))continue;
+      if(allOld&&b.ts<nav.ts&&submit.ts<nav.ts&&t>=nav.ts&&t<fp.ts)
+        result.push({owner:'pre-site',displayedMs:ms(t)});
+      else if(submit.ts>=commit.ts&&t>=fp.ts&&draws.filter(e=>e.tid===b.tid
+        &&e.args?.frameSeqId===seq&&e.ts>=submit.ts&&e.ts<=t).length===1)
+        result.push({owner:'site',displayedMs:ms(t)});
+    }
+    return result.length===1?result[0]:null;
+  }
   const frames=raw.frames.map(f=>{
     const expected=Math.round(f.metadata.monotonicTimestamp*1e6);
     const hits=shots.filter(s=>s.args?.expected_display_time===expected);
@@ -76,13 +109,16 @@ export function joinSitePresentation(raw,events) {
     assert(snap.length>3&&snap[0]===0xff&&snap[1]===0xd8,'Missing trace JPEG');
     const base={file:f.file,sequence:seq,source,expectedMs:ms(expected),
       traceImageSHA256:createHash('sha256').update(snap).digest('hex')};
+    const pipe=pipelineOwner(source,seq,shot.ts);
+    if(pipe?.owner==='pre-site')return {...base,...pipe};
     if(allOld&&expected>=nav.ts&&expected<firstSubmit&&shot.ts<firstSubmit
       &&!draws.some(e=>e.ts<=shot.ts)
       &&!flows.some(e=>e.pid===renderer&&e.ph==='b'&&e.ts>=nav.ts&&e.ts<=shot.ts)
       &&old.some(e=>e.ts<=shot.ts))return {...base,owner:'pre-site'};
     const p=presentations.filter(e=>e.ts>=fp.ts&&e.ts<=shot.ts
       &&e.args?.begin_frame_id?.source_id===source&&e.args.begin_frame_id.sequence_number===seq);
-    if(p.length!==1)return {...base,owner:'unknown'};
+    if(!p.length&&pipe)return {...base,...pipe};
+    if(p.length!==1||pipe&&pipe.displayedMs!==ms(p[0].ts))return {...base,owner:'unknown'};
     const t=p[0].ts,d=draws.filter(e=>e.args?.frameSeqId===seq&&e.ts<=t);
     const displayed=displays.some(e=>e.pid===firstDisplay.pid&&e.tid===firstDisplay.tid&&e.ts===t);
     const rootSubmission=ended(t).filter(e=>e.pid===renderer).map(start)

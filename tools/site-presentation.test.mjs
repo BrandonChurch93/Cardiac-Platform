@@ -30,6 +30,51 @@ test('one frame has distinct sample, submission and actual first presentation ti
   assert.equal(r.firstFile,'1.png');assert.equal(r.frames[1].expectedMs,5);
   assert.deepEqual([r.firstSubmitMs,r.firstDrawMs,r.firstPresentationMs],[4,4.1,6]);
 });
+test('several animation callbacks acknowledged on the same display are one pictured frame',()=>{
+  const {raw,events}=fixture(),p=events.find(e=>e.name==='AnimationFrame::Presentation');
+  for(const id of ['other-callback','third-callback'])events.push({...p,args:{...p.args,id}});
+  const joined=joinSitePresentation(raw,events);
+  assert.equal(joined.firstFile,'1.png');assert.equal(joined.firstPresentationMs,6);
+});
+test('different presented-frame identities at first paint are not collapsed',()=>{
+  for(const key of [{source_id:43,sequence_number:5},{source_id:42,sequence_number:6}]){
+    const {raw,events}=fixture(),p=events.find(e=>e.name==='AnimationFrame::Presentation');
+    events.push({...p,args:{...p.args,begin_frame_id:key}});
+    assert.throws(()=>joinSitePresentation(raw,events),/first-paint presentation/);
+  }
+});
+// Compositor-only animation does not always have a Blink animation callback.
+// The same nested submission ID can instead bind a pictured sequence to Viz.
+function withPipeline(raw,events){
+  const event=(name,ts,pid,args,rest={})=>({name,ts,pid,tid:pid,args,...rest});
+  const pipe=(t,ph,id,seq)=>event('PipelineReporter',t,root,seq?{frame_reporter:{
+    frame_source:42,frame_sequence:seq,state:'STATE_PRESENTED_ALL'}}:{},{ph,id2:{local:id}});
+  const flow=(t,ph)=>event(name,t,root,{},{ph,id2:{local:'alt'}});
+  events.push(pipe(850,'b','1',2),pipe(2450,'e','1'),pipe(7200,'b','alt',7),
+    flow(7300,'b'),event('DrawFrame',7500,root,{frameSeqId:7}),flow(9000,'e'),
+    event('Display::FrameDisplayed',9000,viz,{}),pipe(9050,'e','alt'));
+  // The generic "no scheduled draw yet" pre-site heuristic must not be enough.
+  events.push(event('DrawFrame',2000,root,{frameSeqId:4}));
+  return {raw,events};
+}
+test('a nested submitted pipeline identifies old pixels and a compositor-only site frame',()=>{
+  const f=fixture();withPipeline(f.raw,f.events);
+  const r=joinSitePresentation(f.raw,f.events);
+  assert.deepEqual(r.frames.map(x=>[x.owner,x.displayedMs]),[['pre-site',1.4],['site',6],['site',8]]);
+});
+test('a nearby display, wrong pipeline or absent matching submit cannot identify the photo',()=>{
+  for(const change of [
+    es=>{es.find(e=>e.name==='Display::FrameDisplayed'&&e.ts===9000).ts++;},
+    es=>{es.find(e=>e.name==='PipelineReporter'&&e.ts===7200).args.frame_reporter.state='STATE_DROPPED';},
+    es=>{es.find(e=>e.name==='PipelineReporter'&&e.ts===7200).args.frame_reporter.frame_source=43;},
+    es=>{es.find(e=>e.name===name&&e.ts===7300).id2.local='different';},
+    es=>{es.find(e=>e.name===name&&e.ts===9000).tid++;},
+    es=>{const a=es.find(e=>e.name==='Display::FrameDisplayed'&&e.ts===9000);es.push({...a,ts:9100});},
+  ]){
+    const f=fixture();withPipeline(f.raw,f.events);change(f.events);
+    assert.equal(joinSitePresentation(f.raw,f.events).frames[2].owner,'unknown');
+  }
+});
 test('deduplicates reused local IDs by process and by the last transition',()=>{
   const {raw,events}=fixture();
   events.find(e=>e.name===name&&e.ts===900).ts=1100;
