@@ -4,7 +4,9 @@ December 3, 2026 · 8:17 AM MT. In a code test, a saved 46 mm result survived af
 
 ## What changed
 
-MEASURED · The application kept a reference to the supplied coordinates instead of taking its own copy. After the fictional study completed, the lead changed one endpoint in that input from (34, 22) to (34, 26). Both the current drawing and its earlier session snapshot then contained the new point. A fresh calculation measured 42 mm, but the saved answer still said 46 mm. The recorded demo plan stayed unchanged. A private repair is being tested; the mounted application has not been changed.
+MEASURED · The application kept a reference to the supplied coordinates instead of taking its own copy. After the fictional study completed, the lead changed one endpoint in that input from (34, 22) to (34, 26). Both the current drawing and its earlier session snapshot then contained the new point. A fresh calculation measured 42 mm, but the saved answer still said 46 mm. The recorded demo plan stayed unchanged.
+
+At 8:19 AM MT the lead independently verified the private fix: the application now copies the submitted coordinates. When the caller's drawing changed to 42 mm, the saved drawing, its undo state and its study all stayed at 46 mm. Two new checks failed on the original code; all 15 focused tests passed with the fix. The mounted app is unchanged. The film fixture is still pinned to the original source; it must be checked before this repair can be joined.
 
 The [packaged-worker results](https://www.perplexity.ai/computer/a/5f0a3e55-4e92-46dd-bac0-40313b65ffae) answer a different question. Run on a Node thread with both recorded lines, the actual distribution worker returned 46 mm, 14 points, 26 sites and zero loops. Deliberately removing the shorter line returned 28 mm, 8 points, 26 sites and one loop. All 27 messages per run matched the source engine for that input. These are invented wall-study results, not clinical findings or evidence that the phone buttons worked.
 

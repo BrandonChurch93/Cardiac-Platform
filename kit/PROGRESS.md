@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 8:19 AM MT — Before delivering 072 the lead independently reproduced two failing ownership tests on the unmodified source, then 15/15 focused passes on the private fix. The caller's altered 42 mm drawing no longer changed the saved or undo states or their 46 mm study. The mounted product and its film source pin remain untouched.
+
 - 8:17 AM MT — Status 072: [a sketch kept its old study result](evidence/2026-12-03-0817-sketch-and-saved-result.md). On the ordinary source, a post-submission change to one nested input coordinate silently changed current and prior sketches to 42 mm while a saved result still reported 46 mm. Code reproduction only; a private repair is being checked, no change to the phone-tested product. Six Phase 1 checks verified, two held. Per the manager, only the heart and close-up widening await Brandon.
 
 - 8:10 AM MT — [The local study distinguishes two lines from one](evidence/2026-12-03-0810-working-sketch-study.md). The frozen worker ran on Node threads: the untouched two-line drawing gave 0 loops; removing the shorter line gave 1. The application regression also rejected a late result for the old drawing. Public suite: 181 passed, 86 optional skipped. No new phone visit or numbered status, no app code change or phase promotion.
