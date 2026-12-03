@@ -24,11 +24,11 @@ function DockCard({session:s}:{session:Session}){
     <Facts rows={[[ 'Case',demo.id],['Lines',p.lines.value],['Length',p.length.value+' '+p.length.unit],['Points',p.points?.value??'Not in record']]}/>
   </aside>;
 }
-function PlanFacts({session:s,code}:{session:Session,code:string}){
+function PlanFacts({session:s,detail=false}:{session:Session,detail?:boolean}){
   const p=workingPlan(s);
-  return !p?<p>{s.selected==='sketch'?'User sketch · '+s.sketch!.length+(code==='HO-2'&&s.sketch!.length===1?' line.':' lines.')+' No recorded plan values apply.':'No treatment lines are selected in this working copy.'}</p>:<>
+  return !p?<p>{s.selected==='sketch'?'User sketch · '+s.sketch!.length+(s.sketch!.length===1?' line.':' lines.')+' No recorded plan values apply.':'No treatment lines are selected in this working copy.'}</p>:<>
     <Facts rows={[[ 'Lines',p.lines.value],['Length',p.length.value+' '+p.length.unit],['Points',p.points?.value??'Not in record'],['Recorded result',p.result.value]]}/>
-    {(code==='PL-2'||code==='HO-2')&&p.lineList&&<details className={css.disclosure}><summary data-guide-target="inspect-lines">Inspect the lines</summary><Facts rows={p.lineList.map(l=>[l.name,l.length.value+' '+l.length.unit+' · '+l.points.value+' points · '+l.place])}/></details>}
+    {detail&&p.lineList&&<details className={css.disclosure}><summary data-guide-target="inspect-lines">Inspect the lines</summary><Facts rows={p.lineList.map(l=>[l.name,l.length.value+' '+l.length.unit+' · '+l.points.value+' points · '+l.place])}/></details>}
   </>;
 }
 function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispatch<Action>}){
@@ -93,7 +93,7 @@ export function SessionPanel({screen}:{screen:Screen}){
       {code==='HO-3'?<DownloadForm key={s.selected+String(s.signature)} session={s} dispatch={dispatch}/>:<>
         {code==='HO-2'||code==='PO-1'?<><Facts rows={[[ 'Demo patient',demo.patient],['Demo destination',w.handoff.room.value],...(s.selected===approvedPlan?[['Recorded approach',w.plans.approach.value] as const]:[])]}/>{s.sketch&&s.selected===approvedPlan&&<p>This sheet uses the recorded plan. The wall sketch is separate and cannot be signed or exported.</p>}</>:null}
         {code==='PO-1'&&s.lastReceipt&&<DockCard session={s}/>}
-        {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} code={code}/>}
+        {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'||code==='HO-2'}/>}
         {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
         {code==='PL-2'&&<WallSketch book={book} session={s} dispatch={dispatch} phone={!!phoneChart}/>}
         {(code==='PL-2'||code==='PL-5')&&s.selected===approvedPlan?<p>{word('through-the-wall')}</p>:null}
