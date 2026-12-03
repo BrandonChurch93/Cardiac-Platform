@@ -131,7 +131,7 @@ export function compareCurrentResourceLoads(policy,ordinary,b4,probe,floor,galle
 // must have fresh evidence, not a number typed into the config. Run from repository root.
 export function checkPhaseOne(){
   const cfg=json('config/showcase.json'), log=json('kit/evidence/phase-1-checks.json'), holds=[];
-  const line=(name,fn)=>{try{const message=fn();console.log(`VERIFIED: ${name}${message?` — ${message}`:''}`);}
+  const line=(name,fn)=>{try{const message=fn();assert(!message||typeof message.then!=='function','A pending asynchronous result is not phase-one evidence');console.log(`VERIFIED: ${name}${message?` — ${message}`:''}`);}
     catch(e){holds.push(`${name}: ${e.message}`);}};
   line('approved inputs and physical entry paths',()=>{
     execFileSync(process.execPath,['tools/validate.mjs'],{stdio:'inherit'});

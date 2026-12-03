@@ -1,6 +1,6 @@
 // CPU-only receipt reader. Capture jobs are not imported. This module has NO aggregate-pass state.
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {readFileSync as read,readdirSync,realpathSync,statSync} from 'node:fs';
 import {join,resolve,relative} from 'node:path';
@@ -99,12 +99,47 @@ export function currentScreenComponents(repo='.',nativeRoot,guideRoot){
  try{guide=replayCurrentGuide(repo,guideRoot);}catch(e){guide={status:'HOLD',reason:e.message};}
  return {native,guide,aggregate:'HOLD',unresolved:guide.status==='VERIFIED'?remaining:unresolved};
 }
+// Synchronous boundary for the synchronous eight-row gate. Only private directory
+// locations are configurable; neither the executable/reader nor its verdict is.
+export function replayCurrentManualSync(repo='.',options={}){
+ repo=realpathSync(repo);
+ const timeout=options.timeoutMs??20000;
+ assert(Number.isInteger(timeout)&&timeout>0&&timeout<=20000,'Invalid manual replay deadline');
+ const raw=process.env.CARDIAC_MANUAL_FOUR,base=resolve(repo,process.env.CARDIAC_CURRENT_MANUAL_ROOT??'out/work/ordinary-current-manual');
+ const roots=raw===undefined?['375-reduce','390-reduce','375-full','1920-reduce'].map(k=>join(base,k)):JSON.parse(raw);
+ assert(Array.isArray(roots)&&roots.length===4&&roots.every(v=>typeof v==='string'&&v.trim()),'Four manual sitting directories required');
+ const dirs=roots.map(r=>realpathSync(resolve(repo,r)));assert.equal(new Set(dirs).size,4,'Four distinct manual sitting directories required');
+ const script=join(repo,'tools/current-manual-witness.mjs');
+ for(const [p,h] of [[script,'a5a5bea3896799121606fd2e4fa68e27f2268f2fca133fc5812652c673f8992f'],[join(repo,'tools/static-fingerprint.mjs'),'122ec475d68d6a36903e214395de8dafe5df0c4e039426e6c06c845655c75c3d']]){
+   assert.equal(realpathSync(p),p,'Redirected manual replay source');assert.equal(sha(read(p)),h,'Manual replay source drift');
+ }
+ // No inherited Node preload, test IPC or NODE_OPTIONS. No shell, browser or
+ // installation. A timeout, signal, nonzero exit, or malformed stdout is a HOLD.
+ const run=spawnSync(process.execPath,[script,repo,...dirs],{cwd:repo,env:{PATH:process.env.PATH,HOME:process.env.HOME,LANG:'C'},
+   encoding:'utf8',timeout,killSignal:'SIGKILL',maxBuffer:128*1024});
+ if(run.error)throw Error('Manual CPU replay failed: '+(run.error.code??run.error.message));
+ assert(run.status===0&&run.signal===null,'Manual CPU replay rejected the supplied originals');
+ const r=JSON.parse(run.stdout);assert.deepEqual([r.status,r.scope,r.distribution,r.screenAggregate,r.broadOperator],
+   ['VERIFIED','four guarded synthetic local handoffs only',dist,'HOLD','HOLD']);
+ assert.deepEqual(r.rows.map(x=>x.cell).sort(),['1920x1080/reduce','375x667/no-preference','375x667/reduce','390x844/reduce']);
+ assert.equal(new Set(r.rows.map(x=>x.raw)).size,4);
+ for(const x of r.rows){assert.match(x.raw,/^[a-f0-9]{64}$/);assert.deepEqual([x.nativePoses,x.pressStates,x.phoneDrillAndChecklist],[15,8,!x.cell.startsWith('1920x')]);
+   assert.deepEqual(x.workers,[[26,3,0,0],[26,1,16.899494936611667,7]]);}
+ return r;
+}
+function reportCurrentManual(repo){
+ try{replayCurrentManualSync(repo);console.log('MANUAL HANDOFFS VERIFIED (screen subcheck only): four independent browser sittings, 60 native originals, 8 local worker runs and 4 local demo files; other protected journeys and broad operator coverage HOLD.');return true;}
+ catch(e){console.log('MANUAL HANDOFFS HOLD (screen subcheck only): '+e.message+'; other protected journeys and broad operator coverage HOLD.');return false;}
+}
 export function currentScreenAggregate(repo='.',evidence){
- const result=currentScreenComponents(repo,evidence);
+ let result;
+ try{result=currentScreenComponents(repo,evidence);}catch(e){reportCurrentManual(repo);throw e;}
  console.log('NATIVE COVERAGE VERIFIED (screen subcheck only): '+result.native.folders.standard.native+' standard + '+result.native.folders.fold.native+' FI-4; all original files verified.');
  if(result.guide.status==='VERIFIED')console.log('TIMED GUIDE VERIFIED (screen subcheck only): '+(result.guide.activeMs/1000).toFixed(4)+' active seconds; 12 routes, 4 captions, 2 workers; directory, v1 and same canvas restored.');
  else console.log('TIMED GUIDE HOLD (screen subcheck only): '+result.guide.reason);
- throw Error('Current protected journeys not verified: '+result.unresolved);
+ const verified=reportCurrentManual(repo),manual='four independent guarded local handoffs and press states';
+ const pending=result.unresolved.split('; ');assert(pending.includes(manual));
+ throw Error('Current protected journeys not verified: '+(verified?pending.filter(s=>s!==manual):pending).join('; '));
 }
 export function guardScreenAggregate(legacy,repo='.',evidence){
  if(appliesToCurrent(repo))return currentScreenAggregate(repo,evidence);

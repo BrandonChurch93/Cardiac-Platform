@@ -1,6 +1,6 @@
 const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
 import assert from 'node:assert/strict';
-import {cpSync,copyFileSync,mkdtempSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
+import {cpSync,copyFileSync,existsSync,mkdtempSync,readFileSync as read,realpathSync,rmSync,symlinkSync,unlinkSync,writeFileSync as write} from 'node:fs';
 import {join,resolve} from 'node:path';import {tmpdir} from 'node:os';import {spawnSync} from 'node:child_process';
 import {replayCurrentGuide,currentScreenComponents} from './current-screen-witness.mjs';
 const product=realpathSync('.'),native=process.env.CARDIAC_CURRENT_SCREEN_ROOT,guide=process.env.CARDIAC_CURRENT_GUIDE_ROOT;
@@ -51,13 +51,35 @@ for(const [name,mutate,why] of scenarios)test('withhold only the guide: '+name,p
 test('actual aggregate prints isolated guide status with or without originals; neither unblocks the screen line',privateOnly,()=>scratch(p=>{
  const program="import {checkPhaseOne} from './tools/phase-one-check.mjs'; if(checkPhaseOne())process.exitCode=19;";
  for(const [g,ok] of [[resolve(guide),true],[join(p,'absent'),false]]){
-   const run=spawnSync(process.execPath,['--input-type=module','-e',program],{cwd:product,env:{...process.env,CARDIAC_CURRENT_SCREEN_ROOT:resolve(native),CARDIAC_CURRENT_GUIDE_ROOT:g},encoding:'utf8',timeout:45000});
+   // This is the guide-only matrix; a parent shell may have valid manual roots
+   // for its independent integration test. Isolate both manual location mechanisms.
+   const env={...process.env,CARDIAC_CURRENT_SCREEN_ROOT:resolve(native),CARDIAC_CURRENT_GUIDE_ROOT:g,
+     CARDIAC_CURRENT_MANUAL_ROOT:join(p,'no-manual-parent'),CARDIAC_MANUAL_FOUR:JSON.stringify([0,1,2,3].map(i=>join(p,'absent-manual-'+i)))};
+   const run=spawnSync(process.execPath,['--input-type=module','-e',program],{cwd:product,env,encoding:'utf8',timeout:45000});
    assert.equal(run.status,0,run.stderr);assert.match(run.stdout,/NATIVE COVERAGE VERIFIED .*184 standard \+ 2 FI-4/);
    assert.match(run.stdout,ok?/TIMED GUIDE VERIFIED .*90\.1101 active seconds/:/TIMED GUIDE HOLD /);
+   assert.match(run.stdout,/^MANUAL HANDOFFS HOLD /m);
    assert.match(run.stderr,/HOLD: screen sweep: Current protected journeys not verified:/);assert.match(run.stderr,/four independent guarded local handoffs/);
    const headline=run.stderr.split('\n').find(x=>x.startsWith('HOLD: screen sweep:'));assert.equal(headline.includes('timed guide'),!ok);
    assert.doesNotMatch(run.stdout,/VERIFIED: screen sweep|PASS: Phase 1/);
-   const cli=spawnSync(process.execPath,['tools/current-screen-witness.mjs','--components',product,resolve(native),g],{cwd:product,encoding:'utf8'});
+   const cli=spawnSync(process.execPath,['tools/current-screen-witness.mjs','--components',product,resolve(native),g],{cwd:product,env,encoding:'utf8'});
    assert.equal(cli.status,ok?0:1,cli.stderr);const report=JSON.parse(cli.stdout);checkNativeHeldAggregate(report);assert.equal(report.guide.status,ok?'VERIFIED':'HOLD');
  }
 }));
+
+const manualAvailable=process.env.CARDIAC_MANUAL_FOUR!==undefined||process.env.CARDIAC_CURRENT_MANUAL_ROOT!==undefined
+  ||existsSync(join(product,'out/work/ordinary-current-manual'));
+test('real guide and four real handoffs clear only those two clauses of the held screen row',
+ {skip:!(native&&guide&&manualAvailable),timeout:60_000},()=>{
+ const env={...process.env,CARDIAC_CURRENT_SCREEN_ROOT:resolve(native),CARDIAC_CURRENT_GUIDE_ROOT:resolve(guide)};
+ const r=spawnSync(process.execPath,['tools/gate.mjs','--phase=1'],{cwd:product,env,encoding:'utf8',timeout:45000});
+ assert.equal(r.status,1,r.stdout+'\n'+r.stderr);
+ assert.match(r.stdout,/^NATIVE COVERAGE VERIFIED .*184 standard \+ 2 FI-4/m);
+ assert.match(r.stdout,/^TIMED GUIDE VERIFIED .*90\.1101 active seconds/m);
+ assert.match(r.stdout,/^MANUAL HANDOFFS VERIFIED .*four independent browser sittings/m);
+ assert.match(r.stdout,/other protected journeys and broad operator coverage HOLD/);
+ assert.deepEqual(r.stderr.split('\n').filter(l=>l.startsWith('HOLD: screen sweep:')),[
+   'HOLD: screen sweep: Current protected journeys not verified: protected touch/keyboard/contour, chart, sticky-header, first-entry, fit and dialog returns; outline focus and gallery/fallback journeys']);
+ assert.match(r.stderr,/^HOLD: passing native close-up on the current surface:/m);
+ assert.doesNotMatch(r.stdout,/VERIFIED: screen sweep|PASS: Phase 1/);
+});

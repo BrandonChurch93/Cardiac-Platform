@@ -7,7 +7,9 @@ const argv = process.argv.slice(2);
 const phase = argv.find(x => x.startsWith('--phase='))?.split('=')[1] ?? (argv.includes('--phase') ? argv[argv.indexOf('--phase') + 1] : undefined);
 if (phase === '1') {
   const {checkPhaseOne}=await import('./phase-one-check.mjs');
-  process.exitCode=checkPhaseOne() ? 0 : 1;
+  const outcome=checkPhaseOne();
+  assert.equal(typeof outcome,'boolean','Phase 1 must finish synchronously');
+  process.exitCode=outcome===true ? 0 : 1;
 } else {
 assert.equal(phase, '0', 'Only Phase 0 and Phase 1 gates are implemented. No later phase can pass here.');
 const run = (file, args) => execFileSync(file, args, {stdio:'inherit'});
