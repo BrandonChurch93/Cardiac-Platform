@@ -1,6 +1,7 @@
 import React,{useContext,useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
-import {record,signed} from '../copy/record';
+import {display,record,signed} from '../copy/record';
+import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport} from './Wave';
 import {CaseCard,CaseRail} from './CaseRail';
@@ -19,6 +20,16 @@ export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
     {screen.code==='SY-4'?<><div className={css.chips}>{options.map((n,j)=><button key={n} aria-pressed={tab===j} onClick={()=>setTab(j)}>{n}</button>)}</div><p role="status">{['No run has been started.','The twin is being prepared.','The run stopped before it finished.'][tab]}</p>{tab===2&&<button onClick={()=>setTab(1)}>{word('run-again')}</button>}</>:<dl>{rows.map((r,j)=><div key={j}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>}
+    {screen.code==='SY-1'&&patient?.slug===demo.slug&&<section aria-label="Safety check reference">
+      <h3>Recorded plan {approvedPlan}: safety reference</h3>
+      <p>{config.cases.wren.safety.arteryRule.label}. This is not a clinical cutoff.</p>
+      {book.current?.caseId===patient.slug&&book.current.selected===approvedPlan?<><dl>
+        <div><dt>Nearest artery</dt><dd>{display(config.cases.wren.safety.nearestArtery)}</dd></div>
+        <div><dt>Breathing nerve</dt><dd>{display(config.cases.wren.safety.breathingNerve)}</dd></div>
+      </dl><p>These distances are from the approved demo record, not measured on the displayed heart.</p></>:
+        <p>No safety distances are available for this selection.</p>}
+      <p>The plan is {word('starting-point')}, not a safety assessment of a new sketch.</p>
+    </section>}
     {screen.code!=='SY-1'&&note&&<p>{note}</p>}
     {screen.code==='FI-1'&&patient?.slug===demo.slug&&<>{book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a></>}
     {screen.code==='PL-2'&&patient?.data==='wren'&&<><button className={css.textLink} aria-expanded={detail} onClick={()=>setDetail(!detail)}>{detail?'Hide line detail':'Inspect the lines'} <span>{detail?'−':'+'}</span></button>{detail&&<dl>{config.cases.wren.plans.v2.lineList.map(l=><div key={l.name}><dt>{l.name}</dt><dd>{l.length.value} {l.length.unit} · {l.place}</dd></div>)}</dl>}</>}
