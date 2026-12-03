@@ -1,0 +1,528 @@
+{
+  "schema": "cardiac/ordinary-native-field-preflight/v1",
+  "kind": "CPU-only identity and future sample plan. No frames were produced, no visual result or renderer slot.",
+  "mainPin": "3540e4b7593c8a0978b1c284ec14f7d5c9d24621",
+  "historicalNativeSource": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+  "historicalNativePng": "298ef7ba5bb3c705b094492895b78bc41f2ec7add77d17dedbe3f201c5477b9f",
+  "historicalNativeCrops": "788aa7ad1267fba8123b0c22228c729d345ee5ef145a4ffeefcbc0e78b177f7f",
+  "priorScope": {
+    "trueNative80": "ordinary atlas fixture only",
+    "other80s": "1200-square/15px-mm private color and tile trials are not 4K native evidence",
+    "privateFormalTry3": "separate 1155272-triangle full/detail rooted hybrid on carrier af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0; 1280x720, 4 shutter samples; not ordinary 149500-triangle fixture; not a native 80 mm run",
+    "priorEnvelope": "CPU projection on ordinary shell only; not a native pixel test; these candidates intentionally permit edge background, NOT a certification of a tissue-only F-01"
+  },
+  "hashes": {
+    "src/world/heart/index.ts": "a7b6483c0fe236d6d5334316835f4ca0473f7c872e76b95942749768a60bbe66",
+    "src/world/heart/tissue.ts": "ce918680023a38aba235f251d2631d0a328b14135ad363a164ee6f23ef507527",
+    "src/world/heart/beat.ts": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+    "src/world/heart/maps.ts": "79fee08557927fe1f226cd2e4f5813658b380b786d422f9f3e3b669f703393de",
+    "src/world/heart/decode.ts": "ae07126faed38871d343f776d878cb28a473a67cbad69b36e5c5a0daa03992f3",
+    "src/world/heart/unpack.ts": "037490a313f4d55af7ee464aeb8b8fc83fe90a9f414388879ce0b7f745c80010",
+    "src/world/heart/cardiac-atlas.glb": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "src/world/heart/geometry.field": "d9e098094e2f91cdb615cbb22d8dae11034b3a09f06a58e49a2cea7092dcf3b8",
+    "src/world/heart/membrane.field": "e22d5199dcb78b9c402cfffa43c7364c4f1f86baf9d94592a52b9150aa749e0a",
+    "src/world/heart/vascular.field": "094986f7a88a23e1e1cf9896fe8cca54d6ffacd62f0659826428bf0e54868d00",
+    "src/core/SceneCore.ts": "c3eb02384c90d6e9f5abac21e1719ab42c044a339ddbc4937d76ffeac094a257",
+    "src/core/sampling.ts": "5eb15d6469d6060e93de3ce2219a93e6225907f8cc101b673bc1e47e7c35f17f",
+    "src/core/visitor.ts": "6646de39168062a65b6662c3c44feded5875ed0815d89d4683a2a642831dd1f4",
+    "src/main.ts": "7584ec79c47881121ee83681f346574980cea4f9b5a38f098b9be004b1e38b3f",
+    "src/bootstrap.ts": "d15c3811e5bc65cc7c7de73822f67bcc739ed622ee2cba89565efa71fb0cf56e",
+    "index.html": "1c48cec14922727efb559748a6cd79c7cecf86e2b3214ec0868aa5e6d7c63130",
+    "vite.config.ts": "0f935b9a22eb5ac1191b533f51aff15b21375fde4f8b3e8e39a49134e8e9d462",
+    "package-lock.json": "d78b4427c236b8dfa7d7e77e4fbd511f034ef37335d572e4f5c1f288c1bc26d9",
+    "config/showcase.json": "bc7400fe2c978ec2efe559c54fb08d54b6501f6957bec0deea7441a6f3dafcda"
+  },
+  "approved": {
+    "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+  },
+  "historicalCoreDiff": [
+    "src/core/SceneCore.ts",
+    "src/main.ts"
+  ],
+  "surfaceInputsIdenticalToNative80": true,
+  "metrics": {
+    "visibleMesh": "Fused epicardium and outflow walls",
+    "positionCount": 74734,
+    "triangleCount": 149500,
+    "hiddenMeshes": 65
+  },
+  "view": {
+    "azimuth": 0,
+    "elevation": 0,
+    "fovDeg": 30,
+    "center": [
+      4,
+      -5,
+      46.02387211944642
+    ],
+    "face": 58230,
+    "frame": 18,
+    "samples": 16,
+    "width": 3840,
+    "height": 2160,
+    "shutterDegrees": 180,
+    "actualSamplePhaseMinMax": [
+      0.710625,
+      0.7293749999999999
+    ],
+    "seed": 20261201,
+    "heavy": false
+  },
+  "physicalSites": [
+    {
+      "role": "high-angle muscle / angular glint",
+      "historicalBox": {
+        "left": 880,
+        "top": 848,
+        "width": 448,
+        "height": 448
+      },
+      "restMm": [
+        -13.507433900268442,
+        -4.828358491173838,
+        43.51741302009907
+      ],
+      "face": 4464
+    },
+    {
+      "role": "central mantle",
+      "historicalBox": {
+        "left": 1696,
+        "top": 856,
+        "width": 448,
+        "height": 448
+      },
+      "restMm": [
+        4,
+        -5,
+        46.02387211944645
+      ],
+      "face": 58230
+    },
+    {
+      "role": "returning leaf-like fibre groups",
+      "historicalBox": {
+        "left": 2372,
+        "top": 456,
+        "width": 448,
+        "height": 448
+      },
+      "restMm": [
+        19.71687705278886,
+        4.299927250170921,
+        36.283952578049224
+      ],
+      "face": 5311
+    },
+    {
+      "role": "coronary flank, fat septa and lower notch",
+      "historicalBox": {
+        "left": 2132,
+        "top": 1320,
+        "width": 448,
+        "height": 448
+      },
+      "restMm": [
+        12.982452997553342,
+        -14.559307777212732,
+        46.95646336188857
+      ],
+      "face": 85496
+    }
+  ],
+  "verifiedPhysicalCrest": {
+    "restMm": [
+      15.192665468199852,
+      -18.86917242798677,
+      48.267979247356635
+    ],
+    "face": 97272,
+    "pixelAt80": [
+      2472,
+      1764
+    ],
+    "strength": 0.9932797811467398,
+    "mask": [
+      0.9932797811467398,
+      0
+    ]
+  },
+  "widthRule": "8 mm = 1/15 of the configured 120-mm specimen length and 384 native px at the original 80-mm field, just under the 448px historic patch width. Sixteen-mm maximum widening. Ordered adjacent sampled threshold, not a continuous minimum.",
+  "fields": [
+    {
+      "fieldWidthMm": 80,
+      "fieldHeightAtTargetMm": 45,
+      "pixelsPerTargetMm": 48,
+      "mmPerPixelAtTarget": 0.020833333333333332,
+      "cameraPositionMm": [
+        4,
+        -5,
+        129.99501528974616
+      ],
+      "cameraToTargetMm": 83.97114317029974,
+      "verifiedCrestPixel": [
+        2472,
+        1763.9999999999998
+      ],
+      "F18wholeFrame": {
+        "hits": 7529,
+        "total": 9417,
+        "pct": 79.95115217160455
+      },
+      "peakWholeFrame": {
+        "hits": 6824,
+        "total": 9417,
+        "pct": 72.46469151534458
+      },
+      "rois": [
+        {
+          "role": "high-angle muscle / angular glint",
+          "trackFace": 4464,
+          "matchedCenterPx": [
+            1104,
+            1072
+          ],
+          "nativeCrop": {
+            "left": 880,
+            "top": 848,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 848,
+          "originalPatchProjectedSizePx": [
+            448.00000000000045,
+            448
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "central mantle",
+          "trackFace": 58230,
+          "matchedCenterPx": [
+            1920,
+            1080
+          ],
+          "nativeCrop": {
+            "left": 1696,
+            "top": 856,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 856,
+          "originalPatchProjectedSizePx": [
+            448,
+            448.0000000000002
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "returning leaf-like fibre groups",
+          "trackFace": 5311,
+          "matchedCenterPx": [
+            2596,
+            680
+          ],
+          "nativeCrop": {
+            "left": 2372,
+            "top": 456,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 456,
+          "originalPatchProjectedSizePx": [
+            448,
+            447.9999999999999
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "coronary flank, fat septa and lower notch",
+          "trackFace": 85496,
+          "matchedCenterPx": [
+            2356,
+            1544
+          ],
+          "nativeCrop": {
+            "left": 2132,
+            "top": 1320,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 392,
+          "originalPatchProjectedSizePx": [
+            448,
+            448
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        }
+      ]
+    },
+    {
+      "fieldWidthMm": 88,
+      "fieldHeightAtTargetMm": 49.5,
+      "pixelsPerTargetMm": 43.63636363636363,
+      "mmPerPixelAtTarget": 0.022916666666666665,
+      "cameraPositionMm": [
+        4,
+        -5,
+        138.39212960677614
+      ],
+      "cameraToTargetMm": 92.36825748732971,
+      "verifiedCrestPixel": [
+        2420.5686457568245,
+        1700.269843655195
+      ],
+      "F18wholeFrame": {
+        "hits": 6878,
+        "total": 9417,
+        "pct": 73.03812254433471
+      },
+      "peakWholeFrame": {
+        "hits": 6281,
+        "total": 9417,
+        "pct": 66.698523946055
+      },
+      "rois": [
+        {
+          "role": "high-angle muscle / angular glint",
+          "trackFace": 4464,
+          "matchedCenterPx": [
+            1176.2220369052325,
+            1072.7080591853453
+          ],
+          "nativeCrop": {
+            "left": 952,
+            "top": 849,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 849,
+          "originalPatchProjectedSizePx": [
+            412.1814261842783,
+            409.2519055967367
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "central mantle",
+          "trackFace": 58230,
+          "matchedCenterPx": [
+            1920,
+            1080
+          ],
+          "nativeCrop": {
+            "left": 1696,
+            "top": 856,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 856,
+          "originalPatchProjectedSizePx": [
+            407.73425456154587,
+            407.7424319905341
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "returning leaf-like fibre groups",
+          "trackFace": 5311,
+          "matchedCenterPx": [
+            2540.40749562383,
+            712.8949730036511
+          ],
+          "nativeCrop": {
+            "left": 2316,
+            "top": 489,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 489,
+          "originalPatchProjectedSizePx": [
+            408.731347289056,
+            411.22360332965593
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "coronary flank, fat septa and lower notch",
+          "trackFace": 85496,
+          "matchedCenterPx": [
+            2315.959368235808,
+            1501.387951517007
+          ],
+          "nativeCrop": {
+            "left": 2092,
+            "top": 1277,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 435,
+          "originalPatchProjectedSizePx": [
+            408.6695285972346,
+            406.89822259386574
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        }
+      ]
+    },
+    {
+      "fieldWidthMm": 96,
+      "fieldHeightAtTargetMm": 54,
+      "pixelsPerTargetMm": 40,
+      "mmPerPixelAtTarget": 0.025,
+      "cameraPositionMm": [
+        4,
+        -5,
+        146.7892439238061
+      ],
+      "cameraToTargetMm": 100.76537180435969,
+      "verifiedCrestPixel": [
+        2377.9044335611634,
+        1647.403319847528
+      ],
+      "F18wholeFrame": {
+        "hits": 6286,
+        "total": 9417,
+        "pct": 66.75161941170224
+      },
+      "peakWholeFrame": {
+        "hits": 5747,
+        "total": 9417,
+        "pct": 61.02792821493045
+      },
+      "rois": [
+        {
+          "role": "high-angle muscle / angular glint",
+          "trackFace": 4464,
+          "matchedCenterPx": [
+            1236.6992118322269,
+            1073.3009726650218
+          ],
+          "nativeCrop": {
+            "left": 1013,
+            "top": 849,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 849,
+          "originalPatchProjectedSizePx": [
+            381.62076471223486,
+            376.6731296451553
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "central mantle",
+          "trackFace": 58230,
+          "matchedCenterPx": [
+            1920,
+            1080
+          ],
+          "nativeCrop": {
+            "left": 1696,
+            "top": 856,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 856,
+          "originalPatchProjectedSizePx": [
+            374.11017362961684,
+            374.1239215816173
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "returning leaf-like fibre groups",
+          "trackFace": 5311,
+          "matchedCenterPx": [
+            2493.263756166184,
+            740.7906768247431
+          ],
+          "nativeCrop": {
+            "left": 2269,
+            "top": 517,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 517,
+          "originalPatchProjectedSizePx": [
+            375.79160338605516,
+            380.02204820275676
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        },
+        {
+          "role": "coronary flank, fat septa and lower notch",
+          "trackFace": 85496,
+          "matchedCenterPx": [
+            2282.6545152480376,
+            1465.9442547593794
+          ],
+          "nativeCrop": {
+            "left": 2059,
+            "top": 1242,
+            "width": 448,
+            "height": 448
+          },
+          "imageEdgeGuardPx": 470,
+          "originalPatchProjectedSizePx": [
+            375.680264420751,
+            372.70420261453
+          ],
+          "nativeCropTissueAtF18": {
+            "hits": 289,
+            "total": 289,
+            "pct": 100
+          }
+        }
+      ]
+    }
+  ],
+  "configRecommendation": null,
+  "dispatchAuthorization": "NONE; one separate GO and exclusive free renderer required; the private upper-third study has priority."
+}
