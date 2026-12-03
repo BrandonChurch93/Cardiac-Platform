@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 1:53 AM MT, follow-through to 052, not another numbered status — [ordinary wide floor, gallery and now all four probe tiers acquired and replayed](evidence/2026-12-03-0153-ordinary-visitor-measurements.md). 101 ordinary presentations over six wide states; one actual 192² thumbnail shared by eight cards; 364 separate ordinary probe frames. Original four-tier canonical result reproduced bit-for-bit. The ordinary balanced recommendation is 60 / 190,000 / 200 MB; configured ceiling 60 / 370,000 / 460 MB. Manager has the explicit policy-scope choice; no policy, product, or whole-gate change. The new screen verifier logs positive 184+2 coverage but refuses aggregate clearance until protected journeys are current. Its private positive/negative fixture replay passed. The one guided-case visit has the next exclusive slot, conditional on a genuinely locked installation. No heart rendering.
+
+- 1:45 AM MT — [Status 052: two beats, three independent readings and current ordinary screens](evidence/2026-12-03-0145-third-moving-heart-and-ordinary-screens.md). All three readers first saw the two upper tube rims as made objects in the phone-width opening. All read chronological samples; none judged continuous 1× cadence. F07 makes the apparent separation below the nearer tube obvious; the red body and fine fibers held up better. Actual accounts sent to the manager at 1:44 AM, before the 6:30 deadline. Final try 3/3 is complete, not an appearance pass. All 50 native frames, 200 shutter samples, 800 surface/shadow records and twelve comparison sides checked. Separately, the ordinary site/app produced 184/184 standard and 2/2 focused clean screen captures and the lead replayed all originals. Phase 1 remains **5/8**; protected journeys, all-frame visitor workload and native 80 mm surface are not cleared. No fourth heart study, route change, public release, new audio or final.
+
 - 1:34 AM MT — The ordinary workload checker had required an impossible combination: the site's Rhythm section with the app's Findings screen ID. On the fixed visitor build, S-4 has the wave state and no app screen. The corrected checker requires exactly that pair and rejects the former FI-4/S-4 combination, an arbitrary section and the real but wrong S-6/PL-2 pair. The regression failed before the change; all eleven resource-subject tests pass with their original external fixtures. The 70-file visitor build is unchanged. Current wide-floor and probe receipts are still missing; no screen, workload or appearance gate passed. Separately, independent decoding of the first 25 heart originals reproduced all 75 apparent-outline measurements at thresholds 2, 4 and 8. These are rendered pixels, not a physical section or volume.
 
 - 1:26 AM MT — Status 051. The actual four-sample full-detail F19 and fresh one-sample lighter F19 were compared with the approved front in the same fixed framing. Their apparent external silhouette overlaps are 98.00% and 97.96% at threshold 13; both still show a straight upper ledge, deep under-fold shadow and incomplete gold lobules. The lead checked every display panel and downloaded image, the recorded full camera/lighting, four shutter offsets/times and sixteen original surface/shadow draws. The first 25 native frames matched the sealed index; nineteen distinct PNGs, with frames 14–20 equal during rest. Not yet a complete video or reader account. Independent static replay also identified the 184 + 2 current ordinary screen checks; it accepts no current screen pixels. Phase 1 remains 5/8. No public experimental assets, renderer overlap, audio or final.
@@ -174,6 +178,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Delivery receipts for 052: the corrected private report was downloaded and compared byte-for-byte, and the manager was sent its link (`5d18b807-bc74-531d-ac50-80d2e761cd84`). Actual phone behavior is visible Model limits then visible Findings after Back; case ID, precise scroll and keyboard focus are not asserted. No public image, right to view, or new numbered status was created by this wording correction.
+
+- 1:45 AM MT — private Status 052: new two-beat product-camera movie, neutral two-tier reading packet, all 50 original PNGs, timed first cycle, extreme outlines, unmarked native extremes and the actual wide ordinary site opening. The movie's H.264 payload and decoded pixels match despite delivery remuxing; both ZIPs are byte-identical and CRC-clean, and all four attached images match in decoded RGBA. No studio image is presented as an ordinary product shot. The note and private files stay in the build thread and manager mail.
 
 - 1:26 AM MT — Status 051 was attached privately with the new full and lighter native frames and the three-way front comparison. The manager was sent the report and all three images (`fc4ee346-1f1e-5327-9eae-18d445f52161`); the earlier-camera clip remains explicitly labeled as the previous finished movie. No experimental interface, image, model or video is added to the public distribution.
 
@@ -346,6 +354,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+- 1:45:26 AM MT, December 3 — Status 052. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
 
 - 1:03:32 AM MT, Dec 3 — Status 050. Quality timer remains paused, 0.00/36.00 hours used, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
 
@@ -759,6 +769,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 1:46–1:53 AM MT — ordinary floor, then gallery, then four-tier probe finished, never overlapping; each released its renderer. Scope of the first floor shutdown and raw hashes are in the [workload record](evidence/2026-12-03-0153-ordinary-visitor-measurements.md). New booking: one 390 × 844 real-time guided case only, progress by 2:02 and hard return by 2:16 AM MT. No manual jobs may start on its slot. Local lead disk is below the project's 3 GB native-render floor; no native capture runs here. Probe operator had over 17 GB free; guide operator reported over 14 GB in its separate sandbox.
+
+- 1:45 AM MT — the sole heart renderer finished and released before the 1:40–1:42 ordinary screen sweep. Both screen processes exited and all contexts closed; no overlap. The visitor witness now holds the **single ordinary-wide-floor permit only**, deadline 2:14 AM MT, progress by 1:55. Gallery, probe and protected journeys require separate later clearances. Screen/guide witness is CPU-only. No new heart draw or final.
+
 - 1:11 AM MT — first independent source check passed, the actual lighter F19 was repeated, and the only full renderer is running. Native full and lighter materials use their own indices. Independent full authority found all ten protected controls zero-weighted, a stable-bank bypass, both ear veto rosters and the same fixed F19 source during motion. The lead has the source/custody records; the 50-frame pack and three fresh reader accounts are still pending.
 
 - 1:06 AM MT — FORMAL GO acknowledged. One renderer only: new true lighter F19 capture; same fixed-frame material independently mapped and checked on native full-detail vertex IDs; 50 actual full-detail 1280 × 720 frames at four temporal samples and 30 fps, two beats at 72 BPM. Two tiers, matched reference whole/front crops and registered outlines with native mesh counts are required. First checkpoint is the reproduced chosen lighter front plus the full native authority before the full sequence. Engineer estimates 15–40 minutes for source custody, drawing, encoding and checks, not a delivery measurement. Three fresh readers are not dispatched before an actual neutral pack.
@@ -931,6 +945,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running agents
 
+- 1:53 AM MT — visitor witness finished all three native observations; case-screen operator now has the single guided route only, on unchanged application software with a read-only storage observer. Resource receipts engineer is CPU-only: bind exact floor trace/projection and gallery/PNGs, then independently bind the new probe/canonical receipt in a follow-on. No authority to change the aggregate or budgets, no permission to render.
+
+- 1:45 AM MT — Copper, Slate and Umber independently read the identical neutral files at 1:41–1:42, after source matching. All three completed, accounts retained in the [try-3 record](evidence/2026-12-03-0145-third-moving-heart-and-ordinary-screens.md#the-independent-accounts). Evidence editor and heart operator finished. Screen operator returned 186 originals and is now separating fresh screen/fold evidence from stale protected journeys without a renderer; first CPU return by 1:59 MT. Visitor witness exclusively authorized for ordinary wide floor after the 23/23 no-draw fixture replay; no gallery/probe clearance.
+
 - 1:32 AM MT — The visitor-workload witness is preparing the missing ordinary wide Findings and separate gallery acquisition off the renderer, using the original nine-state floor archive and the gallery recorder. Only a source/fixture replay is authorized; the ordinary visitor's screen sweep is next in line for the exclusive slot after the sole heart renderer releases it. Native source receipts, not mocked data, are still required. First useful checkpoint by 1:47 AM MT; forty-five-minute assignment limit.
 
 - 1:13 AM MT — alongside the single rendering process, the screen-flow engineer is doing a CPU-only audit of visitor-build freshness and the last 38-screen/eight-section sweep. Deliver the current source/asset fingerprint and a saved next-sweep manifest if the prior visual evidence is stale; first return by 1:27, hard return 1:45 AM MT. No browser, new images, deployment or UI changes. No green gate from a static audit. The evidence editor separately verified the three native lighter-tier F19 crop windows from the actual camera matrices before seeing the full-tier frames.
@@ -1101,6 +1119,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Rounds
 
+- Formal moving-heart try 3/3 closed at 1:42 AM MT, 50-frame full movie and three real accounts. The reference tissue was not met. Review floor is documented, not a realism verdict in favor of the candidate. Keep the live route as working only; any drawn-ahead hero choice belongs to Brandon. No fourth study.
+
 - Formal moving-heart try 3 of 3: released Dec 3 at 1:06 AM MT on the rooted hybrid. The failed final band comparison is not another formal try. The technical scope is both native tiers plus a new full-detail two-beat clip and three independent file-only reports. No appearance verdict or score has been issued.
 
 - 6:39 PM MT, before corrective work: one manager-directed **plain upper-shape correction** inside counted general fallback 3/3. No new formal attempt, donor take, geometry base, or quality round. Original three images and actual-source verification are retained.
@@ -1155,6 +1175,8 @@ none
 
 ## QA results
 
+- December 3, 1:54 AM MT — current screen software is selected before any mutable profile flags. The working Phase 1 gate rehashed the 184 + 2 native images and both raw reports, then refused the protected-journey aggregate. Missing/altered evidence, stale checker/distribution and a historical-selector substitution are rejected by the separate native suite (10 named cases plus the outer test). Plain `npm test` without private fixtures: 28 files green, 150 passed and 3 optional private checks skipped. Private screen fixture also ran explicitly: three wrapper cases green, including the 11-node native suite. No product files changed. The unrelated native acquisition helper was moved outside the repository to keep its Node-only fixtures out of public Vitest discovery; its original 23 tests passed separately.
+
 - 9:07–9:08 PM MT: ordinary Phase 1 gate rerun still verifies five and holds three (current screen sweep, ordinary all-frame workload, passing native 80 mm). The lead's separate combined **private** app branch `661672f` passed all 159 tests in 30 files with real B4 and ordinary dist inputs, both typechecks and its own build. The frame recorder and DOM witness support the reduced-motion semantics, not a GPU or visual pass. [Details and artifact fingerprints](evidence/2026-12-02-2100-reduced-travel-not-heartbeat.md).
 
 - 8:54 PM MT · Reproduced a test-runner defect introduced by the additive resource checker: the native Node runner saw ten cases but plain `npm test` (Vitest) reported an empty suite. The same file now registers its unchanged assertions with the active runner. With the genuine B4 and current production `dist` supplied, the whole ordinary suite passes 149/149 in 27 files, and the standalone native runner passes 10/10 with no skips. Current distribution and the limited private F19 still verify; the separate ordinary workload and wide-floor captures remain **HOLD**. This changes neither product bytes nor the Phase 1 gate. The prospective SY-3 tab-motion work is a separate private branch, not in those 149 cases.
@@ -1208,6 +1230,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 052, 1:45 AM MT, December 3. Complete try-3 movie, three verbatim accounts and ordinary screen return. The pipe-like openings persist from the first sampled frame; lower muscle is more convincing. Current screens passed 184 standard and two focused checks, not all journeys or resources. Phase 1 5/8, quality 0.00/36.00 hours, no score or direct overnight ask. The manager received the actual words and media privately; the ordinary build continues.
 
 Status 050, 1:03 AM MT, December 3. Three genuinely matched material pairs made the trade-off visible: the manager chose the localized hybrid, keeping the original groove, and allowed one final attempt to carry the upper color through the remaining straight line. The selected material is the immediate fallback. Five of eight Phase 1 checks stand; the genuine current-screen sweep, native macro and all-frame visitor workload remain open. No new motion, public release, audio or final. The private images, report and older video were delivered in the planning thread and routed to the manager.
 

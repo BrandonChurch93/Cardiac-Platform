@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {decodeProbeCode} from '../src/probe/code.js';
 import {staticFingerprint} from './static-fingerprint.mjs';
+import {guardScreenAggregate} from './current-screen-witness.mjs';
 
 const json=p=>JSON.parse(readFileSync(p,'utf8'));
 const string=p=>readFileSync(p,'utf8');
@@ -53,7 +54,10 @@ export function checkPhaseOne(){
     const offline=`out/work/delivery/p1-evidence/${d.name}`;if(existsSync(offline))assert.equal(sha(offline),d.sha256);
     return 'Cloud-only; no hardware rating inferred; publication withheld';
   });
-  line('screen sweep',()=>{
+  line('screen sweep',()=>guardScreenAggregate(()=>{
+    // Branch by software lineage BEFORE reading mutable receipt-selection flags.
+    // Historical exact-version replays remain unchanged. Current layout is divisible;
+    // the eight-line gate is not: missing protected journeys retain its one screen HOLD.
     const s=log.activeScreenReceipt?json(log.activeScreenReceipt):log.screens,count=cfg.screens.length+cfg.site.sections.length,n=count*Object.keys(cfg.layout.sizes).length;
     assert.equal(s.failed,0);assert.equal(n,s.uniqueCaptures);assert.deepEqual(Object.keys(s.cleanBySize).sort(),Object.keys(cfg.layout.sizes).sort());
     assert(Object.values(s.cleanBySize).every(x=>x===count));
@@ -174,7 +178,7 @@ export function checkPhaseOne(){
     for(const f of outstanding)assert(open.includes(f.fault)&&f.reason,'Untracked required phone check');
     assert(!outstanding.length,outstanding.map(f=>`${f.fault}: ${f.reason}`).join(' / '));
     return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone||s.handoffClearance||s.dockClearance?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}${s.handoffClearance||s.dockClearance?'; signed local download and complete working-copy row independently verified on both phones (the short checklist still scrolls)':''}${s.dockClearance?'; native touch/keyboard press, outline note, both contours, active dialog controls and real-time guide rechecked on this bundle':''}`;
-  });
+  }));
   line('grid edit is available on the local review',()=>{
     const g=json(kept('grid','encoded-grid.json'));assert.equal(g.audioStreams,0);
     assert.equal(g.decodedFrames,cfg.film.length.planningSeconds*cfg.film.fps);assert.equal(g.caseShots.length,6);
