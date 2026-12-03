@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 6:12 AM MT — Status 066: [Back restores Lucia; forward Tab leaves the next card clipped](evidence/2026-12-03-0612-phone-keyboard-return-and-clipped-cards.md). On the combined private 390 × 844 build, native Back restored the same original history entry and full keyboard outline. The next Tab reached Ines but exposed only 32.94 of 269.03 CSS pixels. Demo day, appointment and elapsed time were readable. UI-028 is logged; the candidate is not mounted. Phase 1 remains 6/8 and no heart, film or publication decision changed.
+
 - 5:59 AM MT — Engineering follow-through, not a second status: the lead replayed the original 390 × 844 phone operator’s evidence and nine focused tests on the combined candidate. The earlier ordinary phone returned keyboard focus to Lucia after real browser Back and continued to Ines with the next Tab. That earlier visit and the nine CPU checks do not prove the combined product does this in a browser. The next fresh visit is being prepared; no new native reservation was issued.
 
 - 5:55 AM MT — Status 065: [the same build on phone and desktop](evidence/2026-12-03-0555-combined-phone-and-desktop.md). The combined private build retained both behaviors previously measured on different branches: a kept shifted outline blocked signing on the short phone, and the wide signed handoff retained the full heart, working pointer target and four-sided keyboard outline. Both sequential visits are closed. Two complete fictional film-controller paths also matched both historical controls. Phase 1 remains 6/8; no promotion.
@@ -424,6 +426,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+6:14:57 AM MT, December 3 — lead Status 066 tick. The mounted Phase 1 gate reran: six verified, two held. Quality remains paused at 0.00/36.00 hours, with 18.00 reserved for the finished film; no score or lowest scene. One new ordinary 390 × 844 visit, independently checked and closed, with no second renderer, new heart footage or credit use.
 
 - 5:56:27 AM MT — Status 065; measurements as of 5:55. Lead clock paused, quality used 0.00/36.00 hours, 18.00 reserved for the finished film. No score or lowest scene; neither phase hold was lifted.
 
