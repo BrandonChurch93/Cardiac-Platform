@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 5:08 AM MT — Engineering follow-through to 063, not another numbered status. Replayed the unchanged phone gallery reader against two products and two inputs. The mounted product accepted the eight authentic archived pictures and refused a summary with no originals; the newer private product refused both inputs because its source differs. This explains the previously red empty-packet test without changing its expected answer or lending old pictures to a new phone build. No new native evidence or change to the phase count.
+
 - 5:03 AM MT — Status 063: [the signed Notifications link stays put](evidence/2026-12-03-0503-wide-export-stationary-link.md). The new wide desktop candidate reached the real link at all 98 sampled positions, while the facts still tilted and the full heart stayed clear in 63 checked frames. Keyboard focus is visible on all four sides but its top is muted, not the specified gold. Both whole-visit reports remain incomplete. The next local focus change is compiled and tested, not photographed or promoted. Phase 1 remains 6/8.
 
 - 4:45 AM MT — Status 062: [where the signed Notifications link misses](evidence/2026-12-03-0445-signed-export-hit-receivers.md). On the unchanged wide candidate, two interior grid points and the rightmost text sample reached the Export section or outer receipt instead of the real link. The link was not behind them in the returned list. All 14 positions reached the link with hover or keyboard focus; pointer departure restored the misses. The new record covers this visit only, not a CSS cause, earlier unseen recipients or a passing repair. Phase 1 still 6/8.
