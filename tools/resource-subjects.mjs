@@ -1,0 +1,172 @@
+// CPU-only companion; does not run or replace the Phase 1 gate. From this repo:
+// node tools/resource-subjects.mjs DIST RAW_DIR
+// RAW_DIR: ordinary-raw.json (unmodified run.mjs output), wide-floor-raw.json
+// (ordered native observations; see floorFacts), and b4/{warm-ledger.json,
+// 2-checkpoint.json,try3-source-spec.json}. No network or browser; no file output
+// except a temporary canonical ordinary reconciliation, removed on every exit.
+// Trust root is reviewed source below, NOT a manifest next to the raw data.
+// Future ordinary/floor SHA pins require independent observation and review.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {staticFingerprint} from './static-fingerprint.mjs';
+import {decodeProbeCode} from '../src/probe/code.js';
+
+export const pins=Object.freeze({
+  publicCommit:'66ee60a6591c287b9278ca79c9d6d7c40e0c97b1',
+  publicDist:'f6bdd7aaec473265e1e5080822cf360e52bfc20cd5e1d846ce554594878db3e8',
+  atlas:'923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc',
+  packed:'d9e098094e2f91cdb615cbb22d8dae11034b3a09f06a58e49a2cea7092dcf3b8',
+  floorSource:'ac72bea2474069b6a1c27ce5a7460eb1f80b4089d457f34694695fd516e45605',
+  b4Carrier:'8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691',
+  b4Profile:'3c7b85a0346f4216edfbdab55acad76c54569e4a7a63b014a6f8abb1dce7e94e',
+  b4Stage:'b06814d7f3bd44913a561ae30fa5f9abccbfcc16da05ed75800252ee5ee73860',
+  b4Checkpoint:'b2ee17e5ee21ec9a9b2bb994dc84df05022b16399de7741682a21e1050ecf736',
+  b4Warm:'4c6e88ab0de725d79d556b7de422d61b4de63819db20151f5f5fbf2925fe9741',
+  ordinaryRaw:null,floorRaw:null,
+});
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const json=b=>JSON.parse(b);
+const tiers=['low','balanced','high','ultra'];
+const nat=(x,min=0)=>{assert(Number.isSafeInteger(x)&&x>=min,'invalid integer count');return x;};
+const ceiling=(value,quantum)=>quantum*Math.ceil(value/quantum);
+const totals=t=>Object.values(t).reduce((a,p)=>({calls:a.calls+nat(p.calls),triangles:a.triangles+nat(p.triangles)}),{calls:0,triangles:0});
+const same=(a,b,label)=>assert.deepEqual(a,b,label);
+function identity(r){same(r.subject,pins.publicCommit,'wrong ordinary source');same(r.distTreeSha256,pins.publicDist,'wrong public dist');}
+function reviewed(bytes,tag){assert(tag,'no independently reviewed current raw SHA; retain HOLD');same(sha(bytes),tag,'raw digest does not match independent review');}
+function peak(r){same(r.issues,[],'unresolved native issues');const resources=new Map(r.resources.map(x=>[x.id,x]));
+  same(resources.size,r.resources.length,'duplicate native resource');const seen=new Set();let sum=0;
+  for(const [id,n] of r.peakList){assert(resources.has(id)&&!seen.has(id),'missing/duplicate peak resource');seen.add(id);sum+=nat(n,1);}
+  same(nat(r.peakBytes,1),sum,'peak live IDs do not sum');return sum;
+}
+const cfgFromSubject=()=>json(execFileSync('git',['show',pins.publicCommit+':config/showcase.json']));
+
+// Check subjects and coverage before arithmetic. Canonical recomputation below
+// still validates native field levels, indexed visibility, every pass and UI.
+export function ordinaryFacts(r){
+  identity(r);same(r.route,'/probe/','ordinary signed-out probe only');same(r.passing,true);
+  same(r.ledgerRevision,'native-level-query-v1');same(r.atlasPreflight.sha256,pins.atlas);
+  same(r.inputPreflight.packed.packedSha256,pins.packed);same(r.inputPreflight.glbSha256,pins.atlas);
+  same(r.framesRequested,90);same(r.viewport,{width:832,height:840});same(r.deviceScaleFactor,2);
+  same(r.errors,[]);same(r.external,[]);assert.match(r.label,/Check complete/);decodeProbeCode(r.code);
+  same(r.rows.map(x=>x.tier),tiers);
+  for(const v of r.rows){same(v.frames,91);peak(v);assert(nat(totals(v.cold).calls,1));
+    same(v.warmSignatures.reduce((a,x)=>a+nat(x.n,1),0),90,'incomplete moving warm score');
+  }
+}
+export function policyRows(results,cfg){
+  same(results.map(x=>x.tier),tiers);
+  return results.map((r,i)=>{
+    const key=r.tier,c=cfg.perf.budgets[key],t=cfg.perf.tiers[i],wide=cfg.layout.sizes.wide;
+    same(t.id,key);same(r.samples,t.samples);const w=Math.floor(wide.width*t.pixelRatioMax),h=Math.floor(wide.height*t.pixelRatioMax);
+    const measured={cold:r.cold,warm:r.warm,nativePeakBytes:nat(r.explicitPeakBytes,1)};
+    const derived={maxDrawCalls:ceiling(1.25*Math.max(nat(r.cold.calls,1),nat(r.warm.calls,1)),4),
+      maxTriangles:ceiling(1.25*Math.max(nat(r.cold.triangles,1),nat(r.warm.triangles,1)),10000),
+      maxTextureMb:ceiling(1.30*(nat(r.fixedBytes)+28*w*h)/1e6,4)};
+    same([derived.maxDrawCalls,derived.maxTriangles,derived.maxTextureMb],
+      [r.suggested.allFrameMaxCalls,r.suggested.maxTriangles,r.suggested.maxTextureMb],'disagrees with canonical ordinary reconciliation');
+    const policy={};for(const k of Object.keys(derived)){policy[k]=nat(c[k],1);assert(derived[k]<=policy[k],key+' exceeds published '+k);}
+    return {tier:key,measured,derivedOrdinaryMinimum:derived,publishedPolicyCeiling:policy};
+  });
+}
+
+// Raw floor schema v1: new private native capture, not a row copied from /probe/.
+// A single balanced live canvas is followed through these ordered route states.
+// Each state carries viewportCss, screen/section, native mirrorFbo (or null),
+// backingPx, one completed cold/first-use and at least one warm signature, and
+// peak resources in visitor-ledger format. Native mirror target, not a label
+// or the renderer's aggregate, must receive the 11,053-indexed-triangle pass.
+const states=[
+ ['launch','FI-4','',true],['sibling','FI-3','',false],['site','FI-4','site',false],
+ ['belowWidth','FI-4','',false],['belowHeight','FI-4','',false],['return','FI-4','',true],
+];
+export function floorFacts(r,ceilingPolicy){
+  identity(r);same(r.schema,'ordinary-wide-floor/native-v1','distinct live floor trace required');
+  same(r.tier,'balanced');same(r.samples,1);same(r.carrierSHA,pins.atlas);same(r.floorSourceSHA,pins.floorSource);
+  same(r.external,[]);same(r.errors,[]);same(r.states.map(v=>v.stage),states.map(x=>x[0]));
+  let context;const observed=[];
+  for(const [i,v] of r.states.entries()){
+    const [stage,screen,section,on]=states[i];same(v.screen,screen);if(section==='site')assert(typeof v.section==='string'&&v.section.length>0);else same(v.section,section);
+    const [w,h]=v.viewportCss.map(x=>nat(x,1));same(v.viewportCss.length,2);
+    if(stage==='belowWidth'){same(w,1439);assert(h>=1080);}else if(stage==='belowHeight'){same(h,1079);assert(w>=1440);}
+    else assert(w>=1440&&h>=1080,'not a wide control');
+    same(v.backingPx.length,2);v.backingPx.forEach(x=>nat(x,1));
+    assert(typeof v.contextId==='string'&&v.contextId.length);if(i===0)context=v.contextId;else same(v.contextId,context,'context changed');
+    same(v.width,v.backingPx[0]);same(v.height,v.backingPx[1]);
+    const eligible=v.screen==='FI-4'&&v.section===''&&w>=1440&&h>=1080;same(eligible,on);
+    if(on)assert(typeof v.mirrorFbo==='string'&&v.mirrorFbo!=='default'&&v.mirrorFbo.length,'need native mirror FBO');
+    else same(v.mirrorFbo,null);
+    const n=v.warmSignatures.reduce((a,s)=>a+nat(s.n,1),0);assert(n>=1);same(v.frames,n+1);
+    const checks=t=>{same(t.default,{calls:1,triangles:2});const p=Object.values(t);
+      if(on)same(t[v.mirrorFbo],{calls:1,triangles:11053},'missing actual floor mirror draw');
+      else assert(!p.some(q=>q.triangles===11053),'mirror ran on ineligible route');
+      return totals(t);
+    };
+    const cold=checks(v.cold),warm=v.warmSignatures.map(s=>checks(s.targets));
+    const expected=on?{calls:5,triangles:160559}:{calls:3,triangles:149504};
+    for(const z of warm)same(z,expected,'wrong live wide pass topology');
+    assert(cold.calls>=expected.calls&&cold.triangles>=expected.triangles);
+    const imageBytes=peak(v);assert(cold.calls<=nat(ceilingPolicy.maxDrawCalls,1)&&cold.triangles<=nat(ceilingPolicy.maxTriangles,1),'wide observed first frame exceeds published policy');
+    assert(imageBytes<=nat(ceilingPolicy.maxTextureMb,1)*1e6,'wide observed explicit bytes exceed published policy');
+    observed.push({stage,cold,warm,peakBytes:imageBytes});
+  }
+  return {subject:'ordinary balanced FI-4 live branch only; not a four-tier probe or gallery acceptance',observed,ceilingPolicy};
+}
+
+export function privateB4(dir){
+  const load=(file,h)=>{const b=readFileSync(join(dir,file));reviewed(b,h);return json(b);};
+  const stage=load('try3-source-spec.json',pins.b4Stage),c=load('2-checkpoint.json',pins.b4Checkpoint),raw=load('warm-ledger.json',pins.b4Warm);
+  same(raw.length,1);const [l]=raw,f=c.info.fixture;
+  same(f.geometrySHA,pins.b4Carrier);same(stage.routes.visitor.carrierSHA,pins.b4Carrier);
+  same(c.actualPayloads['/balanced-model.glb'].sha256,pins.b4Carrier);same(f.primitiveTriangles,{'stable-C3':40001,'changed-upper':105001});
+  same(f.profileSHA,pins.b4Profile);same(f.boundTextures,stage.primary.bindings);same(f.visitorTextures.distinctMaps,20);same(f.visitorTextures.distinctVolumes,2);
+  same(f.rig.shadowSize,[2048,2048]);same([c.info.visitorTier,c.frame,c.info.samples,l.width,l.height,l.frames],['balanced',19,1,652,543,2]);
+  same(l.warmSignatures,[{n:1,targets:l.cold}]);same(l.cold,{f1:{calls:2,triangles:145002},f2:{calls:2,triangles:145002},f3:{calls:1,triangles:2},default:{calls:1,triangles:2}});
+  const bytes=peak(l);same(bytes,229920184);const {calls,triangles}=totals(l.cold);
+  const screen=l.resources.filter(x=>x.attached&&x.width===l.width&&x.height===l.height);
+  same(screen.map(x=>x.format).sort(),['DEPTH_COMPONENT24','RGBA16F','RGBA16F']);
+  const scaled=screen.reduce((a,x)=>a+nat(x.bytes,1),0);same(scaled,19*l.width*l.height);
+  const fixed=bytes-scaled,widePixels=2880*1620; // historical wide at balanced DPR 1.5, NOT a measured allocation
+  const observedOnly={maxDrawCalls:ceiling(calls*1.25,4),maxTriangles:ceiling(triangles*1.25,10000),
+    maxTextureMb:ceiling((fixed+28*widePixels)*1.30/1e6,4)};
+  same(observedOnly,{maxDrawCalls:8,maxTriangles:370000,maxTextureMb:460});
+  const policy=cfgFromSubject().perf.budgets.balanced;
+  for(const k of Object.keys(observedOnly))assert(observedOnly[k]<=nat(policy[k],1),'private observed requirement exceeds published '+k);
+  return {subject:'private B4 balanced only',frames:'one cold + one warm F19; not 90 moving frames',calls,triangles,explicitPeakBytes:bytes,
+    derivedFromObservedF19Only:observedOnly,publishedBalancedPolicyCeiling:policy,wideProjectionPixels:widePixels,wideMeasured:false};
+}
+
+function ordinary(dir,dist){
+  const path=join(dir,'ordinary-raw.json'),b=readFileSync(path),r=json(b);ordinaryFacts(r);
+  same(r.probeHtmlSha256,sha(readFileSync(join(dist,'probe/index.html'))));reviewed(b,pins.ordinaryRaw);
+  // Use only canonical reconciliation code from this capture subject. Nothing
+  // named by the receipt is used as executable code.
+  for(const name of ['reconcile.mjs','inputs.mjs','visibility.mjs']){
+    const path='src/scenes/visitor-budget/'+name;
+    same(sha(readFileSync(path)),sha(execFileSync('git',['show',pins.publicCommit+':'+path])),'canonical replay source changed');
+  }
+  const tmp=mkdtempSync(join(tmpdir(),'ordinary-budget-'));
+  try{
+    const out=join(tmp,'canonical.json');execFileSync(process.execPath,['src/scenes/visitor-budget/reconcile.mjs',path,out],{stdio:'pipe'});
+    const m=json(readFileSync(out));same(m.rawSha256,sha(b));same(m.offlineValidation,'PASS');identity(m);
+    return policyRows(m.results,cfgFromSubject());
+  }finally{rmSync(tmp,{recursive:true,force:true});}
+}
+export function validate(dist,dir){
+  const check=fn=>{try{return {status:'verified',evidence:fn()};}catch(e){return {status:'HOLD',reason:e.message};}};
+  const artifact=check(()=>{same(staticFingerprint(dist),pins.publicDist,'current served tree is not 66ee60a');return pins.publicDist;});
+  const block={status:'HOLD',reason:'unverified public build'};
+  const probes=artifact.status==='verified'?check(()=>ordinary(dir,dist)):block;
+  const floor=artifact.status==='verified'?check(()=>{const b=readFileSync(join(dir,'wide-floor-raw.json'));const out=floorFacts(json(b),cfgFromSubject().perf.budgets.balanced);reviewed(b,pins.floorRaw);return out;}):block;
+  const b4=check(()=>privateB4(join(dir,'b4')));
+  const ok=[artifact,probes,floor,b4].every(x=>x.status==='verified');
+  return {status:ok?'SUBJECT RECEIPTS VERIFIED':'HOLD',phaseOneGate:'NOT RUN; never certified here',artifact,ordinaryProbe:probes,wideFloor:floor,privateB4:b4};
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+  if(process.argv.length!==4){console.error('Usage: node tools/resource-subjects.mjs DIST RAW_DIR');process.exitCode=2;}
+  else{const r=validate(resolve(process.argv[2]),resolve(process.argv[3]));console.log(JSON.stringify(r,null,2));if(r.status==='HOLD')process.exitCode=1;}
+}
