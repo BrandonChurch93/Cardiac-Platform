@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 8:51 AM MT — [Recorded plan, one-line calculation and comparison after switching](evidence/2026-12-03-0851-comparison-state-and-line-count.md). Two new regression checks passed on ordinary, private combined and public sources. The public suite passed 183 tests, 86 skipped. Private controls proved the regressions detect a stale result and a missing real baseline. Independent static output on PL-3 and PL-4 says “User sketch · 1 lines” for exactly one line; correction assigned privately. No new browser visit or numbered status.
+
 - 8:43 AM MT — Before delivering 073, the lead independently replayed the actual comparison, safety, and handoff panels against the solver and reducers on two isolated source snapshots. A separate one-line sketch showed 1 loop, 28 mm, 8 points without recorded safety or signing rights. Changing plans cleared the computed after-result; signed recorded v2 remained the positive control. All 13 selected tests on mounted-source `3cfaebd` and all 15 on the private child `30ab5f6` passed. No second browser visit, physical file download, new defect or promoted change.
 
 - 8:40 AM MT — Status 073: [Testing the sketch and running the study](evidence/2026-12-03-0840-short-phone-test-and-run.md). On ordinary `3cfaebd`, the 375 × 667 browser opened Run from the two-line sketch, showed no calculation saved before a separate Run activation, then displayed all six rows together: All sites, 26 sites, 0 loops, 2 lines, 46 mm, 14 points. Three earlier captures match historical pixels. The single booking closed at 8:38; no retry or phase promotion. The combined sketch repair remains private.
@@ -472,6 +474,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+8:49:17 AM MT, December 3 — Non-status build tick. Quality remains paused at 0.00/36.00 hours, half reserved. The 8:40 AM Status 073 tick is unchanged.
 
 8:40:23 AM MT, December 3 — Status 073, 22 minutes 40 seconds after the previous status tick. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Six Phase 1 checks verified, two held. No score or lowest scene.
 
@@ -943,6 +947,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 8:47–8:51 AM MT — Lead narrowed the next private proposal to a distinguishable local result: cold recorded v2 → real Remove last line on its editable copy → ordinary Run it / one local calculation → Before and after → recorded v1. The operator is preparing the unsigned procedure only. The lead independently verified the three-state expectation in code; no new native evidence, booking or approval to launch.
+
 - 8:45 AM MT — Next authorized work is preparation only: the phone operator is scoping a different “Before and after” visit that would distinguish recorded plan values from a visitor's local result after a selection change. No second Test/Run, no browser now, no booking, no authorization to execute the proposed visit. The lead will first check the proposed question against the CPU results.
 
 - 8:38 AM MT — The ordinary 375 × 667 keyboard visit finished and the lead closed its only slot after independently checking the signed release, originals, storage history, listeners, empty owned processes/profile and physical re-acquisition/release. No booking remains. The stronger whole-visit identity check is not passed.
@@ -1154,6 +1160,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 8:51 AM MT — Screen-flow engineer is privately correcting the one-line noun on the combined child, with positive zero/two controls. Only PL-3/PL-4 static output has been independently reproduced so far. The operator's separate unsigned comparison procedure is in preparation. No one is rendering.
 
 - 8:40–8:43 AM MT — The phone operator is finished with no retry. The screen-flow engineer completed a private Before-and-after and signing check, then the lead independently replayed it on the ordinary and combined source snapshots. CPU-only; no changes needed on the cases tested. No browser, publication, heart work or render.
 
