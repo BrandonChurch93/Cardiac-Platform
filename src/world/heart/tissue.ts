@@ -23,7 +23,9 @@ export function tissue(T:T3,layer:string,volume:Three.Data3DTexture,fields:{memb
     s.uniforms.heartMechanics={value:new T.Vector4(c.tipTurnDeg*Math.PI/180,c.baseTurnDeg*Math.PI/180,c.longAxisShortening,c.ringToTipMm.septum)};
     s.uniforms.heartSideMm={value:c.ringToTipMm.sideWall};
     s.uniforms.heartNoise={value:volume};s.uniforms.heartBase={value:new T.Vector3(...(bodyColor[layer as keyof typeof bodyColor]??bodyColor.muscle))};
-    s.uniforms.heartLamina={value:fields.membrane};s.uniforms.heartTree={value:fields.vascular};
+    // Same program and material throughout the visitor opening. Reading the
+    // shared field holder also works for a program compiled before refinement.
+    s.uniforms.heartLamina={get value(){return fields.membrane}};s.uniforms.heartTree={get value(){return fields.vascular}};
     s.vertexShader=beatGLSL+'\nattribute float fatWeight;attribute vec4 tissueRegion;attribute vec4 coronaryCrown;varying vec4 hC;varying vec4 hR;varying float hFat;varying vec3 hRest;varying vec3 hRestN;\n'+s.vertexShader;
     s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
     hFat=fatWeight;hRest=position;hR=tissueRegion;hC=coronaryCrown;hRestN=normal;

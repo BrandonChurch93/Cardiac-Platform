@@ -1,5 +1,5 @@
 import React,{useCallback,useEffect,useLayoutEffect,useReducer,useRef,useState,useSyncExternalStore} from 'react';
-import {createRoot} from 'react-dom/client';
+import {createRoot,hydrateRoot} from 'react-dom/client';
 import {flushSync} from 'react-dom';
 import {config,guide,byCode,demo,resolveRoute,screens,sections,screenPath,word,type Route,type Section} from './routes';
 import {Story} from '../site/Story';
@@ -19,9 +19,10 @@ const readRoute=()=>resolveRoute(location.pathname,location.hash);
 const phoneQuery='(max-width:650px)';
 const phoneSnapshot=()=>window.matchMedia(phoneQuery).matches;
 const watchPhone=(notify:()=>void)=>{const m=window.matchMedia(phoneQuery);m.addEventListener('change',notify);return()=>m.removeEventListener('change',notify)};
-function Product({hooks}:{hooks:ProductHooks}){
-  const [book,dispatch]=useReducer(wallBookReducer,undefined,()=>{const r=readRoute();return r.kind==='screen'&&r.patient?.slug===demo.slug?wallBookReducer(emptyBook(),{type:'enter',code:r.screen.code}):emptyBook()});
-  const [route,setRoute]=useState<Route>(readRoute),[active,setActive]=useState<Section>(()=>{const r=readRoute();return r.kind==='site'?r.section:sections[0]}),[dialog,setDialog]=useState<ShellDialog|null>(null);
+export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:boolean}){
+  const initialRoute=()=>firstSite?resolveRoute(config.routes.site,''):readRoute();
+  const [book,dispatch]=useReducer(wallBookReducer,undefined,()=>{const r=initialRoute();return r.kind==='screen'&&r.patient?.slug===demo.slug?wallBookReducer(emptyBook(),{type:'enter',code:r.screen.code}):emptyBook()});
+  const [route,setRoute]=useState<Route>(initialRoute),[active,setActive]=useState<Section>(()=>{const r=initialRoute();return r.kind==='site'?r.section:sections[0]}),[dialog,setDialog]=useState<ShellDialog|null>(null);
   const openDialog=(kind:ShellDialog['kind'],invoker:HTMLButtonElement)=>setDialog({kind,invoker});
   const dismissDialog=()=>{
     const invoker=dialog?.invoker;
@@ -32,7 +33,7 @@ function Product({hooks}:{hooks:ProductHooks}){
     if(invoker?.isConnected)invoker.focus({preventScroll:true});
   };
   const [guideIndex,setGuideIndex]=useState(-1),[playing,setPlaying]=useState(false);
-  const phone=useSyncExternalStore(watchPhone,phoneSnapshot);
+  const phone=useSyncExternalStore(watchPhone,phoneSnapshot,()=>false);
   const handoffTools=phone&&route.kind==='screen'&&route.screen.code==='HO-3'&&route.patient?.slug===demo.slug?route.screen:null;
   const previousStage=useRef(''), anchor=useRef(''),initialFocus=useRef(true);
   const surface=useRef<HTMLDivElement>(null);
@@ -43,6 +44,7 @@ function Product({hooks}:{hooks:ProductHooks}){
   const pendingFlight=useRef<ReturnType<typeof caseAtlasSource>>(null);
   const slot=useCallback((el:HTMLElement|null)=>{
     if(!el)return;
+    el.closest('#product')?.removeAttribute('data-static-site');
     if(!heart.current){
       heart.current=document.createElement('div');heart.current.id='priorbeat-heart';heart.current.className=css.heart;
       heart.current.setAttribute('role','group');heart.current.setAttribute('aria-label','Persistent three-dimensional heart study');
@@ -65,8 +67,11 @@ function Product({hooks}:{hooks:ProductHooks}){
   },[]);
   useLayoutEffect(()=>{
     if(route.kind==='site'){
-      const code=anchor.current.slice(1).toLowerCase()||route.section.code.toLowerCase();
-      const target=document.getElementById(code); if(target)target.scrollIntoView({block:'start'});
+      const code=(anchor.current||(firstSite&&initialFocus.current?location.hash:'')).slice(1).toLowerCase()||route.section.code.toLowerCase();
+      // The signed-out document already has these native sections. A visitor
+      // may have scrolled before the React bundle arrived; do not rewind them.
+      const alreadyScrolled=firstSite&&initialFocus.current&&window.scrollY>0;
+      const target=document.getElementById(code); if(target&&!alreadyScrolled)target.scrollIntoView({block:'start'});
       setActive(sections.find(s=>s.code.toLowerCase()===code)??route.section);
       if(!initialFocus.current)target?.querySelector<HTMLElement>('h1,h2')?.focus({preventScroll:true});
     }else {
@@ -167,4 +172,9 @@ function Product({hooks}:{hooks:ProductHooks}){
     {dialog&&<Dialog close={dismissDialog} title={dialog.kind==='demo'?word('demo-data'):'Screen index'}>{dialog.kind==='demo'?<><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
   </div></CaseContext.Provider>;
 }
-export function mountProduct(container:HTMLElement,hooks:ProductHooks={}) {const root=createRoot(container);root.render(<Product hooks={hooks}/>);return ()=>root.unmount()}
+export function mountProduct(container:HTMLElement,hooks:ProductHooks={}) {
+  if(container.hasAttribute('data-static-site')&&container.firstElementChild){
+    const root=hydrateRoot(container,<Product hooks={hooks} firstSite/>);return ()=>root.unmount();
+  }
+  const root=createRoot(container);root.render(<Product hooks={hooks}/>);return ()=>root.unmount();
+}
