@@ -1,0 +1,17 @@
+# Manager decision: keep the two tube ends and rebuild only their surroundings
+
+December 2, 2026, 6:50 PM MT. The [project manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) saw `f8d47232…`, all three native plates and the clearance finding. His words: “Hold the tissue picture. One more plain round inside try 3, on the forms beside the tubes only. The two tube ends are right now: do not change them.” He excepts only the fine teeth on their far rims. This supersedes the 6:46 delivery window. **No 6:56 tissue release.** This is local plain correction **2**, counted here before work, not a fourth general attempt or another formal heart pack.
+
+The manager's own front-chord readings on f8d were 33/47/56/61/59/52/41 px for the large mouth (x560–800 by 40) and 81/94/98/90/74/51 px for the small mouth (x800–1000 by 40). Preserve the two tilted openings, thin walls, sides, and the long visible smaller trunk. Native readers legitimately differ on the far lip at two glints; such ambiguity is not reason to recut an approved end.
+
+| Priority | What must change or be checked in real geometry |
+|---|---|
+| Daylight and the loop | Fill the 507-pixel exterior daylight slot x816–856/y745–759 with rounded fat that grows from the body, without hiding the smaller trunk. Remove the far-right loop responsible for enclosed black regions at +32° near x1420–1425/y746–794 and x1397–1406/y851–871. Check the original rays, controls and full masks, not watertightness alone. |
+| Right appendage | Cause first: show what actually made the pits and blades from source and/or surfaces. Replace with one plump curled lobe, a thick round perimeter, fine along-surface wrinkles and one soft underside undercut. Verify depth/sections, front and turned reads. A correct outline around a paper-thin sheet is not success. |
+| Left appendage | One domed pad with rounded edges, two soft lower lobes and a natural overlap shadow; no straight edge, square corner or flat face. Use bounded solid geometry in 3D; show the original atlas form if it was actually used. Do not represent an analytic substitute as an atlas appendage. |
+| Rear passage and shelf | Restore the named clearance in the lower-left posterior path; report the actual source cause in one line and repeat all six controls. Close the rear shelf, not just its front shadow, with the same gap samples under the same two lights. Explain any protected residual explicitly. |
+| Far rims only | Smooth only the fine teeth to long soft waves. Keep the approved mouths, light, lenses, framing, bore clearance and trunk; measure them before and after. Keep the protected lower body and chamber streams exact. |
+
+The manager prefers 0.95 with solid ears to 0.98 with cut sheets; the only kit overlap threshold is 0.85. Physical body relief, sample-grid repair and bounded wet highlights continue independently. No fourth attempt, new donor, public page, new audio or final render.
+
+Hard return set by the build lead: **7:35 PM MT** for the three registered plain comparisons plus one actual overhead or viewer-right thickness view. Send early if ready. Manager has ten minutes **from this new four-view delivery**; if silent, he explicitly authorizes starting upper tissue only after that window. Revised hard return for the formal three-reader result: **9:30 PM MT**. A material/sequence release is separate; if a real gate still fails, report it rather than calling it a pass. The original, unchanged offline device file remains due at **7:05 PM MT**. No separate owner request.
