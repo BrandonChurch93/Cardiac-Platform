@@ -271,5 +271,18 @@
 }
 
 @media(min-width:1440px) and (min-height:1080px){
+  /* At the shallow end of the wide room, reclaim only trace/flow whitespace.
+     The chart components retain their size; the following section stays put. */
+  .workmain[data-screen="FI-4"][data-wave]{
+    --wave-lead-trim:clamp(0px,calc(174px - 15svh),12px);
+    --wave-pad-trim:max(0px,calc(72px - 6svh))
+  }
+  .workmain[data-screen="FI-4"][data-wave]>.waveTransport{
+    margin-block-start:calc(8px - var(--wave-lead-trim));
+    padding-block:calc(10px - var(--wave-pad-trim))
+  }
+  .workmain[data-screen="FI-4"][data-wave]>.workflow{
+    padding-block-end:calc(var(--wave-lead-trim) + 2 * var(--wave-pad-trim))
+  }
   .workmain[data-screen="FI-4"][data-wave]>.workflow>a{translate:0 -14px}
 }
