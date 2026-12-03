@@ -271,5 +271,20 @@
 }
 
 @media(min-width:1440px) and (min-height:1080px){
+  /* At the shallow end of the wide room, reclaim only trace/flow whitespace.
+     The chart components retain their size; the following section stays put. */
+  .workmain[data-screen="FI-4"][data-wave]{
+    /* Trim less gradually above 1128px so the 5px focus halo also fits.
+       Shared quarter-pixel steps keep the compensating flow height exact. */
+    --wave-lead-trim:round(clamp(0px,calc(174px - 15svh),12px),.25px);
+    --wave-pad-trim:round(clamp(0px,calc(120px - 10svh),7.25px),.25px)
+  }
+  .workmain[data-screen="FI-4"][data-wave]>.waveTransport{
+    margin-block-start:calc(8px - var(--wave-lead-trim));
+    padding-block:calc(10px - var(--wave-pad-trim))
+  }
+  .workmain[data-screen="FI-4"][data-wave]>.workflow{
+    padding-block-end:calc(var(--wave-lead-trim) + 2 * var(--wave-pad-trim))
+  }
   .workmain[data-screen="FI-4"][data-wave]>.workflow>a{translate:0 -14px}
 }
