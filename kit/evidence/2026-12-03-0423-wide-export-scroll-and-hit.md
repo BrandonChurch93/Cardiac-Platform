@@ -4,7 +4,7 @@ December 3, 2026, 4:23 AM Mountain Time. This was one signed, reduced-motion des
 
 ## What changed in the picture
 
-On the [previous signed visit](2026-12-03-0342-expanded-export-bottom.md), opening Working copy extended the scroll range to 587 px and the last 126 rows at the crown were lost from view (16,988 tissue pixels). Here the open page’s actual range was **0–446 px**. Opening landed at 446; an outward wheel input did not move it. The visitor scrolled back to the top, down through 90, 180, 270, 360 and 446, back through 356, 266, 176, 86 and 0, and down once more. The restored open screenshot equals the initial one byte for byte.
+On the [previous signed visit](2026-12-03-0342-expanded-export-bottom.md), opening Working copy extended the scroll range to 587 px and the top 126 rows of the heart were lost from view (16,988 tissue pixels). Here the open page’s actual range was **0–446 px**. Opening landed at 446; an outward wheel input did not move it. The visitor scrolled back to the top, down through 90, 180, 270, 360 and 446, back through 356, 266, 176, 86 and 0, and down once more. The restored open screenshot equals the initial one byte for byte.
 
 All 63 paired native screenshots following the first signed click contained the complete registered tissue and all 64 floor-ring samples. Five independent tissue landmarks anchored the comparison; zero registered tissue rows were cut. The smallest measured gap below the header was 15 px, the largest 26 px. At the open bottom the header ended at y59 and the crown and tip were at y74 and y747. These are measurements of the recorded states, not every intermediate animation frame.
 
@@ -27,3 +27,5 @@ One operator, one launch, no retry. The full transfer contains 64 primary PNGs a
 | Independent native adjudication JSON | `39bad2b2a6afeab05f5021beb4075f63086c4be8a599cd2a5af8ae5438f23e34` |
 
 Phase 1 stays at six verified checks and two holds: the broader protected journeys and a passing native close-up on the mounted heart. UI-023’s framing passes these measured 1920 px candidate states, not other widths, motion states or the mounted product. Retain the pointer failure separately; a future candidate needs a real stable target, a hit stack identifying the recipient at the original points, and a fresh ordinary visit before any promotion.
+
+At 4:29 AM MT a separate private, unmounted source moved only the signed receipt’s existing action out of the turning facts pane, into the normal flow. The lead reproduced 85/85 app tests, passed TypeScript and rebuilt 70 distribution files. No native visit has shown the alternative's appearance, resting hit region or behavior through the transition. In particular, its stationary outer group must not be reported as a turning glass pane. Preserve the earlier assertions; the next diagnostic is to record the actual receiving elements on the unchanged page.

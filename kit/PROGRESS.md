@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 4:29 AM MT — Engineering follow-through to 061, not another numbered status. The independent geometry replay reproduced the two missed points inside the tilted link. An alternative keeps just the signed action in normal flow; the lead independently rebuilt 70 files, passed all 85 app tests and typechecked it. This is [source evidence, not a visual or pointer pass](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md#evidence-and-gate). Keep the original target failures and old source; no new renderer booking or mounted change.
+
 - 4:23 AM MT — Status 061: [the full heart and the remaining pointer-target miss](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md). The open Export page naturally stopped at 446 instead of 587 px. The entire heart and floor ring survived all 63 measured poses. Fourteen keyboard focus outlines, both notes, both Room links, the Notifications round trip and one real local file were verified. Two points inside the tilted Notifications target still miss at rest; the recipient was not recorded. No product promotion, new heart render, public address or phase change.
 
 - 4:02 AM MT — Status 060, planning chat only. The lead independently rebuilt the ordinary wide Export footer candidate, matched all 70 distributed files, passed 15 targeted program checks and typechecked it. This is not a new screenshot or a fix of UI-023. The next ordinary visit must use the real maximum and actual disclosure controls. The genuine Phase 1 gate reran with six verified and two held; the protected journeys and native close-up remain open. No product switch or public address.
