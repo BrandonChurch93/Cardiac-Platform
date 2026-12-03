@@ -5,11 +5,9 @@
 {const p=new URLSearchParams(location.search);
 if(location.pathname==='/'&&(!location.hash||location.hash==='#s-1')&&!p.has('fixture')&&!['capture','probe'].includes(p.get('mode'))){
   document.documentElement.setAttribute('data-first-site','');
-  const listeners=new AbortController(),skip=()=>{document.getElementById('pb-first-line')?.remove();listeners.abort();};
+  const listeners=new AbortController(),skip=()=>{document.documentElement.setAttribute('data-opening-skipped','');document.getElementById('pb-first-line')?.remove();listeners.abort();document.dispatchEvent(new Event('pb:opening-skipped'));};
   for(const name of ['scroll','wheel','pointerdown','touchstart','keydown','hashchange','popstate'])
     window.addEventListener(name,skip,{capture:true,passive:true,signal:listeners.signal});
-  const end=e=>{if(e.animationName==='pb-beat'&&e.target?.matches?.('#pb-first-line .beat'))skip();};
-  for(const name of ['animationend','animationcancel'])document.addEventListener(name,end,{signal:listeners.signal});
   document.addEventListener('pb:first-resolved',skip,{once:true,signal:listeners.signal});
 }}
 </script>
@@ -17,18 +15,20 @@ if(location.pathname==='/'&&(!location.hash||location.hash==='#s-1')&&!p.has('fi
 #pb-first-line,#product[data-static-site]{display:none}
 html[data-first-site] #product[data-static-site]{display:block}
 #product[data-static-site] button{visibility:hidden}
-html[data-first-site] #pb-first-line{display:block;position:fixed;left:46%;top:49%;width:39%;height:9vh;transform:translateY(-50%);pointer-events:none;z-index:3;overflow:visible;color:#e7bc77;opacity:0;animation:pb-retire 1400ms linear 1}
+html[data-first-site] #pb-first-line{display:block;position:fixed;left:46%;top:49%;width:39%;height:9vh;transform:translateY(-50%);pointer-events:none;z-index:3;overflow:hidden;color:#e7bc77;--out:-51.5625%;--back:51.5625%;--part:0ms}
+#pb-first-line .pb-reveal-window,#pb-first-line .pb-registered{position:absolute;inset:0;width:100%;height:100%;transition:transform var(--part) ease-out;will-change:transform}
+#pb-first-line .pb-reveal-window{overflow:hidden;transform:translateX(var(--out))}
+#pb-first-line .pb-registered{transform:translateX(var(--back))}
+html[data-first-site] #pb-first-line[data-phase=lead]{--out:-48.4375%;--back:48.4375%;--part:415ms}
+html[data-first-site] #pb-first-line[data-phase=crest]{--out:-42.1875%;--back:42.1875%;--part:177ms}
+html[data-first-site] #pb-first-line[data-phase=tail]{--out:0%;--back:0%;--part:808ms}
+html[data-first-site][data-opening-skipped] #pb-first-line{display:none}
 #pb-first-line path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
-#pb-first-line .beat{stroke-dasharray:1;stroke-dashoffset:1;animation:pb-beat 1400ms ease-out 1}
-@keyframes pb-beat{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes pb-retire{0%,75%{opacity:1}100%{opacity:0}}
 @media(max-width:650px){html[data-first-site] #pb-first-line{left:13%;width:74%;top:calc(21.5svh + 36px);height:5svh}}
-@media(prefers-reduced-motion:reduce){#pb-first-line .beat{animation:none;visibility:hidden}html[data-first-site] #pb-first-line{animation:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){html[data-first-site] #pb-first-line,html[data-first-site] #pb-first-line[data-phase]{--out:-51.5625%;--back:51.5625%;--part:0ms}}
 </style>
 <link rel="stylesheet" href="/src/ui/room.module.css">
-<svg id="pb-first-line" aria-hidden="true" focusable="false" viewBox="0 0 640 100" preserveAspectRatio="none">
-  <path d="M0 50H310" opacity=".8"/><path class="beat" pathLength="1" d="M0 50H310l20-12 15 26 20-45 20 31h255"/>
-</svg>
+<div id="pb-first-line" aria-hidden="true"><div class="pb-reveal-window"><svg class="pb-registered" focusable="false" viewBox="0 0 640 100" preserveAspectRatio="none"><path d="M0 50H310l20-12 15 26 20-45 20 31h255"/></svg></div></div>
 <div id="product" data-static-site><!--pb-native-story--></div><template id="lab-template">
 <main id="lab">
  <header><span class="brand"><svg viewBox="0 0 42 23" aria-hidden="true"><path d="M1 15h8l6-12v18l7-14v10l4-7h14"/></svg>Priorbeat</span><span class="studio">Calibration studio</span><span class="badge"><i></i>Working study</span></header>

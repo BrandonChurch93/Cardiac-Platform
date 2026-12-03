@@ -3,6 +3,7 @@ import {hydrateRoot} from 'react-dom/client';
 import {renderToString} from 'react-dom/server';
 import {expect,it,vi} from 'vitest';
 import {Stage} from '../src/ui/chrome';
+import {OpeningNotice} from '../src/site/Story';
 import {placeProductHeart,startEarlyHero} from '../src/core/early-hero';
 
 // Minimal, in-memory DOM for this single ordinary Stage. React DOM itself
@@ -37,6 +38,18 @@ function tree(html:string){
     else top.appendChild(doc.createTextNode(z));
   }return root;
 }
+it('hydrates the native disclosure without replacing its summary or closing a pre-hydration user-opened notice',async()=>{
+  const win=Object.assign(new EventTarget(),{HTMLIFrameElement:class{}});
+  vi.stubGlobal('document',doc);vi.stubGlobal('window',win);vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  const root=tree(renderToString(<OpeningNotice/>)),details=root.firstChild!,summary=details.firstChild!,errors=vi.fn();
+  details.setAttribute('open','');
+  try{
+    let app!:ReturnType<typeof hydrateRoot>;
+    await act(async()=>{app=hydrateRoot(root as unknown as HTMLElement,<OpeningNotice/>,{onRecoverableError:errors});});
+    expect(root.firstChild).toBe(details);expect(details.firstChild).toBe(summary);expect(details.hasAttribute('open')).toBe(true);
+    expect(errors).not.toHaveBeenCalled();await act(async()=>app.unmount());
+  }finally{root.remove();vi.unstubAllGlobals()}
+});
 it('React DOM hydrates the actual native Stage without replacing, wiping or duplicating a pre-existing canvas, including chapter updates',async()=>{
   const win=Object.assign(new EventTarget(),{HTMLIFrameElement:class{}});
   vi.stubGlobal('document',doc);vi.stubGlobal('window',win);vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);

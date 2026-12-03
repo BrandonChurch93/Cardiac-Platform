@@ -6,7 +6,7 @@ import {readFields} from '../world/heart/read-fields';
 import {mountVisitor} from './visitor-runtime';
 import {detailAfterLight} from './first-detail-step';
 
-export function mountFirstHeart(host:HTMLElement){
+export function mountFirstHeart(host:HTMLElement,firstLight?:()=>void){
   type Loader=typeof import('../world/heart/first-detail')['detail'];
   let live=true,refine:(loader:Loader)=>void;
   let dispose:()=>void;
@@ -18,10 +18,11 @@ export function mountFirstHeart(host:HTMLElement){
     // This callback follows an actual sized draw, not renderer creation. Keep
     // the outer mesh, scene, azimuth and running beat; upgrade maps in place.
     host.dataset.surfaceDetail='light';
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.dispatchEvent(new Event('pb:first-resolved'));
     const failed=()=>{host.dataset.surfaceDetail='detail-unconfirmed';};
     void detailAfterLight(()=>import('../world/heart/first-detail'),()=>live,
       ({detail})=>queue({apply:()=>refine(detail),presented:()=>{host.dataset.surfaceDetail='full';},failed}),failed);
+    if(firstLight)firstLight();
+    else if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.dispatchEvent(new Event('pb:first-resolved'));
   });}catch(error){live=false;throw error;}
   return ()=>{live=false;dispose();};
 }

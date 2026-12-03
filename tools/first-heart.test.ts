@@ -92,12 +92,15 @@ it('ships the actual eight chapter destinations before JS and yields the decorat
   for(const path of ['/','/#s-2','/app/','/?fixture=atlas','/?mode=capture','/probe/']){
     const win=new EventTarget(),doc=new EventTarget();let armed=false,removed=false;
     Object.assign(doc,{documentElement:{setAttribute(){armed=true;}},getElementById:()=>({remove(){removed=true;}})});
-    runInNewContext(boot,{location:new URL(path,'https://local.invalid'),document:doc,window:win,URLSearchParams,AbortController});
+    runInNewContext(boot,{location:new URL(path,'https://local.invalid'),document:doc,window:win,URLSearchParams,AbortController,Event});
     expect(armed,path).toBe(path==='/');
     const scroll=new Event('scroll',{cancelable:true});expect(win.dispatchEvent(scroll)).toBe(true);
     expect(removed,path).toBe(path==='/');expect(scroll.defaultPrevented).toBe(false);
   }
   expect(html).toMatch(/#pb-first-line\{[^}]*pointer-events:none/);
-  expect(html).toMatch(/animation:pb-beat 1400ms ease-out 1\}/);
+  // The same 1400 ms motion budget, split at real geometry handoffs;
+  // delayed samples never collapse these phases into a single timer.
+  const parts=[...html.matchAll(/data-phase=(?:lead|crest|tail)\][^{]*\{[^}]*--part:(\d+)ms/g)].map(m=>Number(m[1]));
+  expect(parts).toHaveLength(3);expect(parts.reduce((a,b)=>a+b,0)).toBe(1400);
   expect(html).toContain('prefers-reduced-motion:reduce');
 });
