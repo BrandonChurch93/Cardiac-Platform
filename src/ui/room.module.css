@@ -300,7 +300,11 @@
 }
 @media(min-width:1440px) and (max-width:1799px){
   .workmain[data-screen="PL-4"]:not([data-guided] *) .rightWing>.pane:has([data-guide-target="computed-before"]):has([data-computed-study]){
-    inline-size:max(100%,346px);padding-inline:10px
+    /* Auto width resolves against the right track; borrow only from its start.
+       Keep the whole caption clear and reserve 296px for the native select. */
+    margin-inline-start:min(0px,calc(100% - 308px));
+    padding-inline:clamp(5px,calc(50% - 149px),10px);
+    & select[data-guide-target="plan-version"]{padding-inline-start:clamp(2px,calc(100% - 294px),10px)}
   }
 }
 
