@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 8:43 AM MT — Before delivering 073, the lead independently replayed the actual comparison, safety, and handoff panels against the solver and reducers on two isolated source snapshots. A separate one-line sketch showed 1 loop, 28 mm, 8 points without recorded safety or signing rights. Changing plans cleared the computed after-result; signed recorded v2 remained the positive control. All 13 selected tests on mounted-source `3cfaebd` and all 15 on the private child `30ab5f6` passed. No second browser visit, physical file download, new defect or promoted change.
+
+- 8:40 AM MT — Status 073: [Testing the sketch and running the study](evidence/2026-12-03-0840-short-phone-test-and-run.md). On ordinary `3cfaebd`, the 375 × 667 browser opened Run from the two-line sketch, showed no calculation saved before a separate Run activation, then displayed all six rows together: All sites, 26 sites, 0 loops, 2 lines, 46 mm, 14 points. Three earlier captures match historical pixels. The single booking closed at 8:38; no retry or phase promotion. The combined sketch repair remains private.
+
 - 8:34 AM MT — [The repaired sketch on the combined private app](evidence/2026-12-03-0834-sketch-fix-on-combined-source.md): 5,400 case-state comparisons matched both original film transcripts; no picture was rendered. On a private child of the actual combined app, 138/138 app/core checks passed. The full suite still has two failures; the original strict film-source checks remain intact. The mounted visitor's product is unchanged.
 
 - 8:19 AM MT — Before delivering 072 the lead independently reproduced two failing ownership tests on the unmodified source, then 15/15 focused passes on the private fix. The caller's altered 42 mm drawing no longer changed the saved or undo states or their 46 mm study. The mounted product and its film source pin remain untouched.
@@ -253,6 +257,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 8:40 AM MT — [Test this sketch](https://www.perplexity.ai/computer/a/830f66cf-b3f4-4231-b186-534011e7eb6a), [the unsaved selection before Run](https://www.perplexity.ai/computer/a/d96b6da9-3fdb-4484-ab97-ebc8e3c00145), [all six result rows](https://www.perplexity.ai/computer/a/84ff9dd5-35d3-4b9b-9eff-86e128bc0a79), and the [eight unedited originals and checked input/result index](https://www.perplexity.ai/computer/a/d3583f28-0326-4e14-b993-dd113c903f51). The [wide Cases frame](https://www.perplexity.ai/computer/a/af795f7f-f65a-4189-8098-52e54c7b0074) and [two-beat preview](https://www.perplexity.ai/computer/a/a3809d02-fb52-447c-9ff8-160c0fdb7670) are attached unchanged and come from earlier visits.
+
 - 8:17 AM MT — [Current short-phone sketch](https://www.perplexity.ai/computer/a/f560fe76-3f86-445d-894b-1e9a2b4be950), [latest wide Cases picture](https://www.perplexity.ai/computer/a/1998c990-dc49-4920-8a61-c6cbee28cd6a) and [two-beat preview](https://www.perplexity.ai/computer/a/cfc1009a-872a-4ce1-b987-dfb4aa4efcc4), all explicitly unchanged. The new [study-worker results](https://www.perplexity.ai/computer/a/5f0a3e55-4e92-46dd-bac0-40313b65ffae) are numeric, not a phone picture.
 
 - 7:50 AM MT — [Before Make](https://www.perplexity.ai/computer/a/7e8d6b5d-ca8e-4d22-afb3-64b7e1f351d3), [earliest delivered editor frame](https://www.perplexity.ai/computer/a/fcfee907-e430-43ec-8f4b-0bf0b0e77155), [separate after-ten-seconds still](https://www.perplexity.ai/computer/a/440172cf-0089-4a55-8270-e8eb8bdf6d0b), and [all 22 originals with timing and independent readings](https://www.perplexity.ai/computer/a/2b2c9b0e-21d1-4fa8-b42f-0fd5ca2cf9b7). Latest wide Cases picture and finished two-beat heart preview unchanged. Neither is footage of the phone visit.
@@ -466,6 +472,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+8:40:23 AM MT, December 3 — Status 073, 22 minutes 40 seconds after the previous status tick. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Six Phase 1 checks verified, two held. No score or lowest scene.
 
 7:50:30 AM MT, December 3 — Status 071, 19 minutes 11 seconds after Status 070. Phase 1 gate 6 verified, two held. Quality stays paused: 0.00 used of 36.00 hours, 18.00 reserved for the finished film. Not scored; no lowest scene.
 
@@ -935,6 +943,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 8:38 AM MT — The ordinary 375 × 667 keyboard visit finished and the lead closed its only slot after independently checking the signed release, originals, storage history, listeners, empty owned processes/profile and physical re-acquisition/release. No booking remains. The stronger whole-visit identity check is not passed.
+
 - 8:33 AM MT — One 375 × 667 reduced-motion keyboard visit to Test and then separately Run was booked on the ordinary `3cfaebd` product. Not booked on the combined candidate. The lead replayed all 57 corrected admission/cleanup controls, verified the archive and checked the remote's two fresh free-space readings: 4,146,302,976 temporary and 16,457,404,416 durable bytes. The manager was notified of the booking. One attempt, at most 90 native seconds; keep the coordinator slot until the independent post-release records and original captures are checked. Do not retry.
 
 - 8:23 AM MT, December 3 — No phone visit booked. The lead checked all 25 enrolled file digests in the unsigned UI-only procedure against the packet and matched its source and distribution manifests to the ordinary `3cfaebd` visit. This is not the newer combined candidate. A CPU check of the actual admission function accepted exactly 3,500,000,000 bytes instead of requiring more; inspection also showed that the immediate prelaunch check and the 100 ms samples measured temporary space only, not the enrolled durable disk. The manager was notified of this specific inability to book. No signature, browser, preview or single allowed attempt was used. This is a fault in the test procedure, not a result about the app.
@@ -1142,6 +1152,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 8:40–8:43 AM MT — The phone operator is finished with no retry. The screen-flow engineer completed a private Before-and-after and signing check, then the lead independently replayed it on the ordinary and combined source snapshots. CPU-only; no changes needed on the cases tested. No browser, publication, heart work or render.
 
 - 8:34 AM MT — Screen owner's frozen state comparison returned; independently replayed and also checked on the combined private app. The phone operator is running the single separately authorized ordinary visit. No heart or close-up work has reopened.
 
@@ -1472,6 +1484,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 073 · 8:40 AM MT · The ordinary short-phone UI showed the sketch selection without a saved result, then the six invented study values after a separate Run. Four stills, eight-original ZIP, unchanged two-beat preview and numbered report. The phase check is 6/8; no new ask or release.
 
 - Status 072 · 8:17 AM MT · A caller-held coordinate could silently alter a sketch after its study. Current files: two unchanged visitor pictures, latest unchanged preview, new calculation results and phase report. Ordinary build continues; the manager already has the heart decision with Brandon. No new ask.
 
