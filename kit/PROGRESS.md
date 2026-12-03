@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 2:11 AM MT — [Status 053: the guide and four guarded handoffs](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md#status-053-four-actual-manual-visits-not-a-guided-export). The phone guide restored the directory, original v1 and same canvas with zero downloads. Four fresh manual profiles refused sketch, wrong case ID and wrong surname; only matching recorded v2 saved a 2,335-byte demo file. The edited sketch was never exported. Second reader independently replayed the same original evidence, not four more sittings. **Phase 1: 6/8**, up solely on the current ordinary visitor workload; protected interactions and the native tissue close-up stay open. Final general-heart try 3/3 closed without passing appearance. No decision needed overnight.
+
+- 2:01 AM MT — [One actual 90.11-second phone guide; manager settles how the two graphics workloads are judged](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md). Twelve addresses, four captions, two workers; the original list, preselected v1 and same canvas were restored. The guide submitted and downloaded nothing. The ordinary gallery and four-tier probe are now independently replayable on main. The unchanged ceiling is provisional; no private moving heart may mount on the strength of frame 19. General fallback closed 3/3, no fourth try; only Brandon decides the new direction. The public product and all heart part states are unchanged.
+
 - 1:53 AM MT, follow-through to 052, not another numbered status — [ordinary wide floor, gallery and now all four probe tiers acquired and replayed](evidence/2026-12-03-0153-ordinary-visitor-measurements.md). 101 ordinary presentations over six wide states; one actual 192² thumbnail shared by eight cards; 364 separate ordinary probe frames. Original four-tier canonical result reproduced bit-for-bit. The ordinary balanced recommendation is 60 / 190,000 / 200 MB; configured ceiling 60 / 370,000 / 460 MB. Manager has the explicit policy-scope choice; no policy, product, or whole-gate change. The new screen verifier logs positive 184+2 coverage but refuses aggregate clearance until protected journeys are current. Its private positive/negative fixture replay passed. The one guided-case visit has the next exclusive slot, conditional on a genuinely locked installation. No heart rendering.
 
 - 1:45 AM MT — [Status 052: two beats, three independent readings and current ordinary screens](evidence/2026-12-03-0145-third-moving-heart-and-ordinary-screens.md). All three readers first saw the two upper tube rims as made objects in the phone-width opening. All read chronological samples; none judged continuous 1× cadence. F07 makes the apparent separation below the nearer tube obvious; the red body and fine fibers held up better. Actual accounts sent to the manager at 1:44 AM, before the 6:30 deadline. Final try 3/3 is complete, not an appearance pass. All 50 native frames, 200 shutter samples, 800 surface/shadow records and twelve comparison sides checked. Separately, the ordinary site/app produced 184/184 standard and 2/2 focused clean screen captures and the lead replayed all originals. Phase 1 remains **5/8**; protected journeys, all-frame visitor workload and native 80 mm surface are not cleared. No fourth heart study, route change, public release, new audio or final.
@@ -178,6 +182,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 2:11 AM MT — Status 053: actual guide chart and comparison at 390 × 844, ordinary desktop gallery, short-phone saved-file dock, ZIP of all four actual post-download screens and local JSONs. Latest finished silent two-beat clip is the unchanged Status 052 movie. The four screenshots/clip were replayed on delivery; the ZIP downloaded byte-for-byte and its members passed CRC and SHA checks. These are private build deliveries, not a public release or a new rendering of the heart.
 
 - Delivery receipts for 052: the corrected private report was downloaded and compared byte-for-byte, and the manager was sent its link (`5d18b807-bc74-531d-ac50-80d2e761cd84`). Actual phone behavior is visible Model limits then visible Findings after Back; case ID, precise scroll and keyboard focus are not asserted. No public image, right to view, or new numbered status was created by this wording correction.
 
@@ -355,6 +361,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- 2:11:45 AM MT, December 3 — Status 053 lead tick. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
+
 - 1:45:26 AM MT, December 3 — Status 052. Quality paused: 0.00 hours used, 36.00 left, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
 
 - 1:03:32 AM MT, Dec 3 — Status 050. Quality timer remains paused, 0.00/36.00 hours used, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
@@ -510,6 +518,10 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- Dec 3, 2:11 AM MT — [Keep the four fresh manual profiles and the separate timed guide distinct](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md). Protect the other screen journeys even after a second operator independently replays the saved data. Never present the visitor's sketch as what the recorded handoff exported. The approved administrative register correction does not change a mounted byte; it cannot unlock moving the private heart into the product.
+
+- Dec 3, 1:58–1:59 AM MT — applied [both manager rulings](evidence/2026-12-03-0201-ordinary-guide-and-two-workloads.md#decisions-and-limits): correct the historical register to 3 reviewed tries leaving the visitor part a stand-in; leave the heart decision to Brandon; do the single authorized private comparison and keep other work moving. Compare the ordinary and private graphics measurements separately against the published ceiling, not for equality with each other. Do not mount a different heart without all moving frames. No new limit, approval, final, publication or overnight owner request.
 
 - Dec 3, 1:02 AM MT: accepted the manager's three-way choice and the final one-pair instruction. The earlier recommendation was narrow: the original gold and groove stayed intact, while the rooted warm cover did not reach across the straight seam. Work across that line takes precedence only where it conflicts with the adjacent gold within the band. Elsewhere the selected protection stands. Gave the sole renderer an internal 1:15 return to allow verification and delivery by 1:20. A failure goes straight to the rooted run, not to another look.
 
@@ -769,6 +781,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 2:11 AM MT — four separate manual app visits completed serially; last browser, listener and exclusion lock returned by 2:06:24. Second CPU reader has the four actual archives and a complete 70-file ordinary distribution, with interface-level output in hand; hard source return 2:30. One private decision study has the next exclusive reservation only; no concurrent browser acquisition or unattended second look. Preparation and genuine application work can overlap without drawing.
+
+- Dec 3, 1:55–1:57 AM MT — one ordinary timed guide finished and released the only renderer. Its archived originals and passive trace replayed independently. At 2:00 the slot was reserved only for one 375 × 667 independent manual sitting on a distinct scratch volume with at least 3 GB actually free; any admission failure means no draw. The private next-route study prepares without graphics until separately released. No overlapping renderers.
+
 - 1:46–1:53 AM MT — ordinary floor, then gallery, then four-tier probe finished, never overlapping; each released its renderer. Scope of the first floor shutdown and raw hashes are in the [workload record](evidence/2026-12-03-0153-ordinary-visitor-measurements.md). New booking: one 390 × 844 real-time guided case only, progress by 2:02 and hard return by 2:16 AM MT. No manual jobs may start on its slot. Local lead disk is below the project's 3 GB native-render floor; no native capture runs here. Probe operator had over 17 GB free; guide operator reported over 14 GB in its separate sandbox.
 
 - 1:45 AM MT — the sole heart renderer finished and released before the 1:40–1:42 ordinary screen sweep. Both screen processes exited and all contexts closed; no overlap. The visitor witness now holds the **single ordinary-wide-floor permit only**, deadline 2:14 AM MT, progress by 1:55. Gallery, probe and protected journeys require separate later clearances. Screen/guide witness is CPU-only. No new heart draw or final.
@@ -944,6 +960,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 2:11 AM MT — manual operator finished all four visits; separate evidence reader returned the four-profile replay. Private decision-material owner owns the only next render reservation; the three general-heart readers remain finished. Screen owner is developing one private, genuine camera-following FI-4 label against the existing working wave, not a fake label on the unchanged public stand-in. CPU only; first source report 2:20, hard return 2:50 AM MT. A source change is not a native screen pass.
 
 - 1:53 AM MT — visitor witness finished all three native observations; case-screen operator now has the single guided route only, on unchanged application software with a read-only storage observer. Resource receipts engineer is CPU-only: bind exact floor trace/projection and gallery/PNGs, then independently bind the new probe/canonical receipt in a follow-on. No authority to change the aggregate or budgets, no permission to render.
 
@@ -1230,6 +1248,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 053, 2:11 AM MT, December 3. Guide restored after 90.11 active seconds without downloading. All four manual visits refused sketch and both wrong identifiers before saving recorded v2 once. Phase 1 is 6/8, not a tissue approval or complete interaction clearance. Quality remains 0.00/36.00 with 18.00 reserved; no score or lowest scene. All seven phase states are unchanged apart from the new workload check. Private files routed through the build chat and manager; no independent overnight request to Brandon.
 
 Status 052, 1:45 AM MT, December 3. Complete try-3 movie, three verbatim accounts and ordinary screen return. The pipe-like openings persist from the first sampled frame; lower muscle is more convincing. Current screens passed 184 standard and two focused checks, not all journeys or resources. Phase 1 5/8, quality 0.00/36.00 hours, no score or direct overnight ask. The manager received the actual words and media privately; the ordinary build continues.
 
