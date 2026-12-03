@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 9:50 PM MT — [Status 040: Quieter flank ridges and the red ear repair](evidence/Status%20040%20-%20Quieter%20flank%20ridges%20and%20the%20red%20ear%20repair.md). Four actual serial neutral patch frames, five native brightness profiles independently replayed and two unchanged silhouettes. Cut edges still look raised. The first red deformation is an unrendered, ineligible source test, not the promised integrated pair. Phase 1 remains 5/8; no F6, formal sequence, public address or global pause.
+
+- 9:46 PM MT — [The manager specified the red shapes](evidence/2026-12-02-2146-red-ear-shapes-and-registered-control.md): one continuous convex lower-left red face with root film and soft crease; retain the right hollow, glint ridge, wall and notch, locally rounding its sharp marks. No flat cuff or under-ear fat score. The outer-left fin remains a separate correction. Ten minutes only on receipt of the eligible plain pair plus registered sheet; fifteen minutes only on receipt of the exact selected colored pair.
+
 - 9:43 PM MT, unnumbered [non-ear flank and Findings source checkpoint](evidence/2026-12-02-2143-non-ear-flanks-and-findings-trace.md). Measured geometry variation fell on three untouched-by-the-hold island profiles; no new native still yet. The earlier full population cannot be mounted. The test-only Findings branch independently reproduces both original wave paths and 26/26 CPU regressions without changing the product. No gate change or owner decision.
 
 - 9:36 PM MT — **Operative correction from the manager, after 039; not Status 040.** In registered R4-F, the two locations below the ears are the red lower halves of the ears, with dark red body on the right. They are not fat. The manager withdrew his own 8:43, 9:11 and 9:17 interpretations. All under-ear fat building and scoring stopped; the smooth right side is not a defect. The entire 233,220-center mask and its percentages below are historical, not a current scoring goal. Neither clock started on any pair made to that reading, including `8662e7db`, already drawn. Keep F6 held. Work continues on left outer edge, non-ear island flanks, outline and existing tube/tip locks; do not guess the pending red-tissue prescription.
@@ -86,6 +90,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 040: [three matched native details from the front](https://www.perplexity.ai/computer/a/2d908212-5797-4965-a5ce-b831ca8f4272), [two from the 32° turn](https://www.perplexity.ai/computer/a/9d9773c6-47f2-497b-8496-950bc7fa9f15), [bare control before the red correction](https://www.perplexity.ai/computer/a/3bd3f2da-c8c1-43cb-8375-148d96eef49b), and [unchanged latest two-beat clip](https://www.perplexity.ai/computer/a/297216e0-5090-4424-aa1f-30ac2e2393fc). The three delivered PNGs decoded RGBA-identically to their plates; the 50-frame orthographic MP4 returned byte-identical. No candidate color or integrated red-ear still here.
 
 - Post-039, [archived front](https://www.perplexity.ai/computer/a/eaebd182-75bd-42fd-9f6c-54bc7d507533) and [archived +32°](https://www.perplexity.ai/computer/a/5a4c0013-a637-4656-912a-9e8b02a102af): `8662e7db` was made before the 9:36 correction. Both plates say “Historical superseded diagnostic only”; all four original RGBA rectangles and the two camera bindings verified. Not selected, not scored for under-ear fat, no timers. The artist has genuine non-ear troughs on the lower central and right distal islands: the same registered profiles persist between 5358 and 8662, separate from the withdrawn areas.
 
@@ -229,6 +235,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+9:50:25 PM MT, lead numbered-status tick on Phase 1, 20m37s after the previous numbered tick (and more than ten minutes after corrected 039's delivery). 0.00/36.00 used, 18.00 reserved. A matched isolated non-ear capture is not the material window; neither manager window has opened.
+
 9:43:51 PM MT, lead poll following the source handoffs. Status 039 is still current, quality 0.00/36.00, 18.00 reserved; another source derivative is not an approval clock or a reason to repeat the phase report.
 
 9:40:30 PM MT, lead poll following the manager's geometry correction and private Findings trace. Not a new numbered status: last status tick stays 9:29:48, amended at 9:36. Build active; quality paused at 0.00/36.00, 18.00 reserved. Neither material nor formal review clock is open.
@@ -359,6 +367,8 @@ none
 
 ## Decisions made by the Builder
 
+- 9:46–9:52 PM MT — Applied the manager’s [red-tissue prescription](evidence/2026-12-02-2146-red-ear-shapes-and-registered-control.md) to all owners. Maintain three distinct things: source-color labels in the approved front, the observed dark boundary of the bare control, and independent first-hit identity/depth on a future complete mesh. Reject stretching the x580 collar, a wholesale earlier source, or reading patch-interior smoothness as proof of natural edges. Check historical fin ownership before displacing any locked native body.
+
 - 9:36 PM MT — Applied the [manager’s registered red-tissue correction](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) to Atlas, multiview, surface material, light, mapper and evidence editor. Stopped the build and scoring **only of under-ear fat**. No repaint of withdrawn geometry, no replacement percentage from a hand-edited denominator, no smooth-right rejection and no reopening either clock. Preserve the historical shapes and findings. The artist isolates the non-ear left footprint and central/right continuous flanks from pre-seat source, not a repaint of the old shoulders. No interruption of private application work.
 
 - 8:43–8:45 PM MT · Applied the [manager's operative order](evidence/2026-12-02-2043-broad-field-and-f6.md) immediately to Atlas, tissue, light and the sole mapper. The 8:39 selection just below is **historical**; do not thin the new left edge or protect the old silhouette. Front source 6 is conditional on the fixed broad footprint and actual plain drawing; no spend approval or new service. Verified the manager's front-only outline, three shadow boxes and both sets of study-13/14/15 counts independently from the delivered pixels; wall-normal reversion, not an ear-pigment change, explains the different comparisons. No current-source pixels or formal outcome yet.
@@ -449,6 +459,8 @@ none
 - 08:56–08:58 MT, outside Status 004: the lead inspected an inexpensive before/after and the 448 × 448 native-density patch from `717bcc3` (private SHA `fbc24e4387239d92b37d1b8ec229281b94416e32bf58c898a6f344165b27411a`). The openings now point different ways but the thick lip still looks sculpted. The polygonal seams are not obvious in this patch; the replacement instead looks like a cloudy surface with straight-edged glints and a pinched vessel. The reference and simulated patch are not anatomically registered, and the reference has no known physical scale. Reject promotion, not the live route; no full 4K or clip for this candidate. Change to local material drawn from the suitable Round 7 source squares as allowed in `03-METHOD`, remove the source lighting and keep geometry-based relief. Record actual crop provenance, inspect a relit view, and reduce shipped bytes before considering another full native measurement. No fault is closed on this evidence.
 
 ## Notes from Brandon
+
+- 9:46 PM MT, operative direction from the [manager acting for Brandon](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), not new words from Brandon and not final approval. Build the left ear’s continuous convex red lower face, round the right’s hard local edges without losing its hollow/ridge/notch, keep legitimate fat outside those red areas. [Landmarks, locks and handoff conditions](evidence/2026-12-02-2146-red-ear-shapes-and-registered-control.md). The earlier under-ear-fat reading stays withdrawn.
 
 Manager for Brandon, Dec 2, 9:11 PM MT: “One hold, on F6 only: F6 is not dispatched until the revised plain front and +32° pair has reached me and I have answered, or 10 minutes have passed from that mail, whichever is first. Nothing else waits: the geometry repair, the volume check, the light work and the app keep moving.” Form first: a continuous mound beneath each rolled edge; continuous native island flanks in the two front and one turned boxes; fewer, unequal, shallower left swells with lumpy relief inside rather than six deep beads at the edge. His figures are not outline limits or a pass line. The one requested line with the real pair is the share of independently declared intended fat area backed by mesh relief. No clock on repair; preserve the 6:30 AM MT Dec 3 deadline for the actual three reader statements and separate 15-minute review of the selected colored pair.
 
@@ -568,6 +580,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 9:54 PM MT — Outer fin resolved as added geometry: 2,614/3,496 original-parented left-island versus 882/3,496 withdrawn shoulder hits in the interior box, all bare role0. The actual extra outline lies further left; lead replay 1,072 extra pixels, 746 beyond R4-F plus 96 original overshoots. Atlas works from the legitimate attachment only. Its initial left-ear warp self-crossed; CPU study of one ear-rooted union permitted, no render or receiver-face change. The manager has the narrow internal-contact ruling in `4c28174f-f4e8-5003-90ed-ee89e0086ebc`. The right and outer fin continue.
+
+- 9:50–9:52 PM MT, Phase 1: mapper completed four actual non-ear stills serially; no new render dispatched. Lead replayed the five vectors from all four checksummed PNGs (`064d711a…`, 565 pixels) and both silhouettes. Editor's bare-only registered sheet and micro's fresh R4-F-only material classes are checked, not candidate evidence. Atlas refused its first partial native red source (x300 short, x580 unresolved and poor face-area ratios) and continues on the connected left surface and right local caster. Light and surface owners distinguish actual historical added fin from the now-frozen role0 body. Keep heavy sources off the lead, inspect the next viable input with the one designated renderer. Phase 2 test-only `22f6d1d` remains private; no new device or reader activation.
 
 - 9:41–9:43 PM MT: `5bf8cf94` is a sparse, source-certified modification to the non-ear central and distal-right ridges. Lead may authorize one native serial A/B only after the mapper proves the historical precursor ear actors are absent from both comparison assemblies. Full six-island manifest is **addressing only**, no added overlay, no ear score, guide, timer or independent GPU. Atlas now works the allowed left outer shoulder. Private `22f6d1d` was received, fetched, scope-checked and its exact numeric replay and 26 tests independently reproduced. [Details and limits](evidence/2026-12-02-2143-non-ear-flanks-and-findings-trace.md).
 
@@ -946,6 +962,10 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+9:55 PM MT — [Delivered Status 040](https://www.perplexity.ai/computer/a/1cc8632f-f598-46dc-8472-ec93761705a4) returned byte-identical (`387ef390…`). All three attached images returned RGBA-identical and the latest finished orthographic beat clip returned byte-identical. Full seven-phase status queued to the manager, `0a451fed-d3c6-51c4-8856-e72f984cf190`. No separate owner alert. The mapper’s synthetic preflight fails closed on receiver deletion; Atlas is also testing an ear-only contact with intact receiver, neither mounted nor drawn.
+
+9:50 PM MT — [Status 040](evidence/Status%20040%20-%20Quieter%20flank%20ridges%20and%20the%20red%20ear%20repair.md), with three new diagnostic plates and the unchanged latest clip. The registered baseline and non-ear plates went to the manager in `bb66049c-fdca-56de-a6ff-a22ab9d1770a`. This is a regular build-chat status, not a separate nighttime alert. No open decision or phase change.
 
 9:38 PM MT — [Corrected Status 039](https://www.perplexity.ai/computer/a/afcebc8a-4c08-4497-a266-996b94743f1a) is the operative version (`8280164f…`); the 9:35 delivery below is historical. The correction and both explicitly archival 8662 plates were sent in manager callback `47534d83-d350-562e-9a30-9f14a942fe36`, not a new numbered status. Both under-ear fat readings withdrawn; do not score or apply them, or reject smooth right tissue. Private Findings: four actual historical arm-center faces and their endpoints were traced to one estimated field with two distinct arrival paths; no basis to remove an arm by eye or claim a corrected picture. A test-only source receipt is pending.
 
