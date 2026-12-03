@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 12:36 AM MT — [The manager confirmed receipt of the selected studio pair](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#selected-studio-pair-received-at-1236-am-mt). These are two fresh, native draws of the unchanged 3D heart, not the generated F6 front. No formal run has started. An earlier affirmative reply or no objection by 12:51 AM MT releases formal capture; the three accounts are due with the manager by 6:30 AM MT.
+
+- 12:31 AM MT — [F6 closed with zero material writes on either heart](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#color-decision-keep-the-original-five-source-material). A real cross-tier color match covered only 2.31 native guide pixels² of already similar exposed pigment, not the missing film transition. The sole renderer was released for the actual selected full front/+32° using the unchanged five-source material. A pair still in the renderer is not a manager handoff.
+
 - 12:28 AM MT — [Status 048: The original heart and the sixth front color study](evidence/Status%20048%20-%20The%20original%20heart%20and%20the%20sixth%20front%20color%20study.md). The geometry is closed on the original. The actual F6 PNG returned; [global framing passed, local material not elected](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#the-actual-raw-not-a-fitted-model). No next take. Phase 1 reran 5/8; no lit review period, public release, audio or final.
 
 - 12:24–12:25 AM MT — [original selected, sixth front source invoked](evidence/2026-12-03-0025-original-shape-and-sixth-source.md). Neither required edge has both true lighter faces inside the field; the last geometry attempt closed with zero changes. Sent the one gap notice, then the sole F6 operator used front slot 6/6 on the actual reviewed bare front and approved R4-F. The visual gaps remain; an image return is not a repair. No lit review window yet.
@@ -148,6 +152,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 12:35 AM MT — Heart study 17: [selected front](https://www.perplexity.ai/computer/a/564d2e35-07d9-43fb-be3e-352f2fd05501), [selected +32°](https://www.perplexity.ai/computer/a/1a2ca228-2b5e-47d8-896a-9c1deb56e9ff), [R4-F front and both actual product views, native 1:1](https://www.perplexity.ai/computer/a/2ceeb335-97af-4e91-b9b0-959eb6ac8057). All three downloaded assets are byte-identical to their originals. No selected motion clip yet.
 
 - 12:28 AM MT, Status 048 — [actual F6 source, byte-identical to the untouched generator return](https://www.perplexity.ai/computer/a/7081a16b-9ab8-4bad-9f82-8d980ae060a4), [complete source beside its two original guides](https://www.perplexity.ai/computer/a/2df504b2-a000-4b30-9444-de74010fcb4d) and [latest finished two-beat clip, earlier camera](https://www.perplexity.ai/computer/a/501604b8-b17d-46fd-84e5-f07d0fdf059f). No fitted F6 shown. No repeat of the already-reviewed plain pair.
 
@@ -710,6 +716,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 12:36 AM MT — Sole renderer finished the two stills. Only no-draw preparation for the formal two-tier pack is open while the manager reviews the delivered pair. Actual receipt: 12:36; silent release: 12:51 unless held; affirmative release may be earlier. The lead records the actual decision and dispatch separately. No final, new shape, source or second renderer.
+
+- 12:31 AM MT — source search closed; six front invocations, six returns, no further call. Sole renderer: two selected native color views, front then +32°, must reproduce the historical zero-F6 PNGs. Editor: full-size approved front beside those two views, no target invented for +32°. The lit manager window starts only on actual handoff.
 
 - 12:25 AM MT — front source slot 6/6 has been used. Micro owns the raw return, registration and actual permitted source area. Mapper prepares only the exact existing-light full front/+32° manifests for zero or a separately accepted source area; no new plain draws. True lighter owner on standby for independent original UV and case checks only. All left/right/groove geometry is closed. No more F6 calls or substitutes.
 

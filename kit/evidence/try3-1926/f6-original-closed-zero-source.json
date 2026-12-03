@@ -1,0 +1,83 @@
+{
+  "originalPrivateReceiptSHA256": "bfba41fe742c22571cbf9bccb634c6c8ceb84b9ac51df2f305f2b0e880573580",
+  "decision": "12:31 AM MST 2026-12-03, lead: ELECT ZERO F6 SAMPLES. Close source search; retain unchanged original on both tiers.",
+  "explicitGoMT": "2026-12-03 00:24 MST",
+  "gapMail": "0aec89f0-f9ed-5ec4-bc4c-993daf6ec1e9",
+  "exclusiveReserveAndInvocationMT": "2026-12-03 00:25:08 MST (exclusive pre-entry immediately before single tool invocation)",
+  "rawFileSavedMT": "2026-12-03 00:25:56.748779357 MST",
+  "previousCountsInvokedReturned": [
+    5,
+    5
+  ],
+  "closedCountsInvokedReturned": [
+    6,
+    6
+  ],
+  "request": {
+    "tool": "generate_image",
+    "mode": "private ordinary two-guide edit",
+    "requestedModel": "gpt_image_2_6_sunburst",
+    "actualBackendModel": "not exposed by return",
+    "aspect_ratio": "3:4",
+    "background": "opaque",
+    "presentedSpendNotice": false
+  },
+  "raw": {
+    "format": "RGB PNG",
+    "bytes": 1480302,
+    "SHA256": "7f583de27a80f2644df9e7d46f3e12d8c8e4ab51977ee6a2fbecedbee5b29b79"
+  },
+  "singleCheckedSite": {
+    "rawZeroOriginXY": [
+      325,
+      665
+    ],
+    "rgb": [
+      177,
+      102,
+      84
+    ],
+    "originalProductXY": [
+      494.783741027,
+      1011.95616734
+    ],
+    "fullOriginalNativeFace": 769663,
+    "lighterOriginalMergedFace": 60567,
+    "fullFoldedBary": [
+      0.028465238440699352,
+      0.7952391248799486,
+      0.176295636679352
+    ],
+    "lighterBary": [
+      0.039057948206331954,
+      0.29607121994051505,
+      0.664870831853153
+    ],
+    "p1RawTexelFootAreaPx2": 2.3106217338354327,
+    "plusMinusOnePointFiveNeighborSupportPx2": 20.795595604518894,
+    "frontAndTurn": "Corresponding physical point is a true original exterior first hit in both views and both tiers. The +32 control is not a second color observation.",
+    "evidence": "Neighbor read covers ten FULL triangles and two actual lighter triangles, entirely within frozen exposed-pigment class 1, no original M0 film, no chart F5 weight and no definite bare muscle or film transition. One valid rose-brown color correspondence is not a demonstrated contiguous improvement over existing pigment. The read footprint is not a write footprint. True lighter holds: 0/144 actual first-hit centers overlap; 12 background rays.",
+    "readWeights": "One exact raw texel (1,0,0,0) at its center for QA. Live material mixing weights zero in both tiers."
+  },
+  "globalRegistration": {
+    "silhouetteIoU": 0.9937959298507856,
+    "relativeAspectError": 0.00031873376528324115,
+    "boundaryP95mm": 0.2680764516038777,
+    "localInterpretation": "Both tube mouths and outer contours remain recognizable; amber color suggests bulk at under-ear overlaps and red/yellow/violet shading extends to frozen lower body. No opaque-film requirement or specular-light test on a diffuse image."
+  },
+  "final": {
+    "rawTexelsElected": 0,
+    "unassignedRawTexels": 1572760,
+    "fullWrittenFaces": 0,
+    "lighterWrittenFaces": 0,
+    "fullWrittenTexels": 0,
+    "lighterWrittenTexels": 0,
+    "allOriginalMaterialFallback": true,
+    "noFit": true,
+    "noBind": true,
+    "noMount": true,
+    "noShaderOrGeometryWrites": true,
+    "noAdditionalSourceCalls": true,
+    "renderer": "Released by lead to use original selected studio pair; this receipt does not start the lit-pair clock."
+  }
+}

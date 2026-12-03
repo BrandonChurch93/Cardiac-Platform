@@ -1,0 +1,690 @@
+{
+  "purpose": "Independent first hits on one F6 raw cell. No elected samples, no fitting/mount/render/geometry or material change. Named chart masks and native physical guards do not establish optical desirability. Native screen perspective at F19 uses true matrices not nested yaw; raw center INDEX (325,665) is raw corner coords (325.5,665.5). No second transform or normalization.",
+  "originalBalancedSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "shotManifestSHA": "a3ddbc80ead7c851db1192207201b0d68a5ae207dfab4e3f5b78f14e4a58e2db",
+  "transformSHA": "d3d00008b756e8c2075a4e474ccc464882576af04920365e0bed7e41665541f9",
+  "rawSHA": "7f583de27a80f2644df9e7d46f3e12d8c8e4ab51977ee6a2fbecedbee5b29b79",
+  "rawCenterIntegerRowColumn": [
+    665,
+    325
+  ],
+  "originalRawCenterRGB": [
+    177,
+    102,
+    84
+  ],
+  "rawNative3x3RGB": [
+    [
+      [
+        179,
+        104,
+        84
+      ],
+      [
+        176,
+        101,
+        84
+      ],
+      [
+        178,
+        104,
+        88
+      ]
+    ],
+    [
+      [
+        178,
+        103,
+        82
+      ],
+      [
+        177,
+        102,
+        84
+      ],
+      [
+        178,
+        104,
+        90
+      ]
+    ],
+    [
+      [
+        174,
+        98,
+        79
+      ],
+      [
+        178,
+        104,
+        86
+      ],
+      [
+        181,
+        110,
+        96
+      ]
+    ]
+  ],
+  "originalCenter": {
+    "P1guideCornerXY": [
+      494.7837410271168,
+      1011.9561673402786
+    ],
+    "firstActualMerged": 60567,
+    "bank": "upper",
+    "bankLocalFace": 20566,
+    "nativeAncestralFullParent": 224519,
+    "orderedBankLocalDraw": [
+      9767,
+      13291,
+      11687
+    ],
+    "orderedNativeIDs": [
+      132958,
+      160339,
+      146761
+    ],
+    "orderedBary": [
+      0.039057948206352555,
+      0.2960712199408421,
+      0.6648708318528053
+    ],
+    "posedWorldXYZ": [
+      -10.50928604699503,
+      4.566536438885925,
+      41.97587025637566
+    ],
+    "genuineTierDonorUV": [
+      0.32824062985590596,
+      0.46935170540406873
+    ],
+    "genuineDonorXY": [
+      546.8488893399393,
+      1024.125421191678
+    ],
+    "restN1": [
+      546.8472806489194,
+      1024.1238310890174
+    ],
+    "reprojectionErrorPx": 1.1120554516342494e-11,
+    "P2projectedCornerXY": [
+      205.18673614894055,
+      986.7802522013277
+    ],
+    "P2actualFirstMerged": 60567,
+    "P2depthDiscrepancyMm": 8.526512829121202e-14,
+    "P2visible": true
+  },
+  "namedGuardNamesTested": [
+    "explicit-muscle-window-NO",
+    "right-muscle-window-NO",
+    "bareCentralMuscle",
+    "bareLeftInnerMuscle",
+    "bareRightWallBeyondTarget",
+    "frozenClass7-muscleOrWallNoNewFat",
+    "frozenClass6-chromaticCord",
+    "frozenClass4-leftEar",
+    "frozenClass5-rightWall",
+    "frozen-crossing-transverse-width8",
+    "frozen-narrow-inferior-branch-width6",
+    "frozen-narrow-right-course-width7",
+    "noSecondCover-dominant-central-crossing-width7",
+    "noSecondCover-inferior-fine-red-branch-width7",
+    "noSecondCover-right-branch-width7",
+    "noSecondCover-broad-root-fine-red-width7",
+    "localLeftCrossingApprox-width9",
+    "localRightInferiorWarmRim-width7",
+    "openFoldOriginalDarkCoreOnly"
+  ],
+  "fullFrozen44": [
+    26623,
+    26651,
+    26695,
+    83980,
+    85615,
+    216880,
+    217747,
+    218035,
+    241657,
+    278313,
+    278490,
+    385920,
+    447592,
+    453297,
+    455072,
+    466398,
+    581655,
+    582550,
+    583057,
+    583181,
+    583300,
+    583417,
+    602527,
+    602809,
+    709277,
+    710124,
+    769664,
+    771523,
+    771991,
+    772388,
+    772516,
+    841875,
+    841936,
+    966610,
+    966744,
+    966901,
+    967056,
+    968842,
+    969013,
+    969175,
+    969340,
+    1081798,
+    1082419,
+    1100606
+  ],
+  "pieces": [
+    {
+      "rawHalfExtentPx": 0.5,
+      "guideAreaPx2": 2.3106217338354327,
+      "supportNativeFaces": [
+        {
+          "nativeMerged": 60567,
+          "nativeAncestralFullParent": 224519,
+          "bank": "upper",
+          "orderedNativeIDs": [
+            132958,
+            160339,
+            146761
+          ],
+          "orderedNativeDrawRows": [
+            30988,
+            34512,
+            32908
+          ],
+          "physicalPieceProjectedAreaPx2": 2.3106217338354327,
+          "parentSourceFractionOfWindow": 1.0,
+          "p1Polygon": [
+            [
+              494.0237045586109,
+              1011.1961308717728
+            ],
+            [
+              494.0237045586109,
+              1012.7162038087845
+            ],
+            [
+              495.54377749562263,
+              1012.7162038087845
+            ],
+            [
+              495.54377749562263,
+              1011.1961308717728
+            ]
+          ],
+          "orderedBaryAtP1PolygonVertices": [
+            [
+              0.023477156963777588,
+              0.25895123380386226,
+              0.7175716092323602
+            ],
+            [
+              0.05737579580293197,
+              0.2939221190009394,
+              0.6487020851961287
+            ],
+            [
+              0.05463348697708206,
+              0.33317869248413856,
+              0.6121878205387794
+            ],
+            [
+              0.020741881027936546,
+              0.2982201119964633,
+              0.6810380069756002
+            ]
+          ],
+          "P2Polygon": [
+            [
+              205.06425728886887,
+              986.0487605045446
+            ],
+            [
+              204.7120020434681,
+              987.459165376905
+            ],
+            [
+              205.3092299332534,
+              987.5118330315645
+            ],
+            [
+              205.6615525877868,
+              986.1012212814826
+            ]
+          ],
+          "firstP1": {
+            "overlappingNonzeroAreaOtherTriangles": 4,
+            "minOtherCameraZDepthBehindMm": 3.8031204040425166,
+            "nearerOtherFaces": []
+          },
+          "firstP2": {
+            "overlappingNonzeroAreaOtherTriangles": 1,
+            "minOtherCameraZDepthBehindMm": 25.54516434103246,
+            "nearerOtherFaces": []
+          },
+          "nativeNamedRosterHits": [],
+          "sixPosedHolders": false,
+          "caseStencilRows": {
+            "scar": [],
+            "healthy": []
+          },
+          "nativeDenies": {
+            "cordSupportVertex": false,
+            "cordIncidentFace": false,
+            "cordIncidentVertexRing": false,
+            "lockedMuscleFirsthitVertexPlusRing": false,
+            "lockedMuscleIncidentFace": false
+          },
+          "chart": {
+            "actualPhysicalN1": {
+              "poly": [
+                [
+                  546.1558834392498,
+                  1023.4694067223529
+                ],
+                [
+                  546.1903018589013,
+                  1024.7636517453063
+                ],
+                [
+                  547.5384447802682,
+                  1024.778034841367
+                ],
+                [
+                  547.504195583326,
+                  1023.4840726206179
+                ]
+              ],
+              "closedGuardHits": {},
+              "frozen44OverlapPx2": 0.0,
+              "distanceToFrozen44Px": 11.082383077371388
+            },
+            "originalDonorC3": {
+              "poly": [
+                [
+                  546.1555361412561,
+                  1023.4697969772002
+                ],
+                [
+                  546.1920453062572,
+                  1024.7653142843683
+                ],
+                [
+                  547.5420088009145,
+                  1024.780824387358
+                ],
+                [
+                  547.5056695311077,
+                  1023.4855902939179
+                ]
+              ],
+              "closedGuardHits": {},
+              "frozen44OverlapPx2": 0.0,
+              "distanceToFrozen44Px": 11.144936961143229
+            }
+          },
+          "conservativeOldFilmM0RawRedTexelRangeU8": [
+            0,
+            0
+          ],
+          "oldC3FrontWeightRange": [
+            1.0,
+            1.0
+          ],
+          "oldC2BlendRange": [
+            0.0,
+            0.0
+          ],
+          "original4plus1Max": {
+            "_T3CHART": 0.0,
+            "_T3ADJF": 0.0
+          }
+        }
+      ],
+      "completeSupportUncoveredGuideAreaPx2": 0.0,
+      "sumOverlapBeyondRegionPx2": 0.0
+    },
+    {
+      "rawHalfExtentPx": 1.5,
+      "guideAreaPx2": 20.795595604518894,
+      "supportNativeFaces": [
+        {
+          "nativeMerged": 48059,
+          "nativeAncestralFullParent": 75279,
+          "bank": "upper",
+          "orderedNativeIDs": [
+            160339,
+            160406,
+            146761
+          ],
+          "orderedNativeDrawRows": [
+            34512,
+            34517,
+            32908
+          ],
+          "physicalPieceProjectedAreaPx2": 2.411191209244795,
+          "parentSourceFractionOfWindow": 0.11594720608631386,
+          "p1Polygon": [
+            [
+              497.06385043263435,
+              1009.676057934761
+            ],
+            [
+              492.5036316215992,
+              1009.676057934761
+            ],
+            [
+              492.5036316215992,
+              1010.0211612462497
+            ],
+            [
+              497.06385043263435,
+              1010.388443883836
+            ]
+          ],
+          "orderedBaryAtP1PolygonVertices": [
+            [
+              0.30408097959684427,
+              0.014255283361288389,
+              0.6816637370418673
+            ],
+            [
+              0.1854312738286905,
+              0.006910205888277758,
+              0.8076585202830318
+            ],
+            [
+              0.19261860121533117,
+              0.0,
+              0.8073813987846689
+            ],
+            [
+              0.318899905507334,
+              0.0,
+              0.681100094492666
+            ]
+          ],
+          "P2Polygon": [
+            [
+              206.62828922705484,
+              984.743242832742
+            ],
+            [
+              204.8275055700407,
+              984.5862558330797
+            ],
+            [
+              204.73938113729764,
+              984.9062256683052
+            ],
+            [
+              206.44627328067477,
+              985.4040329298446
+            ]
+          ],
+          "firstP1": {
+            "overlappingNonzeroAreaOtherTriangles": 4,
+            "minOtherCameraZDepthBehindMm": 3.8068189094873617,
+            "nearerOtherFaces": []
+          },
+          "firstP2": {
+            "overlappingNonzeroAreaOtherTriangles": 1,
+            "minOtherCameraZDepthBehindMm": 25.308360034252985,
+            "nearerOtherFaces": []
+          },
+          "nativeNamedRosterHits": [],
+          "sixPosedHolders": true,
+          "caseStencilRows": {
+            "scar": [],
+            "healthy": []
+          },
+          "nativeDenies": {
+            "cordSupportVertex": false,
+            "cordIncidentFace": false,
+            "cordIncidentVertexRing": false,
+            "lockedMuscleFirsthitVertexPlusRing": false,
+            "lockedMuscleIncidentFace": false
+          },
+          "chart": {
+            "actualPhysicalN1": {
+              "poly": [
+                [
+                  548.8157179423991,
+                  1022.2042299714776
+                ],
+                [
+                  544.7713489967416,
+                  1022.1596472310048
+                ],
+                [
+                  544.7802444186941,
+                  1022.4538912000203
+                ],
+                [
+                  548.8338105047883,
+                  1022.8112124571574
+                ]
+              ],
+              "closedGuardHits": {},
+              "frozen44OverlapPx2": 0.0,
+              "distanceToFrozen44Px": 9.224835847190368
+            },
+            "originalDonorC3": {
+              "poly": [
+                [
+                  548.8165176863663,
+                  1022.2052105342435
+                ],
+                [
+                  544.7668915169357,
+                  1022.1574464106179
+                ],
+                [
+                  544.7764581375077,
+                  1022.4521695822938
+                ],
+                [
+                  548.8359945055994,
+                  1022.8131813473517
+                ]
+              ],
+              "closedGuardHits": {},
+              "frozen44OverlapPx2": 0.0,
+              "distanceToFrozen44Px": 9.281819885497685
+            }
+          },
+          "conservativeOldFilmM0RawRedTexelRangeU8": [
+            0,
+            0
+          ],
+          "oldC3FrontWeightRange": [
+            1.0,
+            1.0
+          ],
+          "oldC2BlendRange": [
+            0.0,
+            0.0
+          ],
+          "original4plus1Max": {
+            "_T3CHART": 0.0,
+            "_T3ADJF": 0.0
+          }
+        },
+        {
+          "nativeMerged": 60567,
+          "nativeAncestralFullParent": 224519,
+          "bank": "upper",
+          "orderedNativeIDs": [
+            132958,
+            160339,
+            146761
+          ],
+          "orderedNativeDrawRows": [
+            30988,
+            34512,
+            32908
+          ],
+          "physicalPieceProjectedAreaPx2": 18.384404395274096,
+          "parentSourceFractionOfWindow": 0.884052793913686,
+          "p1Polygon": [
+            [
+              492.5036316215992,
+              1014.2362767457962
+            ],
+            [
+              497.06385043263435,
+              1014.2362767457962
+            ],
+            [
+              497.06385043263435,
+              1010.388443883836
+            ],
+            [
+              492.5036316215992,
+              1010.0211612462497
+            ]
+          ],
+          "orderedBaryAtP1PolygonVertices": [
+            [
+              0.09401683328924913,
+              0.28962329034906137,
+              0.6163598763616894
+            ],
+            [
+              0.08576881772360534,
+              0.4073561220946713,
+              0.5068750601817233
+            ],
+            [
+              0.0,
+              0.31889990550733344,
+              0.6811000944926665
+            ],
+            [
+              0.0,
+              0.19261860121533117,
+              0.8073813987846689
+            ]
+          ],
+          "P2Polygon": [
+            [
+              203.76278074703166,
+              988.8166386177527
+            ],
+            [
+              205.5542622855472,
+              988.9752621575892
+            ],
+            [
+              206.44627328067477,
+              985.4040329298446
+            ],
+            [
+              204.73938113729764,
+              984.9062256683052
+            ]
+          ],
+          "firstP1": {
+            "overlappingNonzeroAreaOtherTriangles": 5,
+            "minOtherCameraZDepthBehindMm": 3.7766008422627806,
+            "nearerOtherFaces": []
+          },
+          "firstP2": {
+            "overlappingNonzeroAreaOtherTriangles": 1,
+            "minOtherCameraZDepthBehindMm": 25.313862142510203,
+            "nearerOtherFaces": []
+          },
+          "nativeNamedRosterHits": [],
+          "sixPosedHolders": false,
+          "caseStencilRows": {
+            "scar": [],
+            "healthy": []
+          },
+          "nativeDenies": {
+            "cordSupportVertex": false,
+            "cordIncidentFace": false,
+            "cordIncidentVertexRing": false,
+            "lockedMuscleFirsthitVertexPlusRing": false,
+            "lockedMuscleIncidentFace": false
+          },
+          "chart": {
+            "actualPhysicalN1": {
+              "poly": [
+                [
+                  544.8761526748629,
+                  1026.04347965784
+                ],
+                [
+                  548.9200742793646,
+                  1026.085780949214
+                ],
+                [
+                  548.8338105047883,
+                  1022.8112124571574
+                ],
+                [
+                  544.7802444186941,
+                  1022.4538912000203
+                ]
+              ],
+              "closedGuardHits": {},
+              "frozen44OverlapPx2": 0.0,
+              "distanceToFrozen44Px": 9.479245741655212
+            },
+            "originalDonorC3": {
+              "poly": [
+                [
+                  544.8781656741918,
+                  1026.0452870908302
+                ],
+                [
+                  548.9275469824346,
+                  1026.0909681692342
+                ],
+                [
+                  548.8359945055994,
+                  1022.8131813473517
+                ],
+                [
+                  544.7764581375077,
+                  1022.4521695822938
+                ]
+              ],
+              "closedGuardHits": {},
+              "frozen44OverlapPx2": 0.0,
+              "distanceToFrozen44Px": 9.536550708151971
+            }
+          },
+          "conservativeOldFilmM0RawRedTexelRangeU8": [
+            0,
+            0
+          ],
+          "oldC3FrontWeightRange": [
+            1.0,
+            1.0
+          ],
+          "oldC2BlendRange": [
+            0.0,
+            0.0
+          ],
+          "original4plus1Max": {
+            "_T3CHART": 0.0,
+            "_T3ADJF": 0.0
+          }
+        }
+      ],
+      "completeSupportUncoveredGuideAreaPx2": 0.0,
+      "sumOverlapBeyondRegionPx2": 0.0
+    }
+  ]
+}

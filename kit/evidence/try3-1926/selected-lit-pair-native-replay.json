@@ -1,0 +1,67 @@
+{
+  "scope": "Two selected full-detail stills only. Not a motion capture, a lighter-tier draw, a visual pass or a final.",
+  "source": {
+    "fullGeometrySHA256": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+    "materialRecipeSHA256": "fd2b39fad029fbe96ba412599579d780d60552e5a63583cb04611270e6c03010",
+    "F6writtenOnFull": 0,
+    "F6writtenOnLighter": 0
+  },
+  "capture": {
+    "startedMT": "2026-12-03T00:32:13.701-07:00",
+    "elapsedSeconds": 100.206997968,
+    "freshReceiptSHA256": "c8c39149c51d46646a16be5701f688a1f5112c6c2a31ddd46b9b5cbbe0fee505",
+    "sourceFrame": 19,
+    "rateHz": 30,
+    "rasterPerActualDraw": [1666, 2182],
+    "cameraVerticalFovDegrees": 30,
+    "clipPlanesMm": [1, 1600],
+    "fixedKeyIntensity": 4.15,
+    "fixedHemiIntensity": 0.42,
+    "exteriorTrianglesPerView": 1155272,
+    "physicalAndShadowPassesPerView": [2, 2],
+    "completed": true,
+    "outsideRequests": [],
+    "captureErrors": [],
+    "technicalHarnessOnly": "Generic technical harness labels and its 1280x720 animation default do not identify the election or the actual still size. Both actual GL viewports and reopened PNGs were 1666x2182. The capture receipt says sequenceStarted=false."
+  },
+  "views": [
+    {
+      "yawDegrees": 0,
+      "pngAndDownloadedSHA256": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "freshGraphicsSHA256": "a00f001e205c9a654e24577fed2c95df24c915fadad04c4d8dc5eeb4ae9b6a87",
+      "archiveGraphicsSHA256": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+      "archiveAndFreshPNGByteEqual": true,
+      "archiveAndFreshParsedGraphicsEqual": true,
+      "download": "https://www.perplexity.ai/computer/a/564d2e35-07d9-43fb-be3e-352f2fd05501"
+    },
+    {
+      "yawDegrees": 32,
+      "pngAndDownloadedSHA256": "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae",
+      "freshGraphicsSHA256": "50fae2af3a768840849f8f2db39b4072908365ed9f0775656b834daadffd83f1",
+      "archiveGraphicsSHA256": "5b524b28c9b8cfdb228a63a2b39ab9aa655ccc6e52176703fb812f8253a59245",
+      "archiveAndFreshPNGByteEqual": true,
+      "archiveAndFreshParsedGraphicsEqual": true,
+      "download": "https://www.perplexity.ai/computer/a/1a2ca228-2b5e-47d8-896a-9c1deb56e9ff"
+    }
+  ],
+  "sheet": {
+    "pngAndDownloadedSHA256": "35f49b776fd2061f302fa8c33d165301d4754ef7416963782002e5f8a03212db",
+    "editorOriginalReceiptSHA256": "07af8941e62ff30ec3e4b3a7f94fa8b13d0006e9305513cb8753b461a89397ba",
+    "download": "https://www.perplexity.ai/computer/a/2ceeb335-97af-4e91-b9b0-959eb6ac8057",
+    "pixelSize": [5018, 2286],
+    "sheetBoxesHalfOpenXYXY": [[0, 104, 1666, 2286], [1676, 104, 3342, 2286], [3352, 104, 5018, 2286]],
+    "sourceOrder": ["approved R4-F front", "fresh selected front", "fresh selected +32 degrees"],
+    "pixelsComparedPerSlot": 3635212,
+    "RGBAEqualInEverySlot": true,
+    "approvedTurnedTarget": false,
+    "method": "The editor prepared the sheet from archived control PNGs. The lead subsequently compared each entire sheet slot to the approved PNG or fresh draw, and the downloaded sheet and two individual assets to their local originals. No scaling, recoloring or alpha masking."
+  },
+  "managerReview": {
+    "handoffMail": "15cbfbca-e40c-5fd3-bebc-4ac731ebc1f3",
+    "sentMT": "2026-12-03T00:35-07:00",
+    "managerConfirmedDownloadMT": "2026-12-03T00:36-07:00",
+    "managerSilenceDeadlineMT": "2026-12-03T00:51-07:00",
+    "readerAccountsDueWithManagerMT": "2026-12-03T06:30-07:00",
+    "stateAtReceipt": "Formal sequence not started. Earlier affirmative release is allowed; a hold takes precedence."
+  }
+}

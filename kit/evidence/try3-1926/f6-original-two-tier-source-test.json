@@ -1,0 +1,1284 @@
+{
+  "raw": "7f583de27a80f2644df9e7d46f3e12d8c8e4ab51977ee6a2fbecedbee5b29b79",
+  "rawCount": 1,
+  "selectedForReadOnlyInvestigation": "One raw texel x=325,y=665, zero-based; selection as matched subdued pink-brown away from six brightness centers with no attempt to use the ear/central painted relief. Not a predeclared classifier of biological identity.",
+  "rawCenterZeroIndex": [
+    325.0,
+    665.0
+  ],
+  "oneRawColorSRGB": [
+    177,
+    102,
+    84
+  ],
+  "normalizedRawCenter": [
+    0.2969890510948905,
+    0.46376306620209057
+  ],
+  "centerP1Corner": [
+    494.7837410271168,
+    1011.9561673402786
+  ],
+  "actualRawFilterWeightsAtSourceTexelCenter": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "sourceWindow": "\u00b10.5 raw px is texel footprint, \u00b11.5 explicitly tested M0 neighboring taps; not proof for unbounded GPU mips",
+  "originalSources": {
+    "FULL": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+    "lite": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+    "originalR4F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063"
+  },
+  "wouldWrite": 0,
+  "sourceToLiveMixWeightOnBothTiers": 0,
+  "tests": {
+    "FULL": {
+      "center": {
+        "originalFace": 769663,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          77476,
+          77478,
+          77479
+        ],
+        "orderedBary": [
+          0.028465238440699352,
+          0.7952391248799486,
+          0.176295636679352
+        ],
+        "physicalWorld": [
+          -10.509656515668205,
+          4.566414642239319,
+          41.97461559653524
+        ],
+        "frozenC3DonorXY": [
+          546.838487462883,
+          1024.1192590787653
+        ],
+        "rawGeometricNormal": [
+          -0.29273087025730754,
+          0.3727511810110768,
+          0.880542589745419
+        ],
+        "normalizedGeometricNormal": [
+          -0.2927323254768845,
+          0.37275303402649484,
+          0.8805469670863322
+        ],
+        "frozenOpticalNormal": [
+          -0.290797838782449,
+          0.37046556119427027,
+          0.8821518491328301
+        ],
+        "fourC3ViewWeights": [
+          0.9629778059502891,
+          0.0,
+          0.0,
+          0.037022194049710765
+        ],
+        "observedC3": 1.0,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.35984811149495427,
+          0.09332544874328796,
+          0.06262960504725487
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.3556915168322246,
+          0.09120794899944948,
+          0.061463333664931674
+        ],
+        "M0OriginalFrontFinish": [
+          0.41914797109067486,
+          0.01258671188391397,
+          0.5153172343366662
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.4213437441378794,
+          0.012120724194099906,
+          0.510839526282953
+        ],
+        "M0C3BaseWetInput": 0.3720720045203978,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.43666402548981853,
+          0.44238175708516536,
+          0.2700891749350557
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification.",
+        "originalPerspectiveP1CornerXY": [
+          494.7837410271168,
+          1011.9561673402786
+        ],
+        "sameMaterialP2CornerXY": [
+          205.20026641082222,
+          986.7806048165584
+        ],
+        "actualP2Winner": 769663,
+        "actualN1Winner": 769663,
+        "referencePhotoColorAtC3ForContextNotAProvedPhotoTissueID": [
+          165.47695286480467,
+          96.05018697450973,
+          61.73306321330138
+        ],
+        "guideOriginalFlatGreyAtP1": [
+          211.0,
+          206.0,
+          202.0
+        ],
+        "rawTexelSRGB": [
+          177,
+          102,
+          84
+        ]
+      },
+      "correspondingPhotoRGBAtCenter": [
+        165.476953,
+        96.050187,
+        61.733063
+      ],
+      "raw3x3SRGBRange": [
+        [
+          174,
+          98,
+          79
+        ],
+        [
+          181,
+          110,
+          96
+        ]
+      ],
+      "actualReference3x3LinearSampledSRGBRange": [
+        [
+          162.800467,
+          90.802935,
+          51.47671
+        ],
+        [
+          193.457863,
+          136.935904,
+          109.341596
+        ]
+      ],
+      "sourceCenterMinusFourTexelRingMedianLumaDN": -6.2631000000000085,
+      "originalFlatGuideCenterMinusFourTexelRingMedianLumaDN": 0.0,
+      "referenceIntentCenterMinusFourTexelRingMedianLumaDN": -6.368695127038691,
+      "centerVsReferenceNormalizedRGBEuclidean": 0.04985719408068268,
+      "originalFrontPigmentCentralNineMinMaxLinear": [
+        [
+          0.342076,
+          0.08309,
+          0.055294
+        ],
+        [
+          0.379673,
+          0.103845,
+          0.071652
+        ]
+      ],
+      "all81SameOriginalAtP1P2andN1": true,
+      "threeByThreeSupport": {
+        "upperSurfaceParticipants": [
+          {
+            "face": 82385,
+            "upperLocal": 46086,
+            "orderedDraw": [
+              77468,
+              80220,
+              80230
+            ],
+            "orderedNative": [
+              146744,
+              151356,
+              151376
+            ],
+            "sourceSquareClippedP1": [
+              [
+                497.06385043263435,
+                1013.8228844197107
+              ],
+              [
+                497.06385043263435,
+                1013.5043295284395
+              ],
+              [
+                496.52632489894035,
+                1014.0527573141036
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.4499499470818158,
+                0.5500500529181349,
+                4.919055165194513e-14
+              ],
+              [
+                0.45959522537961206,
+                8.634339685386905e-14,
+                0.5404047746203015
+              ],
+              [
+                1.0,
+                0.0,
+                -0.0
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.63759362749985,
+                988.591281812616
+              ],
+              [
+                205.7202929930516,
+                988.2958719890528
+              ],
+              [
+                205.36576345013273,
+                988.7857312584368
+              ]
+            ],
+            "P2CentroidWinner": 82385,
+            "closedAreaP1": 0.08561569397069951,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 224782,
+            "upperLocal": 110834,
+            "orderedDraw": [
+              77478,
+              80230,
+              80231
+            ],
+            "orderedNative": [
+              146762,
+              151376,
+              151377
+            ],
+            "sourceSquareClippedP1": [
+              [
+                497.06385043263435,
+                1013.0429058422797
+              ],
+              [
+                497.06385043263435,
+                1009.676057934761
+              ],
+              [
+                496.5465981891057,
+                1009.676057934761
+              ],
+              [
+                495.80710375178035,
+                1013.0566990654921
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.2666922178890045,
+                0.7333077821109949,
+                6.52995346523169e-16
+              ],
+              [
+                0.3191055755669941,
+                0.3026261461276444,
+                0.37826827830536164
+              ],
+              [
+                0.6210661161839296,
+                3.204709758512897e-15,
+                0.37893388381606724
+              ],
+              [
+                1.0,
+                0.0,
+                -0.0
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.83981502506276,
+                987.8679603374467
+              ],
+              [
+                206.65282476233705,
+                984.7438785336334
+              ],
+              [
+                206.44819442507747,
+                984.7260573574262
+              ],
+              [
+                205.3394678296566,
+                987.8370809383817
+              ]
+            ],
+            "P2CentroidWinner": 224782,
+            "closedAreaP1": 2.9899595710751146,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 239511,
+            "upperLocal": 117451,
+            "orderedDraw": [
+              77478,
+              80231,
+              77479
+            ],
+            "orderedNative": [
+              146762,
+              151377,
+              146763
+            ],
+            "sourceSquareClippedP1": [
+              [
+                496.5465981891057,
+                1009.676057934761
+              ],
+              [
+                493.5760399988503,
+                1009.676057934761
+              ],
+              [
+                495.80710375178035,
+                1013.0566990654921
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.621066116183933,
+                0.3789338838160679,
+                -9.95528880099966e-16
+              ],
+              [
+                0.45984042896129895,
+                2.9354005707422355e-15,
+                0.5401595710386982
+              ],
+              [
+                1.0,
+                -0.0,
+                -0.0
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                206.44819442507767,
+                984.7260573574262
+              ],
+              [
+                205.27335927214648,
+                984.6237445061245
+              ],
+              [
+                205.3394678296566,
+                987.8370809383817
+              ]
+            ],
+            "P2CentroidWinner": 239511,
+            "closedAreaP1": 5.021195599603673,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 276254,
+            "upperLocal": 138905,
+            "orderedDraw": [
+              80222,
+              80220,
+              77468
+            ],
+            "orderedNative": [
+              151358,
+              151356,
+              146744
+            ],
+            "sourceSquareClippedP1": [
+              [
+                496.52632489894035,
+                1014.0527573141036
+              ],
+              [
+                496.64733556155187,
+                1014.2362767457962
+              ],
+              [
+                497.06385043263435,
+                1014.2362767457962
+              ],
+              [
+                497.06385043263435,
+                1013.8228844197107
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.0,
+                -0.0,
+                1.0
+              ],
+              [
+                0.1304614148953134,
+                -1.9021845260481634e-14,
+                0.8695385851047056
+              ],
+              [
+                0.2292204530090728,
+                0.33245628321919396,
+                0.4383232637717332
+              ],
+              [
+                -1.6101340121014602e-14,
+                0.5500500529182004,
+                0.4499499470818158
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.36576345013273,
+                988.7857312584368
+              ],
+              [
+                205.36934382761783,
+                988.9602116689737
+              ],
+              [
+                205.53635646083518,
+                988.9747926456488
+              ],
+              [
+                205.63759362749965,
+                988.591281812616
+              ]
+            ],
+            "P2CentroidWinner": 276254,
+            "closedAreaP1": 0.14932375156834837,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 464865,
+            "upperLocal": 230591,
+            "orderedDraw": [
+              80230,
+              77478,
+              77468
+            ],
+            "orderedNative": [
+              151376,
+              146762,
+              146744
+            ],
+            "sourceSquareClippedP1": [
+              [
+                495.80710375178035,
+                1013.0566990654921
+              ],
+              [
+                496.52632489894035,
+                1014.0527573141036
+              ],
+              [
+                497.06385043263435,
+                1013.5043295284395
+              ],
+              [
+                497.06385043263435,
+                1013.0429058422797
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.0,
+                1.0,
+                -0.0
+              ],
+              [
+                0.0,
+                -0.0,
+                1.0
+              ],
+              [
+                0.5404047746203656,
+                -2.896404078126707e-14,
+                0.4595952253796633
+              ],
+              [
+                0.7333077821109981,
+                0.26669221788900777,
+                -5.791948899404895e-15
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.3394678296566,
+                987.8370809383817
+              ],
+              [
+                205.36576345013273,
+                988.7857312584368
+              ],
+              [
+                205.72029299305152,
+                988.2958719890528
+              ],
+              [
+                205.83981502506276,
+                987.8679603374467
+              ]
+            ],
+            "P2CentroidWinner": 464865,
+            "closedAreaP1": 0.7548701444318704,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 600686,
+            "upperLocal": 295294,
+            "orderedDraw": [
+              77478,
+              77476,
+              77467
+            ],
+            "orderedNative": [
+              146762,
+              146760,
+              146743
+            ],
+            "sourceSquareClippedP1": [
+              [
+                492.5036316215992,
+                1013.0928788647658
+              ],
+              [
+                492.5036316215992,
+                1014.2362767457962
+              ],
+              [
+                493.66126697857624,
+                1014.2362767457962
+              ],
+              [
+                495.80710375178035,
+                1013.0566990654921
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.6810940944509303,
+                0.31890590554907716,
+                -7.376732047928796e-15
+              ],
+              [
+                0.6843674322753659,
+                0.11401406448642758,
+                0.20161850323820651
+              ],
+              [
+                0.7961792668263454,
+                2.389610807259803e-15,
+                0.20382073317365232
+              ],
+              [
+                1.0,
+                -0.0,
+                0.0
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                204.02239800117687,
+                987.7558119504008
+              ],
+              [
+                203.7257842607108,
+                988.8156688284143
+              ],
+              [
+                204.18389538896895,
+                988.8560142058608
+              ],
+              [
+                205.3394678296566,
+                987.8370809383817
+              ]
+            ],
+            "P2CentroidWinner": 600686,
+            "closedAreaP1": 2.571351931356549,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 615289,
+            "upperLocal": 301788,
+            "orderedDraw": [
+              77468,
+              77478,
+              77467
+            ],
+            "orderedNative": [
+              146744,
+              146762,
+              146743
+            ],
+            "sourceSquareClippedP1": [
+              [
+                495.80710375178035,
+                1013.0566990654921
+              ],
+              [
+                493.66126697857624,
+                1014.2362767457962
+              ],
+              [
+                496.0954320402527,
+                1014.2362767457962
+              ],
+              [
+                496.52632489894035,
+                1014.0527573141036
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.0,
+                1.0,
+                -0.0
+              ],
+              [
+                -9.634929191005763e-15,
+                0.7961792668263555,
+                0.20382073317365404
+              ],
+              [
+                0.9617042222673681,
+                -4.307455708371826e-15,
+                0.038295777732636246
+              ],
+              [
+                1.0,
+                -0.0,
+                -0.0
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.3394678296566,
+                987.8370809383817
+              ],
+              [
+                204.18389538896915,
+                988.8560142058608
+              ],
+              [
+                205.14750795934566,
+                988.9408783651468
+              ],
+              [
+                205.36576345013273,
+                988.7857312584368
+              ]
+            ],
+            "P2CentroidWinner": 615289,
+            "closedAreaP1": 1.7162361096406378,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 769663,
+            "upperLocal": 374297,
+            "orderedDraw": [
+              77476,
+              77478,
+              77479
+            ],
+            "orderedNative": [
+              146760,
+              146762,
+              146763
+            ],
+            "sourceSquareClippedP1": [
+              [
+                495.80710375178035,
+                1013.0566990654921
+              ],
+              [
+                493.5760399988503,
+                1009.676057934761
+              ],
+              [
+                492.5036316215992,
+                1009.676057934761
+              ],
+              [
+                492.5036316215992,
+                1013.0928788647658
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.0,
+                1.0,
+                -0.0
+              ],
+              [
+                -2.2185426921258857e-15,
+                0.4598404289613,
+                0.5401595710387022
+              ],
+              [
+                0.10281304034186668,
+                0.3550819560040597,
+                0.5421050036540737
+              ],
+              [
+                0.3189059055490669,
+                0.6810940944509264,
+                6.634727628742264e-15
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.3394678296566,
+                987.8370809383817
+              ],
+              [
+                205.2733592721466,
+                984.6237445061245
+              ],
+              [
+                204.84861940018556,
+                984.5868027091485
+              ],
+              [
+                204.02239800117698,
+                987.7558119504008
+              ]
+            ],
+            "P2CentroidWinner": 769663,
+            "closedAreaP1": 7.456400292583014,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 843450,
+            "upperLocal": 411208,
+            "orderedDraw": [
+              77466,
+              80222,
+              77468
+            ],
+            "orderedNative": [
+              146742,
+              151358,
+              146744
+            ],
+            "sourceSquareClippedP1": [
+              [
+                496.52632489894035,
+                1014.0527573141036
+              ],
+              [
+                496.3467189755915,
+                1014.2362767457962
+              ],
+              [
+                496.64733556155187,
+                1014.2362767457962
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.0,
+                -0.0,
+                1.0
+              ],
+              [
+                0.015702664492896423,
+                -3.1681642358682852e-15,
+                0.9842973355071069
+              ],
+              [
+                1.553325493669502e-15,
+                0.1304614148953086,
+                0.8695385851046898
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.36576345013273,
+                988.7857312584368
+              ],
+              [
+                205.24878419557334,
+                988.9496879601702
+              ],
+              [
+                205.36934382761783,
+                988.9602116689737
+              ]
+            ],
+            "P2CentroidWinner": 843450,
+            "closedAreaP1": 0.027584492506410797,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 966899,
+            "upperLocal": 469712,
+            "orderedDraw": [
+              77468,
+              77467,
+              77466
+            ],
+            "orderedNative": [
+              146744,
+              146743,
+              146742
+            ],
+            "sourceSquareClippedP1": [
+              [
+                496.0954320402527,
+                1014.2362767457962
+              ],
+              [
+                496.3467189755915,
+                1014.2362767457962
+              ],
+              [
+                496.52632489894035,
+                1014.0527573141036
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.9617042222673641,
+                0.03829577773263512,
+                8.232431501573125e-16
+              ],
+              [
+                0.9842973355071034,
+                1.0777001899152609e-15,
+                0.01570266449289541
+              ],
+              [
+                1.0,
+                -0.0,
+                0.0
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                205.14750795934566,
+                988.9408783651468
+              ],
+              [
+                205.24878419557362,
+                988.9496879601702
+              ],
+              [
+                205.36576345013273,
+                988.7857312584368
+              ]
+            ],
+            "P2CentroidWinner": 966899,
+            "closedAreaP1": 0.023058017782576316,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          }
+        ],
+        "otherBackLayersNotElected": [
+          317451,
+          651245,
+          768876,
+          1019630,
+          1022100
+        ],
+        "closedAreaEquivalentNativePixels": 20.795595604518894,
+        "any44OriginalFace": false,
+        "anyOf71FixedOriginalCorners": false,
+        "allInEstablished1895OriginalParents": true,
+        "frozenOriginalFeatureCells": {
+          "N1": {
+            "cells": 25,
+            "bits": 0,
+            "names": []
+          },
+          "donor": {
+            "cells": 25,
+            "bits": 0,
+            "names": []
+          }
+        },
+        "photoClassValues": [
+          1
+        ],
+        "minimumNativeDonorPixelDistanceToSixKnownBrightnessCenters": 48.38664489408007,
+        "originalFilmSampleAtAllClippedCornersRange": [
+          0.0,
+          0.0
+        ],
+        "oldFilmPotentialOverConservativeUVBoxByMip": {
+          "0": false,
+          "1": false,
+          "2": false,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true
+        }
+      }
+    },
+    "8d16": {
+      "center": {
+        "originalFace": 60567,
+        "bank": "upper",
+        "orderedUpperDrawCorner": [
+          9767,
+          13291,
+          11687
+        ],
+        "orderedBary": [
+          0.039057948206331954,
+          0.29607121994051505,
+          0.664870831853153
+        ],
+        "physicalWorld": [
+          -10.509286046995719,
+          4.566536438885987,
+          41.97587025637541
+        ],
+        "frozenC3DonorXY": [
+          546.8488893399295,
+          1024.1254211916764
+        ],
+        "rawGeometricNormal": [
+          -0.29129715707390624,
+          0.3699412549125092,
+          0.882022201209633
+        ],
+        "normalizedGeometricNormal": [
+          -0.291344689579111,
+          0.3700016201931086,
+          0.8821661254596699
+        ],
+        "frozenOpticalNormal": [
+          -0.2877881823470292,
+          0.36640114831446735,
+          0.8848322782399118
+        ],
+        "fourC3ViewWeights": [
+          0.9662947167969003,
+          0.0,
+          0.0,
+          0.033705283203099644
+        ],
+        "observedC3": 1.0,
+        "old4plus1": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "C2Blend": 0.0,
+        "M0FrontSourceLinearRGB": [
+          0.3599120250787842,
+          0.0933490092297024,
+          0.06262988922932454
+        ],
+        "M0OldFourWeightedSourceLinearRGB": [
+          0.35612586769606536,
+          0.09142069260056773,
+          0.06156815433129786
+        ],
+        "M0OriginalFrontFinish": [
+          0.4196077003895731,
+          0.012620403467567603,
+          0.515624021710942
+        ],
+        "M0WeightedOriginalFrontFinish": [
+          0.42159674029255323,
+          0.012195029194555855,
+          0.5115408083435714
+        ],
+        "M0C3BaseWetInput": 0.3721818038914966,
+        "M0OldUpperFilm": 0.0,
+        "M0PostSelectedBodyAndT3BaseRoughCoatCoatRough": [
+          0.4363684223013532,
+          0.44272184533119396,
+          0.2699576569771348
+        ],
+        "note": "M0 authentic source and shader-side scalar, not a rendered color or GPU anisotropic derivative/precision verification.",
+        "originalPerspectiveP1CornerXY": [
+          494.7837410271168,
+          1011.9561673402786
+        ],
+        "sameMaterialP2CornerXY": [
+          205.18673614893666,
+          986.7802522013257
+        ],
+        "actualP2Winner": 60567,
+        "actualN1Winner": 60567,
+        "referencePhotoColorAtC3ForContextNotAProvedPhotoTissueID": [
+          165.54952838078174,
+          96.18539740083003,
+          61.94142225104359
+        ],
+        "guideOriginalFlatGreyAtP1": [
+          211.0,
+          206.0,
+          202.0
+        ],
+        "rawTexelSRGB": [
+          177,
+          102,
+          84
+        ]
+      },
+      "correspondingPhotoRGBAtCenter": [
+        165.549528,
+        96.185397,
+        61.941422
+      ],
+      "raw3x3SRGBRange": [
+        [
+          174,
+          98,
+          79
+        ],
+        [
+          181,
+          110,
+          96
+        ]
+      ],
+      "actualReference3x3LinearSampledSRGBRange": [
+        [
+          162.781424,
+          90.781743,
+          51.458328
+        ],
+        [
+          193.601179,
+          137.132295,
+          109.568054
+        ]
+      ],
+      "sourceCenterMinusFourTexelRingMedianLumaDN": -6.2631000000000085,
+      "originalFlatGuideCenterMinusFourTexelRingMedianLumaDN": 0.0,
+      "referenceIntentCenterMinusFourTexelRingMedianLumaDN": -6.241161135830538,
+      "centerVsReferenceNormalizedRGBEuclidean": 0.04933510780870406,
+      "originalFrontPigmentCentralNineMinMaxLinear": [
+        [
+          0.342076,
+          0.083099,
+          0.055292
+        ],
+        [
+          0.379721,
+          0.103867,
+          0.07167
+        ]
+      ],
+      "all81SameOriginalAtP1P2andN1": true,
+      "threeByThreeSupport": {
+        "upperSurfaceParticipants": [
+          {
+            "face": 48059,
+            "upperLocal": 8058,
+            "orderedDraw": [
+              13291,
+              13296,
+              11687
+            ],
+            "orderedNative": [],
+            "sourceSquareClippedP1": [
+              [
+                497.06385043263435,
+                1010.388443883836
+              ],
+              [
+                497.06385043263435,
+                1009.676057934761
+              ],
+              [
+                492.5036316215992,
+                1009.676057934761
+              ],
+              [
+                492.5036316215992,
+                1010.0211612462497
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                0.3188999055073346,
+                5.890069269877179e-16,
+                0.681100094492665
+              ],
+              [
+                0.3040809795968461,
+                0.014255283361289247,
+                0.6816637370418647
+              ],
+              [
+                0.18543127382868804,
+                0.00691020588827956,
+                0.8076585202830324
+              ],
+              [
+                0.19261860121533064,
+                -5.343965544978568e-16,
+                0.80738139878467
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                206.4462732806746,
+                985.4040329298444
+              ],
+              [
+                206.62828922705484,
+                984.743242832742
+              ],
+              [
+                204.8275055700407,
+                984.5862558330796
+              ],
+              [
+                204.73938113729764,
+                984.9062256683052
+              ]
+            ],
+            "P2CentroidWinner": 48059,
+            "closedAreaP1": 2.411191209244795,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          },
+          {
+            "face": 60567,
+            "upperLocal": 20566,
+            "orderedDraw": [
+              9767,
+              13291,
+              11687
+            ],
+            "orderedNative": [],
+            "sourceSquareClippedP1": [
+              [
+                492.5036316215992,
+                1010.0211612462497
+              ],
+              [
+                492.5036316215992,
+                1014.2362767457962
+              ],
+              [
+                497.06385043263435,
+                1014.2362767457962
+              ],
+              [
+                497.06385043263435,
+                1010.388443883836
+              ]
+            ],
+            "perspectiveBary": [
+              [
+                5.534193108270647e-16,
+                0.1926186012153308,
+                0.8073813987846685
+              ],
+              [
+                0.0940168332892486,
+                0.2896232903490624,
+                0.616359876361689
+              ],
+              [
+                0.08576881772360566,
+                0.40735612209466937,
+                0.5068750601817248
+              ],
+              [
+                -5.530427602408451e-16,
+                0.3188999055073343,
+                0.6811000944926663
+              ]
+            ],
+            "P2AtVertices": [
+              [
+                204.73938113729784,
+                984.9062256683052
+              ],
+              [
+                203.76278074703166,
+                988.8166386177527
+              ],
+              [
+                205.55426228554728,
+                988.9752621575892
+              ],
+              [
+                206.4462732806746,
+                985.4040329298444
+              ]
+            ],
+            "P2CentroidWinner": 60567,
+            "closedAreaP1": 18.384404395274096,
+            "oldOriginal4Plus1Max": 0.0,
+            "oldC2Max": 0.0
+          }
+        ],
+        "otherBackLayersNotElected": [
+          46021,
+          83257
+        ],
+        "closedAreaEquivalentNativePixels": 20.79559560451889,
+        "any44OriginalFace": null,
+        "anyOf71FixedOriginalCorners": null,
+        "allInEstablished1895OriginalParents": null,
+        "frozenOriginalFeatureCells": {
+          "N1": {
+            "cells": 25,
+            "bits": 0,
+            "names": []
+          },
+          "donor": {
+            "cells": 25,
+            "bits": 0,
+            "names": []
+          }
+        },
+        "photoClassValues": [
+          1
+        ],
+        "minimumNativeDonorPixelDistanceToSixKnownBrightnessCenters": 48.394819424812226,
+        "originalFilmSampleAtAllClippedCornersRange": [
+          0.0,
+          0.0
+        ],
+        "oldFilmPotentialOverConservativeUVBoxByMip": {
+          "0": false,
+          "1": false,
+          "2": false,
+          "3": true,
+          "4": true,
+          "5": true,
+          "6": true
+        }
+      }
+    }
+  },
+  "read": "Original F19 documented source pose; original FULL physical and lighter original rest point read; independently verify lighter F19. Raw sRGB vs reference photo at chart location is comparative color intent, not tissue photo homology. Ordinary fragment minification and closed write-mask separability must be proved before any fit. No RGB chosen as new material."
+}
