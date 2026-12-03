@@ -1,0 +1,41 @@
+{
+  "scope": "source assembly only; no look/selection/release",
+  "tryNumber": 3,
+  "nativeSHA": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "correctedAuthoritySHA": "9505377481326173edb28e09b89ca0447b4d454fe94df008ed0e7c77620a67a3",
+  "mappedSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "nativeRowsSHA": "633ed3a77dc10574c459b6e398d7d7a429b7dab0907025b8c541637f8a963619",
+  "locatorSHA": "3d6638bb057e9676a7ad49ef7f08a2a777fd8f1e95d438798ff9bf699604f2fb",
+  "bodySHA": "35c981f2edff66b5ca8f296e5dfd09e1a8c2fdd0373790e7552fabf98a8efae7",
+  "chartSHA": "737578b5908e83fdae609ffaff6b74be9688fd7902adba89efed12bf9e1f7ecc",
+  "fillSHA": null,
+  "adjunctSHA": "2588b025071c8311427dbdab27e5ce5c5eca9d02a4927522b2a846b088e3a046",
+  "adjunctAllowSHA": "4dc5e94bb667eaea614aa0594c2d9079944815084048ef0a411f3ea2db3a2bb7",
+  "placeholderBody": false,
+  "placeholderChart": false,
+  "vertexCounts": [
+    297572,
+    282461
+  ],
+  "triangleCounts": [
+    592703,
+    562569
+  ],
+  "unsupportedUpperVertices": 66626,
+  "stableMissingC3IDs": 0,
+  "body": {
+    "affectedNativeIDs": 6648,
+    "affectedMappedRows": 6648,
+    "restPositionSHA": "a24ef1e1f14fbebea7db137db29729ca46b42bc02a6efb343bf3d569bea57f7a",
+    "restNormalSHA": "021147e884cd06e40d87c78bad90b3190f5c433de2fcea630b00d03dffdc843a",
+    "positionSHA": "c760904cca41a478e3dae28c59f01e181b530a5a616533788a77aa5335ba38a9",
+    "normalSHA": "c1307ca3588110d3d0fbc1ec4f869475c90810758888a44f509227064f3b9100",
+    "nativeIdsSHA": "9c697fe1734d1686d8077708e64f98182dbfc5ad8cb5dc2f5ea2f33eab2b6476",
+    "deltaSHA": "753f8a6b8d15fd5368d2c6ae95ada09b561d82005a1af72b93efd8624975f950",
+    "untouchedPositionSHA": "ba140c1dc152e54b15d04f21eec06b608156a075a20ccadebf483e5bbb353b98",
+    "untouchedNormalSHA": "cba4e327c2c836b9dabde465abd8b8a166769c9517b9c23c63809afdfc55abc0",
+    "maxTravelMm": 0.7560299634933472,
+    "exactPositionChanges": 5753,
+    "exactNormalChanges": 6512
+  }
+}

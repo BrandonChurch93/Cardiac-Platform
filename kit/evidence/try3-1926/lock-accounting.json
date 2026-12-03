@@ -1,0 +1,433 @@
+{
+  "status": "no candidate; counterfactual bounds not products",
+  "roles": [
+    {
+      "sections": {
+        "geometryWithSafetyZones": 13689,
+        "allFieldFronts": 1745,
+        "geometryOnly": 11944,
+        "frontOnly": 0,
+        "geometryAndFront": 1745,
+        "union": 13689
+      },
+      "lowerBoundIf": {
+        "all": 24937,
+        "geometryWithAllSafetyZonesAlone": 24937,
+        "allExceptF5Straddles": 24937,
+        "allExceptPhysicalAndSeamOneRings": 19203
+      },
+      "byCategory": {
+        "physicalZoneCore": {
+          "alone": 566,
+          "onlyThis": 566
+        },
+        "physicalRing": {
+          "alone": 208,
+          "onlyThis": 208
+        },
+        "rayActualFaces": {
+          "alone": 0,
+          "onlyThis": 0
+        },
+        "registeredRimEarShelfFaces": {
+          "alone": 491,
+          "onlyThis": 452
+        },
+        "roleSeam": {
+          "alone": 2431,
+          "onlyThis": 2415
+        },
+        "roleSeamOneRing": {
+          "alone": 2682,
+          "onlyThis": 2659
+        },
+        "authoredBodyIncident": {
+          "alone": 7350,
+          "onlyThis": 5605
+        },
+        "bodyRelief": {
+          "alone": 1745,
+          "onlyThis": 0
+        }
+      },
+      "actualFronts": {
+        "bodyRelief": {
+          "straddleTriangles": 1782,
+          "uniqueStraddleTriangleEdges": 3541,
+          "positiveCorners": 894,
+          "zeroCorners": 851
+        }
+      },
+      "boundaryEdges": 2437,
+      "euler": 2,
+      "sourceEdges": 890273,
+      "hardFixedFaceCount": 21094,
+      "perPairIntersections": {
+        "physicalZoneCore": {
+          "physicalZoneCore": 566,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 0,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "authoredBodyIncident": 0,
+          "bodyRelief": 0
+        },
+        "physicalRing": {
+          "physicalZoneCore": 0,
+          "physicalRing": 208,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 0,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "authoredBodyIncident": 0,
+          "bodyRelief": 0
+        },
+        "rayActualFaces": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 0,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "authoredBodyIncident": 0,
+          "bodyRelief": 0
+        },
+        "registeredRimEarShelfFaces": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 491,
+          "roleSeam": 16,
+          "roleSeamOneRing": 23,
+          "authoredBodyIncident": 0,
+          "bodyRelief": 0
+        },
+        "roleSeam": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 16,
+          "roleSeam": 2431,
+          "roleSeamOneRing": 0,
+          "authoredBodyIncident": 0,
+          "bodyRelief": 0
+        },
+        "roleSeamOneRing": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 23,
+          "roleSeam": 0,
+          "roleSeamOneRing": 2682,
+          "authoredBodyIncident": 0,
+          "bodyRelief": 0
+        },
+        "authoredBodyIncident": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 0,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "authoredBodyIncident": 7350,
+          "bodyRelief": 1745
+        },
+        "bodyRelief": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 0,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "authoredBodyIncident": 1745,
+          "bodyRelief": 1745
+        }
+      }
+    },
+    {
+      "sections": {
+        "geometryWithSafetyZones": 26602,
+        "allFieldFronts": 19227,
+        "geometryOnly": 23702,
+        "frontOnly": 16327,
+        "geometryAndFront": 2900,
+        "union": 42929
+      },
+      "lowerBoundIf": {
+        "all": 83505,
+        "geometryWithAllSafetyZonesAlone": 50851,
+        "allExceptF5Straddles": 71949,
+        "allExceptPhysicalAndSeamOneRings": 76781
+      },
+      "byCategory": {
+        "physicalZoneCore": {
+          "alone": 12020,
+          "onlyThis": 3332
+        },
+        "physicalRing": {
+          "alone": 1394,
+          "onlyThis": 712
+        },
+        "rayActualFaces": {
+          "alone": 11362,
+          "onlyThis": 5189
+        },
+        "registeredRimEarShelfFaces": {
+          "alone": 8051,
+          "onlyThis": 2210
+        },
+        "roleSeam": {
+          "alone": 2431,
+          "onlyThis": 2415
+        },
+        "roleSeamOneRing": {
+          "alone": 2674,
+          "onlyThis": 2650
+        },
+        "chartAny": {
+          "alone": 11120,
+          "onlyThis": 0
+        },
+        "F4lane0": {
+          "alone": 2248,
+          "onlyThis": 164
+        },
+        "F4lane1": {
+          "alone": 1432,
+          "onlyThis": 139
+        },
+        "F4lane2": {
+          "alone": 6560,
+          "onlyThis": 888
+        },
+        "F4lane3": {
+          "alone": 3802,
+          "onlyThis": 412
+        },
+        "F5": {
+          "alone": 6211,
+          "onlyThis": 5778
+        }
+      },
+      "actualFronts": {
+        "chartAny": {
+          "straddleTriangles": 11417,
+          "uniqueStraddleTriangleEdges": 22593,
+          "positiveCorners": 5431,
+          "zeroCorners": 5689
+        },
+        "F4lane0": {
+          "straddleTriangles": 2265,
+          "uniqueStraddleTriangleEdges": 4513,
+          "positiveCorners": 1106,
+          "zeroCorners": 1142
+        },
+        "F4lane1": {
+          "straddleTriangles": 1453,
+          "uniqueStraddleTriangleEdges": 2888,
+          "positiveCorners": 706,
+          "zeroCorners": 726
+        },
+        "F4lane2": {
+          "straddleTriangles": 6746,
+          "uniqueStraddleTriangleEdges": 13334,
+          "positiveCorners": 3143,
+          "zeroCorners": 3417
+        },
+        "F4lane3": {
+          "straddleTriangles": 3897,
+          "uniqueStraddleTriangleEdges": 7719,
+          "positiveCorners": 1837,
+          "zeroCorners": 1965
+        },
+        "F5": {
+          "straddleTriangles": 6359,
+          "uniqueStraddleTriangleEdges": 12593,
+          "positiveCorners": 3024,
+          "zeroCorners": 3187
+        }
+      },
+      "boundaryEdges": 2437,
+      "euler": -42,
+      "sourceEdges": 845072,
+      "hardFixedFaceCount": 58321,
+      "perPairIntersections": {
+        "physicalZoneCore": {
+          "physicalZoneCore": 12020,
+          "physicalRing": 0,
+          "rayActualFaces": 5271,
+          "registeredRimEarShelfFaces": 5390,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "chartAny": 1752,
+          "F4lane0": 1152,
+          "F4lane1": 709,
+          "F4lane2": 350,
+          "F4lane3": 125,
+          "F5": 10
+        },
+        "physicalRing": {
+          "physicalZoneCore": 0,
+          "physicalRing": 1394,
+          "rayActualFaces": 627,
+          "registeredRimEarShelfFaces": 7,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "chartAny": 60,
+          "F4lane0": 35,
+          "F4lane1": 11,
+          "F4lane2": 23,
+          "F4lane3": 15,
+          "F5": 5
+        },
+        "rayActualFaces": {
+          "physicalZoneCore": 5271,
+          "physicalRing": 627,
+          "rayActualFaces": 11362,
+          "registeredRimEarShelfFaces": 2441,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "chartAny": 1098,
+          "F4lane0": 991,
+          "F4lane1": 433,
+          "F4lane2": 0,
+          "F4lane3": 0,
+          "F5": 0
+        },
+        "registeredRimEarShelfFaces": {
+          "physicalZoneCore": 5390,
+          "physicalRing": 7,
+          "rayActualFaces": 2441,
+          "registeredRimEarShelfFaces": 8051,
+          "roleSeam": 16,
+          "roleSeamOneRing": 19,
+          "chartAny": 1426,
+          "F4lane0": 1019,
+          "F4lane1": 654,
+          "F4lane2": 114,
+          "F4lane3": 133,
+          "F5": 243
+        },
+        "roleSeam": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 16,
+          "roleSeam": 2431,
+          "roleSeamOneRing": 0,
+          "chartAny": 0,
+          "F4lane0": 0,
+          "F4lane1": 0,
+          "F4lane2": 0,
+          "F4lane3": 0,
+          "F5": 0
+        },
+        "roleSeamOneRing": {
+          "physicalZoneCore": 0,
+          "physicalRing": 0,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 19,
+          "roleSeam": 0,
+          "roleSeamOneRing": 2674,
+          "chartAny": 5,
+          "F4lane0": 0,
+          "F4lane1": 0,
+          "F4lane2": 5,
+          "F4lane3": 0,
+          "F5": 0
+        },
+        "chartAny": {
+          "physicalZoneCore": 1752,
+          "physicalRing": 60,
+          "rayActualFaces": 1098,
+          "registeredRimEarShelfFaces": 1426,
+          "roleSeam": 0,
+          "roleSeamOneRing": 5,
+          "chartAny": 11120,
+          "F4lane0": 1959,
+          "F4lane1": 1000,
+          "F4lane2": 5599,
+          "F4lane3": 3309,
+          "F5": 202
+        },
+        "F4lane0": {
+          "physicalZoneCore": 1152,
+          "physicalRing": 35,
+          "rayActualFaces": 991,
+          "registeredRimEarShelfFaces": 1019,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "chartAny": 1959,
+          "F4lane0": 2248,
+          "F4lane1": 235,
+          "F4lane2": 0,
+          "F4lane3": 0,
+          "F5": 0
+        },
+        "F4lane1": {
+          "physicalZoneCore": 709,
+          "physicalRing": 11,
+          "rayActualFaces": 433,
+          "registeredRimEarShelfFaces": 654,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "chartAny": 1000,
+          "F4lane0": 235,
+          "F4lane1": 1432,
+          "F4lane2": 0,
+          "F4lane3": 0,
+          "F5": 0
+        },
+        "F4lane2": {
+          "physicalZoneCore": 350,
+          "physicalRing": 23,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 114,
+          "roleSeam": 0,
+          "roleSeamOneRing": 5,
+          "chartAny": 5599,
+          "F4lane0": 0,
+          "F4lane1": 0,
+          "F4lane2": 6560,
+          "F4lane3": 588,
+          "F5": 20
+        },
+        "F4lane3": {
+          "physicalZoneCore": 125,
+          "physicalRing": 15,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 133,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "chartAny": 3309,
+          "F4lane0": 0,
+          "F4lane1": 0,
+          "F4lane2": 588,
+          "F4lane3": 3802,
+          "F5": 183
+        },
+        "F5": {
+          "physicalZoneCore": 10,
+          "physicalRing": 5,
+          "rayActualFaces": 0,
+          "registeredRimEarShelfFaces": 243,
+          "roleSeam": 0,
+          "roleSeamOneRing": 0,
+          "chartAny": 202,
+          "F4lane0": 0,
+          "F4lane1": 0,
+          "F4lane2": 20,
+          "F4lane3": 183,
+          "F5": 6211
+        }
+      }
+    }
+  ],
+  "combined": {
+    "lockedRoleRows": 56618,
+    "uniqueNativeIDs": 54187,
+    "distinctPositionBitTriples": 54187,
+    "sharedNativeIDsBetweenRoles": 2431
+  }
+}

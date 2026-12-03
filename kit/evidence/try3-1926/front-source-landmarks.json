@@ -1,0 +1,190 @@
+{
+  "scope": "matching native camera and pixel boxes, NOT warping geometry to the target. RGB absolute differences measure shared coordinates rather than biometric feature alignment. Percent denominator includes whole rectangle even background.",
+  "target_four_fiveSHA": [
+    "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "ec80b800566fcc2b5741c216a081b0290a5a770a2ec3823f8fa51c876e881bbf",
+    "a8f71fadd46a44b38e550a9c0557814abc0070ca5c4f1bdd18e137807730935e"
+  ],
+  "boxes": {
+    "yellow pad at broad shaft": {
+      "nativeRectXYXYExclusive": [
+        390,
+        490,
+        660,
+        660
+      ],
+      "pixelsInRect": 45900,
+      "anyChangedRGB": 36191,
+      "pctRectChanged": 78.85,
+      "meanSRGBWhereF5ChangedOnly_target_four_five": [
+        [
+          158.35,
+          99.34,
+          75.0
+        ],
+        [
+          126.13,
+          63.09,
+          54.7
+        ],
+        [
+          139.71,
+          77.95,
+          73.83
+        ]
+      ],
+      "RGBMedianL1toTargetWhereF5ChangedOnly_four_five": [
+        117.0,
+        108.0
+      ],
+      "absDisplayDeltaAtChangedP50P90": [
+        17.0,
+        42.0
+      ]
+    },
+    "pad below small shaft": {
+      "nativeRectXYXYExclusive": [
+        1010,
+        660,
+        1160,
+        890
+      ],
+      "pixelsInRect": 34500,
+      "anyChangedRGB": 26779,
+      "pctRectChanged": 77.62,
+      "meanSRGBWhereF5ChangedOnly_target_four_five": [
+        [
+          132.6,
+          79.65,
+          46.01
+        ],
+        [
+          116.76,
+          60.51,
+          52.57
+        ],
+        [
+          140.57,
+          86.27,
+          70.5
+        ]
+      ],
+      "RGBMedianL1toTargetWhereF5ChangedOnly_four_five": [
+        68.0,
+        74.0
+      ],
+      "absDisplayDeltaAtChangedP50P90": [
+        28.0,
+        57.0
+      ]
+    },
+    "yellow lobed body skirt and red threads": {
+      "nativeRectXYXYExclusive": [
+        190,
+        810,
+        1160,
+        1080
+      ],
+      "pixelsInRect": 261900,
+      "anyChangedRGB": 33129,
+      "pctRectChanged": 12.65,
+      "meanSRGBWhereF5ChangedOnly_target_four_five": [
+        [
+          153.19,
+          92.21,
+          67.74
+        ],
+        [
+          114.42,
+          60.45,
+          52.78
+        ],
+        [
+          127.89,
+          75.15,
+          65.09
+        ]
+      ],
+      "RGBMedianL1toTargetWhereF5ChangedOnly_four_five": [
+        111.0,
+        95.0
+      ],
+      "absDisplayDeltaAtChangedP50P90": [
+        14.0,
+        45.0
+      ]
+    },
+    "left ear fibres/underside (context)": {
+      "nativeRectXYXYExclusive": [
+        110,
+        550,
+        550,
+        845
+      ],
+      "pixelsInRect": 129800,
+      "anyChangedRGB": 75603,
+      "pctRectChanged": 58.25,
+      "meanSRGBWhereF5ChangedOnly_target_four_five": [
+        [
+          137.61,
+          78.63,
+          73.2
+        ],
+        [
+          107.3,
+          53.42,
+          45.73
+        ],
+        [
+          113.6,
+          62.67,
+          57.99
+        ]
+      ],
+      "RGBMedianL1toTargetWhereF5ChangedOnly_four_five": [
+        99.0,
+        103.0
+      ],
+      "absDisplayDeltaAtChangedP50P90": [
+        11.0,
+        36.0
+      ]
+    },
+    "dark right distal tip (context)": {
+      "nativeRectXYXYExclusive": [
+        1230,
+        575,
+        1430,
+        790
+      ],
+      "pixelsInRect": 43000,
+      "anyChangedRGB": 20706,
+      "pctRectChanged": 48.15,
+      "meanSRGBWhereF5ChangedOnly_target_four_five": [
+        [
+          65.59,
+          34.94,
+          31.64
+        ],
+        [
+          59.56,
+          23.55,
+          18.14
+        ],
+        [
+          57.51,
+          25.04,
+          22.19
+        ]
+      ],
+      "RGBMedianL1toTargetWhereF5ChangedOnly_four_five": [
+        65.0,
+        69.0
+      ],
+      "absDisplayDeltaAtChangedP50P90": [
+        7.0,
+        18.0
+      ]
+    }
+  }
+}

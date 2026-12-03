@@ -1,0 +1,37 @@
+{
+  "parentSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "noGLBGenerated": true,
+  "fieldHashesReconstructedFromNativeOrder": {
+    "chartSHA": "737578b5908e83fdae609ffaff6b74be9688fd7902adba89efed12bf9e1f7ecc",
+    "adjunctSHA": "2588b025071c8311427dbdab27e5ce5c5eca9d02a4927522b2a846b088e3a046"
+  },
+  "tubeStrictRows": 45024,
+  "tubeAllFourComponentsExact": true,
+  "lockedTubeF5Max": 0,
+  "outsideAllowF5Max": 0,
+  "positiveChart": [
+    10349,
+    8390,
+    23391,
+    23612
+  ],
+  "positiveF5": 21015,
+  "F5sumOfVertexWeights": 11082.18840280027,
+  "roles": [
+    {
+      "lockedVertices": 13689,
+      "boundaryEdges": 2437,
+      "euler": 2,
+      "requiredUniqueTrianglesAtLeast": 24937
+    },
+    {
+      "lockedVertices": 42929,
+      "boundaryEdges": 2437,
+      "euler": -42,
+      "requiredUniqueTrianglesAtLeast": 83505
+    }
+  ],
+  "minUniqueTriangles": 108442,
+  "projectedSubmittedAtThisLowerBound": 216888,
+  "actualSubmitted": null
+}

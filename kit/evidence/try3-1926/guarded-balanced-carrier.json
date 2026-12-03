@@ -1,0 +1,100 @@
+{
+  "tier": "balanced",
+  "sourceSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "roles": [
+    {
+      "role": 0,
+      "target": 40001,
+      "triangles": 40001,
+      "vertices": 21221,
+      "normalizedWeightedError": null,
+      "sourceVerticesSHA": "07ba87899e58228a5db9a1e8e152f91c030167ba5f0f6aa230a6575ded0626df",
+      "attributeSHA": {
+        "POSITION": "a3128842352a0193fd43c6d1eaa373397c9ba298bd19dde22a185ad687959e65",
+        "NORMAL": "70ce88bd75a1e5b70a12c401e0bc2fcc592a4045b14fa669c80f1f22c151ccc4",
+        "TEXCOORD_0": "2396d96e342adfeb997aceb88034dbd5df0d416ccc2192fa54c26792027f937f",
+        "_FB2WEIGHT": "435222e2bc894467ff1a16edefdaa661478939efefcc4779b7faaab394f59520",
+        "_FB2SAFE": "27e719b642109dfdb0310ec7394190891404467844b0835e741443ad0424ff80",
+        "_MVC": "b622781016a37a40edbea432f076007433f75a83d53d378040105eecc8614a56",
+        "_MVSAFE": "429ed02127a076ec5624df34ff51c56edbdbb44d7b687207a902647b0c35f209",
+        "_RESTPOSITION": "846724277ce7559b6e63de15b977f5346d220bc76311a826c74eb66941f04b25",
+        "_RESTNORMAL": "180a08c14dd8b24fd3547374159407b880c35adb605d1b56b53ac270718a2ebf",
+        "_T3BODY": "19a2b63f15a3422ae1a12e558affa3b515bbddc9cef2493600db331ec6320c4c"
+      },
+      "indexSHA": "e46c731575dc3f7eb69037a88bc2011088d5585f98435b4bbbe9a969f6410d8a"
+    },
+    {
+      "role": 1,
+      "target": 105001,
+      "triangles": 105001,
+      "vertices": 53677,
+      "normalizedWeightedError": null,
+      "sourceVerticesSHA": "e3ff4a84400b5eba8a90d53877b519231ce91605611af1579752d2bcdcd026a4",
+      "attributeSHA": {
+        "POSITION": "02b9ddc7271a4470070635236edb7c47fe76a6861dc4eebb47526bd1d14cb7bf",
+        "NORMAL": "678c9ace3ecd1e6d78611a0dd1745d420011bee6776bbfc4ee6a00735c239a01",
+        "_C2D0": "680394fbbfe2e6ef0d007b79894a7816a5b9d1138d443721d5feaa2a5c63905f",
+        "_C2D1": "7606bc958e547e86da07e368284af8fadd2675cd8938a393bb3d62cdd503caf5",
+        "_C2D2": "3e84d9ffb6d234273e743696a4fb26b2f30e55fb49a41e508f956048c4961b6d",
+        "_C2D3": "b848b8db94ae5e42e024d59c5bff899625a11f202db1976b15054dd88c659f16",
+        "_C2D4": "26864851b6750d8930c06735820d8412c2d3bf24e56e7fdd11a6f56592ae096d",
+        "_C3D0": "eede7aac8ea3aa70f0f2e42c9936efa6f53d3f76a331b8d167fe8acdbdeb043d",
+        "_C3D1": "104d4b4eaac6dcb2d5a36e6b4b232af7e801b3125df15077f37ff66b3e3536a2",
+        "_C3D2": "9de0a30f3333c17e714d704c10488d610c7ce4405c2910fa8fae08eb546de5c0",
+        "_C3D3": "1b40dc598901efeb242588009fad7cdcba3351231e3c3eea9b7b5ea67830e171",
+        "_C3D4": "912bcd32af3571081a70d1509a176f94b564026c51cfb3fb683222f606dee6a7",
+        "_T3CHART": "4c9eb6b876f8d105e40c411e9bf74526da393a87b43157225554e7a4d1c96559",
+        "_T3ADJF": "b3c2c1433f20163263dfc4061ecd8127afccb189e41dba634e54bf89c491e545"
+      },
+      "indexSHA": "893b744d78cedba97b5261c757e33171d5848ee6d170187977eda42402ce7c3a"
+    }
+  ],
+  "hidden": [
+    {
+      "name": "LV",
+      "attributeSHA": {
+        "POSITION": "652cfec9ace6faf1e542c9560520ce2d6701fdca6a66cb2998373972837b33af",
+        "NORMAL": "8e5506b068cf6b70b5f224b5d0e43537fb480c3b6c74cb3ad87920d75984e49e"
+      },
+      "indexSHA": "eb7b8658ddc9c93bafe4b2c0310b07919d71806b9e98b26a27b4ce4e75bf1c53",
+      "triangles": 182452
+    },
+    {
+      "name": "RV",
+      "attributeSHA": {
+        "POSITION": "367c617f1357d1ae85d8bc3b445cf3118a4a2ae7c7377c3c803d41cded2e8732",
+        "NORMAL": "456f34405d084c49bc0bd6eb6c70330dcf3821d27f01978b63e836cf2e79f31c"
+      },
+      "indexSHA": "35ecff068e62382d2ba8f0a4e4b090339c3fc752e3c65a2458334e0684d9c699",
+      "triangles": 196720
+    },
+    {
+      "name": "RA",
+      "attributeSHA": {
+        "POSITION": "689189495352cefec3a8bba490e137bca95c4a4e8a74075b8fcb04a98fb85632",
+        "NORMAL": "5a3ed04137c0549dd73ea304afd3a9fcfa8117ee71aa45b9224dd1c1d1b7b40e"
+      },
+      "indexSHA": "0767dca878f87fe5d40806b3f4fb1f64efc7ed90871a04e46b98409683ffaf00",
+      "triangles": 66988
+    },
+    {
+      "name": "LA",
+      "attributeSHA": {
+        "POSITION": "1d23e79ba9dfd5e231ec7cf23765f867966c6ee5441f3e9b2e3832c8b8609fbc",
+        "NORMAL": "2548b6a2d101ab7e56682820db6faaf0970b1955bdc7db5440e23df30687529a"
+      },
+      "indexSHA": "0367e5aa1777cbbbb346f34ad42160b932edffa37c299a2a6dedde5a4b54e721",
+      "triangles": 54908
+    }
+  ],
+  "study": "Try3 balanced; derived geometry only, not a device election",
+  "fieldGuardSHA": "cd2f474ec29f60cac7d008a85e112894b3dae6675a2cb3e5ccff53f39a99e4ff",
+  "bytes": 27100192,
+  "glbSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "triangles": 145002,
+  "derivedFromFullSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "balancedSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "actualSubmitted": null,
+  "shadow": "normal, unfiltered",
+  "sidecarSHA": "3f3857a794a29fab4f6d12e2d88378306ec450749e1094513c141d8c90f9362f"
+}

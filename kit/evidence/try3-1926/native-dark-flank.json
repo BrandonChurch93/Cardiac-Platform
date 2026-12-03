@@ -1,0 +1,1189 @@
+{
+  "diagnostic": "CPU-only existing f19 native frames & sparse polygon-angle questions, no new renders, no change to patch. Native means 652x543 visitor frame.",
+  "currentControl": "c0ccd717d8d39636529dda228cc228f40328c7f4b3e8c9a66667ec8ebad71e30",
+  "pinnedLower": "35c981f2edff66b5ca8f296e5dfd09e1a8c2fdd0373790e7552fabf98a8efae7",
+  "R4FPhoto": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "sourceSheet": "c13aa544c88ff9db2b6a0b9e3f8434d218dcc525617b7ae949920296ab0e932f",
+  "sheetCropToNativeInclusive": [
+    355,
+    302,
+    396,
+    389
+  ],
+  "sheetOriginalToNativeSampling": "Nearest-neighbour enlargement from 93x134 to 202x290 at sheet tile origin (325,144), source native (330,299). Sheet percentages weight some native pixels multiple times.",
+  "sameNativeRegionCurrentVsHistoricalElected": {
+    "exactRGB": 3635,
+    "N": 3696,
+    "maxRGBDiff": 1
+  },
+  "unweightedNativeLuma": {
+    "current": {
+      "N": 3696,
+      "min": 18.586599349975586,
+      "p1": 24.09819984436035,
+      "median": 90.24339294433594,
+      "atOrBelow30": 125
+    },
+    "full": {
+      "N": 3696,
+      "min": 18.586599349975586,
+      "p1": 24.09819984436035,
+      "median": 90.24339294433594,
+      "atOrBelow30": 125
+    },
+    "old": {
+      "N": 3696,
+      "min": 17.94879913330078,
+      "p1": 26.144100189208984,
+      "median": 88.59960174560547,
+      "atOrBelow30": 77
+    },
+    "wet-flat": {
+      "N": 3696,
+      "min": 24.017000198364258,
+      "p1": 43.572330474853516,
+      "median": 86.60299682617188,
+      "atOrBelow30": 11
+    },
+    "no-film": {
+      "N": 3696,
+      "min": 18.586599349975586,
+      "p1": 24.09819984436035,
+      "median": 90.11500549316406,
+      "atOrBelow30": 125
+    },
+    "fibre-pigment": {
+      "N": 3696,
+      "min": 71.05380249023438,
+      "p1": 77.86066436767578,
+      "median": 114.5645980834961,
+      "atOrBelow30": 0
+    },
+    "fibre-pigment-old": {
+      "N": 3696,
+      "min": 70.55120086669922,
+      "p1": 76.97557067871094,
+      "median": 114.35519409179688,
+      "atOrBelow30": 0
+    },
+    "geom-only": {
+      "N": 3696,
+      "min": 83.99999237060547,
+      "p1": 86.0,
+      "median": 199.0,
+      "atOrBelow30": 0
+    },
+    "geom-no-shadow": {
+      "N": 3696,
+      "min": 83.99999237060547,
+      "p1": 86.0,
+      "median": 199.0,
+      "atOrBelow30": 0
+    },
+    "geom-flat": {
+      "N": 3696,
+      "min": 164.0,
+      "p1": 167.0,
+      "median": 200.0,
+      "atOrBelow30": 0
+    },
+    "flat-no-shadow": {
+      "N": 3696,
+      "min": 164.0,
+      "p1": 167.0,
+      "median": 200.0,
+      "atOrBelow30": 0
+    },
+    "rake-full": {
+      "N": 3696,
+      "min": 70.44080352783203,
+      "p1": 88.36865234375,
+      "median": 131.5830078125,
+      "atOrBelow30": 0
+    },
+    "rake-old": {
+      "N": 3696,
+      "min": 62.321197509765625,
+      "p1": 81.79655456542969,
+      "median": 135.99578857421875,
+      "atOrBelow30": 0
+    },
+    "spec": {
+      "N": 3696,
+      "min": 0.0,
+      "p1": 0.0,
+      "median": 6.0,
+      "atOrBelow30": 3408
+    },
+    "spec-no-film": {
+      "N": 3696,
+      "min": 0.0,
+      "p1": 0.0,
+      "median": 6.0,
+      "atOrBelow30": 3425
+    }
+  },
+  "connectedDarkComponents": [
+    {
+      "N": 63,
+      "boundsNativeInclusive": [
+        376,
+        327,
+        385,
+        359
+      ],
+      "lumaCode": {
+        "current": {
+          "median": 23.0851993560791,
+          "p10": 20.239360809326172,
+          "p90": 28.027000427246094
+        },
+        "full": {
+          "median": 23.0851993560791,
+          "p10": 20.239360809326172,
+          "p90": 28.027000427246094
+        },
+        "old": {
+          "median": 55.074798583984375,
+          "p10": 43.87316131591797,
+          "p90": 66.9725570678711
+        },
+        "wet-flat": {
+          "median": 58.61280059814453,
+          "p10": 54.01836013793945,
+          "p90": 68.90951538085938
+        },
+        "no-film": {
+          "median": 23.0851993560791,
+          "p10": 20.223880767822266,
+          "p90": 27.868680953979492
+        },
+        "fibre-pigment": {
+          "median": 82.12840270996094,
+          "p10": 74.48839569091797,
+          "p90": 95.89796447753906
+        },
+        "fibre-pigment-old": {
+          "median": 82.1416015625,
+          "p10": 75.03400421142578,
+          "p90": 94.073486328125
+        },
+        "geom-only": {
+          "median": 86.0,
+          "p10": 83.99999237060547,
+          "p90": 101.5999984741211
+        },
+        "geom-no-shadow": {
+          "median": 86.0,
+          "p10": 83.99999237060547,
+          "p90": 101.5999984741211
+        },
+        "geom-flat": {
+          "median": 189.0,
+          "p10": 173.1999969482422,
+          "p90": 202.0
+        },
+        "flat-no-shadow": {
+          "median": 189.0,
+          "p10": 173.1999969482422,
+          "p90": 202.0
+        },
+        "rake-full": {
+          "median": 102.08659362792969,
+          "p10": 98.26824188232422,
+          "p90": 116.74332427978516
+        },
+        "rake-old": {
+          "median": 147.61679077148438,
+          "p10": 119.92887878417969,
+          "p90": 169.95826721191406
+        },
+        "spec": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 1.0
+        },
+        "spec-no-film": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 1.0
+        }
+      },
+      "physical": {
+        "signedScreenRightOfPeakCordPx": {
+          "median": 3.0,
+          "p10": 2.0,
+          "p90": 4.0
+        },
+        "cordMm": {
+          "median": 0.22692290727707565,
+          "p10": 0.15251851428980573,
+          "p90": 0.3520305047603581
+        },
+        "fatMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "originalRenderedNormalDotKey": {
+          "median": 0.32975222217771605,
+          "p10": 0.2566948543209481,
+          "p90": 0.39494629316313173
+        },
+        "revisedRenderedNormalDotKey": {
+          "median": -0.006406134714052939,
+          "p10": -0.030020581700897993,
+          "p90": 0.030988784799833354
+        },
+        "originalTriangleDotKey": {
+          "median": 0.3244415774954024,
+          "p10": 0.25785879496958025,
+          "p90": 0.3976763258191078
+        },
+        "revisedTriangleDotKey": {
+          "median": -0.01930252889127253,
+          "p10": -0.04373493868642048,
+          "p90": 0.0460196387534497
+        },
+        "hypotheticalCordOnlyTriangleDotKey": {
+          "median": -0.01930252889127253,
+          "p10": -0.04373493868642048,
+          "p90": 0.0460196387534497
+        },
+        "hypotheticalFatOnlyTriangleDotKey": {
+          "median": 0.3244415774954024,
+          "p10": 0.25785879496958025,
+          "p90": 0.3976763258191078
+        }
+      },
+      "shadowOffBrighterByMoreThan1GeomIlluminationCode": 0,
+      "wetOffDeltaMax": 0.7151985168457031,
+      "originalAlsoBelow30": 0,
+      "newPigmentOnlyBelow30": 0,
+      "newRakeBelow30": 0
+    },
+    {
+      "N": 58,
+      "boundsNativeInclusive": [
+        365,
+        362,
+        379,
+        389
+      ],
+      "lumaCode": {
+        "current": {
+          "median": 27.63909912109375,
+          "p10": 25.433700561523438,
+          "p90": 29.68045997619629
+        },
+        "full": {
+          "median": 27.63909912109375,
+          "p10": 25.433700561523438,
+          "p90": 29.68045997619629
+        },
+        "old": {
+          "median": 61.87449645996094,
+          "p10": 49.237937927246094,
+          "p90": 70.19918060302734
+        },
+        "wet-flat": {
+          "median": 63.54499816894531,
+          "p10": 57.34724044799805,
+          "p90": 70.14462280273438
+        },
+        "no-film": {
+          "median": 27.558300018310547,
+          "p10": 25.43090057373047,
+          "p90": 29.68045997619629
+        },
+        "fibre-pigment": {
+          "median": 96.54829406738281,
+          "p10": 88.3373031616211,
+          "p90": 101.05453491210938
+        },
+        "fibre-pigment-old": {
+          "median": 96.07780456542969,
+          "p10": 89.42684173583984,
+          "p90": 101.19051361083984
+        },
+        "geom-only": {
+          "median": 89.0,
+          "p10": 85.0,
+          "p90": 91.5999984741211
+        },
+        "geom-no-shadow": {
+          "median": 89.0,
+          "p10": 85.0,
+          "p90": 106.4000015258789
+        },
+        "geom-flat": {
+          "median": 172.0,
+          "p10": 167.0,
+          "p90": 176.0
+        },
+        "flat-no-shadow": {
+          "median": 172.0,
+          "p10": 167.0,
+          "p90": 176.0
+        },
+        "rake-full": {
+          "median": 110.41789245605469,
+          "p10": 104.51907348632812,
+          "p90": 117.1909408569336
+        },
+        "rake-old": {
+          "median": 120.66580200195312,
+          "p10": 109.51740264892578,
+          "p90": 136.9099578857422
+        },
+        "spec": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "spec-no-film": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        }
+      },
+      "physical": {
+        "signedScreenRightOfPeakCordPx": {
+          "median": 2.0,
+          "p10": 1.0,
+          "p90": 4.300000000000004
+        },
+        "cordMm": {
+          "median": 0.19958252553355058,
+          "p10": 0.05263061242992444,
+          "p90": 0.33589509583019317
+        },
+        "fatMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 3.541222015692095e-05
+        },
+        "originalRenderedNormalDotKey": {
+          "median": 0.24861898360641968,
+          "p10": 0.23039029441216716,
+          "p90": 0.2651453383621216
+        },
+        "revisedRenderedNormalDotKey": {
+          "median": -0.07623711124963026,
+          "p10": -0.1380157550870905,
+          "p90": 0.03802707643520878
+        },
+        "originalTriangleDotKey": {
+          "median": 0.2477274219944664,
+          "p10": 0.2252751885292502,
+          "p90": 0.26536021316139546
+        },
+        "revisedTriangleDotKey": {
+          "median": -0.07910233736072042,
+          "p10": -0.17489687761857858,
+          "p90": 0.03569916219591741
+        },
+        "hypotheticalCordOnlyTriangleDotKey": {
+          "median": -0.07979168922765204,
+          "p10": -0.17489687761857858,
+          "p90": 0.03569916219591741
+        },
+        "hypotheticalFatOnlyTriangleDotKey": {
+          "median": 0.24831540560232412,
+          "p10": 0.22864203610245926,
+          "p90": 0.26536021316139546
+        }
+      },
+      "shadowOffBrighterByMoreThan1GeomIlluminationCode": 6,
+      "wetOffDeltaMax": 0.7151985168457031,
+      "originalAlsoBelow30": 4,
+      "newPigmentOnlyBelow30": 0,
+      "newRakeBelow30": 0
+    },
+    {
+      "N": 2,
+      "boundsNativeInclusive": [
+        386,
+        311,
+        386,
+        312
+      ],
+      "lumaCode": {
+        "current": {
+          "median": 27.58380126953125,
+          "p10": 25.98379898071289,
+          "p90": 29.183801651000977
+        },
+        "full": {
+          "median": 27.58380126953125,
+          "p10": 25.98379898071289,
+          "p90": 29.183801651000977
+        },
+        "old": {
+          "median": 25.158599853515625,
+          "p10": 24.358600616455078,
+          "p90": 25.958599090576172
+        },
+        "wet-flat": {
+          "median": 26.4414005279541,
+          "p10": 25.697561264038086,
+          "p90": 27.185239791870117
+        },
+        "no-film": {
+          "median": 27.58380126953125,
+          "p10": 25.98379898071289,
+          "p90": 29.183801651000977
+        },
+        "fibre-pigment": {
+          "median": 93.02310180664062,
+          "p10": 91.220458984375,
+          "p90": 94.82573699951172
+        },
+        "fibre-pigment-old": {
+          "median": 93.02310180664062,
+          "p10": 91.220458984375,
+          "p90": 94.82573699951172
+        },
+        "geom-only": {
+          "median": 227.5,
+          "p10": 224.6999969482422,
+          "p90": 230.30001831054688
+        },
+        "geom-no-shadow": {
+          "median": 227.5,
+          "p10": 224.6999969482422,
+          "p90": 230.30001831054688
+        },
+        "geom-flat": {
+          "median": 214.0,
+          "p10": 214.0,
+          "p90": 214.0
+        },
+        "flat-no-shadow": {
+          "median": 214.0,
+          "p10": 214.0,
+          "p90": 214.0
+        },
+        "rake-full": {
+          "median": 138.01480102539062,
+          "p10": 124.68824005126953,
+          "p90": 151.34136962890625
+        },
+        "rake-old": {
+          "median": 125.99699401855469,
+          "p10": 123.30931854248047,
+          "p90": 128.68467712402344
+        },
+        "spec": {
+          "median": 0.5,
+          "p10": 0.10000000149011612,
+          "p90": 0.8999999761581421
+        },
+        "spec-no-film": {
+          "median": 0.5,
+          "p10": 0.10000000149011612,
+          "p90": 0.8999999761581421
+        }
+      },
+      "physical": {
+        "signedScreenRightOfPeakCordPx": {
+          "median": -12.5,
+          "p10": -12.9,
+          "p90": -12.1
+        },
+        "cordMm": {
+          "median": 0.00975449649150096,
+          "p10": 0.005668738689379001,
+          "p90": 0.013840254293622919
+        },
+        "fatMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "originalRenderedNormalDotKey": {
+          "median": 0.45732986908642226,
+          "p10": 0.4560906010958141,
+          "p90": 0.45856913707703045
+        },
+        "revisedRenderedNormalDotKey": {
+          "median": 0.5367956687161994,
+          "p10": 0.5186243142720462,
+          "p90": 0.5549670231603527
+        },
+        "originalTriangleDotKey": {
+          "median": 0.45618014167011994,
+          "p10": 0.45618014167011994,
+          "p90": 0.45618014167011994
+        },
+        "revisedTriangleDotKey": {
+          "median": 0.47367396991278804,
+          "p10": 0.47367396991278804,
+          "p90": 0.47367396991278804
+        },
+        "hypotheticalCordOnlyTriangleDotKey": {
+          "median": 0.47367396991278804,
+          "p10": 0.47367396991278804,
+          "p90": 0.47367396991278804
+        },
+        "hypotheticalFatOnlyTriangleDotKey": {
+          "median": 0.45618014167011994,
+          "p10": 0.45618014167011994,
+          "p90": 0.45618014167011994
+        }
+      },
+      "shadowOffBrighterByMoreThan1GeomIlluminationCode": 0,
+      "wetOffDeltaMax": 0.0,
+      "originalAlsoBelow30": 2,
+      "newPigmentOnlyBelow30": 0,
+      "newRakeBelow30": 0
+    }
+  ],
+  "roles": {
+    "twoDarkTrunkComponents": {
+      "N": 121,
+      "boundsNativeInclusive": [
+        365,
+        327,
+        385,
+        389
+      ],
+      "lumaCode": {
+        "current": {
+          "median": 25.957998275756836,
+          "p10": 20.66400146484375,
+          "p90": 29.242799758911133
+        },
+        "full": {
+          "median": 25.957998275756836,
+          "p10": 20.66400146484375,
+          "p90": 29.242799758911133
+        },
+        "old": {
+          "median": 59.56019973754883,
+          "p10": 44.49319839477539,
+          "p90": 69.59559631347656
+        },
+        "wet-flat": {
+          "median": 61.35960006713867,
+          "p10": 54.699398040771484,
+          "p90": 69.73999786376953
+        },
+        "no-film": {
+          "median": 25.953998565673828,
+          "p10": 20.591800689697266,
+          "p90": 29.242799758911133
+        },
+        "fibre-pigment": {
+          "median": 90.4248046875,
+          "p10": 76.64299774169922,
+          "p90": 99.06379699707031
+        },
+        "fibre-pigment-old": {
+          "median": 90.34619903564453,
+          "p10": 77.2676010131836,
+          "p90": 99.14799499511719
+        },
+        "geom-only": {
+          "median": 88.0,
+          "p10": 83.99999237060547,
+          "p90": 99.0
+        },
+        "geom-no-shadow": {
+          "median": 88.0,
+          "p10": 83.99999237060547,
+          "p90": 102.0
+        },
+        "geom-flat": {
+          "median": 175.0,
+          "p10": 169.0,
+          "p90": 200.0
+        },
+        "flat-no-shadow": {
+          "median": 175.0,
+          "p10": 169.0,
+          "p90": 200.0
+        },
+        "rake-full": {
+          "median": 107.43679809570312,
+          "p10": 98.9094009399414,
+          "p90": 117.17840576171875
+        },
+        "rake-old": {
+          "median": 128.96060180664062,
+          "p10": 112.13079833984375,
+          "p90": 165.47640991210938
+        },
+        "spec": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 1.0
+        },
+        "spec-no-film": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 1.0
+        }
+      },
+      "physical": {
+        "signedScreenRightOfPeakCordPx": {
+          "median": 3.0,
+          "p10": 1.0,
+          "p90": 4.0
+        },
+        "cordMm": {
+          "median": 0.22036814490390094,
+          "p10": 0.08914043613267258,
+          "p90": 0.34756988720192494
+        },
+        "fatMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "originalRenderedNormalDotKey": {
+          "median": 0.26490620121495084,
+          "p10": 0.23848218967361956,
+          "p90": 0.38183190338451667
+        },
+        "revisedRenderedNormalDotKey": {
+          "median": -0.017445391701699627,
+          "p10": -0.1116602358077579,
+          "p90": 0.034153708307685174
+        },
+        "originalTriangleDotKey": {
+          "median": 0.26519460702264297,
+          "p10": 0.2363880134650974,
+          "p90": 0.37925823052704233
+        },
+        "revisedTriangleDotKey": {
+          "median": -0.02699303494623894,
+          "p10": -0.13412562054036328,
+          "p90": 0.03707033018670963
+        },
+        "hypotheticalCordOnlyTriangleDotKey": {
+          "median": -0.02699303494623894,
+          "p10": -0.1475130284358902,
+          "p90": 0.03707033018670963
+        },
+        "hypotheticalFatOnlyTriangleDotKey": {
+          "median": 0.26519460702264297,
+          "p10": 0.2363880134650974,
+          "p90": 0.37925823052704233
+        }
+      },
+      "shadowOffBrighterByMoreThan1GeomIlluminationCode": 6,
+      "wetOffDeltaMax": 0.7151985168457031,
+      "originalAlsoBelow30": 4,
+      "newPigmentOnlyBelow30": 0,
+      "newRakeBelow30": 0
+    },
+    "sameRowsTrueCordCrown": {
+      "N": 61,
+      "boundsNativeInclusive": [
+        364,
+        327,
+        381,
+        389
+      ],
+      "lumaCode": {
+        "current": {
+          "median": 62.676998138427734,
+          "p10": 47.205997467041016,
+          "p90": 79.17440032958984
+        },
+        "full": {
+          "median": 62.676998138427734,
+          "p10": 47.205997467041016,
+          "p90": 79.17440032958984
+        },
+        "old": {
+          "median": 57.91600036621094,
+          "p10": 29.301799774169922,
+          "p90": 71.8740005493164
+        },
+        "wet-flat": {
+          "median": 63.77159881591797,
+          "p10": 54.91600036621094,
+          "p90": 69.37659454345703
+        },
+        "no-film": {
+          "median": 62.60879898071289,
+          "p10": 47.205997467041016,
+          "p90": 79.87919616699219
+        },
+        "fibre-pigment": {
+          "median": 90.77779388427734,
+          "p10": 83.63899993896484,
+          "p90": 103.13999938964844
+        },
+        "fibre-pigment-old": {
+          "median": 90.36740112304688,
+          "p10": 81.49859619140625,
+          "p90": 101.87920379638672
+        },
+        "geom-only": {
+          "median": 181.0,
+          "p10": 155.0,
+          "p90": 209.0
+        },
+        "geom-no-shadow": {
+          "median": 181.0,
+          "p10": 155.0,
+          "p90": 209.0
+        },
+        "geom-flat": {
+          "median": 176.0,
+          "p10": 171.0,
+          "p90": 202.0
+        },
+        "flat-no-shadow": {
+          "median": 176.0,
+          "p10": 171.0,
+          "p90": 202.0
+        },
+        "rake-full": {
+          "median": 117.87919616699219,
+          "p10": 104.22699737548828,
+          "p90": 140.51939392089844
+        },
+        "rake-old": {
+          "median": 128.22540283203125,
+          "p10": 108.95539855957031,
+          "p90": 173.25460815429688
+        },
+        "spec": {
+          "median": 10.0,
+          "p10": 6.0,
+          "p90": 20.0
+        },
+        "spec-no-film": {
+          "median": 10.0,
+          "p10": 5.0,
+          "p90": 20.0
+        }
+      },
+      "physical": {
+        "signedScreenRightOfPeakCordPx": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "cordMm": {
+          "median": 0.44138172403384385,
+          "p10": 0.3960344177857416,
+          "p90": 0.48099739204272446
+        },
+        "fatMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "originalRenderedNormalDotKey": {
+          "median": 0.2679706495120956,
+          "p10": 0.2452588582813586,
+          "p90": 0.39328173163647706
+        },
+        "revisedRenderedNormalDotKey": {
+          "median": 0.2915935119668703,
+          "p10": 0.18291546845491857,
+          "p90": 0.42853747363322814
+        },
+        "originalTriangleDotKey": {
+          "median": 0.27072131019644097,
+          "p10": 0.24195702491682777,
+          "p90": 0.3835457053060746
+        },
+        "revisedTriangleDotKey": {
+          "median": 0.30010007816407175,
+          "p10": 0.046167858217221074,
+          "p90": 0.43836604835505544
+        },
+        "hypotheticalCordOnlyTriangleDotKey": {
+          "median": 0.30010007816407175,
+          "p10": 0.04090167258752004,
+          "p90": 0.43836604835505544
+        },
+        "hypotheticalFatOnlyTriangleDotKey": {
+          "median": 0.27072131019644097,
+          "p10": 0.24195702491682777,
+          "p90": 0.3835457053060746
+        }
+      },
+      "shadowOffBrighterByMoreThan1GeomIlluminationCode": 0,
+      "wetOffDeltaMax": 1.0000076293945312,
+      "originalAlsoBelow30": 10,
+      "newPigmentOnlyBelow30": 0,
+      "newRakeBelow30": 0
+    },
+    "sameRowsKeyFacingInnerShoulder": {
+      "N": 61,
+      "boundsNativeInclusive": [
+        362,
+        327,
+        379,
+        389
+      ],
+      "lumaCode": {
+        "current": {
+          "median": 91.9342041015625,
+          "p10": 76.67179870605469,
+          "p90": 102.72799682617188
+        },
+        "full": {
+          "median": 91.9342041015625,
+          "p10": 76.67179870605469,
+          "p90": 102.72799682617188
+        },
+        "old": {
+          "median": 75.29759979248047,
+          "p10": 25.728200912475586,
+          "p90": 91.36579895019531
+        },
+        "wet-flat": {
+          "median": 67.0363998413086,
+          "p10": 57.39619827270508,
+          "p90": 79.72679901123047
+        },
+        "no-film": {
+          "median": 91.00640106201172,
+          "p10": 75.95660400390625,
+          "p90": 103.283203125
+        },
+        "fibre-pigment": {
+          "median": 97.1427993774414,
+          "p10": 86.0625991821289,
+          "p90": 106.21219635009766
+        },
+        "fibre-pigment-old": {
+          "median": 96.21499633789062,
+          "p10": 86.0654067993164,
+          "p90": 104.34860229492188
+        },
+        "geom-only": {
+          "median": 230.0,
+          "p10": 213.0,
+          "p90": 247.0
+        },
+        "geom-no-shadow": {
+          "median": 230.0,
+          "p10": 213.0,
+          "p90": 247.0
+        },
+        "geom-flat": {
+          "median": 177.0,
+          "p10": 173.0,
+          "p90": 204.0
+        },
+        "flat-no-shadow": {
+          "median": 177.0,
+          "p10": 173.0,
+          "p90": 204.0
+        },
+        "rake-full": {
+          "median": 98.79219818115234,
+          "p10": 90.71760559082031,
+          "p90": 116.99959564208984
+        },
+        "rake-old": {
+          "median": 121.65059661865234,
+          "p10": 92.65339660644531,
+          "p90": 169.40020751953125
+        },
+        "spec": {
+          "median": 25.0,
+          "p10": 12.0,
+          "p90": 36.999996185302734
+        },
+        "spec-no-film": {
+          "median": 23.0,
+          "p10": 11.0,
+          "p90": 36.999996185302734
+        }
+      },
+      "physical": {
+        "signedScreenRightOfPeakCordPx": {
+          "median": -2.0,
+          "p10": -2.0,
+          "p90": -2.0
+        },
+        "cordMm": {
+          "median": 0.3448907929122382,
+          "p10": 0.30439586481470005,
+          "p90": 0.40053363580114437
+        },
+        "fatMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.00037913097730920783
+        },
+        "originalRenderedNormalDotKey": {
+          "median": 0.2783910137656973,
+          "p10": 0.2537860895458436,
+          "p90": 0.4062081727222642
+        },
+        "revisedRenderedNormalDotKey": {
+          "median": 0.5490193815377951,
+          "p10": 0.450524152007155,
+          "p90": 0.6640796377853818
+        },
+        "originalTriangleDotKey": {
+          "median": 0.2848913716770832,
+          "p10": 0.24967079507826034,
+          "p90": 0.404758534493233
+        },
+        "revisedTriangleDotKey": {
+          "median": 0.5526594504616439,
+          "p10": 0.4119630787670069,
+          "p90": 0.6502722289611992
+        },
+        "hypotheticalCordOnlyTriangleDotKey": {
+          "median": 0.5526594504616439,
+          "p10": 0.4119630787670069,
+          "p90": 0.6551518749393006
+        },
+        "hypotheticalFatOnlyTriangleDotKey": {
+          "median": 0.2848913716770832,
+          "p10": 0.24967079507826034,
+          "p90": 0.373800576211625
+        }
+      },
+      "shadowOffBrighterByMoreThan1GeomIlluminationCode": 0,
+      "wetOffDeltaMax": 1.7874069213867188,
+      "originalAlsoBelow30": 10,
+      "newPigmentOnlyBelow30": 0,
+      "newRakeBelow30": 0
+    },
+    "sameRowsOppositeFarBed": {
+      "N": 122,
+      "boundsNativeInclusive": [
+        372,
+        327,
+        390,
+        389
+      ],
+      "lumaCode": {
+        "current": {
+          "median": 76.72810363769531,
+          "p10": 62.817100524902344,
+          "p90": 94.87127685546875
+        },
+        "full": {
+          "median": 76.72810363769531,
+          "p10": 62.817100524902344,
+          "p90": 94.87127685546875
+        },
+        "old": {
+          "median": 77.10659790039062,
+          "p10": 62.817100524902344,
+          "p90": 95.45106506347656
+        },
+        "wet-flat": {
+          "median": 76.93930053710938,
+          "p10": 62.817100524902344,
+          "p90": 95.45106506347656
+        },
+        "no-film": {
+          "median": 76.72810363769531,
+          "p10": 62.817100524902344,
+          "p90": 94.87127685546875
+        },
+        "fibre-pigment": {
+          "median": 109.10929870605469,
+          "p10": 91.85910034179688,
+          "p90": 125.29789733886719
+        },
+        "fibre-pigment-old": {
+          "median": 109.10929870605469,
+          "p10": 91.85910034179688,
+          "p90": 125.29789733886719
+        },
+        "geom-only": {
+          "median": 176.0,
+          "p10": 170.10000610351562,
+          "p90": 195.89999389648438
+        },
+        "geom-no-shadow": {
+          "median": 176.0,
+          "p10": 170.10000610351562,
+          "p90": 195.89999389648438
+        },
+        "geom-flat": {
+          "median": 176.0,
+          "p10": 170.10000610351562,
+          "p90": 198.0
+        },
+        "flat-no-shadow": {
+          "median": 176.0,
+          "p10": 170.10000610351562,
+          "p90": 198.0
+        },
+        "rake-full": {
+          "median": 140.36180114746094,
+          "p10": 110.92974090576172,
+          "p90": 161.77157592773438
+        },
+        "rake-old": {
+          "median": 139.86700439453125,
+          "p10": 109.61953735351562,
+          "p90": 161.77157592773438
+        },
+        "spec": {
+          "median": 4.0,
+          "p10": 1.0,
+          "p90": 14.800000190734863
+        },
+        "spec-no-film": {
+          "median": 4.0,
+          "p10": 1.0,
+          "p90": 14.800000190734863
+        }
+      },
+      "physical": {
+        "signedScreenRightOfPeakCordPx": {
+          "median": 8.5,
+          "p10": 8.0,
+          "p90": 9.0
+        },
+        "cordMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "fatMm": {
+          "median": 0.0,
+          "p10": 0.0,
+          "p90": 0.0
+        },
+        "originalRenderedNormalDotKey": {
+          "median": 0.26597551685945425,
+          "p10": 0.24239934108967465,
+          "p90": 0.37423859428915834
+        },
+        "revisedRenderedNormalDotKey": {
+          "median": 0.26597551685945425,
+          "p10": 0.24239934108967465,
+          "p90": 0.360104466420961
+        },
+        "originalTriangleDotKey": {
+          "median": 0.2655013317954525,
+          "p10": 0.24305094177562367,
+          "p90": 0.3746539124253925
+        },
+        "revisedTriangleDotKey": {
+          "median": 0.2655013317954525,
+          "p10": 0.24305094177562367,
+          "p90": 0.3691577248354767
+        },
+        "hypotheticalCordOnlyTriangleDotKey": {
+          "median": 0.2655013317954525,
+          "p10": 0.24305094177562367,
+          "p90": 0.3691577248354767
+        },
+        "hypotheticalFatOnlyTriangleDotKey": {
+          "median": 0.2655013317954525,
+          "p10": 0.24305094177562367,
+          "p90": 0.3746539124253925
+        }
+      },
+      "shadowOffBrighterByMoreThan1GeomIlluminationCode": 0,
+      "wetOffDeltaMax": 0.0,
+      "originalAlsoBelow30": 0,
+      "newPigmentOnlyBelow30": 0,
+      "newRakeBelow30": 0
+    }
+  },
+  "referenceScale": {
+    "canonicalPixelsPerVisitorPixel": 4.01841620626151,
+    "uncertainty": "Three provided lit-vessel boxes in straight R4-F anterior photograph are different anatomical material/illumination. No target geometry, same-point equivalence, or universal threshold is claimed. Only entire rectangular pixel footprints inside each annotated box are used for matched-scale statistics.",
+    "areas": [
+      {
+        "existingR4FboxXYXYexclusive": [
+          660,
+          810,
+          960,
+          950
+        ],
+        "rawNativePhotograph": {
+          "N": 42000,
+          "min": 39.023597717285156,
+          "p1": 54.79100799560547,
+          "median": 119.36299896240234,
+          "atOrBelow30": 0
+        },
+        "matched4p018pxFootprintSRGBLumaArea": {
+          "N": 2516,
+          "min": 44.8614288495723,
+          "p1": 57.654585773352245,
+          "median": 119.4702804868829,
+          "atOrBelow30": 0
+        },
+        "matchedLinearLightAreaConvertedToSRGBNeutralLuma": {
+          "N": 2516,
+          "min": 52.72548370529283,
+          "p1": 64.96441872739967,
+          "median": 124.29839017075366,
+          "atOrBelow30": 0
+        }
+      },
+      {
+        "existingR4FboxXYXYexclusive": [
+          700,
+          950,
+          1000,
+          1400
+        ],
+        "rawNativePhotograph": {
+          "N": 135000,
+          "min": 29.332000732421875,
+          "p1": 41.45280075073242,
+          "median": 74.04320526123047,
+          "atOrBelow30": 1
+        },
+        "matched4p018pxFootprintSRGBLumaArea": {
+          "N": 8214,
+          "min": 36.23141784988349,
+          "p1": 43.43097734060217,
+          "median": 73.92942661110433,
+          "atOrBelow30": 0
+        },
+        "matchedLinearLightAreaConvertedToSRGBNeutralLuma": {
+          "N": 8214,
+          "min": 43.92778130810023,
+          "p1": 51.934259679465406,
+          "median": 79.09871757252176,
+          "atOrBelow30": 0
+        }
+      },
+      {
+        "existingR4FboxXYXYexclusive": [
+          560,
+          900,
+          860,
+          1200
+        ],
+        "rawNativePhotograph": {
+          "N": 90000,
+          "min": 34.10499954223633,
+          "p1": 44.67060089111328,
+          "median": 88.16919708251953,
+          "atOrBelow30": 0
+        },
+        "matched4p018pxFootprintSRGBLumaArea": {
+          "N": 5402,
+          "min": 37.31037745872448,
+          "p1": 46.49196761076597,
+          "median": 88.8065915534287,
+          "atOrBelow30": 0
+        },
+        "matchedLinearLightAreaConvertedToSRGBNeutralLuma": {
+          "N": 5402,
+          "min": 46.144479376385746,
+          "p1": 54.54583410440976,
+          "median": 94.0784842707396,
+          "atOrBelow30": 0
+        }
+      }
+    ]
+  }
+}

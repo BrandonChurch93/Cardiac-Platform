@@ -1,0 +1,1085 @@
+{
+  "native": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "sheet": "20e4cf570485801d41b31f414faf077657049a928fc290d5c54747df73054ac6",
+  "nativeImage": "4a957f7d1855c4b1c5c4ad56797872383e9a4b882542e81149c2e4816b2ef9d9",
+  "worldRegistry": "effeae46bf173a91dc5ca0ce52655abcc58d46c61841692d5418c5d5b0c4d6dd",
+  "sourceRig": "c1bc11fc3f591018686b0f5f70ac6e2dbb8b57cff4e77a7d8416b8a3046799e1",
+  "registeredTile": [
+    0,
+    65,
+    779,
+    1020
+  ],
+  "exactRGBVerifiedROI": [
+    215,
+    255,
+    573,
+    500
+  ],
+  "pixelCenterTransform": "native = ((sheetX+0.5)*1666/779-0.5, (sheetY-65+0.5)*2182/1020-0.5). Actual saved overhead matrix/projection, world mm, exterior primitive only.",
+  "registeredPorts": {
+    "rightSuperior": {
+      "centerSheet": [
+        369.03,
+        81.49
+      ],
+      "projectedInteriorFixtureRange": [
+        [
+          356.24,
+          73.02
+        ],
+        [
+          381.83,
+          89.91
+        ]
+      ],
+      "atCenter": {
+        "firstHitBeforeMouthMm": 2.929,
+        "nativeFace": 265578,
+        "roleTriple": [
+          0,
+          0,
+          0
+        ],
+        "firstWorldMm": [
+          -3.019,
+          25.762,
+          -59.283
+        ],
+        "axialRelativeToMouthMm": -0.439,
+        "radialRelativeToRegisteredAxisMm": 2.896,
+        "outwardNormalVsDirectionToEye": -0.1497
+      }
+    },
+    "leftSuperior": {
+      "centerSheet": [
+        560.83,
+        219.69
+      ],
+      "projectedInteriorFixtureRange": [
+        [
+          543.85,
+          217.4
+        ],
+        [
+          577.83,
+          221.96
+        ]
+      ],
+      "atCenter": {
+        "firstHitBeforeMouthMm": 3.136,
+        "nativeFace": 790248,
+        "roleTriple": [
+          6,
+          6,
+          6
+        ],
+        "firstWorldMm": [
+          19.58,
+          30.831,
+          -41.72
+        ],
+        "axialRelativeToMouthMm": -0.265,
+        "radialRelativeToRegisteredAxisMm": 3.125,
+        "outwardNormalVsDirectionToEye": -0.0844
+      }
+    },
+    "rightInferior": {
+      "centerSheet": [
+        412.01,
+        165.3
+      ],
+      "projectedInteriorFixtureRange": [
+        [
+          400.47,
+          156.37
+        ],
+        [
+          423.52,
+          174.14
+        ]
+      ],
+      "atCenter": {
+        "firstHitBeforeMouthMm": 14.832,
+        "nativeFace": 701241,
+        "roleTriple": [
+          5,
+          5,
+          5
+        ],
+        "firstWorldMm": [
+          2.129,
+          27.264,
+          -48.883
+        ],
+        "axialRelativeToMouthMm": -6.454,
+        "radialRelativeToRegisteredAxisMm": 13.355,
+        "outwardNormalVsDirectionToEye": -0.4351
+      }
+    },
+    "leftInferior": {
+      "centerSheet": [
+        530.07,
+        192.46
+      ],
+      "projectedInteriorFixtureRange": [
+        [
+          515.85,
+          185.6
+        ],
+        [
+          544.32,
+          199.23
+        ]
+      ],
+      "atCenter": {
+        "firstHitBeforeMouthMm": 3.411,
+        "nativeFace": 393405,
+        "roleTriple": [
+          5,
+          5,
+          5
+        ],
+        "firstWorldMm": [
+          17.249,
+          13.506,
+          -48.399
+        ],
+        "axialRelativeToMouthMm": -1.579,
+        "radialRelativeToRegisteredAxisMm": 3.024,
+        "outwardNormalVsDirectionToEye": -0.4628
+      }
+    },
+    "aorta": {
+      "centerSheet": [
+        272.86,
+        447.23
+      ],
+      "projectedInteriorFixtureRange": [
+        [
+          183.25,
+          360.72
+        ],
+        [
+          363.22,
+          531.38
+        ]
+      ],
+      "atCenter": {
+        "firstHitBeforeMouthMm": -34.236,
+        "nativeFace": 466734,
+        "roleTriple": [
+          5,
+          5,
+          5
+        ],
+        "firstWorldMm": [
+          -14.942,
+          19.835,
+          -15.7
+        ]
+      }
+    },
+    "pulmonary": {
+      "centerSheet": [
+        428.52,
+        599.3
+      ],
+      "projectedInteriorFixtureRange": [
+        [
+          360.27,
+          536.15
+        ],
+        [
+          496.95,
+          660.79
+        ]
+      ],
+      "atCenter": {
+        "firstHitBeforeMouthMm": -72.951,
+        "nativeFace": 636503,
+        "roleTriple": [
+          0,
+          0,
+          0
+        ],
+        "firstWorldMm": [
+          5.368,
+          -33.719,
+          3.758
+        ]
+      }
+    }
+  },
+  "markEvidence": {
+    "slit1": {
+      "sheetROI": [
+        487,
+        282,
+        512,
+        325
+      ],
+      "actualMarkBounds": [
+        491,
+        286,
+        508,
+        322
+      ],
+      "sampleCount": 284,
+      "allFirstHits": 284,
+      "firstFaces": 116,
+      "nativeRoleCornerCounts": {
+        "5": 258,
+        "6": 594
+      },
+      "portIntersectionsAndMinDistanceInInnerRadii": {
+        "rightSuperior": [
+          0,
+          606.7927730728908
+        ],
+        "leftSuperior": [
+          0,
+          86.80368999936293
+        ],
+        "rightInferior": [
+          0,
+          30.978981080343328
+        ],
+        "leftInferior": [
+          0,
+          15.803779856961166
+        ],
+        "aorta": [
+          0,
+          2.5119910385652204
+        ],
+        "pulmonary": [
+          0,
+          3.9280096235598814
+        ]
+      },
+      "worldMmRange": [
+        [
+          11.248,
+          5.02,
+          -37.497
+        ],
+        [
+          14.984,
+          33.149,
+          -29.393
+        ]
+      ],
+      "depthMinusLocalQuadraticControlsMm": [
+        0.235,
+        27.47,
+        27.604
+      ],
+      "rayDistanceRangeMm": [
+        223.822,
+        252.07,
+        252.641
+      ],
+      "keyOccludedFraction": [
+        0.771,
+        0.0
+      ],
+      "keyBlockerDistanceMedianMm": 16.700430612084187,
+      "nDotKeyMedian": [
+        0.568,
+        0.637
+      ],
+      "existingLightRastersMarkVsControlMedianLuma": {
+        "neutral": [
+          138.0,
+          166.0
+        ],
+        "singlekey": [
+          0.0,
+          135.5
+        ],
+        "overhead": [
+          0.0,
+          159.0
+        ]
+      },
+      "axialBelowAorticRimMm": [
+        15.96,
+        42.55,
+        42.89
+      ],
+      "aorticRadialMm": [
+        32.0,
+        42.04,
+        43.22
+      ],
+      "example": {
+        "sheetXY": [
+          503,
+          287
+        ],
+        "nativeXY": [
+          1076.305,
+          475.475
+        ],
+        "worldMm": [
+          12.6963,
+          32.2736,
+          -33.5874
+        ],
+        "nativeFace": 271394,
+        "baryUV": [
+          0.07322,
+          0.30107
+        ],
+        "nativeVertexIDs": [
+          438038,
+          443075,
+          443071
+        ],
+        "keyBlockedByFace": -1,
+        "normalWorld": [
+          -0.4574,
+          -0.7658,
+          0.452
+        ]
+      },
+      "nearFarSupport": {
+        "pixelCountDeep": 198,
+        "total": 284,
+        "centralRepresentativeSheet": [
+          500,
+          299
+        ],
+        "firstFace": 1009762,
+        "roleTriple": [
+          6,
+          6,
+          6
+        ],
+        "nativeXY": [
+          1069.889,
+          501.146
+        ],
+        "worldMm": [
+          13.91,
+          5.453,
+          -36.068
+        ],
+        "distToChamberFields": {
+          "LA": 0.0006705832784064114,
+          "RA": 39.44181823730469,
+          "LV": 16.76235580444336,
+          "RV": 36.15916442871094
+        },
+        "camMm": [
+          21.53,
+          13.16,
+          -31.097
+        ],
+        "otherNeighborControlCamMm": [
+          19.209,
+          40.301,
+          -24.547
+        ],
+        "frontFacingHits": 284,
+        "deep5mmCriterion": "camera distance minus median directly adjacent control camera distance >5mm; not a mesh component depth"
+      }
+    },
+    "slit2": {
+      "sheetROI": [
+        493,
+        314,
+        531,
+        351
+      ],
+      "actualMarkBounds": [
+        498,
+        318,
+        527,
+        348
+      ],
+      "sampleCount": 499,
+      "allFirstHits": 499,
+      "firstFaces": 139,
+      "nativeRoleCornerCounts": {
+        "5": 218,
+        "6": 1279
+      },
+      "portIntersectionsAndMinDistanceInInnerRadii": {
+        "rightSuperior": [
+          0,
+          2594.630692784108
+        ],
+        "leftSuperior": [
+          0,
+          179.52171407826677
+        ],
+        "rightInferior": [
+          0,
+          40.801869274169384
+        ],
+        "leftInferior": [
+          0,
+          21.497391826180632
+        ],
+        "aorta": [
+          0,
+          2.470892790141161
+        ],
+        "pulmonary": [
+          0,
+          3.6090653626508673
+        ]
+      },
+      "worldMmRange": [
+        [
+          12.075,
+          5.34,
+          -33.464
+        ],
+        [
+          17.263,
+          32.926,
+          -26.437
+        ]
+      ],
+      "depthMinusLocalQuadraticControlsMm": [
+        0.352,
+        26.016,
+        26.905
+      ],
+      "rayDistanceRangeMm": [
+        223.758,
+        250.511,
+        252.14
+      ],
+      "keyOccludedFraction": [
+        0.888,
+        0.0
+      ],
+      "keyBlockerDistanceMedianMm": 17.253014471213184,
+      "nDotKeyMedian": [
+        0.354,
+        0.705
+      ],
+      "existingLightRastersMarkVsControlMedianLuma": {
+        "neutral": [
+          126.0,
+          167.0
+        ],
+        "singlekey": [
+          0.0,
+          142.0
+        ],
+        "overhead": [
+          0.0,
+          163.0
+        ]
+      },
+      "axialBelowAorticRimMm": [
+        15.97,
+        41.2,
+        42.23
+      ],
+      "aorticRadialMm": [
+        31.49,
+        41.04,
+        43.5
+      ],
+      "example": {
+        "sheetXY": [
+          526,
+          319
+        ],
+        "nativeXY": [
+          1125.494,
+          543.93
+        ],
+        "worldMm": [
+          15.3978,
+          32.0619,
+          -29.8774
+        ],
+        "nativeFace": 271464,
+        "baryUV": [
+          0.15871,
+          0.11627
+        ],
+        "nativeVertexIDs": [
+          453236,
+          458540,
+          458537
+        ],
+        "keyBlockedByFace": 549246,
+        "normalWorld": [
+          -0.6305,
+          -0.7046,
+          0.3256
+        ]
+      },
+      "nearFarSupport": {
+        "pixelCountDeep": 434,
+        "total": 499,
+        "centralRepresentativeSheet": [
+          513,
+          334
+        ],
+        "firstFace": 589673,
+        "roleTriple": [
+          6,
+          6,
+          6
+        ],
+        "nativeXY": [
+          1097.691,
+          576.019
+        ],
+        "worldMm": [
+          15.544,
+          6.488,
+          -31.355
+        ],
+        "distToChamberFields": {
+          "LA": -0.003251145826652646,
+          "RA": 38.47151565551758,
+          "LV": 13.31509017944336,
+          "RV": 34.37043380737305
+        },
+        "camMm": [
+          22.176,
+          13.633,
+          -26.066
+        ],
+        "otherNeighborControlCamMm": [
+          20.129,
+          39.58,
+          -20.521
+        ],
+        "frontFacingHits": 499,
+        "deep5mmCriterion": "camera distance minus median directly adjacent control camera distance >5mm; not a mesh component depth"
+      }
+    },
+    "slit3": {
+      "sheetROI": [
+        503,
+        350,
+        543,
+        381
+      ],
+      "actualMarkBounds": [
+        507,
+        353,
+        540,
+        379
+      ],
+      "sampleCount": 239,
+      "allFirstHits": 239,
+      "firstFaces": 86,
+      "nativeRoleCornerCounts": {
+        "5": 240,
+        "6": 477
+      },
+      "portIntersectionsAndMinDistanceInInnerRadii": {
+        "rightSuperior": [
+          0,
+          1244.3374932186227
+        ],
+        "leftSuperior": [
+          0,
+          502.73570228235144
+        ],
+        "rightInferior": [
+          0,
+          52.074436599507386
+        ],
+        "leftInferior": [
+          0,
+          28.516377245015843
+        ],
+        "aorta": [
+          0,
+          2.4585251727977937
+        ],
+        "pulmonary": [
+          0,
+          3.226899575733032
+        ]
+      },
+      "worldMmRange": [
+        [
+          13.162,
+          10.382,
+          -28.04
+        ],
+        [
+          18.369,
+          32.526,
+          -22.839
+        ]
+      ],
+      "depthMinusLocalQuadraticControlsMm": [
+        0.263,
+        20.942,
+        21.729
+      ],
+      "rayDistanceRangeMm": [
+        223.935,
+        245.24,
+        246.588
+      ],
+      "keyOccludedFraction": [
+        0.732,
+        0.0
+      ],
+      "keyBlockerDistanceMedianMm": 12.062203301604677,
+      "nDotKeyMedian": [
+        0.242,
+        0.712
+      ],
+      "existingLightRastersMarkVsControlMedianLuma": {
+        "neutral": [
+          126.0,
+          170.0
+        ],
+        "singlekey": [
+          0.0,
+          143.0
+        ],
+        "overhead": [
+          0.0,
+          163.0
+        ]
+      },
+      "axialBelowAorticRimMm": [
+        15.42,
+        36.09,
+        36.92
+      ],
+      "aorticRadialMm": [
+        31.15,
+        39.21,
+        41.57
+      ],
+      "example": {
+        "sheetXY": [
+          539,
+          355
+        ],
+        "nativeXY": [
+          1153.296,
+          620.942
+        ],
+        "worldMm": [
+          16.9306,
+          31.8958,
+          -25.6868
+        ],
+        "nativeFace": 840077,
+        "baryUV": [
+          0.17615,
+          0.24732
+        ],
+        "nativeVertexIDs": [
+          458481,
+          458484,
+          463866
+        ],
+        "keyBlockedByFace": 688170,
+        "normalWorld": [
+          -0.6131,
+          -0.7717,
+          0.1691
+        ]
+      },
+      "nearFarSupport": {
+        "pixelCountDeep": 159,
+        "total": 239,
+        "centralRepresentativeSheet": [
+          525,
+          366
+        ],
+        "firstFace": 847704,
+        "roleTriple": [
+          6,
+          6,
+          6
+        ],
+        "nativeXY": [
+          1123.355,
+          644.474
+        ],
+        "worldMm": [
+          16.768,
+          11.245,
+          -26.662
+        ],
+        "distToChamberFields": {
+          "LA": 0.0012431135401129723,
+          "RA": 36.389644622802734,
+          "LV": 12.693452835083008,
+          "RV": 33.560726165771484
+        },
+        "camMm": [
+          22.425,
+          17.816,
+          -20.719
+        ],
+        "otherNeighborControlCamMm": [
+          20.568,
+          38.896,
+          -16.417
+        ],
+        "frontFacingHits": 239,
+        "deep5mmCriterion": "camera distance minus median directly adjacent control camera distance >5mm; not a mesh component depth"
+      }
+    },
+    "slit4": {
+      "sheetROI": [
+        532,
+        386,
+        559,
+        406
+      ],
+      "actualMarkBounds": [
+        536,
+        391,
+        554,
+        404
+      ],
+      "sampleCount": 59,
+      "allFirstHits": 59,
+      "firstFaces": 20,
+      "nativeRoleCornerCounts": {
+        "5": 177
+      },
+      "portIntersectionsAndMinDistanceInInnerRadii": {
+        "rightSuperior": [
+          0,
+          668.3117416962214
+        ],
+        "leftSuperior": [
+          0,
+          1005.4579783425246
+        ],
+        "rightInferior": [
+          0,
+          65.02507929016848
+        ],
+        "leftInferior": [
+          0,
+          36.914079817954054
+        ],
+        "aorta": [
+          0,
+          2.704999516394434
+        ],
+        "pulmonary": [
+          0,
+          3.031434785471108
+        ]
+      },
+      "worldMmRange": [
+        [
+          16.576,
+          31.738,
+          -21.483
+        ],
+        [
+          18.693,
+          32.46,
+          -19.945
+        ]
+      ],
+      "depthMinusLocalQuadraticControlsMm": [
+        0.11,
+        0.25,
+        0.341
+      ],
+      "rayDistanceRangeMm": [
+        223.771,
+        224.436,
+        224.719
+      ],
+      "keyOccludedFraction": [
+        0.22,
+        0.005
+      ],
+      "keyBlockerDistanceMedianMm": 0.05868629992264591,
+      "nDotKeyMedian": [
+        0.109,
+        0.729
+      ],
+      "existingLightRastersMarkVsControlMedianLuma": {
+        "neutral": [
+          134.0,
+          171.0
+        ],
+        "singlekey": [
+          48.0,
+          144.0
+        ],
+        "overhead": [
+          124.0,
+          166.0
+        ]
+      },
+      "axialBelowAorticRimMm": [
+        15.27,
+        15.86,
+        15.99
+      ],
+      "aorticRadialMm": [
+        33.74,
+        34.82,
+        36.04
+      ],
+      "example": {
+        "sheetXY": [
+          552,
+          392
+        ],
+        "nativeXY": [
+          1181.098,
+          700.093
+        ],
+        "worldMm": [
+          18.4636,
+          31.7554,
+          -21.3704
+        ],
+        "nativeFace": 284390,
+        "baryUV": [
+          0.18974,
+          0.67484
+        ],
+        "nativeVertexIDs": [
+          468994,
+          468991,
+          463763
+        ],
+        "keyBlockedByFace": 284390,
+        "normalWorld": [
+          -0.6665,
+          -0.5491,
+          -0.5043
+        ]
+      },
+      "nearFarSupport": {
+        "pixelCountDeep": 0,
+        "total": 59,
+        "centralRepresentativeSheet": [
+          545,
+          399
+        ],
+        "firstFace": 284012,
+        "roleTriple": [
+          5,
+          5,
+          5
+        ],
+        "nativeXY": [
+          1166.128,
+          715.068
+        ],
+        "worldMm": [
+          17.637,
+          31.843,
+          -20.543
+        ],
+        "distToChamberFields": {
+          "LA": 0.29550161957740784,
+          "RA": 34.46352767944336,
+          "LV": 22.42164421081543,
+          "RV": 35.89091110229492
+        },
+        "camMm": [
+          22.037,
+          37.591,
+          -12.276
+        ],
+        "otherNeighborControlCamMm": [
+          22.098,
+          37.751,
+          -12.37
+        ],
+        "frontFacingHits": 59,
+        "deep5mmCriterion": "camera distance minus median directly adjacent control camera distance >5mm; not a mesh component depth"
+      }
+    },
+    "aorticBright": {
+      "sheetROI": [
+        245,
+        445,
+        298,
+        472
+      ],
+      "actualMarkBounds": [
+        254,
+        450,
+        294,
+        466
+      ],
+      "sampleCount": 224,
+      "allFirstHits": 224,
+      "firstFaces": 97,
+      "nativeRoleCornerCounts": {
+        "5": 672
+      },
+      "portIntersectionsAndMinDistanceInInnerRadii": {
+        "rightSuperior": [
+          0,
+          763.3874376192559
+        ],
+        "leftSuperior": [
+          0,
+          282.03134756760824
+        ],
+        "rightInferior": [
+          0,
+          41.12650681789691
+        ],
+        "leftInferior": [
+          0,
+          65.18212196597985
+        ],
+        "aorta": [
+          224,
+          0.08569387864805011
+        ],
+        "pulmonary": [
+          0,
+          2.765250792588304
+        ]
+      },
+      "worldMmRange": [
+        [
+          -17.265,
+          17.522,
+          -15.354
+        ],
+        [
+          -12.424,
+          19.908,
+          -13.513
+        ]
+      ],
+      "depthMinusLocalQuadraticControlsMm": [
+        -5.632,
+        -0.57,
+        0.689
+      ],
+      "rayDistanceRangeMm": [
+        235.815,
+        236.849,
+        237.817
+      ],
+      "keyOccludedFraction": [
+        0.076,
+        1.0
+      ],
+      "keyBlockerDistanceMedianMm": 21.01764425645734,
+      "nDotKeyMedian": [
+        0.831,
+        0.84
+      ],
+      "existingLightRastersMarkVsControlMedianLuma": {
+        "neutral": [
+          179.0,
+          140.0
+        ],
+        "singlekey": [
+          152.0,
+          0.0
+        ],
+        "overhead": [
+          150.0,
+          148.0
+        ]
+      },
+      "axialBelowAorticRimMm": [
+        34.25,
+        34.97,
+        35.72
+      ],
+      "aorticRadialMm": [
+        2.65,
+        4.97,
+        7.35
+      ],
+      "example": {
+        "sheetXY": [
+          256,
+          452
+        ],
+        "nativeXY": [
+          548.061,
+          828.446
+        ],
+        "worldMm": [
+          -17.0265,
+          19.7541,
+          -15.1169
+        ],
+        "nativeFace": 616554,
+        "baryUV": [
+          0.09418,
+          0.3595
+        ],
+        "nativeVertexIDs": [
+          183581,
+          183623,
+          183580
+        ],
+        "keyBlockedByFace": -1,
+        "normalWorld": [
+          -0.1716,
+          0.8659,
+          0.4698
+        ]
+      },
+      "nearFarSupport": {
+        "pixelCountDeep": 0,
+        "total": 224,
+        "centralRepresentativeSheet": [
+          275,
+          459
+        ],
+        "firstFace": 466730,
+        "roleTriple": [
+          5,
+          5,
+          5
+        ],
+        "nativeXY": [
+          588.695,
+          843.421
+        ],
+        "worldMm": [
+          -14.746,
+          18.692,
+          -14.318
+        ],
+        "distToChamberFields": {
+          "LA": 24.715639114379883,
+          "RA": 2.6668641567230225,
+          "LV": 15.767735481262207,
+          "RV": 11.570353507995605
+        },
+        "camMm": [
+          -10.936,
+          24.575,
+          -14.211
+        ],
+        "otherNeighborControlCamMm": [
+          -11.256,
+          24.808,
+          -14.68
+        ],
+        "frontFacingHits": 224,
+        "deep5mmCriterion": "camera distance minus median directly adjacent control camera distance >5mm; not a mesh component depth"
+      }
+    }
+  },
+  "owner": "Atlas/native geometry owns the straight left lower edge, small fins at large tube base (reported front x635\u2013690 y520\u2013660), small tube right-base teeth/curl (front x960\u20131070 y555\u2013695), and the unintended collar openings/crease reported here. Do not mask with material. Bright strip appearance lighting-sensitive; no permission to edit model or optics."
+}

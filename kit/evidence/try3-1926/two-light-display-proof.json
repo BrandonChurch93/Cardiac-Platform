@@ -1,0 +1,530 @@
+{
+  "export_sha256": "18530a534ee4028c35967029aaf0dd0cd1017c4d9d1dfd5172927fa2cf1b42bc",
+  "sheet_px": [
+    682,
+    1082
+  ],
+  "frames_selected_by_file_and_rgba_sha_not_filename": [
+    {
+      "light": "Fixed studio light",
+      "response": 0,
+      "original_sha256": "c6f9380e503e36e5f60485bdc83dcf9dadc47df01c1d3e9f6c0fffdf1fcc39c5",
+      "png_name": "0-F19.png",
+      "rgba_sha256": "0b2679d54bcad6fc90d3d44091207c13b1237f54bdc9be02520f4a92c952f390",
+      "capture_report_sha256": "51edbc1a3e6f2bd0c176425e85a62f6e7ecd950df87fbe53d92df603b22ccc29",
+      "carrier": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+      "F5": 1,
+      "native_px": [
+        652,
+        543
+      ],
+      "rig": {
+        "worldToView": [
+          0.979285039971519,
+          -0.022744844721575137,
+          0.20120507579723668,
+          0,
+          -3.469446951953614e-18,
+          0.9936712204077065,
+          0.1123276712723057,
+          0,
+          -0.20248656866068998,
+          -0.11000080805180754,
+          0.973087360795509,
+          0,
+          0.605443570043734,
+          4.09085297644754,
+          -258.17582244984186,
+          1
+        ],
+        "projection": [
+          0.012011451888306074,
+          0,
+          0,
+          0,
+          0,
+          0.014422590480986298,
+          0,
+          0,
+          0,
+          0,
+          -0.0012500781298831177,
+          0,
+          0,
+          0,
+          -1.0001250078129882,
+          1
+        ],
+        "yaw": 0,
+        "heldFieldMm": [
+          105.87830358182578,
+          138.67134358676103
+        ],
+        "outputFieldMm": [
+          166.5077643067554,
+          138.67134358676103
+        ],
+        "keyToSource": [
+          -0.439100764207235,
+          0.6786102719566358,
+          0.5887942065506105
+        ],
+        "backgroundRGB": 0,
+        "keyRGB": 16777215,
+        "hemiSkyRGB": 11119017,
+        "hemiGroundRGB": 16777215,
+        "keyIntensity": 4.15,
+        "hemiIntensity": 0.42,
+        "shadowSize": [
+          3072,
+          3072
+        ],
+        "normalBiasMm": 0.09,
+        "bias": -4e-05,
+        "exposure": 1,
+        "toneMapping": 0,
+        "outputColor": "srgb",
+        "shadowType": 1,
+        "shadowEnabled": true
+      },
+      "physical_order": [
+        "stable-C3",
+        "changed-upper"
+      ]
+    },
+    {
+      "light": "Fixed studio light",
+      "response": 1,
+      "original_sha256": "a2158966d8ecb8f52a2cf9a910b3238e45a94f89013ca34641181af0ed51bb16",
+      "png_name": "1-F19.png",
+      "rgba_sha256": "f6e137c0c47c90a547285d6253da20fd82883d691f32ba32fe03e83b95ffce0b",
+      "capture_report_sha256": "51edbc1a3e6f2bd0c176425e85a62f6e7ecd950df87fbe53d92df603b22ccc29",
+      "carrier": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+      "F5": 1,
+      "native_px": [
+        652,
+        543
+      ],
+      "rig": {
+        "worldToView": [
+          0.979285039971519,
+          -0.022744844721575137,
+          0.20120507579723668,
+          0,
+          -3.469446951953614e-18,
+          0.9936712204077065,
+          0.1123276712723057,
+          0,
+          -0.20248656866068998,
+          -0.11000080805180754,
+          0.973087360795509,
+          0,
+          0.605443570043734,
+          4.09085297644754,
+          -258.17582244984186,
+          1
+        ],
+        "projection": [
+          0.012011451888306074,
+          0,
+          0,
+          0,
+          0,
+          0.014422590480986298,
+          0,
+          0,
+          0,
+          0,
+          -0.0012500781298831177,
+          0,
+          0,
+          0,
+          -1.0001250078129882,
+          1
+        ],
+        "yaw": 0,
+        "heldFieldMm": [
+          105.87830358182578,
+          138.67134358676103
+        ],
+        "outputFieldMm": [
+          166.5077643067554,
+          138.67134358676103
+        ],
+        "keyToSource": [
+          -0.439100764207235,
+          0.6786102719566358,
+          0.5887942065506105
+        ],
+        "backgroundRGB": 0,
+        "keyRGB": 16777215,
+        "hemiSkyRGB": 11119017,
+        "hemiGroundRGB": 16777215,
+        "keyIntensity": 4.15,
+        "hemiIntensity": 0.42,
+        "shadowSize": [
+          3072,
+          3072
+        ],
+        "normalBiasMm": 0.09,
+        "bias": -4e-05,
+        "exposure": 1,
+        "toneMapping": 0,
+        "outputColor": "srgb",
+        "shadowType": 1,
+        "shadowEnabled": true
+      },
+      "physical_order": [
+        "stable-C3",
+        "changed-upper"
+      ]
+    },
+    {
+      "light": "Alternate light",
+      "response": 0,
+      "original_sha256": "e0d5caf093f02373f4fe26accdb389032fdd104e5c4a0e2b97606d24a629b79f",
+      "png_name": "0-F19-1.png",
+      "rgba_sha256": "7f1019a606bd7d66fe7772700405d10e1c109d810292c415933a3b0e3ddbfb90",
+      "capture_report_sha256": "6208defcfce744572b646b7c97ba4cb04f35d07e39f5b945f35b7cfc63f0b2e7",
+      "carrier": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+      "F5": 1,
+      "native_px": [
+        652,
+        543
+      ],
+      "rig": {
+        "worldToView": [
+          0.979285039971519,
+          -0.022744844721575137,
+          0.20120507579723668,
+          0,
+          -3.469446951953614e-18,
+          0.9936712204077065,
+          0.1123276712723057,
+          0,
+          -0.20248656866068998,
+          -0.11000080805180754,
+          0.973087360795509,
+          0,
+          0.605443570043734,
+          4.09085297644754,
+          -258.17582244984186,
+          1
+        ],
+        "projection": [
+          0.012011451888306074,
+          0,
+          0,
+          0,
+          0,
+          0.014422590480986298,
+          0,
+          0,
+          0,
+          0,
+          -0.0012500781298831177,
+          0,
+          0,
+          0,
+          -1.0001250078129882,
+          1
+        ],
+        "yaw": 0,
+        "heldFieldMm": [
+          105.87830358182578,
+          138.67134358676103
+        ],
+        "outputFieldMm": [
+          166.5077643067554,
+          138.67134358676103
+        ],
+        "keyToSource": [
+          0.8536356940370643,
+          0.29124041325970423,
+          0.4318392334540443
+        ],
+        "backgroundRGB": 0,
+        "keyRGB": 16777215,
+        "hemiSkyRGB": 11119017,
+        "hemiGroundRGB": 16777215,
+        "keyIntensity": 4.15,
+        "hemiIntensity": 0.42,
+        "shadowSize": [
+          3072,
+          3072
+        ],
+        "normalBiasMm": 0.09,
+        "bias": -4e-05,
+        "exposure": 1,
+        "toneMapping": 0,
+        "outputColor": "srgb",
+        "shadowType": 1,
+        "shadowEnabled": true
+      },
+      "physical_order": [
+        "stable-C3",
+        "changed-upper"
+      ]
+    },
+    {
+      "light": "Alternate light",
+      "response": 1,
+      "original_sha256": "fbd592d5679ed0c416a86db1e986ef29eed5ba3f8fd52ba960d3075913f21adf",
+      "png_name": "1-F19-1.png",
+      "rgba_sha256": "2409c7255a22e58565d153606970e5a25c3b4c8a31fac4cfc58d4a8ed4bb36f6",
+      "capture_report_sha256": "6208defcfce744572b646b7c97ba4cb04f35d07e39f5b945f35b7cfc63f0b2e7",
+      "carrier": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+      "F5": 1,
+      "native_px": [
+        652,
+        543
+      ],
+      "rig": {
+        "worldToView": [
+          0.979285039971519,
+          -0.022744844721575137,
+          0.20120507579723668,
+          0,
+          -3.469446951953614e-18,
+          0.9936712204077065,
+          0.1123276712723057,
+          0,
+          -0.20248656866068998,
+          -0.11000080805180754,
+          0.973087360795509,
+          0,
+          0.605443570043734,
+          4.09085297644754,
+          -258.17582244984186,
+          1
+        ],
+        "projection": [
+          0.012011451888306074,
+          0,
+          0,
+          0,
+          0,
+          0.014422590480986298,
+          0,
+          0,
+          0,
+          0,
+          -0.0012500781298831177,
+          0,
+          0,
+          0,
+          -1.0001250078129882,
+          1
+        ],
+        "yaw": 0,
+        "heldFieldMm": [
+          105.87830358182578,
+          138.67134358676103
+        ],
+        "outputFieldMm": [
+          166.5077643067554,
+          138.67134358676103
+        ],
+        "keyToSource": [
+          0.8536356940370643,
+          0.29124041325970423,
+          0.4318392334540443
+        ],
+        "backgroundRGB": 0,
+        "keyRGB": 16777215,
+        "hemiSkyRGB": 11119017,
+        "hemiGroundRGB": 16777215,
+        "keyIntensity": 4.15,
+        "hemiIntensity": 0.42,
+        "shadowSize": [
+          3072,
+          3072
+        ],
+        "normalBiasMm": 0.09,
+        "bias": -4e-05,
+        "exposure": 1,
+        "toneMapping": 0,
+        "outputColor": "srgb",
+        "shadowType": 1,
+        "shadowEnabled": true
+      },
+      "physical_order": [
+        "stable-C3",
+        "changed-upper"
+      ]
+    }
+  ],
+  "source_crop_and_export_rects_xyxy_exclusive": [
+    {
+      "role": "context",
+      "light": "Fixed studio light",
+      "response": 0,
+      "source_rect": [
+        144,
+        105,
+        461,
+        275
+      ],
+      "export_rect": [
+        16,
+        268,
+        333,
+        438
+      ],
+      "native_rgba_sha256": "db7739a2c1d874d8923e5ceb745fa6d05ea0468a40d2ca69d4ff76cdeb741b4f"
+    },
+    {
+      "role": "join",
+      "light": "Fixed studio light",
+      "response": 0,
+      "source_rect": [
+        144,
+        203,
+        461,
+        243
+      ],
+      "export_rect": [
+        16,
+        483,
+        333,
+        523
+      ],
+      "native_rgba_sha256": "bf7b34505869f0e7bf38fa7491feadfefc5153be40556c75c24435a27fec4856"
+    },
+    {
+      "role": "context",
+      "light": "Fixed studio light",
+      "response": 1,
+      "source_rect": [
+        144,
+        105,
+        461,
+        275
+      ],
+      "export_rect": [
+        349,
+        268,
+        666,
+        438
+      ],
+      "native_rgba_sha256": "89053d1231ccbcc45be8497fd12cf325618942445441543a293e847c5cdd22c9"
+    },
+    {
+      "role": "join",
+      "light": "Fixed studio light",
+      "response": 1,
+      "source_rect": [
+        144,
+        203,
+        461,
+        243
+      ],
+      "export_rect": [
+        349,
+        483,
+        666,
+        523
+      ],
+      "native_rgba_sha256": "6d513ececa9cb4223543ea9b8ba8aae4b0451d6ddd6611d5b435fe0548f4a442"
+    },
+    {
+      "role": "context",
+      "light": "Alternate light",
+      "response": 0,
+      "source_rect": [
+        144,
+        105,
+        461,
+        275
+      ],
+      "export_rect": [
+        16,
+        623,
+        333,
+        793
+      ],
+      "native_rgba_sha256": "08aa0083b53dac6a5d50320d1d299cdfd7489b203858f34d0f7dee63017be0d0"
+    },
+    {
+      "role": "join",
+      "light": "Alternate light",
+      "response": 0,
+      "source_rect": [
+        144,
+        203,
+        461,
+        243
+      ],
+      "export_rect": [
+        16,
+        838,
+        333,
+        878
+      ],
+      "native_rgba_sha256": "99896afda01cbe41144645e9dde688576524f9de27c5fa24cdf8babd92263924"
+    },
+    {
+      "role": "context",
+      "light": "Alternate light",
+      "response": 1,
+      "source_rect": [
+        144,
+        105,
+        461,
+        275
+      ],
+      "export_rect": [
+        349,
+        623,
+        666,
+        793
+      ],
+      "native_rgba_sha256": "e8e72ee57484b80b8d38ec7f0a3fdec9e4b9950c579a89b6b829f25aa814fa4d"
+    },
+    {
+      "role": "join",
+      "light": "Alternate light",
+      "response": 1,
+      "source_rect": [
+        144,
+        203,
+        461,
+        243
+      ],
+      "export_rect": [
+        349,
+        838,
+        666,
+        878
+      ],
+      "native_rgba_sha256": "1420e704140435602b4a4302dfa078d8d631df6b465231e9b54e631d82311f12"
+    }
+  ],
+  "method": "All eight panels are native RGBA 1:1 copies, checked after encoding; fixed native join strips also matched supplied upstream crops. Metrics independently recalculated from actual full frames, Rec.709 RGB-code luma(row 223) minus luma(row 221), x=207..403 inclusive. All four use F5=1; variable is response mode 0/1, not the former F5 toggle.",
+  "verified_metrics": [
+    {
+      "light": "Fixed studio light",
+      "response": 0,
+      "median_signed": 18.434399999999997,
+      "median_absolute": 18.9082
+    },
+    {
+      "light": "Fixed studio light",
+      "response": 1,
+      "median_signed": 9.0,
+      "median_absolute": 12.221800000000002
+    },
+    {
+      "light": "Alternate light",
+      "response": 0,
+      "median_signed": 24.052599999999998,
+      "median_absolute": 24.052599999999998
+    },
+    {
+      "light": "Alternate light",
+      "response": 1,
+      "median_signed": 10.64179999999999,
+      "median_absolute": 11.43440000000001
+    }
+  ]
+}

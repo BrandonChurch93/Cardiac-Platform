@@ -1,0 +1,14 @@
+# The visible horizontal line is inside one material
+
+December 2, 2026, 7:19 PM MT. This corrects the interpretation of the [first working frame](https://www.perplexity.ai/computer/a/52c55291-234c-41c4-8620-dfcd5f073696): “upper-to-body join” describes where it looks wrong, **not** a boundary between two material primitives or an open cut. This is unchanged frame 19 on `d6b706c8…`, not another draw or a claim that the line is fixed.
+
+The original is SHA-256 `c0ccd717d8d39636529dda228cc228f40328c7f4b3e8c9a66667ec8ebad71e30`. CPU first-hit address record `46e3f16b0bf102964f2bd004f8db2b3eff9eeca8908c06d93fc33e8028a304b0` and report `54bd1c84864314a7e2bf0c6e57f25f96ba96d2e705b59ccceeb2c4b619d35b88` locate x207–403 and y212–232, inclusive. The lead independently decoded and checked all 4,137 saved addresses, as well as the actual before crop `[144,203,461,243)` against the emitted full PNG.
+
+| Same x range on the actual technical frame | Lead result |
+|---|---|
+| Material and contributions | All addresses hit the changed-upper material. New tube donor contribution and the lower relief takeover are both zero on the whole measured rectangle. |
+| Native registered switch | From y220/221/222/223, mean strictly inherited weight rises 0 / 0.0263 / 0.3477 / 1.0000. Mean prior front observation goes 0 / 0.0263 / 0.3475 / 0.99976. |
+| What the eye sees | Comparing the same 197 columns y221→223: 181 brighten (91.88%) and the median per-column luma increase is 18.43/255. Median normal rotation is only 0.87° (95th 5.69°); median absolute depth step is 0.301 mm (95th 0.396 mm). The luma number is the median of paired changes, not a difference of row medians. |
+| Interpretation | The line follows the inherited photograph/calibration control switch on a continuous primitive. A new ear colour donor alone does not demonstrate continuity in diffuse, height/normal response, roughness or clear coat. The individual contributions are **not yet isolated**, and camera-space depth sampling is not a clinical or volume calculation. |
+
+Decision: `tier_texture_engineer` owns a bounded material-response candidate and term-by-term diagnosis, working with `mapped_pack_engineer`, which owns integration and native replay. Work on the changed upper in model coordinates only; keep approved source pixels, unmodified underlying geometry, protected lower controls and locked tube observations unchanged. No screen-row fix, no smoothing the whole image, no extra render on the lead host. Compare the very same native region on the final composed full/balanced pair; also check the turn and opposite lighting to reject a front-only disguise. If it does not improve with visibly unchanged protected detail, keep the fault open. Technical source return target 7:45 PM MT, current 8:05 / 8:12 / 8:27 / 8:51 / 9:30 checkpoints unchanged unless a real dependency slips.

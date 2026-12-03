@@ -1,0 +1,937 @@
+{
+  "asOf": "2026-12-02 actual data after final F5 return; working source eligibility, not reader/product appearance election",
+  "nativeSHA": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "sourceCountThisTry": {
+    "actualCalls": 5,
+    "actualReturnedImages": 5,
+    "failedOrNoImage": 0,
+    "hiddenRetries": 0,
+    "retainedHistoricalC3RearTransportFailure": 1,
+    "historicalByRoleDispatchesFinal": {
+      "front": 5,
+      "side90": 3,
+      "rear": 4,
+      "side270": 3
+    },
+    "historicalByRoleReturnedFinal": {
+      "front": 5,
+      "side90": 3,
+      "rear": 3,
+      "side270": 3
+    },
+    "noFurtherGenerationAuthorized": true
+  },
+  "sourceInputs": [
+    {
+      "angle": "level-000",
+      "attempt": 4,
+      "onNativeMesh": "3489dda965a8c20d696b73c5345b89a78ab1fde39043a1ddb2669e698e20b9a6",
+      "scope": "certified tubes alone",
+      "requestedModel": "gpt_image_2_6_sunburst",
+      "servedModel": "UNKNOWN",
+      "mediaOrigin": "MEDIA_TYPE_AI",
+      "R4F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "guideSHA": "d598902fc6a29c4285031a6d6b628d76ce357b81cfde6d0f1dab9c74d1df9133",
+      "promptSHA": "85f912e530a4afb5198319db78060db0d3cb866cf7b61eb8d9d9065a3d59812b",
+      "priorOverlapSHA": null,
+      "rawSHA": "2fd3cb364ceb2da3fc5e4bfcb6e6c6adf51db83a60c67234af2a97e4ba4cb4e3",
+      "rawPixels": [
+        1448,
+        1086
+      ],
+      "rawBytes": 820556,
+      "precountSHA": "5411a2cb35dc48ea8da342cfc1bfcea0e7555c8b9620ec5377607c97fc78b52b",
+      "completedUTC": "2026-12-03T02:06:38.720712+00:00",
+      "strictTotalDispatches": 4,
+      "strictTotalReturnedImages": 4,
+      "passedRigidSourceInputGate": true,
+      "IoU": 0.8902549091352604,
+      "p95LocalOutlineMm": 1.2202678323725185
+    },
+    {
+      "angle": "level-090",
+      "attempt": 3,
+      "onNativeMesh": "3489dda965a8c20d696b73c5345b89a78ab1fde39043a1ddb2669e698e20b9a6",
+      "scope": "certified tubes alone",
+      "requestedModel": "gpt_image_2_6_sunburst",
+      "servedModel": "UNKNOWN",
+      "mediaOrigin": "MEDIA_TYPE_AI",
+      "R4F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "guideSHA": "654a02ad771a01362147291b02b929f4246ca98c7deb29dfe42572277d3d1bd4",
+      "promptSHA": "7134110d42a6254b48c088eb5c6eb1863b48ce250cf848e3364eed3d4a04b7e4",
+      "priorOverlapSHA": [
+        "dbfce12440bb964e773c725ecc3674570f3415cc6612723e121c929b8ceb2add"
+      ],
+      "rawSHA": "11e63fc01c987b191fc63fea9635183d6a7065427e30e02a27bc9bfce236bc11",
+      "rawPixels": [
+        1448,
+        1086
+      ],
+      "rawBytes": 637217,
+      "precountSHA": "e9ba31eb41ae154af466818d56f2da6cf492a672889c718053eacf04f6eff7d0",
+      "completedUTC": "2026-12-03T02:08:19.423222+00:00",
+      "strictTotalDispatches": 3,
+      "strictTotalReturnedImages": 3,
+      "passedRigidSourceInputGate": true,
+      "IoU": 0.9855999717992103,
+      "p95LocalOutlineMm": 0.17162942272898354
+    },
+    {
+      "angle": "level-270",
+      "attempt": 3,
+      "onNativeMesh": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+      "scope": "released ears/collar/rear at actual angle",
+      "requestedModel": "gpt_image_2_6_sunburst",
+      "servedModel": "UNKNOWN",
+      "mediaOrigin": "MEDIA_TYPE_AI",
+      "R4F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "guideSHA": "ea08b611ea96f3210b6dde1e04e5237e25941c61391b2daecaabff987e486b32",
+      "promptSHA": "ffbc23db742a6d9a35154908653e709c87a1e56af6039334260ec669523d7807",
+      "priorOverlapSHA": null,
+      "rawSHA": "3c7039d1d35a596329c7be3dcbf57ed80003832fe6fb0a30a80c64a434ea9d4c",
+      "rawPixels": [
+        1448,
+        1086
+      ],
+      "rawBytes": 1199179,
+      "precountSHA": "fc2c4fc6f879964f07e7278d18ced36e41f2ce456a1cc83dcee888dfb2fd5dd4",
+      "completedUTC": "2026-12-03T02:15:36.335500+00:00",
+      "strictTotalDispatches": 3,
+      "strictTotalReturnedImages": 3,
+      "passedRigidSourceInputGate": true,
+      "IoU": 0.9923985610707421,
+      "p95LocalOutlineMm": 0.1535615419338961
+    },
+    {
+      "angle": "level-180",
+      "attempt": 4,
+      "onNativeMesh": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+      "scope": "released ears/collar/rear at actual angle",
+      "requestedModel": "gpt_image_2_6_sunburst",
+      "servedModel": "UNKNOWN",
+      "mediaOrigin": "MEDIA_TYPE_AI",
+      "R4F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "guideSHA": "d123d527278945ccc13ad396c17409a3839109cc69f8a533be8e49f38b6d445c",
+      "promptSHA": "8aa690fd3309253895c95d715848066a0d623a3a7509de9dd63a4d71c8abe8fc",
+      "priorOverlapSHA": [
+        "bbe17af091b510f11ccabc3dfe7ca07c6f4db359d5392262c8913c621618bce9"
+      ],
+      "rawSHA": "1d45d0806922a8cc0826af6a6647dd7916ff5c52016a8268dfca256d1da2a838",
+      "rawPixels": [
+        1448,
+        1086
+      ],
+      "rawBytes": 1106214,
+      "precountSHA": "18c4b8ca15a551cc9aa0723f11d933de372534ae49ebd2942c08287728bbd9d8",
+      "completedUTC": "2026-12-03T02:17:03.323997+00:00",
+      "strictTotalDispatches": 4,
+      "strictTotalReturnedImages": 3,
+      "passedRigidSourceInputGate": true,
+      "IoU": 0.9835017294738758,
+      "p95LocalOutlineMm": 0.10070003445609198
+    },
+    {
+      "angle": "level-000",
+      "attempt": 5,
+      "onNativeMesh": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+      "scope": "front adjacent only incl 1.4mm tube exclusion moat",
+      "requestedModel": "gpt_image_2_6_sunburst",
+      "servedModel": "UNKNOWN",
+      "mediaOrigin": "MEDIA_TYPE_AI",
+      "R4F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "guideSHA": "05997c7bcfb023c2d2e4436028659bc8bf651bc268a5d03570972c32be845631",
+      "promptSHA": "c56c3631d5017ae502c147efbd514abc6a27a4f85c8b4b522aa36a8766e1f5d3",
+      "priorOverlapSHA": [
+        "1d81646cb24353442e0f0f4b77243dd7f8f08c9dad47688fb2acc72dfa0dc58b"
+      ],
+      "rawSHA": "33150f2ad68f3af9e4928a806fbdbc32d7dce4ef48ddf49d6f9ea5e482116a00",
+      "rawPixels": [
+        1448,
+        1086
+      ],
+      "rawBytes": 957023,
+      "precountSHA": "0ece334fcd76e1fe7ae9a30da45611b6d8cb3ed172603912921d80159631d4e1",
+      "completedUTC": "2026-12-03T02:17:03.258757+00:00",
+      "strictTotalDispatches": 5,
+      "strictTotalReturnedImages": 5,
+      "passedRigidSourceInputGate": true,
+      "IoU": 0.9893703092974155,
+      "p95LocalOutlineMm": 0.10070003445609196
+    }
+  ],
+  "nativeBinding": {
+    "fourSpecSHA": "7aeb934f83cc0b7b57115d61bc698b960cc942a8827b435ef4c44cc0c2903f37",
+    "fiveSpecSHA": "d7e95f327e54e4892bd1710d3ac06f7ed6c1ab4ab882fb40d7deab3bebd41a6c",
+    "shaderSHA": "995b15460c62833774da3a6f11489d5230cbf4b7cd79f28cd6ad3f929126a88a",
+    "fourField": "737578b5908e83fdae609ffaff6b74be9688fd7902adba89efed12bf9e1f7ecc",
+    "fourAtlas": "f82793f4381f81b3705629804fcf1b62f8dda7814002d6b5664fba2210481056",
+    "F5Diffuse": "1db1ff595be7a4d7e0f674197d1cf6afd23711c0ec37df4aeb785518ee363701",
+    "F5Weight": "2588b025071c8311427dbdab27e5ce5c5eca9d02a4927522b2a846b088e3a046",
+    "F5ConservativeAllow": "4dc5e94bb667eaea614aa0594c2d9079944815084048ef0a411f3ea2db3a2bb7",
+    "F5Rows": 21015,
+    "F5SourceIsolationGuideContract": "74bc449b776ad32c550b70704e830d8b29b855facef922354ef37987a41922ac",
+    "adjacentContract": "a9deaca0590168fcf1b94f8932536f6cde1b0f84097e8c3f4cbbcd7bc01d5cd1",
+    "strictTubeMask": "54daf26209644b0f1d597bc54f69b750b3355df23a9deaf4fe9c6af5f9cf32b3",
+    "finalNativeStrictPNAndCyclicLedger": "79ce5776c31fa10efe5b44f2ebbe11eb5d50dc7217e18b249cce86b8f55f42bf",
+    "sameF4S3DirectRows": 16421,
+    "sameStrictTubeRows": 45024,
+    "preservedOriginalNativeGeometryRows": 353845,
+    "completeMipFootprintStatus": "F5 isolated GL texture before draws: F5 on/off cannot affect other texture mip levels. Final actual lock-screen F5 OFF/ON proof outstanding at this receipt (see later joined witness)."
+  },
+  "denominator": "For each 480\u00d7629 world-orthographic first-hit render (105.8783-mm width), consider pixels where interpolated native all-changed-top opportunity >0.5, exclude background and protected anatomy. Named role = label of largest barycentric-weight corner of the visible face. Means are continuous sums of actual direct fragment weights, not yes/no pixels, source resemblance, whole-heart coverage or a clinical/photographic truth. Four contains F4/S3 tubes + 270/rear adjacent. Five adds only disjoint optional F5. No-fill remains other provenanced/generic fallback unless explicitly switched.",
+  "frontPairByRole": {
+    "held-front": {
+      "aorta": {
+        "eligibleVisiblePixels": 10931,
+        "fourSourceMeanDirect": 0.8497,
+        "fiveSourceMeanDirect": 0.8497,
+        "optionalCompletionMeanContributionIfEnabled": 0.0,
+        "noFillRemainingFallbackWithFive": 0.1503
+      },
+      "pulmonary": {
+        "eligibleVisiblePixels": 9382,
+        "fourSourceMeanDirect": 0.7595,
+        "fiveSourceMeanDirect": 0.7595,
+        "optionalCompletionMeanContributionIfEnabled": 0.0,
+        "noFillRemainingFallbackWithFive": 0.2405
+      },
+      "viewer-left resting ear": {
+        "eligibleVisiblePixels": 6663,
+        "fourSourceMeanDirect": 0.1932,
+        "fiveSourceMeanDirect": 0.86,
+        "optionalCompletionMeanContributionIfEnabled": 0.0147,
+        "noFillRemainingFallbackWithFive": 0.14
+      },
+      "viewer-right small ear": {
+        "eligibleVisiblePixels": 2858,
+        "fourSourceMeanDirect": 0.0139,
+        "fiveSourceMeanDirect": 0.8162,
+        "optionalCompletionMeanContributionIfEnabled": 0.0167,
+        "noFillRemainingFallbackWithFive": 0.1838
+      },
+      "basal collar / rear substrate": {
+        "eligibleVisiblePixels": 20159,
+        "fourSourceMeanDirect": 0.1542,
+        "fiveSourceMeanDirect": 0.53,
+        "optionalCompletionMeanContributionIfEnabled": 0.0347,
+        "noFillRemainingFallbackWithFive": 0.47
+      },
+      "transition within named neighborhood": {
+        "eligibleVisiblePixels": 1180,
+        "fourSourceMeanDirect": 0.1495,
+        "fiveSourceMeanDirect": 0.1495,
+        "optionalCompletionMeanContributionIfEnabled": 0.0012,
+        "noFillRemainingFallbackWithFive": 0.8505
+      }
+    },
+    "held+32": {
+      "aorta": {
+        "eligibleVisiblePixels": 8406,
+        "fourSourceMeanDirect": 0.8597,
+        "fiveSourceMeanDirect": 0.8597,
+        "optionalCompletionMeanContributionIfEnabled": 0.0,
+        "noFillRemainingFallbackWithFive": 0.1403
+      },
+      "pulmonary": {
+        "eligibleVisiblePixels": 6679,
+        "fourSourceMeanDirect": 0.802,
+        "fiveSourceMeanDirect": 0.802,
+        "optionalCompletionMeanContributionIfEnabled": 0.0,
+        "noFillRemainingFallbackWithFive": 0.198
+      },
+      "viewer-left resting ear": {
+        "eligibleVisiblePixels": 6330,
+        "fourSourceMeanDirect": 0.0466,
+        "fiveSourceMeanDirect": 0.7196,
+        "optionalCompletionMeanContributionIfEnabled": 0.0434,
+        "noFillRemainingFallbackWithFive": 0.2804
+      },
+      "viewer-right small ear": {
+        "eligibleVisiblePixels": 2897,
+        "fourSourceMeanDirect": 0.0004,
+        "fiveSourceMeanDirect": 0.7101,
+        "optionalCompletionMeanContributionIfEnabled": 0.0312,
+        "noFillRemainingFallbackWithFive": 0.2899
+      },
+      "basal collar / rear substrate": {
+        "eligibleVisiblePixels": 27706,
+        "fourSourceMeanDirect": 0.0144,
+        "fiveSourceMeanDirect": 0.2756,
+        "optionalCompletionMeanContributionIfEnabled": 0.1227,
+        "noFillRemainingFallbackWithFive": 0.7244
+      },
+      "transition within named neighborhood": {
+        "eligibleVisiblePixels": 1377,
+        "fourSourceMeanDirect": 0.0445,
+        "fiveSourceMeanDirect": 0.0445,
+        "optionalCompletionMeanContributionIfEnabled": 0.004,
+        "noFillRemainingFallbackWithFive": 0.9555
+      }
+    }
+  },
+  "angularCoverageSHA": "9a4ffb4f53f8c6144e647ffa62811539769c640bf45b8ea4a7f78d21290eaa4b",
+  "angles": {
+    "level-000": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 44081,
+        "meanDirectMixWhenEligible": 0.7562,
+        "meanOptionalFillMixWhenEligible": 0.0217,
+        "meanUntouchedMixIfFillEnabled": 0.222,
+        "atLeastHalfDirectPct": 76.13,
+        "under1PctDirectPct": 12.47
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.202,
+          2.242,
+          2.805
+        ],
+        "over3xPct": 0.56,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1730,
+        "donorMaxChannelMismatchP50P90P99": [
+          23.0,
+          43.0,
+          68.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 16.47,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "level-045": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 47335,
+        "meanDirectMixWhenEligible": 0.514,
+        "meanOptionalFillMixWhenEligible": 0.0776,
+        "meanUntouchedMixIfFillEnabled": 0.4084,
+        "atLeastHalfDirectPct": 51.31,
+        "under1PctDirectPct": 35.53
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.201,
+          2.353,
+          2.925
+        ],
+        "over3xPct": 0.82,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1042,
+        "donorMaxChannelMismatchP50P90P99": [
+          23.0,
+          43.9,
+          74.18
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 14.78,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "level-090": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 51326,
+        "meanDirectMixWhenEligible": 0.4317,
+        "meanOptionalFillMixWhenEligible": 0.091,
+        "meanUntouchedMixIfFillEnabled": 0.4773,
+        "atLeastHalfDirectPct": 43.38,
+        "under1PctDirectPct": 43.36
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.41,
+          2.583,
+          3.133
+        ],
+        "over3xPct": 1.34,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 737,
+        "donorMaxChannelMismatchP50P90P99": [
+          20.0,
+          42.0,
+          74.64
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 15.06,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "level-135": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 48577,
+        "meanDirectMixWhenEligible": 0.4213,
+        "meanOptionalFillMixWhenEligible": 0.0711,
+        "meanUntouchedMixIfFillEnabled": 0.5076,
+        "atLeastHalfDirectPct": 43.16,
+        "under1PctDirectPct": 42.93
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.611,
+          2.666,
+          3.158
+        ],
+        "over3xPct": 1.46,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 171,
+        "donorMaxChannelMismatchP50P90P99": [
+          20.0,
+          37.0,
+          62.1
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 16.37,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "level-180": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 41931,
+        "meanDirectMixWhenEligible": 0.491,
+        "meanOptionalFillMixWhenEligible": 0.0274,
+        "meanUntouchedMixIfFillEnabled": 0.4816,
+        "atLeastHalfDirectPct": 50.87,
+        "under1PctDirectPct": 35.87
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.564,
+          2.591,
+          3.036
+        ],
+        "over3xPct": 1.15,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 160,
+        "donorMaxChannelMismatchP50P90P99": [
+          15.0,
+          27.0,
+          43.87
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 12.5,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "level-225": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 44696,
+        "meanDirectMixWhenEligible": 0.537,
+        "meanOptionalFillMixWhenEligible": 0.062,
+        "meanUntouchedMixIfFillEnabled": 0.401,
+        "atLeastHalfDirectPct": 54.65,
+        "under1PctDirectPct": 38.31
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.205,
+          2.167,
+          2.782
+        ],
+        "over3xPct": 0.5,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 527,
+        "donorMaxChannelMismatchP50P90P99": [
+          16.0,
+          28.0,
+          44.74
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 13.47,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "level-270": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 47954,
+        "meanDirectMixWhenEligible": 0.7006,
+        "meanOptionalFillMixWhenEligible": 0.0163,
+        "meanUntouchedMixIfFillEnabled": 0.2831,
+        "atLeastHalfDirectPct": 71.17,
+        "under1PctDirectPct": 22.09
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.21,
+          2.146,
+          2.723
+        ],
+        "over3xPct": 0.38,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 941,
+        "donorMaxChannelMismatchP50P90P99": [
+          19.0,
+          37.0,
+          56.6
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 13.5,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "level-315": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 48598,
+        "meanDirectMixWhenEligible": 0.7289,
+        "meanOptionalFillMixWhenEligible": 0.0217,
+        "meanUntouchedMixIfFillEnabled": 0.2494,
+        "atLeastHalfDirectPct": 73.63,
+        "under1PctDirectPct": 17.51
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.211,
+          2.192,
+          2.725
+        ],
+        "over3xPct": 0.31,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1242,
+        "donorMaxChannelMismatchP50P90P99": [
+          25.0,
+          42.0,
+          59.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 17.39,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "above": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 94685,
+        "meanDirectMixWhenEligible": 0.4057,
+        "meanOptionalFillMixWhenEligible": 0.0672,
+        "meanUntouchedMixIfFillEnabled": 0.5271,
+        "atLeastHalfDirectPct": 41.42,
+        "under1PctDirectPct": 44.52
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.532,
+          2.611,
+          2.998
+        ],
+        "over3xPct": 0.99,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 2004,
+        "donorMaxChannelMismatchP50P90P99": [
+          24.0,
+          42.7,
+          61.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 19.21,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "below": {
+      "class": "kit",
+      "allVisibleChange": {
+        "pixels": 11373,
+        "meanDirectMixWhenEligible": 0.2216,
+        "meanOptionalFillMixWhenEligible": 0.1812,
+        "meanUntouchedMixIfFillEnabled": 0.5972,
+        "atLeastHalfDirectPct": 21.98,
+        "under1PctDirectPct": 62.79
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.653,
+          3.232,
+          4.52
+        ],
+        "over3xPct": 6.74,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 67,
+        "donorMaxChannelMismatchP50P90P99": [
+          15.0,
+          27.0,
+          36.68
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 13.43,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-22.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 44378,
+        "meanDirectMixWhenEligible": 0.664,
+        "meanOptionalFillMixWhenEligible": 0.0383,
+        "meanUntouchedMixIfFillEnabled": 0.2977,
+        "atLeastHalfDirectPct": 66.59,
+        "under1PctDirectPct": 20.0
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.196,
+          2.243,
+          2.803
+        ],
+        "over3xPct": 0.57,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1321,
+        "donorMaxChannelMismatchP50P90P99": [
+          23.0,
+          43.0,
+          71.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 15.52,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-67.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 49872,
+        "meanDirectMixWhenEligible": 0.4403,
+        "meanOptionalFillMixWhenEligible": 0.0874,
+        "meanUntouchedMixIfFillEnabled": 0.4723,
+        "atLeastHalfDirectPct": 44.09,
+        "under1PctDirectPct": 42.36
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.29,
+          2.503,
+          2.981
+        ],
+        "over3xPct": 0.94,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 802,
+        "donorMaxChannelMismatchP50P90P99": [
+          21.0,
+          44.0,
+          75.99
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 14.34,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-112.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 49351,
+        "meanDirectMixWhenEligible": 0.4173,
+        "meanOptionalFillMixWhenEligible": 0.0852,
+        "meanUntouchedMixIfFillEnabled": 0.4975,
+        "atLeastHalfDirectPct": 42.23,
+        "under1PctDirectPct": 43.91
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.506,
+          2.638,
+          3.182
+        ],
+        "over3xPct": 1.47,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 494,
+        "donorMaxChannelMismatchP50P90P99": [
+          19.0,
+          41.7,
+          72.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 14.57,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-157.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 47060,
+        "meanDirectMixWhenEligible": 0.4495,
+        "meanOptionalFillMixWhenEligible": 0.0532,
+        "meanUntouchedMixIfFillEnabled": 0.4973,
+        "atLeastHalfDirectPct": 46.5,
+        "under1PctDirectPct": 39.5
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.644,
+          2.659,
+          3.102
+        ],
+        "over3xPct": 1.37,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 22,
+        "donorMaxChannelMismatchP50P90P99": [
+          14.5,
+          22.9,
+          42.85
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 13.64,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-202.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 41621,
+        "meanDirectMixWhenEligible": 0.5263,
+        "meanOptionalFillMixWhenEligible": 0.0353,
+        "meanUntouchedMixIfFillEnabled": 0.4383,
+        "atLeastHalfDirectPct": 54.09,
+        "under1PctDirectPct": 35.22
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.319,
+          2.446,
+          2.916
+        ],
+        "over3xPct": 0.77,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 463,
+        "donorMaxChannelMismatchP50P90P99": [
+          15.0,
+          27.8,
+          44.52
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 11.88,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-247.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 47819,
+        "meanDirectMixWhenEligible": 0.5826,
+        "meanOptionalFillMixWhenEligible": 0.0308,
+        "meanUntouchedMixIfFillEnabled": 0.3867,
+        "atLeastHalfDirectPct": 59.23,
+        "under1PctDirectPct": 34.64
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.204,
+          2.16,
+          2.738
+        ],
+        "over3xPct": 0.39,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 602,
+        "donorMaxChannelMismatchP50P90P99": [
+          16.0,
+          28.0,
+          43.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 12.13,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-292.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 44844,
+        "meanDirectMixWhenEligible": 0.7431,
+        "meanOptionalFillMixWhenEligible": 0.006,
+        "meanUntouchedMixIfFillEnabled": 0.2509,
+        "atLeastHalfDirectPct": 75.4,
+        "under1PctDirectPct": 18.05
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.22,
+          2.157,
+          2.688
+        ],
+        "over3xPct": 0.26,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 998,
+        "donorMaxChannelMismatchP50P90P99": [
+          24.0,
+          42.0,
+          58.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 17.74,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-337.5": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 48426,
+        "meanDirectMixWhenEligible": 0.7447,
+        "meanOptionalFillMixWhenEligible": 0.0244,
+        "meanUntouchedMixIfFillEnabled": 0.2309,
+        "atLeastHalfDirectPct": 74.99,
+        "under1PctDirectPct": 15.17
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.189,
+          2.174,
+          2.731
+        ],
+        "over3xPct": 0.38,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1471,
+        "donorMaxChannelMismatchP50P90P99": [
+          25.0,
+          42.0,
+          62.9
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 16.45,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-up": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 73870,
+        "meanDirectMixWhenEligible": 0.3833,
+        "meanOptionalFillMixWhenEligible": 0.0757,
+        "meanUntouchedMixIfFillEnabled": 0.541,
+        "atLeastHalfDirectPct": 38.44,
+        "under1PctDirectPct": 46.36
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.393,
+          2.63,
+          3.029
+        ],
+        "over3xPct": 1.11,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1472,
+        "donorMaxChannelMismatchP50P90P99": [
+          24.0,
+          44.0,
+          72.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 17.32,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "mid-down": {
+      "class": "in-between",
+      "allVisibleChange": {
+        "pixels": 36909,
+        "meanDirectMixWhenEligible": 0.4196,
+        "meanOptionalFillMixWhenEligible": 0.0924,
+        "meanUntouchedMixIfFillEnabled": 0.488,
+        "atLeastHalfDirectPct": 42.23,
+        "under1PctDirectPct": 50.9
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.156,
+          2.109,
+          2.86
+        ],
+        "over3xPct": 0.78,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 363,
+        "donorMaxChannelMismatchP50P90P99": [
+          15.0,
+          26.0,
+          37.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 9.09,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "held-front": {
+      "class": "presentation",
+      "allVisibleChange": {
+        "pixels": 51173,
+        "meanDirectMixWhenEligible": 0.6906,
+        "meanOptionalFillMixWhenEligible": 0.0165,
+        "meanUntouchedMixIfFillEnabled": 0.2929,
+        "atLeastHalfDirectPct": 69.25,
+        "under1PctDirectPct": 16.0
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.223,
+          2.305,
+          2.812
+        ],
+        "over3xPct": 0.49,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1855,
+        "donorMaxChannelMismatchP50P90P99": [
+          23.0,
+          43.0,
+          69.46
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 16.77,
+        "angleFrameReviewRequired": true
+      }
+    },
+    "held+32": {
+      "class": "presentation",
+      "allVisibleChange": {
+        "pixels": 53395,
+        "meanDirectMixWhenEligible": 0.5037,
+        "meanOptionalFillMixWhenEligible": 0.0706,
+        "meanUntouchedMixIfFillEnabled": 0.4258,
+        "atLeastHalfDirectPct": 50.23,
+        "under1PctDirectPct": 36.25
+      },
+      "directProjectionStretchOnTrueTriangle": {
+        "nativeSurfaceToPrimaryDonorRatioP50P95P99": [
+          1.204,
+          2.4,
+          2.908
+        ],
+        "over3xPct": 0.74,
+        "method": "1/abs(true geometric face normal dot principal donor direction); measures worst local orthographic anisotropy, not camera-dependent UV substitution"
+      },
+      "twoDonorRisk": {
+        "mixedPixels": 1253,
+        "donorMaxChannelMismatchP50P90P99": [
+          23.0,
+          43.0,
+          67.0
+        ],
+        "mixedPixelsWithFineEdgeDisagreementPct": 14.76,
+        "angleFrameReviewRequired": true
+      }
+    }
+  },
+  "engineeringWitnessSHA": "2655c71fd8f76343e8d21dc216a6f4ae61e03178d4734e19a323aba687760367",
+  "electionStatus": "4 original chart roles registered. F5 ungraded registered adjunct candidate, real opaque native front/+32 visual A/B + locked/optical guards, actual full/balanced links/budgets, runtime and lead election still required. Geometry gaps remain real. No new CTA or formal launch."
+}

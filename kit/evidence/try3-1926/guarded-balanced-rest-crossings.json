@@ -1,0 +1,22 @@
+{
+  "source": {
+    "properCrossings": 0,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded"
+  },
+  "balanced": {
+    "properCrossings": 6,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded",
+    "boundsMm": [
+      [
+        -34.14464569091797,
+        15.696148872375488,
+        1.0985480546951294
+      ],
+      [
+        7.442840099334717,
+        31.544174194335938,
+        12.745875358581543
+      ]
+    ]
+  }
+}

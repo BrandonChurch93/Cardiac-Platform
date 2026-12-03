@@ -1,0 +1,263 @@
+{
+  "scope": "paired technical data only; F5 sole switch; no seam-response correction, balanced or formal implied",
+  "carrier": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "f19": [
+    "OFF",
+    "ON"
+  ],
+  "sources": [
+    {
+      "png": "bf61c37c730eec55e16060636506d4718d1dcd22116f880a34888ddf9c7fbeab",
+      "rgba": "8775a4baa57948fe566a2bdb9d892de135c91d91fbc90c008460acd96a87505b",
+      "samples": 1,
+      "submitted": 2310548,
+      "calls": 6,
+      "resourceRequests": 61,
+      "responsePayloadBytes": 191633429
+    },
+    {
+      "png": "c6f9380e503e36e5f60485bdc83dcf9dadc47df01c1d3e9f6c0fffdf1fcc39c5",
+      "rgba": "0b2679d54bcad6fc90d3d44091207c13b1237f54bdc9be02520f4a92c952f390",
+      "samples": 1,
+      "submitted": 2310548,
+      "calls": 6,
+      "resourceRequests": 61,
+      "responsePayloadBytes": 191633429
+    }
+  ],
+  "sameUpperGLSL": true,
+  "linkedUpper": [
+    {
+      "attrs": 14,
+      "samples": 28,
+      "adj": 0
+    },
+    {
+      "attrs": 14,
+      "samples": 28,
+      "adj": 1
+    }
+  ],
+  "caps": {
+    "maxFragmentSamplers": 32,
+    "maxVertexAttributes": 16
+  },
+  "registeredRayComparison": {
+    "all": {
+      "px": 354036,
+      "changed": 15040,
+      "maxRGB8": 81,
+      "meanMaxRGB8": 0.7023
+    },
+    "stableAllHit": {
+      "px": 58534,
+      "changed": 0,
+      "maxRGB8": 0,
+      "meanMaxRGB8": 0.0
+    },
+    "lowerY250plus": {
+      "px": 61909,
+      "changed": 0,
+      "maxRGB8": 0,
+      "meanMaxRGB8": 0.0
+    },
+    "signedTubeAllHit": {
+      "px": 14921,
+      "changed": 0,
+      "maxRGB8": 0,
+      "meanMaxRGB8": 0.0
+    },
+    "signedTubeInterior1px": {
+      "px": 14330,
+      "changed": 0,
+      "maxRGB8": 0,
+      "meanMaxRGB8": 0.0
+    },
+    "zeroF5AllHit": {
+      "px": 94563,
+      "changed": 3,
+      "maxRGB8": 1,
+      "meanMaxRGB8": 0.0
+    },
+    "outsideModelNoHit": {
+      "px": 242423,
+      "changed": 0,
+      "maxRGB8": 0,
+      "meanMaxRGB8": 0.0
+    },
+    "f5Positive": {
+      "px": 17050,
+      "changed": 15037,
+      "maxRGB8": 81,
+      "meanMaxRGB8": 14.5833
+    },
+    "leftEar": {
+      "px": 5002,
+      "changed": 3949,
+      "maxRGB8": 80,
+      "meanMaxRGB8": 13.3858
+    },
+    "rightEar": {
+      "px": 2137,
+      "changed": 1943,
+      "maxRGB8": 78,
+      "meanMaxRGB8": 17.3219
+    },
+    "collar": {
+      "px": 15345,
+      "changed": 9148,
+      "maxRGB8": 81,
+      "meanMaxRGB8": 9.4282
+    }
+  },
+  "stripe_x207_403_y221_223_order_baseline_off_on": [
+    {
+      "medianSigned": 18.434399999999997,
+      "meanSigned": 27.55111269035533,
+      "abs15": 115
+    },
+    {
+      "medianSigned": 18.434399999999997,
+      "meanSigned": 27.55111269035533,
+      "abs15": 115
+    },
+    {
+      "medianSigned": 18.434399999999997,
+      "meanSigned": 27.55111269035533,
+      "abs15": 115
+    }
+  ],
+  "crops": {
+    "join": [
+      144,
+      203,
+      461,
+      243
+    ],
+    "comb": [
+      390,
+      114,
+      421,
+      125
+    ],
+    "bothEars": [
+      129,
+      108,
+      471,
+      246
+    ],
+    "lower": [
+      184,
+      250,
+      421,
+      406
+    ],
+    "tubes": [
+      228,
+      24,
+      380,
+      177
+    ]
+  },
+  "combOFF_ON": [
+    {
+      "noGeometry": 10,
+      "backgroundBlack": 10,
+      "darkActualGeometry": 52,
+      "blackOnGeometry": 0
+    },
+    {
+      "noGeometry": 10,
+      "backgroundBlack": 10,
+      "darkActualGeometry": 52,
+      "blackOnGeometry": 0
+    }
+  ],
+  "points": [
+    {
+      "xy": [
+        390,
+        132
+      ],
+      "firstHitNativeFace": 221407,
+      "role": 5,
+      "off": [
+        32,
+        7,
+        5
+      ],
+      "on": [
+        39,
+        16,
+        13
+      ]
+    },
+    {
+      "xy": [
+        400,
+        132
+      ],
+      "firstHitNativeFace": 266247,
+      "role": 5,
+      "off": [
+        28,
+        7,
+        5
+      ],
+      "on": [
+        29,
+        8,
+        5
+      ]
+    },
+    {
+      "xy": [
+        207,
+        198
+      ],
+      "firstHitNativeFace": 1019394,
+      "role": 3,
+      "off": [
+        83,
+        37,
+        30
+      ],
+      "on": [
+        81,
+        42,
+        41
+      ]
+    },
+    {
+      "xy": [
+        221,
+        202
+      ],
+      "firstHitNativeFace": 463383,
+      "role": 3,
+      "off": [
+        40,
+        12,
+        8
+      ],
+      "on": [
+        40,
+        14,
+        11
+      ]
+    }
+  ],
+  "headroomLimit": "resource bytes count responses once by path; neither GPU memory residency nor hardware performance",
+  "fixedCameraAndAllGeometryAndPassesEqual": true,
+  "passSubmissionOrderSame": false,
+  "physicalOrdering": [
+    [
+      "changed-upper",
+      "stable-C3"
+    ],
+    [
+      "stable-C3",
+      "changed-upper"
+    ]
+  ]
+}

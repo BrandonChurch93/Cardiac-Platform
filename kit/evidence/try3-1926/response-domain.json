@@ -1,0 +1,37 @@
+{
+  "scope": "af81 unchanged GLB external response; geometry graph and archived calibrated material only; runtime upper native id",
+  "upperNPZ": "a7682809a6468478f9e4b04cf878db6b788a6af6de9437afe35124fe41577f37",
+  "moduleSource": "CPU analytic calibration between actual prior donor and same source with observation channels zero. Read immutable boundary only; propagate smooth coefficients, not photo UV/pixels.",
+  "nativeGLB": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "payloadSHA": "3f3857a794a29fab4f6d12e2d88378306ec450749e1094513c141d8c90f9362f",
+  "n": 6917,
+  "bytes": 138356,
+  "upperRowN": 282461,
+  "eligible": 21840,
+  "sourceRows": 2463,
+  "radiusMm": 5.25,
+  "maxActualMm": 5.097277139725473,
+  "lockMask": "zero every strict, protected, fixed tube, chart/adjunct nonzero or vertex in any triangle incident to protected/fixedTube/chart/adjunct; only supported native role 6. Strict endpoint in mixed interface triangle stays exactly zero.",
+  "coeffBounds": [
+    [
+      0.0,
+      -0.22581100463867188,
+      -0.2589159905910492,
+      0.0
+    ],
+    [
+      0.7006649971008301,
+      1.0095030069351196,
+      1.0861539840698242,
+      0.23418200016021729
+    ]
+  ],
+  "guardCounts": {
+    "strict": 0,
+    "protected": 0,
+    "lockedTube": 0,
+    "lockedIncident": 0,
+    "unsupported": 0,
+    "notRole6": 0
+  }
+}
