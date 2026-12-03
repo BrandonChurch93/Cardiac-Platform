@@ -27,6 +27,9 @@
 .context,.bottomline,.workmain,.chapterFoot{padding-inline:clamp(20px,3.8vw,82px)}
 .context,.bottomline,.chapterFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:clamp(13px,.9vw,16px)}
 .context{min-height:59px}.context b,.bottomline b,.chapterFoot b,.eyebrow b,.stage figcaption b{color:#77746c;margin:0 .45em}
+.context .limitsLink{display:inline-flex;align-items:center;margin-inline-start:auto;padding-inline:5px;flex-shrink:0;text-decoration:underline;text-underline-offset:.2em}
+.context .limitsLink:focus-visible{outline-offset:-2px}
+.limitsLink+.demo{flex-shrink:0}
 .demo{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;isolation:isolate;padding:0 12px;color:var(--ink)!important;font-size:14px!important;font-weight:580!important}
 .demo::before{content:"";border:1px solid #827d71;border-radius:20px;position:absolute;inset:7px 0;z-index:-1;background:#211f1b}
 .demo:hover::before{border-color:var(--accent)}.demo i,.light,.bottomline i{display:inline-block;width:6px;height:6px;background:var(--accent);border-radius:50%}

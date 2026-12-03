@@ -44,6 +44,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const target=(x:Screen)=>screenPath(x.code,x.case?p:undefined);
   const isList=s.code==='IN-2'||s.code==='IN-3';
   const wave=s.code==='FI-4'&&p?.data==='wren';
+  // The Wave pane, System navigation and adjacent workflow steps already
+  // link to limits. Never substitute another case's scan or thresholds.
+  const needsLimits=p?.screens.includes('SY-1')&&!wave&&s.group!=='SY'&&prev?.code!=='SY-1'&&next?.code!=='SY-1';
   const [details,setDetails]=useState(false);
   const navStage=[['Cases','IN'],['Twin','TW'],['Findings','FI'],['Plan','PL'],['Handoff','HO']];
   const chosen=p??demo;
@@ -55,7 +58,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       return link&&<a key={group} href={screenPath(link.code,link.case?chosen:undefined)} aria-current={label===lit?'step':undefined}>{label}</a>})}</nav>
       <button className={css.indexButton} onClick={e=>open('index',e.currentTarget)} aria-haspopup="dialog"><span className={css.gridIcon} aria-hidden="true"/>Screen index</button>
     </header>
-    <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span><DemoChip open={chip=>open('demo',chip)}/></div>
+    <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span>
+      {needsLimits&&<a className={css.limitsLink} href={screenPath('SY-1',p)}>Model limits</a>}
+      <DemoChip open={chip=>open('demo',chip)}/></div>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined}>
       <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'} <b>/</b> <span className={css.codeStamp}>{s.code}</span></div>
       <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></div>
