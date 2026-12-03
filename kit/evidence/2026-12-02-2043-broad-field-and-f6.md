@@ -1,0 +1,31 @@
+# Restore the broad fat field and seat both ears
+
+December 2, 2026, 8:43 PM MT. The [manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) clarified his 8:06 restriction: “stop trimming or sheltering the fat field to keep the frozen outline unchanged.” This replaces the 8:39 sparse-field selection and the 8:35 hold on the sixth front source. The 8:33 pad and the sparse survey remain controls. Neither is the next heart. The build remains in the same third attempt.
+
+## What stays fixed and what can change
+
+- The body, tubes, ears and tip retain their frozen size, shape and placement. Keep the six passages, native tissue, fine vessel routes and exposed muscle. New fat and vessel relief may stand proud of that base wherever R4-F shows it, including its lobed left edge around y930–1400. A convex-hull excursion or changed off-front pixel count is not a failure. Inspect from the side by eye for tissue that looks attached, not for agreement with an invented side reference.
+- The kit's only outline pass line is front intersection-over-union against R4-F ≥`checks.outlineOverlap` (0.85). The manager's separate working target is a drop of no more than 0.01 from the existing front. It is not another pass line. Measure actual outlines; do not suppress edge relief to meet a zero-delta test.
+- Restore the first broad field, six islands across the straight join. Correct true physical faults: passage obstruction, separated collars or attachments, flipped wedges, unintended crossings during the beat. Extend attached lobed tissue to the rolled lower edge of **each ear**. Keep the thin, soft dark-red separation and the naturally dark right flank; do not raise the studio light to fill an air pocket.
+- Order: actual plain drawing of that broad relief → fix its footprint → fit F6 to the actual plain drawing → existing fixed studio light → native front and +32° to the manager. The product camera is the registered **30° vertical perspective** at the established scale. Orthographic is for source registration only. On the first actual broad drawing, send the manager one line with the measured front outline movement. Raw 3D predictions are not that callback.
+- Atlas owns the geometry, seats and moving contact of both ears for `T3-FAT`; the tissue artist owns their material and the one conditional source; the light owner provides native tissue/caster registration, not a new light; the mapper is the only renderer. `094e73d6…` is the antecedent six-island geometry and `77abd81a…` its contract, **not** a certified correction. Its contacts still need work. Do not mix the separate normal or ear treatment into the baseline comparison without naming it. The prior sparse binder was reviewed as source only, not applied to the broad geometry.
+
+## The sixth front source
+
+STATED by the manager: one last F6 may be dispatched once the broad footprint is fixed and its original plain front is available. Pass untouched R4-F as a reference and the actual plain front as its shape guide. Use the same built-in `gpt_image_2_6_sunburst` in the same ordinary reference-guided mode. No other generator, extra take, new service, sign-up or purchase. Private inputs and generated image stay off main. Dispatch counts immediately; a softened or failed return is reported rather than silently replaced. If a price, paid tier, allocation notice or purchase is shown, **stop this call** and send him one line. Normal platform metering; per-take charge **UNKNOWN**. No price or allowance is inferred. This is the manager's scope ruling, not Brandon's approval of a charge. No ElevenLabs.
+
+At the decision: front 5, side-90 3, rear 4, side-270 3 dispatched; cap six per asset. The final front call has **not** been made. No formal run, preformal 15-minute timer, or new three-reader handoff has started. The real three accounts remain due by **6:30 AM MT Thursday, December 3**.
+
+## Why two sets of pixel counts were both right
+
+MEASURED by the lead on the exact RGB images in the [untreated front](https://www.perplexity.ai/computer/a/3a8f39d9-7ecd-4c14-a72a-944d098fdb78) and [turn](https://www.perplexity.ai/computer/a/c0a5f03a-1df3-404c-9145-adcb1220884f), the [wall-repair front](https://www.perplexity.ai/computer/a/5fb94ef0-5a9d-4222-a3ea-bfa75dd7024c) and [turn](https://www.perplexity.ai/computer/a/c805be0d-5d31-4bd6-82b3-00307fdf0055), and the [sheltered-pad front](https://www.perplexity.ai/computer/a/8616b4ab-a3b7-4ab3-af25-7d8a31c8030d) and [turn](https://www.perplexity.ai/computer/a/51f07ae8-de07-4cf7-8e29-c4c0f8f4d9f4). The runtime panel on each sheet is the 1666×2182 rectangle starting at (1754,210), not the whole sheet. A change means any channel differs; “>25” means at least one absolute channel difference exceeds 25.
+
+| Delivered pictures compared | Front: any / >25 | +32°: any / >25 |
+|---|---:|---:|
+| Untreated → normal-only | 3,404 / 1,374 | 3,049 / 1,020 |
+| Untreated → pad-only | 2,119 / 64 | 5,724 / 1,711 |
+| Normal-only → pad-only | 5,523 / 1,438 | 8,731 / 2,699 |
+
+The manager compared the two successive delivered treatments; the mapper compared the pad to the untreated control. The pad-only capture **reverted** the vessel-wall normal correction, which accounts for the changed strings on the tubes. It did not add an ear-pigment bank. All three native RGB masks are identical within each view at `max(R,G,B)>8`; for the front vs R4-F the intersection is 1,838,491, union 1,877,003, IoU **0.979482185**. R4-F-only 20,807, build-only 17,705. No result here is the new broad field. Correction sent to manager `ab89e4b0-b632-531e-98ba-98140202cd37`.
+
+The lead independently checked the manager’s baseline pocket readings, taking each picture's own occupied pixels and unrounded display luma `0.2126R + 0.7152G + 0.0722B`. Front untreated vs R4-F at ≤20 / ≤40: left x230–590,y760–960: 23.67% / 41.46% vs 1.37% / 2.95%; right upper x1180–1250,y720–800: 20.55% / 52.46% vs 0.00% / 23.36%; right lower x1200–1350,y890–990: 26.33% / 70.66% vs 3.21% / 54.39%. These are baseline observations, not target exposure settings. The [native contact witnesses](try3-1926/frozen-ear-contact-witness.json) separate the actual overhead surface from the surface blocking the key light. Their two clearances are not instructions to extrude by those distances.

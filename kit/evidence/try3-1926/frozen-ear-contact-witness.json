@@ -1,0 +1,64 @@
+{
+  "contract": "Frozen observations only, not modification masks. Registration and illumination caster IDs can differ because of the recorded probe origins. Use outwardUpWithOverhead to locate candidate contacts, then check ear role using atlas canonical native face role ledger. Fixed key caster is not the overhead face. P0px and P32px are actual product cameras; -1 untransferred. Interbase omitted. No areas/dimensions specified for adding tissue.",
+  "atlasOriginalTraceSHA": "d0658305fea24e9917cef75da5aaab1d2d9cbcad57ede58f1a58c5ad61e92643",
+  "witnesses": {
+    "left": {
+      "N1px": [
+        421,
+        890
+      ],
+      "receiverNativeFace": 579867,
+      "fixedKeyNativeFace": 456234,
+      "overheadNativeFace": 705413,
+      "verticalClearanceMM": 2.16969633102417,
+      "outwardUpWithOverhead": true,
+      "receiverXYZmm": [
+        -20.643339157104492,
+        11.810312271118164,
+        32.306060791015625
+      ],
+      "receiverBank": 1,
+      "receiverLocalFace": 282854,
+      "fixedKeyCasterBank": 1,
+      "fixedKeyCasterLocalFace": 227650,
+      "Yprime": 13.813599586486816,
+      "P0px": [
+        369,
+        864
+      ],
+      "P32px": [
+        227,
+        848
+      ]
+    },
+    "right": {
+      "N1px": [
+        1259,
+        926
+      ],
+      "receiverNativeFace": 827291,
+      "fixedKeyNativeFace": 356929,
+      "overheadNativeFace": 1117721,
+      "verticalClearanceMM": 13.115488052368164,
+      "outwardUpWithOverhead": true,
+      "receiverXYZmm": [
+        30.2562255859375,
+        8.807703018188477,
+        15.456892967224121
+      ],
+      "receiverBank": 1,
+      "receiverLocalFace": 401528,
+      "fixedKeyCasterBank": 1,
+      "fixedKeyCasterLocalFace": 60947,
+      "Yprime": 19.320199966430664,
+      "P0px": [
+        1300,
+        910
+      ],
+      "P32px": [
+        1043,
+        924
+      ]
+    }
+  }
+}
