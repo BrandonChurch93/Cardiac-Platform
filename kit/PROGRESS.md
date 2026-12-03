@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 5:55 AM MT — Status 065: [the same build on phone and desktop](evidence/2026-12-03-0555-combined-phone-and-desktop.md). The combined private build retained both behaviors previously measured on different branches: a kept shifted outline blocked signing on the short phone, and the wide signed handoff retained the full heart, working pointer target and four-sided keyboard outline. Both sequential visits are closed. Two complete fictional film-controller paths also matched both historical controls. Phase 1 remains 6/8; no promotion.
+
 - 5:32 AM MT — Engineering follow-through to 064, not a new numbered status. The lead independently rebuilt the combined ordinary phone and desktop changes. All 70 distributed files matched the engineer’s files byte for byte; the 102 app tests and both app and film type checks passed. The unmodified full suite did not pass: 199 passed, 2 failed, 86 skipped. One film test expects the older scan-intake source; one gallery test rejects the changed product before it reaches its expected empty-packet error. Neither assertion was changed. The combined build remains private, has not been exercised in a browser, and inherits neither parent’s screenshots as proof. Phase 1 remains 6/8.
 
 - 5:26 AM MT — Status 064: [gold on all four sides and readable short-phone instructions](evidence/2026-12-03-0526-two-ordinary-visitor-checks.md). The real desktop link received all 98 sampled pointer positions and had exact gold on every sampled straight edge in both keyboard directions. On the separate 375 × 667 build, the three explanations were readable on both unscrolled returns, and a kept shifted outline correctly blocked signing. Each booking closed before any other was issued. Neither branch is a combined release; Phase 1 remains 6/8.
@@ -219,6 +221,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 5:55 AM MT — Status 065: Intake study 07 shows the short phone blocked by a kept outline, then eligible but deliberately unsigned; Handoff study 16 shows the signed desktop receipt and keyboard outline. All three are from the same private build. The evidence ZIP includes the unaltered native PNGs, local fictional receipt and independent reads. The finished two-beat clip is unchanged.
+
 - 5:26 AM MT — Status 064: Handoff study 15, the full gold keyboard outline and its before/after; Intake study 06, the untouched Escape and touch Close originals. The private evidence selection contains the original PNGs, pointer and input records, actual fictional receipt and independent reads. The latest two-beat clip is unchanged. No new heart study or final.
 
 - Status 063, planning chat: real before/after receipt crops with a same-position hover/focus comparison, the two full original 1920 × 1080 frames, a private packet of eight untouched images and their readings, and the unchanged latest two-beat clip. [Scope and limitations](evidence/2026-12-03-0503-wide-export-stationary-link.md). No picture belongs to the later focus-only source.
@@ -418,6 +422,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+- 5:56:27 AM MT — Status 065; measurements as of 5:55. Lead clock paused, quality used 0.00/36.00 hours, 18.00 reserved for the finished film. No score or lowest scene; neither phase hold was lifted.
 
 - 5:27:57 AM MT — Status 064 clock, for measurements as of 5:26. Build work only; quality paused at 0.00/36.00 hours, 18.00 reserved. No comparison sets, project score or lowest scene. The two phase holds are unchanged.
 
@@ -870,6 +876,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 5:55 AM MT — Both serial native visits on the combined build are closed: short phone first, then wide desktop, confirmed by its separate lock reacquisition at 5:53 AM MT. Both offline desktop readers were replayed on the transferred originals. No active graphics reservation. CPU-only preparation of the 390 × 844 directory keyboard-Back visit continues; historical pictures are not fresh combined evidence.
 
 - 5:26 AM MT — The ordinary short-phone and wide desktop visits both closed and both original-file transports were independently checked. No browser booking is active. The next private source combination does not inherit either visit’s proof.
 
@@ -1372,6 +1380,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 065 · 5:55 AM MT · the same combined private product tested on phone and desktop; signing guard, accessible returns, working handoff and gold keyboard outline verified at their measured sizes. Film controller outputs matched, not film pictures. Phase 1 6/8; Phase 2 private; Quality 0/36, no public address, audio spend or final. No decision needed.
 
 - Status 064 · 5:26 AM MT · two separate private visits, exact four-sided desktop focus, readable short-phone return copy and signing refusal; Phase 1 6/8, Phase 2 private, no launch or final. No decision needed.
 
