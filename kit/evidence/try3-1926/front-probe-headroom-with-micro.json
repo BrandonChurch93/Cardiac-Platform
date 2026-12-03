@@ -1,0 +1,1429 @@
+{
+  "method": "Point probes on exact P1-native survey plus exact director/micro seat pack positions (last 14924 rows, by native triangle/bary). All 20 perspective cameras native full host against physical surface-normal offsets; first-depth gain >.25 mm front/turned. Multi-row masks overlap. No mesh/normal edit, optical claim, port test, or generation.",
+  "orderedMicroRecommendations": [
+    {
+      "index": 1,
+      "region": "broad-root-main-honey",
+      "sourceSamples": 257,
+      "uniqueP1pixels": 238,
+      "uniqueP2pixels": 168,
+      "faceCount": 31,
+      "representativeR4F": [
+        479,
+        507
+      ],
+      "P1": [
+        477,
+        503
+      ],
+      "P2": [
+        563,
+        509
+      ],
+      "nativeFace": 843347,
+      "P1P2medianFacingCos": [
+        0.726,
+        0.427
+      ]
+    },
+    {
+      "index": 2,
+      "region": "broad-root-inferior-pendant",
+      "sourceSamples": 276,
+      "uniqueP1pixels": 273,
+      "uniqueP2pixels": 243,
+      "faceCount": 40,
+      "representativeR4F": [
+        597,
+        553
+      ],
+      "P1": [
+        597,
+        552
+      ],
+      "P2": [
+        666,
+        554
+      ],
+      "nativeFace": 770559,
+      "P1P2medianFacingCos": [
+        0.935,
+        0.871
+      ]
+    },
+    {
+      "index": 3,
+      "region": "broad-root-superior-film",
+      "sourceSamples": 309,
+      "uniqueP1pixels": 291,
+      "uniqueP2pixels": 200,
+      "faceCount": 42,
+      "representativeR4F": [
+        489,
+        497
+      ],
+      "P1": [
+        487,
+        493
+      ],
+      "P2": [
+        573,
+        499
+      ],
+      "nativeFace": 843371,
+      "P1P2medianFacingCos": [
+        0.723,
+        0.402
+      ]
+    },
+    {
+      "index": 4,
+      "region": "broad-root-superior-film",
+      "sourceSamples": 136,
+      "uniqueP1pixels": 134,
+      "uniqueP2pixels": 130,
+      "faceCount": 26,
+      "representativeR4F": [
+        593,
+        532
+      ],
+      "P1": [
+        593,
+        532
+      ],
+      "P2": [
+        666,
+        534
+      ],
+      "nativeFace": 770563,
+      "P1P2medianFacingCos": [
+        0.808,
+        0.978
+      ]
+    },
+    {
+      "index": 5,
+      "region": "broad-root-superior-film",
+      "sourceSamples": 80,
+      "uniqueP1pixels": 77,
+      "uniqueP2pixels": 78,
+      "faceCount": 21,
+      "representativeR4F": [
+        566,
+        503
+      ],
+      "P1": [
+        565,
+        501
+      ],
+      "P2": [
+        638,
+        505
+      ],
+      "nativeFace": 1040310,
+      "P1P2medianFacingCos": [
+        0.704,
+        0.9
+      ]
+    },
+    {
+      "index": 6,
+      "region": "broad-root-caudal-tail",
+      "sourceSamples": 609,
+      "uniqueP1pixels": 606,
+      "uniqueP2pixels": 535,
+      "faceCount": 87,
+      "representativeR4F": [
+        644,
+        639
+      ],
+      "P1": [
+        642,
+        633
+      ],
+      "P2": [
+        674,
+        633
+      ],
+      "nativeFace": 226231,
+      "P1P2medianFacingCos": [
+        0.914,
+        0.812
+      ]
+    },
+    {
+      "index": 7,
+      "region": "root-superior-nub",
+      "sourceSamples": 635,
+      "uniqueP1pixels": 635,
+      "uniqueP2pixels": 594,
+      "faceCount": 93,
+      "representativeR4F": [
+        1073,
+        722
+      ],
+      "P1": [
+        1102,
+        677
+      ],
+      "P2": [
+        823,
+        678
+      ],
+      "nativeFace": 232759,
+      "P1P2medianFacingCos": [
+        0.796,
+        0.623
+      ]
+    },
+    {
+      "index": 8,
+      "region": "root-main-pear",
+      "sourceSamples": 7775,
+      "uniqueP1pixels": 7775,
+      "uniqueP2pixels": 7359,
+      "faceCount": 936,
+      "representativeR4F": [
+        1082,
+        801
+      ],
+      "P1": [
+        1116,
+        762
+      ],
+      "P2": [
+        803,
+        764
+      ],
+      "nativeFace": 473740,
+      "P1P2medianFacingCos": [
+        0.834,
+        0.786
+      ]
+    },
+    {
+      "index": 9,
+      "region": "root-to-band-saddle",
+      "sourceSamples": 2706,
+      "uniqueP1pixels": 2706,
+      "uniqueP2pixels": 2545,
+      "faceCount": 342,
+      "representativeR4F": [
+        1027,
+        833
+      ],
+      "P1": [
+        1053,
+        798
+      ],
+      "P2": [
+        745,
+        800
+      ],
+      "nativeFace": 622407,
+      "P1P2medianFacingCos": [
+        0.839,
+        0.741
+      ]
+    },
+    {
+      "index": 10,
+      "region": "root-to-band-saddle",
+      "sourceSamples": 1417,
+      "uniqueP1pixels": 1417,
+      "uniqueP2pixels": 1417,
+      "faceCount": 241,
+      "representativeR4F": [
+        928,
+        850
+      ],
+      "P1": [
+        943,
+        812
+      ],
+      "P2": [
+        603,
+        810
+      ],
+      "nativeFace": 775801,
+      "P1P2medianFacingCos": [
+        0.701,
+        0.829
+      ]
+    },
+    {
+      "index": 11,
+      "region": "seam-central-island",
+      "sourceSamples": 1760,
+      "uniqueP1pixels": 1760,
+      "uniqueP2pixels": 1466,
+      "faceCount": 232,
+      "representativeR4F": [
+        709,
+        855
+      ],
+      "P1": [
+        687,
+        813
+      ],
+      "P2": [
+        367,
+        806
+      ],
+      "nativeFace": 84957,
+      "P1P2medianFacingCos": [
+        0.783,
+        0.529
+      ]
+    },
+    {
+      "index": 12,
+      "region": "seam-central-island",
+      "sourceSamples": 721,
+      "uniqueP1pixels": 721,
+      "uniqueP2pixels": 721,
+      "faceCount": 130,
+      "representativeR4F": [
+        878,
+        846
+      ],
+      "P1": [
+        886,
+        805
+      ],
+      "P2": [
+        544,
+        803
+      ],
+      "nativeFace": 87319,
+      "P1P2medianFacingCos": [
+        0.773,
+        0.818
+      ]
+    }
+  ],
+  "headrooms": {
+    "0.3": {
+      "productFirstSurvey": {
+        "root-superior-nub": {
+          "samples": 455,
+          "frontOver250um": 455,
+          "frontAndTen": 455,
+          "frontAndTwenty": 366,
+          "frontTurnTwenty": 366,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 89
+          }
+        },
+        "root-main-pear": {
+          "samples": 4566,
+          "frontOver250um": 4566,
+          "frontAndTen": 2885,
+          "frontAndTwenty": 2498,
+          "frontTurnTwenty": 2498,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 769,
+            "bake-315-0": 1481,
+            "bake-112.5-0": 1831,
+            "bake-337.5-0": 503
+          }
+        },
+        "root-to-band-saddle": {
+          "samples": 3244,
+          "frontOver250um": 3244,
+          "frontAndTen": 3244,
+          "frontAndTwenty": 3048,
+          "frontTurnTwenty": 3048,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 196
+          }
+        },
+        "seam-central-island": {
+          "samples": 4021,
+          "frontOver250um": 4021,
+          "frontAndTen": 1009,
+          "frontAndTwenty": 342,
+          "frontTurnTwenty": 254,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1086,
+            "bake-270-0": 2058,
+            "bake-67.5-0": 1492,
+            "bake-112.5-0": 310,
+            "bake-292.5-0": 1159,
+            "bake-67.5-28": 168
+          }
+        },
+        "seam-inferior-uneven-return": {
+          "samples": 10072,
+          "frontOver250um": 10072,
+          "frontAndTen": 2575,
+          "frontAndTwenty": 135,
+          "frontTurnTwenty": 135,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 556,
+            "bake-90-0": 2844,
+            "bake-270-0": 4411,
+            "bake-67.5-0": 4416,
+            "bake-247.5-0": 645,
+            "bake-292.5-0": 2604,
+            "bake-67.5-28": 2119,
+            "bake-247.5-n28": 792
+          }
+        },
+        "broad-root-main-honey": {
+          "samples": 622,
+          "frontOver250um": 622,
+          "frontAndTen": 555,
+          "frontAndTwenty": 444,
+          "frontTurnTwenty": 411,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 67,
+            "bake-67.5-0": 124,
+            "bake-292.5-0": 42
+          }
+        },
+        "broad-root-inferior-pendant": {
+          "samples": 99,
+          "frontOver250um": 99,
+          "frontAndTen": 99,
+          "frontAndTwenty": 99,
+          "frontTurnTwenty": 99,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "broad-root-caudal-tail": {
+          "samples": 374,
+          "frontOver250um": 374,
+          "frontAndTen": 374,
+          "frontAndTwenty": 374,
+          "frontTurnTwenty": 334,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "left-bank-subauricular-islet": {
+          "samples": 106,
+          "frontOver250um": 106,
+          "frontAndTen": 106,
+          "frontAndTwenty": 106,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "left-bank-inferior-islet": {
+          "samples": 4159,
+          "frontOver250um": 4159,
+          "frontAndTen": 1655,
+          "frontAndTwenty": 253,
+          "frontTurnTwenty": 119,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 2504,
+            "bake-247.5-0": 2463,
+            "bake-67.5-28": 357,
+            "bake-247.5-n28": 3029
+          }
+        },
+        "left-distal-clipped": {
+          "samples": 0,
+          "frontOver250um": 0,
+          "frontAndTen": 0,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "right-bank-distal-lobules-clipped": {
+          "samples": 3896,
+          "frontOver250um": 3896,
+          "frontAndTen": 2198,
+          "frontAndTwenty": 2073,
+          "frontTurnTwenty": 2073,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 217,
+            "bake-315-0": 1662,
+            "bake-112.5-0": 916,
+            "bake-337.5-0": 12
+          }
+        }
+      },
+      "independentUpperMicroSeatPack": {
+        "0": {
+          "samples": 178,
+          "frontOver250um": 178,
+          "frontAndTen": 98,
+          "frontAndTwenty": 71,
+          "frontTurnTwenty": 71,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 2,
+            "bake-90-0": 15,
+            "bake-315-0": 63,
+            "bake-112.5-0": 27,
+            "bake-292.5-0": 42
+          }
+        },
+        "1": {
+          "samples": 257,
+          "frontOver250um": 257,
+          "frontAndTen": 257,
+          "frontAndTwenty": 257,
+          "frontTurnTwenty": 257,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "2": {
+          "samples": 276,
+          "frontOver250um": 276,
+          "frontAndTen": 276,
+          "frontAndTwenty": 276,
+          "frontTurnTwenty": 276,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "3": {
+          "samples": 205,
+          "frontOver250um": 205,
+          "frontAndTen": 199,
+          "frontAndTwenty": 114,
+          "frontTurnTwenty": 114,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 6,
+            "bake-292.5-0": 85
+          }
+        },
+        "4": {
+          "samples": 136,
+          "frontOver250um": 136,
+          "frontAndTen": 136,
+          "frontAndTwenty": 136,
+          "frontTurnTwenty": 136,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "5": {
+          "samples": 80,
+          "frontOver250um": 80,
+          "frontAndTen": 80,
+          "frontAndTwenty": 75,
+          "frontTurnTwenty": 75,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-292.5-0": 5
+          }
+        },
+        "6": {
+          "samples": 609,
+          "frontOver250um": 609,
+          "frontAndTen": 609,
+          "frontAndTwenty": 609,
+          "frontTurnTwenty": 609,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "7": {
+          "samples": 635,
+          "frontOver250um": 635,
+          "frontAndTen": 635,
+          "frontAndTwenty": 435,
+          "frontTurnTwenty": 435,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 200
+          }
+        },
+        "8": {
+          "samples": 7585,
+          "frontOver250um": 7585,
+          "frontAndTen": 4349,
+          "frontAndTwenty": 3534,
+          "frontTurnTwenty": 3534,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 1346,
+            "bake-315-0": 3080,
+            "bake-112.5-0": 3949,
+            "bake-337.5-0": 822
+          }
+        },
+        "9": {
+          "samples": 1108,
+          "frontOver250um": 1108,
+          "frontAndTen": 1108,
+          "frontAndTwenty": 1108,
+          "frontTurnTwenty": 1108,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "10": {
+          "samples": 1417,
+          "frontOver250um": 1417,
+          "frontAndTen": 1417,
+          "frontAndTwenty": 1035,
+          "frontTurnTwenty": 1035,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 382
+          }
+        },
+        "11": {
+          "samples": 1760,
+          "frontOver250um": 1760,
+          "frontAndTen": 241,
+          "frontAndTwenty": 186,
+          "frontTurnTwenty": 186,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1164,
+            "bake-270-0": 362,
+            "bake-292.5-0": 1227
+          }
+        },
+        "12": {
+          "samples": 678,
+          "frontOver250um": 678,
+          "frontAndTen": 678,
+          "frontAndTwenty": 122,
+          "frontTurnTwenty": 122,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 556
+          }
+        }
+      }
+    },
+    "0.4": {
+      "productFirstSurvey": {
+        "root-superior-nub": {
+          "samples": 455,
+          "frontOver250um": 455,
+          "frontAndTen": 455,
+          "frontAndTwenty": 353,
+          "frontTurnTwenty": 353,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 102
+          }
+        },
+        "root-main-pear": {
+          "samples": 4566,
+          "frontOver250um": 4566,
+          "frontAndTen": 2683,
+          "frontAndTwenty": 2281,
+          "frontTurnTwenty": 2281,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 883,
+            "bake-315-0": 1706,
+            "bake-112.5-0": 2109,
+            "bake-337.5-0": 578
+          }
+        },
+        "root-to-band-saddle": {
+          "samples": 3244,
+          "frontOver250um": 3244,
+          "frontAndTen": 3209,
+          "frontAndTwenty": 2939,
+          "frontTurnTwenty": 2939,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 35,
+            "bake-112.5-0": 270
+          }
+        },
+        "seam-central-island": {
+          "samples": 4021,
+          "frontOver250um": 4021,
+          "frontAndTen": 775,
+          "frontAndTwenty": 211,
+          "frontTurnTwenty": 123,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1281,
+            "bake-270-0": 2363,
+            "bake-67.5-0": 1640,
+            "bake-112.5-0": 328,
+            "bake-292.5-0": 1352,
+            "bake-67.5-28": 261
+          }
+        },
+        "seam-inferior-uneven-return": {
+          "samples": 10072,
+          "frontOver250um": 10072,
+          "frontAndTen": 1985,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 713,
+            "bake-90-0": 3134,
+            "bake-270-0": 5084,
+            "bake-67.5-0": 5054,
+            "bake-247.5-0": 929,
+            "bake-292.5-0": 2871,
+            "bake-67.5-28": 2567,
+            "bake-247.5-n28": 844
+          }
+        },
+        "broad-root-main-honey": {
+          "samples": 622,
+          "frontOver250um": 622,
+          "frontAndTen": 500,
+          "frontAndTwenty": 353,
+          "frontTurnTwenty": 331,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 122,
+            "bake-67.5-0": 180,
+            "bake-292.5-0": 79
+          }
+        },
+        "broad-root-inferior-pendant": {
+          "samples": 99,
+          "frontOver250um": 99,
+          "frontAndTen": 99,
+          "frontAndTwenty": 99,
+          "frontTurnTwenty": 99,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "broad-root-caudal-tail": {
+          "samples": 374,
+          "frontOver250um": 374,
+          "frontAndTen": 374,
+          "frontAndTwenty": 374,
+          "frontTurnTwenty": 334,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "left-bank-subauricular-islet": {
+          "samples": 106,
+          "frontOver250um": 106,
+          "frontAndTen": 106,
+          "frontAndTwenty": 106,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "left-bank-inferior-islet": {
+          "samples": 4159,
+          "frontOver250um": 4159,
+          "frontAndTen": 1276,
+          "frontAndTwenty": 71,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 2883,
+            "bake-247.5-0": 2888,
+            "bake-67.5-28": 545,
+            "bake-247.5-n28": 3236
+          }
+        },
+        "left-distal-clipped": {
+          "samples": 0,
+          "frontOver250um": 0,
+          "frontAndTen": 0,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "right-bank-distal-lobules-clipped": {
+          "samples": 3896,
+          "frontOver250um": 3896,
+          "frontAndTen": 1926,
+          "frontAndTwenty": 1793,
+          "frontTurnTwenty": 1793,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 344,
+            "bake-315-0": 1929,
+            "bake-112.5-0": 1222,
+            "bake-337.5-0": 67
+          }
+        }
+      },
+      "independentUpperMicroSeatPack": {
+        "0": {
+          "samples": 178,
+          "frontOver250um": 178,
+          "frontAndTen": 90,
+          "frontAndTwenty": 63,
+          "frontTurnTwenty": 63,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 2,
+            "bake-90-0": 15,
+            "bake-315-0": 71,
+            "bake-112.5-0": 45,
+            "bake-292.5-0": 42
+          }
+        },
+        "1": {
+          "samples": 257,
+          "frontOver250um": 257,
+          "frontAndTen": 257,
+          "frontAndTwenty": 252,
+          "frontTurnTwenty": 252,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-292.5-0": 5
+          }
+        },
+        "2": {
+          "samples": 276,
+          "frontOver250um": 276,
+          "frontAndTen": 276,
+          "frontAndTwenty": 276,
+          "frontTurnTwenty": 276,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "3": {
+          "samples": 205,
+          "frontOver250um": 205,
+          "frontAndTen": 170,
+          "frontAndTwenty": 63,
+          "frontTurnTwenty": 63,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 35,
+            "bake-292.5-0": 107
+          }
+        },
+        "4": {
+          "samples": 136,
+          "frontOver250um": 136,
+          "frontAndTen": 136,
+          "frontAndTwenty": 136,
+          "frontTurnTwenty": 136,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "5": {
+          "samples": 80,
+          "frontOver250um": 80,
+          "frontAndTen": 80,
+          "frontAndTwenty": 71,
+          "frontTurnTwenty": 71,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-292.5-0": 9
+          }
+        },
+        "6": {
+          "samples": 609,
+          "frontOver250um": 609,
+          "frontAndTen": 609,
+          "frontAndTwenty": 609,
+          "frontTurnTwenty": 609,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "7": {
+          "samples": 635,
+          "frontOver250um": 635,
+          "frontAndTen": 635,
+          "frontAndTwenty": 407,
+          "frontTurnTwenty": 407,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 228
+          }
+        },
+        "8": {
+          "samples": 7585,
+          "frontOver250um": 7585,
+          "frontAndTen": 3925,
+          "frontAndTwenty": 3101,
+          "frontTurnTwenty": 3101,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 1614,
+            "bake-315-0": 3464,
+            "bake-112.5-0": 4435,
+            "bake-337.5-0": 1005
+          }
+        },
+        "9": {
+          "samples": 1108,
+          "frontOver250um": 1108,
+          "frontAndTen": 1108,
+          "frontAndTwenty": 1108,
+          "frontTurnTwenty": 1108,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "10": {
+          "samples": 1417,
+          "frontOver250um": 1417,
+          "frontAndTen": 1375,
+          "frontAndTwenty": 854,
+          "frontTurnTwenty": 854,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 42,
+            "bake-112.5-0": 521
+          }
+        },
+        "11": {
+          "samples": 1760,
+          "frontOver250um": 1760,
+          "frontAndTen": 65,
+          "frontAndTwenty": 47,
+          "frontTurnTwenty": 47,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1300,
+            "bake-270-0": 534,
+            "bake-292.5-0": 1365
+          }
+        },
+        "12": {
+          "samples": 678,
+          "frontOver250um": 678,
+          "frontAndTen": 678,
+          "frontAndTwenty": 91,
+          "frontTurnTwenty": 91,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 587
+          }
+        }
+      }
+    },
+    "0.6": {
+      "productFirstSurvey": {
+        "root-superior-nub": {
+          "samples": 455,
+          "frontOver250um": 455,
+          "frontAndTen": 455,
+          "frontAndTwenty": 336,
+          "frontTurnTwenty": 336,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 119
+          }
+        },
+        "root-main-pear": {
+          "samples": 4566,
+          "frontOver250um": 4566,
+          "frontAndTen": 2393,
+          "frontAndTwenty": 1957,
+          "frontTurnTwenty": 1957,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 1096,
+            "bake-315-0": 2028,
+            "bake-112.5-0": 2534,
+            "bake-337.5-0": 730
+          }
+        },
+        "root-to-band-saddle": {
+          "samples": 3244,
+          "frontOver250um": 3244,
+          "frontAndTen": 3062,
+          "frontAndTwenty": 2622,
+          "frontTurnTwenty": 2622,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 182,
+            "bake-112.5-0": 444
+          }
+        },
+        "seam-central-island": {
+          "samples": 4021,
+          "frontOver250um": 4021,
+          "frontAndTen": 540,
+          "frontAndTwenty": 128,
+          "frontTurnTwenty": 44,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1644,
+            "bake-270-0": 2876,
+            "bake-315-0": 4,
+            "bake-67.5-0": 1737,
+            "bake-112.5-0": 367,
+            "bake-247.5-0": 11,
+            "bake-292.5-0": 1707,
+            "bake-67.5-28": 414
+          }
+        },
+        "seam-inferior-uneven-return": {
+          "samples": 10072,
+          "frontOver250um": 10072,
+          "frontAndTen": 961,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 1109,
+            "bake-90-0": 3591,
+            "bake-225-0": 25,
+            "bake-270-0": 6136,
+            "bake-67.5-0": 6082,
+            "bake-112.5-0": 125,
+            "bake-247.5-0": 1496,
+            "bake-292.5-0": 3348,
+            "bake-67.5-28": 3210,
+            "bake-247.5-n28": 919
+          }
+        },
+        "broad-root-main-honey": {
+          "samples": 622,
+          "frontOver250um": 622,
+          "frontAndTen": 392,
+          "frontAndTwenty": 169,
+          "frontTurnTwenty": 169,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 230,
+            "bake-67.5-0": 282,
+            "bake-292.5-0": 148
+          }
+        },
+        "broad-root-inferior-pendant": {
+          "samples": 99,
+          "frontOver250um": 99,
+          "frontAndTen": 99,
+          "frontAndTwenty": 99,
+          "frontTurnTwenty": 99,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "broad-root-caudal-tail": {
+          "samples": 374,
+          "frontOver250um": 374,
+          "frontAndTen": 374,
+          "frontAndTwenty": 374,
+          "frontTurnTwenty": 348,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "left-bank-subauricular-islet": {
+          "samples": 106,
+          "frontOver250um": 106,
+          "frontAndTen": 106,
+          "frontAndTwenty": 106,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "left-bank-inferior-islet": {
+          "samples": 4159,
+          "frontOver250um": 4159,
+          "frontAndTen": 595,
+          "frontAndTwenty": 21,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 3539,
+            "bake-225-0": 25,
+            "bake-67.5-0": 98,
+            "bake-247.5-0": 3387,
+            "bake-67.5-28": 892,
+            "bake-247.5-n28": 3579
+          }
+        },
+        "left-distal-clipped": {
+          "samples": 0,
+          "frontOver250um": 0,
+          "frontAndTen": 0,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "right-bank-distal-lobules-clipped": {
+          "samples": 3896,
+          "frontOver250um": 3896,
+          "frontAndTen": 1384,
+          "frontAndTwenty": 1296,
+          "frontTurnTwenty": 1296,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 593,
+            "bake-315-0": 2512,
+            "bake-112.5-0": 1619,
+            "bake-337.5-0": 228
+          }
+        }
+      },
+      "independentUpperMicroSeatPack": {
+        "0": {
+          "samples": 178,
+          "frontOver250um": 178,
+          "frontAndTen": 81,
+          "frontAndTwenty": 53,
+          "frontTurnTwenty": 53,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 2,
+            "bake-90-0": 15,
+            "bake-135-0": 1,
+            "bake-315-0": 80,
+            "bake-112.5-0": 67,
+            "bake-292.5-0": 43,
+            "bake-337.5-0": 7
+          }
+        },
+        "1": {
+          "samples": 257,
+          "frontOver250um": 257,
+          "frontAndTen": 229,
+          "frontAndTwenty": 183,
+          "frontTurnTwenty": 183,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 28,
+            "bake-292.5-0": 46
+          }
+        },
+        "2": {
+          "samples": 276,
+          "frontOver250um": 276,
+          "frontAndTen": 276,
+          "frontAndTwenty": 276,
+          "frontTurnTwenty": 276,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "3": {
+          "samples": 205,
+          "frontOver250um": 205,
+          "frontAndTen": 139,
+          "frontAndTwenty": 9,
+          "frontTurnTwenty": 9,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 66,
+            "bake-292.5-0": 133
+          }
+        },
+        "4": {
+          "samples": 136,
+          "frontOver250um": 136,
+          "frontAndTen": 136,
+          "frontAndTwenty": 136,
+          "frontTurnTwenty": 136,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "5": {
+          "samples": 80,
+          "frontOver250um": 80,
+          "frontAndTen": 80,
+          "frontAndTwenty": 63,
+          "frontTurnTwenty": 63,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-292.5-0": 17
+          }
+        },
+        "6": {
+          "samples": 609,
+          "frontOver250um": 609,
+          "frontAndTen": 609,
+          "frontAndTwenty": 609,
+          "frontTurnTwenty": 609,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "7": {
+          "samples": 635,
+          "frontOver250um": 635,
+          "frontAndTen": 635,
+          "frontAndTwenty": 369,
+          "frontTurnTwenty": 369,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 266
+          }
+        },
+        "8": {
+          "samples": 7585,
+          "frontOver250um": 7585,
+          "frontAndTen": 3302,
+          "frontAndTwenty": 2441,
+          "frontTurnTwenty": 2441,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 2116,
+            "bake-315-0": 4017,
+            "bake-112.5-0": 5127,
+            "bake-337.5-0": 1304
+          }
+        },
+        "9": {
+          "samples": 1108,
+          "frontOver250um": 1108,
+          "frontAndTen": 1108,
+          "frontAndTwenty": 1108,
+          "frontTurnTwenty": 1108,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "10": {
+          "samples": 1417,
+          "frontOver250um": 1417,
+          "frontAndTen": 1137,
+          "frontAndTwenty": 422,
+          "frontTurnTwenty": 422,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 280,
+            "bake-112.5-0": 725
+          }
+        },
+        "11": {
+          "samples": 1760,
+          "frontOver250um": 1760,
+          "frontAndTen": 7,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1625,
+            "bake-270-0": 996,
+            "bake-292.5-0": 1684
+          }
+        },
+        "12": {
+          "samples": 678,
+          "frontOver250um": 678,
+          "frontAndTen": 672,
+          "frontAndTwenty": 30,
+          "frontTurnTwenty": 30,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 6,
+            "bake-112.5-0": 642
+          }
+        }
+      }
+    },
+    "0.85": {
+      "productFirstSurvey": {
+        "root-superior-nub": {
+          "samples": 455,
+          "frontOver250um": 455,
+          "frontAndTen": 455,
+          "frontAndTwenty": 324,
+          "frontTurnTwenty": 324,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 131
+          }
+        },
+        "root-main-pear": {
+          "samples": 4566,
+          "frontOver250um": 4566,
+          "frontAndTen": 2138,
+          "frontAndTwenty": 1693,
+          "frontTurnTwenty": 1693,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 1356,
+            "bake-315-0": 2279,
+            "bake-112.5-0": 2861,
+            "bake-337.5-0": 920
+          }
+        },
+        "root-to-band-saddle": {
+          "samples": 3244,
+          "frontOver250um": 3244,
+          "frontAndTen": 2718,
+          "frontAndTwenty": 2260,
+          "frontTurnTwenty": 2260,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 526,
+            "bake-112.5-0": 716
+          }
+        },
+        "seam-central-island": {
+          "samples": 4021,
+          "frontOver250um": 4018,
+          "frontAndTen": 174,
+          "frontAndTwenty": 102,
+          "frontTurnTwenty": 22,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1932,
+            "bake-270-0": 3103,
+            "bake-315-0": 326,
+            "bake-67.5-0": 1718,
+            "bake-112.5-0": 391,
+            "bake-247.5-0": 122,
+            "bake-292.5-0": 1954,
+            "bake-67.5-28": 685
+          }
+        },
+        "seam-inferior-uneven-return": {
+          "samples": 10072,
+          "frontOver250um": 10072,
+          "frontAndTen": 82,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 1553,
+            "bake-90-0": 4014,
+            "bake-225-0": 148,
+            "bake-270-0": 7173,
+            "bake-67.5-0": 6943,
+            "bake-112.5-0": 419,
+            "bake-247.5-0": 2185,
+            "bake-292.5-0": 3809,
+            "bake-67.5-28": 4068,
+            "bake-247.5-n28": 962
+          }
+        },
+        "broad-root-main-honey": {
+          "samples": 622,
+          "frontOver250um": 622,
+          "frontAndTen": 239,
+          "frontAndTwenty": 24,
+          "frontTurnTwenty": 24,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 383,
+            "bake-67.5-0": 303,
+            "bake-247.5-0": 14,
+            "bake-292.5-0": 255
+          }
+        },
+        "broad-root-inferior-pendant": {
+          "samples": 99,
+          "frontOver250um": 99,
+          "frontAndTen": 99,
+          "frontAndTwenty": 99,
+          "frontTurnTwenty": 99,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "broad-root-caudal-tail": {
+          "samples": 374,
+          "frontOver250um": 374,
+          "frontAndTen": 374,
+          "frontAndTwenty": 374,
+          "frontTurnTwenty": 356,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "left-bank-subauricular-islet": {
+          "samples": 106,
+          "frontOver250um": 106,
+          "frontAndTen": 106,
+          "frontAndTwenty": 57,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-247.5-n28": 49
+          }
+        },
+        "left-bank-inferior-islet": {
+          "samples": 4159,
+          "frontOver250um": 4159,
+          "frontAndTen": 7,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 4016,
+            "bake-225-0": 251,
+            "bake-270-0": 40,
+            "bake-67.5-0": 275,
+            "bake-247.5-0": 3723,
+            "bake-67.5-28": 1407,
+            "bake-247.5-n28": 3954
+          }
+        },
+        "left-distal-clipped": {
+          "samples": 0,
+          "frontOver250um": 0,
+          "frontAndTen": 0,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "right-bank-distal-lobules-clipped": {
+          "samples": 3896,
+          "frontOver250um": 3896,
+          "frontAndTen": 970,
+          "frontAndTwenty": 929,
+          "frontTurnTwenty": 929,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 930,
+            "bake-315-0": 2926,
+            "bake-112.5-0": 1974,
+            "bake-337.5-0": 458
+          }
+        }
+      },
+      "independentUpperMicroSeatPack": {
+        "0": {
+          "samples": 178,
+          "frontOver250um": 178,
+          "frontAndTen": 78,
+          "frontAndTwenty": 53,
+          "frontTurnTwenty": 53,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 4,
+            "bake-90-0": 16,
+            "bake-135-0": 8,
+            "bake-315-0": 80,
+            "bake-112.5-0": 79,
+            "bake-247.5-0": 2,
+            "bake-292.5-0": 43,
+            "bake-337.5-0": 28
+          }
+        },
+        "1": {
+          "samples": 257,
+          "frontOver250um": 257,
+          "frontAndTen": 120,
+          "frontAndTwenty": 9,
+          "frontTurnTwenty": 9,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 137,
+            "bake-292.5-0": 162
+          }
+        },
+        "2": {
+          "samples": 276,
+          "frontOver250um": 276,
+          "frontAndTen": 276,
+          "frontAndTwenty": 276,
+          "frontTurnTwenty": 276,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "3": {
+          "samples": 205,
+          "frontOver250um": 205,
+          "frontAndTen": 83,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-45-0": 122,
+            "bake-247.5-0": 8,
+            "bake-292.5-0": 148
+          }
+        },
+        "4": {
+          "samples": 136,
+          "frontOver250um": 136,
+          "frontAndTen": 136,
+          "frontAndTwenty": 136,
+          "frontTurnTwenty": 136,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "5": {
+          "samples": 80,
+          "frontOver250um": 80,
+          "frontAndTen": 80,
+          "frontAndTwenty": 53,
+          "frontTurnTwenty": 53,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-292.5-0": 27
+          }
+        },
+        "6": {
+          "samples": 609,
+          "frontOver250um": 609,
+          "frontAndTen": 609,
+          "frontAndTwenty": 609,
+          "frontTurnTwenty": 609,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "7": {
+          "samples": 635,
+          "frontOver250um": 635,
+          "frontAndTen": 635,
+          "frontAndTwenty": 355,
+          "frontTurnTwenty": 355,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-112.5-0": 280
+          }
+        },
+        "8": {
+          "samples": 7585,
+          "frontOver250um": 7585,
+          "frontAndTen": 2800,
+          "frontAndTwenty": 1937,
+          "frontTurnTwenty": 1937,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-135-0": 2658,
+            "bake-315-0": 4459,
+            "bake-112.5-0": 5648,
+            "bake-337.5-0": 1656
+          }
+        },
+        "9": {
+          "samples": 1108,
+          "frontOver250um": 1108,
+          "frontAndTen": 1108,
+          "frontAndTwenty": 1108,
+          "frontTurnTwenty": 1108,
+          "adverseViewCountsAtFrontVisible": {}
+        },
+        "10": {
+          "samples": 1417,
+          "frontOver250um": 1417,
+          "frontAndTen": 644,
+          "frontAndTwenty": 165,
+          "frontTurnTwenty": 165,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 773,
+            "bake-112.5-0": 978
+          }
+        },
+        "11": {
+          "samples": 1760,
+          "frontOver250um": 1760,
+          "frontAndTen": 1,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-90-0": 1759,
+            "bake-270-0": 1241,
+            "bake-292.5-0": 1760
+          }
+        },
+        "12": {
+          "samples": 678,
+          "frontOver250um": 678,
+          "frontAndTen": 4,
+          "frontAndTwenty": 0,
+          "frontTurnTwenty": 0,
+          "adverseViewCountsAtFrontVisible": {
+            "bake-315-0": 674,
+            "bake-112.5-0": 678
+          }
+        }
+      }
+    }
+  }
+}
