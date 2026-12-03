@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 5:03 AM MT — Status 063: [the signed Notifications link stays put](evidence/2026-12-03-0503-wide-export-stationary-link.md). The new wide desktop candidate reached the real link at all 98 sampled positions, while the facts still tilted and the full heart stayed clear in 63 checked frames. Keyboard focus is visible on all four sides but its top is muted, not the specified gold. Both whole-visit reports remain incomplete. The next local focus change is compiled and tested, not photographed or promoted. Phase 1 remains 6/8.
+
 - 4:45 AM MT — Status 062: [where the signed Notifications link misses](evidence/2026-12-03-0445-signed-export-hit-receivers.md). On the unchanged wide candidate, two interior grid points and the rightmost text sample reached the Export section or outer receipt instead of the real link. The link was not behind them in the returned list. All 14 positions reached the link with hover or keyboard focus; pointer departure restored the misses. The new record covers this visit only, not a CSS cause, earlier unseen recipients or a passing repair. Phase 1 still 6/8.
 
 - 4:29 AM MT — Engineering follow-through to 061, not another numbered status. The independent geometry replay reproduced the two missed points inside the tilted link. An alternative keeps just the signed action in normal flow; the lead independently rebuilt 70 files, passed all 85 app tests and typechecked it. This is [source evidence, not a visual or pointer pass](evidence/2026-12-03-0423-wide-export-scroll-and-hit.md#evidence-and-gate). Keep the original target failures and old source; no new renderer booking or mounted change.
@@ -210,6 +212,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 063, planning chat: real before/after receipt crops with a same-position hover/focus comparison, the two full original 1920 × 1080 frames, a private packet of eight untouched images and their readings, and the unchanged latest two-beat clip. [Scope and limitations](evidence/2026-12-03-0503-wide-export-stationary-link.md). No picture belongs to the later focus-only source.
 
 - Status 062, planning chat: annotated native crops of the nine grid positions at rest and on keyboard focus, the two untouched 1920 × 1080 originals, seven scoped original screenshots with their native receipts in a private ZIP, and the unchanged latest two-beat clip. [What the evidence does—and does not—show](evidence/2026-12-03-0445-signed-export-hit-receivers.md).
 
@@ -570,6 +574,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 5:03 AM MT — Keep three findings separate: the pointer target is repaired at the tested positions; the physical upper focus stroke is visible but too dim; and a text-reader timeout did not mean the notes were clipped. Use the same frozen criteria on subsequent work. Do not book the later focus-only change below the approved host’s space floor or borrow its slot for the short-phone case.
 
 - 4:45 AM MT — Distinguish an element covering a link from the link being absent from the browser's returned stack. The latter was observed at all 12 misses in one unchanged 1920 × 1080 visit. Test the separate source that leaves the real action stationary without lending it this visit's screenshots, findings or custody. Do not book a second viewport in parallel.
 
@@ -1044,6 +1050,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 5:03 AM MT — The signed desktop visitor closed, released the host and supplied the complete hash-checked record. The independent visual reader finished. The layout engineer returned one focus-only follow-up; the lead reproduced its 86 passing app tests, typecheck and all 70 output files. No subsequent native visit, public product change, or release. The small-phone lane has no current admission.
 
 - 4:45 AM MT — The signed desktop operator closed the diagnostic at 4:39:53. The lead independently verified the whole file archive, the seven receipts and all 98 sampled points. Preparation only for the different stationary-action candidate; no slot granted to it. The independent small-phone visitor is prepared for a separate short-phone copy check; no new native phone visit or visual pass yet.
 
