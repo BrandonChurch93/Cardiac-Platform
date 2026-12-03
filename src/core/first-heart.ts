@@ -2,16 +2,28 @@
 import body from 'virtual:first-heart/light';
 import {makeAtlasWith} from '../world/heart/atlas-scene';
 import {readProjection} from '../world/heart/read-projection';
+import {readAtlas} from '../world/heart/read-atlas';
+import {startLightPrep} from './light-prep';
 import {readFields} from '../world/heart/read-fields';
 import {mountVisitor} from './visitor-runtime';
 import {detailAfterLight} from './first-detail-step';
 
-export function mountFirstHeart(host:HTMLElement,firstLight?:()=>void){
+export function prepareFirstHeart(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.hasAttribute('data-opening-skipped'))
+    return {mountFirstHeart,dispose(){}};
+  const prep=startLightPrep(body[0]);
+  return {mountFirstHeart:(host:HTMLElement,firstLight?:()=>void)=>mountWith(host,firstLight,prep.take()),dispose:prep.dispose};
+}
+export function mountFirstHeart(host:HTMLElement,firstLight?:()=>void){return mountWith(host,firstLight);}
+function mountWith(host:HTMLElement,firstLight?:()=>void,raw?:Uint8Array){
   type Loader=typeof import('../world/heart/first-detail')['detail'];
   let live=true,refine:(loader:Loader)=>void;
   let dispose:()=>void;
   try{dispose=mountVisitor(host,(T,scene,cfg,options)=>{
-    const atlas=makeAtlasWith(T,scene,cfg,options,readFields(T,body[1],body[2]),readProjection(T,body[0]));
+    const fields=readFields(T,body[1],body[2]);
+    let geometry;
+    if(raw)try{geometry=readAtlas(T,raw);}catch{/* Unusable optional result; original body is intact. */}
+    const atlas=makeAtlasWith(T,scene,cfg,options,fields,geometry??readProjection(T,body[0]));
     refine=loader=>atlas.refine(...loader(T));
     return atlas;
   },queue=>{
