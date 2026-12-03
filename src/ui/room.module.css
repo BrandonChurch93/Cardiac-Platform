@@ -232,3 +232,40 @@
   .handoffTools{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));max-height:40dvh;overflow:auto;background:var(--bg)}
   .handoffTools>details{margin:0}
 }
+
+/* One shared wide room. The viewport-sized specimen occupies only the empty
+   middle strip; long records, sticky disclosure and real controls retain
+   their own document flow. Neither the camera nor any panel scales. */
+@media(min-width:1440px){
+  .product:has(.workmain:is([data-screen^="FI-"],[data-screen^="PL-"])){
+    position:relative;background:radial-gradient(ellipse at 50% 68%,#12110f,#0e0d0c 52%,#0b0b0a 88%)
+  }
+  .product:has(.workmain:is([data-screen^="FI-"],[data-screen^="PL-"])) .context{
+    /* Protect sticky case/disclosure text when the record scrolls behind
+       the side rails; keep the central room continuous in the first fold. */
+    background:linear-gradient(90deg,#0d0c0b 0 25%,transparent 38% 62%,#0d0c0b 75% 100%);pointer-events:none
+  }
+  .product:has(.workmain:is([data-screen^="FI-"],[data-screen^="PL-"])) .context>*{pointer-events:auto}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]),
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .wings{position:static;perspective:none}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .rightWing{grid-column:3}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .screenHead>div,
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .viewBar a{position:relative;z-index:1}
+  .workmain[data-screen="FI-6"] .screenHead h1{font-size:clamp(34px,2.3vw,49px)}
+  .workmain[data-screen^="FI-"][data-wave] .screenHead{height:62px}
+  .workmain[data-screen^="FI-"][data-wave] .viewBar{left:clamp(20px,3.8vw,82px);top:160px;width:max-content}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{
+    position:absolute;inset:5.35svh 0 auto;margin:0 auto;width:min(49vw,1080px);height:79.6svh;min-height:0;
+    mix-blend-mode:lighten;pointer-events:none;overflow:clip
+  }
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stage figcaption{
+    position:absolute;inset:auto 0 0;pointer-events:none;border:0
+  }
+  /* The historical ring keeps its own original proportions in this slot.
+     The outer aperture extends past it, leaving the room below the tip. */
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
+    top:-14svh;bottom:auto;height:98svh;pointer-events:auto
+  }
+}
