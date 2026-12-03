@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 6:54 AM MT — Status 068: [keyboard focus brings the whole phone case card into view](evidence/2026-12-03-0654-phone-case-strip-and-free-scrolling.md). All eight Upcoming cards and their outlines were readable in the private 390 × 844 visit. Browser Back restored Lucia; the next Tab showed all of Ines; the last card released normally to mouse drag and wheel. No mounted change, touchscreen result or phase promotion.
+
 - 6:42 AM MT — Source follow-through to 067, not a new numbered status: the narrower phone keyboard revision restores the ordinary case strip’s default CSS and card markup. A constrained first or last card can paint its gold outline inside instead of increasing the strip width. The independent build matched all 70 files; 31 focused checks and 124 app tests passed. The full suite still has the same two failures. This is not a new phone visit: actual corner visibility, keyboard scrolling and switching back to pointer remain unverified. No new capture has been booked.
 
 - 6:36 AM MT — Engineering follow-through, not a second status: the private phone keyboard repair rebuilt with all 70 distribution files matching the engineer’s copy. All 22 focused checks and 115 app tests passed. The plain suite retained its two known failures. The new rules also add 4 px at each end of the strip before any keyboard input. That changes the resting pointer/touch layout, so the candidate stays private as a control; a narrower revision is in progress. No browser booking, observed repair, or change to the phase gate.
@@ -231,6 +233,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 6:54 AM MT — Status 068: three native phone views: Lucia before Enter, Ines immediately after Tab from the returned Lucia, and Dara at the last card. The private chat ZIP holds all 17 untouched phone screenshots, the order, movement and independent checks. The attached two-beat product-camera clip is unchanged, not footage of the keyboard visit.
+
 - 6:27 AM MT — Status 067: the [two endpoints of the signed-out opening](evidence/2026-12-03-0627-signed-out-opening-to-cases.md). The first untouched 1920 × 1080 screenshot shows the opening button before activation. The second shows Cases settled, its miniature on the first card and the live heart on the separate right stage. The private evidence ZIP has all four original files, including the late transition picture. The attached two-beat clip is unchanged and does not depict this interaction.
 
 - 5:55 AM MT — Status 065: Intake study 07 shows the short phone blocked by a kept outline, then eligible but deliberately unsigned; Handoff study 16 shows the signed desktop receipt and keyboard outline. All three are from the same private build. The evidence ZIP includes the unaltered native PNGs, local fictional receipt and independent reads. The finished two-beat clip is unchanged.
@@ -434,6 +438,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+6:54 AM MT, December 3 — lead Status 068 tick. Quality stays paused: 0.00 used of 36.00 hours; 18.00 reserved for the finished film. No numeric score or lowest scene. The mounted gate returned six verified and two holds.
 
 6:29:53 AM MT, December 3 — lead Status 067 tick, 14 minutes 55 seconds after 066. The mounted Phase 1 gate returned six verified and two holds. The clock stayed on build work; quality remained paused at 0.00 used of 36.00 hours, 18.00 reserved for the finished film. No numeric score or lowest scene.
 
@@ -893,6 +899,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 6:54 AM MT — The ordinary private 390 × 844 keyboard visit completed once and closed. All 17 original viewport pictures, the ordered input and same-entry Back record, independent visual check and post-unlock physical closure were verified. No active graphics reservation; no retry.
+
 - 6:00 AM MT — One CPU-only preparation is open: bind the preserved 390 × 844 keyboard journey to the combined product without changing the historical operator or its thresholds. The original loader is pinned to a different product. Review the separate binding before any new booking; no browser, public deployment or renderer is running for this step.
 
 - 5:55 AM MT — Both serial native visits on the combined build are closed: short phone first, then wide desktop, confirmed by its separate lock reacquisition at 5:53 AM MT. Both offline desktop readers were replayed on the transferred originals. No active graphics reservation. CPU-only preparation of the 390 × 844 directory keyboard-Back visit continues; historical pictures are not fresh combined evidence.
@@ -1090,6 +1098,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 6:54 AM MT — The phone operator returned the complete actual visit. A separate reader independently checked original-pixel names and outline edges, active recipients, browser history and mouse movement. All 10 focused poses passed this scoped check; this is not a second run.
 
 - 5:03 AM MT — The signed desktop visitor closed, released the host and supplied the complete hash-checked record. The independent visual reader finished. The layout engineer returned one focus-only follow-up; the lead reproduced its 86 passing app tests, typecheck and all 70 output files. No subsequent native visit, public product change, or release. The small-phone lane has no current admission.
 
@@ -1398,6 +1408,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 068 · 6:54 AM MT · Whole phone case cards on forward Tab; Back restores Lucia and the next Tab fully reveals Ines. Attached three original screens, the 17-frame set and the unchanged latest two-beat preview. The ordinary build continues; the mounted gate remains six of eight. No decision or public release.
 
 - Status 067 · 6:27 AM MT · the signed-out opening reached Cases and focused its heading without reloading. The settled live heart did not land on the first card, and the intervening painted motion was not captured in time. Two distinct actual endpoint pictures, four-picture evidence ZIP and the unchanged latest two-beat preview. The ordinary build continues; no decision, public address or final.
 
