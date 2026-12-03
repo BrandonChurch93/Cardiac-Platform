@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 5:26 AM MT — Status 064: [gold on all four sides and readable short-phone instructions](evidence/2026-12-03-0526-two-ordinary-visitor-checks.md). The real desktop link received all 98 sampled pointer positions and had exact gold on every sampled straight edge in both keyboard directions. On the separate 375 × 667 build, the three explanations were readable on both unscrolled returns, and a kept shifted outline correctly blocked signing. Each booking closed before any other was issued. Neither branch is a combined release; Phase 1 remains 6/8.
+
 - 5:08 AM MT — Engineering follow-through to 063, not another numbered status. Replayed the unchanged phone gallery reader against two products and two inputs. The mounted product accepted the eight authentic archived pictures and refused a summary with no originals; the newer private product refused both inputs because its source differs. This explains the previously red empty-packet test without changing its expected answer or lending old pictures to a new phone build. No new native evidence or change to the phase count.
 
 - 5:03 AM MT — Status 063: [the signed Notifications link stays put](evidence/2026-12-03-0503-wide-export-stationary-link.md). The new wide desktop candidate reached the real link at all 98 sampled positions, while the facts still tilted and the full heart stayed clear in 63 checked frames. Keyboard focus is visible on all four sides but its top is muted, not the specified gold. Both whole-visit reports remain incomplete. The next local focus change is compiled and tested, not photographed or promoted. Phase 1 remains 6/8.
@@ -215,6 +217,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 5:26 AM MT — Status 064: Handoff study 15, the full gold keyboard outline and its before/after; Intake study 06, the untouched Escape and touch Close originals. The private evidence selection contains the original PNGs, pointer and input records, actual fictional receipt and independent reads. The latest two-beat clip is unchanged. No new heart study or final.
+
 - Status 063, planning chat: real before/after receipt crops with a same-position hover/focus comparison, the two full original 1920 × 1080 frames, a private packet of eight untouched images and their readings, and the unchanged latest two-beat clip. [Scope and limitations](evidence/2026-12-03-0503-wide-export-stationary-link.md). No picture belongs to the later focus-only source.
 
 - Status 062, planning chat: annotated native crops of the nine grid positions at rest and on keyboard focus, the two untouched 1920 × 1080 originals, seven scoped original screenshots with their native receipts in a private ZIP, and the unchanged latest two-beat clip. [What the evidence does—and does not—show](evidence/2026-12-03-0445-signed-export-hit-receivers.md).
@@ -413,6 +417,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- 5:27:57 AM MT — Status 064 clock, for measurements as of 5:26. Build work only; quality paused at 0.00/36.00 hours, 18.00 reserved. No comparison sets, project score or lowest scene. The two phase holds are unchanged.
+
 - 3:46 AM MT — Status 059 lead tick. Quality still paused: 0.00 used of 36.00; 18.00 reserved for the finished film. Native screenshots, CPU source work and technical checks do not start a judged round.
 
 - 3:08:17 AM MT — Status 057 lead tick, after the isolated wide sitting. Quality remains paused at 0.00/36.00 hours, with 18.00 reserved for the finished film. Technical replay and untouched candidate evidence are not a quality round or score.
@@ -576,6 +582,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 5:11 AM MT, December 3 — The manager authorized a different named host for each ordinary test if it has the same pinned browser and viewport, keeps the full original admission checks, and records free space strictly above the existing floor before the visit. Reversible recovery on the original host was also allowed, but not deletion of originals, evidence or private study files. Use separate desktop and short-phone operators; keep only one booking across both, and report each booking or a specific inability to book directly to the manager. The desktop question is whether the native keyboard outline uses the specified gold on all four sides. This is a private test permission, not a phase pass, a hosting decision or approval of the film.
 
 - 5:03 AM MT — Keep three findings separate: the pointer target is repaired at the tested positions; the physical upper focus stroke is visible but too dim; and a text-reader timeout did not mean the notes were clipped. Use the same frozen criteria on subsequent work. Do not book the later focus-only change below the approved host’s space floor or borrow its slot for the short-phone case.
 
@@ -860,6 +868,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 5:26 AM MT — The ordinary short-phone and wide desktop visits both closed and both original-file transports were independently checked. No browser booking is active. The next private source combination does not inherit either visit’s proof.
 
 - 4:23 AM MT — The signed 1920 × 1080 candidate visit closed at 4:16:18 AM MT; both graphics guards were released and there was no retry. Two independent reads of the closed originals agree. CPU-only investigation of the signed receipt's resting link is in progress; no second viewport or graphics booking.
 
@@ -1360,6 +1370,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 064 · 5:26 AM MT · two separate private visits, exact four-sided desktop focus, readable short-phone return copy and signing refusal; Phase 1 6/8, Phase 2 private, no launch or final. No decision needed.
 
 - 3:46 AM MT — Status 059: one native wide Export scroll and its reverse, two new screenshots, original evidence ZIP and the unchanged most recent two-beat clip. Six Phase 1 checks verified, protected journeys and native close-up held. No decision before the morning route review.
 
