@@ -1,5 +1,12 @@
 # Carried visual faults
 
+7:49 PM MT · [Decision after the two real taper views](evidence/2026-12-02-1946-two-views-and-reader-choice.md#result-at-749-pm-mt). The elected pre-band source keeps both faults open. These are build observations, not formal readers' severity assignments.
+
+| Fault | Location and observation | Owner and next route |
+|---|---|---|
+| T3-FAT | Upper front across the groove in the R4-F target (x190–1160, y810–1080), supported by the basal pads. Neither added treatment looks continuous with muscle; the taper's loop and rim are conspicuous at +32°. The elected heart lacks the target’s lobed fat and fine red vessels there. | Atlas geometry owner with the tissue artist. After the reading, restore irregular islands and pads as part of the underlying surface instead of draping a separate strip; compare native front and turn to R4-F. No new donor or sculpt in tonight's pack. |
+| T3-JOIN | On the elected heart the upper collar still meets the muscle along a straight horizontal change in brightness. The bounded diffuse correction made it quieter in both lights, not continuous. | Surface owner with the texture/material owner. After the reading, compare registered properties on either side before and after the join, distinguish shading from source registration, and test the change in both existing lights without disturbing the protected muscle. |
+
 7:42 PM MT · [Actual raised tissue at fixed light](https://www.perplexity.ai/computer/a/5d572761-97af-44c5-b8a6-df5a715b7aa9). The first band looks like an added cord and the horizontal boundary is still visible; 57 of the 197 checked columns have both seam endpoints uncovered. Hardest contrasts increased rather than declining. Keep the unmodified model as the fair control; the second geometry's attachment and clearance do not establish its appearance.
 
 7:38 PM MT · [Status 033](https://www.perplexity.ai/computer/a/0aac44a3-b1b8-49ff-83d4-ff0080f9cba7). The join's contrast is reduced, not cleared; no fresh formal fault closure. True pre-band balanced has six non-neighbour proper crossings at rest (zero on full) and seven at the checked peak pose; data transfer is protected at locked rows but the tier is not optically identical. The initial local fat graft is real, seated and positively raised but too long/evenly segmented in the geometry study and does not restore both base pads. Baseline stays available; bounded taper is a candidate, not an accepted fix.

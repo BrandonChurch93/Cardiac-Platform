@@ -1,0 +1,187 @@
+{
+  "export_sha256": "df8805d39fadeb3ee26a4163c89765e2733269092735563bf6043e02d8f4a8f8",
+  "sheet_size": [
+    1010,
+    1486
+  ],
+  "originals": [
+    {
+      "label": "R4-F reference  /  front",
+      "source_png_sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "source_rgb_sha256": "5148c57f4189640a6681d2e39e05b7b546d9692a699b414dc4b54fe3847b2034",
+      "source_mode": "RGB",
+      "native_size": [
+        1666,
+        2182
+      ],
+      "source_crop_xyxy_exclusive": [
+        190,
+        810,
+        1160,
+        1080
+      ],
+      "native_crop_rgb_sha256": "c1e524dc5f4435ec20493a7402f8d440b57c5ffae982122217bf75e564322579",
+      "sheet_crop_rect": [
+        20,
+        560,
+        990,
+        830
+      ],
+      "orientation_src_full_frame": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "orientation_reduction_factor": 0.14285714285714285,
+      "orientation_sheet_rect": [
+        20,
+        197,
+        258,
+        509
+      ],
+      "orientation_rgb_sha256": "059d1818ec2ed716709ed78047acd5f108269eafbb3b28aae19f28899cb633d4"
+    },
+    {
+      "label": "Taper  /  fixed front",
+      "source_png_sha256": "2f442ad314d6f16ebd049abb6f573b022e028345f1695cdd2db63ffe2a99f7e9",
+      "source_rgb_sha256": "1993e254f0166bab9d6babecbd6ca624a209b126c2f35dced0f754d3e385e037",
+      "source_mode": "RGBA",
+      "native_size": [
+        652,
+        543
+      ],
+      "source_crop_xyxy_exclusive": [
+        144,
+        203,
+        461,
+        243
+      ],
+      "native_crop_rgb_sha256": "d9c4f77f6ca711fa8330c787124dfa6dadeaee3b2c8b88e92f026397e7be4b9b",
+      "sheet_crop_rect": [
+        20,
+        1320,
+        337,
+        1360
+      ],
+      "orientation_src_full_frame": [
+        0,
+        0,
+        652,
+        543
+      ],
+      "orientation_reduction_factor": 0.5,
+      "orientation_sheet_rect": [
+        20,
+        970,
+        346,
+        1242
+      ],
+      "orientation_rgb_sha256": "b7ba96feb8d959716b9fdf366ad47697a8ba7a4cecd1ef5f5a7031e246bac76b"
+    },
+    {
+      "label": "Taper  /  +32\u00b0",
+      "source_png_sha256": "4825f8c1af7f1d1f285660edabf7a39dc484f34f98ac45cef052eee341ce3cff",
+      "source_rgb_sha256": "89d5e5e887ae440d496a941515e9c59ca1370294b400911e7bb554b185df04a5",
+      "source_mode": "RGBA",
+      "native_size": [
+        652,
+        543
+      ],
+      "source_crop_xyxy_exclusive": [
+        94,
+        200,
+        411,
+        240
+      ],
+      "native_crop_rgb_sha256": "f31cca49d055d565433b870a8181684682da50fc0eb0e0cbf135a1edaa0feff2",
+      "sheet_crop_rect": [
+        520,
+        1320,
+        837,
+        1360
+      ],
+      "orientation_src_full_frame": [
+        0,
+        0,
+        652,
+        543
+      ],
+      "orientation_reduction_factor": 0.5,
+      "orientation_sheet_rect": [
+        520,
+        970,
+        846,
+        1242
+      ],
+      "orientation_rgb_sha256": "3907cfb2cb4b4d8325f2c3111db39547840d9d54e2271fe3e6816ea0c83de4e8"
+    }
+  ],
+  "provenance": {
+    "captures": [
+      {
+        "capture_receipt_sha256": "61dc3c7e6dbf81cdf0793f0d7feb0339ab820e655c15786a3312ef942ef1e957",
+        "png_sha256": "2f442ad314d6f16ebd049abb6f573b022e028345f1695cdd2db63ffe2a99f7e9",
+        "native_rgba_sha256": "52765a58173d9ba8cac19089ec1c5562048b35e27df67dc6a415330e8b436d13",
+        "producer_attested_yaw_deg": 0,
+        "samples": 1,
+        "actual_payloads": {
+          "mapped_glb": [
+            [
+              "/model.glb",
+              {
+                "sha256": "fffd2f66ed1ac03f34fbfd537857dafd8192fcac647c267cf5ae2fbb064ced9c",
+                "bytes": 124025904,
+                "requests": 1
+              }
+            ]
+          ]
+        }
+      },
+      {
+        "capture_receipt_sha256": "1169827a0685cb3e36002bb3f76c39ae1ffd15416241dc9120ac53f4ca93d895",
+        "png_sha256": "4825f8c1af7f1d1f285660edabf7a39dc484f34f98ac45cef052eee341ce3cff",
+        "native_rgba_sha256": "06cac96e7936e3be2b2eb68ce78132cce0895fb0914941ed86fdd946b92073ab",
+        "producer_attested_yaw_deg": 32,
+        "samples": 1,
+        "actual_payloads": {
+          "mapped_glb": [
+            [
+              "/model.glb",
+              {
+                "sha256": "fffd2f66ed1ac03f34fbfd537857dafd8192fcac647c267cf5ae2fbb064ced9c",
+                "bytes": 124025904,
+                "requests": 1
+              }
+            ]
+          ]
+        }
+      }
+    ],
+    "geometry": "4b01666a",
+    "colour": "7d77a3f1",
+    "state": "Frame 19, same world-space light, F5 on, selected R1; fixed and actual +32 render. No before-control picture, synthesis or view correction.",
+    "target": "Lead designated broad R4-F fat strap box, treated as half-open native bounds; not a per-pixel match.",
+    "mapper_registration": {
+      "count_front_ray_anchors": 591,
+      "front_anchor_area": "x 207..403, y 221..223 inclusive",
+      "reported_front_reprojection_error_px": 6e-14,
+      "reported_turned_anchor_extent": [
+        178.45,
+        212.94,
+        325.65,
+        225.98
+      ],
+      "turned_crop_verified_encloses_extent": true,
+      "caveat": "Some of those tissue points can be occluded by the turned view. No synthetic target."
+    }
+  },
+  "scope": "Coordinate of each native crop is specific to that source; target native detail is an area of the single front reference, not a registered physical surface or a synthetic turned target. All saved detail panels checked at 1:1. Context only uniformly reduced using Lanczos, with no color operations.",
+  "wording_correction": {
+    "approved_R4F": "Generated Round 4 project reference, front only; not a tissue photograph.",
+    "previous_export": "d28308a9eee626d491c230824f4092dad60f271862d3e8df2ad67df0bbac9564",
+    "fixed_caption_lines_only": 4,
+    "all_six_image_regions_byte_identical_to_previous_export": true,
+    "same_sheet_dimensions_and_all_rectangles": true
+  }
+}

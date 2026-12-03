@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 7:49 PM MT — [reader source elected by eye after both permitted views](evidence/2026-12-02-1946-two-views-and-reader-choice.md#result-at-749-pm-mt): the undressed five-source full/true balanced heart, F5 and diffuse response on, optional fill off. The taper was still two strands laid across muscle and more conspicuous in the turn. No more dressing work for this reading. `T3-FAT` and `T3-JOIN` have distinct owners and next routes in `FAULTS.md`. This is a source choice, not visual acceptance. Matched source preflight continues on the isolated mapper; formal capture and readers have not started on this observation.
+
 - 7:46 PM MT — [manager releases exactly two color views and delegates the reader-source choice](evidence/2026-12-02-1946-two-views-and-reader-choice.md). The first band is excluded. Compare the existing taper against R4-F at the join, front and +32°, then elect without waiting. The verified five-source pre-band heart wins if the dressing still looks added in either view. No new donor, sculpt, final, parallel local render or change to the 9:30 PM MT target.
 
 - 7:42 PM MT, after Status 033, not a new numbered status: [first actual raised band, including the failed first link](evidence/2026-12-02-1942-first-raised-band-in-studio-light.md). Fixed light only. The first version reads like a cord; do not elect it on color contrast alone. Authenticated original sent to the manager. Unmodified full/reduced heart still stands, tapered geometry is ready but not visually selected, and the formal spin has not started.
@@ -56,6 +58,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 7:51 PM MT: [approved front and actual tapered band in both views](https://www.perplexity.ai/computer/a/6858c730-bd46-4be4-ae9f-ec1e19fd4690), and [the elected five-source model, actual native front rest](https://www.perplexity.ai/computer/a/5d8ee553-d7eb-49a3-8ada-4cb0b9995550). Both checked after library delivery. Manager received the pair and election under mail `fba185a9-fff4-577d-af72-51f8f8685cca`. Neither image is new motion. No duplicate Status 033 notice.
 
 - Post-033: [first physical band, actual full-detail still](https://www.perplexity.ai/computer/a/5d572761-97af-44c5-b8a6-df5a715b7aa9) and [native-scale before/after](https://www.perplexity.ai/computer/a/c762708a-b4fc-4b37-be10-bbfe4f96a494), both from the same corrected diagnostic. Returned full frame and both panel crops independently matched original decoded pixels; not two additional renders.
 
@@ -466,6 +470,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 7:53 PM MT. Frozen pre-band source `7754748d…` and three retained F19 images verified. Native rest N1 and private full/true balanced/full-at-balanced R4-F crop sets have arrived. Five more rest views, tight/peak F7 tier controls and registered room-angle tests are being collected serially by the mapper, not on the lead host. The original plain control and its native corridors are in hand. Reuse unchanged views; the lead must clear the returned preflight before starting the separate official timed sequence, then release files only to three fresh independent readers. No patient case was re-registered. See the [selection and controls](evidence/2026-12-02-1946-two-views-and-reader-choice.md).
+
 - 7:43 PM MT: two bounded fixed original graft draws finished on one remote renderer: first invalid link, second valid original in fixed light. Do not silently use the spent turned slot. Await separate release for the already-built taper; baseline and private app work are not blocked. The measured visitor config tripped the film's pinned whole-config hash. Audit only the two allowed balanced-budget changes and replay the unchanged deterministic case before renewing that specific pin.
 
 - 7:30–7:32 PM MT: mesh releases normal guarded balanced and mapper is authorized for its true serial technical controls and cost witness; optional exact shadow optimization stops at 7:40 if unproved. Atlas/tissue/body prepare one physical band feasibility by 7:35, first usable source ~7:50, candidate lock by 8:05. App owner `60ad31f…` private PL-5 label/wide-open fit; 87 CPU tests reported, off-lead native focus/use/Back witness authorized. No new public surface, formal spin or final.
@@ -744,6 +750,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 none
 
 ## QA results
+
+- 7:48 PM MT: after the measured balanced configuration change, the entire film guard was deliberately allowed to go red first. Only the config digest changed (86/87); recursive and byte diffs showed just the two balanced budget leaves. The film owner proved both frozen 2,700-frame transcripts and refusals before replacing that one literal. The lead ran the updated full suite: 87/87 passed in 23 files. Both product and film TypeScript checks and the private production build passed. No device performance, film appearance or new motion claim from these tests.
 
 5:24 PM MT: [wide workspace integration decision](evidence/2026-12-02-1724-wide-workspace-and-first-upper-graft.md). Exact private product static `456de223…`, 83 serial tests, 13 engine tests, source/film typechecks, 51 static route entries and independent pointer/visibility proof checked. Final-code wide sample 707–720 px across 18 visits; producer and independent limitations stated. Status 025's seven attachments and the protected masters were checked again.
 
