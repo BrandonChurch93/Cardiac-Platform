@@ -4,6 +4,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 10:10 PM MT — [Revised tip and facet precision verified; the distal rim is not seated](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md#1009-pm-mt--exact-tip-preserved-but-the-lower-lip-still-floats). The replacement restores all 1,529 original front samples and the corrected corner stream points outwards. Direct 3D measurement still finds the lip 0.175–0.181 mm off the underlying heart at the five end samples; the straightforward balanced cut would invade a mixed collar face. No mount, hold at the existing gate, repair actual contact and reduced topology. Not a new render or a numbered status.
+
+- 10:05 PM MT — [First seven-landmark union refused before rendering](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md#1005-pm-mt--seven-landmarks-reached-but-the-prototype-is-refused). All 228 front gains are in the allowed notch, yet 461 formerly exposed frozen-tip pixels are hidden and actual float32 geometry develops 11 rest intersections. A straight transfer to the true balanced boundary also folds. Correct the seam, trim behind the fixed tip and rebuild the balanced attachment; no passed source, color guide or formal capture. Not another numbered status.
+
+- 9:59 PM MT — [Manager authorizes a strictly local left-ear union](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md). Frozen source stays the candidate; four independent proofs, all bindings and single-skin integrity must pass first. Only the y815–864 front notch may grow toward R4-F, never past it; the original overhanging tip stays. No right union used. Hard return 10:25 PM MT, source proofs or one-line failure/alternative before render. Status 040 remains the latest delivered phase report.
+
 - 9:50 PM MT — [Status 040: Quieter flank ridges and the red ear repair](evidence/Status%20040%20-%20Quieter%20flank%20ridges%20and%20the%20red%20ear%20repair.md). Four actual serial neutral patch frames, five native brightness profiles independently replayed and two unchanged silhouettes. Cut edges still look raised. The first red deformation is an unrendered, ineligible source test, not the promised integrated pair. Phase 1 remains 5/8; no F6, formal sequence, public address or global pause.
 
 - 9:46 PM MT — [The manager specified the red shapes](evidence/2026-12-02-2146-red-ear-shapes-and-registered-control.md): one continuous convex lower-left red face with root film and soft crease; retain the right hollow, glint ridge, wall and notch, locally rounding its sharp marks. No flat cuff or under-ear fat score. The outer-left fin remains a separate correction. Ten minutes only on receipt of the eligible plain pair plus registered sheet; fifteen minutes only on receipt of the exact selected colored pair.
@@ -235,6 +241,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+9:59:39 PM MT, lead poll on Phase 1. Quality paused at 0.00/36.00, 18.00 reserved; last numbered tick 9:50:25. No eligible pair, F6 or manager review clock. The 10:25 source cutoff is a work return, not a phase/quality deadline or an automatic release.
+
 9:50:25 PM MT, lead numbered-status tick on Phase 1, 20m37s after the previous numbered tick (and more than ten minutes after corrected 039's delivery). 0.00/36.00 used, 18.00 reserved. A matched isolated non-ear capture is not the material window; neither manager window has opened.
 
 9:43:51 PM MT, lead poll following the source handoffs. Status 039 is still current, quality 0.00/36.00, 18.00 reserved; another source derivative is not an approval clock or a reason to repeat the phase report.
@@ -367,6 +375,8 @@ none
 
 ## Decisions made by the Builder
 
+- 9:59 PM MT — Applied the [manager’s scoped topology and outline ruling](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md). Name hard return 10:25, use frozen rollback, require explicit remap for every existing consumer, and prefer the no-receiver union when it works. Keep both review clocks distinct. Preserved geometry and weaker ripple alone are not acceptance. Assign true unequal relief and verified film/wall exclusions to a disjoint non-ear owner, rather than polishing the raised plate.
+
 - 9:46–9:52 PM MT — Applied the manager’s [red-tissue prescription](evidence/2026-12-02-2146-red-ear-shapes-and-registered-control.md) to all owners. Maintain three distinct things: source-color labels in the approved front, the observed dark boundary of the bare control, and independent first-hit identity/depth on a future complete mesh. Reject stretching the x580 collar, a wholesale earlier source, or reading patch-interior smoothness as proof of natural edges. Check historical fin ownership before displacing any locked native body.
 
 - 9:36 PM MT — Applied the [manager’s registered red-tissue correction](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) to Atlas, multiview, surface material, light, mapper and evidence editor. Stopped the build and scoring **only of under-ear fat**. No repaint of withdrawn geometry, no replacement percentage from a hand-edited denominator, no smooth-right rejection and no reopening either clock. Preserve the historical shapes and findings. The artist isolates the non-ear left footprint and central/right continuous flanks from pre-seat source, not a repaint of the old shoulders. No interruption of private application work.
@@ -459,6 +469,8 @@ none
 - 08:56–08:58 MT, outside Status 004: the lead inspected an inexpensive before/after and the 448 × 448 native-density patch from `717bcc3` (private SHA `fbc24e4387239d92b37d1b8ec229281b94416e32bf58c898a6f344165b27411a`). The openings now point different ways but the thick lip still looks sculpted. The polygonal seams are not obvious in this patch; the replacement instead looks like a cloudy surface with straight-edged glints and a pinched vessel. The reference and simulated patch are not anatomically registered, and the reference has no known physical scale. Reject promotion, not the live route; no full 4K or clip for this candidate. Change to local material drawn from the suitable Round 7 source squares as allowed in `03-METHOD`, remove the source lighting and keep geometry-based relief. Record actual crop provenance, inspect a relit view, and reduce shipped bytes before considering another full native measurement. No fault is closed on this evidence.
 
 ## Notes from Brandon
+
+- 9:59 PM MT, [manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) acting for Brandon, not fresh film approval or budget. “The local union is allowed for the left ear's lower half, on the four proofs you name, with the frozen source kept untouched beside it as the way back.” His added notch exception, unchanged overhang, conditional right-only fallback and source deadline are logged [in full scope](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md). He reviewed 040 and identified missing rounded relief and upper pink film, not a pass or new color take.
 
 - 9:46 PM MT, operative direction from the [manager acting for Brandon](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), not new words from Brandon and not final approval. Build the left ear’s continuous convex red lower face, round the right’s hard local edges without losing its hollow/ridge/notch, keep legitimate fat outside those red areas. [Landmarks, locks and handoff conditions](evidence/2026-12-02-2146-red-ear-shapes-and-registered-control.md). The earlier under-ear-fat reading stays withdrawn.
 
@@ -580,6 +592,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 10:05 PM MT — `47834479` is refused, not the candidate: lead replay 122-edge disk; five target-precision normal inversions; mapper 11 float32 rest intersections; light and surface independently find 461 of 1,464 originally exposed tip pixels now show a different face. Reduced build likewise needs a new tier-specific junction. Manager notified before render. Frozen 3D source remains intact. Independent non-ear chart now checks real N1 source ray/bary versus the different product camera; frozen mask alone cannot authorize an island on upper film.
+
+- 9:59–10:01 PM MT — Atlas: one local left joined-skin prototype with zero receiver faces in the feasibility source; outer fin separately. Mapper and tier-mesh owner check real index/beat/LOD/cost bindings; Findings owner checks original case and frozen private wave, no new renderer. Light/multiview retain original silhouette and first-hit controls. Micro + non-ear geometry owner distinguish photograph, annotation and legal physical relief. Right-only `952318ec` source independently replayed by lead: all 190 rows and 460 triangles match, protected notch/ridge unchanged, original hook blocker still blocks. No right union or ear render. First matrix at 10:20–10:21, hard manager return 10:25.
 
 - 9:54 PM MT — Outer fin resolved as added geometry: 2,614/3,496 original-parented left-island versus 882/3,496 withdrawn shoulder hits in the interior box, all bare role0. The actual extra outline lies further left; lead replay 1,072 extra pixels, 746 beyond R4-F plus 96 original overshoots. Atlas works from the legitimate attachment only. Its initial left-ear warp self-crossed; CPU study of one ear-rooted union permitted, no render or receiver-face change. The manager has the narrow internal-contact ruling in `4c28174f-f4e8-5003-90ed-ee89e0086ebc`. The right and outer fin continue.
 

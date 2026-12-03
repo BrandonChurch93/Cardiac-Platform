@@ -1,0 +1,257 @@
+{
+  "frozen": {
+    "samples": 1464,
+    "identicalNativeFirst": 1464,
+    "newGrowthFirst": 0,
+    "gainedFirst": 0,
+    "sameOriginalFirstChangedXYZGt1um": 0,
+    "sameOriginalFirstMaxXYZDeltaMM": 0.0,
+    "positiveOriginalCasterDifferentWhenSameFirst": 0,
+    "allOriginalCasterDifferentWhenSameFirst": 0,
+    "casterDistanceMaxDifferenceSameOldCurrentFirstPositive": 0.0,
+    "positiveOldHits": 1117,
+    "matchedBothMiss": 0
+  },
+  "unopened": {
+    "samples": 65,
+    "identicalNativeFirst": 65,
+    "newGrowthFirst": 0,
+    "gainedFirst": 0,
+    "sameOriginalFirstChangedXYZGt1um": 0,
+    "sameOriginalFirstMaxXYZDeltaMM": 0.0,
+    "positiveOriginalCasterDifferentWhenSameFirst": 0,
+    "allOriginalCasterDifferentWhenSameFirst": 0,
+    "casterDistanceMaxDifferenceSameOldCurrentFirstPositive": 0.0,
+    "positiveOldHits": 0,
+    "matchedBothMiss": 0
+  },
+  "allowed": {
+    "samples": 445,
+    "identicalNativeFirst": 0,
+    "newGrowthFirst": 230,
+    "gainedFirst": 228,
+    "sameOriginalFirstChangedXYZGt1um": 0,
+    "sameOriginalFirstMaxXYZDeltaMM": 0,
+    "positiveOriginalCasterDifferentWhenSameFirst": 0,
+    "allOriginalCasterDifferentWhenSameFirst": 0,
+    "casterDistanceMaxDifferenceSameOldCurrentFirstPositive": 0.0,
+    "positiveOldHits": 2,
+    "matchedBothMiss": 215
+  },
+  "traceYGuides": [
+    {
+      "trace": [
+        300,
+        970
+      ],
+      "intervalScannedY": [
+        935,
+        985
+      ],
+      "growthVisibleRunsY": [
+        [
+          935,
+          967
+        ]
+      ],
+      "lastGrowthToTraceScreenPixels": 3,
+      "closestGrowthSurfaceToOriginalTraceMM": 0.18274981448725816,
+      "closestXYZ": [
+        -24.97422,
+        5.9038,
+        32.09395
+      ],
+      "oldFace": 708157,
+      "currentFirstOwner": 708157,
+      "newCasterOnOriginal": -1,
+      "newCasterTravelMM": null
+    },
+    {
+      "trace": [
+        350,
+        920
+      ],
+      "intervalScannedY": [
+        885,
+        935
+      ],
+      "growthVisibleRunsY": [
+        [
+          885,
+          917
+        ]
+      ],
+      "lastGrowthToTraceScreenPixels": 3,
+      "closestGrowthSurfaceToOriginalTraceMM": 0.16197281704966773,
+      "closestXYZ": [
+        -21.35944,
+        8.84207,
+        34.00189
+      ],
+      "oldFace": 694501,
+      "currentFirstOwner": 694501,
+      "newCasterOnOriginal": -24998,
+      "newCasterTravelMM": 0.07248
+    },
+    {
+      "trace": [
+        410,
+        885
+      ],
+      "intervalScannedY": [
+        850,
+        900
+      ],
+      "growthVisibleRunsY": [
+        [
+          850,
+          884
+        ]
+      ],
+      "lastGrowthToTraceScreenPixels": 1,
+      "closestGrowthSurfaceToOriginalTraceMM": 0.175462347589934,
+      "closestXYZ": [
+        -17.37567,
+        10.96284,
+        35.35955
+      ],
+      "oldFace": 580606,
+      "currentFirstOwner": 580606,
+      "newCasterOnOriginal": -41735,
+      "newCasterTravelMM": 0.08372
+    },
+    {
+      "trace": [
+        460,
+        870
+      ],
+      "intervalScannedY": [
+        835,
+        885
+      ],
+      "growthVisibleRunsY": [
+        [
+          835,
+          868
+        ]
+      ],
+      "lastGrowthToTraceScreenPixels": 2,
+      "closestGrowthSurfaceToOriginalTraceMM": 0.17535925204454603,
+      "closestXYZ": [
+        -14.07681,
+        11.91951,
+        36.65227
+      ],
+      "oldFace": 452971,
+      "currentFirstOwner": 452971,
+      "newCasterOnOriginal": -50482,
+      "newCasterTravelMM": 0.08259
+    },
+    {
+      "trace": [
+        500,
+        855
+      ],
+      "intervalScannedY": [
+        820,
+        870
+      ],
+      "growthVisibleRunsY": [
+        [
+          820,
+          853
+        ]
+      ],
+      "lastGrowthToTraceScreenPixels": 2,
+      "closestGrowthSurfaceToOriginalTraceMM": 0.17785191990320393,
+      "closestXYZ": [
+        -11.56415,
+        12.80799,
+        37.37211
+      ],
+      "oldFace": 453025,
+      "currentFirstOwner": 453025,
+      "newCasterOnOriginal": -53104,
+      "newCasterTravelMM": 0.08624
+    },
+    {
+      "trace": [
+        540,
+        840
+      ],
+      "intervalScannedY": [
+        805,
+        855
+      ],
+      "growthVisibleRunsY": [
+        [
+          805,
+          838
+        ]
+      ],
+      "lastGrowthToTraceScreenPixels": 2,
+      "closestGrowthSurfaceToOriginalTraceMM": 0.18056103339021895,
+      "closestXYZ": [
+        -9.18635,
+        13.66567,
+        37.67761
+      ],
+      "oldFace": 601270,
+      "currentFirstOwner": 601270,
+      "newCasterOnOriginal": -58722,
+      "newCasterTravelMM": 0.09185
+    },
+    {
+      "trace": [
+        580,
+        800
+      ],
+      "intervalScannedY": [
+        765,
+        815
+      ],
+      "growthVisibleRunsY": [
+        [
+          772,
+          798
+        ]
+      ],
+      "lastGrowthToTraceScreenPixels": 2,
+      "closestGrowthSurfaceToOriginalTraceMM": 0.17793564715952787,
+      "closestXYZ": [
+        -7.1713,
+        15.84037,
+        36.71962
+      ],
+      "oldFace": 843590,
+      "currentFirstOwner": 843590,
+      "newCasterOnOriginal": -76585,
+      "newCasterTravelMM": 0.08648
+    }
+  ],
+  "lowerAndUpperFilm": {
+    "samples": 10,
+    "identicalNativeFirst": 7,
+    "newGrowthFirst": 3,
+    "gainedFirst": 0,
+    "sameOriginalFirstChangedXYZGt1um": 0,
+    "sameOriginalFirstMaxXYZDeltaMM": 0.0,
+    "positiveOriginalCasterDifferentWhenSameFirst": 0,
+    "allOriginalCasterDifferentWhenSameFirst": 0,
+    "casterDistanceMaxDifferenceSameOldCurrentFirstPositive": 0.0,
+    "positiveOldHits": 10,
+    "matchedBothMiss": 0
+  },
+  "originalEdgeInterface": {
+    "numberReplacementOpenEdges": 122,
+    "numberOriginalCutEdges": 122,
+    "identicalEdgeIDSet": true,
+    "missingOldSeamEdges": 0,
+    "otherReplacementOpenEdges": 0,
+    "allReplacementEdgeIncidences": {
+      "1": 122,
+      "2": 117461
+    }
+  },
+  "notes": "Current first owner >=0 original native triangle incl fragment remap; -1 miss; <-1 new replacement local index = -owner-2. Original/updated ray distances are fixed key center, .09*surface normal+.004*key bias, not PCF. New surface normal is supplied per-corner Float32. Trace rows scan y\u221235 through y+15 inclusive; distance to geometric growth at exact original trace point is Euclidean, not contact pressure. Source local only, no beat/render."
+}
