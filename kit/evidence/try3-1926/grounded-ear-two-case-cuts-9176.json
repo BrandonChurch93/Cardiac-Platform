@@ -1,0 +1,54 @@
+{
+  "fixtureSha": "9176a52e97495494b6c8b92880cd0ca7cc81610a8c22978caec5bd3dee74e14e",
+  "boundsSHA": "0ece522afde36b16f674faed809e12fb57dcf2435dc0dc7e370081d483298f0e",
+  "nativeParent": null,
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "rowMap": "633ed3a77dc10574c459b6e398d7d7a429b7dab0907025b8c541637f8a963619",
+  "source": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "minY": 5.273947238922119,
+  "results": {
+    "scar": {
+      "face": 20967,
+      "orderedSourceCorners": [
+        37417,
+        36974,
+        36558
+      ],
+      "sourceBary": [
+        0.41646454839694025,
+        0.16356224046286102,
+        0.4199732111401987
+      ],
+      "cutY": -22.164656847724014,
+      "cutYGapMm": 27.438604086646134,
+      "finiteSegmentYGapMm": 26.877908360370032,
+      "cut": "disjoint by half-space",
+      "finiteSegment": "disjoint by half-space"
+    },
+    "healthy": {
+      "face": 57218,
+      "orderedSourceCorners": [
+        22178,
+        22645,
+        21694
+      ],
+      "sourceBary": [
+        0.0801997405759044,
+        0.555745876185021,
+        0.3640543832390746
+      ],
+      "cutY": -36.36019784128366,
+      "cutYGapMm": 41.634145080205776,
+      "finiteSegmentYGapMm": 37.03635665279731,
+      "cut": "disjoint by half-space",
+      "finiteSegment": "disjoint by half-space"
+    }
+  },
+  "notTested": [
+    "all other Wren mesh addresses",
+    "camera first-hits",
+    "beat envelope",
+    "balanced replacement",
+    "full electrical mapping"
+  ]
+}

@@ -1,0 +1,493 @@
+{
+  "runtime": "7ac05ec940ac60eabc6e5e129556b31b97b97f68b7337c7d2551e02a527f399d",
+  "ledger": "c4b81d46b9c6bb64335639a8a12e7554824b598cd4e14e0b41a1c364e6a83802",
+  "beatSource": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+  "config": "d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94",
+  "replay": "Use libigl 2.6.3 CGAL: python local-union-collision.py <native ledger> <runtime> <output json> f4 <tSeconds> --receiver-proposal-audit --gl-f32",
+  "scope": "CPU shader-formula float32 emulation (not driver-specific), serialized float32 P, 25 official frame centers at 30 fps across 72-bpm cycle; CGAL exact-predicate sampled contacts only. No image, no continuous clearance.",
+  "pairIDs": "new = local emitted physical face, including retained native fragments at beginning; original = frozen native face ID",
+  "rejectedFrames": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "frames": [
+    {
+      "F": 0,
+      "tSeconds": 0.0,
+      "cyclePhase": 0.0,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "9a4477314e7996ad763ec78a4b3f67648a6a444d2722818b45910ad0b9a700bb"
+    },
+    {
+      "F": 1,
+      "tSeconds": 0.03333333333333333,
+      "cyclePhase": 0.04,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "78390877ccc1cd914661a0c3fd71aaa7e423ae5573aebfae2f04ae979736b841"
+    },
+    {
+      "F": 2,
+      "tSeconds": 0.06666666666666667,
+      "cyclePhase": 0.08,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "5912f5d69934142ac402c564b263c64cefe4001e02f2ff329ec1180e757b2479"
+    },
+    {
+      "F": 3,
+      "tSeconds": 0.1,
+      "cyclePhase": 0.12,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "33618c0aa6a4453406bfd52f9a244c7a3c2d5dcb269d57d768395df681bcc650"
+    },
+    {
+      "F": 4,
+      "tSeconds": 0.13333333333333333,
+      "cyclePhase": 0.16,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "1e4125bd52c1c98f77eb932bc4225615d226db5bb2eed3ff2439ab20b4c41ce6"
+    },
+    {
+      "F": 5,
+      "tSeconds": 0.16666666666666666,
+      "cyclePhase": 0.2,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "80d0fc98d2714d7bae21ed8dc6cf1dcc0c0afcde0577e16ea70c423b80798602"
+    },
+    {
+      "F": 6,
+      "tSeconds": 0.2,
+      "cyclePhase": 0.24,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "6a3c404017cf5255b6aa0b8a1cecfbd63e0f13da03433f37a368cb8f188e3962"
+    },
+    {
+      "F": 7,
+      "tSeconds": 0.23333333333333334,
+      "cyclePhase": 0.28,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "0404e28df454978d1cef7e045afd9f949cefed6d4320b08a899435737c0fc9e1"
+    },
+    {
+      "F": 8,
+      "tSeconds": 0.26666666666666666,
+      "cyclePhase": 0.32,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "6911f61a2093b566695bd013ae49728cd2e70ef24e1a7b8730273cb9ea7d7594"
+    },
+    {
+      "F": 9,
+      "tSeconds": 0.3,
+      "cyclePhase": 0.36,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "7d2f55d066f30531ead6ef9c07097482d53c4047f42cd98b181ace4baa1bdd7e"
+    },
+    {
+      "F": 10,
+      "tSeconds": 0.3333333333333333,
+      "cyclePhase": 0.4,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "6b6ea453b4b16a9f44852abd54bc4c730b0b30ccffb3aee17b4a5b520ad28ef7"
+    },
+    {
+      "F": 11,
+      "tSeconds": 0.36666666666666664,
+      "cyclePhase": 0.44,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "649ca8612cdaf51d5ab52862fec2064d27880665ee20f35e6d888a5179ee6014"
+    },
+    {
+      "F": 12,
+      "tSeconds": 0.4,
+      "cyclePhase": 0.48,
+      "newRetained": 2,
+      "newNew": 2,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [
+        [
+          "new:2760",
+          "original:1097549"
+        ],
+        [
+          "new:2765",
+          "original:1097549"
+        ],
+        [
+          "new:7",
+          "new:2760"
+        ],
+        [
+          "new:7",
+          "new:2765"
+        ]
+      ],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "e4c89e3fb135406dba36a3a72e346db3db3d103c9825501af921d619538de521"
+    },
+    {
+      "F": 13,
+      "tSeconds": 0.43333333333333335,
+      "cyclePhase": 0.52,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "89bddf0e614dab4380f78f6475310a89b13ab6ab6dada1104ba3aedf0cd16c5d"
+    },
+    {
+      "F": 14,
+      "tSeconds": 0.4666666666666667,
+      "cyclePhase": 0.56,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "d7e1f7471204a7aa76e50830ea332ea893d63e746b58afd17274766491c161a4"
+    },
+    {
+      "F": 15,
+      "tSeconds": 0.5,
+      "cyclePhase": 0.6,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "87904d7c8181146a25582309a4a0bd9c17d76e71bb4703081b74c1ca61cd6927"
+    },
+    {
+      "F": 16,
+      "tSeconds": 0.5333333333333333,
+      "cyclePhase": 0.64,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "66317175dcb6e2b44913b18c049c1ed3ddb207a9b3ef1fbc013fd4b96abb2608"
+    },
+    {
+      "F": 17,
+      "tSeconds": 0.5666666666666667,
+      "cyclePhase": 0.68,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "c7a9dbec63478118ca81a99198c3f2fe591b1a965f777d88aa9744613316c94b"
+    },
+    {
+      "F": 18,
+      "tSeconds": 0.6,
+      "cyclePhase": 0.72,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "38d9b570e3d29479617670a88f7ed839eaf4161018ac3cc0f2335a159068c03f"
+    },
+    {
+      "F": 19,
+      "tSeconds": 0.6333333333333333,
+      "cyclePhase": 0.76,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "d58ea621a8ca0f992fee4173ce2a28348206f774e1837915498ce5e0dff7da8d"
+    },
+    {
+      "F": 20,
+      "tSeconds": 0.6666666666666666,
+      "cyclePhase": 0.8,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "de190c02c9d9eec91516daa15d10c53b39b9d4fec0bc8ddccd92159969a10e0d"
+    },
+    {
+      "F": 21,
+      "tSeconds": 0.7,
+      "cyclePhase": 0.84,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "3a5766005bd99e1812932a9ac4ef20fd04cb6244e3805ca71931c0c9a20e250e"
+    },
+    {
+      "F": 22,
+      "tSeconds": 0.7333333333333333,
+      "cyclePhase": 0.88,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "56c4a5faac2eb982a68538c804100874cc7c835000766af5ecf2c7321c2653ae"
+    },
+    {
+      "F": 23,
+      "tSeconds": 0.7666666666666667,
+      "cyclePhase": 0.92,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "172636ac9516561eef01fa7908c4e03ef033a07d0b84a79a5b68bbb2fef672c0"
+    },
+    {
+      "F": 24,
+      "tSeconds": 0.8,
+      "cyclePhase": 0.96,
+      "newRetained": 0,
+      "newNew": 0,
+      "collapsed": 0,
+      "flipped": 0,
+      "pairs": [],
+      "samplesTruncated": false,
+      "individualRecordSHA256": "b31780c292a36e25ba2a5ac3576d99d34c2ac3075a37d2311a7440b8b62b6c61"
+    }
+  ]
+}

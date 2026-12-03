@@ -1,0 +1,177 @@
+{
+  "definition": "For wholly suppressed original IDs, exact triangle\u2013triangle minimum candidate distance (all edge/face and segment cases, AABB branch & bound) to entire growth reference. Positive distance plus each-parent volume area equality implies wholly strictly inside; triangulation roundoff respected. Signed witness corners use solid angle winding.",
+  "completelyRemovedReceiver": 2321,
+  "minimumStrictDistanceMm": 0.0012417491579870892,
+  "closestReceiverFace": 216031,
+  "closestGrowthSourceTri": 9691,
+  "wholeReceiverDistanceP0p1p50p100": [
+    0.0012417491579870892,
+    0.0140795425981683,
+    0.707911534705546,
+    2.6231689090066044
+  ],
+  "numAtOrBelow1e_7mm": 0,
+  "examples": {
+    "25120": {
+      "cornerIDs": [
+        69719,
+        69718,
+        65673
+      ],
+      "cornerRole": [
+        0,
+        0,
+        0
+      ],
+      "cornerWorldXYZ": [
+        [
+          -25.871732711791992,
+          5.879754543304443,
+          30.716318130493164
+        ],
+        [
+          -25.926471710205078,
+          6.196643829345703,
+          30.451587677001953
+        ],
+        [
+          -26.124048233032227,
+          5.622029781341553,
+          30.55877113342285
+        ]
+      ],
+      "signedCornerDistanceInsidePositiveMm": [
+        -0.02979496359965579,
+        0.2775890249411811,
+        -0.28757937236464687
+      ],
+      "cornerWinding": [
+        9.188269079783492e-16,
+        1.0000000000000002,
+        2.473764752249402e-16
+      ]
+    },
+    "25222": {
+      "cornerIDs": [
+        73787,
+        73786,
+        69723
+      ],
+      "cornerRole": [
+        0,
+        0,
+        0
+      ],
+      "cornerWorldXYZ": [
+        [
+          -24.94474983215332,
+          5.954627513885498,
+          31.84124183654785
+        ],
+        [
+          -24.983022689819336,
+          6.179189682006836,
+          31.656139373779297
+        ],
+        [
+          -25.12506866455078,
+          5.7747955322265625,
+          31.73219108581543
+        ]
+      ],
+      "signedCornerDistanceInsidePositiveMm": [
+        -0.048785434559739,
+        0.1936927721478774,
+        -0.21668485916622973
+      ],
+      "cornerWinding": [
+        -1.0601848938211722e-16,
+        0.9999999999999997,
+        3.3572521637670453e-16
+      ]
+    },
+    "25840": {
+      "cornerIDs": [
+        115201,
+        115200,
+        111209
+      ],
+      "cornerRole": [
+        0,
+        0,
+        0
+      ],
+      "cornerWorldXYZ": [
+        [
+          -17.27161979675293,
+          10.69568920135498,
+          35.36829376220703
+        ],
+        [
+          -17.32643699645996,
+          11.032697677612305,
+          35.103179931640625
+        ],
+        [
+          -17.74444580078125,
+          10.44003677368164,
+          35.258026123046875
+        ]
+      ],
+      "signedCornerDistanceInsidePositiveMm": [
+        -0.37716325325141487,
+        0.047062585484723786,
+        -0.46188096871921863
+      ],
+      "cornerWinding": [
+        0.0,
+        0.9999999999999999,
+        -1.0601848938211722e-16
+      ]
+    },
+    "216031": {
+      "cornerIDs": [
+        95142,
+        99234,
+        99235
+      ],
+      "cornerRole": [
+        0,
+        0,
+        0
+      ],
+      "cornerWorldXYZ": [
+        [
+          -20.745941162109375,
+          9.535191535949707,
+          33.88667678833008
+        ],
+        [
+          -20.284446716308594,
+          9.58380126953125,
+          34.23036193847656
+        ],
+        [
+          -20.32380485534668,
+          9.83089828491211,
+          34.040016174316406
+        ]
+      ],
+      "signedCornerDistanceInsidePositiveMm": [
+        0.1685163481462691,
+        0.0012417491579870892,
+        0.21534809344888517
+      ],
+      "cornerWinding": [
+        1.0,
+        1.0000000000000004,
+        1.0
+      ]
+    }
+  },
+  "retainedFragmentsSameParentOverlap": {
+    "largestMm2": 0,
+    "sumMm2": 0.0,
+    "pairsOver1e_8": 0
+  }
+}

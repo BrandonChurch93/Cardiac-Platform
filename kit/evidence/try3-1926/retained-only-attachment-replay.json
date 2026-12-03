@@ -1,0 +1,293 @@
+{
+  "version": 1,
+  "scope": "Local topology/point attachment only; no Wren chart, tissue binding, electrical values, pigment, normals or growth rights.",
+  "hashPins": {
+    "parent": "046c445f4cb387eb4de7ed4da77fa4d41b0634b3e8af82cb659df2e6bd547239",
+    "child": "9bd053f9da8b94e5961458c3a813fef8e230f4aec663af3a8fb444c4138c9379",
+    "record": "283238277d724e1c1deccd6f19cb2754334af0cc55b8c6babbf8091609033a43"
+  },
+  "sourceGLB": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "childProposal": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+  "upstreamPhysicalFixture": "86b51730b448ea87c063fadd8782fd841336b29544215cb92d6b7aa93b600fe9",
+  "domains": "af81 upper primitive-local triangle / POSITION slots to 7c02 replacement-local triangle / ordered DRAW ROWS (not whole model).",
+  "positive": [
+    {
+      "childInput": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 696,
+        "orderedCorners": [
+          165690,
+          166082,
+          166020
+        ],
+        "barycentric": [
+          0.2,
+          0.3,
+          0.5
+        ]
+      },
+      "verifiedParent": {
+        "assetHash": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+        "primitive": "mesh0/primitive1/upper:local-position",
+        "triangle": 317117,
+        "orderedCorners": [
+          56984,
+          56986,
+          56928
+        ],
+        "barycentric": [
+          0.20561532826630807,
+          0.415635031249605,
+          0.37874964048408694
+        ]
+      },
+      "roundTrip": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 696,
+        "orderedCorners": [
+          165690,
+          166082,
+          166020
+        ],
+        "barycentric": [
+          0.20000000000000004,
+          0.3000000000000001,
+          0.5
+        ]
+      },
+      "xyzErrorMm": 0.00000145880996327054
+    },
+    {
+      "childInput": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 698,
+        "orderedCorners": [
+          165690,
+          166020,
+          166012
+        ],
+        "barycentric": [
+          0.2,
+          0.3,
+          0.5
+        ]
+      },
+      "verifiedParent": {
+        "assetHash": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+        "primitive": "mesh0/primitive1/upper:local-position",
+        "triangle": 317117,
+        "orderedCorners": [
+          56984,
+          56986,
+          56928
+        ],
+        "barycentric": [
+          0.035774634190848684,
+          0.578012899965881,
+          0.3862124658432703
+        ]
+      },
+      "roundTrip": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 698,
+        "orderedCorners": [
+          165690,
+          166020,
+          166012
+        ],
+        "barycentric": [
+          0.20000000000000012,
+          0.2999999999999999,
+          0.5
+        ]
+      },
+      "xyzErrorMm": 8.724123798551046e-7
+    },
+    {
+      "childInput": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 699,
+        "orderedCorners": [
+          165690,
+          166077,
+          166079
+        ],
+        "barycentric": [
+          0.2,
+          0.3,
+          0.5
+        ]
+      },
+      "verifiedParent": {
+        "assetHash": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+        "primitive": "mesh0/primitive1/upper:local-position",
+        "triangle": 317117,
+        "orderedCorners": [
+          56984,
+          56986,
+          56928
+        ],
+        "barycentric": [
+          0.6054786683893861,
+          0.03337658494614294,
+          0.36114474666447094
+        ]
+      },
+      "roundTrip": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 699,
+        "orderedCorners": [
+          165690,
+          166077,
+          166079
+        ],
+        "barycentric": [
+          0.20000000000000007,
+          0.30000000000000004,
+          0.5
+        ]
+      },
+      "xyzErrorMm": 4.28978014273012e-7
+    },
+    {
+      "childInput": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 700,
+        "orderedCorners": [
+          165690,
+          166079,
+          166082
+        ],
+        "barycentric": [
+          0.2,
+          0.3,
+          0.5
+        ]
+      },
+      "verifiedParent": {
+        "assetHash": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+        "primitive": "mesh0/primitive1/upper:local-position",
+        "triangle": 317117,
+        "orderedCorners": [
+          56984,
+          56986,
+          56928
+        ],
+        "barycentric": [
+          0.46253050075741997,
+          0.1699279966944616,
+          0.36754150254811846
+        ]
+      },
+      "roundTrip": {
+        "assetHash": "7c02d3e4e713890dfd5b0f59304e92471d9c2dc6cb0b54f94839f61c2f6f3a74",
+        "primitive": "7c02/upper-replacement:draw-row",
+        "triangle": 700,
+        "orderedCorners": [
+          165690,
+          166079,
+          166082
+        ],
+        "barycentric": [
+          0.20000000000000004,
+          0.30000000000000004,
+          0.49999999999999983
+        ]
+      },
+      "xyzErrorMm": 0.0000010849592525148067
+    }
+  ],
+  "negatives": {
+    "wren": {
+      "ok": false,
+      "reason": "foreign-asset"
+    },
+    "sameGeometryDifferentPackage": {
+      "ok": false,
+      "reason": "foreign-asset"
+    },
+    "sameCornerIDsBackwards": {
+      "ok": false,
+      "reason": "corner-order"
+    },
+    "packedGlobalRowsOnLocalParent": {
+      "ok": false,
+      "reason": "corner-order"
+    },
+    "sourceRoleSpoof": {
+      "ok": false,
+      "reason": "invalid-attachment-fields"
+    },
+    "foreignClassSameAncestor46500": {
+      "ok": false,
+      "reason": "foreign-surface-class"
+    },
+    "foreignClassMixedAncestor909": {
+      "ok": false,
+      "reason": "foreign-surface-class"
+    },
+    "ambiguousJunction": {
+      "ok": false,
+      "reason": "ambiguous-fragment"
+    },
+    "removedArea": {
+      "ok": false,
+      "reason": "no-retained-fragment"
+    },
+    "mergedGlobalNamespace": {
+      "ok": false,
+      "reason": "unknown-face"
+    }
+  },
+  "wrenInput": {
+    "assetHash": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+    "primitive": "mesh65/primitive0/exterior:local-position",
+    "triangle": 48374,
+    "orderedCorners": [
+      30461,
+      30462,
+      30884
+    ],
+    "barycentric": [
+      0.1973,
+      0.158,
+      0.6447
+    ]
+  },
+  "grounded": {
+    "fixture": "9176a52e97495494b6c8b92880cd0ca7cc81610a8c22978caec5bd3dee74e14e",
+    "target": "7ac05ec940ac60eabc6e5e129556b31b97b97f68b7337c7d2551e02a527f399d",
+    "originalNativeFace": 1171,
+    "input": {
+      "assetHash": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+      "primitive": "mesh0/primitive1/upper:local-position",
+      "triangle": 441,
+      "orderedCorners": [
+        21325,
+        21327,
+        21328
+      ],
+      "barycentric": [
+        0.2,
+        0.3,
+        0.5
+      ]
+    },
+    "result": {
+      "ok": false,
+      "reason": "no-retained-fragment"
+    },
+    "recordPins": {
+      "parent": "ce1f87d4226ad1b7b161c80e453edd80b92a3a5a389cfa902b1c3c478dc89e65",
+      "child": "6b0ddfe3f6508291a0784a862d5b0fb767822119d10c21c9be9256cf928ce5b9",
+      "record": "199be3fc5ac47f130b2dcf4bdf3e1761e85730f1c86e07ad1b478881f48e260e"
+    }
+  }
+}

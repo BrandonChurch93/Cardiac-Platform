@@ -1,0 +1,293 @@
+{
+  "original": "af81 packed",
+  "scope": "No candidate mesh or deformation; original native necessary-contact queries only",
+  "rawEligibleEarParents": 3751,
+  "discParents": 3751,
+  "chi": 0,
+  "boundaryEdges": 307,
+  "uniqueBoundaryVertices": 307,
+  "globalPureEarParents": 22372,
+  "positiveFilmOrRole5RosterOverlap": 0,
+  "landmarks": [
+    {
+      "P1": [
+        300,
+        970
+      ],
+      "nativeFrontParent": 708157,
+      "nativeFirstHitRoles": [
+        0,
+        0,
+        0
+      ],
+      "nativeFirstHitTriplet": [
+        73788,
+        73785,
+        73752
+      ],
+      "firstHitWorldMm": [
+        -24.89195774369616,
+        5.750664986638654,
+        32.03757166290498
+      ],
+      "nearestAnyPureEarFace": 563533,
+      "distanceToAnyPureEarTriangleMm": 7.967121038879853,
+      "nearestAnyPureEarEdge": [
+        86631,
+        86634
+      ],
+      "edgeOwner": 563533,
+      "distanceToAnyPureEarEdgeMm": 7.967121038879853,
+      "nearestAnyPureEarEdgeProjectionPx": 131.27542918775052,
+      "closestProjectedEdge": [
+        66047,
+        66050
+      ],
+      "nearestCandidateRimEdge": [
+        86631,
+        86634
+      ],
+      "distanceToCandidateRimMm": 7.967121038879853
+    },
+    {
+      "P1": [
+        350,
+        920
+      ],
+      "nativeFrontParent": 694501,
+      "nativeFirstHitRoles": [
+        0,
+        0,
+        0
+      ],
+      "nativeFirstHitTriplet": [
+        90881,
+        90879,
+        90852
+      ],
+      "firstHitWorldMm": [
+        -21.259192104251845,
+        8.777190353942547,
+        33.892447949806154
+      ],
+      "nearestAnyPureEarFace": 563950,
+      "distanceToAnyPureEarTriangleMm": 5.434241415129964,
+      "nearestAnyPureEarEdge": [
+        99417,
+        99419
+      ],
+      "edgeOwner": 563950,
+      "distanceToAnyPureEarEdgeMm": 5.434241415129964,
+      "nearestAnyPureEarEdgeProjectionPx": 71.05631797141123,
+      "closestProjectedEdge": [
+        86597,
+        86598
+      ],
+      "nearestCandidateRimEdge": [
+        99417,
+        99419
+      ],
+      "distanceToCandidateRimMm": 5.434241415129964
+    },
+    {
+      "P1": [
+        410,
+        885
+      ],
+      "nativeFrontParent": 580606,
+      "nativeFirstHitRoles": [
+        0,
+        0,
+        0
+      ],
+      "nativeFirstHitTriplet": [
+        115200,
+        115201,
+        115202
+      ],
+      "firstHitWorldMm": [
+        -17.29698618011617,
+        10.87398845795135,
+        35.23030361727581
+      ],
+      "nearestAnyPureEarFace": 600023,
+      "distanceToAnyPureEarTriangleMm": 3.4706997501464456,
+      "nearestAnyPureEarEdge": [
+        119521,
+        119523
+      ],
+      "edgeOwner": 614626,
+      "distanceToAnyPureEarEdgeMm": 3.4706997501464456,
+      "nearestAnyPureEarEdgeProjectionPx": 35.90195426309276,
+      "closestProjectedEdge": [
+        91143,
+        91144
+      ],
+      "nearestCandidateRimEdge": [
+        119554,
+        119521
+      ],
+      "distanceToCandidateRimMm": 3.4706997501464456
+    },
+    {
+      "P1": [
+        460,
+        870
+      ],
+      "nativeFrontParent": 452971,
+      "nativeFirstHitRoles": [
+        0,
+        0,
+        0
+      ],
+      "nativeFirstHitTriplet": [
+        137899,
+        133249,
+        133222
+      ],
+      "firstHitWorldMm": [
+        -14.003089301164941,
+        11.820729297034486,
+        36.52752994489242
+      ],
+      "nearestAnyPureEarFace": 600434,
+      "distanceToAnyPureEarTriangleMm": 2.8261419823950105,
+      "nearestAnyPureEarEdge": [
+        137975,
+        137976
+      ],
+      "edgeOwner": 615037,
+      "distanceToAnyPureEarEdgeMm": 2.8261419823950105,
+      "nearestAnyPureEarEdgeProjectionPx": 35.12396615975255,
+      "closestProjectedEdge": [
+        128461,
+        128501
+      ],
+      "nearestCandidateRimEdge": [
+        138006,
+        137975
+      ],
+      "distanceToCandidateRimMm": 2.8261419823950105
+    },
+    {
+      "P1": [
+        500,
+        855
+      ],
+      "nativeFrontParent": 453025,
+      "nativeFirstHitRoles": [
+        6,
+        6,
+        6
+      ],
+      "nativeFirstHitTriplet": [
+        151613,
+        147009,
+        146984
+      ],
+      "firstHitWorldMm": [
+        -11.500259066023624,
+        12.712130259782418,
+        37.236598039600494
+      ],
+      "nearestAnyPureEarFace": 453045,
+      "distanceToAnyPureEarTriangleMm": 2.4906304481855726,
+      "nearestAnyPureEarEdge": [
+        151666,
+        156175
+      ],
+      "edgeOwner": 453045,
+      "distanceToAnyPureEarEdgeMm": 2.490630448185574,
+      "nearestAnyPureEarEdgeProjectionPx": 26.20054490888161,
+      "closestProjectedEdge": [
+        147055,
+        147056
+      ],
+      "nearestCandidateRimEdge": [
+        151666,
+        156175
+      ],
+      "distanceToCandidateRimMm": 2.490630448185574
+    },
+    {
+      "P1": [
+        540,
+        840
+      ],
+      "nativeFrontParent": 601270,
+      "nativeFirstHitRoles": [
+        6,
+        6,
+        6
+      ],
+      "nativeFirstHitTriplet": [
+        165084,
+        165081,
+        165061
+      ],
+      "firstHitWorldMm": [
+        -9.141349451899657,
+        13.571694347124861,
+        37.530147253368625
+      ],
+      "nearestAnyPureEarFace": 276746,
+      "distanceToAnyPureEarTriangleMm": 2.133650777317081,
+      "nearestAnyPureEarEdge": [
+        165126,
+        169574
+      ],
+      "edgeOwner": 276746,
+      "distanceToAnyPureEarEdgeMm": 2.133650777317081,
+      "nearestAnyPureEarEdgeProjectionPx": 16.979465183055435,
+      "closestProjectedEdge": [
+        156152,
+        160610
+      ],
+      "nearestCandidateRimEdge": [
+        165126,
+        169574
+      ],
+      "distanceToCandidateRimMm": 2.133650777317081
+    },
+    {
+      "P1": [
+        580,
+        800
+      ],
+      "nativeFrontParent": 843590,
+      "nativeFirstHitRoles": [
+        5,
+        5,
+        5
+      ],
+      "nativeFirstHitTriplet": [
+        178696,
+        183032,
+        178698
+      ],
+      "firstHitWorldMm": [
+        -7.125959847715109,
+        15.727449551995743,
+        36.58978074809667
+      ],
+      "nearestAnyPureEarFace": 582427,
+      "distanceToAnyPureEarTriangleMm": 0.8074154222358763,
+      "nearestAnyPureEarEdge": [
+        174207,
+        174211
+      ],
+      "edgeOwner": 967938,
+      "distanceToAnyPureEarEdgeMm": 0.8074154222358763,
+      "nearestAnyPureEarEdgeProjectionPx": 1.375311993812313,
+      "closestProjectedEdge": [
+        174199,
+        174204
+      ],
+      "nearestCandidateRimEdge": [
+        174211,
+        174208
+      ],
+      "distanceToCandidateRimMm": 0.8074154222358763
+    }
+  ]
+}

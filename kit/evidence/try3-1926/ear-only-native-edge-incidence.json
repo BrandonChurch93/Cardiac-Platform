@@ -1,0 +1,569 @@
+{
+  "[300, 970]": {
+    "orderedParentBarycentric": [
+      0.0524399439290093,
+      0.6878238906805751,
+      0.2597361653904156
+    ],
+    "edgeIncidences": [
+      {
+        "edgeOrdered": [
+          73788,
+          73785
+        ],
+        "incidentParents": [
+          708157,
+          940170
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          73785,
+          73752
+        ],
+        "incidentParents": [
+          74216,
+          708157
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          73752,
+          73788
+        ],
+        "incidentParents": [
+          708157,
+          1099258
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "interiorWitness": true,
+    "nearestProjectedEdgeEvenIfMixedParent": [
+      66047,
+      66050
+    ],
+    "distanceToAnyRole3EndpointEdgePixels": 131.27542918775052
+  },
+  "[350, 920]": {
+    "orderedParentBarycentric": [
+      0.6546443820537513,
+      0.10047373051169503,
+      0.24488188743455366
+    ],
+    "edgeIncidences": [
+      {
+        "edgeOrdered": [
+          90881,
+          90879
+        ],
+        "incidentParents": [
+          694501,
+          836405
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          90879,
+          90852
+        ],
+        "incidentParents": [
+          555919,
+          694501
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          90852,
+          90881
+        ],
+        "incidentParents": [
+          694501,
+          699557
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "interiorWitness": true,
+    "nearestProjectedEdgeEvenIfMixedParent": [
+      86597,
+      86598
+    ],
+    "distanceToAnyRole3EndpointEdgePixels": 71.05631797141123
+  },
+  "[410, 885]": {
+    "orderedParentBarycentric": [
+      0.5235733970029439,
+      0.47025385366573264,
+      0.006172749331323364
+    ],
+    "edgeIncidences": [
+      {
+        "edgeOrdered": [
+          115200,
+          115201
+        ],
+        "incidentParents": [
+          25840,
+          580606
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          115201,
+          115202
+        ],
+        "incidentParents": [
+          580606,
+          965998
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          115202,
+          115200
+        ],
+        "incidentParents": [
+          454691,
+          580606
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "interiorWitness": true,
+    "nearestProjectedEdgeEvenIfMixedParent": [
+      91143,
+      91144
+    ],
+    "distanceToAnyRole3EndpointEdgePixels": 35.90195426309276
+  },
+  "[460, 870]": {
+    "orderedParentBarycentric": [
+      0.3365821162098983,
+      0.05563393003087465,
+      0.607783953759227
+    ],
+    "edgeIncidences": [
+      {
+        "edgeOrdered": [
+          137899,
+          133249
+        ],
+        "incidentParents": [
+          216705,
+          452971
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            6
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          133249,
+          133222
+        ],
+        "incidentParents": [
+          452971,
+          1100108
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          133222,
+          137899
+        ],
+        "incidentParents": [
+          452971,
+          454785
+        ],
+        "cornerRoles": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    ],
+    "interiorWitness": true,
+    "nearestProjectedEdgeEvenIfMixedParent": [
+      128461,
+      128501
+    ],
+    "distanceToAnyRole3EndpointEdgePixels": 35.12396615975255
+  },
+  "[500, 855]": {
+    "orderedParentBarycentric": [
+      0.5814550907879519,
+      0.20084492198492093,
+      0.2176999872271272
+    ],
+    "edgeIncidences": [
+      {
+        "edgeOrdered": [
+          151613,
+          147009
+        ],
+        "incidentParents": [
+          216960,
+          453025
+        ],
+        "cornerRoles": [
+          [
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          147009,
+          146984
+        ],
+        "incidentParents": [
+          453025,
+          1100261
+        ],
+        "cornerRoles": [
+          [
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          146984,
+          151613
+        ],
+        "incidentParents": [
+          453025,
+          454839
+        ],
+        "cornerRoles": [
+          [
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6
+          ]
+        ]
+      }
+    ],
+    "interiorWitness": true,
+    "nearestProjectedEdgeEvenIfMixedParent": [
+      147055,
+      147056
+    ],
+    "distanceToAnyRole3EndpointEdgePixels": 26.20054490888161
+  },
+  "[540, 840]": {
+    "orderedParentBarycentric": [
+      0.13346427461591837,
+      0.7072131885467119,
+      0.15932253683736974
+    ],
+    "edgeIncidences": [
+      {
+        "edgeOrdered": [
+          165084,
+          165081
+        ],
+        "incidentParents": [
+          601270,
+          770337
+        ],
+        "cornerRoles": [
+          [
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          165081,
+          165061
+        ],
+        "incidentParents": [
+          82881,
+          601270
+        ],
+        "cornerRoles": [
+          [
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          165061,
+          165084
+        ],
+        "incidentParents": [
+          601270,
+          615873
+        ],
+        "cornerRoles": [
+          [
+            6,
+            6,
+            6
+          ],
+          [
+            6,
+            6,
+            6
+          ]
+        ]
+      }
+    ],
+    "interiorWitness": true,
+    "nearestProjectedEdgeEvenIfMixedParent": [
+      156152,
+      160610
+    ],
+    "distanceToAnyRole3EndpointEdgePixels": 16.979465183055435
+  },
+  "[580, 800]": {
+    "orderedParentBarycentric": [
+      0.7453979356418183,
+      0.2262830497760875,
+      0.028319014582094185
+    ],
+    "edgeIncidences": [
+      {
+        "edgeOrdered": [
+          178696,
+          183032
+        ],
+        "incidentParents": [
+          841803,
+          843590
+        ],
+        "cornerRoles": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          183032,
+          178698
+        ],
+        "incidentParents": [
+          277126,
+          843590
+        ],
+        "cornerRoles": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      },
+      {
+        "edgeOrdered": [
+          178698,
+          178696
+        ],
+        "incidentParents": [
+          843590,
+          968135
+        ],
+        "cornerRoles": [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ]
+      }
+    ],
+    "interiorWitness": true,
+    "nearestProjectedEdgeEvenIfMixedParent": [
+      174199,
+      174204
+    ],
+    "distanceToAnyRole3EndpointEdgePixels": 1.375311993812313
+  }
+}

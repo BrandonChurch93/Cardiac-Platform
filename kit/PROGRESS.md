@@ -4,6 +4,12 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 10:24 PM MT — [The ear-only fallback has a measured limit](evidence/2026-12-02-2217-grounded-ear-gate.md#what-the-camera-and-native-edges-settle). At the two distal guides the nearest ear edges are 7.97 and 5.43 mm away. The lead reproduced both from the original vertices and camera; another owner independently confirmed both against the frozen model. The ear therefore cannot be welded there without changing the original receiving wall. The manager has the bounded choice; no change or render on the held ear. Private retained-fragment mapping also passed all 29 engine regression tests. This is an unnumbered source checkpoint, not a new preview or a phase pass.
+
+- 10:20 PM MT — [Hard return delivered before 10:25](evidence/2026-12-02-2217-grounded-ear-gate.md). No source to mount. On the filtered native map, 375 proposed receiver faces still touch the final rim and cannot be wholly inside. The expanded whole-face constraint test leaves no receiver candidate in this guarded footprint. Try a truly ear-only perimeter with zero receiver retirements; if the physical crease is impossible under the current locks, show the manager the edge-level conflict instead of relaxing a lock. Status 041 was delivered in-thread; no second numbered report or owner notification. Build remains active.
+
+- 10:17 PM MT — [Status 041: The ear is joined but crosses the heart during the beat](evidence/Status%20041%20-%20The%20ear%20is%20joined%20but%20crosses%20the%20heart%20during%20the%20beat.md). Four new diagnostic pictures show the original tip restored, the earlier floating lip, the actual split on a retained native wall triangle, and the separate lobule/film target. The grounded repair does weld to the body, but splits 313 partly exposed receiver parents and intersects at ten sampled beat positions. The lighter transplant would cut 64 off-roster faces. No integrated render or gate change. [Technical replay](evidence/2026-12-02-2217-grounded-ear-gate.md).
+
 - 10:10 PM MT — [Revised tip and facet precision verified; the distal rim is not seated](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md#1009-pm-mt--exact-tip-preserved-but-the-lower-lip-still-floats). The replacement restores all 1,529 original front samples and the corrected corner stream points outwards. Direct 3D measurement still finds the lip 0.175–0.181 mm off the underlying heart at the five end samples; the straightforward balanced cut would invade a mixed collar face. No mount, hold at the existing gate, repair actual contact and reduced topology. Not a new render or a numbered status.
 
 - 10:05 PM MT — [First seven-landmark union refused before rendering](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md#1005-pm-mt--seven-landmarks-reached-but-the-prototype-is-refused). All 228 front gains are in the allowed notch, yet 461 formerly exposed frozen-tip pixels are hidden and actual float32 geometry develops 11 rest intersections. A straight transfer to the true balanced boundary also folds. Correct the seam, trim behind the fixed tip and rebuild the balanced attachment; no passed source, color guide or formal capture. Not another numbered status.
@@ -96,6 +102,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 041: [protected tip and permitted notch](https://www.perplexity.ai/computer/a/f3ef7c43-af75-4fd6-a72d-e094aa1733cb), [five measured lip gaps on the preceding revision](https://www.perplexity.ai/computer/a/3eec07ff-7384-45ec-a1fc-916bd9ba7a28), [current grounded source: partial native triangle and beat rejection](https://www.perplexity.ai/computer/a/c6f908eb-969e-497f-a14a-92c214246964), [approved tissue beside the three last rendered plain surfaces](https://www.perplexity.ai/computer/a/1f538136-951b-40d0-a6ed-3eefb0fe000b), [unchanged earlier two beats](https://www.perplexity.ai/computer/a/4197fed4-5b3a-4008-aa9e-d4191f52e947). The four pictures are diagnostics, not a visit to a newly mounted heart.
 
 - Status 040: [three matched native details from the front](https://www.perplexity.ai/computer/a/2d908212-5797-4965-a5ce-b831ca8f4272), [two from the 32° turn](https://www.perplexity.ai/computer/a/9d9773c6-47f2-497b-8496-950bc7fa9f15), [bare control before the red correction](https://www.perplexity.ai/computer/a/3bd3f2da-c8c1-43cb-8375-148d96eef49b), and [unchanged latest two-beat clip](https://www.perplexity.ai/computer/a/297216e0-5090-4424-aa1f-30ac2e2393fc). The three delivered PNGs decoded RGBA-identically to their plates; the 50-frame orthographic MP4 returned byte-identical. No candidate color or integrated red-ear still here.
 
@@ -240,6 +248,10 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+10:23:23 PM MT, December 2 — Lead poll only. Quality remains paused, 0.00 used of 36.00 hours; 18.00 reserved for the finished film, score and lowest scene not established. Last numbered status still 10:17:15. Neither manager review window has started.
+
+10:17:15 PM MT, December 2 — Status 041 lead tick, 26m49s after the previous numbered tick. The fallback floor still carries stand-ins. Quality paused at 0.00/36.00 h; 18.00 reserved for the finished film, score and lowest scene unavailable. No reinstated color or formal capture clock.
 
 9:59:39 PM MT, lead poll on Phase 1. Quality paused at 0.00/36.00, 18.00 reserved; last numbered tick 9:50:25. No eligible pair, F6 or manager review clock. The 10:25 source cutoff is a work return, not a phase/quality deadline or an automatic release.
 
@@ -592,6 +604,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 10:24 PM MT — Both the whole-receiver and the zero-receiver grounded routes have returned finite failures. Lower-left work only is held for the manager; no right union, wider wall cut or formal render. Separate outer-fin, non-ear relief, optics, and private application checks remain available. The private engine's full checkout now passes `npm run enginecheck` 29/29 with the existing dependencies; the source-only replay is not a visitor feature.
+
+- 10:20 PM MT — Technical checkpoint closed as failed, not global stop. Atlas owns the ear-only, zero-receiver fallback; mapper and tier worker keep the full/compact source checks ready without mounting. Separate 49778aff sub-lobules are valid on small original feet only, not elected; no upper-film relief or wall patch. Private actual-fragment resolver `cf2703ed` recovered and independently replayed without touching the visitor app. Four stills, the unchanged clip and Status 041 all reopened after attachment; media/Markdown agree with originals. No additional reviewer or renderer launched.
 
 - 10:05 PM MT — `47834479` is refused, not the candidate: lead replay 122-edge disk; five target-precision normal inversions; mapper 11 float32 rest intersections; light and surface independently find 461 of 1,464 originally exposed tip pixels now show a different face. Reduced build likewise needs a new tier-specific junction. Manager notified before render. Frozen 3D source remains intact. Independent non-ear chart now checks real N1 source ray/bary versus the different product camera; frozen mask alone cannot authorize an island on upper film.
 

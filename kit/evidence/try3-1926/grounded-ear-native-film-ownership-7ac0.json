@@ -1,0 +1,551 @@
+{
+  "runtime": "7ac05ec940ac60eabc6e5e129556b31b97b97f68b7337c7d2551e02a527f399d",
+  "scope": "Native product centers; CPU geometric ownership only, no luma, shadows, image, or proposed approval. Original fragment visibility is credited only to its actual parent.",
+  "views": {
+    "1": {
+      "allSources": {
+        "originalFirstHitPixels": 1856185,
+        "sameParentViaFragment": 3655,
+        "growthFirstHit": 45417,
+        "distinctOldParentsHiddenByGrowth": 4982,
+        "examples": [
+          {
+            "x": 580,
+            "y": 774,
+            "old": 582558,
+            "newLocal": 43172
+          },
+          {
+            "x": 518,
+            "y": 838,
+            "old": 82716,
+            "newLocal": 36073
+          },
+          {
+            "x": 302,
+            "y": 965,
+            "old": 1087145,
+            "newLocal": 12553
+          }
+        ]
+      },
+      "receiverParents": {
+        "originalFirstHitPixels": 29401,
+        "sameParentViaFragment": 2163,
+        "growthFirstHit": 27238,
+        "distinctOldParentsHiddenByGrowth": 2344,
+        "examples": [
+          {
+            "x": 580,
+            "y": 774,
+            "old": 582558,
+            "newLocal": 43172
+          },
+          {
+            "x": 393,
+            "y": 866,
+            "old": 843266,
+            "newLocal": 28536
+          },
+          {
+            "x": 302,
+            "y": 965,
+            "old": 1087145,
+            "newLocal": 12553
+          }
+        ]
+      },
+      "untouchedParents": {
+        "originalFirstHitPixels": 1807904,
+        "sameParentViaFragment": 0,
+        "growthFirstHit": 791,
+        "distinctOldParentsHiddenByGrowth": 248,
+        "examples": [
+          {
+            "x": 153,
+            "y": 816,
+            "old": 287682,
+            "newLocal": 3468
+          },
+          {
+            "x": 186,
+            "y": 831,
+            "old": 267786,
+            "newLocal": 7451
+          },
+          {
+            "x": 182,
+            "y": 851,
+            "old": 444538,
+            "newLocal": 4243
+          }
+        ]
+      },
+      "earParents": {
+        "originalFirstHitPixels": 18880,
+        "sameParentViaFragment": 1492,
+        "growthFirstHit": 17388,
+        "distinctOldParentsHiddenByGrowth": 2390,
+        "examples": [
+          {
+            "x": 205,
+            "y": 779,
+            "old": 79773,
+            "newLocal": 24355
+          },
+          {
+            "x": 270,
+            "y": 806,
+            "old": 456212,
+            "newLocal": 25010
+          },
+          {
+            "x": 205,
+            "y": 843,
+            "old": 561948,
+            "newLocal": 12674
+          }
+        ]
+      },
+      "receiverRole5Incident": {
+        "originalFirstHitPixels": 2930,
+        "sameParentViaFragment": 453,
+        "growthFirstHit": 2477,
+        "distinctOldParentsHiddenByGrowth": 243,
+        "examples": [
+          {
+            "x": 580,
+            "y": 774,
+            "old": 582558,
+            "newLocal": 43172
+          },
+          {
+            "x": 550,
+            "y": 816,
+            "old": 454913,
+            "newLocal": 44504
+          },
+          {
+            "x": 161,
+            "y": 847,
+            "old": 452468,
+            "newLocal": 3077
+          }
+        ]
+      },
+      "receiverPureRole5": {
+        "originalFirstHitPixels": 1389,
+        "sameParentViaFragment": 378,
+        "growthFirstHit": 1011,
+        "distinctOldParentsHiddenByGrowth": 101,
+        "examples": [
+          {
+            "x": 580,
+            "y": 774,
+            "old": 582558,
+            "newLocal": 43172
+          },
+          {
+            "x": 570,
+            "y": 807,
+            "old": 1003752,
+            "newLocal": 44830
+          },
+          {
+            "x": 158,
+            "y": 845,
+            "old": 272267,
+            "newLocal": 2854
+          }
+        ]
+      },
+      "untouchedRole5Incident": {
+        "originalFirstHitPixels": 164066,
+        "sameParentViaFragment": 0,
+        "growthFirstHit": 388,
+        "distinctOldParentsHiddenByGrowth": 157,
+        "examples": [
+          {
+            "x": 153,
+            "y": 816,
+            "old": 287682,
+            "newLocal": 3468
+          },
+          {
+            "x": 166,
+            "y": 826,
+            "old": 561123,
+            "newLocal": 7170
+          },
+          {
+            "x": 156,
+            "y": 845,
+            "old": 1097549,
+            "newLocal": 2762
+          }
+        ]
+      },
+      "receiverPureRole0": {
+        "originalFirstHitPixels": 12787,
+        "sameParentViaFragment": 1231,
+        "growthFirstHit": 11556,
+        "distinctOldParentsHiddenByGrowth": 1084,
+        "examples": [
+          {
+            "x": 446,
+            "y": 867,
+            "old": 709013,
+            "newLocal": 31295
+          },
+          {
+            "x": 324,
+            "y": 904,
+            "old": 269084,
+            "newLocal": 18965
+          },
+          {
+            "x": 302,
+            "y": 965,
+            "old": 1087145,
+            "newLocal": 12553
+          }
+        ]
+      },
+      "receiverPureRole6": {
+        "originalFirstHitPixels": 10163,
+        "sameParentViaFragment": 430,
+        "growthFirstHit": 9733,
+        "distinctOldParentsHiddenByGrowth": 750,
+        "examples": [
+          {
+            "x": 550,
+            "y": 826,
+            "old": 217270,
+            "newLocal": 37136
+          },
+          {
+            "x": 346,
+            "y": 851,
+            "old": 452723,
+            "newLocal": 21253
+          },
+          {
+            "x": 247,
+            "y": 878,
+            "old": 445081,
+            "newLocal": 13441
+          }
+        ]
+      },
+      "verifiedOriginalUpperFilm": {
+        "guardSHA": "e7ef0402c7b32f1dcde6b046abd6c3ebacfe2a9c8a6364fb92da69852465a9cf",
+        "originalGuardCount": 46606,
+        "growthFirstHit": 726,
+        "oldDeletedParentGrowthFirst": 726,
+        "untouchedParentGrowthFirst": 0,
+        "sameParentViaFragment": 272,
+        "examples": [
+          {
+            "x": 456,
+            "y": 856,
+            "original": 843380,
+            "growth": 32440
+          },
+          {
+            "x": 454,
+            "y": 857,
+            "original": 966364,
+            "growth": 32422
+          },
+          {
+            "x": 455,
+            "y": 857,
+            "original": 843380,
+            "growth": 32428
+          }
+        ]
+      },
+      "verifiedOriginalStableBedFilm": {
+        "guardSHA": "e7ef0402c7b32f1dcde6b046abd6c3ebacfe2a9c8a6364fb92da69852465a9cf",
+        "originalGuardCount": 163069,
+        "growthFirstHit": 0,
+        "oldDeletedParentGrowthFirst": 0,
+        "untouchedParentGrowthFirst": 0,
+        "sameParentViaFragment": 0,
+        "examples": []
+      },
+      "uncertainPotentialFilm": {
+        "guardSHA": "e7ef0402c7b32f1dcde6b046abd6c3ebacfe2a9c8a6364fb92da69852465a9cf",
+        "originalGuardCount": 26,
+        "growthFirstHit": 0,
+        "oldDeletedParentGrowthFirst": 0,
+        "untouchedParentGrowthFirst": 0,
+        "sameParentViaFragment": 0,
+        "examples": []
+      }
+    },
+    "2": {
+      "allSources": {
+        "originalFirstHitPixels": 1949210,
+        "sameParentViaFragment": 1212,
+        "growthFirstHit": 13409,
+        "distinctOldParentsHiddenByGrowth": 2804,
+        "examples": [
+          {
+            "x": 56,
+            "y": 765,
+            "old": 79773,
+            "newLocal": 24355
+          },
+          {
+            "x": 276,
+            "y": 794,
+            "old": 26232,
+            "newLocal": 41109
+          },
+          {
+            "x": 196,
+            "y": 908,
+            "old": 214771,
+            "newLocal": 15766
+          }
+        ]
+      },
+      "receiverParents": {
+        "originalFirstHitPixels": 4337,
+        "sameParentViaFragment": 304,
+        "growthFirstHit": 4033,
+        "distinctOldParentsHiddenByGrowth": 902,
+        "examples": [
+          {
+            "x": 324,
+            "y": 767,
+            "old": 34102,
+            "newLocal": 43167
+          },
+          {
+            "x": 213,
+            "y": 832,
+            "old": 593364,
+            "newLocal": 30566
+          },
+          {
+            "x": 200,
+            "y": 899,
+            "old": 79635,
+            "newLocal": 18102
+          }
+        ]
+      },
+      "untouchedParents": {
+        "originalFirstHitPixels": 1934659,
+        "sameParentViaFragment": 0,
+        "growthFirstHit": 70,
+        "distinctOldParentsHiddenByGrowth": 40,
+        "examples": [
+          {
+            "x": 27,
+            "y": 770,
+            "old": 964196,
+            "newLocal": 23234
+          },
+          {
+            "x": 197,
+            "y": 890,
+            "old": 214774,
+            "newLocal": 18196
+          },
+          {
+            "x": 196,
+            "y": 908,
+            "old": 214771,
+            "newLocal": 15766
+          }
+        ]
+      },
+      "earParents": {
+        "originalFirstHitPixels": 10214,
+        "sameParentViaFragment": 908,
+        "growthFirstHit": 9306,
+        "distinctOldParentsHiddenByGrowth": 1862,
+        "examples": [
+          {
+            "x": 56,
+            "y": 765,
+            "old": 79773,
+            "newLocal": 24355
+          },
+          {
+            "x": 208,
+            "y": 787,
+            "old": 640897,
+            "newLocal": 39161
+          },
+          {
+            "x": 206,
+            "y": 824,
+            "old": 1105271,
+            "newLocal": 30513
+          }
+        ]
+      },
+      "receiverRole5Incident": {
+        "originalFirstHitPixels": 1041,
+        "sameParentViaFragment": 181,
+        "growthFirstHit": 860,
+        "distinctOldParentsHiddenByGrowth": 198,
+        "examples": [
+          {
+            "x": 324,
+            "y": 767,
+            "old": 34102,
+            "newLocal": 43167
+          },
+          {
+            "x": 296,
+            "y": 804,
+            "old": 841761,
+            "newLocal": 44783
+          },
+          {
+            "x": 229,
+            "y": 826,
+            "old": 939958,
+            "newLocal": 32838
+          }
+        ]
+      },
+      "receiverPureRole5": {
+        "originalFirstHitPixels": 552,
+        "sameParentViaFragment": 165,
+        "growthFirstHit": 387,
+        "distinctOldParentsHiddenByGrowth": 86,
+        "examples": [
+          {
+            "x": 324,
+            "y": 767,
+            "old": 34102,
+            "newLocal": 43167
+          },
+          {
+            "x": 309,
+            "y": 793,
+            "old": 616205,
+            "newLocal": 45726
+          },
+          {
+            "x": 291,
+            "y": 813,
+            "old": 83245,
+            "newLocal": 37209
+          }
+        ]
+      },
+      "untouchedRole5Incident": {
+        "originalFirstHitPixels": 302579,
+        "sameParentViaFragment": 0,
+        "growthFirstHit": 0,
+        "distinctOldParentsHiddenByGrowth": 0,
+        "examples": []
+      },
+      "receiverPureRole0": {
+        "originalFirstHitPixels": 779,
+        "sameParentViaFragment": 52,
+        "growthFirstHit": 727,
+        "distinctOldParentsHiddenByGrowth": 138,
+        "examples": [
+          {
+            "x": 241,
+            "y": 851,
+            "old": 709105,
+            "newLocal": 32358
+          },
+          {
+            "x": 214,
+            "y": 868,
+            "old": 222615,
+            "newLocal": 27858
+          },
+          {
+            "x": 200,
+            "y": 899,
+            "old": 79635,
+            "newLocal": 18102
+          }
+        ]
+      },
+      "receiverPureRole6": {
+        "originalFirstHitPixels": 1900,
+        "sameParentViaFragment": 68,
+        "growthFirstHit": 1832,
+        "distinctOldParentsHiddenByGrowth": 433,
+        "examples": [
+          {
+            "x": 288,
+            "y": 815,
+            "old": 217270,
+            "newLocal": 37169
+          },
+          {
+            "x": 261,
+            "y": 833,
+            "old": 276260,
+            "newLocal": 35323
+          },
+          {
+            "x": 221,
+            "y": 855,
+            "old": 445081,
+            "newLocal": 29612
+          }
+        ]
+      },
+      "verifiedOriginalUpperFilm": {
+        "guardSHA": "cf373432ce6d993eb3f8d0f386de44c4f84fa035ef60d33b00743d7c5c5bd5f3",
+        "originalGuardCount": 27400,
+        "growthFirstHit": 146,
+        "oldDeletedParentGrowthFirst": 146,
+        "untouchedParentGrowthFirst": 0,
+        "sameParentViaFragment": 51,
+        "examples": [
+          {
+            "x": 246,
+            "y": 841,
+            "original": 966364,
+            "growth": 33786
+          },
+          {
+            "x": 245,
+            "y": 842,
+            "original": 966364,
+            "growth": 32716
+          },
+          {
+            "x": 244,
+            "y": 843,
+            "original": 966364,
+            "growth": 32678
+          }
+        ]
+      },
+      "verifiedOriginalStableBedFilm": {
+        "guardSHA": "cf373432ce6d993eb3f8d0f386de44c4f84fa035ef60d33b00743d7c5c5bd5f3",
+        "originalGuardCount": 158019,
+        "growthFirstHit": 0,
+        "oldDeletedParentGrowthFirst": 0,
+        "untouchedParentGrowthFirst": 0,
+        "sameParentViaFragment": 0,
+        "examples": []
+      },
+      "uncertainPotentialFilm": {
+        "guardSHA": "cf373432ce6d993eb3f8d0f386de44c4f84fa035ef60d33b00743d7c5c5bd5f3",
+        "originalGuardCount": 21,
+        "growthFirstHit": 0,
+        "oldDeletedParentGrowthFirst": 0,
+        "untouchedParentGrowthFirst": 0,
+        "sameParentViaFragment": 0,
+        "examples": []
+      }
+    }
+  }
+}
