@@ -1,0 +1,46 @@
+{
+  "balancedSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "P1cameraSHA": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+  "filmSHA": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+  "shaderSHA": "01d9d6928f983b54815ff49dc79c40bf76011de87c726e4b0a729e7eea776fc8",
+  "scope": "original true tier, F19 rest geometry ordinary P1 perspective, bilinear base-level no mip diagnostic. No native full film arrays; separate from final rendered-color equivalence.",
+  "stations": {
+    "410": {
+      "p1line": [
+        410,
+        881,
+        889
+      ],
+      "partitionIntervals": 520,
+      "resolved8d16UpperLocalTriangleIDs": [
+        42266,
+        76766
+      ],
+      "minMidpointEffective": 0.06874659855003687,
+      "maxMidpointEffective": 0.10897887773641891,
+      "minimumIntervalLowerBound": 0.05484482533570985,
+      "allIntervalsLowerBoundAbove0p01": true,
+      "failedLowerBoundWidthPx": 0.0,
+      "physicalFirstHitPointBaryError": 1.5043175038975676e-12
+    },
+    "460": {
+      "p1line": [
+        460,
+        866,
+        874
+      ],
+      "partitionIntervals": 514,
+      "resolved8d16UpperLocalTriangleIDs": [
+        42287,
+        76804,
+        101342
+      ],
+      "minMidpointEffective": 0.6911295543111393,
+      "maxMidpointEffective": 0.781842836104985,
+      "minimumIntervalLowerBound": 0.6664372455530696,
+      "allIntervalsLowerBoundAbove0p01": true,
+      "failedLowerBoundWidthPx": 0.0,
+      "physicalFirstHitPointBaryError": 7.171374605263736e-12
+    }
+  }
+}

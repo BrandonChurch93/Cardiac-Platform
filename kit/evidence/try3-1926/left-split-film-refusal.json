@@ -1,0 +1,128 @@
+{
+  "source": "a0010b2ce939735c4e774e906855d5b159d438287478971e654a7386cd57ea00",
+  "scope": "fe52862c053b40ecc735f2b2c146a578e4bafbc5490aff46b0f82a8b0cfc72a4",
+  "method": "Exact perspective affine reciprocal-depth inequalities for native original vs corresponding authored top/bottom on each projected triangle intersection. Barycentric constrained-Delaunay split pieces on original planes. Only partial and completely authorized native polygons could enter assembly; no nonlocal host boolean, no illegal edits committed. Candidate source pair cannot be mounted if any guard fails.",
+  "frontNativeCandidates": 268,
+  "actualCovered": 112,
+  "partlyCovered": 112,
+  "fullyConsumed": 0,
+  "authorizedPartial": 21,
+  "outsideAllowedOrWhole": 91,
+  "actualProtectedPositiveFilmCentersCovered": 60,
+  "exampleCoveredFilm": [
+    [
+      25840,
+      409,
+      884,
+      0.08148425072431564
+    ],
+    [
+      25840,
+      410,
+      884,
+      0.09281029552221298
+    ],
+    [
+      26009,
+      442,
+      874,
+      0.5004976391792297
+    ],
+    [
+      26009,
+      443,
+      874,
+      0.5175416469573975
+    ],
+    [
+      74756,
+      427,
+      878,
+      0.2832255959510803
+    ],
+    [
+      74756,
+      425,
+      879,
+      0.2627817392349243
+    ]
+  ],
+  "candidateSolve": false,
+  "examples": [
+    {
+      "native": 25498,
+      "whole": false,
+      "actualCoveredMm2": 0.0014239113969030442,
+      "remainingOriginalMm2": 0.04300556087157461,
+      "notAuthorizedPx2": 0.21299968221825638,
+      "coveredOriginalPositiveFilmCenters": 0
+    },
+    {
+      "native": 25840,
+      "whole": false,
+      "actualCoveredMm2": 0.006010252384063422,
+      "remainingOriginalMm2": 0.11156984239015913,
+      "notAuthorizedPx2": 1.1713191590089456,
+      "coveredOriginalPositiveFilmCenters": 2
+    },
+    {
+      "native": 26009,
+      "whole": false,
+      "actualCoveredMm2": 0.01089504149784015,
+      "remainingOriginalMm2": 0.07889095796869453,
+      "notAuthorizedPx2": 2.1580254417407723,
+      "coveredOriginalPositiveFilmCenters": 2
+    },
+    {
+      "native": 26181,
+      "whole": false,
+      "actualCoveredMm2": 0.00044042997347639254,
+      "remainingOriginalMm2": 0.023437617511799434,
+      "notAuthorizedPx2": 0.08765979363149923,
+      "coveredOriginalPositiveFilmCenters": 0
+    },
+    {
+      "native": 68116,
+      "whole": false,
+      "actualCoveredMm2": 0.0027217063938678875,
+      "remainingOriginalMm2": 0.06302131275607414,
+      "notAuthorizedPx2": 0.3279476879911498,
+      "coveredOriginalPositiveFilmCenters": 0
+    },
+    {
+      "native": 68164,
+      "whole": false,
+      "actualCoveredMm2": 0.009021818878889051,
+      "remainingOriginalMm2": 0.0408608750005492,
+      "notAuthorizedPx2": 1.199642056167106,
+      "coveredOriginalPositiveFilmCenters": 0
+    },
+    {
+      "native": 68209,
+      "whole": false,
+      "actualCoveredMm2": 0.0014871717004310738,
+      "remainingOriginalMm2": 0.011800869484010545,
+      "notAuthorizedPx2": 0.21295717626258012,
+      "coveredOriginalPositiveFilmCenters": 0
+    },
+    {
+      "native": 68393,
+      "whole": false,
+      "actualCoveredMm2": 3.922058079462204e-05,
+      "remainingOriginalMm2": 0.007856444833045734,
+      "notAuthorizedPx2": 0.0072355621042069634,
+      "coveredOriginalPositiveFilmCenters": 0
+    },
+    {
+      "native": 68463,
+      "whole": false,
+      "actualCoveredMm2": 5.205661544688039e-06,
+      "remainingOriginalMm2": 0.01961640335051248,
+      "notAuthorizedPx2": 0.001022801652091858,
+      "coveredOriginalPositiveFilmCenters": 0
+    }
+  ],
+  "absoluteAreaClosureMaxMm2": 1.7741179747510216e-08,
+  "newSourceIsNotCompleteOrDrawable": true,
+  "exactFragmentSHA": "7e116adc526be36e673eb0cf47715828398d49bcb61035bce96c073543c4d7e7"
+}

@@ -1,0 +1,22 @@
+{
+  "product": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "prior": "6be7cf5eec360d534b6ac62fac63f9d6832ce943c1750d1d44ee96de661eeed0",
+  "deleted": 221,
+  "positive": 7974,
+  "unchangedComplement": 993,
+  "vertices": 4536,
+  "faces": 8967,
+  "originalBoundaryEdges": 97,
+  "noExteriorSplits": true,
+  "totalPartitionFractionMaxError": 3.3007929722828067e-10,
+  "maxNativeCornerRebindMm": 4.4675936520552003e-10,
+  "unpairedInteriorEdges": 0,
+  "nonmanifoldEdges": 0,
+  "physicalProximalScale": 0.52,
+  "peaks": [
+    0.3730718153000305,
+    0.12433689452001392,
+    0.2857401860870272,
+    0.30707296408033374
+  ]
+}

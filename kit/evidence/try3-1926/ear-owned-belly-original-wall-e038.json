@@ -1,0 +1,87 @@
+{
+  "all": {
+    "trianglePairs": 724,
+    "uniqueGrowthFaces": 524,
+    "uniqueNativeParents": 115,
+    "roles": {
+      "0": 517,
+      "6": 207
+    },
+    "sumIntersectionSegmentLengthsMM": 41.004938061044825,
+    "P1Range": [
+      [
+        287.815,
+        841.892
+      ],
+      [
+        529.378,
+        969.591
+      ]
+    ]
+  },
+  "declaredStrip": {
+    "trianglePairs": 724,
+    "uniqueGrowthFaces": 524,
+    "uniqueNativeParents": 115,
+    "roles": {
+      "0": 517,
+      "6": 207
+    },
+    "sumIntersectionSegmentLengthsMM": 41.004938061044825,
+    "P1Range": [
+      [
+        287.815,
+        841.892
+      ],
+      [
+        529.378,
+        969.591
+      ]
+    ]
+  },
+  "outsideStrip": {
+    "trianglePairs": 0,
+    "uniqueGrowthFaces": 0,
+    "uniqueNativeParents": 0,
+    "roles": {},
+    "sumIntersectionSegmentLengthsMM": 0.0,
+    "P1Range": null
+  },
+  "notPotentialWallParent": {
+    "trianglePairs": 15,
+    "uniqueGrowthFaces": 15,
+    "uniqueNativeParents": 8,
+    "roles": {
+      "0": 13,
+      "6": 2
+    },
+    "sumIntersectionSegmentLengthsMM": 0.837147935931888,
+    "P1Range": [
+      [
+        290.048,
+        851.572
+      ],
+      [
+        504.376,
+        968.315
+      ]
+    ]
+  },
+  "x535plus": {
+    "trianglePairs": 0,
+    "uniqueGrowthFaces": 0,
+    "uniqueNativeParents": 0,
+    "roles": {},
+    "sumIntersectionSegmentLengthsMM": 0.0,
+    "P1Range": null
+  },
+  "outsideStripRoleNot3": {
+    "trianglePairs": 0,
+    "uniqueGrowthFaces": 0,
+    "uniqueNativeParents": 0,
+    "roles": {},
+    "sumIntersectionSegmentLengthsMM": 0.0,
+    "P1Range": null
+  },
+  "method": "Whole local replacement, both grown face styles vs all retained canonical native triangles and 909 retained old fragments. AABB+bidirectional triangle-edge intersection. Counts proper noncoplanar crossings with both triangles spanning the other plane by >0.1 micrometers and segment >0.001 micrometers; excludes zero-length/tangent/coincident original seam. Physical distances not a weld."
+}

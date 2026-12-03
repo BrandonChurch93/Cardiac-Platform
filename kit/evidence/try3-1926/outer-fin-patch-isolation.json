@@ -1,0 +1,136 @@
+{
+  "status": "Do not add or carve fin. Omit historical island from af81; retain frozen native contour, including true native tip, throughout both views. No height overlay, no red/shoulder edits, no geometry or render.",
+  "source": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "archivedGLB": "8662e7db60738d3378319116c051e83537b7297b7aa2dd6ac97a511ecf0f3847",
+  "archivedContract": "e9fcf5ff156f404c3d3d1b7f5ad4b9b67084e53481ac6b46e1b977b37b18e4e8",
+  "profileSHA": "14eb59d8d7a8585c3bf1509e6dd7ab6a633d462d839ad411d92f6d745085db93",
+  "scriptSHA": "cb3eb31132e9f344434b8decc583731d9936832e8e2b4ab892656a1060cd8dd6",
+  "views": {
+    "P1": {
+      "source1ScreenBounds": [
+        [
+          141,
+          863
+        ],
+        [
+          371,
+          1114
+        ]
+      ],
+      "testedXYXY": [
+        0,
+        863,
+        371,
+        1126
+      ],
+      "independentOriginalMaskDisagreement": 0,
+      "originalParentDisagreementWithIndependentRaster": 0,
+      "strictHistoricalGroup1Front": 9974,
+      "group1AloneAddsForegroundVersusBare": 1187,
+      "group1AloneLoses": 0,
+      "archivedAllMinusArchivedWithoutIsland1Foreground": 1187,
+      "oldAddedPixelBounds": [
+        149,
+        966,
+        205,
+        1104
+      ],
+      "omissionOnBareAddedLost": [
+        0,
+        0
+      ],
+      "strictOriginalFrontGivesRestoredRay": 5570,
+      "tipPixelsAddedByHistoricalGroup1": 0,
+      "maxOuterLeftGainInRows": 23,
+      "landmarkRows_bare_archivedAll_archivedWithout1_barePlus1": {
+        "982": [
+          164,
+          152,
+          164,
+          152
+        ],
+        "1035": [
+          205,
+          196,
+          205,
+          196
+        ],
+        "1126": [
+          179,
+          179,
+          179,
+          179
+        ]
+      },
+      "flaggedP1Box": {
+        "total": 3496,
+        "group1Front": 2614,
+        "otherFront": {
+          "2": 882
+        },
+        "originalFront": 0,
+        "baselineNative": 3496
+      },
+      "genuineGlobalSilhouetteEdgeRows": 264,
+      "fullFrameFrozenSourceContour": true
+    },
+    "P2": {
+      "source1ScreenBounds": [
+        [
+          161,
+          845
+        ],
+        [
+          307,
+          1074
+        ]
+      ],
+      "testedXYXY": [
+        0,
+        845,
+        315,
+        1126
+      ],
+      "independentOriginalMaskDisagreement": 0,
+      "originalParentDisagreementWithIndependentRaster": 0,
+      "strictHistoricalGroup1Front": 0,
+      "group1AloneAddsForegroundVersusBare": 540,
+      "group1AloneLoses": 0,
+      "archivedAllMinusArchivedWithoutIsland1Foreground": 0,
+      "oldAddedPixelBounds": null,
+      "omissionOnBareAddedLost": [
+        0,
+        0
+      ],
+      "strictOriginalFrontGivesRestoredRay": 0,
+      "tipPixelsAddedByHistoricalGroup1": 0,
+      "maxOuterLeftGainInRows": 10,
+      "landmarkRows_bare_archivedAll_archivedWithout1_barePlus1": {
+        "982": [
+          164,
+          146,
+          146,
+          164
+        ],
+        "1035": [
+          150,
+          127,
+          127,
+          150
+        ],
+        "1126": [
+          139,
+          131,
+          131,
+          139
+        ]
+      },
+      "flaggedP1Box": null,
+      "genuineGlobalSilhouetteEdgeRows": 282,
+      "fullFrameFrozenSourceContour": true
+    }
+  },
+  "scope": "Projected CPU first hit (pixel centers) plus source indexed geometric silhouette edge audit. Other archived overlapping islands are reference-only; isolate island1 before attributing causes. No reference-photo match or beat claim.",
+  "nativePacked": "ed2db8c07fe74d1622cab14955d5bca20247d2ad404bf81b359abddecb40624a",
+  "nativeRowMap": "633ed3a77dc10574c459b6e398d7d7a429b7dab0907025b8c541637f8a963619"
+}

@@ -1,0 +1,51 @@
+{
+  "fragmentsSHA": "7e116adc526be36e673eb0cf47715828398d49bcb61035bce96c073543c4d7e7",
+  "scopeSHA": "fe52862c053b40ecc735f2b2c146a578e4bafbc5490aff46b0f82a8b0cfc72a4",
+  "sourceSHA": "a0010b2ce939735c4e774e906855d5b159d438287478971e654a7386cd57ea00",
+  "ledger": "c4b81d46b9c6bb64335639a8a12e7554824b598cd4e14e0b41a1c364e6a83802",
+  "independentBarySHA": "001696d66b0fb558e83c9e8218cc0e60f9e908c9f75386b6a15e9f0a64ffd81c",
+  "filmSHA": "e7ef0402c7b32f1dcde6b046abd6c3ebacfe2a9c8a6364fb92da69852465a9cf",
+  "parentCount": 112,
+  "fragmentTriangles": 1927,
+  "retainedTriangles": 748,
+  "coveredTriangles": 1179,
+  "parentsWithPositiveRetainedAndCovered": 112,
+  "authorizedIDsDelivered": 21,
+  "worstParentAreaClosureMm2": 3.199523979091623e-14,
+  "maxDifferenceFromReportedCoveredOrRetainedMm2": 3.039235529911366e-15,
+  "maximumPairwiseOverlapMm2": 1.7643023222064168e-15,
+  "summedPairwiseOverlapMm2": 1.902818916276982e-14,
+  "minimumCornerBary": -9.363010189792623e-13,
+  "maxCornerSumError": 2.220446049250313e-16,
+  "strictlyInteriorKnownOldFilmCenters": 60,
+  "claimedFilmMissingFromIndependent": [],
+  "additionalIndependentFilm": [],
+  "specificWitness": {
+    "oldNative": 25840,
+    "oldOrderedPhysical": [
+      115201,
+      115200,
+      111209
+    ],
+    "baryParent": [
+      0.310308544896543,
+      0.6872905492782593,
+      0.0024009058251976967
+    ],
+    "proposedPieceRows": [
+      17
+    ],
+    "pieceClass": [
+      1
+    ],
+    "insidePieceBary": [
+      [
+        0.7862050607254338,
+        0.04609537788469822,
+        0.16769956138986794
+      ]
+    ],
+    "oldFilmMeasured": 0.09281029552221298
+  },
+  "scope": "Independent barycentric polygon clipping and original-face point containment. Double numerical residuals reported, no assertion of exact-rational mesh closure or eligibility; original source and emitted split not run."
+}

@@ -1,0 +1,50 @@
+{
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "source": "fe52862c053b40ecc735f2b2c146a578e4bafbc5490aff46b0f82a8b0cfc72a4",
+  "ledger": "c4b81d46b9c6bb64335639a8a12e7554824b598cd4e14e0b41a1c364e6a83802",
+  "programSHA": "f84e397580d55720884c11814cc0fa878c3e1f64855b9d6c7564a199a6e7e777",
+  "baselineReceipt": "f42aded77c688275b41b51049a4f2c7e7277eddb71525f10b1a366fe01f1fa25",
+  "channelRule": "All PNG bytes outside these masks, including alpha, AA and cast shadows: no dilation, thresholds or exceptions.",
+  "physicalRule": "Frontmost authorized ear-root parents plus a double-sided projection of independently authored physical cage and eligible original receiver triangles. Cage occluded by nearer frozen skin is excluded. No projection of edited triangles or image differencing. Protected native parents from fixed P1 tip, transition, upper and right witnesses are held in both cameras, intentionally stricter than just pixel locking. Original incident role1,2,4,5, optical guards, and original role0/6 receiver wall east of front x535 are held. P1 original air restricted to exact authorized lane; +32 air restricted to actual physical cage projection and is not a reference target.",
+  "eligiblePieceNumber": 170,
+  "eligibleNativeIDs": 52,
+  "maxNativeReconstructionErrorMm": 1.020439314654103e-14,
+  "views": {
+    "1": {
+      "cameraSHA": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+      "baselinePNG": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "maskSHA": "58a37974551e6a6bd5408ac9a05da1830f09d48061abb292a236f2c1d7df4960",
+      "filmGuardSHA": "e7ef0402c7b32f1dcde6b046abd6c3ebacfe2a9c8a6364fb92da69852465a9cf",
+      "preExclusionPixels": 49561,
+      "permittedCenters": 45462,
+      "permittedOldAirCenters": 165,
+      "mustMatchPixels": 3589750,
+      "lockedOriginalEastWallCentersInDomain": 0,
+      "lockedGrazing": 7,
+      "extentXYXY": [
+        146,
+        772,
+        541,
+        968
+      ]
+    },
+    "2": {
+      "cameraSHA": "5b524b28c9b8cfdb228a63a2b39ab9aa655ccc6e52176703fb812f8253a59245",
+      "baselinePNG": "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae",
+      "maskSHA": "3129c896fb8ad716e2d1562c91bac499cf743499327aa6bc2afc1d4bdeba72e4",
+      "filmGuardSHA": "cf373432ce6d993eb3f8d0f386de44c4f84fa035ef60d33b00743d7c5c5bd5f3",
+      "preExclusionPixels": 22010,
+      "permittedCenters": 21232,
+      "permittedOldAirCenters": 7260,
+      "mustMatchPixels": 3613980,
+      "lockedOriginalEastWallCentersInDomain": 0,
+      "lockedGrazing": 6,
+      "extentXYXY": [
+        15,
+        759,
+        302,
+        940
+      ]
+    }
+  }
+}

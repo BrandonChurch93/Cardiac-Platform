@@ -1,0 +1,252 @@
+{
+  "source": "6be7cf5eec360d534b6ac62fac63f9d6832ce943c1750d1d44ee96de661eeed0",
+  "nativeRole0Parents": 221,
+  "geometryComponentsByDeclaredLobe": [
+    {
+      "tag": 0,
+      "faces": 3344,
+      "parents": 94
+    },
+    {
+      "tag": 1,
+      "faces": 412,
+      "parents": 10
+    },
+    {
+      "tag": 2,
+      "faces": 2840,
+      "parents": 79
+    },
+    {
+      "tag": 3,
+      "faces": 1378,
+      "parents": 38
+    }
+  ],
+  "heightMm": [
+    0.0,
+    0.3730727302443942
+  ],
+  "zeroRim": 894,
+  "maxRestParentFootErrorMm": 1.4485751647352964e-14,
+  "maxPositionHeightScalarErrorMm": 3.497202527569243e-15,
+  "views": {
+    "1": {
+      "newOutsideSilhouette": 0,
+      "actualNewFirstHitCount": 2219,
+      "actualNewOverProtectedRole1to5Incidence": 0,
+      "opaqueFirstHitVsOriginalParentRoof": 1364,
+      "outsideRepresented221NativeParents": 0
+    },
+    "2": {
+      "newOutsideSilhouette": 0,
+      "actualNewFirstHitCount": 1545,
+      "actualNewOverProtectedRole1to5Incidence": 0,
+      "opaqueFirstHitVsOriginalParentRoof": 785,
+      "outsideRepresented221NativeParents": 6
+    }
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.602672084106172e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 7.722732305592839e-07,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 1,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.4663120595497197e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5567385219292765
+    },
+    {
+      "frame": 2,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.432976230697735e-09,
+      "wholeFaceWithin1umOfParent": 2487,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5487945555828684
+    },
+    {
+      "frame": 3,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.1748853886506485e-09,
+      "wholeFaceWithin1umOfParent": 2487,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5393843584301721
+    },
+    {
+      "frame": 4,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.273144334724575e-09,
+      "wholeFaceWithin1umOfParent": 2491,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5305651177782841
+    },
+    {
+      "frame": 5,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.2824975916955053e-09,
+      "wholeFaceWithin1umOfParent": 2491,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5237562807520443
+    },
+    {
+      "frame": 6,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.1700543584302068e-09,
+      "wholeFaceWithin1umOfParent": 2491,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5088078467353382
+    },
+    {
+      "frame": 7,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 1.810340465306719e-09,
+      "wholeFaceWithin1umOfParent": 2494,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5066577313494962
+    },
+    {
+      "frame": 8,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.3372656659537787e-09,
+      "wholeFaceWithin1umOfParent": 2491,
+      "maxNonrimBelowParentMm": 6.107441987042439e-07,
+      "minFacetParentNormalDot": 0.5212400617943472
+    },
+    {
+      "frame": 9,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.322206608056361e-09,
+      "wholeFaceWithin1umOfParent": 2493,
+      "maxNonrimBelowParentMm": 1.4447133986107696e-06,
+      "minFacetParentNormalDot": 0.5284883687008696
+    },
+    {
+      "frame": 10,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.394693446569638e-09,
+      "wholeFaceWithin1umOfParent": 2490,
+      "maxNonrimBelowParentMm": 1.7445942381913437e-06,
+      "minFacetParentNormalDot": 0.537092650220097
+    },
+    {
+      "frame": 11,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.488903426694769e-09,
+      "wholeFaceWithin1umOfParent": 2487,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5465608888291734
+    },
+    {
+      "frame": 12,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.660615139902999e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5549570208566171
+    },
+    {
+      "frame": 13,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.60353946724264e-09,
+      "wholeFaceWithin1umOfParent": 2488,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5604040685717733
+    },
+    {
+      "frame": 14,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6839120773259983e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 15,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6839120773259983e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 16,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6839120773259983e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 17,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6839120773259983e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 18,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6839120773259983e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 19,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6839120773259983e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 20,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6839120773259983e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 21,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6221828875368588e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 2.0174504354042444e-06,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 22,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.68736708966845e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 23,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6924318383221087e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 0.0,
+      "minFacetParentNormalDot": 0.5608465771100776
+    },
+    {
+      "frame": 24,
+      "rimErrorToBoundFloat32HostMm": 0.0,
+      "minTopDoubleAreaMm2": 2.6924318383221087e-09,
+      "wholeFaceWithin1umOfParent": 2485,
+      "maxNonrimBelowParentMm": 7.914585524460005e-08,
+      "minFacetParentNormalDot": 0.5608465771100776
+    }
+  ],
+  "scope": "Canonical standalone rounded f32 positions + explicit rooted beat rule, all 25 official frame centers. Product projected geometric center visibility, front-face depth only: finite depth ties not counted as new first. No host bytes or indices changed. Not a guarantee of shadow, material, clip, optical behavior, stage integration, or source morphology permission."
+}

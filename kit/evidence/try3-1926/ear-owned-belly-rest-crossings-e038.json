@@ -1,0 +1,68 @@
+{
+  "fixtureSHA": "ada745fa3f65fcc033ae03281508f9ab60de95e23c41bffa40169710d18bbca4",
+  "precision": "f4",
+  "seconds": -1.0,
+  "retainedNearby": 17259,
+  "candidateFaces": 78348,
+  "candidateCollapsedArea": 0,
+  "firstCollapsed": [],
+  "minDoubleAreaMm2": 1.7176503793104162e-08,
+  "solver": "libigl2.6.3 CGAL detect_only; same full physical vertex IDs for seam; AABBs retained inclusively; pair types explicit",
+  "flippedVersusAuthor": 0,
+  "flippedFaceExamples": [],
+  "minimumOrientationCos": 0.9865931351529539,
+  "posePrecisionNote": "GLSL formula emulated in float32, using product uniforms; not a driver-specific fused-instruction proof, no GPU or continuous-range assertion",
+  "retainedRetained": 0,
+  "newNew": 489,
+  "newRetained": 724,
+  "samplePairs": [
+    [
+      "new:52949",
+      "original:453008"
+    ],
+    [
+      "new:52949",
+      "original:454822"
+    ],
+    [
+      "new:52950",
+      "original:454822"
+    ],
+    [
+      "new:52999",
+      "original:454822"
+    ],
+    [
+      "original:82237",
+      "new:53022"
+    ],
+    [
+      "original:82237",
+      "new:52999"
+    ],
+    [
+      "original:82237",
+      "new:53003"
+    ],
+    [
+      "new:72058",
+      "new:72155"
+    ],
+    [
+      "new:72155",
+      "new:72061"
+    ],
+    [
+      "new:72161",
+      "new:72061"
+    ],
+    [
+      "new:72056",
+      "new:72155"
+    ],
+    [
+      "new:72059",
+      "new:72155"
+    ]
+  ]
+}

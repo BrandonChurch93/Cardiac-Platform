@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 10:43 PM MT, after Status 042 — [Both ear attempts are over](evidence/2026-12-02-2234-ear-fold-and-open-pocket.md#1043-pm-mt--the-bounded-split-also-fails-the-ear-is-frozen). The one permitted split would hide 60 originally visible protected film samples. The lead checked two inside actual split pieces; [the original product crop and partition](https://www.perplexity.ai/computer/a/a62bec56-cd46-47cf-a45c-8ef481792e08) show one at (410,884). One failure line was returned before 11:00. No third route, no replacement of the ear on either tier, and no new candidate frames. Disjoint central/right tissue and private app work continue. Not a new numbered status.
+
+- 10:40 PM MT — [Status 042: The outer fin came from an added patch](evidence/Status%20042%20-%20The%20outer%20fin%20came%20from%20an%20added%20patch.md). Three source comparisons show the original outline and the open pocket required by the reference. The ear-owned contact try failed at all 25 beat states; the bounded split is active. The old fin can be omitted without cutting the original wall. New private Findings fix independently reproduced; native Phase 1 gate still 5/8. See the [manager ruling and actual tests](evidence/2026-12-02-2234-ear-fold-and-open-pocket.md).
+
 - 10:24 PM MT — [The ear-only fallback has a measured limit](evidence/2026-12-02-2217-grounded-ear-gate.md#what-the-camera-and-native-edges-settle). At the two distal guides the nearest ear edges are 7.97 and 5.43 mm away. The lead reproduced both from the original vertices and camera; another owner independently confirmed both against the frozen model. The ear therefore cannot be welded there without changing the original receiving wall. The manager has the bounded choice; no change or render on the held ear. Private retained-fragment mapping also passed all 29 engine regression tests. This is an unnumbered source checkpoint, not a new preview or a phase pass.
 
 - 10:20 PM MT — [Hard return delivered before 10:25](evidence/2026-12-02-2217-grounded-ear-gate.md). No source to mount. On the filtered native map, 375 proposed receiver faces still touch the final rim and cannot be wholly inside. The expanded whole-face constraint test leaves no receiver candidate in this guarded footprint. Try a truly ear-only perimeter with zero receiver retirements; if the physical crease is impossible under the current locks, show the manager the edge-level conflict instead of relaxing a lock. Status 041 was delivered in-thread; no second numbered report or owner notification. Build remains active.
@@ -102,6 +106,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Post-042: [The surface the cut would hide](https://www.perplexity.ai/computer/a/a62bec56-cd46-47cf-a45c-8ef481792e08). An actual, unmarked F19 product-color crop with a separate diagram of the affected original triangle, not a render of the failed proposal. The lead re-ran the source recipe; both PNG and receipt matched its originals. [Status 042 as delivered](https://www.perplexity.ai/computer/a/18f1bf45-2bd1-42f2-988f-623740bb61aa) is the state at 10:40, before the split failed.
+
+- Status 042: [the open fold in the reference](https://www.perplexity.ai/computer/a/0f566249-5ce4-4bcb-8458-71d018088213), [corrected ear contact guide](https://www.perplexity.ai/computer/a/d3d4961d-8084-45ef-a6f2-9d44fbf0fd4d), [reference, archived fin and unchanged native contour](https://www.perplexity.ai/computer/a/0273f962-998c-45a4-9fda-7a094cf132e4), and [unchanged earlier two beats](https://www.perplexity.ai/computer/a/4d4d89d2-c887-4c1b-8bfa-15937c58e780). The source crops are registered, not a motion preview of the new ear.
 
 - Status 041: [protected tip and permitted notch](https://www.perplexity.ai/computer/a/f3ef7c43-af75-4fd6-a72d-e094aa1733cb), [five measured lip gaps on the preceding revision](https://www.perplexity.ai/computer/a/3eec07ff-7384-45ec-a1fc-916bd9ba7a28), [current grounded source: partial native triangle and beat rejection](https://www.perplexity.ai/computer/a/c6f908eb-969e-497f-a14a-92c214246964), [approved tissue beside the three last rendered plain surfaces](https://www.perplexity.ai/computer/a/1f538136-951b-40d0-a6ed-3eefb0fe000b), [unchanged earlier two beats](https://www.perplexity.ai/computer/a/4197fed4-5b3a-4008-aa9e-d4191f52e947). The four pictures are diagnostics, not a visit to a newly mounted heart.
 
@@ -249,6 +257,10 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+10:46:59 PM MT active-build poll; no duplicate numbered status, no billed quality time. The 11:00 PM hard ear return was satisfied by the 10:43 failure callback. The overnight notification was suppressed for the specific occurrence only. The heartbeat stays active because meaningful independent build work continues.
+
+10:36:14 PM MT poll and 10:40:52 PM MT numbered status, December 2. Numbered interval 23m37s. Quality: 0.00/36.00 hours, paused; 18.00 reserved for the finished film. Comparison sets absent, no lowest scene or grade. Neither image-review window has begun; 11:00 PM is a hard work return, not a release.
+
 10:23:23 PM MT, December 2 — Lead poll only. Quality remains paused, 0.00 used of 36.00 hours; 18.00 reserved for the finished film, score and lowest scene not established. Last numbered status still 10:17:15. Neither manager review window has started.
 
 10:17:15 PM MT, December 2 — Status 041 lead tick, 26m49s after the previous numbered tick. The fallback floor still carries stand-ins. Quality paused at 0.00/36.00 h; 18.00 reserved for the finished film, score and lowest scene unavailable. No reinstated color or formal capture clock.
@@ -386,6 +398,10 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+10:43 PM MT, after the sole fallback failed: keep frozen ears/receivers on both meshes and omit the rejected shapes. The exact [native-film witness](evidence/try3-1926/left-split-native25840-witness.json) puts the original visible point strictly inside the proposed cut; there is no trade of film protection for a better outline. Separately, a reversible comparison on the named lower-central/right tissue may subdivide only precisely identified positive subareas while preserving the original outside surface and materials. No original whole wall is removed from the product. If an unowned neighbor would be covered, trim the new tissue, not the old neighbor. This is not release authority.
+
+10:34 PM MT, manager for Brandon: “Keep every original wall face whole.” The ear-owned single skin enters the native wall on x300–530; from x535 leave a real open pocket. Old points (540,840) and (580,800) indicate the fat rim, not the ear. The [ruling](evidence/2026-12-02-2234-ear-fold-and-open-pocket.md) narrows the one remaining contingency and records the explicit image equality, two-tier, beat and inside-view proofs. Upon the first actual failure at 10:38 the manager got one line; start the bounded split without asking again. No third route; revert to the still-frozen ear if the split also fails. Disjoint work, F6 hold, reader deadline and owner approvals remain unchanged.
 
 - 9:59 PM MT — Applied the [manager’s scoped topology and outline ruling](evidence/2026-12-02-2159-local-ear-union-and-source-bindings.md). Name hard return 10:25, use frozen rollback, require explicit remap for every existing consumer, and prefer the no-receiver union when it works. Keep both review clocks distinct. Preserved geometry and weaker ripple alone are not acceptance. Assign true unequal relief and verified film/wall exclusions to a disjoint non-ear owner, rather than polishing the raised plate.
 
@@ -604,6 +620,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 10:48 PM MT — Ear owners stopped without a render. Atlas/tier-texture's separate undeployed lower/right surface replaces stacked geometry with a private one-surface partition on permitted subpieces only. Its initial rest test has restored the six protected, turned first hits on the detailed model. Mapper, tier and optics owners are checking material provenance, motion and genuine lighter-tier topology before any serial draw. No right-ear edit, no shoulder under the frozen ear, no extra donor, no rendered gate or case change. The contour/navigation controls are source checks, not a public promotion or a screen-sweep pass.
+
+- 10:40 PM MT — Atlas: one bounded split after the failed `e038b92b` try. Mapper, tier owner, light/optics, multiview and case owners check actual source/contact, proper intersections, protected visibility, successor-bound inside views and two original-camera masks held before any draw. Source checks target early return before the 11:00 PM hard return; no second renderer, joint mount or color draw. The independent restored bare-wall outline and private route guard are now verified; rolled tissue `6be7cf5e` is not elected. No new formal readers or device alert.
 
 - 10:24 PM MT — Both the whole-receiver and the zero-receiver grounded routes have returned finite failures. Lower-left work only is held for the manager; no right union, wider wall cut or formal render. Separate outer-fin, non-ear relief, optics, and private application checks remain available. The private engine's full checkout now passes `npm run enginecheck` 29/29 with the existing dependencies; the source-only replay is not a visitor feature.
 

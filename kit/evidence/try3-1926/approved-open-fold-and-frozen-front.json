@@ -1,0 +1,48 @@
+{
+  "scope": "Photo source and optional frozen front only. Not a plain-render threshold, anatomy measurement, donor mask, or visual grade.",
+  "coordinates": "Native top-left origin. Bounding rectangle is inclusive; comparisonBoxXYXY is half-open.",
+  "threshold": 25,
+  "method": "Unrounded encoded-RGB Rec. 709 brightness, strict <25, four-connected.",
+  "seed": [
+    560,
+    778
+  ],
+  "comparisonBoxXYXY": [
+    565,
+    757,
+    601,
+    798
+  ],
+  "photo": {
+    "sha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "pocket": {
+      "count": 1327,
+      "inclusiveBoundsXYXY": [
+        541,
+        756,
+        597,
+        810
+      ],
+      "widest": {
+        "y": 778,
+        "count": 46,
+        "minX": 552,
+        "maxX": 597
+      }
+    },
+    "comparisonBox": {
+      "pixels": 1476,
+      "meanBrightness": 32.5052841463415,
+      "pixelsBelow25": 867
+    }
+  },
+  "frozenPlainFront": {
+    "sha256": "fd6af8f0996c547a26682579cbbb9c36fab031e03b9b6e6739c1dc47e20698f7",
+    "pocketAtSameSeed": null,
+    "comparisonBox": {
+      "pixels": 1476,
+      "meanBrightness": 208.65354498645317,
+      "pixelsBelow25": 0
+    }
+  }
+}

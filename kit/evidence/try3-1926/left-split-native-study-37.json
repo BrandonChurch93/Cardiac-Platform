@@ -1,0 +1,100 @@
+{
+  "sheet_sha256": "bfe5395612d74ae09ae6f4af2496c08bfdccfb4508f1db32a3ae6014ebb5e017",
+  "recipe_sha256": "a49e404d7403be187f3f7d70b783f6989f6d1656f328015240fb4481bda40a5a",
+  "input_sha256": {
+    "native25840-existing-failure-witness.json": "6dcdf7c4640c3360077f0919e2849cead838fe30bb90e6cc65ae699312de5de7",
+    "actual-split-first-failure.json": "8ef7d681b9a75abce7897dd2edebffeeda2c834aa748fbc4b59a1fcc70e198dc",
+    "bounded-receiver-prototype-fragments.npz": "7e116adc526be36e673eb0cf47715828398d49bcb61035bce96c073543c4d7e7",
+    "P1-graphics.json": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+    "P1-front.png": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98"
+  },
+  "frozen_geometry_sha256": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "proposal_source_sha256": "a0010b2ce939735c4e774e906855d5b159d438287478971e654a7386cd57ea00",
+  "prior_film_sha256": "e7ef0402c7b32f1dcde6b046abd6c3ebacfe2a9c8a6364fb92da69852465a9cf",
+  "scope_sha256": "fe52862c053b40ecc735f2b2c146a578e4bafbc5490aff46b0f82a8b0cfc72a4",
+  "witness": {
+    "P1pixel": [
+      410,
+      884
+    ],
+    "linear": 1473154,
+    "reprojected_viewport_xy": [
+      410.5000000000001,
+      884.5
+    ],
+    "original_vertices_ABC": [
+      115201,
+      115200,
+      111209
+    ],
+    "original_barycentric_ABC": [
+      0.31030852889761207,
+      0.6872905653165293,
+      0.0024009057858585263
+    ],
+    "film_weight_as_supplied": 0.09281029552221298,
+    "guard_bits": 9,
+    "cover_row": 17,
+    "recomputed_inside_row_weights": [
+      0.7862060865594295,
+      0.04609537712941914,
+      0.1676985363111514
+    ],
+    "covered_area_mm2": 0.006010252384063422,
+    "retained_area_mm2": 0.11156984239015913,
+    "piece_ledger_idx_retained": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "piece_ledger_idx_covered": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "triangle_diagram_vertices_xy": [
+      [
+        63.0,
+        835.0
+      ],
+      [
+        439.0,
+        835.0
+      ],
+      [
+        215.0,
+        619.0
+      ]
+    ],
+    "point_diagram_xy": [
+      321.7861902384655,
+      834.4814043502545
+    ]
+  },
+  "original_crop": {
+    "source_xyxy_half_open": [
+      284,
+      830,
+      537,
+      939
+    ],
+    "sheet_xyxy_half_open": [
+      147,
+      218,
+      653,
+      436
+    ],
+    "raw_source_crop_rgb_sha256": "22c8730af4e5743ccce58ef714d6fbdcf099ec378a2e54772bdb90b8ffa6863b",
+    "output_slot_rgb_sha256": "1e66c776b98dfeba3ff08540a44660328e45ca3ad4fff417c9696dedb0eeba3d",
+    "proof": "Every 2x parity equals the pristine crop; no annotations or color adjustments."
+  },
+  "status": "Existing pre-render guard failure; no split render or geometry changes."
+}

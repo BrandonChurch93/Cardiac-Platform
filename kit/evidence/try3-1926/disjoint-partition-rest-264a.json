@@ -1,0 +1,81 @@
+{
+  "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "originalHostFaces": 1155272,
+  "removedDrawFaces": 221,
+  "comparedToUnchangedEntireHost": true,
+  "optical": "Source-depth only. Old raw fields only on unchanged plane, optically untouched remote parent required. Displaced triangles have no photo donors and are never emitted with a second underlying host triangle. Alpha, texture/shadow beauty and moving-film continuity not certified.",
+  "views": {
+    "P1": {
+      "foregroundNewlyRaisedOverRetained": 0,
+      "raisedOutside221Rows": [],
+      "sixOriginalFaces": [
+        172282,
+        172282,
+        172282,
+        939404,
+        939404,
+        705074
+      ],
+      "sixAfterFaces": [
+        172282,
+        172282,
+        172282,
+        939404,
+        939404,
+        705074
+      ],
+      "sixStackWinnerKind": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "recoveredActualP2Six": null,
+      "silhouetteGained": 0,
+      "silhouetteLost": 0,
+      "changedProtectedRows": 0,
+      "allChangedOutside221": [],
+      "opaqueRaisedCenters": 2290,
+      "complementCenters": 1214,
+      "materialOrShadowCertified": false
+    },
+    "P2": {
+      "foregroundNewlyRaisedOverRetained": 0,
+      "raisedOutside221Rows": [],
+      "sixOriginalFaces": [
+        841683,
+        841683,
+        26314,
+        841683,
+        26314,
+        26314
+      ],
+      "sixAfterFaces": [
+        841683,
+        841683,
+        26314,
+        841683,
+        26314,
+        26314
+      ],
+      "sixStackWinnerKind": [
+        -1,
+        -1,
+        -1,
+        -1,
+        -1,
+        -1
+      ],
+      "recoveredActualP2Six": true,
+      "silhouetteGained": 0,
+      "silhouetteLost": 0,
+      "changedProtectedRows": 0,
+      "allChangedOutside221": [],
+      "opaqueRaisedCenters": 1560,
+      "complementCenters": 882,
+      "materialOrShadowCertified": false
+    }
+  }
+}

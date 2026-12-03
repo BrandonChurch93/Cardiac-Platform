@@ -1,0 +1,465 @@
+{
+  "geometrySHA": "6be7cf5eec360d534b6ac62fac63f9d6832ce943c1750d1d44ee96de661eeed0",
+  "contractSHA": null,
+  "originalPackedSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "oldFilmSHA": "7b9651194798b6684b0ab1ed315c507a4e2bbf34b94c44817e1de81567cae211",
+  "exposureWitnessSHA": "d4e5123996b38292c0ce5a71d5444a83181e72d548a014a1bc9dcaec5cba981c",
+  "CPUdoubleCasterSHA": "8cf3f4c9d114b55f09896db0570274e025e725af46b0448c6c62d524fd0c889e",
+  "views": {
+    "P1": {
+      "cropXYXY": [
+        497,
+        938,
+        1175,
+        1072
+      ],
+      "priorForegroundNowChanged": 2289,
+      "nowAuthoredAgainstOriginal": 2289,
+      "unmatchedOriginalIDsInWholeROINotFiltered": 1,
+      "controls": {
+        "pureRole5": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "role5Incident": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeCordGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeMuscleGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldUpperFilmAbove1pctIndependentRay": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_core": {
+          "lostOrDifferent": 1915,
+          "nowAuthoredSurface": 1915,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 1915
+        },
+        "Study32_sameN1firstParent_cordWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_lowerRightDarkWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_sheet": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_raisedPink": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_crease": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_taper": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_ambiguous": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedOriginalUpperFilm": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedOriginalStableBedCord": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedPotentialFilmGrazing": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedMapperSevereSevenOrSixGraze": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldFirstHitMismatchHeld": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        }
+      }
+    },
+    "P2": {
+      "cropXYXY": [
+        203,
+        923,
+        761,
+        1079
+      ],
+      "priorForegroundNowChanged": 1574,
+      "nowAuthoredAgainstOriginal": 1574,
+      "unmatchedOriginalIDsInWholeROINotFiltered": 1,
+      "controls": {
+        "pureRole5": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "role5Incident": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeCordGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeMuscleGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldUpperFilmAbove1pctIndependentRay": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_core": {
+          "lostOrDifferent": 1330,
+          "nowAuthoredSurface": 1330,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 1330
+        },
+        "Study32_sameN1firstParent_cordWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_lowerRightDarkWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_sheet": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_raisedPink": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_crease": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_taper": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_ambiguous": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedOriginalUpperFilm": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedOriginalStableBedCord": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedPotentialFilmGrazing": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "publishedMapperSevereSevenOrSixGraze": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldFirstHitMismatchHeld": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        }
+      }
+    },
+    "N000": {
+      "cropXYXY": [
+        548,
+        962,
+        1126,
+        1075
+      ],
+      "priorForegroundNowChanged": 1692,
+      "nowAuthoredAgainstOriginal": 1692,
+      "unmatchedOriginalIDsInWholeROINotFiltered": 0,
+      "controls": {
+        "pureRole5": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "role5Incident": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeCordGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeMuscleGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldUpperFilmAbove1pctIndependentRay": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_core": {
+          "lostOrDifferent": 1687,
+          "nowAuthoredSurface": 1687,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 1687
+        },
+        "Study32_sameN1firstParent_cordWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_lowerRightDarkWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_sheet": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_raisedPink": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_crease": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_taper": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_ambiguous": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "photoDarkFold4CC_atSameSourceXY_only": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "frozenSourceCordClass6_XYonly": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "frozenSourceWall5_XYonly": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "frozenSourceFilm2or3_XYonly": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32treatedOtherThan1_XYonly": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        }
+      }
+    },
+    "N270": {
+      "cropXYXY": [
+        1407,
+        904,
+        1490,
+        995
+      ],
+      "priorForegroundNowChanged": 501,
+      "nowAuthoredAgainstOriginal": 501,
+      "unmatchedOriginalIDsInWholeROINotFiltered": 0,
+      "controls": {
+        "pureRole5": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "role5Incident": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeCordGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldNativeMuscleGuard": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "oldUpperFilmAbove1pctIndependentRay": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_core": {
+          "lostOrDifferent": 420,
+          "nowAuthoredSurface": 420,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 420
+        },
+        "Study32_sameN1firstParent_cordWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_lowerRightDarkWall": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_sheet": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_raisedPink": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_crease": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_taper": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        },
+        "Study32_sameN1firstParent_ambiguous": {
+          "lostOrDifferent": 0,
+          "nowAuthoredSurface": 0,
+          "nowTerminalStrip": 0,
+          "nowNonterminalAuthored": 0
+        }
+      }
+    }
+  },
+  "semantics": "Rest geometry only, genuine original exterior first-hit comparison. P1/P2 true perspective product rigs; N000/N270 orthographic acquisition charts are separate. Numeric top depth vs intact host; no GPU, viewing score, film appearance, phase, diagnosis, deep anatomy or novel-source rights. Original upper film >.01 (base-level bilinear), original stable bed/cord film, native cord/locked-muscle topology and bounded dark/Study32 rays separately reported. Mere terminal-strip membership does not authorize hiding protected exterior or establish exact source contact. Pixel-cell/phase optical performance and cast shadows remain out of scope. An old point mapped back to an N1 control is counted only if its native parent equals the original N1 first hit there; N000 raw source class counts by same coordinate alone are explicitly not a model tissue identity."
+}

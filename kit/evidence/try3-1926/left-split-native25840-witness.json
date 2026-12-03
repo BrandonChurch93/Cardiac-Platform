@@ -1,0 +1,204 @@
+{
+  "shaSource": "a0010b2ce939735c4e774e906855d5b159d438287478971e654a7386cd57ea00",
+  "shaSplit": "7e116adc526be36e673eb0cf47715828398d49bcb61035bce96c073543c4d7e7",
+  "shaPredeclaredScope": "fe52862c053b40ecc735f2b2c146a578e4bafbc5490aff46b0f82a8b0cfc72a4",
+  "shaDrawRows": "3532563ac0b367cf30adb8aad622c0ba9f76d86ebe9bd0369089fcf2c841faae",
+  "shaPriorFilm": "e7ef0402c7b32f1dcde6b046abd6c3ebacfe2a9c8a6364fb92da69852465a9cf",
+  "frozenHost": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "cameraSHA": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+  "semantics": "Existing failed native 25840 receipt re-expressed as homogeneous perspective inverse on the stored input triangles. Real native old first hits qualified as original film; named grown upper lies ahead and underside behind, so the subtriangle cannot be excised under the protected film rule. No new geometry/clip/motion/case experiments.",
+  "rows": [
+    {
+      "P1pixel": [
+        409,
+        884
+      ],
+      "linear": 1473153,
+      "originalNativeFace": 25840,
+      "originalTriplet": [
+        115201,
+        115200,
+        111209
+      ],
+      "originalOrderedBary": [
+        0.07610888110764405,
+        0.7826586796041906,
+        0.1412324392881654
+      ],
+      "originalPositionWorldMm": [
+        -17.38130132380303,
+        10.923345394427711,
+        35.14522675397798
+      ],
+      "originalOpticalGuardBits": 9,
+      "originalUpperFilmEffectiveNoMip": 0.08148425072431564,
+      "excised": {
+        "excisedTriangleLedgerRow": 20,
+        "originalParentOrderedBaryAtThreeCorners": [
+          [
+            3.1564483754314844e-14,
+            0.8256553866891462,
+            0.17434461331082235
+          ],
+          [
+            0.10490425782767655,
+            0.7121606588775438,
+            0.18293508329477967
+          ],
+          [
+            0.3309350256736952,
+            0.6690649743263049,
+            0.0
+          ]
+        ],
+        "lambdaInExcisedSubtriangle": [
+          0.6953199551611505,
+          0.10936748828029329,
+          0.19531255655855614
+        ],
+        "excisedCornerWorldMm": [
+          [
+            -17.399314579809875,
+            10.929370441492061,
+            35.13017653100401
+          ],
+          [
+            -17.397154914244968,
+            10.888925581702777,
+            35.15931830219883
+          ],
+          [
+            -17.308296065067555,
+            10.921169768869834,
+            35.190915383965574
+          ]
+        ],
+        "reconstructionErrorMm": 7.32410687763558e-15
+      },
+      "growthTop": {
+        "id": 43148,
+        "bary": [
+          0.6712724445708929,
+          0.1728270769111002,
+          0.155900478518007
+        ],
+        "worldMm": [
+          -17.357965645756597,
+          10.928096082317499,
+          35.21868248326825
+        ],
+        "distanceAheadOfOriginalMm": 0.0772196028925226
+      },
+      "growthUnder": {
+        "id": 43145,
+        "bary": [
+          0.6713033925794243,
+          0.15589360775453326,
+          0.17280299966604254
+        ],
+        "worldMm": [
+          -17.38945419711898,
+          10.921685628791073,
+          35.11956325047734
+        ],
+        "distanceBehindOriginalMm": 0.02697850213043289
+      }
+    },
+    {
+      "P1pixel": [
+        410,
+        884
+      ],
+      "linear": 1473154,
+      "originalNativeFace": 25840,
+      "originalTriplet": [
+        115201,
+        115200,
+        111209
+      ],
+      "originalOrderedBary": [
+        0.31030852889761207,
+        0.6872905653165293,
+        0.0024009057858585263
+      ],
+      "originalPositionWorldMm": [
+        -17.31043035161742,
+        10.926698150125569,
+        35.18581878551096
+      ],
+      "originalOpticalGuardBits": 9,
+      "originalUpperFilmEffectiveNoMip": 0.09281029552221298,
+      "excised": {
+        "excisedTriangleLedgerRow": 17,
+        "originalParentOrderedBaryAtThreeCorners": [
+          [
+            0.31520705238742824,
+            0.6847929476125862,
+            -1.4501035047212938e-14
+          ],
+          [
+            0.15171817219223144,
+            0.7961962188945568,
+            0.05208560891321167
+          ],
+          [
+            0.3309350256736952,
+            0.6690649743263049,
+            0.0
+          ]
+        ],
+        "lambdaInExcisedSubtriangle": [
+          0.7862060865594295,
+          0.04609537712941914,
+          0.1676985363111514
+        ],
+        "excisedCornerWorldMm": [
+          [
+            -17.309158228520168,
+            10.926470229181664,
+            35.1867456807206
+          ],
+          [
+            -17.339892474219873,
+            10.95069826352097,
+            35.151467775604324
+          ],
+          [
+            -17.308296065067555,
+            10.921169768869834,
+            35.190915383965574
+          ]
+        ],
+        "reconstructionErrorMm": 0.0
+      },
+      "growthTop": {
+        "id": 43165,
+        "bary": [
+          0.32402112783848785,
+          0.6660438278216718,
+          0.00993504433984044
+        ],
+        "worldMm": [
+          -17.304880535476187,
+          10.927828878156369,
+          35.20330315145396
+        ],
+        "distanceAheadOfOriginalMm": 0.018378848100732606
+      },
+      "growthUnder": {
+        "id": 43163,
+        "bary": [
+          0.32402064592418256,
+          0.009935673756044686,
+          0.6660436803197728
+        ],
+        "worldMm": [
+          -17.33331872965951,
+          10.92203483696833,
+          35.11371031068135
+        ],
+        "distanceBehindOriginalMm": 0.07579747015074396
+      }
+    }
+  ]
+}

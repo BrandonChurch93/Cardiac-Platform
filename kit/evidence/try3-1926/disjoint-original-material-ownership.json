@@ -1,0 +1,536 @@
+{
+  "source6be": "6be7cf5eec360d534b6ac62fac63f9d6832ce943c1750d1d44ee96de661eeed0",
+  "ownershipSHA": "a00e3ef71cb4b75ec751a5d88a0d126f3b462dc5af9eb4ca2dcf918096c55c58",
+  "frozenAf81": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "sourceSide": "ORIGINAL MATERIAL CUSTODY ONLY. Full native/packed indices and original triplet attributes for every old parent, plus original-foot bary. New geometric relief has ZERO new rights to all five source images; original substrate C3 observed/UV/fields stay on genuine surviving original material. A role0 physical parent is not license for pixels changed on other role0 parents. If no approved geometric/material remount exists, leave unbound. No paint, F6, color generation, previous invalid fat mask, GPU or ear operation.",
+  "originalBranchKeys": {
+    "stable": "actual af81 stable-C3 primitive 0; pre-relief _RESTPOSITION/NORMAL, native UV & observational/fallback fields, physical _T3BODY. No changed-upper 4+1 bank exists on stable.",
+    "upper": "actual af81 changed-upper primitive 1; full original C2/C3 vec4 fields, actualP/N, old _T3CHART/_T3ADJF. Zero old 4+1 values here not evidence of no material: original host C3 film/optical response is separate."
+  },
+  "groups": {
+    "0": {
+      "region": "lower",
+      "parents": 94,
+      "oldBankWitness": {
+        "stable": {
+          "triangles": 0,
+          "parents": 0,
+          "maxNativeFootResidualMm": null
+        },
+        "upper": {
+          "triangles": 3344,
+          "parents": 94,
+          "maxNativeFootResidualMm": 1.4485751647352964e-14,
+          "originalC3Observed": {
+            "min": 0.9999999439713999,
+            "max": 1.0,
+            "above1pct": 10032
+          },
+          "originalUpperFormOpticalFilm": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "originalLowerBedCord": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "original4plus1AllExactlyZero": true
+        }
+      }
+    },
+    "1": {
+      "region": "lower",
+      "parents": 10,
+      "oldBankWitness": {
+        "stable": {
+          "triangles": 0,
+          "parents": 0,
+          "maxNativeFootResidualMm": null
+        },
+        "upper": {
+          "triangles": 412,
+          "parents": 10,
+          "maxNativeFootResidualMm": 1.4323167916492475e-14,
+          "originalC3Observed": {
+            "min": 0.9999999776759398,
+            "max": 1.0,
+            "above1pct": 1236
+          },
+          "originalUpperFormOpticalFilm": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "originalLowerBedCord": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "original4plus1AllExactlyZero": true
+        }
+      }
+    },
+    "2": {
+      "region": "lower-right",
+      "parents": 79,
+      "oldBankWitness": {
+        "stable": {
+          "triangles": 507,
+          "parents": 14,
+          "maxNativeFootResidualMm": 1.0058400026574543e-14,
+          "originalC3Observed": {
+            "min": 0.9999999999999998,
+            "max": 1.0,
+            "above1pct": 1521
+          },
+          "originalUpperFormOpticalFilm": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "originalLowerBedCord": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          }
+        },
+        "upper": {
+          "triangles": 2333,
+          "parents": 65,
+          "maxNativeFootResidualMm": 1.0058400026574543e-14,
+          "originalC3Observed": {
+            "min": 0.9999999943144208,
+            "max": 1.0,
+            "above1pct": 6999
+          },
+          "originalUpperFormOpticalFilm": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "originalLowerBedCord": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "original4plus1AllExactlyZero": true
+        }
+      }
+    },
+    "3": {
+      "region": "lower-right",
+      "parents": 38,
+      "oldBankWitness": {
+        "stable": {
+          "triangles": 0,
+          "parents": 0,
+          "maxNativeFootResidualMm": null
+        },
+        "upper": {
+          "triangles": 1378,
+          "parents": 38,
+          "maxNativeFootResidualMm": 1.0290994924006174e-14,
+          "originalC3Observed": {
+            "min": 0.9999999999999998,
+            "max": 1.0,
+            "above1pct": 4134
+          },
+          "originalUpperFormOpticalFilm": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "originalLowerBedCord": {
+            "min": 0.0,
+            "max": 0.0,
+            "above1pct": 0
+          },
+          "original4plus1AllExactlyZero": true
+        }
+      }
+    }
+  },
+  "sixTurnedNeighbors": [
+    {
+      "P2pixel": [
+        214,
+        972
+      ],
+      "actualOriginalNativeFace": 841683,
+      "nativeRoleTriplet": [
+        0,
+        0,
+        0
+      ],
+      "nativeTriplet": [
+        151394,
+        151397,
+        155886
+      ],
+      "upperBankFace": 409990,
+      "upperBankOrderedTriplet": [
+        80241,
+        80244,
+        82898
+      ],
+      "originalP2Bary": [
+        0.05865649878978729,
+        0.24396957457065582,
+        0.6973739266395569
+      ],
+      "originalP2RestXYZmm": [
+        -9.770686408930345,
+        5.426782786108859,
+        41.85870068607494
+      ],
+      "mappedOriginalN1floatXY": [
+        558.6017510350318,
+        1010.7350147833312
+      ],
+      "N1pixel": [
+        558,
+        1010
+      ],
+      "sameOriginalN1FirstHitParent": true,
+      "frozenR4FClassAtN1coordinate": 1,
+      "frozenStudy32treatment": 1,
+      "inside436": false,
+      "inside221": false,
+      "nativeCordGuard": false,
+      "lockedMuscleGuard": false,
+      "oldC2HybridBlend": 0.0,
+      "oldC3Observed": 1.0,
+      "oldUpperFormFilm": 0.0,
+      "oldRaw4plus1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "originalUndecidedGraze": false,
+      "6beLocalTopFaceNowInFront_reportedMapper": 2973,
+      "6beLocalTopSourceParent": 967381,
+      "6beLocalTopGroup": 0,
+      "safety": "HOLD_ORIGINAL_VISIBLE_NEIGHBOR: original host is outside both frozen seat rosters; do not extend geometry, donor weights or color to cover the exception."
+    },
+    {
+      "P2pixel": [
+        213,
+        973
+      ],
+      "actualOriginalNativeFace": 841683,
+      "nativeRoleTriplet": [
+        0,
+        0,
+        0
+      ],
+      "nativeTriplet": [
+        151394,
+        151397,
+        155886
+      ],
+      "upperBankFace": 409990,
+      "upperBankOrderedTriplet": [
+        80241,
+        80244,
+        82898
+      ],
+      "originalP2Bary": [
+        0.1933072805404663,
+        0.2919875383377075,
+        0.5147051811218262
+      ],
+      "originalP2RestXYZmm": [
+        -9.875645037043569,
+        5.362592541052095,
+        41.85069633244075
+      ],
+      "mappedOriginalN1floatXY": [
+        557.0099364808309,
+        1011.6872407121043
+      ],
+      "N1pixel": [
+        557,
+        1011
+      ],
+      "sameOriginalN1FirstHitParent": true,
+      "frozenR4FClassAtN1coordinate": 1,
+      "frozenStudy32treatment": 1,
+      "inside436": false,
+      "inside221": false,
+      "nativeCordGuard": false,
+      "lockedMuscleGuard": false,
+      "oldC2HybridBlend": 0.0,
+      "oldC3Observed": 1.0,
+      "oldUpperFormFilm": 0.0,
+      "oldRaw4plus1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "originalUndecidedGraze": false,
+      "6beLocalTopFaceNowInFront_reportedMapper": 728,
+      "6beLocalTopSourceParent": 225064,
+      "6beLocalTopGroup": 0,
+      "safety": "HOLD_ORIGINAL_VISIBLE_NEIGHBOR: original host is outside both frozen seat rosters; do not extend geometry, donor weights or color to cover the exception."
+    },
+    {
+      "P2pixel": [
+        214,
+        973
+      ],
+      "actualOriginalNativeFace": 26314,
+      "nativeRoleTriplet": [
+        0,
+        0,
+        0
+      ],
+      "nativeTriplet": [
+        155887,
+        155886,
+        151397
+      ],
+      "upperBankFace": 14052,
+      "upperBankOrderedTriplet": [
+        82899,
+        82898,
+        80244
+      ],
+      "originalP2Bary": [
+        0.3119383156299591,
+        0.444843053817749,
+        0.24321863055229187
+      ],
+      "originalP2RestXYZmm": [
+        -9.721740184975204,
+        5.374364039259589,
+        41.897695396031054
+      ],
+      "mappedOriginalN1floatXY": [
+        559.2317256372182,
+        1011.6396182476979
+      ],
+      "N1pixel": [
+        559,
+        1011
+      ],
+      "sameOriginalN1FirstHitParent": true,
+      "frozenR4FClassAtN1coordinate": 1,
+      "frozenStudy32treatment": 1,
+      "inside436": false,
+      "inside221": false,
+      "nativeCordGuard": false,
+      "lockedMuscleGuard": false,
+      "oldC2HybridBlend": 0.0,
+      "oldC3Observed": 1.0,
+      "oldUpperFormFilm": 0.0,
+      "oldRaw4plus1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "originalUndecidedGraze": false,
+      "6beLocalTopFaceNowInFront_reportedMapper": 2855,
+      "6beLocalTopSourceParent": 843506,
+      "6beLocalTopGroup": 0,
+      "safety": "HOLD_ORIGINAL_VISIBLE_NEIGHBOR: original host is outside both frozen seat rosters; do not extend geometry, donor weights or color to cover the exception."
+    },
+    {
+      "P2pixel": [
+        213,
+        974
+      ],
+      "actualOriginalNativeFace": 841683,
+      "nativeRoleTriplet": [
+        0,
+        0,
+        0
+      ],
+      "nativeTriplet": [
+        151394,
+        151397,
+        155886
+      ],
+      "upperBankFace": 409990,
+      "upperBankOrderedTriplet": [
+        80241,
+        80244,
+        82898
+      ],
+      "originalP2Bary": [
+        0.03804084658622742,
+        0.6208032965660095,
+        0.34115585684776306
+      ],
+      "originalP2RestXYZmm": [
+        -9.826947949215509,
+        5.310139387916507,
+        41.889481963351614
+      ],
+      "mappedOriginalN1floatXY": [
+        557.6367382748489,
+        1012.5919310828631
+      ],
+      "N1pixel": [
+        557,
+        1012
+      ],
+      "sameOriginalN1FirstHitParent": true,
+      "frozenR4FClassAtN1coordinate": 1,
+      "frozenStudy32treatment": 1,
+      "inside436": false,
+      "inside221": false,
+      "nativeCordGuard": false,
+      "lockedMuscleGuard": false,
+      "oldC2HybridBlend": 0.0,
+      "oldC3Observed": 1.0,
+      "oldUpperFormFilm": 0.0,
+      "oldRaw4plus1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "originalUndecidedGraze": false,
+      "6beLocalTopFaceNowInFront_reportedMapper": 729,
+      "6beLocalTopSourceParent": 225064,
+      "6beLocalTopGroup": 0,
+      "safety": "HOLD_ORIGINAL_VISIBLE_NEIGHBOR: original host is outside both frozen seat rosters; do not extend geometry, donor weights or color to cover the exception."
+    },
+    {
+      "P2pixel": [
+        214,
+        974
+      ],
+      "actualOriginalNativeFace": 26314,
+      "nativeRoleTriplet": [
+        0,
+        0,
+        0
+      ],
+      "nativeTriplet": [
+        155887,
+        155886,
+        151397
+      ],
+      "upperBankFace": 14052,
+      "upperBankOrderedTriplet": [
+        82899,
+        82898,
+        80244
+      ],
+      "originalP2Bary": [
+        0.8132031112909317,
+        0.14444631338119507,
+        0.04235057532787323
+      ],
+      "originalP2RestXYZmm": [
+        -9.672640149021078,
+        5.321988880505778,
+        41.936808197160474
+      ],
+      "mappedOriginalN1floatXY": [
+        559.8636940886835,
+        1012.5437996401967
+      ],
+      "N1pixel": [
+        559,
+        1012
+      ],
+      "sameOriginalN1FirstHitParent": true,
+      "frozenR4FClassAtN1coordinate": 1,
+      "frozenStudy32treatment": 1,
+      "inside436": false,
+      "inside221": false,
+      "nativeCordGuard": false,
+      "lockedMuscleGuard": false,
+      "oldC2HybridBlend": 0.0,
+      "oldC3Observed": 1.0,
+      "oldUpperFormFilm": 0.0,
+      "oldRaw4plus1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "originalUndecidedGraze": false,
+      "6beLocalTopFaceNowInFront_reportedMapper": 2674,
+      "6beLocalTopSourceParent": 841719,
+      "6beLocalTopGroup": 0,
+      "safety": "HOLD_ORIGINAL_VISIBLE_NEIGHBOR: original host is outside both frozen seat rosters; do not extend geometry, donor weights or color to cover the exception."
+    },
+    {
+      "P2pixel": [
+        213,
+        975
+      ],
+      "actualOriginalNativeFace": 26314,
+      "nativeRoleTriplet": [
+        0,
+        0,
+        0
+      ],
+      "nativeTriplet": [
+        155887,
+        155886,
+        151397
+      ],
+      "upperBankFace": 14052,
+      "upperBankOrderedTriplet": [
+        82899,
+        82898,
+        80244
+      ],
+      "originalP2Bary": [
+        0.3786115199327469,
+        0.07180242240428925,
+        0.5495860576629639
+      ],
+      "originalP2RestXYZmm": [
+        -9.777919788612095,
+        5.257748373946093,
+        41.928522340231666
+      ],
+      "mappedOriginalN1floatXY": [
+        558.267829945654,
+        1013.4962092986525
+      ],
+      "N1pixel": [
+        558,
+        1013
+      ],
+      "sameOriginalN1FirstHitParent": true,
+      "frozenR4FClassAtN1coordinate": 1,
+      "frozenStudy32treatment": 1,
+      "inside436": false,
+      "inside221": false,
+      "nativeCordGuard": false,
+      "lockedMuscleGuard": false,
+      "oldC2HybridBlend": 0.0,
+      "oldC3Observed": 1.0,
+      "oldUpperFormFilm": 0.0,
+      "oldRaw4plus1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "originalUndecidedGraze": false,
+      "6beLocalTopFaceNowInFront_reportedMapper": 273,
+      "6beLocalTopSourceParent": 82702,
+      "6beLocalTopGroup": 0,
+      "safety": "HOLD_ORIGINAL_VISIBLE_NEIGHBOR: original host is outside both frozen seat rosters; do not extend geometry, donor weights or color to cover the exception."
+    }
+  ],
+  "integrationGate": "True bounded parent-face index substitution only, with ordered same-position residual fragments inheriting old parent corner attrs; zero overlay/duplicate insides, shared physical seam, positive area/no inversion and exact original material outside authorized domain. Candidate top is newly authored relief, not a photographic observation. Do not copy its true-foot original material onto raised top as if new photo. Both P2 neighbors remain genuine external native host and out of lease; even if shade matches or a source control reads exposed fat, require their prior first-hit ownership or an explicitly approved independent topology-domain change. No mount, no render, no clinical channel. Additional beat, differential shadow/optical and tier gates independent."
+}
