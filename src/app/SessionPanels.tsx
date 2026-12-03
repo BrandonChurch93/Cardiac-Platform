@@ -12,7 +12,7 @@ const w=config.cases.wren;
 export const CaseContext=createContext<{book:WallBook,dispatch:React.Dispatch<WallAction>,phoneChart?:boolean,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
 const twinLabel=(s:Session)=>s.twin==='signed'?'Twin '+w.versions.current.twin:s.twin==='review'?'Review open':'Scan received';
 function Versions({session:s,choose}:{session:Session,choose:(v:PlanSelection)=>void}){
-  return <label className={css.field}>Working plan version<select data-guide-target="plan-version" value={s.selected} onChange={e=>choose(e.target.value as PlanSelection)}><option value="none">No plan selected</option>{versions.map(v=><option key={v} value={v}>Plan {v} — recorded {v===approvedPlan?'approved version':'comparison'}</option>)}{s.sketch&&<option value="sketch">Wall sketch — this sitting only</option>}</select></label>;
+  return <label className={css.field}>Working plan version<select data-guide-target="plan-version" value={s.selected} onChange={e=>choose(e.target.value as PlanSelection)}><option value="none">No plan selected</option>{versions.map(v=><option key={v} value={v}>Plan {v}, recorded {v===approvedPlan?'approved version':'comparison'}</option>)}{s.sketch&&<option value="sketch">Wall sketch, this sitting only</option>}</select></label>;
 }
 function Facts({rows}:{rows:(readonly [string,string|number])[]}){
   return <dl>{rows.map(([key,val],i)=><div key={i}><dt>{key}</dt><dd>{val}</dd></div>)}</dl>;

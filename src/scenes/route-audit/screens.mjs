@@ -110,7 +110,7 @@ function geometry({target,brand,chip}) {
   const heading=q(target.kind==='site'?'[data-section="'+target.code+'"] [id="title-'+target.code+'"]':'[data-screen="'+target.code+'"] h1');
   const headingText=heading?.textContent.trim(), exp=target.kind==='site'?target.name:target.name.split(': ').at(-1);
   if(headingText?.toLowerCase()!==exp.toLowerCase()||!rawBox(heading))faults.push('Missing, offscreen or incorrect visible title');
-  if(document.title!==target.name+' — '+brand)faults.push('Document title: '+document.title);
+  if(document.title!==target.name+' | '+brand)faults.push('Document title: '+document.title);
   const badge=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===chip);
   const cb=rawBox(badge);if(!cb)faults.push('Demo data chip is not visible');
   else{const e=document.elementFromPoint((cb.left+cb.right)/2,(cb.top+cb.bottom)/2);if(!badge.contains(e))faults.push('Demo data chip is occluded');}
