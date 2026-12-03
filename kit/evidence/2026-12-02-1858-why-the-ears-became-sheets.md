@@ -1,0 +1,25 @@
+# Why the ears became sheets, and why the rear clearance failed
+
+December 2, 2026, 6:58 PM MT. These are source-localized results on the previously delivered `f8d47232…`, not claims for its unfinished successor. The manager received the two causal lines at 6:53 PM MT, `7b925679-afc9-525b-b3f8-b54d6dd56e74`. The [elected scope and deadlines](2026-12-02-1850-adjacent-forms-only.md) have not changed.
+
+## What the actual operations did
+
+- **Right ear:** a row-by-row clip to the front silhouette created a ruled sheet through more than 20 mm of depth. Two screen-aligned cosine ripples were then cut across that depth and clipped again. Of 1,530 registered turned-view surface hits, 1,094 lay within 0.48 mm of the ruled surface; the ripple moved 436 by more than 0.4 mm. This produced the flat blades and crater-like relief. It was not the texture or natural atlas folding.
+- **Left-inferior posterior path:** the downward support fill invaded the canal centerline 7.55 mm from the ring. At that location the signed scalar went from +1.643 mm clear to −0.444 after fill, −0.250 after chamber subtraction and −0.042 as delivered; a guard that protected the lip did not protect the deeper path. The source-stage scalar replay error was zero. This diagnoses the stated positive-clearance failure, not complete anatomical disconnection.
+- **Source available for the successor:** verified atlas atrial-wall regions FJ2438/FJ2439, not separately labelled appendage meshes. The successor will display the actual 3D source and authored modifications, and verify front/turned/side thickness. Do not trade a through-slot for a new one beside it.
+
+MEASURED again by the lead directly on the two original 1666 × 2182 neutral rasters, not on the lettered comparison sheets: take pixels exactly RGB (0,0,0), use eight-neighbor components, exclude those connected to any image boundary, keep at least three pixels whose upper row is at or above 1250. The first neutral had no such component in either view. On f8d the front had precisely one: 507 px, bounds x816–856/y745–759. At +32° the four components were 160 px (x1419–1425/y746–796), 71 px (x1397–1406/y851–871), 35 px (x1419–1421/y719–736), and 14 px (x991–997/y557–558). The front component is ray-verified daylight; the pixel count alone cannot identify the physical cause or whether a particular turned opening is a valid lumen. Check the entire successor image for moved/new components.
+
+The lead independently fetched the private source proof `23bc109f…` and replayed its f8d-aware raw five-shell verifier. The older `41185`-only verifier correctly refused to attest a different hash rather than being silently repurposed. Using the unchanged original `217d3b58…`, corrected `f8d47232…` and direct index/corner ledger `7bc9189c…`, the five shells had paired edge incidence/winding, nonzero triangles and positive signed volumes. All 334,532 protected vertices and 670,918 touching faces, and all four chamber streams, were exactly retained. The exterior consists of 562,380 vertices and 1,124,836 triangles. This is precisely why topological closure cannot stand in for camera-ray or corridor clearance.
+
+## Separate lower-body handoff
+
+The elected lower component is frozen separately, archive SHA-256 `a47facc764720ae952407f39f4ee40247bc6a6973a2dd6bc669ff2720edacec6`. The lead independently decoded and verified all 26 manifest entries, including original-C3 patch `35c981f2…`, mapped patch `55c27889…`, material module `01d9d692…` and wetness map `7b965119…`. No new tissue source was called on either rejected upper.
+
+In the component owner's historical fixed-light test, the corrected actual branch section rises +0.010 → +0.292 mm and the ordinary lit contrast against the flanks softens from −59.8 to −19.8 luma codes without removing the pigment. Across the 25-frame beat, tracking the same 3,244 visible material points gave 0.061 overlap between the top-eight-percent bright sites at rest and contraction. This is light redistributing between sites, not proof one individual glint moved continuously. All 354,036 native pixels in the wet-only diffuse colour A/B match. The corrected upper, reduced contemporary mesh, physical Mac, continuous subjective playback and final formal packet remain separate tests.
+
+## Product notes with owners
+
+Screen flow owns the manager's non-gating PL-5 look repair. On the open Working copy disclosure at 1920 × 1080/zero scroll, approximately 32 of 44 px of its three buttons are visible. Put all three wholly inside or wholly below the fold without breaking disclosure, keyboard traversal, focus visibility, scroll and Back. The next measurement must explicitly distinguish open from closed and show that every enabled hit target still works. This stays behind the heart.
+
+“Scene PL-5” is rendered by `src/ui/chrome.tsx`; “Screen-flow study / Phase 01” is actual visitor scaffold copy in `src/app/Workspace.tsx`. They are working labels, not product branding; remove them before Phase 5, while preserving the separately required “Demo data” disclosure. The manager has received that answer. No visitor code was changed by this note.

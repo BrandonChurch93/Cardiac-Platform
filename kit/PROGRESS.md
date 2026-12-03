@@ -42,6 +42,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Status 031: six stills, [seven-phase report](evidence/Status%20031%20-%20A%20closer%20outline%20but%20a%20gap%20through%20the%20outer%20heart.md) and unchanged movie were attached; substantive in-app notice enqueued at 6:52 PM MT. Lead read all eight returned files. Stills decoded to the same RGB as the originals (`7cdd1e88`, `130024ad`, `ec53cea1`, `ecb3aeea`, `63108174`, `a0e9be4f`); report SHA `38988a71…`; original and returned MP4 bytes `3b335953…`, 50-frame RGB digest `421ccaa0…`. This confirms file integrity, not user playback.
+
 Status 030 was attached; the substantive in-app notice was enqueued at 6:36 PM MT. The delivered four PNGs matched the retained decoded pixels (`18ab6697…`, `a64150db…`, `7a649a2a…`, `21770b58…`); the report matched `a0dc8143…`; the unaltered Heart study 09 still decoded to the same 50-frame RGB digest `421ccaa0…`. This does not imply the owner opened the attachments or saw continuous playback.
 
 6:32 PM MT: Heart shape studies 17, 18 and 19 show the untextured front/+32° views beside unchanged R4-F; the three full image panels are RGB-identical to their sources at native scale. Tissue map studies 20–21 separate physical relief, pigment and sampling. Plan studies 13–14 show disclosure-state controls and template versus sketch. The current formal movie remains Heart study 09 (try 2).
@@ -259,6 +261,9 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 6:50–58 PM MT: the manager accepted the tube ends only. Counted the adjacent-forms-only correction before dispatch at `037edef`, and relayed the 7:35/9:30 PM MT hard times in `afb2924a-1bcd-581c-bd68-4e3d1f2cb907`. [Both geometry causes, the literal front/turned masks, the verified lower component and the PL-5 owners](evidence/2026-12-02-1858-why-the-ears-became-sheets.md) are now on file. The 6:56 timeout is void. Only a new four-view handoff starts the next window. Do not package the offline HTML differently.
+- Local handoff space: the retired Phase 2 clearance worktree and main had identical `references/drafts` tree `9112cdda…` and identical per-file SHA manifest `bef412e6…`. Only that retired checkout was made sparse for `references/drafts/`; its 22 outstanding non-reference changes and exact staged diff `76d58116…` did not change. All 292 draft files stay in main and in Git, both approved files stay in both checkouts. `git sparse-checkout disable` in that retired checkout restores the duplicates. Lead disk returned to 3,892,207,616 available bytes.
 
 - 6:39 PM MT: apply the manager’s correction to `41185b88…` locally, with no different base or changed camera. Do not spend one of the per-asset image takes on the rejected upper shape. No tissue or formal run until the new delivery/decision. Preserve old/source and new/changed provenance separately, keep true balanced from the final integrated source, and keep the 7:05 device bytes unchanged. The physical one-diameter bore remains; camera-visible depth in millimeters is not the mouth-aperture target.
 
