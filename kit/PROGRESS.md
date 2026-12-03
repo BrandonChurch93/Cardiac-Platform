@@ -5,6 +5,7 @@ The Builder's memory. Read it at the start of every task and after every compact
 ## Status
 
 - Build: in progress
+- **5:00 PM MT — [construction 3 selected for the separate moving heart test](evidence/2026-12-02-1700-matched-hearts-and-selected-test.md).** The complete four-source pair arrived at 4:55; all three blind readers chose A (C3). No product adoption or approval. Both separate leak repairs remain rejected; use original field `f639b0cd…`, mapped C3 carrier `7973535b…`, native wrapper `f9f76d9d…`. Keep the tubes, doubled lobe, plain flap, rear bands and weak top coverage visible. No public page, new quality score or final.
 - 4:54 PM MT — C3's own +180 original-quality source arrived on the **first** identical technical replacement: `85a941d5…`, no-fit overlap 0.993824. The mapper has all four sources; the earlier three-source views remain diagnostic. Latest private CSS pin `54c23de` preserves the old floor selector and passes the owner's 83 product and 13 engine tests; all-route/nonwide evidence pending, no merge.
 - Current decision, 4:51 PM MT: the [manager authorized identical technical replacements for a request that returned no picture](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md). No more than two resubmissions per view, same acceptance as C2, recover the original first, and never choose between returned pictures. Original C3 +180 had no file/handle or recoverable output; reuse of C2 failed 0.8725755 versus 0.9925858. Replacement #1 submitted 4:52 PM MT. If the rear is missing at 5:25, show matched front, sides and turn; add the rear later and withhold the unmatched rear from judging.
 - **Current manager direction, Dec 2 4:43 PM MT:** [map repaired construction 3 now; repair its light leak in parallel](evidence/2026-12-02-1643-map-construction-three.md). It passed the kit shape test. Its leak does **not** prevent the pair or drop it at 5:05. Its own fixed-view material sources, actual mapped front/+32°/rear and fair C2 comparison are required; **mapped C3 due 5:25 PM MT**. No timed C2-only formal try at 6:20. The 4:34–38 mapping hold recorded below is superseded, not erased.
@@ -21,6 +22,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+5:00 PM MT supplemental comparison: Heart comparison 01 is the exact neutral overview; 02 is the native labelled 5266 × 7329 sheet; 03 is the seven-file native ZIP the fresh readers received. The actual matched views, literal replies and selected carrier are in the [5:00 PM selection](evidence/2026-12-02-1700-matched-hearts-and-selected-test.md). Status 024 was delivered at 4:55 with four stills, the unchanged 50-frame clip, seven-phase report and one substantive in-app notice; all four decoded stills, all 50 decoded video frames (`e6122066…`), report and both masters were rechecked. The supplemental handback is not a second status.
 
 December 2, 4:52 PM MT — [Status 024: A mapped third heart and a wider Findings room](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md). Standalone tissue study 15 is the first mapped native C3 front, not the raw pigment; the requested manager line was queued and he inspected the actual picture. Four current stills: intermediate three-source C3 +32°, actual four-source C2 rear, rejected inner-lip repair, and same-size wide FI-4 before/after. Latest finished 50-frame motion unchanged. No completed pair, winner, formal heart-test result or layout promotion.
 
@@ -103,6 +106,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+5:00 PM MT non-status lead poll: still 0.00/36.00 quality hours, 18.00 reserved. Matched-pair review compared two incomplete build candidates. No scoring comparisons or placeholder-free unit.
 
 4:52 PM MT, Status 024. Both approved masters passed; private evidence is build work, not a placeholder-free unit. Lead clock paused: 0.00/36.00 quality hours used, 18.00 reserved; no score or lowest scene.
 
@@ -335,6 +340,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+5:00 PM MT — The complete matched pair and its three independent readings are in. The selected C3 two-tier pack is released only after the selection commit, entirely on the separate machine. Identity is `f9f76d9d…` with `verify-selected-stills-before-sequence`. Estimated pack processing six to twelve minutes **after** intake and build pass, working-data estimate, not a completion claim. All-route wide-workspace checks continue on `54c23de`. No new geometry, credits, public URL or final render.
+
 4:52 PM MT: frozen C3 has three native guide-specific pigment sources (front and both flanks), an actual mapped front and ordinary +32°; the incomplete rear is a diagnostic only. The first +180 replacement is in flight after negative recovery checks. `0e9b4eb` increases FI-4 heart height from an upper bound of 600 px to an observed 720 px, but fails the retained floor-selector witness: no product merge. Original-field subcell aperture repair, mapped-pack adapter and pair editor continue independently.
 
 4:48 PM MT: original C3 `f639b0cd` is already at both source and mapping owners; real C3 guides and first C3-specific front pigment returned. The first inner-offset repair is **rejected**, not adopted, despite its 17/17 targeted results: it occluded 1,483 prior unobstructed entrance rays and 46/49 other leak witnesses remained. Pre-count the exact subcell pulmonary aperture-preserving correction on original operands, first 5:10/hard 5:25 PM MT; this is a separate local route, not an extension of the 5:05 case. A separate private `pair_evidence_editor` prepares one native and blind comparison pack with verified source identities, hard handback 5:30 if the final images arrive at 5:25. Both bases stay in the comparison. No formal reviewer dispatched yet.
@@ -390,6 +397,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+4:58–4:59 PM MT — Three new isolated readers (alder, linden, birch) received only the neutral frames and all three returned their own words. All chose A/C3. They are excluded from the separate formal test. The pair editor and source artist have closed their picture work; the mapper delivered the genuine 96-file C3 native source identity to the pack engineer. No additional generation or geometry is commissioned.
 
 4:43 PM MT update: `multiview_surface_artist` receives the frozen repaired C3 (`f639b0cd` field; physical units/bare B anchor) and handles its four private geometry guides and one source per view. `micro_tissue_artist` integrates those sources on C3 with C2's material recipe/identical capture setup; both have a **5:25 PM MT hard return** for the three real mapped views. `atlas_heart_engineer` transfers the frozen geometry immediately while the local inner-shaft repair continues separately to 5:05. `mapped_pack_engineer` verified one nonjudged actual frame at both technical levels on its independent host; no full sequence or formal review before selection. `screen_flow_engineer` keeps floor/reflection room and controls in the private wide remedy; `proof_scene_engineer` completed the offline reader.
 
@@ -532,6 +541,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - 09:18–09:21 MT: both current handoff routes and private downloads returned. App engineer froze `agent/guided-case@49e8afa`; its own 90-second test returned, not a lead-accepted full case. The separate route witness now checks the changed guide end to end and screens before any main merge (source/proof by 09:36 MT, 45-minute limit). `agent/picking-study` and `agent/macro-envelope` have preliminary source on separate machines and bounded numerical tests; no new camera permission, public address or final film. No renderer is running on the lead machine.
 
 ## Rounds
+
+5:00 PM MT — Matched base comparison completed, 3/3 picked A = C3. General-fallback try 1/3 remains the only open one. Pre-count the distinct three-fresh-reader moving heartpack review before its selected two-tier capture; no formal reading or finished try yet. Exact carrier authority, original frames, camera checks, room/fault caveats, literal votes and no-substitute terms are in the [selected-test record](evidence/2026-12-02-1700-matched-hearts-and-selected-test.md).
 
 - 4:20 PM MT: superseding count, by manager decision. General fallback **try 1/3 in progress, 0 reviewed attempts complete**, whole-try hard return 6:20 PM MT. “Fallback 2/3” at 4:13 and all FB2 filenames refer to internal material revision two, not a consumed second try. Existing count history is retained for audit. The repair of construction 3 is neither a fourth named loft nor a try. Repaired B/B2, the independent comparison and the genuine heart test are distinct evidence; count/dispatch the actual reader rounds only when their inputs exist.
 

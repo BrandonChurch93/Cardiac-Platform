@@ -1,0 +1,13 @@
+{
+  "status": "SELECTED",
+  "scope": "private-formal-two-beat-heartpack",
+  "contract": "c3-native-four-view-identity/v1",
+  "proofPolicy": "verify-selected-stills-before-sequence",
+  "carrierSHA": "7973535b3647b56b35257b9930cdd1374fa06278cd026551c833e22faf836ef3",
+  "fieldSHA": "f639b0cdbd980f39f47d2ec62e0860d215745d9c6ef65748c432608528d1713c",
+  "originalNativeGLBSHA": "5dfc7fc294c8e558e1528b020ad15999e4a19f102e4cdcc12898cf4759c361df",
+  "nativeTransferSHA": "f9f76d9de5b0d6cb66f4ca53c27e4e7446932f4b11881758839becd6a6bebb13",
+  "authorizedBy": "Cardiac Platform build lead for the private heart test under the delegated manager direction; not Brandon's approval of a picture or release.",
+  "decisionUTC": "2026-12-03T00:00:00Z",
+  "evidence": "kit/evidence/2026-12-02-1700-matched-hearts-and-selected-test.md; all three independent readers chose A, decoded to the original-field mapped construction 3. Use a separate group of three fresh readers for the verified moving pack."
+}
