@@ -24,6 +24,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+December 2, 5:14 PM MT clock — [Status 025: Two beats and the vessel mouths that give the heart away](evidence/Status%20025%20-%20Two%20beats%20and%20the%20vessel%20mouths%20that%20give%20the%20heart%20away.md). Heart study 08, not 07, is now the latest finished preview: 50 silent four-sample 1280 × 720 frames of the selected original C3. Separate one-sample balanced still; six native paired crops/wholes and contact sheet in the neutral ZIP. Four pictures: R4-F versus frame 19, the two hearts overhead, actual camera-side turn/rear, and the sticky case label. Formal reading completed before try 2: the openings were all three readers' first phone-size tell; continuous motion was not watched. No false phase pass.
+
 5:00 PM MT supplemental comparison: Heart comparison 01 is the exact neutral overview; 02 is the native labelled 5266 × 7329 sheet; 03 is the seven-file native ZIP the fresh readers received. The actual matched views, literal replies and selected carrier are in the [5:00 PM selection](evidence/2026-12-02-1700-matched-hearts-and-selected-test.md). Status 024 was delivered at 4:55 with four stills, the unchanged 50-frame clip, seven-phase report and one substantive in-app notice; all four decoded stills, all 50 decoded video frames (`e6122066…`), report and both masters were rechecked. The supplemental handback is not a second status.
 
 December 2, 4:52 PM MT — [Status 024: A mapped third heart and a wider Findings room](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md). Standalone tissue study 15 is the first mapped native C3 front, not the raw pigment; the requested manager line was queued and he inspected the actual picture. Four current stills: intermediate three-source C3 +32°, actual four-source C2 rear, rejected inner-lip repair, and same-size wide FI-4 before/after. Latest finished 50-frame motion unchanged. No completed pair, winner, formal heart-test result or layout promotion.
@@ -107,6 +109,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+5:14:33 PM MT Status 025. The completed build test does not make the heart placeholder-free. Paused at 0.00 of 36.00 quality hours, 18.00 reserved; comparison sets absent, no numeric score or lowest. Build active.
 
 5:00 PM MT non-status lead poll: still 0.00/36.00 quality hours, 18.00 reserved. Matched-pair review compared two incomplete build candidates. No scoring comparisons or placeholder-free unit.
 
@@ -644,6 +648,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 025, 5:14 PM MT clock. The selected C3's own two-beat working movie is attached with four stills, exact two-tier pack and [full seven-phase report with all three independent replies](evidence/Status%20025%20-%20Two%20beats%20and%20the%20vessel%20mouths%20that%20give%20the%20heart%20away.md). Three phone-first readers name the striped outlets; none perceived continuous speed. Manager takes the two kit questions, not a release approval. Wide tissue height 693–720 px across 54 stills; two FI-4 first-fold link centers regressed, so no merge. Top-only rebuild now counted; four matched views due at 5:55 and best actual carrier to formal readers by 6:20. Phase 1 seven/eight, Phase 2 private, 3–6 pending. No final, public page or audio.
 
 Status 024, December 2, 4:52 PM MT clock, with evidence through 4:54. No decision for Brandon. Actual C3 front mapped; three-source C3 turn and fully mapped C2 rear attached separately. Missing C3 rear source recovered by one identical technical resubmission, no alternative take. Inner-lip fix rejected for narrowing the mouth. The private Findings successor shows a 719–720 px heart and 270–271 px below it, retains the original floor rule, and is not merged. Phase 0 complete, Phase 1 seven/eight, Phase 2 private, 3–6 pending. Four stills, the unchanged silent two-beat clip and the [seven-phase report](evidence/Status%20024%20-%20A%20mapped%20third%20heart%20and%20a%20wider%20Findings%20room.md); no stop.
 
