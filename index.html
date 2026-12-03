@@ -8,23 +8,22 @@ if(location.pathname==='/'&&(!location.hash||location.hash==='#s-1')&&!p.has('fi
   const listeners=new AbortController(),skip=()=>{document.getElementById('pb-first-line')?.remove();listeners.abort();};
   for(const name of ['scroll','wheel','pointerdown','touchstart','keydown','hashchange','popstate'])
     window.addEventListener(name,skip,{capture:true,passive:true,signal:listeners.signal});
-  document.addEventListener('pb:first-resolved',()=>listeners.abort(),{once:true,signal:listeners.signal});
+  const end=e=>{if(e.animationName==='pb-beat'&&e.target?.matches?.('#pb-first-line .beat'))skip();};
+  for(const name of ['animationend','animationcancel'])document.addEventListener(name,end,{signal:listeners.signal});
+  document.addEventListener('pb:first-resolved',skip,{once:true,signal:listeners.signal});
 }}
 </script>
 <style>
 #pb-first-line,#product[data-static-site]{display:none}
 html[data-first-site] #product[data-static-site]{display:block}
 #product[data-static-site] button{visibility:hidden}
-html[data-first-site] #pb-first-line{display:block;position:fixed;left:46%;top:49%;width:39%;height:9vh;transform:translateY(-50%);pointer-events:none;z-index:3;overflow:visible;color:#e7bc77}
+html[data-first-site] #pb-first-line{display:block;position:fixed;left:46%;top:49%;width:39%;height:9vh;transform:translateY(-50%);pointer-events:none;z-index:3;overflow:visible;color:#e7bc77;opacity:0;animation:pb-retire 1400ms linear 1}
 #pb-first-line path{fill:none;stroke:currentColor;stroke-width:1.5;vector-effect:non-scaling-stroke}
-#pb-first-line .beat{stroke-dasharray:1;stroke-dashoffset:1;animation:pb-beat 1400ms ease-out 1 forwards}
-@keyframes pb-beat{to{stroke-dashoffset:0}}
-#pb-first-line[data-resolve]{animation:pb-resolve 250ms ease-out forwards}
-html[data-first-site]:has(#pb-first-line:not([data-resolve])) #priorbeat-heart[data-surface-detail="light"] canvas{opacity:.55}
-#priorbeat-heart[data-surface-detail="light"] canvas{transition:opacity 250ms ease-out}
-@keyframes pb-resolve{to{opacity:0}}
+#pb-first-line .beat{stroke-dasharray:1;stroke-dashoffset:1;animation:pb-beat 1400ms ease-out 1}
+@keyframes pb-beat{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pb-retire{0%,75%{opacity:1}100%{opacity:0}}
 @media(max-width:650px){html[data-first-site] #pb-first-line{left:13%;width:74%;top:calc(21.5svh + 36px);height:5svh}}
-@media(prefers-reduced-motion:reduce){#pb-first-line .beat,#pb-first-line[data-resolve]{animation:none;stroke-dashoffset:0}html[data-first-site]:has(#pb-first-line) #priorbeat-heart[data-surface-detail="light"] canvas{opacity:1;transition:none}}
+@media(prefers-reduced-motion:reduce){#pb-first-line .beat{animation:none;visibility:hidden}html[data-first-site] #pb-first-line{animation:none;opacity:1}}
 </style>
 <link rel="stylesheet" href="/src/ui/room.module.css">
 <svg id="pb-first-line" aria-hidden="true" focusable="false" viewBox="0 0 640 100" preserveAspectRatio="none">

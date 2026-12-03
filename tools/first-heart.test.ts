@@ -11,7 +11,7 @@ import {makeAtlasWith} from '../src/world/heart/atlas-scene';
 import {readAtlas} from '../src/world/heart/read-atlas';
 import {readFields} from '../src/world/heart/read-fields';
 import {readProjection} from '../src/world/heart/read-projection';
-import {detailAfterLight} from '../src/core/first-detail-step';
+import {detailAfterLight,visitorDrawStep} from '../src/core/first-detail-step';
 import light from 'virtual:first-heart/light';
 import full from 'virtual:first-heart/full';
 
@@ -31,17 +31,23 @@ it('projects every original mesh, index, vertex, normal, weight and crown byte i
     expect(same,o.name).toHaveLength(1);expect(geometry(same[0].g),o.name).toEqual(geometry(o.g));
   }
 });
-it('does not request the second body before a light paint opportunity, replace a disposed scene, or report a failed redraw as full',async()=>{
-  for(const outcome of ['good','load-fails','draw-fails','departed']){
-    const calls:string[]=[],frames:(()=>void)[]=[];let alive=true,release!:()=>void;
-    const gate=new Promise<void>(r=>{release=r});
-    detailAfterLight(f=>frames.push(f),async()=>{calls.push('request');if(outcome==='load-fails')throw Error('missing remainder');return 'maps';},
-      gate,()=>alive,()=>{calls.push('refine','redraw');if(outcome==='draw-fails')throw Error('no draw');calls.push('full')},()=>calls.push('light-only'));
-    expect(calls).toEqual([]);frames.shift()!();expect(calls).toEqual([]);const done=frames.shift()!();
-    expect(calls).toEqual(['request']);if(outcome==='departed')alive=false;
+it('requests without decorative waits; arrival cannot paint or claim full; the next ordinary draw consumes a live change once',async()=>{
+  for(const outcome of ['good','load-fails','apply-fails','draw-fails','departed']){
+    const calls:string[]=[],step=visitorDrawStep();let alive=true,release!:()=>void;
+    const data=new Promise<void>(r=>{release=r}),failed=()=>{calls.push('unconfirmed')};
+    const done=detailAfterLight(async()=>{calls.push('request');await data;if(outcome==='load-fails')throw Error('missing remainder');return 'maps';},
+      ()=>alive,()=>step.queue({apply:()=>{calls.push('refine');if(outcome==='apply-fails')throw Error('no maps')},
+        presented:()=>calls.push('full'),failed}),failed);
+    expect(calls).toEqual(['request']);expect(step.dirty()).toBe(false);if(outcome==='departed')alive=false;
     release();await done;
-    expect(calls).toEqual(outcome==='good'?['request','refine','redraw','full']:outcome==='load-fails'?['request','light-only']:
-      outcome==='draw-fails'?['request','refine','redraw','light-only']:['request']);
+    if(outcome==='departed'||outcome==='load-fails'){expect(step.dirty()).toBe(false);expect(calls).toEqual(outcome==='departed'?['request']:['request','unconfirmed']);continue;}
+    expect(step.dirty()).toBe(true);expect(calls).toEqual(['request']);
+    const draw=()=>step.draw(()=>{calls.push('ordinary draw');if(outcome==='draw-fails')throw Error('no draw');});
+    if(outcome==='draw-fails')expect(draw).toThrow('no draw');else draw();
+    expect(step.dirty()).toBe(false);
+    expect(calls).toEqual(outcome==='good'?['request','refine','ordinary draw','full']:outcome==='apply-fails'?
+      ['request','refine','unconfirmed','ordinary draw']:['request','refine','ordinary draw','unconfirmed']);
+    step.draw(()=>calls.push('next beat'));expect(calls.filter(s=>s==='refine')).toHaveLength(1);
   }
 });
 it('lifts the same two coarse source mips to the complete original RGBA fields without changing mesh, shader, rig, scale or beat',()=>{
@@ -92,6 +98,6 @@ it('ships the actual eight chapter destinations before JS and yields the decorat
     expect(removed,path).toBe(path==='/');expect(scroll.defaultPrevented).toBe(false);
   }
   expect(html).toMatch(/#pb-first-line\{[^}]*pointer-events:none/);
-  expect(html).toMatch(/animation:pb-beat 1400ms ease-out 1 forwards/);
+  expect(html).toMatch(/animation:pb-beat 1400ms ease-out 1\}/);
   expect(html).toContain('prefers-reduced-motion:reduce');
 });

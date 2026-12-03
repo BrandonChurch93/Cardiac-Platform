@@ -13,25 +13,14 @@ export function mountFirstHeart(host:HTMLElement){
     const atlas=makeAtlasWith(T,scene,cfg,options,readFields(T,body[1],body[2]),readProjection(T,body[0]));
     refine=loader=>atlas.refine(...loader(T));
     return atlas;
-  },draw=>{
+  },queue=>{
     // This callback follows an actual sized draw, not renderer creation. Keep
     // the outer mesh, scene, azimuth and running beat; upgrade maps in place.
     host.dataset.surfaceDetail='light';
-    const line=document.getElementById('pb-first-line');
-    const reveal=async()=>{
-      if(!line)return;
-      if(matchMedia('(prefers-reduced-motion: reduce)').matches){line.remove();return;}
-      // The line may have finished during a cold download. Never replay it
-      // or hold a ready canvas behind a timer.
-      await Promise.allSettled(line.querySelector('.beat')?.getAnimations().map(a=>a.finished)??[]);
-      if(!line.isConnected)return;
-      line.dataset.resolve='true';
-      await Promise.allSettled(line.getAnimations().map(a=>a.finished));line.remove();
-    };
-    const revealed=reveal().finally(()=>document.dispatchEvent(new Event('pb:first-resolved')));
-    detailAfterLight(requestAnimationFrame,()=>import('../world/heart/first-detail'),revealed,()=>live,
-      ({detail})=>{refine(detail);draw();host.dataset.surfaceDetail='full';},
-      ()=>{host.dataset.surfaceDetail='light-only';});
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.dispatchEvent(new Event('pb:first-resolved'));
+    const failed=()=>{host.dataset.surfaceDetail='detail-unconfirmed';};
+    void detailAfterLight(()=>import('../world/heart/first-detail'),()=>live,
+      ({detail})=>queue({apply:()=>refine(detail),presented:()=>{host.dataset.surfaceDetail='full';},failed}),failed);
   });
   return ()=>{live=false;dispose();};
 }

@@ -17,7 +17,7 @@ if(params.get('mode')==='capture'||params.has('fixture')){
   void import('./app/entry').then(({mountProduct})=>
     mountProduct(target,{onHeartMount:element=>{
       const line=document.getElementById('pb-first-line');
-      const opening=!!line&&document.documentElement.hasAttribute('data-first-site')&&location.pathname==='/'&&(!location.hash||location.hash==='#s-1');
+      const opening=document.documentElement.hasAttribute('data-first-site')&&location.pathname==='/'&&(!location.hash||location.hash==='#s-1');
       const start=opening?import('./core/first-heart').then(m=>m.mountFirstHeart(element)):
         import('./core/visitor').then(m=>m.mountLiveHeart(element));
       if(!opening)line?.remove();
