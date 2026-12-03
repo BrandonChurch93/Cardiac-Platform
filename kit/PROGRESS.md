@@ -26,6 +26,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+Dec 2, 5:29 PM MT clock — [Status 026: The rebuilt outlets and the integrated wide workspace](evidence/Status%20026%20-%20The%20rebuilt%20outlets%20and%20the%20integrated%20wide%20workspace.md). Heart comparisons 06–08 show the actual graft under matched front/turn/rear/above and separate camera-side lighting. Workspace study 10 shows native crops of the two restored first-fold links. Latest finished movie is still Heart study 08, not footage of the graft. The four matched views arrived 5:23, the manager received the actual assets and material/device answer at 5:31. No score, stage approval or public address.
+
 December 2, 5:14 PM MT clock — [Status 025: Two beats and the vessel mouths that give the heart away](evidence/Status%20025%20-%20Two%20beats%20and%20the%20vessel%20mouths%20that%20give%20the%20heart%20away.md). Heart study 08, not 07, is now the latest finished preview: 50 silent four-sample 1280 × 720 frames of the selected original C3. Separate one-sample balanced still; six native paired crops/wholes and contact sheet in the neutral ZIP. Four pictures: R4-F versus frame 19, the two hearts overhead, actual camera-side turn/rear, and the sticky case label. Formal reading completed before try 2: the openings were all three readers' first phone-size tell; continuous motion was not watched. No false phase pass.
 
 5:00 PM MT supplemental comparison: Heart comparison 01 is the exact neutral overview; 02 is the native labelled 5266 × 7329 sheet; 03 is the seven-file native ZIP the fresh readers received. The actual matched views, literal replies and selected carrier are in the [5:00 PM selection](evidence/2026-12-02-1700-matched-hearts-and-selected-test.md). Status 024 was delivered at 4:55 with four stills, the unchanged 50-frame clip, seven-phase report and one substantive in-app notice; all four decoded stills, all 50 decoded video frames (`e6122066…`), report and both masters were rechecked. The supplemental handback is not a second status.
@@ -111,6 +113,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+5:29:47 PM MT Status 026. The checked workspace merge and matched graft pictures are build milestones, not placeholder-free quality work. 0.00 used of 36.00, 18.00 reserved, no score or lowest. Build active.
 
 5:14:33 PM MT Status 025. The completed build test does not make the heart placeholder-free. Paused at 0.00 of 36.00 quality hours, 18.00 reserved; comparison sets absent, no numeric score or lowest. Build active.
 
@@ -660,6 +664,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 026, 5:29 PM MT clock. Four matched ordinary angles, actual camera-side controls, 97.78% front overlap, and two visibly open upper mouths; right lobe and shaded rear still under inspection. Wider Findings/Plan and its two real same-case first-fold links integrated on `db5f1f1`; 18 final-code wide poses 707–720 px, all 21 tested nonwide exteriors unchanged. The separate H-011/H-012 physical finish is due 5:52, the combined pack to formal readers 6:20 or one later time via manager before 6. Route “live, waiting for Brandon's number”; no old Mac check or duplicate ask. Phase 1 seven/eight on last recorded gate, Phase 2 private, 3–6 pending. Latest [full report](evidence/Status%20026%20-%20The%20rebuilt%20outlets%20and%20the%20integrated%20wide%20workspace.md).
 
 Status 025, 5:14 PM MT clock. The selected C3's own two-beat working movie is attached with four stills, exact two-tier pack and [full seven-phase report with all three independent replies](evidence/Status%20025%20-%20Two%20beats%20and%20the%20vessel%20mouths%20that%20give%20the%20heart%20away.md). Three phone-first readers name the striped outlets; none perceived continuous speed. Manager takes the two kit questions, not a release approval. Wide tissue height 693–720 px across 54 stills; two FI-4 first-fold link centers regressed, so no merge. Top-only rebuild now counted; four matched views due at 5:55 and best actual carrier to formal readers by 6:20. Phase 1 seven/eight, Phase 2 private, 3–6 pending. No final, public page or audio.
 
