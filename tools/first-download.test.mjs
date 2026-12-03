@@ -71,9 +71,16 @@ test('site compositor intake separates the first photographed frame from a later
     navigation:{loaderId:'L'},hook:{href:url,ms:5100,timeOrigin:1000},events,frames:[{file:rel,metadata:{timestamp:1.02},sha256:hash(png)}]};
   const file=join(f.dir,'native.json'),run=()=>{writeFileSync(file,JSON.stringify(r));return readSiteTrace(file,f.dir,dist,ctx);};
   let v=run();assert.equal(v.firstFrameBytesKnown,false);assert.equal(v.bodyHashesComplete,false);
+  assert.deepEqual(v.frameTransfers,[{file:rel,completed:0,inFlight:1,completedBodies:0,completedTransfer:0,exactAtFrame:false}]);
   assert.deepEqual(v.marks.map(m=>[m.label,m.bodies,m.transfer]),[['site opening observation',12,19]]);
   r.frames[0].metadata.timestamp=1.05;r.bodySha256={[url]:f.side.requests[0].sha256};
   v=run();assert(v.firstFrameBytesKnown&&v.bodyHashesComplete);assert.deepEqual(v.marks[0].encodings,{gzip:1});
+  assert.deepEqual(v.frameTransfers,[{file:rel,completed:1,inFlight:0,completedBodies:12,completedTransfer:19,exactAtFrame:true}]);
+  writeFileSync(join(f.dir,'9999.png'),png);
+  r.frames.unshift({file:'9999.png',metadata:{timestamp:0.994},sha256:hash(png)});
+  v=run();assert.equal(v.firstFrameMs,50);assert.equal(v.marks[0].bodies,12);assert.equal(v.frameTransfers.length,2);
+  r.frames[0].sha256='0'.repeat(64);assert.throws(run);r.frames[0].sha256=hash(png);
+  const positive=r.frames.pop();assert.throws(run,/No compositor frame/);r.frames.push(positive);r.frames.shift();
   const digest=r.bodySha256[url];delete r.bodySha256;r.bodyDigests=[{requestId:'1',url,status:200,bytes:entry.decodedBodySize,sha256:digest,localSha256:digest,exact:true}];
   assert(run().bodyHashesComplete);r.bodyDigests[0].sha256='a'.repeat(64);assert.throws(run,/response body differs/);
   r.bodyDigests[0].sha256=digest;r.bodyDigests.push(r.bodyDigests[0]);assert.throws(run,/Duplicate/);r.bodyDigests.pop();

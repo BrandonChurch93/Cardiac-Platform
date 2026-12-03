@@ -137,7 +137,7 @@ export function readSiteTrace(file,distRoot,fingerprint,config){
     assert(/^\d+\.png$/.test(f.file));const png=readFileSync(resolve(dirname(file),f.file));
     assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(sha(png),f.sha256);
     assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],r.viewport);
-    const when=f.metadata.timestamp*1000-d.timeOrigin;assert(Number.isFinite(when)&&when>=0&&when>=previous);previous=when;
+    const when=f.metadata.timestamp*1000-d.timeOrigin;assert(Number.isFinite(when)&&when>=previous);previous=when;
   }
   const limit=config.perf.firstPaintMb*1e6;assert(positiveInt(limit));
   const mark=(label,at)=>{
@@ -147,12 +147,23 @@ export function readSiteTrace(file,distRoot,fingerprint,config){
     for(const x of started)encodings[x.encoding]=(encodings[x.encoding]??0)+1;
     return {label,at,encodings,bodies,transfer,bodyUnder:bodies<limit,transferUnder:transfer<limit};
   };
-  const firstMs=r.frames[0].metadata.timestamp*1000-d.timeOrigin,first=mark('first captured compositor frame',firstMs);
+  // Capture is armed before the navigation. Keep and authenticate every PNG,
+  // but a frame earlier than this document's time origin is not its first image.
+  const firstSite=r.frames.find(f=>f.metadata.timestamp*1000>=d.timeOrigin);
+  assert(firstSite,'No compositor frame at or after the site navigation');
+  const firstMs=firstSite.metadata.timestamp*1000-d.timeOrigin,first=mark('first captured site compositor frame',firstMs);
   const hook=mark('site opening observation',r.hook.ms);assert(hook,'Incomplete response at site observation');
   const bodyHashesComplete=rows.every(x=>x.hashVerified);
+  const frameTransfers=r.frames.map(f=>{
+    const at=f.metadata.timestamp*1000-d.timeOrigin,finished=rows.filter(x=>x.finish<=at);
+    const inFlight=rows.filter(x=>x.start<=at&&x.finish>at);
+    return {file:f.file,completed:finished.length,inFlight:inFlight.length,
+      completedBodies:finished.reduce((a,x)=>a+x.body,0),completedTransfer:finished.reduce((a,x)=>a+x.transfer,0),
+      exactAtFrame:inFlight.length===0};
+  });
   return {scope:'site',route:site.pathname,origin,local:loopback(site.hostname),limit,subject:r.source,rawSHA:sha(bytes),
     marks:first?[first,hook]:[hook],firstFrameMs:firstMs,firstFrameBytesKnown:!!first,bodyHashesComplete,
-    siteTier:r.document.heart?.tier??null};
+    frameTransfers,siteTier:r.document.heart?.tier??null};
 }
 
 // This only clears the network-size line, never the first-image/motion/graphics checks.

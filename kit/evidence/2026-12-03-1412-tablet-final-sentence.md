@@ -1,0 +1,18 @@
+# Cardiac Platform · The result card on the combined tablet build
+
+December 3, 2026 · Follow-through to [Status 087](2026-12-03-1406-first-light-and-two-desktops.md), not a new numbered status. At 2:10 PM MT, one 834 × 1194 private browser visit showed the whole heart and the corrected closed selector on arrival. Two normal wheel inputs exposed the complete last sentence, including its period, alongside the plan result and both workflow links. The 1280 and 1440 pictures in 087 are of the spacing-only parent, not this combined build.
+
+| What the visitor saw | Native evidence |
+|---|---|
+| At scroll 0, the whole heart and “Plan v2, recorded approved version” are visible. The explanatory sentence is below the fold; none of its 11 words is visible yet. | [Tablet arrival](https://www.perplexity.ai/computer/a/bc4e4684-e741-4e89-9c83-4dd75be6ffb4) · original PNG SHA-256 `c9d6fe796d059255e1fc0c330dc9b259b0face0c9889a843ebea98138b51915e` |
+| After the document scrolls 0 → 280 → 560 px, the selector, recorded rows, calculated Before and After, six computed rows, complete sentence, Run it and Safety check are visible together. The heart now scrolls partly offscreen; this is not another top-of-page photo. | [Scrolled result](https://www.perplexity.ai/computer/a/9eb45bc6-ac23-41d9-9090-d62eade2f764) · original PNG SHA-256 `402662a92b1da7ff0c71b1f5181a7b6532e38a8ffcbe565e24a45c5f8f7e06af` |
+
+MEASURED: the original input and route record shows one signed-out document opened Cases → C-0417 → Findings → Plan → Run → result. Two actual workers ran the before and selected-v2 demo calculations. Geometry before and after the second PNG agrees: all 11 word ranges and all 54 non-space glyphs of “Result for the selected drawing on a simplified demo wall model.” hit the right element within the viewport. The lead checked each range against the unaltered raster; even the final period contains two pixels above 90 in all three RGB channels. The host timestamps bracket screenshot collection, not paint or display exposure. The captures and visual checks were in a software browser at tablet width, not on physical tablet hardware or with an independent witness.
+
+## What was served
+
+The private source was `531c90f590e929e5294011173a69fc547e4e02d1`, directly on spacing-only `6d19ab63e246a2e8bff4cb0323a5082e5bd4dff3`. The lead's separate build matched the operator's two clean builds: 70 files / 7,895,587 bytes, ordered name-and-content fingerprint `32315e0473f1957e9c4610b11c66131dc64faca2275bc17d17753e768f958bb4`. The selected recorded-plan label uses a comma; nothing in this visit changes previously reviewed heart geometry, maps or motion.
+
+The lead joined all 12 actual 200 GET responses to the matching emitted bytes by pathname, decoded length and SHA-256, including the twice-requested worker. There were 11 distinct paths, 11 gzip responses and one identity response. The sum of **7,831,380 decoded bytes is for the entire two-calculation visit**. The record has neither encoded transfer counters nor a first-paint cut-off. It cannot pass or fail the 5,000,000-byte first-download rule; the existing installation hold remains. Exact route-by-route site measurements in 087 concern a different build.
+
+[Both untouched PNGs, route and input transcript, body roster and closure](https://www.perplexity.ai/computer/a/91dc1056-ed9d-444e-aa26-7d01fb9909eb) · Downloaded ZIP SHA-256 `b4821b3987d510a99ccfa29a7dab26b23d10ca429efdd4354c2d4995f25aaa9e`; nine entries, byte-identical to the outgoing archive. Both individually delivered images also match all 834 × 1194 RGBA pixels of their originals. Native exit 0; browser, local server and reservation closed. No further width, installation, public address, quality score or final render is claimed.
