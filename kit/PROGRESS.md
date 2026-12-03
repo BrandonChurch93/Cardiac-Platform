@@ -824,6 +824,8 @@ none
 
 ## QA results
 
+- 8:54 PM MT · Reproduced a test-runner defect introduced by the additive resource checker: the native Node runner saw ten cases but plain `npm test` (Vitest) reported an empty suite. The same file now registers its unchanged assertions with the active runner. With the genuine B4 and current production `dist` supplied, the whole ordinary suite passes 149/149 in 27 files, and the standalone native runner passes 10/10 with no skips. Current distribution and the limited private F19 still verify; the separate ordinary workload and wide-floor captures remain **HOLD**. This changes neither product bytes nor the Phase 1 gate. The prospective SY-3 tab-motion work is a separate private branch, not in those 149 cases.
+
 - 7:48 PM MT: after the measured balanced configuration change, the entire film guard was deliberately allowed to go red first. Only the config digest changed (86/87); recursive and byte diffs showed just the two balanced budget leaves. The film owner proved both frozen 2,700-frame transcripts and refusals before replacing that one literal. The lead ran the updated full suite: 87/87 passed in 23 files. Both product and film TypeScript checks and the private production build passed. No device performance, film appearance or new motion claim from these tests.
 
 5:24 PM MT: [wide workspace integration decision](evidence/2026-12-02-1724-wide-workspace-and-first-upper-graft.md). Exact private product static `456de223…`, 83 serial tests, 13 engine tests, source/film typechecks, 51 static route entries and independent pointer/visibility proof checked. Final-code wide sample 707–720 px across 18 visits; producer and independent limitations stated. Status 025's seven attachments and the protected masters were checked again.
@@ -873,6 +875,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Delivered 8:52 PM MT: [Status 036](https://www.perplexity.ai/computer/a/535ee3dd-3fd7-4ffe-a0f6-6982a1d99664) and [the new six-crop exhibit](https://www.perplexity.ai/computer/a/06eba583-8cb1-4f26-91bd-d390b006f973), the two most recent unchanged colored pad views, and the unchanged 50-frame silent movie. Comparison pictures are 30° product perspective; the older movie is orthographic. One in-app activity notification accepted; no push, email or extra request. The attached Markdown matched the committed bytes `4351b132…`. This status is not the manager's actual-broad-drawing callback and starts no review timer.
 
 Status 036, 8:51 PM MT: [The tissue beneath both ears](evidence/Status%20036%20-%20The%20tissue%20beneath%20both%20ears.md). A new exact-pixel diagnosis of three genuine ear regions, both unchanged small-pad product views, the most recent finished (orthographic, try 2) clip, all seven phases and the honest 5/8 gate. No global stop, F6 dispatch, formal run, owner decision, audio or final.
 

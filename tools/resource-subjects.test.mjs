@@ -1,7 +1,11 @@
 // node --test tools/resource-subjects.test.mjs. Fixtures are in-memory unit
 // test inputs, NOT captures, not eligible for enrollment. Optional env enables
 // independent integration against the actual private B4 & clean ordinary dist.
-import test from 'node:test';
+// Register with the runner that owns this process. Starting a detached node:test
+// suite inside a Vitest worker prints TAP but leaves `npm test` with zero cases.
+const {test}=process.env.VITEST_WORKER_ID
+  ? await import('vitest')
+  : await import('node:test');
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
