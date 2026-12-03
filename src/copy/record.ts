@@ -35,14 +35,21 @@ export function record(code:string,p?:Case):{title:string,rows:Row[],note?:strin
     case 'FI-8':return result('Narrowing dimensions',[row('Narrowing',o.narrowing.percent),row('Length',o.narrowing.length),row('Narrowest width',o.narrowing.widthNarrowest),row('Plaque volume',o.plaque.total)]);
     case 'FI-9':return result('Section measurements',[row('Main chamber',w.sliceAndPeel.mainChamber),row('Dividing wall',w.sliceAndPeel.dividingWall)]);
     case 'FI-10':return result('Saved measurements',w.measurementsInProgress.map(m=>row(m.label,m)),w.pinnedNotes[0].text);
-    case 'FI-11':return result('Upper chamber',[row('Main veins',c.veins.main),row('Average wall',c.wall.average),row('Food pipe distance',c.foodPipe)]);
+    case 'FI-11':return result('Upper chamber',[
+      row('Main veins',c.veins.main),row('Small extra veins',c.veins.extra),
+      row('Average wall thickness',c.wall.average),row('Thinnest wall',c.wall.thinnest),
+      row('Food pipe behind back wall',c.foodPipe)]);
     case 'PL-1':return result('Pacing study',w.twinTest.loops.map(l=>row(l.name,l.ms+' '+l.unit)),w.twinTest.matchPercent.label+'.');
     case 'PL-2':return result('Treatment lines',[row('Loops',w.twinTest.loopsFound),...planRows()],word('through-the-wall'));
     case 'PL-3':return result('Test protocol',[row('Pacing points',w.twinTest.pacingPoints),...planRows()],word('through-the-wall'));
     case 'PL-4':return result('Recorded comparison',[row('First plan',w.plans.v1.result),row('Second plan',v.result),row('Test points',w.twinTest.pacingPoints)],w.result.text.value);
     case 'PL-5':return result('Safety distances',[row('Nearest artery',w.safety.nearestArtery),row('Breathing nerve',w.safety.breathingNerve),row('Demo artery rule',w.safety.arteryRule),row('Approach',w.plans.approach)],word('through-the-wall'));
     case 'PL-6':return result('Stent study',[row('Before',o.flow.score),row('With stent',o.flow.withStent),row('Diameter',o.stent.diameter),row('Length',o.stent.length)]);
-    case 'PL-7':return result('Treatment rings',[row('Rings',c.plan.rings),row('Points',c.plan.points),row('Planned time',c.plan.plannedTime)]);
+    case 'PL-7':return result('Treatment rings',[
+      row('Rings around the veins',c.plan.rings),row('Points',c.plan.points),
+      row('Recorded strength by wall thickness',`${display(c.plan.strengthMin)}–${display(c.plan.strengthMax)}; ${display(c.plan.nearFoodPipe)}`),
+      row('Extra targets',`${display(c.plan.extraTargets)} · ${display(c.plan.extraTargetsLabel)}`),
+      row('Planned time',c.plan.plannedTime)],'From the fictional plan record, not a new calculation.');
     case 'HO-1':return result('Recorded sign-offs',w.signoffs.map(s=>row(s.what,s.who+' · '+s.when)));
     case 'HO-2':return result('Plan sheet',[...planRows(),row('Approach',w.plans.approach)],w.signoffs.at(-1)!.what+'. '+w.signoffs.at(-1)!.who+'. '+w.signoffs.at(-1)!.when);
     case 'HO-3':return result('Recorded handoff',[row('Destination',w.handoff.room),row('Sent',w.handoff.sent),row('Version','Plan '+w.versions.current.plan+', Twin '+w.versions.current.twin)],'Showing the recorded transfer. No patient file is sent.');
