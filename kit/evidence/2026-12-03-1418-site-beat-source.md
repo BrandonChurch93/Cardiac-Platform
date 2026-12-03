@@ -1,5 +1,7 @@
 # Cardiac Platform · The opening beat no longer controls the tissue canvas in source
 
+Historical checkpoint: the [manager's 2:41 PM decision](2026-12-03-1446-opening-order-and-result-alignment.md) supersedes this note's reading of a line-only first picture. It is allowed and is not the named fallback; the line must beat and reveal the heart. The tests and observations below remain as recorded.
+
 December 3, 2026 · 2:18 PM MT. This is a private source check after [the pictured Status 087 failure](2026-12-03-1406-first-light-and-two-desktops.md), not a new numbered status or a picture of the repair. The earlier real browser showed a line before a heart and then darkened the heart. Those are two separate problems.
 
 ## What changed and what was checked

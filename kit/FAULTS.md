@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Opening beat and the 1440 result gutter · December 3, 2:46 PM MT
+
+The active site defect is the sequence of visible events, not a line-only first picture. `31244e2` presents the light heart under a level line and then removes the line; no photograph shows it beat and reveal the heart. The same-visit analysis and the manager's [corrected opening and desktop criteria](evidence/2026-12-03-1446-opening-order-and-result-alignment.md) supersede earlier language requiring simultaneous tissue on the first frame. Keep the actual 3.446 s waiting time separate from proof of a page-owned blank. No need for the historical 12 px diagnostic to pass.
+
+The spacing-only 1440 card broadened outward by 44 px. The menu text fits, but the result card ends outside the header/chip/name alignment. At 1920 the exposed strip is the next gold action, not the result card's missing bottom stroke. The source-only repair moves that action, not the heart. Neither size is visually cleared on the revised combined copy.
+
 ## Site first paint and responsive planning · December 3, 1:43 PM MT
 
 The packing-only candidate's real site visit reproduced the exact earlier blank and detailed pixels at 437.7 and 904.4 ms, despite a 3,999,178 B body total. The original root had used 5,159,706 B. The local size improvement is real; it is not a progressive-opening repair, proof at every level, public-host proof or an installation. The lead matched all retained response digests and both pairs of PNGs against the exact subject. The seven-frame original sequence is in the delivered product evidence.
