@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 12:46 AM MT — the manager explicitly confirmed receipt and download of the actual whole-image front/+32° comparisons from the genuine lighter heart. His choice is due **1:01 AM MT**. If silent then, the lead must choose whichever is closer to R4-F by the kit test, tell him which in one line and keep the other selectable. The 1:45 no-pair fallback no longer applies. No drawing or generation meanwhile. The experiment, pictures and shader remain private, off main.
+
 - 12:40–12:41 AM MT — [Manager held formal and canceled the 12:51 silence release](evidence/2026-12-03-0025-original-shape-and-sixth-source.md#manager-held-formal-capture-at-1240-am-mt). Sole renderer is preparing one isolated whole-F6 projective comparison, front/+32°, on the actual frozen lighter tier. No candidate images or changes to the kept five-source material on main. If destructive or over 45 minutes, proceed with original at once; if the new pair has not reached the manager by 1:45, use original then. Three accounts due with him by 6:30.
 
 - 12:40 AM MT — [Status 049: The selected heart through the studio camera](evidence/Status%20049%20-%20The%20selected%20heart%20through%20the%20studio%20camera.md). The manager has the selected stills, not an accepted appearance or a moving-heart verdict. Refreshed the gate: 5/8; current macro detail, all-frame visitor workload and screen sweep remain open. No audio or final.
@@ -726,6 +728,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 12:46 AM MT — two alternative lighter-tier frames and one missing matched original turn finished on one renderer; existing original front was independently verified. All four views and their native comparison were delivered for the manager’s choice. Prepare the separate formal paths without drawing. Do not reuse the one-sample color test as four-sample motion.
 
 - 12:41 AM MT — sole renderer: private whole-F6 projection using fixed source coordinates on the genuine lighter heart, same light front/+32°, toggle back to the untouched original. Estimate 15–35 min from 12:40; conditional limit 45 min. Tissue owner: CPU-only camera registration/foreground support; editor: post-capture comparison only. Formal sequence and readers remain stopped. No second renderer.
 
