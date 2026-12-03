@@ -227,6 +227,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+9:40:30 PM MT, lead poll following the manager's geometry correction and private Findings trace. Not a new numbered status: last status tick stays 9:29:48, amended at 9:36. Build active; quality paused at 0.00/36.00, 18.00 reserved. Neither material nor formal review clock is open.
+
 9:29:48 PM MT, lead numbered-status tick on Phase 1, 10m34s after Status 038. Build active, quality paused with stand-ins: 0.00/36.00 hours used, 18.00 hours reserved, no score or lowest scene. Neither the rejected neutral pair nor its mail starts a capture or material window.
 
 9:19:14 PM MT, lead Status 038. Build active; quality paused with stand-ins, 0.00/36.00 hours used, 18.00 reserved. The 9:15 diagnostic delivery and the manager’s 9:17 reply did not start either review window.
@@ -668,6 +670,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 9:40 PM MT, MEASURED on private `75e3210`: the lead reproduced the baseline surface byte-for-byte (`00b166b4…` mapping), then ran an independent predecessor traceback from all 36 vertex visits: four historical center faces and eight endpoint faces × three vertices. The original owner’s first-hit packet is `9a31c8bd…`. At wide row 654, crossings x966–967 / x1013–1014, and phone row 453, x214–215 / x232–233, every lower-x visit descends from virtual source child 45871, the authored remote synthetic breakthrough at 97.048 ms. Every higher-x visit descends from child 38679 at 158.512 ms; its registered chart location (66.878, 19.857) falls in the existing Channel 3 exit window centered on (67, 20), not Channel 1 at (67, 30). Its nearest cell itself is post-exit tissue (channel label 0). All four center hits are 100% estimated exterior, zero direct weight. Two distinct paths on one case clock, not a duplicate shader or an excuse to delete Channel 3. No new picture, geometry, clinical claim or repaired K1 correspondence; private agent is packaging the test-only replay.
 
 - 9:35 PM MT, private Findings follow-up: `screen_flow_engineer` traces the exact UI-to-shader wiring for the historical 212 ms registration miss and secondary arm on `75e3210`. Preserve beat, layer, endpoint and floor; no second GPU, no promotion, no inference of visual success from a CPU test. Return an evidence-backed minimal correction or a specific limit on registration, first check by 9:50 PM MT.
 
