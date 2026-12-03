@@ -1,0 +1,70 @@
+{
+  "source": {
+    "properCrossings": 0,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded"
+  },
+  "low": {
+    "properCrossings": 3,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded",
+    "boundsMm": [
+      [
+        8.039133071899414,
+        -8.790169715881348,
+        -18.737646102905273
+      ],
+      [
+        20.52318000793457,
+        -4.665116310119629,
+        39.46765899658203
+      ]
+    ]
+  },
+  "balanced": {
+    "properCrossings": 3,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded",
+    "boundsMm": [
+      [
+        8.039133071899414,
+        -8.790169715881348,
+        -18.498172760009766
+      ],
+      [
+        21.596586227416992,
+        -4.665116310119629,
+        39.46765899658203
+      ]
+    ]
+  },
+  "high": {
+    "properCrossings": 3,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded",
+    "boundsMm": [
+      [
+        8.039133071899414,
+        -8.790169715881348,
+        -18.498172760009766
+      ],
+      [
+        21.596586227416992,
+        -4.665116310119629,
+        39.46765899658203
+      ]
+    ]
+  },
+  "ultra": {
+    "properCrossings": 3,
+    "scope": "Non-neighbor proper transverse intersections; coplanar or endpoint-only contacts excluded",
+    "boundsMm": [
+      [
+        8.039133071899414,
+        -8.790169715881348,
+        -18.498172760009766
+      ],
+      [
+        21.596586227416992,
+        -4.665116310119629,
+        39.46765899658203
+      ]
+    ]
+  }
+}

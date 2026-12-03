@@ -1,0 +1,918 @@
+{
+  "sourceZero": true,
+  "pose": {
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "frames": [
+      {
+        "name": "f0",
+        "role": 0,
+        "vertices": 307495,
+        "maxDisplacementMm": 2.520972553478026,
+        "sha256": "c5f2466b5e2b495885b22963618396c85838ecd9d66deec3ed294c48cde0e42c",
+        "signal": [
+          0,
+          0.9997813105583191
+        ]
+      },
+      {
+        "name": "f2",
+        "role": 0,
+        "vertices": 307495,
+        "maxDisplacementMm": 4.228409981324615,
+        "sha256": "160451ef6b47d49b6fd567c0a73da9d40cd6b446fa14a4460751d32b2d0a7006",
+        "signal": [
+          0.2853001058101654,
+          0.6704254150390625
+        ]
+      },
+      {
+        "name": "f7",
+        "role": 0,
+        "vertices": 307495,
+        "maxDisplacementMm": 14.22136259451647,
+        "sha256": "e7776138facf0f1ef644b5db2b2bc9abde7df2c4ac9390488a2e6c98135912b2",
+        "signal": [
+          0.9936872124671936,
+          3.4739002971971565e-26
+        ]
+      },
+      {
+        "name": "f19",
+        "role": 0,
+        "vertices": 307495,
+        "maxDisplacementMm": 3.814697265625e-06,
+        "sha256": "bc6f08c07ecfe4234a420edbc3adf81cc21efc8b2afd27af69608a63253a7f41",
+        "signal": [
+          3.4739002971971565e-26,
+          3.4739002971971565e-26
+        ]
+      },
+      {
+        "name": "f0",
+        "role": 1,
+        "vertices": 288063,
+        "maxDisplacementMm": 2.661371474849571,
+        "sha256": "6f33ea3c637fd75adf5c0c4e857d7a0404d2f79ea291dbe26c14746c76d0dc65",
+        "signal": [
+          0,
+          0.9997813105583191
+        ]
+      },
+      {
+        "name": "f2",
+        "role": 1,
+        "vertices": 288063,
+        "maxDisplacementMm": 4.240148525475455,
+        "sha256": "e43e4abdfec2483232a45713e8d3d1bfc6dea3eb42f9c9d2ddf799006f5142b3",
+        "signal": [
+          0.2853001058101654,
+          0.6704254150390625
+        ]
+      },
+      {
+        "name": "f7",
+        "role": 1,
+        "vertices": 288063,
+        "maxDisplacementMm": 14.307008372258826,
+        "sha256": "b9e1d6dcf42fbf215bbeb64137432e3d84e1bb044df4bf1d008d95e0d134f0f0",
+        "signal": [
+          0.9936872124671936,
+          3.4739002971971565e-26
+        ]
+      },
+      {
+        "name": "f19",
+        "role": 1,
+        "vertices": 288063,
+        "maxDisplacementMm": 3.814697265625e-06,
+        "sha256": "9eb9c9f3f46fc7a1a72161c2838961feffebee97b06ad9be3a4c798eb2b33c4d",
+        "signal": [
+          3.4739002971971565e-26,
+          3.4739002971971565e-26
+        ]
+      }
+    ],
+    "fullSHA": "0c8260f3d016526e3625b6a9aba6c33492aa06955e16bf35e6311a369c5ca95c",
+    "beatTSSHA": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+    "srcGLSLSHA": "e06d66856b40d04bdbc780cb80c0ec57bf6dc256275246044e45940da42370d9",
+    "restPositionSHA": [
+      "1f6989f5fe57d8bc33594edaea6b10a6b2d84602bd97e9c047c3cfa4eeda0922",
+      "0903c511d1324104979c66e4a9153957be2d00e3fdbd672218e6dbbd50d4a1c1"
+    ]
+  },
+  "tiers": {
+    "low": {
+      "carrierSHA": "7087aab7ffa1e04296042c5a4795b2f46c75433402cd0f647a6743a6e9497f23",
+      "pairs": [
+        {
+          "triangles": [
+            {
+              "mergedFace": 542,
+              "role": "stable-C3",
+              "roleFaceIndex": 542,
+              "localCornerIndices": [
+                8750,
+                8734,
+                8739
+              ],
+              "fullSourceCornerIndices": [
+                242798,
+                242778,
+                242783
+              ]
+            },
+            {
+              "mergedFace": 2635,
+              "role": "stable-C3",
+              "roleFaceIndex": 2635,
+              "localCornerIndices": [
+                8749,
+                8740,
+                8551
+              ],
+              "fullSourceCornerIndices": [
+                242797,
+                242785,
+                240294
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              20.387290068370408,
+              -4.944662040663634,
+              -17.779943129807492
+            ],
+            [
+              20.388171606973266,
+              -4.947301152848105,
+              -17.78294650213263
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            20.38773083767184,
+            -4.945981596755869,
+            -17.78144481597006
+          ],
+          "intersectionSegmentLengthMm": 0.004094174978425308,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0026188967535429597,
+              0.0019325622470702745,
+              0.005183768666705826
+            ],
+            [
+              0.0011291007668452675,
+              -0.0019547964567286974,
+              -0.005008282401754496
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.005008282401754496,
+          "maxShallowSideStraddleDepthMm": 0.0026188967535429597
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 4007,
+              "role": "stable-C3",
+              "roleFaceIndex": 4007,
+              "localCornerIndices": [
+                5314,
+                5503,
+                5505
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 4883,
+              "role": "stable-C3",
+              "roleFaceIndex": 4883,
+              "localCornerIndices": [
+                5501,
+                5500,
+                5310
+              ],
+              "fullSourceCornerIndices": [
+                160396,
+                160394,
+                156051
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.295525174335022,
+              -8.733181724690567,
+              39.45857482082639
+            ],
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.295969939201928,
+            -8.734005055847284,
+            39.45870475085327
+          ],
+          "intersectionSegmentLengthMm": 0.0018895203543126686,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0014434854166335501,
+              0.00012985311292326834,
+              0.00014251085589213978
+            ],
+            [
+              1.0848804688584018e-05,
+              -0.0969531888522227,
+              1.6687580296020686e-05
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 0.00014251085589213978
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 4007,
+              "role": "stable-C3",
+              "roleFaceIndex": 4007,
+              "localCornerIndices": [
+                5314,
+                5503,
+                5505
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 17711,
+              "role": "stable-C3",
+              "roleFaceIndex": 17711,
+              "localCornerIndices": [
+                5500,
+                5501,
+                5504
+              ],
+              "fullSourceCornerIndices": [
+                160394,
+                160396,
+                160400
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ],
+            [
+              8.296444597644026,
+              -8.734883599784254,
+              39.45884344431669
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.296429650856432,
+            -8.734855993394127,
+            39.458839062598415
+          ],
+          "intersectionSegmentLengthMm": 6.339459567586914e-05,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0008253840426383438,
+              5.77210495548524e-05,
+              8.383805534045103e-05
+            ],
+            [
+              -0.0969531888522227,
+              1.0848804688584018e-05,
+              -0.021706684501760193
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 8.383805534045103e-05
+        }
+      ]
+    },
+    "balanced": {
+      "carrierSHA": "12787718930e73148a619696bbab856f2644a9c60a64b474797a824032b0e032",
+      "pairs": [
+        {
+          "triangles": [
+            {
+              "mergedFace": 684,
+              "role": "stable-C3",
+              "roleFaceIndex": 684,
+              "localCornerIndices": [
+                10513,
+                10791,
+                10502
+              ],
+              "fullSourceCornerIndices": [
+                242798,
+                247875,
+                242783
+              ]
+            },
+            {
+              "mergedFace": 3174,
+              "role": "stable-C3",
+              "roleFaceIndex": 3174,
+              "localCornerIndices": [
+                10512,
+                10503,
+                10294
+              ],
+              "fullSourceCornerIndices": [
+                242797,
+                242785,
+                240294
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              20.387290068370408,
+              -4.944662040663634,
+              -17.779943129807492
+            ],
+            [
+              20.387919383836646,
+              -4.948093379519806,
+              -17.783962256845392
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            20.387604726103525,
+            -4.946377710091721,
+            -17.781952693326442
+          ],
+          "intersectionSegmentLengthMm": 0.005321983319092208,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0026188967535429597,
+              -0.0206046296170408,
+              0.005183768666705826
+            ],
+            [
+              0.0011344997330865131,
+              -0.0019441618204811605,
+              -0.00609774207161586
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0206046296170408,
+          "maxShallowSideStraddleDepthMm": 0.005183768666705826
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 4912,
+              "role": "stable-C3",
+              "roleFaceIndex": 4912,
+              "localCornerIndices": [
+                6413,
+                6634,
+                6636
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 21542,
+              "role": "stable-C3",
+              "roleFaceIndex": 21542,
+              "localCornerIndices": [
+                6631,
+                6632,
+                6635
+              ],
+              "fullSourceCornerIndices": [
+                160394,
+                160396,
+                160400
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ],
+            [
+              8.296444597644026,
+              -8.734883599784254,
+              39.45884344431669
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.296429650856432,
+            -8.734855993394127,
+            39.458839062598415
+          ],
+          "intersectionSegmentLengthMm": 6.339459567586914e-05,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0008253840426383438,
+              5.77210495548524e-05,
+              8.383805534045103e-05
+            ],
+            [
+              -0.0969531888522227,
+              1.0848804688584018e-05,
+              -0.021706684501760193
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 8.383805534045103e-05
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 4912,
+              "role": "stable-C3",
+              "roleFaceIndex": 4912,
+              "localCornerIndices": [
+                6413,
+                6634,
+                6636
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 5962,
+              "role": "stable-C3",
+              "roleFaceIndex": 5962,
+              "localCornerIndices": [
+                6632,
+                6631,
+                6409
+              ],
+              "fullSourceCornerIndices": [
+                160396,
+                160394,
+                156051
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.295525174335022,
+              -8.733181724690567,
+              39.45857482082639
+            ],
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.295969939201928,
+            -8.734005055847284,
+            39.45870475085327
+          ],
+          "intersectionSegmentLengthMm": 0.0018895203543126686,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0014434854166335501,
+              0.00012985311292326834,
+              0.00014251085589213978
+            ],
+            [
+              1.0848804688584018e-05,
+              -0.0969531888522227,
+              1.6687580296020686e-05
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 0.00014251085589213978
+        }
+      ]
+    },
+    "high": {
+      "carrierSHA": "d0c766f8e1c575b5d0a9964d205011125235ca806d557693f2a367b8fa685832",
+      "pairs": [
+        {
+          "triangles": [
+            {
+              "mergedFace": 748,
+              "role": "stable-C3",
+              "roleFaceIndex": 748,
+              "localCornerIndices": [
+                11279,
+                11576,
+                11268
+              ],
+              "fullSourceCornerIndices": [
+                242798,
+                247875,
+                242783
+              ]
+            },
+            {
+              "mergedFace": 3431,
+              "role": "stable-C3",
+              "roleFaceIndex": 3431,
+              "localCornerIndices": [
+                11278,
+                11269,
+                11054
+              ],
+              "fullSourceCornerIndices": [
+                242797,
+                242785,
+                240294
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              20.387290068370408,
+              -4.944662040663634,
+              -17.779943129807492
+            ],
+            [
+              20.387919383836646,
+              -4.948093379519806,
+              -17.783962256845392
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            20.387604726103525,
+            -4.946377710091721,
+            -17.781952693326442
+          ],
+          "intersectionSegmentLengthMm": 0.005321983319092208,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0026188967535429597,
+              -0.0206046296170408,
+              0.005183768666705826
+            ],
+            [
+              0.0011344997330865131,
+              -0.0019441618204811605,
+              -0.00609774207161586
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0206046296170408,
+          "maxShallowSideStraddleDepthMm": 0.005183768666705826
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 5334,
+              "role": "stable-C3",
+              "roleFaceIndex": 5334,
+              "localCornerIndices": [
+                6909,
+                7146,
+                7148
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 23245,
+              "role": "stable-C3",
+              "roleFaceIndex": 23245,
+              "localCornerIndices": [
+                7143,
+                7144,
+                7147
+              ],
+              "fullSourceCornerIndices": [
+                160394,
+                160396,
+                160400
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ],
+            [
+              8.296444597644026,
+              -8.734883599784254,
+              39.45884344431669
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.296429650856432,
+            -8.734855993394127,
+            39.458839062598415
+          ],
+          "intersectionSegmentLengthMm": 6.339459567586914e-05,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0008253840426383438,
+              5.77210495548524e-05,
+              8.383805534045103e-05
+            ],
+            [
+              -0.0969531888522227,
+              1.0848804688584018e-05,
+              -0.021706684501760193
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 8.383805534045103e-05
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 5334,
+              "role": "stable-C3",
+              "roleFaceIndex": 5334,
+              "localCornerIndices": [
+                6909,
+                7146,
+                7148
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 6456,
+              "role": "stable-C3",
+              "roleFaceIndex": 6456,
+              "localCornerIndices": [
+                7144,
+                7143,
+                6905
+              ],
+              "fullSourceCornerIndices": [
+                160396,
+                160394,
+                156051
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.295525174335022,
+              -8.733181724690567,
+              39.45857482082639
+            ],
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.295969939201928,
+            -8.734005055847284,
+            39.45870475085327
+          ],
+          "intersectionSegmentLengthMm": 0.0018895203543126686,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0014434854166335501,
+              0.00012985311292326834,
+              0.00014251085589213978
+            ],
+            [
+              1.0848804688584018e-05,
+              -0.0969531888522227,
+              1.6687580296020686e-05
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 0.00014251085589213978
+        }
+      ]
+    },
+    "ultra": {
+      "carrierSHA": "7df45caa817eda0b9c3c025f3f684be981dcd3cbb94f5515dac07f1d39fd6dfb",
+      "pairs": [
+        {
+          "triangles": [
+            {
+              "mergedFace": 790,
+              "role": "stable-C3",
+              "roleFaceIndex": 790,
+              "localCornerIndices": [
+                11669,
+                11970,
+                11658
+              ],
+              "fullSourceCornerIndices": [
+                242798,
+                247875,
+                242783
+              ]
+            },
+            {
+              "mergedFace": 3554,
+              "role": "stable-C3",
+              "roleFaceIndex": 3554,
+              "localCornerIndices": [
+                11668,
+                11659,
+                11441
+              ],
+              "fullSourceCornerIndices": [
+                242797,
+                242785,
+                240294
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              20.387290068370408,
+              -4.944662040663634,
+              -17.779943129807492
+            ],
+            [
+              20.387919383836646,
+              -4.948093379519806,
+              -17.783962256845392
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            20.387604726103525,
+            -4.946377710091721,
+            -17.781952693326442
+          ],
+          "intersectionSegmentLengthMm": 0.005321983319092208,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0026188967535429597,
+              -0.0206046296170408,
+              0.005183768666705826
+            ],
+            [
+              0.0011344997330865131,
+              -0.0019441618204811605,
+              -0.00609774207161586
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0206046296170408,
+          "maxShallowSideStraddleDepthMm": 0.005183768666705826
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 5544,
+              "role": "stable-C3",
+              "roleFaceIndex": 5544,
+              "localCornerIndices": [
+                7162,
+                7406,
+                7408
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 6704,
+              "role": "stable-C3",
+              "roleFaceIndex": 6704,
+              "localCornerIndices": [
+                7404,
+                7403,
+                7158
+              ],
+              "fullSourceCornerIndices": [
+                160396,
+                160394,
+                156051
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.295525174335022,
+              -8.733181724690567,
+              39.45857482082639
+            ],
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.295969939201928,
+            -8.734005055847284,
+            39.45870475085327
+          ],
+          "intersectionSegmentLengthMm": 0.0018895203543126686,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0014434854166335501,
+              0.00012985311292326834,
+              0.00014251085589213978
+            ],
+            [
+              1.0848804688584018e-05,
+              -0.0969531888522227,
+              1.6687580296020686e-05
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 0.00014251085589213978
+        },
+        {
+          "triangles": [
+            {
+              "mergedFace": 5544,
+              "role": "stable-C3",
+              "roleFaceIndex": 5544,
+              "localCornerIndices": [
+                7162,
+                7406,
+                7408
+              ],
+              "fullSourceCornerIndices": [
+                156100,
+                160399,
+                160401
+              ]
+            },
+            {
+              "mergedFace": 24101,
+              "role": "stable-C3",
+              "roleFaceIndex": 24101,
+              "localCornerIndices": [
+                7403,
+                7404,
+                7407
+              ],
+              "fullSourceCornerIndices": [
+                160394,
+                160396,
+                160400
+              ]
+            }
+          ],
+          "intersectionEndpointsWorldMm": [
+            [
+              8.296414704068836,
+              -8.734828387004002,
+              39.458834680880145
+            ],
+            [
+              8.296444597644026,
+              -8.734883599784254,
+              39.45884344431669
+            ]
+          ],
+          "intersectionMidpointWorldMm": [
+            8.296429650856432,
+            -8.734855993394127,
+            39.458839062598415
+          ],
+          "intersectionSegmentLengthMm": 6.339459567586914e-05,
+          "signedVertexDistancesToOpposingTrianglePlaneMm": [
+            [
+              -0.0008253840426383438,
+              5.77210495548524e-05,
+              8.383805534045103e-05
+            ],
+            [
+              -0.0969531888522227,
+              1.0848804688584018e-05,
+              -0.021706684501760193
+            ]
+          ],
+          "deepestInwardVertexToOpposingPlaneMm": 0.0969531888522227,
+          "maxShallowSideStraddleDepthMm": 8.383805534045103e-05
+        }
+      ]
+    }
+  }
+}
