@@ -1,5 +1,15 @@
 # Carried visual faults
 
+## Before and after · December 3, 11:21 AM MT
+
+The 1920 × 1080 opening on the narrow, ordinary-derived comparison candidate now shows both complete upper vessel rims to the tip, the Before sentence, named After v2 and all six legible calculated pairs on one unscrolled picture. The right card’s bottom edge is not shown and was not a check. This resolves the specific opening-fit question on that candidate only. The three plan codes remain visible and open in UI-027; no other screen size, Phase 4 stage composition, public mount or heart quality is approved.
+
+## What the visitor reads on Findings · December 3, 11:06 AM MT
+
+UI-027, before Phase 5, remains open. On the [phone Findings original](https://www.perplexity.ai/computer/a/5221a278-8f87-45a1-8bad-6821cf7224ee), “SCENE FI-1” beneath the model and “RECORD / FI-1” above Key findings are working labels, not information for a doctor. Replace them when closing the wording fault. The [Demo data notice](https://www.perplexity.ai/computer/a/fac20780-ff7b-450f-b977-25a5fdbf9040) contains another occurrence of “screen-flow study”; rewrite its second paragraph in visitor language, accurately explaining the visitor’s own sketch calculation without implying it predicts clinical outcomes. Keep the first paragraph, `brand.footLine`, word for word. No change to the pictures or acceptance of the wording yet.
+
+The manager and lead independently found the same 2,432 pixels changed between the scrolled and returned 390 × 844 original (329,160 pixels), with a threshold greater than 2 in any RGB channel. All are in the right-edge scrollbar, x386–389 and y232–839 inclusive. This confirms the visible return and says nothing about top/bottom insets; those still require measurements on a real element of the final document.
+
 ## Plan comparison and screen wording · December 3, 10:52 AM MT
 
 UI-027 remains open. On the ordinary desktop Plan comparison, the plan code appears in three visitor-facing places: “PLAN / RHYTHM / PL-4” above the title, “SCENE PL-4” beneath the stage and “WORKING COPY / PL-4” atop the result panel. The manager asks for all three in a doctor’s words when UI-027 closes. On the next 1920 × 1080 opening picture, check for both the whole heart and the whole result, with After named. On the earlier arrival only three of six current rows fit; when scrolled, the sixth row fits but the taller vessel meets the top image boundary. These are separate from the Phase 4 plan-unit composition: the latest PL-4b drawing guides its named Before/After stage, the two states and one result card together. No redesign, closure or visual acceptance is claimed here.

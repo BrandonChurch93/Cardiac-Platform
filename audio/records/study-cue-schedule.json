@@ -1,0 +1,110 @@
+{
+  "method": "CPU interception of production Web Audio scheduling calls. Clock frozen; not PCM.",
+  "ceilingDb": -18,
+  "contextConstructions": 1,
+  "rows": [
+    {
+      "interaction": 26,
+      "wave": "sine",
+      "start": 1,
+      "stop": 1.1,
+      "spanMs": 100,
+      "notes": 1,
+      "peakLinear": 0.06309573444801933,
+      "envelopePeakDb": -24,
+      "frequencyHzAtMs": [
+        [
+          "set",
+          220,
+          0
+        ],
+        [
+          "linear",
+          330,
+          100
+        ]
+      ],
+      "gainAtMs": [
+        [
+          "set",
+          0,
+          0
+        ],
+        [
+          "set",
+          0,
+          0
+        ],
+        [
+          "linear",
+          0.06309573444801933,
+          8
+        ],
+        [
+          "linear",
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "interaction": 27,
+      "wave": "sine",
+      "start": 1.1,
+      "stop": 1.25,
+      "spanMs": 150,
+      "notes": 2,
+      "peakLinear": 0.06309573444801933,
+      "envelopePeakDb": -24,
+      "frequencyHzAtMs": [
+        [
+          "set",
+          392,
+          0
+        ],
+        [
+          "set",
+          523.25,
+          85
+        ]
+      ],
+      "gainAtMs": [
+        [
+          "set",
+          0,
+          0
+        ],
+        [
+          "set",
+          0,
+          0
+        ],
+        [
+          "linear",
+          0.06309573444801933,
+          8
+        ],
+        [
+          "linear",
+          0,
+          55
+        ],
+        [
+          "set",
+          0,
+          85
+        ],
+        [
+          "linear",
+          0.06309573444801933,
+          93
+        ],
+        [
+          "linear",
+          0,
+          150
+        ]
+      ]
+    }
+  ]
+}
