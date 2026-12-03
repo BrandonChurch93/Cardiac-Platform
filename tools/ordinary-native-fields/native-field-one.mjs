@@ -11,7 +11,7 @@ if(![88,96].includes(w)||!outArg||process.env.CARDIAC_EXCLUSIVE_LEAD_GO!=='ordin
  throw Error('HELD. A separate, width-specific lead GO after the upper-third study releases the sole renderer is required. No runtime initialized.');
 const out=resolve(outArg),root=execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim();assert(!existsSync(out)&&out!==root&&!out.startsWith(root+'/'));
 process.umask(0o077);
-const dry=JSON.parse(execFileSync(process.execPath,['src/scenes/detail-study/native-field-preflight.mjs'],{encoding:'utf8'}));
+const dry=JSON.parse(execFileSync(process.execPath,['tools/ordinary-native-fields/native-field-preflight.mjs'],{encoding:'utf8'}));
 const crop=dry.fields.find(f=>f.fieldWidthMm===w),sha=b=>createHash('sha256').update(b).digest('hex');
 assert.equal(dry.hashes['src/world/heart/cardiac-atlas.glb'],'923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc');
 for(const dir of [tmpdir(),dirname(out)]){const disk=statfsSync(dir);assert(disk.bavail*disk.bsize>3.1e9,'Reserve 100 MB output headroom above the 3 GB floor');}
@@ -40,7 +40,7 @@ try{
  const patches=await Promise.all(crop.rois.map(r=>sharp(png).extract(r.nativeCrop).png().toBuffer()));
  const sheet=await sharp({create:{width:904,height:904,channels:3,background:'#191919'}}).composite(patches.map((input,i)=>({input,left:(i%2)*456,top:(i>>1)*456}))).png().toBuffer();
  mkdirSync(out,{mode:0o700});writeFileSync(join(out,'native.png'),png);writeFileSync(join(out,'registered-1to1.png'),sheet);patches.forEach((p,i)=>writeFileSync(join(out,'crop-'+(i+1)+'.png'),p));
- const {samples}=await import('./envelope-mesh.mjs');
+ const {samples}=await import('../../src/scenes/detail-study/envelope-mesh.mjs');
  writeFileSync(join(out,'machine.json'),JSON.stringify({role:'Private material diagnostic only; not a film, approval or clinical measurement',productPin:dry.mainPin,
   preflightSha256:sha(JSON.stringify(dry)),historicalSource:dry.historicalNativeSource,sourceHashes:dry.hashes,fixture:result.info.fixture,info:result.info,view:result.view,
   query,frame:18,preDraw:pre.info,camera:crop.cameraPositionMm,physicalField:crop,approved:dry.approved,samplePlan:samples(18,16,30,180),actualDrawSubmissions:result.events,elapsedDrawAndReadbackSeconds:elapsed,browser:browser.version(),caps:pre.caps,image:{sha256:sha(png),bytes:png.length,width:meta.width,height:meta.height},

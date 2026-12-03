@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {Vector3 as V,Triangle} from 'three';
-import {data,config,glbSha,stats,Surface,samples} from './envelope-mesh.mjs';
+import {data,config,glbSha,stats,Surface,samples} from '../../src/scenes/detail-study/envelope-mesh.mjs';
 const pin='3540e4b7593c8a0978b1c284ec14f7d5c9d24621',old='e8dc96cb37d2b080af810800cc7ad5e7076f9dd4';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const hash=b=>createHash('sha256').update(b).digest('hex'),read=p=>readFileSync(p),json=p=>JSON.parse(read(p));
