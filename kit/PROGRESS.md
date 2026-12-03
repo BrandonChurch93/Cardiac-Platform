@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 1:03 AM MT — Status 050. The manager selected the root-localized hybrid over the original and the whole projection. At 1:02 AM he held the formal sequence for exactly one last private comparison: carry the sixth-source color across the persistent straight line at the top of the original gold, leaving the red ears and lower groove alone. If this fails for any reason or cannot leave the lead by **1:20 AM MT**, release the rooted hybrid immediately without asking and notify him once. If delivered, his decision is final for tonight and due within ten minutes of actual receipt; silence authorizes the lead's closest-by-kit choice. The 1:45 outer release and actual reader accounts by 6:30 remain. The three earlier materials stay selectable; no new generation, public experiment or final.
+
 - 1:00 AM MT — manager confirmed all four private third-comparison files downloaded. The one authorized repair succeeded. The two genuine lighter-tier front/turn files and the reference-plus-six-view figure reproduced on download; all ten archive members were checked. No form, camera or light change. Lower gold remains original in both views, with a modest band-color gain and a still-visible horizontal collar. Manager's ten-minute choice ends at **1:10 AM MT**. No formal run or readers started on receipt alone.
 
 - 12:56 AM MT — the sole renderer's first private hybrid front failed program linking before a valid candidate was available. No turn was attempted and no image was judged. The manager authorized exactly one retry of the same frozen look; only the transport of identical per-vertex mask values may change. On any failure again, or if no valid pair has left the lead by **1:20 AM MT**, release the original five-source material immediately, tell him in one line and do not try a different method. Otherwise he chooses within ten minutes of actual receipt. The earlier 1:45 outer fallback and the 6:30 AM deadline for three delivered reader accounts remain. Neither of the kept materials is overwritten; no new generation, geometry, audio or public experiment.
@@ -164,6 +166,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 1:03 AM MT — Status 050 privately attached the third material's native front and 32-degree turn, all three material pairs with the approved front, the native-capture archive, the phase report, and the unchanged earlier-camera two-beat clip. All downloaded files were checked: both native image colors, all seven display panels, the ten exact archive members, the original report bytes and the 50-frame earlier video. Manager routing `bda95586-fa30-5edf-adb1-8559befedb2f`; no direct overnight push to Brandon.
 
 - 1:00 AM MT — private third-material study: a native front, its +32° turn, a sheet with all three material pairs and the single approved front, and the unchanged original-capture archive. Received and downloaded by the manager. The diagnostic assets remain outside public Git; neither these stills nor an older clip represent new moving footage.
 
@@ -333,6 +337,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- 1:03:32 AM MT, Dec 3 — Status 050. Quality timer remains paused, 0.00/36.00 hours used, 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest-scoring scene established.
+
 - 12:40:03 AM MT, December 3 — lead Status 049 tick. Phase 1 active: 0.00/36.00 quality hours used, 18.00 held back for the finished film. Project not scored; lowest scene not established.
 
 12:07:32 AM MT active-build poll; 12:12:17 AM MT, Status 047. The last status was 11:59:38 PM MT. Quality remains 0.00/36.00, 18.00 reserved, project unscored and lowest unknown. F6 not dispatched; neither manager window has begun.
@@ -484,6 +490,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- Dec 3, 1:02 AM MT: accepted the manager's three-way choice and the final one-pair instruction. The earlier recommendation was narrow: the original gold and groove stayed intact, while the rooted warm cover did not reach across the straight seam. Work across that line takes precedence only where it conflicts with the adjacent gold within the band. Elsewhere the selected protection stands. Gave the sole renderer an internal 1:15 return to allow verification and delivery by 1:20. A failure goes straight to the rooted run, not to another look.
 
 - Dec 3, 12:56 AM MT: counted the failed graphics-program link as a used attempt, not a bad-looking candidate. Asked the manager instead of redrawing the same front on implied authority. His 12:56 reply expressly authorized one unchanged-look retry with the frozen mask read from a texture. Keep the failed diagnostic out of the picture comparison; no front, turn, movie or reader conclusion follows from an unlinked program. If the retry or its timetable fails, the documented five-source original goes forward without another question.
 
@@ -740,6 +748,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 1:03 AM MT — sole renderer has one last serial lighter-tier front/turn pair across the straight line, with no second try. Same shape, camera, fixed light, and frozen-pose material coordinates. The material owner supplies read-only surface registration; the evidence editor compares the actual files with R4-F and the three already delivered pairs. The formal sequence and the three reviewers have not started.
 
 - 1:00 AM MT — both authorized native views completed after the manager allowed a mask-transport-only retry of a failed link. The evidence editor finished the reference-plus-six-view figure, and the lead independently checked every product cell, the reduced reference, both files and all ten native ZIP members. Manager has the files. Do not start the separate formal sequence on receipt; wait for choice or his ten-minute silence rule. No second renderer.
 
@@ -1176,6 +1186,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 050, 1:03 AM MT, December 3. Three genuinely matched material pairs made the trade-off visible: the manager chose the localized hybrid, keeping the original groove, and allowed one final attempt to carry the upper color through the remaining straight line. The selected material is the immediate fallback. Five of eight Phase 1 checks stand; the genuine current-screen sweep, native macro and all-frame visitor workload remain open. No new motion, public release, audio or final. The private images, report and older video were delivered in the planning thread and routed to the manager.
 
 The [Status 048 report](https://www.perplexity.ai/computer/a/a9839c92-8c86-4ebb-8c56-d7461e5bb63c) and three media files were delivered in this chat and sent to the manager at 12:30 AM MT, mail `cdd52382-10d6-52e7-a1a2-60368f8b22b9`. The downloaded report, raw PNG and silent clip match their original file bytes; the delivered exhibit matches all original decoded pixels, including all three source slots. This is the new raw source, **not** the selected lit pair or the start of its fifteen-minute window.
 
