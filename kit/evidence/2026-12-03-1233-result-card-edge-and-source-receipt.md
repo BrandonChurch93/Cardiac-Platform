@@ -1,0 +1,25 @@
+# The lower edge of the desktop result card and the receiver’s source check
+
+December 3, 2026 · 12:33 PM MT. This engineering record follows [Status 082](2026-12-03-1218-comparison-from-cases.md). The measured source, `2d4a610`, is not yet the installed build. There is no new browser visit or further numbered status here.
+
+## What is actually outside the picture
+
+The manager’s review called for the entire Result card, not just its numbers, to fit inside the opening view. The lead compared the untouched 082 native screenshot to the earlier 079 build screenshot as decoded 1920 × 1080 RGB arrays. Across all rows and columns 1440 to 1860 inclusive, the two result panels have **zero differing pixels**. Outside the native stage canvas exactly 83 pixels differ, each by one channel level. Every pixel with a difference greater than eight anywhere on the page is in x683–1208, y90–383, inclusive.
+
+The calculated value “14” has bright ink at y979–992. The closing sentence has bright ink at y1016–1051. Both results are unchanged for four minimum-RGB cutoffs: 90, 100, 110 and 120. The earlier y998.91 is the bottom of the browser’s last text range; it is not the last painted number, the explanatory sentence or the card’s border.
+
+At y1079 the left and right strokes still show: RGB (101, 94, 79) at x1444 and (96, 90, 75) at x1846. Inside the card, x1510–1799 / y1060–1076 has a maximum channel value of 26, with no horizontal lower border. This is a genuine visible card-edge issue; its actual below-frame bottom coordinate cannot be read from this original. The packed native PNG has SHA-256 `9fa0031a422964bcd878441d30da000f46bb5dfc6da547ea0016a65d1efe4739`. The separately encoded chat PNG preserves all of its display pixels, not its file hash.
+
+Private next check: the complete card, including the final sentence, bottom padding and rounded edge, at scroll zero. Do not reduce type, conceal content, introduce a nested scroller or move/shrink the heart. Keep all four recorded and six calculated pairs in this blockout. Replace the developer terms “no-cut calculation” and “local demo worker” with visitor wording when UI-027 closes. The [screen specification](../02A-SCREENS.md) still calls for the Phase 4 loop on the left, normal beat on the right, a draggable divider and three primary numbers from the actual run.
+
+## What the receiving machine can now verify
+
+The lead authenticated the operator’s source-only return `eb43219529497975fd215ca42093b8f8be25886528b2ced152b819a7923eeacb` and cross-checked its product commit/tree/parent, both approved references, transfer fingerprint, historical clock hash, and the 70 compiled files / 7,894,751 bytes / ordered fingerprint `dc6e15e1850c8b2696c7b36fdb182a3f6ba15eb1350f0c907619529c9b86d46d` against separate local originals.
+
+The operator reports that the **fresh** workspace materialized and independently hashed all 96 transferred files and all 353 required collector paths; 370 materialized tracked files were checked in total. The exact four-tier preflight returned `NO DRAW` with network bind/listen/connect/accept denied. It did not use the stopped source tree, tick its historical clock, book a graphics slot or launch the browser. The prior 95-file preparation failure stays on record. These results establish source readiness for that probe only; they do not establish native performance, host enrollment, a physical close or an installation.
+
+The source receipt was provided to the engineer preparing the first-probe supervisor. Keep that subject and any future card-edge candidate separate: a new stylesheet changes the visitor build. Measurement results cannot cross from one to the other.
+
+The manager decided at 12:33 PM MT to prepare the existing probe without waiting and to measure only the verified build intended for installation if the correction is ready in time. The lead set a single, nonrenewable ten-minute wait from the first otherwise executable slot. No start time is inferred from this note, the source return, an unsigned wrapper or an estimated CSS fit. If the wait expires, measure `2d4a610`, with any later change on its own measurements. In either case, check the unscrolled desktop comparison on the actual installation. The public address and heart work remain held as before.
+
+12:37 PM MT · Files only. The operator staged the seven unchanged receiver files in a new directory outside the measured product tree. The lead checked every reported byte count, SHA-256 and Git blob against standalone receiver `1b3e5ef`, its exact tree, and authenticated the returned receipt (`ddec15fd227132c5a291914347571b0e41c33bac76dcfc9ad8a0fb5bb9789adb`). The host’s actually resolved Playwright package and an independently enumerated local package matched all **465 regular files / 10,466,611 bytes**, ordered manifest `0d3b5457cb90e8d32f18e17edd59f3bb49107e31d1656a24829218d558b2019c`. No receiver entry was invoked. The remaining host supervisor was not installed or qualified; this file receipt is not a native measurement and did not start the ten-minute wait.
