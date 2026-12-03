@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 6:27 AM MT — Status 067: [the signed-out opening reaches Cases; the heart finishes on the stage](evidence/2026-12-03-0627-signed-out-opening-to-cases.md). The real opening button took the ordinary wide visitor to the Cases heading in the same document, retaining the original single canvas. The settled heart is on the right and the first card has a separate miniature; no picture was captured wholly inside the 1200 ms change. UI-029 tracks the endpoint, not an inferred flight. The booking is closed; the next private source step is the clipped keyboard card, UI-028. Six of eight Phase 1 checks remain verified.
+
 - 6:12 AM MT — Status 066: [Back restores Lucia; forward Tab leaves the next card clipped](evidence/2026-12-03-0612-phone-keyboard-return-and-clipped-cards.md). On the combined private 390 × 844 build, native Back restored the same original history entry and full keyboard outline. The next Tab reached Ines but exposed only 32.94 of 269.03 CSS pixels. Demo day, appointment and elapsed time were readable. UI-028 is logged; the candidate is not mounted. Phase 1 remains 6/8 and no heart, film or publication decision changed.
 
 - 5:59 AM MT — Engineering follow-through, not a second status: the lead replayed the original 390 × 844 phone operator’s evidence and nine focused tests on the combined candidate. The earlier ordinary phone returned keyboard focus to Lucia after real browser Back and continued to Ines with the next Tab. That earlier visit and the nine CPU checks do not prove the combined product does this in a browser. The next fresh visit is being prepared; no new native reservation was issued.
@@ -225,6 +227,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- 6:27 AM MT — Status 067: the [two endpoints of the signed-out opening](evidence/2026-12-03-0627-signed-out-opening-to-cases.md). The first untouched 1920 × 1080 screenshot shows the opening button before activation. The second shows Cases settled, its miniature on the first card and the live heart on the separate right stage. The private evidence ZIP has all four original files, including the late transition picture. The attached two-beat clip is unchanged and does not depict this interaction.
+
 - 5:55 AM MT — Status 065: Intake study 07 shows the short phone blocked by a kept outline, then eligible but deliberately unsigned; Handoff study 16 shows the signed desktop receipt and keyboard outline. All three are from the same private build. The evidence ZIP includes the unaltered native PNGs, local fictional receipt and independent reads. The finished two-beat clip is unchanged.
 
 - 5:26 AM MT — Status 064: Handoff study 15, the full gold keyboard outline and its before/after; Intake study 06, the untouched Escape and touch Close originals. The private evidence selection contains the original PNGs, pointer and input records, actual fictional receipt and independent reads. The latest two-beat clip is unchanged. No new heart study or final.
@@ -426,6 +430,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+6:29:53 AM MT, December 3 — lead Status 067 tick, 14 minutes 55 seconds after 066. The mounted Phase 1 gate returned six verified and two holds. The clock stayed on build work; quality remained paused at 0.00 used of 36.00 hours, 18.00 reserved for the finished film. No numeric score or lowest scene.
 
 6:14:57 AM MT, December 3 — lead Status 066 tick. The mounted Phase 1 gate reran: six verified, two held. Quality remains paused at 0.00/36.00 hours, with 18.00 reserved for the finished film; no score or lowest scene. One new ordinary 390 × 844 visit, independently checked and closed, with no second renderer, new heart footage or credit use.
 
@@ -1388,6 +1394,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 067 · 6:27 AM MT · the signed-out opening reached Cases and focused its heading without reloading. The settled live heart did not land on the first card, and the intervening painted motion was not captured in time. Two distinct actual endpoint pictures, four-picture evidence ZIP and the unchanged latest two-beat preview. The ordinary build continues; no decision, public address or final.
 
 - Status 065 · 5:55 AM MT · the same combined private product tested on phone and desktop; signing guard, accessible returns, working handoff and gold keyboard outline verified at their measured sizes. Film controller outputs matched, not film pictures. Phase 1 6/8; Phase 2 private; Quality 0/36, no public address, audio spend or final. No decision needed.
 

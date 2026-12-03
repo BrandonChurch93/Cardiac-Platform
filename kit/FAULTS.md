@@ -1,5 +1,7 @@
 # Carried visual faults
 
+UI-029 · OPEN on the combined private build, 1920 × 1080 normal motion. The signed-out opening correctly goes to Cases without reloading, but the live heart settles on the separate right-hand stage; the first case card has its own small atlas image. This is not the configured first-card endpoint of “Site to application”. No native screenshot fell wholly inside the 1200 ms change, so the intermediate flight and text timing are unknown. This is not UI-016’s older overlapping-text observation or a result for a privately prototyped transition. [Opening and destination evidence](evidence/2026-12-03-0627-signed-out-opening-to-cases.md).
+
 ## Phone keyboard focus in the case gallery · December 3, 6:12 AM MT
 
 UI-028 · OPEN — on the combined private build, keyboard focus can move to a case card almost entirely outside its horizontal gallery. At 390 × 844, 74.97 of Lucia’s 269.03 CSS pixels were visible on entering focus. Browser Back then restored the whole card and its outline. The next Tab correctly selected Ines, but only 32.94 of her 269.03 CSS pixels were inside the gallery and her full name was not readable. Do not equate correct focus order with a readable focused card. The screenshots are of those actual poses; they do not establish later behavior at rest or other viewport sizes. [Visit and limits](evidence/2026-12-03-0612-phone-keyboard-return-and-clipped-cards.md).
@@ -7,6 +9,8 @@ UI-028 · OPEN — on the combined private build, keyboard focus can move to a c
 UI-024 / UI-025 · Candidate evidence only; still open on the mounted product. A real, separately checked visit to the combined private build restored the same Lucia link on Back, and exposed the demo day, a scheduled appointment and an elapsed-time label. Both Back poses showed the whole gold exterior. The missing-card fallback, other gallery configurations and the mounted build were not exercised in this visit. This updates the earlier “no native repair evidence” statements for this candidate only. Do not close UI-028 with this result.
 
 UI-027 · OPEN, wording only — the manager’s review of [Status 065](evidence/2026-12-03-0555-combined-phone-and-desktop.md) found “SCENE HO-3” beneath the Export stage and “Restore HO-3 starting state” in Working copy. Before Phase 5, remove plan codes from visitor captions and name restore controls in words a doctor can understand without the screen map; keep the restore behavior and Demo data label. No repair or work-order change requested now.
+
+Scope, 6:24 AM MT: the [four Cases pictures](evidence/2026-12-03-0612-phone-keyboard-return-and-clipped-cards.md) also show “WORKSPACE / OVERVIEW / IN-2” above the title and “SCENE IN-2” below the stage. On every screen both lines must use words a doctor would use, with no plan screen code; this does not change “STAND-IN” or “Demo data”. Wording only; no repair requested now.
 
 ## Intake and chart wording · December 3, 2:52 AM MT
 
