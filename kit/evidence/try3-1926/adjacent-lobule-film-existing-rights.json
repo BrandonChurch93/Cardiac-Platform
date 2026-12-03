@@ -1,0 +1,200 @@
+{
+  "scope": "Exact old P1 only. Joined independently supplied fixed four-connected bare component to native first-hit data; matched all 14180 face IDs exactly. 4+1 are old stored donor coverage, not branch/referenced color identity or permission to move. Matched old/no-mip ranges only; no new candidate evaluated. No pink film substrate identification.",
+  "inputMaterialSHA": "3e605f23d92fb5c02f5028c3f3f924ec87cef2bd839b222cd307551b72d7fe68",
+  "lightInputSHA": "f7e26fb94d55c62bee30f70ac4680ba9bf7ebf925c44f9a05b62bc48b74e04d7",
+  "exactMatchedReceiverCount": 14180,
+  "maxAbsBaryDelta": 0.002680496318438863,
+  "oldFiveOrder": [
+    "front F4 tubes",
+    "+90 S3 tubes",
+    "rear R4 adjacent",
+    "+270 S3 adjacent",
+    "front F5 adjacent"
+  ],
+  "whole": {
+    "n": 14180,
+    "oldFiveAbove1pct": [
+      0,
+      0,
+      0,
+      0,
+      6247
+    ],
+    "exactZeroFive": 6623,
+    "anyFiveAbove1pct": 6247,
+    "oldFiveAtLeastHalf": [
+      0,
+      0,
+      0,
+      0,
+      3533
+    ],
+    "maxEach": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "oldC2BlendAbove1pct": 8966,
+    "oldC3ObsMax": 0.0,
+    "oldFilmMax": 0.0,
+    "filmGainIndependentOfMipMax": 0.0,
+    "oldBedCordMax": 0.0,
+    "cordIncident": 0,
+    "lockedMuscle": 0,
+    "role5Incident": 13314,
+    "R4FClassSameXY": {
+      "0": 1430,
+      "1": 185,
+      "2": 10280,
+      "3": 1902,
+      "4": 199,
+      "9": 104,
+      "10": 80
+    },
+    "priorStudy32Treatment": {
+      "0": 13857,
+      "2": 323
+    }
+  },
+  "byLightDominantNativeRole": {
+    "0": {
+      "n": 6,
+      "oldFiveAbove1pct": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "exactZeroFive": 6,
+      "anyFiveAbove1pct": 0,
+      "oldFiveAtLeastHalf": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxEach": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oldC2BlendAbove1pct": 6,
+      "oldC3ObsMax": 0.0,
+      "oldFilmMax": 0.0,
+      "filmGainIndependentOfMipMax": 0.0,
+      "oldBedCordMax": 0.0,
+      "cordIncident": 0,
+      "lockedMuscle": 0,
+      "role5Incident": 6,
+      "R4FClassSameXY": {
+        "2": 6
+      },
+      "priorStudy32Treatment": {
+        "0": 6
+      }
+    },
+    "3": {
+      "n": 1150,
+      "oldFiveAbove1pct": [
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      "exactZeroFive": 1055,
+      "anyFiveAbove1pct": 11,
+      "oldFiveAtLeastHalf": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "maxEach": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.12698357228979726
+      ],
+      "oldC2BlendAbove1pct": 659,
+      "oldC3ObsMax": 0.0,
+      "oldFilmMax": 0.0,
+      "filmGainIndependentOfMipMax": 0.0,
+      "oldBedCordMax": 0.0,
+      "cordIncident": 0,
+      "lockedMuscle": 0,
+      "role5Incident": 284,
+      "R4FClassSameXY": {
+        "0": 249,
+        "1": 84,
+        "2": 243,
+        "3": 513,
+        "4": 61
+      },
+      "priorStudy32Treatment": {
+        "0": 1150
+      }
+    },
+    "5": {
+      "n": 13024,
+      "oldFiveAbove1pct": [
+        0,
+        0,
+        0,
+        0,
+        6236
+      ],
+      "exactZeroFive": 5562,
+      "anyFiveAbove1pct": 6236,
+      "oldFiveAtLeastHalf": [
+        0,
+        0,
+        0,
+        0,
+        3533
+      ],
+      "maxEach": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "oldC2BlendAbove1pct": 8301,
+      "oldC3ObsMax": 0.0,
+      "oldFilmMax": 0.0,
+      "filmGainIndependentOfMipMax": 0.0,
+      "oldBedCordMax": 0.0,
+      "cordIncident": 0,
+      "lockedMuscle": 0,
+      "role5Incident": 13024,
+      "R4FClassSameXY": {
+        "0": 1181,
+        "1": 101,
+        "2": 10031,
+        "3": 1389,
+        "4": 138,
+        "9": 104,
+        "10": 80
+      },
+      "priorStudy32Treatment": {
+        "0": 12701,
+        "2": 323
+      }
+    }
+  },
+  "R4FfirstRow1127WhereNonroundedRec709ExceedsGivenThreshold": {
+    "10": 159,
+    "18": 159,
+    "25": 160,
+    "30": 160
+  }
+}

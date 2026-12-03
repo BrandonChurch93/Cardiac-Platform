@@ -1,0 +1,840 @@
+{
+  "upperSlantedAndUpright": {
+    "countAdjacentInsideToOutside": 474,
+    "depthJumpP10P50P90MaxMm": [
+      0.0402,
+      0.1293,
+      24.9429,
+      25.6384
+    ],
+    "normalJumpP50P90Max": [
+      2.061,
+      62.476,
+      119.314
+    ],
+    "nativeRoleFlips": 100,
+    "nearContinuousDepthAndNormal": 295,
+    "atLeast1MMDepthBreak": 163,
+    "atLeast5MMDepthBreak": 154,
+    "jumpAbove15Code": 291,
+    "above15AndAtLeast1MM": 163,
+    "nearContinuousAndChangesFacingOrCast": 108,
+    "strongestSpacedActualPixelPairs": [
+      {
+        "dark": [
+          699,
+          668
+        ],
+        "other": [
+          700,
+          668
+        ],
+        "lumaJump": 145.71,
+        "originalLuma": [
+          46.35,
+          192.06
+        ],
+        "dark/otherNativeFace": [
+          772019,
+          906392
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          508334,
+          -1
+        ],
+        "depthJumpMm": 24.0222,
+        "normalDeltaDeg": 71.72
+      },
+      {
+        "dark": [
+          693,
+          699
+        ],
+        "other": [
+          694,
+          699
+        ],
+        "lumaJump": 142.71,
+        "originalLuma": [
+          51.14,
+          193.85
+        ],
+        "dark/otherNativeFace": [
+          48387,
+          69902
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          152527,
+          -1
+        ],
+        "depthJumpMm": 21.2717,
+        "normalDeltaDeg": 64.56
+      },
+      {
+        "dark": [
+          697,
+          680
+        ],
+        "other": [
+          698,
+          680
+        ],
+        "lumaJump": 141.71,
+        "originalLuma": [
+          50.14,
+          191.85
+        ],
+        "dark/otherNativeFace": [
+          991079,
+          520689
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          732195,
+          -1
+        ],
+        "depthJumpMm": 22.7575,
+        "normalDeltaDeg": 63.01
+      },
+      {
+        "dark": [
+          701,
+          655
+        ],
+        "other": [
+          702,
+          655
+        ],
+        "lumaJump": 138.49,
+        "originalLuma": [
+          54.35,
+          192.85
+        ],
+        "dark/otherNativeFace": [
+          710520,
+          365608
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          352597,
+          -1
+        ],
+        "depthJumpMm": 25.4111,
+        "normalDeltaDeg": 38.44
+      },
+      {
+        "dark": [
+          704,
+          637
+        ],
+        "other": [
+          705,
+          637
+        ],
+        "lumaJump": 134.49,
+        "originalLuma": [
+          58.35,
+          192.85
+        ],
+        "dark/otherNativeFace": [
+          226953,
+          264711
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          785532,
+          -1
+        ],
+        "depthJumpMm": 25.5194,
+        "normalDeltaDeg": 33.62
+      },
+      {
+        "dark": [
+          706,
+          626
+        ],
+        "other": [
+          707,
+          626
+        ],
+        "lumaJump": 133.42,
+        "originalLuma": [
+          58.35,
+          191.77
+        ],
+        "dark/otherNativeFace": [
+          218155,
+          520836
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          785533,
+          -1
+        ],
+        "depthJumpMm": 25.583,
+        "normalDeltaDeg": 35.33
+      },
+      {
+        "dark": [
+          708,
+          616
+        ],
+        "other": [
+          709,
+          616
+        ],
+        "lumaJump": 132.49,
+        "originalLuma": [
+          58.35,
+          190.85
+        ],
+        "dark/otherNativeFace": [
+          1088971,
+          365764
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          785534,
+          -1
+        ],
+        "depthJumpMm": 25.6384,
+        "normalDeltaDeg": 35.71
+      },
+      {
+        "dark": [
+          645,
+          655
+        ],
+        "other": [
+          645,
+          654
+        ],
+        "lumaJump": 111.57,
+        "originalLuma": [
+          51.35,
+          162.92
+        ],
+        "dark/otherNativeFace": [
+          48085,
+          771401
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          -1,
+          -1
+        ],
+        "depthJumpMm": 7.9311,
+        "normalDeltaDeg": 58.08
+      },
+      {
+        "dark": [
+          651,
+          664
+        ],
+        "other": [
+          651,
+          663
+        ],
+        "lumaJump": 96.35,
+        "originalLuma": [
+          52.35,
+          148.71
+        ],
+        "dark/otherNativeFace": [
+          407303,
+          241105
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          -1,
+          -1
+        ],
+        "depthJumpMm": 7.9801,
+        "normalDeltaDeg": 39.57
+      },
+      {
+        "dark": [
+          688,
+          613
+        ],
+        "other": [
+          687,
+          613
+        ],
+        "lumaJump": 74.07,
+        "originalLuma": [
+          58.35,
+          132.42
+        ],
+        "dark/otherNativeFace": [
+          942397,
+          385961
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          641062,
+          -1
+        ],
+        "depthJumpMm": 21.9332,
+        "normalDeltaDeg": 95.77
+      },
+      {
+        "dark": [
+          666,
+          695
+        ],
+        "other": [
+          666,
+          694
+        ],
+        "lumaJump": 69.14,
+        "originalLuma": [
+          48.35,
+          117.49
+        ],
+        "dark/otherNativeFace": [
+          241395,
+          241398
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          306141,
+          -1
+        ],
+        "depthJumpMm": 3.4551,
+        "normalDeltaDeg": 45.22
+      },
+      {
+        "dark": [
+          656,
+          673
+        ],
+        "other": [
+          657,
+          673
+        ],
+        "lumaJump": 58.35,
+        "originalLuma": [
+          53.14,
+          111.49
+        ],
+        "dark/otherNativeFace": [
+          197010,
+          197013
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          -1,
+          -1
+        ],
+        "depthJumpMm": 7.4961,
+        "normalDeltaDeg": 15.64
+      }
+    ]
+  },
+  "lowerBands": {
+    "countAdjacentInsideToOutside": 225,
+    "depthJumpP10P50P90MaxMm": [
+      0.4978,
+      19.7073,
+      21.405,
+      21.6636
+    ],
+    "normalJumpP50P90Max": [
+      113.303,
+      127.767,
+      134.529
+    ],
+    "nativeRoleFlips": 36,
+    "nearContinuousDepthAndNormal": 15,
+    "atLeast1MMDepthBreak": 197,
+    "atLeast5MMDepthBreak": 197,
+    "jumpAbove15Code": 220,
+    "above15AndAtLeast1MM": 195,
+    "nearContinuousAndChangesFacingOrCast": 1,
+    "strongestSpacedActualPixelPairs": [
+      {
+        "dark": [
+          705,
+          701
+        ],
+        "other": [
+          705,
+          700
+        ],
+        "lumaJump": 148.71,
+        "originalLuma": [
+          49.35,
+          198.06
+        ],
+        "dark/otherNativeFace": [
+          197349,
+          76148
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          427853,
+          -1
+        ],
+        "depthJumpMm": 7.4399,
+        "normalDeltaDeg": 90.17
+      },
+      {
+        "dark": [
+          714,
+          708
+        ],
+        "other": [
+          715,
+          708
+        ],
+        "lumaJump": 148.49,
+        "originalLuma": [
+          48.35,
+          196.85
+        ],
+        "dark/otherNativeFace": [
+          1004802,
+          218400
+        ],
+        "roles": [
+          5,
+          2
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          652874,
+          -1
+        ],
+        "depthJumpMm": 5.9393,
+        "normalDeltaDeg": 103.41
+      },
+      {
+        "dark": [
+          668,
+          766
+        ],
+        "other": [
+          668,
+          767
+        ],
+        "lumaJump": 141.49,
+        "originalLuma": [
+          68.28,
+          209.77
+        ],
+        "dark/otherNativeFace": [
+          59403,
+          710516
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          427610,
+          -1
+        ],
+        "depthJumpMm": 21.4617,
+        "normalDeltaDeg": 108.22
+      },
+      {
+        "dark": [
+          658,
+          771
+        ],
+        "other": [
+          659,
+          771
+        ],
+        "lumaJump": 135.71,
+        "originalLuma": [
+          68.35,
+          204.06
+        ],
+        "dark/otherNativeFace": [
+          1135984,
+          455115
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          65486,
+          -1
+        ],
+        "depthJumpMm": 21.4666,
+        "normalDeltaDeg": 118.37
+      },
+      {
+        "dark": [
+          681,
+          762
+        ],
+        "other": [
+          681,
+          763
+        ],
+        "lumaJump": 122.49,
+        "originalLuma": [
+          67.35,
+          189.85
+        ],
+        "dark/otherNativeFace": [
+          386034,
+          1004645
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "positiveClear",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          -1,
+          -1
+        ],
+        "depthJumpMm": 0.4862,
+        "normalDeltaDeg": 8.54
+      },
+      {
+        "dark": [
+          691,
+          763
+        ],
+        "other": [
+          691,
+          764
+        ],
+        "lumaJump": 116.49,
+        "originalLuma": [
+          67.35,
+          183.85
+        ],
+        "dark/otherNativeFace": [
+          59510,
+          969651
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          652655,
+          -1
+        ],
+        "depthJumpMm": 21.5861,
+        "normalDeltaDeg": 118.23
+      },
+      {
+        "dark": [
+          701,
+          764
+        ],
+        "other": [
+          701,
+          765
+        ],
+        "lumaJump": 114.57,
+        "originalLuma": [
+          67.28,
+          181.85
+        ],
+        "dark/otherNativeFace": [
+          315403,
+          227192
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          196176,
+          -1
+        ],
+        "depthJumpMm": 21.5771,
+        "normalDeltaDeg": 117.41
+      },
+      {
+        "dark": [
+          711,
+          765
+        ],
+        "other": [
+          711,
+          766
+        ],
+        "lumaJump": 112.57,
+        "originalLuma": [
+          66.35,
+          178.92
+        ],
+        "dark/otherNativeFace": [
+          59616,
+          467548
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "positiveBlocked",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          119946,
+          -1
+        ],
+        "depthJumpMm": 21.5008,
+        "normalDeltaDeg": 117.47
+      },
+      {
+        "dark": [
+          647,
+          771
+        ],
+        "other": [
+          647,
+          772
+        ],
+        "lumaJump": 103.28,
+        "originalLuma": [
+          68.35,
+          171.63
+        ],
+        "dark/otherNativeFace": [
+          1135930,
+          385702
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          652591,
+          -1
+        ],
+        "depthJumpMm": 21.0613,
+        "normalDeltaDeg": 129.13
+      },
+      {
+        "dark": [
+          637,
+          766
+        ],
+        "other": [
+          637,
+          767
+        ],
+        "lumaJump": 83.57,
+        "originalLuma": [
+          68.35,
+          151.92
+        ],
+        "dark/otherNativeFace": [
+          1135872,
+          5858
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          967948,
+          -1
+        ],
+        "depthJumpMm": 20.6248,
+        "normalDeltaDeg": 121.8
+      },
+      {
+        "dark": [
+          620,
+          755
+        ],
+        "other": [
+          620,
+          756
+        ],
+        "lumaJump": 66.21,
+        "originalLuma": [
+          68.28,
+          134.49
+        ],
+        "dark/otherNativeFace": [
+          887955,
+          817763
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          885129,
+          -1
+        ],
+        "depthJumpMm": 19.5864,
+        "normalDeltaDeg": 112.26
+      },
+      {
+        "dark": [
+          628,
+          761
+        ],
+        "other": [
+          628,
+          762
+        ],
+        "lumaJump": 62.35,
+        "originalLuma": [
+          68.35,
+          130.71
+        ],
+        "dark/otherNativeFace": [
+          318394,
+          48054
+        ],
+        "roles": [
+          5,
+          5
+        ],
+        "dark/otherGeometryClass": [
+          "normalAwayOrTangent",
+          "positiveClear"
+        ],
+        "keyBlocker": [
+          456957,
+          -1
+        ],
+        "depthJumpMm": 19.8353,
+        "normalDeltaDeg": 120.19
+      }
+    ]
+  }
+}

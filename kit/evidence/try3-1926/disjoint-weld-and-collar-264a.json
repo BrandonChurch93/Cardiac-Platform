@@ -1,0 +1,586 @@
+{
+  "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "nativeRole5Definition": "Original collar base and adjacent continuous join. Any triangle incident to a role5 vertex included.",
+  "role5IncidentTriangles": 269122,
+  "sourceParentsTouchingRole5": 0,
+  "originalEdges": 97,
+  "pairedWeldedFlatPositiveVertices": 894,
+  "rows": [
+    {
+      "frame": 0,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.740783459572537,
+        7.01797178848564,
+        12.396549397462188,
+        11.406913638885309
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2937638119917895,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12339618057012558,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 1,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.6787955114856,
+        7.00525631807521,
+        12.22417370037234,
+        11.25490442231635
+      ],
+      "positiveExposedAreaMm2": [
+        4.8998899500763695,
+        0.28919952665422355,
+        2.6047902622440438,
+        1.2406841674694564
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37293460965156555,
+        0.12360227108001709,
+        0.2851598560810089,
+        0.3063398599624634
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 2,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.584044140791915,
+        6.999236339290201,
+        11.918207631883508,
+        10.986530955259841
+      ],
+      "positiveExposedAreaMm2": [
+        4.6875907271357455,
+        0.28087974144937455,
+        2.4865726419685004,
+        1.1901226430331535
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37278202176094055,
+        0.12406201660633087,
+        0.28418341279029846,
+        0.305102676153183
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 3,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.503080473697803,
+        7.010608313795474,
+        11.579624444409422,
+        10.69172747500817
+      ],
+      "positiveExposedAreaMm2": [
+        4.443417560085647,
+        0.2714129140611159,
+        2.350851525579724,
+        1.1322710131585534
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37276288866996765,
+        0.12466751784086227,
+        0.28321975469589233,
+        0.30394551157951355
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 4,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.441843574144904,
+        7.02786798850845,
+        11.266148041574523,
+        10.420449040235171
+      ],
+      "positiveExposedAreaMm2": [
+        4.214826374639303,
+        0.26246976083277535,
+        2.224020541132515,
+        1.0784358026990957
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37292227149009705,
+        0.12526094913482666,
+        0.2824934422969818,
+        0.3031163811683655
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 5,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.367651357171537,
+        7.021443330414606,
+        11.001049401990334,
+        10.189925361723729
+      ],
+      "positiveExposedAreaMm2": [
+        4.0382056921029195,
+        0.25510743636460687,
+        2.1261823361458183,
+        1.0370961958740854
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.3731671869754791,
+        0.12565335631370544,
+        0.28204554319381714,
+        0.3026489019393921
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 6,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.313019669043562,
+        7.008158492359222,
+        10.838051009143209,
+        10.047222316518363
+      ],
+      "positiveExposedAreaMm2": [
+        3.9379746182649624,
+        0.2507095761631053,
+        2.070705475487749,
+        1.013735146472214
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.3733571469783783,
+        0.12584008276462555,
+        0.2818414568901062,
+        0.30245935916900635
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 7,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.306983440003926,
+        7.006737481371098,
+        10.8195531524121,
+        10.031046788899422
+      ],
+      "positiveExposedAreaMm2": [
+        3.9265586254166953,
+        0.25020741155219584,
+        2.0643867239553777,
+        1.0110819124468622
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37338128685951233,
+        0.12586019933223724,
+        0.28182274103164673,
+        0.30243954062461853
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 8,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.349390415114819,
+        7.016926924322377,
+        10.947422532040184,
+        10.14295354326799
+      ],
+      "positiveExposedAreaMm2": [
+        4.005312450560485,
+        0.2536642674254488,
+        2.1079683420413846,
+        1.0294190085225647
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37322455644607544,
+        0.12571203708648682,
+        0.281976580619812,
+        0.3025783896446228
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 9,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.440273534004378,
+        7.040215052895839,
+        11.206459422883077,
+        10.369732459855317
+      ],
+      "positiveExposedAreaMm2": [
+        4.164628054140253,
+        0.2606372767943408,
+        2.196204744137524,
+        1.0666670609670879
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.3729809522628784,
+        0.12544120848178864,
+        0.28235703706741333,
+        0.30296024680137634
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 10,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.563059547260467,
+        7.074188621867911,
+        11.56233963103688,
+        10.681693202750674
+      ],
+      "positiveExposedAreaMm2": [
+        4.383195457247442,
+        0.2701544254968694,
+        2.317411794244316,
+        1.1180555785773194
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.3727923333644867,
+        0.1250915825366974,
+        0.2830074429512024,
+        0.3037012219429016
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 11,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.711790608334818,
+        7.1162257244837175,
+        11.963800417754504,
+        11.034781389795958
+      ],
+      "positiveExposedAreaMm2": [
+        4.627503217216853,
+        0.2807384402122038,
+        2.453147520922313,
+        1.1758541199912362
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.3727608025074005,
+        0.12475283443927765,
+        0.28392675518989563,
+        0.30479714274406433
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 12,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.861317063336344,
+        7.159203117764744,
+        12.336875337235545,
+        11.36396815877754
+      ],
+      "positiveExposedAreaMm2": [
+        4.85282444766327,
+        0.29046088966683464,
+        2.5785622037467912,
+        1.2294610148863394
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.3728867173194885,
+        0.12450164556503296,
+        0.284929484128952,
+        0.3060457408428192
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 13,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.960585656674073,
+        7.1905539736686475,
+        12.58346317851867,
+        11.581951721611821
+      ],
+      "positiveExposedAreaMm2": [
+        5.001011704053848,
+        0.2968294331062247,
+        2.66117737198522,
+        1.2648526913519913
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.3730599880218506,
+        0.12434613704681396,
+        0.2856738567352295,
+        0.30699193477630615
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 14,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.969066925036364,
+        7.193331889402217,
+        12.604492269357902,
+        11.600556608926663
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2973722466321432,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12433548271656036,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 15,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.969066925036364,
+        7.193331889402217,
+        12.604492269357902,
+        11.600556608926663
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2973722466321432,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12433548271656036,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 16,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.969066925036364,
+        7.193331889402217,
+        12.604492269357902,
+        11.600556608926663
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2973722466321432,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12433548271656036,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 17,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.969066925036364,
+        7.193331889402217,
+        12.604492269357902,
+        11.600556608926663
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2973722466321432,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12433548271656036,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 18,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.969066925036364,
+        7.193331889402217,
+        12.604492269357902,
+        11.600556608926663
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2973722466321432,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12433548271656036,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 19,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.969066925036364,
+        7.193331889402217,
+        12.604492269357902,
+        11.600556608926663
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2973722466321432,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12433548271656036,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 20,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.969066925036364,
+        7.193331889402217,
+        12.604492269357902,
+        11.600556608926663
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2973722466321432,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12433548271656036,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 21,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.94176021291391,
+        7.171966186932166,
+        12.579878198431798,
+        11.577563748420902
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.29694641647454356,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12422765791416168,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 22,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.877166704967532,
+        7.1218257995296,
+        12.521385599105134,
+        11.522998591524424
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2959353304926289,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12396294623613358,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 23,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.808290849538624,
+        7.069022984336572,
+        12.458580217077461,
+        11.46453143610076
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.2948439942229932,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12367904931306839,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    },
+    {
+      "frame": 24,
+      "lowerBoundToAnyOriginalRole5IncidentTriangleMm": [
+        8.757922580557292,
+        7.030860024657154,
+        12.412345011513414,
+        11.42157314050148
+      ],
+      "positiveExposedAreaMm2": [
+        5.013626134736771,
+        0.29403970446033006,
+        2.668210817668899,
+        1.267867238753038
+      ],
+      "maxRaisedFootSeparationMm": [
+        0.37307173013687134,
+        0.12346770614385605,
+        0.28573891520500183,
+        0.3070729672908783
+      ],
+      "maxAnyZeroHeightVertexAttachmentErrorMm": 0.0,
+      "maxExactOuterEdgeToOriginalEndpointMm": 0.0
+    }
+  ],
+  "scope": "Conservative Euclidean lower bound from each family AABB to every actual posed collar triangle AABB; positive bound proves their triangles cannot intersect at those 25 samples. No image/camera/new all-angle tests. No hollow wedge/undercut mesh: one covering surface with physically shared rim, no extruded sidewall or underside. Appearance cannot be certified without seeing it."
+}

@@ -1,0 +1,307 @@
+{
+  "status": "Separate private side scope only: +64/F19 rest and +48/F6 nominal single samples, native before/after, no formal or new map.",
+  "geometry": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "bridge": "f277f88badc9abe88d3ebbe38f1081cb09100487f70fffea244a23713d875dc9",
+  "pose": "f95c8cd48f152ac2a3693d1fa74f759fa5197488e6ab9b0a8bc82a91049025b2",
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "tier": "full",
+  "frame": null,
+  "samples": 1,
+  "angles": [
+    64,
+    48
+  ],
+  "sideDisabled": false,
+  "ears": "original index triplets, no new ear source",
+  "files": {
+    "stableP": "940bd928998d6b413627c09ba9c01493b8b9fbc627e94b930fce6f73ac41ac4d",
+    "stableN": "06b6d2ea0dbc71e8b2bcd3061e53228fc975c32ec7b6aeecd3f3f53e61e3d3f3",
+    "stableposedP": "5817174b123bf33870ecc5526c2ffcf8e1ecd63f5115265024faa8eca9b77e52",
+    "stableposedN": "6896383fa5f2b10b0a186b6713267ff845b849c04324bff675053491ea5fbaaf",
+    "stablebefore": "5b06fcce0714bee508594dd6fd78203c06aad1dfc68e02e4f9ca66422b2cae0a",
+    "stableafter": "7427e28ccf16efcae9a137df302ebca8e95d487dbe3733fad50ff8d5ea9a4b6a",
+    "upperP": "267b5556dfe88448cce8bac6c82152029d9652958a829db7d4f0dcc205a9b914",
+    "upperN": "377e30c97b6023a9c72e5c0c19a0bb2199d6b29a2e186b176f65f4d853da9373",
+    "upperposedP": "cb98e58365031e88147d4508d46b58416c78cf97f76d192cce4d609ddf048882",
+    "upperposedN": "8985da0c942a2cd013a0a090691de4772e582f41fd8972d4d516ec0884bd27d1",
+    "upperbefore": "4a98a57af80caa7ad6bb92f7277938e5ce3d88de4a0cede87958de65b4ed401f",
+    "upperafter": "62ca17c3c6dc22f94425dab2f9f692b2c52aec9ba3e5d96fd82e0e0538f36411",
+    "stableposedP6": "cb609ec24a22e2edb6d088e43c20b8aeb283dddc98903d7b2eb3294a75f20c54",
+    "stableposedN6": "6458813ff1460eacbedee459835f138eeb905366075a6dec1fe37f058f09de37",
+    "upperposedP6": "e8919c60bd02bd3eb78a2cbdc214dcaf2bd6e708c8b26673cb5188a9a8ccbc33",
+    "upperposedN6": "dd2d7a916dea7d7de735dccfaa418b5f65d7761bd05df04121696c55d0d179d6"
+  },
+  "bundle": "32c76a2fc5e3824203378c6664d19f5152b4bcdf660753b2a8709831b5dc9d48",
+  "rig": {
+    "worldToView": [
+      0.979285039971519,
+      -0.02274484472157514,
+      0.20120507579723668,
+      0,
+      0,
+      0.9936712204077065,
+      0.1123276712723057,
+      0,
+      -0.20248656866068998,
+      -0.11000080805180754,
+      0.973087360795509,
+      0,
+      0.6054435700437341,
+      4.090852976447536,
+      -258.17582244984186,
+      1
+    ],
+    "projection": [
+      4.887956099709059,
+      0,
+      0,
+      0,
+      0,
+      3.7320508075688776,
+      0,
+      0,
+      0,
+      0,
+      -1.0012507817385867,
+      -1,
+      0,
+      0,
+      -2.0012507817385865,
+      0
+    ],
+    "yaw": 0,
+    "heldFieldMm": [
+      105.87830358182578,
+      138.67134358676103
+    ],
+    "outputFieldMm": [
+      105.87830358182578,
+      138.67134358676103
+    ],
+    "productPerspective": {
+      "isPerspectiveCamera": true,
+      "fov": 30,
+      "near": 1,
+      "far": 1600,
+      "aspect": 0.763519706691109,
+      "cameraWorld": [
+        51.44642991007168,
+        24.93532604498788,
+        251.80022101297277
+      ]
+    },
+    "keyToSource": [
+      -0.439100764207235,
+      0.6786102719566358,
+      0.5887942065506105
+    ],
+    "backgroundRGB": 0,
+    "keyRGB": 16777215,
+    "hemiSkyRGB": 11119017,
+    "hemiGroundRGB": 16777215,
+    "keyIntensity": 4.15,
+    "hemiIntensity": 0.42,
+    "shadowSize": [
+      3072,
+      3072
+    ],
+    "normalBiasMm": 0.09,
+    "bias": -4e-05,
+    "exposure": 1,
+    "toneMapping": 0,
+    "outputColor": "srgb",
+    "shadowType": 1,
+    "shadowEnabled": true
+  },
+  "rigs": [
+    {
+      "worldToView": [
+        0.2472965836379267,
+        -0.10883875502919846,
+        0.9628076262289907,
+        0.0,
+        0.0,
+        0.9936712204077065,
+        0.11232767127230567,
+        0.0,
+        -0.9689398328694151,
+        -0.027778249353645274,
+        0.24573149806615505,
+        0.0,
+        0.15289126285615812,
+        4.037625364171142,
+        -257.7049612110128,
+        1.0
+      ],
+      "projection": [
+        4.887956099709059,
+        0,
+        0,
+        0,
+        0,
+        3.7320508075688776,
+        0,
+        0,
+        0,
+        0,
+        -1.0012507817385867,
+        -1,
+        0,
+        0,
+        -2.0012507817385865,
+        0
+      ],
+      "yaw": 0,
+      "heldFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "outputFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "productPerspective": {
+        "isPerspectiveCamera": true,
+        "fov": 30,
+        "near": 1,
+        "far": 1600,
+        "aspect": 0.763519706691109,
+        "cameraWorld": [
+          248.52194260194767,
+          24.93532604498788,
+          63.58652677630415
+        ]
+      },
+      "keyToSource": [
+        -0.439100764207235,
+        0.6786102719566358,
+        0.5887942065506105
+      ],
+      "backgroundRGB": 0,
+      "keyRGB": 16777215,
+      "hemiSkyRGB": 11119017,
+      "hemiGroundRGB": 16777215,
+      "keyIntensity": 4.15,
+      "hemiIntensity": 0.42,
+      "shadowSize": [
+        3072,
+        3072
+      ],
+      "normalBiasMm": 0.09,
+      "bias": -4e-05,
+      "exposure": 1,
+      "toneMapping": 0,
+      "outputColor": "srgb",
+      "shadowType": 1,
+      "shadowEnabled": true
+    },
+    {
+      "worldToView": [
+        0.5047927468654364,
+        -0.0969658030421185,
+        0.8577773112833216,
+        0.0,
+        0.0,
+        0.9936712204077063,
+        0.1123276712723057,
+        0.0,
+        -0.8632405705897096,
+        -0.05670219373054496,
+        0.5015980248307366,
+        0.0,
+        0.3120884219811046,
+        4.0449658239398625,
+        -257.76989626694433,
+        1.0
+      ],
+      "projection": [
+        4.887956099709059,
+        0,
+        0,
+        0,
+        0,
+        3.7320508075688776,
+        0,
+        0,
+        0,
+        0,
+        -1.0012507817385867,
+        -1,
+        0,
+        0,
+        -2.0012507817385865,
+        0
+      ],
+      "yaw": 0,
+      "heldFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "outputFieldMm": [
+        105.87830358182578,
+        138.67134358676103
+      ],
+      "productPerspective": {
+        "isPerspectiveCamera": true,
+        "fov": 30,
+        "near": 1,
+        "far": 1600,
+        "aspect": 0.763519706691109,
+        "cameraWorld": [
+          221.34385193723978,
+          24.93532604498788,
+          129.79563665157104
+        ]
+      },
+      "keyToSource": [
+        -0.439100764207235,
+        0.6786102719566358,
+        0.5887942065506105
+      ],
+      "backgroundRGB": 0,
+      "keyRGB": 16777215,
+      "hemiSkyRGB": 11119017,
+      "hemiGroundRGB": 16777215,
+      "keyIntensity": 4.15,
+      "hemiIntensity": 0.42,
+      "shadowSize": [
+        3072,
+        3072
+      ],
+      "normalBiasMm": 0.09,
+      "bias": -4e-05,
+      "exposure": 1,
+      "toneMapping": 0,
+      "outputColor": "srgb",
+      "shadowType": 1,
+      "shadowEnabled": true
+    }
+  ],
+  "historicalNeutral": [
+    "fd6af8f0996c547a26682579cbbb9c36fab031e03b9b6e6739c1dc47e20698f7",
+    "85cea772174c73521080d5d97cbbccf743ee2b1bc0d71a0fb769291a79e107a8"
+  ],
+  "historicalMeta": [
+    "117a8b133d19c4c199e1f717b4e4d7a63fac9e0de1f9ea19339b829b65463ec3",
+    "7c36fe6e5fc8d9b7581e90bfc844e3552ccdc7627a6295d6199b938b1e4c8a1f"
+  ],
+  "center": [
+    -0.6182506066480187,
+    -4.131059555906731,
+    2.842170943040401e-14
+  ],
+  "azimuth": 0.203896424716669,
+  "elevation": 0.11256523847662601,
+  "lightCenter": [
+    -0.6182506066480269,
+    -4.131059555906731,
+    0
+  ],
+  "privateOnly": true,
+  "shaderTest": "No browser/GL. Exercised actual Three ShaderLib source hooks. Future authorized lane must inspect live linked uniform/attributes, actual camera matrices and all four callbacks.",
+  "conditions": {
+    "64": 19,
+    "48": 6
+  },
+  "baseManifest": "06f6dedb462fc74a824b0c91be10b9e9452426c9f1398e529cd2b80dbfe7a0d3"
+}

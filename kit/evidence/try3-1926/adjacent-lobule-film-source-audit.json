@@ -1,0 +1,827 @@
+{
+  "sources": {
+    "R4F": {
+      "fullInput": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "cropSHA": "ebed80e08baa68cdf58cad75c1dab369cae3c03b08a92452f275b651bbd18eb4"
+    },
+    "af81-color": {
+      "fullInput": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "cropSHA": "179525bd3c4247878321d1b4beb570f289e575bae676c9f9a8e7729042d02890"
+    },
+    "af81-plain": {
+      "fullInput": "fd6af8f0996c547a26682579cbbb9c36fab031e03b9b6e6739c1dc47e20698f7",
+      "cropSHA": "d382af2c9c021bd94361f25928a3898578162967b332b8e37865b061eeb1562f"
+    }
+  },
+  "window": [
+    590,
+    600,
+    720,
+    774
+  ],
+  "fullCrops": [
+    550,
+    575,
+    755,
+    800
+  ],
+  "connectedComponents": [
+    14180,
+    1,
+    1
+  ],
+  "component": {
+    "n": 14180,
+    "classes": {
+      "normalAwayOrTangent": 2479,
+      "positiveBlocked": 11353,
+      "positiveClear": 348
+    },
+    "originalRoleCrossTab": {
+      "0": {
+        "n": 6,
+        "classes": {
+          "positiveBlocked": 6
+        },
+        "positiveBlockerRoles": {
+          "0": 6
+        },
+        "positiveTravelMmPcts": [
+          11.3361,
+          11.3464,
+          11.4729,
+          11.5751,
+          11.6441
+        ],
+        "originalRGBMedian": [
+          39.5,
+          12.0,
+          8.0
+        ]
+      },
+      "3": {
+        "n": 1150,
+        "classes": {
+          "normalAwayOrTangent": 1043,
+          "positiveBlocked": 107
+        },
+        "positiveBlockerRoles": {
+          "3": 107
+        },
+        "positiveTravelMmPcts": [
+          1.1824,
+          1.2847,
+          1.7028,
+          2.735,
+          3.6405
+        ],
+        "originalRGBMedian": [
+          36.0,
+          10.0,
+          7.0
+        ]
+      },
+      "5": {
+        "n": 13024,
+        "classes": {
+          "normalAwayOrTangent": 1436,
+          "positiveBlocked": 11240,
+          "positiveClear": 348
+        },
+        "positiveBlockerRoles": {
+          "1": 1691,
+          "3": 6178,
+          "5": 1854,
+          "0": 1505,
+          "7": 12
+        },
+        "positiveTravelMmPcts": [
+          1.1424,
+          3.0076,
+          9.2674,
+          20.5258,
+          21.8248
+        ],
+        "originalRGBMedian": [
+          40.0,
+          13.0,
+          9.0
+        ]
+      }
+    },
+    "minP10MedianP90MaxLuma": {
+      "R4F": [
+        29.0616,
+        80.014,
+        112.343,
+        142.105,
+        255.0
+      ],
+      "af81-color": [
+        7.7546,
+        13.248,
+        18.4514,
+        27.177,
+        48.295
+      ],
+      "af81-plain": [
+        45.1404,
+        52.353,
+        61.353,
+        67.353,
+        79.5656
+      ]
+    },
+    "targetAbove120": 5484,
+    "targetAbove120fraction": 0.38674188998589565,
+    "guardBits": {
+      "0": 14180
+    },
+    "normalDivergenceSmoothVsFacetDeg": [
+      0.028,
+      0.979,
+      3.5327,
+      14.6648,
+      74.1772
+    ]
+  },
+  "upperPartOfSameComponent": {
+    "n": 6572,
+    "classes": {
+      "normalAwayOrTangent": 1937,
+      "positiveBlocked": 4302,
+      "positiveClear": 333
+    },
+    "originalRoleCrossTab": {
+      "3": {
+        "n": 944,
+        "classes": {
+          "normalAwayOrTangent": 893,
+          "positiveBlocked": 51
+        },
+        "positiveBlockerRoles": {
+          "3": 51
+        },
+        "positiveTravelMmPcts": [
+          1.387,
+          1.4873,
+          2.1942,
+          3.0585,
+          3.6405
+        ],
+        "originalRGBMedian": [
+          35.0,
+          10.0,
+          7.0
+        ]
+      },
+      "5": {
+        "n": 5628,
+        "classes": {
+          "normalAwayOrTangent": 1044,
+          "positiveBlocked": 4251,
+          "positiveClear": 333
+        },
+        "positiveBlockerRoles": {
+          "1": 1691,
+          "3": 2210,
+          "5": 322,
+          "0": 28
+        },
+        "positiveTravelMmPcts": [
+          1.1893,
+          2.4644,
+          9.2614,
+          21.4287,
+          21.8248
+        ],
+        "originalRGBMedian": [
+          38.0,
+          12.0,
+          8.0
+        ]
+      }
+    },
+    "minP10MedianP90MaxLuma": {
+      "R4F": [
+        29.0616,
+        81.2958,
+        112.3238,
+        136.0689,
+        255.0
+      ],
+      "af81-color": [
+        7.7546,
+        12.1706,
+        16.601,
+        27.883,
+        48.295
+      ],
+      "af81-plain": [
+        45.1404,
+        50.353,
+        57.353,
+        62.0682,
+        79.5656
+      ]
+    },
+    "targetAbove120": 2411,
+    "targetAbove120fraction": 0.3668594035301278,
+    "guardBits": {
+      "0": 6572
+    },
+    "normalDivergenceSmoothVsFacetDeg": [
+      0.0523,
+      0.9606,
+      4.1173,
+      14.1368,
+      74.1772
+    ]
+  },
+  "lowerPartOfSameComponent": {
+    "n": 7608,
+    "classes": {
+      "normalAwayOrTangent": 542,
+      "positiveBlocked": 7051,
+      "positiveClear": 15
+    },
+    "originalRoleCrossTab": {
+      "0": {
+        "n": 6,
+        "classes": {
+          "positiveBlocked": 6
+        },
+        "positiveBlockerRoles": {
+          "0": 6
+        },
+        "positiveTravelMmPcts": [
+          11.3361,
+          11.3464,
+          11.4729,
+          11.5751,
+          11.6441
+        ],
+        "originalRGBMedian": [
+          39.5,
+          12.0,
+          8.0
+        ]
+      },
+      "3": {
+        "n": 206,
+        "classes": {
+          "normalAwayOrTangent": 150,
+          "positiveBlocked": 56
+        },
+        "positiveBlockerRoles": {
+          "3": 56
+        },
+        "positiveTravelMmPcts": [
+          1.1824,
+          1.2488,
+          1.5456,
+          1.7745,
+          1.846
+        ],
+        "originalRGBMedian": [
+          41.0,
+          13.0,
+          9.0
+        ]
+      },
+      "5": {
+        "n": 7396,
+        "classes": {
+          "normalAwayOrTangent": 392,
+          "positiveBlocked": 6989,
+          "positiveClear": 15
+        },
+        "positiveBlockerRoles": {
+          "3": 3968,
+          "5": 1532,
+          "0": 1477,
+          "7": 12
+        },
+        "positiveTravelMmPcts": [
+          1.1424,
+          3.456,
+          9.2714,
+          13.1992,
+          14.914
+        ],
+        "originalRGBMedian": [
+          42.0,
+          14.0,
+          9.0
+        ]
+      }
+    },
+    "minP10MedianP90MaxLuma": {
+      "R4F": [
+        46.3148,
+        78.5949,
+        112.371,
+        146.602,
+        246.9318
+      ],
+      "af81-color": [
+        9.895,
+        16.5236,
+        19.2388,
+        26.3872,
+        37.1116
+      ],
+      "af81-plain": [
+        45.4252,
+        59.353,
+        65.353,
+        67.353,
+        79.353
+      ]
+    },
+    "targetAbove120": 3073,
+    "targetAbove120fraction": 0.40391692954784436,
+    "guardBits": {
+      "0": 7608
+    },
+    "normalDivergenceSmoothVsFacetDeg": [
+      0.028,
+      0.9967,
+      3.1665,
+      15.0539,
+      65.0996
+    ]
+  },
+  "biasSensitivity": {
+    "0": {
+      "positiveCast": 11530,
+      "positiveClear": 171,
+      "castTravelQuantilesMm": [
+        0.0,
+        0.8826,
+        9.1563,
+        20.5021,
+        21.8437
+      ]
+    },
+    "0.03": {
+      "positiveCast": 11385,
+      "positiveClear": 316,
+      "castTravelQuantilesMm": [
+        0.1864,
+        2.4443,
+        9.1343,
+        20.5236,
+        21.8374
+      ]
+    },
+    "0.09": {
+      "positiveCast": 11353,
+      "positiveClear": 348,
+      "castTravelQuantilesMm": [
+        1.1424,
+        2.8814,
+        9.1877,
+        20.4891,
+        21.8248
+      ]
+    },
+    "0.18": {
+      "positiveCast": 11319,
+      "positiveClear": 382,
+      "castTravelQuantilesMm": [
+        1.4657,
+        3.3034,
+        9.2293,
+        20.4269,
+        21.5959
+      ]
+    },
+    "1.0": {
+      "positiveCast": 11051,
+      "positiveClear": 650,
+      "castTravelQuantilesMm": [
+        2.8075,
+        4.6024,
+        9.4565,
+        19.8203,
+        20.742
+      ]
+    }
+  },
+  "landmarks": {
+    "upperLeft": {
+      "p1": [
+        610,
+        635
+      ],
+      "component": false,
+      "earlierNativeRole": 5,
+      "receiverFace": 225918,
+      "xyz": [
+        -11.40008,
+        24.65072,
+        13.78305
+      ],
+      "normalDotKey": 0.18928070105726885,
+      "normal": [
+        0.7366899847984314,
+        0.6687899827957153,
+        0.10006000101566315
+      ],
+      "sourceLightClass": "positiveClear",
+      "keyCasterFace": -1,
+      "casterRole": -1,
+      "keyTravelMM": null,
+      "casterXYZ": null,
+      "actualPNG": {
+        "R4F": [
+          151,
+          100,
+          68
+        ],
+        "af81-color": [
+          77,
+          31,
+          25
+        ],
+        "af81-plain": [
+          112,
+          109,
+          107
+        ]
+      },
+      "P2": [
+        554,
+        635
+      ],
+      "P2FirstFace": 225918,
+      "sameOriginalP2Face": true,
+      "P2PointDistanceMM": 0.015073010700844254,
+      "opticalGuardBits": 0
+    },
+    "upperLobule": {
+      "p1": [
+        635,
+        650
+      ],
+      "component": false,
+      "earlierNativeRole": 5,
+      "receiverFace": 84011,
+      "xyz": [
+        -10.30383,
+        23.7489,
+        12.0522
+      ],
+      "normalDotKey": 0.1521172598413157,
+      "normal": [
+        0.7685499787330627,
+        0.6312900185585022,
+        0.10391999781131744
+      ],
+      "sourceLightClass": "positiveClear",
+      "keyCasterFace": -1,
+      "casterRole": -1,
+      "keyTravelMM": null,
+      "casterXYZ": null,
+      "actualPNG": {
+        "R4F": [
+          149,
+          96,
+          67
+        ],
+        "af81-color": [
+          55,
+          21,
+          16
+        ],
+        "af81-plain": [
+          104,
+          101,
+          99
+        ]
+      },
+      "P2": [
+        586,
+        649
+      ],
+      "P2FirstFace": 466426,
+      "sameOriginalP2Face": false,
+      "P2PointDistanceMM": 0.03638212555132513,
+      "opticalGuardBits": 0
+    },
+    "lobuleTail": {
+      "p1": [
+        655,
+        685
+      ],
+      "component": false,
+      "earlierNativeRole": 5,
+      "receiverFace": 428227,
+      "xyz": [
+        -9.06858,
+        21.64917,
+        12.05823
+      ],
+      "normalDotKey": 0.09569794620687395,
+      "normal": [
+        0.8329200148582458,
+        0.5229799747467041,
+        0.18094000220298767
+      ],
+      "sourceLightClass": "positiveClear",
+      "keyCasterFace": -1,
+      "casterRole": -1,
+      "keyTravelMM": null,
+      "casterXYZ": null,
+      "actualPNG": {
+        "R4F": [
+          159,
+          76,
+          60
+        ],
+        "af81-color": [
+          61,
+          27,
+          20
+        ],
+        "af81-plain": [
+          89,
+          87,
+          85
+        ]
+      },
+      "P2": [
+        600,
+        683
+      ],
+      "P2FirstFace": 428227,
+      "sameOriginalP2Face": true,
+      "P2PointDistanceMM": 0.029966302151921618,
+      "opticalGuardBits": 0
+    },
+    "band": {
+      "p1": [
+        680,
+        716
+      ],
+      "component": true,
+      "earlierNativeRole": 5,
+      "receiverFace": 969362,
+      "xyz": [
+        -6.95735,
+        19.84084,
+        14.35918
+      ],
+      "normalDotKey": 0.2875950727670488,
+      "normal": [
+        0.25898000597953796,
+        -0.22384999692440033,
+        0.9395800232887268
+      ],
+      "sourceLightClass": "positiveBlocked",
+      "keyCasterFace": 353346,
+      "casterRole": 0,
+      "keyTravelMM": 11.375550270080566,
+      "casterXYZ": [
+        -11.93081,
+        27.54298,
+        21.14395
+      ],
+      "actualPNG": {
+        "R4F": [
+          193,
+          113,
+          92
+        ],
+        "af81-color": [
+          39,
+          12,
+          9
+        ],
+        "af81-plain": [
+          65,
+          63,
+          62
+        ]
+      },
+      "P2": [
+        596,
+        714
+      ],
+      "P2FirstFace": 969362,
+      "sameOriginalP2Face": true,
+      "P2PointDistanceMM": 0.039145362621152674,
+      "opticalGuardBits": 0
+    },
+    "bandRight": {
+      "p1": [
+        700,
+        712
+      ],
+      "component": true,
+      "earlierNativeRole": 5,
+      "receiverFace": 885494,
+      "xyz": [
+        -5.76836,
+        20.08043,
+        14.18942
+      ],
+      "normalDotKey": 0.4384143043954838,
+      "normal": [
+        0.14267000555992126,
+        -0.11462999880313873,
+        0.9831100106239319
+      ],
+      "sourceLightClass": "positiveBlocked",
+      "keyCasterFace": 1025753,
+      "casterRole": 5,
+      "keyTravelMM": 11.813462257385254,
+      "casterXYZ": [
+        -10.94457,
+        28.08957,
+        21.23595
+      ],
+      "actualPNG": {
+        "R4F": [
+          190,
+          101,
+          75
+        ],
+        "af81-color": [
+          39,
+          13,
+          9
+        ],
+        "af81-plain": [
+          63,
+          62,
+          60
+        ]
+      },
+      "P2": [
+        612,
+        710
+      ],
+      "P2FirstFace": 888207,
+      "sameOriginalP2Face": false,
+      "P2PointDistanceMM": 0.025121899821414766,
+      "opticalGuardBits": 0
+    },
+    "lowerBand": {
+      "p1": [
+        665,
+        754
+      ],
+      "component": true,
+      "earlierNativeRole": 5,
+      "receiverFace": 885399,
+      "xyz": [
+        -8.09203,
+        17.54559,
+        13.55682
+      ],
+      "normalDotKey": 0.05602497593257464,
+      "normal": [
+        0.0885000005364418,
+        -0.5693299770355225,
+        0.817330002784729
+      ],
+      "sourceLightClass": "positiveBlocked",
+      "keyCasterFace": 5122,
+      "casterRole": 3,
+      "keyTravelMM": 8.686030387878418,
+      "casterXYZ": [
+        -11.89986,
+        23.39149,
+        18.74702
+      ],
+      "actualPNG": {
+        "R4F": [
+          166,
+          65,
+          60
+        ],
+        "af81-color": [
+          44,
+          16,
+          11
+        ],
+        "af81-plain": [
+          69,
+          67,
+          66
+        ]
+      },
+      "P2": [
+        594,
+        751
+      ],
+      "P2FirstFace": 885399,
+      "sameOriginalP2Face": true,
+      "P2PointDistanceMM": 0.038901815099883226,
+      "opticalGuardBits": 0
+    },
+    "vesselUpper": {
+      "p1": [
+        720,
+        677
+      ],
+      "component": false,
+      "earlierNativeRole": 2,
+      "receiverFace": 926127,
+      "xyz": [
+        -5.9851,
+        22.09206,
+        8.0324
+      ],
+      "normalDotKey": 0.7922852715310827,
+      "normal": [
+        -0.6594700217247009,
+        0.09363999962806702,
+        0.7458699941635132
+      ],
+      "sourceLightClass": "positiveClear",
+      "keyCasterFace": -1,
+      "casterRole": -1,
+      "keyTravelMM": null,
+      "casterXYZ": null,
+      "actualPNG": {
+        "R4F": [
+          182,
+          127,
+          120
+        ],
+        "af81-color": [
+          144,
+          72,
+          61
+        ],
+        "af81-plain": [
+          201,
+          196,
+          193
+        ]
+      },
+      "P2": [
+        681,
+        676
+      ],
+      "P2FirstFace": 428240,
+      "sameOriginalP2Face": false,
+      "P2PointDistanceMM": 6.804218613488775,
+      "opticalGuardBits": 0
+    },
+    "vesselLower": {
+      "p1": [
+        653,
+        780
+      ],
+      "component": false,
+      "earlierNativeRole": 5,
+      "receiverFace": 710414,
+      "xyz": [
+        -3.43002,
+        16.78527,
+        34.94708
+      ],
+      "normalDotKey": 0.8434807127954426,
+      "normal": [
+        -0.03781000152230263,
+        0.9502699971199036,
+        0.3091300129890442
+      ],
+      "sourceLightClass": "positiveClear",
+      "keyCasterFace": -1,
+      "casterRole": -1,
+      "keyTravelMM": null,
+      "casterXYZ": null,
+      "actualPNG": {
+        "R4F": [
+          173,
+          83,
+          77
+        ],
+        "af81-color": [
+          133,
+          60,
+          51
+        ],
+        "af81-plain": [
+          204,
+          198,
+          195
+        ]
+      },
+      "P2": [
+        376,
+        773
+      ],
+      "P2FirstFace": 84504,
+      "sameOriginalP2Face": false,
+      "P2PointDistanceMM": 0.1241582898234173,
+      "opticalGuardBits": 0
+    }
+  },
+  "method": "Unrounded Rec.709 sRGB code Yprime, four-neighbor connected area >1500 in exact original bare front box, SAME pixels sampled in original colored and R4F. CPU independently casts native original equipped with original smooth normals, native P1 camera rays, fixed world key. Original geometry can support a light path, not reference shape/pigment/depth, PCF, or material identifications. Guard bits supplied, not new authorization."
+}

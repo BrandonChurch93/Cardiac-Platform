@@ -1,0 +1,93 @@
+{
+  "fullAlternative": "838b2f78e7335bb6bd71c6c16047e5a1ac874a67aded8ac2b6fea773a91a3b93",
+  "balanced": "701a4993a5d9278853bd3b1be366a5c7c6bf26d49d9b2c1baa375837e48bfe10",
+  "originalBalanced": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "tierUpperOriginalParents": 16,
+  "tierOriginalBoundary": 18,
+  "tierRaised": 390,
+  "tierFlat": 132,
+  "peakMm": 0.15726473283475145,
+  "evidence": [
+    {
+      "frame": 19,
+      "yaw": 32,
+      "pixel": [
+        214,
+        972
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    },
+    {
+      "frame": 19,
+      "yaw": 32,
+      "pixel": [
+        213,
+        973
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    },
+    {
+      "frame": 19,
+      "yaw": 32,
+      "pixel": [
+        214,
+        973
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    },
+    {
+      "frame": 19,
+      "yaw": 32,
+      "pixel": [
+        213,
+        974
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    },
+    {
+      "frame": 19,
+      "yaw": 32,
+      "pixel": [
+        214,
+        974
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    },
+    {
+      "frame": 19,
+      "yaw": 32,
+      "pixel": [
+        213,
+        975
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    },
+    {
+      "frame": 19,
+      "yaw": 64,
+      "pixel": [
+        142,
+        936
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    },
+    {
+      "frame": 6,
+      "yaw": 48,
+      "pixel": [
+        173,
+        1156
+      ],
+      "compactFullPatchBothWindingHits": 0,
+      "balancedRightPatchBothWindingHits": 0
+    }
+  ],
+  "limits": "No new morph rights, render, continuous orbit clearance, equivalent four-lobe tier, or election. Each packet is independent."
+}

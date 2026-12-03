@@ -1,0 +1,221 @@
+{
+  "source": "264a5f3042043702b9a02429cccd9e0a42def4ab9d467c7accbe8230b7d7c5c0",
+  "scope": "No images. Count of F32 positive-facing top centers outside intact AF81 of BOTH windings; diagonal connectivity. Pixel/mm distances measured to nearest occupied integer center, not exact subpixel outline. No old-depth distance exists for original air. Native source surface attached, visual lobule vs fin appearance not adjudicated by this source-only check.",
+  "measurements": [
+    {
+      "frame": 19,
+      "yawOffset": 64,
+      "extraCenters": 16,
+      "components": [
+        {
+          "count": 16,
+          "pixelBoundsInclusive": [
+            139,
+            935,
+            142,
+            942
+          ],
+          "nativeParents": [
+            217408,
+            466074,
+            601766,
+            616369,
+            968118
+          ],
+          "familyIDs": [
+            0
+          ],
+          "maxDistanceToNearestOccupiedCenterPx": 2.8284271247461903,
+          "maxViewPlaneDistanceBetweenCentersMm": 0.17523202723763848,
+          "actualTriangleVertexHeightRangeMm": [
+            0.12464229870607312,
+            0.3586667304648408
+          ]
+        }
+      ],
+      "exactWitness": {
+        "point": [
+          142,
+          936
+        ],
+        "oldFrontFace": -1,
+        "oldBackFace": -1,
+        "newFace": 1747,
+        "sourceNativeParent": 466074,
+        "lobe": 0,
+        "onOriginalParentN1Foot": [
+          [
+            617.6219,
+            1004.5691
+          ],
+          [
+            618.5205,
+            1003.6705
+          ],
+          [
+            617.1017,
+            1003.6705
+          ]
+        ],
+        "nativeTriangleHeightMm": [
+          0.23753485655418544,
+          0.15272542147681162,
+          0.21714511619605056
+        ],
+        "actualProposedParentCornerRows": [
+          182744,
+          178396,
+          178375
+        ],
+        "minMaxBarycentric": [
+          0.0,
+          1.0
+        ],
+        "degenerateFace": false
+      },
+      "oldHostTouchedBehindAnyGainedCenter": false
+    },
+    {
+      "frame": 6,
+      "yawOffset": 48,
+      "extraCenters": 19,
+      "components": [
+        {
+          "count": 19,
+          "pixelBoundsInclusive": [
+            173,
+            1149,
+            176,
+            1157
+          ],
+          "nativeParents": [
+            82702,
+            83230,
+            83419,
+            453128,
+            454942,
+            465706,
+            709579,
+            841719,
+            843541,
+            1100380
+          ],
+          "familyIDs": [
+            0
+          ],
+          "maxDistanceToNearestOccupiedCenterPx": 2.8284271247461903,
+          "maxViewPlaneDistanceBetweenCentersMm": 0.17093720639307244,
+          "actualTriangleVertexHeightRangeMm": [
+            0.05751730987388975,
+            0.3730718153000305
+          ]
+        }
+      ],
+      "exactWitness": {
+        "point": [
+          173,
+          1156
+        ],
+        "oldFrontFace": -1,
+        "oldBackFace": -1,
+        "newFace": 2314,
+        "sourceNativeParent": 709579,
+        "lobe": 0,
+        "onOriginalParentN1Foot": [
+          [
+            571.8563,
+            1015.7105
+          ],
+          [
+            571.8563,
+            1015.2638
+          ],
+          [
+            570.6968,
+            1015.7105
+          ]
+        ],
+        "nativeTriangleHeightMm": [
+          0.13559070491608696,
+          0.14906350950564282,
+          0.1484615529797027
+        ],
+        "actualProposedParentCornerRows": [
+          160357,
+          160354,
+          160336
+        ],
+        "minMaxBarycentric": [
+          0.0,
+          0.6
+        ],
+        "degenerateFace": false
+      },
+      "oldHostTouchedBehindAnyGainedCenter": false
+    },
+    {
+      "frame": 19,
+      "yawOffset": -90,
+      "extraCenters": 8,
+      "components": [
+        {
+          "count": 8,
+          "pixelBoundsInclusive": [
+            1509,
+            901,
+            1511,
+            906
+          ],
+          "nativeParents": [
+            602807,
+            771989,
+            969489
+          ],
+          "familyIDs": [
+            1
+          ],
+          "maxDistanceToNearestOccupiedCenterPx": 2.0,
+          "maxViewPlaneDistanceBetweenCentersMm": 0.12229085805470157,
+          "actualTriangleVertexHeightRangeMm": [
+            0.0007896611003916079,
+            0.12433689452001392
+          ]
+        }
+      ],
+      "exactWitness": null,
+      "oldHostTouchedBehindAnyGainedCenter": false
+    },
+    {
+      "frame": 19,
+      "yawOffset": 72,
+      "extraCenters": 8,
+      "components": [
+        {
+          "count": 8,
+          "pixelBoundsInclusive": [
+            154,
+            898,
+            156,
+            901
+          ],
+          "nativeParents": [
+            226926,
+            772132,
+            969489
+          ],
+          "familyIDs": [
+            1
+          ],
+          "maxDistanceToNearestOccupiedCenterPx": 2.0,
+          "maxViewPlaneDistanceBetweenCentersMm": 0.12405936574065811,
+          "actualTriangleVertexHeightRangeMm": [
+            0.0005391679727659354,
+            0.12433689452001392
+          ]
+        }
+      ],
+      "exactWitness": null,
+      "oldHostTouchedBehindAnyGainedCenter": false
+    }
+  ]
+}

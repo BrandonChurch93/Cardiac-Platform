@@ -1,0 +1,209 @@
+{
+  "originalFilesRetained": true,
+  "variant": "264a only",
+  "formal": false,
+  "jobs": [
+    {
+      "job": "front",
+      "manifest": "06f6dedb462fc74a824b0c91be10b9e9452426c9f1398e529cd2b80dbfe7a0d3",
+      "receipt": "a242837079e9f22a316a1dbe4de2a4f6ea905e1ab1caf98dfa32eab30ff511b8",
+      "jobStartUTC": "05:59:21",
+      "jobEndUTC": "05:59:31",
+      "frame": 19,
+      "angle": 0,
+      "files": [
+        {
+          "name": "corrected-host-0.png",
+          "sha256": "7a77e276340717cc2b2cdb044c4165644b2420a8bc2809c577ddde260bde3a67",
+          "writtenUTC": "2026-12-03T05:59:24.383658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        },
+        {
+          "name": "single-surface-0.png",
+          "sha256": "85c206ccc1bffef5c32c6499bda85779a291eb6e0cd6e4c1b3bd174046858d0d",
+          "writtenUTC": "2026-12-03T05:59:26.527658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        }
+      ],
+      "actualLivePoseEqual": true,
+      "liveBeautyAndShadowUniformValidated": true,
+      "light": "Same private bundle + identical light recipe, no separate per-light GPU readback captured",
+      "rgbOrAlphaPixelsChanged": 2264,
+      "bboxInclusive": [
+        501,
+        941,
+        1170,
+        1068
+      ],
+      "witness": null
+    },
+    {
+      "job": "front",
+      "manifest": "06f6dedb462fc74a824b0c91be10b9e9452426c9f1398e529cd2b80dbfe7a0d3",
+      "receipt": "a242837079e9f22a316a1dbe4de2a4f6ea905e1ab1caf98dfa32eab30ff511b8",
+      "jobStartUTC": "05:59:21",
+      "jobEndUTC": "05:59:31",
+      "frame": 19,
+      "angle": 32,
+      "files": [
+        {
+          "name": "corrected-host-32.png",
+          "sha256": "a35762bd20a02c0408827fbbe6e86b034a3e13d23f8e4ff56bcc89d9443cf61e",
+          "writtenUTC": "2026-12-03T05:59:28.687658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        },
+        {
+          "name": "single-surface-32.png",
+          "sha256": "40c042c261be4869e11f9c2b1d0a68da39737487352243715c2ac33ecea1e74e",
+          "writtenUTC": "2026-12-03T05:59:30.911658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        }
+      ],
+      "actualLivePoseEqual": true,
+      "liveBeautyAndShadowUniformValidated": true,
+      "light": "Same private bundle + identical light recipe, no separate per-light GPU readback captured",
+      "rgbOrAlphaPixelsChanged": 1548,
+      "bboxInclusive": [
+        206,
+        927,
+        756,
+        1074
+      ],
+      "witness": null
+    },
+    {
+      "job": "side",
+      "manifest": "2cff790c8997ca06fc34b73ec89d070c64d1871de0ba8c3ee1a1dd88fc1feab4",
+      "receipt": "c53c957f4de9a54472cc9c69d1a464d8dc6429654a4663686ebf17d26f5af3a5",
+      "jobStartUTC": "06:00:17",
+      "jobEndUTC": "06:00:26.867",
+      "frame": 19,
+      "angle": 64,
+      "files": [
+        {
+          "name": "corrected-host-64.png",
+          "sha256": "128b374f8bf84d3cec194e648285be9e8b34cbb9a7dac86116da3b8c1ace1e7f",
+          "writtenUTC": "2026-12-03T06:00:20.379658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        },
+        {
+          "name": "single-surface-64.png",
+          "sha256": "8a6b6b104f0daef9afb7d1b00ea3948afa4c2ea09f0af22e7db7dddd364fa55b",
+          "writtenUTC": "2026-12-03T06:00:22.399658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        }
+      ],
+      "actualLivePoseEqual": true,
+      "liveBeautyAndShadowUniformValidated": true,
+      "light": "Same private bundle + identical light recipe, no separate per-light GPU readback captured",
+      "rgbOrAlphaPixelsChanged": 580,
+      "bboxInclusive": [
+        139,
+        903,
+        377,
+        1056
+      ],
+      "witness": {
+        "pixel": [
+          142,
+          936
+        ],
+        "before": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "after": [
+          206,
+          200,
+          197,
+          255
+        ]
+      }
+    },
+    {
+      "job": "side",
+      "manifest": "2cff790c8997ca06fc34b73ec89d070c64d1871de0ba8c3ee1a1dd88fc1feab4",
+      "receipt": "c53c957f4de9a54472cc9c69d1a464d8dc6429654a4663686ebf17d26f5af3a5",
+      "jobStartUTC": "06:00:17",
+      "jobEndUTC": "06:00:26.867",
+      "frame": 6,
+      "angle": 48,
+      "files": [
+        {
+          "name": "corrected-host-48.png",
+          "sha256": "f075feb52dc3ef0068a0010bb23904df97182d93bee7e58c8d88fe671aef17fd",
+          "writtenUTC": "2026-12-03T06:00:24.763658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        },
+        {
+          "name": "single-surface-48.png",
+          "sha256": "7e1e749c2acb1259e48b48e76add1b16bf2e5a06ef68863da4f1b24c5eaee250",
+          "writtenUTC": "2026-12-03T06:00:26.859658+00:00",
+          "size": [
+            2182,
+            1666,
+            4
+          ]
+        }
+      ],
+      "actualLivePoseEqual": true,
+      "liveBeautyAndShadowUniformValidated": true,
+      "light": "Same private bundle + identical light recipe, no separate per-light GPU readback captured",
+      "rgbOrAlphaPixelsChanged": 723,
+      "bboxInclusive": [
+        173,
+        1128,
+        536,
+        1278
+      ],
+      "witness": {
+        "pixel": [
+          173,
+          1156
+        ],
+        "before": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "after": [
+          174,
+          169,
+          166,
+          255
+        ]
+      }
+    }
+  ]
+}
