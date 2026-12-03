@@ -1,0 +1,228 @@
+{
+  "scope": "Pure CPU: source-evaluated two-bank physical values and unfolded transverse finite secants relative to exact native edge. Original texel bilinear mip1, not beauty/GPU AOV. Strict-property edge has no mathematical C0 jump under shared original interpolants. Source equality at the same barycentric edge is guaranteed by shared native IDs. Slope and rapid internal ramp are distinct from literal C0 break. Native rest mm. Interior R1 active where tested. Three quadrature sites per edge; guarded chart/tube/protected on all four vertices; not whole-mesh right-of-way or a claim optical closure. Tangent secants of fine tissue are intentionally not forced to zero.",
+  "sharedEdgesInitial": 946,
+  "keptEdges": 787,
+  "samples": 2361,
+  "minMaxDSmm": [
+    9.045044581206725e-05,
+    0.035
+  ],
+  "edgeLayout": "edgeNative etc are per edge, sample arrays repeat edge three times at t=.112701665,.5,.887298335; normals are rest surface inward co-normals. Toward join uses (seam-old)/ds and away uses (new-seam)/ds: same unfolded orientation.",
+  "trace": {
+    "rgb": {
+      "p50p90Value": [
+        [
+          0.2714356963047074,
+          0.053011703663743054,
+          0.041691200991418126
+        ],
+        [
+          0.4208521766225856,
+          0.14472857887347232,
+          0.08829260324325514
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.17025924060303865,
+          0.04758785501432458,
+          0.04408978582162853
+        ],
+        [
+          1.3905261127384807,
+          0.5465422400103341,
+          0.5024159819226123
+        ]
+      ]
+    },
+    "h": {
+      "p50p90Value": [
+        [
+          -0.0001621924417748847
+        ],
+        [
+          0.008689999095932778
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.014996616572330247
+        ],
+        [
+          0.10401242634212657
+        ]
+      ]
+    },
+    "macroH": {
+      "p50p90Value": [
+        [
+          0.0
+        ],
+        [
+          0.03457811965062718
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.0
+        ],
+        [
+          0.0742776956345121
+        ]
+      ]
+    },
+    "scalarH": {
+      "p50p90Value": [
+        [
+          0.0010284818718793067
+        ],
+        [
+          0.038650934678648954
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.018673359647255736
+        ],
+        [
+          0.2206434565941222
+        ]
+      ]
+    },
+    "rough": {
+      "p50p90Value": [
+        [
+          0.4878962029996184
+        ],
+        [
+          0.49293814625491394
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.008508192733940515
+        ],
+        [
+          0.1150368469561634
+        ]
+      ]
+    },
+    "coat": {
+      "p50p90Value": [
+        [
+          0.4081220664061408
+        ],
+        [
+          0.462882694859006
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.06898320932307217
+        ],
+        [
+          0.7049797817654738
+        ]
+      ]
+    },
+    "cr": {
+      "p50p90Value": [
+        [
+          0.2883492395695389
+        ],
+        [
+          0.29666329327273794
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.015187148712468368
+        ],
+        [
+          0.15736945124309873
+        ]
+      ]
+    },
+    "obs3": {
+      "p50p90Value": [
+        [
+          0.999752382588226
+        ],
+        [
+          1.0
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          2.22036708653786
+        ],
+        [
+          17.47062767644322
+        ]
+      ]
+    },
+    "obs2": {
+      "p50p90Value": [
+        [
+          0.0
+        ],
+        [
+          0.0
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.0
+        ],
+        [
+          0.0
+        ]
+      ]
+    },
+    "wet3Gate": {
+      "p50p90Value": [
+        [
+          0.0
+        ],
+        [
+          0.0009827418115777309
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.0
+        ],
+        [
+          0.0033368931287414477
+        ]
+      ]
+    },
+    "r1rgb": {
+      "p50p90Value": [
+        [
+          0.2714356963047074,
+          0.053011703663743054,
+          0.041691200991418126
+        ],
+        [
+          0.4208521766225856,
+          0.14472857887347232,
+          0.08829260324325514
+        ]
+      ],
+      "p50p90AbsSlopeMismatchPerMM": [
+        [
+          0.07362160493553847,
+          0.028796076624552483,
+          0.02397586544290589
+        ],
+        [
+          0.6784440723496915,
+          0.3268388149651398,
+          0.22911266269464503
+        ]
+      ]
+    }
+  },
+  "sha256": "637e23307184e588d9de05813c015aec0ac78999fe1168b351c477ef85069d97"
+}

@@ -1,0 +1,580 @@
+{
+  "scope": "six native technical rest stills, no sequence or reader verdict",
+  "try": 3,
+  "realResponse": {
+    "mode": 1,
+    "f5": 1,
+    "attribute": 3,
+    "fullFieldSHA": "2720fdbd37a2a73a31302bf6ea77ee5af65a5531c9c049498f2e6a6f27ba8e15"
+  },
+  "pose": "native-rest",
+  "actualViews": 6,
+  "mappedFullSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "activeShadersSHA": "6cc3efcf462924778683d86ad465fd91a58c3f350695a386c13536e4aa09e970",
+  "registrySHA": "a43ad8d3c9393c140f5ef122c9a515411e49d9e2449f23282af586a5d2d3fa21",
+  "rigSHA": "69f981db089c67242d68a442233e840d3928db9f736780449abbf78d74eef283",
+  "images": {
+    "fixed/front": "74020ca8bfccc846ea325a1b200e1bbf9b8040c26b9b090cfb5526ba10584566",
+    "fixed/+32": "ae8bbf16543f1b53e8a73f71b3672200d1dd4afabafcd1c8ec5ddb608d611c83",
+    "fixed/rear": "a3580c9d02bc3c22603f4025ea83631a60edf92bcb161a53ef8653315afa41d1",
+    "fixed/above": "4e6fb0fac976d1ed276a87c5b3e9c73a8ee586b13cb1a3eccbe7bd3447917b97",
+    "camera-side/+32": "81831289992bbfa5162e731816574c1cf3807db5b005333120285ebb8adb7cfb",
+    "camera-side/rear": "e1cb6ee3ec5e6cba75e9c8b5f1069cf612328736cf3a7556e586e55e1eda3b70"
+  },
+  "frames": [
+    {
+      "name": "yaw000-ordinary",
+      "lightBlend": 0,
+      "mode": 0,
+      "H011height": true,
+      "H012film": true,
+      "worldToView": [
+        0.979285039971519,
+        -0.022744844721575137,
+        0.20120507579723668,
+        0,
+        -3.469446951953614e-18,
+        0.9936712204077065,
+        0.1123276712723057,
+        0,
+        -0.20248656866068998,
+        -0.11000080805180754,
+        0.973087360795509,
+        0,
+        0.605443570043734,
+        4.09085297644754,
+        -258.17582244984186,
+        1
+      ],
+      "projection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "cameraAngleDeltaDeg": 0,
+      "worldKeyToSource": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "cameraWorld": [
+        51.44642991007168,
+        24.935326044987878,
+        251.80022101297277
+      ],
+      "drawCalls": 4,
+      "triangles": 2310544,
+      "role": "fixed/front",
+      "file": "N1.png",
+      "sha256": "74020ca8bfccc846ea325a1b200e1bbf9b8040c26b9b090cfb5526ba10584566"
+    },
+    {
+      "name": "yaw+032-ordinary",
+      "lightBlend": 0,
+      "mode": 0,
+      "H011height": true,
+      "H012film": true,
+      "worldToView": [
+        0.7231792802605371,
+        -0.0775802695313772,
+        0.6862893197342432,
+        0,
+        -6.938893903907228e-18,
+        0.9936712204077066,
+        0.11232767127230572,
+        0,
+        -0.6906603569062377,
+        -0.08123304446404826,
+        0.7186024379900547,
+        0,
+        0.4471060287363626,
+        4.056950941793078,
+        -257.87591882175246,
+        1
+      ],
+      "projection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "cameraAngleDeltaDeg": 32,
+      "worldKeyToSource": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "cameraWorld": [
+        176.9688904355016,
+        24.935326044987878,
+        185.94862084986187
+      ],
+      "drawCalls": 4,
+      "triangles": 2310544,
+      "role": "fixed/+32",
+      "file": "N2.png",
+      "sha256": "ae8bbf16543f1b53e8a73f71b3672200d1dd4afabafcd1c8ec5ddb608d611c83"
+    },
+    {
+      "name": "yaw180-ordinary",
+      "lightBlend": 0,
+      "mode": 0,
+      "H011height": true,
+      "H012film": true,
+      "worldToView": [
+        -0.9792850399715191,
+        0.02274484472157513,
+        -0.20120507579723668,
+        0,
+        -1.0408340855860846e-17,
+        0.9936712204077065,
+        0.11232767127230572,
+        0,
+        0.20248656866068998,
+        0.11000080805180756,
+        -0.9730873607955091,
+        0,
+        -0.6054435700437055,
+        4.118977004542005,
+        -258.4246127701865,
+        1
+      ],
+      "projection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "cameraAngleDeltaDeg": 180,
+      "worldKeyToSource": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "cameraWorld": [
+        -52.6829311233677,
+        24.935326044987878,
+        -251.80022101297277
+      ],
+      "drawCalls": 4,
+      "triangles": 2310544,
+      "role": "fixed/rear",
+      "file": "N3.png",
+      "sha256": "a3580c9d02bc3c22603f4025ea83631a60edf92bcb161a53ef8653315afa41d1"
+    },
+    {
+      "name": "above-ordinary",
+      "lightBlend": 0,
+      "mode": 0,
+      "H011height": true,
+      "H012film": true,
+      "worldToView": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        2.220446049250313e-16,
+        1,
+        0,
+        0,
+        -1,
+        2.220446049250313e-16,
+        0,
+        0.6182506066480269,
+        -5.653992615293416e-14,
+        -254.63319035390964,
+        1
+      ],
+      "projection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "cameraAngleDeltaDeg": 0,
+      "worldKeyToSource": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "cameraWorld": [
+        -0.6182506066480269,
+        254.63319035390964,
+        0
+      ],
+      "absoluteAzimuthDeg": 0,
+      "absoluteElevationDeg": 90,
+      "rollReference": "World -Z is image up; limiting azimuth-zero view from world +Z. Diagnostic, not an approved source photograph.",
+      "drawCalls": 4,
+      "triangles": 2310544,
+      "role": "fixed/above",
+      "file": "N4.png",
+      "sha256": "4e6fb0fac976d1ed276a87c5b3e9c73a8ee586b13cb1a3eccbe7bd3447917b97"
+    },
+    {
+      "name": "yaw+032-actual-camera-side-only",
+      "lightBlend": 0,
+      "mode": 0,
+      "H011height": true,
+      "H012film": true,
+      "lightAnchor": "camera-local; actual camera-side key, not ordinary or fixed-world alternate",
+      "cameraLocalKey": [
+        -0.30406056993414854,
+        0.3909350184867625,
+        0.8687444855261388
+      ],
+      "cosineWithCameraBackward": 0.8687444855261388,
+      "worldToView": [
+        0.7231792802605371,
+        -0.0775802695313772,
+        0.6862893197342432,
+        0,
+        -6.938893903907228e-18,
+        0.9936712204077066,
+        0.11232767127230572,
+        0,
+        -0.6906603569062377,
+        -0.08123304446404826,
+        0.7186024379900547,
+        0,
+        0.4471060287363626,
+        4.056950941793078,
+        -257.87591882175246,
+        1
+      ],
+      "projection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "cameraAngleDeltaDeg": 32,
+      "worldKeyToSource": [
+        0.34599091377056573,
+        0.486044921909659,
+        0.8025276453020436
+      ],
+      "cameraWorld": [
+        176.9688904355016,
+        24.935326044987878,
+        185.94862084986187
+      ],
+      "drawCalls": 4,
+      "triangles": 2310544,
+      "role": "camera-side/+32",
+      "file": "N5.png",
+      "sha256": "81831289992bbfa5162e731816574c1cf3807db5b005333120285ebb8adb7cfb"
+    },
+    {
+      "name": "yaw180-actual-camera-side-only",
+      "lightBlend": 0,
+      "mode": 0,
+      "H011height": true,
+      "H012film": true,
+      "lightAnchor": "camera-local; actual camera-side key, not ordinary or fixed-world alternate",
+      "cameraLocalKey": [
+        -0.30406056993414854,
+        0.3909350184867625,
+        0.8687444855261388
+      ],
+      "cosineWithCameraBackward": 0.8687444855261387,
+      "worldToView": [
+        -0.9792850399715191,
+        0.02274484472157513,
+        -0.20120507579723668,
+        0,
+        -1.0408340855860846e-17,
+        0.9936712204077065,
+        0.11232767127230572,
+        0,
+        0.20248656866068998,
+        0.11000080805180756,
+        -0.9730873607955091,
+        0,
+        -0.6054435700437055,
+        4.118977004542005,
+        -258.4246127701865,
+        1
+      ],
+      "projection": [
+        0.018889611302228156,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986302,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ],
+      "cameraAngleDeltaDeg": 180,
+      "worldKeyToSource": [
+        0.13185792361471502,
+        0.48604492190965914,
+        -0.86392929216797
+      ],
+      "cameraWorld": [
+        -52.6829311233677,
+        24.935326044987878,
+        -251.80022101297277
+      ],
+      "drawCalls": 4,
+      "triangles": 2310544,
+      "role": "camera-side/rear",
+      "file": "N6.png",
+      "sha256": "e1cb6ee3ec5e6cba75e9c8b5f1069cf612328736cf3a7556e586e55e1eda3b70"
+    }
+  ],
+  "setup": {
+    "renderer": "Three WebGLRenderer 187 / standalone technical PBR fixture; no visitor engine",
+    "width": 1666,
+    "height": 2182,
+    "mesh": [
+      {
+        "name": "exterior_1",
+        "triangles": 592703,
+        "vertices": 297572,
+        "uv": 297572,
+        "objectToWorld": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "attributes": [
+          "position",
+          "normal",
+          "uv",
+          "_fb2weight",
+          "_fb2safe",
+          "_mvc",
+          "_mvsafe",
+          "_restposition",
+          "_restnormal",
+          "_t3body"
+        ]
+      },
+      {
+        "name": "exterior_2",
+        "triangles": 562569,
+        "vertices": 282461,
+        "uv": null,
+        "objectToWorld": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "attributes": [
+          "position",
+          "normal",
+          "_c2d0",
+          "_c2d1",
+          "_c2d2",
+          "_c2d3",
+          "_c2d4",
+          "_c3d0",
+          "_c3d1",
+          "_c3d2",
+          "_c3d3",
+          "_c3d4",
+          "_t3chart",
+          "_t3adjf",
+          "_t3response"
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "name": "C2 four geometry-observed fixed-view pigment fields / FB2 physical finish",
+        "textureNames": [
+          "front-pigment",
+          "front-field",
+          "directional-pigment",
+          "directional-field",
+          "level-090-pigment",
+          "level-090-field",
+          "level-180-pigment",
+          "level-180-field",
+          "level-270-pigment",
+          "level-270-field"
+        ]
+      },
+      {
+        "name": "Try2 changed-top donor blend / identical native optical equations",
+        "textureNames": [
+          "c3-fb2Front",
+          "c2-fb2Front",
+          "c3-fb2FrontField",
+          "c2-fb2FrontField",
+          "c3-fb2Rest",
+          "c2-fb2Rest",
+          "c3-fb2RestField",
+          "c2-fb2RestField",
+          "c3-fb2Volume",
+          "c2-fb2Volume",
+          "c3-mvC0",
+          "c2-mvC0",
+          "c3-mvH0",
+          "c2-mvH0",
+          "c3-mvC1",
+          "c2-mvC1",
+          "c3-mvH1",
+          "c2-mvH1",
+          "c3-mvC2",
+          "c2-mvC2",
+          "c3-mvH2",
+          "c2-mvH2"
+        ]
+      }
+    ],
+    "illumination": {
+      "directionalIntensity": 4.15,
+      "shadowMap": [
+        3072,
+        3072
+      ],
+      "normalBiasMm": 0.09,
+      "hemiSky": "a9a9a9",
+      "hemiGround": "ffffff",
+      "hemiIntensity": 0.42,
+      "linearRendererBackgroundAsSRGB": "000000",
+      "exactEffectiveControl": {
+        "authoritySHA": "69f981db089c67242d68a442233e840d3928db9f736780449abbf78d74eef283",
+        "direction": [
+          -0.4391007642072349,
+          0.6786102719566358,
+          0.5887942065506104
+        ],
+        "background": 0,
+        "key": 4.15,
+        "color": 16777215,
+        "sky": 11119017,
+        "ground": 16777215,
+        "fill": 0.42
+      }
+    },
+    "toneMapping": "None",
+    "exposure": 1,
+    "colourSpace": "sRGB",
+    "samples": 1
+  },
+  "linked": {
+    "fragmentSamplers": 32,
+    "attributes": 16,
+    "programs": [
+      {
+        "runnable": null,
+        "programLinked": true,
+        "log": ""
+      },
+      {
+        "runnable": null,
+        "programLinked": true,
+        "log": ""
+      },
+      {
+        "runnable": null,
+        "programLinked": true,
+        "log": ""
+      }
+    ]
+  },
+  "errors": [],
+  "warn": [
+    "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+  ]
+}

@@ -1,0 +1,401 @@
+{
+  "archive": "try3-elected-six-native.tgz",
+  "immutable_archive_sha256": "6d3d49ffd881c5e700130931fb6aa97f7faccbfee3e205621ceff93b8693df65",
+  "receipt_sha256": "54fd7a99ffcf2eb7e955d77d9e8cc46d0c51df98339cd6498d41f266c596935c",
+  "sheet_sha256": "f415fe965b1cbd895f9b60223414991d3b018c23cb7d42b85aa58f356e6faf23",
+  "sheet_dimensions": [
+    712,
+    1812
+  ],
+  "provenance": {
+    "scope": "six native technical rest stills, no sequence or reader verdict",
+    "try": 3,
+    "realResponse": {
+      "mode": 1,
+      "f5": 1,
+      "attribute": 3,
+      "fullFieldSHA": "2720fdbd37a2a73a31302bf6ea77ee5af65a5531c9c049498f2e6a6f27ba8e15"
+    },
+    "pose": "native-rest",
+    "actualViews": 6,
+    "mappedFullSHA": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+    "activeShadersSHA": "6cc3efcf462924778683d86ad465fd91a58c3f350695a386c13536e4aa09e970",
+    "registrySHA": "a43ad8d3c9393c140f5ef122c9a515411e49d9e2449f23282af586a5d2d3fa21",
+    "rigSHA": "69f981db089c67242d68a442233e840d3928db9f736780449abbf78d74eef283",
+    "setup": {
+      "renderer": "Three WebGLRenderer 187 / standalone technical PBR fixture; no visitor engine",
+      "width": 1666,
+      "height": 2182,
+      "mesh": [
+        {
+          "name": "exterior_1",
+          "triangles": 592703,
+          "vertices": 297572,
+          "uv": 297572,
+          "objectToWorld": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "attributes": [
+            "position",
+            "normal",
+            "uv",
+            "_fb2weight",
+            "_fb2safe",
+            "_mvc",
+            "_mvsafe",
+            "_restposition",
+            "_restnormal",
+            "_t3body"
+          ]
+        },
+        {
+          "name": "exterior_2",
+          "triangles": 562569,
+          "vertices": 282461,
+          "uv": null,
+          "objectToWorld": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "attributes": [
+            "position",
+            "normal",
+            "_c2d0",
+            "_c2d1",
+            "_c2d2",
+            "_c2d3",
+            "_c2d4",
+            "_c3d0",
+            "_c3d1",
+            "_c3d2",
+            "_c3d3",
+            "_c3d4",
+            "_t3chart",
+            "_t3adjf",
+            "_t3response"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "name": "C2 four geometry-observed fixed-view pigment fields / FB2 physical finish",
+          "textureNames": [
+            "front-pigment",
+            "front-field",
+            "directional-pigment",
+            "directional-field",
+            "level-090-pigment",
+            "level-090-field",
+            "level-180-pigment",
+            "level-180-field",
+            "level-270-pigment",
+            "level-270-field"
+          ]
+        },
+        {
+          "name": "Try2 changed-top donor blend / identical native optical equations",
+          "textureNames": [
+            "c3-fb2Front",
+            "c2-fb2Front",
+            "c3-fb2FrontField",
+            "c2-fb2FrontField",
+            "c3-fb2Rest",
+            "c2-fb2Rest",
+            "c3-fb2RestField",
+            "c2-fb2RestField",
+            "c3-fb2Volume",
+            "c2-fb2Volume",
+            "c3-mvC0",
+            "c2-mvC0",
+            "c3-mvH0",
+            "c2-mvH0",
+            "c3-mvC1",
+            "c2-mvC1",
+            "c3-mvH1",
+            "c2-mvH1",
+            "c3-mvC2",
+            "c2-mvC2",
+            "c3-mvH2",
+            "c2-mvH2"
+          ]
+        }
+      ],
+      "illumination": {
+        "directionalIntensity": 4.15,
+        "shadowMap": [
+          3072,
+          3072
+        ],
+        "normalBiasMm": 0.09,
+        "hemiSky": "a9a9a9",
+        "hemiGround": "ffffff",
+        "hemiIntensity": 0.42,
+        "linearRendererBackgroundAsSRGB": "000000",
+        "exactEffectiveControl": {
+          "authoritySHA": "69f981db089c67242d68a442233e840d3928db9f736780449abbf78d74eef283",
+          "direction": [
+            -0.4391007642072349,
+            0.6786102719566358,
+            0.5887942065506104
+          ],
+          "background": 0,
+          "key": 4.15,
+          "color": 16777215,
+          "sky": 11119017,
+          "ground": 16777215,
+          "fill": 0.42
+        }
+      },
+      "toneMapping": "None",
+      "exposure": 1,
+      "colourSpace": "sRGB",
+      "samples": 1
+    },
+    "linked": {
+      "fragmentSamplers": 32,
+      "attributes": 16,
+      "programs": [
+        {
+          "runnable": null,
+          "programLinked": true,
+          "log": ""
+        },
+        {
+          "runnable": null,
+          "programLinked": true,
+          "log": ""
+        },
+        {
+          "runnable": null,
+          "programLinked": true,
+          "log": ""
+        }
+      ]
+    },
+    "errors": [],
+    "warn": [
+      "THREE.WebGLRenderer: KHR_parallel_shader_compile extension not supported."
+    ]
+  },
+  "method": {
+    "library": "Pillow 13.0.0",
+    "source": "full uncropped rectangle, RGB after opaque alpha check",
+    "size": [
+      333,
+      436
+    ],
+    "resampling": "Image.Resampling.LANCZOS, box=None, reducing_gap=None",
+    "verification": "All six panels independently reproduced from original archive after export and compared byte-for-byte with decoded sheet regions; no correction, grading, or pixels over image panels."
+  },
+  "native_files": [
+    {
+      "role": "fixed/front",
+      "file": "N1.png",
+      "native_png_sha256": "74020ca8bfccc846ea325a1b200e1bbf9b8040c26b9b090cfb5526ba10584566",
+      "original_mode": "RGBA",
+      "native_rgba_sha256": "3f1f637ec8f82dcae5961e122ed415379cf92838d31e05000a02657a653a9135",
+      "source_rect_top_left_xyxy_exclusive": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "image_area_in_sheet": [
+        16,
+        249,
+        349,
+        685
+      ],
+      "display_rgb_sha256": "470a6177a3d74077cb241341724dbcf12c4c5b9818110e441bb81e9e4fb22b6c",
+      "world_key": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "camera_world": [
+        51.44642991007168,
+        24.935326044987878,
+        251.80022101297277
+      ]
+    },
+    {
+      "role": "fixed/+32",
+      "file": "N2.png",
+      "native_png_sha256": "ae8bbf16543f1b53e8a73f71b3672200d1dd4afabafcd1c8ec5ddb608d611c83",
+      "original_mode": "RGBA",
+      "native_rgba_sha256": "dc1ab6bb7a416d1998148c31de5ee743ede3c4025c42b98bdd0b8adaceeb7fd5",
+      "source_rect_top_left_xyxy_exclusive": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "image_area_in_sheet": [
+        363,
+        249,
+        696,
+        685
+      ],
+      "display_rgb_sha256": "64572bda4a14ab36e6e03a5d5b5d9ff5cd0c3b9f6a054cde1b9a1ba6c5193d90",
+      "world_key": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "camera_world": [
+        176.9688904355016,
+        24.935326044987878,
+        185.94862084986187
+      ]
+    },
+    {
+      "role": "fixed/rear",
+      "file": "N3.png",
+      "native_png_sha256": "a3580c9d02bc3c22603f4025ea83631a60edf92bcb161a53ef8653315afa41d1",
+      "original_mode": "RGBA",
+      "native_rgba_sha256": "bde09f94e7f1791c479f6e5a3d2338e366146616cf14323155ec1272ae40105d",
+      "source_rect_top_left_xyxy_exclusive": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "image_area_in_sheet": [
+        16,
+        737,
+        349,
+        1173
+      ],
+      "display_rgb_sha256": "17c2edbcd4e9fc251cdc75cce40db860ddab3c1f813bc65cbe5b59ae4f711a92",
+      "world_key": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "camera_world": [
+        -52.6829311233677,
+        24.935326044987878,
+        -251.80022101297277
+      ]
+    },
+    {
+      "role": "fixed/above",
+      "file": "N4.png",
+      "native_png_sha256": "4e6fb0fac976d1ed276a87c5b3e9c73a8ee586b13cb1a3eccbe7bd3447917b97",
+      "original_mode": "RGBA",
+      "native_rgba_sha256": "1e663521cf1a189bb302bdf8f54a33755a61e644746fee1ddad3cc104ff63c46",
+      "source_rect_top_left_xyxy_exclusive": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "image_area_in_sheet": [
+        363,
+        737,
+        696,
+        1173
+      ],
+      "display_rgb_sha256": "de0f3d55b075e92f1bfc63f0cba028d76e926e4e2db2b02ff487fbe909f87bb6",
+      "world_key": [
+        -0.439100764207235,
+        0.6786102719566359,
+        0.5887942065506105
+      ],
+      "camera_world": [
+        -0.6182506066480269,
+        254.63319035390964,
+        0
+      ]
+    },
+    {
+      "role": "camera-side/+32",
+      "file": "N5.png",
+      "native_png_sha256": "81831289992bbfa5162e731816574c1cf3807db5b005333120285ebb8adb7cfb",
+      "original_mode": "RGBA",
+      "native_rgba_sha256": "5d67f75ba48c3bef4dda9b2b13496c1618fad5e87144639a8c1609e824e6b6e6",
+      "source_rect_top_left_xyxy_exclusive": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "image_area_in_sheet": [
+        16,
+        1295,
+        349,
+        1731
+      ],
+      "display_rgb_sha256": "62960bc92b91148f0e8a85905dbf5bc23ff199e5532950ac95cdb0b6e5521e2c",
+      "world_key": [
+        0.34599091377056573,
+        0.486044921909659,
+        0.8025276453020436
+      ],
+      "camera_world": [
+        176.9688904355016,
+        24.935326044987878,
+        185.94862084986187
+      ]
+    },
+    {
+      "role": "camera-side/rear",
+      "file": "N6.png",
+      "native_png_sha256": "e1cb6ee3ec5e6cba75e9c8b5f1069cf612328736cf3a7556e586e55e1eda3b70",
+      "original_mode": "RGBA",
+      "native_rgba_sha256": "7501eecd6788e731de32bffcebb86240275256f1ef891be442ea47d7e7047b56",
+      "source_rect_top_left_xyxy_exclusive": [
+        0,
+        0,
+        1666,
+        2182
+      ],
+      "image_area_in_sheet": [
+        363,
+        1295,
+        696,
+        1731
+      ],
+      "display_rgb_sha256": "32ea6988a997a4942dfc770d8df7016170ec53d5188d041df139e9db051f72a5",
+      "world_key": [
+        0.13185792361471502,
+        0.48604492190965914,
+        -0.86392929216797
+      ],
+      "camera_world": [
+        -52.6829311233677,
+        24.935326044987878,
+        -251.80022101297277
+      ]
+    }
+  ]
+}

@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 8:03 PM MT — [Status 034: Six views and a hold on the moving heart](evidence/Status%20034%20-%20Six%20views%20and%20a%20hold%20on%20the%20moving%20heart.md). Six true native rest views validated against the original rig. Full review F7 shows 7.01% less projected area than F19; neither is a motion verdict. All nine pairs passed independent pixel replay, and the wrong same-size visitor substitute was refused. Four application route tests now pass after removing the visible development footer. No official sequence, readers or replacement deadline.
+
+- 8:01 PM MT — [Manager hold on the official try-3 timed sequence and the three readers only](evidence/2026-12-02-2001-manager-holds-formal-only.md). The 9:30 PM target is withdrawn. No automatic release on elapsed time. The sole renderer acknowledged; previously running technical controls may finish. The atlas/tissue and surface/texture owners started T3-FAT and T3-JOIN immediately. The build remains active.
+
 - 7:49 PM MT — [reader source elected by eye after both permitted views](evidence/2026-12-02-1946-two-views-and-reader-choice.md#result-at-749-pm-mt): the undressed five-source full/true balanced heart, F5 and diffuse response on, optional fill off. The taper was still two strands laid across muscle and more conspicuous in the turn. No more dressing work for this reading. `T3-FAT` and `T3-JOIN` have distinct owners and next routes in `FAULTS.md`. This is a source choice, not visual acceptance. Matched source preflight continues on the isolated mapper; formal capture and readers have not started on this observation.
 
 - 7:46 PM MT — [manager releases exactly two color views and delegates the reader-source choice](evidence/2026-12-02-1946-two-views-and-reader-choice.md). The first band is excluded. Compare the existing taper against R4-F at the join, front and +32°, then elect without waiting. The verified five-source pre-band heart wins if the dressing still looks added in either view. No new donor, sculpt, final, parallel local render or change to the 9:30 PM MT target.
@@ -58,6 +62,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- [Six actual views under two lights](https://www.perplexity.ai/computer/a/9355eae6-02ab-440e-bb1b-751972a9dbd9) and [two registered instants of the beat](https://www.perplexity.ai/computer/a/b78827a9-8ec9-4c9b-abd8-2e81dec6e1a7). The first is a standalone native rest test; the second is genuine four-sample full review, not a clip. The [attached finished clip](https://www.perplexity.ai/computer/a/cdb57dd8-944b-4f42-ac8d-beb899594e45) is still attempt two. Delivered PNGs retain every prepared RGB pixel; attached MP4 and local original decode to the same 50 RGB frames (`421ccaa0…`).
 
 - 7:51 PM MT: [approved front and actual tapered band in both views](https://www.perplexity.ai/computer/a/6858c730-bd46-4be4-ae9f-ec1e19fd4690), and [the elected five-source model, actual native front rest](https://www.perplexity.ai/computer/a/5d8ee553-d7eb-49a3-8ada-4cb0b9995550). Both checked after library delivery. Manager received the pair and election under mail `fba185a9-fff4-577d-af72-51f8f8685cca`. Neither image is new motion. No duplicate Status 033 notice.
 
@@ -293,6 +299,10 @@ none
 
 ## Decisions made by the Builder
 
+- 8:04 PM MT, under the limited hold: the first pad source `21d26660…` has 1,996 displaced existing positions, 2,222 normal rows and 4,218 incident faces. Lead authenticated the sparse records and four native sections (`99eb00e6…`) and compared the unmarked 1010 × 431 reference crop to R4-F. The maximum local face rotation of 59.07° is a real risk; no visual acceptance, formal frame or lower-seam treatment. Texture support returned 4,137 registered two-light samples and 787 guarded edges for a value-and-slope join test; a diagnosis is not a relit correction.
+
+- 8:03 PM MT: approved `[R4-F, K1]` originals rehashed. Replayed both sides of all nine existing paired frames using `tools/replay-elected-heart-pairs.mjs`; one deliberately swapped visitor/full-at-size original failed. Held all formal action on the 8:01 order. Integrated `2c20211`, exactly one visitor footer expression and its four route tests; no protected source, frozen film input or config changed. Lead reproduced the prior 3/4 failures, new 4/4 pass, 91/91 overall, both type checks and successful static build. Chunk-size warning remains; no public publication.
+
 - 7:46 PM MT: [counted two diagnostic captures on the single existing taper](evidence/2026-12-02-1946-two-views-and-reader-choice.md) on the isolated mapper only. Keep the 7:42 cord-like original out of formal evidence. Verified source-bundle custody locally for the original forms (`cc6aee1…`), taper (`73f315a…`), and reconstructed native capture adapters (`c286309…`); no large geometry, private branches or opaque upload included in main.
 
 - 7:37–7:39 PM MT. B3 was the real reduced shape **with full** textures and 3072² shadows; reject its 744 MB projection as a visitor budget. Primary B4 `abd24e25…` uses all verified real visitor textures and 2048² PCF. Update balanced only: 290,008 triangles/6 calls observed, +25% and upward rounding ⇒ 370,000 triangle budget, preserve 60-call provision. Primary narrow explicit pool 229,920,184 B, wide original headroom convention ⇒ 460 decimal MB, not measured wide/device residency. The cap-limited alternative projects 308 MB and needs proof of the actual wide clamp before changes. Morning witness independently signed off; other levels remain unmeasured on this build. [The actual GL records and exact qualification](evidence/Status%20033%20-%20The%20body%20join%20under%20two%20lights%20and%20the%20real%20balanced%20heart.md).
@@ -364,6 +374,8 @@ none
 - 08:56–08:58 MT, outside Status 004: the lead inspected an inexpensive before/after and the 448 × 448 native-density patch from `717bcc3` (private SHA `fbc24e4387239d92b37d1b8ec229281b94416e32bf58c898a6f344165b27411a`). The openings now point different ways but the thick lip still looks sculpted. The polygonal seams are not obvious in this patch; the replacement instead looks like a cloudy surface with straight-edged glints and a pinched vessel. The reference and simulated patch are not anatomically registered, and the reference has no known physical scale. Reject promotion, not the live route; no full 4K or clip for this candidate. Change to local material drawn from the suitable Round 7 source squares as allowed in `03-METHOD`, remove the source lighting and keep geometry-based relief. Record actual crop provenance, inspect a relit view, and reduce shipped bytes before considering another full native measurement. No fault is closed on this evidence.
 
 ## Notes from Brandon
+
+- 8:01 PM MT, delegated manager, not new words from Brandon: “do not start the official timed sequence and do not release anything to the three readers until my ruling arrives.” The previous result deadline is explicitly withdrawn. Both named repairs start now; independent work continues. The [exact note and acknowledgment](evidence/2026-12-02-2001-manager-holds-formal-only.md) govern until superseded by an actual ruling.
 
 - December 2, 7:46 PM MT, delegated manager, not new owner approval: “If it still reads as a separate object laid on the heart in either view, the verified pre-band five-source heart, as you last elected it, goes to the readers”. [The full operative scope and hold](evidence/2026-12-02-1946-two-views-and-reader-choice.md). The manager's routine decision does not change the final-film review requirement.
 
@@ -470,6 +482,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 8:01 PM MT: only the isolated mapper runs the pre-existing technical controls. At 8:00 it had six fully saved fixed-rest direction originals; a seventh then supplied an interim local observation. The true-B4 tight pose is queued behind the same process, without overlap. No official sequence, no readers. The other repair teams are on CPU/source work. Application footer integration uses CPU tests and a private build, not a scene render.
+
 - 7:53 PM MT. Frozen pre-band source `7754748d…` and three retained F19 images verified. Native rest N1 and private full/true balanced/full-at-balanced R4-F crop sets have arrived. Five more rest views, tight/peak F7 tier controls and registered room-angle tests are being collected serially by the mapper, not on the lead host. The original plain control and its native corridors are in hand. Reuse unchanged views; the lead must clear the returned preflight before starting the separate official timed sequence, then release files only to three fresh independent readers. No patient case was re-registered. See the [selection and controls](evidence/2026-12-02-1946-two-views-and-reader-choice.md).
 
 - 7:43 PM MT: two bounded fixed original graft draws finished on one remote renderer: first invalid link, second valid original in fixed light. Do not silently use the spent turned slot. Await separate release for the already-built taper; baseline and private app work are not blocked. The measured visitor config tripped the film's pinned whole-config hash. Audit only the two allowed balanced-budget changes and replay the unchanged deterministic case before renewing that specific pin.
@@ -542,6 +556,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 8:01 PM MT: atlas geometry and micro tissue owners active on the missing native lobed pads; multiview surface and tier texture owners active on the straight join. The mapper is the only technical draw host, positively held from timed work or reader handoff; the file editor finished two CPU-only evidence sheets. Screen flow returned candidate `2c20211` with four route-copy regressions and no film/config edit. The lead owns verification and merge. No new readers.
 
 - 7:39 PM MT. Mapper owns serial composed captures; true B4 and full review F19 are complete. Mesh/texture/hardware owners delivered pre-band carrier `8d16baa9…`, exact F5/R1/visitor asset binding and GPU receipt; six reduced rest contacts stay open. Atlas's physical 8ca band and its one later 4b01 anatomical taper are separate from af81, not yet elected. Body verifies all 25 beat attachment phases; tissue owner binds only the graft colours. UI `60ad31f…` integrated with main merge `bd70fb3…`; exact native PNG/interaction replay, full product tests and private build succeeded. No public page or formal motion started.
 

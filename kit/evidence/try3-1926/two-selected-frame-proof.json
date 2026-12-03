@@ -1,0 +1,86 @@
+{
+  "phase_receipt_sha256": "72a91eab202a7fb9ff52282d916064480eb980234b065d013cf0bd467868c574",
+  "sheet_sha256": "5b5a3948ae1d49d56b8496ba4d8c6a6cba879546c3411d07e67dd593c8e12758",
+  "sheet_size": [
+    778,
+    939
+  ],
+  "panels": [
+    {
+      "role": "Frame 19",
+      "source_png_sha256": "d8f2e88d842264f3265c0a87ccb5a5cdbad83e97d88372a4de5280881c6e0262",
+      "source_size": [
+        1280,
+        720
+      ],
+      "source_rect": [
+        340,
+        0,
+        924,
+        680
+      ],
+      "all_nonblack_bounds": [
+        382,
+        29,
+        859,
+        645
+      ],
+      "scale": "5/8, identical Lanczos, no pose-specific alignment",
+      "sheet_rect": [
+        16,
+        219,
+        381,
+        644
+      ],
+      "rgb_sha256": "962292add1778c45aa33771af29a7cb8d10c261db6ceff61dbb8945ec6ede56c"
+    },
+    {
+      "role": "Frame 7",
+      "source_png_sha256": "79c1387bbb74eb64994addf6af43d50d2d34a29a2d21355fc442988b20f16c0a",
+      "source_size": [
+        1280,
+        720
+      ],
+      "source_rect": [
+        340,
+        0,
+        924,
+        680
+      ],
+      "all_nonblack_bounds": [
+        400,
+        49,
+        845,
+        645
+      ],
+      "scale": "5/8, identical Lanczos, no pose-specific alignment",
+      "sheet_rect": [
+        397,
+        219,
+        762,
+        644
+      ],
+      "rgb_sha256": "052da1cc420e4d3c98a960022f99a66b2c775aa5b2087ff266918a3a1dc153d4"
+    },
+    {
+      "role": "Registered outline, source supplied",
+      "source_png_sha256": "a035bdb672e728ab6ed07526feaa9699fb19da96b84eb38bd9ed0a8dfb1b4fc1",
+      "registered_whole_sha256": "ba03a658a3d573d5a649d6e62e1379312bedb8559092c11941833b6d9b5d9dae",
+      "registered_whole_crop_xyxy_exclusive": [
+        719,
+        295,
+        919,
+        465
+      ],
+      "sheet_rect": [
+        16,
+        700,
+        216,
+        870
+      ],
+      "scale": "1:1",
+      "rgb_sha256": "bc91529fe556aae35add636a0ef75d0e977a2e43560c32742ccf40dab09da42e"
+    }
+  ],
+  "verification": "Both entire hearts inside one common crop; first two panels at identical scale and matched coordinates without color adjustment. The outline is the actual supplied 200x170 image, byte-identical to the [719,295,919,465) rectangle in the whole registered overlay. All three post-export RGB panel hashes verified."
+}

@@ -1,0 +1,372 @@
+{
+  "experiment": "T3-FAT pulmonary root source sections only, not a counted attempt or appearance election",
+  "host": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "native": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "reference": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "sparseSHA": "21d266601c16bf400379bdddee6f9d750e62aa6fabeee0b82a37216544cbc754",
+  "sectionSHA": "99eb00e6e15ac749389d5a77904c216237b5fe2c516e9daafd2d895e8029c68e",
+  "nodes": [
+    [
+      1093,
+      782,
+      6.6,
+      6.8,
+      0.89,
+      -0.3
+    ],
+    [
+      1108,
+      772,
+      4.0,
+      4.6,
+      1.42,
+      0.16
+    ],
+    [
+      1049,
+      708,
+      2.85,
+      4.0,
+      0.95,
+      0.32
+    ],
+    [
+      1036,
+      818,
+      5.25,
+      3.8,
+      0.66,
+      -0.41
+    ]
+  ],
+  "axisOfSectionRiseCam": [
+    -0.05999412086421884,
+    0.45995492662567783,
+    0.8859131847616316
+  ],
+  "changedPositions": 1996,
+  "normalRows": 2222,
+  "incidentFaces": 4218,
+  "components": [
+    2222
+  ],
+  "changedNativeSurfaceAreaMm2": 184.68020344990305,
+  "boundsCameraMm": [
+    [
+      6.58403,
+      12.94042,
+      21.62
+    ],
+    [
+      20.73,
+      24.14614,
+      35.75989
+    ]
+  ],
+  "restFrontCoordBBox": [
+    [
+      952.99441,
+      667.61785
+    ],
+    [
+      1200.28328,
+      857.52543
+    ]
+  ],
+  "actualNormalRiseP05P50P90PeakMm": [
+    0.00047233409713953733,
+    0.18881377577781677,
+    1.3621495366096497,
+    2.2834415435791016
+  ],
+  "flippedOrDegenerate": 0,
+  "maxFacetRotationDeg": 59.07194792561963,
+  "guardPositionOrNormalRows": 0,
+  "tubeOrEarRows": 0,
+  "topologyAdded": 0,
+  "chamberStreamWrites": 0,
+  "registeredRaysCountsMissChangesAndDistanceChanges": {
+    "aorta_cut": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_1.75": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_2.5": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_4.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_7.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_9.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_section_12.0": [
+      360,
+      0,
+      0
+    ],
+    "aorta_axis": [
+      11700,
+      0,
+      0
+    ],
+    "aorta_eye_yaw000-lit": [
+      11700,
+      0,
+      0
+    ],
+    "aorta_eye_yaw+032-lit": [
+      11700,
+      0,
+      0
+    ],
+    "pulmonary_cut": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_1.75": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_2.5": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_4.0": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_7.0": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_9.0": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_section_12.0": [
+      360,
+      0,
+      0
+    ],
+    "pulmonary_axis": [
+      11700,
+      0,
+      0
+    ],
+    "pulmonary_eye_yaw000-lit": [
+      11700,
+      0,
+      0
+    ],
+    "pulmonary_eye_yaw+032-lit": [
+      11700,
+      0,
+      0
+    ],
+    "rightSuperior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "rightSuperior_axis": [
+      1,
+      0,
+      0
+    ],
+    "leftSuperior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "leftSuperior_axis": [
+      1,
+      0,
+      0
+    ],
+    "rightInferior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "rightInferior_axis": [
+      1,
+      0,
+      0
+    ],
+    "leftInferior_annulus": [
+      48,
+      0,
+      0
+    ],
+    "leftInferior_axis": [
+      1,
+      0,
+      0
+    ],
+    "yaw+032-lit_shelfView": [
+      3922,
+      0,
+      0
+    ],
+    "yaw180-lit_shelfView": [
+      5022,
+      0,
+      0
+    ]
+  },
+  "lowerBoundDistanceOfMovedTrianglesToSixCorridorAxesMm": {
+    "aorta_corridorWorldMm": 19.62850927021078,
+    "pulmonary_corridorWorldMm": 18.238061992331723,
+    "rightSuperior_corridorWorldMm": 61.960222751544336,
+    "leftSuperior_corridorWorldMm": 43.3724250002886,
+    "rightInferior_corridorWorldMm": 56.822956181052746,
+    "leftInferior_corridorWorldMm": 53.24926475360786
+  },
+  "sections": {
+    "transverse_belly": {
+      "centerCamMm": [
+        14.986946762845548,
+        17.61525459065802,
+        31.07073115879757
+      ],
+      "sectionAcrossCam": [
+        0.9981987304448595,
+        0.02764438645175991,
+        0.05324549216578105
+      ],
+      "peakRiseMm": 2.3229038055530618,
+      "peakOffsetMm": 0.125,
+      "spanAbove0p05Mm": 11.125,
+      "leftAndRightSpanFromPeakMm": [
+        6.25,
+        4.875
+      ],
+      "sampleEvery2mmAtOffsetsMinus8to8": [
+        0.0,
+        0.073,
+        0.574,
+        1.575,
+        2.319,
+        1.666,
+        0.289,
+        0.0,
+        0.0
+      ]
+    },
+    "longitudinal_belly": {
+      "centerCamMm": [
+        14.986946762845548,
+        17.61525459065802,
+        31.07073115879757
+      ],
+      "sectionAcrossCam": [
+        0.0,
+        0.8875118328058916,
+        -0.4607849244816142
+      ],
+      "peakRiseMm": 2.3418062632918195,
+      "peakOffsetMm": -0.25,
+      "spanAbove0p05Mm": 9.5,
+      "leftAndRightSpanFromPeakMm": [
+        3.875,
+        5.625
+      ],
+      "sampleEvery2mmAtOffsetsMinus8to8": [
+        0.0,
+        0.0,
+        0.098,
+        1.763,
+        2.319,
+        1.615,
+        0.372,
+        0.012,
+        0.0
+      ]
+    },
+    "upper_nub": {
+      "centerCamMm": [
+        12.325651016156304,
+        21.85520527401789,
+        26.42188042339879
+      ],
+      "sectionAcrossCam": [
+        0.9981987304448595,
+        0.02764438645175991,
+        0.05324549216578105
+      ],
+      "peakRiseMm": 0.9024651246814654,
+      "peakOffsetMm": 0.125,
+      "spanAbove0p05Mm": 4.125,
+      "leftAndRightSpanFromPeakMm": [
+        2.0,
+        2.125
+      ],
+      "sampleEvery2mmAtOffsetsMinus8to8": [
+        0.0,
+        0.0,
+        0.0,
+        0.022,
+        0.901,
+        0.178,
+        0.007,
+        0.0,
+        0.0
+      ]
+    },
+    "medial_ramp": {
+      "centerCamMm": [
+        11.310873308833413,
+        15.211174449810452,
+        31.896690952199464
+      ],
+      "sectionAcrossCam": [
+        0.9981987304448595,
+        0.02764438645175991,
+        0.05324549216578105
+      ],
+      "peakRiseMm": 1.4303854539905734,
+      "peakOffsetMm": 3.75,
+      "spanAbove0p05Mm": 11.5,
+      "leftAndRightSpanFromPeakMm": [
+        7.625,
+        3.875
+      ],
+      "sampleEvery2mmAtOffsetsMinus8to8": [
+        0.0,
+        0.0,
+        0.037,
+        0.595,
+        1.145,
+        1.228,
+        1.411,
+        0.692,
+        0.02
+      ]
+    }
+  },
+  "minimumShadingNormalDotProduct": 0.5502712726593018,
+  "limits": "CPU rest only. Physical height designed, not inferred from generated reference. Same-index rows preserve beat correspondence but this alone does not verify deformation over time. Sections use fixed physical direction, not clinical thickness. Lower guarded seam not moved; no color, capture, or whole-front appearance assessment."
+}

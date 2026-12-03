@@ -1,0 +1,61 @@
+{
+  "scope": "Technical F19 vs F7 still comparison, not motion perception; outer projected segmentation only, not a 3D displacement metric or all-frame extrema.",
+  "phase": [
+    19,
+    7
+  ],
+  "pngSHA": [
+    "d8f2e88d842264f3265c0a87ccb5a5cdbad83e97d88372a4de5280881c6e0262",
+    "79c1387bbb74eb64994addf6af43d50d2d34a29a2d21355fc442988b20f16c0a"
+  ],
+  "activeSignal": [
+    [
+      3.4739004007774633e-26,
+      3.4739004007774633e-26,
+      3.4739004007774633e-26,
+      3.4739004007774633e-26
+    ],
+    [
+      0.9984196247244024,
+      0.995613667297199,
+      0.9914133607642017,
+      0.9858290412688577
+    ]
+  ],
+  "measuredAreaPx": [
+    196761,
+    182973
+  ],
+  "areaChangeFraction": 0.0700748623965115,
+  "boundingMethod": "black-background max RGB8 >4; largest 8-connected region, fill enclosed holes",
+  "cropLTRB": [
+    719,
+    295,
+    919,
+    465
+  ],
+  "maxEdgeSeparationPx": 36.49657518178932,
+  "colors": "orange F19, cyan F7, white same pixel; no pose-dependent registration or rescale",
+  "witness1000mm": [
+    [
+      -52.993324279785156,
+      1.0182548761367798,
+      -22.253305435180664
+    ],
+    [
+      -49.6560121482923,
+      -10.321373420308879,
+      -22.908752417320812
+    ]
+  ],
+  "observationLimits": "still comparison only; wet change is mixed with geometry/light/shadow, not a wet-only isolation",
+  "sourceReceiptSHA": [
+    "10872c2037f8a5b3fd51715336063bf502a475b3efeee037d5b309053823cb6e",
+    "db277c2f2c0cb8b1e1797d6f6c38979984c9dcfa98aafda4ffd0d889a3614980"
+  ],
+  "outputs": {
+    "registered-tight-native.png": "a035bdb672e728ab6ed07526feaa9699fb19da96b84eb38bd9ed0a8dfb1b4fc1",
+    "registered-whole.png": "ba03a658a3d573d5a649d6e62e1379312bedb8559092c11941833b6d9b5d9dae",
+    "native-two-phase-detail.png": "e94cbcb5b40b35008034961267d887001b482931913efc8bedaee20491dab046"
+  }
+}
