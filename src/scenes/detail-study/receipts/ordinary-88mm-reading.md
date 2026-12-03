@@ -1,0 +1,16 @@
+# Ordinary enrolled atlas, 88 mm: actual private native miss
+
+The single 88 mm F18 exposure was authorized, completed once, and visually inspected. There was no cosmetic retake. A first build attempt found that the sparse checkout omitted the tracked `cut/DEFAULT-GRID.json`; it exited before browser or GL initialization. Materializing the same tracked input allowed the one real frame to proceed. No product, visual-source, credit or reader code changed.
+
+The full composition shows a broad red mantle, both lateral silhouette margins and a sizeable coronary course. Black background at the sides is permitted here. At native scale, crop 2 retains conspicuous pale veins of linework that turn back on themselves in near-parallel leaf shapes; crop 3 shows a broad, angular near-white reflective strip rather than a broken wet glint. Crop 4 contains tan regions bounded by long, straight polygon edges. The raised flank and dark edge can be followed for part of their course, but the tissue attachment through the final bend is not reliably readable. Crop 1 retains a relatively soft red area below angular tan/fibre detail. The wider composition adds context; it does not resolve the material failure. This is a material read, not an anatomical claim.
+
+The next tighter tested field, 80 mm, also actually failed on this same ordinary exterior. Its original 3840×2160 PNG and original 904×904 sheet were independently hash-matched, and all four 448×448 decoded crop hashes were reproduced. The actual original sheet shows looping pale fibres, polygonal lipid septa, the hard near-white diagonal and the disappearing contact edge at the lower notch. No new 80 mm frame was rendered. Neither this control nor the current 88 mm applies to the selected but unmounted af81 private hybrid or study D.
+
+|Width|Raw native PNG SHA-256|1:1 sheet SHA-256|
+|---|---|---|
+|80 mm|298ef7ba5bb3c705b094492895b78bc41f2ec7add77d17dedbe3f201c5477b9f|788aa7ad1267fba8123b0c22228c729d345ee5ef145a4ffeefcbc0e78b177f7f|
+|88 mm|821084d1e8392e11e47b898c999ece71bf6bc07830204cf2e3471d2a69b75a03|fccd4a85e5935e4c0f73c619e715f1159ab8dbf85f1137fef13b435ea8751422|
+
+Draw/readback: 63.668 s; 3840×2160 final-tier 16-sample F18 at 30 fps/180° shutter, seed 20261201. Actual GL submission trace and engine both report 75 calls, including 16 distinct draws of the 149,500-triangle ordinary shell. Renderer reports 2,392,538 triangles total. The per-subframe clock in the receipt is the pinned sampler's time plan; the submission event timestamps are CPU-side observed GL calls, not per-subframe GPU timing. Four 448×448 native rectangles at x,y (952,849), (1696,856), (2316,489), (2092,1277) were independently byte-matched between native frame, each extracted crop and sheet. No interpolation or upscaling was performed. Registered feature labels in the geometric plan are site descriptions; the observed highlight is particularly clear in crop 3, and the leaf lines in crop 2.
+
+At 02:50:53 MT the runner had exited zero, Chromium and capture processes were absent, old loopback port 38363 was closed, and the local exclusion lock was reacquirable. Disk at that check: 18,570,756,096 B free. The untouched private pixels and full machine receipt were sent to the lead only; Git retains numeric/source evidence. No 96 mm exposure or passing field is implied by this record.
