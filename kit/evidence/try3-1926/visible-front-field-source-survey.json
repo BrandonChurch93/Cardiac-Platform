@@ -1,0 +1,968 @@
+{
+  "native": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "reference": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "front": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+  "address": "d2c2d03b1b5749e193eaf07d08dfa47f21394fc809715e1d5e4e0ebf17daa1ed",
+  "sampling": "Every 2nd P1 x/y native pixel centre y320..1478: each sample nominal 4 px\u00b2, not a rendered correction. Registered actual P1 first surface through continuous orthographic ray affirms same depth within .025mm; exact R4-F source trace and anatomical/pigment no-cover. All actual native tube/ear/cord/muscle/one-ring excluded; no-write lower separate. Facing>.35, >=16 native pixels inside P1 contour. Independent .6mm local normal point ONLY (not a mesh); compare host depth on its new exact projection, positive >.25mm. Full host behind at each configured view does not prove a continuous shape or permission. Overlapping classes do not sum. No additional candidate/no inferred donor pigment/no election.",
+  "regions": {
+    "root-superior-nub": {
+      "productFirstHitWithR4FAngularProjection": 774,
+      "actualSameR4FSubstrate": 774,
+      "deniedTopology": 202,
+      "physicallyEligibleFrontSamples": 455,
+      "eligibleLowerOriginalNoWrite": 0,
+      "halfMmProbeVisibleP1AndTenBacked": 455,
+      "alsoTurnedVisible": 455,
+      "allTwentyAlsoBacked": 336,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 455,
+          "frontPxCentroid": [
+            1094.9,
+            666.2
+          ],
+          "frontXY": [
+            1096,
+            658
+          ],
+          "R4Fxy": [
+            1068.6,
+            704.3
+          ],
+          "sourceFace": 623136,
+          "world": [
+            19.0023,
+            23.3673,
+            20.9546
+          ],
+          "nativeTriplet": [
+            402563,
+            402611,
+            402562
+          ],
+          "bary": [
+            0.0986317,
+            0.8869365,
+            0.0144318
+          ],
+          "clearInteriorHalfWidthPx": 16.1245154965971,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "root-main-pear": {
+      "productFirstHitWithR4FAngularProjection": 5552,
+      "actualSameR4FSubstrate": 5552,
+      "deniedTopology": 14,
+      "physicallyEligibleFrontSamples": 4566,
+      "eligibleLowerOriginalNoWrite": 0,
+      "halfMmProbeVisibleP1AndTenBacked": 2393,
+      "alsoTurnedVisible": 2393,
+      "allTwentyAlsoBacked": 1957,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 2391,
+          "frontPxCentroid": [
+            1075.6,
+            750.7
+          ],
+          "frontXY": [
+            1064,
+            764
+          ],
+          "R4Fxy": [
+            1037.5,
+            802.6
+          ],
+          "sourceFace": 472988,
+          "world": [
+            17.763,
+            17.4724,
+            24.7101
+          ],
+          "nativeTriplet": [
+            390584,
+            384550,
+            384486
+          ],
+          "bary": [
+            0.152724,
+            0.2215947,
+            0.6256813
+          ],
+          "clearInteriorHalfWidthPx": 36.0,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 1,
+          "frontPxCentroid": [
+            1068.0,
+            670.0
+          ],
+          "frontXY": [
+            1068,
+            670
+          ],
+          "R4Fxy": [
+            1044.6,
+            713.2
+          ],
+          "sourceFace": 945792,
+          "world": [
+            17.2935,
+            22.6788,
+            20.2235
+          ],
+          "nativeTriplet": [
+            391097,
+            391100,
+            391102
+          ],
+          "bary": [
+            0.2365921,
+            0.5599394,
+            0.2034685
+          ],
+          "clearInteriorHalfWidthPx": 2.0,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 1,
+          "frontPxCentroid": [
+            1030.0,
+            738.0
+          ],
+          "frontXY": [
+            1030,
+            738
+          ],
+          "R4Fxy": [
+            1010.4,
+            774.4
+          ],
+          "sourceFace": 558477,
+          "world": [
+            15.2707,
+            18.8233,
+            21.1761
+          ],
+          "nativeTriplet": [
+            372016,
+            372015,
+            371834
+          ],
+          "bary": [
+            0.0027712,
+            0.2009554,
+            0.7962734
+          ],
+          "clearInteriorHalfWidthPx": 2.0,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "root-to-band-saddle": {
+      "productFirstHitWithR4FAngularProjection": 3396,
+      "actualSameR4FSubstrate": 3396,
+      "deniedTopology": 0,
+      "physicallyEligibleFrontSamples": 3244,
+      "eligibleLowerOriginalNoWrite": 0,
+      "halfMmProbeVisibleP1AndTenBacked": 3062,
+      "alsoTurnedVisible": 3062,
+      "allTwentyAlsoBacked": 2622,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 3061,
+          "frontPxCentroid": [
+            1024.4,
+            811.8
+          ],
+          "frontXY": [
+            1060,
+            810
+          ],
+          "R4Fxy": [
+            1033.0,
+            844.4
+          ],
+          "sourceFace": 622590,
+          "world": [
+            17.7678,
+            14.9554,
+            26.1519
+          ],
+          "nativeTriplet": [
+            384169,
+            384249,
+            384167
+          ],
+          "bary": [
+            0.1477085,
+            0.809829,
+            0.0424625
+          ],
+          "clearInteriorHalfWidthPx": 42.190046219457976,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 1,
+          "frontPxCentroid": [
+            992.0,
+            786.0
+          ],
+          "frontXY": [
+            992,
+            786
+          ],
+          "R4Fxy": [
+            973.3,
+            823.1
+          ],
+          "sourceFace": 1046966,
+          "world": [
+            13.9912,
+            16.2818,
+            26.6183
+          ],
+          "nativeTriplet": [
+            347000,
+            346962,
+            346960
+          ],
+          "bary": [
+            0.3380067,
+            0.6039619,
+            0.0580313
+          ],
+          "clearInteriorHalfWidthPx": 2.0,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "seam-central-island": {
+      "productFirstHitWithR4FAngularProjection": 9032,
+      "actualSameR4FSubstrate": 9032,
+      "deniedTopology": 6,
+      "physicallyEligibleFrontSamples": 4021,
+      "eligibleLowerOriginalNoWrite": 1856,
+      "halfMmProbeVisibleP1AndTenBacked": 540,
+      "alsoTurnedVisible": 456,
+      "allTwentyAlsoBacked": 128,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 350,
+          "frontPxCentroid": [
+            891.4,
+            801.9
+          ],
+          "frontXY": [
+            886,
+            804
+          ],
+          "R4Fxy": [
+            878.9,
+            845.2
+          ],
+          "sourceFace": 469805,
+          "world": [
+            9.2811,
+            15.5208,
+            33.4709
+          ],
+          "nativeTriplet": [
+            304113,
+            298391,
+            298350
+          ],
+          "bary": [
+            0.5798375,
+            0.0080155,
+            0.412147
+          ],
+          "clearInteriorHalfWidthPx": 14.560219778561036,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 55,
+          "frontPxCentroid": [
+            869.9,
+            769.0
+          ],
+          "frontXY": [
+            864,
+            768
+          ],
+          "R4Fxy": [
+            862.2,
+            791.8
+          ],
+          "sourceFace": 619539,
+          "world": [
+            4.5275,
+            16.8631,
+            15.7139
+          ],
+          "nativeTriplet": [
+            293683,
+            293698,
+            293681
+          ],
+          "bary": [
+            0.1092606,
+            0.3041116,
+            0.5866278
+          ],
+          "clearInteriorHalfWidthPx": 5.656854249492381,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": false
+        },
+        {
+          "samples": 41,
+          "frontPxCentroid": [
+            846.7,
+            766.9
+          ],
+          "frontXY": [
+            850,
+            764
+          ],
+          "R4Fxy": [
+            849.2,
+            788.3
+          ],
+          "sourceFace": 971526,
+          "world": [
+            3.7441,
+            17.1024,
+            16.0048
+          ],
+          "nativeTriplet": [
+            288871,
+            288869,
+            288868
+          ],
+          "bary": [
+            0.0491811,
+            0.1352252,
+            0.8155937
+          ],
+          "clearInteriorHalfWidthPx": 4.47213595499958,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "seam-inferior-uneven-return": {
+      "productFirstHitWithR4FAngularProjection": 12642,
+      "actualSameR4FSubstrate": 12642,
+      "deniedTopology": 0,
+      "physicallyEligibleFrontSamples": 10072,
+      "eligibleLowerOriginalNoWrite": 9787,
+      "halfMmProbeVisibleP1AndTenBacked": 961,
+      "alsoTurnedVisible": 752,
+      "allTwentyAlsoBacked": 0,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 752,
+          "frontPxCentroid": [
+            473.6,
+            936.2
+          ],
+          "frontXY": [
+            476,
+            922
+          ],
+          "R4Fxy": [
+            527.7,
+            946.7
+          ],
+          "sourceFace": 275998,
+          "world": [
+            -12.3448,
+            9.1573,
+            39.1005
+          ],
+          "nativeTriplet": [
+            142380,
+            142378,
+            137794
+          ],
+          "bary": [
+            0.6255129,
+            0.3442927,
+            0.0301944
+          ],
+          "clearInteriorHalfWidthPx": 17.08800749063506,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 209,
+          "frontPxCentroid": [
+            298.4,
+            1034.3
+          ],
+          "frontXY": [
+            302,
+            1020
+          ],
+          "R4Fxy": [
+            363.2,
+            1028.6
+          ],
+          "sourceFace": 1080988,
+          "world": [
+            -23.9922,
+            3.1367,
+            34.413
+          ],
+          "nativeTriplet": [
+            73633,
+            73637,
+            73665
+          ],
+          "bary": [
+            0.3075275,
+            0.1097037,
+            0.5827688
+          ],
+          "clearInteriorHalfWidthPx": 7.211102550927978,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": false
+        }
+      ]
+    },
+    "broad-root-main-honey": {
+      "productFirstHitWithR4FAngularProjection": 1004,
+      "actualSameR4FSubstrate": 1004,
+      "deniedTopology": 200,
+      "physicallyEligibleFrontSamples": 622,
+      "eligibleLowerOriginalNoWrite": 0,
+      "halfMmProbeVisibleP1AndTenBacked": 392,
+      "alsoTurnedVisible": 355,
+      "allTwentyAlsoBacked": 169,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 392,
+          "frontPxCentroid": [
+            446.2,
+            519.6
+          ],
+          "frontXY": [
+            484,
+            500
+          ],
+          "R4Fxy": [
+            486.9,
+            504.6
+          ],
+          "sourceFace": 1100026,
+          "world": [
+            -22.6477,
+            33.1026,
+            2.0865
+          ],
+          "nativeTriplet": [
+            125398,
+            125400,
+            125441
+          ],
+          "bary": [
+            0.6221547,
+            0.2038285,
+            0.1740168
+          ],
+          "clearInteriorHalfWidthPx": 8.0,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "broad-root-inferior-pendant": {
+      "productFirstHitWithR4FAngularProjection": 2408,
+      "actualSameR4FSubstrate": 2206,
+      "deniedTopology": 2032,
+      "physicallyEligibleFrontSamples": 99,
+      "eligibleLowerOriginalNoWrite": 0,
+      "halfMmProbeVisibleP1AndTenBacked": 99,
+      "alsoTurnedVisible": 99,
+      "allTwentyAlsoBacked": 99,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 99,
+          "frontPxCentroid": [
+            596.2,
+            551.8
+          ],
+          "frontXY": [
+            594,
+            548
+          ],
+          "R4Fxy": [
+            594.9,
+            549.3
+          ],
+          "sourceFace": 967795,
+          "world": [
+            -16.1452,
+            30.1202,
+            -0.3485
+          ],
+          "nativeTriplet": [
+            171361,
+            171359,
+            171358
+          ],
+          "bary": [
+            0.4054998,
+            0.2553634,
+            0.3391369
+          ],
+          "clearInteriorHalfWidthPx": 7.211102550927978,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "broad-root-caudal-tail": {
+      "productFirstHitWithR4FAngularProjection": 1444,
+      "actualSameR4FSubstrate": 1303,
+      "deniedTopology": 747,
+      "physicallyEligibleFrontSamples": 374,
+      "eligibleLowerOriginalNoWrite": 0,
+      "halfMmProbeVisibleP1AndTenBacked": 374,
+      "alsoTurnedVisible": 348,
+      "allTwentyAlsoBacked": 374,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 307,
+          "frontPxCentroid": [
+            642.6,
+            634.7
+          ],
+          "frontXY": [
+            646,
+            636
+          ],
+          "R4Fxy": [
+            648.9,
+            642.4
+          ],
+          "sourceFace": 428190,
+          "world": [
+            -12.0522,
+            24.5754,
+            2.4815
+          ],
+          "nativeTriplet": [
+            191538,
+            191563,
+            191539
+          ],
+          "bary": [
+            0.2024087,
+            0.4960525,
+            0.3015389
+          ],
+          "clearInteriorHalfWidthPx": 14.142135623730951,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 59,
+          "frontPxCentroid": [
+            619.9,
+            651.6
+          ],
+          "frontXY": [
+            620,
+            652
+          ],
+          "R4Fxy": [
+            632.6,
+            677.4
+          ],
+          "sourceFace": 817666,
+          "world": [
+            -10.7295,
+            23.6385,
+            14.0026
+          ],
+          "nativeTriplet": [
+            183633,
+            183637,
+            183632
+          ],
+          "bary": [
+            0.5396345,
+            0.1425439,
+            0.3178216
+          ],
+          "clearInteriorHalfWidthPx": 5.656854249492381,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 8,
+          "frontPxCentroid": [
+            574.8,
+            633.2
+          ],
+          "frontXY": [
+            570,
+            632
+          ],
+          "R4Fxy": [
+            602.0,
+            687.6
+          ],
+          "sourceFace": 240297,
+          "world": [
+            -9.3234,
+            24.8368,
+            30.3928
+          ],
+          "nativeTriplet": [
+            170434,
+            174959,
+            170435
+          ],
+          "bary": [
+            0.3845436,
+            0.094934,
+            0.5205224
+          ],
+          "clearInteriorHalfWidthPx": 2.0,
+          "protectedOriginalAnyCorner": false,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "left-bank-subauricular-islet": {
+      "productFirstHitWithR4FAngularProjection": 1279,
+      "actualSameR4FSubstrate": 1279,
+      "deniedTopology": 0,
+      "physicallyEligibleFrontSamples": 106,
+      "eligibleLowerOriginalNoWrite": 106,
+      "halfMmProbeVisibleP1AndTenBacked": 106,
+      "alsoTurnedVisible": 0,
+      "allTwentyAlsoBacked": 106,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 67,
+          "frontPxCentroid": [
+            228.4,
+            991.6
+          ],
+          "frontXY": [
+            230,
+            986
+          ],
+          "R4Fxy": [
+            272.9,
+            993.9
+          ],
+          "sourceFace": 1098410,
+          "world": [
+            -31.9546,
+            4.0489,
+            24.2444
+          ],
+          "nativeTriplet": [
+            41054,
+            41056,
+            41082
+          ],
+          "bary": [
+            0.097505,
+            0.1033676,
+            0.7991274
+          ],
+          "clearInteriorHalfWidthPx": 5.656854249492381,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": false
+        },
+        {
+          "samples": 38,
+          "frontPxCentroid": [
+            218.7,
+            977.7
+          ],
+          "frontXY": [
+            218,
+            976
+          ],
+          "R4Fxy": [
+            258.6,
+            984.0
+          ],
+          "sourceFace": 444756,
+          "world": [
+            -33.1251,
+            4.5242,
+            23.0713
+          ],
+          "nativeTriplet": [
+            36904,
+            32740,
+            32679
+          ],
+          "bary": [
+            0.1325092,
+            0.0285374,
+            0.8389534
+          ],
+          "clearInteriorHalfWidthPx": 4.47213595499958,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": false
+        },
+        {
+          "samples": 1,
+          "frontPxCentroid": [
+            230.0,
+            1006.0
+          ],
+          "frontXY": [
+            230,
+            1006
+          ],
+          "R4Fxy": [
+            274.6,
+            1012.7
+          ],
+          "sourceFace": 67673,
+          "world": [
+            -31.6708,
+            2.9427,
+            25.0751
+          ],
+          "nativeTriplet": [
+            45138,
+            41014,
+            41012
+          ],
+          "bary": [
+            0.0764911,
+            0.2461952,
+            0.6773137
+          ],
+          "clearInteriorHalfWidthPx": 2.0,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": false
+        }
+      ]
+    },
+    "left-bank-inferior-islet": {
+      "productFirstHitWithR4FAngularProjection": 6228,
+      "actualSameR4FSubstrate": 6228,
+      "deniedTopology": 1259,
+      "physicallyEligibleFrontSamples": 4159,
+      "eligibleLowerOriginalNoWrite": 4159,
+      "halfMmProbeVisibleP1AndTenBacked": 595,
+      "alsoTurnedVisible": 255,
+      "allTwentyAlsoBacked": 21,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 340,
+          "frontPxCentroid": [
+            289.5,
+            1074.0
+          ],
+          "frontXY": [
+            292,
+            1054
+          ],
+          "R4Fxy": [
+            354.0,
+            1058.7
+          ],
+          "sourceFace": 445445,
+          "world": [
+            -24.5442,
+            1.2213,
+            34.6106
+          ],
+          "nativeTriplet": [
+            73566,
+            69478,
+            69450
+          ],
+          "bary": [
+            0.6092558,
+            0.189275,
+            0.2014692
+          ],
+          "clearInteriorHalfWidthPx": 7.211102550927978,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": false
+        },
+        {
+          "samples": 255,
+          "frontPxCentroid": [
+            423.2,
+            1121.7
+          ],
+          "frontXY": [
+            424,
+            1126
+          ],
+          "R4Fxy": [
+            485.8,
+            1121.2
+          ],
+          "sourceFace": 843351,
+          "world": [
+            -14.3678,
+            -1.6738,
+            42.4715
+          ],
+          "nativeTriplet": [
+            123458,
+            127986,
+            123460
+          ],
+          "bary": [
+            0.9307537,
+            0.0526096,
+            0.0166367
+          ],
+          "clearInteriorHalfWidthPx": 13.416407864998739,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": true
+        }
+      ]
+    },
+    "left-distal-clipped": {
+      "productFirstHitWithR4FAngularProjection": 114,
+      "actualSameR4FSubstrate": 114,
+      "deniedTopology": 0,
+      "physicallyEligibleFrontSamples": 0,
+      "eligibleLowerOriginalNoWrite": 0,
+      "halfMmProbeVisibleP1AndTenBacked": 0,
+      "alsoTurnedVisible": 0,
+      "allTwentyAlsoBacked": 0,
+      "regionP1P2CoordinatesAndNativeWindows": []
+    },
+    "right-bank-distal-lobules-clipped": {
+      "productFirstHitWithR4FAngularProjection": 9628,
+      "actualSameR4FSubstrate": 9628,
+      "deniedTopology": 3654,
+      "physicallyEligibleFrontSamples": 3896,
+      "eligibleLowerOriginalNoWrite": 3798,
+      "halfMmProbeVisibleP1AndTenBacked": 1384,
+      "alsoTurnedVisible": 1384,
+      "allTwentyAlsoBacked": 1296,
+      "regionP1P2CoordinatesAndNativeWindows": [
+        {
+          "samples": 1101,
+          "frontPxCentroid": [
+            1121.3,
+            907.7
+          ],
+          "frontXY": [
+            1122,
+            900
+          ],
+          "R4Fxy": [
+            1084.8,
+            925.3
+          ],
+          "sourceFace": 975993,
+          "world": [
+            21.5899,
+            10.1159,
+            28.3659
+          ],
+          "nativeTriplet": [
+            411433,
+            411431,
+            411430
+          ],
+          "bary": [
+            0.0774497,
+            0.4296747,
+            0.4928756
+          ],
+          "clearInteriorHalfWidthPx": 24.331050121192877,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 159,
+          "frontPxCentroid": [
+            1058.3,
+            1176.1
+          ],
+          "frontXY": [
+            1058,
+            1174
+          ],
+          "R4Fxy": [
+            1022.7,
+            1161.2
+          ],
+          "sourceFace": 974798,
+          "world": [
+            19.5585,
+            -3.9494,
+            38.0479
+          ],
+          "nativeTriplet": [
+            377085,
+            377083,
+            377082
+          ],
+          "bary": [
+            0.4527538,
+            0.0521811,
+            0.4950651
+          ],
+          "clearInteriorHalfWidthPx": 10.0,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": true
+        },
+        {
+          "samples": 118,
+          "frontPxCentroid": [
+            1099.8,
+            1070.0
+          ],
+          "frontXY": [
+            1100,
+            1070
+          ],
+          "R4Fxy": [
+            1060.4,
+            1073.6
+          ],
+          "sourceFace": 90774,
+          "world": [
+            21.3195,
+            1.3312,
+            34.7394
+          ],
+          "nativeTriplet": [
+            395145,
+            401006,
+            401027
+          ],
+          "bary": [
+            0.3997431,
+            0.4334493,
+            0.1668076
+          ],
+          "clearInteriorHalfWidthPx": 8.94427190999916,
+          "protectedOriginalAnyCorner": true,
+          "alsoTurnedProbe": true
+        }
+      ]
+    }
+  }
+}

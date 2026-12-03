@@ -1,0 +1,13 @@
+{
+  "GLB": "f448f9ef3601f212afe3e92322dfd7704ecdda97adbcbaae89234dac069e7b83",
+  "restOnly": true,
+  "testedSurfaceSamples": 5431,
+  "antipodalAxisCount": 1536,
+  "equivalentViewDirections": 3072,
+  "angularMaximumDistanceToNearestTestDeg": 2.9881207773076617,
+  "lines": 8342016,
+  "axesWithAnyLineEscapingBothSides": 1,
+  "totalEscapingBothSides": 32,
+  "maxSamplesAtOneAxis": 32,
+  "note": "All moving vertices above 0.1 microns plus four face-barycentric sites per face; positive and negative rays against exact af81. A finite angular/sample test, not a continuous all-angle theorem. No native pixels drawn, no public imagery."
+}

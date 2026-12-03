@@ -1,0 +1,168 @@
+{
+  "glb": "f448f9ef3601f212afe3e92322dfd7704ecdda97adbcbaae89234dac069e7b83",
+  "config": "aec236aed863df574a58b077301924bf9573125cc7ca459951302b9384339899",
+  "lens": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+  "distanceMm": 258.76424990981644,
+  "P1Projection": [
+    4.887956099709059,
+    0,
+    0,
+    0,
+    0,
+    3.7320508075688776,
+    0,
+    0,
+    0,
+    0,
+    -1.0012507817385867,
+    -1,
+    0,
+    0,
+    -2.0012507817385865,
+    0
+  ],
+  "kitAnglesWorldNotRelative": true,
+  "restNativePixelCenters": true,
+  "result": {
+    "bake-0-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 6205,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-45-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 6105,
+      "over250um": 1102,
+      "newXY": []
+    },
+    "bake-90-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 2708,
+      "over250um": 8,
+      "newXY": []
+    },
+    "bake-135-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 3228,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-180-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 6645,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-225-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 8646,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-270-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 5910,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-315-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 3792,
+      "over250um": 170,
+      "newXY": []
+    },
+    "bake-0-90": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 0,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-0-n90": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 0,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-22.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 6702,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-67.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 4566,
+      "over250um": 681,
+      "newXY": []
+    },
+    "bake-112.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 2331,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-157.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 4893,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-202.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 8086,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-247.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 7974,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-292.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 3830,
+      "over250um": 0,
+      "newXY": []
+    },
+    "bake-337.5-0": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 4987,
+      "over250um": 693,
+      "newXY": []
+    },
+    "bake-67.5-28": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 8613,
+      "over250um": 1576,
+      "newXY": []
+    },
+    "bake-247.5-n28": {
+      "added": 0,
+      "lost": 0,
+      "allPadRays": 9585,
+      "over250um": 0,
+      "newXY": []
+    }
+  }
+}

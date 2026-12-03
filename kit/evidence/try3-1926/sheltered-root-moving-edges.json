@@ -1,0 +1,512 @@
+{
+  "physicalSHA": "f448f9ef3601f212afe3e92322dfd7704ecdda97adbcbaae89234dac069e7b83",
+  "contractSHA": "dcc4994f78ac00be218d5d987a9c202a058b8c47eb67f4c4e1972e2c18dce1ca",
+  "beatTS": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+  "fps": 30,
+  "restBpm": 72,
+  "actualTriangles": 1301,
+  "zeroRimRows": 191,
+  "frames": [
+    {
+      "frame": 0,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.21045167397008574,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1108,
+          "changedDepthOver250um": 89
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 3813,
+          "changedDepthOver250um": 1165
+        }
+      }
+    },
+    {
+      "frame": 1,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.22436547035721227,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1171,
+          "changedDepthOver250um": 86
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4004,
+          "changedDepthOver250um": 1235
+        }
+      }
+    },
+    {
+      "frame": 2,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.20023204682985918,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1247,
+          "changedDepthOver250um": 60
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4374,
+          "changedDepthOver250um": 1386
+        }
+      }
+    },
+    {
+      "frame": 3,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.12016533205086691,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1328,
+          "changedDepthOver250um": 26
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4855,
+          "changedDepthOver250um": 1550
+        }
+      }
+    },
+    {
+      "frame": 4,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.05179095436744133,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1354,
+          "changedDepthOver250um": 1
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 5305,
+          "changedDepthOver250um": 1709
+        }
+      }
+    },
+    {
+      "frame": 5,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.005219325740287335,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1376,
+          "changedDepthOver250um": 0
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 5612,
+          "changedDepthOver250um": 1826
+        }
+      }
+    },
+    {
+      "frame": 6,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": -0.017232200356379658,
+      "facesInverted": 2,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1396,
+          "changedDepthOver250um": 0
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 5770,
+          "changedDepthOver250um": 1880
+        }
+      }
+    },
+    {
+      "frame": 7,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": -0.0193620551403417,
+      "facesInverted": 2,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1389,
+          "changedDepthOver250um": 0
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 5798,
+          "changedDepthOver250um": 1881
+        }
+      }
+    },
+    {
+      "frame": 8,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": -0.001384257888189619,
+      "facesInverted": 1,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1380,
+          "changedDepthOver250um": 0
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 5681,
+          "changedDepthOver250um": 1837
+        }
+      }
+    },
+    {
+      "frame": 9,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.035454113614747686,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1353,
+          "changedDepthOver250um": 0
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 5444,
+          "changedDepthOver250um": 1754
+        }
+      }
+    },
+    {
+      "frame": 10,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.08786299614439959,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1276,
+          "changedDepthOver250um": 1
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 5100,
+          "changedDepthOver250um": 1640
+        }
+      }
+    },
+    {
+      "frame": 11,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.1488877912171585,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1160,
+          "changedDepthOver250um": 13
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4772,
+          "changedDepthOver250um": 1518
+        }
+      }
+    },
+    {
+      "frame": 12,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.20835798290355254,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1024,
+          "changedDepthOver250um": 28
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4469,
+          "changedDepthOver250um": 1410
+        }
+      }
+    },
+    {
+      "frame": 13,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23357814756797995,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 951,
+          "changedDepthOver250um": 26
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4273,
+          "changedDepthOver250um": 1352
+        }
+      }
+    },
+    {
+      "frame": 14,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23237539456184275,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 947,
+          "changedDepthOver250um": 27
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4237,
+          "changedDepthOver250um": 1346
+        }
+      }
+    },
+    {
+      "frame": 15,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23237539456184275,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 947,
+          "changedDepthOver250um": 27
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4237,
+          "changedDepthOver250um": 1346
+        }
+      }
+    },
+    {
+      "frame": 16,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23237539456184275,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 947,
+          "changedDepthOver250um": 27
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4237,
+          "changedDepthOver250um": 1346
+        }
+      }
+    },
+    {
+      "frame": 17,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23237539456184275,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 947,
+          "changedDepthOver250um": 27
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4237,
+          "changedDepthOver250um": 1346
+        }
+      }
+    },
+    {
+      "frame": 18,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23237539456184275,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 947,
+          "changedDepthOver250um": 27
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4237,
+          "changedDepthOver250um": 1346
+        }
+      }
+    },
+    {
+      "frame": 19,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23237539456184275,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 947,
+          "changedDepthOver250um": 27
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4237,
+          "changedDepthOver250um": 1346
+        }
+      }
+    },
+    {
+      "frame": 20,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.23237539456184275,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 947,
+          "changedDepthOver250um": 27
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4237,
+          "changedDepthOver250um": 1346
+        }
+      }
+    },
+    {
+      "frame": 21,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.2299536322035149,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 955,
+          "changedDepthOver250um": 33
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4182,
+          "changedDepthOver250um": 1317
+        }
+      }
+    },
+    {
+      "frame": 22,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.2240344024819741,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 989,
+          "changedDepthOver250um": 53
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 4043,
+          "changedDepthOver250um": 1279
+        }
+      }
+    },
+    {
+      "frame": 23,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.21736060262373086,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1055,
+          "changedDepthOver250um": 76
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 3927,
+          "changedDepthOver250um": 1217
+        }
+      }
+    },
+    {
+      "frame": 24,
+      "zeroRimPositionDifference": true,
+      "minOrientedDotRelativeToNative": 0.2122470982990642,
+      "facesInverted": 0,
+      "product": {
+        "P1": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 1096,
+          "changedDepthOver250um": 87
+        },
+        "P2": {
+          "newSilhouette": 0,
+          "oldSilhouetteLost": 0,
+          "changedDepthOver025mm": 3828,
+          "changedDepthOver250um": 1183
+        }
+      }
+    }
+  ],
+  "method": "CPU executed exact beatSignals/deformPoint source on native af81 bank XYZ and exact 750 candidate XYZ; no draw. Both 1666x2182 product perspective cameras use registered rest matrices; comparison per pixel center to full 1,155,272-triangle moving af81 exterior at same phase. Frame 0 is not generally unwarped because of atrial lead. No P/N writes or separate rig."
+}

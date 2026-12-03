@@ -1,0 +1,139 @@
+{
+  "scope": "Pure CPU geometrical coverage using fixed 1/16-pixel native first hits and perspective-correct interpolated material mix on exact visible sampled triangles. No altered image, no new draw, no measured optical pixel deltas. >.01mm camera-depth threshold excludes ties; raw underlying RGB read only from original untouched P1/P2. Rows by projected original host front R4F polygons may overlap; never a fictitious +32 reference/shape ground truth.",
+  "contract": "dcc4994f78ac00be218d5d987a9c202a058b8c47eb67f4c4e1972e2c18dce1ca",
+  "material": "d078ed6dcfe44a51c2b8ed6b3b636be6d50c2f709f3ac0da7a544ead834e007d",
+  "actuals": {
+    "front": {
+      "frame": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "matrices": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+      "silhouetteGainWithinCompleteCompanionBoundingBox": 0,
+      "contacts": {
+        "broad-root": {
+          "aheadOfHostByAtLeast0p01Mm": 381,
+          "alsoColorMixAbove0p01": 129,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": [
+            415,
+            515,
+            468,
+            542
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        },
+        "small-root": {
+          "aheadOfHostByAtLeast0p01Mm": 681,
+          "alsoColorMixAbove0p01": 225,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": [
+            1084,
+            816,
+            1111,
+            829
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        },
+        "main-fat-islets": {
+          "aheadOfHostByAtLeast0p01Mm": 874,
+          "alsoColorMixAbove0p01": 365,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": [
+            822,
+            767,
+            1111,
+            829
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        },
+        "film": {
+          "aheadOfHostByAtLeast0p01Mm": 0,
+          "alsoColorMixAbove0p01": 0,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": null,
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        },
+        "all": {
+          "aheadOfHostByAtLeast0p01Mm": 1380,
+          "alsoColorMixAbove0p01": 532,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": [
+            415,
+            515,
+            1111,
+            829
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        }
+      }
+    },
+    "+32": {
+      "frame": "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae",
+      "matrices": "5b524b28c9b8cfdb228a63a2b39ab9aa655ccc6e52176703fb812f8253a59245",
+      "silhouetteGainWithinCompleteCompanionBoundingBox": 0,
+      "contacts": {
+        "broad-root": {
+          "aheadOfHostByAtLeast0p01Mm": 4152,
+          "alsoColorMixAbove0p01": 2994,
+          "alsoColorMixAbove0p5": 1312,
+          "activeBounds": [
+            478,
+            514,
+            598,
+            559
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": [
+            127.0,
+            72.0,
+            70.5
+          ]
+        },
+        "small-root": {
+          "aheadOfHostByAtLeast0p01Mm": 628,
+          "alsoColorMixAbove0p01": 177,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": [
+            762,
+            819,
+            783,
+            832
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        },
+        "main-fat-islets": {
+          "aheadOfHostByAtLeast0p01Mm": 628,
+          "alsoColorMixAbove0p01": 177,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": [
+            762,
+            819,
+            783,
+            832
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        },
+        "film": {
+          "aheadOfHostByAtLeast0p01Mm": 0,
+          "alsoColorMixAbove0p01": 0,
+          "alsoColorMixAbove0p5": 0,
+          "activeBounds": null,
+          "originalUnmodifiedRGBp50WhereMixHigh": null
+        },
+        "all": {
+          "aheadOfHostByAtLeast0p01Mm": 4889,
+          "alsoColorMixAbove0p01": 3201,
+          "alsoColorMixAbove0p5": 1312,
+          "activeBounds": [
+            478,
+            514,
+            783,
+            832
+          ],
+          "originalUnmodifiedRGBp50WhereMixHigh": [
+            127.0,
+            72.0,
+            70.5
+          ]
+        }
+      }
+    }
+  }
+}

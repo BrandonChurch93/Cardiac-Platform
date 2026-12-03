@@ -1,0 +1,69 @@
+{
+  "glb": "f448f9ef3601f212afe3e92322dfd7704ecdda97adbcbaae89234dac069e7b83",
+  "axis": 1056,
+  "direction": [
+    -0.7200526047640462,
+    -0.09258801249851634,
+    0.6877148437499999
+  ],
+  "samples": 32,
+  "sourceFrontMinMax": [
+    [
+      451.1778329740052,
+      559.8411940808667
+    ],
+    [
+      460.58554932387125,
+      564.0950194633168
+    ]
+  ],
+  "worldCenter": [
+    -23.54256596962611,
+    30.031775712966915,
+    7.752066568533579
+  ],
+  "vertexOffsetOrInterpolatedScalarRangeMm": [
+    0.017720018823941548,
+    0.14193966314196585
+  ],
+  "nativeFacesForBarycentricEscapes": [
+    32342,
+    32496,
+    46048,
+    223839,
+    238568,
+    275129,
+    382922,
+    580508,
+    768692,
+    854430,
+    965915,
+    988607
+  ],
+  "nativeVertexEscapeIDs": [
+    112511,
+    112512,
+    112514,
+    112515
+  ],
+  "exactReferenceOrthoPixelsPerMm": 15.735046214756053,
+  "projectedComponents": [
+    {
+      "addedAreaMm2": 0.0085136107501113,
+      "maxDistanceToHostMmSampledLowerBound": 0.041471102075052675,
+      "maxDistanceUpperConservativeMm": 0.04447110207505268,
+      "bboxMm": [
+        -0.22898256,
+        -0.07530594,
+        0.15892163,
+        0.07575713
+      ],
+      "globalScaleEquivalentPeakPx": 0.6525497077278195,
+      "globalScaleEquivalentAreaPixels": 2.10789918321201,
+      "touchesTestWindow": false,
+      "sampledEscapesCovered": 32,
+      "shapeBoundaryLengthMm": 0.8617971273658687
+    }
+  ],
+  "method": "Exact local 6x6 mm projected triangle union/difference (GEOS grid 1e-8mm) at dense-axis exception. Thickness from .002mm interior grid plus .002mm-spaced boundary samples. Equivalent pixels use actual registered ORTHO scale, NOT either actual perspective product. Finite angular sample; not whole-sphere extremum."
+}

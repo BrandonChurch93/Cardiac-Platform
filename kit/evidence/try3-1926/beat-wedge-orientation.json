@@ -1,0 +1,498 @@
+{
+  "field": "f448f9ef3601f212afe3e92322dfd7704ecdda97adbcbaae89234dac069e7b83",
+  "sourceFacesWithOver90Facets": [
+    581162,
+    989167
+  ],
+  "frames": [
+    {
+      "frame": 0,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.486175955493105,
+      "areaRatioMinMax": [
+        0.707652336337261,
+        4.844464584698699
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 7.549142816187634e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 1,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4719106742907238,
+      "areaRatioMinMax": [
+        0.6992137368516096,
+        4.965441845303821
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 7.851442064360748e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 2,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.44579338231856264,
+      "areaRatioMinMax": [
+        0.6847754572972292,
+        5.215451633923876
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.474147709960609e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 3,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.41744233441775275,
+      "areaRatioMinMax": [
+        0.6705051838422893,
+        5.4954893994957255
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 9.25106045868426e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 4,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.39348505810818346,
+      "areaRatioMinMax": [
+        0.6592332747143032,
+        5.747521132338145
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 9.994814467956997e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 5,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.37739106294842323,
+      "areaRatioMinMax": [
+        0.6519547542314978,
+        5.936640714826046
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 1.0481104905880366e-06,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 6,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.3690824671274642,
+      "areaRatioMinMax": [
+        0.6482726727638457,
+        6.055133065646374
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 1.0707502648259914e-06,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [
+        697,
+        1178
+      ],
+      "over90NativeFaceIDs": [
+        581162,
+        989167
+      ],
+      "over90AreaRatios": [
+        5.888667394247548,
+        4.967416792974449
+      ],
+      "over90SweptMinCos": [
+        0.9679667131460504,
+        0.965791300133291
+      ],
+      "over90SourceXYCentroid": [
+        [
+          495.8021240234375,
+          564.9611206054688
+        ],
+        [
+          495.8028259277344,
+          564.1408081054688
+        ]
+      ],
+      "over90MaxHeightMm": [
+        0.011163624304559734,
+        0.011163163126841081
+      ]
+    },
+    {
+      "frame": 7,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.3681793451663443,
+      "areaRatioMinMax": [
+        0.6478604322328448,
+        6.06708466186742
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 1.0737448058384034e-06,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [
+        697,
+        1178
+      ],
+      "over90NativeFaceIDs": [
+        581162,
+        989167
+      ],
+      "over90AreaRatios": [
+        5.903971593856306,
+        4.989608077618365
+      ],
+      "over90SweptMinCos": [
+        0.9688073354455474,
+        0.9677687759299142
+      ],
+      "over90SourceXYCentroid": [
+        [
+          495.8021240234375,
+          564.9611206054688
+        ],
+        [
+          495.8028259277344,
+          564.1408081054688
+        ]
+      ],
+      "over90MaxHeightMm": [
+        0.011193716132417406,
+        0.011193716132417406
+      ]
+    },
+    {
+      "frame": 8,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.3746071381831009,
+      "areaRatioMinMax": [
+        0.6507254126210708,
+        5.9735105888812665
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 1.0554291753391155e-06,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [
+        1178
+      ],
+      "over90NativeFaceIDs": [
+        989167
+      ],
+      "over90AreaRatios": [
+        4.924702618421054
+      ],
+      "over90SweptMinCos": [
+        0.9692742767998889
+      ],
+      "over90SourceXYCentroid": [
+        [
+          495.8028259277344,
+          564.1408081054688
+        ]
+      ],
+      "over90MaxHeightMm": [
+        0.01098447907677924
+      ]
+    },
+    {
+      "frame": 9,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.3881916758417637,
+      "areaRatioMinMax": [
+        0.6568561614269514,
+        5.81933365579678
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 1.0194811161734739e-06,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 10,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.40766578120314,
+      "areaRatioMinMax": [
+        0.6660894266412468,
+        5.574638900501912
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 9.712594389415664e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 11,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.43092884040016033,
+      "areaRatioMinMax": [
+        0.677688545573323,
+        5.325417455815758
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 9.196663635858772e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 12,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.453847613566594,
+      "areaRatioMinMax": [
+        0.6897712300330405,
+        5.107731841719822
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.736457566823427e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 13,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4697609659977703,
+      "areaRatioMinMax": [
+        0.6985489083069796,
+        4.959742889326922
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.430435595993367e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 14,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4711439030970976,
+      "areaRatioMinMax": [
+        0.6993322143902312,
+        4.942057473675962
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.414246974685436e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 15,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4711439030970976,
+      "areaRatioMinMax": [
+        0.6993322143902312,
+        4.942057473675962
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.414246974685436e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 16,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4711439030970976,
+      "areaRatioMinMax": [
+        0.6993322143902312,
+        4.942057473675962
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.414246974685436e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 17,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4711439030970976,
+      "areaRatioMinMax": [
+        0.6993322143902312,
+        4.942057473675962
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.414246974685436e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 18,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4711439030970976,
+      "areaRatioMinMax": [
+        0.6993322143902312,
+        4.942057473675962
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.414246974685436e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 19,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4711439030970976,
+      "areaRatioMinMax": [
+        0.6993322143902312,
+        4.942057473675962
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.414246974685436e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 20,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4711439030970976,
+      "areaRatioMinMax": [
+        0.6993322143902312,
+        4.942057473675962
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.414246974685436e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 21,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.47290408079543517,
+      "areaRatioMinMax": [
+        0.7002399034241629,
+        4.936761403421667
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.304061761275143e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 22,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4769640549116019,
+      "areaRatioMinMax": [
+        0.7024786729894341,
+        4.909255742374266
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 8.06505737258561e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 23,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.4815666546018784,
+      "areaRatioMinMax": [
+        0.705005708530526,
+        4.870200207500914
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 7.797579838582616e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    },
+    {
+      "frame": 24,
+      "wedgeJacobianNegativeAtAnyBarycentricOrExtrusionDepth": 0,
+      "worstNormalizedMinLayerProjectedJacobian": 0.48492990636012767,
+      "areaRatioMinMax": [
+        0.7069629405560552,
+        4.852700356333066
+      ],
+      "tinyTopAbsoluteDoubleAreaMinMm2": 7.62144283721239e-07,
+      "zeroAreaCount": 0,
+      "over90LocalFaceIDs": [],
+      "over90NativeFaceIDs": [],
+      "over90AreaRatios": [],
+      "over90SweptMinCos": [],
+      "over90SourceXYCentroid": [],
+      "over90MaxHeightMm": []
+    }
+  ],
+  "explanation": "Actual same-frame source/top tri pair; linear interpolation of all three corners from source to top makes signed Jacobian affine in barycentric and quadratic in layer depth. Tested its min at all 3 barycentric extremes and endpoints/stationary point. Zero at welded edge is intentional; a negative nonzero result flags actual local reversal along the sweep. Merely rotating a normal beyond 90 degrees vs source is not equivalent to this. Not global surface self-intersection proof."
+}

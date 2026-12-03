@@ -69,6 +69,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Post-035, 8:33 PM MT: [sheltered pad only, actual front](https://www.perplexity.ai/computer/a/8616b4ab-a3b7-4ab3-af25-7d8a31c8030d) and [true +32°](https://www.perplexity.ai/computer/a/51f07ae8-de07-4cf7-8e29-c4c0f8f4d9f4), both fixed F19, real 30° product perspective beside unchanged R4-F. Scarce head-on, more visible when turned, no lower bridge. Full changed-top handoff to manager `c0596bcf-8414-5c4b-b01d-d7859bde0691`; not selected, and not a second numbered report.
+
 - 8:26 PM MT: [changed front beside the approved front](https://www.perplexity.ai/computer/a/5fb94ef0-5a9d-4222-a3ea-bfa75dd7024c), [changed +32° beside that same front-only target](https://www.perplexity.ai/computer/a/c805be0d-5d31-4bd6-82b3-00307fdf0055), and [the studio-light detail before and after](https://www.perplexity.ai/computer/a/92b00ac4-3561-4eef-829c-8961af024335). All model views true 30° product perspective; orthographic donor not displayed. Replayed all four native slots, both decoded differences, both OFF matrices and true loop counterexample; downloaded images matched entire local RGB. Sent as required changed-top diagnostic, not selected; manager mail `23528667-c164-5aac-9e4c-3541514b417d`.
 
 - 8:20–8:22 PM MT: [phone overview](https://www.perplexity.ai/computer/a/ea35361f-5a0d-4220-a2ae-3a70375be2c8), [native front](https://www.perplexity.ai/computer/a/3a8f39d9-7ecd-4c14-a72a-944d098fdb78), [native +32°](https://www.perplexity.ai/computer/a/c0a5f03a-1df3-404c-9145-adcb1220884f), and [two actual visitor positions](https://www.perplexity.ai/computer/a/7235a5eb-f6ce-4a04-ab12-14d109d4d2e1). All working images in this set use the **true 30° vertical product perspective**. The [attached finished clip](https://www.perplexity.ai/computer/a/03b2a5ea-5223-4d0e-b234-0c206343642c) is unchanged attempt two, orthographic. The lead sent the first three private assets to the manager as the untreated control, **not** preformal selection (`f2ace493-4ac9-598c-8570-dead62e0f1cb`).
@@ -400,6 +402,8 @@ none
 
 ## Notes from Brandon
 
+- 8:35 PM MT, delegated manager (not new words of Brandon): “Your 8:31 PM source-cost hold is right to raise and stays in force until I answer. Everything else continues.” The lead answered the four requested facts immediately (`746c43a2-fa39-5133-8fe2-2914136f2b01`), before other mail. Tool gives no price, proposed route unchanged, actual charge unknown, no observed depleted allowance or newly paid tier. F6 remains undispatched. No operating or Phase 2 hold.
+
 - 8:11 PM MT, delegated manager (not new words of Brandon): “The orthographic lens stays for donors and map registration. Every sheet and status names its lens.” Already-read attempts are not reopened. The [dated ruling](evidence/2026-12-02-2011-product-lens-and-shadow.md) sets the matrix, comparison and visibility requirements; no change to the hard return.
 
 - 8:06 PM MT, delegated manager (not new words from Brandon here): “the three readers' words with me no later than 6:30 AM MT, Dec 3.” His dated full-size observations, “field” correction, return windows, generation limits and last-resort hold are [logged here](evidence/2026-12-02-2006-top-before-final-heart-reading.md). Product work, the existing Mac check and previous asks continue unchanged.
@@ -510,6 +514,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 8:37 PM MT: accepted the additive CPU resource-subject validator `8b4aae7` after independently repeating all 10 tests with the original B4 inputs and clean ordinary dist. Deliberate current outcome is HOLD: authentic private F19 cold/warm only, current ordinary 90×4 frames and wide-floor captures absent. It does not change `phase-one-check`, caps, site, app or renderer. New queried attachment seats cover 14,924 guarded candidate front locations across the two perspectives, not 14,924 new material pixels. F6 is still not authorized; independent work continues.
+
+- 8:33–8:34 PM MT: [the completed two-view pad test and restrictions](evidence/2026-12-02-2033-sheltered-pad-in-product-light.md) supersede earlier conditional side-light permission for this source. GPU idle; do not run more views of `f448` or start formal motion. Atlas/micro are locating genuinely front-visible tissue for the larger field; no extra donor, ear mix or outline clipping. [Clean-build witness and serial qualification matrix](evidence/2026-12-02-2032-ordinary-workload-and-screen-qualification.md) distinguishes ordinary probe, wide floor, and private B4. Evidence owner is implementing a CPU-only negative validator; existing phase gate/config are untouched, current count stays 5/8. No repeated in-app notice within the minimum and no global pause.
 
 - 8:29 PM MT: GPU owner is preparing the separately qualified small pad source, with both original donor banks retained, for one serial diagnostic pair under the fixed rig, then camera-side controls. Send the manager the actual changed registered front and +32° beside R4-F when available; the separately marked preformal pair alone can start the selection clock. Wren limits content is now accepted and integrated; device evidence owner reconciling exact old vs new fingerprints, not requesting a Mac or drawing. All other holds continue.
 

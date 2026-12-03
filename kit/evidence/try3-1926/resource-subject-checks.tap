@@ -1,0 +1,60 @@
+TAP version 13
+# Subtest: ordinary facts: separate route, four complete tiers and checksum
+ok 1 - ordinary facts: separate route, four complete tiers and checksum
+  ---
+  duration_ms: 6.570216
+  ...
+# Subtest: both old-to-current field swaps and old native subject reject
+ok 2 - both old-to-current field swaps and old native subject reject
+  ---
+  duration_ms: 1.348691
+  ...
+# Subtest: private B4 cannot substitute for ordinary moving 90×4, even with public stamps
+ok 3 - private B4 cannot substitute for ordinary moving 90×4, even with public stamps
+  ---
+  duration_ms: 0.737133
+  ...
+# Subtest: ordinary historical minima and newer policy ceiling are not interchangeable
+ok 4 - ordinary historical minima and newer policy ceiling are not interchangeable
+  ---
+  duration_ms: 7.030112
+  ...
+# Subtest: accepts distinct enabled mirror and disabled controls at fact layer only
+ok 5 - accepts distinct enabled mirror and disabled controls at fact layer only
+  ---
+  duration_ms: 1.517942
+  ...
+# Subtest: rejects ordinary counts presented as wide mirror, aggregate-only, or ordinary raw itself
+ok 6 - rejects ordinary counts presented as wide mirror, aggregate-only, or ordinary raw itself
+  ---
+  duration_ms: 3.295679
+  ...
+# Subtest: wide branch rejects observed costs above policy; is not a timing score
+ok 7 - wide branch rejects observed costs above policy; is not a timing score
+  ---
+  duration_ms: 0.592325
+  ...
+# Subtest: historical, absent and unreviewed inputs can never make a positive current CLI result
+ok 8 - historical, absent and unreviewed inputs can never make a positive current CLI result
+  ---
+  duration_ms: 141.170225
+  ...
+# Subtest: actual private B4 is positive ONLY for balanced F19
+ok 9 - actual private B4 is positive ONLY for balanced F19
+  ---
+  duration_ms: 40.357323
+  ...
+# Subtest: actual dist + missing ordinary and wide raw stays HOLD; a manufactured matching envelope does not enroll itself
+ok 10 - actual dist + missing ordinary and wide raw stays HOLD; a manufactured matching envelope does not enroll itself
+  ---
+  duration_ms: 91.008811
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 445.386261

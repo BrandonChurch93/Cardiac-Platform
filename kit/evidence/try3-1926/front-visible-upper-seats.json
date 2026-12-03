@@ -1,0 +1,325 @@
+{
+  "scope": "No-call native host locator only: distinct reference source samples on pure upper hostGate, warm traced and no-cover-safe seed, no protected lower, no old sheltered native source faces; exact nearest floor-pixel first face both actual P1/P2. Geometric front-facing cosine >=0.60 and turned >=0.35. Only actual passing samples are included; morphology joins gaps to rank nearby addresses but does not permit filling intervening space. Projected pixel counts are unique mapped native anchor sites, NOT new pad visibility, changed pixels, donor data or prospective acceptance. Do not write host. New crest/banks, pigment and roughness if subsequently authored are inference and must survive contour/window/lane, geometry and paired optical checks.",
+  "native": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "oldShelteredContract": "dcc4994f78ac00be218d5d987a9c202a058b8c47eb67f4c4e1972e2c18dce1ca",
+  "seatSource": "4f03a382192f3f8cb777046974b3b243369dd7925b0cd7b098de2007ae69e155",
+  "cameras": {
+    "P1": {
+      "receipt": "c0805e6ee2c395886ec0a3d5d329df69718624ed518c86ab605a6978599b3047",
+      "actual": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+      "exact": 26352
+    },
+    "P2": {
+      "receipt": "5b524b28c9b8cfdb228a63a2b39ab9aa655ccc6e52176703fb812f8253a59245",
+      "actual": "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae",
+      "exact": 26573
+    }
+  },
+  "seed": 37077,
+  "exactAndFacingBoth": 14924,
+  "uniqueP1PixelsAcrossAll": 14880,
+  "uniqueP2PixelsAcrossAll": 13884,
+  "rows": [
+    {
+      "index": 1,
+      "region": "broad-root-main-honey",
+      "sourceSamples": 257,
+      "uniqueP1pixels": 238,
+      "uniqueP2pixels": 168,
+      "faceCount": 31,
+      "representativeR4F": [
+        479,
+        507
+      ],
+      "P1": [
+        477,
+        503
+      ],
+      "P2": [
+        563,
+        509
+      ],
+      "nativeFace": 843347,
+      "P1P2medianFacingCos": [
+        0.726,
+        0.427
+      ]
+    },
+    {
+      "index": 2,
+      "region": "broad-root-inferior-pendant",
+      "sourceSamples": 276,
+      "uniqueP1pixels": 273,
+      "uniqueP2pixels": 243,
+      "faceCount": 40,
+      "representativeR4F": [
+        597,
+        553
+      ],
+      "P1": [
+        597,
+        552
+      ],
+      "P2": [
+        666,
+        554
+      ],
+      "nativeFace": 770559,
+      "P1P2medianFacingCos": [
+        0.935,
+        0.871
+      ]
+    },
+    {
+      "index": 3,
+      "region": "broad-root-superior-film",
+      "sourceSamples": 309,
+      "uniqueP1pixels": 291,
+      "uniqueP2pixels": 200,
+      "faceCount": 42,
+      "representativeR4F": [
+        489,
+        497
+      ],
+      "P1": [
+        487,
+        493
+      ],
+      "P2": [
+        573,
+        499
+      ],
+      "nativeFace": 843371,
+      "P1P2medianFacingCos": [
+        0.723,
+        0.402
+      ]
+    },
+    {
+      "index": 4,
+      "region": "broad-root-superior-film",
+      "sourceSamples": 136,
+      "uniqueP1pixels": 134,
+      "uniqueP2pixels": 130,
+      "faceCount": 26,
+      "representativeR4F": [
+        593,
+        532
+      ],
+      "P1": [
+        593,
+        532
+      ],
+      "P2": [
+        666,
+        534
+      ],
+      "nativeFace": 770563,
+      "P1P2medianFacingCos": [
+        0.808,
+        0.978
+      ]
+    },
+    {
+      "index": 5,
+      "region": "broad-root-superior-film",
+      "sourceSamples": 80,
+      "uniqueP1pixels": 77,
+      "uniqueP2pixels": 78,
+      "faceCount": 21,
+      "representativeR4F": [
+        566,
+        503
+      ],
+      "P1": [
+        565,
+        501
+      ],
+      "P2": [
+        638,
+        505
+      ],
+      "nativeFace": 1040310,
+      "P1P2medianFacingCos": [
+        0.704,
+        0.9
+      ]
+    },
+    {
+      "index": 6,
+      "region": "broad-root-caudal-tail",
+      "sourceSamples": 609,
+      "uniqueP1pixels": 606,
+      "uniqueP2pixels": 535,
+      "faceCount": 87,
+      "representativeR4F": [
+        644,
+        639
+      ],
+      "P1": [
+        642,
+        633
+      ],
+      "P2": [
+        674,
+        633
+      ],
+      "nativeFace": 226231,
+      "P1P2medianFacingCos": [
+        0.914,
+        0.812
+      ]
+    },
+    {
+      "index": 7,
+      "region": "root-superior-nub",
+      "sourceSamples": 635,
+      "uniqueP1pixels": 635,
+      "uniqueP2pixels": 594,
+      "faceCount": 93,
+      "representativeR4F": [
+        1073,
+        722
+      ],
+      "P1": [
+        1102,
+        677
+      ],
+      "P2": [
+        823,
+        678
+      ],
+      "nativeFace": 232759,
+      "P1P2medianFacingCos": [
+        0.796,
+        0.623
+      ]
+    },
+    {
+      "index": 8,
+      "region": "root-main-pear",
+      "sourceSamples": 7775,
+      "uniqueP1pixels": 7775,
+      "uniqueP2pixels": 7359,
+      "faceCount": 936,
+      "representativeR4F": [
+        1082,
+        801
+      ],
+      "P1": [
+        1116,
+        762
+      ],
+      "P2": [
+        803,
+        764
+      ],
+      "nativeFace": 473740,
+      "P1P2medianFacingCos": [
+        0.834,
+        0.786
+      ]
+    },
+    {
+      "index": 9,
+      "region": "root-to-band-saddle",
+      "sourceSamples": 2706,
+      "uniqueP1pixels": 2706,
+      "uniqueP2pixels": 2545,
+      "faceCount": 342,
+      "representativeR4F": [
+        1027,
+        833
+      ],
+      "P1": [
+        1053,
+        798
+      ],
+      "P2": [
+        745,
+        800
+      ],
+      "nativeFace": 622407,
+      "P1P2medianFacingCos": [
+        0.839,
+        0.741
+      ]
+    },
+    {
+      "index": 10,
+      "region": "root-to-band-saddle",
+      "sourceSamples": 1417,
+      "uniqueP1pixels": 1417,
+      "uniqueP2pixels": 1417,
+      "faceCount": 241,
+      "representativeR4F": [
+        928,
+        850
+      ],
+      "P1": [
+        943,
+        812
+      ],
+      "P2": [
+        603,
+        810
+      ],
+      "nativeFace": 775801,
+      "P1P2medianFacingCos": [
+        0.701,
+        0.829
+      ]
+    },
+    {
+      "index": 11,
+      "region": "seam-central-island",
+      "sourceSamples": 1760,
+      "uniqueP1pixels": 1760,
+      "uniqueP2pixels": 1466,
+      "faceCount": 232,
+      "representativeR4F": [
+        709,
+        855
+      ],
+      "P1": [
+        687,
+        813
+      ],
+      "P2": [
+        367,
+        806
+      ],
+      "nativeFace": 84957,
+      "P1P2medianFacingCos": [
+        0.783,
+        0.529
+      ]
+    },
+    {
+      "index": 12,
+      "region": "seam-central-island",
+      "sourceSamples": 721,
+      "uniqueP1pixels": 721,
+      "uniqueP2pixels": 721,
+      "faceCount": 130,
+      "representativeR4F": [
+        878,
+        846
+      ],
+      "P1": [
+        886,
+        805
+      ],
+      "P2": [
+        544,
+        803
+      ],
+      "nativeFace": 87319,
+      "P1P2medianFacingCos": [
+        0.773,
+        0.818
+      ]
+    }
+  ],
+  "pack": "623d923738d5844bc368bb81cae785cf2c98b0de5df7151b1c459675418d6c42"
+}

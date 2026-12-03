@@ -1,0 +1,62 @@
+[
+  {
+    "view": 0,
+    "original": "ce97b9868433a6f5906e9ee561cada4cb21011e783c44c1429cd99a589c45b98",
+    "candidate": "d5e56ccebfafe190963b7d71819a6ded38053b42886d50683db26afb2880e04c",
+    "geometrySHA": "21ae7f4d4d10776ccb4ea37b9a8faeaf8ad9caeef95af7c5665bbd2949fd8410",
+    "uboGLSHAs": [
+      "236378d1d73dcb3d1f18b3091530fb074eabccf994126b4ce89ca008cf52eac8",
+      "de85e599f339e87b75da75c0fa3939613c6cf2bb2843a6a61d32e1963c25566e",
+      "d078ed6dcfe44a51c2b8ed6b3b636be6d50c2f709f3ac0da7a544ead834e007d"
+    ],
+    "matchingCameraAndShadowPasses": true,
+    "lightVectorMaxF64Difference": 1.1102230246251565e-16,
+    "matchingPhysicalMapsAndPerProgramVertexSlots": true,
+    "addedVertexBuiltin": "gl_VertexID with no vertex slot",
+    "addedDrawCalls": 0,
+    "addedSubmittedTriangles": 2602,
+    "positiveDifferencePixels": 2119,
+    "maxChannelDelta": 45,
+    "absoluteBounds": [
+      407,
+      496,
+      1179,
+      838
+    ],
+    "lowerHalfChanged": 0,
+    "pixelsAbove8": 534,
+    "pixelsAbove25": 64,
+    "backgroundOccupancyAdded": 0,
+    "backgroundOccupancyLost": 0
+  },
+  {
+    "view": 32,
+    "original": "7ff845c9ff7330f6e535b09b39b5aedd4e6be016c572c2ca00374c931a76f8ae",
+    "candidate": "88d57a45c89c31c935031f71d985aecb72c364da41de45e72d2dedf70176b0f1",
+    "geometrySHA": "21ae7f4d4d10776ccb4ea37b9a8faeaf8ad9caeef95af7c5665bbd2949fd8410",
+    "uboGLSHAs": [
+      "236378d1d73dcb3d1f18b3091530fb074eabccf994126b4ce89ca008cf52eac8",
+      "de85e599f339e87b75da75c0fa3939613c6cf2bb2843a6a61d32e1963c25566e",
+      "d078ed6dcfe44a51c2b8ed6b3b636be6d50c2f709f3ac0da7a544ead834e007d"
+    ],
+    "matchingCameraAndShadowPasses": true,
+    "lightVectorMaxF64Difference": 1.1102230246251565e-16,
+    "matchingPhysicalMapsAndPerProgramVertexSlots": true,
+    "addedVertexBuiltin": "gl_VertexID with no vertex slot",
+    "addedDrawCalls": 0,
+    "addedSubmittedTriangles": 2602,
+    "positiveDifferencePixels": 5724,
+    "maxChannelDelta": 153,
+    "absoluteBounds": [
+      468,
+      503,
+      900,
+      841
+    ],
+    "lowerHalfChanged": 0,
+    "pixelsAbove8": 3474,
+    "pixelsAbove25": 1711,
+    "backgroundOccupancyAdded": 0,
+    "backgroundOccupancyLost": 0
+  }
+]
