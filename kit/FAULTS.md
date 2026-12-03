@@ -1,5 +1,7 @@
 # Carried visual faults
 
+UI-027 · OPEN, wording only — the manager’s review of [Status 065](evidence/2026-12-03-0555-combined-phone-and-desktop.md) found “SCENE HO-3” beneath the Export stage and “Restore HO-3 starting state” in Working copy. Before Phase 5, remove plan codes from visitor captions and name restore controls in words a doctor can understand without the screen map; keep the restore behavior and Demo data label. No repair or work-order change requested now.
+
 ## Intake and chart wording · December 3, 2:52 AM MT
 
 UI-026 · OPEN — the manager read the 375-pixel Twin review screen after Escape and touch Close. “The proposal is deliberately offset by (-2.5, 0) mm in this model plane” and “Four authored review fixtures” address a tester, not the person deciding whether to keep an outline. The existing wide Build view also visibly labels its panel “Synthetic reconstruction.” The source contains similar directions on the chart. Repair the visitor's language before Phase 2 sign-off; do not turn synthetic sections into claimed patient images or assign the known count of recorded glare marks to invented slice indices. Keep the case route, exact kit labels, “Demo data” and one-touch Model limits. A CPU text check alone cannot close this item. [Scope and exact visible strings](evidence/2026-12-03-0254-ordinary-native-fields-and-twin-copy.md#the-intake-screen).
