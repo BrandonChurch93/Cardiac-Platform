@@ -1,6 +1,6 @@
 // CPU-only companion; does not run or replace the Phase 1 gate. From this repo:
 // node tools/resource-subjects.mjs DIST RAW_DIR
-// RAW_DIR: ordinary-raw.json (unmodified run.mjs output, not yet enrolled),
+// RAW_DIR: ordinary.raw.json (unmodified run.mjs output) + canonical.json,
 // floor.raw.json + floor.projection.json, gallery.raw.json + its two original
 // .gallery.png and .gallery-dom.png companions, and b4/{warm-ledger.json,
 // 2-checkpoint.json,try3-source-spec.json}. No network or browser; no file output
@@ -29,7 +29,8 @@ export const pins=Object.freeze({
   b4Stage:'b06814d7f3bd44913a561ae30fa5f9abccbfcc16da05ed75800252ee5ee73860',
   b4Checkpoint:'b2ee17e5ee21ec9a9b2bb994dc84df05022b16399de7741682a21e1050ecf736',
   b4Warm:'4c6e88ab0de725d79d556b7de422d61b4de63819db20151f5f5fbf2925fe9741',
-  ordinaryRaw:null,
+  ordinaryRaw:'b9a4254c92a525e1ecf572fecb2dd333082fda2979de8435f401d6f3c3604cbc',
+  ordinaryCanonical:'a03c7e6efcd6deba0003494acf25065f9de6de40923ac06e8b831e66780f559e',
   floorRaw:'954fda713585d93c3054e294b9eb6e23c00f1cdc1f53001d666b14b4b913258d',
   floorProjection:'2f2dca87fbacf9097119409f10adcd0fc45f06a0bbabe51c31f5f0153979bd55',
   galleryRaw:'c2bd1b8641fd018f72aa3108dcadb6edaa06e3f9bcbc88e3b38f2829142ea54f',
@@ -61,6 +62,7 @@ export function ordinaryFacts(r){
   same(r.framesRequested,90);same(r.viewport,{width:832,height:840});same(r.deviceScaleFactor,2);
   same(r.errors,[]);same(r.external,[]);assert.match(r.label,/Check complete/);decodeProbeCode(r.code);
   same(r.rows.map(x=>x.tier),tiers);
+  same(r.rows.map(x=>x.samples),[1,1,2,4],'wrong samples in four-tier native probe');
   for(const v of r.rows){same(v.frames,91);peak(v);assert(nat(totals(v.cold).calls,1));
     same(v.warmSignatures.reduce((a,x)=>a+nat(x.n,1),0),90,'incomplete moving warm score');
   }
@@ -170,8 +172,9 @@ export function privateB4(dir){
 }
 
 function ordinary(dir,dist){
-  const path=join(dir,'ordinary-raw.json'),b=readFileSync(path),r=json(b);ordinaryFacts(r);
-  same(r.probeHtmlSha256,sha(readFileSync(join(dist,'probe/index.html'))));reviewed(b,pins.ordinaryRaw);
+  const path=join(dir,'ordinary.raw.json'),b=enrolled(dir,'ordinary.raw.json',pins.ordinaryRaw);
+  const canonical=enrolled(dir,'canonical.json',pins.ordinaryCanonical),r=json(b);ordinaryFacts(r);
+  same(r.probeHtmlSha256,sha(readFileSync(join(dist,'probe/index.html'))));
   // Use only canonical reconciliation code from this capture subject. Nothing
   // named by the receipt is used as executable code.
   for(const name of ['reconcile.mjs','inputs.mjs','visibility.mjs']){
@@ -181,8 +184,11 @@ function ordinary(dir,dist){
   const tmp=mkdtempSync(join(tmpdir(),'ordinary-budget-'));
   try{
     const out=join(tmp,'canonical.json');execFileSync(process.execPath,['src/scenes/visitor-budget/reconcile.mjs',path,out],{stdio:'pipe'});
-    const m=json(readFileSync(out));same(m.rawSha256,sha(b));same(m.offlineValidation,'PASS');identity(m);
-    return policyRows(m.results,cfgFromSubject());
+    const replay=readFileSync(out);assert(replay.equals(canonical),'canonical bytes differ from independent replay');
+    const m=json(replay);same(m.rawSha256,sha(b));same(m.offlineValidation,'PASS');identity(m);
+    return {subject:'ordinary four-tier probe only',rawSha256:m.rawSha256,canonicalSha256:sha(replay),
+      physicalFrames:r.rows.reduce((n,v)=>n+v.frames,0),samplesPerTier:r.rows.map(v=>v.samples),
+      rows:policyRows(m.results,cfgFromSubject())};
   }finally{rmSync(tmp,{recursive:true,force:true});}
 }
 export function validate(dist,dir){

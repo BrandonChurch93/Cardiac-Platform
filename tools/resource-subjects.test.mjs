@@ -25,7 +25,7 @@ function ledger(targets,n){return {...peak(),frames:1+n,cold:structuredClone(tar
 const probe=()=>({...subject(),route:'/probe/',passing:true,ledgerRevision:'native-level-query-v1',
   atlasPreflight:{sha256:pins.atlas},inputPreflight:{glbSha256:pins.atlas,packed:{packedSha256:pins.packed}},
   framesRequested:90,viewport:{width:832,height:840},deviceScaleFactor:2,errors:[],external:[],label:'Check complete',
-  code:encodeProbeCode([1,1,1,1]),rows:ids.map(tier=>({tier,...ledger({f1:draw(1,149500),f2:draw(1,2),default:draw(1,2)},90)}))});
+  code:encodeProbeCode([1,1,1,1]),rows:ids.map((tier,i)=>({tier,samples:[1,1,2,4][i],...ledger({f1:draw(1,149500),f2:draw(1,2),default:draw(1,2)},90)}))});
 const states=[['launch','FI-4','',1920,1080,true],['sibling','FI-3','',1920,1080,false],
   ['site','','S-4',1920,1080,false],['belowWidth','FI-4','',1439,1080,false],
   ['belowHeight','FI-4','',1920,1079,false],['return','FI-4','',1920,1080,true]];
@@ -39,7 +39,7 @@ function floor(){return {...subject(),tier:'balanced',samples:1,schema:'ordinary
 const mut=(factory,edit)=>{const x=factory();edit(x);return x;};
 test('ordinary facts: separate route, four complete tiers and checksum',()=>{ordinaryFacts(probe());
   for(const edit of [x=>{x.rows.pop();},x=>{x.rows[3].frames=90;},x=>{x.rows[0].warmSignatures[0].n=89;},
-    x=>{x.rows[1].tier='low';},x=>{x.atlasPreflight.sha256=pins.b4Carrier;},x=>{x.code+='0';}])
+    x=>{x.rows[1].tier='low';},x=>{x.rows[3].samples=1;},x=>{x.atlasPreflight.sha256=pins.b4Carrier;},x=>{x.code+='0';}])
     assert.throws(()=>ordinaryFacts(mut(probe,edit)));
 });
 test('both old-to-current field swaps and old native subject reject',()=>{
@@ -93,7 +93,7 @@ test('wide branch rejects observed costs above policy; is not a timing score',()
   assert.throws(()=>floorFacts(floor(),{...cap,maxTextureMb:0}));
 });
 test('historical, absent and unreviewed inputs can never make a positive current CLI result',()=>{
-  assert.equal(pins.ordinaryRaw,null);assert.match(pins.floorRaw,/^[0-9a-f]{64}$/);
+  for(const pin of [pins.ordinaryRaw,pins.ordinaryCanonical,pins.floorRaw])assert.match(pin,/^[0-9a-f]{64}$/);
   const d=mkdtempSync(join(tmpdir(),'receipt-test-'));try{
     const dist=join(d,'dist');mkdirSync(dist);writeFileSync(join(dist,'index.html'),'NOT a real capture');
     let r=validate(dist,d);assert.equal(r.status,'HOLD');assert.equal(r.artifact.status,'HOLD');
@@ -116,8 +116,8 @@ test('actual dist + missing ordinary and wide raw stays HOLD; a manufactured mat
     assert.match(r.ordinaryProbe.reason,/ENOENT/);assert.match(r.wideFloor.reason,/ENOENT/);
     const p=probe(); // A synthetic stub with the observed HTML hash is STILL not an authorized raw.
     p.probeHtmlSha256=createHash('sha256').update(readFileSync(join(process.env.CLEAN_66EE_DIST,'probe/index.html'))).digest('hex');
-    writeFileSync(join(d,'ordinary-raw.json'),JSON.stringify(p));writeFileSync(join(d,'floor.raw.json'),JSON.stringify(floor()));
-    r=run();assert.equal(r.status,'HOLD');assert.match(r.ordinaryProbe.reason,/no independently reviewed/);assert.match(r.wideFloor.reason,/differs from reviewed bytes/);
+    writeFileSync(join(d,'ordinary.raw.json'),JSON.stringify(p));writeFileSync(join(d,'floor.raw.json'),JSON.stringify(floor()));
+    r=run();assert.equal(r.status,'HOLD');assert.match(r.ordinaryProbe.reason,/differs from reviewed bytes/);assert.match(r.wideFloor.reason,/differs from reviewed bytes/);
   }finally{rmSync(d,{recursive:true,force:true});}
 });
 
@@ -179,7 +179,7 @@ test('CLI admits genuine floor/gallery independently, rejects absence, byte tamp
         // Even a semantically inert suffix changes the exact enrolled bytes.
         writeFileSync(join(d,n),Buffer.concat([read(n),Buffer.from('\n')]));expect(...statuses);restore(n);
       }
-      copyFileSync(join(d,floorFiles[0]),join(d,'ordinary-raw.json'));
+      copyFileSync(join(d,floorFiles[0]),join(d,'ordinary.raw.json'));
       writeFileSync(join(d,floorFiles[0]),JSON.stringify(probe()));expect(no,yes);
       restore(floorFiles[0]);expect(yes,yes);
       copyFileSync(join(d,floorFiles[0]),join(d,'gallery.raw.json'));expect(yes,no);restore('gallery.raw.json');
@@ -187,5 +187,37 @@ test('CLI admits genuine floor/gallery independently, rejects absence, byte tamp
       // Real complete served tree with just one file changed; no product edits.
       const stale=join(d,'stale-dist');cpSync(dist,stale,{recursive:true});writeFileSync(join(stale,'index.html'),'stale');
       assert.equal(expect(no,no,stale).artifact.status,no);
+    }finally{rmSync(d,{recursive:true,force:true});}
+  });
+
+const probeDir=process.env.PRIVATE_FOUR_TIER_RECEIPTS;
+test('four-tier enrollment requires both original bytes and exact canonical replay; neither gallery nor old subjects substitute',
+  {skip:!(probeDir&&dist&&originals&&b4),timeout:30000},()=>{
+    const d=mkdtempSync(join(tmpdir(),'four-tier-binding-'));
+    try{
+      const raw='ordinary.raw.json',canonical='canonical.json';
+      const load=n=>readFileSync(join(probeDir,n)),put=(n,b)=>writeFileSync(join(d,n),b);
+      for(const n of [raw,canonical])put(n,load(n));
+      for(const n of [...floorFiles,...galleryFiles])copyFileSync(join(originals,n),join(d,n));
+      mkdirSync(join(d,'b4'));for(const n of ['warm-ledger.json','2-checkpoint.json','try3-source-spec.json'])
+        copyFileSync(join(b4,n),join(d,'b4',n));
+      const run=()=>validate(dist,d);
+      const good=run(),g=good.ordinaryProbe;
+      assert.equal(good.status,'SUBJECT RECEIPTS VERIFIED');assert.equal(good.phaseOneGate,'NOT RUN; never certified here');
+      assert.equal(g.status,'verified');assert.deepEqual([g.evidence.rawSha256,g.evidence.canonicalSha256],[pins.ordinaryRaw,pins.ordinaryCanonical]);
+      assert.deepEqual([g.evidence.physicalFrames,g.evidence.samplesPerTier],[364,[1,1,2,4]]);
+      const balanced=g.evidence.rows[1];assert.deepEqual(balanced.derivedOrdinaryMinimum,{maxDrawCalls:60,maxTriangles:190000,maxTextureMb:200});
+      assert.deepEqual(balanced.publishedPolicyCeiling,cap);
+      rmSync(join(d,galleryFiles[0]));const noGallery=run();assert.equal(noGallery.ordinaryProbe.status,'verified');assert.equal(noGallery.status,'HOLD');
+      copyFileSync(join(originals,galleryFiles[0]),join(d,galleryFiles[0]));
+      const held=()=>{const r=run();assert.deepEqual([r.ordinaryProbe.status,r.gallery.status,r.wideFloor.status,r.privateB4.status,r.status],
+        ['HOLD','verified','verified','verified','HOLD']);};
+      for(const n of [raw,canonical]){
+        rmSync(join(d,n));held();put(n,Buffer.concat([load(n),Buffer.from('\n')]));held();
+        const old=JSON.parse(load(n));old.subject=historical.subject;old.distTreeSha256=historical.distTreeSha256;
+        put(n,JSON.stringify(old));held();put(n,load(n));
+      }
+      put(raw,read(galleryFiles[0]));held();put(raw,load(raw));
+      put(canonical,JSON.stringify(historical));held();
     }finally{rmSync(d,{recursive:true,force:true});}
   });
