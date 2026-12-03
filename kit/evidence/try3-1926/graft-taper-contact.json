@@ -1,0 +1,59 @@
+{
+  "host": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "base8ca": "8ca06078abca5716973b636c2b4fae35d8b1e95a26d86a449ed4a9d3cf1fc64f",
+  "candidate": "4b01666a391caff230e516e9576e5dff59a4a6186f5be8d8c8d175a98bfb562e",
+  "contract": "26cfa536bf14f6c0652f14aec85b253bcf9cb8bb5cd7858a41ae2c28f7530570",
+  "priorAllPhaseReceiptSHA": "e8ea18f918cb70ef13fd7dc5458bb8d8a4b945bd582bb93b81b6d6b011d6f380",
+  "rawNativeIndexIsSame": true,
+  "allOriginalHostSourceIDsAndBaryValuesExact": true,
+  "allCoveredHostFacesOutsideCordMuscleRing": true,
+  "allBackingAndSkirtIncidentPBitExact": true,
+  "NbackingIncludingSkirtUpperVertices": 6198,
+  "NbottomSkirtFacesIdentical": 11648,
+  "NtopRowsMoved": 4702,
+  "signedDotOldNewTopFaceNormalMinimum": -0.21015730500221252,
+  "localFaceReversalsAgainstPriorCount": 2,
+  "areas": {
+    "8ca": {
+      "topSurfaceAreaMm2": 714.7566528320312,
+      "minimumTriangleAreaMm2": 0.042659495025873184
+    },
+    "new": {
+      "topSurfaceAreaMm2": 677.3335571289062,
+      "minimumTriangleAreaMm2": 0.042498476803302765
+    }
+  },
+  "directCandidateAgainstHost": {
+    "19": {
+      "topNativePointsAbove": 4125,
+      "maxTrueNearestHostDistanceAboveMm": 1.8757549055217166,
+      "positiveHeightQuartilesMm": [
+        0.12454087321367878,
+        0.2680879106352462,
+        0.5709431861836408,
+        0.9805449482917599,
+        1.2540730565192872
+      ],
+      "topTriangleCountFourSamplesAllWithin0p025mm": 3,
+      "minTopFaceMaxOf4DistancesMm": 0.01607104490459802,
+      "worstPerimeterInsideMm": 0.061014722541464,
+      "worstBottomInsideMm": 0.20766167717995365
+    },
+    "7": {
+      "topNativePointsAbove": 4124,
+      "maxTrueNearestHostDistanceAboveMm": 1.9744106068489966,
+      "positiveHeightQuartilesMm": [
+        0.12856681745601528,
+        0.2683495378854509,
+        0.5902498903786662,
+        1.024534611315177,
+        1.3193346793887635
+      ],
+      "topTriangleCountFourSamplesAllWithin0p025mm": 3,
+      "minTopFaceMaxOf4DistancesMm": 0.015898894308436655,
+      "worstPerimeterInsideMm": 0.052825157535129175,
+      "worstBottomInsideMm": 0.17495703018604247
+    }
+  },
+  "sourceOfAllPhaseContact": "The complete 11,648 bottom/skirt triangle index+position bytes, perimeter and underlying host/projection/beat are unchanged, making their full 25-phase continuous triangle-interior seat certificate exactly transferable. The new absolute top rows were recomputed versus actual host BVH for f19 and f07."
+}

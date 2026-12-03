@@ -1,0 +1,282 @@
+{
+  "graft": "4b01666a391caff230e516e9576e5dff59a4a6186f5be8d8c8d175a98bfb562e",
+  "host": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "method": "Each native graft triangle centre queried against all protected original host triangles; subtract its largest corner radius. By the 1-Lipschitz distance-to-closed-set inequality, the resulting minimum lower bound excludes any point of any graft triangle contacting the protected triangles if positive, not just the sampled centre. Original 627a host positions, not packed af81, in 25 actual beat phases; no draw. This protects the explicitly defined cord incident faces and actual ROI muscle witness faces, not every muscle surface.",
+  "frames": [
+    {
+      "frame": 0,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 1,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.2956990031390148,
+        "actualNearestTestedTriangleCentreMm": 1.6230322357499176
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.541603724782463,
+        "actualNearestTestedTriangleCentreMm": 3.928048472845512
+      }
+    },
+    {
+      "frame": 2,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.250260129619356,
+        "actualNearestTestedTriangleCentreMm": 1.5754090170315072
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.383987943039326,
+        "actualNearestTestedTriangleCentreMm": 3.7669244886164304
+      }
+    },
+    {
+      "frame": 3,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.1990021363642258,
+        "actualNearestTestedTriangleCentreMm": 1.5186576418137887
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.205973477314362,
+        "actualNearestTestedTriangleCentreMm": 3.5848530191820305
+      }
+    },
+    {
+      "frame": 4,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.1521337876615483,
+        "actualNearestTestedTriangleCentreMm": 1.4635132671372288
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.043285212272551,
+        "actualNearestTestedTriangleCentreMm": 3.418339396281496
+      }
+    },
+    {
+      "frame": 5,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.1167788351165144,
+        "actualNearestTestedTriangleCentreMm": 1.4220026228073122
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 2.920865924174129,
+        "actualNearestTestedTriangleCentreMm": 3.2929422094936225
+      }
+    },
+    {
+      "frame": 6,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.0949135843826276,
+        "actualNearestTestedTriangleCentreMm": 1.398922645446219
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 2.8528902927709634,
+        "actualNearestTestedTriangleCentreMm": 3.2232658986166927
+      }
+    },
+    {
+      "frame": 7,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.0919402002653391,
+        "actualNearestTestedTriangleCentreMm": 1.3963175910563816
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 2.845222547970335,
+        "actualNearestTestedTriangleCentreMm": 3.2154038830412977
+      }
+    },
+    {
+      "frame": 8,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.110283578365218,
+        "actualNearestTestedTriangleCentreMm": 1.4143870561124634
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 2.898423565936594,
+        "actualNearestTestedTriangleCentreMm": 3.2699425122062973
+      }
+    },
+    {
+      "frame": 9,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.1420068914707835,
+        "actualNearestTestedTriangleCentreMm": 1.4516137261401094
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.0081778484701887,
+        "actualNearestTestedTriangleCentreMm": 3.3823879745295575
+      }
+    },
+    {
+      "frame": 10,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.186540239956969,
+        "actualNearestTestedTriangleCentreMm": 1.5039855915348415
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.162698385130225,
+        "actualNearestTestedTriangleCentreMm": 3.540572863529244
+      }
+    },
+    {
+      "frame": 11,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.2375404946477404,
+        "actualNearestTestedTriangleCentreMm": 1.5620682900117542
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.339826285393072,
+        "actualNearestTestedTriangleCentreMm": 3.7217668178852095
+      }
+    },
+    {
+      "frame": 12,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.2855619640480596,
+        "actualNearestTestedTriangleCentreMm": 1.6124122054769536
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.5064631727096787,
+        "actualNearestTestedTriangleCentreMm": 3.892131525121575
+      }
+    },
+    {
+      "frame": 13,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3175980495284167,
+        "actualNearestTestedTriangleCentreMm": 1.6459668936246
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6172611945576514,
+        "actualNearestTestedTriangleCentreMm": 4.005371889609804
+      }
+    },
+    {
+      "frame": 14,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 15,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 16,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 17,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 18,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 19,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 20,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 21,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 22,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 23,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    },
+    {
+      "frame": 24,
+      "protectedCord": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 1.3203399064544838,
+        "actualNearestTestedTriangleCentreMm": 1.6488377189178918
+      },
+      "protectedMuscle": {
+        "conservativeEntireGraftTriangleLowerBoundMm": 3.6266583825123737,
+        "actualNearestTestedTriangleCentreMm": 4.014976657738151
+      }
+    }
+  ]
+}

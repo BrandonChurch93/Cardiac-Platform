@@ -1,0 +1,96 @@
+{
+  "sheet_file": "Frame19-band-before-after.png",
+  "sheet_png": {
+    "sha256": "0cbf475fa1f537911e0160b558cefc8d34416dea5234d7e207d1bccc2782154c",
+    "crc32": "14bf5812"
+  },
+  "sheet_dimensions": [
+    374,
+    438
+  ],
+  "native_diff_pixels": 5836,
+  "native_diff_bounds_xyxy_exclusive": [
+    177,
+    201,
+    394,
+    264
+  ],
+  "all_source_differences_inside_each_crop": true,
+  "copy_proof": "Unscaled and ungraded 1:1 RGBA copies. Reopened exported PNG, extracted exact panel coordinates and verified SHA-256 and CRC32 match each original decoded crop. File bytes and decoded pixel bytes have separate hashes. Coordinates are top-left and right/bottom exclusive.",
+  "panels": [
+    {
+      "label": "Before",
+      "source_file": "1-F19.png",
+      "source_png": {
+        "sha256": "a2158966d8ecb8f52a2cf9a910b3238e45a94f89013ca34641181af0ed51bb16",
+        "crc32": "2da707fa"
+      },
+      "source_mode": "RGBA",
+      "native_canvas": [
+        652,
+        543
+      ],
+      "source_whole_rgba": {
+        "sha256": "f6e137c0c47c90a547285d6253da20fd82883d691f32ba32fe03e83b95ffce0b",
+        "crc32": "c98c72bc"
+      },
+      "source_crop_xyxy_exclusive": [
+        129,
+        169,
+        471,
+        292
+      ],
+      "source_crop_rgba": {
+        "sha256": "bec582cc4c7f2629aba1c29e265fa255505895b4d3d055c58f2f381e3f396b0c",
+        "crc32": "fd6c354d"
+      },
+      "sheet_panel_xyxy_exclusive": [
+        16,
+        96,
+        358,
+        219
+      ],
+      "decoded_exported_panel_rgba": {
+        "sha256": "bec582cc4c7f2629aba1c29e265fa255505895b4d3d055c58f2f381e3f396b0c",
+        "crc32": "fd6c354d"
+      }
+    },
+    {
+      "label": "After",
+      "source_file": "NONJUDGED-full-native-control.png",
+      "source_png": {
+        "sha256": "38854d0424bf1ed23ab776a4a6d05a0b7df64351afbbb3f539c92532f727dd60",
+        "crc32": "2746c15a"
+      },
+      "source_mode": "RGBA",
+      "native_canvas": [
+        652,
+        543
+      ],
+      "source_whole_rgba": {
+        "sha256": "87e4c032f430b77e7a624d23ace1e7621ed8872f1db74119ee7f427bf6654fcd",
+        "crc32": "85a0ec5a"
+      },
+      "source_crop_xyxy_exclusive": [
+        129,
+        169,
+        471,
+        292
+      ],
+      "source_crop_rgba": {
+        "sha256": "a8a2e2fe3f6908ea34126c4abf572de3cd1fcf130dbb3fa21d7a5331cebc511b",
+        "crc32": "edd71769"
+      },
+      "sheet_panel_xyxy_exclusive": [
+        16,
+        273,
+        358,
+        396
+      ],
+      "decoded_exported_panel_rgba": {
+        "sha256": "a8a2e2fe3f6908ea34126c4abf572de3cd1fcf130dbb3fa21d7a5331cebc511b",
+        "crc32": "edd71769"
+      }
+    }
+  ]
+}

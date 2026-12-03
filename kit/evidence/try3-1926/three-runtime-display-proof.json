@@ -1,0 +1,90 @@
+{
+  "sheet_sha256": "b628af8248d35293b7e2072d671f1e9840b1c5ac21783a76a442cbc0a1b606c7",
+  "panels": [
+    {
+      "file": "NONJUDGED-review.png",
+      "source_sha256": "d8f2e88d842264f3265c0a87ccb5a5cdbad83e97d88372a4de5280881c6e0262",
+      "source_rgba_sha256": "4207f6efa2cd2110f4a986acd48f55a684517c2454ef6f96881541bb4a2c0d4c",
+      "source_size": [
+        1280,
+        720
+      ],
+      "native_nonblack_bounds": [
+        382,
+        29,
+        859,
+        645
+      ],
+      "crop": [
+        364,
+        12,
+        878,
+        662
+      ],
+      "sheet_rect": [
+        153,
+        217,
+        667,
+        867
+      ],
+      "display_rgba_sha256": "d990f7885a3a67d7ff1520d220a911fe94b748bdde8d9c7529c763f07bc676c7"
+    },
+    {
+      "file": "1-F19.png",
+      "source_sha256": "a2158966d8ecb8f52a2cf9a910b3238e45a94f89013ca34641181af0ed51bb16",
+      "source_rgba_sha256": "f6e137c0c47c90a547285d6253da20fd82883d691f32ba32fe03e83b95ffce0b",
+      "source_size": [
+        652,
+        543
+      ],
+      "native_nonblack_bounds": [
+        132,
+        22,
+        491,
+        486
+      ],
+      "crop": [
+        115,
+        6,
+        505,
+        496
+      ],
+      "sheet_rect": [
+        16,
+        947,
+        406,
+        1437
+      ],
+      "display_rgba_sha256": "25e75b859cd8b98e70fbcb1c66ff6738fdf18dc09ed589a0cf2a2333e03f9053"
+    },
+    {
+      "file": "B4.png",
+      "source_sha256": "abd24e25f9801b35a24d807ba52fe6e2b63cd53f49ece043f8f4b7680dba0c60",
+      "source_rgba_sha256": "c50a9ce843c6249898fb65c2bc4675d0cb07cb947be490c52db92dae0dcd1201",
+      "source_size": [
+        652,
+        543
+      ],
+      "native_nonblack_bounds": [
+        132,
+        22,
+        491,
+        486
+      ],
+      "crop": [
+        115,
+        6,
+        505,
+        496
+      ],
+      "sheet_rect": [
+        416,
+        947,
+        806,
+        1437
+      ],
+      "display_rgba_sha256": "9665635205b51f0f49da58949a00af630794a764aec26e4cfc37dddf48e4066f"
+    }
+  ],
+  "method": "All nonblack source pixels included in native 1:1 crops, no outline or altered pixel added. Full review is different capture scale. B3 intentionally excluded."
+}

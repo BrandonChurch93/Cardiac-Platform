@@ -5428,8 +5428,8 @@
       },
       "balanced": {
         "maxDrawCalls": 60,
-        "maxTriangles": 190000,
-        "maxTextureMb": 200
+        "maxTriangles": 370000,
+        "maxTextureMb": 460
       },
       "high": {
         "maxDrawCalls": 60,

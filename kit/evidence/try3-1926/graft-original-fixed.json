@@ -1,0 +1,231 @@
+{
+  "carrier": "a11442e4c29b178bf3ee333cb4deeec43df693f4adcde82b629fde86288e6efc",
+  "png": "38854d0424bf1ed23ab776a4a6d05a0b7df64351afbbb3f539c92532f727dd60",
+  "rgba": "87e4c032f430b77e7a624d23ace1e7621ed8872f1db74119ee7f427bf6654fcd",
+  "scope": "actual fixed 652x543/1 F19 full graft vs actual pre-band OFF F19; no second angle, balanced, sequence or election",
+  "draws": 6,
+  "submitted": 2354148,
+  "actualUpperAttrs": [
+    "position",
+    "normal",
+    "_t3response",
+    "_t3chart",
+    "_t3adjf",
+    "_c3d0",
+    "_c3d1",
+    "_c3d2",
+    "_c3d3",
+    "_c3d4",
+    "_c2d0",
+    "_c2d1",
+    "_c2d2",
+    "_c2d3",
+    "_c2d4"
+  ],
+  "samplers": 28,
+  "maxCaps": {
+    "subpixelBits": 4,
+    "highFloatVertex": {
+      "rangeMin": 127,
+      "rangeMax": 127,
+      "precision": 23
+    },
+    "highFloatFragment": {
+      "rangeMin": 127,
+      "rangeMax": 127,
+      "precision": 23
+    },
+    "maxFragmentSamplers": 32,
+    "maxVertexAttributes": 16
+  },
+  "R1": 1,
+  "F5": 1,
+  "originalImageSHA": "a2158966d8ecb8f52a2cf9a910b3238e45a94f89013ca34641181af0ed51bb16",
+  "changed": 5836,
+  "graftFirstHit": 5634,
+  "changedOnFirstHit": 5630,
+  "changedOutsideFirstHit": 206,
+  "absLumaOutside": {
+    "n": 348402.0,
+    "mean": 0.025799736511271456,
+    "median": 0.0,
+    "p90": 0.0,
+    "max": 197.0602
+  },
+  "seam": {
+    "whole": [
+      {
+        "n": 197.0,
+        "mean": 22.45204162436548,
+        "median": 12.221800000000002,
+        "p90": 54.551840000000006,
+        "max": 137.3982
+      },
+      {
+        "n": 197.0,
+        "mean": 22.334932994923857,
+        "median": 10.1404,
+        "p90": 58.06292000000001,
+        "max": 137.3982
+      }
+    ],
+    "covered": [
+      {
+        "n": 140.0,
+        "mean": 21.001077142857145,
+        "median": 11.974499999999992,
+        "p90": 52.248180000000026,
+        "max": 82.13680000000001
+      },
+      {
+        "n": 140.0,
+        "mean": 20.50633,
+        "median": 9.280799999999985,
+        "p90": 54.991220000000055,
+        "max": 116.75459999999998
+      }
+    ],
+    "notCovered": [
+      {
+        "n": 57.0,
+        "mean": 26.01581403508772,
+        "median": 14.933,
+        "p90": 55.75496,
+        "max": 137.3982
+      },
+      {
+        "n": 57.0,
+        "mean": 26.82623859649123,
+        "median": 14.933,
+        "p90": 58.67803999999998,
+        "max": 137.3982
+      }
+    ]
+  },
+  "imageOutlineExtraMissing": [
+    0,
+    0
+  ],
+  "deltaOnOldStableLowerY250plus": 2,
+  "deltaOnRoles": {
+    "0": 4676,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 498,
+    "6": 662
+  },
+  "shadowDetails": [
+    {
+      "kind": "shadow",
+      "primitive": "stable-C3",
+      "heartSignal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "indices": 1778109,
+      "depthTest": true,
+      "depthWrite": true,
+      "castShadow": true,
+      "receiveShadow": true,
+      "transparent": false
+    },
+    {
+      "kind": "shadow",
+      "primitive": "changed-upper",
+      "heartSignal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "indices": 1753107,
+      "depthTest": true,
+      "depthWrite": true,
+      "castShadow": true,
+      "receiveShadow": true,
+      "transparent": false
+    },
+    {
+      "kind": "physical",
+      "primitive": "stable-C3",
+      "heartSignal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "indices": 1778109,
+      "depthTest": true,
+      "depthWrite": true,
+      "castShadow": true,
+      "receiveShadow": true,
+      "transparent": false,
+      "cameraJitter": {
+        "enabled": true,
+        "fullWidth": 652,
+        "fullHeight": 543,
+        "offsetX": 0,
+        "offsetY": 0,
+        "width": 652,
+        "height": 543
+      },
+      "actualProjection": [
+        0.012011451888306074,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986298,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ]
+    },
+    {
+      "kind": "physical",
+      "primitive": "changed-upper",
+      "heartSignal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "indices": 1753107,
+      "depthTest": true,
+      "depthWrite": true,
+      "castShadow": true,
+      "receiveShadow": true,
+      "transparent": false,
+      "cameraJitter": {
+        "enabled": true,
+        "fullWidth": 652,
+        "fullHeight": 543,
+        "offsetX": 0,
+        "offsetY": 0,
+        "width": 652,
+        "height": 543
+      },
+      "actualProjection": [
+        0.012011451888306074,
+        0,
+        0,
+        0,
+        0,
+        0.014422590480986298,
+        0,
+        0,
+        0,
+        0,
+        -0.0012500781298831177,
+        0,
+        0,
+        0,
+        -1.0001250078129882,
+        1
+      ]
+    }
+  ]
+}

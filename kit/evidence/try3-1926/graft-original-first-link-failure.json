@@ -1,0 +1,88 @@
+{
+  "scope": "NONJUDGED TECHNICAL SINGLE FRAME ON EACH PATH — NOT A SELECTION OR HEART TEST",
+  "startedUTC": "2026-12-03T02:40:13.415Z",
+  "host": "space-sandbox",
+  "decision": null,
+  "releaseSHA": null,
+  "authoritySHA": "4c503a2eccef511481e60429a57c352c1b0433b219f91c7311e96c3902db7a54",
+  "fieldSHA": "965d46f41cccd3b4f4038d2309eba02c3cc441547468a95d71e67c2f43fbdab7",
+  "nativeGLBSHA": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "carrierSHA": "a11442e4c29b178bf3ee333cb4deeec43df693f4adcde82b629fde86288e6efc",
+  "faceProvenanceSHA": "018dc4a61bcae81393e61e68984c9b345298d9318c1982ccbff283d0b33d410a",
+  "opticalAuthoritySHA": "15ef6eee4c07c256ca3a713b3a2c503782a6d7f0712e5cb09543283fd5e25a96",
+  "build": {
+    "base": "d8216b842bf10535f20f7d4862c53ac35655f0a8",
+    "pins": {
+      "src/bootstrap.ts": "d15c3811e5bc65cc7c7de73822f67bcc739ed622ee2cba89565efa71fb0cf56e",
+      "src/core/SceneCore.ts": "1d40be9329347293a4f2f27ad69b76c6ec0b26502751cda88ec971c8364490e6",
+      "src/core/sampling.ts": "5eb15d6469d6060e93de3ce2219a93e6225907f8cc101b673bc1e47e7c35f17f",
+      "src/core/visitor.ts": "8935e4d912f1c0ffb0b1497c790d7da6fedbf43589db22b32b26f5e021fb4d63",
+      "src/main.ts": "7584ec79c47881121ee83681f346574980cea4f9b5a38f098b9be004b1e38b3f",
+      "src/world/heart/beat.ts": "3b711b24ef8e3d4f6323fd45775477c037e9b02fb590f17f3cb94169e22fc59a",
+      "src/world/heart/tissue.ts": "ce918680023a38aba235f251d2631d0a328b14135ad363a164ee6f23ef507527",
+      "tools/capture.mjs": "ac6c0e28d041b5a975e9535d152d61459870099af08eea9bcf22dc9838c205f1",
+      "tools/heart-pairs.mjs": "1454db6bbac3ed1edb88ea1a723e8878031590f58fbaea006dcdca8d70c97a5e",
+      "config/showcase.json": "d639340982e2dc94e14e180a532bb83331e4c3d7d5b0f3375f5969775e14bf94",
+      "package-lock.json": "d78b4427c236b8dfa7d7e77e4fbd511f034ef37335d572e4f5c1f288c1bc26d9"
+    },
+    "transformed": {
+      "src/core/visitor.ts": "91778f3bf6a31903038ce9b895ab4ea1dc40cf70207dbedcca8e7eeeafb420e0",
+      "src/main.ts": "7648c103646c7fa0ecf7199334782c503475170fca75b27b1e264334972a2c64",
+      "src/core/SceneCore.ts": "06325f495056338db6a3ebcdc43e03ca39192c8ab282b190fcd2f7a3a413fbff"
+    },
+    "contract": "c3-thin-upper-real-groove-native-field/v3",
+    "packageManifest": "4c503a2eccef511481e60429a57c352c1b0433b219f91c7311e96c3902db7a54",
+    "adapterSources": {
+      "contract.mjs": "a1ce16056568d869d0ea925097160f877bbe6096cabf50a05c529fcd3305638b",
+      "build.mjs": "67ef4c8e6083aba386cee187ff602d9e79aba3c1751066a6869da9d3aa7cff4a",
+      "runtime.ts": "537331c7128de26d13882e21c10f02999d6b088de8565c6fbb397af797280d97",
+      "beat-material.ts": "d481d244ae1bc784826b36177d85116051e52fb8caa14e5ba0ce3b0f5b6c7782",
+      "try3-witness.mjs": "6661fc33365b693dc2a2d94aa425fb84529e709669bcd92a1413cb67701fecae"
+    }
+  },
+  "inventoriedBuild": {
+    "/index.html": "cad9bb5af5a2e54ac550b4b880c0301665d8af0a23cf28e40442994687f12a3f",
+    "/private-build.json": "0a655d9fcab88d874ca9a4f30837c462d75ac4658430cecbe36426ea2a1b13e6",
+    "/assets/SceneCore-K3ba1zeu.js": "fb71baa2d4162e45d8384850580a04e2eced088ac115b660cba1f2bee6b5e412",
+    "/assets/entry-BCIn7cvD.js": "6cba35f0b31b58c56aee68e4d8bc9b853e6e6f1636ec9c42dd8c2d5c2a890979",
+    "/assets/entry-BX3AJCl1.css": "2a0f7c68aa230b8c1f1e44f728f691527b1579af61915b6bb87308da5811c32a",
+    "/assets/entry-C-VDWv6N.js": "bab5d47e5afedffa98b6b0accc265cd4a712091d05be9bbab646bf37ee8f4e70",
+    "/assets/entry-Zl9DWZb_.css": "7334ddd1fe35681aec29edb387b3611aa8a499751a6699f0439b96dfb1cdd3d6",
+    "/assets/index-CmrccfwO.js": "7abb016d7e8e992f08ad5d0972e23fa77734d35df8e5eb763a592159f684f180",
+    "/assets/loadSlice-DKViq_ZW.js": "a133f9e9c01ca12cf7012bb96051523fddaed7651a356cf2c7312c54814c7608",
+    "/assets/main-LBO-B6DU.js": "4a0815faef2d3fe1ee577708881a293c376a546cc1be77b6946a70c686f79da6",
+    "/assets/main-hZzTcy-O.css": "39a4eeef89e2dccca58df07f3ade067c1c4adb954b5d969d9af228bc9ebed218",
+    "/assets/proof-C5l5maRU.js": "e0d405b31c4eb9ba6de5df081b4dfa5ed6a63f44719733f133cfc130c30316ac",
+    "/assets/rolldown-runtime-XKyaHtl9.js": "548d1dbf321e7d2ae804fcc158b588706a7c52f8ca175de1490c6ccb4dbe55b7",
+    "/assets/routes-XGJ7Nb5n.js": "7f7595207867362f2ccc5a4c8b911d48b3aa9562a9067185399eaab53b45793e",
+    "/assets/runtime-D2bsiMGz.js": "c4e2348410f9745b142c8c7cb946b9eb8634d53ce34cb516c94a53eb592c114a",
+    "/assets/visitor-DBlnqRQR.js": "81306a09310415117476306393e758e2c6889d59a7b3a6e1162549757429e20e",
+    "/assets/worker-naPIlAiX.js": "9a80baf37ef9243903aaf68f98a5dbdfd4df945b34cd34a8bc938eb73a3b17f3"
+  },
+  "packageManifest": "4c503a2eccef511481e60429a57c352c1b0433b219f91c7311e96c3902db7a54",
+  "referenceHashes": {
+    "R4-F": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+    "K1": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3"
+  },
+  "technical": true,
+  "frame": 19,
+  "order": [
+    "full-native-control"
+  ],
+  "format": {
+    "width": 1280,
+    "height": 720
+  },
+  "shutterDeg": 180,
+  "fps": 30,
+  "bpm": 72,
+  "mode": "working-single-full-native",
+  "paths": {},
+  "errors": [
+    "THREE.WebGLProgram: Shader Error 0 - VALIDATE_STATUS false\n\nMaterial Name: Try2 changed-top donor blend / identical native optical equations\nMaterial Type: MeshPhysicalMaterial\n\nProgram Info Log: Too many attributes (_c2d4)\n\n"
+  ],
+  "outside": [],
+  "browser": "156.0.8078.48",
+  "failure": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(found.every(p=>p.linked))\n\n    at snap (file:///tmp/try3-graft-v1-front-stage/tools/private-mapped/working-single.mjs:62:46)\n    at async file:///tmp/try3-graft-v1-front-stage/tools/private-mapped/working-single.mjs:79:152",
+  "elapsedSeconds": 6.610611309
+}

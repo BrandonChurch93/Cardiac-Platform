@@ -1,0 +1,1250 @@
+{
+  "evidence": "raw PNGs unmarked, same native size; first-fold images on actual live ordinary route. Motion is not frame-registered between visits. Original focus ink decoded from exact gold pixels absent in the unfocused row, assessed separately from hit area. Native Chrome touch emulation is not a physical phone.",
+  "subjects": {
+    "before": {
+      "source": "f57d5826416ef7f031d884d4e83898d3f5089ed1",
+      "dir": "/tmp/pl5-native-60ad/base-src/dist",
+      "hash": "b3b04d21a2b46f629cac46836f96bb4d12c1c3700c61c89db84c74aed9f10634",
+      "tree": "efb972cc90f0c64501419c0607e12325b40d8a71",
+      "css": "fe93e4909932d6ee919206d9d574617a0231daf0"
+    },
+    "after": {
+      "source": "60ad31f36a3cae08c2ca9598515b67ac80a0b90b",
+      "dir": "/tmp/pl5-source-candidate/dist",
+      "hash": "5ee6d04298059753e9c69c9e4c5442918d24e0a8edb06ef745fa4ac32c4492d7",
+      "tree": "63766003389f885aa45945c1a082c4360f8c90ee",
+      "css": "0eda5929f787e52d1e3b1d42b9db5c9a8df1f62b"
+    }
+  },
+  "browser": "156.0.8078.48",
+  "started": "2026-12-03T02:33:33.554Z",
+  "ended": "2026-12-03T02:34:33.327Z",
+  "wideBefore": {
+    "shot": "before-wide-opened-first.png",
+    "sha256": "50f56c14f819b2b6bc4093c82d750cac49b8e824b5070c4824e92647c2ca023a",
+    "scroll": [
+      0,
+      0
+    ],
+    "max": 142,
+    "open": true,
+    "heading": "Working copy Twin v3 \u00b7 Wall sketch",
+    "summaryBox": [
+      72.953125,
+      955.171875,
+      1774.09375,
+      44
+    ],
+    "introLineBoxes": [
+      [
+        72.953125,
+        999.171875,
+        515.515625,
+        19
+      ],
+      [
+        72.953125,
+        1019.46875,
+        373.015625,
+        19
+      ]
+    ],
+    "footer": {
+      "box": [
+        0,
+        1160.359375,
+        1920,
+        62
+      ],
+      "text": " Screen-flow study / Phase 01A. Lund / doctor"
+    },
+    "caption": "Scene PL-5safety  /  stand-in",
+    "version": "sketch",
+    "actions": [
+      {
+        "name": "Restore PL-5 starting state",
+        "box": [
+          72.953125,
+          1047.765625,
+          192.90625,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [
+          1048,
+          1049,
+          1050,
+          1051,
+          1052,
+          1053,
+          1054,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1060,
+          1061,
+          1062,
+          1063,
+          1064,
+          1065,
+          1066,
+          1067,
+          1068,
+          1069,
+          1070,
+          1071,
+          1072,
+          1073,
+          1074,
+          1075,
+          1076,
+          1077,
+          1078,
+          1079
+        ],
+        "ownsCenter": true,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Undo change",
+        "box": [
+          273.859375,
+          1047.765625,
+          111.359375,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [
+          1048,
+          1049,
+          1050,
+          1051,
+          1052,
+          1053,
+          1054,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1060,
+          1061,
+          1062,
+          1063,
+          1064,
+          1065,
+          1066,
+          1067,
+          1068,
+          1069,
+          1070,
+          1071,
+          1072,
+          1073,
+          1074,
+          1075,
+          1076,
+          1077,
+          1078,
+          1079
+        ],
+        "ownsCenter": true,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Redo change",
+        "box": [
+          393.21875,
+          1047.765625,
+          109.078125,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [
+          1048,
+          1049,
+          1050,
+          1051,
+          1052,
+          1053,
+          1054,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1060,
+          1061,
+          1062,
+          1063,
+          1064,
+          1065,
+          1066,
+          1067,
+          1068,
+          1069,
+          1070,
+          1071,
+          1072,
+          1073,
+          1074,
+          1075,
+          1076,
+          1077,
+          1078,
+          1079
+        ],
+        "ownsCenter": true,
+        "available": false,
+        "checkVisibility": true
+      }
+    ]
+  },
+  "wideAfter": {
+    "shot": "after-wide-opened-first.png",
+    "sha256": "a52f257ba174230dd96596bb5be6badc7b9b344b69666b4cc0de683e354a3d70",
+    "scroll": [
+      0,
+      0
+    ],
+    "max": 122,
+    "open": true,
+    "heading": "Working copy Twin v3 \u00b7 Wall sketch",
+    "summaryBox": [
+      72.953125,
+      955.171875,
+      1774.09375,
+      44
+    ],
+    "introLineBoxes": [
+      [
+        72.953125,
+        999.171875,
+        891.90625,
+        19
+      ]
+    ],
+    "footer": {
+      "box": [
+        0,
+        1140.0625,
+        1920,
+        62
+      ],
+      "text": " Invented case / C-0417A. Lund / doctor"
+    },
+    "caption": "Heart modelsafety  /  stand-in",
+    "version": "sketch",
+    "actions": [
+      {
+        "name": "Restore PL-5 starting state",
+        "box": [
+          72.953125,
+          1027.46875,
+          192.90625,
+          44
+        ],
+        "visibleH": 44,
+        "ownedRows3Across": [
+          1028,
+          1029,
+          1030,
+          1031,
+          1032,
+          1033,
+          1034,
+          1035,
+          1036,
+          1037,
+          1038,
+          1039,
+          1040,
+          1041,
+          1042,
+          1043,
+          1044,
+          1045,
+          1046,
+          1047,
+          1048,
+          1049,
+          1050,
+          1051,
+          1052,
+          1053,
+          1054,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1060,
+          1061,
+          1062,
+          1063,
+          1064,
+          1065,
+          1066,
+          1067,
+          1068,
+          1069,
+          1070,
+          1071
+        ],
+        "ownsCenter": true,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Undo change",
+        "box": [
+          273.859375,
+          1027.46875,
+          111.359375,
+          44
+        ],
+        "visibleH": 44,
+        "ownedRows3Across": [
+          1028,
+          1029,
+          1030,
+          1031,
+          1032,
+          1033,
+          1034,
+          1035,
+          1036,
+          1037,
+          1038,
+          1039,
+          1040,
+          1041,
+          1042,
+          1043,
+          1044,
+          1045,
+          1046,
+          1047,
+          1048,
+          1049,
+          1050,
+          1051,
+          1052,
+          1053,
+          1054,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1060,
+          1061,
+          1062,
+          1063,
+          1064,
+          1065,
+          1066,
+          1067,
+          1068,
+          1069,
+          1070,
+          1071
+        ],
+        "ownsCenter": true,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Redo change",
+        "box": [
+          393.21875,
+          1027.46875,
+          109.078125,
+          44
+        ],
+        "visibleH": 44,
+        "ownedRows3Across": [
+          1028,
+          1029,
+          1030,
+          1031,
+          1032,
+          1033,
+          1034,
+          1035,
+          1036,
+          1037,
+          1038,
+          1039,
+          1040,
+          1041,
+          1042,
+          1043,
+          1044,
+          1045,
+          1046,
+          1047,
+          1048,
+          1049,
+          1050,
+          1051,
+          1052,
+          1053,
+          1054,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1060,
+          1061,
+          1062,
+          1063,
+          1064,
+          1065,
+          1066,
+          1067,
+          1068,
+          1069,
+          1070,
+          1071
+        ],
+        "ownsCenter": true,
+        "available": false,
+        "checkVisibility": true
+      }
+    ]
+  },
+  "focus": [
+    {
+      "name": "Restore PL-5 starting state",
+      "stateVerified": true,
+      "topRows": [
+        1022,
+        1023
+      ],
+      "bottomRows": [
+        1074,
+        1075
+      ],
+      "leftCols": [
+        68,
+        69
+      ],
+      "rightCols": [
+        269,
+        270
+      ],
+      "inkBoundsInclusive": [
+        68,
+        1022,
+        270,
+        1075
+      ],
+      "nativeBottomSpare": 4,
+      "twoTopAndBottom": true,
+      "bothSides": true,
+      "scrollZero": true
+    },
+    {
+      "name": "Undo change",
+      "stateVerified": true,
+      "topRows": [
+        1022,
+        1023
+      ],
+      "bottomRows": [
+        1074,
+        1075
+      ],
+      "leftCols": [
+        269,
+        270
+      ],
+      "rightCols": [
+        388,
+        389
+      ],
+      "inkBoundsInclusive": [
+        269,
+        1022,
+        389,
+        1075
+      ],
+      "nativeBottomSpare": 4,
+      "twoTopAndBottom": true,
+      "bothSides": true,
+      "scrollZero": true
+    },
+    {
+      "name": "Redo change",
+      "stateVerified": true,
+      "topRows": [
+        1022,
+        1023
+      ],
+      "bottomRows": [
+        1074,
+        1075
+      ],
+      "leftCols": [
+        388,
+        389
+      ],
+      "rightCols": [
+        505,
+        506
+      ],
+      "inkBoundsInclusive": [
+        388,
+        1022,
+        506,
+        1075
+      ],
+      "nativeBottomSpare": 4,
+      "twoTopAndBottom": true,
+      "bothSides": true,
+      "scrollZero": true
+    }
+  ],
+  "closedBefore": {
+    "shot": "before-wide-closed-first.png",
+    "sha256": "ad3e76b37a8573153adf319dcf1647902367174215fe1a0fcec35efa61cb4b2e",
+    "scroll": [
+      0,
+      0
+    ],
+    "max": 1,
+    "open": false,
+    "heading": "Working copy Twin v3 \u00b7 Wall sketch",
+    "summaryBox": [
+      72.953125,
+      955.171875,
+      1774.09375,
+      44
+    ],
+    "introLineBoxes": [
+      [
+        72.953125,
+        999.171875,
+        515.515625,
+        19
+      ],
+      [
+        72.953125,
+        1019.46875,
+        373.015625,
+        19
+      ]
+    ],
+    "footer": {
+      "box": [
+        0,
+        1019.171875,
+        1920,
+        62
+      ],
+      "text": " Screen-flow study / Phase 01A. Lund / doctor"
+    },
+    "caption": "Scene PL-5safety  /  stand-in",
+    "version": "sketch",
+    "actions": [
+      {
+        "name": "Restore PL-5 starting state",
+        "box": [
+          72.953125,
+          1047.765625,
+          192.90625,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": false
+      },
+      {
+        "name": "Undo change",
+        "box": [
+          273.859375,
+          1047.765625,
+          111.359375,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": false
+      },
+      {
+        "name": "Redo change",
+        "box": [
+          393.21875,
+          1047.765625,
+          109.078125,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": false,
+        "checkVisibility": false
+      }
+    ]
+  },
+  "closedAfter": {
+    "shot": "after-wide-closed-first.png",
+    "sha256": "de071a06b0a5da25416b0695df76b4654c90fd5ac2c9c75e7de93e544271874c",
+    "scroll": [
+      0,
+      0
+    ],
+    "max": 1,
+    "open": false,
+    "heading": "Working copy Twin v3 \u00b7 Wall sketch",
+    "summaryBox": [
+      72.953125,
+      955.171875,
+      1774.09375,
+      44
+    ],
+    "introLineBoxes": [
+      [
+        72.953125,
+        999.171875,
+        515.515625,
+        19
+      ],
+      [
+        72.953125,
+        1019.46875,
+        373.015625,
+        19
+      ]
+    ],
+    "footer": {
+      "box": [
+        0,
+        1019.171875,
+        1920,
+        62
+      ],
+      "text": " Invented case / C-0417A. Lund / doctor"
+    },
+    "caption": "Heart modelsafety  /  stand-in",
+    "version": "sketch",
+    "actions": [
+      {
+        "name": "Restore PL-5 starting state",
+        "box": [
+          72.953125,
+          1047.765625,
+          192.90625,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": false
+      },
+      {
+        "name": "Undo change",
+        "box": [
+          273.859375,
+          1047.765625,
+          111.359375,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": false
+      },
+      {
+        "name": "Redo change",
+        "box": [
+          393.21875,
+          1047.765625,
+          109.078125,
+          44
+        ],
+        "visibleH": 32.234375,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": false,
+        "checkVisibility": false
+      }
+    ]
+  },
+  "phoneClosed": {
+    "shot": "after-phone-closed-at-summary.png",
+    "sha256": "9839e73912f8c0933836386bfcd1e44c2d47931b6eaf50afac919b1f71a519fa",
+    "scroll": [
+      0,
+      200
+    ],
+    "max": 200,
+    "open": false,
+    "heading": "Working copy Twin v3 \u00b7 Wall sketch",
+    "summaryBox": [
+      16,
+      728.921875,
+      358,
+      44
+    ],
+    "introLineBoxes": [
+      [
+        16,
+        772.921875,
+        357.59375,
+        19
+      ],
+      [
+        16,
+        793.21875,
+        340.609375,
+        19
+      ],
+      [
+        16,
+        813.515625,
+        186.9375,
+        19
+      ]
+    ],
+    "footer": {
+      "box": [
+        0,
+        792.921875,
+        390,
+        51
+      ],
+      "text": " Invented case / C-0417A. Lund / doctor"
+    },
+    "caption": "Heart modelsafety  /  stand-in",
+    "version": "sketch",
+    "actions": [
+      {
+        "name": "Restore PL-5 starting state",
+        "box": [
+          16,
+          841.8125,
+          192.90625,
+          44
+        ],
+        "visibleH": 2.1875,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": false
+      },
+      {
+        "name": "Undo change",
+        "box": [
+          216.90625,
+          841.8125,
+          111.359375,
+          44
+        ],
+        "visibleH": 2.1875,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": false
+      },
+      {
+        "name": "Redo change",
+        "box": [
+          16,
+          909.8125,
+          109.078125,
+          44
+        ],
+        "visibleH": 0,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": false,
+        "checkVisibility": false
+      }
+    ]
+  },
+  "phoneOpenAtSummary": {
+    "shot": "after-phone-opened-first.png",
+    "sha256": "393fa06f3a7f984ff243c21ad9c854fe161ae1f2abfd6a103f25dd8b06527be7",
+    "scroll": [
+      0,
+      200
+    ],
+    "max": 429,
+    "open": true,
+    "heading": "Working copy Twin v3 \u00b7 Wall sketch",
+    "summaryBox": [
+      16,
+      728.921875,
+      358,
+      44
+    ],
+    "introLineBoxes": [
+      [
+        16,
+        772.921875,
+        357.59375,
+        19
+      ],
+      [
+        16,
+        793.21875,
+        340.609375,
+        19
+      ],
+      [
+        16,
+        813.515625,
+        186.9375,
+        19
+      ]
+    ],
+    "footer": {
+      "box": [
+        0,
+        1022.40625,
+        390,
+        51
+      ],
+      "text": " Invented case / C-0417A. Lund / doctor"
+    },
+    "caption": "Heart modelsafety  /  stand-in",
+    "version": "sketch",
+    "actions": [
+      {
+        "name": "Restore PL-5 starting state",
+        "box": [
+          16,
+          841.8125,
+          192.90625,
+          44
+        ],
+        "visibleH": 2.1875,
+        "ownedRows3Across": [
+          842,
+          843
+        ],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Undo change",
+        "box": [
+          216.90625,
+          841.8125,
+          111.359375,
+          44
+        ],
+        "visibleH": 2.1875,
+        "ownedRows3Across": [
+          842,
+          843
+        ],
+        "ownsCenter": false,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Redo change",
+        "box": [
+          16,
+          909.8125,
+          109.078125,
+          44
+        ],
+        "visibleH": 0,
+        "ownedRows3Across": [],
+        "ownsCenter": false,
+        "available": false,
+        "checkVisibility": true
+      }
+    ]
+  },
+  "phoneReached": {
+    "shot": "after-phone-opened-reached.png",
+    "sha256": "efe5c3b5e90db22504d424c11653b06072acc5a6639cec9a756179d418f36e98",
+    "scroll": [
+      0,
+      429
+    ],
+    "max": 429,
+    "open": true,
+    "heading": "Working copy Twin v3 \u00b7 Wall sketch",
+    "summaryBox": [
+      16,
+      499.921875,
+      358,
+      44
+    ],
+    "introLineBoxes": [
+      [
+        16,
+        543.921875,
+        357.59375,
+        19
+      ],
+      [
+        16,
+        564.21875,
+        340.609375,
+        19
+      ],
+      [
+        16,
+        584.515625,
+        186.9375,
+        19
+      ]
+    ],
+    "footer": {
+      "box": [
+        0,
+        793.40625,
+        390,
+        51
+      ],
+      "text": " Invented case / C-0417A. Lund / doctor"
+    },
+    "caption": "Heart modelsafety  /  stand-in",
+    "version": "sketch",
+    "actions": [
+      {
+        "name": "Restore PL-5 starting state",
+        "box": [
+          16,
+          612.8125,
+          192.90625,
+          44
+        ],
+        "visibleH": 44,
+        "ownedRows3Across": [
+          613,
+          614,
+          615,
+          616,
+          617,
+          618,
+          619,
+          620,
+          621,
+          622,
+          623,
+          624,
+          625,
+          626,
+          627,
+          628,
+          629,
+          630,
+          631,
+          632,
+          633,
+          634,
+          635,
+          636,
+          637,
+          638,
+          639,
+          640,
+          641,
+          642,
+          643,
+          644,
+          645,
+          646,
+          647,
+          648,
+          649,
+          650,
+          651,
+          652,
+          653,
+          654,
+          655,
+          656
+        ],
+        "ownsCenter": true,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Undo change",
+        "box": [
+          216.90625,
+          612.8125,
+          111.359375,
+          44
+        ],
+        "visibleH": 44,
+        "ownedRows3Across": [
+          613,
+          614,
+          615,
+          616,
+          617,
+          618,
+          619,
+          620,
+          621,
+          622,
+          623,
+          624,
+          625,
+          626,
+          627,
+          628,
+          629,
+          630,
+          631,
+          632,
+          633,
+          634,
+          635,
+          636,
+          637,
+          638,
+          639,
+          640,
+          641,
+          642,
+          643,
+          644,
+          645,
+          646,
+          647,
+          648,
+          649,
+          650,
+          651,
+          652,
+          653,
+          654,
+          655,
+          656
+        ],
+        "ownsCenter": true,
+        "available": true,
+        "checkVisibility": true
+      },
+      {
+        "name": "Redo change",
+        "box": [
+          16,
+          680.8125,
+          109.078125,
+          44
+        ],
+        "visibleH": 44,
+        "ownedRows3Across": [
+          681,
+          682,
+          683,
+          684,
+          685,
+          686,
+          687,
+          688,
+          689,
+          690,
+          691,
+          692,
+          693,
+          694,
+          695,
+          696,
+          697,
+          698,
+          699,
+          700,
+          701,
+          702,
+          703,
+          704,
+          705,
+          706,
+          707,
+          708,
+          709,
+          710,
+          711,
+          712,
+          713,
+          714,
+          715,
+          716,
+          717,
+          718,
+          719,
+          720,
+          721,
+          722,
+          723,
+          724
+        ],
+        "ownsCenter": true,
+        "available": false,
+        "checkVisibility": true
+      }
+    ]
+  },
+  "actions": {
+    "after-wide": [
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Restore PL-5 starting state",
+        "trusted": true,
+        "point": [
+          169,
+          1049
+        ],
+        "scroll": 0,
+        "code": "PL-5",
+        "selected": "sketch"
+      },
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Undo change",
+        "trusted": true,
+        "point": [
+          329,
+          1049
+        ],
+        "scroll": 0,
+        "code": "PL-5",
+        "selected": "v2"
+      },
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Redo change",
+        "trusted": true,
+        "point": [
+          0,
+          0
+        ],
+        "scroll": 0,
+        "code": "PL-5",
+        "selected": "sketch"
+      },
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Undo change",
+        "trusted": true,
+        "point": [
+          329,
+          1049
+        ],
+        "scroll": 0,
+        "code": "PL-5",
+        "selected": "v2"
+      }
+    ],
+    "after-phone": [
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Restore PL-5 starting state",
+        "trusted": true,
+        "point": [
+          112,
+          634
+        ],
+        "scroll": 429,
+        "code": "PL-5",
+        "selected": "sketch"
+      },
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Undo change",
+        "trusted": true,
+        "point": [
+          272,
+          819
+        ],
+        "scroll": 429,
+        "code": "PL-5",
+        "selected": "v2"
+      },
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Redo change",
+        "trusted": true,
+        "point": [
+          70,
+          702
+        ],
+        "scroll": 429,
+        "code": "PL-5",
+        "selected": "sketch"
+      },
+      {
+        "type": "click",
+        "shift": false,
+        "tag": "BUTTON",
+        "name": "Undo change",
+        "trusted": true,
+        "point": [
+          272,
+          819
+        ],
+        "scroll": 429,
+        "code": "PL-5",
+        "selected": "v2"
+      }
+    ]
+  },
+  "Back": {
+    "after-wide": {
+      "destination": {
+        "url": "/app/case/c-0417/handoff/review/",
+        "selected": "sketch"
+      },
+      "pl5": "sketch",
+      "closed": true,
+      "pl2Lines": [
+        "34,22 34,50",
+        "64,17 64,35",
+        "3,4 8,7"
+      ]
+    },
+    "after-phone": {
+      "destination": {
+        "url": "/app/case/c-0417/handoff/review/",
+        "selected": "sketch"
+      },
+      "pl5": "sketch",
+      "closed": true,
+      "pl2Lines": [
+        "34,22 34,50",
+        "64,17 64,35",
+        "3,4 8,7"
+      ]
+    }
+  },
+  "passed": true
+}

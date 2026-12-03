@@ -1,0 +1,714 @@
+[
+  {
+    "width": 652,
+    "height": 543,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "defaultBits": {
+      "colorBits": [
+        8,
+        8,
+        8,
+        8
+      ],
+      "depth": 24,
+      "stencil": 0,
+      "samples": 0
+    },
+    "frames": 2,
+    "cold": {
+      "f1": {
+        "calls": 2,
+        "triangles": 145002
+      },
+      "f2": {
+        "calls": 2,
+        "triangles": 145002
+      },
+      "f3": {
+        "calls": 1,
+        "triangles": 2
+      },
+      "default": {
+        "calls": 1,
+        "triangles": 2
+      }
+    },
+    "warmSignatures": [
+      {
+        "n": 1,
+        "targets": {
+          "f1": {
+            "calls": 2,
+            "triangles": 145002
+          },
+          "f2": {
+            "calls": 2,
+            "triangles": 145002
+          },
+          "f3": {
+            "calls": 1,
+            "triangles": 2
+          },
+          "default": {
+            "calls": 1,
+            "triangles": 2
+          }
+        }
+      }
+    ],
+    "peakBytes": 229920184,
+    "peakList": [
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        24
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        5,
+        2832288
+      ],
+      [
+        6,
+        2832288
+      ],
+      [
+        7,
+        1062108
+      ],
+      [
+        8,
+        16777216
+      ],
+      [
+        9,
+        12582912
+      ],
+      [
+        10,
+        7340004
+      ],
+      [
+        11,
+        29360100
+      ],
+      [
+        12,
+        12615536
+      ],
+      [
+        13,
+        12615536
+      ],
+      [
+        14,
+        5592404
+      ],
+      [
+        15,
+        5592404
+      ],
+      [
+        16,
+        4119616
+      ],
+      [
+        17,
+        4119616
+      ],
+      [
+        18,
+        4119616
+      ],
+      [
+        19,
+        4119616
+      ],
+      [
+        20,
+        4119616
+      ],
+      [
+        21,
+        4119616
+      ],
+      [
+        22,
+        1048576
+      ],
+      [
+        23,
+        1024
+      ],
+      [
+        24,
+        6553552
+      ],
+      [
+        25,
+        26214352
+      ],
+      [
+        26,
+        12615536
+      ],
+      [
+        27,
+        12615536
+      ],
+      [
+        28,
+        5592404
+      ],
+      [
+        29,
+        5592404
+      ],
+      [
+        30,
+        4119616
+      ],
+      [
+        31,
+        4119616
+      ],
+      [
+        32,
+        4119616
+      ],
+      [
+        33,
+        4119616
+      ],
+      [
+        34,
+        4119616
+      ],
+      [
+        35,
+        4119616
+      ],
+      [
+        36,
+        1048576
+      ]
+    ],
+    "resources": [
+      {
+        "id": 1,
+        "kind": "2D",
+        "attached": false,
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA",
+        "images": 1,
+        "nativeImmutableLevels": null,
+        "bytes": 4,
+        "deleted": false
+      },
+      {
+        "id": 2,
+        "kind": "cube",
+        "attached": false,
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA",
+        "images": 6,
+        "nativeImmutableLevels": null,
+        "bytes": 24,
+        "deleted": false
+      },
+      {
+        "id": 3,
+        "kind": "2D-array",
+        "attached": false,
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA",
+        "images": 1,
+        "nativeImmutableLevels": null,
+        "bytes": 4,
+        "deleted": false
+      },
+      {
+        "id": 4,
+        "kind": "3D",
+        "attached": false,
+        "width": 1,
+        "height": 1,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA",
+        "images": 1,
+        "nativeImmutableLevels": null,
+        "bytes": 4,
+        "deleted": false
+      },
+      {
+        "id": 5,
+        "kind": "2D",
+        "attached": true,
+        "width": 652,
+        "height": 543,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA16F",
+        "images": 1,
+        "nativeImmutableLevels": null,
+        "bytes": 2832288,
+        "deleted": false
+      },
+      {
+        "id": 6,
+        "kind": "2D",
+        "attached": true,
+        "width": 652,
+        "height": 543,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA16F",
+        "images": 1,
+        "nativeImmutableLevels": null,
+        "bytes": 2832288,
+        "deleted": false
+      },
+      {
+        "id": 7,
+        "kind": "renderbuffer",
+        "attached": true,
+        "width": 652,
+        "height": 543,
+        "depth": 1,
+        "samples": 1,
+        "format": "DEPTH_COMPONENT24",
+        "images": 1,
+        "nativeImmutableLevels": null,
+        "bytes": 1062108,
+        "deleted": false
+      },
+      {
+        "id": 8,
+        "kind": "2D",
+        "attached": true,
+        "width": 2048,
+        "height": 2048,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 1,
+        "nativeImmutableLevels": null,
+        "bytes": 16777216,
+        "deleted": false
+      },
+      {
+        "id": 9,
+        "kind": "2D",
+        "attached": true,
+        "width": 2048,
+        "height": 2048,
+        "depth": 1,
+        "samples": 1,
+        "format": "DEPTH_COMPONENT24",
+        "images": 1,
+        "nativeImmutableLevels": 1,
+        "bytes": 12582912,
+        "deleted": false
+      },
+      {
+        "id": 10,
+        "kind": "2D",
+        "attached": false,
+        "width": 1024,
+        "height": 1344,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 7340004,
+        "deleted": false
+      },
+      {
+        "id": 11,
+        "kind": "2D",
+        "attached": false,
+        "width": 2048,
+        "height": 2688,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 12,
+        "nativeImmutableLevels": 12,
+        "bytes": 29360100,
+        "deleted": false
+      },
+      {
+        "id": 12,
+        "kind": "2D",
+        "attached": false,
+        "width": 1344,
+        "height": 1760,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 12615536,
+        "deleted": false
+      },
+      {
+        "id": 13,
+        "kind": "2D",
+        "attached": false,
+        "width": 1344,
+        "height": 1760,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 12615536,
+        "deleted": false
+      },
+      {
+        "id": 14,
+        "kind": "2D",
+        "attached": false,
+        "width": 1024,
+        "height": 1024,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 5592404,
+        "deleted": false
+      },
+      {
+        "id": 15,
+        "kind": "2D",
+        "attached": false,
+        "width": 1024,
+        "height": 1024,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 5592404,
+        "deleted": false
+      },
+      {
+        "id": 16,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 17,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 18,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 19,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 20,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 21,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 22,
+        "kind": "3D",
+        "attached": false,
+        "width": 64,
+        "height": 64,
+        "depth": 64,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 1,
+        "nativeImmutableLevels": 1,
+        "bytes": 1048576,
+        "deleted": false
+      },
+      {
+        "id": 23,
+        "kind": "2D",
+        "attached": false,
+        "width": 16,
+        "height": 16,
+        "depth": 1,
+        "samples": 1,
+        "format": "RG16F",
+        "images": 1,
+        "nativeImmutableLevels": 1,
+        "bytes": 1024,
+        "deleted": false
+      },
+      {
+        "id": 24,
+        "kind": "2D",
+        "attached": false,
+        "width": 1280,
+        "height": 960,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 6553552,
+        "deleted": false
+      },
+      {
+        "id": 25,
+        "kind": "2D",
+        "attached": false,
+        "width": 2560,
+        "height": 1920,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 12,
+        "nativeImmutableLevels": 12,
+        "bytes": 26214352,
+        "deleted": false
+      },
+      {
+        "id": 26,
+        "kind": "2D",
+        "attached": false,
+        "width": 1344,
+        "height": 1760,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 12615536,
+        "deleted": false
+      },
+      {
+        "id": 27,
+        "kind": "2D",
+        "attached": false,
+        "width": 1344,
+        "height": 1760,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 12615536,
+        "deleted": false
+      },
+      {
+        "id": 28,
+        "kind": "2D",
+        "attached": false,
+        "width": 1024,
+        "height": 1024,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 5592404,
+        "deleted": false
+      },
+      {
+        "id": 29,
+        "kind": "2D",
+        "attached": false,
+        "width": 1024,
+        "height": 1024,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 11,
+        "nativeImmutableLevels": 11,
+        "bytes": 5592404,
+        "deleted": false
+      },
+      {
+        "id": 30,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 31,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 32,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "SRGB8_ALPHA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 33,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 34,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 35,
+        "kind": "2D",
+        "attached": false,
+        "width": 768,
+        "height": 1006,
+        "depth": 1,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 10,
+        "nativeImmutableLevels": 10,
+        "bytes": 4119616,
+        "deleted": false
+      },
+      {
+        "id": 36,
+        "kind": "3D",
+        "attached": false,
+        "width": 64,
+        "height": 64,
+        "depth": 64,
+        "samples": 1,
+        "format": "RGBA8",
+        "images": 1,
+        "nativeImmutableLevels": 1,
+        "bytes": 1048576,
+        "deleted": false
+      }
+    ],
+    "issues": []
+  }
+]

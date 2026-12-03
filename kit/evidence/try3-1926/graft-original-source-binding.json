@@ -1,0 +1,23 @@
+{
+  "parent": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "mappedSHA": "a11442e4c29b178bf3ee333cb4deeec43df693f4adcde82b629fde86288e6efc",
+  "contract": "ae933ff735d201075e4b796bdb3c643488e739d15e3115ad14104ae60e37573b",
+  "color": "631f2f6308b45e41b480e4bdd321d33a142c0d9f3010a7aaeb38d95f0326f780",
+  "source": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "appendedFaces": 21800,
+  "appendedVertices": 10900,
+  "allSourcePositionIdenticalAtAnchors": true,
+  "allSourceNormalIdenticalAtAnchors": true,
+  "originalArraysAndIndicesIdentical": true,
+  "sourceRoleStableUpper": [
+    224,
+    10676
+  ],
+  "originalUpperRows": 282461,
+  "carrierRows": 293361,
+  "activeResponseRows": 6917,
+  "denseSHA": "e8faa21fbd85c538db22091ddfc4972a3ce5588a19fb76ea1775992566e9ec1b",
+  "rosterSHA": "54c5693830ff5f2e9fa93ed847ce9c1a8271ed1a885d99b53e433b81471d29ad",
+  "absentHostID": 4294967295,
+  "geometryOnlyGraft": "6f7a2aad29ef53a18058f1f35bbffd0bb1a1caa9249c471facb2f9d0584f3fd6"
+}

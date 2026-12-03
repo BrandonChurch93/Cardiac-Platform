@@ -1,0 +1,1353 @@
+{
+  "balancedSHA": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+  "scope": "Non-neighbor proper transverse crossings; source closed surfaces also tested. Rest native local mm and nominal CPU beat timestamp poses. No eye-pixel/clinical claim. No source modification.",
+  "nativeRoleLegend": [
+    "new_aortic_cut_tube",
+    "new_pulmonary_cut_tube",
+    "left_resting_ear",
+    "small_right_crinkled_ear",
+    "collar_bed"
+  ],
+  "states": {
+    "rest": {
+      "fullProperCrossings": 0,
+      "balancedProperCrossings": 6,
+      "largestSegmentMm": 0.025503827060131535,
+      "pairs": [
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 429,
+              "nativeCornerIDs": [
+                230288,
+                230290,
+                230291
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 39869,
+              "nativeCornerIDs": [
+                230287,
+                230440,
+                230295
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -5.648400967941538,
+              30.155866568713684,
+              1.1862073403071727
+            ],
+            [
+              -5.6484010378806655,
+              30.15586591621902,
+              1.1862069120075212
+            ]
+          ],
+          "segmentLengthMm": 7.836334334008707e-07
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 429,
+              "nativeCornerIDs": [
+                230288,
+                230290,
+                230291
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 432,
+              "nativeCornerIDs": [
+                230294,
+                230287,
+                230295
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -5.654045532402975,
+              30.147978396651133,
+              1.2097944492118775
+            ],
+            [
+              -5.6484010378806655,
+              30.15586591621902,
+              1.186206912007521
+            ]
+          ],
+          "segmentLengthMm": 0.025503827060131535
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 817,
+              "nativeCornerIDs": [
+                322355,
+                311109,
+                322403
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 24240,
+              "nativeCornerIDs": [
+                327860,
+                327794,
+                322381
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              6.6364466905665065,
+              17.371368605774286,
+              9.86222710327669
+            ],
+            [
+              6.631770986201419,
+              17.376723938585545,
+              9.862475556292944
+            ]
+          ],
+          "segmentLengthMm": 0.007113615798617234
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 6898,
+              "nativeCornerIDs": [
+                304431,
+                311254,
+                304433
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 81438,
+              "nativeCornerIDs": [
+                304432,
+                304428,
+                311232
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              5.035928476012989,
+              20.396596851074474,
+              9.139090232645863
+            ],
+            [
+              5.016178576274791,
+              20.39713630863276,
+              9.146011815888615
+            ]
+          ],
+          "segmentLengthMm": 0.02093460935179915
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 10779,
+              "nativeCornerIDs": [
+                317626,
+                317590,
+                311763
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 77675,
+              "nativeCornerIDs": [
+                317593,
+                311678,
+                311761
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              5.633753284723416,
+              28.62436178109358,
+              8.806894959156047
+            ],
+            [
+              5.6337535742007345,
+              28.624361931437324,
+              8.806894856723371
+            ]
+          ],
+          "segmentLengthMm": 3.418959089204318e-07
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 30620,
+              "nativeCornerIDs": [
+                41858,
+                41860,
+                45912
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 48550,
+              "nativeCornerIDs": [
+                45910,
+                41721,
+                41866
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -33.82589951085089,
+              16.470189339870608,
+              12.672707729599566
+            ],
+            [
+              -33.82406364518878,
+              16.470085732497218,
+              12.672071312352912
+            ]
+          ],
+          "segmentLengthMm": 0.0019458068066920617
+        }
+      ]
+    },
+    "f0": {
+      "fullProperCrossings": 0,
+      "balancedProperCrossings": 5,
+      "largestSegmentMm": 0.020654369187976584,
+      "pairs": [
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 817,
+              "nativeCornerIDs": [
+                322355,
+                311109,
+                322403
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 24240,
+              "nativeCornerIDs": [
+                327860,
+                327794,
+                322381
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              6.509894015763666,
+              16.74465573633346,
+              9.774615533619393
+            ],
+            [
+              6.505277605570643,
+              16.749324224270698,
+              9.77477782088704
+            ]
+          ],
+          "segmentLengthMm": 0.006567523113596395
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 6898,
+              "nativeCornerIDs": [
+                304431,
+                311254,
+                304433
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 81438,
+              "nativeCornerIDs": [
+                304432,
+                304428,
+                311232
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              4.859187649372234,
+              19.43957301374534,
+              9.015181217635604
+            ],
+            [
+              4.839697883177726,
+              19.44005055247856,
+              9.022002063403903
+            ]
+          ],
+          "segmentLengthMm": 0.020654369187976584
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 10779,
+              "nativeCornerIDs": [
+                317626,
+                317590,
+                311763
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 77675,
+              "nativeCornerIDs": [
+                317593,
+                311678,
+                311761
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              5.271848643495342,
+              26.750581270427435,
+              8.573110297156598
+            ],
+            [
+              5.271854743020177,
+              26.750584237753873,
+              8.573108076461535
+            ]
+          ],
+          "segmentLengthMm": 7.137276509128584e-06
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 23497,
+              "nativeCornerIDs": [
+                443049,
+                453266,
+                448087
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 79472,
+              "nativeCornerIDs": [
+                448085,
+                448090,
+                453262
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              15.045403852207686,
+              30.411601898457526,
+              -24.459227542868142
+            ],
+            [
+              15.045402656012756,
+              30.411601922806156,
+              -24.459227211291008
+            ]
+          ],
+          "segmentLengthMm": 1.2415387877222149e-06
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 30620,
+              "nativeCornerIDs": [
+                41858,
+                41860,
+                45912
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 48550,
+              "nativeCornerIDs": [
+                45910,
+                41721,
+                41866
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -33.625145915330805,
+              15.935238295667357,
+              12.576646351935345
+            ],
+            [
+              -33.62330623339006,
+              15.93514331726851,
+              12.576010019514301
+            ]
+          ],
+          "segmentLengthMm": 0.0019489406069501827
+        }
+      ]
+    },
+    "f2": {
+      "fullProperCrossings": 0,
+      "balancedProperCrossings": 5,
+      "largestSegmentMm": 0.02074413275228081,
+      "pairs": [
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 817,
+              "nativeCornerIDs": [
+                322355,
+                311109,
+                322403
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 24240,
+              "nativeCornerIDs": [
+                327860,
+                327794,
+                322381
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              6.263688754103346,
+              13.475484937284353,
+              10.164748636636789
+            ],
+            [
+              6.259639722250685,
+              13.480134710404565,
+              10.164821307103056
+            ]
+          ],
+          "segmentLengthMm": 0.006166062764031662
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 6898,
+              "nativeCornerIDs": [
+                304431,
+                311254,
+                304433
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 81438,
+              "nativeCornerIDs": [
+                304432,
+                304428,
+                311232
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              4.681488413290628,
+              16.651256541703212,
+              9.383521951680285
+            ],
+            [
+              4.661752366703098,
+              16.651948639419036,
+              9.38987242485091
+            ]
+          ],
+          "segmentLengthMm": 0.02074413275228081
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 30620,
+              "nativeCornerIDs": [
+                41858,
+                41860,
+                45912
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 48550,
+              "nativeCornerIDs": [
+                45910,
+                41721,
+                41866
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -33.95760580805855,
+              12.651597413974729,
+              11.87545286022626
+            ],
+            [
+              -33.955867431229194,
+              12.651501492497799,
+              11.874898187669846
+            ]
+          ],
+          "segmentLengthMm": 0.0018272428890065003
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 53511,
+              "nativeCornerIDs": [
+                365542,
+                365543,
+                365544
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 90453,
+              "nativeCornerIDs": [
+                359342,
+                365541,
+                365733
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              13.08041574171888,
+              14.91953723379913,
+              17.76943652895017
+            ],
+            [
+              13.078452974004833,
+              14.922024972531212,
+              17.757517723660193
+            ]
+          ],
+          "segmentLengthMm": 0.012332851277737153
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 54040,
+              "nativeCornerIDs": [
+                469137,
+                469138,
+                469142
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 61166,
+              "nativeCornerIDs": [
+                479875,
+                463967,
+                469140
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              15.950673107391669,
+              29.315221031970662,
+              -34.637201428610815
+            ],
+            [
+              15.950666802972531,
+              29.315228297863595,
+              -34.63719976977042
+            ]
+          ],
+          "segmentLengthMm": 9.761693102930735e-06
+        }
+      ]
+    },
+    "f7": {
+      "fullProperCrossings": 0,
+      "balancedProperCrossings": 7,
+      "largestSegmentMm": 0.020931849537195332,
+      "pairs": [
+        {
+          "pair": [
+            {
+              "role": "stable",
+              "face": 7397,
+              "nativeCornerIDs": [
+                297681,
+                303381,
+                303383
+              ],
+              "nativeCornerRoleCodes": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "role": "stable",
+              "face": 35260,
+              "nativeCornerIDs": [
+                303374,
+                303378,
+                303382
+              ],
+              "nativeCornerRoleCodes": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              8.297660641826166,
+              -8.734831842422915,
+              39.463088562466005
+            ],
+            [
+              8.297689366725129,
+              -8.734884901458377,
+              39.46309696655434
+            ]
+          ],
+          "segmentLengthMm": 6.09180577932643e-05
+        },
+        {
+          "pair": [
+            {
+              "role": "stable",
+              "face": 7397,
+              "nativeCornerIDs": [
+                297681,
+                303381,
+                303383
+              ],
+              "nativeCornerRoleCodes": [
+                0,
+                0,
+                0
+              ]
+            },
+            {
+              "role": "stable",
+              "face": 10808,
+              "nativeCornerIDs": [
+                303378,
+                303374,
+                297632
+              ],
+              "nativeCornerRoleCodes": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              8.296332868296119,
+              -8.732373825408686,
+              39.462701547139744
+            ],
+            [
+              8.297660641826166,
+              -8.734831842422915,
+              39.463088562466005
+            ]
+          ],
+          "segmentLengthMm": 0.0028203920032671987
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 817,
+              "nativeCornerIDs": [
+                322355,
+                311109,
+                322403
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 24240,
+              "nativeCornerIDs": [
+                327860,
+                327794,
+                322381
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              5.588552992851966,
+              5.26575118771837,
+              11.09140482862926
+            ],
+            [
+              5.585401355210831,
+              5.270389196300692,
+              11.091316976070146
+            ]
+          ],
+          "segmentLengthMm": 0.005608178091221747
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 6898,
+              "nativeCornerIDs": [
+                304431,
+                311254,
+                304433
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 81438,
+              "nativeCornerIDs": [
+                304432,
+                304428,
+                311232
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              4.170798499308192,
+              9.586943481863164,
+              10.263042493119132
+            ],
+            [
+              4.150542058233196,
+              9.58815792251502,
+              10.268175139018288
+            ]
+          ],
+          "segmentLengthMm": 0.020931849537195332
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 25478,
+              "nativeCornerIDs": [
+                365737,
+                365738,
+                372081
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 64286,
+              "nativeCornerIDs": [
+                365542,
+                365739,
+                365733
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              12.116513528310355,
+              7.739529321995807,
+              18.04150283300936
+            ],
+            [
+              12.116382265420429,
+              7.739536629873968,
+              18.041039043973583
+            ]
+          ],
+          "segmentLengthMm": 0.00048206184360727057
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 30620,
+              "nativeCornerIDs": [
+                41858,
+                41860,
+                45912
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 48550,
+              "nativeCornerIDs": [
+                45910,
+                41721,
+                41866
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -34.67094088408063,
+              4.419539827791666,
+              10.086094462495844
+            ],
+            [
+              -34.66944231512284,
+              4.4194476573740955,
+              10.085714434721586
+            ]
+          ],
+          "segmentLengthMm": 0.0015487496299662416
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 54040,
+              "nativeCornerIDs": [
+                469137,
+                469138,
+                469142
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 61166,
+              "nativeCornerIDs": [
+                479875,
+                463967,
+                469140
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              17.70211694409342,
+              27.06033341356542,
+              -34.4778714463323
+            ],
+            [
+              17.70194861141813,
+              27.060571485426948,
+              -34.47785379718932
+            ]
+          ],
+          "segmentLengthMm": 0.0002921054485451228
+        }
+      ]
+    },
+    "f19": {
+      "fullProperCrossings": 0,
+      "balancedProperCrossings": 6,
+      "largestSegmentMm": 0.025503827060131535,
+      "pairs": [
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 429,
+              "nativeCornerIDs": [
+                230288,
+                230290,
+                230291
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 39869,
+              "nativeCornerIDs": [
+                230287,
+                230440,
+                230295
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -5.648400967941538,
+              30.155866568713684,
+              1.1862073403071727
+            ],
+            [
+              -5.6484010378806655,
+              30.15586591621902,
+              1.1862069120075212
+            ]
+          ],
+          "segmentLengthMm": 7.836334334008707e-07
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 429,
+              "nativeCornerIDs": [
+                230288,
+                230290,
+                230291
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 432,
+              "nativeCornerIDs": [
+                230294,
+                230287,
+                230295
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -5.654045532402975,
+              30.147978396651133,
+              1.2097944492118775
+            ],
+            [
+              -5.6484010378806655,
+              30.15586591621902,
+              1.186206912007521
+            ]
+          ],
+          "segmentLengthMm": 0.025503827060131535
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 817,
+              "nativeCornerIDs": [
+                322355,
+                311109,
+                322403
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 24240,
+              "nativeCornerIDs": [
+                327860,
+                327794,
+                322381
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              6.6364466905665065,
+              17.371368605774286,
+              9.86222710327669
+            ],
+            [
+              6.631770986201419,
+              17.376723938585545,
+              9.862475556292944
+            ]
+          ],
+          "segmentLengthMm": 0.007113615798617234
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 6898,
+              "nativeCornerIDs": [
+                304431,
+                311254,
+                304433
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 81438,
+              "nativeCornerIDs": [
+                304432,
+                304428,
+                311232
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              5.035928476012989,
+              20.396596851074474,
+              9.139090232645863
+            ],
+            [
+              5.016178576274791,
+              20.39713630863276,
+              9.146011815888615
+            ]
+          ],
+          "segmentLengthMm": 0.02093460935179915
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 10779,
+              "nativeCornerIDs": [
+                317626,
+                317590,
+                311763
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 77675,
+              "nativeCornerIDs": [
+                317593,
+                311678,
+                311761
+              ],
+              "nativeCornerRoleCodes": [
+                2,
+                2,
+                2
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              5.633753284723416,
+              28.62436178109358,
+              8.806894959156047
+            ],
+            [
+              5.6337535742007345,
+              28.624361931437324,
+              8.806894856723371
+            ]
+          ],
+          "segmentLengthMm": 3.418959089204318e-07
+        },
+        {
+          "pair": [
+            {
+              "role": "upper",
+              "face": 30620,
+              "nativeCornerIDs": [
+                41858,
+                41860,
+                45912
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            },
+            {
+              "role": "upper",
+              "face": 48550,
+              "nativeCornerIDs": [
+                45910,
+                41721,
+                41866
+              ],
+              "nativeCornerRoleCodes": [
+                5,
+                5,
+                5
+              ]
+            }
+          ],
+          "intersectionMm": [
+            [
+              -33.82589951085089,
+              16.470189339870608,
+              12.672707729599566
+            ],
+            [
+              -33.82406364518878,
+              16.470085732497218,
+              12.672071312352912
+            ]
+          ],
+          "segmentLengthMm": 0.0019458068066920617
+        }
+      ]
+    }
+  }
+}

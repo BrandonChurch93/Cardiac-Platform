@@ -1,0 +1,38 @@
+{
+  "native": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "controlAf81": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "graft": "8ca06078abca5716973b636c2b4fae35d8b1e95a26d86a449ed4a9d3cf1fc64f",
+  "contract": "ae933ff735d201075e4b796bdb3c643488e739d15e3115ad14104ae60e37573b",
+  "topology": {
+    "vertices": 10900,
+    "triangles": 21800,
+    "edges": 32700,
+    "nonTwo": 0,
+    "windingConflicts": 0,
+    "Euler": 0,
+    "degenerate": 0,
+    "minDoubleAreaMm2": 0.08482157961260457,
+    "signedVolumeMm3": 726.6421311620483
+  },
+  "baselineSourceRowsModified": 0,
+  "guardFile": "afc2c015a939b04bb46f616a50617e56dab15db9a31a52a8066d0894c3f54631",
+  "sourceWithinCordMuscleOrIncidentGuard": 0,
+  "topRows": 5450,
+  "topFaces": 10152,
+  "topVisibleRows": 4295,
+  "topP50P90PeakNormalHeightMm": [
+    0.925618096778106,
+    1.4575839390715892,
+    1.8827766132018888
+  ],
+  "upperAndLowerOriginalGuardRows": [
+    1492,
+    3958
+  ],
+  "sourceCamYRange": [
+    1.37,
+    18.480000000000004
+  ],
+  "skirt": "Boundary top .235mm below local host along fixed physical axis (normal component reported separately); all bottom rows .73mm below. Entire top transitions through host naturally; no host is deleted or moved.",
+  "fallback": "Do not texture or elect own material for buried bottom/skirt. Existing 627a host source is real; graft shape artist specified, separate pigment provenance. Do not copy donor confidence. Candidate only, not a medical thickness or source-room release."
+}

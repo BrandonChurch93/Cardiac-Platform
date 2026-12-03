@@ -1,0 +1,2837 @@
+{
+  "host": "627a0d5f94e035bf2e7d4e7b53986bdf1803b165e8b0c60077b824745d9e9034",
+  "graft": "8ca06078abca5716973b636c2b4fae35d8b1e95a26d86a449ed4a9d3cf1fc64f",
+  "contract": "ae933ff735d201075e4b796bdb3c643488e739d15e3115ad14104ae60e37573b",
+  "sourceMaxBaryWorldPointMismatchMm": 4.3702848415705375e-06,
+  "sourceNativeAllTripletsExact": true,
+  "guardAtSourceIntersectionCount": 0,
+  "rawGraftEqualsContractPositionNormalIndex": true,
+  "method": "CPU only. Rest and 24 further product signal frames. Graft vertex beat and host triangle vertex beat separately. Exact nearest Euclidean triangle (all posed host faces within graft AABB+7mm; remaining faces cannot win), sign from oriented nearest native face. Perimeter, all bottom nodes plus bottom and skirt interior centres. Conservative whole-triangle certificate uses centred sphere of radius max child-vertex distance: if inside and nearest unsigned distance > radius, entire child triangle cannot cross host. Remaining children subdivide; positives and unresolved called out explicitly. Dependent on watertight properly oriented parent surface and nearest-face sign; junction follows original source. Above-host top/crown is intended; this tests closed graft backing, not aesthetics or formal appearance.",
+  "frames": [
+    {
+      "frame": 19,
+      "signal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121033,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468176945759947,
+        "p50": -0.19698328641561014,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.728407772051051,
+        "p50": -0.6050987492214432,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.727304566838501,
+        "p50": -0.6047746966960182,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5627784332752152,
+        "p50": -0.36081000505266464,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9115778140450268,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.728407772051051,
+          "p50": -0.602017673189842,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7091933541154615,
+          "p50": -0.5055531737703143,
+          "max": -0.07917964365642927,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7074227244613017,
+          "p50": -0.593983069607333,
+          "max": -0.15545741762239382,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10675,
+            0,
+            973
+          ],
+          [
+            1,
+            3892,
+            3361,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1900,
+            0,
+            224
+          ],
+          [
+            3,
+            896,
+            883,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 7,
+      "signal": [
+        0.9936872419314098,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 132779,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.2402362774575556,
+        "p50": -0.20508283627869062,
+        "max": -0.052825157535129175,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7458818258899129,
+        "p50": -0.6221646772026541,
+        "max": -0.17495703018604247,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7412102890645217,
+        "p50": -0.6220738575180703,
+        "max": -0.20036721720508766,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5757174712120605,
+        "p50": -0.3736377843700178,
+        "max": -0.09973632255231396,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4294,
+      "crownMaxMm": 1.9905196313096993,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7389862022378817,
+          "p50": -0.6049362912935852,
+          "max": -0.052825157535129175,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7458818258899129,
+          "p50": -0.5785872670817587,
+          "max": -0.10043566019916114,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7325717309263889,
+          "p50": -0.6361743345929842,
+          "max": -0.166569649476128,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10958,
+            0,
+            690
+          ],
+          [
+            1,
+            2760,
+            2370,
+            0,
+            390
+          ],
+          [
+            2,
+            1560,
+            1395,
+            0,
+            165
+          ],
+          [
+            3,
+            660,
+            646,
+            0,
+            14
+          ],
+          [
+            4,
+            56,
+            56,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 0,
+      "signal": [
+        0,
+        0.9997812969571659
+      ],
+      "nearHostFaces": 122683,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.232803860511375,
+        "p50": -0.19056771959078184,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.721894905671713,
+        "p50": -0.5886812773075558,
+        "max": -0.20762523235998834,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7200127844947244,
+        "p50": -0.5888175349538315,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5573044352873979,
+        "p50": -0.3528122692790956,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.8709119485770063,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.721894905671713,
+          "p50": -0.593313993322194,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.6865027061080542,
+          "p50": -0.4622151174379763,
+          "max": -0.07158699371101367,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.6868534799772362,
+          "p50": -0.5655795404413728,
+          "max": -0.14894196231611498,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10604,
+            0,
+            1044
+          ],
+          [
+            1,
+            4176,
+            3603,
+            0,
+            573
+          ],
+          [
+            2,
+            2292,
+            2052,
+            0,
+            240
+          ],
+          [
+            3,
+            960,
+            947,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 1,
+      "signal": [
+        0.09848533053975692,
+        0.9062345732890966
+      ],
+      "nearHostFaces": 123166,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23360500933930767,
+        "p50": -0.19236257893097403,
+        "max": -0.060295776728707784,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7240007753001351,
+        "p50": -0.5941440143207424,
+        "max": -0.20467940738873763,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7223484726679029,
+        "p50": -0.59383925339228,
+        "max": -0.23238407895118296,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5591559794481309,
+        "p50": -0.35546385294789723,
+        "max": -0.11384829637889361,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.8844043584604369,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7240007753001351,
+          "p50": -0.596244429120754,
+          "max": -0.060295776728707784,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.6944686160243634,
+          "p50": -0.4770686002214206,
+          "max": -0.0745508947363909,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.6951766361970544,
+          "p50": -0.5747396754110101,
+          "max": -0.1511787170436643,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10653,
+            0,
+            995
+          ],
+          [
+            1,
+            3980,
+            3435,
+            0,
+            545
+          ],
+          [
+            2,
+            2180,
+            1953,
+            0,
+            227
+          ],
+          [
+            3,
+            908,
+            895,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 2,
+      "signal": [
+        0.2853001136078348,
+        0.670425393861609
+      ],
+      "nearHostFaces": 124438,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23408363442760496,
+        "p50": -0.19674705162720263,
+        "max": -0.058879269534242364,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7272242507926556,
+        "p50": -0.6017028571020585,
+        "max": -0.19887303923291746,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7271856101505365,
+        "p50": -0.6015682245831822,
+        "max": -0.22598032319308556,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5623077313890239,
+        "p50": -0.35831397276241767,
+        "max": -0.1110727186554421,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9109340378578747,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7272242507926556,
+          "p50": -0.59882429722088,
+          "max": -0.058879269534242364,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7084178201444932,
+          "p50": -0.5048580842138475,
+          "max": -0.08053580018074616,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7091495788978865,
+          "p50": -0.5919865940702354,
+          "max": -0.15533503268131166,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10733,
+            0,
+            915
+          ],
+          [
+            1,
+            3660,
+            3147,
+            0,
+            513
+          ],
+          [
+            2,
+            2052,
+            1840,
+            0,
+            212
+          ],
+          [
+            3,
+            848,
+            836,
+            0,
+            12
+          ],
+          [
+            4,
+            48,
+            48,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 3,
+      "signal": [
+        0.5054425230261484,
+        0.3654305889909872
+      ],
+      "nearHostFaces": 126162,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23502284872808277,
+        "p50": -0.20010947117102967,
+        "max": -0.05711957442984884,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7308290142771464,
+        "p50": -0.6100292090176804,
+        "max": -0.19176940814343843,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7342382132129874,
+        "p50": -0.6099438769385396,
+        "max": -0.21825430288938039,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5666950623699835,
+        "p50": -0.36577798156290264,
+        "max": -0.10769519752654572,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.94099550946338,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7308290142771464,
+          "p50": -0.6015219049266236,
+          "max": -0.05711957442984884,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7268682533498947,
+          "p50": -0.5341278544284385,
+          "max": -0.08761969744264256,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7200471614099367,
+          "p50": -0.6103521788633499,
+          "max": -0.15984644039340634,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10807,
+            0,
+            841
+          ],
+          [
+            1,
+            3364,
+            2909,
+            0,
+            455
+          ],
+          [
+            2,
+            1820,
+            1630,
+            0,
+            190
+          ],
+          [
+            3,
+            760,
+            747,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 4,
+      "signal": [
+        0.7173088169343005,
+        0.09484663199254206
+      ],
+      "nearHostFaces": 128672,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23797915218720972,
+        "p50": -0.20299730661364743,
+        "max": -0.055325315299660165,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7382754431984707,
+        "p50": -0.6165921251685036,
+        "max": -0.1846558761922892,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.73733737837232,
+        "p50": -0.6164668910611911,
+        "max": -0.210624063103936,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5703855877005425,
+        "p50": -0.36937973687322634,
+        "max": -0.10432403893413227,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9673106157684046,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.734633718426085,
+          "p50": -0.604036626808879,
+          "max": -0.055325315299660165,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7382754431984707,
+          "p50": -0.5580943944341237,
+          "max": -0.09407385402511681,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7277172097737821,
+          "p50": -0.6253181577936461,
+          "max": -0.16352993205816652,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10890,
+            0,
+            758
+          ],
+          [
+            1,
+            3032,
+            2616,
+            0,
+            416
+          ],
+          [
+            2,
+            1664,
+            1491,
+            0,
+            173
+          ],
+          [
+            3,
+            692,
+            678,
+            0,
+            14
+          ],
+          [
+            4,
+            56,
+            56,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 5,
+      "signal": [
+        0.8853089772391073,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 131108,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23953617361994328,
+        "p50": -0.2037739279168293,
+        "max": -0.05382732269578638,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7437154869069567,
+        "p50": -0.6201872638546195,
+        "max": -0.17881744441885428,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7399638669344091,
+        "p50": -0.6200442052481392,
+        "max": -0.20443105158710384,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5740561480695677,
+        "p50": -0.37218691232699147,
+        "max": -0.10156261556510321,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4294,
+      "crownMaxMm": 1.9827557632455786,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7377322424234182,
+          "p50": -0.6045595753163172,
+          "max": -0.05382732269578638,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7437154869069567,
+          "p50": -0.5730526091820288,
+          "max": -0.0982243082997264,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7312591157947201,
+          "p50": -0.6323912398705454,
+          "max": -0.16559268099813612,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10938,
+            0,
+            710
+          ],
+          [
+            1,
+            2840,
+            2443,
+            0,
+            397
+          ],
+          [
+            2,
+            1588,
+            1417,
+            0,
+            171
+          ],
+          [
+            3,
+            684,
+            670,
+            0,
+            14
+          ],
+          [
+            4,
+            56,
+            56,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 6,
+      "signal": [
+        0.982522040691228,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 132638,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.2401695120319516,
+        "p50": -0.204966018023028,
+        "max": -0.05292991667994576,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7456742080339476,
+        "p50": -0.6220670511353424,
+        "max": -0.17535844599350742,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7410950947212683,
+        "p50": -0.6218655842639367,
+        "max": -0.20078898030687417,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5755588024754591,
+        "p50": -0.37333978802358003,
+        "max": -0.09992624321674212,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4294,
+      "crownMaxMm": 1.989742606685742,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7388709967470465,
+          "p50": -0.6048534939168292,
+          "max": -0.05292991667994576,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7456742080339476,
+          "p50": -0.5779811841216256,
+          "max": -0.10020934709683844,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7324519287156971,
+          "p50": -0.6358475343032925,
+          "max": -0.16647237616412652,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10955,
+            0,
+            693
+          ],
+          [
+            1,
+            2772,
+            2380,
+            0,
+            392
+          ],
+          [
+            2,
+            1568,
+            1402,
+            0,
+            166
+          ],
+          [
+            3,
+            664,
+            650,
+            0,
+            14
+          ],
+          [
+            4,
+            56,
+            56,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 8,
+      "signal": [
+        0.9170634625314594,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 131595,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.2397524017123214,
+        "p50": -0.203963842656938,
+        "max": -0.05353638714723584,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7443848212147348,
+        "p50": -0.6210596069283858,
+        "max": -0.17769458477478633,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7403597098185323,
+        "p50": -0.6205691626495822,
+        "max": -0.20324584421097985,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5745689689131631,
+        "p50": -0.3724417930021282,
+        "max": -0.10103167267306408,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4294,
+      "crownMaxMm": 1.9850785896725103,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7381311369555187,
+          "p50": -0.6046447291423759,
+          "max": -0.05353638714723584,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7443848212147348,
+          "p50": -0.5744139051807948,
+          "max": -0.0988753015461798,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7316779490094132,
+          "p50": -0.6332067039467535,
+          "max": -0.16588416486813126,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10946,
+            0,
+            702
+          ],
+          [
+            1,
+            2808,
+            2414,
+            0,
+            394
+          ],
+          [
+            2,
+            1576,
+            1407,
+            0,
+            169
+          ],
+          [
+            3,
+            676,
+            662,
+            0,
+            14
+          ],
+          [
+            4,
+            56,
+            56,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 9,
+      "signal": [
+        0.7646464467745088,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 129352,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23866568264396593,
+        "p50": -0.2030623371014076,
+        "max": -0.05490954919768122,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7408948056936073,
+        "p50": -0.6184141060257922,
+        "max": -0.1830282706200607,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7381605770516281,
+        "p50": -0.6180820518998394,
+        "max": -0.20889154345737715,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5718929904912484,
+        "p50": -0.3711249081359015,
+        "max": -0.10355345148770964,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9739245010324789,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7359743170025383,
+          "p50": -0.6046317481256873,
+          "max": -0.05490954919768122,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7408948056936073,
+          "p50": -0.5654337106055944,
+          "max": -0.09572829618657655,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7294102478206981,
+          "p50": -0.628663522655119,
+          "max": -0.1644406955875765,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10904,
+            0,
+            744
+          ],
+          [
+            1,
+            2976,
+            2567,
+            0,
+            409
+          ],
+          [
+            2,
+            1636,
+            1464,
+            0,
+            172
+          ],
+          [
+            3,
+            688,
+            674,
+            0,
+            14
+          ],
+          [
+            4,
+            56,
+            56,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 10,
+      "signal": [
+        0.5606924408713193,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 126224,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23718184894832942,
+        "p50": -0.20216649647056895,
+        "max": -0.056662557799126996,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7350531882319652,
+        "p50": -0.6151740040868565,
+        "max": -0.18994075925824463,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7376385364369592,
+        "p50": -0.6151212202521132,
+        "max": -0.21628424891152695,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.568903187668292,
+        "p50": -0.36902708256377015,
+        "max": -0.10682686551320784,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.958673227573402,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7338503281650247,
+          "p50": -0.6038291427187686,
+          "max": -0.056662557799126996,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7350531882319652,
+          "p50": -0.5498971216315318,
+          "max": -0.09143279553482155,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7253274022615323,
+          "p50": -0.6208768968773122,
+          "max": -0.1623393423557212,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10836,
+            0,
+            812
+          ],
+          [
+            1,
+            3248,
+            2820,
+            0,
+            428
+          ],
+          [
+            2,
+            1712,
+            1531,
+            0,
+            181
+          ],
+          [
+            3,
+            724,
+            711,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 11,
+      "signal": [
+        0.3389284724913565,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 124094,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23530353996214212,
+        "p50": -0.20086548133099327,
+        "max": -0.05846080661647171,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7310115801658721,
+        "p50": -0.6115377977031045,
+        "max": -0.19716874329834747,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7336470723156606,
+        "p50": -0.6113060298701727,
+        "max": -0.22411784456624637,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.566571507940809,
+        "p50": -0.3666015213882221,
+        "max": -0.11026043493455175,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9405317797417736,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7310115801658721,
+          "p50": -0.603069207348813,
+          "max": -0.05846080661647171,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7269953367575744,
+          "p50": -0.5330046728856432,
+          "max": -0.08665997531683087,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7194944860113556,
+          "p50": -0.6108741624990197,
+          "max": -0.15978729626238197,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10784,
+            0,
+            864
+          ],
+          [
+            1,
+            3456,
+            2986,
+            0,
+            470
+          ],
+          [
+            2,
+            1880,
+            1685,
+            0,
+            195
+          ],
+          [
+            3,
+            780,
+            767,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 12,
+      "signal": [
+        0.13955572138897462,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 122169,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.2349061609862302,
+        "p50": -0.19872586826484245,
+        "max": -0.05999096655489011,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7296518646885659,
+        "p50": -0.6076770754233449,
+        "max": -0.20342107543004442,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7295745926827361,
+        "p50": -0.6075837837543472,
+        "max": -0.23098882613289673,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5641169672075397,
+        "p50": -0.36283045544416404,
+        "max": -0.11324484166246453,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9236845704972203,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7296518646885659,
+          "p50": -0.6026461249523696,
+          "max": -0.05999096655489011,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7150894215674314,
+          "p50": -0.517799665323962,
+          "max": -0.08228564193814725,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7129960389983779,
+          "p50": -0.6009240481627749,
+          "max": -0.15729599916821593,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10731,
+            0,
+            917
+          ],
+          [
+            1,
+            3668,
+            3161,
+            0,
+            507
+          ],
+          [
+            2,
+            2028,
+            1813,
+            0,
+            215
+          ],
+          [
+            3,
+            860,
+            847,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 13,
+      "signal": [
+        0.010869046450085946,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121097,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468587665149598,
+        "p50": -0.19712339886966265,
+        "max": -0.06093660914602954,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7285229215727826,
+        "p50": -0.6054566686093782,
+        "max": -0.20733528389177858,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7275702015209604,
+        "p50": -0.6049978373450693,
+        "max": -0.23534047689808418,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5628932082304545,
+        "p50": -0.36117992280016786,
+        "max": -0.11512206942103555,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9125392259965617,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7285229215727826,
+          "p50": -0.602062539607373,
+          "max": -0.06093660914602954,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7096803572419741,
+          "p50": -0.5066492367679296,
+          "max": -0.0794234102133022,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7080370050904097,
+          "p50": -0.5946825515482026,
+          "max": -0.15560348709149704,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10681,
+            0,
+            967
+          ],
+          [
+            1,
+            3868,
+            3337,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1902,
+            0,
+            222
+          ],
+          [
+            3,
+            888,
+            875,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 14,
+      "signal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121033,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468176945759947,
+        "p50": -0.19698328641561014,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.728407772051051,
+        "p50": -0.6050987492214432,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.727304566838501,
+        "p50": -0.6047746966960182,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5627784332752152,
+        "p50": -0.36081000505266464,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9115778140450268,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.728407772051051,
+          "p50": -0.602017673189842,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7091933541154615,
+          "p50": -0.5055531737703143,
+          "max": -0.07917964365642927,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7074227244613017,
+          "p50": -0.593983069607333,
+          "max": -0.15545741762239382,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10675,
+            0,
+            973
+          ],
+          [
+            1,
+            3892,
+            3361,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1900,
+            0,
+            224
+          ],
+          [
+            3,
+            896,
+            883,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 15,
+      "signal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121033,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468176945759947,
+        "p50": -0.19698328641561014,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.728407772051051,
+        "p50": -0.6050987492214432,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.727304566838501,
+        "p50": -0.6047746966960182,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5627784332752152,
+        "p50": -0.36081000505266464,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9115778140450268,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.728407772051051,
+          "p50": -0.602017673189842,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7091933541154615,
+          "p50": -0.5055531737703143,
+          "max": -0.07917964365642927,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7074227244613017,
+          "p50": -0.593983069607333,
+          "max": -0.15545741762239382,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10675,
+            0,
+            973
+          ],
+          [
+            1,
+            3892,
+            3361,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1900,
+            0,
+            224
+          ],
+          [
+            3,
+            896,
+            883,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 16,
+      "signal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121033,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468176945759947,
+        "p50": -0.19698328641561014,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.728407772051051,
+        "p50": -0.6050987492214432,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.727304566838501,
+        "p50": -0.6047746966960182,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5627784332752152,
+        "p50": -0.36081000505266464,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9115778140450268,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.728407772051051,
+          "p50": -0.602017673189842,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7091933541154615,
+          "p50": -0.5055531737703143,
+          "max": -0.07917964365642927,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7074227244613017,
+          "p50": -0.593983069607333,
+          "max": -0.15545741762239382,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10675,
+            0,
+            973
+          ],
+          [
+            1,
+            3892,
+            3361,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1900,
+            0,
+            224
+          ],
+          [
+            3,
+            896,
+            883,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 17,
+      "signal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121033,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468176945759947,
+        "p50": -0.19698328641561014,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.728407772051051,
+        "p50": -0.6050987492214432,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.727304566838501,
+        "p50": -0.6047746966960182,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5627784332752152,
+        "p50": -0.36081000505266464,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9115778140450268,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.728407772051051,
+          "p50": -0.602017673189842,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7091933541154615,
+          "p50": -0.5055531737703143,
+          "max": -0.07917964365642927,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7074227244613017,
+          "p50": -0.593983069607333,
+          "max": -0.15545741762239382,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10675,
+            0,
+            973
+          ],
+          [
+            1,
+            3892,
+            3361,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1900,
+            0,
+            224
+          ],
+          [
+            3,
+            896,
+            883,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 18,
+      "signal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121033,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468176945759947,
+        "p50": -0.19698328641561014,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.728407772051051,
+        "p50": -0.6050987492214432,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.727304566838501,
+        "p50": -0.6047746966960182,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5627784332752152,
+        "p50": -0.36081000505266464,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9115778140450268,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.728407772051051,
+          "p50": -0.602017673189842,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7091933541154615,
+          "p50": -0.5055531737703143,
+          "max": -0.07917964365642927,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7074227244613017,
+          "p50": -0.593983069607333,
+          "max": -0.15545741762239382,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10675,
+            0,
+            973
+          ],
+          [
+            1,
+            3892,
+            3361,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1900,
+            0,
+            224
+          ],
+          [
+            3,
+            896,
+            883,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 20,
+      "signal": [
+        3.4739004007774633e-26,
+        3.4739004007774633e-26
+      ],
+      "nearHostFaces": 121033,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23468176945759947,
+        "p50": -0.19698328641561014,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.728407772051051,
+        "p50": -0.6050987492214432,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.727304566838501,
+        "p50": -0.6047746966960182,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5627784332752152,
+        "p50": -0.36081000505266464,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9115778140450268,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.728407772051051,
+          "p50": -0.602017673189842,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7091933541154615,
+          "p50": -0.5055531737703143,
+          "max": -0.07917964365642927,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7074227244613017,
+          "p50": -0.593983069607333,
+          "max": -0.15545741762239382,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10675,
+            0,
+            973
+          ],
+          [
+            1,
+            3892,
+            3361,
+            0,
+            531
+          ],
+          [
+            2,
+            2124,
+            1900,
+            0,
+            224
+          ],
+          [
+            3,
+            896,
+            883,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 21,
+      "signal": [
+        3.4739004007774633e-26,
+        0.1169233917878395
+      ],
+      "nearHostFaces": 121213,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.2345367416514105,
+        "p50": -0.19612000612056346,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7277084686054981,
+        "p50": -0.6033975295181704,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7262967863799584,
+        "p50": -0.6032880052916716,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5621818668247084,
+        "p50": -0.3593232947734573,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.9070200559879773,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7277084686054981,
+          "p50": -0.601395292796459,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7068035479859893,
+          "p50": -0.5006116970145892,
+          "max": -0.07830208796426466,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.7051732691108386,
+          "p50": -0.591219965227313,
+          "max": -0.1547579393201461,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10672,
+            0,
+            976
+          ],
+          [
+            1,
+            3904,
+            3370,
+            0,
+            534
+          ],
+          [
+            2,
+            2136,
+            1911,
+            0,
+            225
+          ],
+          [
+            3,
+            900,
+            887,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 22,
+      "signal": [
+        3.4739004007774633e-26,
+        0.3962666742121677
+      ],
+      "nearHostFaces": 121610,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23415105436787667,
+        "p50": -0.19449572691194042,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7259730277934058,
+        "p50": -0.5994442971512897,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7243469601536997,
+        "p50": -0.5995618344285438,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5607101360952863,
+        "p50": -0.3577946234506011,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.8959206768695847,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7259730277934058,
+          "p50": -0.5995622130574099,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.7008263004746509,
+          "p50": -0.4887608793534327,
+          "max": -0.07619534313815769,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.6996352694038652,
+          "p50": -0.5842189283899026,
+          "max": -0.15301841031913968,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10651,
+            0,
+            997
+          ],
+          [
+            1,
+            3988,
+            3443,
+            0,
+            545
+          ],
+          [
+            2,
+            2180,
+            1951,
+            0,
+            229
+          ],
+          [
+            3,
+            916,
+            903,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 23,
+      "signal": [
+        3.4739004007774633e-26,
+        0.6986156722552819
+      ],
+      "nearHostFaces": 122173,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23349137863982472,
+        "p50": -0.19246572859335254,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.7239894469310035,
+        "p50": -0.594324390117857,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7222278101388695,
+        "p50": -0.5942242083912014,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.559044148479955,
+        "p50": -0.3557312556177147,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.883571491075633,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.7239894469310035,
+          "p50": -0.596803323161536,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.6939023694586685,
+          "p50": -0.4747132015911013,
+          "max": -0.07389594764132261,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.6933757216514101,
+          "p50": -0.5753003514140842,
+          "max": -0.1510670876147367,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10628,
+            0,
+            1020
+          ],
+          [
+            1,
+            4080,
+            3522,
+            0,
+            558
+          ],
+          [
+            2,
+            2232,
+            2001,
+            0,
+            231
+          ],
+          [
+            3,
+            924,
+            911,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "frame": 24,
+      "signal": [
+        3.4739004007774633e-26,
+        0.9228478842342929
+      ],
+      "nearHostFaces": 122554,
+      "perimeterRows": {
+        "n": 748,
+        "min": -0.23298271307637744,
+        "p50": -0.19104840762899886,
+        "max": -0.061014722541464,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allBottomRows": {
+        "n": 5450,
+        "min": -0.722441620187919,
+        "p50": -0.590111553115938,
+        "max": -0.20766167717995365,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "bottomFaceCentres": {
+        "n": 10152,
+        "min": -0.7205884356010827,
+        "p50": -0.5901341406337586,
+        "max": -0.23570461809721419,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "skirtFaceCentres": {
+        "n": 1496,
+        "min": -0.5577563514851722,
+        "p50": -0.3535413240483596,
+        "max": -0.11527818252627141,
+        "positive": 0,
+        "positiveOver0p01": 0
+      },
+      "allTopRowsOutside": 4295,
+      "crownMaxMm": 1.8741800801319763,
+      "bySourceRole": {
+        "0": {
+          "n": 4717,
+          "min": -0.722441620187919,
+          "p50": -0.59426456117363,
+          "max": -0.061014722541464,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "5": {
+          "n": 670,
+          "min": -0.6884427818846621,
+          "p50": -0.46559197287296394,
+          "max": -0.07217822153642027,
+          "positive": 0,
+          "positiveOver0p01": 0
+        },
+        "6": {
+          "n": 811,
+          "min": -0.6885476404996117,
+          "p50": -0.5681162349214253,
+          "max": -0.14953984770092002,
+          "positive": 0,
+          "positiveOver0p01": 0
+        }
+      },
+      "continuousBottomAndSkirt": {
+        "candidateNativeFaceCount": 11648,
+        "outsideFaces": 0,
+        "maxProbedPositiveMm": 0,
+        "unresolvedAfter5Subdivisions": 0,
+        "examplesOutside": [],
+        "unresolvedIDs": [],
+        "levels": [
+          [
+            0,
+            11648,
+            10607,
+            0,
+            1041
+          ],
+          [
+            1,
+            4164,
+            3597,
+            0,
+            567
+          ],
+          [
+            2,
+            2268,
+            2031,
+            0,
+            237
+          ],
+          [
+            3,
+            948,
+            935,
+            0,
+            13
+          ],
+          [
+            4,
+            52,
+            52,
+            0,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

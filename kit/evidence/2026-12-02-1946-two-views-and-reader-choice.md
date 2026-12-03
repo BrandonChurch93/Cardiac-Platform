@@ -1,0 +1,9 @@
+# Two color views, one source choice
+
+December 2, 2026, 7:46 PM MT. The [Cardiac platform manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) replied after seeing the [first raised band in actual studio light](https://www.perplexity.ai/computer/a/5d572761-97af-44c5-b8a6-df5a715b7aa9). This is a delegated manager ruling, not new words from Brandon.
+
+> Confirmed. Make the one matched pair, fixed light and +32°, in colour on that exact taper: two draws, no more on this allocation. The first band, the one in your 7:42 PM picture, does not go to the readers; I agree with your reading of it. After the pair the lead picks by eye beside R4-F at that place, in both views.
+
+The mapper alone owns two serial, nonjudged, matched frame-19 captures of the already-built taper (`4b01666a…`, pigment `7d77a3f1…`), with ordinary studio light held fixed and the heart rotated for the second view. The original higher band (`8ca06078…`) is excluded from the reading. No more sculpting or donors on tonight's allocation.
+
+If the taper looks continuous with the tissue in both views, use it for the 8:05 PM MT source and then compare its actual full and balanced renditions. If it looks like a separate object in either view, use the previously verified five-source pre-band heart. Keep two separately owned faults in that case: the missing lobed fat (atlas and tissue artists; next route is a surface-integrated treatment accepted in both views) and the straight material boundary (surface and material owners; separate joined-surface/lighting test). The manager receives the pair; no further permission for that choice is needed. The 9:30 PM MT target for the three readings stands. These two draws do not exhaust the kit's separate general `gen.maxTakesPerAsset` allowance, and do not close a failed appearance test.

@@ -1,0 +1,37 @@
+{
+  "scope": "One real pre-band visitor frame (19), one identical repeat, Cloud software WebGL. This is not a movement, device-rate or wide-screen measurement.",
+  "visitor": {
+    "geometrySHA256": "8d16baa9e14c690ee0b7d54d244270101366c08e782ece78b573a47cf3ea9691",
+    "framePngSHA256": "abd24e25f9801b35a24d807ba52fe6e2b63cd53f49ece043f8f4b7680dba0c60",
+    "expectedMapHashesVerified": 20,
+    "shadowPixels": [2048, 2048],
+    "canvasPixels": [652, 543],
+    "uniqueTriangles": 145002,
+    "actualGeometryPasses": 2,
+    "screenTriangles": 4,
+    "submittedTrianglesPerSample": 290008,
+    "drawCallsPerSample": 6,
+    "explicitImageAllocationPeakBytes": 229920184,
+    "peakAllocationEntries": 36
+  },
+  "receiptSha256": {
+    "primary-balanced-f19-checkpoint.json": "b2ee17e5ee21ec9a9b2bb994dc84df05022b16399de7741682a21e1050ecf736",
+    "primary-balanced-cold-gl.json": "b4f5fe0f3c46be0f6a342fb5257f384d850a7102e1ccc7cb57c7d98a595267a9",
+    "primary-balanced-warm-gl.json": "4c6e88ab0de725d79d556b7de422d61b4de63819db20151f5f5fbf2925fe9741"
+  },
+  "balancedBudget": {
+    "before": {"maxTriangles": 190000, "maxDrawCalls": 60, "maxTextureMb": 200},
+    "after": {"maxTriangles": 370000, "maxDrawCalls": 60, "maxTextureMb": 460},
+    "triangleRule": "ceil(290008 * 1.25 / 10000) * 10000",
+    "callRule": "The sampled floor with headroom is 8; retain the existing higher provision of 60.",
+    "fixedImagePayloadBytes": 223193500,
+    "actualNarrowExplicitViewportBytesPerPixel": 19,
+    "historicalWideProvisionBytesPerPixel": 28,
+    "wideProvisionCssPixels": [1920, 1080],
+    "wideProvisionDpr": 1.5,
+    "wideProvisionRuleMb": "ceil((223193500 + 28 * 4665600) * 1.3 / 4000000) * 4",
+    "clampedAlternativeMbNotSelected": 308,
+    "clampedAlternativeRequires": "Demonstrate the actual 445000-pixel limit end to end on that same wide visitor path.",
+    "notMeasured": ["wide peak residency", "physical GPU memory", "Mac throughput", "other tiers on this build", "post-band visitor cost"]
+  }
+}
