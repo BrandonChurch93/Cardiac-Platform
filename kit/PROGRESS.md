@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 7:19 AM MT — Status 069: [the first-card fix passes its tests](evidence/2026-12-03-0719-first-card-placement-and-baseline.md). In the earlier wide screenshot the same live canvas was 944.06 CSS pixels beyond the first card. The exact source tests went from two failures to all three passing on the revised private build; a new 1:1 crop sheet shows the original failure, not the repair. No fresh native endpoint, flight, or mounted-product result. Phase 1 remains 6/8.
+
 - 7:11 AM MT — Engineering follow-through to 067, not a numbered status. On the unchanged private build, two tests failed: the site’s chapter buttons were not distinguished from ordinary navigation, and the first Upcoming card had no place for the live heart. A third check for ordinary Cases passed. The revision reserves that place for the two chapter buttons only. It keeps the first thumbnail visible until the ready canvas is attached over it; the other seven thumbnails stay unchanged. The lead rebuilt the revision: all 70 files matched, 136/136 app and core tests passed, and the full suite had 227 passes, the same two known failures and 86 skips. No new browser pictures, public product change or proof of movement. UI-029 and the two remaining Phase 1 checks stay open.
 
 - 6:54 AM MT — Status 068: [keyboard focus brings the whole phone case card into view](evidence/2026-12-03-0654-phone-case-strip-and-free-scrolling.md). All eight Upcoming cards and their outlines were readable in the private 390 × 844 visit. Browser Back restored Lucia; the next Tab showed all of Ines; the last card released normally to mouse drag and wheel. No mounted change, touchscreen result or phase promotion.
@@ -234,6 +236,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- 7:19 AM MT — Status 069: the earlier wide Cases original, plus two verified unscaled crops of its first case card and right-hand live canvas. The latest phone view of Ines and two-beat heart preview are unchanged. None of these pictures or the preview is from the new first-card build.
 
 - 6:54 AM MT — Status 068: three native phone views: Lucia before Enter, Ines immediately after Tab from the returned Lucia, and Dara at the last card. The private chat ZIP holds all 17 untouched phone screenshots, the order, movement and independent checks. The attached two-beat product-camera clip is unchanged, not footage of the keyboard visit.
 
@@ -1410,6 +1414,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- Status 069 · 7:19 AM MT · A measured 944.06 CSS-pixel gap on the earlier wide visit; a private fix passes the exact source regression but its visual result and transition have not been seen. The ordinary build continues. No decision, launch, score or phase promotion.
 
 - Status 068 · 6:54 AM MT · Whole phone case cards on forward Tab; Back restores Lucia and the next Tab fully reveals Ines. Attached three original screens, the 17-frame set and the unchanged latest two-beat preview. The ordinary build continues; the mounted gate remains six of eight. No decision or public release.
 
