@@ -25,6 +25,6 @@ export function DemoChip({open}:{open:(invoker:HTMLButtonElement)=>void}) {
 export function Stage({useSlot,code,state}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string}) {
   return <figure className={css.stage} aria-label={'Heart workspace, '+state}>
     <div className={css.stageSlot} ref={useSlot}/>
-    <figcaption><span>Scene {code}</span><span>{state} <b> / </b> stand-in</span></figcaption>
+    <figcaption><span>{code==='PL-5'?'Heart model':<>Scene {code}</>}</span><span>{state} <b> / </b> stand-in</span></figcaption>
   </figure>;
 }
