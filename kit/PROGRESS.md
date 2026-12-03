@@ -943,6 +943,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 8:45 AM MT — Next authorized work is preparation only: the phone operator is scoping a different “Before and after” visit that would distinguish recorded plan values from a visitor's local result after a selection change. No second Test/Run, no browser now, no booking, no authorization to execute the proposed visit. The lead will first check the proposed question against the CPU results.
+
 - 8:38 AM MT — The ordinary 375 × 667 keyboard visit finished and the lead closed its only slot after independently checking the signed release, originals, storage history, listeners, empty owned processes/profile and physical re-acquisition/release. No booking remains. The stronger whole-visit identity check is not passed.
 
 - 8:33 AM MT — One 375 × 667 reduced-motion keyboard visit to Test and then separately Run was booked on the ordinary `3cfaebd` product. Not booked on the combined candidate. The lead replayed all 57 corrected admission/cleanup controls, verified the archive and checked the remote's two fresh free-space readings: 4,146,302,976 temporary and 16,457,404,416 durable bytes. The manager was notified of the booking. One attempt, at most 90 native seconds; keep the coordinator slot until the independent post-release records and original captures are checked. Do not retry.
@@ -1485,7 +1487,7 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
-- Status 073 · 8:40 AM MT · The ordinary short-phone UI showed the sketch selection without a saved result, then the six invented study values after a separate Run. Four stills, eight-original ZIP, unchanged two-beat preview and numbered report. The phase check is 6/8; no new ask or release.
+- [Status 073 · 8:40 AM MT](https://www.perplexity.ai/computer/a/6a3340c5-190f-4d88-9237-b46f0caf69fc) · The ordinary short-phone UI showed the sketch selection without a saved result, then the six invented study values after a separate Run. The report, four stills, eight-original ZIP and unchanged two-beat preview were attached; one in-app notice was accepted. The phase check is 6/8; no new ask or release.
 
 - Status 072 · 8:17 AM MT · A caller-held coordinate could silently alter a sketch after its study. Current files: two unchanged visitor pictures, latest unchanged preview, new calculation results and phase report. Ordinary build continues; the manager already has the heart decision with Brandon. No new ask.
 
