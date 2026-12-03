@@ -303,3 +303,5 @@
     inline-size:max(100%,346px);padding-inline:10px
   }
 }
+.product:has(main[data-screen="FI-1"]) .context .demo{-webkit-tap-highlight-color:transparent}
+.product:has(main[data-screen="FI-1"]) .context .demo:active::before{background:#554329;box-shadow:inset 0 0 0 2px var(--accent)}
