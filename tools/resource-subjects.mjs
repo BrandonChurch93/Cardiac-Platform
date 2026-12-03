@@ -1,11 +1,12 @@
 // CPU-only companion; does not run or replace the Phase 1 gate. From this repo:
 // node tools/resource-subjects.mjs DIST RAW_DIR
-// RAW_DIR: ordinary-raw.json (unmodified run.mjs output), wide-floor-raw.json
-// (ordered native observations; see floorFacts), and b4/{warm-ledger.json,
+// RAW_DIR: ordinary-raw.json (unmodified run.mjs output, not yet enrolled),
+// floor.raw.json + floor.projection.json, gallery.raw.json + its two original
+// .gallery.png and .gallery-dom.png companions, and b4/{warm-ledger.json,
 // 2-checkpoint.json,try3-source-spec.json}. No network or browser; no file output
 // except a temporary canonical ordinary reconciliation, removed on every exit.
 // Trust root is reviewed source below, NOT a manifest next to the raw data.
-// Future ordinary/floor SHA pins require independent observation and review.
+// No private trace, helper, derived JSON or raster belongs in public Git.
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -15,6 +16,7 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {staticFingerprint} from './static-fingerprint.mjs';
 import {decodeProbeCode} from '../src/probe/code.js';
+import {joinFloor,joinGallery} from './resource-subject-replay.mjs';
 
 export const pins=Object.freeze({
   publicCommit:'66ee60a6591c287b9278ca79c9d6d7c40e0c97b1',
@@ -27,7 +29,12 @@ export const pins=Object.freeze({
   b4Stage:'b06814d7f3bd44913a561ae30fa5f9abccbfcc16da05ed75800252ee5ee73860',
   b4Checkpoint:'b2ee17e5ee21ec9a9b2bb994dc84df05022b16399de7741682a21e1050ecf736',
   b4Warm:'4c6e88ab0de725d79d556b7de422d61b4de63819db20151f5f5fbf2925fe9741',
-  ordinaryRaw:null,floorRaw:null,
+  ordinaryRaw:null,
+  floorRaw:'954fda713585d93c3054e294b9eb6e23c00f1cdc1f53001d666b14b4b913258d',
+  floorProjection:'2f2dca87fbacf9097119409f10adcd0fc45f06a0bbabe51c31f5f0153979bd55',
+  galleryRaw:'c2bd1b8641fd018f72aa3108dcadb6edaa06e3f9bcbc88e3b38f2829142ea54f',
+  galleryPng:'5b6920a87c9048f3c2293028e2cd3e7b4b60649ff880ee03d0b49a09a5908061',
+  galleryDom:'917bd309a03aaa8ba02c742b9a873bc30d543ae6c75f4e94bda553274383ac18',
 });
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const json=b=>JSON.parse(b);
@@ -114,9 +121,29 @@ export function floorFacts(r,ceilingPolicy){
     assert(cold.calls>=expected.calls&&cold.triangles>=expected.triangles);
     const imageBytes=peak(v);assert(cold.calls<=nat(ceilingPolicy.maxDrawCalls,1)&&cold.triangles<=nat(ceilingPolicy.maxTriangles,1),'wide observed first frame exceeds published policy');
     assert(imageBytes<=nat(ceilingPolicy.maxTextureMb,1)*1e6,'wide observed explicit bytes exceed published policy');
-    observed.push({stage,cold,warm,peakBytes:imageBytes});
+    observed.push({stage,firstDrawKind:i===0?'context cold':'first use in this route/viewport',firstDraw:cold,warm,peakBytes:imageBytes});
   }
   return {subject:'ordinary balanced FI-4 live branch only; not a four-tier probe or gallery acceptance',observed,ceilingPolicy};
+}
+function enrolled(dir,file,pin){
+  const b=readFileSync(join(dir,file));same(sha(b),pin,file+' differs from reviewed bytes');return b;
+}
+function floorReceipt(dir){
+  const raw=enrolled(dir,'floor.raw.json',pins.floorRaw);
+  const p=json(enrolled(dir,'floor.projection.json',pins.floorProjection));
+  identity(p);same(p.rawTraceSHA256,sha(raw),'projection belongs to another trace');
+  for(const [path,pin] of [['src/world/room/heart-floor.ts',pins.floorSource],['src/world/heart/cardiac-atlas.glb',pins.atlas]]){
+    same(sha(execFileSync('git',['show',pins.publicCommit+':'+path],{maxBuffer:8<<20})),pin,'wrong canonical floor input');
+  }
+  joinFloor(json(raw),p);
+  return {...floorFacts(p,cfgFromSubject().perf.budgets.balanced),nativeSha256:pins.floorRaw,projectionSha256:pins.floorProjection};
+}
+function galleryReceipt(dir){
+  const r=json(enrolled(dir,'gallery.raw.json',pins.galleryRaw));identity({subject:r.subject,distTreeSha256:r.dist});
+  const png=enrolled(dir,'gallery.raw.json.gallery.png',pins.galleryPng);
+  const dom=enrolled(dir,'gallery.raw.json.gallery-dom.png',pins.galleryDom);
+  same([r.gallery.pngSha256,r.gallery.domShotSha256],[sha(png),sha(dom)],'raster association mismatch');
+  return {...joinGallery(r,png,dom),nativeSha256:pins.galleryRaw,pngSha256:pins.galleryPng,domSha256:pins.galleryDom};
 }
 
 export function privateB4(dir){
@@ -163,10 +190,11 @@ export function validate(dist,dir){
   const artifact=check(()=>{same(staticFingerprint(dist),pins.publicDist,'current served tree is not 66ee60a');return pins.publicDist;});
   const block={status:'HOLD',reason:'unverified public build'};
   const probes=artifact.status==='verified'?check(()=>ordinary(dir,dist)):block;
-  const floor=artifact.status==='verified'?check(()=>{const b=readFileSync(join(dir,'wide-floor-raw.json'));const out=floorFacts(json(b),cfgFromSubject().perf.budgets.balanced);reviewed(b,pins.floorRaw);return out;}):block;
+  const floor=artifact.status==='verified'?check(()=>floorReceipt(dir)):block;
+  const gallery=artifact.status==='verified'?check(()=>galleryReceipt(dir)):block;
   const b4=check(()=>privateB4(join(dir,'b4')));
-  const ok=[artifact,probes,floor,b4].every(x=>x.status==='verified');
-  return {status:ok?'SUBJECT RECEIPTS VERIFIED':'HOLD',phaseOneGate:'NOT RUN; never certified here',artifact,ordinaryProbe:probes,wideFloor:floor,privateB4:b4};
+  const ok=[artifact,probes,floor,gallery,b4].every(x=>x.status==='verified');
+  return {status:ok?'SUBJECT RECEIPTS VERIFIED':'HOLD',phaseOneGate:'NOT RUN; never certified here',artifact,ordinaryProbe:probes,wideFloor:floor,gallery,privateB4:b4};
 }
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
   if(process.argv.length!==4){console.error('Usage: node tools/resource-subjects.mjs DIST RAW_DIR');process.exitCode=2;}
