@@ -1,0 +1,36 @@
+{
+  "scope": "Third attempt, unselected neutral rest diagnostic; no fitted pigment, timed capture, or reader release.",
+  "camera": "30-degree vertical product perspective, F19, frozen front and actual +32-degree turn, 1666x2182. The photo only supplies a front reference.",
+  "referenceSha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+  "hostSha256": "af81f842f6fb2d70f4f2076ebeb240d437f7c4aa908fc7ad4991b51df02faaf0",
+  "topGlbSha256": "3da1f2961ad31667d0cff3d0e6df1a8cb081a1c8bc80f2823393d52c751c2950",
+  "topContractSha256": "f2982ae1eeb1a3c9f93e671f94a1805fac528f357ec1282ecfda08bccc226096",
+  "geometry": {"newVertices":15285,"newTriangles":28699},
+  "occupancy": "max native uint8 RGB > 8; gain = broad AND NOT host; loss = host AND NOT broad. Changed RGB need not mean silhouette gain.",
+  "front": {
+    "hostPlainPngSha256": "fd6af8f0996c547a26682579cbbb9c36fab031e03b9b6e6739c1dc47e20698f7",
+    "broadPlainPngSha256": "8c37ede0d0c4b75b2efff029046310a0eb3c7e6b523949855a1504f4306dc386",
+    "rgbChanged":240574,"rgbMaxDifferenceGreaterThan8":159180,
+    "gained":17205,"lost":0,"gainedInsideReference":2830,"gainedOutsideReference":14375,
+    "before":{"intersection":1838491,"union":1877003,"IoU":0.9794821851643285},
+    "after":{"intersection":1841321,"union":1891378,"IoU":0.9735341111084088},
+    "projectedGeometryNotDrawnRGB":{"gained":17207,"lost":0}
+  },
+  "turn": {
+    "hostPlainPngSha256": "85cea772174c73521080d5d97cbbccf743ee2b1bc0d71a0fb769291a79e107a8",
+    "broadPlainPngSha256": "60aa19e8c7c8e4b766bc65547276d670e1d6d23f9f8c96c6bf3f3f277ee448e5",
+    "rgbChanged":202092,"rgbMaxDifferenceGreaterThan8":151034,"gained":4063,"lost":0,
+    "referenceIoU":null,"projectedGeometryNotDrawnRGB":{"gained":4059,"lost":0}
+  },
+  "underEarContactAtRest":{"left":{"nativeFaces":45,"areaMm2":2.984607635225258},"right":{"nativeFaces":17,"areaMm2":0.8979351928529586}},
+  "sampledDynamicCheck":{"samples":25,"externalCrossingsOrReversedFacets":[0,0],"maxNegativeStraightColumnPrisms":[10,9],"qualification":"The outside stays attached; this decomposition does not certify positive internal volume."},
+  "addedSpikeCrosswalk": [
+    {"side":"image left","frontPixel":[436,727],"turnPixelNear":[238,720],"topLocalFace":28571,"surface":"connecting sidewall"},
+    {"side":"image right","frontPixel":[1234,666],"turnPixelNear":[952,667],"topLocalFace":28671,"surface":"connecting sidewall"},
+    {"side":"image right secondary","frontPixel":[1298,742],"turnPixelNear":[1016,747],"topLocalFace":7615,"surface":"subauricular pad body; not a connecting wall"}
+  ],
+  "strictSourceMaskOnly":{"keySha256":"4f8860fa42b77dbc573e3811788616b6badcfed0790b59c5afb9a2da549e1efd","rosterSha256":"4e3e9d28090cc17e40b8e70b5ebb656e02795af96d8438c76aa3fc4acb1d54b3","acceptedCenters":234450,"acceptedNewFaces":16301,"buriedCapSamples":0,"dispatched":false,"invalidatedByAnyChangedGeometry":true},
+  "markedExhibit":{"blueInside":[0,63,158],"yellowOutside":[255,217,0],"xorAgainstClean":17205,"offMaskChanges":0,"alphaChanges":0},
+  "approvedOutlineFloor":0.85,
+  "gate":"HOLD on fitted source and formal motion for actual pointed geometry and physical qualification, not for outside-referenced gains."
+}

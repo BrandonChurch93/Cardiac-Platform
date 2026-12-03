@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- 9:02 PM MT — [Status 037: The broad relief and the pointed ear supports](evidence/Status%20037%20-%20The%20broad%20relief%20and%20the%20pointed%20ear%20supports.md). A genuine broad front and +32 were drawn. Front grew 17,205 pixels, none lost; IoU 0.979482185 → 0.973534111, within the threshold and manager’s aim. Real contact is present beneath both ears, but actual native image/face matches show tall annular posts and a jagged neighboring right pad. Repair those, not the silhouette. No F6, selection, new readers or global pause. Phase 1 remains 5/8.
+
+- 9:00 PM MT — [Private reduced-motion correction](evidence/2026-12-02-2100-reduced-travel-not-heartbeat.md), not a new numbered status. The kit keeps the heartbeat and wave; a passing test for pausing the beat was testing the wrong thing. The corrected ordinary scheduler progresses through tab and OS changes, while an invisible stage still suspends and a fixed study stays on F19. No public promotion, real heart pixels, new device result, or Phase 1 gate movement.
+
 - 8:51 PM MT — [Status 036: The tissue beneath both ears](evidence/Status%20036%20-%20The%20tissue%20beneath%20both%20ears.md). Three matching front-image details show why the sheltered pad is not enough. Lead verified all six 2× image rectangles and the historical outline 0.979482185. First broad source is moving toward both ear seats, not yet a new plain or colored frame at this clock tick. F6 prepared, not dispatched. Same third try; current Phase 1 gate 5/8; hard return 6:30 AM MT.
 
 - 8:43 PM MT — [manager restores the broad field and conditionally releases F6](evidence/2026-12-02-2043-broad-field-and-f6.md). Stop sheltering the fat to preserve the outline. The big forms remain frozen; front overlap ≥0.85 is the only kit outline line; there is no approved off-front outline. Atlas/tissue own both under-ear seats as T3-FAT. Draw the original six-island field corrected for real contact faults, then fit the sixth front source to its plain drawing, then the existing light and front/+32 pair. Neither the broad drawing nor F6 has returned. This is a scope change, not a phase/status/reader release.
@@ -72,6 +76,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- Status 037: [actual broad front and R4-F](https://www.perplexity.ai/computer/a/9e25e847-08a8-4b7e-951f-847e38e90f03), [actual +32 beside the front-only reference](https://www.perplexity.ai/computer/a/b7c96dbf-9230-4c8e-aab6-af7764fbe744), [matched plain before/after](https://www.perplexity.ai/computer/a/40a66c1f-7b21-483c-9868-8f635d2a3143), and [historical orthographic clip](https://www.perplexity.ai/computer/a/fd30105e-e023-43dc-a31b-d6fe47651c0b). Manager’s separate requested supplements: [three complete native fronts](https://www.perplexity.ai/computer/a/206563e3-b074-414c-84d3-e0b83ee9a0ed) and [the exact 2,830 inside / 14,375 outside gains](https://www.perplexity.ai/computer/a/c1ce217f-52f9-4d32-8d1d-e00a746f4b8f). No marked pixels outside the true gained set.
 
 - Status 036: [Heart study 16 — the tissue beneath both ears](https://www.perplexity.ai/computer/a/06eba583-8cb1-4f26-91bd-d390b006f973) is a new, exact-source baseline exhibit. Target on left, actual registered 30° perspective on right; three half-open front pixel boxes, identical integer 2× amplification, no painting, scaling interpolation or camera change. The two unchanged [small pad front](https://www.perplexity.ai/computer/a/8616b4ab-a3b7-4ab3-af25-7d8a31c8030d) / [turn](https://www.perplexity.ai/computer/a/51f07ae8-de07-4cf7-8e29-c4c0f8f4d9f4) and [historical orthographic two-beat movie](https://www.perplexity.ai/computer/a/03b2a5ea-5223-4d0e-b234-0c206343642c) accompany it. No F6 result, new motion, or outline of the corrected broad drawn heart yet.
 
@@ -204,6 +210,10 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+9:02:27 PM MT numbered-status tick on Phase 1. New actual form evidence; 0.00/36.00 quality hours, 18.00 reserved. The office-hour rule for this run is no nighttime owner alert: the manager keeps working and routes the material in his morning report. Nothing has been selected for a timed preformal response.
+
+8:59:28 PM MT, lead poll following Status 036 at 8:51:12. Build active; quality paused, 0.00/36.00 hours used and 18.00 reserved. This tick is not a second status and does not start the manager's selected-pair clock.
 
 8:26 PM MT numbered-status tick on Phase 1. Quality clock paused as required: 0.00/36.00 hours used, 18.00 reserved for the finished film, no scored scene. Two earlier builds being read or verified did not start quality time. The 15-minute selected-pair window is not the quality clock and has not started.
 
@@ -412,6 +422,8 @@ none
 
 ## Notes from Brandon
 
+- 9:03 PM MT, manager’s note, not a new Brandon quote: “Nothing in it holds the footprint, F6 or the pair” refers to the measured outline decline. The manager requested native R4-F, matched frozen host and the new plain front, plus the gained-pixel exhibit if quick, with no timer. He withdrew the Study 14→15 “banks”/“new thin broken lines” interpretation; the earlier wall normal fix had been turned off in Study 15. He confirmed quiet hours started at 9 PM, with his 8 AM report and overnight manager replies. The lead sent the requested two exhibits under mail `22e420e8-cc80-585d-9f1e-785776f21a86`; the actual-outline callback was `d84e0119-07f5-5c27-b07e-6b259679cba4`, and the separately required changed-top diagnostic pair was `bf54a7b5-9030-5984-aa95-0b28579f00cc`. No selection, formal timer or owner approval.
+
 - 8:35 PM MT, delegated manager (not new words of Brandon): “Your 8:31 PM source-cost hold is right to raise and stays in force until I answer. Everything else continues.” The lead answered the four requested facts immediately (`746c43a2-fa39-5133-8fe2-2914136f2b01`), before other mail. Tool gives no price, proposed route unchanged, actual charge unknown, no observed depleted allowance or newly paid tier. F6 remains undispatched. No operating or Phase 2 hold.
 
 - 8:11 PM MT, delegated manager (not new words of Brandon): “The orthographic lens stays for donors and map registration. Every sheet and status names its lens.” Already-read attempts are not reopened. The [dated ruling](evidence/2026-12-02-2011-product-lens-and-shadow.md) sets the matrix, comparison and visibility requirements; no change to the hard return.
@@ -524,6 +536,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 9:05 PM MT: source `3da1f296…` / `f2982ae1…` is the current **drawn diagnostic**, not the final front footprint. All four canonical neutral PNGs are pinned in Status 037's evidence. The exposed left/right walls map to local faces 28571 / 28671 in both actual poses; separately jagged right side includes true pad-body faces. Atlas is reshaping those sidewalls into broader rooted cheeks and rounding the exposed right ridge while preserving both native under-ear contact patches; independent volume reconstruction distinguishes interior columns from exterior winding. The sole mapper is idle until actual changed sources arrive. Micro’s final eligible key `4f8860fa…` (234,450 pixels / 16,301 new faces) is valid **only for this not-cleared shape**; no F6 invocation and invalidate the key after a change. Ear-specific formal holds do not stop the rest of the build.
+
+- 9:00 PM MT: the app owner has the private corrected core and owns the strict reduced-travel UI follow-up: the configured fade instead of flight, no passive decorative travel, deliberate controls and wave playback retained; first source return by 9:14, bounded at 9:44 PM MT. No second renderer. The mapper still needs a genuinely fixed, physically supported broad surface for the first drawn front/outline callback. Source predictions do not trigger it or authorize F6, formal frames, or readers.
 
 - 8:43–8:51 PM MT: Atlas restores all six broad islands, extends both under-ear seats and tests attached support and moving contact; no off-front silhouette veto. Light owner delivered 37,700 native receptor/overhead/caster observations; lead verified the two side-specific native witnesses exactly. The surface owner will check which parts of the straight join the actual field interrupts. One mapper stages matched plain coverage; then tissue may use the last registered front source, only with the lead's released fixed footprint/plain frame. The actual held ledger is `[5,3,4,3]` dispatches. Source-only sparse binder archived. App owner is developing one private system/reduce preference for SY-3, defaulting to the OS; no change to the elected ordinary bundle, no second renderer, no audio, no formal reader.
 
@@ -824,6 +840,8 @@ none
 
 ## QA results
 
+- 9:07–9:08 PM MT: ordinary Phase 1 gate rerun still verifies five and holds three (current screen sweep, ordinary all-frame workload, passing native 80 mm). The lead's separate combined **private** app branch `661672f` passed all 159 tests in 30 files with real B4 and ordinary dist inputs, both typechecks and its own build. The frame recorder and DOM witness support the reduced-motion semantics, not a GPU or visual pass. [Details and artifact fingerprints](evidence/2026-12-02-2100-reduced-travel-not-heartbeat.md).
+
 - 8:54 PM MT · Reproduced a test-runner defect introduced by the additive resource checker: the native Node runner saw ten cases but plain `npm test` (Vitest) reported an empty suite. The same file now registers its unchanged assertions with the active runner. With the genuine B4 and current production `dist` supplied, the whole ordinary suite passes 149/149 in 27 files, and the standalone native runner passes 10/10 with no skips. Current distribution and the limited private F19 still verify; the separate ordinary workload and wide-floor captures remain **HOLD**. This changes neither product bytes nor the Phase 1 gate. The prospective SY-3 tab-motion work is a separate private branch, not in those 149 cases.
 
 - 7:48 PM MT: after the measured balanced configuration change, the entire film guard was deliberately allowed to go red first. Only the config digest changed (86/87); recursive and byte diffs showed just the two balanced budget leaves. The film owner proved both frozen 2,700-frame transcripts and refusals before replacing that one literal. The lead ran the updated full suite: 87/87 passed in 23 files. Both product and film TypeScript checks and the private production build passed. No device performance, film appearance or new motion claim from these tests.
@@ -875,6 +893,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 037, 9:02 PM MT clock, with the manager’s requested 9:05 supplements: [The broad relief and the pointed ear supports](https://www.perplexity.ai/computer/a/3dbc4016-0a34-4bef-9ae2-0eefcb4afde3), three core comparison sheets, the two extra exact-native before/after exhibits, and last completed silent orthographic movie, unchanged. All five sheets matched every prepared RGBA pixel after library delivery; the historic 50-frame clip decoded to `421ccaa0…` again. The manager already has the changed native pair, the callback, and his two requested marked/unmarked sheets. No extra owner alert after 9 PM; suppress this occurrence's automatic completion notification only, preserving the active 15-minute build heartbeat. Next scheduled check: 9:20 PM MT. No selected pair, F6, reader release, audio, or final.
 
 Delivered 8:52 PM MT: [Status 036](https://www.perplexity.ai/computer/a/535ee3dd-3fd7-4ffe-a0f6-6982a1d99664) and [the new six-crop exhibit](https://www.perplexity.ai/computer/a/06eba583-8cb1-4f26-91bd-d390b006f973), the two most recent unchanged colored pad views, and the unchanged 50-frame silent movie. Comparison pictures are 30° product perspective; the older movie is orthographic. One in-app activity notification accepted; no push, email or extra request. The attached Markdown matched the committed bytes `4351b132…`. This status is not the manager's actual-broad-drawing callback and starts no review timer.
 
