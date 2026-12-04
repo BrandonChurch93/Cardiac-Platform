@@ -1,0 +1,19 @@
+# CPU readback: canonical seeded stills
+
+The stock `src/scenes/route-audit/screens.mjs` opens `?studyFrame=19`, uses the chapter and screen index sequence, then saves geometry and a compositor PNG. This reader does not launch that actor. It consumes one original `audit.json` per selected size using the actual 38 screen and eight chapter specifications from the measured Git object. Administrative descendants need not be the original measured commit. The provided distribution must match the complete selected 87-file fingerprint. The caller still owns current-mounted-source equivalence and provenance.
+
+Use Python 3 and the existing Pillow installation. The public source contains no original images, registrations, visit data or schedules. Pass each digest from the lead log, not a manifest the capture folder selected for itself.
+
+```sh
+python3 tools/ordinary_canonical_stills.py "$PRODUCT_REPO" "$SELECTED_DIST" \
+  --batch wide "$WIDE" "$WIDE_SHA" --batch medium "$MEDIUM" "$MEDIUM_SHA" \
+  --batch tablet "$TABLET" "$TABLET_SHA" --batch phone "$PHONE" "$PHONE_SHA"
+```
+
+In Python, call `reconcile(repo, served, {size: (source, expected_sha256), ...})`. For an extracted per-size directory, supply the digest of the original `audit.json`. Its rows indirectly pin the original PNGs; hashes and geometry are read from the same registered bytes. For a full ZIP, supply the digest of the complete ZIP (which must include the stock producer source). For sequential split ZIPs supply the path to `.zip.001` and that same whole-ZIP digest. The reader validates all parts together without extracting members. Subsets produce explicitly partial results; it never consults a projected row summary or aggregate CSV.
+
+`bySize` separates correctly sized, unique, nonblank decoded PNGs; matching observed route/case/heart state; matching document title and heading; all these checks together (`observed`); and observed cells without a stock actor fault. Both encoded and visible decoded RGB duplicates invalidate both cells. Nonblank uses the historical reader's PNG/CRC/visible channel-span check, not an opinion about image quality. Geometry is capture-time metadata, not OCR. The stock actor records requested paths and emits an `Actual path:` fault when its observed pathname/hash differs; this format does not provide an independent URL trace per cell. Site heart metadata can legitimately include both a chapter and a linked screen. A title mismatch need not erase a valid PNG or a matching route/case/state.
+
+`canonicalComplete` means 184 verified cells and no batch-level validity/actor errors. `seededRowsClean` also requires no row faults. The stock actor retains a global expected count of 184 even when `--sizes` filters to a 46-row run; preserve its `passed:false` and faults, and verify the actual configuration matrix rather than relabeling either an exit status or all rows. Exit 0 means the seeded rows were all clean; exit 2 means partial, invalid or flagged evidence; exit 1 denotes invalid global prerequisites. None of these is a Phase 1 gate result. Ordinary wide/tablet/phone navigation, route reachability without the seed, all-frame performance, protected journeys and independent witnessing are not established by this reader.
+
+Run `python3 tools/test_ordinary_canonical_stills.py -v` from the repository root. Set `CARDIAC_TEST_HISTORICAL_STILLS` to an authentic, stale stock audit directory to check pixel-positive but wrong-product rejection. For a current private regression, set `CARDIAC_TEST_CURRENT_STILL_BATCHES` to an external JSON with `repo`, `distDir`, `batches` (per-size pairs as above), and `expectedFaults` (ordered triples of size, code, verbatim fault in wide/medium/tablet/phone order). The private regression checks all 184 actual cells and the supplied fault roster. No current digest or data is embedded in the code.

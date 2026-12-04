@@ -1,0 +1,169 @@
+layout,code,address,entered_via,exited_via,case_slug,named_state,fictional_receipt_required,evidence
+wide,IN-1,/app/sign-in/,Open the platform → Handoff → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Sign in,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+wide,IN-2,/app/cases/,Open the platform,Search cases → IN-3,,rest,False,mounted component actions; not browser pixels or touch
+wide,IN-3,/app/cases/find/,Open the platform → Search cases,Cases → IN-2,,rest,False,mounted component actions; not browser pixels or touch
+wide,IN-4,/app/notifications/,Open the platform → Handoff → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications →,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+wide,TW-1,/app/case/c-0417/twin/scan/,Open the platform → Twin,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,TW-1,/app/case/c-0421/twin/scan/,Open the platform → Search cases → Search cases → Tue · 15:45 01 Dara Whitquell AF ablation Scan received,Cases → IN-2,c-0421,rest,False,mounted component actions; not browser pixels or touch
+wide,TW-2,/app/case/c-0417/twin/brief/,Open the platform → Twin → Read case brief →,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,TW-3,/app/case/c-0417/twin/build/,Open the platform → Twin → Building the twin,Cases → IN-2,c-0417,assembling,False,mounted component actions; not browser pixels or touch
+wide,TW-3,/app/case/c-0420/twin/build/,Open the platform → Search cases → Search cases → Mon · 13:30 01 Priya Lindeskarv VT ablation Building twin,Cases → IN-2,c-0420,assembling,False,mounted component actions; not browser pixels or touch
+wide,TW-3,/app/case/c-0418/twin/build/,Open the platform → Search cases → Search cases → Mon · 14:30 01 Odalys Brenner AF ablation Building twin,Cases → IN-2,c-0418,assembling,False,mounted component actions; not browser pixels or touch
+wide,TW-4,/app/case/c-0417/twin/review/,Open the platform → Findings → Twin review,Cases → IN-2,c-0417,outline,False,mounted component actions; not browser pixels or touch
+wide,FI-1,/app/case/c-0417/findings/,Open the platform → Findings,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,FI-1,/app/case/c-0416/findings/,Open the platform → Search cases → Search cases → Fri · 10:00 01 Soren Achevrel VT ablation Twin ready,Cases → IN-2,c-0416,rest,False,mounted component actions; not browser pixels or touch
+wide,FI-2,/app/case/c-0417/findings/rhythm/scar/,Open the platform → Findings → Rhythm: scar,Cases → IN-2,c-0417,scar,False,mounted component actions; not browser pixels or touch
+wide,FI-3,/app/case/c-0417/findings/rhythm/channels/,Open the platform → Findings → channels,Cases → IN-2,c-0417,channels,False,mounted component actions; not browser pixels or touch
+wide,FI-4,/app/case/c-0417/findings/rhythm/wave/,Open the platform → Findings → Rhythm,Cases → IN-2,c-0417,wave,False,mounted component actions; not browser pixels or touch
+wide,FI-5,/app/case/c-0417/findings/rhythm/wall/,Open the platform → Findings → wall,Cases → IN-2,c-0417,wall,False,mounted component actions; not browser pixels or touch
+wide,FI-6,/app/case/c-0417/findings/rhythm/recorded/,Open the platform → Findings → recorded rhythm and device,Cases → IN-2,c-0417,recorded,False,mounted component actions; not browser pixels or touch
+wide,FI-7,/app/case/c-0417/findings/flow/map/,Open the platform → Findings → Flow,Cases → IN-2,c-0417,flow,False,mounted component actions; not browser pixels or touch
+wide,FI-7,/app/case/c-0419/findings/flow/map/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready,Cases → IN-2,c-0419,flow,False,mounted component actions; not browser pixels or touch
+wide,FI-8,/app/case/c-0419/findings/flow/narrowing/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready → Flow: narrowing,Cases → IN-2,c-0419,tube,False,mounted component actions; not browser pixels or touch
+wide,FI-9,/app/case/c-0417/findings/structure/slice/,Open the platform → Findings → Structure,Cases → IN-2,c-0417,slice,False,mounted component actions; not browser pixels or touch
+wide,FI-10,/app/case/c-0417/findings/structure/measure/,Open the platform → Plan → Structure: measure and notes,Cases → IN-2,c-0417,measure,False,mounted component actions; not browser pixels or touch
+wide,FI-11,/app/case/c-0412/findings/rhythm/upper/,Open the platform → Search cases → Search cases → Thu · 09:15 01 Ines Caldriven AF ablation Plan in review → Findings,Cases → IN-2,c-0412,upper,False,mounted component actions; not browser pixels or touch
+wide,PL-1,/app/case/c-0417/plan/start/,Open the platform → Plan,Cases → IN-2,c-0417,pacing,False,mounted component actions; not browser pixels or touch
+wide,PL-2,/app/case/c-0417/plan/draw/,Open the platform → Plan → Draw the treatment,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+wide,PL-3,/app/case/c-0417/plan/run/,Open the platform → Plan → Run it,Cases → IN-2,c-0417,run,False,mounted component actions; not browser pixels or touch
+wide,PL-4,/app/case/c-0417/plan/result/,Open the platform → Plan → Before and after,Cases → IN-2,c-0417,split,False,mounted component actions; not browser pixels or touch
+wide,PL-5,/app/case/c-0417/plan/safety/,Open the platform → Handoff → Safety check,Cases → IN-2,c-0417,safety,False,mounted component actions; not browser pixels or touch
+wide,PL-6,/app/case/c-0419/plan/stent/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready → Plan,Cases → IN-2,c-0419,stent,False,mounted component actions; not browser pixels or touch
+wide,PL-7,/app/case/c-0412/plan/rings/,Open the platform → Search cases → Search cases → Thu · 09:15 01 Ines Caldriven AF ablation Plan in review,Cases → IN-2,c-0412,rings,False,mounted component actions; not browser pixels or touch
+wide,HO-1,/app/case/c-0417/handoff/review/,Open the platform → Handoff,Cases → IN-2,c-0417,notes,False,mounted component actions; not browser pixels or touch
+wide,HO-2,/app/case/c-0417/handoff/plan/,Open the platform → Handoff → One-page plan,Cases → IN-2,c-0417,sheet,False,mounted component actions; not browser pixels or touch
+wide,HO-3,/app/case/c-0417/handoff/export/,Open the platform → Handoff → Export,Cases → IN-2,c-0417,sent,False,mounted component actions; not browser pixels or touch
+wide,HO-3,/app/case/c-0415/handoff/export/,Open the platform → Search cases → Search cases → Thu · 08:15 01 Lucia Fenquell Coronary stent Sent to room,Cases → IN-2,c-0415,sent,False,mounted component actions; not browser pixels or touch
+wide,HO-4,/app/case/c-0417/handoff/room/,Open the platform → Handoff → Room checklist,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,HO-5,/app/case/c-0417/handoff/patient/,Open the platform → Handoff → For the patient,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+wide,PO-1,/app/case/c-0417/room/,Open the platform → Findings → Model limits → Room view,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+wide,PO-2,/app/case/c-0188/record/,Open the platform → Finished → Search cases → Search cases → · 01 Marta Ilves VT ablation Follow-up → Handoff,Cases → IN-2,c-0188,after,False,mounted component actions; not browser pixels or touch
+wide,PO-2,/app/case/c-0339/record/,Open the platform → Finished → Search cases → Search cases → · 01 Anselm Varga Coronary stent Done,Cases → IN-2,c-0339,after,False,mounted component actions; not browser pixels or touch
+wide,PO-2,/app/case/c-0274/record/,Open the platform → Finished → Search cases → Search cases → · 01 Cormac Idowu VT ablation Done,Cases → IN-2,c-0274,after,False,mounted component actions; not browser pixels or touch
+wide,PO-3,/app/case/c-0188/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Marta Ilves VT ablation Follow-up,Cases → IN-2,c-0188,after,False,mounted component actions; not browser pixels or touch
+wide,PO-3,/app/case/c-0301/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Beatrix Nolan AF ablation Follow-up,Cases → IN-2,c-0301,after,False,mounted component actions; not browser pixels or touch
+wide,PO-3,/app/case/c-0231/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Hedda Marsh AF ablation Follow-up,Cases → IN-2,c-0231,after,False,mounted component actions; not browser pixels or touch
+wide,SY-1,/app/case/c-0417/limits/,Open the platform → Findings → Model limits,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,SY-2,/app/case/c-0417/history/,Open the platform → Findings → Model limits → History,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,SY-3,/app/settings/,Open the platform → Handoff → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Settings and team,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+wide,SY-4,/app/states/,"Open the platform → Handoff → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Empty, loading, a failed run",Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+wide,S-1,/#s-1,Priorbeat home (from Cases) or site root,Next chapter → S-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,S-2,/#s-2,Next chapter,Next chapter → S-3,c-0417,assembling,False,mounted component actions; not browser pixels or touch
+wide,S-3,/#s-3,Next chapter,Next chapter → S-4,c-0417,slice,False,mounted component actions; not browser pixels or touch
+wide,S-4,/#s-4,Next chapter,Next chapter → S-5,c-0417,wave,False,mounted component actions; not browser pixels or touch
+wide,S-5,/#s-5,Next chapter,Next chapter → S-6,c-0419,flow,False,mounted component actions; not browser pixels or touch
+wide,S-6,/#s-6,Next chapter,Next chapter → S-7,c-0417,lines,False,mounted component actions; not browser pixels or touch
+wide,S-7,/#s-7,Next chapter,Next chapter → S-8,c-0417,rest,False,mounted component actions; not browser pixels or touch
+wide,S-8,/#s-8,Next chapter,Open the platform → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,IN-1,/app/sign-in/,Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Browse workspace views + → Sign in,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+tablet,IN-2,/app/cases/,Open the platform,Search cases → IN-3,,rest,False,mounted component actions; not browser pixels or touch
+tablet,IN-3,/app/cases/find/,Open the platform → Search cases,Cases → IN-2,,rest,False,mounted component actions; not browser pixels or touch
+tablet,IN-4,/app/notifications/,Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications →,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+tablet,TW-1,/app/case/c-0417/twin/scan/,Open the platform → Twin,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,TW-1,/app/case/c-0421/twin/scan/,Open the platform → Search cases → Search cases → Tue · 15:45 01 Dara Whitquell AF ablation Scan received,Cases → IN-2,c-0421,rest,False,mounted component actions; not browser pixels or touch
+tablet,TW-2,/app/case/c-0417/twin/brief/,Open the platform → Twin → Read case brief →,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,TW-3,/app/case/c-0417/twin/build/,Open the platform → Twin → Browse workspace views + → Building the twin,Cases → IN-2,c-0417,assembling,False,mounted component actions; not browser pixels or touch
+tablet,TW-3,/app/case/c-0420/twin/build/,Open the platform → Search cases → Search cases → Mon · 13:30 01 Priya Lindeskarv VT ablation Building twin,Cases → IN-2,c-0420,assembling,False,mounted component actions; not browser pixels or touch
+tablet,TW-3,/app/case/c-0418/twin/build/,Open the platform → Search cases → Search cases → Mon · 14:30 01 Odalys Brenner AF ablation Building twin,Cases → IN-2,c-0418,assembling,False,mounted component actions; not browser pixels or touch
+tablet,TW-4,/app/case/c-0417/twin/review/,Open the platform → Findings → Twin review,Cases → IN-2,c-0417,outline,False,mounted component actions; not browser pixels or touch
+tablet,FI-1,/app/case/c-0417/findings/,Open the platform → Findings,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,FI-1,/app/case/c-0416/findings/,Open the platform → Search cases → Search cases → Fri · 10:00 01 Soren Achevrel VT ablation Twin ready,Cases → IN-2,c-0416,rest,False,mounted component actions; not browser pixels or touch
+tablet,FI-2,/app/case/c-0417/findings/rhythm/scar/,Open the platform → Findings → Rhythm: scar,Cases → IN-2,c-0417,scar,False,mounted component actions; not browser pixels or touch
+tablet,FI-3,/app/case/c-0417/findings/rhythm/channels/,Open the platform → Findings → Browse workspace views + → Rhythm: channels,Cases → IN-2,c-0417,channels,False,mounted component actions; not browser pixels or touch
+tablet,FI-4,/app/case/c-0417/findings/rhythm/wave/,Open the platform → Findings → Rhythm,Cases → IN-2,c-0417,wave,False,mounted component actions; not browser pixels or touch
+tablet,FI-5,/app/case/c-0417/findings/rhythm/wall/,Open the platform → Findings → Browse workspace views + → Rhythm: wall,Cases → IN-2,c-0417,wall,False,mounted component actions; not browser pixels or touch
+tablet,FI-6,/app/case/c-0417/findings/rhythm/recorded/,Open the platform → Findings → Browse workspace views + → Rhythm: recorded rhythm and device,Cases → IN-2,c-0417,recorded,False,mounted component actions; not browser pixels or touch
+tablet,FI-7,/app/case/c-0417/findings/flow/map/,Open the platform → Findings → Flow,Cases → IN-2,c-0417,flow,False,mounted component actions; not browser pixels or touch
+tablet,FI-7,/app/case/c-0419/findings/flow/map/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready,Cases → IN-2,c-0419,flow,False,mounted component actions; not browser pixels or touch
+tablet,FI-8,/app/case/c-0419/findings/flow/narrowing/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready → Flow: narrowing,Cases → IN-2,c-0419,tube,False,mounted component actions; not browser pixels or touch
+tablet,FI-9,/app/case/c-0417/findings/structure/slice/,Open the platform → Findings → Structure,Cases → IN-2,c-0417,slice,False,mounted component actions; not browser pixels or touch
+tablet,FI-10,/app/case/c-0417/findings/structure/measure/,Open the platform → Plan → Structure: measure and notes,Cases → IN-2,c-0417,measure,False,mounted component actions; not browser pixels or touch
+tablet,FI-11,/app/case/c-0412/findings/rhythm/upper/,Open the platform → Search cases → Search cases → Thu · 09:15 01 Ines Caldriven AF ablation Plan in review → Findings,Cases → IN-2,c-0412,upper,False,mounted component actions; not browser pixels or touch
+tablet,PL-1,/app/case/c-0417/plan/start/,Open the platform → Plan,Cases → IN-2,c-0417,pacing,False,mounted component actions; not browser pixels or touch
+tablet,PL-2,/app/case/c-0417/plan/draw/,Open the platform → Plan → Draw the treatment,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+tablet,PL-3,/app/case/c-0417/plan/run/,Open the platform → Plan → Browse workspace views + → Run it,Cases → IN-2,c-0417,run,False,mounted component actions; not browser pixels or touch
+tablet,PL-4,/app/case/c-0417/plan/result/,Open the platform → Plan → Browse workspace views + → Before and after,Cases → IN-2,c-0417,split,False,mounted component actions; not browser pixels or touch
+tablet,PL-5,/app/case/c-0417/plan/safety/,Open the platform → Handoff → Safety check,Cases → IN-2,c-0417,safety,False,mounted component actions; not browser pixels or touch
+tablet,PL-6,/app/case/c-0419/plan/stent/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready → Plan,Cases → IN-2,c-0419,stent,False,mounted component actions; not browser pixels or touch
+tablet,PL-7,/app/case/c-0412/plan/rings/,Open the platform → Search cases → Search cases → Thu · 09:15 01 Ines Caldriven AF ablation Plan in review,Cases → IN-2,c-0412,rings,False,mounted component actions; not browser pixels or touch
+tablet,HO-1,/app/case/c-0417/handoff/review/,Open the platform → Handoff,Cases → IN-2,c-0417,notes,False,mounted component actions; not browser pixels or touch
+tablet,HO-2,/app/case/c-0417/handoff/plan/,Open the platform → Handoff → One-page plan,Cases → IN-2,c-0417,sheet,False,mounted component actions; not browser pixels or touch
+tablet,HO-3,/app/case/c-0417/handoff/export/,Open the platform → Handoff → Browse workspace views + → Export,Cases → IN-2,c-0417,sent,False,mounted component actions; not browser pixels or touch
+tablet,HO-3,/app/case/c-0415/handoff/export/,Open the platform → Search cases → Search cases → Thu · 08:15 01 Lucia Fenquell Coronary stent Sent to room,Cases → IN-2,c-0415,sent,False,mounted component actions; not browser pixels or touch
+tablet,HO-4,/app/case/c-0417/handoff/room/,Open the platform → Handoff → Browse workspace views + → Room checklist,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,HO-5,/app/case/c-0417/handoff/patient/,Open the platform → Handoff → Browse workspace views + → For the patient,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+tablet,PO-1,/app/case/c-0417/room/,Open the platform → Findings → Model limits → Room view,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+tablet,PO-2,/app/case/c-0188/record/,Open the platform → Finished → Search cases → Search cases → · 01 Marta Ilves VT ablation Follow-up → Handoff,Cases → IN-2,c-0188,after,False,mounted component actions; not browser pixels or touch
+tablet,PO-2,/app/case/c-0339/record/,Open the platform → Finished → Search cases → Search cases → · 01 Anselm Varga Coronary stent Done,Cases → IN-2,c-0339,after,False,mounted component actions; not browser pixels or touch
+tablet,PO-2,/app/case/c-0274/record/,Open the platform → Finished → Search cases → Search cases → · 01 Cormac Idowu VT ablation Done,Cases → IN-2,c-0274,after,False,mounted component actions; not browser pixels or touch
+tablet,PO-3,/app/case/c-0188/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Marta Ilves VT ablation Follow-up,Cases → IN-2,c-0188,after,False,mounted component actions; not browser pixels or touch
+tablet,PO-3,/app/case/c-0301/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Beatrix Nolan AF ablation Follow-up,Cases → IN-2,c-0301,after,False,mounted component actions; not browser pixels or touch
+tablet,PO-3,/app/case/c-0231/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Hedda Marsh AF ablation Follow-up,Cases → IN-2,c-0231,after,False,mounted component actions; not browser pixels or touch
+tablet,SY-1,/app/case/c-0417/limits/,Open the platform → Findings → Model limits,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,SY-2,/app/case/c-0417/history/,Open the platform → Findings → Model limits → History,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,SY-3,/app/settings/,Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Settings and team,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+tablet,SY-4,/app/states/,"Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Browse workspace views + → Empty, loading, a failed run",Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+tablet,S-1,/#s-1,Priorbeat home (from Cases) or site root,Next chapter → S-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,S-2,/#s-2,Next chapter,Next chapter → S-3,c-0417,assembling,False,mounted component actions; not browser pixels or touch
+tablet,S-3,/#s-3,Next chapter,Next chapter → S-4,c-0417,slice,False,mounted component actions; not browser pixels or touch
+tablet,S-4,/#s-4,Next chapter,Next chapter → S-5,c-0417,wave,False,mounted component actions; not browser pixels or touch
+tablet,S-5,/#s-5,Next chapter,Next chapter → S-6,c-0419,flow,False,mounted component actions; not browser pixels or touch
+tablet,S-6,/#s-6,Next chapter,Next chapter → S-7,c-0417,lines,False,mounted component actions; not browser pixels or touch
+tablet,S-7,/#s-7,Next chapter,Next chapter → S-8,c-0417,rest,False,mounted component actions; not browser pixels or touch
+tablet,S-8,/#s-8,Next chapter,Open the platform → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,IN-1,/app/sign-in/,Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Browse workspace views + → Sign in,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+phone,IN-2,/app/cases/,Open the platform,Search cases → IN-3,,rest,False,mounted component actions; not browser pixels or touch
+phone,IN-3,/app/cases/find/,Open the platform → Search cases,Cases → IN-2,,rest,False,mounted component actions; not browser pixels or touch
+phone,IN-4,/app/notifications/,Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications →,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+phone,TW-1,/app/case/c-0417/twin/scan/,Open the platform → Twin,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,TW-1,/app/case/c-0421/twin/scan/,Open the platform → Search cases → Search cases → Tue · 15:45 01 Dara Whitquell AF ablation Scan received,Cases → IN-2,c-0421,rest,False,mounted component actions; not browser pixels or touch
+phone,TW-2,/app/case/c-0417/twin/brief/,Open the platform → Twin → Read case brief →,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,TW-3,/app/case/c-0417/twin/build/,Open the platform → Twin → Browse workspace views + → Building the twin,Cases → IN-2,c-0417,assembling,False,mounted component actions; not browser pixels or touch
+phone,TW-3,/app/case/c-0420/twin/build/,Open the platform → Search cases → Search cases → Mon · 13:30 01 Priya Lindeskarv VT ablation Building twin,Cases → IN-2,c-0420,assembling,False,mounted component actions; not browser pixels or touch
+phone,TW-3,/app/case/c-0418/twin/build/,Open the platform → Search cases → Search cases → Mon · 14:30 01 Odalys Brenner AF ablation Building twin,Cases → IN-2,c-0418,assembling,False,mounted component actions; not browser pixels or touch
+phone,TW-4,/app/case/c-0417/twin/review/,Open the platform → Findings → Twin review,Cases → IN-2,c-0417,outline,False,mounted component actions; not browser pixels or touch
+phone,FI-1,/app/case/c-0417/findings/,Open the platform → Findings,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,FI-1,/app/case/c-0416/findings/,Open the platform → Search cases → Search cases → Fri · 10:00 01 Soren Achevrel VT ablation Twin ready,Cases → IN-2,c-0416,rest,False,mounted component actions; not browser pixels or touch
+phone,FI-2,/app/case/c-0417/findings/rhythm/scar/,Open the platform → Findings → Rhythm: scar,Cases → IN-2,c-0417,scar,False,mounted component actions; not browser pixels or touch
+phone,FI-3,/app/case/c-0417/findings/rhythm/channels/,Open the platform → Findings → Browse workspace views + → Rhythm: channels,Cases → IN-2,c-0417,channels,False,mounted component actions; not browser pixels or touch
+phone,FI-4,/app/case/c-0417/findings/rhythm/wave/,Open the platform → Findings → Rhythm,Cases → IN-2,c-0417,wave,False,mounted component actions; not browser pixels or touch
+phone,FI-5,/app/case/c-0417/findings/rhythm/wall/,Open the platform → Findings → Browse workspace views + → Rhythm: wall,Cases → IN-2,c-0417,wall,False,mounted component actions; not browser pixels or touch
+phone,FI-6,/app/case/c-0417/findings/rhythm/recorded/,Open the platform → Findings → Browse workspace views + → Rhythm: recorded rhythm and device,Cases → IN-2,c-0417,recorded,False,mounted component actions; not browser pixels or touch
+phone,FI-7,/app/case/c-0417/findings/flow/map/,Open the platform → Findings → Flow,Cases → IN-2,c-0417,flow,False,mounted component actions; not browser pixels or touch
+phone,FI-7,/app/case/c-0419/findings/flow/map/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready,Cases → IN-2,c-0419,flow,False,mounted component actions; not browser pixels or touch
+phone,FI-8,/app/case/c-0419/findings/flow/narrowing/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready → Flow: narrowing,Cases → IN-2,c-0419,tube,False,mounted component actions; not browser pixels or touch
+phone,FI-9,/app/case/c-0417/findings/structure/slice/,Open the platform → Findings → Structure,Cases → IN-2,c-0417,slice,False,mounted component actions; not browser pixels or touch
+phone,FI-10,/app/case/c-0417/findings/structure/measure/,Open the platform → Plan → Structure: measure and notes,Cases → IN-2,c-0417,measure,False,mounted component actions; not browser pixels or touch
+phone,FI-11,/app/case/c-0412/findings/rhythm/upper/,Open the platform → Search cases → Search cases → Thu · 09:15 01 Ines Caldriven AF ablation Plan in review → Findings,Cases → IN-2,c-0412,upper,False,mounted component actions; not browser pixels or touch
+phone,PL-1,/app/case/c-0417/plan/start/,Open the platform → Plan,Cases → IN-2,c-0417,pacing,False,mounted component actions; not browser pixels or touch
+phone,PL-2,/app/case/c-0417/plan/draw/,Open the platform → Plan → Draw the treatment,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+phone,PL-3,/app/case/c-0417/plan/run/,Open the platform → Plan → Browse workspace views + → Run it,Cases → IN-2,c-0417,run,False,mounted component actions; not browser pixels or touch
+phone,PL-4,/app/case/c-0417/plan/result/,Open the platform → Plan → Browse workspace views + → Before and after,Cases → IN-2,c-0417,split,False,mounted component actions; not browser pixels or touch
+phone,PL-5,/app/case/c-0417/plan/safety/,Open the platform → Handoff → Safety check,Cases → IN-2,c-0417,safety,False,mounted component actions; not browser pixels or touch
+phone,PL-6,/app/case/c-0419/plan/stent/,Open the platform → Search cases → Search cases → Fri · 11:00 01 Henrik Osei Coronary stent Twin ready → Plan,Cases → IN-2,c-0419,stent,False,mounted component actions; not browser pixels or touch
+phone,PL-7,/app/case/c-0412/plan/rings/,Open the platform → Search cases → Search cases → Thu · 09:15 01 Ines Caldriven AF ablation Plan in review,Cases → IN-2,c-0412,rings,False,mounted component actions; not browser pixels or touch
+phone,HO-1,/app/case/c-0417/handoff/review/,Open the platform → Handoff,Cases → IN-2,c-0417,notes,False,mounted component actions; not browser pixels or touch
+phone,HO-2,/app/case/c-0417/handoff/plan/,Open the platform → Handoff → One-page plan,Cases → IN-2,c-0417,sheet,False,mounted component actions; not browser pixels or touch
+phone,HO-3,/app/case/c-0417/handoff/export/,Open the platform → Handoff → Browse workspace views + → Export,Cases → IN-2,c-0417,sent,False,mounted component actions; not browser pixels or touch
+phone,HO-3,/app/case/c-0415/handoff/export/,Open the platform → Search cases → Search cases → Thu · 08:15 01 Lucia Fenquell Coronary stent Sent to room,Cases → IN-2,c-0415,sent,False,mounted component actions; not browser pixels or touch
+phone,HO-4,/app/case/c-0417/handoff/room/,Open the platform → Handoff → Browse workspace views + → Room checklist,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,HO-5,/app/case/c-0417/handoff/patient/,Open the platform → Handoff → Browse workspace views + → For the patient,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+phone,PO-1,/app/case/c-0417/room/,Open the platform → Findings → Model limits → Room view,Cases → IN-2,c-0417,lines,False,mounted component actions; not browser pixels or touch
+phone,PO-2,/app/case/c-0188/record/,Open the platform → Finished → Search cases → Search cases → · 01 Marta Ilves VT ablation Follow-up → Handoff,Cases → IN-2,c-0188,after,False,mounted component actions; not browser pixels or touch
+phone,PO-2,/app/case/c-0339/record/,Open the platform → Finished → Search cases → Search cases → · 01 Anselm Varga Coronary stent Done,Cases → IN-2,c-0339,after,False,mounted component actions; not browser pixels or touch
+phone,PO-2,/app/case/c-0274/record/,Open the platform → Finished → Search cases → Search cases → · 01 Cormac Idowu VT ablation Done,Cases → IN-2,c-0274,after,False,mounted component actions; not browser pixels or touch
+phone,PO-3,/app/case/c-0188/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Marta Ilves VT ablation Follow-up,Cases → IN-2,c-0188,after,False,mounted component actions; not browser pixels or touch
+phone,PO-3,/app/case/c-0301/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Beatrix Nolan AF ablation Follow-up,Cases → IN-2,c-0301,after,False,mounted component actions; not browser pixels or touch
+phone,PO-3,/app/case/c-0231/follow-up/,Open the platform → Finished → Search cases → Search cases → · 01 Hedda Marsh AF ablation Follow-up,Cases → IN-2,c-0231,after,False,mounted component actions; not browser pixels or touch
+phone,SY-1,/app/case/c-0417/limits/,Open the platform → Findings → Model limits,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,SY-2,/app/case/c-0417/history/,Open the platform → Findings → Model limits → History,Cases → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,SY-3,/app/settings/,Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Settings and team,Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+phone,SY-4,/app/states/,"Open the platform → Handoff → Browse workspace views + → Sign this plan in this sitting → Export → Confirm demo patient name → Confirm demo case ID → Download demo handoff → Open notifications → → Browse workspace views + → Empty, loading, a failed run",Cases → IN-2,,rest,True,mounted component actions; not browser pixels or touch
+phone,S-1,/#s-1,Priorbeat home (from Cases) or site root,Next chapter → S-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,S-2,/#s-2,Next chapter,Next chapter → S-3,c-0417,assembling,False,mounted component actions; not browser pixels or touch
+phone,S-3,/#s-3,Next chapter,Next chapter → S-4,c-0417,slice,False,mounted component actions; not browser pixels or touch
+phone,S-4,/#s-4,Next chapter,Next chapter → S-5,c-0417,wave,False,mounted component actions; not browser pixels or touch
+phone,S-5,/#s-5,Next chapter,Next chapter → S-6,c-0419,flow,False,mounted component actions; not browser pixels or touch
+phone,S-6,/#s-6,Next chapter,Next chapter → S-7,c-0417,lines,False,mounted component actions; not browser pixels or touch
+phone,S-7,/#s-7,Next chapter,Next chapter → S-8,c-0417,rest,False,mounted component actions; not browser pixels or touch
+phone,S-8,/#s-8,Next chapter,Open the platform → IN-2,c-0417,rest,False,mounted component actions; not browser pixels or touch
