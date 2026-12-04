@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Desktop glass at opposing pointer positions · December 3, 11:15 PM MT
+
+UI-035 · RESOLVED on exact private successor `eea1050388136900e764e8c8ad506d5b8c0fb5d2`, for the settled upper-left and lower-right positions on one real 1440×900, DPR-1, normal-motion FI-4 visit. In the [matched originals](https://www.perplexity.ai/computer/a/def6644e-39d5-487a-a388-1557f557841c) both 3×64 bands changed at every pixel in the corresponding corner. Native right reserve measured 15 px, neither inside control nor scrollbar control changed, and left samples matched the previous revision in all three poses. [Source, original coordinates and limits](evidence/2026-12-03-2315-two-visible-glass-edges.md). Actual Close restored focus without moving the case. Do not infer frame rate, all devices, K1 approval, shipping or an install. Prior failing version retained below.
+
 ## Desktop glass at opposing pointer positions · December 3, 11:01 PM MT
 
 UI-035 · OPEN on private `213b85e` for interaction 4 on the 1440×900 FI-4 menu. The optical transform responds in both directions, but the [native right-side reflection is absent](https://www.perplexity.ai/computer/a/977ce3f9-fd58-4698-9cd2-c565d7ea128b): 0/192 pixels changed in the lead's prespecified band and 0/2,247 along the straight outer right rim. Actual left response: 192/192 changed; controls and focus remain correct. [Scope, three originals and supporting readings](evidence/2026-12-03-2301-one-visible-glass-edge.md). Track only the missing visible effect. Do not hide or move either native scrollbar, reopen the manager's advisory, claim failure of the entrance, or turn this into a new project stop.
