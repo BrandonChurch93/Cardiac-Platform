@@ -43,7 +43,8 @@ export class SceneCore {
     this.renderer.info.autoReset=false;
     this.scene.background=new THREE.Color(0x11100f);
     this.camera.position.set(0,0,290*Math.tan(35*Math.PI/360)/Math.tan(this.camera.fov*Math.PI/360));
-    this.fixture=factory(THREE,this.scene,cfg,{heavy});
+    try{this.fixture=factory(THREE,this.scene,cfg,{heavy});}
+    catch(error){this.renderer.dispose();throw error;}
     const rt={type:THREE.HalfFloatType,format:THREE.RGBAFormat,colorSpace:THREE.LinearSRGBColorSpace,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false};
     this.target=new THREE.WebGLRenderTarget(1,1,rt);this.sum=new THREE.WebGLRenderTarget(1,1,{...rt,depthBuffer:false});
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});

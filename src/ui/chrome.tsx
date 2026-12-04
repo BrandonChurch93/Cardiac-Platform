@@ -22,9 +22,11 @@ export function Dialog({title,close,children,describedBy,onShow}:{title:string,c
 export function DemoChip({open}:{open:(invoker:HTMLButtonElement)=>void}) {
   return <button className={css.demo} aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}><i aria-hidden="true"/>{word('demo-data')}</button>;
 }
-export function Stage({useSlot,code,state}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string}) {
+// React owns the slot, never the canvas subtree. Stable across Story updates.
+const imperativeChildren={__html:''};
+export function Stage({useSlot,code,state,nativeHero=false}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string,nativeHero?:boolean}) {
   return <figure className={css.stage} aria-label={'Heart workspace, '+state}>
-    <div className={css.stageSlot} ref={useSlot}/>
+    {nativeHero?<div className={css.stageSlot} data-first-heart-slot={css.heart} ref={useSlot} suppressHydrationWarning dangerouslySetInnerHTML={imperativeChildren}/>:<div className={css.stageSlot} ref={useSlot}/>}
     <figcaption><span>{code==='PL-5'?'Heart model':<>Scene {code}</>}</span><span>{state} <b> / </b> stand-in</span></figcaption>
   </figure>;
 }

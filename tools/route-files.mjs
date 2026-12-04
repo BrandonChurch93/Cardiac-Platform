@@ -20,7 +20,8 @@ for(const [url,{code,title}] of rows){
   const dir=resolve(root,'.'+url),path=dir+'/index.html';assert(dir===root||dir.startsWith(root+sep));
   if(build){
     mkdirSync(dir,{recursive:true});
-    const body=index.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)} | ${escape(cfg.brand.name)}</title><meta name="priorbeat-route" content="${code}">`)
+    const shell=code==='site'?index:index.replace(/<!--pb-story:start-->[\s\S]*?<!--pb-story:end-->/,'').replace(/<link data-first-site-style[^>]*>/,'').replace(/<style data-first-site-room>[\s\S]*?<\/style>\n?/,'');
+    const body=shell.replace(/<title>[^<]*<\/title>/,`<title>${escape(title)} | ${escape(cfg.brand.name)}</title><meta name="priorbeat-route" content="${code}">`)
       .replace(/((?:src|href)=")\.\/assets\//g,`$1${relative(dir,root)||'.'}/assets/`);
     writeFileSync(path,body);
   }
@@ -28,7 +29,8 @@ for(const [url,{code,title}] of rows){
   const html=readFileSync(path,'utf8');
   assert(html.includes(`<meta name="priorbeat-route" content="${code}">`),`Wrong page at ${url}`);
   const local=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]).filter(x=>!x.startsWith('data:')&&!x.startsWith('#'));
-  for(const x of local){assert(!/^[a-z]+:|^\/\//i.test(x));const p=x.startsWith('/')?resolve(root,'.'+x):resolve(dirname(path),x);assert(p.startsWith(root+sep)&&existsSync(p),`Broken initial asset ${url} ${x}`);}
+  for(const x of local){assert(!/^[a-z]+:|^\/\//i.test(x));if(rows.has(x.split('#')[0]))continue;
+    const p=x.startsWith('/')?resolve(root,'.'+x):resolve(dirname(path),x);assert(p.startsWith(root+sep)&&existsSync(p),`Broken initial asset ${url} ${x}`);}
 }
 assert.equal(new Set([...rows.values()].map(s=>s.code).filter(c=>c!=='site'&&c!=='probe')).size,cfg.screens.length);
 console.log(`${build?'Wrote and verified':'Verified'} ${rows.size} physical static entry files. ${cfg.screens.length} screen types, ${rows.size-3} primary/alternate application addresses (plus app alias), one long site, one device-test entry. Shell files are not proof of working interactions.`);

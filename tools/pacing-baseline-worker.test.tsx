@@ -94,7 +94,7 @@ it('keeps individual pacing, the completed full baseline and the recorded plan i
     await late;
     dispatch({type: 'enter', code: 'PL-4'});
     const before = readPanel(book, 'PL-4');
-    expect(before).toMatchObject({noSaved: true, study: {}, before: 'Before · 3 loops from 26 sites in the completed no-cut calculation.',
+    expect(before).toMatchObject({noSaved: true, study: {}, before: 'Before · 3 loops from 26 sites with no treatment lines.',
       record: {Lines: '2', Length: '46 mm', Points: '14', 'Recorded result': '0 loops'}});
     expect(book.current!.baseline).toBe(baseline);
 

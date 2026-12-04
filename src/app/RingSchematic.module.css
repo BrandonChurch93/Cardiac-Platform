@@ -1,0 +1,18 @@
+.schematic {
+  display: grid;
+  justify-items: start;
+  gap: .5rem;
+  margin: 0;
+  padding-block-start: .875rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.schematic figcaption { display: grid; gap: .125rem; }
+.schematic strong { color: var(--ink); font-weight: 550; }
+.schematic svg {
+  width: min(100%, 9rem);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  color: var(--accent);
+}

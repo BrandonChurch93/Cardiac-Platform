@@ -1,6 +1,7 @@
 import React,{useContext,useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
-import {display,record,signed} from '../copy/record';
+import {display,record,recordedRingCount,signed} from '../copy/record';
+import {RingSchematic} from './RingSchematic';
 import {approvedPlan} from './caseSession';
 import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport} from './Wave';
@@ -31,6 +32,7 @@ export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
       <p>The plan is {word('starting-point')}, not a safety assessment of a new sketch.</p>
     </section>}
     {screen.code!=='SY-1'&&note&&<p>{note}</p>}
+    {screen.code==='PL-7'&&patient?.data==='calloway'&&patient.slug===screen.case&&<RingSchematic count={recordedRingCount()}/>}
     {screen.code==='FI-1'&&patient?.slug===demo.slug&&<>{book.current&&<ReviewLog s={book.current}/>}<a className={css.textLink} href={screenPath('TW-1',demo)}>Review this case’s scan series →</a></>}
     {screen.code==='PL-2'&&patient?.data==='wren'&&<><button className={css.textLink} aria-expanded={detail} onClick={()=>setDetail(!detail)}>{detail?'Hide line detail':'Inspect the lines'} <span>{detail?'−':'+'}</span></button>{detail&&<dl>{config.cases.wren.plans.v2.lineList.map(l=><div key={l.name}><dt>{l.name}</dt><dd>{l.length.value} {l.length.unit} · {l.place}</dd></div>)}</dl>}</>}
   </section>;
