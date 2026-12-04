@@ -1,4 +1,4 @@
-import React,{useContext,useState} from 'react';
+import React,{useContext,useEffect,useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
@@ -9,7 +9,7 @@ import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
-import {arrange,fixed,marker,raise,type Marker,type Open} from './panelLayout';
+import {arrange,chipRoom,fixed,marker,raise,settle,type Marker,type Open} from './panelLayout';
 import {useBand} from './useBand';
 import followUp from './FollowUpChecks.module.css';
 
@@ -71,7 +71,10 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const working=hasWorkingPanel(s.code)&&(p?.slug===demo.slug||s.code==='IN-4');
   const left=wave?{id:'layers',name:'Layers'}:{id:'views',name:'Workspace views'},right=wave?{id:'findings',name:'Findings'}:working?{id:'working',name:'Working copy'}:{id:'record',name:'Record'};
   const [stack,setStack]=useState<Open[]>([{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
-  const {panels,chips}=arrange(isList?[]:stack,useBand(),config.layout.panels);
+  // Chips this screen always shows: Demo data, and the working-copy summary on the demo case.
+  const tools=p?.slug===demo.slug&&!dockedTools;
+  const {panels,chips,closed}=arrange(isList?[]:stack,useBand(),config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
+  useEffect(()=>{if(closed.length)setStack(open=>settle(open,closed))},[closed.map(c=>c.id).join()]);
   const shown=(id:string)=>{const x=panels.find(x=>x.id===id);return x&&marker(x)};
   const leftShown=shown(left.id),rightShown=shown(right.id);
   const navStage=[['Cases','IN'],['Twin','TW'],['Findings','FI'],['Plan','PL'],['Handoff','HO']];
@@ -104,7 +107,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       {wave&&<WaveTransport/>}
       {!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
         <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>}
-      {p?.slug===demo.slug&&!dockedTools&&<SessionTools screen={s}/>}
+      {tools&&<SessionTools screen={s}/>}
     </main>
     <footer className={css.bottomline} {...fixed('chrome')}><span><i/> {p?<>Invented case <b>/</b> {p.id}</>:'Demo workspace'}</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
   </>;
