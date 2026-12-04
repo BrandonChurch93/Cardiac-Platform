@@ -48,6 +48,8 @@ If a script is handed to something that runs none of these, there is no receipt 
 
 What a receipt is and is not. It is a line written by the node process itself as it exits, so it shows that node ran that script with those arguments in this run and how it ended. It is not written by the gate and it is not tamper-proof: a program built to imitate the format, started in place of the script, could write one, exactly as a program could write a false `audit.json`. The gate's defence against that is the fixed shell, the fixed npm settings and the comparison of every tracked file with HEAD, not the receipt.
 
+Limit, as ruled on December 4, 2026: the gate guards against a step that silently did not run, not against a program written to imitate a receipt. For the four checks with no output file of their own (test, enginecheck, routes, layoutcheck) the receipt is the accepted evidence that the command ran. For build, determinism, screens and guided the output files are checked as well.
+
 ## Programs and environment of every child
 
 Before the first child the gate resolves and prints absolute paths, and stops with no check run if it cannot:
@@ -113,7 +115,7 @@ The rule proves a file was made during the run. It does not prove which process 
 
 ## Time limits
 
-The limit of each child is a table in `tools/phase-two-check.mjs` (`limitMinutes`), printed at the start of every run. All eight are 15 minutes at present. A timeout is a HOLD, never a pass.
+The limit of each child is a table in `tools/phase-two-check.mjs` (`limitMinutes`), printed at the start of every run. Seven are 15 minutes. layoutcheck is 36 minutes, read from the one named constant `layoutLimitMinutes` in the same file: twice the layout judge's measured full pass of 17 min 42 s, rounded up to a whole minute (`work.overrunFactor` is 2). The judge is not complete, so that figure is expected to change, and the constant is the only place to change it. A timeout is a HOLD, never a pass.
 
 ## Layout
 

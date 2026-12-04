@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,limitMinutes,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,layoutLimitMinutes,limitMinutes,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -503,17 +503,25 @@ describe('gate with injectable live-command runner',()=>{
     expect(r.line('layoutcheck')).toContain('source equals HEAD; '+layoutResult);
     expect(r.line('tracked files equal HEAD before and after')).toMatch(/^VERIFIED: /);
   });
-  it('prints one time limit per check and passes it to the child: 15 minutes each',()=>{
+  it('prints one time limit per check and passes it to the child: 36 minutes for layoutcheck from one named constant, 15 for the other seven',()=>{
     expect(Object.keys(limitMinutes)).toEqual(commands);expect(Object.isFrozen(limitMinutes)).toBe(true);
-    for(const n of commands)expect(limitMinutes[n]).toBe(15);
+    expect(layoutLimitMinutes).toBe(36);
+    for(const n of commands)expect(limitMinutes[n]).toBe(n==='layoutcheck'?layoutLimitMinutes:15);
+    // The figure is written once: the table reads the constant, and no other line of the gate holds it.
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text.match(/layoutLimitMinutes/g)).toHaveLength(2);expect(text).toContain('layoutcheck:layoutLimitMinutes,');
+    expect(text.match(/(?<![\w.])36(?![\w.])/g)).toHaveLength(2);
     const r=fakeRun();
-    expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(n=>n+' 15').join(', '));
+    expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(n=>n+' '+limitMinutes[n]).join(', '));
+    expect(r.prints.join('\n')).toContain('layoutcheck 36');
+    expect(r.calls.map(c=>c.n)).toEqual(commands);
     for(const c of r.calls)expect(c.timeout).toBe(limitMinutes[c.n]*60*1000);
+    expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2160000);
   });
   for(const name of commands)it('a timeout of '+name+' is a HOLD, never a pass',()=>{
     const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
-    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after 15 minutes; a timeout is a HOLD, never a pass$'));
+    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?36:15)+' minutes; a timeout is a HOLD, never a pass$'));
     expect(r.prints.at(-1)).toMatch(/^HOLD: Phase 2 did not pass\./);
   });
   for(const name of commands)it('cannot pass when '+name+' exits non-zero, and still attempts the rest',()=>{

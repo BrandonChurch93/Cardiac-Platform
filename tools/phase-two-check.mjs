@@ -16,7 +16,12 @@ const programs=Object.freeze({
 });
 // Time limit of each child, in minutes. One row per check so a single check can
 // be given longer without touching the others. A timeout is a HOLD, never a pass.
-export const limitMinutes=Object.freeze({build:15,test:15,determinism:15,enginecheck:15,routes:15,screens:15,layoutcheck:15,guided:15});
+// The layout figure is this one constant. 36 is twice the judge's measured full
+// pass of 17 min 42 s, rounded up to a whole minute (the lead's word of
+// December 4, 2026; work.overrunFactor in config/showcase.json is 2). The judge
+// is not complete, so expect this number to change: change it here only.
+export const layoutLimitMinutes=36;
+export const limitMinutes=Object.freeze({build:15,test:15,determinism:15,enginecheck:15,routes:15,screens:15,layoutcheck:layoutLimitMinutes,guided:15});
 const partsMinutes=15;
 const graphics=new Set(['determinism','screens','guided']);
 const unchanged='tracked files equal HEAD before and after';
