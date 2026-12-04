@@ -22,7 +22,7 @@ export function OpeningNotice(){
 }
 export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const index=sections.indexOf(active);
-  const record=marker(arrange([{id:'record',kind:'main'}],useBand(),config.layout.panels).panels[0]);
+  const record=marker(arrange([{id:'record',kind:'main'}],useBand(),config.layout.panels,0).panels[0]);
   const {current}=React.useContext(CaseContext).book;
   const planAction=!current||(current.selected===approvedPlan&&current.signature==='record')?'Read the recorded plan':
     current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';

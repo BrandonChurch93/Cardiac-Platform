@@ -4,7 +4,7 @@ import {beforeEach,expect,it,vi} from 'vitest';
 import {addresses,config} from './routes';
 import {emptyBook} from './caseSession';
 import {wallBookReducer} from './wallPoint';
-import {arrange,bandOf,raise,type Band,type Open} from './panelLayout';
+import {arrange,bandOf,chipRoom,raise,settle,type Band,type Open} from './panelLayout';
 
 let band:Band='wide';
 vi.mock('./useBand',()=>({useBand:()=>band}));
@@ -17,7 +17,7 @@ const {Workspace}=await import('./Workspace');
 const {CaseContext}=await import('./SessionPanels');
 beforeEach(()=>{band='wide'});
 
-const caps=config.layout.panels,bp=config.layout.breakpoints;
+const caps=config.layout.panels,bp=config.layout.breakpoints,cap=config.layout.chips.max;
 const open=(...kinds:Open['kind'][]):Open[]=>kinds.map((kind,i)=>({id:'p'+(i+1),kind}));
 const ids=(list:{id:string}[])=>list.map(p=>p.id);
 
@@ -28,27 +28,28 @@ it('names the band from the configured breakpoints',()=>{
 });
 it('keeps one main and the configured supporting panels at wide and folds the oldest into chips',()=>{
   expect(caps).toMatchObject({main:1,supporting:2});
-  const full=arrange(open('supporting','supporting','main'),'wide',caps);
+  const full=arrange(open('supporting','supporting','main'),'wide',caps,99);
   expect(full.panels.map(p=>[p.id,p.role,p.opened])).toEqual([['p1','supporting',1],['p2','supporting',2],['p3','main',3]]);
   expect(full.chips).toEqual([]);
-  const over=arrange(open('supporting','supporting','main','supporting'),'wide',caps);
+  const over=arrange(open('supporting','supporting','main','supporting'),'wide',caps,99);
   expect(ids(over.panels)).toEqual(['p2','p3','p4']);
   expect(over.chips).toEqual([{id:'p1',role:'chip',opened:1}]);
-  const twoMains=arrange(open('main','supporting','main'),'wide',caps);
+  const twoMains=arrange(open('main','supporting','main'),'wide',caps,99);
   expect(ids(twoMains.panels)).toEqual(['p2','p3']);expect(ids(twoMains.chips)).toEqual(['p1']);
 });
 it('shows the newest panel alone at medium, and as a sheet below it',()=>{
   const list=open('supporting','main','supporting');
-  const medium=arrange(list,'medium',caps),sheet=arrange(list,'sheet',caps);
+  const medium=arrange(list,'medium',caps,99),sheet=arrange(list,'sheet',caps,99);
   expect(medium.panels).toEqual([{id:'p3',role:'supporting',opened:3}]);
   expect(sheet.panels).toEqual([{id:'p3',role:'sheet',opened:3}]);
   for(const r of [medium,sheet])expect(r.chips.map(p=>[p.id,p.role,p.opened])).toEqual([['p1','chip',1],['p2','chip',2]]);
-  expect(arrange(raise(list,'p2'),'medium',caps).panels).toEqual([{id:'p2',role:'main',opened:3}]);
+  expect(arrange(raise(list,'p2'),'medium',caps,99).panels).toEqual([{id:'p2',role:'main',opened:3}]);
 });
 it('never loses or repeats a panel, whatever is open',()=>{
   const kinds:Open['kind'][]=['main','supporting'];
   for(const b of ['wide','medium','sheet'] as Band[])for(let n=0;n<64;n++){
-    const list=open(...[0,1,2,3,4,5].slice(0,n%7).map(i=>kinds[(n>>i)&1])),r=arrange(list,b,caps),all=[...r.panels,...r.chips];
+    const list=open(...[0,1,2,3,4,5].slice(0,n%7).map(i=>kinds[(n>>i)&1])),r=arrange(list,b,caps,99),all=[...r.panels,...r.chips];
+    expect(r.closed).toEqual([]);
     expect(ids(all).sort()).toEqual(ids(list).sort());
     expect(all.map(p=>p.opened).sort()).toEqual(list.map((_,i)=>i+1));
     expect(r.panels.filter(p=>p.role==='main').length).toBeLessThanOrEqual(caps.main);
@@ -57,6 +58,27 @@ it('never loses or repeats a panel, whatever is open',()=>{
     expect(r.panels.every(p=>(p.role==='sheet')===(b==='sheet'))).toBe(true);
   }
   expect(raise(open('main','supporting'),'missing')).toEqual(open('main','supporting'));
+});
+it('never returns more chips than the chip row has room for, and closes the oldest folded panel first',()=>{
+  expect(cap).toBe(3);
+  // Chips that are always shown take their places first; Demo data is one of them.
+  expect([chipRoom(cap,1),chipRoom(cap,2),chipRoom(cap,3),chipRoom(cap,4)]).toEqual([2,1,0,0]);
+  const list=open('supporting','main','supporting','main','supporting');
+  const one=arrange(list,'medium',caps,chipRoom(cap,2));
+  expect(ids(one.panels)).toEqual(['p5']);expect(ids(one.chips)).toEqual(['p4']);expect(ids(one.closed)).toEqual(['p1','p2','p3']);
+  expect(ids(settle(list,one.closed))).toEqual(['p4','p5']);
+  expect(arrange(list,'sheet',caps,0).chips).toEqual([]);
+  const kinds:Open['kind'][]=['main','supporting'];
+  for(const always of [1,2,3])for(const b of ['wide','medium','sheet'] as Band[])for(let n=0;n<128;n++){
+    const all=open(...[0,1,2,3,4,5,6].slice(0,n%8).map(i=>kinds[(n>>i)&1])),r=arrange(all,b,caps,chipRoom(cap,always));
+    expect(r.chips.length+always).toBeLessThanOrEqual(cap);
+    // What closes is older than every chip that stays, and nothing is lost or repeated.
+    if(r.closed.length&&r.chips.length)expect(Math.max(...r.closed.map(p=>p.opened))).toBeLessThan(Math.min(...r.chips.map(p=>p.opened)));
+    expect(ids([...r.panels,...r.chips,...r.closed]).sort()).toEqual(ids(all).sort());
+    // Once settled, the same arrangement closes nothing more.
+    const after=arrange(settle(all,r.closed),b,caps,chipRoom(cap,always));
+    expect(after.closed).toEqual([]);expect(ids(after.panels)).toEqual(ids(r.panels));expect(ids(after.chips)).toEqual(ids(r.chips));
+  }
 });
 
 // Every element drawn as a glass panel carries the marker the arrangement gave it.
@@ -81,6 +103,8 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
     // A folded panel is a chip button with its own open order, not a hidden panel.
     const folds=[...h.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*data-layout-opened="(\d+)"[^>]*>/g)];
     expect(folds.map(m=>m[1]),b+' '+path).toEqual(list||b==='wide'?[]:['1']);
+    // Every chip on the screen, always-shown ones included, fits the chip row.
+    expect(marks(h,'chip'),b+' '+path).toBeLessThanOrEqual(cap);
     seen+=panels.length;
   }
   expect(seen).toBeGreaterThan(100);

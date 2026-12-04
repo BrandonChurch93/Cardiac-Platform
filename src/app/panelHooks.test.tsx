@@ -14,7 +14,7 @@ const sheets=[
 ];
 const channel=config.cases.wren.channels[0] as {name:string,anchor?:string};
 afterEach(()=>{delete channel.anchor});
-const findings=()=>renderToStaticMarkup(<Findings patient={patients[0]} layout={marker(arrange([{id:'findings',kind:'main'}],'wide',config.layout.panels).panels[0])}/>);
+const findings=()=>renderToStaticMarkup(<Findings patient={patients[0]} layout={marker(arrange([{id:'findings',kind:'main'}],'wide',config.layout.panels,0).panels[0])}/>);
 
 // 1. The scene paints the edge light and the dim veil on ::after of a main or
 // supporting panel, so no product rule may give that pseudo-element a use.
