@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 3, 11:19 PM MT · [Status 113: The browser draws the film’s opening pulse](evidence/2026-12-03-2319-native-opening-line.md). On a true dedicated native transparent layer, the level line, crest, starting tail and clear are pictured. Frames 135/150/195/219 contain 242/303/309/0 nontransparent pixels at 640×360. A backwards seek reproduced both PNG and RGBA bytes. The main canvas was untouched; neither a heart nor a full F-02 shot. The private desktop directory's left and right reflections are now both visible. Phase 1 7/8; 2 advancing; 3–6 pending. No install, release, score, new clip or Brandon decision.
+
 - December 3, 11:15 PM MT · Unnumbered [native follow-through to 112](evidence/2026-12-03-2315-two-visible-glass-edges.md). New matched pixels on `eea1050`: the paper reserves 15 real pixels on its right; both intended 3×64 edge bands brighten (192/192 each), while the measured scrollbar control stays unchanged. All left-band pixels still match the prior revision in each pose. UI-035 resolved for this private desktop sitting; no repeat phone/PL-4 or install. Separate private film adapter `c1a39b1`: lead 29/29, both typechecks, compiled replay with 84 strokes/81 clears. A native isolated layer check is active; no film shot, score or final approval.
 
 - December 3, 11:08 PM MT · [Status 112: The left glass edge and the film’s opening line](evidence/2026-12-03-2308-glass-and-film-opening.md). Real desktop pixels show the upper-left reflection, not the lower-right. A private measured-gutter repair passes 163 independent checks and retains the native scrollbar; one bounded matched browser visit is released, no child pixels yet. The separate private F-02 uses the visitor’s actual line and timing. Compiled replay matched, all 2,700 full-picture requests refused after the isolated test, no canvas reads/writes. Phase 1 7/8, 2 advancing; both source revisions private, no new install, public address, film or Brandon decision.
@@ -378,6 +380,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- December 3, 11:19 PM MT · [Four actual opening-line samples on a labeled display matte](https://www.perplexity.ai/computer/a/38bcab86-dac0-4428-a6cc-a2ec22544cc1), [unaltered native transparent crest](https://www.perplexity.ai/computer/a/70e6635a-f336-4f0f-9166-2f3e00dbbb85), [both desktop glass edges](https://www.perplexity.ai/computer/a/def6644e-39d5-487a-a388-1557f557841c) and the [unchanged latest silent working clip](https://www.perplexity.ai/computer/a/35434849-e8af-4c1f-acde-9bbb488516f6). [Complete foreground originals and independent checks](https://www.perplexity.ai/computer/a/c2e235d7-4134-444c-9bf4-e1500dd7b638).
 
 - December 3, 11:15 PM MT · [Matched left and right responses](https://www.perplexity.ai/computer/a/def6644e-39d5-487a-a388-1557f557841c), [upper-left original](https://www.perplexity.ai/computer/a/6048d4e2-683b-4d0d-8914-1000ee5f99d2), [lower-right original](https://www.perplexity.ai/computer/a/38b7375c-0e7a-4938-9760-23096e7034de), [complete native visit and lead checks](https://www.perplexity.ai/computer/a/1311940b-59d5-47ab-b7de-2a4365a20d27). Current images of the corrected private desktop source; not installed product or film frames.
 
@@ -933,6 +937,8 @@ none
 
 ## Decisions made by the Builder
 
+- 11:19 PM MT · Retire idle retests of the F-02 line. Native evidence proves the line only. Give the film owner the actual selected S-1 headline/layout on the silent timeline; no invented copy, 3D heart shot, route change, or removed delivery blockers. A source-path discrepancy in two independently compiled modules was explained by reproducing the entire captured byte hash after substituting two emitted comment strings and nothing else.
+
 - 11:08 PM MT · One native check of the exact private gutter-aware child, never an assumed 15 px inset and never a hidden scrollbar. Keep the successful phone and PL-4 out of scope. The independent private film foreground may advance into a dedicated drawing-surface adapter, not the main canvas, a heart authorization, track substitution, new release requirement, or final. [Private source, reproducible replays and negative results](https://www.perplexity.ai/computer/a/a9388655-a6d5-4a71-a6b2-e302ad68f9b7).
 
 - December 3 · Preserve the tested left optical edge without treating a computed gradient as visible light. Attempt one private correction at the actual scrollable content edge. No hidden/modified scrollbar, hardcoded observed gutter width, new release rule or repeated phone/PL-4 capture. Advance a different track-independent unit in parallel: put the real opening's line layer into F-02 on its existing silent grid without changing or clearing the film shot.
@@ -1339,6 +1345,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 11:19 PM MT · Separate native 2D unit visit finished; operator's tab/server closed. Lead rehashed the unmodified incoming 52,557-B receipt (SHA-256 `48e02ba69f4c2e473d2a5340db93658dd391882a434baea2c149ad989038bb39`), its manifest, raw/native pixel hashes and eight pinned source/dependency inputs. It reproduced the operator's projection output and independently verified the alpha, source-path distance, reverse frame, clearance and full module hash. No graphics job active; new headline task is private source only.
+
 - 11:15 PM MT · The verified child native desktop sitting finished and its tab/server closed. Lead rehashed the 2,081,515-B archive and its internal manifest, verified event/capture brackets, mask versus measured client edges, face quadrilaterals and actual Close/focus; independently reproduced the small and wide pixel counts. Film child's instrumented platform replay and strict checks finished; source-only operator released. Only one separate-host native 2D-layer check is authorized. No local renderer, second desktop sitting, cold visit, release or changed installed product.
 
 - 11:08 PM MT · Both source deliveries reproduced. On the film, an initial disk-full temporary transform stopped two suites. Kept its log, disabled the expendable Vitest module cache and used isolated scratch, without changing source or installing dependencies. The complete four-suite test, both types, private ESM build, two command-stream hashes and separate 2,700-request guard reader then passed. For the glass, both types, 21 suites and four discriminators passed on the intended revisions. One separate-host desktop UI sitting active. No lead browser, render job, new cold visit, release or changed installed product.
@@ -1674,6 +1682,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 11:19 PM MT · `candidate_private_visit` returned the five native alpha samples, then the two literal emitted comment paths from its existing module; no repeat browser or build. `grid_cut_editor` owns one private S-1 headline-settle step on `c1a39b1`, actual product content and layout, with the line and final gates unchanged. Aim 11:31, 15-minute heartbeat, hard partial 11:47 PM MT; no pictures or media on that source task.
 
 - 11:15 PM MT · `candidate_private_visit` returned the completed gutter check, raw SHA-256 `c2f0a7c14166d6f2f94b4d0ee43345f1eb2ecbe5df7d0853e1a45bdf35b282eb`; native sitting stopped. `grid_cut_editor` returned private `c1a39b104496676af114da291dc13cd5cf36d2ee`, exact tested child of `71dd676`; [source and evidence](https://www.perplexity.ai/computer/a/886d623a-f49f-4dd3-a113-56cbc133988c). Following lead verification, the separate native operator has one new isolated alpha-layer check at cheap backing scale, after the previous job ended, no 3D heart, complete shot, audio or final. Aim 11:23 PM MT; partial or stop by 11:35 PM MT. No other render slot opened.
 
@@ -2121,6 +2131,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- [Status 113: The browser draws the film’s opening pulse](https://www.perplexity.ai/computer/a/9a624487-d581-4147-83a9-d4ac88420476) queued once to the [authorized manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) at 11:21 PM MT, mail `cbef7d65-b8ef-5c8e-8987-5c4f60a9c6fd`. Changed evidence after 112: genuine native film-line samples and bilateral menu closure, with both original-image packets, current pictures and unchanged finished clip. Status ticks 11:08:53 and 11:19:55 PM MT clear the ten-minute minimum. No duplicate owner alert or stop; active fifteen-minute build heartbeat.
 
 - [Status 112](https://www.perplexity.ai/computer/a/5c740e32-8cd5-421b-b8e6-82614e682584) queued once to the [authorized manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) at 11:10 PM MT, mail `39566f31-cfb3-5dde-bebc-1f3491d6fbfe`, with the two originals, matched crops, unchanged finished clip, full record and [verified main commit](https://github.com/BrandonChurch93/Cardiac-Platform/commit/798f8dfb439eb96783b0f48ffea06639b5697263). The newer [11:15 PM results](evidence/2026-12-03-2315-two-visible-glass-edges.md) are retained for the next normal manager packet, not another message inside 112’s interval. Build heartbeat active; no repeat owner push.
 
