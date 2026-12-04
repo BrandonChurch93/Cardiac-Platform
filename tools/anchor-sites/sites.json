@@ -1,0 +1,776 @@
+{
+  "about": "Hairline label sites, surveyed from the product's own model. \"config\" holds the exact lines proposed for config/showcase.json. \"measured\" holds what was measured at each site; \"unplaced\" holds the labels whose number holds nowhere in the model, with what the model has instead. Written by tools/anchor-sites/sites.test.mjs with ANCHOR_SITES_WRITE=1.",
+  "config": {
+    "cases.wren.sites": {
+      "about": "Where each hairline label's dot sits on the heart. restMm and normal are the heart's own millimetres at rest. face is the triangle of the outside mesh the site rides and bary its weights on that triangle's three corners: move the three corners with the beat, then mix them with bary. chart is the cell of the conduction model's wall (src/engine) whose value the label shows; the value holds for every cell within holdsWithinMm of it. value is the label's number in config.",
+      "space": "heart-local millimetres at rest",
+      "mesh": "Fused epicardium and outflow walls",
+      "glbSha256": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+      "chart": "wren-demo-wall-mm/v1",
+      "list": [
+        {
+          "id": "speed-healthy",
+          "value": "cases.wren.speeds.healthyMuscle",
+          "chart": [
+            18,
+            41
+          ],
+          "holdsWithinMm": 5,
+          "face": 8720,
+          "bary": [
+            0.030099713823509622,
+            0.2640597308712494,
+            0.705840555305241
+          ],
+          "restMm": [
+            11.3108,
+            -45.1736,
+            -12.2202
+          ],
+          "normal": [
+            -0.2189,
+            -0.734,
+            -0.6428
+          ]
+        },
+        {
+          "id": "speed-channel",
+          "value": "cases.wren.speeds.channel1",
+          "chart": [
+            52,
+            30
+          ],
+          "holdsWithinMm": 4,
+          "face": 69918,
+          "bary": [
+            0.20716905638829847,
+            0.4917690243598246,
+            0.3010619192518769
+          ],
+          "restMm": [
+            26.1347,
+            -17.3947,
+            -32.1798
+          ],
+          "normal": [
+            0.4786,
+            -0.1087,
+            -0.8713
+          ]
+        },
+        {
+          "id": "speed-channel-entrance",
+          "value": "cases.wren.speeds.channel1Entrance",
+          "chart": [
+            35,
+            30
+          ],
+          "holdsWithinMm": 2,
+          "face": 19931,
+          "bary": [
+            0.9638381350724464,
+            0.03493776903805023,
+            0.0012240958895033463
+          ],
+          "restMm": [
+            15.6612,
+            -30.2025,
+            -27.9135
+          ],
+          "normal": [
+            0.1846,
+            -0.7586,
+            -0.6249
+          ]
+        },
+        {
+          "id": "speed-channel-2",
+          "value": "cases.wren.speeds.channel2",
+          "chart": [
+            43,
+            44
+          ],
+          "holdsWithinMm": 2,
+          "face": 6813,
+          "bary": [
+            0.06809669320192024,
+            0.22708029284596784,
+            0.7048230139521119
+          ],
+          "restMm": [
+            30.5254,
+            -29.7852,
+            -21.5623
+          ],
+          "normal": [
+            0.6558,
+            -0.2773,
+            -0.7022
+          ]
+        },
+        {
+          "id": "speed-channel-3",
+          "value": "cases.wren.speeds.channel3",
+          "chart": [
+            58,
+            20
+          ],
+          "holdsWithinMm": 2,
+          "face": 29062,
+          "bary": [
+            0.3105662811943979,
+            0.1674745696316381,
+            0.521959149173964
+          ],
+          "restMm": [
+            21.5058,
+            -7.2291,
+            -36.1097
+          ],
+          "normal": [
+            0.1791,
+            -0.2658,
+            -0.9472
+          ]
+        }
+      ]
+    },
+    "layout.hairlines.labels": {
+      "FI-4": [
+        {
+          "id": "speed-healthy",
+          "anchor": "speed-healthy",
+          "value": "cases.wren.speeds.healthyMuscle"
+        },
+        {
+          "id": "speed-channel",
+          "anchor": "speed-channel",
+          "value": "cases.wren.speeds.channel1"
+        },
+        {
+          "id": "speed-channel-entrance",
+          "anchor": "speed-channel-entrance",
+          "value": "cases.wren.speeds.channel1Entrance",
+          "show": "dwell"
+        },
+        {
+          "id": "speed-channel-2",
+          "anchor": "speed-channel-2",
+          "value": "cases.wren.speeds.channel2",
+          "show": "dwell"
+        },
+        {
+          "id": "speed-channel-3",
+          "anchor": "speed-channel-3",
+          "value": "cases.wren.speeds.channel3",
+          "show": "dwell"
+        }
+      ],
+      "PL-5": []
+    }
+  },
+  "measured": {
+    "view": {
+      "bestTurn": {
+        "azimuthDeg": 179,
+        "azimuthRad": 3.1241,
+        "leastFacingCos": 0.5404,
+        "sites": {
+          "speed-healthy": {
+            "facingCos": 0.5404,
+            "clearLineOfSight": true
+          },
+          "speed-channel": {
+            "facingCos": 0.8308,
+            "clearLineOfSight": true
+          },
+          "speed-channel-entrance": {
+            "facingCos": 0.5433,
+            "clearLineOfSight": true
+          },
+          "speed-channel-2": {
+            "facingCos": 0.6214,
+            "clearLineOfSight": true
+          },
+          "speed-channel-3": {
+            "facingCos": 0.9303,
+            "clearLineOfSight": true
+          }
+        },
+        "note": "Rest pose. Not a product view: no screen has its own camera pose in config today."
+      },
+      "hiddenBehindTheHeartAtDefaultView": {
+        "speed-healthy": true,
+        "speed-channel": true,
+        "speed-channel-entrance": true,
+        "speed-channel-2": true,
+        "speed-channel-3": true
+      },
+      "camera": {
+        "fovDeg": 30,
+        "positionMm": [
+          0,
+          0,
+          341.2462
+        ],
+        "targetMm": [
+          0,
+          0,
+          0
+        ],
+        "azimuthDeg": 0,
+        "elevationDeg": 0
+      },
+      "canvas": {
+        "FI-4": {
+          "1920x1080": [
+            489.59375,
+            -39.421875,
+            940.796875,
+            1058.390625
+          ],
+          "390x844": [
+            16,
+            264.84375,
+            358,
+            161.8125
+          ]
+        },
+        "PL-5": {
+          "1920x1080": [
+            489.59375,
+            -39.421875,
+            940.796875,
+            1058.390625
+          ],
+          "390x844": [
+            16,
+            249.96875,
+            358,
+            176.6875
+          ]
+        }
+      },
+      "beat": {
+        "bpm": 72,
+        "strength": 60,
+        "samples": 240
+      }
+    },
+    "sites": {
+      "speed-healthy": {
+        "screen": "FI-4",
+        "show": "load",
+        "label": 0.65,
+        "unit": "m/s",
+        "modelValue": 0.65,
+        "difference": 0,
+        "tolerance": 0.005,
+        "tissueCode": 1,
+        "cellsOfThisTissueOnTheHeart": 437,
+        "nearestChamberMm": {
+          "LV": 7.04,
+          "RV": 19.85,
+          "RA": 34.73,
+          "LA": 33.2
+        },
+        "normal": [
+          -0.2189,
+          -0.734,
+          -0.6428
+        ],
+        "facingCosAtDefaultView": -0.7234,
+        "facesDefaultCamera": false,
+        "facingCosOverBeat": [
+          -0.7234,
+          -0.6275
+        ],
+        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
+        "travelFromRestMm": 3.239,
+        "travelSpanMm": 3.239,
+        "facingAzimuthDeg": [
+          [
+            119,
+            279
+          ]
+        ],
+        "screens": {
+          "1920x1080": {
+            "facesCamera": false,
+            "restScreenPx": [
+              1023.2,
+              742.2
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 5.587,
+            "travelSpanPx": 18.1
+          },
+          "390x844": {
+            "facesCamera": false,
+            "restScreenPx": [
+              204.7,
+              384.3
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 0.854,
+            "travelSpanPx": 2.8
+          }
+        }
+      },
+      "speed-channel": {
+        "screen": "FI-4",
+        "show": "load",
+        "label": 0.29,
+        "unit": "m/s",
+        "modelValue": 0.29,
+        "difference": 0,
+        "tolerance": 0.005,
+        "tissueCode": 4,
+        "cellsOfThisTissueOnTheHeart": 261,
+        "nearestChamberMm": {
+          "LV": 8.9,
+          "RV": 42.51,
+          "RA": 34.29,
+          "LA": 6.48
+        },
+        "normal": [
+          0.4786,
+          -0.1087,
+          -0.8713
+        ],
+        "facingCosAtDefaultView": -0.9066,
+        "facesDefaultCamera": false,
+        "facingCosOverBeat": [
+          -0.923,
+          -0.9066
+        ],
+        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
+        "travelFromRestMm": 8.969,
+        "travelSpanMm": 8.969,
+        "facingAzimuthDeg": [
+          [
+            69,
+            234
+          ]
+        ],
+        "screens": {
+          "1920x1080": {
+            "facesCamera": false,
+            "restScreenPx": [
+              1098.2,
+              581.8
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 5.289,
+            "travelSpanPx": 47.4
+          },
+          "390x844": {
+            "facesCamera": false,
+            "restScreenPx": [
+              216.1,
+              359.8
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 0.809,
+            "travelSpanPx": 7.3
+          }
+        }
+      },
+      "speed-channel-entrance": {
+        "screen": "FI-4",
+        "show": "dwell",
+        "label": 0.08,
+        "unit": "m/s",
+        "modelValue": 0.08,
+        "difference": 0,
+        "tolerance": 0.005,
+        "tissueCode": 3,
+        "cellsOfThisTissueOnTheHeart": 45,
+        "nearestChamberMm": {
+          "LV": 8.2,
+          "RV": 32.67,
+          "RA": 28.14,
+          "LA": 14.92
+        },
+        "normal": [
+          0.1846,
+          -0.7586,
+          -0.6249
+        ],
+        "facingCosAtDefaultView": -0.6919,
+        "facesDefaultCamera": false,
+        "facingCosOverBeat": [
+          -0.6919,
+          -0.6696
+        ],
+        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
+        "travelFromRestMm": 6.598,
+        "travelSpanMm": 6.598,
+        "facingAzimuthDeg": [
+          [
+            85,
+            242
+          ]
+        ],
+        "screens": {
+          "1920x1080": {
+            "facesCamera": false,
+            "restScreenPx": [
+              1043.8,
+              651.4
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 5.35,
+            "travelSpanPx": 35.3
+          },
+          "390x844": {
+            "facesCamera": false,
+            "restScreenPx": [
+              207.8,
+              370.5
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 0.818,
+            "travelSpanPx": 5.4
+          }
+        }
+      },
+      "speed-channel-2": {
+        "screen": "FI-4",
+        "show": "dwell",
+        "label": 0.34,
+        "unit": "m/s",
+        "modelValue": 0.34,
+        "difference": 0,
+        "tolerance": 0.005,
+        "tissueCode": 5,
+        "cellsOfThisTissueOnTheHeart": 126,
+        "nearestChamberMm": {
+          "LV": 6.53,
+          "RV": 40,
+          "RA": 41.17,
+          "LA": 20.37
+        },
+        "normal": [
+          0.6558,
+          -0.2773,
+          -0.7022
+        ],
+        "facingCosAtDefaultView": -0.7748,
+        "facesDefaultCamera": false,
+        "facingCosOverBeat": [
+          -0.8313,
+          -0.7748
+        ],
+        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
+        "travelFromRestMm": 6.956,
+        "travelSpanMm": 6.956,
+        "facingAzimuthDeg": [
+          [
+            55,
+            219
+          ]
+        ],
+        "screens": {
+          "1920x1080": {
+            "facesCamera": false,
+            "restScreenPx": [
+              1126.2,
+              651.9
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 5.444,
+            "travelSpanPx": 37.9
+          },
+          "390x844": {
+            "facesCamera": false,
+            "restScreenPx": [
+              220.4,
+              370.5
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 0.832,
+            "travelSpanPx": 5.8
+          }
+        }
+      },
+      "speed-channel-3": {
+        "screen": "FI-4",
+        "show": "dwell",
+        "label": 0.41,
+        "unit": "m/s",
+        "modelValue": 0.41,
+        "difference": 0,
+        "tolerance": 0.005,
+        "tissueCode": 6,
+        "cellsOfThisTissueOnTheHeart": 85,
+        "nearestChamberMm": {
+          "LV": 12.09,
+          "RV": 40.6,
+          "RA": 29.65,
+          "LA": 2.05
+        },
+        "normal": [
+          0.1791,
+          -0.2658,
+          -0.9472
+        ],
+        "facingCosAtDefaultView": -0.9608,
+        "facesDefaultCamera": false,
+        "facingCosOverBeat": [
+          -0.9609,
+          -0.9591
+        ],
+        "facesDefaultCameraAtAnyMomentOfTheBeat": false,
+        "travelFromRestMm": 10.707,
+        "travelSpanMm": 10.707,
+        "facingAzimuthDeg": [
+          [
+            87,
+            252
+          ]
+        ],
+        "screens": {
+          "1920x1080": {
+            "facesCamera": false,
+            "restScreenPx": [
+              1072.5,
+              527.6
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 5.234,
+            "travelSpanPx": 56
+          },
+          "390x844": {
+            "facesCamera": false,
+            "restScreenPx": [
+              212.2,
+              351.5
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 0.8,
+            "travelSpanPx": 8.6
+          }
+        }
+      }
+    },
+    "cellsFacingTheDefaultCamera": {
+      "speed-healthy": {
+        "onTheHeart": 437,
+        "facingDefaultCamera": 0
+      },
+      "speed-channel": {
+        "onTheHeart": 261,
+        "facingDefaultCamera": 0
+      },
+      "speed-channel-entrance": {
+        "onTheHeart": 45,
+        "facingDefaultCamera": 0
+      },
+      "speed-channel-2": {
+        "onTheHeart": 126,
+        "facingDefaultCamera": 0
+      },
+      "speed-channel-3": {
+        "onTheHeart": 85,
+        "facingDefaultCamera": 0
+      }
+    },
+    "arteries": {
+      "meshes": 55,
+      "veins": 6,
+      "where": "src/world/heart/cardiac-atlas.glb, meshes with extras.layer \"artery\" and \"vein\"; loaded into the hidden group \"Isolated registered coronary constituents\" (src/world/heart/atlas-scene.ts).",
+      "kind": "Closed tube surfaces in heart-local millimetres. No centre line, radius, branch order or flow score is stored with them.",
+      "mislabelled": [
+        "FJ2655 Coronary sinus"
+      ]
+    }
+  },
+  "unplaced": {
+    "wall-thinnest": {
+      "label": 2.1,
+      "unit": "mm",
+      "tolerance": 0.05,
+      "engine": {
+        "thicknessMm": 2.1,
+        "sameAtEveryCell": true,
+        "note": "src/engine/grid.mjs sets the layer spacing from cases.wren.wall.thinnest for the whole chart. It is one number, not a map: no cell is thinner than another, and healthy muscle gets the same 2.1 mm."
+      },
+      "drawnHeart": {
+        "mainChamber": {
+          "thinnestMm": 5.571,
+          "outsidePointMm": [
+            25.0591,
+            -29.9166,
+            40.7887
+          ],
+          "chamberPointMm": [
+            22.0548,
+            -29.621,
+            36.1063
+          ],
+          "vertex": 30859
+        },
+        "rightChamber": {
+          "thinnestMm": 2.346,
+          "outsidePointMm": [
+            -22.0711,
+            -39.9573,
+            15.0638
+          ],
+          "chamberPointMm": [
+            -20.7088,
+            -38.0684,
+            14.7791
+          ],
+          "vertex": 6976
+        },
+        "note": "Shortest distance from each outside vertex to the chamber shell in the GLB. Sampled at the vertices of the outside mesh."
+      },
+      "difference": 3.471,
+      "why": "No place on the wall of the main pumping chamber is 2.1 mm thick. Its thinnest drawn wall is 5.571 mm."
+    },
+    "artery-nearest": {
+      "label": 11,
+      "unit": "mm",
+      "tolerance": 0.5,
+      "measures": "The shortest distance from the treatment (the two lines of plan v2) to an artery.",
+      "modelValue": 0.075,
+      "difference": 10.925,
+      "nearest": [
+        {
+          "mesh": "FJ2717 First posterior ventricular branch of right coronary artery",
+          "distanceMm": 0.075,
+          "line": 1,
+          "chart": [
+            34,
+            39.5
+          ],
+          "fromMm": [
+            22.4426,
+            -35.6366,
+            -23.8827
+          ],
+          "toMm": [
+            22.4182,
+            -35.5984,
+            -23.9421
+          ]
+        },
+        {
+          "mesh": "FJ2655 Coronary sinus",
+          "distanceMm": 0.579,
+          "line": 1,
+          "chart": [
+            34,
+            22
+          ],
+          "fromMm": [
+            8.9154,
+            -27.1473,
+            -31.1336
+          ],
+          "toMm": [
+            8.9878,
+            -26.5777,
+            -31.0566
+          ]
+        },
+        {
+          "mesh": "FJ2723 Trunk of right coronary artery",
+          "distanceMm": 3.854,
+          "line": 1,
+          "chart": [
+            34,
+            22.75
+          ],
+          "fromMm": [
+            9.5326,
+            -27.5611,
+            -30.9312
+          ],
+          "toMm": [
+            7.4839,
+            -29.5226,
+            -28.3222
+          ]
+        },
+        {
+          "mesh": "FJ2714 First posterior ventricular branch of right coronary artery",
+          "distanceMm": 3.992,
+          "line": 1,
+          "chart": [
+            34,
+            22.75
+          ],
+          "fromMm": [
+            9.5326,
+            -27.5611,
+            -30.9312
+          ],
+          "toMm": [
+            7.3983,
+            -29.6234,
+            -28.2618
+          ]
+        },
+        {
+          "mesh": "FJ2718 First posterior ventricular branch of right coronary artery",
+          "distanceMm": 4.138,
+          "line": 1,
+          "chart": [
+            34,
+            46
+          ],
+          "fromMm": [
+            26.7664,
+            -37.8556,
+            -19.1671
+          ],
+          "toMm": [
+            24.1823,
+            -40.9184,
+            -18.1332
+          ]
+        },
+        {
+          "mesh": "FJ2650 Circumflex branch of left coronary artery",
+          "distanceMm": 9.536,
+          "line": 1,
+          "chart": [
+            34,
+            50
+          ],
+          "fromMm": [
+            29.323,
+            -39.0824,
+            -15.9646
+          ],
+          "toMm": [
+            36.8655,
+            -34.7302,
+            -12.0788
+          ]
+        }
+      ],
+      "linePointsOnTheHeart": 186,
+      "arteryMeshes": 55,
+      "why": "Plan v2 line 1, where the registration puts it on the heart, runs over an artery of the GLB. The model distance is 0.075 mm, not 11 mm."
+    },
+    "nerve-breathing": {
+      "label": 23,
+      "unit": "mm",
+      "tolerance": 0.5,
+      "measures": "The shortest distance from the treatment to the breathing nerve.",
+      "modelValue": null,
+      "layersInTheHeartFile": [
+        "artery",
+        "cavity",
+        "muscle",
+        "vein"
+      ],
+      "nerveMeshes": [],
+      "why": "The model holds no nerve: no mesh, no path and no point. There is nothing to measure 23 mm to."
+    }
+  }
+}
