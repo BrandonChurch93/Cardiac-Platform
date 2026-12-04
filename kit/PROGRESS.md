@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 3, 11:53 PM MT · [Status 116: The film camera matches the measured heart slot](evidence/2026-12-03-2353-verified-heart-camera.md). Direct private child `c5ee905` projects the selected site's light exterior into the browser-measured S-1 rectangle. At 165, 195 and 201 its bounds matched the independent pre-existing control within 0.000001 CSS px. No shaded film heart or full shot. The drawing layer is assigned; the separate native operator has capacity and the two predecessor bundles, not permission to render. Phase 0 complete, 1 at 7/8, 2 advancing; 3–6 pending. Track, prompt and pre-final approval outstanding.
+
 - December 3, 11:43 PM MT · [Status 115: The film uses the site's moving heart](evidence/2026-12-03-2343-selected-heart-in-film.md). Private film `883c798` uses the installed opening body's exact 2,464,671 bytes. Across 74,734 distinct vertices the median movement from silent frames 195 to 201 is 7.73 model mm; this was not drawn. A separate native layout visit measured the empty heart host at 644.640625 × 606.5 CSS px, not the 640-high surrounding figure. No new film still or completed transition. Phase 1 7/8; Phase 2 advancing; 3–6 pending. After the checkpoint, the source owner returned a claimed camera child `c5ee905`; it is incoming, not part of the verified result in 115. No approval or release.
 
 - December 3, 11:32 PM MT · [Status 114: The site’s headline settles in the film](evidence/2026-12-03-2332-site-headline-in-film.md). Actual headline-only browser frames on `f505456`: blank 195, partial 205, settled 216, identical reverse 205. At 1280×800 the three lines and 32 character ranges match the passive site-layout control; the film's box is 5.84375 CSS px wider. An earlier selected-site screenshot independently corroborates the ink at unshifted positions. No real-time or full-shot claim. Phase 1 7/8; 2 advancing; 3–6 pending. No decision, installation, release or new clip.
@@ -385,6 +387,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- December 3, 11:53 PM MT · [Status 116](https://www.perplexity.ai/computer/a/1ab208e5-43c2-4519-89b5-9ae7b1d920b0), [camera source and independent replay](https://www.perplexity.ai/computer/a/c381c516-8c0b-4866-849e-a070aca0a3c7), [unchanged site reference frame 19](https://www.perplexity.ai/computer/a/7de43949-9055-4ee6-a3db-04369dc4a4db), [latest native film picture: the headline alone](https://www.perplexity.ai/computer/a/c86a28b8-33c0-4a82-8225-e2806c493292), [unchanged two-beat working clip through the earlier camera](https://www.perplexity.ai/computer/a/7e0f83d6-1077-4729-be3f-d43aafc6056d). No native film heart is pictured; no new frame, macro or clip was rendered.
+
 - December 3, 11:43 PM MT · [Status 115 report](https://www.perplexity.ai/computer/a/f6ce356b-78aa-4e7a-8975-b5a30637908e), [earlier site frame 19, unchanged RGB](https://www.perplexity.ai/computer/a/6333fe49-06fb-452d-baa3-78fce315e44e), [latest native film layer: the headline only](https://www.perplexity.ai/computer/a/69694edb-171d-4015-bc18-6c2a05e04d56) and [latest unchanged silent two-beat clip](https://www.perplexity.ai/computer/a/f088360c-d0c2-4ced-a745-a1ee6de8298f). [Installed heart motion/source checks](https://www.perplexity.ai/computer/a/d633de45-ccb5-4f26-8e5a-4de5d682cbad) and [native stage/independent camera checks](https://www.perplexity.ai/computer/a/1d1402e5-3a5a-4be7-b83a-8991a7cdbb2b). No heart picture from this film step; matching coordinates and an empty DOM slot cannot show shader output.
 
 - December 3, 11:32 PM MT · [The headline on the selected site, and invisible, rising and settled in the private film](https://www.perplexity.ai/computer/a/869b77e1-342f-4658-91f2-241c3d7c3a82); [unchanged native 1280×800 settled frame](https://www.perplexity.ai/computer/a/69694edb-171d-4015-bc18-6c2a05e04d56); [four originals, selected-site picture and lead checks](https://www.perplexity.ai/computer/a/2382c0fc-8b11-4824-80c1-0a7e62eccaa9); [private source and independent replay](https://www.perplexity.ai/computer/a/30fa4577-3b05-4120-99f4-f84b77f75970); [unchanged last finished silent clip](https://www.perplexity.ai/computer/a/f8b93b43-8c0b-48b6-8955-cc16e5c343ee). No pictured heart in the title unit.
@@ -688,6 +692,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 3, 11:53:47 PM MT · Status 116, phase 2 build only. Quality 0.00/36.00 hours, 18.00 reserved for the full film. Not scored: comparison sets missing. No lowest. Previous ordinary poll 11:50:44 PM MT (within the same working interval); 10 min 9 s between numbered ticks. No quality round, no gate change.
+
 - December 3, 11:43:38 PM MT · Status 115: build-only phase 2. Zero quality time, 36.00 hours left, 18.00 reserved for the full film; not scored: comparison sets missing. All three tested macro widths remain uncleared. The following ordinary poll did not start quality work.
 
 - December 3, 11:32:51 PM MT · Lead numbered 114, 12m55s after 113. The clock is paused at 0.00/36.00 quality hours; no unit lost its stand-ins; 18 remain reserved. No score or lowest. During this run source/records required CPU only and the one separate title-visit slot has closed.
@@ -948,6 +954,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 11:50–11:53 PM MT · Use the default site camera at the measured host, not the surrounding figure, full viewport or an offset guessed from an old picture. A location proved by projection does not prove material or first visible light. Bind the actual selected exterior, both tissue maps, visitor lights and beat. Check the source before one separate-machine shaded unit sitting; enroll 195 → 201 → 195 and pre-mount 150, no fourth close-up and no full-shot permission. A graphics-call receipt and a native presented picture must remain separate.
 
 - 11:43 PM MT · Bind the film to the selected site's actual opening mesh, material fields, beat, and native heart host. Do not tune a ten-pixel shift against an older screenshot: its figure-caption center differs by 10.16 px in the same direction and its scrollbar was not measured. Use a matched sitting for future pixel comparisons. Do not substitute the full viewport, 640-high figure, or a screenshot of the site for the 606.5-high drawing host and live heart. No public promotion or fourth macro take.
 
@@ -1361,6 +1369,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 11:50–11:55 PM MT · Completed independent child `c5ee905`: eight files of tests (37 passed), both type checks, private Vite compilation, exact forward/reverse owner replay. All four bounds at 165/195/201 match the prior control within 2.85e-14 CSS px. The three compiled modules were replayed together, unchanged, in RAM. All 2,700 full-picture requests refused; zero main-canvas access. [Verification packet](https://www.perplexity.ai/computer/a/c381c516-8c0b-4866-849e-a070aca0a3c7) was restored and all 25 manifest entries passed. Its native-PNG checker has only an array self-test; no camera, native light or draw-return result was inferred from it. No local renderer.
+
 - December 3, 11:43 PM MT · Lead completed 34 tests, both types, private split build, direct installed-byte and per-vertex comparison at 195/201, and 2,700 full-picture refusals on `883c798`. Native desktop slot and host measured in one passive DOM visit on a separate eligible host; all 87 ordinary files matched. The visit is closed. Independent scalar camera control ran locally without a renderer, three poses checked. One local test initially stopped on missing tracked `kit/04-LOOK.md`; restored exact Git bytes and reran the unchanged suite. No local render job. At 11:46, incoming small registration child awaits independent compilation and replay.
 
 - 11:32 PM MT · The 1280×800 title visit completed and closed. Original receipt 128,284 B, SHA-256 `741765bdf6094da579823b5e5d0a884ee0c6549528cf591a6d7b8a3cca56014d`. Four PNGs, read-only geometry and font control, source and admission retained. Lead validated the complete package, replayed the original pixel reader, verified the browser document and compiled module against the independent build, and compared with the selected Status 102 S-1 pixel record. No browser/render job remains open.
@@ -1704,6 +1714,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 3, 11:50 PM MT · `grid_cut_editor` owns the next private direct child of `c5ee905` for an isolated real-material F-02 heart, not a full shot. Aim 12:02 AM MT Dec 4; 15-minute heartbeat, hard partial 12:35 AM MT. At 11:53 PM it reported a visible-body admission contract and an owned canvas after mount; these are the builder's proposed implementation, not a tested result. At 11:51:55 PM MT `candidate_private_visit` reported 10,756,911,104 bytes free on its separate host and no competing process. Preflight finished; missing predecessor increments `883c798` and `c5ee905` sent for custody only. No browser, GPU or capture authorization. No public address/installer/audio/final.
 
 - December 3, 11:38–11:46 PM MT · `grid_cut_editor` accepted one private S-1 world/camera registration child of `883c798`, aim 10–12 min, heartbeat 15 min, cap 45. Child `c5ee905` just returned and is unconfirmed until lead replay. `candidate_private_visit` returned the native DOM-only stage receipt and closed its one separate-host visit. The host was created in the exact empty native slot using the selected helper's contract; no native heart/canvas was present. No rendering, manager review stop or new owner decision.
 
@@ -2157,6 +2169,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+Status 116 (11:53 PM MT) was [attached to the build thread](https://www.perplexity.ai/computer/a/1ab208e5-43c2-4519-89b5-9ae7b1d920b0) and queued once to the [delegated manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), mail `aa1953a7-672d-52f2-840c-59d998c0ae4c`. Status 115 had already been queued once as `c06ce2fb-2416-5c63-9d1f-ed8f9e6a4035`, not resent. Report, original source/checks, the earlier site picture, latest film-layer screenshot and the unchanged finished two-beat clip attached. No custom overnight alert, no review or stop. BUILD continues.
 
 - [Status 114: The site’s headline settles in the film](https://www.perplexity.ai/computer/a/befff90f-dce8-4085-9400-f42036a50734) was delivered in this thread and queued once to the [delegated manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) at 11:34 PM MT, mail `aaed35a1-feb6-5e67-bfb1-f37a49bc8e00`. Two current screenshots, four untouched originals, the verified source replay, previous selected-site control and unchanged two-beat clip. No extra owner alert or stop line; the ordinary build heartbeat stays active.
 
