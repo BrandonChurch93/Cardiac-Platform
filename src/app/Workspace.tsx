@@ -9,6 +9,7 @@ import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
+import followUp from './FollowUpChecks.module.css';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
 export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
@@ -20,7 +21,11 @@ export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
     <div className={css.instrument}><span className={css.light}/><span>Record / {screen.code}</span></div>
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
-    {screen.code==='SY-4'?<><div className={css.chips}>{options.map((n,j)=><button key={n} aria-pressed={tab===j} onClick={()=>setTab(j)}>{n}</button>)}</div><p role="status">{['No run has been started.','The twin is being prepared.','The run stopped before it finished.'][tab]}</p>{tab===2&&<button onClick={()=>setTab(1)}>{word('run-again')}</button>}</>:<dl>{rows.map((r,j)=><div key={j}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>}
+    {screen.code==='PO-3'&&patient?.data!=='card-only'?
+      rows.length>0&&<ol className={followUp.checks} role="list" aria-label="Device checks by month" data-follow-up-checks="true">
+        {rows.map((r,j)=><li key={j}><span>{r.key}</span>{' '}<strong>{r.value}</strong></li>)}
+      </ol>:
+      screen.code==='SY-4'?<><div className={css.chips}>{options.map((n,j)=><button key={n} aria-pressed={tab===j} onClick={()=>setTab(j)}>{n}</button>)}</div><p role="status">{['No run has been started.','The twin is being prepared.','The run stopped before it finished.'][tab]}</p>{tab===2&&<button onClick={()=>setTab(1)}>{word('run-again')}</button>}</>:<dl>{rows.map((r,j)=><div key={j}><dt>{r.key}</dt><dd>{r.value}</dd></div>)}</dl>}
     {screen.code==='SY-1'&&patient?.slug===demo.slug&&<section aria-label="Safety check reference">
       <h3>Recorded plan {approvedPlan}: safety reference</h3>
       <p>{config.cases.wren.safety.arteryRule.label}. This is not a clinical cutoff.</p>

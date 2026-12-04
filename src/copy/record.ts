@@ -64,7 +64,16 @@ export function record(code:string,p?:Case):{title:string,rows:Row[],note?:strin
       const summary=(part:typeof i.planned)=>`${display(part.lines)} ${part.lines.value===1?'line':'lines'} · ${display(part.points)} ${part.points.value===1?'point':'points'} · ${display(part.length)}`;
       return result('Procedure record',[row('Planned',summary(i.planned)),row('Delivered',summary(i.delivered)),row('Room time',i.procedureTime),row('Final test',i.finalTest)]);
     }
-    case 'PO-3':return result('Device checks',i.checks.map(x=>row(x.atMonths+' months',x.text.split(', ').slice(1).join(', '))));
+    case 'PO-3':{
+      const owner=p?.data==='ilves'&&p.id===i.patient.caseNumber.value&&p.slug===p.id.toLowerCase();
+      const checks=owner&&Array.isArray(i.checks)?i.checks:[];
+      const rows=checks.filter(x=>x&&Number.isSafeInteger(x.atMonths)&&x.atMonths>=0&&typeof x.text==='string')
+        .sort((a,b)=>a.atMonths-b.atMonths).flatMap(x=>{
+          const date=/^(\d+) months?,\s*/.exec(x.text),value=x.text.slice(date?.[0].length??0).trim();
+          return value&&(!date||Number(date[1])===x.atMonths)?[row(x.atMonths+(x.atMonths===1?' month':' months'),value)]:[];
+        });
+      return result('Device checks',rows,rows.length?undefined:'No device checks are recorded for this case.');
+    }
     case 'SY-1':return result('Model limits',[row('Scan day',w.scans.taken),row('Sharpness',w.scans.mri.sharpness),row('Glare slices',w.scans.mri.deviceGlareSlices)],fill(word('limits-first-line'),{day:'cases.wren.scans.taken'}));
     case 'SY-2':return result('Case history',config.cases.clock.map(e=>row(e.when,e.what)));
     case 'SY-3':return result('Workspace team',config.cases.people.map(o=>row(o.name,o.role)));

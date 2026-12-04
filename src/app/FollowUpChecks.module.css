@@ -1,0 +1,39 @@
+.checks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(.9375rem, 1.03vw, 1.25rem);
+  line-height: 1.35;
+}
+.checks > li {
+  --axis: .35em;
+  --center: .675em;
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .75em;
+  padding-inline-start: 1.5em;
+  overflow-wrap: anywhere;
+}
+.checks > li:not(:last-child) { padding-block-end: .75em; }
+.checks > li > span { color: var(--muted); }
+.checks > li > strong { color: var(--ink); font-weight: 540; }
+.checks > li::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: calc(var(--axis) - .25em);
+  inset-block-start: calc(var(--center) - .25em);
+  inline-size: .5em;
+  block-size: .5em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.checks > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: var(--axis);
+  inset-block-start: var(--center);
+  inset-block-end: calc(0em - var(--center));
+  border-inline-start: 1px solid var(--muted);
+}
