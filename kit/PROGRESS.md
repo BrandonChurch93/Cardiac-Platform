@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 3, 11:08 PM MT · [Status 112: The left glass edge and the film’s opening line](evidence/2026-12-03-2308-glass-and-film-opening.md). Real desktop pixels show the upper-left reflection, not the lower-right. A private measured-gutter repair passes 163 independent checks and retains the native scrollbar; one bounded matched browser visit is released, no child pixels yet. The separate private F-02 uses the visitor’s actual line and timing. Compiled replay matched, all 2,700 full-picture requests refused after the isolated test, no canvas reads/writes. Phase 1 7/8, 2 advancing; both source revisions private, no new install, public address, film or Brandon decision.
+
 - December 3, 11:01 PM MT · Unnumbered [native follow-through to 111](evidence/2026-12-03-2301-one-visible-glass-edge.md). The [source-tested private pointer response](evidence/2026-12-03-2257-private-pointer-glass.md) reached a real browser. In the fixed native upper-left band 192/192 pixels changed; on the lower right 0/192 did (also 0/2,247 along the straight rim). The two local face directions are opposite at about 1.5° and the controls stay put. Only the left glint is visually demonstrated. UI-035 open for the missing right response, not for normal scrolling. A bounded private repair and separate F-02 film source step are underway; no new decision, install or public address.
 
 - December 3, 10:51 PM MT · [Status 111: The glass turns on opening; the controls stay put](evidence/2026-12-03-2251-glass-and-stationary-controls.md). On the private wide menu the entrance changed projected width, but the sheet and Close held position across all 151 dialog-present callbacks. Moving to opposite corners produced the same resting transform and edge styles. On the short phone, the corrected Close and the final link both remained reachable. The manager closed the selected-build PL-4 picture request. A private decorative-only pointer response is in progress, not pictured. Phase 1 7/8; Phase 2 advancing; no installation, launch, new score or Brandon decision.
@@ -374,6 +376,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- December 3, 11:08 PM MT · Status 112 carries the [matched native edges](https://www.perplexity.ai/computer/a/977ce3f9-fd58-4698-9cd2-c565d7ea128b), [upper-left original](https://www.perplexity.ai/computer/a/0d6ce645-6bd9-4e4b-8cb9-955162f1b370), [lower-right original](https://www.perplexity.ai/computer/a/0ddd7d1c-6837-44d3-b2ae-952d64785d88), and the [latest finished silent working clip](https://www.perplexity.ai/computer/a/35434849-e8af-4c1f-acde-9bbb488516f6), unchanged. No claimed image of the successor gutter repair or of the new film code.
 
 - December 3, 11:01 PM MT · [Matched left/right crops – 1:1 and labeled 3×](https://www.perplexity.ai/computer/a/977ce3f9-fd58-4698-9cd2-c565d7ea128b), [original upper left](https://www.perplexity.ai/computer/a/0d6ce645-6bd9-4e4b-8cb9-955162f1b370), [original lower right](https://www.perplexity.ai/computer/a/0ddd7d1c-6837-44d3-b2ae-952d64785d88), [three originals, cleared state and independent replay](https://www.perplexity.ai/computer/a/6b3b48ca-e665-4599-83c6-e9b57d08bcb3). No new film; the previously linked silent clip stands.
 
@@ -925,6 +929,8 @@ none
 
 ## Decisions made by the Builder
 
+- 11:08 PM MT · One native check of the exact private gutter-aware child, never an assumed 15 px inset and never a hidden scrollbar. Keep the successful phone and PL-4 out of scope. The independent private film foreground may advance into a dedicated drawing-surface adapter, not the main canvas, a heart authorization, track substitution, new release requirement, or final. [Private source, reproducible replays and negative results](https://www.perplexity.ai/computer/a/a9388655-a6d5-4a71-a6b2-e302ad68f9b7).
+
 - December 3 · Preserve the tested left optical edge without treating a computed gradient as visible light. Attempt one private correction at the actual scrollable content edge. No hidden/modified scrollbar, hardcoded observed gutter width, new release rule or repeated phone/PL-4 capture. Advance a different track-independent unit in parallel: put the real opening's line layer into F-02 on its existing silent grid without changing or clearing the film shot.
 
 - December 3, 10:46–10:52 PM MT · Choose interaction 4 on the private Screen index as the next ordinary Phase 2 build step. Preserve the separate entrance turn, typography, Close/hit areas and pointer-free rest. Let only a decorative rim and its glint follow an eligible desktop pointer, with the configured S-follow and an actual total surface tilt of at most 1.5°. Independent geometric controls: single-axis 1.5°; shared diagonal 1.499957°; naive 1.5° on each axis 2.121199° (reject). Unsupported perspective/degenerate normal measurements are rejected, not reported as zero. Do not infer updated product behavior from those controls; no fourth heart width, repeat PL-4, new phone visit or public install.
@@ -1329,6 +1335,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 11:08 PM MT · Both source deliveries reproduced. On the film, an initial disk-full temporary transform stopped two suites. Kept its log, disabled the expendable Vitest module cache and used isolated scratch, without changing source or installing dependencies. The complete four-suite test, both types, private ESM build, two command-stream hashes and separate 2,700-request guard reader then passed. For the glass, both types, 21 suites and four discriminators passed on the intended revisions. One separate-host desktop UI sitting active. No lead browser, render job, new cold visit, release or changed installed product.
+
 - 10:54–11:01 PM MT · On direct child `213b85e`, the lead reproduced 150/150 tests, both type checks and all five deliberate misses (parent + four variants); no residual modifications to the checked source. One separate 1440×900 visitor completed; three native captures, 199 callbacks and both trusted clicks. Tab and server closed, no other capture booked. Lead verified all input hashes, matrices and both fixed pixel datasets. Two CPU-only source jobs remain, not graphics jobs.
 
 - 10:46–10:52 PM MT · The signed-out desktop FI-4 visitor completed on a separate machine; browser and server closed. Lead rehashed the original probe and both row files, mapped the original field schema, and replayed 153 callbacks and two trusted clicks. 127/127 private-parent CPU tests and both types checks also finished. No rendering job on the lead, no transfer rerun or product change. Waiting only on the bounded private UI source return; ordinary build continues.
@@ -1660,6 +1668,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 11:07–11:09 PM MT · `glass_type_engineer` returned exact private `eea1050388136900e764e8c8ad506d5b8c0fb5d2`, successor of photographed `213b85e`. `candidate_private_visit` has its sole authorized separate-host 1440×900 FI-4 sitting, preflight ≥3.5 GB, original scrollbar, predeclared bands and bracketed originals; target 11:17, partial by 11:27 PM MT. `grid_cut_editor` returned direct selected-based film `71dd6761a2745b29bebb64bda514fa7eedee39ff`. Next single source-only task: actual dedicated 2D foreground adapter, preserve stroke, clip and independent clear; no rendering and no bypass. Aim 11:22, 15-minute heartbeat, partial by 11:40 PM MT.
 
 - 10:54–11:01 PM MT · `candidate_private_visit` returned the 2,101,246-B archive, verified SHA-256 `5a46262bdd73f741cc0002ac42f774ed09675521980498f032f54360fe801740`; visit stopped. `glass_type_engineer` completed `213b85e` and owns one narrow private right-rim repair with target 11:12, hard partial 11:30 PM MT. `grid_cut_editor` owns only `src/film/` on selected `2c72b0e`; it found the actual path and visitor state machine for F-02, not yet a film layer result. ≤15-minute source heartbeat, target 11:18, partial by 11:33 PM. Neither source owner may render, publish or install.
 
@@ -2103,6 +2113,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- [Status 112 — glass edges and the film’s real opening line](https://www.perplexity.ai/computer/a/5c740e32-8cd5-421b-b8e6-82614e682584), December 3, 11:08 PM MT. Normal overnight manager packet: matched 1:1 crops, both desktop originals, unchanged finished silent two-beat clip, two private source revisions with independent receipts, full phase table and explicit holds. No extra owner push or repeat of 111; active build, not a stop.
 
 - [Status 111](https://www.perplexity.ai/computer/a/9f1b642c-35f7-4fda-902e-686367d41a1d) sent once to the authorized [manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) at 10:53 PM MT, queued mail `6979b56f-1289-5000-8cea-5ff9a43f4f2e`, with both pictures, clip, original trace and [verified main record](https://github.com/BrandonChurch93/Cardiac-Platform/commit/6977d811df2613bd1e9b28d2c95ca14a1f2fcf9a). The current 10:35 PM MT occurrence reports `run_suppressed` and heartbeat active; no separate owner notification or duplicate manager message. [The later 11:01 pictures and results](evidence/2026-12-03-2301-one-visible-glass-edge.md) are saved for the next normal manager update, not a second 111.
 
