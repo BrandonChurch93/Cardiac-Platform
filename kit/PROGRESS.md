@@ -4,6 +4,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 6:58 AM MT · [Status 136: The opening cut and four verified shot inputs](evidence/2026-12-04-0658-opening-cut-and-verified-shot-inputs.md). The selected opening heart now hands its scene to the real progressive opening at 134→135 in source. The independent assembler verified two cold builds for each of the 8 scan files and 3 late-shot files; the sole capture operator rehashed all 11 in custody. No new native PNG or continuous film at the status tick. Neither a source result nor a fetched artifact is a picture. The private Phase 2 floor stays open.
+
+- December 4, 6:46 AM MT · Unnumbered build poll after 135. A separate machine rebuilt the private 1800/2100/2475 browser entry from its own original records; the 4,482-byte display projection and all three compiled files (7,655,402 bytes total) match the producer. The actual assembled pages correctly refuse without native layout and refuse unrelated/duplicate content before the compositor. No visual or graphics result yet. Scan frame 942 has a separate browser-source candidate. The opening and the card-to-room flight are now assigned to their real shot owners; no prior visit, final or public address released.
+
 - December 4, 6:31 AM MT · [Status 135: The four blockout frames and the local stop](evidence/2026-12-04-0631-four-frame-gate-and-local-arrival.md). Lead recounted the selected worker: 4,569 arrivals at both 2100 and 2101, but 11 versus zero newly reached cells on layer 0. Independent mounted chart clean in three orders; deliberately duplicated future figure survived, so the two chart screenshots are not released. Private Phase 2, no phase gate or stop.
 
 - December 4, 6:05 AM MT · [Status 134: What the pacing trace can show](evidence/2026-12-04-0605-selected-worker-and-moving-wall.md). The selected distribution matches the source for nine paired requests and four complete Site 1 fields. Both lines stop the tested loops, not all other activity. A separate checker verified the four fields and 204 first-arrival bins. The original Safety shot now has the selected moving heart in source, not a native frame. P0 complete, P1 7/8, P2 private. No stop, gate or publication.
@@ -445,6 +449,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- [Status 136](https://www.perplexity.ai/computer/a/f557ded3-3608-4670-a919-65c17d15b89a): [last native film room at frame 839](https://www.perplexity.ai/computer/a/b84aba06-f5ef-4692-b52e-29be5b4feaa8), [previous original ordinary Plan comparison](https://www.perplexity.ai/computer/a/82797d75-c053-41a7-99c2-39e3cf792ded), [unchanged 50-frame two-beat clip](https://www.perplexity.ai/computer/a/5417271c-c1c5-4192-99b6-5052e6b9209c), [new verified subject mappings and executable checks](https://www.perplexity.ai/computer/a/bffbc3c9-d528-4173-8300-72bd2a78846d). The four Phase 2 stills were not captured at cutoff; no interim visuals are passed off as them.
+
 - [Status 135](https://www.perplexity.ai/computer/a/b73965a8-fb9e-441c-b798-b466ce5495fb) has two earlier, explicitly labeled originals: [Plan comparison](https://www.perplexity.ai/computer/a/edaed89d-787c-4454-bcb9-3d59e6e4715a) and [frame 839 Findings arrival](https://www.perplexity.ai/computer/a/49acb623-f89d-4d5d-9e5d-37f58abd5f83), plus the [unchanged two-beat preview](https://www.perplexity.ai/computer/a/de29426d-9804-4225-8c39-b9b7a14d115f) and [two executable gate and activation checks](https://www.perplexity.ai/computer/a/1f6c9a26-23ce-4f1e-affe-0bc2ce0dac28). Zero new screenshots or renders.
 
 - 134 attachments: [earlier recorded desktop Plan comparison](https://www.perplexity.ai/computer/a/f4b2997f-bb2e-44a0-bc64-b9fc2067ab44), [earlier native Findings arrival at frame 839](https://www.perplexity.ai/computer/a/a0af8067-8e07-4d8c-bc16-c815467305a0), [latest finished two-beat study, unchanged](https://www.perplexity.ai/computer/a/a916fef6-5a2d-4dbf-a88a-d86901ba4fa6), and [two executable checks and full output](https://www.perplexity.ai/computer/a/6283773f-84f9-4efc-a08c-a16a04d44c22). No new picture of a trace, tissue overlay, Safety or Handoff.
@@ -790,6 +796,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 4, 6:58:18 AM MT · Lead status after the unnumbered 6:46 and 6:53 polls. Quality paused: 0.00 used of 36.00, 18.00 reserved for the finished film, no comparison sets, score or lowest scene; caps 4/6. Both originally approved references reverified from disk and config.
+
 - December 4, 6:31:20 AM MT · Phase 2 status tick after the 6:19:15 poll. Quality paused, 0.00/36.00 used, 18.00 reserved; comparison sets missing, no score or lowest scene, caps 4/6.
 
 - December 4, 6:05:20 AM MT · Lead Phase 2 status tick, after the 5:53:40 poll and 25 min 21 s after the prior status tick. Quality paused: 0.00/36.00 used, 36.00 left, 18.00 reserved. Comparison sets missing; no score or lowest scene; caps 4/6, not scores.
@@ -1100,6 +1108,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 4, 6:52–59 AM MT · Keep the existing local-Git-only source admission untouched. For the two assembled entries only, name the original source and independent detached rebuild, approve the separate 6,676-byte lead descriptor f6d930bc41964833dea10df0a0a6e97f27b3ba4a2ce0c2d84d48d1deb727e96a, and require the one operator to rehash its immutable staged files. A previously valid scan marker can outlive a rejected read. Never use the marker as authority. The corrected host caller must pin the live origin before the first call, verify current case and visible Demo data, actual cue and heart together, disarm on failure and quarantine on post-copy drift. Post-cutoff: the lead reran its 36 rejection cases; narrowly authorized the four private frames, only after the remaining inert transport/space/preflight checks succeed, with a single renderer. No other visits, movie, 4K, public address or audio.
 
 - December 4, 6:31 AM MT · From checksum-pinned private browser entries, save four actual product-composite PNGs (942 scan, 1800 baseline, 2100 two-line arrival, 2475 already-authenticated local receipt) when the four real DOM and WebGL seeks pass; then stream all 2,700 frames at 960×540/30 as one silent default-grid blockout in 25 shot-bounded chunks ≤150 on one idle ≥3 GB host after all 13 shots and seams work. Missing/blank or duplicate draws, disk headroom and unmeasured runtime are risks; no public address, fourth repeat or render now. The four stills do not depend on unrelated final tissue or flight.
 
@@ -1573,6 +1583,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- December 4, 6:58 AM MT · Screen owner: six-source F05 carrier 7518c88 on original 6412086, 721–838 registered transforms, an explicit action to enter 839; differences between F05 and F06 scene owners must be preserved. Continue actual 838/839/840 boundary rather than a click on seek. Film owner: F01 + real first F02 frame 2941f1f7, 136+ not yet joined at its return; bind the later progressive original to 299. CPU-only. 15-minute pulses, 45-minute hard returns; no lead render.
+
+- December 4, 6:46 AM MT · The real F01 private opening (0–134) starts on the selected beating shell with the old 96 mm field explicitly marked as a failing diagnostic, not a passing film distance; no fourth width. Credible landmark identities only. F05 owner works on the 118 missing card-to-room positions (721–838), no synthetic navigation on seek. Late-gate witness and operator are costing a private, compiled-only static handoff, not permission to take any pictures. The 942 source has separate prerequisites.
+
 - December 4, 6:31–32 AM MT · Lead selected-worker gate recount and shot scheduler done; native operator produced source-free refusal on both lanes, with one render slot idle; no pictures. Screen owner building real 942 TW-3 entry. Film owner building real 1800, 2100 and 2475 entries and fixing stale-duplicate refusal. No capture without checksum release, 3 GB floor and positive mounted product + WebGL draw. Exact-frame preparation and source checks only.
 
 - December 4, 6:05 AM MT · Lead selected-worker and two-reference-pose checks complete, CPU only. Independent wall trace and F11 source checks complete. F09/F10 chart consumer and F12 heart placement now active on separate hosts; pulse 15 min, hard partial 45. No graphics job running on this machine, no fourth native product sitting.
@@ -1990,6 +2004,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 6:58 AM MT · Witness independently rebuilt f6c6bb33 on bc942806; 405 nearest original-face hits and separate full-mesh checks at six endpoints (85496, 97272, 4464). No anatomical fork or wet highlight proven; all three old width failures remain. Same witness rebuilt scan bdae5738 and late bc942806 independently. Candidate received/rehash-verified both static archives; 3,591,938,048 B ext4 free after scan extraction. Original source-only admit and the three closed additional visits remain unchanged; four-kit-frame scope is separate.
 
 - December 4, 6:31–32 AM MT · F12 witness independently verified 180 frames across 8 Handoff states and a single local receipt; no sheet flight. Chart owner 94a1966 and witness passed 540 frames in three orders (120 baseline + 180 two-line present; 240 absent); witness independently found duplicate future graphic surviving a refusal. Full fields never onward transferred. Screen owner inventory 6412086: 840/2700 prepared, 1860 refused, no whole-cut admission. 15-minute pulses, 45-minute return on active source work.
 
@@ -2510,6 +2526,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
+- December 4, 6:58 AM MT · [Status 136](https://www.perplexity.ai/computer/a/f557ded3-3608-4670-a919-65c17d15b89a), seven phases and the clock; four companion files attached, including two earlier pictures and the unchanged preview. No stop, owner decision, public address or billing event.
+
 - December 4, 6:31 AM MT · [Status 135](https://www.perplexity.ai/computer/a/b73965a8-fb9e-441c-b798-b466ce5495fb) carries all seven phases, actual source/clock counts, the duplicate graphic risk, manager's capture route, two prior native stills and the unchanged preview. No stop, review or separate decision mail.
 
 - December 4, 6:05 AM MT · [Status 134 delivered with the seven-phase table](https://www.perplexity.ai/computer/a/d10349c4-76e8-4317-9ea6-eac845e308d5), two identified earlier stills, unchanged two-beat preview and executable checks. One routine manager copy queued, mail c8af1189-08e5-5981-a3e8-ae159c2b031a. No separate owner alert, new decision or stop.
@@ -2752,6 +2770,8 @@ Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through t
 Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat clip, R4-F comparison, native four-crop detail, comparison archive, corrected phone, desktop and seven-phase status. The phone repair passed both named sizes, all ten findings remained reachable, and the expanded sweep passed 184/184 captures. Part of the branch is visibly raised; native tissue still fails. Phase 0 complete, Phase 1 active, independent blockout foundations under way; no later gate green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours used, 18 reserved. No decision or device code requested. No public address, new musical cut, final render or ElevenLabs use. The film needs Brandon's track and exact opening text; stop if the track is still absent after all independent work is done.
 
 ## Push log
+
+- December 4, 6:58 AM MT · 136 scope: dated report, progress ledger and clock only. The source-to-assembly descriptor, compiled bundles, capture operator, raw solver records, music and images stay off public Git. No product files changed in the status commit.
 
 - December 4, 6:05 AM MT · 134 is limited to the dated report, running ledger and lead clock on the existing public main. No private product sources, selected worker, diagnostic geometries, raw trace fields or frames in the public commit.
 
