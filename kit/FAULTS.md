@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Desktop glass at opposing pointer positions · December 3, 11:01 PM MT
+
+UI-035 · OPEN on private `213b85e` for interaction 4 on the 1440×900 FI-4 menu. The optical transform responds in both directions, but the [native right-side reflection is absent](https://www.perplexity.ai/computer/a/977ce3f9-fd58-4698-9cd2-c565d7ea128b): 0/192 pixels changed in the lead's prespecified band and 0/2,247 along the straight outer right rim. Actual left response: 192/192 changed; controls and focus remain correct. [Scope, three originals and supporting readings](evidence/2026-12-03-2301-one-visible-glass-edge.md). Track only the missing visible effect. Do not hide or move either native scrollbar, reopen the manager's advisory, claim failure of the entrance, or turn this into a new project stop.
+
 ## Corrected short-phone opening and bottom row · December 3, 10:33 PM MT
 
 UI-034 · RESOLVED on private `5fc3d13` for the matched 375×667 DPR 1 ordinary pointer/wheel visit only. In the [native opening](https://www.perplexity.ai/computer/a/2e016165-3961-4430-adfd-4627df549136) no gold line crosses the chip and the previously competing values are faint, not fully absent. At the [bottom of the sheet](https://www.perplexity.ai/computer/a/c7b535fd-b81b-4662-a9af-38f9abd1d185), actual pointer Close restores FI-4's Screen index focus and page scroll; a separate final-row click in the same sitting enters SY-4. [Full matched readings, controls and limitations](evidence/2026-12-03-2233-private-phone-menu.md). Does not prove a physical touch device, other widths, public hosting, or a whole-screen K1 match. The previous failing entry is retained below.
