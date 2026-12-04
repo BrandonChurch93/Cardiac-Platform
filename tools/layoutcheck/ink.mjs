@@ -22,6 +22,8 @@ export function colour(text) { // computed colour to [r, g, b, alpha], or null w
 }
 // A character whose painted height stands for the capital height: capitals with no part below the line, and digits.
 export const witness = ch => /[A-IK-PR-Z0-9]/.test(ch);
+// Letters as tall as the x-height and no taller, with nothing below the line. Recorded, not judged.
+export const xWitness = ch => /[acemnorsuvwxz]/.test(ch);
 
 export function inkOf({a1, a2, b, census, strength = INK.strength, floor = INK.floor}) {
   const W = a1.width, H = a1.height, same = p => p.width === W && p.height === H;
@@ -29,7 +31,7 @@ export function inkOf({a1, a2, b, census, strength = INK.strength, floor = INK.f
   const out = [];
   for (const [n, run] of census.runs.entries()) {
     const c = colour(run.style.color), row = {run: n, text: run.text.slice(0, 60), in: run.parentDesc, style: run.style, characters: 0, clipped: 0, cut: 0, noInk: 0, noInkExamples: [],
-      moving: 0, witnesses: 0, paintedCapPx: null, smallestWitness: null, colourRead: !!c};
+      moving: 0, witnesses: 0, paintedCapPx: null, smallestWitness: null, paintedXHeightPx: null, colourRead: !!c};
     out.push(row);
     if (!c || !run.chars) continue;
     const alpha = c[3] * (run.opacity ?? 1), v = run.visible, vx1 = v[0] + v[2], vy1 = v[1] + v[3];
@@ -54,6 +56,7 @@ export function inkOf({a1, a2, b, census, strength = INK.strength, floor = INK.f
       row.moving += moving;
       const height = first < 0 ? 0 : last - first + 1;
       if (!height) { row.noInk++; if (row.noInkExamples.length < 5) row.noInkExamples.push({character: ch, box: [x, y, w, h]}); }
+      if (xWitness(ch) && height && (row.paintedXHeightPx === null || height < row.paintedXHeightPx)) row.paintedXHeightPx = height;
       if (witness(ch)) { row.witnesses++; if (row.paintedCapPx === null || height < row.paintedCapPx) { row.paintedCapPx = height; row.smallestWitness = ch; } }
     }
   }

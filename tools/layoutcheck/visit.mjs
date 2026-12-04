@@ -1,3 +1,22 @@
+// atRest runs in the page: it waits until no animation with an end is running, or for limitMs,
+// and says what is still running then. Element numbers are the census's own.
+export function atRest(limitMs) {
+  return new Promise(resolve => {
+    const t0 = performance.now(), all = [...document.body.querySelectorAll('*')];
+    const timing = a => { try { return a.effect.getComputedTiming(); } catch { return {}; } };
+    const look = () => {
+      const run = document.getAnimations().filter(a => a.playState === 'running'), finite = run.filter(a => Number.isFinite(timing(a).endTime));
+      const waited = Math.round(performance.now() - t0);
+      if (finite.length && waited < limitMs) return setTimeout(look, 50);
+      resolve({waitedMs: waited, limitMs, settled: !finite.length, running: run.slice(0, 60).map(a => {
+        let properties = []; try { properties = [...new Set(a.effect.getKeyframes().flatMap(k => Object.keys(k)))].filter(k => !['offset', 'easing', 'composite', 'computedOffset'].includes(k)); } catch { /* no keyframes to read */ }
+        return {target: all.indexOf(a.effect && a.effect.target), name: a.animationName || a.transitionProperty || a.id || '', endless: !Number.isFinite(timing(a).endTime), properties};
+      })});
+    };
+    look();
+  });
+}
+export const REST_MS = 5000;
 // visit: one address at one size in a real browser. Writes what it saw
 // (census, picture, digit probe) into the run's directory and returns the
 // names and SHA-256 of those files. It judges nothing.
@@ -36,8 +55,9 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.waitForTimeout(400);
+    const rest = await page.evaluate(atRest, REST_MS);
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
-    const seen = await page.evaluate(census);
+    const seen = await page.evaluate(census); seen.rest = rest;
     save('.census.json', Buffer.from(JSON.stringify(seen)));
     save('.png', await page.screenshot({type: 'png'}));
     // The font the browser really used, for one text parent of each family, weight and style.
@@ -93,8 +113,10 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.waitForTimeout(400);
+    const rest = await page.evaluate(atRest, REST_MS);
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
-    save('.still.census.json', Buffer.from(JSON.stringify(await page.evaluate(census, {chars: true}))));
+    const seen = await page.evaluate(census, {chars: true}); seen.rest = rest;
+    save('.still.census.json', Buffer.from(JSON.stringify(seen)));
     save('.still.a1.png', await page.screenshot({type: 'png'}));
     await page.waitForTimeout(300);
     save('.still.a2.png', await page.screenshot({type: 'png'}));

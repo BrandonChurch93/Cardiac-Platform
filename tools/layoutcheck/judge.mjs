@@ -100,15 +100,18 @@ export function measure(census, tuple) {
   const cutOf = e => {
     const r = e.rect, win = [Math.max(0, -r[0]), Math.max(0, -r[1]), Math.max(0, r[0] + r[2] - vw), Math.max(0, r[1] + r[3] - vh)];
     if (win.some(x => x > 0.5)) return {by: 'window', px: win};
-    const v = e.visible; if (!v) return {by: 'clipping box', px: [r[2], r[3], r[2], r[3]]};
+    // A clipping box that can scroll may bring the surface into view; one that cannot, never will.
+    const can = !!e.clippedBy?.length && e.clippedBy.every(c => c.scrolls), by = can ? 'scrolling box' : 'fixed clipping box';
+    const v = e.visible; if (!v) return {by, px: [r[2], r[3], r[2], r[3]], boxes: e.clippedBy ?? []};
     const clip = [v[0] - r[0], v[1] - r[1], r[0] + r[2] - v[0] - v[2], r[1] + r[3] - v[1] - v[3]];
-    return clip.some(x => x > 0.5) ? {by: 'clipping box', px: clip} : null;
+    return clip.some(x => x > 0.5) ? {by, px: clip, boxes: e.clippedBy ?? []} : null;
   };
   const cutAll = new Map(candidates.map(e => [e.i, cutOf(e)]).filter(x => x[1]));
   const cut = candidates.filter(e => cutAll.has(e.i) && !e.ancestors.some(a => cutAll.has(a))).map(e => ({element: e.desc, i: e.i, role: e.role, box: e.rect, by: cutAll.get(e.i).by,
-    cutPxLeftTopRightBottom: cutAll.get(e.i).px.map(x => Math.round(x * 10) / 10), whollyOutside: !e.visible}));
+    cutPxLeftTopRightBottom: cutAll.get(e.i).px.map(x => Math.round(x * 10) / 10), whollyOutside: !e.visible,
+    ...(cutAll.get(e.i).boxes ? {clippingBoxes: cutAll.get(e.i).boxes.map(c => c.desc + (c.scrolls ? ' (scrolls)' : ' (cannot scroll)'))} : {})}));
   const containment = {window: [vw, vh], document: census.document, scroll: census.scroll, pageLongerThanWindowPx: [Math.max(0, census.document[0] - vw), Math.max(0, census.document[1] - vh)],
-    surfacesChecked: candidates.length, cutByWindow: cut.filter(c => c.by === 'window'), cutByClippingBox: cut.filter(c => c.by === 'clipping box'),
+    surfacesChecked: candidates.length, cutByWindow: cut.filter(c => c.by === 'window'), cutByFixedBox: cut.filter(c => c.by === 'fixed clipping box'), cutByScrollingBox: cut.filter(c => c.by === 'scrolling box'),
     boxes: candidates.filter(e => !e.ancestors.some(a => candidates.some(c => c.i === a))).slice(0, 24).map(e => ({element: e.desc, role: e.role, box: e.rect.map(n => Math.round(n * 10) / 10)}))};
   const role = r => marks.filter(e => e.role === r);
   const complete = !unmarkedSurfaces.length && !unmarkedText.length;
@@ -163,10 +166,13 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   const m = measure(census, tuple), L = config.layout, cover = m.complete && !m.roleFaults.length;
   // application-runs also carries containment on arrival: the window is the screen, and a surface the window cuts is not shown.
   {
-    const k = m.containment, w = k.cutByWindow, c = k.cutByClippingBox, say = x => x.element + ' by ' + x.cutPxLeftTopRightBottom.join(',') + ' px (left, top, right, bottom)';
-    out.push(w.length ? obs('smallerScreens', 'application-runs', 'failed', 'loaded with no error, but on arrival ' + w.length + ' surface(s) are cut by the window or lie outside it: ' + w.slice(0, 3).map(say).join('; '), {...runFacts, containment: k})
-      : c.length ? obs('smallerScreens', 'application-runs', 'unproven', 'loaded with no error and nothing is cut by the window, but ' + c.length + ' surface(s) are cut by a clipping box: ' + say(c[0]) + '; whether that is allowed is not ruled yet', {...runFacts, containment: k})
-      : obs('smallerScreens', 'application-runs', 'satisfied', 'loaded at the plain address with no error, one screen, heart ready, picture saved, ' + k.surfacesChecked + ' surface(s) whole inside the window on arrival', {...runFacts, containment: k}));
+    const k = m.containment, w = [...k.cutByWindow, ...k.cutByFixedBox], c = k.cutByScrollingBox, long = k.pageLongerThanWindowPx, rest = census.rest ?? null;
+    const say = x => x.element + ' by ' + x.cutPxLeftTopRightBottom.join(',') + ' px (left, top, right, bottom)' + (x.by === 'window' ? '' : ' in a ' + x.by), facts = {...runFacts, containment: k, rest};
+    out.push(long[0] > 0 || long[1] > 0 ? obs('smallerScreens', 'application-runs', 'failed', 'loaded with no error, but the page is longer than the window by ' + long[1] + ' px and wider by ' + long[0] + ' px' + (w.length ? '; ' + w.length + ' surface(s) cut or outside: ' + w.slice(0, 3).map(say).join('; ') : ''), facts)
+      : w.length ? obs('smallerScreens', 'application-runs', 'failed', 'loaded with no error, but on arrival ' + w.length + ' surface(s) are cut by the window, lie outside it, or are cut by a box that cannot scroll: ' + w.slice(0, 3).map(say).join('; '), facts)
+      : rest && !rest.settled ? obs('smallerScreens', 'application-runs', 'unproven', 'the page did not come to rest within ' + rest.limitMs + ' ms: ' + rest.running.filter(a => !a.endless).length + ' animation(s) with an end were still running at the census', facts)
+      : c.length ? obs('smallerScreens', 'application-runs', 'unproven', 'loaded with no error and nothing is cut by the window, but ' + c.length + ' surface(s) are cut by a scrolling box: ' + say(c[0]) + '; they are to be measured after scrolling that box (slice 2)', facts)
+      : obs('smallerScreens', 'application-runs', 'satisfied', 'loaded at the plain address with no error, one screen, heart ready, picture saved, the page no longer than the window, ' + k.surfacesChecked + ' surface(s) whole inside the window on arrival', facts));
   }
   // What an incomplete cover does to a clause: a marked element that does not measure as its role fails the clauses
   // of its own kind; a surface or text with no marker fails the count (it cannot be counted) and leaves the rest unproven.
@@ -273,32 +279,42 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       if (sl.consoleErrors.length) sf.push('console error: ' + sl.consoleErrors[0]);
       if (still.error) sf.push(still.error);
       if (!still.ink) sf.push('ink could not be read from the still pictures');
-      const rows = still.ink ?? [], bad = {metric: [], noInk: [], painted: []}, open = {moving: 0, colour: 0, metric: 0, noWitness: 0, cut: 0}, cutExamples = [];
+      const rows = still.ink ?? [], bad = {metric: [], noInk: [], painted: []}, open = {moving: 0, colour: 0, metric: 0, scrollCut: 0}, cutExamples = [], movingExamples = [];
+      bad.cut = []; let fontCapOnly = 0, smallestX = Infinity;
+      const stillRuns = still.census?.runs ?? [], animated = new Set((still.census?.rest?.running ?? []).map(a => a.target).filter(i => i >= 0));
       for (const r of rows) {
         const p = caps.get(key(r.style)), where = {text: r.text.slice(0, 40), in: r.in, fontSize: r.style.fontSize};
         if (!p || !(p.cap > 0) || !p.sameFont) open.metric++;
         else if (p.cap < limit - 1e-9) bad.metric.push({...where, fontCapPx: p.cap});
         if (!r.colourRead) { open.colour++; continue; }
+        if (animated.size && stillRuns[r.run]?.ancestors.some(a => animated.has(a))) { open.moving++; if (movingExamples.length < 5) movingExamples.push({...where, why: 'inside an element with a running animation'}); continue; }
         if (r.noInk) bad.noInk.push({...where, charactersWithNoInk: r.noInk, of: r.characters, examples: r.noInkExamples});
         if (r.witnesses && r.paintedCapPx < limit - 1e-9) bad.painted.push({...where, paintedCapPx: r.paintedCapPx, character: r.smallestWitness});
-        if (r.cut || r.clipped) { open.cut++; if (cutExamples.length < 5) cutExamples.push({...where, charactersCut: r.cut + r.clipped, of: r.cut + r.clipped + r.characters}); }
-        if (r.moving) open.moving++;
-        if (!r.witnesses && r.characters) open.noWitness++;
+        if (r.cut || r.clipped) {
+          // Cut by the window, or by a box that cannot scroll: failed. Cut by a scrolling box: to be measured after scrolling.
+          const run = stillRuns[r.run], q = run?.rect, byWindow = !!q && (q[0] < -0.5 || q[1] < -0.5 || q[0] + q[2] > tuple.width + 0.5 || q[1] + q[3] > tuple.height + 0.5);
+          const fixed = !byWindow && !(run?.clippedBy?.length && run.clippedBy.every(c => c.scrolls)), row = {...where, charactersCut: r.cut + r.clipped, of: r.cut + r.clipped + r.characters, by: byWindow ? 'window' : fixed ? 'box that cannot scroll' : 'scrolling box'};
+          if (byWindow || fixed) bad.cut.push(row); else { open.scrollCut++; if (cutExamples.length < 5) cutExamples.push(row); }
+        }
+        if (r.paintedXHeightPx !== null) smallestX = Math.min(smallestX, r.paintedXHeightPx);
+        if (r.moving) { open.moving++; if (movingExamples.length < 5) movingExamples.push({...where, why: r.moving + ' pixel(s) in its character boxes changed between the two still pictures'}); }
+        if (!r.witnesses && r.characters) fontCapOnly++;
       }
-      const n = bad.metric.length + bad.noInk.length + bad.painted.length;
+      const n = bad.metric.length + bad.noInk.length + bad.painted.length + bad.cut.length, hidden = still.census?.clippedToNothing ?? [];
       const facts = {address: sl.address, limitPx: limit, share: L.text.minCapShare, textNodes: rows.length, fontCapUnderLimit: bad.metric.length, nodesWithUninkedCharacters: bad.noInk.length,
         paintedCapUnderLimit: bad.painted.length, smallestPaintedCapPx: rows.reduce((m, r) => r.paintedCapPx === null ? m : Math.min(m, r.paintedCapPx), Infinity),
-        examples: {fontCap: bad.metric.slice(0, 5), noInk: bad.noInk.slice(0, 5), painted: bad.painted.slice(0, 5), cut: cutExamples}, notSettled: open, layoutAsPlain: still.layout,
+        cutByWindowOrFixedBox: bad.cut.length, judgedByFontCapitalOnly: fontCapOnly, smallestPaintedXHeightPx: Number.isFinite(smallestX) ? smallestX : null, xHeightNote: 'recorded, not judged',
+        clippedToNothing: {count: hidden.length, nodes: hidden.slice(0, 40)}, rest: still.census?.rest ?? null,
+        examples: {fontCap: bad.metric.slice(0, 5), noInk: bad.noInk.slice(0, 5), painted: bad.painted.slice(0, 5), cut: bad.cut.slice(0, 5), cutByScrollingBox: cutExamples, moving: movingExamples}, notSettled: open, layoutAsPlain: still.layout,
         fontUsed: probe.fonts, holdsFor: 'the font this machine used, named in fontUsed', method: 'ink = picture as shown against picture with text fill transparent, inside each character box'};
       if (!Number.isFinite(facts.smallestPaintedCapPx)) facts.smallestPaintedCapPx = null;
-      out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit', facts)
+      out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit, ' + bad.cut.length + ' cut by the window or by a box that cannot scroll', facts)
         : sf.length ? obs('text', clause, 'unproven', 'still visit: ' + sf.join('; '), facts)
         : !still.layout?.equal ? obs('text', clause, 'unproven', 'the still address does not lay out as the plain one: ' + (still.layout?.why ?? 'not compared'), facts)
-        : open.metric || open.colour || open.moving ? obs('text', clause, 'unproven', open.metric + ' node(s) with no font capital height read, ' + open.colour + ' with a colour not read, ' + open.moving + ' over moving pixels', facts)
-        : open.cut ? obs('text', clause, 'unproven', open.cut + ' of ' + rows.length + ' node(s) have character(s) cut by the window or by a clipping box; whether cut text is allowed is not ruled yet', facts)
-        : open.noWitness ? obs('text', clause, 'unproven', open.noWitness + ' of ' + rows.length + ' node(s) hold no capital or digit; the rule for their painted height is not approved yet. Every character of every node paints ink and every font capital height is at or over the limit', facts)
+        : open.metric || open.colour || open.moving ? obs('text', clause, 'unproven', open.metric + ' node(s) with no font capital height read, ' + open.colour + ' with a colour not read, ' + open.moving + ' moving (over pixels that changed between the two still pictures, or inside a running animation)', facts)
+        : open.scrollCut ? obs('text', clause, 'unproven', open.scrollCut + ' of ' + rows.length + ' node(s) are cut by a scrolling box; they are to be measured after scrolling that box (slice 2)', facts)
         : !rows.length ? obs('text', clause, 'unproven', 'no text found', facts)
-        : obs('text', clause, 'satisfied', rows.length + ' text node(s): every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px', facts));
+        : obs('text', clause, 'satisfied', rows.length + ' text node(s): every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px; ' + fontCapOnly + ' node(s) with no capital or digit judged by the font capital height and ink alone', facts));
     }
   }
   // hairlines, the part the page's own boxes can show: every part measures as a hairline part, and no more lines than the maximum.

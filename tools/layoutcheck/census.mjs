@@ -17,16 +17,22 @@ export function census(opts) {
   // An element clipped to nothing (clip-path inset of half or all on every side, or the old clip rect of zeros on a positioned box,
   // the way text is kept for screen readers only) lets nothing through: it and what it holds are not on the page.
   const nothing = s => /^inset\((?:(?:50|100)%\s*)+\)$/.test(s.clipPath) || (/^rect\(0px,? 0px,? 0px,? 0px\)$/.test(s.clip) && (s.position === 'absolute' || s.position === 'fixed'));
+  // clippers: after each call, the clipping boxes that really took something off, each with whether it can scroll.
+  let clippers = [];
+  const scrolls = (n, s) => (['auto', 'scroll'].includes(s.overflowY) && n.scrollHeight > n.clientHeight + 1) || (['auto', 'scroll'].includes(s.overflowX) && n.scrollWidth > n.clientWidth + 1);
+  const clippedOut = e => { for (let n = e; n && n !== document.documentElement; n = n.parentElement) if (nothing(cs(n))) return true; return false; };
   const clip = (e, r, own = false) => {
     let l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
+    clippers = [];
     if (nothing(cs(e))) return null;
     for (let n = own ? e : e.parentElement; n && n !== document.documentElement; n = n.parentElement) {
       const s = cs(n);
       if (nothing(s)) return null;
       if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
-        const q = n.getBoundingClientRect();
+        const q = n.getBoundingClientRect(), was = [l, t, rt, b];
         if (s.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); }
         if (s.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
+        if (l - was[0] > 0.5 || t - was[1] > 0.5 || was[2] - rt > 0.5 || was[3] - b > 0.5) clippers.push({i: index.get(n), desc: desc(n), scrolls: scrolls(n, s)});
       }
     }
     return rt - l > 0 && b - t > 0 ? [l, t, rt - l, b - t].map(n => Math.round(n * 1000) / 1000) : null;
@@ -71,10 +77,10 @@ export function census(opts) {
       const h = (parseFloat(s.strokeWidth) || 0) / 2;
       r = {left: r.left - h, top: r.top - h, right: r.right + h, bottom: r.bottom + h, width: r.width + 2 * h, height: r.height + 2 * h};
     }
-    const c = clip(e, r);
+    const c = clip(e, r), by = clippers;
     const row = {i: index.get(e), desc: desc(e), tag: e.tagName.toLowerCase(), rect: box(r), visible: c, role, opened: e.getAttribute('data-layout-opened'),
       markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
-      pointerEvents: s.pointerEvents, ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
+      pointerEvents: s.pointerEvents, ...(by.length ? {clippedBy: by} : {}), ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
         id: (e.closest('[data-hairline-id]') ?? e).getAttribute('data-hairline-id'), inLayer: !!e.closest('[data-hairline-layer]'), alsoLayoutRole: e.getAttribute('data-layout-role')}} : {}),
       position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: []};
     for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) row.ancestors.push(index.get(n));
@@ -89,13 +95,15 @@ export function census(opts) {
     elements.push(row);
   }
   // Text: one row per text node that paints inside the viewport.
-  const runs = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  const runs = [], clippedToNothing = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement, text = node.data;
     if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !rendered(parent)) continue;
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
-    const c = clip(parent, r, true); if (!c) continue;
+    // Text clipped to nothing is not on the page, but it is listed by name so that real text cannot hide there unseen.
+    if (clippedOut(parent)) { clippedToNothing.push({text: text.replace(/\s+/g, ' ').trim().slice(0, 80), in: desc(parent)}); continue; }
+    const c = clip(parent, r, true), by = clippers; if (!c) continue;
     const s = cs(parent), digits = {};
     for (let k = 0; k < text.length; k++) {
       const ch = text[k]; if (ch < '0' || ch > '9') continue;
@@ -114,7 +122,7 @@ export function census(opts) {
         chars.push([text[k], ...[q.left, q.top, q.width, q.height].map(n => Math.round(n * 100) / 100)]);
       }
     }
-    runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), ...(chars ? {chars, opacity: opacity(parent)} : {}), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
+    runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), ...(by.length ? {clippedBy: by} : {}), ...(chars ? {chars, opacity: opacity(parent)} : {}), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
       inTarget: !!parent.closest(targetSel), transforms: chain(parent).length,
       ancestors: (() => { const a = []; for (let n = parent; n && n !== document.body; n = n.parentElement) a.push(index.get(n)); return a; })(),
       style: {fontFamily: s.fontFamily, fontSize: parseFloat(s.fontSize), fontWeight: Number(s.fontWeight), fontStyle: s.fontStyle, textTransform: s.textTransform,
@@ -126,7 +134,7 @@ export function census(opts) {
     document: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, pointerFine: matchMedia('(pointer: fine)').matches,
     host: host ? {i: index.get(host) ?? -1, data: {...host.dataset}, rect: box(host.getBoundingClientRect())} : null,
-    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs};
+    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs, clippedToNothing};
 }
 
 // Last step of a visit, after the census and the picture: a hidden line is

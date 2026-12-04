@@ -20,6 +20,8 @@
   .wide .right{transform:perspective(900px) rotateY(-12deg);transform-origin:right center}
   .sheets .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:40vh}
   .sheets .bottom{display:none}
+  @keyframes fx-in{from{opacity:0}to{opacity:1}}
+  @keyframes fx-pulse{from{opacity:.2}to{opacity:1}}
   button,a.btn{min-width:56px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;background:#333;border:0;padding:0 14px;box-sizing:border-box}
 </style>
 </head>
@@ -99,6 +101,13 @@
     'hairline-outside-layer': () => { const l = hairlines(1); l.removeAttribute('data-hairline-layer'); main.append(l); },
     'screen-reader-text': () => first.append(el('span', {style: 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0'}, 'Playback speed 2')),
     'text-in-short-box': () => { p.style.height = '12px'; p.style.overflow = 'hidden'; },
+    'cut-by-fixed-box': () => { const s = el('div', {style: 'height:50px;overflow:hidden'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); },
+    'page-longer': () => { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'visible'; document.body.style.height = 'auto'; main.style.height = '120vh'; },
+    'no-capitals': () => { p.textContent = 'all in lower case, no figures'; },
+    'no-capitals-small': () => { p.textContent = 'all in lower case, no figures'; p.style.fontSize = '11px'; },
+    'slow-opening': () => { p.style.animation = 'fx-in 1200ms linear both'; },
+    'never-rests': () => { p.style.animation = 'fx-pulse 900ms linear infinite alternate'; },
+    'opening-too-long': () => { p.style.animation = 'fx-in 60s linear both'; },
     'small-capitals': () => { p.style.fontSize = '11px'; },
     'heart-low': () => { host.style.height = '70vh'; }
   };
