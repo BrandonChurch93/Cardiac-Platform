@@ -1,0 +1,204 @@
+{
+  "selectedSource": "2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd",
+  "selectedDist": "6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b",
+  "selectedAsset": "923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc",
+  "widths": [
+    {
+      "widthMm": 80,
+      "originalSource": "e8dc96cb37d2b080af810800cc7ad5e7076f9dd4",
+      "view": {
+        "fieldWidthMm": 80,
+        "center": [
+          4,
+          -5,
+          46.02387211944642
+        ],
+        "azimuth": 0,
+        "elevation": 0
+      },
+      "nativePngSha256": "298ef7ba5bb3c705b094492895b78bc41f2ec7add77d17dedbe3f201c5477b9f",
+      "decodedRgbaSha256": "9ee616aaef2d32834db93221e99f52dfe7201ec0003ca3f1136a66c828b88d91",
+      "producerReceiptSha256": "379831ae050af5cc951fa98d651583d5ff7d912d400b545d3f0a81b20c57ef06",
+      "samples": 16,
+      "nativeCropsChecked": [
+        {
+          "box": [
+            880,
+            848,
+            448,
+            448
+          ],
+          "rgba": "01bf21a8dbab3a121b2e8e1416659218e40bbe3cad0f5769dd8270994509fe35"
+        },
+        {
+          "box": [
+            1696,
+            856,
+            448,
+            448
+          ],
+          "rgba": "36014f425ead967cf6dfffb1753d65b4d4ed0a31564c6d6c7bef7acb6d1d4ea8"
+        },
+        {
+          "box": [
+            2372,
+            456,
+            448,
+            448
+          ],
+          "rgba": "bb92d7d467a699ebf1bb4e3718484a6c33a67ade3bc4535416b0cf7b01e5de98"
+        },
+        {
+          "box": [
+            2132,
+            1320,
+            448,
+            448
+          ],
+          "rgba": "5c34fbf0486c214ad0a89c61c796c41ebc781e856ae736f0330fd4673b2b487c"
+        }
+      ],
+      "visualResult": "historic miss; not a new selected-build result"
+    },
+    {
+      "widthMm": 88,
+      "originalSource": "3540e4b7593c8a0978b1c284ec14f7d5c9d24621",
+      "view": {
+        "fieldWidthMm": 88,
+        "center": [
+          4,
+          -5,
+          46.02387211944642
+        ],
+        "azimuth": 0,
+        "elevation": 0
+      },
+      "nativePngSha256": "821084d1e8392e11e47b898c999ece71bf6bc07830204cf2e3471d2a69b75a03",
+      "decodedRgbaSha256": "f20207868b59463cbf5ae10220bd5a7bb159337923e51a88f8299aa938ca8637",
+      "producerReceiptSha256": "c1b5708e17ca8772948f564b99439b4f8619a569a7dd296a5a8853e0949f06f3",
+      "samples": 16,
+      "nativeCropsChecked": [
+        {
+          "box": [
+            952,
+            849,
+            448,
+            448
+          ],
+          "rgba": "93df3a60527fe7ca87405e6c7d54f5c1172f4e0d3dc12cfdf13683f393f40fa6"
+        },
+        {
+          "box": [
+            1696,
+            856,
+            448,
+            448
+          ],
+          "rgba": "db0208c3771ff45ddde36b25b2356a454dc9c09f23eaf9ee9ee1814d4566aa26"
+        },
+        {
+          "box": [
+            2316,
+            489,
+            448,
+            448
+          ],
+          "rgba": "c2454144a53308c46f94268868d1d5c0c3108037d6a778e81a444dd7f3f572c6"
+        },
+        {
+          "box": [
+            2092,
+            1277,
+            448,
+            448
+          ],
+          "rgba": "28b9a47a2874eae30910ac82773eef0b7a71dde9493161054f0ef9b48364d8bb"
+        }
+      ],
+      "visualResult": "historic miss; not a new selected-build result"
+    },
+    {
+      "widthMm": 96,
+      "originalSource": "3540e4b7593c8a0978b1c284ec14f7d5c9d24621",
+      "view": {
+        "fieldWidthMm": 96,
+        "center": [
+          4,
+          -5,
+          46.02387211944642
+        ],
+        "azimuth": 0,
+        "elevation": 0
+      },
+      "nativePngSha256": "ad9c8b79b464f5a21627be28290331b04c37a1d7709d46a4a50843c87fb2bff9",
+      "decodedRgbaSha256": "e5d083d556849e26edb2d8dcb2e8494616f7063e0f61939bb1f43ee8bd89ad83",
+      "producerReceiptSha256": "b3141170d7c47fe29e8d33cb4b053a809574ebbc9d525f32a96667fd8d762434",
+      "samples": 16,
+      "nativeCropsChecked": [
+        {
+          "box": [
+            1013,
+            849,
+            448,
+            448
+          ],
+          "rgba": "f3aaf6d79b52a757e2613eb955b240d8eaafebb419709dfdcad7c90d3c299097"
+        },
+        {
+          "box": [
+            1696,
+            856,
+            448,
+            448
+          ],
+          "rgba": "c821e64f7cc0d135f4676695bcb638e84848a7a910e0feea58dd5966e20037b9"
+        },
+        {
+          "box": [
+            2269,
+            517,
+            448,
+            448
+          ],
+          "rgba": "6ac1b71a00bc4c637f600b117561168f312f0bab8f19bda127788bbe1e5158d1"
+        },
+        {
+          "box": [
+            2059,
+            1242,
+            448,
+            448
+          ],
+          "rgba": "8585f42aa249a6736b74966dba53b51d5adda398ad76a20a781475a938ab4ed3"
+        }
+      ],
+      "visualResult": "historic miss; not a new selected-build result"
+    }
+  ],
+  "freshCapture": false,
+  "passingFieldMm": null,
+  "comparison": "Same stored shell; different capture/material source. Historical negative only.",
+  "sameSourceInputs": [
+    "src/world/heart/beat.ts",
+    "src/world/heart/unpack.ts",
+    "src/world/heart/cardiac-atlas.glb",
+    "src/world/heart/geometry.field",
+    "src/world/heart/membrane.field",
+    "src/world/heart/vascular.field",
+    "src/core/sampling.ts",
+    "src/main.ts",
+    "package-lock.json",
+    "config/showcase.json"
+  ],
+  "changedSourceInputs": [
+    "src/world/heart/index.ts",
+    "src/world/heart/tissue.ts",
+    "src/world/heart/maps.ts",
+    "src/world/heart/decode.ts",
+    "src/core/SceneCore.ts",
+    "src/core/visitor.ts",
+    "src/bootstrap.ts",
+    "index.html",
+    "vite.config.ts"
+  ]
+}
