@@ -24,7 +24,7 @@ describe('the timings', () => {
   it('are the config values and nothing else', () => {
     expect(timings).toEqual({
       dwell: row(16).ms.dwell, dot: row(16).ms.dot, line: row(16).ms.line, number: row(16).ms.number, out: row(16).ms.out,
-      swap: row(23).ms.interface, panelOpen: row(1).ms.open, panelClose: row(2).ms.close, fade: config.motion.reduced.fadeMs,
+      swap: row(23).ms.interface, panelOpen: row(1).ms.open, panelClose: row(2).ms.close, fade: config.motion.reduced.fadeMs, unpin: row(17).ms.unpin,
     });
     expect(arrivalMs('draw')).toBe(row(16).ms.dot! + row(16).ms.line! + row(16).ms.number!);
     expect(departureMs('draw')).toBe(row(16).ms.out);
@@ -32,6 +32,8 @@ describe('the timings', () => {
     expect([arrivalMs('swap'), departureMs('swap')]).toEqual([row(23).ms.interface, row(23).ms.interface]);
     expect(departureMs('source')).toBe(row(2).ms.close);
     expect([arrivalMs('instant'), departureMs('instant')]).toEqual([0, 0]);
+    // A selected label let go to keep within the limit comes as any label does and leaves in row 17's unpin time.
+    expect([arrivalMs('unpin'), departureMs('unpin')]).toEqual([arrivalMs('draw'), row(17).ms.unpin]);
   });
 });
 

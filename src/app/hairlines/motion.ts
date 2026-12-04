@@ -40,12 +40,12 @@ export function bezier([x1, y1, x2, y2]: readonly [number, number, number, numbe
   };
 }
 
-const label = row(16), panelOpen = row(1), panelClose = row(2), viewSwitch = row(23);
+const label = row(16), panelOpen = row(1), panelClose = row(2), viewSwitch = row(23), pin = row(17);
 
 /** The durations in milliseconds, each named for the config value it is. */
 export const timings = {
   dwell: label.ms.dwell!, dot: label.ms.dot!, line: label.ms.line!, number: label.ms.number!, out: label.ms.out!,
-  swap: viewSwitch.ms.interface!, panelOpen: panelOpen.ms.open!, panelClose: panelClose.ms.close!, fade: config.motion.reduced.fadeMs,
+  swap: viewSwitch.ms.interface!, panelOpen: panelOpen.ms.open!, panelClose: panelClose.ms.close!, fade: config.motion.reduced.fadeMs, unpin: pin.ms.unpin!,
 } as const;
 
 const easeIn = bezier(curve(label.tokens.in!)), easeOut = bezier(curve(label.tokens.out!));
@@ -69,14 +69,15 @@ const faded = (look: Look, by: number, keepDot = false): Look =>
 /**
  * `draw`: row 16, the full arrival and departure. `swap`: row 23, labels changing with the view. `source`: rows 1 and 2,
  * a panel's line to its source. `reduced`: a fade for a visitor who asked for less motion. `instant`: no motion at all
- * (a change made by key, or a frame held still for study).
+ * (a change made by key, or a frame held still for study). `unpin`: row 17, a selected label let go to keep within the
+ * limit of lines; it comes as `draw` does and leaves the same way in the unpin time.
  */
-export type Manner = 'draw' | 'swap' | 'source' | 'reduced' | 'instant';
+export type Manner = 'draw' | 'swap' | 'source' | 'reduced' | 'instant' | 'unpin';
 
 /** How long an arrival takes in a manner. */
 export function arrivalMs(manner: Manner): number {
   switch (manner) {
-    case 'draw': return timings.dot + timings.line + timings.number;
+    case 'draw': case 'unpin': return timings.dot + timings.line + timings.number;
     case 'swap': return timings.swap;
     // The panel grows for its open time first; the line then draws for as long as a label's line does.
     case 'source': return timings.panelOpen + timings.line;
@@ -88,6 +89,7 @@ export function arrivalMs(manner: Manner): number {
 export function departureMs(manner: Manner): number {
   switch (manner) {
     case 'draw': return timings.out;
+    case 'unpin': return timings.unpin;
     case 'swap': return timings.swap;
     case 'source': return timings.panelClose;
     case 'reduced': return timings.fade;
@@ -101,7 +103,7 @@ const share = (ms: number, start: number, length: number) => length > 0 ? Math.m
 export function arriving(ms: number, manner: Manner): Look {
   if (!(ms < arrivalMs(manner))) return whole;
   switch (manner) {
-    case 'draw': {
+    case 'draw': case 'unpin': {
       const dot = easeIn(share(ms, 0, timings.dot)), count = easeIn(share(ms, timings.dot + timings.line, timings.number));
       return {dot, grow: dot, line: easeIn(share(ms, timings.dot, timings.line)), stroke: 1, count, number: ms >= timings.dot + timings.line ? 1 : 0, unit: count};
     }
@@ -123,7 +125,7 @@ export function departing(ms: number, manner: Manner, from: Look = whole, keepDo
   const length = departureMs(manner);
   const left = ms < length ? 1 - (manner === 'swap' ? easeSwap : manner === 'source' ? easeSourceOut : easeOut)(share(ms, 0, length)) : 0;
   const out = faded(from, left, keepDot);
-  return manner === 'draw' || manner === 'source' ? {...out, stroke: from.stroke, line: from.line * left} : left > 0 ? out : {...out, line: 0};
+  return manner === 'draw' || manner === 'unpin' || manner === 'source' ? {...out, stroke: from.stroke, line: from.line * left} : left > 0 ? out : {...out, line: 0};
 }
 
 /** Whether nothing of a label is left to paint. */
