@@ -100,6 +100,20 @@ it('derives the floor from the configured share and the screen height, not from 
   expect(capRatio).toBeLessThan(0.693);
 });
 
+it('sets a capital at the floor tall enough to paint the next whole row of ink',()=>{
+  // A capital is judged twice: by the face's own capital height and by the whole
+  // pixel rows of ink it paints. The limit is a share of height (10.8 px at
+  // 1920x1080) and ink comes in whole rows, so the capital must reach the next
+  // whole number: 11, 8, 12 and 9 rows at the four configured sizes.
+  expect(sizes.map(([name,size])=>[name,Math.ceil(share*size.height-1e-9)])).toEqual([['wide',11],['medium',8],['tablet',12],['phone',9]]);
+  // 0.714 is the capital-height ratio read from the font file of the face the
+  // build machine paints with (Noto Sans); see text-floor.ts.
+  const measuredFace=0.714;
+  expect(capRatio).toBeLessThan(measuredFace);
+  for(const [name,size] of sizes)
+    expect(textFloorPx(share,size.height)*measuredFace,name).toBeGreaterThanOrEqual(Math.ceil(share*size.height-1e-9));
+});
+
 it('applies a declaration only on screens its media conditions admit',()=>{
   expect(applies([],390,844)).toBe(true);
   expect(applies(['(min-width:1800px)'],1920,1080)).toBe(true);

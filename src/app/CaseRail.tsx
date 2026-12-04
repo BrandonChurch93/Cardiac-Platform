@@ -4,6 +4,7 @@ import {readCaseAtlas,watchCaseAtlas,type AtlasPreview} from '../core/caseAtlasP
 import {Arrow} from '../ui/chrome';
 import css from '../ui/room.module.css';
 import {fixed} from './panelLayout';
+import {sentence} from '../ui/glass-text';
 
 export function CaseCard({item:p,index:j,arc=false,atlas}:{item:Case,index:number,arc?:boolean,atlas?:AtlasPreview}){
   const stage=config.groups.find(g=>g.code===byCode(p.opensOn).group)?.lights;
@@ -13,8 +14,8 @@ export function CaseCard({item:p,index:j,arc=false,atlas}:{item:Case,index:numbe
         style={{'--stage-angle':(config.cases.stages.findIndex(s=>s.stage===stage)*60)+'deg'} as React.CSSProperties}>
         {atlas.url?<img src={atlas.url} draggable={false} alt="" data-case-atlas-image={p.id}/>:<span>Atlas</span>}
       </span>
-      <span className={css.atlasStage}><small>{p.kind}</small><span>Opens in {stage}</span></span>
-    </div>:arc&&<div className={css.cardEmblem} aria-hidden="true"><i/><span>{p.kind}</span></div>}
+      <span className={css.atlasStage}><small>{sentence(p.kind)}</small><span>Opens in {stage}</span></span>
+    </div>:arc&&<div className={css.cardEmblem} aria-hidden="true"><i/><span>{sentence(p.kind)}</span></div>}
     <div className={css.cardMiddle}><i aria-hidden="true"/><strong>{p.patient}</strong></div><span className={css.cardProcedure}>{p.procedure}</span><div className={css.cardFoot}><span>{p.status}</span><Arrow/></div></a>;
 }
 export function CaseRail({list}:{list:Case[]}){
