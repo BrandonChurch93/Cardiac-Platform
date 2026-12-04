@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 5:39 AM MT · [Status 133: The first measured path through the model wall](evidence/2026-12-04-0539-first-wall-column.md). On the unchanged atlas a small volume lies between the epicardial surface and the LV cavity. Direct lead center ray 8.079510 model mm, full separate-host volume check 72/81 rays; neither establishes a case-to-tissue map. No phase gate, new picture, public address or final.
+
 - December 4, 5:18 AM MT · Unnumbered manager follow-through to 132: the chart is accepted for the Phase 2 stand-in only; finished F-09/F-10 must show computed activity and the drawn lines on tissue. The Builder's costed route is under Decisions. The tissue-registration feasibility probe is on a separate machine. No new approval, hold, status mailing, quality score or native sitting.
 
 - December 4, 5:10 AM MT · [Status 132: Two lines and a local stop on the chart](evidence/2026-12-04-0510-two-line-sketch-and-scan-cut.md). Two genuine 26-site demo workers went from three loops to zero with the unsigned two-line sketch. Lead independently matched 54 replies and the complete case history. The separate Site 1 field stops at the marked neighbor, not everywhere: 351 other cells on that layer arrive after the film holds. The actual dispatcher now cuts from the locked scan at 1079 to independent Findings at 1080; both original emitted replays match. No new film image or quality pass. P0 complete, P1 7/8, P2 private, P3–6 pending.
@@ -439,6 +441,10 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- Files for 133: [lead scripts and complete output](https://www.perplexity.ai/computer/a/bec1e2b1-bafe-482a-a24b-4d5efce4d706), [ordinary recorded Plan at 1920](https://www.perplexity.ai/computer/a/6910dc62-6e61-4527-a302-c24573474eda), [native Findings arrival at 839](https://www.perplexity.ai/computer/a/90dd4f87-649a-4af9-aa5e-1d4c77afbd4b), [latest two-beat study](https://www.perplexity.ai/computer/a/798a3429-dfa0-4560-92a4-cf6f8f20a660).
+
+- December 4, 5:39 AM MT · 133: existing ordinary recorded Plan v2, native Findings room at 839 and latest two-beat product preview reattached, labeled as earlier visuals. The new evidence is source/geometry only: two executable lead checks and their complete outputs. No fourth native sitting.
+
 - December 4, Status 132 · [Earlier selected-build Plan comparison, recorded v2](https://www.perplexity.ai/computer/a/b0e28915-1f0a-445a-84b2-cd8729c1a50a), [last native film room arrival, frame 839](https://www.perplexity.ai/computer/a/6f1703c1-c877-47cc-b3a8-7e519287f733) and [unchanged latest finished two-beat study](https://www.perplexity.ai/computer/a/c8a31d74-0fa4-4449-b5af-9102e416af85) attached. None depicts the newly verified cut or editable-sketch shot. Both source increments, the original ordinary-run subset and separate validation are in the private thread attachment.
 
 - December 4, Status 131 · [Original ordinary Site 1 result](https://www.perplexity.ai/computer/a/4d2ddf87-62c9-43a3-9446-fe0221fc1489); [latest native film endpoint, 839](https://www.perplexity.ai/computer/a/53706b9c-cb34-4aa9-9903-a6fc0ebd3e8a); [unchanged latest finished two-beat study](https://www.perplexity.ai/computer/a/c05baeea-b309-4826-bed3-f408a699c387). These show an earlier actual app run, earlier room arrival and earlier silent heart preview, not the new private shots. Both new replay files are attached only in the build thread.
@@ -775,6 +781,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+- December 4, 5:39 AM MT · Phase 2 lead status tick after the 5:32 AM MT build tick. Quality still paused: 0.00 used of 36.00, 18.00 reserved. No comparison sets, no score or lowest scene; stand-in cap 4, severe or unconfirmed cap 6.
 
 - December 4, 4:54:54 AM MT · Lead Phase 2 status tick, 23 min 36 s after the prior status tick. The preceding 4:50 AM poll was also ticked. 0.00/36.00 quality hours used; 36.00 left, 18.00 reserved. Ordinary private build only; no lowest scene, score or quality round.
 
@@ -1545,6 +1553,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- December 4, 5:39 AM MT · Feasibility probe 53ba614 replayed independently. New preregistered material construction 0d7375b on 966bffc independently passed: 304 columns, all 3,240 signed tetrahedral volumes positive, 72/81 predeclared test rays admitted, boundary volume 247.815917 cubic model mm. Axial thickness is not anatomical thickness; half-layer synthetic. Jobs stayed private. Lead corroborated center faces 37693/338 with independent mass centroids and all-triangle tests; verified equality of decoded rest assets and frozen Findings source pins. No chart-to-beating-tissue map or finished picture.
+
 - December 4, 5:10 AM MT · F-06→07 and F-10 private source verification closed: [lead measurements, small original records and source recovery](https://www.perplexity.ai/computer/a/d3a1cda4-5c92-4fb4-93a1-2fb27748d572). The 473,651-byte F-10 original stays on the separate host; the lead received the 9,053-byte subset with the ordinary run, summary and complete manifest, not the original full 300-frame listing. The existing graphics operator remains idle, 3/3 additional-product sittings consumed.
 
 - December 4, 4:54–58 AM MT · Scan stage and pacing source checked. The private scan-to-Findings cut is assigned with exact recovery of the original joined Findings lineage. The treatment shot was submitted after the report cutoff, and its independent 3,722-byte summary arrived at 4:58 (SHA-256 a95e0a0b54936c4558666fd597086c2eb6fb3cbe3689579d45de96990bf66cf0). Full originals are retained on the separate host; the lead's treatment checks are next. Not counted in 131. No native visit or render; F-05 stays frozen.
@@ -1956,6 +1966,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 5:40 AM MT · After the 133 cutoff: the F-13 independent checker separately built the original selected product factory, reproduced all 165 pose hashes/signals and the 20° pullback. Frames 2658–2699 hold the camera while the heart beat advances. Both directions and scrambled order matched; no native picture or audio was tested. Separate host retains originals and summary SHA-256 29d1a12c3ad661a0a219f1f28fd176f40048353339bae82fe8f73f0d2c353bf8. This does not close the whole-film blockout gate.
+
+- December 4, 5:39 AM MT · Wall owner starts a new bounded larger LV material chart from geometry, before revealing case endpoints. Closed 6×6 model-mm patch and independent check remain frozen. F-12 independently checked as local recorded-demo handoff only; film editor froze heart-only F-13 a0b9df4 on 56282cd, and sends the two checked files only to the same roomy source witness for an independent close check. Both tasks cap at 45 minutes with 15-minute pulses. No native capture, lead bundle transfer or audio.
 
 - December 4, after 132 · The separate source witness independently reproduced the 1409→1410 Findings→section hard cut and the 135-frame Safety source; the working sketch has no safety measurements, unlike recorded Plan v2. Both await lead treatment at their next checkpoint; neither result is a picture. The F-12 local handoff package goes to that witness only. A second isolated host is testing genuine wall-registration coverage for the finished pacing/treatment route rather than reprojecting the chart onto exterior vertices. No new renderer.
 
@@ -2468,6 +2482,10 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
+- [Shared Status 133](https://www.perplexity.ai/computer/a/48a97dec-fd59-42f1-9e9f-5283e0066a85) and its four companions were attached. One routine copy queued in the manager thread; no patient, owner-publication or film approval requested.
+
+- December 4, 5:39 AM MT · Status 133: first wall column and independently checked local volume, four genuine pacing controls, rest-asset parity, three clearly labeled earlier visual files. Follow the manager's stand-in-only ruling; no additional overnight owner alert.
+
 - December 4, 5:10 AM MT · [Status 132](https://www.perplexity.ai/computer/a/6a716719-7a30-4f71-9ed3-e22fca6d8a65) delivered with the seven-phase table, earlier ordinary comparison and native room arrival, unchanged two-beat film and the checked private packet. One manager copy queued, mail d1628e70-bfe9-5519-843c-f65c9b2e64a4. No separate overnight owner alert, stop or approval request. Heartbeat stays active; track waits only after other work is exhausted.
 
 - December 4, 4:54 AM MT · Delivered [Status 131](https://www.perplexity.ai/computer/a/a90a692d-6a67-4786-8a98-f36c87fe9d25) with phase table, two earlier native screens, unchanged two-beat study and two private replay files in the thread. One manager copy queued (mail e04e47e3-73a9-5b61-856b-9a3982f1139d). No extra pre-8 AM owner alert, stop or approval request. The heartbeat stays active. Wait for the track only when everything else is done.
@@ -2702,6 +2720,8 @@ Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through t
 Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat clip, R4-F comparison, native four-crop detail, comparison archive, corrected phone, desktop and seven-phase status. The phone repair passed both named sizes, all ten findings remained reachable, and the expanded sweep passed 184/184 captures. Part of the branch is visibly raised; native tissue still fails. Phase 0 complete, Phase 1 active, independent blockout foundations under way; no later gate green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours used, 18 reserved. No decision or device code requested. No public address, new musical cut, final render or ElevenLabs use. The film needs Brandon's track and exact opening text; stop if the track is still absent after all independent work is done.
 
 ## Push log
+
+- December 4, 5:39 AM MT · 133 commit scope is the dated report, running ledger and lead clock only. The new atlas experiment, independent replay and original source data remain private; selected product/application files and both approved pictures are untouched.
 
 - December 4, 5:10 AM MT · Status 132 on public `3407838`: only dated report, progress and lead clock in scope. Both approved image hashes checked; private sources, ordinary raw records, original archives and pictures remain off public Git.
 
