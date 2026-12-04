@@ -3,7 +3,7 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync,mkdtempSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {committed,currentList,matchJudgedList} from './judged-list.mjs';
+import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
 import {NotRun,prepareObservation,readObservation} from './phase-two-witness.mjs';
 
@@ -81,7 +81,7 @@ const liveIO={
     return {pkg:JSON.parse(committed('package.json')),cfg:JSON.parse(committed('config/showcase.json')),
       source:git('rev-parse','HEAD'),dir:mkdtempSync('out/work/gate-two-'),layout:process.env.CARDIAC_PHASE2_LAYOUT_AUDIT};
   },
-  prepare:prepareObservation,read:readObservation,parts,list:currentList,ledger:()=>committed('kit/PROGRESS.md'),
+  prepare:prepareObservation,read:readObservation,parts,list:currentList,ledger:()=>committedBytes('kit/PROGRESS.md'),
   publication:()=>publication(git('ls-tree','--name-only','HEAD:kit/addenda').split('\n'),committed('kit/addenda/002-partner-check-clarifications.md'),committed('kit/evidence/PHASE-0.md')),
   film:()=>checkPrivateFilm(committed('kit/PROGRESS.md'),process.env.CARDIAC_PHASE2_BLOCKOUT_DIR)
 };

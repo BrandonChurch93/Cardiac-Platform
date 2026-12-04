@@ -39,6 +39,16 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
       ledger(block.replace(end,''))+'## Later\n'+end,ledger(block)+'\n'+begin
     ])expect(()=>matchJudgedList(bad,block)).toThrow();
   });
+  it('requires exact LF bytes in visible Markdown, not a quoted example or commented plan',()=>{
+    const {block}=list(),ok=ledger(block);
+    for(const bad of [ok.replaceAll('\n','\r\n'),ledger(block.replaceAll('\n','\r\n')),
+      ledger(block.replace('\n|','\r\n|')),ledger('```markdown\n'+block+'\n```'),
+      ledger(' ~~~~\n'+block+'\n ~~~~'),ledger('<!-- draft\n'+block+'\n-->'),
+      '```\n'+ok+'\n```','<!-- hidden\n'+ok+'\n-->']){
+      expect(()=>matchJudgedList(Buffer.from(bad),block)).toThrow();
+    }
+    expect(()=>matchJudgedList(Buffer.from(ledger('```\nexample\n```\n<!--closed-->\n'+block)),block)).not.toThrow();
+  });
 });
 const good=()=>{
   const hash='1'.repeat(64),frames=Array.from({length:2700},(_,frame)=>({frame,h264PacketSHA256:hash}));

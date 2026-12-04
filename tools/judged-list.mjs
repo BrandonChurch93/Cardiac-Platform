@@ -5,7 +5,8 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 
 export const begin='<!-- phase-2-judged-list:begin -->', end='<!-- phase-2-judged-list:end -->';
-export const committed=p=>execFileSync('git',['--no-replace-objects','show','HEAD:'+p],{encoding:'utf8',maxBuffer:12<<20});
+export const committedBytes=p=>execFileSync('git',['--no-replace-objects','show','HEAD:'+p],{maxBuffer:12<<20});
+export const committed=p=>committedBytes(p).toString('utf8');
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const one=(xs,why)=>{assert.equal(xs.length,1,why);return xs[0];};
 const cell=x=>{assert.equal(typeof x,'string');assert(x.length&&!/[|\r\n]/.test(x),'Invalid ledger cell');return x;};
@@ -75,20 +76,41 @@ export function judgedList(cfg,cut){
 }
 
 export function matchJudgedList(progress,expected){
-  const lines=progress.split(/\r?\n/),start=lines.indexOf('## Judged list');
-  assert(start>=0&&start===lines.lastIndexOf('## Judged list'),'Missing/duplicate Judged list section');
-  const stop=lines.findIndex((s,i)=>i>start&&/^#{1,2} /.test(s));
-  const section=lines.slice(start+1,stop<0?undefined:stop);
+  // Never normalize CRLF, spaces, Unicode or the block's separators. Read
+  // Markdown context before the heading as a fence/comment can start earlier.
+  const raw=Buffer.isBuffer(progress)?progress:Buffer.from(progress);
+  const lines=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw).split('\n'),visible=[],offset=[];
+  let fence=null,comment=false,at=0;
+  for(const s of lines){
+    offset.push(at);at+=Buffer.byteLength(s)+1;
+    visible.push(!fence&&!comment);
+    if(fence){const close=/^ {0,3}(`{3,}|~{3,})[ \t]*\r?$/.exec(s);
+      if(close&&close[1][0]===fence[0]&&close[1].length>=fence.length)fence=null;
+      continue;}
+    if(!comment){const open=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(s);
+      if(open&&!(open[1][0]==='`'&&open[2].includes('`'))){fence=open[1];continue;}}
+    // Explicit begin/end markers are single-line HTML comments themselves.
+    // An inner marker must not release an already-open outer HTML comment.
+    if(comment&&(s===begin||s===end))continue;
+    for(let i=0;i<s.length;){const mark=comment?'-->':'<!--',j=s.indexOf(mark,i);
+      if(j<0)break;comment=!comment;i=j+mark.length;}
+  }
+  const heads=lines.flatMap((s,i)=>visible[i]&&s==='## Judged list'?[i]:[]),start=heads[0];
+  assert.equal(heads.length,1,'Missing/duplicate Judged list section');
+  const stop=lines.findIndex((s,i)=>i>start&&visible[i]&&/^#{1,2} /.test(s));
   assert(lines.filter(x=>x===begin).length===1&&lines.filter(x=>x===end).length===1,'Missing/duplicate Phase 2 ledger block');
-  const a=section.indexOf(begin),b=section.indexOf(end);
-  assert(a>=0&&b>a,'Phase 2 block must be inside Judged list');
-  const actual=section.slice(a,b+1),wanted=expected.split('\n');
+  const a=lines.indexOf(begin),b=lines.indexOf(end);
+  assert(a>start&&b>a&&(stop<0||b<stop)&&visible.slice(a,b+1).every(Boolean),'Phase 2 block must be visible inside Judged list, outside fences/comments');
+  const bytes=raw.subarray(offset[a],offset[b]+Buffer.byteLength(end));
+  if(bytes.equals(Buffer.from(expected)))return;
+  const actual=lines.slice(a,b+1),wanted=expected.split('\n');
   for(let i=0;i<Math.max(actual.length,wanted.length);i++){
     if(actual[i]!==wanted[i]){
       const label=s=>s?.startsWith('| ')?s.split(' | ').slice(0,2).join('/').slice(2):s??'(absent)';
       throw Error('Phase 2 judged list differs on block line '+(i+1)+'; expected '+label(wanted[i])+', read '+label(actual[i])+'; rerun node tools/judged-list.mjs');
     }
   }
+  throw Error('Phase 2 judged-list bytes differ');
 }
 export const currentList=()=>judgedList(JSON.parse(committed('config/showcase.json')),JSON.parse(committed('cut/DEFAULT-GRID.json')));
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)console.log(currentList().block);
