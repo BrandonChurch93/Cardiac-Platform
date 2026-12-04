@@ -1,12 +1,13 @@
 import {describe,it,expect} from 'vitest';
-import {readFileSync,mkdtempSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readFileSync,mkdtempSync,renameSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
 import {checkPhaseTwo,disposition,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
-import {prepareObservation,newOutputReader,verifyObservation,timeWindow} from './phase-two-witness.mjs';
+import {captureOutputs,changedSince,prepareBuild,readBuild,prepareObservation,newOutputReader,verifyObservation,timeWindow} from './phase-two-witness.mjs';
+import {staticFingerprint} from './static-fingerprint.mjs';
 
 const json=p=>JSON.parse(readFileSync(p)),cfg=()=>json('config/showcase.json'),cut=()=>json('cut/DEFAULT-GRID.json');
 const list=()=>judgedList(cfg(),cut()),ledger=b=>'## Judged list\n\nPhase 1 / heart test 01.\n\n'+b+'\n\n## Look lock\n\nnone\n';
@@ -89,10 +90,48 @@ describe('all named lines are enforced',()=>{
   it('a newly written guided audit cannot credit unchanged old guide screenshots',()=>{
     const root=mkdtempSync(join(tmpdir(),'phase-two-guide-test-'));
     for(const n of ['audit.json','phone-guided-chart.png','phone-guided-before-after.png'])writeFileSync(join(root,n),'before',{flag:'wx'});
-    const q=prepareObservation('guided',root);writeFileSync(join(root,'audit.json'),'after');
-    const read=newOutputReader(q);expect(read('audit.json',1024).toString()).toBe('after');
-    for(const n of ['phone-guided-chart.png','phone-guided-before-after.png'])expect(()=>read(n,1024)).toThrow(/Old unchanged/);
-    expect(()=>prepareObservation('screens',root)).toThrow(/already exists/);
+    const q=prepareObservation('guided',root);
+    try{
+      writeFileSync(join(root,'audit.json'),'after');
+      const read=newOutputReader(q);expect(read('audit.json',1024).toString()).toBe('after');
+      for(const n of ['phone-guided-chart.png','phone-guided-before-after.png'])expect(()=>read(n,1024)).toThrow('Old unchanged producer output: '+n);
+    }finally{q.close();}
+  });
+  it('pins old files across replacement, and checks every absent-then-created file separately',()=>{
+    const root=mkdtempSync(join(tmpdir(),'phase-two-identity-')),prior=join(root,'pre'),next=join(root,'next');
+    writeFileSync(prior,'same');writeFileSync(next,'same');
+    const q=captureOutputs(root,[['pre',128],['absent',128]]);
+    try{
+      renameSync(next,prior);writeFileSync(join(root,'absent'),'new');
+      const read=newOutputReader(q);expect(read('pre',128).toString()).toBe('same');expect(read('absent',128).toString()).toBe('new');
+      expect(()=>read('other',128)).toThrow(/No prelaunch snapshot/);
+    }finally{q.close();}
+  });
+  it('requires every build output to change, including non-index assets, and binds the full distribution',()=>{
+    const root=mkdtempSync(join(tmpdir(),'phase-two-build-'));writeFileSync(join(root,'old.js'),'older');const q=prepareBuild(root);
+    try{
+      writeFileSync(join(root,'index.html'),'new');expect(()=>readBuild(q)).toThrow('Old unchanged producer output: old.js');
+      writeFileSync(join(root,'old.js'),'different');expect(readBuild(q)).toBe(staticFingerprint(root));
+    }finally{q.close();}
+  });
+  it('uses content changes when all stamps tie, and rejects same content with identical or backwards stamps',()=>{
+    const stat={dev:3n,ino:7n,ctimeNs:1000000000n,mtimeNs:1000000000n},before={stat,digest:'a'};
+    expect(changedSince(before,{stat:{...stat},digest:'b'})).toBe(true);
+    expect(changedSince(before,{stat:{...stat},digest:'a'})).toBe(false);
+    expect(changedSince(before,{stat:{...stat,mtimeNs:9n,ctimeNs:9n},digest:'a'})).toBe(false);
+    for(const k of ['mtimeNs','ctimeNs'])expect(changedSince(before,{stat:{...stat,[k]:stat[k]+1n},digest:'a'})).toBe(true);
+    expect(changedSince(before,{stat:{...stat,dev:4n},digest:'a'})).toBe(true);
+  });
+  it('refuses symlinks/nonregular files before and after the child and never credits another path',()=>{
+    const root=mkdtempSync(join(tmpdir(),'phase-two-links-'));
+    writeFileSync(join(root,'target'),'bytes');const q=captureOutputs(root,[['alias',1024],['directory',1024]]);
+    try{
+      symlinkSync(join(root,'target'),join(root,'alias'));mkdirSync(join(root,'directory'));
+      for(const n of ['alias','directory']){
+        expect(()=>newOutputReader(q)(n,1024)).toThrow();
+        expect(()=>captureOutputs(root,[[n,1024]])).toThrow();
+      }
+    }finally{q.close();}
   });
   it('refuses duplicate/missing/reassigned parts, including shrinking config and register together',()=>{
     const orig=cfg(),register=()=>json('parts/PARTS.json');validatePartRoster(register(),orig,orig);
@@ -143,7 +182,9 @@ function fakeRun({change=()=>{},changeIO=()=>{}}={}){
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
     test:'Test Files 1 passed\nTests 12 passed',enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
     routes:'Verified 51 physical static entry files',layoutcheck:'Layout evidence: complete | source '+source+'\n1672 passed; 0 failed; 0 unproven;'};
-  const io={context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),prepare:(n,dir)=>({name:n,dir}),
+  const dist='c'.repeat(64);
+  const io={context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),prepare:(n,dir)=>({name:n,dir,dist}),
+    prepareBuild:()=>({}),readBuild:()=>dist,fingerprint:()=>dist,
     read:(n,q)=>'same-invocation test readback '+q.dir,ledger:()=>ledger(l.block),
     list:()=>l,parts:()=>'checked source register',film:()=>'checked original bytes',publication:()=>'Publication withheld under 002'};
   changeIO(io);
@@ -176,6 +217,13 @@ describe('gate with injectable live-command runner',()=>{
       expect(fakeRun({change:(n,p)=>{if(n==='guided')Object.assign(p,v);}}).ok).toBe(false);
     }
     expect(fakeRun({changeIO:io=>{io.read=()=>{throw Error('receipt from prior run');};}}).ok).toBe(false);
+  });
+  it('a real untouched output remains old even if the injected live child returns zero',()=>{
+    const root=mkdtempSync(join(tmpdir(),'phase-two-zero-stale-'));writeFileSync(join(root,'determinism.json'),'same');
+    const r=fakeRun({changeIO:io=>{const prep=io.prepare,read=io.read;
+      io.prepare=(n,d)=>n==='determinism'?{...captureOutputs(root,[['determinism.json',128]]),dist:io.fingerprint()}:prep(n,d);
+      io.read=(n,q)=>n==='determinism'?newOutputReader(q)('determinism.json',128).toString():read(n,q);}});
+    expect(r.ok).toBe(false);expect(r.prints.find(s=>s.startsWith('HOLD: determinism'))).toContain('Old unchanged producer output: determinism.json');
   });
   it('an absent original, wrong hash, or missing/altered/extra judged row is blocking despite eight green commands',()=>{
     for(const e of [new Unavailable('no bytes'),Error('wrong digest')]){

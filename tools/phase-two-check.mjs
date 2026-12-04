@@ -5,7 +5,8 @@ import {mkdirSync,mkdtempSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
-import {NotRun,prepareObservation,readObservation} from './phase-two-witness.mjs';
+import {NotRun,prepareBuild,readBuild,prepareObservation,readObservation} from './phase-two-witness.mjs';
+import {staticFingerprint} from './static-fingerprint.mjs';
 
 const programs=Object.freeze({
   build:'node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit',
@@ -82,6 +83,7 @@ const liveIO={
       source:git('rev-parse','HEAD'),dir:mkdtempSync('out/work/gate-two-'),layout:process.env.CARDIAC_PHASE2_LAYOUT_AUDIT};
   },
   prepare:prepareObservation,read:readObservation,parts,list:currentList,ledger:()=>committedBytes('kit/PROGRESS.md'),
+  prepareBuild,readBuild,fingerprint:()=>staticFingerprint('dist'),
   publication:()=>publication(git('ls-tree','--name-only','HEAD:kit/addenda').split('\n'),committed('kit/addenda/002-partner-check-clarifications.md'),committed('kit/evidence/PHASE-0.md')),
   film:()=>checkPrivateFilm(committed('kit/PROGRESS.md'),process.env.CARDIAC_PHASE2_BLOCKOUT_DIR)
 };
@@ -93,7 +95,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
     try{const detail=fn();assert(typeof detail==='string'&&detail.length>0,'Missing synchronous check result');emit(name,state,detail);}
     catch(e){emit(name,e instanceof Unavailable?'UNAVAILABLE ON THIS MACHINE':e instanceof NotRun?'NOT RUN':'HOLD',e.message);}
   };
-  let preflight,ctx;try{ctx=io.context();}catch(e){preflight=e;}
+  let preflight,ctx,buildStamp;try{ctx=io.context();}catch(e){preflight=e;}
   const clean=()=>{if(preflight)throw preflight;};
   for(const [name,script] of Object.entries(programs)){
     perform(name,()=>{
@@ -103,15 +105,25 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
       if(name==='determinism')args.push('--','--fixture=proof','--out='+dir);
       if(name==='screens')args.push('--','--out='+dir);
       if(name==='layoutcheck'&&ctx.layout)args.push('--','--native-stage',ctx.layout,'--dist','dist');
-      const observation=browser?io.prepare(name,dir):null,start=Date.now();
-      const log=completed('npm',args,runner),finish=Date.now(),command='npm '+args.join(' ');
-      // Run the named commands even after a failure, but never credit stale dist.
-      if(browser||['routes','layoutcheck'].includes(name))assert(rows.some(r=>r.name==='build'&&r.state==='VERIFIED'),command+' — current build did not pass');
-      let detail='';try{
-        if(browser){detail=io.read(name,observation,ctx.cfg,ctx.source,start,finish);assert(typeof detail==='string'&&detail.length>0);}
-        else verifyCpuOutput(name,log);
-      }catch(e){throw Error(command+' — output validation failed: '+e.message);}
-      return command+' exit 0; '+((finish-start)/1000).toFixed(3)+' s'+(detail?'; '+detail:'');
+      const usesDist=browser||['routes','layoutcheck'].includes(name);
+      const observation=browser?io.prepare(name,dir,ctx.cfg):name==='build'?io.prepareBuild():null;
+      try{
+        const beforeDist=usesDist&&buildStamp?(browser?observation.dist:io.fingerprint()):null,start=Date.now();
+        const log=completed('npm',args,runner),finish=Date.now(),command='npm '+args.join(' ');
+        // Run the named commands even after a failure, but never credit stale dist.
+        if(usesDist){
+          assert(rows.some(r=>r.name==='build'&&r.state==='VERIFIED'),command+' — current build did not pass');
+          assert(beforeDist===buildStamp&&io.fingerprint()===buildStamp,command+' — distribution differs from this build');
+        }
+        let detail='';try{
+          if(browser){detail=io.read(name,observation,ctx.cfg,ctx.source,start,finish);assert(typeof detail==='string'&&detail.length>0);}
+          else{
+            verifyCpuOutput(name,log);
+            if(name==='build'){buildStamp=io.readBuild(observation);assert.match(buildStamp,/^[a-f0-9]{64}$/);detail='every current dist file changed; fingerprint '+buildStamp;}
+          }
+        }catch(e){throw Error(command+' — output validation failed: '+e.message);}
+        return command+' exit 0; '+((finish-start)/1000).toFixed(3)+' s'+(detail?'; '+detail:'');
+      }finally{observation?.close?.();}
     });
   }
   perform(deployed,io.publication,'WITHHELD');
