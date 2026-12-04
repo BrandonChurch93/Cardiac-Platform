@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Findings first view and shared chapter heart · December 3, 6:01 PM MT
+
+UI-018 · Remains open for the current visitor. The [native desktop Wave room](https://www.perplexity.ai/computer/a/77ef223e-6aa7-48b9-b706-f88c2e74ac57) shows the trace and panels, not the amber signal in the tissue. The selected phone FI-2/3/4/5 entry frames have different requested states but the same rendered `study` state and identical decoded RGB over (44,275)–(346,535), right and bottom exclusive: `8d3216c69fc76e1be476b454492e78cccc03a3b694d422f42949b27692ee98ca`. Wide S-3/4/5/6/8 also match in their central heart region; S-2 differs. This is a first-viewport observation, not a finding that a tapped control never works or that a prior private wave repair failed. Acceptance still needs the actual matched states/times, a visible in-tissue response and a return to the off condition. No new mark was added to the heart. [Current native evidence and scope](evidence/2026-12-03-1801-all-184-native-views.md).
+
+Site opening · The selected local run supplies 19 genuine compositor PNGs. The earliest dark surface is before the first reported paint; the first recognizable page has the line, then a later sample has tissue. The interval skips about 1.9 seconds between its first and second heart samples. It cannot certify the entire five-second sequence or high-detail arrival on actual graphics hardware. A missing worker response separately keeps the first-download verdict UNKNOWN; it cannot invalidate or promote the pictured samples.
+
 ## Opening beat and the 1440 result gutter · December 3, 2:46 PM MT
 
 The active site defect is the sequence of visible events, not a line-only first picture. `31244e2` presents the light heart under a level line and then removes the line; no photograph shows it beat and reveal the heart. The same-visit analysis and the manager's [corrected opening and desktop criteria](evidence/2026-12-03-1446-opening-order-and-result-alignment.md) supersede earlier language requiring simultaneous tissue on the first frame. Keep the actual 3.446 s waiting time separate from proof of a page-owned blank. No need for the historical 12 px diagnostic to pass.
