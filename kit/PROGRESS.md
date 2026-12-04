@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 8:48 AM MT · [Status 141: The last baseline before the sketch](evidence/2026-12-04-0848-last-baseline-before-the-sketch.md). From the pending Site 1 run to the final heart, the producer exercised 960 consecutive positions in one test document. The lead reproduced the identical bars at 1918/1919 and their distinct times; substituting the wrong actual chart is now refused. The genuine early source reached 838; the 839 click opens Findings, but its old synthetic room is not the measured native room. No new native frames. Phase 2 private, 4/4 stills, 90-second film still due; no decision or stop.
+
 - December 4, 8:29 AM MT · [Status 140: The heart in the case card and the Findings room](evidence/2026-12-04-0829-case-card-scan-and-closing-shots.md). The same late-site heart now reaches through the first held card in source. A native-scale board shows the earlier 720 and 839 endpoints, not their flight. Lead reproduced why the saved still shows 212/320 while the timed scan displays flagged slice 97. The producer’s last four shots run consecutively in one simulated document, 1920–2699. No new native frames, 4/4 required stills delivered, whole silent film still due. Private Phase 2, no decision or stop.
 
 - December 4, 8:07 AM MT · [Status 139: From the site button to the first case card](evidence/2026-12-04-0807-site-button-to-first-case-card.md). The editor now carries the same late-site heart through one ordinary entry into neutral Cases, with no second model. A separate reader verified 585–1739, and the producer extended the middle through 1919. The lead checked that all 781 ending positions match the planned intervals and verified two concrete recorder repairs. Zero new native frames; private Phase 2, four of four stills delivered, whole silent film still due. No decision or stop.
@@ -459,6 +461,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- [Status 141](https://www.perplexity.ai/computer/a/faf0bc8b-c4ea-4950-8577-7477089d6bd6) · New [last-baseline comparison](https://www.perplexity.ai/computer/a/bd9cd706-a439-4896-b4af-05e355f74e65): earlier [native Site 1 picture](https://www.perplexity.ai/computer/a/d204766e-d4bd-41e0-866b-0893ac595087) and a newly measured and clearly labelled 51-bin diagram, not a purported screenshot of 1919. The [two-line sketch](https://www.perplexity.ai/computer/a/0c9d5abf-7f9d-443f-86c2-e112198270ee), [Room 2 receipt](https://www.perplexity.ai/computer/a/f5126eec-d534-4214-843e-7e5849f546d3) and [50-frame heart study](https://www.perplexity.ai/computer/a/a68c563b-629e-4ed2-bb2d-f20e35505024) are the untouched earlier content. All four PNG display RGBs checked after sharing. [Source and measurement packet](https://www.perplexity.ai/computer/a/ebef26a3-d8da-4e81-98b2-1978dd49dbaa).
+
 - [Status 140](https://www.perplexity.ai/computer/a/128d367a-396f-4988-9365-9489f13f20a1) · New [card-to-room board at native scale](https://www.perplexity.ai/computer/a/7ed70601-2545-4316-b610-d848c0089b5d) and unchanged [card at 720](https://www.perplexity.ai/computer/a/1454c995-9cae-4623-b7a9-75ee37bf4277), [Findings at 839](https://www.perplexity.ai/computer/a/d6d9dba9-4a5a-4d69-a7f2-b08edbbc24c0), [fixed reconstruction at 942](https://www.perplexity.ai/computer/a/4a01413d-4e75-412c-9315-d416b140d659), and [50-frame two-beat motion](https://www.perplexity.ai/computer/a/e291b091-1b54-4ca2-8d93-c0c761d86266). [Lead checks and producer source receipts](https://www.perplexity.ai/computer/a/27ccba9c-2f82-49f0-a44f-95abd190bb0e) are distinct from the original screenshots. All four displayed PNGs matched their intended masters in RGB after sharing.
 
 - [Status 139](https://www.perplexity.ai/computer/a/6920be18-574c-4b1e-9175-8ba05eae5f04) · New [site-to-Cases picture board](https://www.perplexity.ai/computer/a/a3c73ec8-3fdb-495e-9e8e-792d8371603e), made from the [original site button](https://www.perplexity.ai/computer/a/c56b6207-31bb-4ca0-8f6f-8121eda5c5ee) and [original first case card](https://www.perplexity.ai/computer/a/8fef0cc5-9914-4287-955f-6b90810cd869). The [existing Handoff still](https://www.perplexity.ai/computer/a/c7b5698d-8a04-4cc6-9011-5b1f80622839) and [latest two-beat motion](https://www.perplexity.ai/computer/a/13112403-3a95-403a-87af-82b795d707ed) are unchanged. [Compact tests and original receipts](https://www.perplexity.ai/computer/a/65cece79-8360-4258-a281-6f2dfdca4e14).
@@ -814,6 +818,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 4, 8:48:18.208 AM MT · Lead Status 141, 18 min 33.333 s after 140, intervening 8:39:07.250 build poll. Both approved SHAs matched. Quality 0.00/36.00 hours used, paused; 36.00 left, 18.00 reserved for the finished film. Not scored; comparison sets absent, lowest not established, caps 4/6. No new quality hours, audio credits or render.
+
 - December 4, 8:29:44.875 AM MT · Lead Status 140, 22 min 7.642 s after 139; intervening 8:15:18.747 build poll. Both approved SHAs matched. Quality 0.00/36.00 hours used, paused, 36.00 left, 18.00 reserved for the finished film. Not scored; comparison sets absent, lowest not established, caps 4/6. No new quality hours, audio credits or native render.
 
 - December 4, 8:07:37.233 AM MT · Lead Status 139, 21 min 22.663 s after Status 138; intervening build-team polls include 8:02:03.193. Quality 0.00/36.00 h used, paused; 36.00 left, 18.00 reserved for the finished film. Not scored; comparison sets absent, lowest scene not established, caps 4/6. Both approved picture hashes matched. No extra hours, native render, audio purchase or credits.
@@ -1053,7 +1059,7 @@ Dec 2, 2:54:26 PM MT, Status 019; Status 018 was at 2:31:59 PM MT. 0.00 quality 
 | --- | --- | --- | --- |
 | 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | Both approved pictures, a test still, full-size still and the render-time estimate; no address per 002 | done |
 | 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, hardware probe (address only if authorized), all 38 screens as stand-ins, a rough cut | in progress |
-| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough, four screenshots and whole-film blockout; no public address under 002 | Active, private. Four native stills delivered in 137. The timed scan and the closing four shots now run in source; original shot joins, whole-film browser recording and deployed gate remain open. |
+| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough, four screenshots and whole-film blockout; no public address under 002 | Active, private. Four native stills delivered in 137. The pending baseline through the final heart runs in source; the 13-shot browser entry, its whole-film recording and deployed gate remain open. |
 | 3 | The look sample: the heart on the key screen, taken to the bar | The key screen beside both approved pictures, with a clip | pending |
 | 4 | The remaining units: twin, findings, plan, handoff, site, the silent film, the loop | Each part's screenshots as it lands, the silent film, the loop | pending |
 | 5 | One whole product, then the freeze | The live address, and a low-resolution preview of the film on his track | pending |
@@ -1136,6 +1142,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 4, 8:48 AM MT · Identical bars are not proof of a fresh film frame: 1918 and 1919 both have 6,720 arrivals, 33 nonempty bins and the exact same 51-bin SHA, but times are 508.069 vs 511.514 ms. Require the original time, document owner and submission identity. Do not force a 839 pass by copying prior native coordinates into the old source fixture: correct FI-1 already mounts; its non-native host y/height is 242/258 instead of 267.09375/266.5. Use genuine current Product bounds in the eventual original-source browser page. Keep “paused at 212” distinct from “Play.”
 
 - December 4, 8:29 AM MT · Keep fixed reconstruction 942 as the native 212/320 control it actually is. Do not remove the ordinary recorded review to force that still into the timed shot: the selected original case sampler plus actual TwinIntake Sheet choose flag A (slice 97) from frame 882. The assembly and the selected sheet are distinct; 21 active layers agree, not the entire warm sampler. FI-1 arrival to the earlier unsigned TW-3 working copy is an editorial cut, not continuous navigation. Label producer JSDOM results as source, and do not weaken the requirement for a real visible subject in order to authorize the flight.
 
@@ -1551,6 +1559,8 @@ none
 
 ## Open items
 
+- December 4, 8:48 AM MT · Current 0–838 source handoff has no accepted 839 native frame of its own. Complete the genuine browser-source opener and joins through 839, 840 and 1679→1680; the latter is FI-9 Inside to PL-1 pacing, not a jump to Safety. Earlier partial circuit/rhythm schematics are not finished tissue activity or ECG. No native session/encoder before the full 13-shot entry and the separate release. The Site 1 calculation is not the all-site result.
+
 - December 4, 8:29 AM MT · 4/4 kit frames stay closed. No more native sittings or encoding until the complete original 13-shot page and a distinct lead release. The card-to-room flight lacks intermediate native pictures; the sender and middle source require a checked adoption, as do the baseline and sketch. The original 345 stencil refusal and final tissue/trace work stand. Use the genuine synthetic record at the cut; do not backdate signoff or manufacture a new signature/export/receipt. Track, exact prompt and own pre-final word still due. No public address under 002.
 
 - December 4, 6:32 AM MT · 94a1966 verifies original clean numbers but a duplicate figure can display the next frame's count and remain after the owner has refused. Quarantine or refuse the ENTIRE frame on duplicates, stale or detached carriers; independently recheck clean, same-frame and reverse reads before a browser release. Do not mask the fault by relabeling these as native screenshots.
@@ -1622,6 +1632,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- December 4, 8:48 AM MT · No native or film render. Detached d4441528 verifies 0–838 and refuses the 839 fixture after a genuine click, rather than inventing the page. Separate middle f6bdd5a6 contains 600 shot descriptions and four live Product faces in a simulated DOM, not 600 captured frames. The passive b62b0174 scope is 60 scar positions, 90 channel positions and 180 paused Wave samples, no new Play at this cutoff. 5efd1c28 checks every position from 1740 to 2699 in one target document; one Site 1 scene across pending/result, no duplicate 1919, original empty unsigned sketch at 1920. Immediate separate child 93bc1a6c checks 1680–1741 on the same actor across the actual original pre-run→run seam (62 positions); overlapping source checks do not constitute a 1,020-frame recording.
 
 - December 4, 8:29 AM MT · No native or film render. The editor’s actual opening-to-card source is frozen through 720 (7339177d); sender-only single-return control b5e3a4ac. The separately mounted center source covers 585–839 (f8593eb4); continuous source geometry is not the earlier native visit. Separate F-06 browser-target entry d78e6553 reported 240 positions described, 13 exercised with the real Product in a simulated DOM, six original actions, one push. Closing entry dc3aa7a0 reported 780 consecutive positions in one test document (300/135/180/165), no new signature/export, GL or encoder. Independent lead scope: unchanged numeric scan sampler and its sheet bindings; previous endpoint pixels; recorder source fixture tests. No 0–2699 recording and no graphics release.
 
@@ -2054,6 +2066,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 8:48 AM MT · Editor packages original scenes and actual live layout for the browser-target opener, without hardcoded destination or new native visit. Screen-flow checks real lineage of the selected S4 donor instead of treating a literal as the visitor's choice. Pacing witness is locating the authentic transition from FI-9 at 1679 to PL-1 at 1680; original scored Run starts at 1740 and PL-5 Safety is later at 2220. Exact source-only metadata may be compared, no further transfer authorized. Recorder operator remains parked; no separate native run for any of the four supplied stills.
 
 - December 4, 8:29 AM MT · Grid editor takes the one-use return from the genuine 720 draw into the original flight actor. Exactly three approved plain TS files, 14,796 bytes, arrived and were verified; no further courier authorized. Screen-flow froze the original F-06 presentation and takes F-07 onward. Pacing witness froze the single-document final four shots and takes the real 1919 baseline to 1920 cut, without duplicate submission. Recorder operator remains parked; final private fixture tests passed 33 action, 18 route/viewport and nine mutable-receipt scenarios plus separately authored lead controls. No extra native sitting; no worker is an approval authority.
 
@@ -2584,6 +2598,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
+- December 4, 8:48 AM MT · [Status 141](https://www.perplexity.ai/computer/a/faf0bc8b-c4ea-4950-8577-7477089d6bd6). Four pictures (one new comparison of a prior native page and measured model), unchanged two-beat motion and checked source packet. All phases, quality clock, private hosting hold and open owner-supplied items recorded. No decision or new pre-final review.
+
 - December 4, 8:29 AM MT · [Status 140](https://www.perplexity.ai/computer/a/128d367a-396f-4988-9365-9489f13f20a1). Four pictures (one new board from older originals), most recent unchanged two-beat motion, and the compact evidence packet. All seven phase standings, clock and open inputs in the attached report. The build remains active privately with no decision, review stop, new render or site release.
 
 - December 4, 8:07 AM MT · [Status 139](https://www.perplexity.ai/computer/a/6920be18-574c-4b1e-9175-8ba05eae5f04). Four pictures (one new board using earlier originals), the unchanged two-beat film and the checked compact data packet. Seven phases and clock shown; no decision, review, stop or publication of the app. Next: true adoption of the arriving scene and continuous browser entry, not another still sitting.
@@ -2834,6 +2850,8 @@ Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through t
 Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat clip, R4-F comparison, native four-crop detail, comparison archive, corrected phone, desktop and seven-phase status. The phone repair passed both named sizes, all ten findings remained reachable, and the expanded sweep passed 184/184 captures. Part of the branch is visibly raised; native tissue still fails. Phase 0 complete, Phase 1 active, independent blockout foundations under way; no later gate green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours used, 18 reserved. No decision or device code requested. No public address, new musical cut, final render or ElevenLabs use. The film needs Brandon's track and exact opening text; stop if the track is still absent after all independent work is done.
 
 ## Push log
+
+- December 4, 8:48 AM MT · 141 public scope: dated phase report, persisted progress ledger and clock only. Keep the actual source and renderer private; no product, screenshots, chart arrays, shadow records, soundtrack, address or final media committed.
 
 - December 4, 8:29 AM MT · 140 publishes the existing lead clock, this progress ledger and one dated status report only. Build source, recorder wrapper, private presentation bundles, raw fields, PNGs and movie stay outside public Git.
 
