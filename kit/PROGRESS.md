@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 9:28 AM MT · [Status 143: The first 24 recorded frames](evidence/2026-12-04-0928-first-recorded-film-segment.md). The real early-film recorder started on one project host. Frames 0–23 are complete: 0.800 s, 960×540, 30 fps, no audio. All 24 decoded RGBs match the original operator table; a controller restart at 22 did not restart film time. First piece took 260.22 s; approximately 5:27 PM MT if that rate holds, not a deadline. Provisional 240 mm opening, no approved macro. Phase 2 private; four stills delivered, whole preview underway, no decision or stop.
+
 - December 4, 9:13 AM MT · [Status 142: From cutaway to pacing](evidence/2026-12-04-0913-cutaway-to-pacing.md). FI-9 returns the whole heart at 1679 and PL-1 opens before Run at 1680 on one test page; no invented click or result. In separate real browser sittings the scan entrance stopped after the site mounted, and the 1679 heart render returned but failed its acceptance check before presentation. Zero new frames. All 13 shots, not three native joins, are the early-film recording target. Phase 2 private; four stills delivered, whole silent film due; no decision or stop.
 
 - December 4, 8:48 AM MT · [Status 141: The last baseline before the sketch](evidence/2026-12-04-0848-last-baseline-before-the-sketch.md). From the pending Site 1 run to the final heart, the producer exercised 960 consecutive positions in one test document. The lead reproduced the identical bars at 1918/1919 and their distinct times; substituting the wrong actual chart is now refused. The genuine early source reached 838; the 839 click opens Findings, but its old synthetic room is not the measured native room. No new native frames. Phase 2 private, 4/4 stills, 90-second film still due; no decision or stop.
@@ -462,6 +464,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 - Repo is private: no. Public, MEASURED by the planner on Dec 1, 2026. It stays public until the build is complete.
 
 ## Latest pictures
+
+- [Status 143](https://www.perplexity.ai/computer/a/f7c5fa5e-e250-48e7-8b7c-32171a808ec2) · [Watch the first 24 recorded frames](https://www.perplexity.ai/computer/a/f33b3aac-ad6d-4c3b-8839-21815b0217ef), 0.80 seconds of actual new silent motion. [Native frame 0](https://www.perplexity.ai/computer/a/c82146c2-848a-4732-b1a5-10a72af19c50), [decoded frame 16](https://www.perplexity.ai/computer/a/cb56d82b-3ae0-474c-b023-2d5c176bca14), [decoded frame 23](https://www.perplexity.ai/computer/a/7a152652-b803-4fe4-8e3c-7306f7b1ba32). All three displayed RGBs checked against the originals; the MP4 keeps the exact H.264 stream and all 24 displayed RGBs from the [original segment and verification packet](https://www.perplexity.ai/computer/a/f537392a-ebb7-4c06-b112-b2c31fe26213). This is an early moving stand-in, not the approved macro.
 
 - [Status 142](https://www.perplexity.ai/computer/a/06ca01e7-aa16-4cd2-ab07-379df7407f47) · New [cutaway-to-pacing comparison board](https://www.perplexity.ai/computer/a/32568c90-4949-48ed-a0e8-1c82c072e1a5) uses two verified earlier desktop originals with native-size control crops, not new frames. Unchanged [phone cutaway](https://www.perplexity.ai/computer/a/8ff41292-2b17-4c41-a6c7-73aaa4ec979d), [later baseline](https://www.perplexity.ai/computer/a/9cf32689-f79f-454e-8f83-b719e7327dd3), [fixed reconstruction](https://www.perplexity.ai/computer/a/7d4c58a6-25ac-4391-8476-07359d0e1b14) and [50-frame heart motion](https://www.perplexity.ai/computer/a/24540a74-f778-476f-a310-1f8c681c6ed7). [Original refusals, source receipt and lead tests](https://www.perplexity.ai/computer/a/e45fb511-0231-4873-9b77-c1a8b5939972). Zero new native pictures; displayed RGB checked against masters.
 
@@ -1146,6 +1150,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 4, 9:28 AM MT · Released the actual whole early recording at 9:17 after validating all 147 half-open units, all 13 score boundaries, a 515,380,040-byte recording budget above the 3 GB floor and the shot-specific stand-ins. Genuine current-frame layout is permitted where the authentic joined original has not drawn. Record and keep the first 0.80 s as new motion; do not make a new stationary study or represent it as the final macro. Preserve the verified bitstream when wrapping in MP4 for mobile viewing; the separate project recorder remains the sole renderer.
 
 - December 4, 9:13 AM MT · Retain both native refusals as evidence, not proof of their causes. Five before/after source blobs and twelve ordinary command traces check the private Osei renderer change without installing it. Use one separate project recorder for a clearly labeled lossy 960×540 silent early film; check original frame identity before compression, decoded order/length after it, and disk for both segments and assembly. Keep current-beat whole exterior at 345–374 and log the missing cut instead of freezing a frame; no final or public release.
 
