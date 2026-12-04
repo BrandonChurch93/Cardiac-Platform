@@ -7,6 +7,7 @@ import {LocalStudy} from './LocalStudy';
 import {WallSketch} from './WallSketch';
 import type {WallBook,WallAction} from './wallPoint';
 import {TwinIntake} from './TwinIntake';
+import {fixed,type Marker} from './panelLayout';
 
 const w=config.cases.wren;
 export const CaseContext=createContext<{book:WallBook,dispatch:React.Dispatch<WallAction>,phoneChart?:boolean,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
@@ -61,7 +62,7 @@ function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispa
 }
 export function SessionTools({screen}:{screen:Screen}){
   const {book,dispatch,restoreBeforeGuide}=useContext(CaseContext);if(!book.current)return null;const s=book.current;
-  return <details className={css.tools}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
+  return <details className={css.tools} {...fixed('chip')}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
     <p>This copy stays in this tab as you move between screens. Opening an address in a new tab or reloading it starts that screen’s recorded preset.</p>
     <div><button onClick={()=>dispatch({type:'restore',code:screen.code})}>Restore starting state: {screen.name}</button><button disabled={!book.past.length} onClick={()=>dispatch({type:'undo'})}>Undo change</button><button disabled={!book.future.length} onClick={()=>dispatch({type:'redo'})}>Redo change</button></div>
     <p>Restoring or undoing changes the working copy only. It cannot remove a file already downloaded.</p>
@@ -69,7 +70,7 @@ export function SessionTools({screen}:{screen:Screen}){
   </details>;
 }
 export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1','PL-2','PL-3','PL-4','PL-5','HO-1','HO-2','HO-3','PO-1','SY-2','IN-4'].includes(code);
-export function SessionPanel({screen}:{screen:Screen}){
+export function SessionPanel({screen,layout}:{screen:Screen,layout:Marker}){
   const {book,dispatch,phoneChart}=useContext(CaseContext);const s=book.current,code=screen.code;
   let title='',content:React.ReactNode=null;
   const choose=(v:PlanSelection)=>dispatch({type:'choose',version:v});
@@ -104,5 +105,5 @@ export function SessionPanel({screen}:{screen:Screen}){
           {code==='HO-1'&&s.selected!==approvedPlan&&<p>Only the approved recorded version can be signed for handoff.</p>}</>}
       </>}{code==='HO-3'&&<details className={css.disclosure}><summary data-guide-target="recorded-delivery">Inspect recorded delivery</summary><p>{recordSig('plan-confirmed').what} · {recordSig('plan-confirmed').who} · {recordSig('plan-confirmed').when}</p><p>{recordSig('plan-signed').what} · {recordSig('plan-signed').who} · {recordSig('plan-signed').when}</p><p>{receivedLabel()} · {w.handoff.sent.value}</p><p>Historical demo record only. Playback does not fill the form, create a file or send anything.</p></details>}</>;
   }
-  return <section className={room.pane+' '+css.panel} aria-label={title}><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2>{content}</section>;
+  return <section className={room.pane+' '+css.panel} aria-label={title} {...layout}><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2>{content}</section>;
 }

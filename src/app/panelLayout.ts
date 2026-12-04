@@ -1,0 +1,30 @@
+// One place decides which panels are open, which are folded into chips, and what
+// each one is called. The components render from this result and print it as
+// data-layout-role and data-layout-opened; nothing writes those by hand per screen.
+// Limits "count" and "smallerScreens": config layout.panels, layout.chips, layout.breakpoints.
+export type Band='wide'|'medium'|'sheet';
+export type Role='main'|'supporting'|'card'|'chip'|'chrome'|'sheet';
+export type Kind='main'|'supporting';
+export type Open={id:string,kind:Kind};
+export type Placed={id:string,role:Role,opened:number};
+export type Caps={main:number,supporting:number};
+export type Marker={'data-layout-role':Role,'data-layout-opened'?:number};
+
+export const bandOf=(width:number,breakpoints:{wide:number,medium:number}):Band=>
+  width>=breakpoints.wide?'wide':width>=breakpoints.medium?'medium':'sheet';
+
+// open: every open panel, oldest first. Wide: the newest main panels and the newest
+// supporting panels up to their caps. Medium: the newest panel alone. Below medium:
+// the newest panel alone, as a sheet. Every other panel folds into a chip, oldest first.
+export function arrange(open:Open[],band:Band,caps:Caps):{panels:Placed[],chips:Placed[]}{
+  const order=open.map((p,i)=>({...p,opened:i+1}));
+  const newest=(kind:Kind,n:number)=>n>0?order.filter(p=>p.kind===kind).slice(-n):[];
+  const kept=new Set((band==='wide'?[...newest('main',caps.main),...newest('supporting',caps.supporting)]:order.slice(-1)).map(p=>p.id));
+  const place=(p:Open&{opened:number},role:Role):Placed=>({id:p.id,role,opened:p.opened});
+  return {panels:order.filter(p=>kept.has(p.id)).map(p=>place(p,band==='sheet'?'sheet':p.kind)),
+    chips:order.filter(p=>!kept.has(p.id)).map(p=>place(p,'chip'))};
+}
+// Reopening a panel makes it the newest.
+export const raise=(open:Open[],id:string):Open[]=>{const p=open.find(x=>x.id===id);return p?[...open.filter(x=>x!==p),p]:open};
+export const marker=(p:Placed):Marker=>({'data-layout-role':p.role,'data-layout-opened':p.opened});
+export const fixed=(role:'card'|'chip'|'chrome'):Marker=>({'data-layout-role':role});

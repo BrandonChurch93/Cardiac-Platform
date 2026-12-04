@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {config,screenPath,type Case} from './routes';
 import {display} from '../copy/record';
 import css from '../ui/room.module.css';
+import {fixed,type Marker} from './panelLayout';
 
 const w=config.cases.wren;
 const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
@@ -16,11 +17,11 @@ function LayerIcon({n}:{n:number}) {
   ];
   return <svg className={css.layerIcon} viewBox="0 0 44 36" aria-hidden="true"><path d={paths[n]}/></svg>;
 }
-export function Layers(){
+export function Layers({layout}:{layout:Marker}){
   const [values,setValues]=useState(layerNames.map(()=>true));
-  return <section className={css.layers} aria-label="Layer switches"><div className={css.instrument}><i className={css.light}/> Display study</div><h2>Layers</h2>{layerNames.map((name,i)=><button key={name} type="button" aria-pressed={values[i]} onClick={()=>{const val=values.map((v,j)=>j===i?!v:v);setValues(val);control({layer:name,enabled:val[i]})}}><LayerIcon n={i}/><span>{name}</span><i/></button>)}</section>;
+  return <section className={css.layers} aria-label="Layer switches" {...layout}><div className={css.instrument}><i className={css.light}/> Display study</div><h2>Layers</h2>{layerNames.map((name,i)=><button key={name} type="button" aria-pressed={values[i]} onClick={()=>{const val=values.map((v,j)=>j===i?!v:v);setValues(val);control({layer:name,enabled:val[i]})}}><LayerIcon n={i}/><span>{name}</span><i/></button>)}</section>;
 }
-export function Findings({patient}:{patient:Case}) {
+export function Findings({patient,layout}:{patient:Case,layout:Marker}) {
   const channel=w.channels[0];
   const items=[
     ['Pumping strength',display(w.patient.pumpingStrength)],['Scar',display(w.scar.total)],['Dense scar',display(w.scar.denseScar)],['Border zone',display(w.scar.borderZone)],
@@ -28,7 +29,7 @@ export function Findings({patient}:{patient:Case}) {
     ['Speed in channel',display(w.speeds.channel1)],['Thinnest wall',display(w.wall.thinnest)],['Recorded rhythm',display(w.patient.badRhythmBeatLength)],['Nearest artery',display(w.safety.nearestArtery)]
   ];
   const sig=w.signoffs.find(s=>s.id==='twin-signed')!;
-  return <section className={css.findings} aria-label="Wave findings"><div className={css.instrument}>Twin record / Rhythm</div><h2>Findings</h2><dl>{items.map(([a,b])=><div key={a} data-highlight={a===channel.name}><dt>{a}</dt><dd>{b}</dd></div>)}</dl><footer><span>{sig.what} · {sig.who}</span><a href={screenPath('SY-1',patient)}>Model limits</a></footer></section>;
+  return <section className={css.findings} aria-label="Wave findings" {...layout}><div className={css.instrument}>Twin record / Rhythm</div><h2>Findings</h2><dl>{items.map(([a,b])=><div key={a} data-highlight={a===channel.name}><dt>{a}</dt><dd>{b}</dd></div>)}</dl><footer><span>{sig.what} · {sig.who}</span><a href={screenPath('SY-1',patient)}>Model limits</a></footer></section>;
 }
 // A deliberately schematic signal, not a medical trace or a simulated case result.
 const schematic='M0 33 C32 32 41 36 66 33 S107 33 132 32 C148 31 150 24 160 26 S172 36 182 32 L202 32 210 37 217 25 223 42 233 4 240 51 245 37 255 33 C283 34 301 36 320 32 S348 19 365 23 S389 33 411 33 S462 35 493 32 S550 34 585 32 S637 33 669 33 S731 32 766 33 S880 33 1000 32';
@@ -42,7 +43,7 @@ export function WaveTransport() {
     raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
   },[playing,speed,duration]);
   function setPlay(v:boolean){setPlaying(v);control({transport:v?'play':'pause',positionMs:Math.round(time.current),speed})}
-  return <section className={css.waveTransport} aria-label="Wave playback study"><div className={css.rate}><span>{w.patient.restingRate.value}</span> {w.patient.restingRate.unit}<small>Resting rate</small></div>
+  return <section className={css.waveTransport} aria-label="Wave playback study" {...fixed('chrome')}><div className={css.rate}><span>{w.patient.restingRate.value}</span> {w.patient.restingRate.unit}<small>Resting rate</small></div>
     <div className={css.signal}><div className={css.signalTitle}><span>Lead II <b>/</b> schematic trace</span><span>{Math.round(position)} ms</span></div>
     <div className={css.plot}><svg viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={schematic}/></svg><i style={{left:percent+'%'}}/></div>
     <label className={css.scrub}><span className={css.sr}>Scrub wave time in milliseconds</span><input type="range" min="0" max={duration} value={Math.round(position)} onChange={e=>{setPlay(false);const value=Number(e.target.value);setPosition(value);control({positionMs:value})}}/></label><div className={css.edges}><span>0</span><span>{duration} ms</span></div></div>

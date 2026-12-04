@@ -9,15 +9,17 @@ import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
+import {arrange,fixed,marker,raise,type Marker,type Open} from './panelLayout';
+import {useBand} from './useBand';
 import followUp from './FollowUpChecks.module.css';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
-export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
+export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,layout:Marker}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
   const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
   const options=['Empty','Loading','Interrupted'];
-  return <section className={css.pane} aria-label={title}>
+  return <section className={css.pane} aria-label={title} {...layout}>
     <div className={css.instrument}><span className={css.light}/><span>Record / {patient?.patient??screen.name}</span></div>
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
@@ -65,19 +67,26 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // The Wave pane, System navigation and adjacent workflow steps already
   // link to limits. Never substitute another case's scan or thresholds.
   const needsLimits=p?.screens.includes('SY-1')&&!wave&&s.group!=='SY'&&prev?.code!=='SY-1'&&next?.code!=='SY-1';
-  const [details,setDetails]=useState(false);
+  // The panels this screen opens, oldest first; the screen's own panel is the newest.
+  const working=hasWorkingPanel(s.code)&&(p?.slug===demo.slug||s.code==='IN-4');
+  const left=wave?{id:'layers',name:'Layers'}:{id:'views',name:'Workspace views'},right=wave?{id:'findings',name:'Findings'}:working?{id:'working',name:'Working copy'}:{id:'record',name:'Record'};
+  const [stack,setStack]=useState<Open[]>([{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
+  const {panels,chips}=arrange(isList?[]:stack,useBand(),config.layout.panels);
+  const shown=(id:string)=>{const x=panels.find(x=>x.id===id);return x&&marker(x)};
+  const leftShown=shown(left.id),rightShown=shown(right.id);
   const navStage=[['Cases','IN'],['Twin','TW'],['Findings','FI'],['Plan','PL'],['Handoff','HO']];
   const chosen=p??demo;
   const head=s.name.includes(':')?s.name.split(': ')[1]:s.name;
   const groupTitles:Record<string,string>={IN:'Workspace',TW:'Twin',FI:'Findings',PL:'Plan',HO:'Handoff',PO:'Outcome',SY:'System'};
   return <>
-    <header className={css.topline}><Mark/><nav aria-label="Case stages">{navStage.map(([label,group])=>{
+    <header className={css.topline} {...fixed('chrome')}><Mark/><nav aria-label="Case stages">{navStage.map(([label,group])=>{
       const link=group==='IN'?byCode('IN-2'):screens.find(x=>chosen.screens.includes(x.code)&&(x.group===group||(group==='HO'&&x.group==='PO')));
       return link&&<a key={group} href={screenPath(link.code,link.case?chosen:undefined)} aria-current={label===lit?'step':undefined}>{label}</a>})}</nav>
       <button className={css.indexButton} onClick={e=>open('index',e.currentTarget)} aria-haspopup="dialog"><span className={css.gridIcon} aria-hidden="true"/>Screen index</button>
     </header>
-    <div className={css.context}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span>
+    <div className={css.context} {...fixed('chrome')}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span>
       {needsLimits&&<a className={css.limitsLink} href={screenPath('SY-1',p)}>Model limits</a>}
+      {chips.map(c=><button key={c.id} className={css.fold} {...marker(c)} onClick={()=>setStack(raise(stack,c.id))}>{(c.id===left.id?left:right).name} <span aria-hidden="true">+</span></button>)}
       <DemoChip open={chip=>open('demo',chip)}/></div>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined}>
       <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'}</div>
@@ -86,18 +95,17 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       {p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>}
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play}/></>:
       <div className={css.wings}>
-        {wave?<div className={css.layerWing}><Layers/></div>:<aside className={css.leftWing}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{s.view??groupTitles[s.group]}</div>
+        {leftShown&&(wave?<div className={css.layerWing}><Layers layout={leftShown}/></div>:<aside className={css.leftWing} {...leftShown}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{s.view??groupTitles[s.group]}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{x.name.split(': ').at(-1)}</span></a>)}</div>
-        </aside>}
+        </aside>)}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        <div className={css.rightWing}>{wave?<Findings patient={p!}/>:hasWorkingPanel(s.code)&&(p?.slug===demo.slug||s.code==='IN-4')?<SessionPanel screen={s}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}</div>
+        {rightShown&&<div className={css.rightWing}>{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}</div>}
       </div>}
       {wave&&<WaveTransport/>}
-      {!isList&&<div className={css.mobileViews}><button aria-expanded={details} onClick={()=>setDetails(!details)}>{details?'Hide':'Browse'} workspace views <span>{details?'−':'+'}</span></button>{details&&<nav aria-label="Other views">{groupLinks.map(x=><a key={x.code} href={target(x)}>{x.name}</a>)}</nav>}</div>}
       {!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
         <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>}
       {p?.slug===demo.slug&&!dockedTools&&<SessionTools screen={s}/>}
     </main>
-    <footer className={css.bottomline}><span><i/> {p?<>Invented case <b>/</b> {p.id}</>:'Demo workspace'}</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
+    <footer className={css.bottomline} {...fixed('chrome')}><span><i/> {p?<>Invented case <b>/</b> {p.id}</>:'Demo workspace'}</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
   </>;
 }

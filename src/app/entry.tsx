@@ -11,6 +11,7 @@ import {wallBookReducer} from './wallPoint';
 import {caseAtlasSource,flyCaseAtlas} from './caseAtlasFlight';
 import {chartScreenPoint,cuesFor,matchesGuidedChart,operate} from './guideActions';
 import css from '../ui/room.module.css';
+import {fixed} from './panelLayout';
 import {placeProductHeart,type HeartHooks} from '../core/early-hero';
 
 export type ProductHooks=HeartHooks;
@@ -163,7 +164,7 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
     {route.kind==='site'?<Story nativeOpening={firstSite} active={active} slot={slot} open={chip=>openDialog('demo',chip)} play={play}/>:route.kind==='screen'?<Workspace key={route.screen.code+(route.patient?.slug??'')+restart} screen={route.screen} patient={route.patient} dockedTools={!!handoffTools} slot={slot} open={openDialog} play={play} previousStage={previousStage.current}/>:<main className={css.missing}><h1>Screen not found.</h1><p>This address is not part of this demo case.</p><a href={screenPath('IN-2')}>Return to cases</a></main>}
     </div>
     {handoffTools&&<aside aria-label="Handoff working copy" className={css.handoffTools}><SessionTools screen={handoffTools}/></aside>}
-    {guideIndex>=0&&<><span aria-hidden="true" ref={pointer} className={css.guidePointer}/><aside aria-label="Guided case" className={css.guide}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span className={css.guideWords}>{guide[guideIndex].step.caption}<small>{playing?word('take-over'):issue||'You have control.'}</small></span><button onClick={()=>playing?setPlaying(false):issue?restoreStep():resume()}>{playing?'Pause':issue?'Restore step':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1);setIssue('')}}>×</button></aside></>}
+    {guideIndex>=0&&<><span aria-hidden="true" ref={pointer} className={css.guidePointer}/><aside aria-label="Guided case" className={css.guide} {...fixed('chrome')}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span className={css.guideWords}>{guide[guideIndex].step.caption}<small>{playing?word('take-over'):issue||'You have control.'}</small></span><button onClick={()=>playing?setPlaying(false):issue?restoreStep():resume()}>{playing?'Pause':issue?'Restore step':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1);setIssue('')}}>×</button></aside></>}
     {dialog&&<Dialog close={dismissDialog} title={dialog.kind==='demo'?word('demo-data'):'Screen index'}>{dialog.kind==='demo'?<><p>{config.brand.footLine}</p><p>The case record is invented. Your sketch is tested for electrical loops in a simplified heart wall model. The result does not predict patient outcomes.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
   </div></CaseContext.Provider>;
 }

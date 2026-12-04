@@ -3,10 +3,11 @@ import {byCode,config,screenPath,type Case} from './routes';
 import {readCaseAtlas,watchCaseAtlas,type AtlasPreview} from '../core/caseAtlasPreview';
 import {Arrow} from '../ui/chrome';
 import css from '../ui/room.module.css';
+import {fixed} from './panelLayout';
 
 export function CaseCard({item:p,index:j,arc=false,atlas}:{item:Case,index:number,arc?:boolean,atlas?:AtlasPreview}){
   const stage=config.groups.find(g=>g.code===byCode(p.opensOn).group)?.lights;
-  return <a href={screenPath(p.opensOn,p)} draggable={false} className={css.caseCard}><div className={css.cardMeta}><span>{p.day} · {p.time}</span><span>{String(j+1).padStart(2,'0')}</span></div>
+  return <a href={screenPath(p.opensOn,p)} draggable={false} className={css.caseCard} {...fixed('card')}><div className={css.cardMeta}><span>{p.day} · {p.time}</span><span>{String(j+1).padStart(2,'0')}</span></div>
     {atlas?<div className={css.atlasRow}>
       <span className={css.atlasSlot} data-case-atlas-slot={p.id} data-atlas-state={atlas.state} aria-hidden="true"
         style={{'--stage-angle':(config.cases.stages.findIndex(s=>s.stage===stage)*60)+'deg'} as React.CSSProperties}>

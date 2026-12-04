@@ -6,6 +6,8 @@ import {CaseContext} from '../app/SessionPanels';
 import {approvedPlan} from '../app/caseSession';
 import {Arrow,DemoChip,Mark,Stage} from '../ui/chrome';
 import css from '../ui/room.module.css';
+import {arrange,fixed,marker} from '../app/panelLayout';
+import {useBand} from '../app/useBand';
 
 type Props={active:Section,slot:(el:HTMLElement|null)=>void,open:(invoker:HTMLButtonElement)=>void,play:()=>void,nativeOpening?:boolean};
 const labels=['Introduction','Acquisition','Structure','Rhythm','Flow','Planning','Case record','Handoff'];
@@ -14,18 +16,19 @@ export function OpeningNotice(){
   return <details data-native-demo="" suppressHydrationWarning className={css.nativeDemo} onKeyDown={e=>{
     if(e.key==='Escape'&&e.currentTarget.open){e.currentTarget.open=false;e.currentTarget.querySelector('summary')?.focus({preventScroll:true});}
   }}>
-    <summary className={css.demo}><i aria-hidden="true"/><span className={css.shortNotice}>{word('demo-data')}</span><span className={css.lightNotice}>{word('demo-data-site')}</span></summary>
+    <summary className={css.demo} {...fixed('chip')}><i aria-hidden="true"/><span className={css.shortNotice}>{word('demo-data')}</span><span className={css.lightNotice}>{word('demo-data-site')}</span></summary>
     <div><p>{config.brand.footLine}</p><p>This is a screen-flow study. Panels show the demo record; they do not run a clinical simulation.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></div>
   </details>;
 }
 export function Story({active,slot,open,play,nativeOpening=false}:Props) {
   const index=sections.indexOf(active);
+  const record=marker(arrange([{id:'record',kind:'main'}],useBand(),config.layout.panels).panels[0]);
   const {current}=React.useContext(CaseContext).book;
   const planAction=!current||(current.selected===approvedPlan&&current.signature==='record')?'Read the recorded plan':
     current.selected==='sketch'?'Return to your wall sketch':'Open your plan workspace';
   const actions=['Open the platform','Inspect the scan','Explore structure','Inspect the wave','Explore flow','Open plan workspace',planAction,'Open the platform'];
   return <main className={css.story} data-active-section={active.code}>
-    <header className={css.siteTop}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
+    <header className={css.siteTop} {...fixed('chrome')}><Mark/><nav aria-label="Page chapters">{config.site.topLine.map(n=><a href={sectionPath(n.section)} key={n.section}>{n.word}</a>)}</nav><a className={css.topCta} href={screenPath('IN-2')}>{word('open-platform')} <Arrow/></a></header>
     <div className={css.storyBadge}>{nativeOpening&&index===0?<OpeningNotice/>:<DemoChip open={open}/>}</div>
     <div className={css.stickyStage}><Stage nativeHero useSlot={slot} code={active.code} state={active.heartState}/></div>
     <div className={css.chapters}>{sections.map((s,i)=><section key={s.code} id={s.code.toLowerCase()} data-section={s.code} className={css.chapter} aria-labelledby={'title-'+s.code}>
@@ -33,12 +36,12 @@ export function Story({active,slot,open,play,nativeOpening=false}:Props) {
         {i===0?<h1 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h1>:<h2 id={'title-'+s.code} tabIndex={-1}>{s.headline}</h2>}
         <p>{s.code==='S-7'?word('demo-data-site'):fill(s.line,s.values)}</p>
         {s.code==='S-7'&&<dl className={css.numbers}>{[['slices','Scan slices'],['points','Test points'],['found','Loops found'],['lines','Treatment lines'],['after','Loops after']].map(([key,label])=><div key={key}><dt>{label}</dt><dd>{String(metricAt((s.values as Record<string,string>)[key]).value)}{key==='lines'&&<small> / {String(metricAt(s.values!.length!).value)} mm</small>}</dd></div>)}</dl>}
-        {s.code==='S-6'&&<div className={css.embedded}><small>{word('live-application')} · Flow study</small><RecordPane screen={byCode(s.opensOn!)} patient={demo}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
+        {s.code==='S-6'&&<div className={css.embedded}><small>{word('live-application')} · Flow study</small><RecordPane screen={byCode(s.opensOn!)} patient={demo} layout={record}/><button className={css.primary} onClick={play}>▷ {word('play-the-case')}</button></div>}
         <a className={i===0||i===7?css.heroCta:css.chapterCta} href={screenPath(links[i])}>{actions[i]} <Arrow/></a>
         {i===7&&<p className={css.footline}>{config.brand.footLine}</p>}
       </div>
-      <div className={css.chapterFoot}><span>{config.brand.name} <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
+      <div className={css.chapterFoot} {...fixed('chrome')}><span>{config.brand.name} <b>/</b> Digital twin study</span>{i<sections.length-1?<a href={sectionPath(sections[i+1].code)}>Next chapter <span aria-hidden="true">↓</span></a>:<a href={sectionPath(sections[0].code)}>Back to top ↑</a>}</div>
     </section>)}</div>
-    <nav className={css.rail} aria-label="Story progress">{sections.map((s,i)=><a key={s.code} href={sectionPath(s.code)} aria-label={'Chapter '+(i+1)+': '+s.headline} aria-current={index===i?'step':undefined}><i/></a>)}</nav>
+    <nav className={css.rail} {...fixed('chrome')} aria-label="Story progress">{sections.map((s,i)=><a key={s.code} href={sectionPath(s.code)} aria-label={'Chapter '+(i+1)+': '+s.headline} aria-current={index===i?'step':undefined}><i/></a>)}</nav>
   </main>;
 }
