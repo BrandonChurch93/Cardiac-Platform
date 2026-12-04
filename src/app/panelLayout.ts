@@ -1,9 +1,9 @@
 // One place decides which panels are open, which are folded into chips, and what
 // each one is called. The components render from this result and print it as
 // data-layout-role and data-layout-opened; nothing writes those by hand per screen.
-// Limits "count" and "smallerScreens": config layout.panels, layout.chips, layout.breakpoints.
+// Limits "count", "depthLayers" and "smallerScreens": config layout.panels, layout.chips, layout.breakpoints.
 export type Band='wide'|'medium'|'sheet';
-export type Role='main'|'supporting'|'card'|'chip'|'chrome'|'sheet';
+export type Role='main'|'supporting'|'card'|'chip'|'chrome'|'sheet'|'popover';
 export type Kind='main'|'supporting';
 export type Open={id:string,kind:Kind};
 export type Placed={id:string,role:Role,opened:number};
@@ -27,7 +27,7 @@ export function arrange(open:Open[],band:Band,caps:Caps):{panels:Placed[],chips:
 // Reopening a panel makes it the newest.
 export const raise=(open:Open[],id:string):Open[]=>{const p=open.find(x=>x.id===id);return p?[...open.filter(x=>x!==p),p]:open};
 export const marker=(p:Placed):Marker=>({'data-layout-role':p.role,'data-layout-opened':p.opened});
-export const fixed=(role:'card'|'chip'|'chrome'):Marker=>({'data-layout-role':role});
+export const fixed=(role:'card'|'chip'|'chrome'|'popover'):Marker=>({'data-layout-role':role});
 
 // Hooks other layers rely on.
 // A row that owns a line to the heart names the tissue anchor it points at, as

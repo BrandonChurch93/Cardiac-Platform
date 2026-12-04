@@ -93,3 +93,15 @@ it('marks the top line, the context row and the bottom line as chrome and each c
   const cards=[...cases.matchAll(/<a\b[^>]*class="[^"]*_caseCard_[^"]*"[^>]*>/g)];
   expect(cards.length).toBeGreaterThan(0);for(const [tag] of cards)expect(tag).toContain('data-layout-role="card"');
 });
+it('marks a surface opened from a chip or the top line as a popover, and the guide pointer as chrome',async()=>{
+  const {Dialog}=await import('../ui/chrome');
+  const dialog=render(<Dialog title="Screen index" close={()=>{}}>Body</Dialog>);
+  expect(dialog).toMatch(/^<dialog\b[^>]*data-layout-role="popover"/);
+  // A popover is not a panel: it carries no open order and takes no place in the caps.
+  expect(dialog).not.toContain('data-layout-opened');
+  const {readFileSync}=await import('node:fs');
+  const entry=readFileSync('src/app/entry.tsx','utf8');
+  // The Demo data notice and the Screen index open through that one component.
+  expect(entry.match(/<Dialog\b/g)).toHaveLength(1);expect(entry).not.toMatch(/<dialog\b/);
+  expect(entry).toMatch(/className=\{css\.guidePointer\} \{\.\.\.fixed\('chrome'\)\}/);
+});

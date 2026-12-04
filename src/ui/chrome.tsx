@@ -16,7 +16,7 @@ export function Arrow({back=false}:{back?:boolean}) {
 export function Dialog({title,close,children,describedBy,onShow}:{title:string,close:()=>void,children:React.ReactNode,describedBy?:string,onShow?:(dialog:HTMLDialogElement)=>void}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(()=>{const el=ref.current!;el.showModal();onShow?.(el);return ()=>el.close()},[]);
-  return <dialog ref={ref} className={css.dialog} onCancel={close} aria-label={title} aria-describedby={describedBy} onClick={e=>{if(e.target===e.currentTarget)close()}}>
+  return <dialog ref={ref} className={css.dialog} {...fixed('popover')} onCancel={close} aria-label={title} aria-describedby={describedBy} onClick={e=>{if(e.target===e.currentTarget)close()}}>
     <div><header><span className={css.eyebrow}>{config.brand.name} / Workspace</span><button aria-label="Close dialog" autoFocus onClick={close}>Close ×</button></header>
     <h2>{title}</h2>{children}</div>
   </dialog>;
