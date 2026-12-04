@@ -80,6 +80,10 @@ try {
         const still = frameFor(slot, 19, 0, {frozen: true});
         // FIXTURE: config names no anchor on the Channel 1 row yet, so the script names one, as the row's own hook will.
         row.sourceRow = await page.evaluate(() => { const el = document.querySelector('[data-layout-role] [data-highlight="true"]'); if (!el) return null; el.setAttribute('data-hairline-source', 'channel-1'); const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+        // The row's panel as it shows on screen, and any turn on it or above it (a turned panel's edge may not be its box's edge).
+        row.sourcePanel = await page.evaluate(() => { const el = document.querySelector('[data-hairline-source]'), panel = el?.closest('[data-layout-role]'); if (!panel) return null; const r = panel.getBoundingClientRect(), turns = [];
+          for (let e = panel; e && e !== document.documentElement; e = e.parentElement) { const t = getComputedStyle(e).transform; if (t && t !== 'none') turns.push(t); }
+          return {role: panel.getAttribute('data-layout-role'), box: [r.left, r.top, r.right, r.bottom], turns}; });
         await send(still);
         const before = await parts();
         // A second identical frame must change nothing.
@@ -117,6 +121,11 @@ try {
             row.labels.push({id: p.id, text: p.text, weight: p.weight, figures: p.figures, fontSize: p.fontSize, colour: p.colour, transform: p.transform, box: p.box.map(round), inkHeightPx: mine.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0, inkInsideBox: mine.length > 0 && Math.min(...xs) >= Math.floor(p.box[0]) - 1 && Math.max(...xs) <= Math.ceil(p.box[2]) + 1});
           }
         }
+        // The source line's far end against its panel's outer edge and its row's height.
+        const sourceLine = before.find(p => p.part === 'line' && p.kind === 'source');
+        row.sourceEnd = sourceLine && row.sourcePanel ? {end: [round(sourceLine.x2), round(sourceLine.y2)], panelEdgeFacingHeart: round(sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]),
+          toPanelEdgePx: round(Math.abs(sourceLine.x2 - (sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]))), toRowMiddlePx: round(Math.abs(sourceLine.y2 - (row.sourceRow[1] + row.sourceRow[3]) / 2)),
+          changedPixelsInsidePanel: hits.filter(h => h.d >= 8 && h.x + 0.5 > row.sourcePanel.box[0] + 1 && h.x + 0.5 < row.sourcePanel.box[2] - 1 && h.y + 0.5 > row.sourcePanel.box[1] && h.y + 0.5 < row.sourcePanel.box[3]).length} : {drawn: !!sourceLine, panel: !!row.sourcePanel};
         const claimed = hits.filter(h => before.some(p => near(h, p.box, 1.5)));
         row.paintedOutsideParts = hits.length - claimed.length;
         // Red is the heart's. Every changed pixel must be what lay under it moved toward the ink, and no other colour.
@@ -181,7 +190,11 @@ try {
         live[id].lineLabelEndMovedPxWhileHeld = round(Math.max(...lines.map(l => Math.hypot(l.x2 - lines[0].x2, l.y2 - lines[0].y2))));
         live[id].dotToAnchorMaxPx = round(Math.max(...held.map((x, k) => { const a = frameFor(slot, x.i, (x.i / 60) % 1).anchors.find(q => q.id === anchorId); return Math.max(Math.hypot(dots[k].cx - a.screen[0], dots[k].cy - a.screen[1]), Math.hypot(lines[k].x1 - a.screen[0], lines[k].y1 - a.screen[1])); })));
         live[id].dotTravelPxWhileHeld = round(Math.max(...dots.map(d => Math.hypot(d.cx - dots[0].cx, d.cy - dots[0].cy))));
-        live[id].textsSeen = [...new Set(trace.flatMap(f => f.parts.filter(p => p.id === id && p.part === 'label').map(p => p.text)))].length;
+        const words = trace.flatMap(f => f.parts.filter(p => p.id === id && p.part === 'label')), figures = words.map(p => parseFloat(p.text)), units = words.map(p => +String(p.opacity).split('/')[1]);
+        live[id].textsSeen = [...new Set(words.map(p => p.text))].length;
+        // Row 16: "the number counts up and its unit fades in".
+        live[id].count = {first: words[0]?.text, last: words.at(-1)?.text, differentFigures: new Set(figures).size, neverCountsDown: figures.every((v, k) => !k || v >= figures[k - 1])};
+        live[id].unit = {firstOpacity: units[0], lastOpacity: units.at(-1), differentOpacities: new Set(units).size, neverFadesBack: units.every((v, k) => !k || v >= units[k - 1])};
       }
       live.mostLinesOnAnyFrame = Math.max(...trace.map(f => f.parts.filter(p => p.part === 'line').length));
       live.statesSeen = [...new Set(trace.flatMap(f => f.parts.map(p => p.state)))].sort();
