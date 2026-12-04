@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync, lstatSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -124,6 +124,25 @@ function unchangedMount(rev,allowReviewedRegister=false){
 // No dist/source/subject/cap override. The only external input is a directory
 // of private bytes, which cannot choose their own identity or workload.
 export function guardResourceRow(legacy){
+  const measured='2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd';
+  // Only the measured product and descendants with the very same mounted
+  // inputs can use this registration. Never fall back on old receipts after
+  // choosing this lineage. Historical branches retain their old readers.
+  if(spawnSync('git',['--no-replace-objects','merge-base','--is-ancestor',measured,'HEAD'],{stdio:'ignore'}).status===0){
+    unchangedMount(measured);
+    assert.equal(git('diff','--cached','--name-only',measured,'--',...productPaths),'','Staged visitor workload differs from the measured product');
+    assert.equal(staticFingerprint('dist'),'6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b',
+      'Installed or staged distribution is not the measured product');
+    const r=JSON.parse(execFileSync(process.execPath,['tools/phase-one-ordinary-resources.mjs'],{
+      encoding:'utf8',stdio:['ignore','pipe','pipe'],env:{...process.env,CARDIAC_QA_PROFILE:'integrated',GIT_NO_REPLACE_OBJECTS:'1'}
+    }));
+    assert.equal(r.subject,measured);assert.equal(r.dist,staticFingerprint('dist'));
+    const detail=r.scopes.map(s=>`${s.scope}: ${s.state}${s.reason?' ('+s.reason+')':''}`).join('; ');
+    assert(r.complete,detail);assert(r.observedWithinCaps,'Measured resource ceiling exceeded: '+detail);
+    assert(r.selectedHeadroomWithinCaps,'Selected resource headroom exceeds a ceiling: '+detail);
+    const counts=r.scopes.map(s=>s.metrics.reduce((n,x)=>n+x.presentations,0)).join(' / ');
+    return `ordinary probe, wide floor and Cases gallery: ${counts} recorded presentations; all measured peaks and selected headroom fit. Not independently witnessed; not a download, hardware-speed or native close-up result.`;
+  }
   const pin=resourcePins.publicCommit,ancestor=git('merge-base',pin,'HEAD');
   if(ancestor!==pin){
     assert.equal(ancestor,git('rev-parse','HEAD'),'Unregistered visitor lineage');

@@ -68,6 +68,10 @@ test('historical ancestor selects legacy only on unchanged profile/workload', {t
   });
 });
 const source=process.env.CARDIAC_CURRENT_RESOURCE_ROOT;
+// These two regressions exercise the historical B4 selector, never the new
+// ordinary-only measurement. Keep their source and optional rollback explicit.
+const historical='364b46e6f870862b656580039aefafa1609bd68f';
+const historicalDist=process.env.CARDIAC_TEST_HISTORICAL_DIST??join(project,'dist');
 const files=['ordinary.raw.json','canonical.json','floor.raw.json','floor.projection.json','gallery.raw.json',
   'gallery.raw.json.gallery.png','gallery.raw.json.gallery-dom.png','b4/2-checkpoint.json','b4/try3-source-spec.json','b4/warm-ledger.json'];
 // Once the administrative edit is committed the checkout itself supplies it;
@@ -76,8 +80,8 @@ const register='parts/PARTS.json',adminFile=process.env.CARDIAC_TEST_CLOSED_REGI
 const hasAdmin=existsSync(adminFile)&&createHash('sha256').update(readFileSync(adminFile)).digest('hex')==='59efc1f501cc1c99c8bf42b1ec9345748520064c72fa8c2c210163442aec1e51';
 test('only the exact reviewed administrative change is admitted, including index and live file; all other parts stay pinned',
   {skip:!source||!hasAdmin,timeout:30000},()=>{
-    fixture('HEAD',(other)=>{
-      cpSync(join(project,'dist'),join(other,'dist'),{recursive:true});
+    fixture(historical,(other)=>{
+      cpSync(historicalDist,join(other,'dist'),{recursive:true});
       const path=join(other,register),b=readFileSync(adminFile),raw=resolve(source);
       // Detached throwaway clone; no test commit or object is written to the real repo.
       const commit=()=>git(other,'-c','user.name='+git(project,'log','-1','--format=%an'),
@@ -94,17 +98,17 @@ test('only the exact reviewed administrative change is admitted, including index
       git(other,'add','--',register);writeFileSync(path,b);fail(/Unregistered parts register/); // unreleased roster staged only
       git(other,'add','--',register);writeFileSync(join(other,'parts/another-register.json'),'{}');fail(/Visitor workload changed/);
       rmSync(join(other,'parts/another-register.json'));writeFileSync(join(other,'dist/index.html'),'stale');fail(/artifact: current served tree/);
-      copyFileSync(join(project,'dist/index.html'),join(other,'dist/index.html'));
+      copyFileSync(join(historicalDist,'index.html'),join(other,'dist/index.html'));
       writeFileSync(path,Buffer.concat([b,Buffer.from('\n')]));git(other,'add','--',register);commit();
       writeFileSync(path,b);git(other,'add','--',register);fail(/Unregistered parts register/); // HEAD alone differs
     },true);
   });
 test('real gate row: only authentic mounted subjects; no selector downgrade, stale build, silent mount, cap edit or substitution',
   {skip:!source,timeout:120000},()=>{
-    fixture('HEAD',(other,scratch)=>{
+    fixture(historical,(other,scratch)=>{
       const raw=join(scratch,'receipts'),empty=join(scratch,'missing');mkdirSync(join(raw,'b4'),{recursive:true});mkdirSync(empty);
       const restore=n=>copyFileSync(join(resolve(source),n),join(raw,n));files.forEach(restore);
-      cpSync(join(project,'dist'),join(other,'dist'),{recursive:true});
+      cpSync(historicalDist,join(other,'dist'),{recursive:true});
       const grid='review/working/media/silent-grid.mp4';
       if(existsSync(join(project,grid))){mkdirSync(join(other,dirname(grid)),{recursive:true});copyFileSync(join(project,grid),join(other,grid));}
       const log=join(other,'kit/evidence/phase-1-checks.json'),profile=JSON.parse(readFileSync(log));
@@ -123,10 +127,10 @@ test('real gate row: only authentic mounted subjects; no selector downgrade, sta
       }
       copyFileSync(join(raw,'floor.raw.json'),join(raw,'ordinary.raw.json'));fails(/ordinaryProbe.*differs from reviewed bytes/);restore('ordinary.raw.json');
       writeFileSync(join(raw,'gallery.raw.json.gallery.png'),'not the associated raster');fails(/gallery.*differs from reviewed bytes/);restore('gallery.raw.json.gallery.png');
-      const p=join(other,'dist/index.html');writeFileSync(p,'stale');fails(/artifact: current served tree/);copyFileSync(join(project,'dist/index.html'),p);
+      const p=join(other,'dist/index.html');writeFileSync(p,'stale');fails(/artifact: current served tree/);copyFileSync(join(historicalDist,'index.html'),p);
       const workload='src/core/visitor.ts',w=join(other,workload);
       git(other,'update-index','--assume-unchanged',workload);writeFileSync(w,'// substitute private heart');fails(/Visitor workload changed/);
-      copyFileSync(join(project,workload),w);git(other,'update-index','--no-assume-unchanged',workload);
+      writeFileSync(w,execFileSync('git',['-C',other,'show','HEAD:'+workload]));git(other,'update-index','--no-assume-unchanged',workload);
       writeFileSync(join(other,'src/new-mount.ts'),'// not included in old dist');fails(/Visitor workload changed/);rmSync(join(other,'src/new-mount.ts'));
       const config=join(other,'config/showcase.json'),changed=JSON.parse(readFileSync(config));changed.perf.budgets.balanced.maxTriangles++;writeFileSync(config,JSON.stringify(changed));fails(/Visitor workload changed|Published policy changed/);
     });
