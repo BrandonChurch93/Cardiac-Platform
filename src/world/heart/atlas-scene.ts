@@ -42,10 +42,11 @@ export function makeAtlasWith(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{h
   rig.name='R4-F study rig';root.add(organ,rig);organ.add(cavities,vessels);
   const env=studio(T),oldEnv=scene.environment;scene.environment=env;
   const mat=new Map<string,Three.MeshPhysicalMaterial>(),volume=noiseVolume(T,cfg.seed),sig=new T.Vector2();
-  let visibleTriangles=0;
+  let visibleTriangles=0,exterior:Three.Mesh|undefined;
   function attach(a:(typeof data)[number]){
     if(!mat.has(a.layer))mat.set(a.layer,tissue(T,a.layer,volume,fields,sig,cfg.heart.beat,heavy));
     const mesh=new T.Mesh(a.g,mat.get(a.layer)!);mesh.name=a.name;mesh.userData.layer=a.layer;
+    if(a.layer==='muscle')exterior=mesh;
     const group=a.layer==='cavity'?cavities:['vein','artery'].includes(a.layer)?vessels:organ;
     mesh.userData.restSpace='heart-local millimetres';group.add(mesh);
     if(group===organ)visibleTriangles+=a.g.index!.count/3;
@@ -62,6 +63,11 @@ export function makeAtlasWith(T:T3,scene:Three.Scene,cfg:Config,{heavy=false}:{h
   resize(aspect);update(0);
   return {
     root,organ,cavities,vessels,update,resize,
+    // Called only for an observed world draw. This identifies the live
+    // shader signal; the verifier separately authenticates the submitted buffers.
+    presentationBeat(object:Three.Object3D){if(disposed||!exterior||object!==exterior||exterior.parent!==organ||exterior.material!==mat.get('muscle'))return null;
+      const c=cfg.heart.beat;return {time,vent:sig.x,atrial:sig.y,bpm,strength:pumping,
+        mechanics:[c.tipTurnDeg*Math.PI/180,c.baseTurnDeg*Math.PI/180,c.longAxisShortening,c.ringToTipMm.septum,c.ringToTipMm.sideWall]};},
     refine(full:typeof fields,hidden:typeof data){
       if(disposed){full.membrane.dispose();full.vascular.dispose();hidden.forEach(a=>a.g.dispose());return;}
       const old={...fields};Object.assign(fields,full);

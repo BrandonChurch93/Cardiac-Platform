@@ -9,8 +9,12 @@ type Source={mountFirstHeart:Mount,prepareFirstHeart?:()=>{mountFirstHeart:Mount
 import type {OpeningLink} from '../site/linked-beat';
 // A ref callback can run repeatedly, or receive a different route's slot.
 // Never remount, and never detach/reinsert a canvas that's already in place.
+const moves=new WeakMap<HTMLElement,()=>void>();
+export function onHeartMove(host:HTMLElement,fn:()=>void){
+  moves.set(host,fn);return ()=>{if(moves.get(host)===fn)moves.delete(host);};
+}
 export function attachHeart(slot:HTMLElement,host:HTMLElement){
-  if(host.parentNode!==slot)slot.appendChild(host);
+  if(host.parentNode!==slot){slot.appendChild(host);moves.get(host)?.();}
 }
 export function startEarlyHero(slot:HTMLElement,load:()=>Promise<Source>,failed:(host:HTMLElement)=>void,opening?:OpeningLink){
   const host=makeHeartHost(slot.dataset.firstHeartSlot!);
