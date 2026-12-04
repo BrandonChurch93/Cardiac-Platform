@@ -106,3 +106,24 @@ export function beat(input: SolveInput, scale: number): SolveInput {
   const move = (x: number, y: number): [number, number] => [cx + (x - cx) * scale, cy + (y - cy) * scale];
   return {...input, heart: {centre: input.heart.centre, outline: [...move(l, t), ...move(r, b)]}, anchors: input.anchors.map(a => ({...a, screen: move(a.screen[0], a.screen[1])}))};
 }
+
+/**
+ * A drawn-frame payload for a fixture, as the scene's event carries it: the envelope of the beat, and each anchor's
+ * dot now, at rest, and its travel. The beat here swells and twists about the heart's centre, so a dot moves on a
+ * curve, as the product's does. `phase` runs 0 to 1 over one beat.
+ */
+export function drawnFor(f: Fixture, phase = 0, frozen = false) {
+  const {outline, centre} = f.readout.heart, swell = 0.02, twist = 0.08;
+  const grow = (v: number, c: number, k: number) => c + (v - c) * k;
+  const s = Math.sin(phase * 2 * Math.PI), scale = 1 + swell * s, angle = twist * s;
+  const move = ([x, y]: readonly [number, number]): [number, number] => {
+    const dx = (x - centre[0]) * scale, dy = (y - centre[1]) * scale;
+    return [centre[0] + dx * Math.cos(angle) - dy * Math.sin(angle), centre[1] + dx * Math.sin(angle) + dy * Math.cos(angle)];
+  };
+  const far = ([x, y]: readonly [number, number]) => Math.hypot(x - centre[0], y - centre[1]) * (swell + twist + swell * twist);
+  return {
+    frame: {index: Math.round(phase * 60), frozen},
+    envelope: [grow(outline[0], centre[0], 1 + swell), grow(outline[1], centre[1], 1 + swell), grow(outline[2], centre[0], 1 + swell), grow(outline[3], centre[1], 1 + swell)],
+    anchors: f.readout.anchors.map(a => ({id: a.id, screen: move(a.screen), rest: a.screen, travel: far(a.screen), facing: a.facing})),
+  };
+}

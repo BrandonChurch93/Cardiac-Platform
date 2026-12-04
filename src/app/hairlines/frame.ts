@@ -1,0 +1,161 @@
+// From one drawn frame of the heart to what the hairline layer draws. Pure:
+// the page is read elsewhere and handed in as plain boxes.
+//
+// The scene reports each frame it has drawn with one event on the heart's
+// element. Its payload holds the heart's envelope (the box that contains the
+// outline at every phase of the beat), and for each anchor where its dot is now
+// (`screen`), where it rests (`rest`), how far the beat carries it (`travel`) and
+// whether its tissue faces the visitor. Labels are placed from the resting values,
+// so the layout depends on the pose alone; only a line's dot end follows the beat.
+
+import {config} from '../routes';
+import {isBox, isPoint, pointInBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
+import type {Label} from './labels';
+import {follow, solve, type Rail, type Size, type Solution, type SolveInput} from './solver';
+
+/** The name of the scene's event, dispatched on the heart's element after each frame it draws. */
+export const drawnEvent = 'priorbeat:drawn';
+export const heartId = 'priorbeat-heart';
+
+export type DrawnAnchor = {id: string, screen: Pt, rest: Pt, travel: number, facing: boolean};
+export type Drawn = {
+  frame: {index: number, frozen: boolean, timeMs: number | null},
+  envelope: Box,
+  anchors: DrawnAnchor[],
+  /** Whether the scene gave resting points and travel. Without them the layout follows the dots and leans on history. */
+  steady: boolean,
+};
+
+const number = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const box = (v: unknown): v is Box => Array.isArray(v) && v.length === 4 && isBox(v as unknown as Box);
+const point = (v: unknown): v is Pt => Array.isArray(v) && v.length === 2 && isPoint(v as unknown as Pt);
+
+/** The payload of a drawn-frame event, checked. Null when it is not one. A missing envelope falls back to the outline. */
+export function readDrawn(detail: unknown): Drawn | null {
+  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, envelope?: unknown, outline?: unknown, heart?: {envelope?: unknown, outline?: unknown}, anchors?: unknown};
+  if (!d || typeof d !== 'object' || !Array.isArray(d.anchors)) return null;
+  const envelope = [d.envelope, d.heart?.envelope, d.outline, d.heart?.outline].find(box);
+  if (!envelope) return null;
+  const anchors: DrawnAnchor[] = [];
+  let steady = true;
+  for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown}[]) {
+    if (!raw || typeof raw.id !== 'string' || !raw.id || !point(raw.screen) || anchors.some(a => a.id === raw.id)) continue;
+    const given = point(raw.rest) && number(raw.travel) && raw.travel >= 0;
+    if (!given) steady = false;
+    anchors.push({id: raw.id, screen: raw.screen, rest: given ? raw.rest as Pt : raw.screen, travel: given ? raw.travel as number : 0, facing: raw.facing === true});
+  }
+  return {
+    frame: {index: number(d.frame?.index) ? d.frame.index : 0, frozen: d.frame?.frozen === true, timeMs: number(d.frame?.timeMs) ? d.frame.timeMs : null},
+    envelope, anchors, steady,
+  };
+}
+
+/**
+ * The size of a label's capitals in CSS pixels, a whole number. Ruling of the lead, provisional until the look sample:
+ * the larger of the text limit (`layout.text.minCapShare` of the screen's height) and the key picture's own proportion
+ * scaled with the heart. On K1 (1672 x 941, measured to 2 px) a label's capital is 20 px tall beside a heart 640 px tall.
+ */
+export const k1 = {capPx: 20, heartPx: 640, dotPx: 10} as const;
+export function capHeight(viewportHeight: number, heartHeight: number): number {
+  return Math.ceil(Math.max(config.layout.text.minCapShare * viewportHeight, k1.capPx / k1.heartPx * heartHeight));
+}
+/** The dot's radius for a capital height: K1's dot is 10 px across beside 20 px capitals. */
+export const dotRadius = (cap: number) => cap * k1.dotPx / k1.capPx / 2;
+
+export type PanelBox = {role: string, box: Box};
+/** A panel row that owns a line to the tissue: the anchor it names and the row's box on screen. */
+export type SourceRow = {anchor: string, box: Box};
+export type SourceLine = {id: string, anchor: string, /** Dot end at rest, then the end on the row. */ line: Seg, travel: number};
+
+export const sourceId = (anchor: string) => 'source:' + anchor;
+
+/** Where a row's line starts: the middle of the row's edge that faces the heart. */
+export function rowEnd(row: Box, envelope: Box): Pt {
+  const middle = (row[1] + row[3]) / 2;
+  return (row[0] + row[2]) / 2 >= (envelope[0] + envelope[2]) / 2 ? [row[0], middle] : [row[2], middle];
+}
+
+/** The lines from panel rows to their sources that can be drawn on this frame: facing, on screen, no two crossing, within the limit. */
+export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: Size, max = config.layout.hairlines.max): SourceLine[] {
+  const screen: Box = [0, 0, viewport.width, viewport.height], out: SourceLine[] = [];
+  for (const row of rows) {
+    const anchor = drawn.anchors.find(a => a.id === row.anchor);
+    if (!anchor || !anchor.facing || !isBox(row.box) || !pointInBox(anchor.rest, screen) || out.length >= max || out.some(o => o.anchor === row.anchor)) continue;
+    const line: Seg = [anchor.rest, rowEnd(row.box, drawn.envelope)];
+    if (!pointInBox(line[1], screen) || out.some(o => segmentsMeet(o.line, line))) continue;
+    out.push({id: sourceId(row.anchor), anchor: row.anchor, line, travel: anchor.travel});
+  }
+  return out;
+}
+
+export type Scene = {
+  viewport: Size,
+  drawn: Drawn,
+  /** The labels wanted on this frame, most important first. */
+  labels: readonly Label[],
+  /** Each label's measured text box, by label id. */
+  sizes: Readonly<Record<string, Size>>,
+  panels: readonly PanelBox[],
+  rows: readonly SourceRow[],
+  rails?: readonly Rail[],
+};
+export type Layout = {
+  input: SolveInput,
+  /** Solved from resting values: label boxes, label ends, and each line's dot end at rest. */
+  solution: Solution,
+  sources: SourceLine[],
+};
+
+/** The two rails beside the heart, then a row above and below it where a rail has no room (ruling of the lead, provisional). */
+export const rails: readonly Rail[] = ['left', 'right', 'above', 'below'];
+
+/** Everything about a frame that the layout depends on, as one string. Equal strings give equal layouts, so a layout is solved once per pose. */
+export function layoutKey(scene: Scene): string {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const {drawn} = scene;
+  return JSON.stringify([
+    scene.viewport.width, scene.viewport.height, drawn.envelope.map(round),
+    scene.labels.map(l => { const a = drawn.anchors.find(x => x.id === l.anchor); return [l.id, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null, scene.sizes[l.id]?.width, scene.sizes[l.id]?.height]; }),
+    scene.panels.map(p => [p.role, ...p.box.map(round)]),
+    scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null]; }),
+    scene.rails ?? rails,
+  ]);
+}
+
+/** The layout for a frame. With no `previous` it depends on the frame alone. */
+export function layOut(scene: Scene, previous: Solution | null = null): Layout {
+  const {drawn, viewport} = scene, [l, t, r, b] = drawn.envelope;
+  const sources = sourceLines(drawn, scene.rows, viewport);
+  const anchors = scene.labels.flatMap(label => {
+    const a = drawn.anchors.find(x => x.id === label.anchor);
+    return a ? [{id: label.id, screen: a.rest, facing: a.facing, travel: a.travel}] : [];
+  });
+  const input: SolveInput = {
+    viewport, heart: {outline: drawn.envelope, centre: [(l + r) / 2, (t + b) / 2]}, anchors, sizes: scene.sizes,
+    obstacles: scene.panels.filter(p => isBox(p.box)), reserved: sources.map(s => s.line), reservedTravel: sources.map(s => s.travel),
+    limits: {max: config.layout.hairlines.max, widthPx: config.layout.hairlines.widthPx}, rails: scene.rails ?? rails,
+  };
+  return {input, solution: solve(input, previous), sources};
+}
+
+export type DrawnLine = {id: string, kind: 'label' | 'source', anchor: string, /** The dot, where the scene drew its tissue on this frame; then the far end. */ line: Seg, box: Box | null, rail: Rail | null};
+
+/** The lines of a layout with every dot end where its dot is on this frame. Label boxes and far ends are the layout's. */
+export function linesOn(layout: Layout, drawn: Drawn, labels: readonly Label[]): DrawnLine[] {
+  const dot = (anchor: string) => drawn.anchors.find(a => a.id === anchor)?.screen;
+  const dots: Record<string, Pt> = {};
+  for (const label of labels) { const at = dot(label.anchor); if (at) dots[label.id] = at; }
+  const out: DrawnLine[] = layout.sources.map(s => ({id: s.id, kind: 'source', anchor: s.anchor, line: [dot(s.anchor) ?? s.line[0], s.line[1]], box: null, rail: null}));
+  for (const p of follow(layout.solution, dots).shown) out.push({id: p.id, kind: 'label', anchor: labels.find(l => l.id === p.id)?.anchor ?? p.id, line: p.line, box: p.box, rail: p.rail});
+  return out;
+}
+
+/** The anchor whose dot lies within `radius` of a point, nearest first; null when none does. */
+export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], radius: number): string | null {
+  let best: string | null = null, bestD = Infinity;
+  for (const a of anchors) {
+    const d = Math.hypot(a.screen[0] - point[0], a.screen[1] - point[1]);
+    if (d <= radius && d < bestD) { best = a.id; bestD = d; }
+  }
+  return best;
+}

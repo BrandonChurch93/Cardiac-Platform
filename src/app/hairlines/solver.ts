@@ -66,8 +66,10 @@ export type SolveInput = {
   sizes: Readonly<Record<string, Size>>,
   /** Everything a label or a line may not lie under or across: panels, cards, chips, sheets, the top and bottom line. */
   obstacles: readonly Obstacle[],
-  /** Lines to the tissue that someone else draws. They count toward the limit and may not be crossed. */
+  /** Lines to the tissue that are placed elsewhere (a panel row's line to its source), dot end first. They count toward the limit and may not be crossed. */
   reserved?: readonly Seg[],
+  /** How far the beat can carry each reserved line's dot end, in the order of `reserved`. Missing entries are 0. */
+  reservedTravel?: readonly number[],
   limits: {max: number, widthPx: number},
   /** Where labels may stand. Side rails only unless told otherwise. */
   rails?: readonly Rail[],
@@ -138,9 +140,11 @@ function allowedAlone(c: {box: Box, line: Seg, travel: number}, input: SolveInpu
     const grown = inflate(o.box, sp.clearance * slack);
     if (boxesOverlap(c.box, grown) || segmentHitsBox(c.line, inflate(grown, c.travel))) return false;
   }
-  for (const r of input.reserved ?? []) {
-    if (segmentDistance(c.line, r) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6) + c.travel) return false;
-    if (segmentHitsBox(r, inflate(c.box, sp.lineClearance * slack))) return false;
+  const reserved = input.reserved ?? [];
+  for (let k = 0; k < reserved.length; k++) {
+    const r = reserved[k], far = reach({travel: input.reservedTravel?.[k]});
+    if (segmentDistance(c.line, r) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6) + c.travel + far) return false;
+    if (segmentHitsBox(r, inflate(c.box, sp.lineClearance * slack + far))) return false;
   }
   return true;
 }
@@ -222,7 +226,7 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     else if (!size || !(size.width > 0) || !(size.height > 0)) hide('no-size');
     else if (!isPoint(anchor.screen) || !pointInBox(anchor.screen, screen)) hide('off-screen');
     else if (input.obstacles.some(o => pointInBox(anchor.screen, inflate(o.box, reach(anchor))))) hide('covered');
-    else if (eligible.some(e => distance(e.anchor.screen, anchor.screen) < sp.dotSeparation + reach(e.anchor) + reach(anchor)) || reserved.some(r => distance(r[0], anchor.screen) < sp.dotSeparation + reach(anchor))) hide('shared-dot');
+    else if (eligible.some(e => distance(e.anchor.screen, anchor.screen) < sp.dotSeparation + reach(e.anchor) + reach(anchor)) || reserved.some((r, k) => distance(r[0], anchor.screen) < sp.dotSeparation + reach(anchor) + reach({travel: input.reservedTravel?.[k]}))) hide('shared-dot');
     else if (eligible.length >= room) hide('over-limit');
     else eligible.push({anchor, size});
   }
