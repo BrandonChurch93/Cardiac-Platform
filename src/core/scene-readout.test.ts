@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three';
-import {cameraAngles,drawnHeartMeshes,measureHeart,readScene,viewDepth,type ReadoutSources} from './scene-readout';
+import {cameraAngles,drawnHeartMeshes,measureHeart,planeDepthAlongRay,readScene,viewDepth,type ReadoutSources} from './scene-readout';
 
 /** A heart-shaped stand-in is not needed: a box with known corners gives an outline that can be worked out by hand. */
 function world({azimuth=0,elevation=0,distance=400,fov=30,aspect=2,samples=1,frame=45,squeeze=.9}={}){
@@ -37,6 +37,7 @@ describe('the read-only scene readout, version 1',()=>{
     expect(Object.keys(a.heart)).toEqual(['outline','centre','depth']);
     expect(Object.keys(a.camera)).toEqual(['fovDeg','azimuth','elevation','focusDepth']);
     expect(Object.keys(a.route)).toEqual(['screen','section','heartState','renderedState']);
+    expect(Object.keys(a.floor)).toEqual(['enabled','planeDepthAtHeart','targetSize','drawn']);expect(Object.keys(a.depthOrder)).toEqual(['room','floor','heart']);
     expect(JSON.parse(JSON.stringify(a))).toEqual(a);
   });
   it('reports the canvas, the route and the fallback log as they are',()=>{
@@ -109,7 +110,8 @@ describe('the read-only scene readout, version 1',()=>{
       host:{dataset:{}},quality:()=>({pixelRatio:null,log:[],minFps:null,stepBelowFps:null}),frozen:()=>true});
     expect(bare).toEqual({version:1,frame:{index:null,beatPhase:null,beatScale:null,frozen:true},canvas:{backing:null,cssBox:null,pixelRatio:null},
       quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null},heart:{outline:null,centre:null,depth:null},
-      camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},floor:null,depthOrder:null,light:null,anchors:null,
+      camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},
+      depthOrder:{room:null,floor:null,heart:null},light:null,anchors:null,
       route:{screen:null,section:null,heartState:null,renderedState:null}});
     const behind=world();behind.camera.position.set(0,0,-5000);behind.camera.lookAt(0,0,-9000);behind.camera.updateMatrixWorld(true);
     const r=readScene(behind.source);expect(r.heart.outline).toBeNull();expect(r.heart.depth).toBeLessThan(0);
@@ -118,9 +120,57 @@ describe('the read-only scene readout, version 1',()=>{
     const r=readScene(world({samples:2}).source);
     expect(r.quality.samples).toBe(2);expect(r.heart).toEqual({outline:null,centre:null,depth:null});expect(r.frame.beatScale).toBeNull();
   });
+  const floorOf=(over:Partial<{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[]}>={})=>
+    ()=>({describe:()=>({enabled:true,visible:true,planeY:-30,target:[384,192],drawn:['Tissue'],...over})});
+  it('reports the floor pass of the last drawn frame: its target, what it drew, and the plane\'s depth along the ray through the heart\'s lowest drawn point',()=>{
+    const w=world(),r=readScene({...w.source,floor:floorOf()});
+    // Eye (0,5,400), level. Lowest drawn vertex on screen: the near bottom corner (±15,-22.5,10), 27.5 under the eye and 390 away.
+    // The plane is 35 under the eye, so the ray meets it at 390*35/27.5.
+    expect(r.floor).toEqual({enabled:true,planeDepthAtHeart:expect.closeTo(390*35/27.5,9),targetSize:[384,192],drawn:['Tissue']});
+    // Heart and floor are compared on that one ray: the corner itself is 390 away, nearer than the centre (400).
+    expect(r.depthOrder).toEqual({room:null,floor:r.floor.planeDepthAtHeart,heart:expect.closeTo(390,9)});expect(r.heart.depth).toBeCloseTo(400,9);
+    expect(r.depthOrder.floor!).toBeGreaterThan(r.depthOrder.heart!);
+    // The point follows the drawn frame: at rest the corner is lower (y -25), so the ray is steeper and meets the plane sooner.
+    expect(readScene({...world({frame:44}).source,floor:floorOf()}).floor.planeDepthAtHeart).toBeCloseTo(390*35/30,9);
+    const above=readScene({...world({elevation:.3}).source,floor:floorOf()});
+    expect(above.depthOrder.floor!).toBeGreaterThan(above.depthOrder.heart!);
+  });
+  it('does not pretend the heart stands above its floor when it does not',()=>{
+    // A plane that cuts through the heart: the ray to the lowest drawn point meets it in front of the heart.
+    const cut=readScene({...world().source,floor:floorOf({planeY:-10})});
+    expect(cut.floor.planeDepthAtHeart).toBeCloseTo(390*15/27.5,9);expect(cut.depthOrder.floor!).toBeLessThan(cut.depthOrder.heart!);
+    // A plane above the eye: a ray that runs down never meets it in front of the camera.
+    const over=readScene({...world().source,floor:floorOf({planeY:50})});
+    expect(over.floor).toEqual({enabled:true,planeDepthAtHeart:null,targetSize:[384,192],drawn:['Tissue']});expect(over.depthOrder.floor).toBeNull();
+    // A camera under the floor sees the plane between itself and the heart.
+    const below=readScene({...world({elevation:-.3}).source,floor:floorOf()});
+    expect(below.depthOrder.floor!).toBeGreaterThan(0);expect(below.depthOrder.floor!).toBeLessThan(below.depthOrder.heart!);
+  });
+  it('finds where a ray from the camera meets a level plane, or says it does not',()=>{
+    const {camera}=world();
+    expect(planeDepthAlongRay(camera,new Vector3(0,-5,300),-45)).toBeCloseTo(500,9);
+    expect(planeDepthAlongRay(camera,new Vector3(30,-5,300),-45)).toBeCloseTo(500,9);
+    expect(planeDepthAlongRay(camera,new Vector3(0,5,300),-45)).toBeNull();expect(planeDepthAlongRay(camera,new Vector3(0,15,300),-45)).toBeNull();
+    expect(planeDepthAlongRay(camera,new Vector3(0,-5,300),NaN)).toBeNull();
+  });
+  it('lists every object the pass drew, as the pass gives them, and copies the list',()=>{
+    const drawn=['Tissue','Mesh#41','Label that must not be here'],r=readScene({...world().source,floor:floorOf({drawn})});
+    expect(r.floor.drawn).toEqual(drawn);r.floor.drawn.push('x');expect(drawn).toHaveLength(3);
+  });
+  it('reports a floor that did not run for this frame as off, with no depth, no size and nothing drawn',()=>{
+    const off={enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]};
+    expect(readScene({...world().source,floor:()=>undefined}).floor).toEqual(off);
+    expect(readScene({...world().source,floor:floorOf({enabled:false,visible:false})}).floor).toEqual(off);
+    // Enabled for the route, but its pass was skipped for this frame (its plane was not drawn).
+    const skipped=readScene({...world().source,floor:floorOf({visible:false,drawn:[]})});
+    expect(skipped.floor).toEqual(off);expect(skipped.depthOrder).toEqual({room:null,floor:null,heart:expect.closeTo(390,9)});
+    const noHeart=readScene({...world().source,heart:()=>undefined,floor:floorOf()});
+    expect(noHeart.floor).toEqual({enabled:true,planeDepthAtHeart:null,targetSize:[384,192],drawn:['Tissue']});
+    expect(noHeart.depthOrder).toEqual({room:null,floor:null,heart:null});
+  });
   it('measures depth along the view axis, not as distance',()=>{
     const {camera}=world();
     expect(viewDepth(new Vector3(300,5,0),camera)).toBeCloseTo(400,9);
-    const m=measureHeart([],(p,_s,out)=>out.copy(p),0,camera);expect(m).toEqual({ndc:null,centre:null,depth:null,scale:null,vertices:0});
+    const m=measureHeart([],(p,_s,out)=>out.copy(p),0,camera);expect(m).toEqual({ndc:null,centre:null,depth:null,lowest:null,scale:null,vertices:0});
   });
 });

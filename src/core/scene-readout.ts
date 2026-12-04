@@ -48,6 +48,25 @@ import type {FallbackKind} from './rate-fallback';
  *   on the lead's condition of 3:53 PM MT, 4 December 2026.
  * - quality.tier is the level from `perf.tiers` the scene runs at. The
  *   fallback does not change it.
+ * - floor.enabled: the floor's mirror pass ran for the frame last drawn, and
+ *   its plane was drawn with that frame. floor.drawn: every object that pass
+ *   drew onto the reflection's target, read from the renderer's own list for
+ *   that draw; an object with no name is its type and scene id ("Mesh#41").
+ *   floor.targetSize: the reflection target's size in device px.
+ *   floor.planeDepthAtHeart: floor depth is taken along the view ray through
+ *   the lowest drawn point of the heart; it is farther than the heart only if
+ *   the heart stands above the floor as seen from the camera. That point is
+ *   the drawn heart vertex lowest on screen (the bottom of heart.outline);
+ *   the value is the depth of the point where the ray from the camera through
+ *   it meets the floor's plane, and null when that ray does not meet the
+ *   plane in front of the camera. When the pass did not run: enabled false,
+ *   depth and size null, drawn empty.
+ * - depthOrder.floor is floor.planeDepthAtHeart. depthOrder.heart is the
+ *   depth of that same lowest drawn point of the heart, so floor and heart
+ *   are compared on one view ray: the heart covers its reflection there when
+ *   floor is greater than heart. It is not heart.depth, which is the depth of
+ *   the centre; the tip of a heart that leans toward the camera is nearer
+ *   than its centre. (One line to change if the lead rules otherwise.)
  * - depthOrder.room: null means the scene holds no room object. If one is
  *   ever added, the value is its view depth in the unit of heart.depth.
  *   depthOrder.floor is null on a frame where the floor pass did not run.
@@ -62,8 +81,8 @@ export interface ReadoutV1 {
   quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null};
   heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null};
   camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null};
-  floor:{enabled:boolean;planeDepthAtHeart:number|null;targetSize:[number,number]|null;drawn:string[]}|null;
-  depthOrder:{room:number|null;floor:number|null;heart:number|null}|null;
+  floor:{enabled:boolean;planeDepthAtHeart:number|null;targetSize:[number,number]|null;drawn:string[]};
+  depthOrder:{room:null;floor:number|null;heart:number|null};
   light:{active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}|null;
   anchors:{id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean}[]|null;
   route:{screen:string|null;section:string|null;heartState:string|null;renderedState:string|null};
@@ -71,7 +90,7 @@ export interface ReadoutV1 {
 
 type Deform=(p:Vector3,seconds:number,out:Vector3)=>Vector3;
 export interface HeartSource {organ:Object3D;pointAtTime:Deform;describe():{restBpm?:number}}
-export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn?:string[]}}
+export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[]}}
 export interface CoreSource {
   camera?:PerspectiveCamera;lastFrame?:number;
   info?():{samples?:number;visitorTier?:string;fps?:number};
@@ -107,6 +126,8 @@ export interface HeartMeasure {
   /** Centre of the drawn heart's bounding box in the room, mm. */
   centre:Vector3|null;
   depth:number|null;
+  /** The drawn vertex lowest on screen, in the room, mm. */
+  lowest:Vector3|null;
   /** Deformed over rest length along the heart's own long axis. */
   scale:number|null;
   vertices:number;
@@ -114,7 +135,7 @@ export interface HeartMeasure {
 /** Reads matrices as the last render left them. Updates none. */
 export function measureHeart(meshes:readonly Mesh<BufferGeometry>[],deform:Deform,seconds:number,camera:PerspectiveCamera):HeartMeasure{
   const v=new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).elements;
-  const rest=new Vector3(),moved=new Vector3(),world=new Vector3();
+  const rest=new Vector3(),moved=new Vector3(),world=new Vector3(),lowest=new Vector3();
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,vertices=0;
   const lo=new Vector3(Infinity,Infinity,Infinity),hi=new Vector3(-Infinity,-Infinity,-Infinity);
   let restLo=Infinity,restHi=-Infinity,movedLo=Infinity,movedHi=-Infinity;
@@ -128,18 +149,26 @@ export function measureHeart(meshes:readonly Mesh<BufferGeometry>[],deform:Defor
       const w=v[3]*world.x+v[7]*world.y+v[11]*world.z+v[15];
       if(!(w>0))continue;
       const x=(v[0]*world.x+v[4]*world.y+v[8]*world.z+v[12])/w,y=(v[1]*world.x+v[5]*world.y+v[9]*world.z+v[13])/w;
-      minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+      minX=Math.min(minX,x);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);if(y<minY){minY=y;lowest.copy(world);}
     }
   }
-  if(!vertices)return {ndc:null,centre:null,depth:null,scale:null,vertices:0};
+  if(!vertices)return {ndc:null,centre:null,depth:null,lowest:null,scale:null,vertices:0};
   const centre=lo.clone().add(hi).multiplyScalar(.5),depth=viewDepth(centre,camera);
   return {ndc:[minX,maxX,minY,maxY].every(finite)?{minX,minY,maxX,maxY}:null,centre:[centre.x,centre.y,centre.z].every(finite)?centre:null,
-    depth:finite(depth)?depth:null,scale:restHi>restLo&&finite(movedHi-movedLo)?(movedHi-movedLo)/(restHi-restLo):null,vertices};
+    depth:finite(depth)?depth:null,lowest:finite(minY)&&[lowest.x,lowest.y,lowest.z].every(finite)?lowest:null,scale:restHi>restLo&&finite(movedHi-movedLo)?(movedHi-movedLo)/(restHi-restLo):null,vertices};
 }
 /** mm in front of the camera along its view axis. */
 export function viewDepth(point:Vector3,camera:PerspectiveCamera){
   const e=camera.matrixWorldInverse.elements;
   return -(e[2]*point.x+e[6]*point.y+e[10]*point.z+e[14]);
+}
+/** Depth of the point where the ray from the camera through `through` meets the level plane at height `planeY`;
+ * null when the ray runs level, or meets the plane behind the camera. */
+export function planeDepthAlongRay(camera:PerspectiveCamera,through:Vector3,planeY:number){
+  const e=camera.matrixWorld.elements,eye=new Vector3(e[12],e[13],e[14]),ray=through.clone().sub(eye),along=(planeY-eye.y)/ray.y;
+  if(!finite(along)||!(along>0))return null;
+  const depth=viewDepth(eye.addScaledVector(ray,along),camera);
+  return finite(depth)&&depth>0?depth:null;
 }
 export function cameraAngles(camera:PerspectiveCamera){
   const e=camera.matrixWorld.elements,fx=-e[8],fy=-e[9],fz=-e[10];
@@ -160,13 +189,14 @@ export function readScene(source:ReadoutSources):ReadoutV1{
     quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps},
     heart:{outline:null,centre:null,depth:null},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},
-    floor:null,depthOrder:null,light:null,anchors:null,
+    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:null,
     route:{screen:text(host.dataset.screen),section:text(host.dataset.section),heartState:text(host.dataset.heartState),renderedState:text(host.dataset.renderedState)}};
+  let lowest:Vector3|null=null;
   if(index!==null&&heart){
     const bpm=heart.describe().restBpm,count=info?.samples??1,t=index/source.fps;
     if(finite(bpm)){const cycles=t*bpm/60;out.frame.beatPhase=cycles-Math.floor(cycles);}
     if(camera&&count===1){
-      const measured=measureHeart(drawnHeartMeshes(heart.organ),heart.pointAtTime,t,camera);
+      const measured=measureHeart(drawnHeartMeshes(heart.organ),heart.pointAtTime,t,camera);lowest=measured.lowest;
       out.frame.beatScale=measured.scale;out.heart.depth=measured.depth;
       if(measured.ndc&&box){
         const [l,top,w,h]=box,n=measured.ndc;
@@ -180,5 +210,14 @@ export function readScene(source:ReadoutSources):ReadoutV1{
     out.camera={fovDeg:camera.fov,azimuth:a.azimuth,elevation:a.elevation,
       focusDepth:aim&&aim.length===3&&aim.every(finite)?viewDepth(new Vector3(aim[0],aim[1],aim[2]),camera):null};
   }
+  // The floor: only what its pass did for the last drawn frame. A pass that did not run reports nothing drawn.
+  const floor=source.floor()?.describe();
+  if(floor?.enabled&&floor.visible){
+    const size=floor.target,under=camera&&lowest&&finite(floor.planeY)?planeDepthAlongRay(camera,lowest,floor.planeY):null;
+    out.floor={enabled:true,planeDepthAtHeart:under,
+      targetSize:size.length===2&&size.every(finite)?[size[0],size[1]]:null,drawn:[...floor.drawn]};
+    out.depthOrder.floor=out.floor.planeDepthAtHeart;
+  }
+  out.depthOrder.heart=camera&&lowest?viewDepth(lowest,camera):null;
   return out;
 }
