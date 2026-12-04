@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Translucent scan sections during assembly · December 4, 4:31 AM MT
+
+FILM-001 · RESOLVED for the sampled geometry on private F-06 `fd09d46` and bounded successor `0496d6c`. Opposite orders really are needed at two clear rays through sections 140 and 142. In the 240-frame replay, all 1,196 wrong-order comparisons among 382,901 tested pairs are gone without suppressing a source hit, altering its texel or changing its gray. A separate 3D ray test confirms frame 942 at (376.19, 267.53): 142/46 now precedes 154/44, with no opaque blocker. The bounded successor reproduces the order with a single field submission. [Measured scope, genuine phone record and limits](evidence/2026-12-04-0431-scan-depth-and-findings-film-time.md). Not closure of a visible flicker, a driver issue, performance at every tier or a pixel-perfect entire frame. The failing predecessor below is retained.
+
 ## Translucent scan sections during assembly · December 4, 4:14 AM MT
 
 FILM-001 · OPEN on private F-06 `77bf875`. Whole-sheet center sorting reverses the order at individual overlap rays. At frame 942, 105 inverted comparisons on the lead’s 425-ray sample survive the opaque heart depth check; 30 have different, nonbackground gray on both surfaces. A representative pair is 154 in front of 142 at (376.19, 267.53), physically nearer by 5.45 mm yet submitted first. This is a geometric order fault in a private film command sequence, not a confirmed on-screen artifact, severity or product regression. Preserve the earlier failing control and test the same coordinates on the successor without altering the camera or hiding or recoloring a slice. [Measured scope and replay](evidence/2026-12-04-0414-scan-layer-order-and-findings-playback.md).
