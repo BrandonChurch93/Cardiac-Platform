@@ -274,9 +274,15 @@
      The outer aperture extends past it, leaving the room below the tip. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
+  /* The drawing surface is 98svh high. Its top is set so that its middle, and with
+     it the heart, stands in the middle of the screen: 5.35 - 9 + 49 = 45.35svh. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
-    top:-14svh;bottom:auto;height:98svh;pointer-events:auto
+    top:-9svh;bottom:auto;height:98svh;pointer-events:auto
   }
+  /* On the other screens the stage keeps the height of the row's own minimum and
+     stands at the top of the row, so a long panel beside it cannot pull the heart
+     down the page. */
+  .workmain:not([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{align-self:start;height:min(56vh,820px)}
 }
 
 @media(min-width:1440px) and (min-height:1080px){
