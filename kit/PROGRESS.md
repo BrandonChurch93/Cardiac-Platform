@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 4:14 AM MT · [Status 129: Findings plays and two scan layers draw out of order](evidence/2026-12-04-0414-scan-layer-order-and-findings-playback.md). All 26 real synthetic grayscale sections are bound, but frame 942 has a local transparent-layer ordering error even after opaque tissue is accounted for. The actual simulated FI-4 Play/Pause now advances 180 cursor and material states and restores 212 ms; a seek cannot start it. The offline render must use a fixed clock. No film image, public address or final. P0 complete, P1 7/8, P2 private, P3–6 pending.
+
 - December 4, 4:00 AM MT · [Status 128: The scan assembles and the scar location changes](evidence/2026-12-04-0400-scan-assembly-and-paused-findings.md). The 26-section private scan returns to the original single heart at 950; slice 142 locks at 1001. At that frame, 600/997 contour midpoints are behind the opaque heart, so the colored line is a guide overlay. In paused FI-4, the original guide’s `scar_center` is actually Channel 1; a separate raw-field and mesh check confirms the proper nearby blocked face. Source verified; no picture or playback claimed. P0 complete, P1 7/8, P2 advancing privately, P3–6 pending. No stop.
 
 - December 4, 3:48 AM MT · [Status 127: The heart outline at release and the first scan slice](evidence/2026-12-04-0348-release-outline-and-scan.md). At 44 sampled native endpoint edges the maximum error is under 0.24 CSS px. The offline flight first escapes the card at 725 and changes depth/relief at release; it was not pictured. One warm Product reaches neutral Cases and returns by ordinary Back. Cold TW-3 requests the real paired synthetic outlines; all 89 segment pairs checked, no decision or sign. Phase 2 private; no approval needed.
@@ -429,6 +431,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- December 4, Status 129 · [Earlier phone scan review](https://www.perplexity.ai/computer/a/2de3555e-5dc8-4b79-b035-43516f8f8843), [ordinary Wave workspace](https://www.perplexity.ai/computer/a/9b803bd5-56b4-4b04-9b7f-9657d6beeb88), [last native film endpoint, 839](https://www.perplexity.ai/computer/a/384e00a2-99f4-47c1-92a6-6208c1023a30), [unchanged latest finished MP4](https://www.perplexity.ai/computer/a/f9fe33dc-7d52-455f-9ebd-00e514bb8866) and [private scan and playback evidence](https://www.perplexity.ai/computer/a/44cecc9e-852c-4b0d-b4c2-bdb36bdf4da4). Neither new step is new footage.
+
 - December 4, Status 128 · [Earlier ordinary unsigned phone scan](https://www.perplexity.ai/computer/a/225c28d8-a31c-48fc-aa94-7f4ca10f5347), [ordinary desktop Wave workspace](https://www.perplexity.ai/computer/a/887e30e2-c07a-457e-a0fd-adb611d31dad), [last native film endpoint at 839](https://www.perplexity.ai/computer/a/19eb57b4-aa64-42ae-812e-ee0223261ccb), [new private source, complete replays and overlay measurements](https://www.perplexity.ai/computer/a/5d7a0542-9fb3-4ffd-9d7f-7859dd9569dd) and [latest unchanged finished MP4](https://www.perplexity.ai/computer/a/3ca0d20a-74d9-4c45-be90-658f2870bd0a). No new F-06 or F-07 image.
 
 - December 4, Status 127 · [Original 720 card](https://www.perplexity.ai/computer/a/0f30664e-fa80-4afb-9e1a-87c18ac6fe3a), [original 839 Findings room](https://www.perplexity.ai/computer/a/40ab8fcb-32d5-4f51-9821-40cffbbf5ee5), [current private source and new independent measurements](https://www.perplexity.ai/computer/a/38ad1b56-879a-4ef0-bb12-fee2a624f241), [unchanged latest finished MP4](https://www.perplexity.ai/computer/a/cee8b7e3-c7e7-4aa2-9b2c-82458aa42d0f). No new intermediate, scan image or movie.
@@ -758,6 +762,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 4, 4:14 AM MT · Lead `--phase=2 --status`, 14 min 28 s after 128; changed evidence within the 10–30 minute window. Quality paused: 0.00/36.00 h used, 18.00 reserved. No review or quality decision due.
+
 - December 4, 4:00 AM MT · Lead `--phase=2 --status`, 11 min 38 s after 127 (within the 10–30 minute window; changed evidence). Quality paused as before, 0.00 of 36.00 h used; 18.00 reserved, no scoring gate reached.
 
 - December 4, 3:48:42 AM MT · Lead `--phase=2 --status`, 24 min 27 s after 126. Quality paused on stand-ins, 0.00/36.00 h used, 18.00 h reserved. No score, missing comparison sets, lowest scene not established.
@@ -1056,6 +1062,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 4, 4:14 AM MT · Keep ordinary FI-4 Play/Pause on its real event and animation clock, but do not use elapsed live callbacks as the final film sample clock. Controlled and monotonic demonstration profiles differ by up to 4.002 ms at corresponding frames. Keep the two kinds of evidence separate. Correct F-06 layer ordering where the actual geometry crosses, without changing projection, tint, claimed visibility or scan content. Both decisions are build work, not new approvals or visual passes.
 
 - December 4, 3:18 AM MT · Book one bounded late-site/directory visit **3/3**, first for the distinct F-05 Findings destination, only on the separate graphics host and only after this reservation is pushed and its operator rechecks its admission. The closed F-04 visit was not permission. Use 960×540, DPR 1, no scroll/zoom or altered viewport, the original private Product, genuine site CTA, neutral directory and one distinct deliberate Tobias case activation at 839. Keep the 720 source and 839 destination separate; never seek/draw an intermediate flight, autoplay a visitor action or replay history. Save last truthful native state at the first fatal refusal; an off-page/occluded or hidden stage is a valid negative result. One session, one browser/context/renderer, no second angle, navigation retry, fit correction or fourth visit. This is not a tissue, floor-contact, playback or hit-sync check.
 
@@ -1443,6 +1451,8 @@ none
 
 ## Open items
 
+- December 4, 4:14 AM MT · New FILM-001: the section centers do not give correct blending order everywhere, even before the grays reach the opaque tissue. Fix the specific 942 ray and the rest of the same sampled envelope without changing the camera, tint or topology of the original scan. On F-07 an explicit demo clock is not an offline render clock: compared 60 Hz and real-monotonic DOM callback histories differed on 162/180 displayed milliseconds. Preserve the actual product controls while making a separate reproducible film sampler. F-05 transfer in flight, three traceable channels, K1 legibility and F-08 interior pixels remain unproved.
+
 - December 4, 4:00 AM MT · Slice 142’s fixed-camera contour is close to edge-on; 600–602 of its 997 segment midpoints are behind the opaque shell on three tested frames. Treat it as explicit AR annotation; colored ink does not license a grayscale plane through the near surface. Paused K1 positions are supported, but no moving wave, three complete channel maps, anchored speed labels, visible contrast or continuity from F-06 is established. The misleading historical `scar_center` label is not an authoritative clinical/material location.
 
 - December 4, 3:48 AM MT · F-05 can match the sampled endpoint edges but not yet demonstrate a lit flight. The historical numerical model crosses the source aperture at 725; do not make a fourth sitting, unfreeze F-05, claim landing on the bottom of the canvas or import a visit receipt into another take. F-06 sits on an older private lineage: its scoped suite is 32/33 because the original full-file record-copy pin differs on its unchanged parent, not because of a scan edit. Preserve the refusal; no baseline refresh.
@@ -1506,6 +1516,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- December 4, 4:17 AM MT · Follow-through, not a second status: both author source/receipt pairs returned for inside-study `0458342` and earlier Findings substrate `f96beb1`. Lead verified all four outer SHA-256 files, the declared predecessors and full incoming commit IDs in the private store. Lead replay of these two children is the next pickup; no interior pixels, three conduits or acceptable contact/legibility are inferred from the worker checkpoints. The F-06 repair and separate deterministic film-time work continue on other private children.
+
+- December 4, 4:14 AM MT · `77bf875` (7 added source files, 570 materialized inputs): typed, new test passed, untouched emitted source probe and ordinary 91-module / 33-output seal matched; retained history 33/34, unchanged inherited copy hash refusal. Lead overlap test used 425 fixed rays on 7 frames with original front-facing opaque bands. `9b3a38f` (4 additions, 593 inputs): typed; 57 manifest hashes, sealed paused check, 39/49 compiled modules and eight original positive/refusal replays matched; 180-frame clock comparison reconstructed from original callbacks. [17-member sealed delivery](https://www.perplexity.ai/computer/a/44cecc9e-852c-4b0d-b4c2-bdb36bdf4da4), SHA-256 `aac7b1338c20c45751e89dd120485939b569c28198c2300e99929f31ff9c03d4`. No framebuffer or native visit.
 
 - December 4, 4:00 AM MT · Lead detached replay closed for `bf868b5` (8 private files, 563 physical inputs, 240 geometry states, both five-file manifests, both original CPU logs, one ordinary 91-module/33-output seal, independent midpoint ray tests) and `dfe7285` (7 private files, 589 physical inputs, 5/5 tests, 180 states, raw packed-field and GLB indices, compiled private/product entries, all four original compiled seeks). [19-member private packet](https://www.perplexity.ai/computer/a/5d7a0542-9fb3-4ffd-9d7f-7859dd9569dd), SHA-256 `e389914eb8e564cc1b1e02402b9f6d7992c8abde69c7076b5ba3dc6742b191ee`. No new renderer, image, installed product change or public film runtime.
 
@@ -1906,6 +1920,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 4:14 AM MT · `screen_flow_engineer` has the first private F-08 inside-study increment; its outer hash, refs and prerequisite checked, but its interior has not been independently replayed or pictured. It is also taking the separately queued F-06 sorting fault with the lead’s exact seven-frame probe. `grid_cut_editor` is binding the actual earlier FI-2/FI-3 records and local field support, then separating offline sample time from genuine Play. Source only, 15-min checkpoint and 45-min hard partial. F-05 frozen; 3/3 additional-product sittings closed, no fourth.
 
 - December 4, 4:00 AM MT · `screen_flow_engineer` is binding the ordinary synthetic grayscale section to the moving planes without disabling their depth test; first worker read is not yet a clean detached proof. `grid_cut_editor` is binding explicit FI-4 demonstration playback without turning a seek into Play or patient selection. Both on private children; 15-min checkpoint, 45-min hard partial. The separate native operator stays closed, 3/3; no fourth visit or macro, paid audio, public address or final.
 
@@ -2406,6 +2422,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
+- December 4 · [Status 129: Findings plays and two scan layers draw out of order](https://www.perplexity.ai/computer/a/92fefef4-b873-4daa-b79b-5994c8cde89e) with seven phase rows, three earlier native stills, unchanged finished two-beat MP4, [private source and independent replay](https://www.perplexity.ai/computer/a/44cecc9e-852c-4b0d-b4c2-bdb36bdf4da4), FILM-001 and the fixed-vs-live timing distinction. One routine manager message queued (mail `c26b37a9-8ec6-5493-9d9d-33814561eed9`). No separate pre-8 AM owner alert, stop or approval request. The heartbeat stays active. The build stops for the missing track only when everything else is done.
+
 - December 4 · [Status 128: The scan assembles and the scar location changes](https://www.perplexity.ai/computer/a/dc9503e9-814a-4623-a8b1-7d0bb3d9c0b6) with seven phase rows, [private source and lead checks](https://www.perplexity.ai/computer/a/5d7a0542-9fb3-4ffd-9d7f-7859dd9569dd), two earlier ordinary app views, the last actual film endpoint and the unchanged finished MP4. No new film image or rendered playback. One routine manager message queued (mail `cb2d82b3-458d-54ab-a3e6-895b1de4718e`); no separate pre-8 AM owner alert, stop or approval request. The heartbeat stays active. The build stops for the missing track only when everything else is done.
 
 - December 4 · [Status 127: The heart outline at release and the first scan slice](https://www.perplexity.ai/computer/a/c49b90c0-29c0-4df6-8b7f-64f520decda7), two reattached native endpoint pictures, latest unchanged silent MP4 and the new [source and verification packet](https://www.perplexity.ai/computer/a/38ad1b56-879a-4ef0-bb12-fee2a624f241). The report distinguishes matching edges from unproved lighting, and the cold scan controls from a transition or an actual signature. One routine manager message queued (mail `af57f77e-feea-593d-96a2-bac56eb124b8`); no separate pre-8 AM owner alert, stop or approval request. Heartbeat remains active.
@@ -2632,6 +2650,8 @@ Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through t
 Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat clip, R4-F comparison, native four-crop detail, comparison archive, corrected phone, desktop and seven-phase status. The phone repair passed both named sizes, all ten findings remained reachable, and the expanded sweep passed 184/184 captures. Part of the branch is visibly raised; native tissue still fails. Phase 0 complete, Phase 1 active, independent blockout foundations under way; no later gate green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours used, 18 reserved. No decision or device code requested. No public address, new musical cut, final render or ElevenLabs use. The film needs Brandon's track and exact opening text; stop if the track is still absent after all independent work is done.
 
 ## Push log
+
+- December 4, 4:14 AM MT · Status 129 checkpoint on published `11e9008`: only the lead clock, progress, carried fault and dated report. Both locked PNGs are checked again. Private source, numerical programs, original data and generated receipts stay in protected storage. Disable automatic Git housekeeping on this low-space lead filesystem; never discard original evidence or run a competing render to make a status.
 
 - December 4, 4:00 AM MT · Status 128 checkpoint on published `3a00d08`: the lead clock, progress and dated report only. Both approved image hashes checked against the manifest; no ordinary install, film code, raw simulated data, picture or sound is staged. Private source and original receipts are in the protected delivery packet.
 

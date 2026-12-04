@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Translucent scan sections during assembly · December 4, 4:14 AM MT
+
+FILM-001 · OPEN on private F-06 `77bf875`. Whole-sheet center sorting reverses the order at individual overlap rays. At frame 942, 105 inverted comparisons on the lead’s 425-ray sample survive the opaque heart depth check; 30 have different, nonbackground gray on both surfaces. A representative pair is 154 in front of 142 at (376.19, 267.53), physically nearer by 5.45 mm yet submitted first. This is a geometric order fault in a private film command sequence, not a confirmed on-screen artifact, severity or product regression. Preserve the earlier failing control and test the same coordinates on the successor without altering the camera or hiding or recoloring a slice. [Measured scope and replay](evidence/2026-12-04-0414-scan-layer-order-and-findings-playback.md).
+
 ## Desktop glass at opposing pointer positions · December 3, 11:15 PM MT
 
 UI-035 · RESOLVED on exact private successor `eea1050388136900e764e8c8ad506d5b8c0fb5d2`, for the settled upper-left and lower-right positions on one real 1440×900, DPR-1, normal-motion FI-4 visit. In the [matched originals](https://www.perplexity.ai/computer/a/def6644e-39d5-487a-a388-1557f557841c) both 3×64 bands changed at every pixel in the corresponding corner. Native right reserve measured 15 px, neither inside control nor scrollbar control changed, and left samples matched the previous revision in all three poses. [Source, original coordinates and limits](evidence/2026-12-03-2315-two-visible-glass-edges.md). Actual Close restored focus without moving the case. Do not infer frame rate, all devices, K1 approval, shipping or an install. Prior failing version retained below.
