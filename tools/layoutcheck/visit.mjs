@@ -1,4 +1,4 @@
-// One visit: one address at one size in a real browser. Writes what it saw
+// visit: one address at one size in a real browser. Writes what it saw
 // (census, picture, digit probe) into the run's directory and returns the
 // names and SHA-256 of those files. It judges nothing.
 import {createHash} from 'node:crypto';
@@ -62,4 +62,46 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
   return {id, code, path, viewport, started, ended: new Date().toISOString(), load, files, faults};
+}
+
+// stillVisit: the same screen at its frozen address (?studyFrame=N), where nothing moves.
+// It saves a census with the box of every character, two pictures a moment apart
+// (to show stillness), and a third taken after a style of the judge's own has made
+// the fill of all text transparent. The difference between the first and the third
+// is the ink the text really painted. It judges nothing.
+export const hideText = '*,*::before,*::after{-webkit-text-fill-color:transparent!important;-webkit-text-stroke-color:transparent!important;text-shadow:none!important;transition:none!important}';
+export const stillPath = (path, frame = 0) => path + (path.includes('?') ? '&' : '?') + 'studyFrame=' + frame;
+export async function stillVisit(browser, {origin, path, code, viewport, id, dir, frame = 0, readyMs = 150000}) {
+  const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [], address = stillPath(path, frame);
+  const load = {address: origin + address, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
+  const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1});
+  try {
+    page.on('pageerror', e => load.pageErrors.push(String(e).slice(0, 300)));
+    page.on('console', m => { if (m.type() === 'error') load.consoleErrors.push(m.text().slice(0, 300)); });
+    page.on('requestfailed', r => { if (r.url().startsWith(origin + '/')) load.failedRequests.push(new URL(r.url()).pathname); });
+    page.on('response', r => { if (r.status() >= 400) load.badResponses.push([r.status(), new URL(r.url()).pathname]); });
+    await page.route('**/*', r => {
+      const u = r.request().url();
+      if (u.startsWith(origin + '/') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue();
+      load.outsideRequests.push(u.slice(0, 200)); return r.abort();
+    });
+    page.setDefaultTimeout(readyMs);
+    const response = await page.goto(origin + address, {waitUntil: 'domcontentloaded'});
+    load.http = response ? response.status() : null;
+    await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
+    await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.waitForTimeout(400);
+    const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
+    save('.still.census.json', Buffer.from(JSON.stringify(await page.evaluate(census, {chars: true}))));
+    save('.still.a1.png', await page.screenshot({type: 'png'}));
+    await page.waitForTimeout(300);
+    save('.still.a2.png', await page.screenshot({type: 'png'}));
+    await page.addStyleTag({content: hideText});
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    save('.still.b.png', await page.screenshot({type: 'png'}));
+  } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
+  finally { await page.close().catch(() => {}); }
+  return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText};
 }

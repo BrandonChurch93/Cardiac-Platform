@@ -2,7 +2,7 @@
 // nothing. The judge works from what this returns, saved as written.
 // Markers (data-layout-role, data-layout-opened) are copied as claims. The
 // measured facts beside them are what the judge checks the claims against.
-export function census() {
+export function census(opts) {
   const vw = innerWidth, vh = innerHeight, styles = new Map();
   const cs = e => { let s = styles.get(e); if (!s) styles.set(e, s = getComputedStyle(e)); return s; };
   const all = [...document.body.querySelectorAll('*')], index = new Map(all.map((e, i) => [e, i]));
@@ -82,7 +82,18 @@ export function census() {
       const w = Math.round(range.getBoundingClientRect().width * 1000) / 1000, d = digits[ch] ??= [w, w, 0];
       d[0] = Math.min(d[0], w); d[1] = Math.max(d[1], w); d[2]++;
     }
-    runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
+    // With opts.chars: the box of every character that is not white space, for the ink measurement.
+    let chars;
+    if (opts && opts.chars) {
+      chars = [];
+      for (let k = 0; k < text.length; k++) {
+        if (/[\s\u00a0\u00ad\u200b-\u200d\ufeff]/.test(text[k])) continue;
+        range.setStart(node, k); range.setEnd(node, k + 1);
+        const q = range.getBoundingClientRect(); if (!(q.width > 0 && q.height > 0)) continue;
+        chars.push([text[k], ...[q.left, q.top, q.width, q.height].map(n => Math.round(n * 100) / 100)]);
+      }
+    }
+    runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), ...(chars ? {chars, opacity: opacity(parent)} : {}), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
       inTarget: !!parent.closest(targetSel), transforms: chain(parent).length,
       ancestors: (() => { const a = []; for (let n = parent; n && n !== document.body; n = n.parentElement) a.push(index.get(n)); return a; })(),
       style: {fontFamily: s.fontFamily, fontSize: parseFloat(s.fontSize), fontWeight: Number(s.fontWeight), fontStyle: s.fontStyle, textTransform: s.textTransform,
@@ -113,7 +124,11 @@ export function figureProbe(parents) {
     parent.appendChild(span);
     const a = getComputedStyle(parent), b = getComputedStyle(span), widths = [];
     for (let k = 0; k < 10; k++) { span.textContent = String(k).repeat(N); widths.push(span.offsetWidth / N); }
-    out.push({parent: i, repeats: N, widths, sameFont: props.every(p => a[p] === b[p])});
+    // The font's own capital height and x-height, as the browser reports them (CSS units cap and ex), to 0.01 px.
+    span.textContent = ''; span.style.display = 'block'; span.style.width = '1px';
+    span.style.height = '100cap'; const cap = span.offsetHeight / 100;
+    span.style.height = '100ex'; const ex = span.offsetHeight / 100;
+    out.push({parent: i, repeats: N, widths, cap, ex, sameFont: props.every(p => a[p] === b[p])});
     span.remove();
   }
   return out;

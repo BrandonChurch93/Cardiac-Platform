@@ -11,7 +11,7 @@ import {distFingerprint, newOutput, root, sha, subject} from './bind.mjs';
 import {quoteFinder} from './basis.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {serve} from './serve.mjs';
-import {browserFlags, browserPath, launch, visit} from './visit.mjs';
+import {browserFlags, browserPath, launch, stillVisit, visit} from './visit.mjs';
 import {fixtures, fixtureDir} from './fixtures/index.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
@@ -51,8 +51,9 @@ async function main() {
     for (const f of fixtures) {
       const tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...config.layout.sizes[f.size],
         band: config.layout.sizes[f.size].width >= config.layout.breakpoints.wide ? 'wide' : config.layout.sizes[f.size].width >= config.layout.breakpoints.medium ? 'medium' : 'sheets'};
-      const record = await visit(browser, {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000});
-      const got = judgeFromDisk({dir, record, tuple, config, configText, basis});
+      const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
+      const record = await visit(browser, at); record.still = await stillVisit(browser, at);
+      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis});
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
         .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
       selfTest.push({fixture: f.name, size: f.size, expected: f.expect, ok: !wrong.length, wrong, files: record.files});
@@ -65,21 +66,22 @@ async function main() {
     say('Judge self-test: ' + selfTest.length + ' fixture pages judged as written.');
     let done = 0;
     records = await pool(chosen, jobs, async t => {
-      const r = await visit(browser, {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir});
+      const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visit(browser, at);
+      r.still = await stillVisit(browser, at);
       if (!v.json && (++done % 10 === 0 || done === chosen.length)) console.log('visited ' + done + ' of ' + chosen.length);
       return r;
     });
   } finally { await browser.close().catch(() => {}); await site.close(); await fx.close(); }
   const version = browser.version(), tupleRows = [];
   for (const [n, t] of chosen.entries()) {
-    const j = judgeFromDisk({dir, record: records[n], tuple: t, config, configText, basis});
+    const j = await judgeFromDisk({dir, record: records[n], tuple: t, config, configText, basis});
     for (const o of j.observations) {
       const cell = cells.find(c => c.screen === t.screen && c.size === t.size && c.limit === o.limit), rule = cell?.clauses.find(c => c.id === o.clause);
       if (!rule) throw Error('observation for an unknown clause ' + o.limit + '/' + o.clause);
       if (rule.when.startsWith('excluded:')) continue; // outside this band or group by the inventory
-      cell.observations.push({clause: o.clause, result: o.result, reason: o.reason, facts: o.facts, ...(o.basis ? {basis: o.basis} : {}), address: records[n].load.address});
+      cell.observations.push({clause: o.clause, result: o.result, reason: o.reason, facts: o.facts, ...(o.basis ? {basis: o.basis} : {}), address: o.facts?.address ?? records[n].load.address});
     }
-    tupleRows.push({...t, started: records[n].started, ended: records[n].ended, load: records[n].load, faults: j.faults, files: records[n].files, census: j.brief});
+    tupleRows.push({...t, started: records[n].started, ended: records[n].ended, load: records[n].load, faults: j.faults, files: records[n].files, still: {address: records[n].still.load.address, started: records[n].still.started, ended: records[n].still.ended, load: records[n].still.load, faults: records[n].still.faults, files: records[n].still.files}, census: j.brief});
   }
   cells.forEach(settle);
   const distAfter = distFingerprint(dist), again = subject(), ended = new Date();

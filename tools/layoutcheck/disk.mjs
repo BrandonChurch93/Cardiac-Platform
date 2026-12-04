@@ -1,21 +1,31 @@
-// Reads back what a visit wrote, checks each file against the digest taken
+// Reads back what the visits wrote, checks each file against the digest taken
 // when it was written, and judges from those bytes only.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {decode, inkOf, sameLayout} from './ink.mjs';
 import {judgeTuple} from './judge.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
-export function judgeFromDisk({dir, record, tuple, config, configText, basis}) {
-  const read = suffix => {
-    const f = record.files.find(x => x.name.endsWith(suffix)); if (!f) return null;
+export async function judgeFromDisk({dir, record, tuple, config, configText, basis}) {
+  const reader = rec => suffix => {
+    const f = rec.files.find(x => x.name.endsWith(suffix)); if (!f) return null;
     const bytes = readFileSync(join(dir, f.name));
     if (sha(bytes) !== f.sha256) throw Error('file changed after it was written: ' + f.name);
     return bytes;
   };
-  const c = read('.census.json'), p = read('.probe.json'), png = read('.png');
+  const read = reader(record), c = read('.census.json'), p = read('.probe.json'), png = read('.png');
   const picture = png && png.length >= 33 && png.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) && png.toString('ascii', 12, 16) === 'IHDR'
     ? {width: png.readUInt32BE(16), height: png.readUInt32BE(20)} : null;
-  return judgeTuple({tuple, config, configText, visit: record, census: c && JSON.parse(c), probe: p && JSON.parse(p), picture, basis});
+  const census = c && JSON.parse(c);
+  let still = null;
+  if (record.still) {
+    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png');
+    still = {record: record.still, census: sc && JSON.parse(sc), ink: null, layout: null, error: null};
+    try {
+      if (still.census && a1 && a2 && b) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), b: await decode(b), census: still.census});
+      if (still.census && census) still.layout = sameLayout(census, still.census);
+    } catch (e) { still.error = String(e.message ?? e).slice(0, 200); }
+  }
+  return judgeTuple({tuple, config, configText, visit: record, census, probe: p && JSON.parse(p), picture, basis, still});
 }
-

@@ -6,14 +6,14 @@ import {fileURLToPath} from 'node:url';
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
-  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings';
+  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height';
 const fx = (name, size, expect) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect});
 
 export const fixtures = [
-  fx('ok', 'wide', {[runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}),
-  fx('ok', 'medium', {[runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
-  fx('ok', 'phone', {[runs]: S, [count]: S, [sheets]: S, [text]: S}),
-  fx('ok', 'tablet', {[runs]: S, [count]: S, [sheets]: S, [text]: S}),
+  fx('ok', 'wide', {[cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}),
+  fx('ok', 'medium', {[cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
+  fx('ok', 'phone', {[cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
+  fx('ok', 'tablet', {[cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
   fx('unmarked-panel', 'wide', {[count]: F, [chips]: F, [wings]: F}),
   fx('unmarked-text', 'wide', {[count]: F}),
   fx('too-many-supporting', 'wide', {[count]: F}),
@@ -34,6 +34,15 @@ export const fixtures = [
   fx('floating-sheet', 'phone', {[sheets]: F}),
   fx('sheet-role-above-medium', 'wide', {[count]: F}),
   fx('panel-across-centre', 'wide', {[count]: F, [wings]: F}),
+  fx('cover-all', 'wide', {[cap]: F}),
+  fx('text-transparent', 'wide', {[cap]: F}),
+  fx('text-transparent', 'phone', {[cap]: F}),
+  fx('text-1px', 'medium', {[cap]: F}),
+  fx('cover-left-45', 'wide', {[cap]: F}),
+  fx('cover-left-45', 'phone', {[cap]: F}),
+  fx('blur-20', 'wide', {[cap]: F}),
+  fx('blur-20', 'tablet', {[cap]: F}),
+  fx('small-capitals', 'wide', {[cap]: F}),
   fx('heart-low', 'phone', {[sheets]: U}),
   fx('page-error', 'wide', {[runs]: F}),
   fx('console-error', 'medium', {[runs]: F}),

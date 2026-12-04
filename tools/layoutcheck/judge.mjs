@@ -107,7 +107,7 @@ const loadFaults = (visit, tuple, census) => {
   return f;
 };
 
-export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis}) {
+export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis, still = null}) {
   const out = [], faults = loadFaults(visit, tuple, census);
   if (!picture || picture.width !== tuple.width || picture.height !== tuple.height) faults.push('picture missing or not ' + tuple.width + 'x' + tuple.height);
   if (census && !probe) faults.push('digit probe missing');
@@ -196,6 +196,47 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       : fontsUnproven.length ? obs('text', clause, 'unproven', 'the ten-digit probe could not be read in the same font for ' + fontsUnproven.length + ' style(s)', facts)
       : !runs.length ? na('text', clause, 'no-text-on-glass')
       : obs('text', clause, 'satisfied', runs.length + ' text node(s) on glass: weight ' + want + ', sentence case, equal figures in every style', facts));
+  }
+  // text: no capital smaller than the share of the screen's height. Two heights, either one under the limit fails:
+  // the font's own capital height (the browser's cap unit), and the ink really painted, read from pictures by difference.
+  {
+    const clause = 'painted-cap-height', limit = L.text.minCapShare * tuple.height;
+    const key = s => JSON.stringify([s.fontFamily, s.fontSize, s.fontWeight, s.fontStyle, s.fontVariantNumeric, s.fontFeatureSettings, s.letterSpacing]);
+    const caps = new Map(probe.styles.map(p => [JSON.stringify(p.style), p]));
+    if (!still) out.push(obs('text', clause, 'unproven', 'no still visit was made', {limitPx: limit}));
+    else {
+      const sl = still.record.load, sf = [...still.record.faults];
+      if (sl.http !== 200) sf.push('HTTP status ' + sl.http);
+      if (sl.finalPath !== null && sl.finalPath !== still.record.path) sf.push('address changed to ' + sl.finalPath);
+      if (sl.pageErrors.length) sf.push('page error: ' + sl.pageErrors[0]);
+      if (sl.consoleErrors.length) sf.push('console error: ' + sl.consoleErrors[0]);
+      if (still.error) sf.push(still.error);
+      if (!still.ink) sf.push('ink could not be read from the still pictures');
+      const rows = still.ink ?? [], bad = {metric: [], noInk: [], painted: []}, open = {moving: 0, colour: 0, metric: 0, noWitness: 0};
+      for (const r of rows) {
+        const p = caps.get(key(r.style)), where = {text: r.text.slice(0, 40), in: r.in, fontSize: r.style.fontSize};
+        if (!p || !(p.cap > 0) || !p.sameFont) open.metric++;
+        else if (p.cap < limit - 1e-9) bad.metric.push({...where, fontCapPx: p.cap});
+        if (!r.colourRead) { open.colour++; continue; }
+        if (r.noInk) bad.noInk.push({...where, charactersWithNoInk: r.noInk, of: r.characters, examples: r.noInkExamples});
+        if (r.witnesses && r.paintedCapPx < limit - 1e-9) bad.painted.push({...where, paintedCapPx: r.paintedCapPx, character: r.smallestWitness});
+        if (r.moving) open.moving++;
+        if (!r.witnesses && r.characters) open.noWitness++;
+      }
+      const n = bad.metric.length + bad.noInk.length + bad.painted.length;
+      const facts = {address: sl.address, limitPx: limit, share: L.text.minCapShare, textNodes: rows.length, fontCapUnderLimit: bad.metric.length, nodesWithUninkedCharacters: bad.noInk.length,
+        paintedCapUnderLimit: bad.painted.length, smallestPaintedCapPx: rows.reduce((m, r) => r.paintedCapPx === null ? m : Math.min(m, r.paintedCapPx), Infinity),
+        examples: {fontCap: bad.metric.slice(0, 5), noInk: bad.noInk.slice(0, 5), painted: bad.painted.slice(0, 5)}, notSettled: open, layoutAsPlain: still.layout,
+        fontUsed: probe.fonts, holdsFor: 'the font this machine used, named in fontUsed', method: 'ink = picture as shown against picture with text fill transparent, inside each character box'};
+      if (!Number.isFinite(facts.smallestPaintedCapPx)) facts.smallestPaintedCapPx = null;
+      out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit', facts)
+        : sf.length ? obs('text', clause, 'unproven', 'still visit: ' + sf.join('; '), facts)
+        : !still.layout?.equal ? obs('text', clause, 'unproven', 'the still address does not lay out as the plain one: ' + (still.layout?.why ?? 'not compared'), facts)
+        : open.metric || open.colour || open.moving ? obs('text', clause, 'unproven', open.metric + ' node(s) with no font capital height read, ' + open.colour + ' with a colour not read, ' + open.moving + ' over moving pixels', facts)
+        : open.noWitness ? obs('text', clause, 'unproven', open.noWitness + ' of ' + rows.length + ' node(s) hold no capital or digit; the rule for their painted height is not approved yet. Every character of every node paints ink and every font capital height is at or over the limit', facts)
+        : !rows.length ? obs('text', clause, 'unproven', 'no text found', facts)
+        : obs('text', clause, 'satisfied', rows.length + ' text node(s): every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px', facts));
+    }
   }
   // touch targets: every control a visitor can reach, at its full box.
   {
