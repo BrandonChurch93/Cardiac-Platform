@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 12:05 AM MT · [First isolated shaded heart draw path](evidence/2026-12-04-0005-first-native-heart-draw-source.md), unnumbered follow-through to 116. Private `09a650b` matches the selected site's actual fixture, camera and beat; 41 focused tests and both types pass. Full film 62/63; the unchanged parent fails the same case-record identity assertion. One separate native operator is authorized for 195 → 201 → 195 after a blank 150; no new picture yet.
+
 - December 3, 11:53 PM MT · [Status 116: The film camera matches the measured heart slot](evidence/2026-12-03-2353-verified-heart-camera.md). Direct private child `c5ee905` projects the selected site's light exterior into the browser-measured S-1 rectangle. At 165, 195 and 201 its bounds matched the independent pre-existing control within 0.000001 CSS px. No shaded film heart or full shot. The drawing layer is assigned; the separate native operator has capacity and the two predecessor bundles, not permission to render. Phase 0 complete, 1 at 7/8, 2 advancing; 3–6 pending. Track, prompt and pre-final approval outstanding.
 
 - December 3, 11:43 PM MT · [Status 115: The film uses the site's moving heart](evidence/2026-12-03-2343-selected-heart-in-film.md). Private film `883c798` uses the installed opening body's exact 2,464,671 bytes. Across 74,734 distinct vertices the median movement from silent frames 195 to 201 is 7.73 model mm; this was not drawn. A separate native layout visit measured the empty heart host at 644.640625 × 606.5 CSS px, not the 640-high surrounding figure. No new film still or completed transition. Phase 1 7/8; Phase 2 advancing; 3–6 pending. After the checkpoint, the source owner returned a claimed camera child `c5ee905`; it is incoming, not part of the verified result in 115. No approval or release.
@@ -692,6 +694,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 4, 12:00 and 12:04 AM MT · Ordinary phase-2 build polls while checking the shaded unit. Quality 0.00 of 36.00 hours, 18.00 reserved, not scored: comparison sets missing. Last numbered tick remains 11:53:47 PM MT (Status 116).
+
 - December 3, 11:53:47 PM MT · Status 116, phase 2 build only. Quality 0.00/36.00 hours, 18.00 reserved for the full film. Not scored: comparison sets missing. No lowest. Previous ordinary poll 11:50:44 PM MT (within the same working interval); 10 min 9 s between numbered ticks. No quality round, no gate change.
 
 - December 3, 11:43:38 PM MT · Status 115: build-only phase 2. Zero quality time, 36.00 hours left, 18.00 reserved for the full film; not scored: comparison sets missing. All three tested macro widths remain uncleared. The following ordinary poll did not start quality work.
@@ -1369,6 +1373,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- December 4, 12:03–12:05 AM MT · CPU/compiled verification complete for the first selected shaded heart unit on private `09a650b`; [source and original logs](https://www.perplexity.ai/computer/a/afcc39f9-fc33-42d8-90d6-c22e20161a52). Genuine material draw not yet observed. One separate native sitting authorized, no lead renderer. The canonical checkout's 11 already-pushed historical progress blobs were delta-packed to retain room for the original returns. All 11 were independently read and SHA-256 matched in a new no-alternates bare store and from the canonical store after packing. No revision, picture, approved reference or rollback was removed.
+
 - 11:50–11:55 PM MT · Completed independent child `c5ee905`: eight files of tests (37 passed), both type checks, private Vite compilation, exact forward/reverse owner replay. All four bounds at 165/195/201 match the prior control within 2.85e-14 CSS px. The three compiled modules were replayed together, unchanged, in RAM. All 2,700 full-picture requests refused; zero main-canvas access. [Verification packet](https://www.perplexity.ai/computer/a/c381c516-8c0b-4866-849e-a070aca0a3c7) was restored and all 25 manifest entries passed. Its native-PNG checker has only an array self-test; no camera, native light or draw-return result was inferred from it. No local renderer.
 
 - December 3, 11:43 PM MT · Lead completed 34 tests, both types, private split build, direct installed-byte and per-vertex comparison at 195/201, and 2,700 full-picture refusals on `883c798`. Native desktop slot and host measured in one passive DOM visit on a separate eligible host; all 87 ordinary files matched. The visit is closed. Independent scalar camera control ran locally without a renderer, three poses checked. One local test initially stopped on missing tracked `kit/04-LOOK.md`; restored exact Git bytes and reran the unchanged suite. No local render job. At 11:46, incoming small registration child awaits independent compilation and replay.
@@ -1714,6 +1720,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 12:03 AM MT · `candidate_private_visit` owns exactly one native isolated shaded-unit sitting on verified child `09a650b`, no second machine or retry. Aim 12:15 AM; 15-minute heartbeat; hard partial 12:48 AM. `grid_cut_editor` returned the five-file child at 11:59 PM; now read-only on the inherited case-record pin, all expected bytes and the actual film consumer, aim 12:12 AM, no repin/film edit without review. No manager or Brandon acceptance and no render on the lead.
 
 - December 3, 11:50 PM MT · `grid_cut_editor` owns the next private direct child of `c5ee905` for an isolated real-material F-02 heart, not a full shot. Aim 12:02 AM MT Dec 4; 15-minute heartbeat, hard partial 12:35 AM MT. At 11:53 PM it reported a visible-body admission contract and an owned canvas after mount; these are the builder's proposed implementation, not a tested result. At 11:51:55 PM MT `candidate_private_visit` reported 10,756,911,104 bytes free on its separate host and no competing process. Preflight finished; missing predecessor increments `883c798` and `c5ee905` sent for custody only. No browser, GPU or capture authorization. No public address/installer/audio/final.
 
