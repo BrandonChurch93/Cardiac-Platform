@@ -12,6 +12,7 @@ import css from '../ui/room.module.css';
 import {arrange,chipRoom,fixed,marker,raise,settle,type Marker,type Open} from './panelLayout';
 import {sentence} from '../ui/glass-text';
 import {useBand} from './useBand';
+import {useSheetFit} from './useSheetFit';
 import followUp from './FollowUpChecks.module.css';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
@@ -74,7 +75,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const [stack,setStack]=useState<Open[]>([{id:left.id,kind:'supporting'},{id:right.id,kind:'main'}]);
   // Chips this screen always shows: Demo data, and the working-copy summary on the demo case.
   const tools=p?.slug===demo.slug&&!dockedTools;
-  const {panels,chips,closed}=arrange(isList?[]:stack,useBand(),config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
+  const band=useBand(),[wings,setWings]=useState<HTMLDivElement|null>(null);
+  useSheetFit(wings,band==='sheet');
+  const {panels,chips,closed}=arrange(isList?[]:stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
   useEffect(()=>{if(closed.length)setStack(open=>settle(open,closed))},[closed.map(c=>c.id).join()]);
   const shown=(id:string)=>{const x=panels.find(x=>x.id===id);return x&&marker(x)};
   const leftShown=shown(left.id),rightShown=shown(right.id);
@@ -98,7 +101,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       {p&&<div className={css.identity}><span>{p.patient}</span><small>{p.procedure} · {p.status}</small></div>}</div>
       {p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>}
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play}/></>:
-      <div className={css.wings}>
+      <div className={css.wings} ref={setWings}>
         {leftShown&&(wave?<div className={css.layerWing}><Layers layout={leftShown}/></div>:<aside className={css.leftWing} {...leftShown}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         </aside>)}
