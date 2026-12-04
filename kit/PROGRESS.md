@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 3, 10:51 PM MT · [Status 111: The glass turns on opening; the controls stay put](evidence/2026-12-03-2251-glass-and-stationary-controls.md). On the private wide menu the entrance changed projected width, but the sheet and Close held position across all 151 dialog-present callbacks. Moving to opposite corners produced the same resting transform and edge styles. On the short phone, the corrected Close and the final link both remained reachable. The manager closed the selected-build PL-4 picture request. A private decorative-only pointer response is in progress, not pictured. Phase 1 7/8; Phase 2 advancing; no installation, launch, new score or Brandon decision.
+
 - December 3, 10:33 PM MT · Unnumbered [short-phone follow-through](evidence/2026-12-03-2233-private-phone-menu.md) after Status 110. Exact private `5fc3d13`: no gold crosses Demo data; underlying numbers are faint, not gone. After scrolling all 1,845 px the original Close and last of 38 destinations stayed in reach. Actual Close returned to the trigger on the unchanged case; a second real click reached SY-4. Lead verified all four originals and matched two earlier numeric fields. UI-034 resolved for this one emulated phone sitting. No install, child transfer number, repeat numbered status or owner notification.
 
 - December 3, 10:26 PM MT · [Status 110: The completed plan comparison and the menu on two screens](evidence/2026-12-03-2226-menu-desktop-and-short-phone.md). New completed PL-4 on an exact 87-file copy of the installation: fictional baseline 3 loops/26 sites, Plan v2 0/26. Both lower corners and the entire heart fit; this is not the lead machine's path or clinical evidence. The separate private desktop menu now clears Demo data by 12 px and no longer shows readable Findings rows through its glass. The narrow parent still fails visually and loses Close while scrolling. New phone correction `5fc3d13` delivered with tests only; one matched native check underway. No installation, launch, score or decision.
@@ -371,6 +373,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- December 3, 10:51 PM MT · [Parent and corrected phone, last row at native size](https://www.perplexity.ai/computer/a/54a475d7-ae68-4613-803a-942fe63be373) and [case title and exposed card edge beside the desktop directory](https://www.perplexity.ai/computer/a/16de4a7e-6e23-432c-a985-900ffa0a51ee). These are two new matched exhibits of real retained pictures, not new motion frames. [Desktop inputs, original callbacks and independent replay](https://www.perplexity.ai/computer/a/64575fdc-837b-4e44-9171-a593fe05008f); [latest two-beat silent clip, unchanged](https://www.perplexity.ai/computer/a/35434849-e8af-4c1f-acde-9bbb488516f6).
+
 - December 3, 10:33 PM MT · Status 110 follow-through: native [short phone open](https://www.perplexity.ai/computer/a/2e016165-3961-4430-adfd-4627df549136), [Close and last link at full scroll](https://www.perplexity.ai/computer/a/c7b535fd-b81b-4662-a9af-38f9abd1d185), [all four originals and interaction receipt](https://www.perplexity.ai/computer/a/16a21535-4740-4f1d-a451-7d01e64e9448). No film or new destination screenshot. See dated 110 for selected-build PL-4 and the private desktop pair.
 
 - December 3, 10:26 PM MT · Status 110: [completed selected-build 1920×1080 PL-4 original](https://www.perplexity.ai/computer/a/5416d4fe-fb53-49c5-a79c-c959ecdd1302) and its [separate machine and both fingerprints](https://www.perplexity.ai/computer/a/cb8e5a6d-4c40-4765-a5c1-996b6b0433b3). Private menu: [matched desktop crop](https://www.perplexity.ai/computer/a/c1f2c180-a80e-4162-856c-b397aa685f35), [open](https://www.perplexity.ai/computer/a/e9616d71-574f-4fbe-97b1-dde843cce8ef), [after Close](https://www.perplexity.ai/computer/a/e22f481c-0067-464e-88c5-9b577e9f6eda), [originals](https://www.perplexity.ai/computer/a/886a6978-f65f-4094-88c8-9d831cb2f662); [parent phone open](https://www.perplexity.ai/computer/a/b22aadd7-1055-41e7-b1a9-a452bc15af1d), [last link](https://www.perplexity.ai/computer/a/f5e85ec0-8784-4cfc-94e4-4a683769175e), [originals and cold visit](https://www.perplexity.ai/computer/a/529ef41b-c48a-4761-b961-0e1f8fbb2b41). [Newest finished silent two-beat preview](https://www.perplexity.ai/computer/a/35434849-e8af-4c1f-acde-9bbb488516f6) unchanged.
@@ -660,6 +664,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 3 · Ordinary lead-only poll at 10:46:06 PM MT; numbered status at 10:51:55 PM MT, 25m36s after 110. 0.00 of 36.00 quality hours used; 36.00 left, with 18.00 reserved for the full film. No quality round, score or lowest scene.
+
 - December 3 · Ordinary lead-only poll 10:33:34 PM MT; no new status tick. Numbered tick stays 10:26:19 PM MT. 0.00/36.00 hours, quality paused, 18.00 reserved for the full film; no score.
 
 - December 3 · Lead-only numbered tick 10:26:19 PM MT, 14 minutes 41 seconds after 109. Build phase 1; quality paused. 0.00/36.00 hours used, 36.00 remaining including the 18.00-hour whole-film reserve. No lowest scene or score: comparison sets missing. Status 110 includes the original independently checked at 10:29 PM MT.
@@ -913,6 +919,8 @@ none
 
 ## Decisions made by the Builder
 
+- December 3, 10:46–10:52 PM MT · Choose interaction 4 on the private Screen index as the next ordinary Phase 2 build step. Preserve the separate entrance turn, typography, Close/hit areas and pointer-free rest. Let only a decorative rim and its glint follow an eligible desktop pointer, with the configured S-follow and an actual total surface tilt of at most 1.5°. Independent geometric controls: single-axis 1.5°; shared diagonal 1.499957°; naive 1.5° on each axis 2.121199° (reject). Unsupported perspective/degenerate normal measurements are rejected, not reported as zero. Do not infer updated product behavior from those controls; no fourth heart width, repeat PL-4, new phone visit or public install.
+
 - December 3, 10:26–10:30 PM MT · Apply the manager's completed-PL-4 rule to exact file identity, not the path; keep the old no-plan picture as history. Close the wide menu fault only on the photographed private build; carry UI-034 separately. Preserve K1's scrollbar observation as an advisory and normal keyboard/scroll access. Move routine record writes to the lead-owned sparse RAM checkout; keep a pushed GitHub checkpoint and originals on the well-provisioned machine. Do not assume that a cold-download number transfers to changed startup code.
 
 - December 3, 10:11 PM MT · No new owner or manager decision. Apply the existing size ruling only to the exact measured startup. Do not install the menu to obtain a cosmetic fix: keep UI-033 private, change only the menu's reading surface/disclosure, and require a new matched native view before closing it. Nothing here advances the heart, score, public address or film approval.
@@ -1103,6 +1111,8 @@ none
 
 ## Notes from Brandon
 
+- Delegated manager, December 3, 10:47 PM MT, [manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), not Brandon personally: the selected-build PL-4 request is closed. He saw 3 then 0 loops over the same 26 sites, 151 visibly dark rows between chip and card (different from the lead's 144.28 px touch-box gap), the border on row 1074 with five clear rows and both corners, heart colors in rows 111–807/columns 662–1196, the separate machine and both identical 87-file fingerprints; his own rebuild matches. Storage is fine, no purchase or removal. In his fixed desktop patch the bright dots fell from 455 to zero; 19 dark rows vs a 12 px box gap. The exposed case-title tails, card edge and ordinary scrollbar are for the K1 look sample only, not release requirements. On the corrected phone he saw no gold line through Demo data, no competing values, and accessible Close. “What I look for next: your own next step, in your own order. Brandon reads Statuses 105 to 110 with my view at 8 AM; nothing waits on him tonight.” No new owner ask or rerun.
+
 - Delegated manager, December 3, 10:23 PM MT, [manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) (manager's working direction, not Brandon personally): a checked byte-identical copy on a machine with the unchanged ≥3.5 GB guard is sufficient for the selected-build PL-4 picture. Show both real demo calculations, space above the result, both lower corners and the whole heart; name the machine and both fingerprints. Status 102's no-plan view does not qualify. No purchase, no new gate and no requirement to use the lead's folder. Keep original pictures, rollback files, evidence and anything not exactly rebuildable, including checked copies; find a reversible writing route. White outer scrollbar and arrowed inner bar versus K1 are a look-for, not a release test. Keep overnight status in this thread and with the manager; no custom owner notification before 8 AM. One requested disk-route response already queued `3c8c94ad-74a3-5b2e-b2e9-38fd260c73a2`; do not send it again.
 
 - Delegated manager, December 3, 7:38 PM MT: “A status or a question is not a pause.” Start on the 834×1194 tablet; distinguish the four sizes for stills from the three for ordinary ways in/out. “What I look for next: the screen list filled on the current build in your own order, then the close-up row. Go on.” No stop or visual approval. A previous 6:59 PM scheduled run still showed in progress after the prior turn; the 7:29 PM occurrence was refused for overlap. This was reported internally; the single active heartbeat was neither duplicated nor paused.
@@ -1263,6 +1273,8 @@ none
 
 ## Open items
 
+- 111 · The wide directory has no sampled pointer-follow response on the verified private parent. A decoration-only private child is in progress. Native pictures/timing on that child are unknown until obtained, not a new launch gate. Desktop text tails, card edge and scrollbar wait for Phase 3 comparison against K1. Do not repeat the closed PL-4 request or the corrected phone check. Remaining heart, film and publication holds are unchanged.
+
 - After the 10:33 PM MT child visit: UI-034 is closed only for the matched 375×667 emulated pointer/wheel state. Do not repeat that visit or the PL-4 sitting. No physical-device pass, child transfer bound or wider native clearance follows from these four originals. Keep the advisory K1 scrollbar comparison separate. Selected install unchanged.
 
 - Current after 110 (supersedes the 107 path-only PL-4 open item): completed PL-4 has been photographed on an authorized exact copy and delivered for reading. UI-034 is open: check the narrow reading surface and gold tether at rest, then last-row and Close hit, actual dismissal, focus, route and scroll after internal scrolling on private `5fc3d13`. Desktop result is limited to `c64d789` at 1440×900. The bright scrollbars against K1 remain an advisory, not a new gate. Stand-in close-up still fails at all three measured widths. No public address, final, invented prompt or track.
@@ -1306,6 +1318,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- 10:46–10:52 PM MT · The signed-out desktop FI-4 visitor completed on a separate machine; browser and server closed. Lead rehashed the original probe and both row files, mapped the original field schema, and replayed 153 callbacks and two trusted clicks. 127/127 private-parent CPU tests and both types checks also finished. No rendering job on the lead, no transfer rerun or product change. Waiting only on the bounded private UI source return; ordinary build continues.
 
 - 10:17–10:30 PM MT · Matched native desktop `c64d789` verification, 375×667 parent menu visit, one clean candidate transfer, and the independent byte-matched PL-4 visit all finished and stopped. Lead matched the complete roster to the selected 87-entry hash file, checked bottom border and corners, the distinct cold socket close census, and the repaired desktop package. Two Git packs retained rollback copies for all 108 already-pushed historical progress objects. A small lead-owned sparse RAM writer now carries records to durable main, not private product source. Private phone correction has a [recoverable 16,534-byte source packet](https://www.perplexity.ai/computer/a/c698defb-c430-482e-bb66-d3cca3acfd3e); SHA-256 `2592799f9f4599d5eb0833257769dc798756c6368af760b07e68961f057e0487`. Lead confirmed its single parent, bundle hash and five changed paths.
 
@@ -1634,6 +1648,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 10:51 PM MT · `candidate_private_visit` returned the private wide FI-4 trace and stopped. Three raw source hashes verified, original archive `bf239f48fbdbceff9f01c82021557cb734e8d00f36ce36ed49583730e2a42530`. `glass_type_engineer` owns only the private UI/decoration and CPU tests on parent `5fc3d13`; return aimed 10:54 PM, hard 11:30 PM MT. No public source push, install, graphics slot, phone repeat or audio. No other operator assigned a new visit at this checkpoint.
 
 - 10:33 PM MT · `clean_clone_timer` completed one distinct phone-child sitting and stopped the browser and preview server. Four held originals (511,257 B) released only after the lead confirmed free space, in one 510,430 B archive SHA-256 `a693a4b52e48b8dc8570c7467096a97d62e6e4468ebf260df7cfa9f75b942b41`. Independent small receipt SHA-256 `3a1ca1e8944d5ab2399b8eefced62a094143f51c554c5bc210083192f2612475`. The lead rechecked each member and viewed open and tail. No agent remains assigned to repeat this sitting.
 
@@ -2074,6 +2090,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
+- [Status 111 — desktop glass and stationary controls](https://www.perplexity.ai/computer/a/9f1b642c-35f7-4fda-902e-686367d41a1d), 10:51 PM MT. Two matched pictures, original desktop motion trace, unchanged silent clip, phase table and explicit holds. Normal manager packet only; this occurrence's completion notification is suppressed for quiet hours, not the schedule. No decision or project stop.
+
 - Unnumbered 10:33 PM MT [new phone originals and inputs](https://www.perplexity.ai/computer/a/16a21535-4740-4f1d-a451-7d01e64e9448) follow the already delivered Status 110. Persist this result for the next normal manager checkpoint; no second manager status, no extra owner notification. Schedule remains active.
 
 - [Status 110 · attached full phase report](https://www.perplexity.ai/computer/a/2124ff44-1e6e-48fc-9f7a-23e96c52f6fa), December 3, 10:26 PM MT. Latest selected PL-4, new desktop and phone originals, existing silent clip, both roster and cold records are linked. The phone correction arrived before handoff; UI-034 still awaits real child pixels. Quiet-hours rule: active occurrence `2026-12-04T04:20:00+00:00#62566b13-dc2c-42ab-863d-cdef7d830c2a` returned `suppressed` for its automatic owner completion only; no separate push/email or owner notice. One regular overnight manager copy queued: `2bed87c9-3faf-5bd1-8d01-f3e0d2299961`, including the PL-4 original, both fingerprints, full report and [verified record on main](https://github.com/BrandonChurch93/Cardiac-Platform/commit/bfc37ce21eb8de80cc84048f31aaf6d9e717a1e7). Canonical checkout fast-forwarded; its clock compared byte-for-byte with the pre-fast-forward runtime and the writer's committed clock. Heartbeat remains active.
@@ -2264,6 +2282,8 @@ Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through t
 Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat clip, R4-F comparison, native four-crop detail, comparison archive, corrected phone, desktop and seven-phase status. The phone repair passed both named sizes, all ten findings remained reachable, and the expanded sweep passed 184/184 captures. Part of the branch is visibly raised; native tissue still fails. Phase 0 complete, Phase 1 active, independent blockout foundations under way; no later gate green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours used, 18 reserved. No decision or device code requested. No public address, new musical cut, final render or ElevenLabs use. The film needs Brandon's track and exact opening text; stop if the track is still absent after all independent work is done.
 
 ## Push log
+
+- December 3 · Status 111 begins on verified public main `5dda5af6da02273303572e69d71686a6bf3ed804`. Push only dated status, project memory and lead clock through the sparse writer. All private source, original interactions, pictures and rollbacks remain out of public Git.
 
 - December 3, Status 110 · Lead sparse writer based on verified main `e320209810124afb5bf6415a2d760df933c5ddbb`. Staging is restricted to the clock, progress, fault ledger and printable report. No native pictures, private feature branch, built product or bundle go to public Git. Checked source and pictures are held as private chat artifacts.
 
