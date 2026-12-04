@@ -193,6 +193,42 @@ try {
       const after = heartKept ? await fresh.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart'); return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f})); return [...document.querySelectorAll('[data-hairline-part]')].map(el => el.getAttribute('data-hairline-state')); }); },
         {frames: Array.from({length: 40}, (_, i) => frameFor(slot, 150 + i, ((150 + i) / 60) % 1, {timeMs: (150 + i) * 1000 / 60}))}) : [];
       live.leave = {from, to: await fresh.locator('main[data-screen]').getAttribute('data-screen'), heartKept, partsOnFirstFrame: after[0]?.length, statesOnFirstFrame: [...new Set(after[0] ?? [])], goneFromFrame: after.findIndex(f => f.length === 0), goneAfterMs: round(after.findIndex(f => f.length === 0) * 1000 / 60)};
+      // 4. A turning heart (row 11): the made-up anchors go once round the heart's upright axis in six seconds and beat as they go.
+      const turner = await context.newPage();
+      turner.on('pageerror', e => report.errors.push(name + ' ' + mode + ' turn: ' + e.message));
+      await turner.goto(base + path('FI-4') + '?studyFrame=19');
+      await turner.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+      const turnFrames = Array.from({length: 420}, (_, i) => {
+        const f = frameFor(slot, i, (i / 60) % 1, {timeMs: i * 1000 / 60}), [l, t, r, b] = f.envelope, cx = (l + r) / 2, angle = 2 * Math.PI * Math.min(1, i / 360);
+        f.anchors = f.anchors.map((a, k) => { const u = (a.rest[0] - cx) / ((r - l) / 2), base = Math.asin(Math.max(-1, Math.min(1, u))) + (k % 2 ? 0.5 : 0), x = cx + Math.sin(base + angle) * (r - l) / 2 * 0.8, dx = a.screen[0] - a.rest[0];
+          return {...a, rest: [x, a.rest[1]], screen: [x + dx, a.screen[1]], facing: Math.cos(base + angle) > 0.15}; });
+        return f;
+      });
+      const turned = await turner.evaluate(({frames}) => {
+        const heart = document.getElementById('priorbeat-heart'), box = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+        const panels = [...document.querySelectorAll('[data-layout-role]')].filter(e => e.getAttribute('aria-hidden') !== 'true').map(box).filter(b => b[2] > b[0] && b[3] > b[1]);
+        return {panels, frames: frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
+          return [...document.querySelectorAll('[data-hairline-part]')].map(el => { const a = n => el.getAttribute(n); return {id: a('data-hairline-id'), part: a('data-hairline-part'), state: a('data-hairline-state'), seg: [+a('x1'), +a('y1'), +a('x2'), +a('y2')], c: [+a('cx'), +a('cy')], box: box(el)}; }); })};
+      }, {frames: turnFrames});
+      const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+      const cross = (p, q) => { const o = (a, b, c) => Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])), a = [p[0], p[1]], b = [p[2], p[3]], c = [q[0], q[1]], d = [q[2], q[3]]; return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; };
+      const turn = row[mode + 'Turn'] = {frames: turned.frames.length, mostLines: 0, crossings: 0, labelOnLabel: 0, labelOnPanel: 0, labelOffScreen: 0, labelSlides: 0, heldEndMoves: 0, dotOffAnchor: 0, lineToHidden: 0, labelsEverShown: new Set(), reroutes: 0};
+      const last = new Map(), seenAt = new Map();
+      turned.frames.forEach((parts, i) => {
+        const lines = parts.filter(p => p.part === 'line'), labels = parts.filter(p => p.part === 'label'), dots = parts.filter(p => p.part === 'dot');
+        turn.mostLines = Math.max(turn.mostLines, new Set(lines.map(l => l.id)).size);
+        lines.forEach((a, j) => lines.forEach((b, k) => { if (k > j && cross(a.seg, b.seg)) turn.crossings++; }));
+        labels.forEach((a, j) => { labels.forEach((b, k) => { if (k > j && hit(a.box, b.box)) turn.labelOnLabel++; }); if (turned.panels.some(p => hit(a.box, p))) turn.labelOnPanel++; if (a.box[0] < 0 || a.box[1] < 0 || a.box[2] > width || a.box[3] > height) turn.labelOffScreen++; turn.labelsEverShown.add(a.id); });
+        for (const d of dots) { const a = turnFrames[i].anchors.find(x => x.id === d.id); if (Math.hypot(d.c[0] - a.screen[0], d.c[1] - a.screen[1]) > 0.02) turn.dotOffAnchor++; if (!a.facing && d.state === 'held') turn.lineToHidden++; }
+        const now = new Map();
+        for (const l of labels) { const before = last.get(l.id), line = lines.find(x => x.id === l.id); now.set(l.id, {box: l.box, end: line ? [line.seg[2], line.seg[3]] : null, state: l.state});
+          if (before) { if (Math.hypot(l.box[0] - before.box[0], l.box[1] - before.box[1]) > 0.02) turn.labelSlides++; if (before.state === 'held' && l.state === 'held' && before.end && line && Math.hypot(line.seg[2] - before.end[0], line.seg[3] - before.end[1]) > 0.02) turn.heldEndMoves++; }
+          else if (i && seenAt.has(l.id) && Math.hypot(l.box[0] - seenAt.get(l.id)[0], l.box[1] - seenAt.get(l.id)[1]) > 0.02) turn.reroutes++;
+          seenAt.set(l.id, [l.box[0], l.box[1]]); }
+        last.clear(); for (const [k, v] of now) last.set(k, v);
+      });
+      turn.labelsEverShown = [...turn.labelsEverShown];
+      await turner.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-turn-end.png')});
       await fresh.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-live-end.png')});
       await context.close();
     }
