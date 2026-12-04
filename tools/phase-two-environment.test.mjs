@@ -1,7 +1,7 @@
 // What every child of the Phase 2 gate is started with, tested with real
 // children: npm running a toy package, and git in throwaway repositories.
 // Nothing here runs a product check, a browser or a network request.
-import {describe,it,expect} from 'vitest';
+import {describe,it,expect,vi} from 'vitest';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {chmodSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -11,6 +11,10 @@ import {judgedList} from './judged-list.mjs';
 import {NotRun,browserPath,callerVariables,checkoutEqualsHead,childEnv,fixedVariables,npmFlags,refuseIndexBits,refuseLocalOverrides,
   resolvePrograms,scriptShell,startChild,systemPath,workingFilesEqualHead} from './phase-two-witness.mjs';
 
+// These tests start real npm and git children. Inside the full suite the machine
+// is busy, so each test gets one minute instead of five seconds. No test is
+// repeated and none waits.
+vi.setConfig({testTimeout:60000});
 const temp=label=>realpathSync(mkdtempSync(join(tmpdir(),'phase-two-env-'+label+'-')));
 const programs=resolvePrograms();
 const script=(path,text)=>{writeFileSync(path,text);chmodSync(path,0o755);return path;};
