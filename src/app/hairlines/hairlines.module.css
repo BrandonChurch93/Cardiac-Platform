@@ -1,0 +1,15 @@
+/* The heart's hairline labels. One flat layer over the stage: no transform here
+   or on any part, so every label faces the visitor. Lines and dots are one SVG
+   whose units are CSS pixels of the viewport; each label is plain text.
+   Stand-in look. Colour is the interface ink: no red, which is the heart's alone.
+   A line paints only a stroke, a dot only a disc, a label only its text. */
+.layer{position:fixed;inset:0;z-index:0;pointer-events:none;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:1;font-size:max(var(--text-min,0px),var(--hairline-font,1rem));color:var(--ink,#f3f0e9)}
+.lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.lines line{stroke:currentColor;stroke-width:var(--hairline-width);stroke-linecap:butt;vector-effect:non-scaling-stroke;fill:none}
+.lines circle{fill:currentColor;stroke:none}
+.words{position:absolute;inset:0}
+.label,.measure{position:absolute;left:0;top:0;margin:0;padding:0;white-space:pre;font:inherit;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;box-shadow:none;text-shadow:none}
+.measure{visibility:hidden}
+/* Keyboard reach for a spot whose label is not showing. It paints nothing unless focused, and the pointer passes through it to the heart. */
+.spot{position:absolute;left:0;top:0;width:var(--touch);height:var(--touch);margin:calc(var(--touch)/-2) 0 0 calc(var(--touch)/-2);padding:0;border:0;border-radius:50%;background:none;color:inherit;pointer-events:none;appearance:none}
+.spot:focus-visible{outline:1px solid currentColor;outline-offset:0}
