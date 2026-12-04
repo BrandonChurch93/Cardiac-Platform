@@ -1,0 +1,19 @@
+{
+  "dateMT": "2026-12-03T20:30:00-07:00",
+  "subject": "2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd",
+  "dist": "6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b",
+  "capture": "not independently witnessed",
+  "basis": "Lead inspection of four registered original-scale tissue regions per new 3840x2160 exposure. Positive flags mean visible defects. A separate blur result was not established.",
+  "configuredMinFieldMm": null,
+  "packageSha256": "9dad9d0e0fd29978e81af14e8a97242d3d8b57d7243cbcfbb206cee5113af4cb",
+  "transportByWidth": {
+    "96": {"archive":["96-private.tgz",8467783,"2eb75bfed860f8fb236a47f469b8f90becf51d442915a36ae56c0ecb94fd4fa1"],"sheet":["Cardiac Platform - Selected heart at 96 mm - Four native details.png",1092436,"a987a1ffef42acee70d6f79d248a9d92381281aa31a63c554690f13f5f8b9f10"],"chunks":[]},
+    "128": {"archive":["128-private.tgz",6893165,"bdabf5c229426294fa2a5f654b15f5a9ca5511c98965c2eadab411700d825dc1"],"sheet":["Cardiac Platform - Selected heart at 128 mm - Four native details.png",1220750,"c91214aee1caff6b76096ceae240ba695072f4b821aafee898b312865434a13e"],"chunks":[]},
+    "176": {"archive":["176-private.tgz",5171585,"776af5d6bf6fb94eeb6eae10d67990c48ccd8158f11b51c4169240a37d702ef7"],"sheet":["Cardiac Platform - Selected heart at 176 mm - Four native details.png",1316260,"7d80f977e2fe7d64cb9dcfbc93cc36802393c59760d17198431979d40e15798e"],"chunks":[]}
+  },
+  "readings": [
+    {"fieldWidthMm":96,"pngSha256":"ad9c8b79b464f5a21627be28290331b04c37a1d7709d46a4a50843c87fb2bff9","sheetSha256":"a987a1ffef42acee70d6f79d248a9d92381281aa31a63c554690f13f5f8b9f10","native1to1":true,"visualResult":"fail","blur":null,"visibleRepeat":true,"pixelSteps":true},
+    {"fieldWidthMm":128,"pngSha256":"ce1c12a2d5cd17c456d7e62fe1df4c45f7d8c171bfe28798fa463c6545bdf4ef","sheetSha256":"c91214aee1caff6b76096ceae240ba695072f4b821aafee898b312865434a13e","native1to1":true,"visualResult":"fail","blur":null,"visibleRepeat":true,"pixelSteps":true},
+    {"fieldWidthMm":176,"pngSha256":"572c064b13bb7b750714f00fd5f2388ee4046f9335efd831002e3581610f3d15","sheetSha256":"7d80f977e2fe7d64cb9dcfbc93cc36802393c59760d17198431979d40e15798e","native1to1":true,"visualResult":"fail","blur":null,"visibleRepeat":true,"pixelSteps":true}
+  ]
+}

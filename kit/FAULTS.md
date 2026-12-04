@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Selected stand-in: native close-up · December 3, 8:30 PM MT
+
+Lead observation, not a new reviewer vote or an independent capture witness. Four registered 448×448 sites from each of three real 4K frames still show repeating leaf-shaped muscle fibers and a stepped highlight at 96, 128 and 176 mm. These distances refer to the unchanged selected visitor heart only. At the widest tested field the camera already takes in nearly the whole organ. Distinct blur was not established. The [report and originals](evidence/2026-12-03-2030-three-native-fields.md) and [observations pinned to their native pixels](evidence/ordinary-native-fields/2026-12-03-2030-selected-visual-reads.json) carry the fault forward. No safe film distance assigned; remeasure a replacement before any shot uses it. No new tissue round or approval.
+
 ## Measured Wave controls and manager picture notes · December 3, 7:20 PM MT
 
 UI-018 remains open. On the integrated product the mounted Wave controls update the schematic trace, but the ordinary heart stage subscribes only to navigation, not controls. The lead reproduced the working camera control, the moving/paused trace and the missing listener without drawing any new pixels. Do not equate the independent rest beat with an electrical wave. No new on-heart marks. A System screen keeping the previous Findings tab lit is intended (`02A-SCREENS.md`, System screens), not part of this fault.
