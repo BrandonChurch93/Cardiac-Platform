@@ -91,7 +91,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   const plane=new T.Mesh(geom,material);plane.name='FI-4 rough floor · heart only';plane.visible=false;plane.raycast=()=>{};scene.add(plane);
   const up=new T.Vector3(0,1,0),eye=new T.Vector3(),forward=new T.Vector3(),cameraUp=new T.Vector3(),at=new T.Vector3();
   const clear=new T.Color(),origin=new T.Vector3();
-  let enabled=false,disposed=false,samples=0;
+  let enabled=false,disposed=false,samples=0,resolution=RESOLUTION;
   const remove:T.Object3D[]=[];
   // An unrelated annotation may even be parented to the organ. Reflect
   // only identified atlas meshes and their original fixture lights, retaining
@@ -113,7 +113,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
     if(scale<=0||Math.abs(m[1])+Math.abs(m[9])>1e-6||shell!.geometry!==normalGeometry||shell!.parent!==organ||!shell!.matrix.equals(identity))return;
     eye.setFromMatrixPosition(camera.matrixWorld);if(eye.y<=floorY)return;
     origin.setFromMatrixPosition(organ.matrixWorld);plane.position.set(origin.x,floorY,origin.z);plane.scale.setScalar(scale);plane.updateMatrixWorld(true);
-    const h=Math.round(RESOLUTION/Math.max(1,camera.aspect)),w=Math.round(h*camera.aspect);
+    const h=Math.round(resolution/Math.max(1,camera.aspect)),w=Math.round(h*camera.aspect);
     target.setSize(Math.max(1,w),Math.max(1,h));texel.set(1/target.width,1/target.height);
     const M=material.uniforms;M.floorY.value=floorY;M.unit.value=scale;
     camera.getWorldDirection(forward).reflect(up);
@@ -144,6 +144,8 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   }
   const identity=new T.Matrix4();
   return {get enabled(){return enabled},set enabled(on:boolean){enabled=on;if(!on)plane.visible=false},
+    /** Long side of the mirror's target in device px. The frame-rate fallback may lower it; nothing raises it. */
+    get resolution(){return resolution},set resolution(px:number){if(Number.isFinite(px)&&px>=1)resolution=Math.round(px);},
     sample:(r:T.WebGLRenderer,camera:T.PerspectiveCamera)=>sample(r,camera),
     sampleFullIndexForProof:(r:T.WebGLRenderer,camera:T.PerspectiveCamera)=>sample(r,camera,true),
     describe(){return {enabled,visible:plane.visible,normal:[0,1,0],planeY:plane.position.y,restMinY:localTip,
