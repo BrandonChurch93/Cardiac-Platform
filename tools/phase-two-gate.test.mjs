@@ -1,4 +1,4 @@
-import {describe,it,expect} from 'vitest';
+import {describe,it,expect,vi} from 'vitest';
 import {chmodSync,linkSync,lstatSync,mkdirSync,readFileSync,readdirSync,mkdtempSync,renameSync,symlinkSync,utimesSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -9,6 +9,9 @@ import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloa
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
 
+// A time limit is not what these tests are about. One of them, which only writes and reads small files, took 6.3 s on a
+// busy four-core machine and failed the 5 s default. One minute per test; no test sleeps and none is retried.
+vi.setConfig({testTimeout:60000});
 const json=p=>JSON.parse(readFileSync(p)),cfg=()=>json('config/showcase.json'),cut=()=>json('cut/DEFAULT-GRID.json');
 const list=()=>judgedList(cfg(),cut()),ledger=b=>'## Judged list\n\nPhase 1 / heart test 01.\n\n'+b+'\n\n## Look lock\n\nnone\n';
 const privateLedger=readFileSync('kit/PROGRESS.md','utf8');
@@ -48,6 +51,8 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
       '```\n'+ok+'\n```','<!-- hidden\n'+ok+'\n-->']){
       expect(()=>matchJudgedList(Buffer.from(bad),block)).toThrow();
     }
+    // A first-column fence left open above the heading swallows the block, and the message names the fence.
+    expect(()=>matchJudgedList(Buffer.from('```\n'+ok),block)).toThrow(/^Cannot tell that the Phase 2 judged list displays as a table: ledger line \d+ is inside the code fence opened on line 1$/);
     // A closed fence in the first column, before the heading, hides nothing.
     expect(()=>matchJudgedList(Buffer.from('```\nexample\n```\n\n'+ok),block)).not.toThrow();
     // A comment before the block is refused even when it is closed on its own line.
