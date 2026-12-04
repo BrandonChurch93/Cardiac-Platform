@@ -6,6 +6,9 @@ import cfg from '../../../config/showcase.json';
 import {SceneCore} from '../../core/SceneCore';
 import {currentPresentation,observePresentation,type Presentation} from '../../core/presentation';
 import {beatSignals} from '../../world/heart/beat';
+import {demo,resolveRoute,screenPath} from '../../app/routes';
+import {emptyBook,sessionReducer} from '../../app/caseSession';
+import {observeViewport,type ViewportContext} from './viewport';
 
 // Only the renderer is replaced. No GL, browser, image, texture builder or
 // raster. SceneCore.draw, the Three camera/scene graph, its sample loop, final
@@ -83,6 +86,103 @@ afterEach(()=>{vi.restoreAllMocks();vi.unstubAllGlobals();});
 const settle=async()=>{await Promise.all(pending);await Promise.resolve();await Promise.resolve();};
 const ready=(e:Presentation)=>{if(e.kind!=='world-sample')throw Error('Not ready: '+e.reason);return e;};
 const reason=(e:Presentation,why:string)=>{expect(e).toMatchObject({kind:'unavailable',reason:why});expect(e).not.toHaveProperty('model');};
+
+// Only DOM layout is stubbed here, not route resolution or presentation
+// identity. Fractional canvas/viewport from the published FI-4 wide DOM
+// record at 4fc37ae; the outer figure was taller because of its caption.
+const canvasBox={left:451.578125,top:154,width:928.40625,height:716.953125};
+const pageBox={left:0,top:0,width:1920,height:1080};
+const region={left:232,top:179.25,width:464,height:358.5};
+function viewportFixture(){
+  const domRect=vi.fn(()=>({...canvasBox}));
+  const doc={documentElement:{clientWidth:1920,clientHeight:1080},
+    defaultView:{visualViewport:{offsetLeft:0,offsetTop:0,width:1920,height:1080}}};
+  const el=Object.assign(new Canvas(),{getBoundingClientRect:domRect,isConnected:true,ownerDocument:doc});
+  const {core,canvas,r}=setup(asCanvas(el));
+  // FakeRenderer.setSize models GL buffer dimensions; reflect the native
+  // canvas attributes here as real WebGLRenderer.setSize would.
+  el.width=928;el.height=717;core.size(el.width,el.height);
+  const route=(code:string)=>resolveRoute(screenPath(code,demo));
+  const session=sessionReducer(emptyBook(),{type:'enter',code:'FI-4'}).current!;
+  const c={route:route('FI-4'),caseId:session.caseId,layoutEpoch:7,clip:{...pageBox}} satisfies ViewportContext;
+  const context=vi.fn<()=>ViewportContext|null>(()=>c);
+  const view=observeViewport(canvas,context);
+  const now=()=>currentPresentation(canvas);
+  const draw=()=>{core.draw(19);return ready(now());};
+  const start=async()=>{core.draw(19);await settle();return draw();};
+  return {el,canvas,core,r,domRect,doc,c,view,route,context,now,draw,start};
+}
+
+describe('same-presentation raster extent to viewport CSS',()=>{
+  it('uses the emitting canvas rectangle and successful serial, not figure height, viewport, DPR or frame alone',async()=>{
+    const {core,canvas,view,now,draw,start,context}=viewportFixture();
+    expect(view.toClient(null,region)).toEqual({ok:false,reason:'no-frame'});
+    expect(view.toClient(now(),region)).toEqual({ok:false,reason:'no-frame'});
+    expect(context).not.toHaveBeenCalled();
+    const a=await start();
+    expect(view.toClient(a,region)).toEqual({ok:true,canvasId:a.canvasId,generation:a.generation,serial:a.serial,
+      frame:19,caseId:demo.slug,screen:'FI-4',layoutEpoch:7,
+      box:{left:683.6796875,top:333.23828125,width:464.203125,height:358.4765625}});
+    const late=observeViewport(canvas,context); // its immediate replay has no same-draw DOM evidence
+    expect(late.toClient(a,region).ok).toBe(false);
+    expect(view.toClient({...a},region).ok).toBe(false); // matching scalar serial is insufficient
+    const b=draw();expect(b.serial).toBe(a.serial+1);expect(b.frame).toBe(a.frame);
+    expect(late.toClient(b,region).ok).toBe(true);
+    expect(view.toClient(a,region).ok).toBe(false);
+    const count=context.mock.calls.length;late.dispose();view.dispose();core.draw(19);
+    expect(context).toHaveBeenCalledTimes(count);expect(view.toClient(b,region).ok).toBe(false);core.dispose();
+  });
+  it('rejects invalid/off-raster and partially clipped extents without clamping; checks layout and visual viewport',async()=>{
+    const {view,start,draw,c,doc,core}=viewportFixture();let a=await start();
+    for(const bad of [null,{...region,left:-.01},{...region,top:717},{...region,width:0},{...region,height:Infinity}])
+      expect(view.toClient(a,bad)).toEqual({ok:false,reason:'outside-raster'});
+    // Both endpoints of the full continuous raster may meet edges exactly.
+    expect(view.toClient(a,{left:0,top:0,width:928,height:717})).toMatchObject({ok:true,box:canvasBox});
+    c.clip.width=1000;a=draw();expect(view.toClient(a,region)).toEqual({ok:false,reason:'clipped'});
+    expect(view.toClient(a,{...region,width:1}).ok).toBe(true);
+    c.clip.width=1920;doc.documentElement.clientHeight=500;a=draw();
+    expect(view.toClient(a,region)).toEqual({ok:false,reason:'clipped'});
+    doc.documentElement.clientHeight=1080;doc.defaultView.visualViewport.offsetLeft=700;a=draw();
+    expect(view.toClient(a,region)).toEqual({ok:false,reason:'clipped'});
+    view.dispose();core.dispose();
+  });
+  it('retires observed stale case, route, epoch and moved DOM geometry even if values later return',async()=>{
+    const {view,start,draw,c,route,domRect,el,context,core}=viewportFixture();let a=await start();
+    c.route=route('PL-2');expect(view.toClient(a,region).ok).toBe(false);
+    c.route=route('FI-4');expect(view.toClient(a,region).ok).toBe(false);
+    c.route=route('PL-2');a=draw();expect(view.toClient(a,region)).toMatchObject({ok:true,screen:'PL-2'});
+    c.caseId='other';expect(view.toClient(a,region).ok).toBe(false);
+    a=draw();expect(view.toClient(a,region).ok).toBe(false);
+    c.caseId=demo.slug;a=draw();c.layoutEpoch++;expect(view.toClient(a,region).ok).toBe(false);
+    a=draw();domRect.mockImplementation(()=>({...canvasBox,top:canvasBox.top-1}));
+    expect(view.toClient(a,region).ok).toBe(false);
+    a=draw();el.width--;expect(view.toClient(a,region).ok).toBe(false);
+    el.width++;a=draw();el.isConnected=false;expect(view.toClient(a,region).ok).toBe(false);
+    el.isConnected=true;a=draw();context.mockImplementation(()=>{throw Error('owner removed');});
+    expect(view.toClient(a,region).ok).toBe(false);
+    view.dispose();core.dispose();
+  });
+  it('does not rebind after unavailable draws/reset; refuses missing aperture, foreign canvas, or unsupported route',async()=>{
+    const {view,start,draw,c,context,core,canvas,r}=viewportFixture();const a=await start();
+    core.resetPresentation();expect(view.toClient(a,region).ok).toBe(false);
+    r.skipFinal=true;core.draw(19);expect(view.toClient(currentPresentation(canvas),region).ok).toBe(false);
+    r.skipFinal=false;context.mockReturnValueOnce({...c,clip:null});const b=draw();
+    expect(view.toClient(b,region).ok).toBe(false);
+    c.route=resolveRoute('/unknown/');expect(view.toClient(draw(),region).ok).toBe(false);
+    c.route=resolveRoute(screenPath('FI-4',demo));expect(view.toClient(draw(),region).ok).toBe(true);
+    const foreign=viewportFixture();expect(view.toClient(await foreign.start(),region).ok).toBe(false);
+    foreign.view.dispose();foreign.core.dispose();core.dispose();expect(view.toClient(a,region).ok).toBe(false);
+    view.dispose();
+  });
+  it('does not return an old extent if acquiring current layout publishes a newer pose',async()=>{
+    const {view,start,draw,c,context,core,now}=viewportFixture(),a=await start();
+    context.mockImplementationOnce(()=>{draw();return c;});
+    expect(view.toClient(a,region)).toEqual({ok:false,reason:'stale-layout'});
+    const b=ready(now());expect(b.serial).toBe(a.serial+1);
+    expect(view.toClient(b,region)).toMatchObject({ok:true,serial:b.serial});
+    view.dispose();core.dispose();
+  });
+});
 
 describe('real SceneCore.draw with no graphics device',()=>{
   it('does zero snapshot list reads/hash/beat accesses without subscribers; commits immutable world matrices only AFTER final pass',async()=>{
