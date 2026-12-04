@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';import {createHash} from 'node:crypto';import {validateBooking,recordStart} from './acq/booking.mjs';import {subject,dist} from './platform.mjs';
+const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');import assert from 'node:assert/strict';import fs from 'node:fs';import {join} from 'node:path';import {tmpdir} from 'node:os';import {createHash} from 'node:crypto';import {validateBooking,recordStart} from './acq/booking.mjs';import {subject,dist} from './platform.mjs';
 // Expired, synthetic fixtures generated in memory. Not an operator booking.
 const sha=b=>createHash('sha256').update(b).digest('hex'),start=Date.UTC(2001,0,1),t=n=>new Date(start+n).toISOString();
 const scopes=['ordinary-probe','ordinary-wide-floor','ordinary-gallery'];const fixture=()=>({schema:'cardiac-lead-booking/v1',subject,dist,bookedBy:'lead',witness:'not independently witnessed',windows:scopes.map((scope,i)=>({scope,id:'unit-'+i,from:t(i*10000),until:t(i*10000+2000)}))});
