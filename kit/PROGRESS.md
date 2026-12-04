@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 1:02 AM MT · Unnumbered follow-through to 119: the camera can place the heart inside the site's slot without changing its lens. At frame 360 the full-frame bounding box overlaps the synthetic “Look inside.” heading by 2,584.82 px²; the host-placed box has zero overlap, but occupies 6.80% of the page versus 24.02%. This is a tradeoff, not a native screen or a choice of final camera. [Private source, 14 tests, types and independent geometry checks](https://www.perplexity.ai/computer/a/adbfeaad-e39b-4054-9ed3-e8a703598340). No second status, new picture, renderer or manager alert.
+
 - December 4, 12:58 AM MT · [Status 119: The opening at the film preview size](evidence/2026-12-04-0058-preview-sized-film-opening.md). One new separate-machine 960 × 540 sitting; 35,838 changed RGB pixels at first heart, all in its slot, zero at the seam. The actual two-line title matches the site and reverse 205 is byte-identical. These stills show no gradual pulse-to-tissue reveal. The prior 1265 × 800 result remains valid for its own width. Phase 0 complete, 1 at 7/8, 2 advancing; 3–6 pending. No decision or stop.
 
 - December 4, 12:34 AM MT · [Status 118: The pulse, heart and headline in one room](evidence/2026-12-04-0034-composed-film-opening.md). One separate-host private sitting on `74555ae` showed pulse-only 150, first heart 195, settling headline 205 and retired pulse/settled headline 219. The 83,279 changed pixels at first heart all lie inside the slot; reverse 205 is byte-identical. Integrated desktop stage only, not a 16:9 film or smooth-motion/tissue pass. Phase 0 complete, 1 at 7/8, 2 advancing; 3–6 pending. The source-only 960×540 layout and F-03 scroll work continue without the track. No decision or stop.
@@ -706,6 +708,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 4, 1:02:52 AM MT · Ordinary Phase 2 build poll after 119, not a numbered status. Clock remains 0.00/36.00 h; 18.00 reserved. Native progressive reveal and native scroll have not been shown; no quality round or review.
+
 - December 4, 12:58:06 AM MT · Phase 2 Status 119, 23 min 20.356 s since 118. Previous ordinary poll 12:49:32 AM MT. Build only, no quality round. 0.00 used, 36.00 left; 18.00 reserved for the full film. Not scored: comparison sets missing. All three native macro failures stand, no fourth. Stop for missing music only when all independent work is exhausted.
 
 - December 4, 12:34:46 AM MT · Phase 2 Status 118, 25 min 27.350 s from 117. Ordinary polls included 12:25:04 and 12:29:48 AM MT. Build only, no quality round. 0.00/36.00 hours, 18 reserved; not scored: comparison sets missing. All three native macro failures stand, no fourth. Stop for the missing track only after all independent work is exhausted.
@@ -1398,6 +1402,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- December 4, 1:02 AM MT · CPU replay CLOSED on private `d7c125ef99391504280da61608a4d9d1d499192b`, directly after `b10084e`; only four F-03 files added. Lead ran 14/14 tests including 225 synthetic sticky seeks, and three typechecks. Six detailed author/lead samples matched exactly; a separate calculation from the measured S-1 slot and full-frame bounds reproduced the six placements, title overlaps, projected mesh corner and page fractions, rejecting two altered-host controls. S-2/S-3 boxes are simulated, their group names do not draw assembly or a cutting plane. [Raw tests, source bundle and independent reader](https://www.perplexity.ai/computer/a/adbfeaad-e39b-4054-9ed3-e8a703598340). No ordinary install or GPU session. Grid/cut is preparing the separate opt-in progressive reveal; screen/flow is implementing S-2 geometry privately.
 
 - December 4, 12:58 AM MT · CLOSED: separate operator’s exact `0290679` preview sitting. Capture SHA-256 `522a7393f25532556b253dfcc9db1a0b59633babaae68c1f2ee674dd5f6c296a`; 29/29 entries pass. Window 975 × 540, client 960 × 540, actual lit backing 511 × 399. All three emitted files match the lead; original repeat 205 identical, reset/dispose empty, no browser error. Source binding rejects the valid but one-byte-altered input. Bound 17/17, unbound 71/72 with one intentional skip, three TS checks, all whole-film requests refused. No active renderer, ordinary install change, new public address, audio or final.
 
