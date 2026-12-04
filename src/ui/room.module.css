@@ -5,6 +5,9 @@
 .product *,.product *:before,.product *:after{box-sizing:border-box}
 .product h1,.product h2,.product h3,.product p,.product figure,.product dl{margin:0}
 .product button,.product a,.product input,.product select{font:inherit;color:inherit;letter-spacing:inherit}
+/* Text on glass: one weight, from config, and no letter-case transform, on every surface that carries a layout role other than chrome. See glass-text.ts. */
+.product [data-layout-role]:not([data-layout-role=chrome]),.product [data-layout-role]:not([data-layout-role=chrome]) *{font-weight:var(--weight-glass)!important;text-transform:none!important}
+.product [data-layout-role]:not([data-layout-role=chrome]) :is(.eyebrow,.instrument,.cardMeta,.cardEmblem,.atlasStage small){letter-spacing:.01em}
 .product button,.product a{touch-action:manipulation}
 .product a{text-decoration:none}
 .product button{cursor:pointer;background:transparent;border:0}
@@ -45,7 +48,6 @@
 .leftWing,.pane{position:relative;background:linear-gradient(112deg,rgba(170,151,117,.06),rgba(22,21,19,.65) 36%,rgba(28,27,24,.6) 76%,rgba(171,149,111,.09));border:1px solid rgba(217,200,170,.39);border-radius:9px;box-shadow:inset 0 1px 0 rgba(248,240,221,.15),inset 1px 0 1px rgba(248,240,221,.08),0 10px 24px rgba(0,0,0,.13);padding:clamp(15px,1.6vw,30px);min-width:0}
 .leftWing{max-height:58svh;overflow:auto;scrollbar-width:thin}
 .wingHeading,.pane h2{font-size:max(clamp(20px,1.65vw,34px),var(--text-min));line-height:1.15;font-weight:480;letter-spacing:-.05em;margin:7px 0 15px}
-.wingHeading,.navList a span:first-letter{text-transform:capitalize}
 .navList a,.textLink,.indexGrid a,.mobileViews nav a,.tabrow a{display:flex;align-items:center;gap:11px}
 .navList a{padding:9px 0;border-top:1px solid var(--line);color:var(--muted);font-size:max(clamp(14px,1.08vw,19px),var(--text-min));line-height:1.18}
 .navList i{height:5px;width:5px;border:1px solid #8e887b;border-radius:50%;flex:none}
