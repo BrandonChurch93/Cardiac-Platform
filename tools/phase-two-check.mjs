@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {mkdirSync,mkdtempSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
-import {NotRun,prepareBuild,readBuild,prepareObservation,readObservation} from './phase-two-witness.mjs';
-import {staticFingerprint} from './static-fingerprint.mjs';
+import {NotRun,browserVersion,callerVariables,checkoutEqualsHead,distFingerprint,fixedVariables,gitBytes,kit,npmFlags,prepareBuild,readBuild,
+  prepareObservation,readObservation,refuseLocalOverrides,scriptShell,startChild,systemPath} from './phase-two-witness.mjs';
 
 const programs=Object.freeze({
   build:'node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit',
@@ -15,30 +14,58 @@ const programs=Object.freeze({
   routes:'node tools/route-files.mjs',screens:'node src/scenes/route-audit/screens.mjs',
   layoutcheck:'node tools/layoutcheck/cli.mjs',guided:'node src/scenes/route-audit/guide-visitor.mjs'
 });
+// Time limit of each child, in minutes. One row per check so a single check can
+// be given longer without touching the others. A timeout is a HOLD, never a pass.
+export const limitMinutes=Object.freeze({build:15,test:15,determinism:15,enginecheck:15,routes:15,screens:15,layoutcheck:15,guided:15});
+const partsMinutes=15;
 const graphics=new Set(['determinism','screens','guided']);
-const required=[...Object.keys(programs),'private whole-film blockout','every part registered','judged list written'];
+const unchanged='tracked files equal HEAD before and after';
+const required=[...Object.keys(programs),unchanged,'private whole-film blockout','every part registered','judged list written'];
 const deployed='blockout plays from the deployed address';
 const informational=['config-null judged values','whole-product fields not specified by kit'];
-const git=(...args)=>execFileSync('git',['--no-replace-objects',...args],{encoding:'utf8'}).trim();
+const git=(...args)=>gitBytes(args).toString('utf8').trim();
 const digest=b=>createHash('sha256').update(b).digest('hex');
 export function disposition(rows){
   const expected=[...required,deployed,...informational];
   if(rows.length!==expected.length||expected.some(n=>rows.filter(r=>r.name===n).length!==1))return false;
   return rows.every(r=>r.name===deployed?r.state==='WITHHELD':informational.includes(r.name)?r.state==='INFO':r.state==='VERIFIED');
 }
-export function publication(addenda,policy,log){
+// Addenda are never edited; a new answer arrives as a new file. The withheld
+// line stands only while these exact blobs are the whole of kit/addenda at HEAD.
+// When an addendum is added, read the exception again and update this list in a
+// commit of its own that says why.
+export const addendaPins=Object.freeze({
+  '001-partner-check.md':'61eef8c5de9d9074bd8a96bbb4e60bca17fa79c1',
+  '002-partner-check-clarifications.md':'eae95e10bd5988b58dc76cb33a42a3a0a6b6ebfc',
+  'README.md':'209fe7e548e8677b1eeae8ed01b23de2487ede28'
+});
+export function publication(tree,policy,log){
   // A later ruling must be reviewed, not silently overridden by an old WITHHELD.
-  assert.deepEqual(addenda,['001-partner-check.md','002-partner-check-clarifications.md','README.md'],'New publication policy requires review');
+  const found=new Map(tree.map(e=>[e.name,e]));
+  assert.equal(found.size,tree.length,'Duplicate addendum name');
+  for(const name of Object.keys(addendaPins))assert(found.has(name),'Addendum missing; read the publication exception again: '+name);
+  for(const e of tree){
+    assert(Object.hasOwn(addendaPins,e.name),'New addendum; read the publication exception again: '+e.name);
+    assert(e.type==='blob'&&e.id===addendaPins[e.name],'Addendum changed; read the publication exception again: '+e.name);
+  }
   assert.match(policy,/18\. Until Brandon answers, do not publish a public address\./);
   assert.match(log,/Real Vercel deployment unmeasured; disconnected and no public address authorized\./);
-  return 'Publication withheld under 002; actual deployment/playback NOT verified. Logged publication exception; not blocking after Phase 0.';
+  return 'Publication withheld under 002; actual deployment/playback NOT verified. Logged publication exception; not blocking after Phase 0. Addenda 001, 002 and README match their pinned blobs.';
 }
-const liveRunner=(cmd,args)=>spawnSync(cmd,args,{encoding:'utf8',timeout:15*60*1000,maxBuffer:24<<20,
-    env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',npm_config_ignore_scripts:'true',npm_config_update_notifier:'false',NO_COLOR:'1'}});
-function completed(cmd,args,runner=liveRunner){
-  const command=cmd+' '+args.join(' '),r=runner(cmd,args);
+// Every child is node by absolute path. For npm it runs the npm-cli.js found
+// beside node, with flags that pin the script shell and switch off user and
+// global config. The environment is built from the fixed list, not inherited.
+let liveDir=null;
+const liveRunner=(cmd,args,{timeout})=>{
+  assert(liveDir,'No run directory');const {programs:p,env}=kit();
+  return startChild(p,env,cmd,args,{runDir:liveDir,timeout});
+};
+function completed(cmd,args,runner,minutes){
+  assert(Number.isFinite(minutes)&&minutes>0,'No time limit for '+cmd+' '+args.join(' '));
+  const command=cmd+' '+args.join(' '),r=runner(cmd,args,{timeout:minutes*60*1000});
   if(!r||!Number.isInteger(r.pid)||r.pid<=0)throw new NotRun(command+' — child did not start: '+(r?.error?.message??'no process'));
   const output=((r.stdout??'')+'\n'+(r.stderr??'')).replace(/\x1b\[[0-9;]*m/g,'');
+  if(r.error?.code==='ETIMEDOUT')throw Error(command+' — timed out after '+minutes+' minutes; a timeout is a HOLD, never a pass');
   if(r.error)throw Error(command+' — '+r.error.message);
   if(r.signal||r.status!==0){
     const lines=output.split('\n').map(s=>s.trim()).filter(Boolean);
@@ -49,14 +76,43 @@ function completed(cmd,args,runner=liveRunner){
   }
   return output;
 }
-export function verifyCpuOutput(name,log){
+// One vitest summary line: "Tests  25 passed | 4 skipped (29)". Skipped and todo
+// tests are counted and printed apart; they are never added to passed.
+function summary(lines,label){
+  const shape=new RegExp('^'+label+'\\s+(\\d+ (?:failed|passed|skipped|todo)(?: \\| \\d+ (?:failed|passed|skipped|todo))*)\\s+\\((\\d+)\\)$');
+  const found=lines.map(s=>shape.exec(s.trim())).filter(Boolean);
+  assert.equal(found.length,1,'No single "'+label+'" summary line in command output');
+  const counts={failed:0,passed:0,skipped:0,todo:0},seen=new Set();
+  for(const part of found[0][1].split(' | ')){
+    const [n,kind]=part.split(' ');assert(!seen.has(kind),'Repeated count in "'+label+'" summary');seen.add(kind);counts[kind]=Number(n);
+  }
+  assert.equal(counts.failed+counts.passed+counts.skipped+counts.todo,Number(found[0][2]),'"'+label+'" counts do not add up');
+  assert(counts.failed===0&&counts.passed>0,'No completed test workload in command output');
+  return counts.passed+' passed, '+counts.skipped+' skipped, '+counts.todo+' todo ('+found[0][2]+')';
+}
+export function verifyCpuOutput(name,log,source){
+  const lines=log.split('\n').map(s=>s.replace(/\r$/,''));
+  if(name==='test')return 'tests '+summary(lines,'Tests')+'; test files '+summary(lines,'Test Files')+'; skipped and todo are not passes';
+  if(name==='layoutcheck'){
+    // Whole lines only, so "10 failed; 0 unproven;" or a result quoted inside
+    // another line cannot match, and the printed source must be this HEAD.
+    const evidence=lines.filter(s=>s.startsWith('Layout evidence:'));
+    assert.equal(evidence.length,1,'No single layout evidence line in command output');
+    const m=/^Layout evidence: complete \| source ([a-f0-9]{40})$/.exec(evidence[0]);
+    assert(m,'Layout evidence is not complete');
+    assert(typeof source==='string'&&m[1]===source,'Layout source '+m[1]+' is not HEAD');
+    const results=lines.filter(s=>/^\d+ passed; \d+ failed; \d+ unproven; /.test(s));
+    assert.equal(results.length,1,'No single layout result line in command output');
+    assert.match(results[0],/^[1-9]\d* passed; 0 failed; 0 unproven; \d+ whole-cell N\/A\. 0 unproven with partial observations; \d+ without observations\.$/,
+      'Layout result is not zero failed and zero unproven');
+    return 'source equals HEAD; '+results[0];
+  }
   const marks={build:[/Config and \d+ approved hashes verified/,/Wrote and verified \d+ physical static entry files/],
-    test:[/Test Files\s+[1-9]\d* passed/,/Tests\s+[1-9]\d* passed/],
     enginecheck:[/# tests [1-9]\d*/,/# fail 0/,/"fixture": "baseline"/,/"fixture": "v2"/],
-    routes:[/Verified [1-9]\d* physical static entry files/],
-    layoutcheck:[/Layout evidence: complete \| source [a-f0-9]{40}/,/0 failed; 0 unproven;/]};
+    routes:[/Verified [1-9]\d* physical static entry files/]};
   assert(marks[name],'Not an approved CPU check: '+name);
   for(const stamp of marks[name])assert.match(log,stamp,'No completed '+name+' workload in command output');
+  return '';
 }
 export function validatePartRoster(r,cfg,baseline){
   assert.equal(new Set(cfg.parts.map(p=>p.id)).size,cfg.parts.length,'Duplicate configured part');
@@ -71,20 +127,38 @@ function parts(){
   const baseline='f1bb547d2c83a203fd79dd62936315ee328b6aec';
   assert.equal(r.baseline.revision,baseline,'Unregistered parts baseline');
   validatePartRoster(r,cfg,JSON.parse(git('show',baseline+':config/showcase.json')));
-  const log=completed(process.execPath,['tools/parts.mjs','--phase=2','--source-proof']);
+  const log=completed('node',['tools/parts.mjs','--phase=2','--source-proof'],liveRunner,partsMinutes);
   const first=log.split('\n')[0];assert(first.startsWith('Inventory: '+r.parts.length+' stand-ins across '+cfg.units.length+' units;'));
   return first+' Registration only, not a finished-parts claim.';
 }
+const ignoredOutputs=['out/work/gate-two-x','out/work/guide-visitor-x','dist/index.html'];
 const liveIO={
+  // Resolved and printed before the first child. Throws when node, npm or git
+  // cannot be pinned, and then no check runs.
+  programs(){
+    const {programs:p,env}=kit();
+    return ['Programs (absolute, resolved before the first child): node '+p.node+' '+process.version+'; npm '+p.npm+' '+p.npmVersion+
+        '; git '+p.git+'; script shell '+scriptShell+'; ffprobe '+(p.ffprobe??'not found in '+systemPath.join(', '))+'; browser '+browserVersion(p,env),
+      'Child environment (complete; npm adds its own npm_* variables): '+Object.entries(env).map(([k,v])=>k+'='+v).join(' ')+
+        '. From the caller by name only: '+callerVariables.join(', ')+'. Fixed: PATH (node directory, '+systemPath.join(', ')+'), '+Object.keys(fixedVariables).join(', ')+'.',
+      'Each "npm ..." below is started as: '+p.node+' '+p.npm+' '+npmFlags('out/work/gate-two-<run>').join(' ')+' ...'];
+  },
   context(){
-    assert(!git('status','--porcelain','--untracked-files=normal'),'Use a clean checkout: tracked edits and untracked source are not eligible');
+    const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
+    // The gate writes only under ignored paths and removes nothing.
+    assert.equal(git('check-ignore',...ignoredOutputs),ignoredOutputs.join('\n'),'Gate output paths are not all ignored');
     mkdirSync('out/work',{recursive:true});assert.equal(realpathSync('out/work'),resolve('out/work'),'Redirected private work directory');
-    return {pkg:JSON.parse(committed('package.json')),cfg:JSON.parse(committed('config/showcase.json')),
-      source:git('rev-parse','HEAD'),dir:mkdtempSync('out/work/gate-two-'),layout:process.env.CARDIAC_PHASE2_LAYOUT_AUDIT};
+    liveDir=mkdtempSync('out/work/gate-two-');
+    return {pkg:JSON.parse(committed('package.json')),cfg:JSON.parse(committed('config/showcase.json')),source:before.head,dir:liveDir,before};
+  },
+  recheck(ctx){
+    const after=checkoutEqualsHead(process.cwd());assert.deepEqual(after,ctx.before,'HEAD or the tracked file list changed during the run');
+    return after.files+' tracked working files hashed against HEAD '+after.head+' before the first child and after the last; no assume-unchanged or skip-worktree bit; ignored directories such as node_modules are not covered';
   },
   prepare:prepareObservation,read:readObservation,parts,list:currentList,ledger:()=>committedBytes('kit/PROGRESS.md'),
-  prepareBuild,readBuild,fingerprint:()=>staticFingerprint('dist'),
-  publication:()=>publication(git('ls-tree','--name-only','HEAD:kit/addenda').split('\n'),committed('kit/addenda/002-partner-check-clarifications.md'),committed('kit/evidence/PHASE-0.md')),
+  prepareBuild,readBuild,fingerprint:()=>distFingerprint('dist'),
+  publication:()=>publication(gitBytes(['ls-tree','-z','HEAD:kit/addenda']).toString('utf8').split('\0').filter(Boolean).map(e=>{
+      const tab=e.indexOf('\t'),[,type,id]=e.slice(0,tab).split(' ');return {name:e.slice(tab+1),type,id};}),committed('kit/addenda/002-partner-check-clarifications.md'),committed('kit/evidence/PHASE-0.md')),
   film:()=>checkPrivateFilm(committed('kit/PROGRESS.md'),process.env.CARDIAC_PHASE2_BLOCKOUT_DIR)
 };
 // Injection is a module-level testing seam only. The CLI has no fake-runner
@@ -95,7 +169,9 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
     try{const detail=fn();assert(typeof detail==='string'&&detail.length>0,'Missing synchronous check result');emit(name,state,detail);}
     catch(e){emit(name,e instanceof Unavailable?'UNAVAILABLE ON THIS MACHINE':e instanceof NotRun?'NOT RUN':'HOLD',e.message);}
   };
-  let preflight,ctx,buildStamp;try{ctx=io.context();}catch(e){preflight=e;}
+  let preflight,ctx,built=null;
+  try{for(const line of io.programs())print(line);ctx=io.context();}catch(e){preflight=e;}
+  print('Child time limits in minutes (a timeout is a HOLD): '+Object.entries(limitMinutes).map(([n,m])=>n+' '+m).join(', '));
   const clean=()=>{if(preflight)throw preflight;};
   for(const [name,script] of Object.entries(programs)){
     perform(name,()=>{
@@ -104,28 +180,33 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
       const dir=name==='guided'?'out/work/guide-visitor-'+ctx.source.slice(0,7)+'-native':ctx.dir+'/'+name;
       if(name==='determinism')args.push('--','--fixture=proof','--out='+dir);
       if(name==='screens')args.push('--','--out='+dir);
-      if(name==='layoutcheck'&&ctx.layout)args.push('--','--native-stage',ctx.layout,'--dist','dist');
-      const usesDist=browser||['routes','layoutcheck'].includes(name);
+      const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
       const observation=browser?io.prepare(name,dir,ctx.cfg):name==='build'?io.prepareBuild():null;
       try{
-        const beforeDist=usesDist&&buildStamp?(browser?observation.dist:io.fingerprint()):null,start=Date.now();
-        const log=completed('npm',args,runner),finish=Date.now(),command='npm '+args.join(' ');
+        // The distribution is fingerprinted before and after every check that uses it.
+        const distBefore=usesDist&&built?io.fingerprint():null,start=Date.now();
+        const log=completed('npm',args,runner,limitMinutes[name]),finish=Date.now();
         // Run the named commands even after a failure, but never credit stale dist.
         if(usesDist){
-          assert(rows.some(r=>r.name==='build'&&r.state==='VERIFIED'),command+' — current build did not pass');
-          assert(beforeDist===buildStamp&&io.fingerprint()===buildStamp,command+' — distribution differs from this build');
+          assert(built&&rows.some(r=>r.name==='build'&&r.state==='VERIFIED'),command+' — current build did not pass');
+          assert(distBefore===built.fingerprint&&io.fingerprint()===built.fingerprint,command+' — distribution differs from this build');
         }
         let detail='';try{
-          if(browser){detail=io.read(name,observation,ctx.cfg,ctx.source,start,finish);assert(typeof detail==='string'&&detail.length>0);}
+          if(browser)detail=io.read(name,observation,ctx.cfg,{source:ctx.source,dist:built.fingerprint,index:built.index},start,finish);
           else{
-            verifyCpuOutput(name,log);
-            if(name==='build'){buildStamp=io.readBuild(observation);assert.match(buildStamp,/^[a-f0-9]{64}$/);detail='every current dist file changed; fingerprint '+buildStamp;}
+            detail=verifyCpuOutput(name,log,ctx.source);
+            if(name==='build'){
+              const b=io.readBuild(observation);assert.match(b.fingerprint,/^[a-f0-9]{64}$/);assert.match(b.index,/^[a-f0-9]{64}$/);
+              built=b;detail=b.files+' dist files written in this run ('+b.how+'); fingerprint '+b.fingerprint;
+            }
           }
+          assert(typeof detail==='string'&&(detail.length>0||!browser));
         }catch(e){throw Error(command+' — output validation failed: '+e.message);}
         return command+' exit 0; '+((finish-start)/1000).toFixed(3)+' s'+(detail?'; '+detail:'');
       }finally{observation?.close?.();}
     });
   }
+  perform(unchanged,()=>{clean();return io.recheck(ctx);});
   perform(deployed,io.publication,'WITHHELD');
   perform('private whole-film blockout',io.film);
   perform('every part registered',()=>{clean();return io.parts();});

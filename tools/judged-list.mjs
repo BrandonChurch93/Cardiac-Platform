@@ -1,11 +1,12 @@
 // A list of planned observations, not evidence that any view was captured or judged.
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
+import {gitBytes} from './phase-two-witness.mjs';
 
 export const begin='<!-- phase-2-judged-list:begin -->', end='<!-- phase-2-judged-list:end -->';
-export const committedBytes=p=>execFileSync('git',['--no-replace-objects','show','HEAD:'+p],{maxBuffer:12<<20});
+// git by absolute path with the gate's fixed child environment, never through the caller's PATH.
+export const committedBytes=p=>gitBytes(['show','HEAD:'+p]);
 export const committed=p=>committedBytes(p).toString('utf8');
 const positive=n=>Number.isSafeInteger(n)&&n>0;
 const one=(xs,why)=>{assert.equal(xs.length,1,why);return xs[0];};

@@ -1,12 +1,12 @@
 import {describe,it,expect} from 'vitest';
-import {mkdirSync,readFileSync,mkdtempSync,renameSync,symlinkSync,writeFileSync} from 'node:fs';
+import {chmodSync,linkSync,lstatSync,mkdirSync,readFileSync,readdirSync,mkdtempSync,renameSync,symlinkSync,utimesSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {checkPhaseTwo,disposition,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,disposition,limitMinutes,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
-import {captureOutputs,changedSince,prepareBuild,readBuild,prepareObservation,newOutputReader,verifyObservation,timeWindow} from './phase-two-witness.mjs';
+import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,readObservation,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
 
 const json=p=>JSON.parse(readFileSync(p)),cfg=()=>json('config/showcase.json'),cut=()=>json('cut/DEFAULT-GRID.json');
@@ -50,6 +50,19 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
     }
     expect(()=>matchJudgedList(Buffer.from(ledger('```\nexample\n```\n<!--closed-->\n'+block)),block)).not.toThrow();
   });
+  it('compares every line as written: a trailing space or tab on any line of the block fails',()=>{
+    const {block,rows}=list(),lines=block.split('\n');
+    expect(lines.length).toBeGreaterThan(rows.length);
+    for(const i of [0,1,Math.floor(lines.length/2),lines.length-1])for(const pad of [' ','\t','\u00a0']){
+      const padded=[...lines];padded[i]+=pad;
+      expect(()=>matchJudgedList(Buffer.from(ledger(padded.join('\n'))),block)).toThrow();
+      const led=[...lines];led[i]=' '+led[i];
+      expect(()=>matchJudgedList(Buffer.from(ledger(led.join('\n'))),block)).toThrow();
+    }
+    expect(()=>matchJudgedList(Buffer.from(ledger(block.replace(rows[3],rows[3]+' '))),block)).toThrow();
+    // A carriage return anywhere in the block, even on one line only.
+    expect(()=>matchJudgedList(Buffer.from(ledger(block.replace(rows[3],rows[3]+'\r'))),block)).toThrow();
+  });
 });
 const good=()=>{
   const hash='1'.repeat(64),frames=Array.from({length:2700},(_,frame)=>({frame,h264PacketSHA256:hash}));
@@ -83,47 +96,120 @@ describe('committed identities versus private bytes',()=>{
   });
 });
 const names=['build','test','determinism','enginecheck','routes','screens','layoutcheck','guided',
-  'private whole-film blockout','every part registered','judged list written','blockout plays from the deployed address',
-  'config-null judged values','whole-product fields not specified by kit'];
-const complete=()=>names.map((name,i)=>({name,state:i===11?'WITHHELD':i>11?'INFO':'VERIFIED'}));
-describe('all named lines are enforced',()=>{
-  it('a newly written guided audit cannot credit unchanged old guide screenshots',()=>{
-    const root=mkdtempSync(join(tmpdir(),'phase-two-guide-test-'));
-    for(const n of ['audit.json','phone-guided-chart.png','phone-guided-before-after.png'])writeFileSync(join(root,n),'before',{flag:'wx'});
-    const q=prepareObservation('guided',root);
+  'tracked files equal HEAD before and after','private whole-film blockout','every part registered','judged list written',
+  'blockout plays from the deployed address','config-null judged values','whole-product fields not specified by kit'];
+const withheld=12;
+const complete=()=>names.map((name,i)=>({name,state:i===withheld?'WITHHELD':i>withheld?'INFO':'VERIFIED'}));
+const sha256=b=>createHash('sha256').update(b).digest('hex');
+const temp=label=>mkdtempSync(join(tmpdir(),'phase-two-'+label+'-'));
+const mtimeNs=f=>lstatSync(f,{bigint:true}).mtimeNs;
+// Fixed file times, set explicitly. Nothing here waits for a clock to move.
+const T=1000;
+describe('a producer file is credited only when it is provably written in this run',()=>{
+  const stat={dev:3n,ino:7n,ctimeNs:1000000000n,mtimeNs:1000000000n},before={stat,digest:'a'};
+  it('decides from identity, bytes and the file\'s own modification time; never from ctime',()=>{
+    expect(writtenInRun(null,{stat,digest:'a'})).toBe('created');
+    expect(writtenInRun(before,{stat:{...stat,ino:8n},digest:'a'})).toBe('replaced');
+    expect(writtenInRun(before,{stat:{...stat,dev:4n},digest:'a'})).toBe('replaced');
+    expect(writtenInRun(before,{stat:{...stat},digest:'b'})).toBe('bytes changed');
+    expect(writtenInRun(before,{stat:{...stat,mtimeNs:stat.mtimeNs+1n},digest:'a'})).toBe('rewritten');
+    // Same file, same bytes: an equal or earlier modification time is refused.
+    expect(writtenInRun(before,{stat:{...stat},digest:'a'})).toBe(null);
+    expect(writtenInRun(before,{stat:{...stat,mtimeNs:stat.mtimeNs-1n},digest:'a'})).toBe(null);
+    // ctime alone is never accepted, forwards or backwards, by any amount.
+    for(const c of [stat.ctimeNs+1n,stat.ctimeNs+10n**12n,stat.ctimeNs-1n])
+      expect(writtenInRun(before,{stat:{...stat,ctimeNs:c},digest:'a'})).toBe(null);
+    expect(writtenInRun(before,{stat:{...stat,ctimeNs:stat.ctimeNs+5n,mtimeNs:stat.mtimeNs-5n},digest:'a'})).toBe(null);
+  });
+  it('the refusal does not call the file old and says what settles it',()=>{
+    const text=notProven('audit.json');
+    expect(text).toMatch(/^Not provably written in this run: audit\.json /);
+    expect(text).toMatch(/fresh clone or a fresh output directory/);
+    expect(text).not.toMatch(/\bold\b|stale|unchanged/i);
+  });
+  it('explicit utimes: same inode and bytes is accepted only when mtime is strictly later than the snapshot',()=>{
+    const root=temp('utimes'),f=join(root,'audit.json');writeFileSync(f,'same bytes');utimesSync(f,T,T);
+    const start=mtimeNs(f),q=captureOutputs(root,[['audit.json',1024]]);
+    try{
+      const read=()=>newOutputReader(q)('audit.json',1024).toString();
+      expect(()=>read()).toThrow(notProven('audit.json'));                       // untouched
+      utimesSync(f,T+50,T);expect(mtimeNs(f)).toBe(start);
+      expect(()=>read()).toThrow(notProven('audit.json'));                       // only access time moved
+      utimesSync(f,T,T-1);expect(mtimeNs(f)<start).toBe(true);
+      expect(()=>read()).toThrow(notProven('audit.json'));                       // earlier
+      utimesSync(f,T,T);expect(mtimeNs(f)).toBe(start);
+      expect(()=>read()).toThrow(notProven('audit.json'));                       // equal again
+      utimesSync(f,T,T+0.001);expect(mtimeNs(f)>start).toBe(true);
+      expect(read()).toBe('same bytes');expect(q.how['audit.json']).toBe('rewritten');   // one millisecond later
+      utimesSync(f,T,T+1);expect(read()).toBe('same bytes');
+    }finally{q.close();}
+  });
+  it('a change of mode, a second hard link or a rename away and back moves ctime only and is refused',()=>{
+    const root=temp('ctime'),f=join(root,'audit.json');writeFileSync(f,'same bytes');utimesSync(f,T,T);
+    const q=captureOutputs(root,[['audit.json',1024]]);
+    try{
+      const read=()=>newOutputReader(q)('audit.json',1024);
+      chmodSync(f,0o600);expect(()=>read()).toThrow(notProven('audit.json'));
+      linkSync(f,join(root,'second-name'));expect(()=>read()).toThrow(notProven('audit.json'));
+      renameSync(f,join(root,'away'));renameSync(join(root,'away'),f);expect(()=>read()).toThrow(notProven('audit.json'));
+      // utimes back to the snapshot value moves ctime again and is still refused.
+      utimesSync(f,T,T);expect(()=>read()).toThrow(notProven('audit.json'));
+      expect(Object.keys(q.how)).toEqual([]);
+    }finally{q.close();}
+  });
+  it('a newly written guided audit cannot credit untouched guide screenshots',()=>{
+    const root=temp('guide'),files=producerFiles('guided',cfg()).map(([n])=>n);
+    expect(files).toEqual(['audit.json','phone-guided-chart.png','phone-guided-before-after.png']);
+    for(const n of files){writeFileSync(join(root,n),'before',{flag:'wx'});utimesSync(join(root,n),T,T);}
+    const q=prepareObservation('guided',root,cfg());
     try{
       writeFileSync(join(root,'audit.json'),'after');
       const read=newOutputReader(q);expect(read('audit.json',1024).toString()).toBe('after');
-      for(const n of ['phone-guided-chart.png','phone-guided-before-after.png'])expect(()=>read(n,1024)).toThrow('Old unchanged producer output: '+n);
+      for(const n of files.slice(1))expect(()=>read(n,1024)).toThrow(notProven(n));
     }finally{q.close();}
   });
-  it('pins old files across replacement, and checks every absent-then-created file separately',()=>{
-    const root=mkdtempSync(join(tmpdir(),'phase-two-identity-')),prior=join(root,'pre'),next=join(root,'next');
-    writeFileSync(prior,'same');writeFileSync(next,'same');
+  it('lists every producer file of the three browser checks: 2, 185 and 3',()=>{
+    const c=cfg(),screens=producerFiles('screens',c).map(([n])=>n),pngs=Object.keys(c.layout.sizes).length*(c.site.sections.length+c.screens.length);
+    expect(producerFiles('determinism',c).map(([n])=>n)).toEqual(['determinism.json','independent-frame.png']);
+    expect(screens[0]).toBe('audit.json');expect(screens).toHaveLength(pngs+1);expect(screens).toHaveLength(185);
+    expect(new Set(screens).size).toBe(screens.length);
+    for(const size of Object.keys(c.layout.sizes))for(const s of [...c.site.sections,...c.screens])expect(screens).toContain(size+'/'+s.code+'.png');
+    expect(()=>producerFiles('routes',c)).toThrow();
+  });
+  it('pins the earlier file across replacement, and checks every absent-then-created file separately',()=>{
+    const root=temp('identity'),prior=join(root,'pre'),next=join(root,'next');
+    writeFileSync(prior,'same');writeFileSync(next,'same');utimesSync(prior,T,T);utimesSync(next,T,T);
     const q=captureOutputs(root,[['pre',128],['absent',128]]);
     try{
-      renameSync(next,prior);writeFileSync(join(root,'absent'),'new');
+      renameSync(next,prior);utimesSync(prior,T,T);writeFileSync(join(root,'absent'),'new');
       const read=newOutputReader(q);expect(read('pre',128).toString()).toBe('same');expect(read('absent',128).toString()).toBe('new');
+      expect(q.how).toEqual({pre:'replaced',absent:'created'});
       expect(()=>read('other',128)).toThrow(/No prelaunch snapshot/);
     }finally{q.close();}
   });
-  it('requires every build output to change, including non-index assets, and binds the full distribution',()=>{
-    const root=mkdtempSync(join(tmpdir(),'phase-two-build-'));writeFileSync(join(root,'old.js'),'older');const q=prepareBuild(root);
+  it('requires every file of the build to be written in this run, including non-index assets, and binds the whole distribution',()=>{
+    const root=temp('build');mkdirSync(join(root,'assets'));
+    writeFileSync(join(root,'assets','kept.js'),'older');utimesSync(join(root,'assets','kept.js'),T,T);
+    const q=prepareBuild(root);
     try{
-      writeFileSync(join(root,'index.html'),'new');expect(()=>readBuild(q)).toThrow('Old unchanged producer output: old.js');
-      writeFileSync(join(root,'old.js'),'different');expect(readBuild(q)).toBe(staticFingerprint(root));
+      writeFileSync(join(root,'index.html'),'new');expect(()=>readBuild(q)).toThrow(notProven('assets/kept.js'));
+      chmodSync(join(root,'assets','kept.js'),0o644);expect(()=>readBuild(q)).toThrow(notProven('assets/kept.js'));
+      writeFileSync(join(root,'assets','kept.js'),'different');
+      const b=readBuild(q);
+      expect(b).toEqual({fingerprint:staticFingerprint(root),index:sha256('new'),files:2,how:'1 bytes changed, 1 created'});
+      expect(distFingerprint(root)).toBe(b.fingerprint);
+      // Any later change to any file of the distribution changes the fingerprint.
+      writeFileSync(join(root,'assets','kept.js'),'changed after the build');expect(distFingerprint(root)).not.toBe(b.fingerprint);
+      writeFileSync(join(root,'assets','kept.js'),'different');expect(distFingerprint(root)).toBe(b.fingerprint);
+      writeFileSync(join(root,'assets','extra.js'),'x');expect(distFingerprint(root)).not.toBe(b.fingerprint);
     }finally{q.close();}
-  });
-  it('uses content changes when all stamps tie, and rejects same content with identical or backwards stamps',()=>{
-    const stat={dev:3n,ino:7n,ctimeNs:1000000000n,mtimeNs:1000000000n},before={stat,digest:'a'};
-    expect(changedSince(before,{stat:{...stat},digest:'b'})).toBe(true);
-    expect(changedSince(before,{stat:{...stat},digest:'a'})).toBe(false);
-    expect(changedSince(before,{stat:{...stat,mtimeNs:9n,ctimeNs:9n},digest:'a'})).toBe(false);
-    for(const k of ['mtimeNs','ctimeNs'])expect(changedSince(before,{stat:{...stat,[k]:stat[k]+1n},digest:'a'})).toBe(true);
-    expect(changedSince(before,{stat:{...stat,dev:4n},digest:'a'})).toBe(true);
+    const none=temp('build-none'),e=prepareBuild(none);
+    try{writeFileSync(join(none,'app.js'),'x');expect(()=>readBuild(e)).toThrow(/Missing built entry point/);}finally{e.close();}
+    const linked=temp('build-link');writeFileSync(join(linked,'index.html'),'x');symlinkSync(join(linked,'index.html'),join(linked,'alias.js'));
+    expect(()=>prepareBuild(linked)).toThrow(/Non-regular build output/);expect(()=>distFingerprint(linked)).toThrow(/Non-regular build output/);
   });
   it('refuses symlinks/nonregular files before and after the child and never credits another path',()=>{
-    const root=mkdtempSync(join(tmpdir(),'phase-two-links-'));
+    const root=temp('links');
     writeFileSync(join(root,'target'),'bytes');const q=captureOutputs(root,[['alias',1024],['directory',1024]]);
     try{
       symlinkSync(join(root,'target'),join(root,'alias'));mkdirSync(join(root,'directory'));
@@ -131,8 +217,84 @@ describe('all named lines are enforced',()=>{
         expect(()=>newOutputReader(q)(n,1024)).toThrow();
         expect(()=>captureOutputs(root,[[n,1024]])).toThrow();
       }
+      for(const n of ['../target','/etc/hostname','a//b','./target',''])expect(()=>captureOutputs(root,[[n,1024]])).toThrow(/Invalid producer path/);
+    }finally{q.close();}
+    const real=temp('links-real'),via=join(temp('links-via'),'redirected');symlinkSync(real,via);
+    expect(()=>captureOutputs(via,[['audit.json',1024]])).toThrow(/Redirected or non-directory path/);
+  });
+});
+const pngBytes=()=>{const b=Buffer.alloc(32);Buffer.from('89504e470d0a1a0a','hex').copy(b);b.write('IHDR',12);b.writeUInt32BE(960,16);b.writeUInt32BE(540,20);return b;};
+const proofRecord=(src,index,at)=>{
+  const b=pngBytes(),h=sha256(b),f=(frame,x,png=x)=>({frame,pngSha256:png,rgbaSha256:x,width:960,height:540,bytes:b.length});
+  return {commit:src,command:'determinism',format:'preview',tier:'draft',fixture:'proof',load:'normal',ok:true,wallTimeHeld:true,at,distSha256:index,
+    previous:f(19,'a'.repeat(64)),repeat:f(19,'a'.repeat(64)),forward:f(42,'b'.repeat(64),h),fresh:f(42,'b'.repeat(64),h)};
+};
+describe('the time written inside each record must fall inside the child that wrote it',()=>{
+  const start=Date.parse('2026-12-01T10:02:00Z'),finish=Date.parse('2026-12-01T10:04:00Z'),inside='2026-12-01T10:03:00.000Z';
+  const window=/Receipt timestamp outside this invocation/;
+  it('accepts the two ends and refuses one millisecond outside, a missing time and a non-time',()=>{
+    for(const t of [start,start+1,finish-1,finish])expect(()=>timeWindow(new Date(t).toISOString(),start,finish)).not.toThrow();
+    for(const t of [start-1,finish+1,0])expect(()=>timeWindow(new Date(t).toISOString(),start,finish)).toThrow(window);
+    for(const t of [undefined,null,'',start,'yesterday',{}])expect(()=>timeWindow(t,start,finish)).toThrow(window);
+  });
+  it('determinism read from real files: record and picture created in the run, time inside, right distribution',()=>{
+    const root=temp('record'),src='a'.repeat(40),pin={source:src,dist:'c'.repeat(64),index:'d'.repeat(64)};
+    const q=prepareObservation('determinism',root,cfg());
+    try{
+      const put=r=>writeFileSync(join(root,'determinism.json'),JSON.stringify(r));
+      writeFileSync(join(root,'independent-frame.png'),pngBytes());put(proofRecord(src,pin.index,inside));
+      expect(readObservation('determinism',q,cfg(),pin,start,finish)).toMatch(/changed PNG matches receipt \(2 created\)$/);
+      for(const at of ['2026-12-01T10:01:59.999Z','2026-12-01T10:04:00.001Z','2026-11-30T10:03:00.000Z',undefined,12345]){
+        put(proofRecord(src,pin.index,at));expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow(window);
+      }
+      put(proofRecord(src,'e'.repeat(64),inside));expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow(/Wrong captured distribution entry/);
+      put(proofRecord('b'.repeat(40),pin.index,inside));expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow();
+      put(proofRecord(src,pin.index,inside));expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).not.toThrow();
     }finally{q.close();}
   });
+  it('a record that is right in every field is still refused when its files were not written in this run',()=>{
+    const root=temp('record-kept'),src='a'.repeat(40),pin={source:src,dist:'c'.repeat(64),index:'d'.repeat(64)};
+    writeFileSync(join(root,'independent-frame.png'),pngBytes());writeFileSync(join(root,'determinism.json'),JSON.stringify(proofRecord(src,pin.index,inside)));
+    for(const n of ['independent-frame.png','determinism.json'])utimesSync(join(root,n),T,T);
+    const q=prepareObservation('determinism',root,cfg());
+    try{
+      expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow(notProven('determinism.json'));
+      utimesSync(join(root,'determinism.json'),T,T+1);
+      expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow(notProven('independent-frame.png'));
+      utimesSync(join(root,'independent-frame.png'),T,T+1);
+      expect(readObservation('determinism',q,cfg(),pin,start,finish)).toMatch(/\(2 rewritten\)$/);
+    }finally{q.close();}
+  });
+  it('screens and guided: both recorded times are checked before anything else in the record',()=>{
+    const outside='2026-12-01T09:00:00.000Z',pin={source:'a'.repeat(40),dist:'c'.repeat(64),index:'d'.repeat(64)};
+    for(const [name,second] of [['screens','at'],['guided','finished']]){
+      const root=temp('record-'+name),q=prepareObservation(name,root,cfg());
+      try{
+        const attempt=r=>{writeFileSync(join(root,'audit.json'),JSON.stringify(r));return ()=>readObservation(name,q,cfg(),pin,start,finish);};
+        expect(attempt({started:outside,[second]:inside})).toThrow(window);
+        expect(attempt({started:inside,[second]:outside})).toThrow(window);
+        expect(attempt({started:inside})).toThrow(window);expect(attempt({[second]:inside})).toThrow(window);
+        // With both times inside, the refusal comes from the rest of the record.
+        let later;try{attempt({started:inside,[second]:inside})();}catch(e){later=e;}
+        expect(later).toBeInstanceOf(Error);expect(later.message).not.toMatch(window);
+      }finally{q.close();}
+    }
+  });
+  it('does not accept a passed boolean alone',()=>{
+    for(const n of ['determinism','screens','guided'])expect(()=>verifyObservation(n,{passed:true},{},cfg(),()=>Buffer.alloc(0))).toThrow();
+  });
+  it('rejects duplicate forward pixels or poisoned PNG during determinism readback',()=>{
+    const b=pngBytes(),src='a'.repeat(40),r=proofRecord(src,'d'.repeat(64),inside);
+    expect(()=>verifyObservation('determinism',r,{source:src},cfg(),()=>b)).not.toThrow();
+    expect(()=>verifyObservation('determinism',r,{source:src},cfg(),()=>Buffer.alloc(32))).toThrow();
+    r.fresh.rgbaSha256=r.previous.rgbaSha256;expect(()=>verifyObservation('determinism',r,{source:src},cfg(),()=>b)).toThrow();
+  });
+});
+const head='5'.repeat(40);
+const testLog=' Test Files  1 passed (1)\n      Tests  12 passed | 3 skipped (15)\n   Start at  15:00:00\n   Duration  1.00s';
+const layoutResult='1672 passed; 0 failed; 0 unproven; 0 whole-cell N/A. 0 unproven with partial observations; 0 without observations.';
+const layoutLog=(result=layoutResult,source=head,state='complete')=>'Layout evidence: '+state+' | source '+source+'\n44 screens × 4 sizes × 10 limits = 1672 cells\n'+result;
+describe('all named lines are enforced',()=>{
   it('refuses duplicate/missing/reassigned parts, including shrinking config and register together',()=>{
     const orig=cfg(),register=()=>json('parts/PARTS.json');validatePartRoster(register(),orig,orig);
     for(const poison of [(r)=>r.parts.pop(),(r,c)=>{r.parts.pop();c.parts.pop();},
@@ -141,89 +303,172 @@ describe('all named lines are enforced',()=>{
     }
   });
   it('WITHHELD alone is not green and cannot excuse any other nonpass',()=>{
-    expect(disposition(complete())).toBe(true);
+    expect(names).toHaveLength(15);expect(disposition(complete())).toBe(true);
     for(const name of names){const rows=complete();rows.find(r=>r.name===name).state='HOLD';expect(disposition(rows)).toBe(false);}
-    for(const state of ['WITHHELD','UNAVAILABLE ON THIS MACHINE','SKIPPED','CONFIGURED','NOT RUN']){const rows=complete();rows[2].state=state;expect(disposition(rows)).toBe(false);}
-    const fake=complete();fake[11].state='VERIFIED';expect(disposition(fake)).toBe(false);
+    for(const state of ['WITHHELD','UNAVAILABLE ON THIS MACHINE','SKIPPED','CONFIGURED','NOT RUN','INFO']){const rows=complete();rows[2].state=state;expect(disposition(rows)).toBe(false);}
+    const fake=complete();fake[withheld].state='VERIFIED';expect(disposition(fake)).toBe(false);
     expect(disposition(complete().slice(1))).toBe(false);expect(disposition([...complete(),complete()[0]])).toBe(false);
+    // The line that compares the tracked files with HEAD is required like any command.
+    expect(disposition(complete().filter(r=>r.name!==names[8]))).toBe(false);
   });
-  it('requires a logged publication failure and no newer ruling',()=>{
-    const names=['001-partner-check.md','002-partner-check-clarifications.md','README.md'];
-    const rule=readFileSync('kit/addenda/'+names[1],'utf8'),record=readFileSync('kit/evidence/PHASE-0.md','utf8');
-    expect(publication(names,rule,record)).toMatch(/NOT verified/);
-    for(const args of [[names,rule,''],[names,'',record],[[...names,'003-new.md'],rule,record]])expect(()=>publication(...args)).toThrow();
+  it('withheld address: holds when any addendum blob differs from its pin or the list of names changes, and names the file',()=>{
+    const tree=()=>Object.entries(addendaPins).map(([name,id])=>({name,type:'blob',id}));
+    const rule=readFileSync('kit/addenda/002-partner-check-clarifications.md','utf8'),record=readFileSync('kit/evidence/PHASE-0.md','utf8');
+    expect(publication(tree(),rule,record)).toMatch(/NOT verified/);
+    expect(()=>publication(tree(),rule,'')).toThrow();expect(()=>publication(tree(),'',record)).toThrow();
+    for(const name of Object.keys(addendaPins)){
+      const edited=tree();edited.find(e=>e.name===name).id='0'.repeat(40);
+      expect(()=>publication(edited,rule,record)).toThrow('Addendum changed; read the publication exception again: '+name);
+      expect(()=>publication(tree().filter(e=>e.name!==name),rule,record)).toThrow('Addendum missing; read the publication exception again: '+name);
+      const kind=tree();kind.find(e=>e.name===name).type='tree';expect(()=>publication(kind,rule,record)).toThrow('Addendum changed; read the publication exception again: '+name);
+    }
+    expect(()=>publication([...tree(),{name:'003-new.md',type:'blob',id:'1'.repeat(40)}],rule,record)).toThrow('New addendum; read the publication exception again: 003-new.md');
+    expect(()=>publication([...tree(),tree()[0]],rule,record)).toThrow(/Duplicate addendum name/);
+    expect(()=>publication([],rule,record)).toThrow(/Addendum missing/);
+    // The pins are the files in this checkout: same names, same git blob ids.
+    expect(readdirSync('kit/addenda').sort()).toEqual(Object.keys(addendaPins).sort());
+    for(const [name,id] of Object.entries(addendaPins)){
+      const b=readFileSync('kit/addenda/'+name);
+      expect(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')).toBe(id);
+    }
   });
   it('does not interpret missing workload or config-only stdout as an executed CPU check',()=>{
-    for(const cmd of ['build','test','enginecheck','routes','layoutcheck','screens'])expect(()=>verifyCpuOutput(cmd,'PASS (configured)')).toThrow();
-    expect(()=>verifyCpuOutput('test','Test Files 0 passed\nTests 0 passed')).toThrow();
-    expect(()=>verifyCpuOutput('test','Test Files 2 passed\nTests 7 passed')).not.toThrow();
+    for(const cmd of ['build','test','enginecheck','routes','layoutcheck','screens'])for(const out of ['PASS (configured)',''])
+      expect(()=>verifyCpuOutput(cmd,out,head)).toThrow();
   });
-  it('does not accept stale current-run timestamps or a passed boolean alone',()=>{
-    expect(()=>timeWindow('2026-12-01T10:01:00Z',Date.parse('2026-12-01T10:02:00Z'),Date.parse('2026-12-01T10:04:00Z'))).toThrow();
-    expect(()=>timeWindow(undefined,1,2)).toThrow();
-    for(const n of ['determinism','screens','guided'])expect(()=>verifyObservation(n,{passed:true},{},cfg(),()=>Buffer.alloc(0))).toThrow();
+  it('test line: skipped and todo counts are printed beside passed and never added to it',()=>{
+    expect(verifyCpuOutput('test',testLog,head)).toBe('tests 12 passed, 3 skipped, 0 todo (15); test files 1 passed, 0 skipped, 0 todo (1); skipped and todo are not passes');
+    expect(verifyCpuOutput('test',' Test Files  2 passed | 1 skipped (3)\n      Tests  7 passed | 4 skipped | 2 todo (13)',head))
+      .toBe('tests 7 passed, 4 skipped, 2 todo (13); test files 2 passed, 1 skipped, 0 todo (3); skipped and todo are not passes');
+    for(const bad of ['Test Files 2 passed\nTests 7 passed',                                        // no totals
+      ' Test Files  1 passed (1)\n      Tests  0 passed (0)',' Test Files  1 passed (1)\n      Tests  3 skipped (3)',
+      ' Test Files  1 passed (1)\n      Tests  1 failed | 11 passed (12)',' Test Files  1 failed | 1 passed (2)\n      Tests  12 passed (12)',
+      ' Test Files  1 passed (1)\n      Tests  12 passed | 3 skipped (12)',                         // skipped counted as passed
+      ' Test Files  1 passed (1)\n      Tests  12 passed | 12 passed (24)',' Test Files  1 passed (1)',
+      '      Tests  12 passed (12)',testLog+'\n      Tests  12 passed (12)','note: Tests  12 passed (12)\nnote: Test Files  1 passed (1)'])
+      expect(()=>verifyCpuOutput('test',bad,head)).toThrow();
   });
-  it('rejects duplicate forward pixels or poisoned PNG during determinism readback',()=>{
-    const b=Buffer.alloc(32);Buffer.from('89504e470d0a1a0a','hex').copy(b);b.write('IHDR',12);b.writeUInt32BE(960,16);b.writeUInt32BE(540,20);
-    const h=createHash('sha256').update(b).digest('hex'),src='a'.repeat(40);
-    const f=(frame,x,png=x)=>({frame,pngSha256:png,rgbaSha256:x,width:960,height:540,bytes:b.length});
-    const r={commit:src,command:'determinism',format:'preview',tier:'draft',fixture:'proof',load:'normal',ok:true,wallTimeHeld:true,
-      previous:f(19,'a'.repeat(64)),repeat:f(19,'a'.repeat(64)),forward:f(42,'b'.repeat(64),h),fresh:f(42,'b'.repeat(64),h)};
-    expect(()=>verifyObservation('determinism',r,{source:src},cfg(),()=>b)).not.toThrow();
-    expect(()=>verifyObservation('determinism',r,{source:src},cfg(),()=>Buffer.alloc(32))).toThrow();
-    r.fresh.rgbaSha256=r.previous.rgbaSha256;expect(()=>verifyObservation('determinism',r,{source:src},cfg(),()=>b)).toThrow();
+  it('layout line: whole anchored lines only, zero failed and zero unproven, and the printed source is HEAD',()=>{
+    expect(verifyCpuOutput('layoutcheck',layoutLog(),head)).toBe('source equals HEAD; '+layoutResult);
+    expect(()=>verifyCpuOutput('layoutcheck',layoutLog().replaceAll('\n','\r\n'),head)).not.toThrow();
+    const ten=layoutResult.replace('0 failed','10 failed');expect(ten).toContain('10 failed; 0 unproven;');
+    for(const result of [ten,layoutResult.replace('0 unproven;','20 unproven;'),layoutResult.replace('0 failed','1 failed'),
+      layoutResult.replace('1672 passed','0 passed'),layoutResult.replace('0 unproven with','3 unproven with'),
+      '1672 passed; 0 failed; 0 unproven;',layoutResult+' and more',' '+layoutResult,'note '+layoutResult,
+      layoutResult+'\n'+layoutResult,layoutResult+'\n'+ten,'1662 passed; 10 failed; 0 unproven; 0 failed; 0 unproven; 0 whole-cell N/A.'])
+      expect(()=>verifyCpuOutput('layoutcheck',layoutLog(result),head)).toThrow();
+    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(layoutResult,'6'.repeat(40)),head)).toThrow(/is not HEAD/);
+    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(layoutResult,head.slice(0,7)),head)).toThrow();
+    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(),undefined)).toThrow();
+    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(layoutResult,head,'INCOMPLETE'),head)).toThrow(/not complete/);
+    expect(()=>verifyCpuOutput('layoutcheck',layoutLog()+'\nLayout evidence: complete | source '+head,head)).toThrow(/No single layout evidence line/);
+    expect(()=>verifyCpuOutput('layoutcheck','quoted Layout evidence: complete | source '+head+'\n'+layoutResult,head)).toThrow();
+  });
+  it('no stored layout audit can be named: the environment input is gone and the gate sources hold no reader for it',()=>{
+    const gone=['CARDIAC','PHASE2','LAYOUT','AUDIT'].join('_');
+    for(const f of ['tools/gate.mjs','tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs','tools/PHASE-TWO-GATE.md'])
+      expect(readFileSync(f,'utf8')).not.toContain(gone);
+    // The only environment name the gate itself reads is the private blockout directory, an input.
+    const reads=['tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']
+      .flatMap(f=>[...readFileSync(f,'utf8').matchAll(/process\.env\.([A-Za-z0-9_]+)/g)].map(m=>m[1]));
+    expect(reads).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR']);
+  });
+  it('the gate sources can create a directory and nothing else: no remove, rename, write, copy or link call',()=>{
+    const allowed=new Set(['accessSync','closeSync','constants','fstatSync','lstatSync','openSync','readdirSync','readFileSync','realpathSync','statSync']);
+    for(const f of ['tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']){
+      const text=readFileSync(f,'utf8');
+      expect(text).not.toMatch(/node:fs\/promises|import \* as|require\(|\bimport\(/);
+      const fromFs=[...text.matchAll(/import \{([^}]*)\} from 'node:fs';/g)].flatMap(m=>m[1].split(',').map(s=>s.trim()));
+      const extra=fromFs.filter(n=>!allowed.has(n));
+      expect(extra).toEqual(f==='tools/phase-two-check.mjs'?['mkdirSync','mkdtempSync']:[]);
+      expect(text).not.toMatch(/\b(rm|rmdir|unlink|rename|writeFile|appendFile|copyFile|cp|truncate|ftruncate|symlink|link|chmod|chown|utimes|write|createWriteStream|openAsBlob)(Sync)?\(/);
+      expect(text).not.toMatch(/['"](rm|rmdir|unlink|mv|cp|clean|gc|prune|worktree|reset|checkout|stash|restore)['"]/);
+      expect(text).not.toMatch(/O_(WRONLY|RDWR|CREAT|TRUNC|APPEND)/);
+    }
+    const check=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(check.match(/mkdirSync\(/g)).toHaveLength(1);expect(check).toContain("mkdirSync('out/work',{recursive:true})");
+    expect(check.match(/mkdtempSync\(/g)).toHaveLength(1);expect(check).toContain("mkdtempSync('out/work/gate-two-')");
+    const ignore=readFileSync('.gitignore','utf8').split('\n');
+    for(const line of ['out/work/','dist/','node_modules/'])expect(ignore).toContain(line);
   });
 });
 
 // These stub children are reachable only via module injection, never gate.mjs.
 // No Chromium, recorder, subprocess, network or product modification in this matrix.
+const commands=names.slice(0,8),usesBuild=['determinism','routes','screens','layoutcheck','guided'];
 function fakeRun({change=()=>{},changeIO=()=>{}}={}){
-  const calls=[],prints=[],l=list(),source='5'.repeat(40);
+  const calls=[],prints=[],reads=[],l=list(),source=head;
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
-    test:'Test Files 1 passed\nTests 12 passed',enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
-    routes:'Verified 51 physical static entry files',layoutcheck:'Layout evidence: complete | source '+source+'\n1672 passed; 0 failed; 0 unproven;'};
-  const dist='c'.repeat(64);
-  const io={context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),prepare:(n,dir)=>({name:n,dir,dist}),
-    prepareBuild:()=>({}),readBuild:()=>dist,fingerprint:()=>dist,
-    read:(n,q)=>'same-invocation test readback '+q.dir,ledger:()=>ledger(l.block),
+    test:testLog,enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
+    routes:'Verified 51 physical static entry files',layoutcheck:layoutLog()};
+  const dist='c'.repeat(64),index='d'.repeat(64);
+  const io={programs:()=>['Programs: stand-ins for this test'],
+    context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),recheck:()=>'stand-in comparison with HEAD',
+    prepare:(n,dir)=>({name:n,dir}),prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
+    read:(n,q,c,pin,start,finish)=>{reads.push({n,pin,start,finish,now:Date.now()});return 'same-invocation test readback '+q.dir;},ledger:()=>ledger(l.block),
     list:()=>l,parts:()=>'checked source register',film:()=>'checked original bytes',publication:()=>'Publication withheld under 002'};
   changeIO(io);
-  const runner=(cmd,args)=>{
-    expect(cmd).toBe('npm');const n=args[0]==='test'?'test':args[1];calls.push({n,args});
+  const runner=(cmd,args,options)=>{
+    expect(cmd).toBe('npm');const n=args[0]==='test'?'test':args[1];calls.push({n,args,timeout:options.timeout,at:Date.now()});
     const result={pid:123,status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
     return result;
   };
-  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s)});return {ok,calls,prints};
+  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s)});
+  const line=n=>prints.find(s=>s.includes(': '+n+' — '))??'';
+  return {ok,calls,prints,reads,line,dist,index};
 }
 describe('gate with injectable live-command runner',()=>{
   it('requires 8 actual invocations in kit order; exact proof fixture/output; WITHHELD stays non-green and nonblocking',()=>{
-    const r=fakeRun();expect(r.ok).toBe(true);expect(r.calls.map(c=>c.n)).toEqual(names.slice(0,8));
+    const r=fakeRun();expect(r.ok).toBe(true);expect(r.calls.map(c=>c.n)).toEqual(commands);
     expect(r.calls[2].args).toEqual(['run','determinism','--','--fixture=proof','--out=out/work/test-unique/determinism']);
     expect(r.calls[5].args).toEqual(['run','screens','--','--out=out/work/test-unique/screens']);expect(r.calls[7].args).toEqual(['run','guided']);
+    expect(r.line('determinism')).toContain('npm run determinism -- --fixture=proof --out=out/work/test-unique/determinism exit 0;');
     expect(r.prints.filter(s=>s.startsWith('WITHHELD:'))).toHaveLength(1);
     expect(r.prints.some(s=>s.startsWith('VERIFIED: blockout plays from the deployed address'))).toBe(false);
+    expect(r.prints.filter(s=>s.startsWith('VERIFIED: '))).toHaveLength(12);
+    expect(r.prints[0]).toBe('Programs: stand-ins for this test');
+    expect(r.line('test')).toContain('tests 12 passed, 3 skipped, 0 todo (15)');
+    expect(r.line('layoutcheck')).toContain('source equals HEAD; '+layoutResult);
+    expect(r.line('tracked files equal HEAD before and after')).toMatch(/^VERIFIED: /);
   });
-  for(const name of names.slice(0,8))it('cannot pass when '+name+' exits non-zero, and still attempts the rest',()=>{
+  it('prints one time limit per check and passes it to the child: 15 minutes each',()=>{
+    expect(Object.keys(limitMinutes)).toEqual(commands);expect(Object.isFrozen(limitMinutes)).toBe(true);
+    for(const n of commands)expect(limitMinutes[n]).toBe(15);
+    const r=fakeRun();
+    expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(n=>n+' 15').join(', '));
+    for(const c of r.calls)expect(c.timeout).toBe(limitMinutes[c.n]*60*1000);
+  });
+  for(const name of commands)it('a timeout of '+name+' is a HOLD, never a pass',()=>{
+    const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
+    expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
+    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after 15 minutes; a timeout is a HOLD, never a pass$'));
+    expect(r.prints.at(-1)).toMatch(/^HOLD: Phase 2 did not pass\./);
+  });
+  for(const name of commands)it('cannot pass when '+name+' exits non-zero, and still attempts the rest',()=>{
     const r=fakeRun({change:(n,p)=>{if(n===name)p.status=1;}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);expect(r.prints.some(s=>s.startsWith('HOLD: '+name+' —'))).toBe(true);
   });
-  it('does not accept a missing child, browser, disk admission, timeout or old output',()=>{
-    for(const v of [{pid:0,error:Error('spawn ENOENT')},{status:1,stderr:"browserType.launch: Executable doesn't exist"},
+  it('does not accept a missing child, browser, disk admission, signal or output not written in this run',()=>{
+    for(const v of [{pid:0,error:Error('spawn ENOENT')},{pid:undefined},{status:1,stderr:"browserType.launch: Executable doesn't exist"},
       {status:1,stderr:'Error: Below minimum free disk'}]){
       const r=fakeRun({change:(n,p)=>{if(n==='determinism')Object.assign(p,v);}});expect(r.ok).toBe(false);
       expect(r.prints.some(s=>s.startsWith('NOT RUN: determinism — npm run determinism -- --fixture=proof --out='))).toBe(true);
     }
-    for(const v of [{signal:'SIGTERM',status:null},{error:Error('ETIMEDOUT')},{status:null}]){
-      expect(fakeRun({change:(n,p)=>{if(n==='guided')Object.assign(p,v);}}).ok).toBe(false);
+    for(const v of [{signal:'SIGTERM',status:null},{error:Error('ETIMEDOUT')},{status:null},{signal:'SIGKILL',status:0}]){
+      const r=fakeRun({change:(n,p)=>{if(n==='guided')Object.assign(p,v);}});
+      expect(r.ok).toBe(false);expect(r.line('guided')).toMatch(/^HOLD: /);
     }
     expect(fakeRun({changeIO:io=>{io.read=()=>{throw Error('receipt from prior run');};}}).ok).toBe(false);
+    expect(fakeRun({changeIO:io=>{io.read=()=>'';}}).ok).toBe(false);
   });
-  it('a real untouched output remains old even if the injected live child returns zero',()=>{
-    const root=mkdtempSync(join(tmpdir(),'phase-two-zero-stale-'));writeFileSync(join(root,'determinism.json'),'same');
+  it('a real untouched output is refused even if the injected live child returns zero',()=>{
+    const root=temp('zero-kept');writeFileSync(join(root,'determinism.json'),'same');utimesSync(join(root,'determinism.json'),T,T);
     const r=fakeRun({changeIO:io=>{const prep=io.prepare,read=io.read;
-      io.prepare=(n,d)=>n==='determinism'?{...captureOutputs(root,[['determinism.json',128]]),dist:io.fingerprint()}:prep(n,d);
-      io.read=(n,q)=>n==='determinism'?newOutputReader(q)('determinism.json',128).toString():read(n,q);}});
-    expect(r.ok).toBe(false);expect(r.prints.find(s=>s.startsWith('HOLD: determinism'))).toContain('Old unchanged producer output: determinism.json');
+      io.prepare=(n,d)=>n==='determinism'?captureOutputs(root,[['determinism.json',128]]):prep(n,d);
+      io.read=(n,q,...rest)=>n==='determinism'?newOutputReader(q)('determinism.json',128).toString():read(n,q,...rest);}});
+    expect(r.ok).toBe(false);expect(r.line('determinism')).toMatch(/^HOLD: /);
+    expect(r.line('determinism')).toContain('output validation failed: '+notProven('determinism.json'));
+    expect(r.prints.filter(s=>s.startsWith('VERIFIED: '))).toHaveLength(11);
   });
   it('an absent original, wrong hash, or missing/altered/extra judged row is blocking despite eight green commands',()=>{
     for(const e of [new Unavailable('no bytes'),Error('wrong digest')]){
@@ -233,5 +478,84 @@ describe('gate with injectable live-command runner',()=>{
     for(const alter of [s=>s.replace(list().rows[0],''),s=>s.replace('1666×2182','999×999'),s=>s.replace(end,list().rows[0]+'\n'+end)]){
       expect(fakeRun({changeIO:io=>{io.ledger=()=>alter(ledger(list().block));}}).ok).toBe(false);
     }
+  });
+  it('no check runs and nothing is green when programs cannot be pinned or the tracked files differ from HEAD',()=>{
+    for(const part of ['programs','context']){
+      const r=fakeRun({changeIO:io=>{io[part]=()=>{throw Error('refused before the first child');};}});
+      expect(r.ok).toBe(false);expect(r.calls).toHaveLength(0);
+      for(const n of [...commands,names[8],'every part registered'])expect(r.line(n)).toBe('HOLD: '+n+' — refused before the first child');
+    }
+    const after=fakeRun({changeIO:io=>{io.recheck=()=>{throw Error('Working file differs from HEAD: package.json');};}});
+    expect(after.ok).toBe(false);expect(after.calls).toHaveLength(8);
+    expect(after.line(names[8])).toBe('HOLD: '+names[8]+' — Working file differs from HEAD: package.json');
+  });
+});
+// One test for each change that an earlier review made to the gate without any
+// test going red. Each runs the whole gate with stand-in children.
+describe('the five changes that used to go uncaught',()=>{
+  it('1. a distribution this run did not build is never credited, although every child ran and exited 0',()=>{
+    for(const broken of [{change:(n,p)=>{if(n==='build')p.status=1;}},{change:(n,p)=>{if(n==='build')p.stdout='';}},
+      {changeIO:io=>{io.readBuild=()=>{throw Error(notProven('assets/app.js'));};}},{changeIO:io=>{io.readBuild=()=>({fingerprint:'short',index:'d'.repeat(64),files:1,how:''});}}]){
+      const r=fakeRun(broken);expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).toEqual(commands);
+      expect(r.line('build')).toMatch(/^HOLD: build — /);
+      for(const n of usesBuild){expect(r.line(n)).toMatch(new RegExp('^HOLD: '+n+' — npm .* — current build did not pass$'));}
+      expect(r.reads).toEqual([]);
+      for(const n of ['test','enginecheck'])expect(r.line(n)).toMatch(/^VERIFIED: /);
+    }
+  });
+  it('1b. the distribution must be the built one before and after each check that uses it',()=>{
+    // Ten readings in a clean run: before and after each of the five checks.
+    let clean=0;expect(fakeRun({changeIO:io=>{io.fingerprint=()=>{clean++;return 'c'.repeat(64);};}}).ok).toBe(true);expect(clean).toBe(10);
+    for(const [i,name] of usesBuild.entries())for(const when of [0,1]){
+      let asked=0;
+      const r=fakeRun({changeIO:io=>{io.fingerprint=()=>asked++===2*i+when?'e'.repeat(64):'c'.repeat(64);}});
+      expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
+      expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — distribution differs from this build$'));
+      expect(r.prints.filter(x=>x.startsWith('HOLD: ')&&x.includes(' — npm '))).toHaveLength(1);
+      expect(r.reads.some(x=>x.n===name)).toBe(false);
+    }
+  });
+  it('2. exit 0 is not enough: the completed-work marks are checked inside the gate for every CPU check',()=>{
+    for(const name of ['build','test','enginecheck','routes','layoutcheck'])for(const out of ['','PASS','ok\n']){
+      const r=fakeRun({change:(n,p)=>{if(n===name){p.stdout=out;p.stderr='';}}});
+      expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
+      expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — output validation failed: '));
+    }
+    const ten=fakeRun({change:(n,p)=>{if(n==='layoutcheck')p.stdout=layoutLog(layoutResult.replace('0 failed','10 failed'));}});
+    expect(ten.ok).toBe(false);expect(ten.line('layoutcheck')).toContain('output validation failed: Layout result is not zero failed and zero unproven');
+    const other=fakeRun({change:(n,p)=>{if(n==='layoutcheck')p.stdout=layoutLog(layoutResult,'6'.repeat(40));}});
+    expect(other.ok).toBe(false);expect(other.line('layoutcheck')).toContain('is not HEAD');
+  });
+  it('3. a package.json script that differs from the reviewed text is refused and its child is not started',()=>{
+    for(const name of commands)for(const text of [s=>s+' ','true',undefined]){
+      const r=fakeRun({changeIO:io=>{const c=io.context;io.context=()=>{const x=c();x.pkg.scripts[name]=typeof text==='function'?text(x.pkg.scripts[name]):text;return x;};}});
+      expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!==name));
+      expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — Named command changed; review its implementation before running'));
+    }
+    // The reviewed texts are the ones in this checkout's package.json.
+    const scripts=json('package.json').scripts;for(const n of commands)expect(typeof scripts[n]).toBe('string');
+    expect(fakeRun().ok).toBe(true);
+  });
+  it('4. the judged list is compared as written: a line that only matches after trimming is a HOLD',()=>{
+    const l=list();
+    for(const alter of [b=>b.replace(l.rows[0],l.rows[0]+' '),b=>b.replace(l.rows[5],l.rows[5]+'\t'),b=>b.replace(l.rows[7],' '+l.rows[7]),
+      b=>b.replace(begin,begin+' '),b=>b.replace(end,end+' '),b=>b.replace(l.rows[2],l.rows[2]+'\r'),b=>b.replaceAll('\n','\r\n')]){
+      const r=fakeRun({changeIO:io=>{io.ledger=()=>Buffer.from(ledger(alter(l.block)));}});
+      expect(r.ok).toBe(false);expect(r.line('judged list written')).toMatch(/^HOLD: judged list written — /);
+      expect(r.prints.filter(s=>s.startsWith('HOLD: ')&&s.includes(' — ')&&!s.startsWith('HOLD: Phase 2'))).toHaveLength(1);
+    }
+    expect(fakeRun({changeIO:io=>{io.ledger=()=>Buffer.from(ledger(l.block));}}).ok).toBe(true);
+  });
+  it('5. each browser record is read with the start and finish of its own child and the build it must match',()=>{
+    const r=fakeRun();expect(r.ok).toBe(true);expect(r.reads.map(x=>x.n)).toEqual(['determinism','screens','guided']);
+    for(const x of r.reads){
+      const call=r.calls.find(c=>c.n===x.n);
+      expect(Number.isInteger(x.start)&&Number.isInteger(x.finish)).toBe(true);
+      expect(x.start<=call.at&&call.at<=x.finish&&x.finish<=x.now).toBe(true);
+      expect(x.pin).toEqual({source:head,dist:r.dist,index:r.index});
+    }
+    // The window itself is exercised on real files in the record tests above.
+    const out=fakeRun({changeIO:io=>{io.read=(n,q,c,pin,start,finish)=>{timeWindow(new Date(finish+1).toISOString(),start,finish);return 'unreachable';};}});
+    expect(out.ok).toBe(false);for(const n of ['determinism','screens','guided'])expect(out.line(n)).toContain('output validation failed: Receipt timestamp outside this invocation');
   });
 });

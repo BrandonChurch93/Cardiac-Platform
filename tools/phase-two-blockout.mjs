@@ -3,6 +3,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {lstatSync,readFileSync,realpathSync} from 'node:fs';
 import {isAbsolute,join} from 'node:path';
+import {kit,systemPath} from './phase-two-witness.mjs';
 
 // Local names in an explicitly supplied private directory. Never fetch, publish,
 // copy into the checkout, or put any of these payloads in the public repository.
@@ -53,9 +54,11 @@ export function checkPrivateFilm(progress,root){
   const buffers=readFilmPayloads(root,films);
   // Feed exactly the bytes already hashed. No filename lookup after validation,
   // no display, no renderer, no encoder, no inferred captures, no FFmpeg output file.
-  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-protocol_whitelist','pipe','-f','matroska','-threads','1',
+  const {programs,env}=kit();
+  if(!programs.ffprobe)throw new Unavailable('ffprobe not found in '+systemPath.join(', ')+'; private payload hashes verified, packets not read');
+  const info=JSON.parse(execFileSync(programs.ffprobe,['-v','error','-protocol_whitelist','pipe','-f','matroska','-threads','1',
     '-count_packets','-show_packets','-show_data_hash','sha256','-show_entries',
     'packet=stream_index,pts,dts,data_hash:stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,time_base,nb_read_packets:format=start_time,duration',
-    '-of','json','-i','pipe:0'],{input:buffers[2],maxBuffer:4<<20,timeout:120000}));
+    '-of','json','-i','pipe:0'],{input:buffers[2],maxBuffer:4<<20,timeout:120000,env}));
   checkFilmProbe(info,JSON.parse(buffers[1]));return 'all three private payload hashes verified; 2700 ordered and timed video packet hashes, 960×540, 30 fps, 90.000 s, one video, no audio; no regenerated pictures';
 }
