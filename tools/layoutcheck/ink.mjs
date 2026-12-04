@@ -28,7 +28,7 @@ export function inkOf({a1, a2, b, census, strength = INK.strength, floor = INK.f
   if (!same(a2) || !same(b)) throw Error('the three pictures are not one size');
   const out = [];
   for (const [n, run] of census.runs.entries()) {
-    const c = colour(run.style.color), row = {run: n, text: run.text.slice(0, 60), in: run.parentDesc, style: run.style, characters: 0, clipped: 0, noInk: 0, noInkExamples: [],
+    const c = colour(run.style.color), row = {run: n, text: run.text.slice(0, 60), in: run.parentDesc, style: run.style, characters: 0, clipped: 0, cut: 0, noInk: 0, noInkExamples: [],
       moving: 0, witnesses: 0, paintedCapPx: null, smallestWitness: null, colourRead: !!c};
     out.push(row);
     if (!c || !run.chars) continue;
@@ -37,6 +37,8 @@ export function inkOf({a1, a2, b, census, strength = INK.strength, floor = INK.f
       if (x + w <= v[0] || x >= vx1 || y + h <= v[1] || y >= vy1) { row.clipped++; continue; }
       const x0 = Math.max(0, Math.floor(x)), x1 = Math.min(W, Math.ceil(x + w)), y0 = Math.max(0, Math.floor(y)), y1 = Math.min(H, Math.ceil(y + h));
       if (x1 <= x0 || y1 <= y0) { row.clipped++; continue; }
+      // A character whose box is partly outside what its clipping boxes and the window let through is cut, not covered.
+      if (x < v[0] - 0.5 || y < v[1] - 0.5 || x + w > vx1 + 0.5 || y + h > vy1 + 0.5) { row.cut++; continue; }
       row.characters++;
       let first = -1, last = -1, moving = 0;
       for (let py = y0; py < y1; py++) {

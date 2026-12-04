@@ -26,7 +26,11 @@ export function census(opts) {
     return rt - l > 0 && b - t > 0 ? [l, t, rt - l, b - t].map(n => Math.round(n * 1000) / 1000) : null;
   };
   const opacity = e => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= Number(cs(n).opacity); return o; };
-  const shown = e => e.getClientRects().length > 0 && cs(e).visibility === 'visible' && opacity(e) > 0.01;
+  // rendered: takes a box, is not visibility:hidden, and is not inside a subtree the browser skips
+  // (a closed <details>, content-visibility:hidden). Opacity is NOT part of it: text faded to nothing
+  // still counts as text, so that the ink measurement can fail it.
+  const rendered = e => e.getClientRects().length > 0 && cs(e).visibility === 'visible' && (typeof e.checkVisibility !== 'function' || e.checkVisibility());
+  const shown = e => rendered(e) && opacity(e) > 0.01;
   const desc = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.split(/\s+/)[0] : '');
   const chain = e => { // every transform and perspective from the element up, nearest first
     const out = [];
@@ -71,7 +75,7 @@ export function census(opts) {
   const runs = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement, text = node.data;
-    if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !shown(parent)) continue;
+    if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !rendered(parent)) continue;
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
     const c = clip(parent, r); if (!c) continue;
@@ -123,6 +127,8 @@ export function figureProbe(parents) {
     span.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;text-transform:none';
     parent.appendChild(span);
     const a = getComputedStyle(parent), b = getComputedStyle(span), widths = [];
+    // The probe must carry the parent's font even where a rule of the page restyles spans.
+    for (const p of props) span.style.setProperty(p.replace(/[A-Z]/g, m => '-' + m.toLowerCase()), a[p], 'important');
     for (let k = 0; k < 10; k++) { span.textContent = String(k).repeat(N); widths.push(span.offsetWidth / N); }
     // The font's own capital height and x-height, as the browser reports them (CSS units cap and ex), to 0.01 px.
     span.textContent = ''; span.style.display = 'block'; span.style.width = '1px';

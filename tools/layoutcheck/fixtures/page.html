@@ -70,6 +70,13 @@
     'text-1px': () => { p.style.fontSize = '1px'; },
     'cover-left-45': () => { first.style.overflow = 'hidden'; const r = p.getBoundingClientRect(), q = first.getBoundingClientRect(); const c = el('div', {style: 'position:absolute;background:#22211e;pointer-events:none;left:' + (p.offsetLeft) + 'px;top:' + p.offsetTop + 'px;width:' + (p.offsetWidth * .45) + 'px;height:' + p.offsetHeight + 'px'}); first.append(c); },
     'blur-20': () => { p.style.filter = 'blur(20px)'; },
+    'faded-out': () => { p.style.opacity = '0'; },
+    'span-rule': () => { const s = el('style'); s.textContent = '.panel span{font-size:31px}'; document.head.append(s); },
+    'closed-details': () => { const d = el('details', {}, '<summary style="min-height:56px;display:flex;align-items:center">More</summary><p style="margin:0">Hidden until opened 123</p>'); first.append(d); },
+    'cut-by-window': () => { const e = el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:45%;margin:0;bottom:-12px;background:#1b1a17'}, 'Cut Words 12'); main.append(e); },
+    'card-cut-by-window': () => { first.style.top = 'auto'; first.style.bottom = '-40px'; },
+    'line-below-window': () => { const b = main.querySelector('.bottom'); b.style.bottom = '-56px'; },
+    'rows-cut-by-scroller': () => { const s = el('div', {style: 'height:50px;overflow:auto'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); },
     'small-capitals': () => { p.style.fontSize = '11px'; },
     'heart-low': () => { host.style.height = '70vh'; }
   };
