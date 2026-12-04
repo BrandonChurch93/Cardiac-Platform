@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 6:31 AM MT · [Status 135: The four blockout frames and the local stop](evidence/2026-12-04-0631-four-frame-gate-and-local-arrival.md). Lead recounted the selected worker: 4,569 arrivals at both 2100 and 2101, but 11 versus zero newly reached cells on layer 0. Independent mounted chart clean in three orders; deliberately duplicated future figure survived, so the two chart screenshots are not released. Private Phase 2, no phase gate or stop.
+
 - December 4, 6:05 AM MT · [Status 134: What the pacing trace can show](evidence/2026-12-04-0605-selected-worker-and-moving-wall.md). The selected distribution matches the source for nine paired requests and four complete Site 1 fields. Both lines stop the tested loops, not all other activity. A separate checker verified the four fields and 204 first-arrival bins. The original Safety shot now has the selected moving heart in source, not a native frame. P0 complete, P1 7/8, P2 private. No stop, gate or publication.
 
 - December 4, 5:39 AM MT · [Status 133: The first measured path through the model wall](evidence/2026-12-04-0539-first-wall-column.md). On the unchanged atlas a small volume lies between the epicardial surface and the LV cavity. Direct lead center ray 8.079510 model mm, full separate-host volume check 72/81 rays; neither establishes a case-to-tissue map. No phase gate, new picture, public address or final.
@@ -443,6 +445,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- [Status 135](https://www.perplexity.ai/computer/a/b73965a8-fb9e-441c-b798-b466ce5495fb) has two earlier, explicitly labeled originals: [Plan comparison](https://www.perplexity.ai/computer/a/edaed89d-787c-4454-bcb9-3d59e6e4715a) and [frame 839 Findings arrival](https://www.perplexity.ai/computer/a/49acb623-f89d-4d5d-9e5d-37f58abd5f83), plus the [unchanged two-beat preview](https://www.perplexity.ai/computer/a/de29426d-9804-4225-8c39-b9b7a14d115f) and [two executable gate and activation checks](https://www.perplexity.ai/computer/a/1f6c9a26-23ce-4f1e-affe-0bc2ce0dac28). Zero new screenshots or renders.
+
 - 134 attachments: [earlier recorded desktop Plan comparison](https://www.perplexity.ai/computer/a/f4b2997f-bb2e-44a0-bc64-b9fc2067ab44), [earlier native Findings arrival at frame 839](https://www.perplexity.ai/computer/a/a0af8067-8e07-4d8c-bc16-c815467305a0), [latest finished two-beat study, unchanged](https://www.perplexity.ai/computer/a/a916fef6-5a2d-4dbf-a88a-d86901ba4fa6), and [two executable checks and full output](https://www.perplexity.ai/computer/a/6283773f-84f9-4efc-a08c-a16a04d44c22). No new picture of a trace, tissue overlay, Safety or Handoff.
 
 - Files for 133: [lead scripts and complete output](https://www.perplexity.ai/computer/a/bec1e2b1-bafe-482a-a24b-4d5efce4d706), [ordinary recorded Plan at 1920](https://www.perplexity.ai/computer/a/6910dc62-6e61-4527-a302-c24573474eda), [native Findings arrival at 839](https://www.perplexity.ai/computer/a/90dd4f87-649a-4af9-aa5e-1d4c77afbd4b), [latest two-beat study](https://www.perplexity.ai/computer/a/798a3429-dfa0-4560-92a4-cf6f8f20a660).
@@ -786,6 +790,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 4, 6:31:20 AM MT · Phase 2 status tick after the 6:19:15 poll. Quality paused, 0.00/36.00 used, 18.00 reserved; comparison sets missing, no score or lowest scene, caps 4/6.
+
 - December 4, 6:05:20 AM MT · Lead Phase 2 status tick, after the 5:53:40 poll and 25 min 21 s after the prior status tick. Quality paused: 0.00/36.00 used, 36.00 left, 18.00 reserved. Comparison sets missing; no score or lowest scene; caps 4/6, not scores.
 
 - December 4, 5:39 AM MT · Phase 2 lead status tick after the 5:32 AM MT build tick. Quality still paused: 0.00 used of 36.00, 18.00 reserved. No comparison sets, no score or lowest scene; stand-in cap 4, severe or unconfirmed cap 6.
@@ -1013,7 +1019,7 @@ Dec 2, 2:54:26 PM MT, Status 019; Status 018 was at 2:31:59 PM MT. 0.00 quality 
 | --- | --- | --- | --- |
 | 0 | Prove the ground: the tools, the clock, the recorder, hosting, and what is still unknown | Both approved pictures, a test still, full-size still and the render-time estimate; no address per 002 | done |
 | 1 | The heart test, and every screen and the film as a rough cut | The first live heart beside the approved one with a clip, hardware probe (address only if authorized), all 38 screens as stand-ins, a rough cut | in progress |
-| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough and film blockout; no public address under 002 | Advancing privately. Selected-worker activation fields, a moving local wall patch, and Safety heart mounting are verified in source. Shot trace wiring, complete case-to-tissue registration, Handoff flight and native visual checks remain open. |
+| 2 | The whole product working end to end on stand-ins | A case worked from scan to handoff, guided walkthrough, four screenshots and whole-film blockout; no public address under 002 | Advancing privately. Clean mounted chart and Handoff source independently replayed; stale duplicate chart, four actual frame outputs, continuous whole-film body and deployed gate remain open. |
 | 3 | The look sample: the heart on the key screen, taken to the bar | The key screen beside both approved pictures, with a clip | pending |
 | 4 | The remaining units: twin, findings, plan, handoff, site, the silent film, the loop | Each part's screenshots as it lands, the silent film, the loop | pending |
 | 5 | One whole product, then the freeze | The live address, and a low-resolution preview of the film on his track | pending |
@@ -1094,6 +1100,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 4, 6:31 AM MT · From checksum-pinned private browser entries, save four actual product-composite PNGs (942 scan, 1800 baseline, 2100 two-line arrival, 2475 already-authenticated local receipt) when the four real DOM and WebGL seeks pass; then stream all 2,700 frames at 960×540/30 as one silent default-grid blockout in 25 shot-bounded chunks ≤150 on one idle ≥3 GB host after all 13 shots and seams work. Missing/blank or duplicate draws, disk headroom and unmeasured runtime are risks; no public address, fourth repeat or render now. The four stills do not depend on unrelated final tissue or flight.
 
 - December 4, 6:05 AM MT · Keep first-arrival counts distinct from voltage and from geometric heart motion. The lead ran the manifest-pinned distribution and unbundled worker in separate Node threads: 117 corresponding messages matched; the four raw 15,360-cell fields matched byte for byte, and a mismatched map was refused. The all-sites response has no field. A separate shortest-path solver reproduced every timing. F09/F10 must use their own case, site, line set and simulation cursor; never derive activation from the beat, animate future bins, or bridge gaps in the 3D registration. No new music, framing or native sitting authorized.
 
@@ -1327,6 +1335,8 @@ none
 
 ## Notes from Brandon
 
+- Delegated manager, December 4, 6:21 AM MT, [manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), not Brandon personally: the three additional-product scope families stay closed 3/3. Phase 2 already names a whole-film blockout preview and four screenshots; these deliverables do not reopen those sittings. Log a route, cost, risk and prerequisites in Decisions and include it once in the next normal report/entry, not a separate message. No capture order, hold or new publication permission.
+
 - Delegated manager, December 4, 5:18 AM MT, [manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), not Brandon personally: “The guard stands as you wrote it: no frame shows what the run did not compute.” He accepts the chart loop and local chart stop for Phase 2, not the finished tissue shots. A chart-only finish would change what the visitor sees and would need Brandon's call. No hold, stop or order of work; no separate reply requested. His packet checks matched the reports but did not recompute the engine.
 
 - Delegated manager, December 4, 12:52 AM MT, [manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc); advisory, not Brandon personally or a new approval. His independent read of 117/118 corroborated the two poses, continuous room and absence of a stripe in the composed stage. The 10 px historical offset is consistent with layouts 1280 vs 1265 px wide, not an established cause or a reason to shift the camera. Tissue is still visibly a stand-in. Show the transition when it works; no new decision, hold or reshoot. Routine overnight routing remains through him.
@@ -1493,6 +1503,8 @@ none
 
 ## Open items
 
+- December 4, 6:32 AM MT · 94a1966 verifies original clean numbers but a duplicate figure can display the next frame's count and remain after the owner has refused. Quarantine or refuse the ENTIRE frame on duplicates, stale or detached carriers; independently recheck clean, same-frame and reverse reads before a browser release. Do not mask the fault by relabeling these as native screenshots.
+
 - December 4, 4:31 AM MT · FILM-001 geometric issue resolved on the actual private array binding for the defined rays/frames. Native driver linking, composited appearance, lower-tier triangle budget, stencil cut, local channel legibility and the pictured card-to-room flight remain open or unknown. Neither a fourth late-product seat nor a fourth macro is authorized. Public address, final and owner reviews remain held; routine build work continues.
 
 - December 4, 4:14 AM MT · New FILM-001: the section centers do not give correct blending order everywhere, even before the grays reach the opaque tissue. Fix the specific 942 ray and the rest of the same sampled envelope without changing the camera, tint or topology of the original scan. On F-07 an explicit demo clock is not an offline render clock: compared 60 Hz and real-monotonic DOM callback histories differed on 162/180 displayed milliseconds. Preserve the actual product controls while making a separate reproducible film sampler. F-05 transfer in flight, three traceable channels, K1 legibility and F-08 interior pixels remain unproved.
@@ -1560,6 +1572,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- December 4, 6:31–32 AM MT · Lead selected-worker gate recount and shot scheduler done; native operator produced source-free refusal on both lanes, with one render slot idle; no pictures. Screen owner building real 942 TW-3 entry. Film owner building real 1800, 2100 and 2475 entries and fixing stale-duplicate refusal. No capture without checksum release, 3 GB floor and positive mounted product + WebGL draw. Exact-frame preparation and source checks only.
 
 - December 4, 6:05 AM MT · Lead selected-worker and two-reference-pose checks complete, CPU only. Independent wall trace and F11 source checks complete. F09/F10 chart consumer and F12 heart placement now active on separate hosts; pulse 15 min, hard partial 45. No graphics job running on this machine, no fourth native product sitting.
 
@@ -1976,6 +1990,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 6:31–32 AM MT · F12 witness independently verified 180 frames across 8 Handoff states and a single local receipt; no sheet flight. Chart owner 94a1966 and witness passed 540 frames in three orders (120 baseline + 180 two-line present; 240 absent); witness independently found duplicate future graphic surviving a refusal. Full fields never onward transferred. Screen owner inventory 6412086: 840/2700 prepared, 1860 refused, no whole-cut admission. 15-minute pulses, 45-minute return on active source work.
 
 - December 4, 6:05–07 AM MT · Wall d6d57cf and witness independently agree on 61,440 field entries and 204 bins. The original all-sites ordinaryAfter (2,559 B, SHA-256 7ef878c44011adbf1640b5fd9c3597d9224accbfc7731af6638927653a6f684f) was delivered only to the chart owner after exact two-sided preflight. The film owner and witness independently replayed F11 b3edfb9: 74,734 exterior vertices on 135 Safety frames per seek order; raw direct edits to a borrowed vertex are not guarded. F12 in that checked child is empty; a new private Handoff mount has only a preliminary pulse. No claim of a native frame, finished card flight or clinical clearance.
 
@@ -2493,6 +2509,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- December 4, 6:31 AM MT · [Status 135](https://www.perplexity.ai/computer/a/b73965a8-fb9e-441c-b798-b466ce5495fb) carries all seven phases, actual source/clock counts, the duplicate graphic risk, manager's capture route, two prior native stills and the unchanged preview. No stop, review or separate decision mail.
 
 - December 4, 6:05 AM MT · [Status 134 delivered with the seven-phase table](https://www.perplexity.ai/computer/a/d10349c4-76e8-4317-9ea6-eac845e308d5), two identified earlier stills, unchanged two-beat preview and executable checks. One routine manager copy queued, mail c8af1189-08e5-5981-a3e8-ae159c2b031a. No separate owner alert, new decision or stop.
 
