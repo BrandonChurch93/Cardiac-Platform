@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Scan stage and pacing attribution · December 4, 4:54 AM MT
+
+FILM-001 · The corrected scan uses the original lit scene and tissue material. In 480 source inspections its contour buffers and single gray pass matched the corrected geometry; stage close touched no borrowed resources. There is still no native picture of this stage, driver count or frame-time acceptance. The inherited copy-hash fault is separate. No extra native sitting.
+
+F-09 · The 410 ms loop is supported on the simulated wall chart, not by an exterior activation map. The actual Site 1 worker returns no map. Of 72 cells displayed, 20 lack even a same-address exterior reference. No 3D circuit, paced electrogram or drawn ingress should be inferred in any frame. The older Site 1 screen is reference evidence only; native appearance of the film shot remains untested.
+
 ## Translucent scan sections during assembly · December 4, 4:31 AM MT
 
 FILM-001 · RESOLVED for the sampled geometry on private F-06 `fd09d46` and bounded successor `0496d6c`. Opposite orders really are needed at two clear rays through sections 140 and 142. In the 240-frame replay, all 1,196 wrong-order comparisons among 382,901 tested pairs are gone without suppressing a source hit, altering its texel or changing its gray. A separate 3D ray test confirms frame 942 at (376.19, 267.53): 142/46 now precedes 154/44, with no opaque blocker. The bounded successor reproduces the order with a single field submission. [Measured scope, genuine phone record and limits](evidence/2026-12-04-0431-scan-depth-and-findings-film-time.md). Not closure of a visible flicker, a driver issue, performance at every tier or a pixel-perfect entire frame. The failing predecessor below is retained.
