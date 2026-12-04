@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Follow-up and Working copy on two phones · December 3, 6:40 PM MT
+
+UI-027 · [Status 100](evidence/2026-12-03-1840-phone-records-and-restore.md) narrows this issue. Two native workspaces now show the case rather than internal screen codes in their record strips, with human headings, “Heart model” and the correct stand-in state. The longest eligible Restore label on C-0417 fits two lines on the 375×667 phone after an additional swipe. The button was not safely visible immediately after expanding Working copy. No whole-site copy or all-width layout clearance. On Marta’s 390×844 entry the three configured outcomes are visible beside the gold record markers. No new shape was placed on the heart. The planned Marta swipe was not performed; the recorded stop was an inspection assertion, not an observed app failure.
+
 ## Phone Wave readout and return · December 3, 6:23 PM MT
 
 On `f6944e81…`, both ordinary first views show the highlighted Channel 1 / 34 × 9 mm in native pixels; two swipes show all ten Findings rows. At 375 the inspector could not resolve one later native hit. It stopped before the tap, leaving short-phone navigation unknown. At 390 the actual tap and browser Back succeeded and restored the pre-tap pixels. Post-scroll auxiliary hit samples remain mixed/unknown; the link journey does not erase those readings. This does not resolve UI-018's missing tissue signal or UI-032's separate five-finding first-fold issue. [Originals and measurements](2026-12-03-1823-wave-phone-return.md).
