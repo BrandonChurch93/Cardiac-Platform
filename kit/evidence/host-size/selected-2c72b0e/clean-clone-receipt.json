@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "url": "https://github.com/BrandonChurch93/Cardiac-Platform",
+    "selectedRevision": "2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd",
+    "head": "2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd",
+    "tree": "6b606def5bcb5adc80d0676a2a41f4490add825a",
+    "detached": true,
+    "fullTrackedCheckout": true,
+    "trackedFileCount": 1284,
+    "allTrackedPathsPresent": true,
+    "statusInitial": "",
+    "nodeModulesInitiallyAbsent": true,
+    "initialCachePresence": {
+      "dist": false,
+      ".vite": false,
+      "node_modules/.vite": false,
+      "node_modules/.vite-temp": false,
+      "node_modules/.cache/vite": false
+    },
+    "packageLockSha256": "d78b4427c236b8dfa7d7e77e4fbd511f034ef37335d572e4f5c1f288c1bc26d9"
+  },
+  "assets": [
+    {
+      "id": "R4-F",
+      "file": "references/approved/Cardiac Platform - Round 4 R4-F - 1666x2182.png",
+      "expectedSha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "observedSha256": "076f5980a0ac13289148c25ab87590e65328e1ce4540010a31c8139ed94c1063",
+      "agreesWithManifest": true
+    },
+    {
+      "id": "K1",
+      "file": "references/approved/Cardiac Platform - Round 5 K1 - 1672x941.png",
+      "expectedSha256": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3",
+      "observedSha256": "fab1ba64cb6ca33b7d9161cf8b81ee0e768c6d2dd5120ef74c84a45a8f1a49c3",
+      "agreesWithManifest": true
+    }
+  ],
+  "environment": {
+    "platform": "linux",
+    "kernel": "6.1.155",
+    "arch": "x64",
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "logicalCpuCount": 4,
+    "availableParallelism": 4,
+    "totalMemoryBytes": 8343830528,
+    "freeDiskBytesAfterCheckout": 17447682048,
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "osRelease": "PRETTY_NAME=\"Ubuntu 26.04.1 LTS\"",
+    "cachePolicy": "Empty private npm cache outside checkout, fresh node_modules; no prior dist or Vite cache; OS page cache not flushed. No browser, dev server, preview server or render."
+  },
+  "clock": "process.hrtime.bigint() bracketed around synchronous npm child spawn-and-wait; logs opened before timer. UTC wall timestamps for context.",
+  "build": {
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "wallStart": "2026-12-04T04:48:05.073Z",
+    "wallEnd": "2026-12-04T04:48:08.887Z",
+    "startMonotonicNs": "1701897643221",
+    "endMonotonicNs": "1705710934971",
+    "elapsedNs": "3813291750",
+    "elapsedMs": 3813.29175,
+    "exitCode": 0,
+    "signal": null,
+    "error": null,
+    "rawCombinedStdoutStderr": "npm-run-build.log",
+    "rawLogSha256": "9384ef4ccc6a2df158d5dfd1ee57b81eae9314423ab0378e7b1c8e8c78121b8c"
+  },
+  "staticFingerprint": {
+    "algorithm": "tools/static-fingerprint.mjs: sha256(JSON.stringify(sorted [relativePath, fileSha256] entries))",
+    "value": "6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b",
+    "fileCount": 87,
+    "totalBytes": 8994499,
+    "largest": {
+      "relativePath": "assets/heart-fc19768ed7d740d788520e7216e1bc6da13673c17452aabc5531b1721cd260bc.bin",
+      "bytes": 3657090
+    },
+    "completeManifest": "dist-file-sha256.json",
+    "independentlyRecomputed": "6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b"
+  },
+  "expectedComparison": {
+    "expectedFingerprint": "6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b",
+    "expectedFileCount": 87,
+    "expectedTotalBytes": 8994499,
+    "fingerprintMatches": true,
+    "fileCountMatches": true,
+    "totalBytesMatches": true
+  },
+  "dependencyInstall": {
+    "command": [
+      "npm",
+      "ci"
+    ],
+    "wallStart": "2026-12-04T04:48:02.201Z",
+    "wallEnd": "2026-12-04T04:48:05.037Z",
+    "startMonotonicNs": "1699025512460",
+    "endMonotonicNs": "1701860787478",
+    "elapsedNs": "2835275018",
+    "elapsedMs": 2835.275018,
+    "exitCode": 0,
+    "signal": null,
+    "error": null,
+    "rawCombinedStdoutStderr": "npm-ci.log",
+    "rawLogSha256": "64c3f8b192480f292aa5d6f68a9e3b8d3644857871ffbf46153ed2e7dd334d1e"
+  },
+  "preBuild": {
+    "gitStatus": "",
+    "packageLockSha256": "d78b4427c236b8dfa7d7e77e4fbd511f034ef37335d572e4f5c1f288c1bc26d9",
+    "cachePresence": {
+      "dist": false,
+      ".vite": false,
+      "node_modules/.vite": false,
+      "node_modules/.vite-temp": false,
+      "node_modules/.cache/vite": false
+    }
+  },
+  "postBuildGitStatus": ""
+}

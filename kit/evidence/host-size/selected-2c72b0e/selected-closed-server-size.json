@@ -1,0 +1,405 @@
+{
+  "schema": "closed-server-size/v1",
+  "subject": "2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd",
+  "dist": "6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b",
+  "scope": "one cold signed-out bare local root; whole sitting",
+  "provenance": {
+    "archiveSHA256": "b91d3f90502286f1ce8a7120742fdb79487fb03208c4a21e95af4675b436894d",
+    "memberSHA256": {
+      "SHA256SUMS": "165aeca961bffa8f733ea74de41632fda7d4715e990757ea2f72ce304024f3b4",
+      "admission.json": "a5a270ebdcbf3c068d3c4a5c6598b52d62ce25dd69ab4a17b467c2bbb0d1a405",
+      "closure.json": "f7959d494507cf5a42821bc2d1adb6696e44401cdfb464c48c09f66945a7a7d4",
+      "release.json": "cef32a4da54e022c214e42651e3c3f4b2c0f311eb85ce8ccdc560971c2c27b1a",
+      "result.json": "26650afff61ce9a0846fb6d2ab42ba49f76c32cf14363f31e38e03a70786cfa6",
+      "network.ndjson": "cdf3d221fa8d4100a1b2b9950f4468b8955aae280a9801f67625f7f5ed60cba4",
+      "server.ndjson": "06c3c18fbf1a922441298d701b9cf9f8e0f81d7bf4d9519b32a7f013159337e3",
+      "targets.ndjson": "3c69313c18808eea2fe276e3867690d7f594be98d0142158f46f820a84e76147",
+      "LIMITATIONS.md": "df89a25ed4fbc7974ff8d2f97d852fda64e69310db0e47281a517af387609f53"
+    }
+  },
+  "observations": {
+    "navigation": "single cold GET /",
+    "isolation": "dedicated HTTP/1 loopback server",
+    "tier": null,
+    "actorPass": false,
+    "exactBrowserBytes": null
+  },
+  "summary": {
+    "requests": 22,
+    "finishes": 22,
+    "resourceTimingEntries": 22,
+    "closedSockets": 6,
+    "serverSummaryBytes": 4030521,
+    "rawEncodedBodySanityBytes": 4022694
+  },
+  "rows": [
+    {
+      "path": "/",
+      "file": "index.html",
+      "sha256": "11caa39de1ad965177ace5c2e1d7ef81accbcd8ad76819ff73a113c8152c986a",
+      "socket": 1,
+      "n": 1,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 14341,
+      "rtEncodedBodyBytes": 4112,
+      "browserFinishBytes": 4393,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/index-DrhhLVvS.js",
+      "file": "assets/index-DrhhLVvS.js",
+      "sha256": "20aac2f16c464e734c1d879b29b26c7f9bf2928e01adde167c30fab3bca5f06d",
+      "socket": 1,
+      "n": 2,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 6875,
+      "rtEncodedBodyBytes": 2919,
+      "browserFinishBytes": 3290,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/entry-DBy-pfW4.css",
+      "file": "assets/entry-DBy-pfW4.css",
+      "sha256": "af5ed49cb1e87619c6de9ee2c270601132490da4da783e03dadb8784485b5a45",
+      "socket": 2,
+      "n": 1,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 56798,
+      "rtEncodedBodyBytes": 11849,
+      "browserFinishBytes": 12162,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/showcase-CmpZHNqH.js",
+      "file": "assets/showcase-CmpZHNqH.js",
+      "sha256": "e891dc0156800c773fa6164ba73af25e690dbf4f2d3ca1a3ccce14b6c46c5c26",
+      "socket": 3,
+      "n": 1,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 83313,
+      "rtEncodedBodyBytes": 23273,
+      "browserFinishBytes": 23654,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/caseAtlasPreview-OfCbzmQ6.js",
+      "file": "assets/caseAtlasPreview-OfCbzmQ6.js",
+      "sha256": "962ac95bc4e82ebcedc8feaf5e26435d65fd6ec0ee5aeb14a302166f1d0a5cc7",
+      "socket": 4,
+      "n": 1,
+      "method": "GET",
+      "status": 200,
+      "encoding": "identity",
+      "decodedBodyBytes": 458,
+      "rtEncodedBodyBytes": 458,
+      "browserFinishBytes": 780,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/early-hero-C5IFq5um.js",
+      "file": "assets/early-hero-C5IFq5um.js",
+      "sha256": "39c32da5fce1eba6b3a1feb9253a763f57b9157c7cd57e40c4f9eb44cdd7e0e0",
+      "socket": 5,
+      "n": 1,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 1168,
+      "rtEncodedBodyBytes": 636,
+      "browserFinishBytes": 1007,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/preload-helper-DclECHGd.js",
+      "file": "assets/preload-helper-DclECHGd.js",
+      "sha256": "8674df70cbffd5753771a8dd5b08ac3b6ec29c1170468e46848760a0ffeea550",
+      "socket": 6,
+      "n": 1,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 1630,
+      "rtEncodedBodyBytes": 828,
+      "browserFinishBytes": 1199,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/first-heart-MCxyq5xH.js",
+      "file": "assets/first-heart-MCxyq5xH.js",
+      "sha256": "405520f8c41f1da27084f4e49638d29c32fd878b37c77fb4c7d36937f63984a7",
+      "socket": 6,
+      "n": 2,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 2331,
+      "rtEncodedBodyBytes": 1182,
+      "browserFinishBytes": 1553,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/unpack-DdnCuu-r.js",
+      "file": "assets/unpack-DdnCuu-r.js",
+      "sha256": "607c3d98da7ae00c39fe88ce98c40160c783a8140157dafd3e276216b3007e2c",
+      "socket": 5,
+      "n": 2,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 5051,
+      "rtEncodedBodyBytes": 2569,
+      "browserFinishBytes": 2940,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/atlas-scene-BuDus19f.js",
+      "file": "assets/atlas-scene-BuDus19f.js",
+      "sha256": "f6ad491fd2c970a962e61c5a87ace4d8a4ee65629fe8f19f24039c44c5b527f3",
+      "socket": 3,
+      "n": 2,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 11871,
+      "rtEncodedBodyBytes": 5094,
+      "browserFinishBytes": 5467,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/read-fields-B2WHHOh6.js",
+      "file": "assets/read-fields-B2WHHOh6.js",
+      "sha256": "f947af22eb610822e438d8b2193569ebb8492072838ec37e630b3ac2e97f47ee",
+      "socket": 2,
+      "n": 2,
+      "method": "GET",
+      "status": 200,
+      "encoding": "identity",
+      "decodedBodyBytes": 592,
+      "rtEncodedBodyBytes": 592,
+      "browserFinishBytes": 914,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/field-unfilter-DObdvF9j.js",
+      "file": "assets/field-unfilter-DObdvF9j.js",
+      "sha256": "bdf3f0375092455b325c8298718a5672d9c0e3a4c7f49d81110cadacdf6aa186",
+      "socket": 4,
+      "n": 2,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 2324,
+      "rtEncodedBodyBytes": 1119,
+      "browserFinishBytes": 1490,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/visitor-runtime-D_nFfJMz.js",
+      "file": "assets/visitor-runtime-D_nFfJMz.js",
+      "sha256": "081117ce4827a9d46aa09737493c2633f20b74597cb5f2db57060e97bbc2b6e6",
+      "socket": 1,
+      "n": 3,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 9896,
+      "rtEncodedBodyBytes": 4672,
+      "browserFinishBytes": 5044,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/SceneCore-uxiVuJ3M.js",
+      "file": "assets/SceneCore-uxiVuJ3M.js",
+      "sha256": "02f2ab80963f3035c89d29ce892d29e07a81a70150665a0e01ba5a10aafbac7c",
+      "socket": 6,
+      "n": 3,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 749115,
+      "rtEncodedBodyBytes": 188335,
+      "browserFinishBytes": 188850,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/rolldown-runtime-XKyaHtl9.js",
+      "file": "assets/rolldown-runtime-XKyaHtl9.js",
+      "sha256": "548d1dbf321e7d2ae804fcc158b588706a7c52f8ca175de1490c6ccb4dbe55b7",
+      "socket": 5,
+      "n": 3,
+      "method": "GET",
+      "status": 200,
+      "encoding": "identity",
+      "decodedBodyBytes": 726,
+      "rtEncodedBodyBytes": 726,
+      "browserFinishBytes": 1048,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/entry-C4LhrFCb.js",
+      "file": "assets/entry-C4LhrFCb.js",
+      "sha256": "e410ec5804223811adc007d298a4401a2030bf92b194ff185998ea5c7d15cf4e",
+      "socket": 2,
+      "n": 3,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 322357,
+      "rtEncodedBodyBytes": 101125,
+      "browserFinishBytes": 101571,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/routes-YzqVCIN4.js",
+      "file": "assets/routes-YzqVCIN4.js",
+      "sha256": "225e52a32e538ae849ea7a5b9fcd7bd128fb26dd758c19d3d29042d3c10930b7",
+      "socket": 3,
+      "n": 3,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 1082,
+      "rtEncodedBodyBytes": 588,
+      "browserFinishBytes": 959,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/sliceMesh-Ckey-JjX.js",
+      "file": "assets/sliceMesh-Ckey-JjX.js",
+      "sha256": "61df19111a292dd9e3f1049c55edf0248adead303547fe17fe0bf7f82889da56",
+      "socket": 4,
+      "n": 3,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 2745,
+      "rtEncodedBodyBytes": 1391,
+      "browserFinishBytes": 1762,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/heart-light-b06cdbdc4384b3807e843414e1a37688f85f5cd76b13628b3646a530107a9782.bin",
+      "file": "assets/heart-light-b06cdbdc4384b3807e843414e1a37688f85f5cd76b13628b3646a530107a9782.bin",
+      "sha256": "b06cdbdc4384b3807e843414e1a37688f85f5cd76b13628b3646a530107a9782",
+      "socket": 6,
+      "n": 4,
+      "method": "GET",
+      "status": 200,
+      "encoding": "identity",
+      "decodedBodyBytes": 2464671,
+      "rtEncodedBodyBytes": 2464671,
+      "browserFinishBytes": 2464957,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/light-unpack.worker-sXpCKjQq.js",
+      "file": "assets/light-unpack.worker-sXpCKjQq.js",
+      "sha256": "3b9c1d7c32cccdec77d27f5ae353ef5ade304dc2382afe54bf25c2ffc7cdbbe1",
+      "socket": 6,
+      "n": 5,
+      "method": "GET",
+      "status": 200,
+      "encoding": "gzip",
+      "decodedBodyBytes": 4986,
+      "rtEncodedBodyBytes": 2573,
+      "browserFinishBytes": null,
+      "coverage": "worker RT size only; no matched browser finish"
+    },
+    {
+      "path": "/assets/first-detail-CGSbqurM.js",
+      "file": "assets/first-detail-CGSbqurM.js",
+      "sha256": "9e7e5cd6f6f9e563b6b7e8f05371fe00c609db9b29808e1daf6f7d855f4fd073",
+      "socket": 6,
+      "n": 6,
+      "method": "GET",
+      "status": 200,
+      "encoding": "identity",
+      "decodedBodyBytes": 366,
+      "rtEncodedBodyBytes": 366,
+      "browserFinishBytes": 688,
+      "coverage": "page RT and CDP finished"
+    },
+    {
+      "path": "/assets/heart-full-9cacd2132b58f2678f6bed02d13e17a141513e6652cd106b30f959b5d52ddf81.bin",
+      "file": "assets/heart-full-9cacd2132b58f2678f6bed02d13e17a141513e6652cd106b30f959b5d52ddf81.bin",
+      "sha256": "9cacd2132b58f2678f6bed02d13e17a141513e6652cd106b30f959b5d52ddf81",
+      "socket": 6,
+      "n": 7,
+      "method": "GET",
+      "status": 200,
+      "encoding": "identity",
+      "decodedBodyBytes": 1203616,
+      "rtEncodedBodyBytes": 1203616,
+      "browserFinishBytes": 1203902,
+      "coverage": "page RT and CDP finished"
+    }
+  ],
+  "sockets": [
+    {
+      "id": 1,
+      "bytesWrittenAtClose": 12727,
+      "requests": [
+        "/",
+        "/assets/index-DrhhLVvS.js",
+        "/assets/visitor-runtime-D_nFfJMz.js"
+      ]
+    },
+    {
+      "id": 2,
+      "bytesWrittenAtClose": 114647,
+      "requests": [
+        "/assets/entry-DBy-pfW4.css",
+        "/assets/read-fields-B2WHHOh6.js",
+        "/assets/entry-C4LhrFCb.js"
+      ]
+    },
+    {
+      "id": 3,
+      "bytesWrittenAtClose": 30080,
+      "requests": [
+        "/assets/showcase-CmpZHNqH.js",
+        "/assets/atlas-scene-BuDus19f.js",
+        "/assets/routes-YzqVCIN4.js"
+      ]
+    },
+    {
+      "id": 4,
+      "bytesWrittenAtClose": 4032,
+      "requests": [
+        "/assets/caseAtlasPreview-OfCbzmQ6.js",
+        "/assets/field-unfilter-DObdvF9j.js",
+        "/assets/sliceMesh-Ckey-JjX.js"
+      ]
+    },
+    {
+      "id": 5,
+      "bytesWrittenAtClose": 4995,
+      "requests": [
+        "/assets/early-hero-C5IFq5um.js",
+        "/assets/unpack-DdnCuu-r.js",
+        "/assets/rolldown-runtime-XKyaHtl9.js"
+      ]
+    },
+    {
+      "id": 6,
+      "bytesWrittenAtClose": 3864040,
+      "requests": [
+        "/assets/preload-helper-DclECHGd.js",
+        "/assets/first-heart-MCxyq5xH.js",
+        "/assets/SceneCore-uxiVuJ3M.js",
+        "/assets/heart-light-b06cdbdc4384b3807e843414e1a37688f85f5cd76b13628b3646a530107a9782.bin",
+        "/assets/light-unpack.worker-sXpCKjQq.js",
+        "/assets/first-detail-CGSbqurM.js",
+        "/assets/heart-full-9cacd2132b58f2678f6bed02d13e17a141513e6652cd106b30f959b5d52ddf81.bin"
+      ]
+    }
+  ]
+}

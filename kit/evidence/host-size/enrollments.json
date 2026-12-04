@@ -1,0 +1,31 @@
+{
+  "distributions": [
+    {
+      "source": "2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd",
+      "tree": "6b606def5bcb5adc80d0676a2a41f4490add825a",
+      "dist": "6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b",
+      "productionInputsSHA256": "5ffbaa4cbdfa82a8fa4c21aa74bee6146eb482865ac187d5dd0019c75ed3ced9",
+      "directory": "selected-2c72b0e",
+      "trackedFiles": 1284,
+      "largestTracked": {
+        "relativePath": "references/drafts/Cardiac Platform - Round 6 Frames Contact Sheet - 3960x8159.png",
+        "bytes": 20035650
+      },
+      "homepageLevels": ["balanced"],
+      "levelEvidence": "2026-12-03-2132-selected-local-install.md: audited ordinary entry, signed-out mountVisitor and its fixed setTier('balanced'), separate device-probe paths; no additional homepage levels. Applies to this exact source/distribution only.",
+      "firstDownloads": [{
+        "homepageLevel": "balanced",
+        "kind": "local-closed-server",
+        "file": "selected-closed-server-size.json",
+        "sha256": "07687b391f95877fa33749db45abf69c9495bfbe5ce6db07063a91b378b50ea8"
+      }],
+      "cleanFiles": {
+        "clean-clone-receipt.json": "5158ea050b76d477f5d79825f0e74a078ffc87fd1474dcfe2ff26bb9be206603",
+        "dist-file-sha256.json": "477f553726efc993700dd8c09552cace96268f2d0045d56e95262622b34833c2",
+        "npm-ci.log": "64c3f8b192480f292aa5d6f68a9e3b8d3644857871ffbf46153ed2e7dd334d1e",
+        "npm-run-build.log": "9384ef4ccc6a2df158d5dfd1ee57b81eae9314423ab0378e7b1c8e8c78121b8c",
+        "witness.mjs": "6d973b0c54bce352d305a205a7bed8a2f112dfc66b561d5314722fa2b92d4531"
+      }
+    }
+  ]
+}

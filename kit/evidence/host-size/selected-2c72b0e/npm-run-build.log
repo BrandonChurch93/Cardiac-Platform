@@ -1,0 +1,65 @@
+
+> cardiac-platform@0.1.0 build
+> node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit
+
+Config and 2 approved hashes verified. 38 screen definitions (not evidence of built pages).
+vite v8.3.8 building client environment for production...
+transforming...
+(!) Failed to run dependency scan. Skipping dependency pre-bundling. Error: The following dependencies are imported but could not be resolved:
+
+  virtual:first-heart/light (imported by /tmp/cardiac-A4m5ce/repo/src/core/first-heart.ts)
+  virtual:first-heart/full (imported by /tmp/cardiac-A4m5ce/repo/src/world/heart/first-detail.ts)
+
+Are they installed?
+    at file:///tmp/cardiac-A4m5ce/repo/node_modules/vite/dist/node/chunks/node.js:28546:33
+    at async file:///tmp/cardiac-A4m5ce/repo/node_modules/vite/dist/node/chunks/node.js:35904:15
+✓ 96 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/light-unpack.worker-sXpCKjQq.js                                                       4.98 kB
+dist/index.html                                                                                  14.28 kB │ gzip:   4.12 kB
+dist/assets/worker-C7rcLv4u.js                                                                   89.91 kB
+dist/assets/heart-full-9cacd2132b58f2678f6bed02d13e17a141513e6652cd106b30f959b5d52ddf81.bin   1,203.61 kB
+dist/assets/heart-light-b06cdbdc4384b3807e843414e1a37688f85f5cd76b13628b3646a530107a9782.bin  2,464.67 kB
+dist/assets/heart-fc19768ed7d740d788520e7216e1bc6da13673c17452aabc5531b1721cd260bc.bin        3,657.09 kB
+dist/assets/main-hZzTcy-O.css                                                                     2.85 kB │ gzip:   1.13 kB
+dist/assets/entry-Zl9DWZb_.css                                                                    4.21 kB │ gzip:   1.47 kB
+dist/assets/entry-DBy-pfW4.css                                                                   56.79 kB │ gzip:  11.96 kB
+dist/assets/heart-Is5RLByr.js                                                                     0.08 kB │ gzip:   0.09 kB
+dist/assets/geometry-source-TnjMZrb-.js                                                           0.26 kB │ gzip:   0.22 kB
+dist/assets/loadSlice-CtPDxzUY.js                                                                 0.31 kB │ gzip:   0.24 kB
+dist/assets/first-detail-CGSbqurM.js                                                              0.36 kB │ gzip:   0.28 kB
+dist/assets/visitor-B--iTmLR.js                                                                   0.38 kB │ gzip:   0.27 kB
+dist/assets/caseAtlasPreview-OfCbzmQ6.js                                                          0.45 kB │ gzip:   0.28 kB
+dist/assets/read-fields-B2WHHOh6.js                                                               0.59 kB │ gzip:   0.40 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js                                                          0.72 kB │ gzip:   0.42 kB
+dist/assets/heart-CtR_CGlQ.js                                                                     0.80 kB │ gzip:   0.49 kB
+dist/assets/routes-YzqVCIN4.js                                                                    1.08 kB │ gzip:   0.58 kB
+dist/assets/early-hero-C5IFq5um.js                                                                1.16 kB │ gzip:   0.63 kB
+dist/assets/preload-helper-DclECHGd.js                                                            1.63 kB │ gzip:   0.83 kB
+dist/assets/field-unfilter-DObdvF9j.js                                                            2.32 kB │ gzip:   1.11 kB
+dist/assets/first-heart-MCxyq5xH.js                                                               2.33 kB │ gzip:   1.18 kB
+dist/assets/sliceMesh-Ckey-JjX.js                                                                 2.74 kB │ gzip:   1.39 kB
+dist/assets/unpack-DdnCuu-r.js                                                                    5.05 kB │ gzip:   2.57 kB
+dist/assets/index-DrhhLVvS.js                                                                     6.87 kB │ gzip:   2.93 kB
+dist/assets/visitor-runtime-D_nFfJMz.js                                                           9.89 kB │ gzip:   4.69 kB
+dist/assets/entry-BnkLSNtZ.js                                                                     9.96 kB │ gzip:   4.46 kB
+dist/assets/atlas-scene-BuDus19f.js                                                              11.87 kB │ gzip:   5.11 kB
+dist/assets/main-EKAZFBN2.js                                                                     11.90 kB │ gzip:   5.56 kB
+dist/assets/proof-C5l5maRU.js                                                                    19.99 kB │ gzip:   9.09 kB
+dist/assets/showcase-CmpZHNqH.js                                                                 83.31 kB │ gzip:  23.45 kB
+dist/assets/entry-C4LhrFCb.js                                                                   322.35 kB │ gzip: 102.07 kB
+dist/assets/SceneCore-uxiVuJ3M.js                                                               749.11 kB │ gzip: 189.81 kB
+
+✓ built in 3.11s
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 2.9s of this 3.1s build (95%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin first-heart-source-projections load (40%, 1.2s, 88 calls)
+Additional callback time came from the callbacks below and from callbacks under 1s.
+2 callbacks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. To find their cost, profile the build with `node --cpu-prof`:
+  - plugin vite:css-post transform (9 calls)
+  - plugin vite:worker-import-meta-url transform (2 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+Built offline credits and 11 package notices.
+Wrote and verified 51 physical static entry files. 38 screen types, 48 primary/alternate application addresses (plus app alias), one long site, one device-test entry. Shell files are not proof of working interactions.

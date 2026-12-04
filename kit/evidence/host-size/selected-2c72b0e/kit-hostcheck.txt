@@ -1,0 +1,11 @@
+
+> cardiac-platform@0.1.0 hostcheck
+> node tools/hostcheck.mjs
+
+Kit hostcheck · source 2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd · dist 6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b
+PASS Whole build: 8,994,499 B / < 500,000,000 B (87 files)
+PASS Largest site file: 3,657,090 B / < 95,000,000 B · assets/heart-fc19768ed7d740d788520e7216e1bc6da13673c17452aabc5531b1721cd260bc.bin
+  Selected clean repository: largest tracked file 20,035,650 B · references/drafts/Cardiac Platform - Round 6 Frames Contact Sheet - 3960x8159.png (separate Git policy, not a fifth site-size line).
+PASS First download: balanced — ≤ 4,030,521 B / < 5,000,000 B; local closed-server ceiling for one cold visit (22 responses, 6 sockets). Source-selected level, not a browser tier stamp.
+PASS Clean build time: 3.813291750 s / < 900 s; complete npm run build in a separate clean checkout, Node v20.20.2/npm 10.8.2. Locked npm ci 2.835275018 s separately.
+GREEN — 4/4 kit size lines. No visual, public-host, clinical, installation or phase approval.
