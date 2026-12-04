@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Corrected short-phone opening and bottom row · December 3, 10:33 PM MT
+
+UI-034 · RESOLVED on private `5fc3d13` for the matched 375×667 DPR 1 ordinary pointer/wheel visit only. In the [native opening](https://www.perplexity.ai/computer/a/2e016165-3961-4430-adfd-4627df549136) no gold line crosses the chip and the previously competing values are faint, not fully absent. At the [bottom of the sheet](https://www.perplexity.ai/computer/a/c7b535fd-b81b-4662-a9af-38f9abd1d185), actual pointer Close restores FI-4's Screen index focus and page scroll; a separate final-row click in the same sitting enters SY-4. [Full matched readings, controls and limitations](evidence/2026-12-03-2233-private-phone-menu.md). Does not prove a physical touch device, other widths, public hosting, or a whole-screen K1 match. The previous failing entry is retained below.
+
 ## Screen index on the short phone · December 3, 10:26 PM MT
 
 UI-034 · OPEN. On the [actual 375×667 emulated opening](https://www.perplexity.ai/computer/a/b22aadd7-1055-41e7-b1a9-a452bc15af1d) of private `c64d789`, a gold vertical line crosses Demo data and the underlying Findings numerals remain readable through the sheet. After 1,845 px internal scroll the [last of 38 entries](https://www.perplexity.ai/computer/a/f5e85ec0-8784-4cfc-94e4-4a683769175e) can be hit, but the visible Close control has scrolled away. Escape returns focus to the trigger without moving the page. No keyboard trap or physical-phone result is claimed. A repair (`5fc3d13`) removes the narrow path, adds a translucent inner reading surface and pins the original Close inside the scroll area. Automated results are not visual clearance; the matched opening and actual scrolled Close on the new private build are still required.

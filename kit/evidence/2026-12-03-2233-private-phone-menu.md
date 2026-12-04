@@ -1,0 +1,17 @@
+# Cardiac Platform — The corrected menu at the bottom of the short phone
+
+December 3, 2026 · 10:33 PM MT. Ordinary build follow-through after the 10:26 PM checkpoint; **not another numbered status**. On the inspected 375×667 private opening, the line no longer crosses Demo data. At the last of 38 destinations the original Close is still visible, and both it and the last row work when clicked.
+
+## What is visible
+
+Compare the [earlier phone opening](https://www.perplexity.ai/computer/a/b22aadd7-1055-41e7-b1a9-a452bc15af1d) with the [corrected opening](https://www.perplexity.ai/computer/a/2e016165-3961-4430-adfd-4627df549136). The thin gold stroke no longer crosses the disclosure chip; the upper heart and case remain visible. The underlying measurements are now extremely faint rather than competing with the links. The edge still reads as glass; the interior is not fully opaque. At the [last row](https://www.perplexity.ai/computer/a/c7b535fd-b81b-4662-a9af-38f9abd1d185) both the last destination and the same Close remain in view.
+
+MEASURED · `5fc3d131b369149024292ad5d30ccdd2fefd19d6`, direct child of `c64d7891cba3fa61d9662a6bb830f977923a5a1c`, was visited in the same operator's separate sandbox. Its match was 87 files, 9,004,028 B, fingerprint `e4d2cd68badeda35f2704be5867e8c6ec1e4f782b8ef0ab76203346c73b723d4`. Both approved references matched. Preflight recorded 11,741,757,440 B free disk, 1,296,486,400 B conservative cgroup RAM and no competing renderer. This was serial, signed out, at one fixed emulated phone viewport and DPR 1, using a mouse pointer and wheel. It is not a physical-touch, safe-area or hardware test.
+
+On native row 128, x299–302, the parent opening reads RGB (29,27,24), (129,107,70), (130,107,70), (29,27,24). The new opening has (29,27,24) at all four pixels. The SVG is hidden and has no drawing path. The two native Findings-value fields at rest are byte-identical across the builds. The same ink/field masks give old → new weighted-sRGB differences of 17.345 → 1.928 for the size, and 22.928 → 3.000 for the percentage, on both the open and fully scrolled sheets. These are native code-value differences, not accessibility contrast ratios. The lead decoded and verified all four PNG hashes and sizes, both rest fields, all 12 masked readings, and the eight line-check pixels against the unaltered originals.
+
+## What the ordinary inputs did
+
+The emulated phone's document stayed at (0,0) as the menu scrolled internally 1,845 pixels. At the bottom the browser hit the last link at its center (187.5, 629.09) and the sticky Close at its center (316.875, 409.86). An actual click on Close at (317,410) restored focus to Screen index on the same FI-4 route without moving the page. In that same sitting the visitor reopened, scrolled and clicked the last entry at (188,629), reaching SY-4, `/app/states/`, with the dialog closed. Both interactions are in the [four original screens and visit record](https://www.perplexity.ai/computer/a/16a21535-4740-4f1d-a451-7d01e64e9448); there is no fifth photo of the destination.
+
+UI-034 is resolved on this exact build, state, viewport and tested input. The active installation remains `2c72b0e`; neither it nor the public address was changed. The parent's separately measured 4,033,357 B bound is not a result for this child. No desktop child visual equivalence or final K1/heart approval is inferred; the manager's scrollbar look-for remains advisory. The capture process and server stopped. No quality score, audio, film render, duplicate numbered notice or new stop.
