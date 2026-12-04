@@ -5186,17 +5186,17 @@
     "accents": {
       "rhythm": {
         "name": "warm amber",
-        "color": null,
+        "color": "#e7bc77",
         "about": "Also the accent outside the views."
       },
       "flow": {
         "name": "pale ice",
-        "color": null,
+        "color": "#c0d0d5",
         "maxSaturation": 0.15
       },
       "structure": {
         "name": "bone white",
-        "color": null
+        "color": "#e2ded1"
       }
     },
     "light": null,
@@ -5394,6 +5394,7 @@
     "probeFrames": 90,
     "minFps": 30,
     "targetFps": 60,
+    "fallback": {"about": "What the scene gives up, in this order, when its measured frame rate stays under minFps for one window of probeFrames frames: each pixel ratio below the one in use, highest first; then each reflection size below the one in use, largest first (long side of the floor reflection's buffer in device px). Lower only; a reflection still exists at the last step; text is never part of it. minIntervals is the fewest frame intervals a window ended by time may hold. toleranceMs is the timer slack on the frame interval, the same 1 ms the draw loop already allows.", "pixelRatios": [1, 0.75, 0.5], "reflectionPx": [256, 192, 128], "minIntervals": 5, "toleranceMs": 1},
     "tiers": [
       {
         "id": "low",
