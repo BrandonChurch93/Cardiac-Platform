@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {decodeProbeCode} from '../src/probe/code.js';
 import {staticFingerprint} from './static-fingerprint.mjs';
-import {guardScreenAggregate} from './current-screen-witness.mjs';
+import {guardScreenAggregate,reportCurrentSubchecks} from './current-screen-witness.mjs';
 import {pins as resourcePins,validate as verifyResourceOriginals} from './resource-subjects.mjs';
 
 const json=p=>JSON.parse(readFileSync(p,'utf8'));
@@ -127,6 +127,10 @@ function unchangedMount(rev,allowReviewedRegister=false){
 export function guardStandinRow(legacy){
   const measured='2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd';
   if(spawnSync('git',['--no-replace-objects','merge-base','--is-ancestor',measured,'HEAD'],{stdio:'ignore'}).status!==0)return legacy();
+  // This row replaces the legacy aggregate, which was the only caller that printed the
+  // independent pacing, handoff, gallery and outline sub-check lines. Keep reporting
+  // them here. Print-only: they cannot verify, hold or relabel this row.
+  reportCurrentSubchecks('.');
   unchangedMount(measured);
   assert.equal(git('diff','--cached','--name-only',measured,'--',...productPaths),'','Staged stand-in inputs differ');
   const dist='6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b';
