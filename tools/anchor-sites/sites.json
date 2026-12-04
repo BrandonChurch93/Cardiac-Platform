@@ -225,7 +225,7 @@
         "FI-4": {
           "1920x1080": [
             489.59375,
-            -39.421875,
+            -93.421875,
             940.796875,
             1058.390625
           ],
@@ -239,7 +239,7 @@
         "PL-5": {
           "1920x1080": [
             489.59375,
-            -39.421875,
+            -93.421875,
             940.796875,
             1058.390625
           ],
@@ -299,7 +299,7 @@
             "facesCamera": false,
             "restScreenPx": [
               1023.2,
-              742.2
+              688.2
             ],
             "insideCanvas": true,
             "pxPerMm": 5.587,
@@ -358,7 +358,7 @@
             "facesCamera": false,
             "restScreenPx": [
               1098.2,
-              581.8
+              527.8
             ],
             "insideCanvas": true,
             "pxPerMm": 5.289,
@@ -417,7 +417,7 @@
             "facesCamera": false,
             "restScreenPx": [
               1043.8,
-              651.4
+              597.4
             ],
             "insideCanvas": true,
             "pxPerMm": 5.35,
@@ -476,7 +476,7 @@
             "facesCamera": false,
             "restScreenPx": [
               1126.2,
-              651.9
+              597.9
             ],
             "insideCanvas": true,
             "pxPerMm": 5.444,
@@ -535,7 +535,7 @@
             "facesCamera": false,
             "restScreenPx": [
               1072.5,
-              527.6
+              473.6
             ],
             "insideCanvas": true,
             "pxPerMm": 5.234,

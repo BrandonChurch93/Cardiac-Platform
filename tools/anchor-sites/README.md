@@ -51,7 +51,7 @@ Not covered: a label listed in `layout.hairlines.labels` whose anchor has no sit
 
 ## The canvas boxes
 
-`measuredCanvas` in `survey.mjs` was read from the running page on this branch (Vite dev server,
+`measuredCanvas` in `survey.mjs` was read from the running page on this branch, after merging the subject tip 55cc904 (Vite dev server,
 Chromium with SwiftShader, `?studyFrame=0`, scroll at the top) at 1920x1080 and 390x844, on
 `/app/case/c-0417/findings/rhythm/wave/` and `/app/case/c-0417/plan/safety/`. They set only where a site
 lands in pixels. Facing does not depend on them.
