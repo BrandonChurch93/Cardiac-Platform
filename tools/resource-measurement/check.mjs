@@ -1,0 +1,22 @@
+// CPU only; no enrollment, network call, or browser entry point.
+import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import os from 'node:os';import {execFileSync} from 'node:child_process';import {fileURLToPath,pathToFileURL} from 'node:url';
+import {preflight,subject,dist,sha} from './acq/common.mjs';import {signedJSON} from './trust.mjs';import {project} from './acq/project.mjs';import {galleryFacts} from './acq/gallery-check.mjs';import {joinFloor,joinGallery} from './resource-subject-replay.mjs';import {verifyHosted} from './probe/hosted.mjs';
+import {complete} from './history.mjs';
+const [dir,b4dir,seal]=process.argv.slice(2);await preflight();await verifyHosted();
+const roster=signedJSON(seal,'witness');assert.equal(roster.subject,subject);assert.equal(roster.dist,dist);
+const expected=['ordinary.raw.json','floor.raw.json','gallery.raw.json','gallery.raw.json.gallery.png','gallery.raw.json.gallery-dom.png'];
+const read=n=>{assert(expected.includes(n));const b=fs.readFileSync(path.join(dir,n));assert.equal(sha(b),roster.files[n],n+' differs from signed receipt');return b;};
+const raw=read(expected[0]),fr=read(expected[1]),gr=read(expected[2]),p=JSON.parse(raw),f=JSON.parse(fr),g=JSON.parse(gr),sp=project(f,fr);
+for(const [scope,r] of [['probe',p],['floor',f],['gallery',g]])complete(scope,r,r.terminal);
+assert.equal(p.subject,subject);assert.equal(p.distTreeSha256,dist);assert.equal(p.probeHtmlSha256,sha(fs.readFileSync('dist/probe/index.html')));
+assert.deepEqual(p.viewport,{width:832,height:840});assert.equal(p.deviceScaleFactor,2);assert.equal(p.framesRequested,90);assert.equal(p.chromium,'156.0.8078.48');assert.equal(p.ledgerRevision,'native-level-query-v1');assert(p.passing);
+assert.deepEqual(p.rows.map(v=>v.samples),[1,1,2,4]);assert.deepEqual(p.rows.map(v=>v.frames),[91,91,91,91]);
+for(const r of [f,g]){assert.equal(r.subject,subject);assert.equal(r.dist,dist);assert.equal(r.browserVersion,'156.0.8078.48');}joinFloor(f,sp);
+const png=read(expected[3]),dom=read(expected[4]);assert.equal(sha(png),g.gallery.pngSha256);assert.equal(sha(dom),g.gallery.domShotSha256);galleryFacts(g);joinGallery(g,png,dom);
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'selected-resource-offline-')),out=path.join(tmp,'canonical.json');
+execFileSync(process.execPath,[fileURLToPath(new URL('probe/reconcile.mjs',import.meta.url)),path.resolve(dir,expected[0]),out],{stdio:'pipe'});const c=JSON.parse(fs.readFileSync(out));
+assert.equal(c.rawSha256,sha(raw));assert.equal(c.offlineValidation,'PASS');
+const load=rel=>import(pathToFileURL(path.resolve(rel))),{policyRows,privateB4}=await load('tools/resource-subjects.mjs'),{compareCurrentResourceLoads}=await load('tools/phase-one-check.mjs'),cfg=JSON.parse(fs.readFileSync('config/showcase.json'));
+const rows=policyRows(c.results,cfg),b4=privateB4(b4dir);
+compareCurrentResourceLoads(cfg.perf.budgets,{physicalFrames:364,rows},b4,p,f,g);
+fs.writeFileSync(path.join(tmp,'floor.projection.json'),JSON.stringify(sp));console.log(JSON.stringify({status:'Exact-dist diagnostic passed; not trust enrollment, install authority or Phase 1 pass',subject,dist,frames:{probe:364,floor:f.frames.length,gallery:g.frames.length},rows,privateB4:b4.subject,output:tmp},null,2));
