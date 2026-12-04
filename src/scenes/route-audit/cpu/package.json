@@ -1,0 +1,7 @@
+{
+  "name": "route-audit-cpu-fixtures",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "vitest run --config vitest.config.mjs" },
+  "devDependencies": { "jsdom": "26.1.0" }
+}

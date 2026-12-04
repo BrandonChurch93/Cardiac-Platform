@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import {shortPhone,startPhone,checkFold} from './phone-fold.mjs';
+import {geometry} from './screen-geometry.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const cfg=JSON.parse(readFileSync('config/showcase.json')), root=resolve('dist');
@@ -93,52 +94,6 @@ async function sheet(tier){
     await sharp({create:{width:cols*cellW,height:Math.ceil(batch.length/cols)*cellH,channels:3,background:'#191919'}}).composite(layers).jpeg({quality:86}).toFile(join(out,name));sheets.push(name);
   }
 }
-// Runs against the real DOM immediately before its compositor screenshot. Only
-// actual viewport text fragments enter overlap tests; a scroller's hidden content
-// and parent/child container boxes are not considered visual overlaps.
-function geometry({target,brand,chip}) {
-  const q=(s)=>document.querySelector(s), heart=q('#priorbeat-heart'), canvas=heart?.querySelector('canvas'), faults=[];
-  const clip=(a,b)=>({left:Math.max(a.left,b.left),top:Math.max(a.top,b.top),right:Math.min(a.right,b.right),bottom:Math.min(a.bottom,b.bottom)});
-  const viewport={left:0,top:0,right:innerWidth,bottom:innerHeight};
-  const clampBox=(el,r)=>{
-    r=clip(r,viewport);
-    for(let p=el;p;p=p.parentElement){const s=getComputedStyle(p);if(s.display==='none'||s.visibility==='hidden'||s.opacity==='0')return null;
-      if(/auto|scroll|hidden|clip/.test(s.overflowX+' '+s.overflowY))r=clip(r,p.getBoundingClientRect());}
-    return r.right-r.left>1&&r.bottom-r.top>1?r:null;
-  };
-  const rawBox=(el)=>el&&clampBox(el,el.getBoundingClientRect());
-  const heading=q(target.kind==='site'?'[data-section="'+target.code+'"] [id="title-'+target.code+'"]':'[data-screen="'+target.code+'"] h1');
-  const headingText=heading?.textContent.trim(), exp=target.kind==='site'?target.name:target.name.split(': ').at(-1);
-  if(headingText?.toLowerCase()!==exp.toLowerCase()||!rawBox(heading))faults.push('Missing, offscreen or incorrect visible title');
-  if(document.title!==target.name+' | '+brand)faults.push('Document title: '+document.title);
-  const badge=[...document.querySelectorAll('button')].find(e=>e.textContent.trim()===chip);
-  const cb=rawBox(badge);if(!cb)faults.push('Demo data chip is not visible');
-  else{const e=document.elementFromPoint((cb.left+cb.right)/2,(cb.top+cb.bottom)/2);if(!badge.contains(e))faults.push('Demo data chip is occluded');}
-  if(document.documentElement.scrollWidth>innerWidth+1)faults.push('Document horizontal overflow '+(document.documentElement.scrollWidth-innerWidth));
-  if(heart?.dataset.heartState!==target.state)faults.push('Scene state mismatch: '+heart?.dataset.heartState);
-  if((target.kind==='site'?heart?.dataset.section:heart?.dataset.screen)!==target.code)faults.push('Scene does not correspond to current route');
-  const canvasBox=rawBox(canvas);
-  if(!canvasBox||!canvas.width||!canvas.height)faults.push('Missing visible nonzero canvas');
-  if(heart?.dataset.heartReady!=='true'||heart?.dataset.fixture!=='phase-1-atlas-heart'||!(Number(heart?.dataset.triangles)>0))faults.push('Atlas GPU ready/fixture/triangle proof missing');
-  const candidates=[],walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),range=document.createRange();let n;
-  while(n=walker.nextNode()){
-    const el=n.parentElement,text=n.textContent.trim();if(!text||!el||el.closest('script,style,svg,[hidden],dialog:not([open])'))continue;
-    // Closed disclosure bodies can retain nonzero Range boxes without painting.
-    // Its visible summary passes this check. Open disclosure text stays eligible.
-    if(el.closest('details:not([open])')&&el.checkVisibility?.()===false)continue;
-    const elemRect=el.getBoundingClientRect();if(elemRect.bottom<0||elemRect.top>innerHeight||elemRect.right<0||elemRect.left>innerWidth)continue;
-    range.selectNodeContents(n);
-    for(const rr of range.getClientRects()){const box=clampBox(el,rr);if(box)candidates.push({box,text:text.slice(0,55),el});}
-  }
-  const collisions=[];
-  for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){
-    const a=candidates[i],b=candidates[j];if(a.el===b.el)continue;const r=clip(a.box,b.box),w=r.right-r.left,h=r.bottom-r.top;
-    if(w>3&&h>Math.min(a.box.bottom-a.box.top,b.box.bottom-b.box.top)*.5&&w*h>25)collisions.push([a.text,b.text]);
-  }
-  if(collisions.length)faults.push('Overlapping visible text: '+JSON.stringify(collisions.slice(0,6)));
-  return {faults,heading:headingText,documentTitle:document.title,chip:!!cb,chipPx:cb?[cb.right-cb.left,cb.bottom-cb.top]:null,
-    textFragments:candidates.length,collisions:collisions.length,canvasBox,atlas:{...heart?.dataset},canvasPixels:canvas?[canvas.width,canvas.height]:null};
-}
 let browser;
 try{
   browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME??'/opt/pplx-chromium/chrome',headless:true,
@@ -192,7 +147,8 @@ try{
           const url=new URL(page.url());
           if((url.pathname+url.hash)!==t.path)row.faults.push('Actual path: '+url.pathname+url.hash);
           if(!await page.evaluate(()=>window.__routeAuditCanvas===document.querySelector('#priorbeat-heart canvas')))row.faults.push('Canvas was remounted');
-          const g=await page.evaluate(geometry,{target:t,brand:cfg.brand.name,chip:cfg.cases.wording.find(w=>w.id==='demo-data').text});
+          const g=await page.evaluate(geometry,{target:t,brand:cfg.brand.name,chip:cfg.cases.wording.find(w=>w.id==='demo-data').text,
+            siteChip:cfg.cases.wording.find(w=>w.id==='demo-data-site').text});
           row.faults.push(...g.faults);delete g.faults;row.geometry=g;
           const prior=inputDir?previous.rows.find(r=>r.size===size&&r.code===t.code):null;
           const png=inputDir?readFileSync(join(inputDir,prior.png)):await page.screenshot({type:'png',timeout:25000});
