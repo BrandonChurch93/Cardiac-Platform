@@ -27,6 +27,6 @@ const imperativeChildren={__html:''};
 export function Stage({useSlot,code,state,nativeHero=false}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string,nativeHero?:boolean}) {
   return <figure className={css.stage} aria-label={'Heart workspace, '+state}>
     {nativeHero?<div className={css.stageSlot} data-first-heart-slot={css.heart} ref={useSlot} suppressHydrationWarning dangerouslySetInnerHTML={imperativeChildren}/>:<div className={css.stageSlot} ref={useSlot}/>}
-    <figcaption><span>{code==='PL-5'?'Heart model':<>Scene {code}</>}</span><span>{state} <b> / </b> stand-in</span></figcaption>
+    <figcaption><span>{nativeHero?<>Scene {code}</>:'Heart model'}</span><span>{state} <b> / </b> stand-in</span></figcaption>
   </figure>;
 }
