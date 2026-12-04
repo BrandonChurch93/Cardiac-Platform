@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Phone Wave readout and return · December 3, 6:23 PM MT
+
+On `f6944e81…`, both ordinary first views show the highlighted Channel 1 / 34 × 9 mm in native pixels; two swipes show all ten Findings rows. At 375 the inspector could not resolve one later native hit. It stopped before the tap, leaving short-phone navigation unknown. At 390 the actual tap and browser Back succeeded and restored the pre-tap pixels. Post-scroll auxiliary hit samples remain mixed/unknown; the link journey does not erase those readings. This does not resolve UI-018's missing tissue signal or UI-032's separate five-finding first-fold issue. [Originals and measurements](2026-12-03-1823-wave-phone-return.md).
+
+UI-027 · Workspace code captions and Restore buttons now use plain names in a separate source revision `c80b7d3`. The 099 pictures are of the earlier build and still show codes. Source checks are green; native fit, other copy, the site caption and later mounted coverage are not cleared.
+
 ## Findings first view and shared chapter heart · December 3, 6:01 PM MT
 
 UI-018 · Remains open for the current visitor. The [native desktop Wave room](https://www.perplexity.ai/computer/a/77ef223e-6aa7-48b9-b706-f88c2e74ac57) shows the trace and panels, not the amber signal in the tissue. The selected phone FI-2/3/4/5 entry frames have different requested states but the same rendered `study` state and identical decoded RGB over (44,275)–(346,535), right and bottom exclusive: `8d3216c69fc76e1be476b454492e78cccc03a3b694d422f42949b27692ee98ca`. Wide S-3/4/5/6/8 also match in their central heart region; S-2 differs. This is a first-viewport observation, not a finding that a tapped control never works or that a prior private wave repair failed. Acceptance still needs the actual matched states/times, a visible in-tissue response and a return to the off condition. No new mark was added to the heart. [Current native evidence and scope](evidence/2026-12-03-1801-all-184-native-views.md).
