@@ -2,6 +2,7 @@
 import {test} from 'vitest';
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdtempSync,mkdirSync,readFileSync as read,writeFileSync as write,rmSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
@@ -10,13 +11,27 @@ const cfg=JSON.parse(read('config/showcase.json')),log=JSON.parse(read('kit/evid
 const folder='kit/evidence/ordinary-native-fields',body='923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc';
 const news=[88,96].map(w=>JSON.parse(read(folder+'/ordinary-'+w+'mm-machine.json')));
 const control=JSON.parse(read('src/world/heart/diagnostics/e8dc96c-native.json'));
+// The kept 88 and 96 mm receipts belong to their own productPin, not to whichever tree is
+// checked out. Read their recorded inputs from that commit's Git objects, never from the
+// working tree. A clone without that commit fails in plain words; it does not skip.
+const pin=news[0].productPin,atPin=new Map();
+function pinnedSubject(){
+ assert(news.every(m=>m.productPin===pin),'The kept receipts name different subjects');
+ assert.equal(spawnSync('git',['--no-replace-objects','cat-file','-e',pin+'^{commit}'],{stdio:'ignore'}).status,0,
+  'Evidence subject '+pin+' is not in this clone. Fetch the full history (not a shallow clone). This test does not skip.');
+ return name=>{ // Git objects are immutable: hash each recorded input once per run.
+  if(!atPin.has(name))atPin.set(name,createHash('sha256').update(execFileSync('git',['--no-replace-objects','cat-file','blob',pin+':'+name],{maxBuffer:1<<28})).digest('hex'));
+  return atPin.get(name);
+ };
+}
 test('real aggregate native row: exactly three observed failures, separate finite geometry evaluations',()=>{
- assert.throws(()=>guardNativeCloseUp(cfg,log),e=>/actual native visual misses at 80, 88, 96 mm/.test(e.message)&&/53840 coarse and 3564 refined camera evaluations; a finite geometry test, not a render/.test(e.message));
+ const subject=pinnedSubject();
+ assert.throws(()=>guardNativeCloseUp(cfg,log,subject),e=>/actual native visual misses at 80, 88, 96 mm/.test(e.message)&&/53840 coarse and 3564 refined camera evaluations; a finite geometry test, not a render/.test(e.message));
  const clone=structuredClone(log);delete clone.rejectedWiderEnvelope;
- assert.throws(()=>guardNativeCloseUp(cfg,clone),/actual native visual misses at 80, 88, 96 mm/);
+ assert.throws(()=>guardNativeCloseUp(cfg,clone,subject),/actual native visual misses at 80, 88, 96 mm/);
 });
 test('typing a working number does not waive actual failures or convert counts into fields',()=>{
- const copy=structuredClone(cfg);copy.film.closeUp.minFieldMm=96;assert.throws(()=>guardNativeCloseUp(copy,log),/actual native visual misses at 80, 88, 96 mm/);
+ const subject=pinnedSubject(),copy=structuredClone(cfg);copy.film.closeUp.minFieldMm=96;assert.throws(()=>guardNativeCloseUp(copy,log,subject),/actual native visual misses at 80, 88, 96 mm/);
 });
 test('a negative image cannot gain a pass with a renamed field, revision or body; conflicting identity fails',()=>{
  for(const [w,id] of [[80,control.pngSha256],...news.map(m=>[m.view.fieldWidthMm,m.image.sha256])]){
@@ -46,7 +61,8 @@ test('a later comparable field is not blacklisted; independently retained captur
 });
 // Mirror only necessary inputs; edits below never touch a tracked file. Use the existing
 // Git object database read-only to keep lineage routing authentic without a huge worktree.
-function fixture(edit){
+function fixture(edit,pinned=false){
+ if(pinned)pinnedSubject();
  const root=resolve('.'),d=mkdtempSync(join(tmpdir(),'bracket-test-')),m=JSON.parse(read(log.closeUpAssessment)),p=structuredClone(control);
  try{
   mkdirSync(join(d,folder),{recursive:true});for(const name of ['src','config','index.html','vite.config.ts','package-lock.json'])symlinkSync(join(root,name),join(d,name));
@@ -56,7 +72,10 @@ function fixture(edit){
   edit({d,m,p,l});write(join(d,'selected.json'),JSON.stringify(m));write(join(d,'witness.json'),JSON.stringify(p));
   if(m.receipt==='witness.json')l.closeUpAssessment='selected.json';
   write(join(d,'log.json'),JSON.stringify(l));
-  const js="import{guardNativeCloseUp}from "+JSON.stringify('file://'+join(root,'tools/phase-one-check.mjs'))+";import{readFileSync as r}from'fs';const j=p=>JSON.parse(r(p));try{guardNativeCloseUp(j('config/showcase.json'),j('log.json'));}catch(e){console.error(e.message);process.exit(1)}";
+  const js="import{guardNativeCloseUp}from "+JSON.stringify('file://'+join(root,'tools/phase-one-check.mjs'))+";import{readFileSync as r}from'fs';import{execFileSync as x}from'child_process';import{createHash as h}from'crypto';const j=p=>JSON.parse(r(p));"+
+   // Same reader as pinnedSubject(), in the child: the fixture's kept receipts on their own subject.
+   "const s="+(pinned?"n=>h('sha256').update(x('git',['--no-replace-objects','cat-file','blob',"+JSON.stringify(pin+':')+"+n],{maxBuffer:1<<28})).digest('hex')":"undefined")+";"+
+   "try{guardNativeCloseUp(j('config/showcase.json'),j('log.json'),s);}catch(e){console.error(e.message);process.exit(1)}";
   const out=spawnSync(process.execPath,['--input-type=module','-e',js],{cwd:d,encoding:'utf8',timeout:10_000,env:{...process.env,GIT_DIR:execFileSync('git',['rev-parse','--absolute-git-dir'],{encoding:'utf8'}).trim(),GIT_WORK_TREE:root}});
   assert.equal(out.status,1);return out.stderr;
  }finally{rmSync(d,{recursive:true,force:true});}
@@ -66,7 +85,21 @@ test('file-backed evidence selector cannot transfer the ordinary miss to a diffe
  assert.match(fixture(({m,p})=>{m.receipt='witness.json';p.view.fieldWidthMm=96;}),/Cannot relabel the enrolled 80 mm control/);
 },25_000);
 test('file-backed checked row refuses altered machine, replay, absent originals, and metadata-only visual pass',()=>{
- for(const [w,k] of [[88,'machine'],[96,'verification']])assert.match(fixture(({d})=>{const f=join(d,folder,'ordinary-'+w+'mm-'+k+'.json');write(f,Buffer.concat([read(f),Buffer.from(' ')]));}),/Enrolled native bracket evidence changed/);
- assert.match(fixture(({d})=>rmSync(join(d,folder,'ordinary-88mm-machine.json'))),/ENOENT/);
- assert.match(fixture(({m})=>{m.receipt='witness.json';m.visualResult='pass';m.narrowestPassingMm=80;}),/Known failed/);
+ for(const [w,k] of [[88,'machine'],[96,'verification']])assert.match(fixture(({d})=>{const f=join(d,folder,'ordinary-'+w+'mm-'+k+'.json');write(f,Buffer.concat([read(f),Buffer.from(' ')]));},true),/Enrolled native bracket evidence changed/);
+ assert.match(fixture(({d})=>rmSync(join(d,folder,'ordinary-88mm-machine.json')),true),/ENOENT/);
+ assert.match(fixture(({m})=>{m.receipt='witness.json';m.visualResult='pass';m.narrowestPassingMm=80;},true),/Known failed/);
 },45_000);
+// Today's truth at HEAD, with the working tree as the subject. Not a pass and not a new miss.
+test('working tree is a different subject: the kept 80, 88 and 96 mm misses are refused, not carried to the current surface, and nothing passes',()=>{
+ const wt=p=>createHash('sha256').update(read(p)).digest('hex'),subject=pinnedSubject();
+ const differs=Object.entries(news[0].sourceHashes).filter(([name,digest])=>wt(name)!==digest).map(([name])=>name);
+ assert(differs.length>=1,'The working tree equals the evidence subject; this test and the close-up row need a new ruling');
+ let returned,error;try{returned=guardNativeCloseUp(cfg,log);}catch(e){error=e;}
+ assert.equal(returned,undefined,'The close-up row returned a result for the current surface');assert(error instanceof Error);
+ assert.match(error.message,/^Ordinary native evidence is from a different surface or capture setup: /);
+ assert.doesNotMatch(error.message,/actual native visual misses|No passing field|the actual inspected field/);
+ const named=error.message.split('\n')[0].split(': ')[1];
+ assert(differs.includes(named),'The refusal names a file that does not differ: '+named);
+ assert.equal(error.expected,news[0].sourceHashes[named]);assert.equal(error.actual,wt(named));assert.notEqual(error.actual,error.expected);
+ assert.equal(subject(named),news[0].sourceHashes[named],'The named file at the evidence subject is not the recorded input');
+});

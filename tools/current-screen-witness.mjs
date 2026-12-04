@@ -195,6 +195,13 @@ export function currentScreenAggregate(repo='.',evidence){
  const held=pending.filter(s=>!verified||s!==manual).map(s=>s===old?outlineHold+galleryHold:s);
  throw Error('Current protected journeys not verified: '+held.join('; '));
 }
+// The four independent screen sub-checks on their own, for a caller whose row is
+// decided elsewhere. Each prints one VERIFIED/HOLD line; none can change a row,
+// an aggregate or an exit code. Same order as currentScreenAggregate.
+export function reportCurrentSubchecks(repo='.'){
+ try{if(!appliesToCurrent(repo))return;}catch{return;} // an unreadable lineage reports nothing; the caller's row decides
+ reportCurrentPacing(repo);reportCurrentManual(repo);reportCurrentGallery(repo);reportCurrentOutline(repo);
+}
 export function guardScreenAggregate(legacy,repo='.',evidence){
  if(appliesToCurrent(repo))return currentScreenAggregate(repo,evidence);
  // A rebase, unrelated private build or relabelled checkout cannot choose the legacy shortcut.
