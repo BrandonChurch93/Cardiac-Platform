@@ -10,6 +10,7 @@ import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPa
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
 import {arrange,chipRoom,fixed,marker,raise,settle,type Marker,type Open} from './panelLayout';
+import {sentence} from '../ui/glass-text';
 import {useBand} from './useBand';
 import followUp from './FollowUpChecks.module.css';
 
@@ -98,8 +99,8 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       {p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>}
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play}/></>:
       <div className={css.wings}>
-        {leftShown&&(wave?<div className={css.layerWing}><Layers layout={leftShown}/></div>:<aside className={css.leftWing} {...leftShown}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{s.view??groupTitles[s.group]}</div>
-          <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{x.name.split(': ').at(-1)}</span></a>)}</div>
+        {leftShown&&(wave?<div className={css.layerWing}><Layers layout={leftShown}/></div>:<aside className={css.leftWing} {...leftShown}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
+          <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         </aside>)}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
         {rightShown&&<div className={css.rightWing}>{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}</div>}
