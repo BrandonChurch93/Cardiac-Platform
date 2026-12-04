@@ -24,12 +24,12 @@ for(const mode of ['moving','reduced','fixed'])it('applies real new detail only 
   const initial='draw:'+(mode==='fixed'?37:0);
   expect(calls).toEqual([initial,'first-sized']);expect(frames).toHaveLength(1);
   frames.shift()!(1000);
-  if(mode==='moving')expect(calls).toEqual([initial,'first-sized',initial]);else expect(calls).toEqual([initial,'first-sized']);
+  if(mode!=='fixed')expect(calls).toEqual([initial,'first-sized',initial]);else expect(calls).toEqual([initial,'first-sized']);
   calls.length=0;
   queue({apply:()=>calls.push('swap'),presented:()=>calls.push('full'),failed:()=>calls.push('fail')});
   expect(calls).toEqual([]);expect(frames).toHaveLength(1);
   frames.shift()!(1001);
-  if(mode==='moving'){
+  if(mode!=='fixed'){
     expect(calls).toEqual([]);frames.shift()!(1100);
     expect(calls[0]).toBe('swap');expect(calls[1]).toMatch(/^draw:[1-9]/);expect(calls[2]).toBe('full');
   }else expect(calls).toEqual(['swap',initial,'full']);
