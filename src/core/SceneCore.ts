@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import cfg from '../../config/showcase.json';
 import {samples} from './sampling';
-type Fixture={update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void;
+import {PresentationSource,noSample} from './presentation-channel';
+import type {PresentedFixture,readWorldSample} from './presentation';
+type Fixture=PresentedFixture&{update(t:number):void;resize(aspect:number):void;describe():Record<string,unknown>;dispose():void;setBeat?:(n:number)=>void;
   beforeSample?:(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,format:string)=>void};
 type Factory=(t:typeof THREE,scene:THREE.Scene,c:typeof cfg,options:{heavy:boolean})=>Fixture;
 type Level=keyof typeof cfg.capture.tiers;
@@ -28,6 +30,7 @@ export class SceneCore {
   private present:THREE.ShaderMaterial;
   private quad:THREE.Mesh;
   private fixture:Fixture;
+  private readonly presentations:PresentationSource;
   private w=1;private h=1;
   private fieldWidthMm:number|null=null;
   private center=new THREE.Vector3();
@@ -50,12 +53,18 @@ export class SceneCore {
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});
     this.present=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output,uniforms:{frameMap:{value:this.sum.texture},texel:{value:new THREE.Vector2(1,1)}},depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
+    this.presentations=new PresentationSource(canvas);
   }
   size(w:number,h:number,name='custom'){
-    this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;
-    this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
-    this.camera.aspect=this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
-    this.present.uniforms.texel.value.set(1/this.w,1/this.h);
+    // Retire the old sample immediately, but notify only once the resize
+    // finishes: a listener may synchronously request a new draw.
+    if(this.presentations.begin()<0)return;
+    try{
+      this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;
+      this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
+      this.camera.aspect=this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
+      this.present.uniforms.texel.value.set(1/this.w,1/this.h);
+    }finally{this.presentations.reset('resize');}
   }
   setFormat(name:keyof typeof cfg.formats){const f=cfg.formats[name];if(!f)throw Error('Unknown format');this.size(f.width,f.height,name);}
   setBeat(rate:number){this.fixture.setBeat?.(rate);}
@@ -73,7 +82,16 @@ export class SceneCore {
     this.visitorTier=level.id;this.visitorSamples=level.samples;
   }
   private sampleCount(){return this.visitorSamples??cfg.capture.tiers[this.tier].samples;}
-  draw(frame:number){
+  resetPresentation(){this.presentations.reset('scene-reset');}
+  draw(frame:number,exclude?:'hidden'|'detail-pending'|'detail-unconfirmed'){
+    const tap=this.presentations,ticket=tap.begin();if(ticket<0)return;
+    try{this.drawFrame(frame,ticket,exclude);}catch(error){tap.reset('draw-failed');throw error;}
+  }
+  private drawFrame(frame:number,ticket:number,exclude?:'hidden'|'detail-pending'|'detail-unconfirmed'){
+    const tap=this.presentations,observer=tap.reader;
+    const reject=this.format==='case-preview'?'case-preview':exclude??(observer && tap.hiddenOrDetached?'hidden':null);
+    const read=reject?null:observer;
+    let result:ReturnType<typeof readWorldSample>|undefined;
     this.lastFrame=frame;
     const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
     const r=this.renderer;r.info.reset();r.setRenderTarget(this.sum);r.clear(true,false,false);
@@ -88,15 +106,32 @@ export class SceneCore {
       // The painter receives the actual sub-sample pose and off-axis camera.
       // It must restore its renderer state before the ordinary scene draw.
       this.fixture.beforeSample?.(r,this.camera,this.format);
-      r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
+      r.setRenderTarget(this.target);r.clear();
+      // The room can submit its own reflected pass in beforeSample. Never
+      // attribute its triangle count, target, or reflected camera to the organ.
+      const sample=records.length===1?read:null;
+      const calls=sample?r.info.render.calls:0,triangles=sample?r.info.render.triangles:0;
+      r.render(this.scene,this.camera);
+      if(sample)try{result=sample(r,this.scene,this.camera,this.fixture,s.t,this.w,this.h,calls,triangles);}
+      catch{result=noSample('snapshot-failed');}
+      const sumCalls=sample?r.info.render.calls:0,sumTriangles=sample?r.info.render.triangles:0;
       r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);
+      if(sample&&(r.info.render.calls!==sumCalls+1||r.info.render.triangles!==sumTriangles+2))result=noSample('unconfirmed-composition');
     }
+    const calls=read?r.info.render.calls:0,triangles=read?r.info.render.triangles:0;
     this.camera.clearViewOffset();this.quad.material=this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
+    if(read){
+      if(records.length!==1)result=noSample('multi-sample');
+      try{if(r.getContext().isContextLost()){tap.reset('context-lost');return;}}catch{result=noSample('snapshot-failed');}
+      if(r.getRenderTarget()!==null||r.info.render.calls!==calls+1||r.info.render.triangles!==triangles+2){tap.reset('unconfirmed-composition');return;}
+      if(tap.hiddenOrDetached)result=noSample('hidden');
+    }
+    tap.finish(ticket,frame,observer&&reject?noSample(reject):result);
   }
   info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:this.sampleCount(),seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
   caps(){
     const gl=this.renderer.getContext() as WebGL2RenderingContext,x=gl.getExtension('WEBGL_debug_renderer_info');
     return {webgl2:gl instanceof WebGL2RenderingContext,vendor:x?gl.getParameter(x.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),renderer:x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION),maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),floatColor:!!gl.getExtension('EXT_color_buffer_float'),extensions:gl.getSupportedExtensions(),shaderPrecision:gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision};
   }
-  dispose(){this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
+  dispose(){this.presentations.dispose();this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
 }
