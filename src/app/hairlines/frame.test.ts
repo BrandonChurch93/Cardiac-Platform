@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {capHeight, dotRadius, k1, layOut, layoutKey, linesOn, readDrawn, rowEnd, sourceLines, spotAt, type Scene, type SourceRow} from './frame';
+import {askedFor, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, linesOn, readDrawn, rowEnd, sourceLines, spotAt, type Scene, type SourceRow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -132,5 +132,43 @@ describe('finding the spot under the pointer', () => {
     expect(spotAt([120, 100], anchors, radius)).toBe('b');
     expect(spotAt([100, 100 + radius], anchors, radius)).toBe('a');
     expect(spotAt([100, 101 + radius], anchors, radius)).toBeNull();
+  });
+});
+
+describe('which labels are asked for', () => {
+  const atLoad = label('a', '0.65 m/s'), onDwell: Label = {...label('b', '0.08 m/s'), show: 'dwell'}, other: Label = {...label('c', '0.34 m/s'), show: 'dwell'};
+  const all = [atLoad, onDwell, other], spots = [{id: 'b', screen: [100, 100] as [number, number]}, {id: 'c', screen: [300, 100] as [number, number]}];
+  const dwell = config.motion.interactions.find(i => i.n === 16)!.ms.dwell as number, radius = config.layout.minTouchPx / 2;
+  const none = new Set<string>(), ids = (l: Label[]) => l.map(x => x.id);
+
+  it('shows only the labels the screen shows at load until something is asked for', () => {
+    expect(ids(askedFor(all, none, {id: null, since: 0}, 5000, false, dwell))).toEqual(['a']);
+  });
+  it('adds a label only after the pointer has rested on its spot for the dwell time, and drops it when the pointer leaves', () => {
+    let hover = hoverAt({id: null, since: 0}, {at: [104, 97], touch: false}, spots, radius, 1000);
+    expect(hover).toEqual({id: 'b', since: 1000});
+    expect(ids(askedFor(all, none, hover, 1000 + dwell - 1, false, dwell))).toEqual(['a']);
+    // Staying on the spot keeps the time it came; the dwell does not restart each frame.
+    hover = hoverAt(hover, {at: [110, 104], touch: false}, spots, radius, 1000 + dwell - 1);
+    expect(hover.since).toBe(1000);
+    expect(ids(askedFor(all, none, hover, 1000 + dwell, false, dwell))).toEqual(['a', 'b']);
+    hover = hoverAt(hover, {at: [200, 100], touch: false}, spots, radius, 2000);
+    expect(ids(askedFor(all, none, hover, 2000, false, dwell))).toEqual(['a']);
+    // Moving straight to another spot starts that spot's own dwell.
+    hover = hoverAt(hoverAt(hover, {at: [100, 100], touch: false}, spots, radius, 3000), {at: [300, 100], touch: false}, spots, radius, 3100);
+    expect(hover).toEqual({id: 'c', since: 3100});
+    expect(ids(askedFor(all, none, hover, 3100 + dwell - 1, false, dwell))).toEqual(['a']);
+  });
+  it('never dwells for a finger: touch shows a label by selection only', () => {
+    const hover = hoverAt({id: null, since: 0}, {at: [100, 100], touch: true}, spots, radius, 1000);
+    expect(hover.id).toBeNull();
+    expect(ids(askedFor(all, none, hover, 9000, false, dwell))).toEqual(['a']);
+    expect(ids(askedFor(all, new Set(['c']), hover, 9000, false, dwell))).toEqual(['a', 'c']);
+  });
+  it('keeps config order whatever order things were selected in', () => {
+    expect(ids(askedFor(all, new Set(['c', 'b']), {id: null, since: 0}, 0, false, dwell))).toEqual(['a', 'b', 'c']);
+  });
+  it('counts a rest at once on a frame held for study, which has no clock', () => {
+    expect(ids(askedFor(all, none, {id: 'b', since: 0}, 0, true, dwell))).toEqual(['a', 'b']);
   });
 });

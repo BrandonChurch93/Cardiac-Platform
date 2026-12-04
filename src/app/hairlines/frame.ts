@@ -159,3 +159,21 @@ export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], 
   }
   return best;
 }
+
+/** What the pointer is resting on: a spot's label id and the time it came there. */
+export type Hover = {id: string | null, since: number};
+
+/** The pointer's spot on this frame. Coming to a new spot starts its dwell; staying keeps the time it came. A touch never dwells. */
+export function hoverAt(hover: Hover, pointer: {at: Pt, touch: boolean} | null, spots: readonly {id: string, screen: Pt}[], radius: number, now: number): Hover {
+  const under = pointer && !pointer.touch ? spotAt(pointer.at, spots, radius) : null;
+  return under === hover.id ? hover : {id: under, since: now};
+}
+
+/**
+ * The labels asked for on this frame, in config's order: those the screen shows at load, those selected, and the one
+ * the pointer has rested on for the dwell time. A frame held for study has no clock, so a rest counts at once there.
+ */
+export function askedFor(labels: readonly Label[], selected: ReadonlySet<string>, hover: Hover, now: number, frozen: boolean, dwellMs: number): Label[] {
+  const rested = hover.id !== null && (frozen || now - hover.since >= dwellMs) ? hover.id : null;
+  return labels.filter(l => l.show === 'load' || selected.has(l.id) || l.id === rested);
+}

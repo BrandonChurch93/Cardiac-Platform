@@ -18,7 +18,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {capHeight, dotRadius, drawnEvent, heartId, layOut, layoutKey, linesOn, readDrawn, spotAt, type DrawnLine, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, readDrawn, spotAt, type DrawnLine, type Hover, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {gone, lookAt, step, timings, unborn, type Life, type Look, type Manner} from './motion';
 import type {Size} from './solver';
@@ -38,13 +38,23 @@ type Item = {
   at: string,
 };
 
+/**
+ * What a layer was showing when it was taken down. A change of screen replaces the whole stage, layer included, in one
+ * step; the new layer picks this up so the old screen's labels leave as the view switch says and do not just vanish.
+ * It lasts only for that step: a layer mounted any later starts with nothing.
+ */
+type Carried = {code: string, state: string, labels: Label[], byKey: boolean, items: Pick<Item, 'id' | 'kind' | 'label' | 'life' | 'shown' | 'by'>[]};
+let carried: Carried | null = null;
+
 function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) {
+  let adopted = carried;
+  carried = null;
   const items = new Map<string, Item>();
   const sizes = new Map<string, Size>(), spots = new Map<string, HTMLButtonElement>();
   let code = '', state = '', labels: Label[] = [], first = true;
   let cap = 0, ratio = 0, key = '', layout: Layout | null = null;
-  let pointer: {at: Pt, touch: boolean} | null = null, pressed: string | null = null, lastInputWasKey = false;
-  let hover: {id: string | null, since: number} = {id: null, since: 0};
+  let pointer: {at: Pt, touch: boolean} | null = null, pressed: string | null = null, lastInputWasKey = false, closedByKey = false;
+  let hover: Hover = {id: null, since: 0};
   let live: {id: string, screen: Pt}[] = [];
   const selected = new Set<string>();
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -159,19 +169,23 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     } else drop(item, 'text');
   }
 
+  const toggle = (id: string) => { if (selected.has(id)) selected.delete(id); else selected.add(id); };
+
   /** A focusable control on each spot whose label shows only when asked for. It paints nothing unless focused. */
   function reach() {
     const wanted = new Set<string>();
     for (const label of labels) {
       if (label.show !== 'dwell') continue;
       const dot = live.find(a => a.id === label.anchor);
-      if (!dot) continue;
+      // Two spots closer than a fingertip: the one earlier in config's order keeps the target.
+      if (!dot || [...wanted].some(id => { const o = live.find(a => a.id === labels.find(l => l.id === id)!.anchor)!; return Math.hypot(o.screen[0] - dot.screen[0], o.screen[1] - dot.screen[1]) < touchRadius; })) continue;
       wanted.add(label.id);
       let b = spots.get(label.id);
       if (!b) {
         b = document.createElement('button'); b.type = 'button'; b.className = css.spot;
         b.setAttribute('data-hairline-spot', label.id); b.setAttribute('aria-label', label.text);
-        b.addEventListener('click', () => { if (selected.has(label.id)) selected.delete(label.id); else selected.add(label.id); });
+        // A press with a pointer is settled where it is released (below). This is the keyboard's way in: Enter or Space.
+        b.addEventListener('click', e => { if (e.detail === 0) toggle(label.id); });
         words.appendChild(b); spots.set(label.id, b);
       }
       b.style.left = px(dot.screen[0]) + 'px'; b.style.top = px(dot.screen[1]) + 'px';
@@ -198,10 +212,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     // Which labels are asked for: those the screen shows at load, the selected, and the one the pointer has rested on.
     live = drawn.anchors.filter(a => a.facing).map(a => ({id: a.id, screen: a.screen}));
     const dwellable = labels.filter(l => l.show === 'dwell').flatMap(l => { const a = live.find(x => x.id === l.anchor); return a ? [{id: l.id, screen: a.screen}] : []; });
-    const under = pointer && !pointer.touch ? spotAt(pointer.at, dwellable, touchRadius) : null;
-    if (under !== hover.id) hover = {id: under, since: now};
-    const rested = hover.id && (frozen || now - hover.since >= timings.dwell) ? hover.id : null;
-    const asked = labels.filter(l => l.show === 'load' || selected.has(l.id) || l.id === rested);
+    hover = hoverAt(hover, pointer, dwellable, touchRadius, now);
+    const asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
 
     const scene: Scene = {viewport, drawn, labels: asked, sizes: Object.fromEntries(asked.map(l => [l.id, sizeOf(l)])), panels: panels(), rows: rows()};
     const nextKey = layoutKey(scene);
@@ -226,7 +238,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         const dot = target?.line[0] ?? drawn.anchors.find(a => a.id === item.shown!.anchor)?.screen;
         if (dot) item.shown = {...item.shown, line: [dot, item.shown.line[1]]};
       }
-      const manner: Manner = calm !== 'draw' ? calm : item.by ?? (item.kind === 'source' ? 'source' : 'draw');
+      // A panel closed with Esc goes at once, and so does its line.
+      const manner: Manner = calm !== 'draw' ? calm : item.by ?? (item.kind !== 'source' ? 'draw' : !target && closedByKey ? 'instant' : 'source');
       item.life = step(item.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same});
       if (item.life.phase === 'held') item.by = null;
       const look = lookAt(item.life, now);
@@ -238,18 +251,18 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
   const onMove = (e: PointerEvent) => { pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'}; };
   const spotUnder = (e: PointerEvent) => spotAt([e.clientX, e.clientY], labels.filter(l => l.show === 'dwell').flatMap(l => { const a = live.find(x => x.id === l.anchor); return a ? [{id: l.id, screen: a.screen}] : []; }), touchRadius);
-  const onDown = (e: PointerEvent) => { lastInputWasKey = false; onMove(e); pressed = spotUnder(e); };
+  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); pressed = spotUnder(e); };
   // A press that begins and ends on the same spot selects it; a press that drags away turns the heart and selects nothing.
   const onUp = (e: PointerEvent) => {
     const id = spotUnder(e);
-    if (id && id === pressed) { if (selected.has(id)) selected.delete(id); else selected.add(id); }
+    if (id && id === pressed) toggle(id);
     pressed = null;
     if (e.pointerType === 'touch') pointer = null;
   };
   const onLeave = () => { pointer = null; };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
-  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; };
+  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') closedByKey = true; };
 
   // The capture phase on the document reaches the event whenever the heart's element is made and whether or not the event bubbles.
   document.addEventListener(drawnEvent, onDrawn, true);
@@ -263,6 +276,11 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   return {
     /** The screen and heart state changed. Labels of the old view leave and those of the new arrive as the view switch says. */
     show(nextCode: string, nextState: string) {
+      if (first && adopted) {
+        for (const it of adopted.items) items.set(it.id, {...it, line: null, dot: null, text: null, number: null, unit: null, at: ''});
+        ({code, state, labels} = adopted); lastInputWasKey = adopted.byKey; first = false;
+      }
+      adopted = null;
       const next = labelsFor(nextCode, nextState), changed = !first && (nextCode !== code || nextState !== state);
       if (changed) {
         const by: Manner = lastInputWasKey ? 'instant' : 'swap';
@@ -282,6 +300,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       window.removeEventListener('pointercancel', onLeave);
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
+      const mine: Carried = {code, state, labels, byKey: lastInputWasKey, items: [...items.values()].map(({id, kind, label, life, shown, by}) => ({id, kind, label, life, shown, by}))};
+      carried = mine;
+      queueMicrotask(() => { if (carried === mine) carried = null; });
       // Take out only what this layer put in.
       for (const item of items.values()) { drop(item, 'line'); drop(item, 'dot'); drop(item, 'text'); }
       for (const b of spots.values()) b.remove();

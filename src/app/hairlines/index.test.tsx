@@ -49,9 +49,10 @@ it('never tilts, scales or boxes a part', () => {
   expect(sheet).toMatch(/\.label,\.measure\{[^}]*background:none;border:0;box-shadow:none;text-shadow:none/);
 });
 
-it('lets every press through to the heart', () => {
+it('lets every press through to the heart except on a spot that can be selected', () => {
   expect(sheet).toMatch(/\.layer\{[^}]*pointer-events:none/);
-  expect(sheet).not.toMatch(/pointer-events:(?!none)/);
+  expect(sheet.match(/pointer-events:auto/g)).toHaveLength(1);
+  expect(sheet).toMatch(/\.spot\{[^}]*width:var\(--touch\);height:var\(--touch\)[^}]*pointer-events:auto/);
 });
 
 it('holds no timing or size of its own: they come from config and the measured still', () => {

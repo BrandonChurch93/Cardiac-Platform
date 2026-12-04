@@ -135,6 +135,20 @@ try {
           labels.forEach((a, i) => { labels.forEach((b, j) => { if (j > i && hit(a, b)) labelLabel++; }); if (panels.some(p => hit(a, p))) labelPanel++; if (a[0] < 0 || a[1] < 0 || a[2] > innerWidth || a[3] > innerHeight) offScreen++; });
           return {labelLabel, labelPanel, offScreen, panels: panels.length};
         });
+        // The safety screen's two labels, the same way.
+        await page.goto(base + path('PL-5') + '?studyFrame=19');
+        await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+        const slot5 = await page.evaluate(() => { const r = document.getElementById('priorbeat-heart').getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height}; });
+        await send(frameFor(slot5, 19, 0, {frozen: true}));
+        const safety = await parts();
+        await page.screenshot({path: join(out, name + '-FIXTURE-PL-5-still.png')});
+        row.safety = {labels: safety.filter(p => p.part === 'label').map(p => p.text), lines: safety.filter(p => p.part === 'line').length, states: [...new Set(safety.map(p => p.state))], ...(await page.evaluate(() => {
+          const box = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+          const labels = [...document.querySelectorAll('[data-hairline-part="label"]')].map(box), panels = [...document.querySelectorAll('[data-layout-role]')].filter(e => e.getAttribute('aria-hidden') !== 'true').map(box).filter(b => b[2] > b[0] && b[3] > b[1]);
+          let labelLabel = 0, labelPanel = 0, offScreen = 0;
+          labels.forEach((a, i) => { labels.forEach((b, j) => { if (j > i && hit(a, b)) labelLabel++; }); if (panels.some(p => hit(a, p))) labelPanel++; if (a[0] < 0 || a[1] < 0 || a[2] > innerWidth || a[3] > innerHeight) offScreen++; });
+          return {labelLabel, labelPanel, offScreen, panels: panels.length};
+        }))};
       }
 
       // 2. A live heart: frames 1/60 s apart through one beat and a half. Read the state of each part on each frame.
@@ -171,6 +185,14 @@ try {
       }
       live.mostLinesOnAnyFrame = Math.max(...trace.map(f => f.parts.filter(p => p.part === 'line').length));
       live.statesSeen = [...new Set(trace.flatMap(f => f.parts.map(p => p.state)))].sort();
+      // 3. Leave the screen by its own next link (no reload). The old screen's labels must go, by the view switch's timing.
+      const from = await fresh.locator('main[data-screen]').getAttribute('data-screen');
+      await fresh.locator('main[data-screen] a[class*="next"]').first().click();
+      await fresh.waitForFunction(code => document.querySelector('main[data-screen]')?.getAttribute('data-screen') !== code, from);
+      const heartKept = await fresh.evaluate(() => !!document.getElementById('priorbeat-heart'));
+      const after = heartKept ? await fresh.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart'); return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f})); return [...document.querySelectorAll('[data-hairline-part]')].map(el => el.getAttribute('data-hairline-state')); }); },
+        {frames: Array.from({length: 40}, (_, i) => frameFor(slot, 150 + i, ((150 + i) / 60) % 1, {timeMs: (150 + i) * 1000 / 60}))}) : [];
+      live.leave = {from, to: await fresh.locator('main[data-screen]').getAttribute('data-screen'), heartKept, partsOnFirstFrame: after[0]?.length, statesOnFirstFrame: [...new Set(after[0] ?? [])], goneFromFrame: after.findIndex(f => f.length === 0), goneAfterMs: round(after.findIndex(f => f.length === 0) * 1000 / 60)};
       await fresh.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-live-end.png')});
       await context.close();
     }

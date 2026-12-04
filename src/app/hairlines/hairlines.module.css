@@ -10,6 +10,6 @@
 .words{position:absolute;inset:0}
 .label,.measure{position:absolute;left:0;top:0;margin:0;padding:0;white-space:pre;font:inherit;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;box-shadow:none;text-shadow:none}
 .measure{visibility:hidden}
-/* Keyboard reach for a spot whose label is not showing. It paints nothing unless focused, and the pointer passes through it to the heart. */
-.spot{position:absolute;left:0;top:0;width:var(--touch);height:var(--touch);margin:calc(var(--touch)/-2) 0 0 calc(var(--touch)/-2);padding:0;border:0;border-radius:50%;background:none;color:inherit;pointer-events:none;appearance:none}
+/* The target of a spot whose label shows only when asked for: a fingertip wide though the dot is small. It paints nothing unless focused. */
+.spot{position:absolute;left:0;top:0;width:var(--touch);height:var(--touch);margin:calc(var(--touch)/-2) 0 0 calc(var(--touch)/-2);padding:0;border:0;border-radius:50%;background:none;color:inherit;pointer-events:auto;appearance:none}
 .spot:focus-visible{outline:1px solid currentColor;outline-offset:0}
