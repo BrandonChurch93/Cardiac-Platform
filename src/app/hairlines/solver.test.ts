@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {boxesOverlap, segmentsMeet, type Box, type Seg} from './geometry';
 import {beat, fixture, inputFor, labelSize, limits, seeded, sizeNames, type SizeName} from './fixtures';
-import {attachPoint, audit, resolveSpacing, solve, type Anchor, type Placement, type Rail, type Solution, type SolveInput} from './solver';
+import {attachPoint, audit, follow, replay, resolveSpacing, solve, type Anchor, type Placement, type Rail, type Solution, type SolveInput} from './solver';
 
 const boxes = (s: Solution) => s.shown.map(p => [p.id, p.rail, ...p.box]);
 const labelEnds = (s: Solution) => s.shown.map(p => [p.id, ...p.line[1]]);
@@ -266,5 +266,51 @@ describe.each(sizeNames)('random anchor sets at %s', (name: SizeName) => {
         previous = answer;
       }
     }
+  });
+});
+
+describe.each(sizeNames)('a layout that needs no history at %s', (name: SizeName) => {
+  const f = fixture(name), base = inputFor(f, {rails: allRails});
+
+  it('holds every rule wherever each dot is drawn within its travel, from one answer solved at rest', () => {
+    const random = seeded(4100 + sizeNames.indexOf(name));
+    let shown = 0;
+    for (let set = 0; set < 120; set++) {
+      const rest = scatter(base, random, Math.floor(random() * 7));
+      // A beat that twists as well as swells carries a dot farther than a change of size: up to a twentieth of the heart's height here.
+      const far = (rest.heart.outline[3] - rest.heart.outline[1]) / 20;
+      const input = {...rest, anchors: rest.anchors.map(a => ({...a, travel: random() * far}))};
+      const answer = solve(input);
+      expect(audit(input, answer)).toEqual([]);
+      shown += answer.shown.length;
+      for (let phase = 0; phase < 24; phase++) {
+        const moved = {...input, anchors: input.anchors.map((a): Anchor => {
+          const angle = random() * 2 * Math.PI, d = a.travel! * (phase % 2 ? 1 : random());
+          return {...a, screen: [a.screen[0] + d * Math.cos(angle), a.screen[1] + d * Math.sin(angle)]};
+        })};
+        const drawn = follow(answer, Object.fromEntries(moved.anchors.map(a => [a.id, a.screen])));
+        expect(boxes(drawn)).toEqual(boxes(answer));
+        expect(labelEnds(drawn)).toEqual(labelEnds(answer));
+        // The outline given to the solver stands for the beat's envelope, which does not move with the dots.
+        expect(audit(moved, drawn)).toEqual([]);
+      }
+    }
+    expect(shown).toBeGreaterThan(120);
+  });
+
+  it('reproduces any frame of a run by replaying the run from its first frame', () => {
+    const random = seeded(5200 + sizeNames.indexOf(name));
+    const start = scatter(base, random, 5, 1), frames: SolveInput[] = [];
+    for (let frame = 0; frame < 90; frame++) {
+      frames.push({...beat(start, 1 + 0.02 * Math.sin(frame / 9)), anchors: beat(start, 1 + 0.02 * Math.sin(frame / 9)).anchors.map((a, i) => ({...a, screen: [a.screen[0] + frame * (i % 2 ? 0.6 : -0.6), a.screen[1]] as [number, number]}))});
+    }
+    // Stepped once, in order, as a page that has been open all along would.
+    const live: Solution[] = [];
+    let previous: Solution | null = null;
+    for (const input of frames) { previous = solve(input, previous); live.push(previous); }
+    // A fresh page asked for one frame: replayed from the first frame to that one.
+    for (const n of [0, 1, 17, 44, 89]) expect(replay(frames.slice(0, n + 1))[n]).toEqual(live[n]);
+    // History matters in this run, or the test would prove nothing: some frame differs from that frame solved alone.
+    expect(frames.some((input, n) => JSON.stringify(boxes(solve(input))) !== JSON.stringify(boxes(live[n])))).toBe(true);
   });
 });

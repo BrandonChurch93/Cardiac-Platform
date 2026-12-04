@@ -12,15 +12,28 @@
 // of slots. Each label wants the slot nearest its dot; the search takes the
 // cheapest set of slots in which no rule is broken.
 //
-// How it stays steady through a beat: fixed slots plus hysteresis. The previous
-// answer is an input. A label keeps its slot while that slot is still allowed
-// and is no more than `stickiness` worse than the best free one, so a heart that
-// moves a few pixels moves only the dot end of a line.
+// How it stays steady through a beat, two ways, and the caller chooses:
+// 1. No history. Give the heart's outline as the envelope of a whole beat, each
+//    anchor at its resting place and how far the beat can carry it (`travel`).
+//    Every rule is then held for the dot anywhere in that reach, so one answer
+//    serves every phase of the beat and depends on the pose alone. `follow`
+//    moves each line's dot end to where the dot is drawn on a frame.
+// 2. Fixed slots plus hysteresis, for a heart that is turning. The previous
+//    answer is an input. A label keeps its slot while that slot is still allowed
+//    and is no more than `stickiness` worse than the best free one. `replay`
+//    reproduces any frame from the first frame of its run.
 
 import {boxesOverlap, boxInside, distance, inflate, isBox, isPoint, pointInBox, segmentDistance, segmentHitsBox, type Box, type Pt, type Seg} from './geometry';
 
 export type Rail = 'left' | 'right' | 'above' | 'below';
-export type Anchor = {id: string, screen: Pt, facing: boolean};
+export type Anchor = {
+  id: string,
+  /** Where the dot is. When `travel` is given this is the dot's resting place, and the dot may be drawn anywhere within `travel` of it. */
+  screen: Pt,
+  facing: boolean,
+  /** How far, in CSS pixels, the beat can carry the dot from `screen` at this pose. Every rule about the line is then held for the dot anywhere in that circle, so the answer needs no history to stay legal through a beat. */
+  travel?: number,
+};
 export type Obstacle = {role: string, box: Box};
 export type Size = {width: number, height: number};
 
@@ -101,7 +114,10 @@ export function attachPoint(rail: Rail, box: Box, pad: number): Pt {
   }
 }
 
-type Candidate = {rail: Rail, box: Box, line: Seg, cost: number, kept: boolean};
+type Candidate = {rail: Rail, box: Box, line: Seg, cost: number, kept: boolean, travel: number};
+
+/** A line whose dot end moves by at most `travel` stays within `travel` of where it was drawn, its label end being fixed. */
+const reach = (a: Pick<Anchor, 'travel'>) => a.travel !== undefined && a.travel > 0 && Number.isFinite(a.travel) ? a.travel : 0;
 
 /** The price of a slot: the path from the dot to the slot it would like best on that rail, then along the rail. */
 function slotCost(rail: Rail, anchor: Pt, attach: Pt, slope: number): number {
@@ -113,17 +129,17 @@ function slotCost(rail: Rail, anchor: Pt, attach: Pt, slope: number): number {
 }
 
 /** Rules one label must meet by itself. `slack` 1 is a fresh slot; 0 is a slot being kept, which only has to stay clear. */
-function allowedAlone(c: {box: Box, line: Seg}, input: SolveInput, sp: Spacing, slack: 0 | 1): boolean {
+function allowedAlone(c: {box: Box, line: Seg, travel: number}, input: SolveInput, sp: Spacing, slack: 0 | 1): boolean {
   const screen: Box = [0, 0, input.viewport.width, input.viewport.height];
   if (!boxInside(c.box, inflate(screen, -sp.clearance * slack))) return false;
   if (boxesOverlap(c.box, inflate(input.heart.outline, slack ? sp.gap - 1e-6 : 0))) return false;
   if (segmentHitsBox(c.line, c.box)) return false;
   for (const o of input.obstacles) {
     const grown = inflate(o.box, sp.clearance * slack);
-    if (boxesOverlap(c.box, grown) || segmentHitsBox(c.line, grown)) return false;
+    if (boxesOverlap(c.box, grown) || segmentHitsBox(c.line, inflate(grown, c.travel))) return false;
   }
   for (const r of input.reserved ?? []) {
-    if (segmentDistance(c.line, r) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6)) return false;
+    if (segmentDistance(c.line, r) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6) + c.travel) return false;
     if (segmentHitsBox(r, inflate(c.box, sp.lineClearance * slack))) return false;
   }
   return true;
@@ -133,18 +149,18 @@ function allowedAlone(c: {box: Box, line: Seg}, input: SolveInput, sp: Spacing, 
 function allowedTogether(a: Candidate, b: Candidate, input: SolveInput, sp: Spacing): boolean {
   const slack = a.kept && b.kept ? 0 : 1;
   if (boxesOverlap(inflate(a.box, sp.clearance * slack), b.box)) return false;
-  if (segmentDistance(a.line, b.line) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6)) return false;
-  if (segmentHitsBox(a.line, inflate(b.box, sp.lineClearance * slack))) return false;
-  if (segmentHitsBox(b.line, inflate(a.box, sp.lineClearance * slack))) return false;
+  if (segmentDistance(a.line, b.line) < (slack ? sp.lineClearance : input.limits.widthPx + 1e-6) + a.travel + b.travel) return false;
+  if (segmentHitsBox(a.line, inflate(b.box, sp.lineClearance * slack + a.travel))) return false;
+  if (segmentHitsBox(b.line, inflate(a.box, sp.lineClearance * slack + b.travel))) return false;
   return true;
 }
 
 function freshCandidates(anchor: Anchor, size: Size, input: SolveInput, sp: Spacing, rails: readonly Rail[]): Candidate[] {
   const {outline} = input.heart, {width: W, height: H} = input.viewport, {width: w, height: h} = size;
-  const found: Candidate[] = [];
+  const found: Candidate[] = [], travel = reach(anchor);
   const add = (rail: Rail, box: Box) => {
     const line: Seg = [anchor.screen, attachPoint(rail, box, sp.pad)];
-    if (allowedAlone({box, line}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false});
+    if (allowedAlone({box, line, travel}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false, travel});
   };
   for (const rail of RAIL_ORDER) {
     if (!rails.includes(rail)) continue;
@@ -205,8 +221,8 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     if (!anchor.facing) hide('turned-away');
     else if (!size || !(size.width > 0) || !(size.height > 0)) hide('no-size');
     else if (!isPoint(anchor.screen) || !pointInBox(anchor.screen, screen)) hide('off-screen');
-    else if (input.obstacles.some(o => pointInBox(anchor.screen, o.box))) hide('covered');
-    else if (eligible.some(e => distance(e.anchor.screen, anchor.screen) < sp.dotSeparation) || reserved.some(r => distance(r[0], anchor.screen) < sp.dotSeparation)) hide('shared-dot');
+    else if (input.obstacles.some(o => pointInBox(anchor.screen, inflate(o.box, reach(anchor))))) hide('covered');
+    else if (eligible.some(e => distance(e.anchor.screen, anchor.screen) < sp.dotSeparation + reach(e.anchor) + reach(anchor)) || reserved.some(r => distance(r[0], anchor.screen) < sp.dotSeparation + reach(anchor))) hide('shared-dot');
     else if (eligible.length >= room) hide('over-limit');
     else eligible.push({anchor, size});
   }
@@ -220,8 +236,8 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     const before = previous?.shown.find(p => p.id === anchor.id);
     if (!before || !rails.includes(before.rail) || Math.abs(before.box[2] - before.box[0] - size.width) >= 0.5 || Math.abs(before.box[3] - before.box[1] - size.height) >= 0.5) return null;
     const line: Seg = [anchor.screen, attachPoint(before.rail, before.box, sp.pad)];
-    if (!allowedAlone({box: before.box, line}, input, sp, 0)) return null;
-    return {rail: before.rail, box: before.box, line, cost: slotCost(before.rail, anchor.screen, line[1], sp.slope), kept: true};
+    if (!allowedAlone({box: before.box, line, travel: reach(anchor)}, input, sp, 0)) return null;
+    return {rail: before.rail, box: before.box, line, cost: slotCost(before.rail, anchor.screen, line[1], sp.slope), kept: true, travel: reach(anchor)};
   };
   const keptSlots = eligible.map(keptSlot);
 
@@ -250,6 +266,26 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
   for (let i = count; i < eligible.length; i++) hidden.push({id: eligible[i].anchor.id, reason: 'no-room'});
   const shown = (picked ?? []).map((c, i): Placement => ({id: eligible[i].anchor.id, rail: c.rail, box: c.box, line: c.line}));
   return {shown, hidden, kept: (picked ?? []).filter(c => c.kept).length};
+}
+
+/**
+ * The same answer with each line's dot end moved to where its dot is drawn on this frame. Label boxes and label ends
+ * do not change. A label whose dot is not in `dots` keeps the end it had.
+ */
+export function follow(solution: Solution, dots: Readonly<Record<string, Pt>>): Solution {
+  return {...solution, shown: solution.shown.map(p => dots[p.id] ? {...p, line: [dots[p.id], p.line[1]] as Seg} : p)};
+}
+
+/**
+ * The answers for a run of frames, each solved from the one before, starting with no history at the first frame.
+ * Any frame of a shot is reproduced on a fresh page by replaying the shot's frames from its first one through this
+ * function: the result depends on those inputs alone.
+ */
+export function replay(frames: readonly SolveInput[]): Solution[] {
+  const out: Solution[] = [];
+  let previous: Solution | null = null;
+  for (const input of frames) { previous = solve(input, previous); out.push(previous); }
+  return out;
 }
 
 /**
