@@ -28,7 +28,7 @@ const pins:Record<string,string>={
  'src/app/TwinIntake.tsx':'4ee9ff3964a39d985258659ebd6c4de1b979fd16ca8de580b093bf786cb83953',
  [atlasPath]:'923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395ae6bc',
  'src/app/guideActions.ts':'ced227676bced22d16f307749a894737e915b1b3d160fa548e719114a4c9a70d',
- 'src/copy/record.ts':'b19ef2882fe07b9b133a116bb8cbd38b8a0d38ec6c7fe59f03446ad0d3b0c416',
+ 'src/copy/record.ts':'9cbbb28d6e567d7d3e77e509b68ad2c80de701ec765b3779674d198a72645ddf',
  'src/engine/README.md':'d04d7d9c9b7bc130fe845880cf5ca9cbd1844e8e8e4d0ae5d9bcfaea5bedb740',
  'src/engine/index.mjs':'d6b8a78f84d7a644dc2eb706a39330924da377fef6dea2663e29b1856373b2e3',
  'src/engine/worker.mjs':'b984a7cc439c4b4cf6d9c311e8dad47da26d9af77f49d9403fea1ce71901a711',
