@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import {shortPhone,startPhone,checkFold} from './phone-fold.mjs';
+import {readOpeningNotice,settleChip,noticeSelector,noticeWording} from './opening-notice.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const cfg=JSON.parse(readFileSync('config/showcase.json')), root=resolve('dist');
@@ -193,6 +194,8 @@ try{
           if((url.pathname+url.hash)!==t.path)row.faults.push('Actual path: '+url.pathname+url.hash);
           if(!await page.evaluate(()=>window.__routeAuditCanvas===document.querySelector('#priorbeat-heart canvas')))row.faults.push('Canvas was remounted');
           const g=await page.evaluate(geometry,{target:t,brand:cfg.brand.name,chip:cfg.cases.wording.find(w=>w.id==='demo-data').text});
+          if(t.code==='S-1')g.notice=await page.evaluate(readOpeningNotice,{selector:noticeSelector,wording:noticeWording(cfg)});
+          g.faults=settleChip(t.code,g.faults,g.notice);
           row.faults.push(...g.faults);delete g.faults;row.geometry=g;
           const prior=inputDir?previous.rows.find(r=>r.size===size&&r.code===t.code):null;
           const png=inputDir?readFileSync(join(inputDir,prior.png)):await page.screenshot({type:'png',timeout:25000});
