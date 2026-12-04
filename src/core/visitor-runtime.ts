@@ -15,8 +15,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-label','Atlas-derived beating heart. Drag to turn the study.');
   canvas.style.cssText='display:block;width:100%;height:100%;min-height:0;touch-action:pan-y;mix-blend-mode:lighten;cursor:grab';
-  const floorGate=matchMedia('(min-width: 1440px) and (min-height: 1080px)');
-  const floorEligible=()=>isFloorRoute(host.dataset.screen,host.dataset.section,floorGate.matches);
+  const floorEligible=()=>isFloorRoute(host.dataset.screen,host.dataset.section);
   // Kept only so the read-only readout and the frame-rate fallback can reach the objects that draw.
   let heart:HeartSource|undefined,floorPass:ReturnType<typeof visitorFloorPass<ReturnType<typeof createHeartFloor>>>|undefined;
   const core=new SceneCore(canvas,(t,scene,cfg,options)=>{
@@ -59,8 +58,6 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(host.dataset.heartReady==='true')draw();
     };
     const beat=()=>{core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState='study';refreshFloor();};
-    floorGate.addEventListener('change',refreshFloor);
-    cleanup.push(()=>floorGate.removeEventListener('change',refreshFloor));
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
