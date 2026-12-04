@@ -274,10 +274,10 @@
      The outer aperture extends past it, leaving the room below the tip. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
-  /* The drawing surface is 98svh high. Its top is set so that its middle, and with
-     it the heart, stands in the middle of the screen: 5.35 - 9 + 49 = 45.35svh. */
+  /* The drawing surface is 98svh high and hangs 14svh above the stage, as on the
+     approved key screen K1: its middle is at 5.35 - 14 + 49 = 40.35svh. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
-    top:-9svh;bottom:auto;height:98svh;pointer-events:auto
+    top:-14svh;bottom:auto;height:98svh;pointer-events:auto
   }
   /* On the other screens the stage keeps the height of the row's own minimum and
      stands at the top of the row, so a long panel beside it cannot pull the heart

@@ -3,13 +3,16 @@ import {parse,type AtRule,type Rule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
 
-// Limit "stage": the heart stands in the middle of the screen. The lead's ruling of
-// 4 December puts the centre of the heart's outline within 0.05 of the screen's
-// width and height of the screen's centre, at wide and medium. Config holds no key
-// for that number yet. The outline itself can only be measured in a browser; what
-// the style sheet decides, and what is held here, is where the surface the heart is
+// Limit "stage": the heart stands in the middle of the screen. The lead's rulings of
+// 4 December: left and right, the centre of the heart's outline is within 0.05 of
+// the screen's width of the middle. Up and down, a wide screen follows the approved
+// key screen K1 (kit/02-SUBJECT.md line 61, "Wide screen layout: as `K1`"), whose
+// outline centre the lead measured at 0.411 of the height, give or take 0.05; the
+// band below wide is held to the middle of the screen. Config holds no keys for
+// these numbers yet. The outline itself can only be measured in a browser; what the
+// style sheet decides, and what is held here, is where the surface the heart is
 // drawn on stands, at the wide breakpoint and wider and in the band below it.
-const middle=0.05;
+const middle=0.05,keyScreenY=0.411;
 const sheet=parse(readFileSync('src/ui/room.module.css','utf8'));
 const wide=`(min-width:${config.layout.breakpoints.wide}px)`;
 const flat=(text:string)=>text.replace(/\s+/g,'');
@@ -25,13 +28,15 @@ function declared(selector:string,prop:string,media?:string):string[]{
 const svh=(value:string)=>{const m=/^(-?[\d.]+)svh$/.exec(value);if(!m)throw Error('not in svh: '+value);return +m[1]};
 const work='.workmain:is([data-screen^="FI-"],[data-screen^="PL-"])',rest='.workmain:not([data-screen^="FI-"],[data-screen^="PL-"])';
 
-it('stands the heart surface of Findings and Plan screens in the middle of a wide screen',()=>{
+it('stands the heart surface of Findings and Plan screens where the key screen has it, on a wide screen',()=>{
   const [inset]=declared(work+' .wings>.stage','inset',wide),[top]=declared(work+' .stageSlot>.heart:has(>canvas)','top',wide);
   const [height]=declared(work+' .stageSlot>.heart:has(>canvas)','height',wide),[width]=declared(work+' .wings>.stage','width',wide);
   // The stage hangs from the top of the page; the surface hangs from the top of the stage.
   const [stageTop,right,bottom]=inset.split(/\s+/);
   const centre=(svh(stageTop)+svh(top)+svh(height)/2)/100;
-  expect(Math.abs(centre-.5)).toBeLessThanOrEqual(middle);
+  expect(Math.abs(centre-keyScreenY)).toBeLessThanOrEqual(middle);
+  // The outline's centre stood 0.013 of the height under the surface's on 4 December (smoke); it too must stay in the band.
+  expect(centre).toBeLessThan(keyScreenY+middle-.013);
   // Left and right: the stage is centred by equal side insets and automatic margins.
   expect([right,bottom]).toEqual(['0','auto']);
   expect(declared(work+' .wings>.stage','margin',wide)).toEqual(['0 auto']);
