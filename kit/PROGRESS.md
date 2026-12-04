@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 12:09 AM MT · [Status 117: Two poses from the film’s live heart](evidence/2026-12-04-0009-film-heart-two-poses.md). The separate operator captured the selected shaded heart through the registered camera at 195, 201 and reverse 195. Of 391,515 browser pixels, 86,974 change between the two poses; reverse 195 changes none, in both the browser crop and the intrinsic canvas. First observed 645 × 607 film heart, not a full shot or tissue pass. Build follow-through by 12:15: the historical case test is repaired without changing any of the three compiled film files; 65/65 and both types pass. Same-layout pulse/heart/headline implementation is assigned privately. Phase 0 complete, 1 at 7/8, 2 advancing; 3–6 pending. No decision, installation, public address, audio or final.
+
 - December 4, 12:05 AM MT · [First isolated shaded heart draw path](evidence/2026-12-04-0005-first-native-heart-draw-source.md), unnumbered follow-through to 116. Private `09a650b` matches the selected site's actual fixture, camera and beat; 41 focused tests and both types pass. Full film 62/63; the unchanged parent fails the same case-record identity assertion. One separate native operator is authorized for 195 → 201 → 195 after a blank 150; no new picture yet.
 
 - December 3, 11:53 PM MT · [Status 116: The film camera matches the measured heart slot](evidence/2026-12-03-2353-verified-heart-camera.md). Direct private child `c5ee905` projects the selected site's light exterior into the browser-measured S-1 rectangle. At 165, 195 and 201 its bounds matched the independent pre-existing control within 0.000001 CSS px. No shaded film heart or full shot. The drawing layer is assigned; the separate native operator has capacity and the two predecessor bundles, not permission to render. Phase 0 complete, 1 at 7/8, 2 advancing; 3–6 pending. Track, prompt and pre-final approval outstanding.
@@ -389,6 +391,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- December 4, 12:09 AM MT · [Status 117](https://www.perplexity.ai/computer/a/c8af4a6a-c9e8-4e26-a75e-73423aafbe2f), [1:1 paired native poses](https://www.perplexity.ai/computer/a/c5be074b-01ac-47f7-8c98-6bc0b60d4583), untouched [frame 195](https://www.perplexity.ai/computer/a/03d3045d-03c1-4c75-89dc-8d6b8bee1d58) and [frame 201](https://www.perplexity.ai/computer/a/c95e145b-5853-493b-8a48-a3f55c9183c6), [all six originals and lead verification](https://www.perplexity.ai/computer/a/5a147365-0fbf-4e52-ae6a-4c766a2e3cb1). The [working two-beat MP4](https://www.perplexity.ai/computer/a/1d88810a-5ad5-4ce0-98fb-2407314b2ea7) is unchanged and from the earlier camera. Source and test-only replay in the dated report. The 607-row white last column is only in the browser crop; leave it visible, precise browser cause untested. No first-light, cadence or tissue-quality claim.
+
 - December 3, 11:53 PM MT · [Status 116](https://www.perplexity.ai/computer/a/1ab208e5-43c2-4519-89b5-9ae7b1d920b0), [camera source and independent replay](https://www.perplexity.ai/computer/a/c381c516-8c0b-4866-849e-a070aca0a3c7), [unchanged site reference frame 19](https://www.perplexity.ai/computer/a/7de43949-9055-4ee6-a3db-04369dc4a4db), [latest native film picture: the headline alone](https://www.perplexity.ai/computer/a/c86a28b8-33c0-4a82-8225-e2806c493292), [unchanged two-beat working clip through the earlier camera](https://www.perplexity.ai/computer/a/7e0f83d6-1077-4729-be3f-d43aafc6056d). No native film heart is pictured; no new frame, macro or clip was rendered.
 
 - December 3, 11:43 PM MT · [Status 115 report](https://www.perplexity.ai/computer/a/f6ce356b-78aa-4e7a-8975-b5a30637908e), [earlier site frame 19, unchanged RGB](https://www.perplexity.ai/computer/a/6333fe49-06fb-452d-baa3-78fce315e44e), [latest native film layer: the headline only](https://www.perplexity.ai/computer/a/69694edb-171d-4015-bc18-6c2a05e04d56) and [latest unchanged silent two-beat clip](https://www.perplexity.ai/computer/a/f088360c-d0c2-4ced-a745-a1ee6de8298f). [Installed heart motion/source checks](https://www.perplexity.ai/computer/a/d633de45-ccb5-4f26-8e5a-4de5d682cbad) and [native stage/independent camera checks](https://www.perplexity.ai/computer/a/1d1402e5-3a5a-4be7-b83a-8991a7cdbb2b). No heart picture from this film step; matching coordinates and an empty DOM slot cannot show shader output.
@@ -694,6 +698,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 4, 12:09:19 AM MT · Status 117, phase 2 build, 15 min 31.530 s from 116. Ordinary build poll 12:14:15 AM MT. Quality 0.00/36.00 hours, 18 reserved for the full film. Not scored: comparison sets missing. No lowest. Three failed native fields still closed; no quality round. If every track-independent step finishes first, stop for the track.
+
 - December 4, 12:00 and 12:04 AM MT · Ordinary phase-2 build polls while checking the shaded unit. Quality 0.00 of 36.00 hours, 18.00 reserved, not scored: comparison sets missing. Last numbered tick remains 11:53:47 PM MT (Status 116).
 
 - December 3, 11:53:47 PM MT · Status 116, phase 2 build only. Quality 0.00/36.00 hours, 18.00 reserved for the full film. Not scored: comparison sets missing. No lowest. Previous ordinary poll 11:50:44 PM MT (within the same working interval); 10 min 9 s between numbered ticks. No quality round, no gate change.
@@ -958,6 +964,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 4, 12:13–12:15 AM MT · Do not lay the isolated heart rectangle over the film room. The native intrinsic frame 195 is opaque across all 391,515 pixels (outside RGB 7,6,5). The selected visitor canvas uses `mix-blend-mode:lighten`; integrate the real source in its proper room/layer context. No screenshot texture, keying out tissue colors, hand mask, arbitrary camera correction, fake room patch or new anatomy. Until verified, it is not a composed opening. The ordinary product and the captured revision remain unchanged.
 
 - 11:50–11:53 PM MT · Use the default site camera at the measured host, not the surrounding figure, full viewport or an offset guessed from an old picture. A location proved by projection does not prove material or first visible light. Bind the actual selected exterior, both tissue maps, visitor lights and beat. Check the source before one separate-machine shaded unit sitting; enroll 195 → 201 → 195 and pre-mount 150, no fourth close-up and no full-shot permission. A graphics-call receipt and a native presented picture must remain separate.
 
@@ -1373,6 +1381,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- December 4, 12:09–12:15 AM MT · Single separate-machine isolated-heart sitting on `09a650b` closed and released. The lead checked all 32 manifest entries, six PNGs, 87-file baseline, measured host, beat/camera and raw hashes of all three emitted modules. First 195 had 45 GPU calls, 201 and return 195 had three; identical pictures on the reverse do not imply identical counters. No other render slot opened. Test-only child `a0a2d3c` independently verified: 65/65 film, 39/39 overlapping docking subset, two types, three unchanged emitter outputs. Initial sparse/cache failure retained, original referenced files restored, checks run with the supported in-memory cache setting. Original 8,034 historical bytes, 20 literal pins, seven Wren panels and 5,400 states verified. A separately injected unlisted call at 839 failed as required. [Private replay packet](https://www.perplexity.ai/computer/a/d53babdc-71cc-4b99-979a-b39c9abd625c).
+
 - December 4, 12:03–12:05 AM MT · CPU/compiled verification complete for the first selected shaded heart unit on private `09a650b`; [source and original logs](https://www.perplexity.ai/computer/a/afcc39f9-fc33-42d8-90d6-c22e20161a52). Genuine material draw not yet observed. One separate native sitting authorized, no lead renderer. The canonical checkout's 11 already-pushed historical progress blobs were delta-packed to retain room for the original returns. All 11 were independently read and SHA-256 matched in a new no-alternates bare store and from the canonical store after packing. No revision, picture, approved reference or rollback was removed.
 
 - 11:50–11:55 PM MT · Completed independent child `c5ee905`: eight files of tests (37 passed), both type checks, private Vite compilation, exact forward/reverse owner replay. All four bounds at 165/195/201 match the prior control within 2.85e-14 CSS px. The three compiled modules were replayed together, unchanged, in RAM. All 2,700 full-picture requests refused; zero main-canvas access. [Verification packet](https://www.perplexity.ai/computer/a/c381c516-8c0b-4866-849e-a070aca0a3c7) was restored and all 25 manifest entries passed. Its native-PNG checker has only an array self-test; no camera, native light or draw-return result was inferred from it. No local renderer.
@@ -1720,6 +1730,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 12:13 AM MT · Native operator closed; do not revisit. Film builder returned recoverable test-only `a0a2d3c`, direct child of `09a650b`. New private, source-only assignment on that child: join the actual site's pulse/tail, shaded live heart and native headline in one registered opening layout with the site's real room and blend. Preserve all earlier APIs, the full-picture guard and ordinary installation. Heartbeat 15 min, return what exists in 45 min; no permission for a native sitting, preview movie or final. A test receipt alone is not a picture or a completed scene.
 
 - December 4, 12:03 AM MT · `candidate_private_visit` owns exactly one native isolated shaded-unit sitting on verified child `09a650b`, no second machine or retry. Aim 12:15 AM; 15-minute heartbeat; hard partial 12:48 AM. `grid_cut_editor` returned the five-file child at 11:59 PM; now read-only on the inherited case-record pin, all expected bytes and the actual film consumer, aim 12:12 AM, no repin/film edit without review. No manager or Brandon acceptance and no render on the lead.
 
@@ -2177,6 +2189,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- December 4 · Status 117 delivered privately with three pictures, latest unchanged two-beat MP4, source, original PNGs/verification, test-only replay and seven-phase report. One routine overnight packet to the delegated manager (queued mail `1f9df9d9-6e51-59e4-97a6-df7b1776a769`); not a custom owner alert, hold, decision or stop line. Build and its heartbeat remain active. No fourth macro or public address. Exact prompt, supplied track and Brandon’s own pre-final approval still required under their existing rules.
 
 Status 116 (11:53 PM MT) was [attached to the build thread](https://www.perplexity.ai/computer/a/1ab208e5-43c2-4519-89b5-9ae7b1d920b0) and queued once to the [delegated manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), mail `aa1953a7-672d-52f2-840c-59d998c0ae4c`. Status 115 had already been queued once as `c06ce2fb-2416-5c63-9d1f-ed8f9e6a4035`, not resent. Report, original source/checks, the earlier site picture, latest film-layer screenshot and the unchanged finished two-beat clip attached. No custom overnight alert, no review or stop. BUILD continues.
 
