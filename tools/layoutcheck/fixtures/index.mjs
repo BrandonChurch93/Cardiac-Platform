@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
-  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height';
+  chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', hair = 'inventory-width-count-and-crossings';
 const fx = (name, size, expect) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect});
 
 export const fixtures = [
@@ -14,7 +14,7 @@ export const fixtures = [
   fx('ok', 'medium', {[cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
   fx('ok', 'phone', {[cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
   fx('ok', 'tablet', {[cap]: S, [runs]: S, [count]: S, [sheets]: S, [text]: S}),
-  fx('unmarked-panel', 'wide', {[count]: F, [chips]: F, [wings]: F}),
+  fx('unmarked-panel', 'wide', {[count]: F, [chips]: U, [wings]: U}),
   fx('unmarked-text', 'wide', {[count]: F}),
   fx('too-many-supporting', 'wide', {[count]: F}),
   fx('two-main', 'wide', {[count]: F}),
@@ -28,7 +28,7 @@ export const fixtures = [
   fx('small-target', 'phone', {[touch]: F}),
   fx('small-target', 'wide', {[touch]: F}),
   fx('four-chips', 'wide', {[chips]: F}),
-  fx('chip-left', 'wide', {[chips]: F, [count]: F}),
+  fx('chip-left', 'wide', {[chips]: F, [count]: S}),
   fx('chrome-wrapper', 'wide', {[count]: F, [chips]: F}),
   fx('turned-sheet', 'phone', {[sheets]: F, [count]: F}),
   fx('floating-sheet', 'phone', {[sheets]: F}),
@@ -44,6 +44,18 @@ export const fixtures = [
   fx('blur-20', 'tablet', {[cap]: F}),
   fx('small-capitals', 'wide', {[cap]: F}),
   fx('faded-out', 'wide', {[cap]: F}),
+  fx('screen-reader-text', 'wide', {[cap]: S, [count]: S, [text]: S}),
+  fx('text-in-short-box', 'wide', {[cap]: U}),
+  fx('popover-on-arrival', 'wide', {[count]: U, [runs]: S}),
+  fx('popover-on-arrival', 'phone', {[count]: U}),
+  fx('popover-over-heart', 'wide', {[count]: F}),
+  fx('pointer-mark', 'wide', {[chips]: U, [count]: S}),
+  fx('big-mark', 'wide', {[chips]: F}),
+  fx('mark-takes-pointer', 'medium', {[chips]: F}),
+  fx('hairline', 'wide', {[hair]: U, [count]: S, [chips]: S, [cap]: S, [runs]: S}),
+  fx('six-hairlines', 'wide', {[hair]: F}),
+  fx('hairline-boxed-label', 'wide', {[hair]: F, [count]: F}),
+  fx('hairline-outside-layer', 'medium', {[hair]: F}),
   fx('card-cut-by-window', 'wide', {[runs]: F}),
   fx('card-cut-by-window', 'medium', {[runs]: F}),
   fx('line-below-window', 'wide', {[runs]: F}),

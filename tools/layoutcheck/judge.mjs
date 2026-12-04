@@ -10,7 +10,9 @@
 import {notApplicableRules} from './basis.mjs';
 
 export const EPS = 0.02;           // CSS px. Chrome lays out in 1/64 px; values are saved to 0.001.
-const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome'];
+const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome', 'popover', 'hairline'];
+// Proposed, not ruled: the largest side of a small mark that may be called chrome without being a line (the guide's pointer).
+export const CHROME_MARK_MAX_PX = 64;
 const area = b => b ? b[2] * b[3] : 0;
 const obs = (limit, clause, result, reason, facts = {}, basis) => ({limit, clause, result, reason, facts, ...(basis ? {basis} : {})});
 
@@ -43,12 +45,20 @@ export function measure(census, tuple) {
   const top = marks.filter(e => e.role === 'chrome' && e.visible[1] <= 1), topBottom = top.length ? Math.max(...top.map(e => e.visible[1] + e.visible[3])) : null;
   const roleFaults = [], unverified = [];
   for (const e of marks) {
-    const b = e.visible, say = why => roleFaults.push({element: e.desc, i: e.i, role: e.role, why, box: b});
+    // Each fault names the kind of clause it belongs to: panel, line (chrome and chips), hairline, or unknown.
+    const kind = PANEL.includes(e.role) || e.role === 'popover' || e.role === 'card' ? 'panel' : e.role === 'chrome' || e.role === 'chip' ? 'line' : e.role === 'hairline' ? 'hairline' : 'unknown';
+    const b = e.visible, say = why => roleFaults.push({element: e.desc, i: e.i, role: e.role, kind, why, box: b});
+    const overCentre = () => centre && b[0] <= centre[0] && centre[0] <= b[0] + b[2] && b[1] <= centre[1] && centre[1] <= b[1] + b[3];
     if (!ROLES.includes(e.role)) { say('unknown role'); continue; }
     if (e.role === 'chrome') {
       if (!flat(e)) say('chrome is turned or tilted');
       const atTop = b[1] <= 1, atBottom = b[1] + b[3] >= vh - 1 || e.rect[1] + e.rect[3] + census.scroll[1] >= census.document[1] - 1;
-      if (atTop === atBottom) say('chrome is not one line at the top or one at the bottom');
+      if (atTop === atBottom) {
+        // Not a line. The one other shape: a small mark with no text and no control that the pointer passes through.
+        const mark = !holds.has(e.i) && e.pointerEvents === 'none' && Math.max(e.rect[2], e.rect[3]) <= CHROME_MARK_MAX_PX;
+        if (mark) unverified.push({element: e.desc, i: e.i, role: 'chrome', why: 'a small mark claimed as chrome; the size ceiling of ' + CHROME_MARK_MAX_PX + ' px is proposed, not ruled'});
+        else say('chrome is neither one line at the top or bottom nor a small textless mark the pointer passes through');
+      }
       if (centre && b[0] <= centre[0] && centre[0] <= b[0] + b[2] && b[1] <= centre[1] && centre[1] <= b[1] + b[3]) say('chrome covers the centre of the heart stage');
     }
     if (e.role === 'chip') {
@@ -63,6 +73,21 @@ export function measure(census, tuple) {
         if (Math.abs(b[1] + b[3] - vh) > 1) say('panel below the medium breakpoint does not rise from the bottom edge');
       } else if (e.role === 'sheet') say('sheet at or above the medium breakpoint');
       else if (tuple.band === 'wide' && centre && !(b[0] + b[2] <= centre[0] || b[0] >= centre[0])) say('panel is not wholly in the left or the right wing');
+    }
+    if (e.role === 'popover') {
+      if (!flat(e)) say('popover is turned or tilted');
+      if (overCentre()) say('popover covers the centre of the heart stage');
+      unverified.push({element: e.desc, i: e.i, role: 'popover', why: 'a popover is open on arrival; the judge has not seen it opened from a chip or the top line and closed again (event visit, slice 2)'});
+    }
+    if (e.role === 'hairline') {
+      const h = e.hairline ?? {}, own = Object.entries(e.paint).filter(x => x[1]).map(x => x[0]);
+      if (!['line', 'dot', 'label'].includes(h.part)) say('unknown hairline part ' + h.part);
+      if (!h.inLayer) say('hairline part outside the hairline layer');
+      if (h.alsoLayoutRole !== null && h.alsoLayoutRole !== undefined) say('hairline part also claims layout role ' + h.alsoLayoutRole);
+      if (!h.id) say('hairline part without a hairline id');
+      // A label is words on nothing: a fill, picture, blur, border or shadow of its own makes it a surface, which must be a panel, card, chip or popover.
+      if (h.part === 'label' && own.length) say('hairline label measures as a surface (' + own.join(', ') + ')');
+      if (h.part !== 'label' && holds.has(e.i)) say('hairline ' + h.part + ' holds text or a control');
     }
     if (e.role === 'card') unverified.push({element: e.desc, i: e.i, role: 'card', why: 'no measurable definition of a card is approved yet'});
   }
@@ -143,8 +168,16 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       : c.length ? obs('smallerScreens', 'application-runs', 'unproven', 'loaded with no error and nothing is cut by the window, but ' + c.length + ' surface(s) are cut by a clipping box: ' + say(c[0]) + '; whether that is allowed is not ruled yet', {...runFacts, containment: k})
       : obs('smallerScreens', 'application-runs', 'satisfied', 'loaded at the plain address with no error, one screen, heart ready, picture saved, ' + k.surfacesChecked + ' surface(s) whole inside the window on arrival', {...runFacts, containment: k}));
   }
-  const coverWhy = !m.complete ? m.unmarkedSurfaces.length + ' painted surface(s) and ' + m.unmarkedText.length + ' text node(s) lie outside every marked element'
-    : m.roleFaults.length ? m.roleFaults.length + ' marked element(s) do not measure as their role: ' + m.roleFaults[0].element + ' ' + m.roleFaults[0].why : '';
+  // What an incomplete cover does to a clause: a marked element that does not measure as its role fails the clauses
+  // of its own kind; a surface or text with no marker fails the count (it cannot be counted) and leaves the rest unproven.
+  const faultsOf = (...kinds) => m.roleFaults.filter(f => kinds.includes(f.kind));
+  const sayFaults = fs => fs.length + ' marked element(s) do not measure as their role: ' + fs[0].element + ' ' + fs[0].why;
+  const missing = m.complete ? '' : m.unmarkedSurfaces.length + ' painted surface(s) and ' + m.unmarkedText.length + ' text node(s) lie outside every marked element';
+  const gate = (limit, clause, kinds, facts) => {
+    const fs = faultsOf(...kinds);
+    return fs.length ? obs(limit, clause, 'failed', sayFaults(fs), facts) : missing ? obs(limit, clause, 'unproven', 'not every surface is accounted for: ' + missing, facts) : null;
+  };
+  const awaiting = (...roles) => m.unverified.filter(u => roles.includes(u.role));
   const na = (limit, clause, rule) => {
     const r = notApplicableRules[rule], b = basis(r.file, r.sentence);
     return r.approved ? obs(limit, clause, 'not-applicable', r.census, {rule}, b)
@@ -156,46 +189,47 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     const main = m.role('main').length, supporting = m.role('supporting').length, sheets = m.role('sheet').length;
     const facts = {main, supporting, sheets, caps: L.panels, ...m.brief};
     const clause = 'open-main-and-supporting-caps-excluding-cards-and-chips';
-    if (!cover) out.push(obs('count', clause, 'failed', coverWhy, facts));
+    // A marked element that does not measure as its role accounts for nothing inside it: surfaces it holds are uncounted panels.
+    const holdsSurfaces = f => m.surfaces.some(s => s.i !== f.i && s.ancestors.includes(f.i));
+    const fs = m.roleFaults.filter(f => ['panel', 'unknown', 'hairline'].includes(f.kind) || holdsSurfaces(f)), wait = awaiting('card', 'popover');
+    if (missing) out.push(obs('count', clause, 'failed', missing, facts));
+    else if (fs.length) out.push(obs('count', clause, 'failed', sayFaults(fs), facts));
     else if (main > L.panels.main || supporting > L.panels.supporting) out.push(obs('count', clause, 'failed', main + ' main and ' + supporting + ' supporting panels open', facts));
     else if (sheets) out.push(obs('count', clause, 'unproven', 'role "sheet" does not say main or supporting, so the caps cannot be counted', facts));
-    else if (m.unverified.length) out.push(obs('count', clause, 'unproven', m.unverified.length + ' element(s) claim to be cards; ' + m.unverified[0].why, facts));
+    else if (wait.length) out.push(obs('count', clause, 'unproven', wait.length + ' element(s) claim a role that does not count toward the caps (card or popover): ' + wait[0].element + ', ' + wait[0].why, facts));
     else out.push(obs('count', clause, 'satisfied', main + ' main and ' + supporting + ' supporting; every surface and text node is inside a marked element that measures as its role', facts));
   }
   // smallerScreens, by band.
   if (tuple.band === 'medium') {
     const n = m.panels.length, facts = {panels: n, ...m.brief};
-    out.push(!cover ? obs('smallerScreens', 'one-panel-at-a-time', 'failed', coverWhy, facts)
-      : n > 1 ? obs('smallerScreens', 'one-panel-at-a-time', 'failed', n + ' panels open at once', facts)
-      : m.unverified.length ? obs('smallerScreens', 'one-panel-at-a-time', 'unproven', 'cards are claimed and not yet measurable', facts)
-      : obs('smallerScreens', 'one-panel-at-a-time', 'satisfied', n + ' panel open', facts));
+    out.push(gate('smallerScreens', 'one-panel-at-a-time', ['panel', 'unknown'], facts) ?? (n > 1 ? obs('smallerScreens', 'one-panel-at-a-time', 'failed', n + ' panels open at once', facts)
+      : awaiting('card', 'popover').length ? obs('smallerScreens', 'one-panel-at-a-time', 'unproven', 'cards or popovers are claimed and not yet verified', facts)
+      : obs('smallerScreens', 'one-panel-at-a-time', 'satisfied', n + ' panel open', facts)));
   }
   if (tuple.band === 'wide') {
     const left = m.panels.filter(e => m.centre && e.visible[0] + e.visible[2] <= m.centre[0]).length, right = m.panels.filter(e => m.centre && e.visible[0] >= m.centre[0]).length;
     const facts = {left, right, stageCentre: m.centre, ...m.brief};
-    out.push(!cover ? obs('smallerScreens', 'wide-wings', 'failed', coverWhy, facts)
-      : left && right ? obs('smallerScreens', 'wide-wings', 'unproven', 'both wings hold panels by their boxes; the turn of each wing is measured in slice 2', facts)
-      : obs('smallerScreens', 'wide-wings', 'unproven', 'one wing is empty (' + left + ' left, ' + right + ' right); whether that meets "two wings" needs a ruling', facts));
+    out.push(gate('smallerScreens', 'wide-wings', ['panel', 'unknown'], facts) ?? (left && right ? obs('smallerScreens', 'wide-wings', 'unproven', 'both wings hold panels by their boxes; the turn of each wing is measured in slice 2', facts)
+      : obs('smallerScreens', 'wide-wings', 'unproven', 'one wing is empty (' + left + ' left, ' + right + ' right); whether that meets "two wings" needs a ruling', facts)));
   }
   if (tuple.band === 'sheets') {
     const canvas = census.elements.find(e => e.tag === 'canvas' && e.ancestors.includes(census.host.i)), limit = L.phone.heartTopShare * m.vh;
     const bottom = canvas.visible[1] + canvas.visible[3], facts = {canvasBottom: bottom, topShareLimitPx: limit, panels: m.panels.length, ...m.brief};
     const clause = 'bottom-flat-sheets-and-top-heart-share';
-    out.push(!cover ? obs('smallerScreens', clause, 'failed', coverWhy, facts)
-      : bottom <= limit + EPS ? obs('smallerScreens', clause, 'satisfied', 'every panel is a flat sheet on the bottom edge and the whole heart canvas ends at ' + bottom + ' px, inside the top ' + limit + ' px', facts)
-      : obs('smallerScreens', clause, 'unproven', 'sheets measure flat on the bottom edge; the canvas ends at ' + bottom + ' px, below ' + limit + ' px, so the heart outline itself must be measured (slice 2)', facts));
+    out.push(gate('smallerScreens', clause, ['panel', 'unknown'], facts) ?? (bottom <= limit + EPS ? obs('smallerScreens', clause, 'satisfied', 'every panel is a flat sheet on the bottom edge and the whole heart canvas ends at ' + bottom + ' px, inside the top ' + limit + ' px', facts)
+      : obs('smallerScreens', clause, 'unproven', 'sheets measure flat on the bottom edge; the canvas ends at ' + bottom + ' px, below ' + limit + ' px, so the heart outline itself must be measured (slice 2)', facts)));
     for (const c of notApplicableRules['angles-below-medium'].clauses)
-      out.push(cover ? na('angles', c, 'angles-below-medium') : obs('angles', c, 'unproven', coverWhy, m.brief));
+      out.push(gate('angles', c, ['panel', 'unknown'], m.brief) ?? na('angles', c, 'angles-below-medium'));
   }
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
   {
     const chips = m.role('chip').length, chrome = m.role('chrome'), clause = 'flat-chrome-chip-position-and-maximum';
     const hasTop = chrome.some(e => e.visible[1] <= 1), hasBottom = chrome.some(e => e.visible[1] > 1);
     const facts = {chips, max: L.chips.max, topLine: hasTop, bottomLine: hasBottom, ...m.brief};
-    out.push(!cover ? obs('depthLayers', clause, 'failed', coverWhy, facts)
-      : chips > L.chips.max ? obs('depthLayers', clause, 'failed', chips + ' chips', facts)
+    out.push(gate('depthLayers', clause, ['line', 'unknown'], facts) ?? (chips > L.chips.max ? obs('depthLayers', clause, 'failed', chips + ' chips', facts)
       : !hasTop || !hasBottom ? obs('depthLayers', clause, 'unproven', 'no ' + (!hasTop ? 'top' : 'bottom') + ' line is in view at rest', facts)
-      : obs('depthLayers', clause, 'satisfied', 'top and bottom line flat; ' + chips + ' chip(s), each flat under the right end of the top line', facts));
+      : awaiting('chrome').length ? obs('depthLayers', clause, 'unproven', awaiting('chrome').length + ' small mark(s) claimed as chrome: ' + awaiting('chrome')[0].why, facts)
+      : obs('depthLayers', clause, 'satisfied', 'top and bottom line flat; ' + chips + ' chip(s), each flat under the right end of the top line', facts)));
   }
   // text on glass: weight, case, figures. One observation for the whole clause.
   {
@@ -219,7 +253,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       examples: {weight: bad.weight.slice(0, 5), case: bad.case.slice(0, 5), figures: bad.figures.slice(0, 5)}, fontUsed: probe.fonts, holdsFor: 'the font this machine used, named in fontUsed'};
     const n = bad.weight.length + bad.case.length + bad.figures.length;
     out.push(n ? obs('text', clause, 'failed', bad.weight.length + ' node(s) not weight ' + want + ', ' + bad.case.length + ' not in sentence case, ' + bad.figures.length + ' with unequal figures', facts)
-      : !cover ? obs('text', clause, 'unproven', 'no fault in the ' + runs.length + ' node(s) found on marked panels, but ' + coverWhy, facts)
+      : !cover ? obs('text', clause, 'unproven', 'no fault in the ' + runs.length + ' node(s) found on marked panels, but ' + (missing || sayFaults(m.roleFaults)), facts)
       : fontsUnproven.length ? obs('text', clause, 'unproven', 'the ten-digit probe could not be read in the same font for ' + fontsUnproven.length + ' style(s)', facts)
       : !runs.length ? na('text', clause, 'no-text-on-glass')
       : obs('text', clause, 'satisfied', runs.length + ' text node(s) on glass: weight ' + want + ', sentence case, equal figures in every style', facts));
@@ -266,6 +300,15 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
         : !rows.length ? obs('text', clause, 'unproven', 'no text found', facts)
         : obs('text', clause, 'satisfied', rows.length + ' text node(s): every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px', facts));
     }
+  }
+  // hairlines, the part the page's own boxes can show: every part measures as a hairline part, and no more lines than the maximum.
+  // Width, crossings, dots and rerouting are read from pixels and events in slice 2; until then this clause cannot be satisfied.
+  {
+    const parts = m.role('hairline'), lines = new Set(parts.filter(e => e.hairline?.part === 'line').map(e => e.hairline.id)), fs = faultsOf('hairline');
+    const facts = {parts: parts.length, lines: lines.size, max: L.hairlines.max, faults: fs.slice(0, 8)}, clause = 'inventory-width-count-and-crossings';
+    if (fs.length) out.push(obs('hairlines', clause, 'failed', sayFaults(fs), facts));
+    else if (lines.size > L.hairlines.max) out.push(obs('hairlines', clause, 'failed', lines.size + ' hairlines in view, the maximum is ' + L.hairlines.max, facts));
+    else if (parts.length) out.push(obs('hairlines', clause, 'unproven', lines.size + ' hairline(s) claimed, each part measures as a part; painted width, count from pixels and crossings are slice 2', facts));
   }
   // touch targets: every control a visitor can reach, at its full box.
   {

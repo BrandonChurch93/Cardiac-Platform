@@ -107,7 +107,7 @@ async function main() {
     console.log(chosen.length + ' of ' + tuples.size + ' screen/size tuples visited in ' + report.window.seconds.toFixed(1) + ' s with ' + jobs + ' page(s) at a time; ' + faulted.length + ' with load faults.');
     console.log(config.screens.length + ' screens × ' + Object.keys(config.layout.sizes).length + ' sizes × ' + config.layout.limits.length + ' limits = ' + counts.total + ' cells: ' +
       counts.passed + ' passed; ' + counts.failed + ' failed; ' + counts.unproven + ' unproven; ' + counts.notApplicable + ' not applicable.');
-    for (const [k, c] of Object.entries(clauseCounts)) if (c.passed || c.failed) console.log('  ' + k + ': ' + c.passed + ' passed, ' + c.failed + ' failed, ' + c.unproven + ' unproven, ' + c.notApplicable + ' n/a');
+    for (const [k, c] of Object.entries(clauseCounts)) if (c.passed || c.failed) console.log('  ' + k + ': ' + c.passed + ' passed, ' + c.failed + ' failed, ' + c.unproven + ' unproven, ' + c.notApplicable + ' outside this size by the inventory or not applicable');
     if (faulted.length) console.log('Load faults: ' + faulted.join(', '));
     if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
     console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));

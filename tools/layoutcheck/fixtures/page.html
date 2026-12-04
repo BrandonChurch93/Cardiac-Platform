@@ -40,6 +40,17 @@
   if (band !== 'sheets') main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
   document.body.append(main);
   const first = main.querySelector('.panel'), p = first.querySelector('p');
+  // n hairlines beside the heart: a 1 px line, a dot and a label each, in one layer that takes no pointer.
+  const hairlines = n => {
+    const layer = el('div', {'data-hairline-layer': '', style: 'position:absolute;inset:0;pointer-events:none'});
+    for (let k = 0; k < n; k++) {
+      const y = 190 + 34 * k, g = el('div', {'data-hairline-id': 'h' + k, 'data-hairline-state': 'held', 'data-hairline-kind': 'label'});
+      g.innerHTML = '<svg style="position:absolute;left:58%;top:' + y + 'px;width:8%;height:9px;overflow:visible"><line data-hairline-part="line" x1="4" y1="4.5" x2="100%" y2="4.5" stroke="#f3f0e9" stroke-width="1"/><circle data-hairline-part="dot" cx="4" cy="4.5" r="3" fill="#f3f0e9"/></svg>' +
+        '<span data-hairline-part="label" style="position:absolute;left:66.5%;top:' + (y - 9) + 'px;white-space:nowrap">Wall ' + (11 + k) + ' mm</span>';
+      layer.append(g);
+    }
+    return layer;
+  };
   const faults = {
     'ok': () => {},
     'unmarked-panel': () => first.removeAttribute('data-layout-role'),
@@ -77,6 +88,17 @@
     'card-cut-by-window': () => { first.style.top = 'auto'; first.style.bottom = '-40px'; },
     'line-below-window': () => { const b = main.querySelector('.bottom'); b.style.bottom = '-56px'; },
     'rows-cut-by-scroller': () => { const s = el('div', {style: 'height:50px;overflow:auto'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); },
+    'popover-on-arrival': () => main.append(el('div', {'data-layout-role': 'popover', style: 'position:absolute;top:104px;right:16px;width:260px;padding:12px;background:#1b1a17;border:1px solid #777'}, 'Demo data notice 1')),
+    'popover-over-heart': () => main.append(el('div', {'data-layout-role': 'popover', style: 'position:absolute;top:104px;left:35%;width:30%;height:300px;padding:12px;box-sizing:border-box;background:#1b1a17;border:1px solid #777'}, 'Screen index 2')),
+    'pointer-mark': () => main.append(el('div', {'data-layout-role': 'chrome', style: 'position:absolute;left:28%;top:50%;width:24px;height:24px;border-radius:12px;background:#f3f0e9;pointer-events:none'})),
+    'big-mark': () => main.append(el('div', {'data-layout-role': 'chrome', style: 'position:absolute;left:26%;top:50%;width:200px;height:200px;background:rgba(255,255,255,.2);pointer-events:none'})),
+    'mark-takes-pointer': () => main.append(el('div', {'data-layout-role': 'chrome', style: 'position:absolute;left:28%;top:50%;width:24px;height:24px;background:#f3f0e9'})),
+    'hairline': () => main.append(hairlines(1)),
+    'six-hairlines': () => main.append(hairlines(6)),
+    'hairline-boxed-label': () => { const l = hairlines(1); l.querySelector('[data-hairline-part=label]').style.cssText += ';background:#1b1a17;border:1px solid #777;padding:8px'; main.append(l); },
+    'hairline-outside-layer': () => { const l = hairlines(1); l.removeAttribute('data-hairline-layer'); main.append(l); },
+    'screen-reader-text': () => first.append(el('span', {style: 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0'}, 'Playback speed 2')),
+    'text-in-short-box': () => { p.style.height = '12px'; p.style.overflow = 'hidden'; },
     'small-capitals': () => { p.style.fontSize = '11px'; },
     'heart-low': () => { host.style.height = '70vh'; }
   };

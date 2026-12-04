@@ -13,10 +13,16 @@ export function census(opts) {
     const s = c.split('/'); return s.length > 1 ? parseFloat(s[1]) : 1;
   };
   // Visible part of a rectangle: cut by the viewport and by every ancestor that clips.
-  const clip = (e, r) => {
+  // What of box r the clipping boxes and the window let through. For text, `own` is true: the text's own parent clips it too.
+  // An element clipped to nothing (clip-path inset of half or all on every side, or the old clip rect of zeros on a positioned box,
+  // the way text is kept for screen readers only) lets nothing through: it and what it holds are not on the page.
+  const nothing = s => /^inset\((?:(?:50|100)%\s*)+\)$/.test(s.clipPath) || (/^rect\(0px,? 0px,? 0px,? 0px\)$/.test(s.clip) && (s.position === 'absolute' || s.position === 'fixed'));
+  const clip = (e, r, own = false) => {
     let l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
-    for (let n = e.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+    if (nothing(cs(e))) return null;
+    for (let n = own ? e : e.parentElement; n && n !== document.documentElement; n = n.parentElement) {
       const s = cs(n);
+      if (nothing(s)) return null;
       if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
         const q = n.getBoundingClientRect();
         if (s.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); }
@@ -41,7 +47,7 @@ export function census(opts) {
     }
     return out;
   };
-  const marked = e => { const m = e.closest('[data-layout-role]'); return m ? index.get(m) : -1; };
+  const marked = e => { const m = e.closest('[data-layout-role],[data-hairline-part]'); return m ? index.get(m) : -1; };
   const targetSel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=link],[role=slider],' +
     '[role=checkbox],[role=switch],[role=radio],[role=menuitem],[role=option],[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable=true]';
   const targets = new Set(document.body.querySelectorAll(targetSel));
@@ -54,11 +60,22 @@ export function census(opts) {
   const elements = [];
   for (const e of all) {
     if (!shown(e)) continue;
-    const role = e.getAttribute('data-layout-role'), isTarget = targets.has(e), p = paint(e), painted = Object.values(p).some(Boolean);
+    // A hairline part is a claim like any other marker: the role is 'hairline' and the judge measures what it is.
+    const part = e.getAttribute('data-hairline-part');
+    const role = e.getAttribute('data-layout-role') ?? (part !== null ? 'hairline' : null), isTarget = targets.has(e), p = paint(e), painted = Object.values(p).some(Boolean);
     if (role === null && !isTarget && !painted && e.tagName !== 'CANVAS' && e.tagName !== 'MAIN') continue;
-    const r = e.getBoundingClientRect(), c = clip(e, r), s = cs(e);
+    const s = cs(e); let r = e.getBoundingClientRect();
+    // The box of a drawn SVG shape leaves out its stroke, so a level or upright line has a box of no height or width.
+    // Its box here is widened by half the stroke on every side: the stroke's own box, taken with square ends.
+    if (typeof SVGGeometryElement !== 'undefined' && e instanceof SVGGeometryElement && s.stroke !== 'none') {
+      const h = (parseFloat(s.strokeWidth) || 0) / 2;
+      r = {left: r.left - h, top: r.top - h, right: r.right + h, bottom: r.bottom + h, width: r.width + 2 * h, height: r.height + 2 * h};
+    }
+    const c = clip(e, r);
     const row = {i: index.get(e), desc: desc(e), tag: e.tagName.toLowerCase(), rect: box(r), visible: c, role, opened: e.getAttribute('data-layout-opened'),
       markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
+      pointerEvents: s.pointerEvents, ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
+        id: (e.closest('[data-hairline-id]') ?? e).getAttribute('data-hairline-id'), inLayer: !!e.closest('[data-hairline-layer]'), alsoLayoutRole: e.getAttribute('data-layout-role')}} : {}),
       position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: []};
     for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) row.ancestors.push(index.get(n));
     if (isTarget) {
@@ -78,7 +95,7 @@ export function census(opts) {
     if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !rendered(parent)) continue;
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
-    const c = clip(parent, r); if (!c) continue;
+    const c = clip(parent, r, true); if (!c) continue;
     const s = cs(parent), digits = {};
     for (let k = 0; k < text.length; k++) {
       const ch = text[k]; if (ch < '0' || ch > '9') continue;

@@ -8,7 +8,7 @@ What it does, in order:
 2. Fingerprints `dist/` before the pass and again after it. It does not build. A dist that changes during the pass is not green.
 3. Creates its output directory, which must not exist (default `out/work/layoutcheck/run-<time>-<pid>`, or `--out`).
 4. Judges its own fixture pages (`fixtures/`) in the same browser first. If any fixture is not judged as written, it stops with exit 2 and no verdict.
-5. Visits every screen at every configured size at the plain address (38 x 4 = 152 visits today). Each visit saves the census of the page (`.census.json`), a picture (`.png`) and the digit probe (`.probe.json`), each with its SHA-256.
+5. Visits every screen at every configured size at the plain address (38 x 4 = 152 visits today). Each visit saves the census of the page (`.census.json`), a picture (`.png`) and the digit probe (`.probe.json`), each with its SHA-256. Then it visits the same screen at its still address (`?studyFrame=0`) and saves a census with the box of every character (`.still.census.json`), two pictures a moment apart (`.still.a1.png`, `.still.a2.png`) and a third after a style of the judge's own has made the fill of all text transparent (`.still.b.png`). That is 304 visits today.
 6. Reads those files back from disk, checks every digest, and judges from those bytes only. A visit that did not load, a page or console error, a missing or failed request, a request to an outside address, a missing picture: not green.
 7. Writes `audit.json` with the address, result, reason and measured facts of every observation, and prints the counts.
 
@@ -27,7 +27,10 @@ The browser is `CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`. It is never dow
 
 Markers on the page (`data-layout-role`, `data-layout-opened`) are claims. The judge finds painted surfaces and text by its own measurement, fails any that lies outside every marked element, and checks each marked element against what its role must measure as (a chip under the right end of the top line, a sheet flat on the bottom edge, a wing panel wholly in one wing, a line of chrome flat at the top or bottom).
 
-- `application-runs`: plain address, loads with no error, one screen, heart ready, picture saved.
+- `application-runs`: plain address, loads with no error, one screen, heart ready, picture saved, and on arrival every measured surface and every marked element whole inside the window. Cut by the window: failed. Cut by a clipping box (a scrolling list, for example): unproven until ruled. The facts list each outermost box, so one screen's card can be read from the audit.
+- capital height (`painted-cap-height`), from the still address. Two heights, and either one under the limit fails: the font's own capital height (the browser's `cap` unit), and the ink really painted. Ink is read from pictures by difference: inside the box of each character, a pixel is ink where the page as shown differs from the page with its text hidden by at least a quarter of the difference between the text's declared colour and what is behind it. A character that paints no ink fails its node: this is what catches a cover, transparent or faded text, a blur. A node's painted capital height is the smallest ink height among its capitals without a descender and its digits. Nodes with no capital or digit, and nodes cut by the window or a clipping box, leave the clause unproven. The still address must lay out exactly as the plain one. Text inside a subtree the browser does not render (a closed `<details>`) is not text on the page; text hidden by opacity is, and fails. The result holds for the font this machine used, which the audit names.
+- roles: `popover` (a surface opened from a chip or the top line) does not count toward the panel caps, must be flat and clear of the centre of the stage, and is unproven while the judge has only seen it open on arrival. `chrome` is a line at the top or bottom, or a small textless mark the pointer passes through (64 px, proposed). Hairline parts (`data-hairline-part` line, dot, label inside `data-hairline-layer`) are claims too: a label that paints a fill, border, blur or shadow of its own is a surface and fails; more lines than the configured maximum fails; the painted width, crossings and dots are slice 2.
+- a marked element that does not measure as its role fails the clauses of its own kind. A surface or text with no marker fails the panel count and leaves the other clauses unproven.
 - panel counts (main 1, supporting 2) and, at medium only, one panel at a time.
 - below the medium breakpoint: every panel a flat sheet on the bottom edge. The heart share is passed only when the whole canvas is inside the top share; otherwise unproven until the outline is measured.
 - top and bottom line flat, chips flat under the right end of the top line, at most the configured number.
@@ -38,7 +41,7 @@ Everything else is reported unproven. Nothing is passed by default. "Not applica
 
 ## Tests
 
-`live.test.mjs` runs every fixture through a real browser and checks that an altered saved file is refused. It runs under `npm test` and under `node --test tools/layoutcheck/live.test.mjs`; without the browser it is skipped and says so.
+`ink.test.mjs` checks the ink reading on pictures made in the test. `source.test.mjs` reads the product source as text and fails if anything but the place that installs it mentions `priorbeatReadout` in code or imports the readout's module; a name assembled at run time would not be found, so this proves less than "nothing reads it". `live.test.mjs` runs every fixture through a real browser and checks that an altered saved file is refused. It runs under `npm test` and under `node --test tools/layoutcheck/live.test.mjs`; without the browser it is skipped and says so.
 
 ## Records command (older stored evidence; not a verdict)
 
