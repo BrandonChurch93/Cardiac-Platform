@@ -50,7 +50,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const measure = document.createElement('span');
   measure.className = css.measure;
-  words.append(measure);
+  words.appendChild(measure);
 
   /** The share of the font size a capital paints, measured in the face the browser really uses here. */
   const capShare = () => {
@@ -112,7 +112,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     if (!g) { drop(item, 'line'); drop(item, 'dot'); drop(item, 'text'); return; }
     const [dot, end] = g.line, phase = item.life.phase;
     if (look.line > 0 && look.stroke > 0) {
-      if (!item.line) { item.line = document.createElementNS(SVG, 'line'); mark(item.line, item, 'line'); svg.append(item.line); }
+      if (!item.line) { item.line = document.createElementNS(SVG, 'line'); mark(item.line, item, 'line'); svg.appendChild(item.line); }
       const l = item.line;
       l.setAttribute('x1', px(dot[0] - ox)); l.setAttribute('y1', px(dot[1] - oy));
       l.setAttribute('x2', px(dot[0] - ox + (end[0] - dot[0]) * look.line)); l.setAttribute('y2', px(dot[1] - oy + (end[1] - dot[1]) * look.line));
@@ -120,7 +120,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       l.setAttribute('data-hairline-state', phase);
     } else drop(item, 'line');
     if (look.dot > 0 && look.grow > 0) {
-      if (!item.dot) { item.dot = document.createElementNS(SVG, 'circle'); mark(item.dot, item, 'dot'); svg.append(item.dot); }
+      if (!item.dot) { item.dot = document.createElementNS(SVG, 'circle'); mark(item.dot, item, 'dot'); svg.appendChild(item.dot); }
       const c = item.dot;
       c.setAttribute('cx', px(dot[0] - ox)); c.setAttribute('cy', px(dot[1] - oy));
       c.setAttribute('r', px(dotRadius(cap) * look.grow));
@@ -132,7 +132,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         item.text = document.createElement('span'); item.text.className = css.label; mark(item.text, item, 'label');
         item.number = document.createElement('span'); item.unit = document.createElement('span');
         item.unit.textContent = item.label.unit;
-        item.text.append(item.number, item.unit); words.append(item.text);
+        item.text.appendChild(item.number); item.text.appendChild(item.unit); words.appendChild(item.text);
       }
       const at = px(g.box[0] - ox) + ',' + px(g.box[1] - oy);
       if (at !== item.at) { item.text.style.left = px(g.box[0] - ox) + 'px'; item.text.style.top = px(g.box[1] - oy) + 'px'; item.at = at; }
@@ -156,7 +156,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         b = document.createElement('button'); b.type = 'button'; b.className = css.spot;
         b.setAttribute('data-hairline-spot', label.id); b.setAttribute('aria-label', label.text);
         b.addEventListener('click', () => { if (selected.has(label.id)) selected.delete(label.id); else selected.add(label.id); });
-        words.append(b); spots.set(label.id, b);
+        words.appendChild(b); spots.set(label.id, b);
       }
       b.style.left = px(dot.screen[0] - ox) + 'px'; b.style.top = px(dot.screen[1] - oy) + 'px';
       b.setAttribute('aria-pressed', String(selected.has(label.id)));
@@ -231,6 +231,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     if (e.pointerType === 'touch') pointer = null;
   };
   const onLeave = () => { pointer = null; };
+  // The pointer left the page altogether: nothing is rested on any more.
+  const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
   const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; };
 
   // The capture phase on the document reaches the event whenever the heart's element is made and whether or not the event bubbles.
@@ -239,7 +241,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   window.addEventListener('pointerdown', onDown, {passive: true});
   window.addEventListener('pointerup', onUp, {passive: true});
   window.addEventListener('pointercancel', onLeave, {passive: true});
-  document.documentElement.addEventListener('pointerleave', onLeave);
+  window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
 
   return {
@@ -262,9 +264,12 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onLeave);
-      document.documentElement.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
-      svg.replaceChildren(); words.replaceChildren(); items.clear(); spots.clear();
+      // Take out only what this layer put in.
+      for (const item of items.values()) { drop(item, 'line'); drop(item, 'dot'); drop(item, 'text'); }
+      for (const b of spots.values()) b.remove();
+      measure.remove(); items.clear(); spots.clear();
     },
   };
 }
