@@ -8,7 +8,7 @@ import config from '../../config/showcase.json';
 // width and height of the screen's centre, at wide and medium. Config holds no key
 // for that number yet. The outline itself can only be measured in a browser; what
 // the style sheet decides, and what is held here, is where the surface the heart is
-// drawn on stands at the wide breakpoint and wider.
+// drawn on stands, at the wide breakpoint and wider and in the band below it.
 const middle=0.05;
 const sheet=parse(readFileSync('src/ui/room.module.css','utf8'));
 const wide=`(min-width:${config.layout.breakpoints.wide}px)`;
@@ -43,4 +43,51 @@ it('keeps the stage of the other screens at the top of its row at its own height
   expect(rowMin).toBeTruthy();
   expect(declared(rest+' .wings>.stage','align-self',wide)).toEqual(['start']);
   expect(declared(rest+' .wings>.stage','height',wide)).toEqual([rowMin]);
+});
+
+// Between the medium and wide breakpoints: one panel at a time, the stage a square
+// out of the page's flow with its middle on the middle of the screen.
+const band=`(min-width:${config.layout.breakpoints.medium}px)and(max-width:${config.layout.breakpoints.wide-1}px)`;
+function length(value:string,screen:{width:number,height:number},vars:Record<string,string>={}):number{
+  const text=flat(value).replace(/var\((--[\w-]+)\)/g,(_,name)=>{if(!(name in vars))throw Error('no '+name);return '('+vars[name]+')'});
+  const js=text.replace(/calc\(/g,'(').replace(/min\(/g,'Math.min(')
+    .replace(/(-?[\d.]+)svh/g,(_,n)=>String(+n*screen.height/100)).replace(/(-?[\d.]+)vw/g,(_,n)=>String(+n*screen.width/100)).replace(/(-?[\d.]+)px/g,'$1');
+  if(!/^[\d.+\-*/(),Mathmin ]+$/.test(js))throw Error('cannot read '+value);
+  return Function('return '+js)() as number;
+}
+
+it('reads the lengths the style sheet writes',()=>{
+  const screen={width:1000,height:500};
+  expect(length('calc(50svh - var(--s)/2)',screen,{'--s':'min(56svh,44vw)'})).toBe(250-140);
+  expect(length('min(56svh, 44vw)',screen)).toBe(280);
+  expect(()=>length('var(--missing)',screen)).toThrow();
+  expect(()=>length('12em',screen)).toThrow();
+});
+
+it('stands the stage in the middle of the screen between the medium and wide breakpoints',()=>{
+  const stage='.workmain>.wings>.stage',row='.workmain>.wings';
+  const [size]=declared(row,'--stage',band),[inset]=declared(stage,'inset',band);
+  expect(declared(stage,'position',band)).toEqual(['absolute']);
+  expect(declared(stage,'margin',band)).toEqual(['0 auto']);
+  // inset: top, then 0 on both sides and no bottom; the top is itself a calc() with spaces.
+  const m=/^(.*)\s0\sauto$/.exec(inset.trim());
+  expect(m,inset).not.toBeNull();
+  const widths=[config.layout.breakpoints.medium,config.layout.sizes.medium.width,config.layout.breakpoints.wide-1];
+  for(const width of widths)for(const height of [600,config.layout.sizes.medium.height,1366]){
+    const screen={width,height},vars={'--stage':size};
+    const top=length(m![1],screen,vars),high=length(declared(stage,'height',band)[0],screen,vars),across=length(declared(stage,'width',band)[0],screen,vars);
+    expect(Math.abs((top+high/2)/height-.5),width+'x'+height).toBeLessThanOrEqual(middle);
+    // Centred left and right by equal insets and automatic margins, and it fits the screen.
+    expect(across,width+'x'+height).toBeLessThanOrEqual(width);
+    expect(top,width+'x'+height).toBeGreaterThanOrEqual(0);
+    // The row is tall enough to hold the stage and its caption above whatever follows.
+    const rowMin=length(declared(row,'min-height',band)[0],screen,vars);
+    expect(220+rowMin,width+'x'+height).toBeGreaterThanOrEqual(top+high+44);
+  }
+});
+
+it('stands the one open panel beside the stage, above it in the stack',()=>{
+  const panel='.workmain>.wings>:not(.stage)';
+  expect(declared(panel,'grid-column',band)).toEqual(['2']);
+  expect(declared(panel,'z-index',band)).toEqual(['1']);
 });

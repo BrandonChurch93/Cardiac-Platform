@@ -200,7 +200,7 @@
 @media(min-width:1440px){.product:has(.workmain[data-wave]) .topline{min-height:54px}.product:has(.workmain[data-wave]) .context{min-height:44px}.workmain[data-wave] .screenHead{height:48px}.workmain[data-wave] .wings{min-height:clamp(580px,70svh,1150px)!important}}
 @media(max-width:650px){.stickyStage .stage{align-self:flex-end}.story:not([data-active-section="S-1"]) .stickyStage .stage{height:calc(100% - 14px)}.story:not([data-active-section="S-1"]) .storyBadge{top:8px}.topline nav a,.siteTop nav a{justify-content:flex-start}}
 @media(min-width:1440px){.workmain[data-wave]{padding-top:0}.workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}.workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}.workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}.layerWing{transform:perspective(620px) rotateY(15deg);transform-origin:left center}.workmain[data-wave] .rightWing{transform:perspective(600px) rotateY(-12deg);transform-origin:right center}.layerWing,.workmain[data-wave] .rightWing{transition:transform var(--snap) var(--ease)}.layerWing:hover,.layerWing:focus-within,.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:focus-within{transform:none}}
-@media(max-width:1439px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
+@media(max-width:1023px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
 @media(max-width:650px){.viewBar{margin-top:0}.workmain[data-wave] .layerWing{width:100%}.workmain[data-wave] .layers{margin:0}.findings{padding:16px;border-radius:7px}.findings dl>div{padding:7px 0}.findings dt,.findings dd{font-size:max(15px,var(--text-min))}.waveTransport{grid-template-columns:1fr auto;gap:6px 15px;margin-top:15px}.rate{font-size:22px}.rate small{display:inline-block;margin-left:6px}.signal{grid-column:1/-1;grid-row:2}.transportTools{grid-column:2;grid-row:1}}
 
 /* Preserve the wide K1 composition. On a phone the selected channel is the
@@ -283,6 +283,25 @@
      stands at the top of the row, so a long panel beside it cannot pull the heart
      down the page. */
   .workmain:not([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{align-self:start;height:min(56vh,820px)}
+}
+
+/* Between the medium and wide breakpoints one panel is open at a time. The stage is
+   a square taken out of the page's flow, with its middle on the middle of the
+   screen, and the open panel stands in the right-hand column beside it. Its caption
+   hangs under the square, in the middle, clear of the panel. The row keeps room for
+   both (the page above the row is 220px high; the caption is 44px), so that nothing
+   below the panels rises into the heart. */
+@media(min-width:1024px) and (max-width:1439px){
+  .workmain:has(>.wings),.workmain>.wings{position:static;perspective:none}
+  .workmain>.wings{--stage:min(56svh,44vw);min-height:calc(50svh + var(--stage)/2 - 176px)}
+  .workmain>.wings>.stage{
+    position:absolute;inset:calc(50svh - var(--stage)/2) 0 auto;margin:0 auto;
+    width:var(--stage);height:var(--stage);min-height:0;
+    mix-blend-mode:lighten;pointer-events:none
+  }
+  .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
+  .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
+  .workmain>.wings>:not(.stage){grid-column:2;position:relative;z-index:1}
 }
 
 @media(min-width:1440px) and (min-height:1080px){
