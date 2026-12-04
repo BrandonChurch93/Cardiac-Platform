@@ -28,3 +28,15 @@ export function arrange(open:Open[],band:Band,caps:Caps):{panels:Placed[],chips:
 export const raise=(open:Open[],id:string):Open[]=>{const p=open.find(x=>x.id===id);return p?[...open.filter(x=>x!==p),p]:open};
 export const marker=(p:Placed):Marker=>({'data-layout-role':p.role,'data-layout-opened':p.opened});
 export const fixed=(role:'card'|'chip'|'chrome'):Marker=>({'data-layout-role':role});
+
+// Hooks other layers rely on.
+// A row that owns a line to the heart names the tissue anchor it points at, as
+// data-hairline-source. The id comes from the row's own config record; a row with
+// no anchor in config prints nothing. This file draws no line: the hairline layer does.
+export const hairlineSource=(row:object):string|undefined=>{
+  const id=(row as {anchor?:unknown}).anchor;
+  return typeof id==='string'&&id?id:undefined;
+};
+// The classes a main or supporting panel is drawn with. Their ::after is left
+// unused here so the scene can paint the edge light and the dim veil on it.
+export const panelClasses=['leftWing','pane','layers','findings','panel'] as const;
