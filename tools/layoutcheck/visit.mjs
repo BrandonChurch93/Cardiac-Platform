@@ -1,0 +1,65 @@
+// One visit: one address at one size in a real browser. Writes what it saw
+// (census, picture, digit probe) into the run's directory and returns the
+// names and SHA-256 of those files. It judges nothing.
+import {createHash} from 'node:crypto';
+import {writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {chromium} from 'playwright-core';
+import {census, figureProbe} from './census.mjs';
+
+const sha = b => createHash('sha256').update(b).digest('hex');
+export const browserPath = () => process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome';
+export const browserFlags = ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
+  '--no-first-run', '--disable-background-networking'];
+export const launch = () => chromium.launch({executablePath: browserPath(), headless: true, args: browserFlags});
+
+export async function visit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000}) {
+  const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [];
+  const load = {address: origin + path, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
+  const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1});
+  let fonts = null;
+  try {
+    page.on('pageerror', e => load.pageErrors.push(String(e).slice(0, 300)));
+    page.on('console', m => { if (m.type() === 'error') load.consoleErrors.push(m.text().slice(0, 300)); });
+    page.on('requestfailed', r => { if (r.url().startsWith(origin + '/')) load.failedRequests.push(new URL(r.url()).pathname); });
+    page.on('response', r => { if (r.status() >= 400) load.badResponses.push([r.status(), new URL(r.url()).pathname]); });
+    await page.route('**/*', r => {
+      const u = r.request().url();
+      if (u.startsWith(origin + '/') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue();
+      load.outsideRequests.push(u.slice(0, 200)); return r.abort();
+    });
+    page.setDefaultTimeout(readyMs);
+    const response = await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
+    load.http = response ? response.status() : null;
+    await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
+    await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.waitForTimeout(400);
+    const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
+    const seen = await page.evaluate(census);
+    save('.census.json', Buffer.from(JSON.stringify(seen)));
+    save('.png', await page.screenshot({type: 'png'}));
+    // The font the browser really used, for one text parent of each family, weight and style.
+    try {
+      const cdp = await page.context().newCDPSession(page), groups = new Map();
+      for (const r of seen.runs) { const k = [r.style.fontFamily, r.style.fontWeight, r.style.fontStyle].join('|'); if (!groups.has(k)) groups.set(k, r.parent); }
+      await cdp.send('DOM.enable'); await cdp.send('CSS.enable'); await cdp.send('DOM.getDocument', {depth: 0});
+      fonts = [];
+      for (const [key, i] of groups) {
+        const {result} = await cdp.send('Runtime.evaluate', {expression: 'document.body.querySelectorAll("*")[' + i + ']'});
+        const {nodeId} = await cdp.send('DOM.requestNode', {objectId: result.objectId});
+        const {fonts: used} = await cdp.send('CSS.getPlatformFontsForNode', {nodeId});
+        fonts.push({style: key, used: used.map(f => ({family: f.familyName, postScript: f.postScriptName, custom: f.isCustomFont, glyphs: f.glyphCount}))});
+      }
+      await cdp.detach();
+    } catch (e) { fonts = {error: String(e.message).slice(0, 200)}; }
+    // One parent for each text style; see figureProbe.
+    const styles = new Map();
+    for (const r of seen.runs) { const k = JSON.stringify([r.style.fontFamily, r.style.fontSize, r.style.fontWeight, r.style.fontStyle, r.style.fontVariantNumeric, r.style.fontFeatureSettings, r.style.letterSpacing]); if (!styles.has(k)) styles.set(k, r.parent); }
+    const probe = await page.evaluate(figureProbe, [...styles.values()]);
+    save('.probe.json', Buffer.from(JSON.stringify({fonts, styles: [...styles.keys()].map((k, n) => ({style: JSON.parse(k), ...probe[n]}))})));
+  } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
+  finally { await page.close().catch(() => {}); }
+  return {id, code, path, viewport, started, ended: new Date().toISOString(), load, files, faults};
+}

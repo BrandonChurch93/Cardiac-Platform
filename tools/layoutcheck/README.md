@@ -1,11 +1,55 @@
-# Layout evidence replay
+# Layout check: the live judge
 
-`npm run layoutcheck` answers “which configured limits have native evidence for this exact committed source?” It reads a Git config blob, not a local edited config. It does not navigate, build, capture, install, generate assets, grade anatomy, or update any evidence or gate. Run from the checkout with Node 20+ and Git. The default and the two earlier receipt readers require no npm dependencies; the opt-in native stage decoder uses the project's locked `sharp` dependency.
+`npm run layoutcheck` measures the built application in a real browser and judges what it measured. It takes no stored result of any kind as input.
 
-## Commands
+What it does, in order:
+
+1. Refuses a checkout that is not clean (changed, staged, untracked, or hidden with assume-unchanged or skip-worktree). The subject is `HEAD`; its commit and tree are printed. The config, the kit and the judge's own files are compared byte for byte with the committed ones.
+2. Fingerprints `dist/` before the pass and again after it. It does not build. A dist that changes during the pass is not green.
+3. Creates its output directory, which must not exist (default `out/work/layoutcheck/run-<time>-<pid>`, or `--out`).
+4. Judges its own fixture pages (`fixtures/`) in the same browser first. If any fixture is not judged as written, it stops with exit 2 and no verdict.
+5. Visits every screen at every configured size at the plain address (38 x 4 = 152 visits today). Each visit saves the census of the page (`.census.json`), a picture (`.png`) and the digit probe (`.probe.json`), each with its SHA-256.
+6. Reads those files back from disk, checks every digest, and judges from those bytes only. A visit that did not load, a page or console error, a missing or failed request, a request to an outside address, a missing picture: not green.
+7. Writes `audit.json` with the address, result, reason and measured facts of every observation, and prints the counts.
 
 ```sh
-npm run layoutcheck
+npm run build
+npm run layoutcheck                              # the whole pass; exit 0 only if every cell is settled and none failed
+npm run layoutcheck -- --only FI-1/wide,PL-2/medium   # repair work: says PARTIAL RUN, NOT A VERDICT and exits 1
+npm run layoutcheck -- --out /new/dir --jobs 2 --json
+```
+
+Exit 0: complete. Exit 1: incomplete, failed, or partial. Exit 2: refused (dirty tree, output exists, bad option, judge self-test failed).
+
+The browser is `CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`. It is never downloaded.
+
+## What is judged so far (slice 1: clauses that need only the page's layout)
+
+Markers on the page (`data-layout-role`, `data-layout-opened`) are claims. The judge finds painted surfaces and text by its own measurement, fails any that lies outside every marked element, and checks each marked element against what its role must measure as (a chip under the right end of the top line, a sheet flat on the bottom edge, a wing panel wholly in one wing, a line of chrome flat at the top or bottom).
+
+- `application-runs`: plain address, loads with no error, one screen, heart ready, picture saved.
+- panel counts (main 1, supporting 2) and, at medium only, one panel at a time.
+- below the medium breakpoint: every panel a flat sheet on the bottom edge. The heart share is passed only when the whole canvas is inside the top share; otherwise unproven until the outline is measured.
+- top and bottom line flat, chips flat under the right end of the top line, at most the configured number.
+- text on glass: computed weight exactly as configured, sentence case, equal digit widths. Digit widths are laid-out widths (a turn of the panel does not change them) in the font the browser really used, which the audit names. The result holds for that font only.
+- touch targets: fails on any control under the configured size as it appears on screen; a pass waits for the event clauses.
+
+Everything else is reported unproven. Nothing is passed by default. "Not applicable" is given only from a census taken in the same run plus a sentence quoted from the kit or config with file and line found by code (`basis.mjs`); rules not yet approved report unproven.
+
+## Tests
+
+`live.test.mjs` runs every fixture through a real browser and checks that an altered saved file is refused. It runs under `npm test` and under `node --test tools/layoutcheck/live.test.mjs`; without the browser it is skipped and says so.
+
+## Records command (older stored evidence; not a verdict)
+
+Everything below this heading describes `node tools/layoutcheck/records.mjs`, which reads stored receipts. `npm run layoutcheck` does not import it and no record can change a cell of the live judgement.
+
+`node tools/layoutcheck/records.mjs` answers “which configured limits have native evidence for this exact committed source?” It reads a Git config blob, not a local edited config. It does not navigate, build, capture, install, generate assets, grade anatomy, or update any evidence or gate. Run from the checkout with Node 20+ and Git. The default and the two earlier receipt readers require no npm dependencies; the opt-in native stage decoder uses the project's locked `sharp` dependency.
+
+### Commands
+
+```sh
+node tools/layoutcheck/records.mjs
 npm run --silent layoutcheck -- --json | jq '.counts'
 node --test tools/layoutcheck/*.node-test.mjs
 ```
@@ -16,12 +60,12 @@ Default subject is committed HEAD. Use `--source FULL_COMMIT` for a historical s
 - Exit 1: valid inventory and replay, but unresolved or failed cells. With no receipt, this is expected.
 - Exit 2: invalid arguments, missing references, rejected input or unverifiable native tuple. A rejected tuple gets no credit. Results for other independently verified tuples remain visible.
 
-## Replaying the originals
+### Replaying the originals
 
 These are separate products. Do not combine their counts. Set the environment paths to the restored private inputs; do not stage them. `LAYOUT_ROUTE_RECEIPT` is the original `fit-standard/audit.json` with its original size/PNG directories next to it. `LAYOUT_ROUTE_DIST` and `LAYOUT_STARTER_DIST` refer to their respective full static directories, not an index file or a source checkout.
 
 ```sh
-npm run layoutcheck -- \
+node tools/layoutcheck/records.mjs \
   --source 3a82540702d48a56da9f19ab3f376d6b2c341589 \
   --receipt "$LAYOUT_ROUTE_RECEIPT" --dist "$LAYOUT_ROUTE_DIST"
 
@@ -47,13 +91,13 @@ The route collector sampled the visible, ancestor- and viewport-clipped box of t
 
 The starter’s FI-4/medium/smallerScreens failure comes from two independent named panel sections (Findings and Layers) with in-safe text ranges at the same entrance pose, against the medium one-panel rule. For all six configured tuples we preserve the starter’s scoped issues in JSON. Safe-area overflow in a scrolled layout, a missing projection, or a proposed solver placement is not itself a violation of a configured limit. No reader treats absent callouts as verified absence, CSS text boxes as painted caps, a synthetic fixture as a product, or an offline atlas projection as a same-frame product integration.
 
-## Applicability and trust boundary
+### Applicability and trust boundary
 
 The 38 actual configured screen codes, four fixed CSS sizes and eleven limit IDs yield 1,672 cells. Screen group and numeric width exclude only explicitly scoped clauses. For example, tablet and phone are both below medium. Clauses depending on panels, labels, warnings, pointer states, or degradation under load need native inventory/trigger evidence. Empty data does not establish N/A. A cell can fail on one applicable, disproved clause; it can pass only if every applicable clause has complete positive evidence. An event that was never exercised stays unproven. The light limit’s raw token path names `interactions[3]`: the `othersDim` value is on ordinal `n:3`, not zero-based array index 3. No dim threshold is inferred and the light cells stay unproven.
 
 Readers accept only exact SHA-256 originals registered in `readers.mjs`, tied to a full source commit, config digest and recalculated static fingerprint. This is a narrow reviewed allowlist, not a general JSON-verdict importer. Route observations also require matching route, loaded screen/state, CSS viewport, original file digest and PNG dimensions. The starter reader consumes the original DOM measurements, not its proposal or fixture test outcomes. The registry changes only through reviewed code: inspect the collector, verify its original receipt and source/dist bindings independently, specify which clause it actually proves or falsifies, and add positive, negative and mismatch tests. Until then a new receipt is unproven, not a green result.
 
-## Pinned native stage replay
+### Pinned native stage replay
 
 This separate reader accepts the original raw acquisition for one historical Findings/Plan subject. Restore the private full native packet outside version control. The selected subset, report, frame index, static manifest alone, derived results, and image masks are not substitutes. Set `LAYOUT_STAGE_AUDIT` to the extracted `native/audit.json`, with all sibling PNGs present, and `LAYOUT_STAGE_DIST` to a complete existing static directory with the matching bytes. Do not start a build, capture, browser or server for replay.
 

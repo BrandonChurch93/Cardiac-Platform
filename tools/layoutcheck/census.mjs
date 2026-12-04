@@ -1,0 +1,120 @@
+// Runs inside the page. Reads rectangles and computed styles only; it changes
+// nothing. The judge works from what this returns, saved as written.
+// Markers (data-layout-role, data-layout-opened) are copied as claims. The
+// measured facts beside them are what the judge checks the claims against.
+export function census() {
+  const vw = innerWidth, vh = innerHeight, styles = new Map();
+  const cs = e => { let s = styles.get(e); if (!s) styles.set(e, s = getComputedStyle(e)); return s; };
+  const all = [...document.body.querySelectorAll('*')], index = new Map(all.map((e, i) => [e, i]));
+  const box = r => [r.left, r.top, r.width, r.height].map(n => Math.round(n * 1000) / 1000);
+  const alpha = c => { // alpha of a computed colour string
+    if (!c || c === 'transparent') return 0;
+    const m = /^rgba\(([^)]+)\)$/.exec(c); if (m) return Number(m[1].split(',')[3]);
+    const s = c.split('/'); return s.length > 1 ? parseFloat(s[1]) : 1;
+  };
+  // Visible part of a rectangle: cut by the viewport and by every ancestor that clips.
+  const clip = (e, r) => {
+    let l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
+    for (let n = e.parentElement; n && n !== document.documentElement; n = n.parentElement) {
+      const s = cs(n);
+      if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
+        const q = n.getBoundingClientRect();
+        if (s.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); }
+        if (s.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
+      }
+    }
+    return rt - l > 0 && b - t > 0 ? [l, t, rt - l, b - t].map(n => Math.round(n * 1000) / 1000) : null;
+  };
+  const opacity = e => { let o = 1; for (let n = e; n && n.nodeType === 1; n = n.parentElement) o *= Number(cs(n).opacity); return o; };
+  const shown = e => e.getClientRects().length > 0 && cs(e).visibility === 'visible' && opacity(e) > 0.01;
+  const desc = e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className ? '.' + e.className.split(/\s+/)[0] : '');
+  const chain = e => { // every transform and perspective from the element up, nearest first
+    const out = [];
+    for (let n = e, d = 0; n && n.nodeType === 1; n = n.parentElement, d++) {
+      const s = cs(n);
+      if (s.transform !== 'none' || s.perspective !== 'none' || (s.rotate && s.rotate !== 'none') || (s.scale && s.scale !== 'none'))
+        out.push({depth: d, transform: s.transform, perspective: s.perspective, rotate: s.rotate, scale: s.scale, origin: s.transformOrigin});
+    }
+    return out;
+  };
+  const marked = e => { const m = e.closest('[data-layout-role]'); return m ? index.get(m) : -1; };
+  const targetSel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=link],[role=slider],' +
+    '[role=checkbox],[role=switch],[role=radio],[role=menuitem],[role=option],[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable=true]';
+  const targets = new Set(document.body.querySelectorAll(targetSel));
+  const paint = e => {
+    const s = cs(e), sides = ['Top', 'Right', 'Bottom', 'Left'];
+    return {background: alpha(s.backgroundColor) > 0, image: s.backgroundImage !== 'none', backdrop: (s.backdropFilter || 'none') !== 'none',
+      border: sides.some(k => parseFloat(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && alpha(s['border' + k + 'Color']) > 0),
+      shadow: s.boxShadow !== 'none'};
+  };
+  const elements = [];
+  for (const e of all) {
+    if (!shown(e)) continue;
+    const role = e.getAttribute('data-layout-role'), isTarget = targets.has(e), p = paint(e), painted = Object.values(p).some(Boolean);
+    if (role === null && !isTarget && !painted && e.tagName !== 'CANVAS' && e.tagName !== 'MAIN') continue;
+    const r = e.getBoundingClientRect(), c = clip(e, r), s = cs(e);
+    const row = {i: index.get(e), desc: desc(e), tag: e.tagName.toLowerCase(), rect: box(r), visible: c, role, opened: e.getAttribute('data-layout-opened'),
+      markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
+      position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: []};
+    for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) row.ancestors.push(index.get(n));
+    if (isTarget) {
+      const cx = c ? c[0] + c[2] / 2 : -1, cy = c ? c[1] + c[3] / 2 : -1, hit = c ? document.elementFromPoint(cx, cy) : null;
+      row.target = {disabled: e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true', pointerEvents: s.pointerEvents,
+        name: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 60),
+        inline: s.display === 'inline', reached: !!hit && (hit === e || e.contains(hit) || hit.contains(e))};
+    }
+    if (e.tagName === 'CANVAS') row.canvas = {backing: [e.width, e.height]};
+    if (e.tagName === 'MAIN') row.screen = e.getAttribute('data-screen');
+    elements.push(row);
+  }
+  // Text: one row per text node that paints inside the viewport.
+  const runs = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement, text = node.data;
+    if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !shown(parent)) continue;
+    range.selectNodeContents(node);
+    const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
+    const c = clip(parent, r); if (!c) continue;
+    const s = cs(parent), digits = {};
+    for (let k = 0; k < text.length; k++) {
+      const ch = text[k]; if (ch < '0' || ch > '9') continue;
+      range.setStart(node, k); range.setEnd(node, k + 1);
+      const w = Math.round(range.getBoundingClientRect().width * 1000) / 1000, d = digits[ch] ??= [w, w, 0];
+      d[0] = Math.min(d[0], w); d[1] = Math.max(d[1], w); d[2]++;
+    }
+    runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
+      inTarget: !!parent.closest(targetSel), transforms: chain(parent).length,
+      ancestors: (() => { const a = []; for (let n = parent; n && n !== document.body; n = n.parentElement) a.push(index.get(n)); return a; })(),
+      style: {fontFamily: s.fontFamily, fontSize: parseFloat(s.fontSize), fontWeight: Number(s.fontWeight), fontStyle: s.fontStyle, textTransform: s.textTransform,
+        fontVariantNumeric: s.fontVariantNumeric, fontFeatureSettings: s.fontFeatureSettings, letterSpacing: s.letterSpacing, color: s.color},
+      digits});
+  }
+  const host = document.getElementById('priorbeat-heart');
+  return {schema: 'cardiac-layout-census/1', href: location.href, viewport: [vw, vh], devicePixelRatio, scroll: [scrollX, scrollY],
+    document: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
+    reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, pointerFine: matchMedia('(pointer: fine)').matches,
+    host: host ? {i: index.get(host) ?? -1, data: {...host.dataset}, rect: box(host.getBoundingClientRect())} : null,
+    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs};
+}
+
+// Last step of a visit, after the census and the picture: a hidden line is
+// put inside one text parent of each text style, measured and taken out again.
+// It holds one digit repeated 200 times; its laid-out width (offsetWidth, which
+// a turn or a scale of the panel does not change) divided by 200 is that
+// digit's advance, to 0.0025 px. Ten digits, ten widths.
+export function figureProbe(parents) {
+  const all = [...document.body.querySelectorAll('*')], out = [], N = 200;
+  const props = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariantNumeric', 'fontFeatureSettings', 'letterSpacing'];
+  for (const i of parents) {
+    const parent = all[i]; if (!parent) { out.push({parent: i, error: 'gone'}); continue; }
+    const span = document.createElement('span');
+    span.setAttribute('aria-hidden', 'true');
+    span.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;text-transform:none';
+    parent.appendChild(span);
+    const a = getComputedStyle(parent), b = getComputedStyle(span), widths = [];
+    for (let k = 0; k < 10; k++) { span.textContent = String(k).repeat(N); widths.push(span.offsetWidth / N); }
+    out.push({parent: i, repeats: N, widths, sameFont: props.every(p => a[p] === b[p])});
+    span.remove();
+  }
+  return out;
+}

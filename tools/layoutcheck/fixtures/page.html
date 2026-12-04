@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout judge fixture</title>
+<style>
+  /* A small stand-in screen for the layout judge's own tests. Not the product. */
+  html,body{margin:0;height:100%;background:#141311;color:#f3f0e9;font:500 16px/1.3 system-ui,sans-serif;overflow:hidden}
+  main{position:relative;width:100vw;height:100vh;overflow:hidden}
+  .top,.bottom{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;box-sizing:border-box;background:#1b1a17}
+  .top{top:0}.bottom{bottom:0}
+  .chip{position:absolute;top:60px;right:16px;padding:4px 10px;border:1px solid #777;border-radius:20px;background:#1b1a17}
+  #priorbeat-heart{position:absolute;left:30%;width:40%;top:64px;height:calc(55vh - 72px)}
+  canvas{display:block;width:100%;height:100%}
+  .panel{position:absolute;top:120px;width:24%;padding:16px;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.3);font-weight:500;font-variant-numeric:tabular-nums}
+  .left{left:2%}.right{right:2%}
+  .wide .left{transform:perspective(900px) rotateY(12deg);transform-origin:left center}
+  .wide .right{transform:perspective(900px) rotateY(-12deg);transform-origin:right center}
+  .sheets .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:40vh}
+  .sheets .bottom{display:none}
+  button,a.btn{min-width:56px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;background:#333;border:0;padding:0 14px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<script>
+  const q = new URLSearchParams(location.search).get('case') || 'ok';
+  const band = innerWidth >= 1440 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
+  const main = el('main', {'data-screen': 'FX-1', class: band});
+  const words = 'Rate 72 a minute. Interval 418 ms. Cycle 369 ms. Count 1050.';
+  const panel = (role, side, text = words) => el('section', {'data-layout-role': role, 'data-layout-opened': '1', class: 'panel ' + side, 'aria-label': role}, '<h2 style="font:inherit;margin:0 0 8px">Findings</h2><p style="margin:0 0 8px">' + text + '</p><button>Open</button>');
+  main.append(el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span>Fixture</span><a class="btn" href="#a">Cases</a>'));
+  main.append(el('div', {'data-layout-role': 'chip', class: 'chip'}, 'Demo data'));
+  const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);
+  if (band === 'wide') { main.append(panel('main', 'left'), panel('supporting', 'right')); }
+  else if (band === 'medium') main.append(panel('main', 'right'));
+  else main.append(panel('main', 'left'));
+  if (band !== 'sheets') main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
+  document.body.append(main);
+  const first = main.querySelector('.panel'), p = first.querySelector('p');
+  const faults = {
+    'ok': () => {},
+    'unmarked-panel': () => first.removeAttribute('data-layout-role'),
+    'unmarked-text': () => main.append(el('p', {style: 'position:absolute;left:45%;top:70%;margin:0'}, 'Loose words')),
+    'too-many-supporting': () => { for (let i = 0; i < 2; i++) { const e = panel('supporting', 'right'); e.style.top = (300 + 180 * i) + 'px'; e.style.transform = 'none'; main.append(e); } },
+    'two-main': () => { const e = panel('main', 'left'); e.style.top = '420px'; main.append(e); },
+    'two-panels-medium': () => main.append(panel('supporting', 'left')),
+    'weight-400': () => { p.style.fontWeight = '400'; },
+    'uppercase': () => { p.style.textTransform = 'uppercase'; },
+    'shouting': () => { p.textContent = 'RHYTHM is steady. Rate 72 a minute.'; },
+    'title-case': () => { p.textContent = 'Every Single Word Capitalised Here'; },
+    'unequal-figures': () => { p.style.fontVariantNumeric = 'proportional-nums'; p.style.fontFamily = 'serif'; },
+    'small-target': () => { const b = first.querySelector('button'); b.style.minWidth = '30px'; b.style.minHeight = '30px'; b.style.padding = '0'; b.textContent = 'x'; },
+    'four-chips': () => { for (let i = 0; i < 3; i++) { const c = el('div', {'data-layout-role': 'chip', class: 'chip'}, 'Chip'); c.style.right = (140 + 90 * i) + 'px'; main.append(c); } },
+    'chip-left': () => { const c = main.querySelector('.chip'); c.style.right = 'auto'; c.style.left = '16px'; },
+    'chrome-wrapper': () => { const w = el('div', {'data-layout-role': 'chrome', style: 'position:absolute;inset:0;background:rgba(255,255,255,.01)'}); for (const s of main.querySelectorAll('.panel')) { s.removeAttribute('data-layout-role'); w.append(s); } main.append(w); },
+    'turned-sheet': () => { first.style.transform = 'perspective(900px) rotateY(10deg)'; },
+    'floating-sheet': () => { first.style.bottom = '60px'; },
+    'sheet-role-above-medium': () => first.setAttribute('data-layout-role', 'sheet'),
+    'panel-across-centre': () => { first.style.left = '35%'; first.style.width = '30%'; first.style.transform = 'none'; },
+    'page-error': () => setTimeout(() => { throw new Error('fixture page error'); }, 0),
+    'console-error': () => console.error('fixture console error'),
+    'missing-file': () => { const i = new Image(); i.src = 'not-there.png'; main.append(i); },
+    'outside-request': () => { const i = new Image(); i.src = 'http://203.0.113.1/x.png'; main.append(i); },
+    'heart-low': () => { host.style.height = '70vh'; }
+  };
+  if (!faults[q]) throw Error('unknown fixture case ' + q);
+  faults[q]();
+  const g = canvas.getContext('2d'); canvas.width = Math.max(1, Math.round(host.clientWidth)); canvas.height = Math.max(1, Math.round(host.clientHeight));
+  g.fillStyle = '#070605'; g.fillRect(0, 0, canvas.width, canvas.height);
+  g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(canvas.width / 2, canvas.height / 2, canvas.width * .22, canvas.height * .4, 0, 0, 7); g.fill();
+  host.dataset.heartReady = 'true';
+</script>
+</body>
+</html>

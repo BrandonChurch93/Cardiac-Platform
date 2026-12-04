@@ -1,0 +1,35 @@
+// A written basis is a sentence that stands in the config or the kit at HEAD.
+// The file and the line are found by code at run time; none is typed here.
+// A sentence that is not found, or found twice, stops the run.
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+
+export function quoteFinder(repo) {
+  const cache = new Map();
+  return (file, sentence) => {
+    let text = cache.get(file); if (text === undefined) cache.set(file, text = readFileSync(join(repo, file), 'utf8'));
+    const at = text.indexOf(sentence);
+    if (at < 0) throw Error('basis sentence not found in ' + file + ': ' + sentence);
+    if (text.indexOf(sentence, at + 1) >= 0) throw Error('basis sentence stands more than once in ' + file + ': ' + sentence);
+    return {file, line: text.slice(0, at).split('\n').length, quote: sentence};
+  };
+}
+
+// The sentence of a limit as the config gives it, with its line.
+export const limitSentence = (find, config, limit, sentence) => {
+  const row = config.layout.limits.find(l => l.id === limit);
+  if (!row || !row.text.includes(sentence)) throw Error('sentence is not part of limit ' + limit + ': ' + sentence);
+  return find('config/showcase.json', sentence);
+};
+
+// Not-applicable rules. Each needs (1) a positive census in this run and
+// (2) a sentence found above. "approved" is set only on the lead's ruling;
+// until then the rule reports unproven and says what it would have said.
+export const notApplicableRules = {
+  'angles-below-medium': {approved: false, file: 'config/showcase.json', sentence: 'below it panels are flat sheets',
+    clauses: ['inward-edge-ratio-and-text-slant', 'hover-panel-facing', 'square-list-or-document'],
+    census: 'every text node and painted surface is inside a marked element, and every panel measures flat'},
+  'no-text-on-glass': {approved: false, file: 'config/showcase.json', sentence: 'Text on glass is medium weight, in sentence case, and numbers are set in figures of equal width.',
+    clauses: ['glass-weight-case-tabular-figures'],
+    census: 'every text node is inside a marked element whose role was checked by measurement, and none of them is a panel'}
+};

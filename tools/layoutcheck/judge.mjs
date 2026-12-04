@@ -1,0 +1,209 @@
+// The judge. Pure: it takes what a visit saved and returns observations. It
+// opens no browser and reads no file. Every "satisfied" means the whole
+// clause was shown on this tuple in this run; anything less is "unproven"
+// with the reason, or "failed" with the measured facts.
+//
+// Markers on the page are claims. Three things are measured against them:
+// (i) every painted surface and every text node must lie inside a marked
+// element; (ii) each role must measure as that role; (iii) the open order is
+// checked in a visit where the judge opens the panels itself (slice 2).
+import {notApplicableRules} from './basis.mjs';
+
+export const EPS = 0.02;           // CSS px. Chrome lays out in 1/64 px; values are saved to 0.001.
+const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome'];
+const area = b => b ? b[2] * b[3] : 0;
+const obs = (limit, clause, result, reason, facts = {}, basis) => ({limit, clause, result, reason, facts, ...(basis ? {basis} : {})});
+
+// A transform that neither turns nor tilts: none, or a plain 2D scale and shift.
+export function flatTransform(t) {
+  if (!t || t === 'none') return true;
+  let m = /^matrix\(([^)]+)\)$/.exec(t);
+  if (m) { const v = m[1].split(',').map(Number); return Math.abs(v[1]) < 1e-6 && Math.abs(v[2]) < 1e-6; }
+  m = /^matrix3d\(([^)]+)\)$/.exec(t);
+  if (!m) return false;
+  const v = m[1].split(',').map(Number), zero = i => Math.abs(v[i]) < 1e-6;
+  return [1, 2, 3, 4, 6, 7, 8, 9, 11].every(zero) && Math.abs(v[10] - 1) < 1e-6 && Math.abs(v[15] - 1) < 1e-6;
+}
+const flat = e => e.transforms.every(t => flatTransform(t.transform) && (!t.rotate || t.rotate === 'none'));
+
+// Facts every clause shares, measured once per tuple.
+export function measure(census, tuple) {
+  const [vw, vh] = census.viewport, byIndex = new Map(census.elements.map(e => [e.i, e]));
+  const visible = census.elements.filter(e => e.visible);
+  const holds = new Set(); // every element index that holds painted text or a control
+  for (const r of census.runs) for (const a of r.ancestors) holds.add(a);
+  for (const e of visible) if (e.target) { holds.add(e.i); for (const a of e.ancestors) holds.add(a); }
+  // A measured surface: an element that paints something of its own (fill, picture, blur, border or shadow),
+  // holds text or a control, is not itself a control or part of one, and is not the page's own ground.
+  const surfaces = visible.filter(e => Object.values(e.paint).some(Boolean) && holds.has(e.i) && !e.target && !e.inTarget &&
+    !['canvas', 'main'].includes(e.tag) && area(e.visible) < 0.9 * vw * vh);
+  const marks = visible.filter(e => e.role !== null);
+  const unmarkedSurfaces = surfaces.filter(e => e.markedBy < 0), unmarkedText = census.runs.filter(r => r.markedBy < 0);
+  const host = census.host, centre = host ? [host.rect[0] + host.rect[2] / 2, host.rect[1] + host.rect[3] / 2] : null;
+  const top = marks.filter(e => e.role === 'chrome' && e.visible[1] <= 1), topBottom = top.length ? Math.max(...top.map(e => e.visible[1] + e.visible[3])) : null;
+  const roleFaults = [], unverified = [];
+  for (const e of marks) {
+    const b = e.visible, say = why => roleFaults.push({element: e.desc, i: e.i, role: e.role, why, box: b});
+    if (!ROLES.includes(e.role)) { say('unknown role'); continue; }
+    if (e.role === 'chrome') {
+      if (!flat(e)) say('chrome is turned or tilted');
+      const atTop = b[1] <= 1, atBottom = b[1] + b[3] >= vh - 1 || e.rect[1] + e.rect[3] + census.scroll[1] >= census.document[1] - 1;
+      if (atTop === atBottom) say('chrome is not one line at the top or one at the bottom');
+      if (centre && b[0] <= centre[0] && centre[0] <= b[0] + b[2] && b[1] <= centre[1] && centre[1] <= b[1] + b[3]) say('chrome covers the centre of the heart stage');
+    }
+    if (e.role === 'chip') {
+      if (!flat(e)) say('chip is turned or tilted');
+      if (topBottom === null) say('chip without a top line to sit under');
+      else if (b[1] < topBottom - 1) say('chip is not under the top line');
+      if (b[0] < vw / 2) say('chip is not under the right end of the top line');
+    }
+    if (PANEL.includes(e.role)) {
+      if (tuple.band === 'sheets') {
+        if (!flat(e)) say('panel below the medium breakpoint is not flat');
+        if (Math.abs(b[1] + b[3] - vh) > 1) say('panel below the medium breakpoint does not rise from the bottom edge');
+      } else if (e.role === 'sheet') say('sheet at or above the medium breakpoint');
+      else if (tuple.band === 'wide' && centre && !(b[0] + b[2] <= centre[0] || b[0] >= centre[0])) say('panel is not wholly in the left or the right wing');
+    }
+    if (e.role === 'card') unverified.push({element: e.desc, i: e.i, role: 'card', why: 'no measurable definition of a card is approved yet'});
+  }
+  const role = r => marks.filter(e => e.role === r);
+  const complete = !unmarkedSurfaces.length && !unmarkedText.length;
+  return {vw, vh, byIndex, surfaces, marks, role, unmarkedSurfaces, unmarkedText, roleFaults, unverified, complete, centre, topBottom,
+    panels: marks.filter(e => PANEL.includes(e.role)),
+    glassRuns: census.runs.filter(r => r.markedBy >= 0 && PANEL.includes(byIndex.get(r.markedBy)?.role)),
+    brief: {surfaces: surfaces.length, marked: marks.length, unmarkedSurfaces: unmarkedSurfaces.slice(0, 12).map(e => ({element: e.desc, box: e.visible})),
+      unmarkedSurfaceCount: unmarkedSurfaces.length, unmarkedTextCount: unmarkedText.length, unmarkedText: unmarkedText.slice(0, 6).map(r => r.text.slice(0, 40)),
+      roleFaults: roleFaults.slice(0, 12), roleFaultCount: roleFaults.length, unverified: unverified.length,
+      counts: Object.fromEntries(ROLES.map(r => [r, role(r).length]))}};
+}
+
+// Words written in capitals pass only if the config itself writes them so.
+export function caseFaults(text, configText) {
+  const out = [], words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? [];
+  for (const w of words) if (w.length >= 2 && w === w.toUpperCase() && !new RegExp('(^|[^A-Za-z])' + w.replace(/[-]/g, '\\$&') + '($|[^A-Za-z])').test(configText)) out.push(w);
+  const long = words.filter(w => w.length >= 4);
+  if (long.length >= 3 && long.every(w => w[0] !== w[0].toLowerCase()) && !configText.includes(text)) out.push('every word capitalised: ' + text.slice(0, 40));
+  return out;
+}
+
+const loadFaults = (visit, tuple, census) => {
+  const l = visit.load, f = [...visit.faults];
+  if (l.http !== 200) f.push('HTTP status ' + l.http);
+  if (l.finalPath !== null && l.finalPath !== tuple.path) f.push('address changed to ' + l.finalPath);
+  if (l.pageErrors.length) f.push(l.pageErrors.length + ' page error(s): ' + l.pageErrors[0]);
+  if (l.consoleErrors.length) f.push(l.consoleErrors.length + ' console error(s): ' + l.consoleErrors[0]);
+  if (l.failedRequests.length) f.push('failed request: ' + l.failedRequests[0]);
+  if (l.badResponses.length) f.push('response ' + l.badResponses[0].join(' '));
+  if (l.outsideRequests.length) f.push('request to an outside address: ' + l.outsideRequests[0]);
+  if (census) {
+    const mains = census.elements.filter(e => e.tag === 'main' && e.screen !== null && e.screen !== undefined);
+    if (mains.length !== 1 || mains[0].screen !== tuple.screen) f.push('the page does not show exactly one screen ' + tuple.screen);
+    if (census.viewport[0] !== tuple.width || census.viewport[1] !== tuple.height) f.push('viewport is ' + census.viewport.join('x'));
+    if (census.devicePixelRatio !== 1) f.push('device pixel ratio ' + census.devicePixelRatio);
+    if (!census.host || census.host.data.heartReady !== 'true') f.push('heart not ready');
+    const canvas = census.host && census.elements.find(e => e.tag === 'canvas' && e.ancestors.includes(census.host.i));
+    if (!canvas || !(canvas.canvas.backing[0] > 0 && canvas.canvas.backing[1] > 0) || !canvas.visible) f.push('no visible heart canvas');
+  }
+  return f;
+};
+
+export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis}) {
+  const out = [], faults = loadFaults(visit, tuple, census);
+  if (!picture || picture.width !== tuple.width || picture.height !== tuple.height) faults.push('picture missing or not ' + tuple.width + 'x' + tuple.height);
+  if (census && !probe) faults.push('digit probe missing');
+  out.push(obs('smallerScreens', 'application-runs', faults.length ? 'failed' : 'satisfied',
+    faults.length ? faults.join('; ') : 'loaded at the plain address with no error, one screen, heart ready, picture saved',
+    {address: visit.load.address, http: visit.load.http, files: visit.files.map(f => f.name)}));
+  if (!census || faults.length) return {observations: out, faults, brief: null};
+  const m = measure(census, tuple), L = config.layout, cover = m.complete && !m.roleFaults.length;
+  const coverWhy = !m.complete ? m.unmarkedSurfaces.length + ' painted surface(s) and ' + m.unmarkedText.length + ' text node(s) lie outside every marked element'
+    : m.roleFaults.length ? m.roleFaults.length + ' marked element(s) do not measure as their role: ' + m.roleFaults[0].element + ' ' + m.roleFaults[0].why : '';
+  const na = (limit, clause, rule) => {
+    const r = notApplicableRules[rule], b = basis(r.file, r.sentence);
+    return r.approved ? obs(limit, clause, 'not-applicable', r.census, {rule}, b)
+      : obs(limit, clause, 'unproven', 'would be not applicable (' + r.census + '), but this rule is not approved yet', {rule, proposedBasis: b});
+  };
+
+  // count: open main and supporting panels within the caps; cards and chips do not count.
+  {
+    const main = m.role('main').length, supporting = m.role('supporting').length, sheets = m.role('sheet').length;
+    const facts = {main, supporting, sheets, caps: L.panels, ...m.brief};
+    const clause = 'open-main-and-supporting-caps-excluding-cards-and-chips';
+    if (!cover) out.push(obs('count', clause, 'failed', coverWhy, facts));
+    else if (main > L.panels.main || supporting > L.panels.supporting) out.push(obs('count', clause, 'failed', main + ' main and ' + supporting + ' supporting panels open', facts));
+    else if (sheets) out.push(obs('count', clause, 'unproven', 'role "sheet" does not say main or supporting, so the caps cannot be counted', facts));
+    else if (m.unverified.length) out.push(obs('count', clause, 'unproven', m.unverified.length + ' element(s) claim to be cards; ' + m.unverified[0].why, facts));
+    else out.push(obs('count', clause, 'satisfied', main + ' main and ' + supporting + ' supporting; every surface and text node is inside a marked element that measures as its role', facts));
+  }
+  // smallerScreens, by band.
+  if (tuple.band === 'medium') {
+    const n = m.panels.length, facts = {panels: n, ...m.brief};
+    out.push(!cover ? obs('smallerScreens', 'one-panel-at-a-time', 'failed', coverWhy, facts)
+      : n > 1 ? obs('smallerScreens', 'one-panel-at-a-time', 'failed', n + ' panels open at once', facts)
+      : m.unverified.length ? obs('smallerScreens', 'one-panel-at-a-time', 'unproven', 'cards are claimed and not yet measurable', facts)
+      : obs('smallerScreens', 'one-panel-at-a-time', 'satisfied', n + ' panel open', facts));
+  }
+  if (tuple.band === 'wide') {
+    const left = m.panels.filter(e => m.centre && e.visible[0] + e.visible[2] <= m.centre[0]).length, right = m.panels.filter(e => m.centre && e.visible[0] >= m.centre[0]).length;
+    const facts = {left, right, stageCentre: m.centre, ...m.brief};
+    out.push(!cover ? obs('smallerScreens', 'wide-wings', 'failed', coverWhy, facts)
+      : left && right ? obs('smallerScreens', 'wide-wings', 'unproven', 'both wings hold panels by their boxes; the turn of each wing is measured in slice 2', facts)
+      : obs('smallerScreens', 'wide-wings', 'unproven', 'one wing is empty (' + left + ' left, ' + right + ' right); whether that meets "two wings" needs a ruling', facts));
+  }
+  if (tuple.band === 'sheets') {
+    const canvas = census.elements.find(e => e.tag === 'canvas' && e.ancestors.includes(census.host.i)), limit = L.phone.heartTopShare * m.vh;
+    const bottom = canvas.visible[1] + canvas.visible[3], facts = {canvasBottom: bottom, topShareLimitPx: limit, panels: m.panels.length, ...m.brief};
+    const clause = 'bottom-flat-sheets-and-top-heart-share';
+    out.push(!cover ? obs('smallerScreens', clause, 'failed', coverWhy, facts)
+      : bottom <= limit + EPS ? obs('smallerScreens', clause, 'satisfied', 'every panel is a flat sheet on the bottom edge and the whole heart canvas ends at ' + bottom + ' px, inside the top ' + limit + ' px', facts)
+      : obs('smallerScreens', clause, 'unproven', 'sheets measure flat on the bottom edge; the canvas ends at ' + bottom + ' px, below ' + limit + ' px, so the heart outline itself must be measured (slice 2)', facts));
+    for (const c of notApplicableRules['angles-below-medium'].clauses)
+      out.push(cover ? na('angles', c, 'angles-below-medium') : obs('angles', c, 'unproven', coverWhy, m.brief));
+  }
+  // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
+  {
+    const chips = m.role('chip').length, chrome = m.role('chrome'), clause = 'flat-chrome-chip-position-and-maximum';
+    const hasTop = chrome.some(e => e.visible[1] <= 1), hasBottom = chrome.some(e => e.visible[1] > 1);
+    const facts = {chips, max: L.chips.max, topLine: hasTop, bottomLine: hasBottom, ...m.brief};
+    out.push(!cover ? obs('depthLayers', clause, 'failed', coverWhy, facts)
+      : chips > L.chips.max ? obs('depthLayers', clause, 'failed', chips + ' chips', facts)
+      : !hasTop || !hasBottom ? obs('depthLayers', clause, 'unproven', 'no ' + (!hasTop ? 'top' : 'bottom') + ' line is in view at rest', facts)
+      : obs('depthLayers', clause, 'satisfied', 'top and bottom line flat; ' + chips + ' chip(s), each flat under the right end of the top line', facts));
+  }
+  // text on glass: weight, case, figures. One observation for the whole clause.
+  {
+    const clause = 'glass-weight-case-tabular-figures', want = L.text.weightOnGlass, runs = m.glassRuns, bad = {weight: [], case: [], figures: []};
+    for (const r of runs) {
+      if (r.style.fontWeight !== want) bad.weight.push({text: r.text.slice(0, 40), weight: r.style.fontWeight, in: r.parentDesc});
+      const cf = r.style.textTransform !== 'none' ? ['text-transform ' + r.style.textTransform] : caseFaults(r.text, configText);
+      if (cf.length) bad.case.push({text: r.text.slice(0, 40), why: cf[0], in: r.parentDesc});
+      const w = Object.values(r.digits).flatMap(d => [d[0], d[1]]);
+      // Widths read in place are screen widths; on a turned panel they are foreshortened, so there the style probe below carries the rule.
+      if (!r.transforms && w.length && Math.max(...w) - Math.min(...w) > EPS) bad.figures.push({text: r.text.slice(0, 40), widths: r.digits, in: r.parentDesc});
+    }
+    const key = s => JSON.stringify([s.fontFamily, s.fontSize, s.fontWeight, s.fontStyle, s.fontVariantNumeric, s.fontFeatureSettings, s.letterSpacing]);
+    const probes = new Map(probe.styles.map(p => [JSON.stringify(p.style), p])), fontsUnproven = [];
+    for (const k of new Set(runs.map(r => key(r.style)))) {
+      const p = probes.get(k);
+      if (!p || !p.widths || !p.sameFont) fontsUnproven.push(k);
+      else if (Math.max(...p.widths) - Math.min(...p.widths) > EPS) bad.figures.push({style: JSON.parse(k), tenDigitWidths: p.widths});
+    }
+    const facts = {textNodesOnGlass: runs.length, weightWanted: want, wrongWeight: bad.weight.length, wrongCase: bad.case.length, unequalFigures: bad.figures.length,
+      examples: {weight: bad.weight.slice(0, 5), case: bad.case.slice(0, 5), figures: bad.figures.slice(0, 5)}, fontUsed: probe.fonts, holdsFor: 'the font this machine used, named in fontUsed'};
+    const n = bad.weight.length + bad.case.length + bad.figures.length;
+    out.push(n ? obs('text', clause, 'failed', bad.weight.length + ' node(s) not weight ' + want + ', ' + bad.case.length + ' not in sentence case, ' + bad.figures.length + ' with unequal figures', facts)
+      : !cover ? obs('text', clause, 'unproven', 'no fault in the ' + runs.length + ' node(s) found on marked panels, but ' + coverWhy, facts)
+      : fontsUnproven.length ? obs('text', clause, 'unproven', 'the ten-digit probe could not be read in the same font for ' + fontsUnproven.length + ' style(s)', facts)
+      : !runs.length ? na('text', clause, 'no-text-on-glass')
+      : obs('text', clause, 'satisfied', runs.length + ' text node(s) on glass: weight ' + want + ', sentence case, equal figures in every style', facts));
+  }
+  // touch targets: every control a visitor can reach, at its full box.
+  {
+    const min = L.minTouchPx, targets = census.elements.filter(e => e.target && e.visible && !e.target.disabled && e.target.pointerEvents !== 'none');
+    const small = targets.filter(e => e.rect[2] < min - EPS || e.rect[3] < min - EPS);
+    const facts = {controls: targets.length, minPx: min, tooSmall: small.length, examples: small.slice(0, 8).map(e => ({name: e.target.name, element: e.desc, box: e.rect, inlineInText: e.target.inline}))};
+    out.push(small.length ? obs('smallerScreens', 'minimum-touch-targets', 'failed', small.length + ' of ' + targets.length + ' controls are smaller than ' + min + ' px', facts)
+      : obs('smallerScreens', 'minimum-touch-targets', 'unproven', 'all ' + targets.length + ' controls in the resting view are at least ' + min + ' px; controls that appear only after an action are judged with the event clauses (slice 2)', facts));
+  }
+  return {observations: out, faults, brief: m.brief};
+}
