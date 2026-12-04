@@ -33,7 +33,7 @@ describe('visitor-facing safety workspace',()=>{
       const m=page(book),d=m.match(/<details([^>]*)><summary>Working copy ([\s\S]*?)<\/details>/);
       expect(d).not.toBeNull();expect(d![1]).not.toMatch(/\bopen\b/);
       const buttons=[...d![2].matchAll(/<button([^>]*)>([^<]*)<\/button>/g)];
-      expect(buttons.map(b=>b[2])).toEqual(['Restore PL-5 starting state','Undo change','Redo change']);
+      expect(buttons.map(b=>b[2])).toEqual(['Restore starting state: Safety check','Undo change','Redo change']);
       expect(buttons.map(b=>b[1].includes('disabled'))).toEqual([false,false,redoDisabled]);
       return m;
     }

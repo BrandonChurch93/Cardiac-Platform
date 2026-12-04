@@ -18,7 +18,7 @@ export function RecordPane({screen,patient}:{screen:Screen,patient?:Case}) {
   const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
   const options=['Empty','Loading','Interrupted'];
   return <section className={css.pane} aria-label={title}>
-    <div className={css.instrument}><span className={css.light}/><span>Record / {screen.code}</span></div>
+    <div className={css.instrument}><span className={css.light}/><span>Record / {patient?.patient??screen.name}</span></div>
     <h2>{title}</h2>
     {screen.code==='SY-1'&&note&&<p>{note}</p>}
     {screen.code==='PO-3'&&patient?.data!=='card-only'?
@@ -80,7 +80,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       {needsLimits&&<a className={css.limitsLink} href={screenPath('SY-1',p)}>Model limits</a>}
       <DemoChip open={chip=>open('demo',chip)}/></div>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined}>
-      <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'} <b>/</b> <span className={css.codeStamp}>{s.code}</span></div>
+      <div className={css.screenHead}><div><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'}</div>
       <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></div>
       {p&&<div className={css.identity}><span>{p.patient}</span><small>{p.procedure} · {p.status}</small></div>}</div>
       {p&&s.group==='FI'&&<nav className={css.viewBar} aria-label="Findings views">{[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=><a key={code} href={screenPath(code,p)} aria-current={label.toLowerCase()===s.view?'page':undefined}>{label}</a>)}</nav>}
