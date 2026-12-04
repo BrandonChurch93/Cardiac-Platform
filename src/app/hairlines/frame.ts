@@ -64,24 +64,59 @@ export const dotRadius = (cap: number) => cap * k1.dotPx / k1.capPx / 2;
 
 export type PanelBox = {role: string, box: Box};
 /** A panel row that owns a line to the tissue: the anchor it names and the row's box on screen. */
-export type SourceRow = {anchor: string, box: Box};
+export type SourceRow = {anchor: string, box: Box, /** The box of the panel the row lies in, as it shows on screen. */ panel?: Box | null,
+  /** Two points on the row's middle line, near its two ends, when the page measured them (a turned panel's rows slant on screen). */ middle?: readonly [Pt, Pt] | null};
 export type SourceLine = {id: string, anchor: string, /** Dot end at rest, then the end on the row. */ line: Seg, travel: number};
 
 export const sourceId = (anchor: string) => 'source:' + anchor;
 
-/** Where a row's line starts: the middle of the row's edge that faces the heart. */
-export function rowEnd(row: Box, envelope: Box): Pt {
-  const middle = (row[1] + row[3]) / 2;
-  return (row[0] + row[2]) / 2 >= (envelope[0] + envelope[2]) / 2 ? [row[0], middle] : [row[2], middle];
+/**
+ * Two points on a row's middle line, one near each end, found by asking which points lie on the row (`on`). The search
+ * halves the gap nine times from the row's box, which is finer than a hundredth of the box's height. Null when the row
+ * is too narrow to tell a slant or the middle of its box does not lie on it.
+ */
+export function rowMiddle(box: Box, on: (x: number, y: number) => boolean): [Pt, Pt] | null {
+  const inset = 2, steps = 9;
+  if (!isBox(box) || box[2] - box[0] <= 4 * inset) return null;
+  const middleAt = (x: number): number | null => {
+    const start = (box[1] + box[3]) / 2;
+    if (!on(x, start)) return null;
+    let lo = box[1] - 1, top = start, hi = box[3] + 1, bottom = start;
+    for (let i = 0; i < steps; i++) { const m = (lo + top) / 2; if (on(x, m)) top = m; else lo = m; }
+    for (let i = 0; i < steps; i++) { const m = (bottom + hi) / 2; if (on(x, m)) bottom = m; else hi = m; }
+    return (top + bottom) / 2;
+  };
+  const x1 = box[0] + inset, x2 = box[2] - inset, y1 = middleAt(x1), y2 = middleAt(x2);
+  return y1 !== null && y2 !== null ? [[x1, y1], [x2, y2]] : null;
 }
 
-/** The lines from panel rows to their sources that can be drawn on this frame: facing, on screen, no two crossing, within the limit. */
+/**
+ * Where a row's line ends: on the outer edge of the row's panel that faces the heart, at the row's height, so that no
+ * part of the line lies under the panel's glass (ruling of the lead, read from the key picture K1). Null when the panel
+ * is not beside the heart: a sheet that lies across the heart's middle has no such edge.
+ */
+export function rowEnd(row: Box, envelope: Box, panel?: Box | null, middle?: readonly [Pt, Pt] | null): Pt | null {
+  const surface = panel && isBox(panel) ? panel : row, centre = (envelope[0] + envelope[2]) / 2;
+  const x = surface[0] >= centre ? surface[0] : surface[2] <= centre ? surface[2] : null;
+  if (x === null) return null;
+  // The row's middle line carried out to the edge; without a measured line, the middle of the row's box.
+  const [a, b] = middle && isPoint(middle[0]) && isPoint(middle[1]) && Math.abs(middle[1][0] - middle[0][0]) > 1 ? middle : [null, null];
+  return [x, a && b ? a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) : (row[1] + row[3]) / 2];
+}
+
+/**
+ * The lines from panel rows to their sources that can be drawn on this frame: facing, on screen, no two crossing, within
+ * the limit. Below `layout.breakpoints.medium`, where panels are flat sheets, there is none (ruling of the lead).
+ */
 export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: Size, max = config.layout.hairlines.max): SourceLine[] {
   const screen: Box = [0, 0, viewport.width, viewport.height], out: SourceLine[] = [];
+  if (viewport.width < config.layout.breakpoints.medium) return out;
   for (const row of rows) {
     const anchor = drawn.anchors.find(a => a.id === row.anchor);
     if (!anchor || !anchor.facing || !isBox(row.box) || !pointInBox(anchor.rest, screen) || out.length >= max || out.some(o => o.anchor === row.anchor)) continue;
-    const line: Seg = [anchor.rest, rowEnd(row.box, drawn.envelope)];
+    const end = rowEnd(row.box, drawn.envelope, row.panel, row.middle);
+    if (!end) continue;
+    const line: Seg = [anchor.rest, end];
     if (!pointInBox(line[1], screen) || out.some(o => segmentsMeet(o.line, line))) continue;
     out.push({id: sourceId(row.anchor), anchor: row.anchor, line, travel: anchor.travel});
   }
@@ -117,7 +152,7 @@ export function layoutKey(scene: Scene): string {
     scene.viewport.width, scene.viewport.height, drawn.envelope.map(round),
     scene.labels.map(l => { const a = drawn.anchors.find(x => x.id === l.anchor); return [l.id, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null, scene.sizes[l.id]?.width, scene.sizes[l.id]?.height]; }),
     scene.panels.map(p => [p.role, ...p.box.map(round)]),
-    scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null]; }),
+    scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null]; }),
     scene.rails ?? rails,
   ]);
 }
@@ -159,6 +194,42 @@ export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], 
   }
   return best;
 }
+
+export type Spot = {id: string, screen: Pt, /** Reached by keyboard alone: an earlier spot closer than a fingertip keeps the pointer and the finger. */ keysOnly: boolean};
+
+/**
+ * The spots a visitor can reach on this frame, in config's order: one for each label that waits to be asked for, where
+ * its tissue faces the visitor, lies on screen and is not under a panel. Of two closer than `radius`, the earlier keeps
+ * the pointer and the finger; the later is still reached by keyboard (ruling of the lead).
+ */
+export function spotsFor(labels: readonly Label[], anchors: readonly {id: string, screen: Pt, facing?: boolean}[], panels: readonly PanelBox[], viewport: Size, radius: number): Spot[] {
+  const screen: Box = [0, 0, viewport.width, viewport.height], out: Spot[] = [];
+  for (const label of labels) {
+    if (label.show !== 'dwell' || out.some(o => o.id === label.id)) continue;
+    const a = anchors.find(x => x.id === label.anchor);
+    if (!a || a.facing === false || !isPoint(a.screen) || !pointInBox(a.screen, screen) || panels.some(p => isBox(p.box) && pointInBox(a.screen, p.box))) continue;
+    out.push({id: label.id, screen: a.screen, keysOnly: out.some(o => !o.keysOnly && Math.hypot(o.screen[0] - a.screen[0], o.screen[1] - a.screen[1]) < radius)});
+  }
+  return out;
+}
+
+/**
+ * Which selected labels let go so that the lines stay within the limit: the oldest selected first (ruling of the lead:
+ * "the limit of 5 lines holds at every moment: if a new line would pass it, the oldest pinned label lets go").
+ * `selected` is in the order the visitor selected them; `asked` are the labels wanted on this frame.
+ */
+export function letGo(asked: readonly Label[], selected: readonly string[], sources: number, max = config.layout.hairlines.max): string[] {
+  const out: string[] = [];
+  let over = asked.length + sources - Math.floor(max);
+  for (const id of selected) {
+    if (over <= 0) break;
+    if (asked.some(l => l.id === id && l.show !== 'load')) { out.push(id); over--; }
+  }
+  return out;
+}
+
+/** Whether a point lies on a panel. A pointer resting on a panel rests on nothing beneath it. */
+export const onPanel = (point: Pt, panels: readonly PanelBox[]) => panels.some(p => isBox(p.box) && pointInBox(point, p.box));
 
 /** What the pointer is resting on: a spot's label id and the time it came there. */
 export type Hover = {id: string | null, since: number};

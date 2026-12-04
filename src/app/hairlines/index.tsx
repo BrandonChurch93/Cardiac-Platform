@@ -18,7 +18,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, readDrawn, spotAt, type Hover, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, letGo, onPanel, readDrawn, rowMiddle, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
@@ -49,9 +49,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   const sizes = new Map<string, Size>(), spots = new Map<string, HTMLButtonElement>();
   let code = '', state = '', labels: Label[] = [], first = true;
   let cap = 0, ratio = 0, key = '', layout: Layout | null = null;
-  let pointer: {at: Pt, touch: boolean} | null = null, pressed: string | null = null, lastInputWasKey = false, closedByKey = false;
+  let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
-  let live: {id: string, screen: Pt}[] = [];
+  let reachable: Spot[] = [], warned = false;
   const selected = new Set<string>();
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const measure = document.createElement('span');
@@ -106,14 +106,28 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     }
     return out;
   };
+  /**
+   * Two points on the row's middle line, near its two ends. A turned panel's rows slant on screen, so the middle of the
+   * row's box is not the row's height at the panel's edge. The page itself is asked which points lie on the row.
+   * Asked again only when the row or its panel has moved.
+   */
+  const middles = new WeakMap<Element, {key: string, middle: [Pt, Pt] | null}>();
+  const middleOf = (el: Element, box: Box, panel: Box): [Pt, Pt] | null => {
+    const key = box.map(px).join() + '|' + panel.map(px).join(), known = middles.get(el);
+    if (known?.key === key) return known.middle;
+    const middle = typeof document.elementFromPoint === 'function' ? rowMiddle(box, (x, y) => { const hit = document.elementFromPoint(x, y); return !!hit && el.contains(hit); }) : null;
+    middles.set(el, {key, middle});
+    return middle;
+  };
   const rows = (): SourceRow[] => {
     const out: SourceRow[] = [];
     for (const el of document.querySelectorAll('[data-hairline-source]')) {
       const box = boxOf(el), panel = el.closest('[data-layout-role]');
       if (!(box[2] > box[0] && box[3] > box[1])) continue;
       // A row scrolled out of its panel has no line.
-      if (panel) { const p = boxOf(panel), middle = (box[1] + box[3]) / 2; if (middle < p[1] || middle > p[3]) continue; }
-      out.push({anchor: el.getAttribute('data-hairline-source')!, box});
+      let surface: Box | null = null;
+      if (panel) { surface = boxOf(panel); const middle = (box[1] + box[3]) / 2; if (panel.getAttribute('aria-hidden') === 'true' || middle < surface[1] || middle > surface[3]) continue; }
+      out.push({anchor: el.getAttribute('data-hairline-source')!, box, panel: surface, middle: surface ? middleOf(el, box, surface) : null});
     }
     return out;
   };
@@ -170,34 +184,47 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
   const toggle = (id: string) => { if (selected.has(id)) selected.delete(id); else selected.add(id); };
 
-  /** A focusable control on each spot whose label shows only when asked for. It paints nothing unless focused. */
+  /** A control on each spot whose label shows only when asked for: a click, a tap, Enter or Space. It paints nothing unless focused. */
   function reach() {
-    const wanted = new Set<string>();
-    for (const label of labels) {
-      if (label.show !== 'dwell') continue;
-      const dot = live.find(a => a.id === label.anchor);
-      // Two spots closer than a fingertip: the one earlier in config's order keeps the target.
-      if (!dot || [...wanted].some(id => { const o = live.find(a => a.id === labels.find(l => l.id === id)!.anchor)!; return Math.hypot(o.screen[0] - dot.screen[0], o.screen[1] - dot.screen[1]) < touchRadius; })) continue;
-      wanted.add(label.id);
-      let b = spots.get(label.id);
+    for (const spot of reachable) {
+      let b = spots.get(spot.id);
       if (!b) {
+        const label = labels.find(l => l.id === spot.id)!;
         b = document.createElement('button'); b.type = 'button'; b.className = css.spot;
         b.setAttribute('data-hairline-spot', label.id); b.setAttribute('aria-label', label.text);
-        // A press with a pointer is settled where it is released (below). This is the keyboard's way in: Enter or Space.
-        b.addEventListener('click', e => { if (e.detail === 0) toggle(label.id); });
+        // The browser's own click: a press let go on the same spot, a tap, or a key. A press dragged away is no click.
+        b.addEventListener('click', () => toggle(label.id));
         words.appendChild(b); spots.set(label.id, b);
       }
-      b.style.left = px(dot.screen[0]) + 'px'; b.style.top = px(dot.screen[1]) + 'px';
-      b.setAttribute('aria-pressed', String(selected.has(label.id)));
+      b.style.left = px(spot.screen[0]) + 'px'; b.style.top = px(spot.screen[1]) + 'px';
+      const by = spot.keysOnly ? 'keyboard' : 'pointer';
+      if (b.getAttribute('data-hairline-reach') !== by) { b.setAttribute('data-hairline-reach', by); b.style.pointerEvents = spot.keysOnly ? 'none' : ''; }
+      b.setAttribute('aria-pressed', String(selected.has(spot.id)));
     }
-    for (const [id, b] of spots) if (!wanted.has(id)) { b.remove(); spots.delete(id); }
+    for (const [id, b] of spots) if (!reachable.some(s => s.id === id)) { b.remove(); spots.delete(id); }
+    // The spots stand in the page in config's order, so that "the earlier one keeps the target" can be read from the page.
+    const inOrder = reachable.map(s => spots.get(s.id)!);
+    if (inOrder.some((b, i) => i > 0 && !(inOrder[i - 1].compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING))) {
+      const focused = document.activeElement;
+      for (const b of inOrder) words.appendChild(b);
+      if (focused instanceof HTMLButtonElement && inOrder.includes(focused)) focused.focus();
+    }
   }
 
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
     const drawn = readDrawn((event as CustomEvent).detail);
     if (!drawn) return;
-    const now = drawn.frame.timeMs ?? event.timeStamp, frozen = drawn.frame.frozen;
+    const frozen = drawn.frame.frozen;
+    // The frame's own clock, or none: a frame held for study needs no clock, and any other frame without one is not drawn,
+    // because a clock of the page's own could not be played again.
+    if (drawn.frame.timeMs === null && !frozen) {
+      if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no frame.timeMs, so nothing is drawn.'); }
+      for (const id of [...page.keys()]) clear(id);
+      pieces = [];
+      return;
+    }
+    const now = drawn.frame.timeMs ?? 0;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
     align(viewport);
 
@@ -209,12 +236,20 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     }
 
     // Which labels are asked for: those the screen shows at load, the selected, and the one the pointer has rested on.
-    live = drawn.anchors.filter(a => a.facing).map(a => ({id: a.id, screen: a.screen}));
-    const dwellable = labels.filter(l => l.show === 'dwell').flatMap(l => { const a = live.find(x => x.id === l.anchor); return a ? [{id: l.id, screen: a.screen}] : []; });
-    hover = hoverAt(hover, pointer, dwellable, touchRadius, now);
-    const asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
+    const surfaces = panels();
+    reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, touchRadius);
+    hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable.filter(s => !s.keysOnly), touchRadius, now);
+    const sources = rows();
+    let asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
+    // The limit holds at every moment: when a new line would pass it, the oldest selected label lets go, in the unpin time.
+    const dropped = letGo(asked, [...selected], sourceLines(drawn, sources, viewport).length);
+    if (dropped.length) {
+      for (const id of dropped) selected.delete(id);
+      pieces = pieces.map(p => dropped.includes(p.id) ? {...p, by: 'unpin' as Manner} : p);
+      asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
+    }
 
-    const scene: Scene = {viewport, drawn, labels: asked, sizes: Object.fromEntries(asked.map(l => [l.id, sizeOf(l)])), panels: panels(), rows: rows()};
+    const scene: Scene = {viewport, drawn, labels: asked, sizes: Object.fromEntries(asked.map(l => [l.id, sizeOf(l)])), panels: surfaces, rows: sources};
     const nextKey = layoutKey(scene);
     if (nextKey !== key || !layout) {
       // A frame held for study is laid out from itself alone. A live heart that is turning keeps a label in its slot while it can.
@@ -230,15 +265,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   }
 
   const onMove = (e: PointerEvent) => { pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'}; };
-  const spotUnder = (e: PointerEvent) => spotAt([e.clientX, e.clientY], labels.filter(l => l.show === 'dwell').flatMap(l => { const a = live.find(x => x.id === l.anchor); return a ? [{id: l.id, screen: a.screen}] : []; }), touchRadius);
-  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); pressed = spotUnder(e); };
-  // A press that begins and ends on the same spot selects it; a press that drags away turns the heart and selects nothing.
-  const onUp = (e: PointerEvent) => {
-    const id = spotUnder(e);
-    if (id && id === pressed) toggle(id);
-    pressed = null;
-    if (e.pointerType === 'touch') pointer = null;
-  };
+  const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); };
+  // A finger lifted rests on nothing.
+  const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; };
   const onLeave = () => { pointer = null; };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };

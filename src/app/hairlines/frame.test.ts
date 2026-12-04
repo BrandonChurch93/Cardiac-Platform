@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, linesOn, readDrawn, rowEnd, sourceLines, spotAt, type Scene, type SourceRow} from './frame';
+import {askedFor, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, readDrawn, onPanel, rowEnd, rowMiddle, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -63,12 +63,15 @@ describe('label size', () => {
   });
 });
 
+const sheets = (name: SizeName) => fixture(name).viewport.width < config.layout.breakpoints.medium;
+
 describe.each(sizeNames)('laying out a frame at %s', (name: SizeName) => {
   it('breaks no rule at rest, and none at any phase of a beat that swells and twists', () => {
     const rest = sceneFor(name), layout = layOut(rest);
     expect(audit(layout.input, layout.solution)).toEqual([]);
     expect(layout.solution.shown.length).toBeGreaterThan(0);
-    expect(layout.sources.map(s => s.id)).toEqual(['source:channel-1']);
+    // Below the medium breakpoint the panels are flat sheets and a row has no line to its source.
+    expect(layout.sources.map(s => s.id)).toEqual(sheets(name) ? [] : ['source:channel-1']);
     for (let i = 0; i < 48; i++) {
       const scene = sceneFor(name, i / 48), lines = linesOn(layout, scene.drawn, scene.labels);
       const dots = Object.fromEntries(scene.labels.map(l => [l.id, scene.drawn.anchors.find(a => a.id === l.anchor)!.screen]));
@@ -102,18 +105,54 @@ describe.each(sizeNames)('laying out a frame at %s', (name: SizeName) => {
     const crowded: Scene = {...scene, drawn: {...scene.drawn, anchors}, labels: many.map(id => label(id, '0.65 m/s')), sizes: Object.fromEntries(many.map(id => [id, labelSize('0.65 m/s', scene.viewport.height, b - t)]))};
     const layout = layOut(crowded);
     expect(audit(layout.input, layout.solution)).toEqual([]);
-    expect(layout.sources).toHaveLength(1);
+    expect(layout.sources).toHaveLength(sheets(name) ? 0 : 1);
     expect(layout.solution.shown.length + layout.sources.length).toBeLessThanOrEqual(max);
-    expect(layout.solution.hidden.map(h => h.reason)).toContain('over-limit');
+    if (!sheets(name)) expect(layout.solution.hidden.map(h => h.reason)).toContain('over-limit');
     expect(layOut({...crowded, rows: []}).solution.hidden.map(h => h.reason)).not.toContain('over-limit');
   });
 });
 
 describe('a panel row\'s line to its source', () => {
   const scene = sceneFor('wide');
-  it('starts at the middle of the row\'s edge that faces the heart', () => {
+  it('ends on the outer edge of the row\'s panel that faces the heart, at the row\'s height', () => {
+    expect(rowEnd([1400, 300, 1800, 330], [600, 0, 1200, 900], [1380, 100, 1820, 800])).toEqual([1380, 315]);
+    expect(rowEnd([100, 300, 400, 330], [600, 0, 1200, 900], [80, 100, 420, 800])).toEqual([420, 315]);
+    // A row that reports no panel ends on its own edge.
     expect(rowEnd([1400, 300, 1800, 330], [600, 0, 1200, 900])).toEqual([1400, 315]);
-    expect(rowEnd([100, 300, 400, 330], [600, 0, 1200, 900])).toEqual([400, 315]);
+    expect(rowEnd([100, 300, 400, 330], [600, 0, 1200, 900], null)).toEqual([400, 315]);
+  });
+  it('follows a turned panel\'s slanting row out to the panel\'s edge', () => {
+    // The row's middle line falls 6 px over 300 px; the panel's edge is 20 px beyond the first point.
+    expect(rowEnd([1400, 300, 1800, 336], [600, 0, 1200, 900], [1380, 100, 1820, 800], [[1400, 312], [1700, 318]])).toEqual([1380, 311.6]);
+    // Two points on top of each other say nothing about the slant.
+    expect(rowEnd([1400, 300, 1800, 336], [600, 0, 1200, 900], [1380, 100, 1820, 800], [[1400, 312], [1400.5, 318]])).toEqual([1380, 318]);
+  });
+  it('finds a slanting row\'s middle line by asking which points lie on it', () => {
+    // A row 30 px tall whose top falls from 300 to 306 across 400 px.
+    const top = (x: number) => 300 + 6 * (x - 1400) / 400, on = (x: number, y: number) => x >= 1400 && x <= 1800 && y >= top(x) && y <= top(x) + 30;
+    const [a, b] = rowMiddle([1400, 300, 1800, 336], on)!;
+    expect(a[1]).toBeCloseTo(top(a[0]) + 15, 1);
+    expect(b[1]).toBeCloseTo(top(b[0]) + 15, 1);
+    expect(rowMiddle([1400, 300, 1800, 336], () => false)).toBeNull();
+    expect(rowMiddle([1400, 300, 1406, 336], on)).toBeNull();
+  });
+  it('has no end on a panel that is not beside the heart', () => {
+    expect(rowEnd([300, 700, 1500, 730], [600, 0, 1200, 900], [200, 650, 1600, 900])).toBeNull();
+    const across: SourceRow = {anchor: 'channel-1', box: [300, 700, 1500, 730], panel: [200, 650, 1600, 900]};
+    expect(sourceLines(scene.drawn, [across], scene.viewport)).toEqual([]);
+  });
+  it('lies nowhere under its panel: its far end is on the panel\'s edge and the rest is outside the panel', () => {
+    const [line] = sourceLines(scene.drawn, scene.rows.map(r => ({...r, panel: [r.box[0] - 24, r.box[1] - 200, r.box[2] + 24, r.box[3] + 200] as [number, number, number, number]})), scene.viewport);
+    expect(line.line[1][0]).toBe(scene.rows[0].box[0] - 24);
+    expect(line.line[0][0]).toBeLessThan(line.line[1][0]);
+  });
+  it('is not drawn below the medium breakpoint, where panels are flat sheets', () => {
+    for (const name of sizeNames) {
+      const s = sceneFor(name);
+      expect(sourceLines(s.drawn, s.rows, s.viewport).length, name).toBe(s.viewport.width < config.layout.breakpoints.medium ? 0 : 1);
+    }
+    const wide = sceneFor('wide');
+    expect(sourceLines(wide.drawn, wide.rows, {...wide.viewport, width: config.layout.breakpoints.medium - 1})).toEqual([]);
   });
   it('is not drawn to tissue that faces away, to an unknown anchor, or twice to one dot', () => {
     const away = {...scene.drawn, anchors: scene.drawn.anchors.map(a => ({...a, facing: false}))};
@@ -132,6 +171,52 @@ describe('finding the spot under the pointer', () => {
     expect(spotAt([120, 100], anchors, radius)).toBe('b');
     expect(spotAt([100, 100 + radius], anchors, radius)).toBe('a');
     expect(spotAt([100, 101 + radius], anchors, radius)).toBeNull();
+  });
+});
+
+describe('the spots a visitor can reach', () => {
+  const radius = config.layout.minTouchPx / 2, viewport = {width: 1280, height: 800};
+  const dwell = (id: string): Label => ({...label(id, '0.08 m/s'), show: 'dwell'});
+  const at = (id: string, x: number, y: number, facing = true) => ({id, screen: [x, y] as [number, number], facing});
+  const ids = (s: {id: string}[]) => s.map(x => x.id);
+
+  it('gives a spot to each label that waits to be asked for, in config\'s order, and none to a label shown at load', () => {
+    const labels = [label('a', '0.65 m/s'), dwell('c'), dwell('b')];
+    expect(ids(spotsFor(labels, [at('a', 100, 100), at('b', 300, 100), at('c', 500, 100)], [], viewport, radius))).toEqual(['c', 'b']);
+  });
+  it('gives none where the tissue is turned away, off screen, missing, or under a panel', () => {
+    const labels = [dwell('away'), dwell('off'), dwell('gone'), dwell('under'), dwell('clear')];
+    const anchors = [at('away', 100, 100, false), at('off', -5, 100), at('under', 1000, 400), at('clear', 600, 400)];
+    const panels = [{role: 'supporting', box: [900, 100, 1260, 700] as [number, number, number, number]}];
+    expect(ids(spotsFor(labels, anchors, panels, viewport, radius))).toEqual(['clear']);
+  });
+  it('lets the earlier of two spots closer than a fingertip keep the pointer, leaves the later to the keyboard, and gives it back when they part', () => {
+    const labels = [dwell('first'), dwell('second'), dwell('third')];
+    const close = spotsFor(labels, [at('first', 400, 400), at('second', 400 + radius - 1, 400), at('third', 400 + 2 * radius - 2, 400)], [], viewport, radius);
+    // The third is close to the second but not to the first; the second holds no pointer, so the third keeps its own.
+    expect(close.map(s => [s.id, s.keysOnly])).toEqual([['first', false], ['second', true], ['third', false]]);
+    const apart = spotsFor(labels, [at('first', 400, 400), at('second', 400 + radius, 400)], [], viewport, radius);
+    expect(apart.map(s => [s.id, s.keysOnly])).toEqual([['first', false], ['second', false]]);
+  });
+  it('lets the oldest selected label go when a new line would pass the limit, and never a label the screen shows at load', () => {
+    const max = config.layout.hairlines.max, atLoad = ['a', 'b', 'c'].map(id => label(id, '0.65 m/s')), picked = ['p1', 'p2', 'p3'].map(dwell);
+    expect(letGo([...atLoad, picked[0]], ['p1'], 1, max)).toEqual([]);
+    expect(letGo([...atLoad, picked[0], picked[1]], ['p1', 'p2'], 1, max)).toEqual(['p1']);
+    expect(letGo([...atLoad, picked[1], picked[0]], ['p2', 'p1'], 1, max)).toEqual(['p2']);
+    expect(letGo([...atLoad, ...picked], ['p1', 'p2', 'p3'], 1, max)).toEqual(['p1', 'p2']);
+    expect(letGo([...atLoad, ...picked], ['p1', 'p2', 'p3'], 0, max)).toEqual(['p1']);
+    // Nothing selected to let go: the solver's own limit is what holds then.
+    expect(letGo([...atLoad, ...atLoad, ...atLoad], [], 1, max)).toEqual([]);
+  });
+  it('is the same for the same frame', () => {
+    const labels = [dwell('a'), dwell('b')], anchors = [at('a', 100, 100), at('b', 300, 100)];
+    expect(spotsFor(labels, anchors, [], viewport, radius)).toEqual(spotsFor(labels, anchors, [], viewport, radius));
+  });
+  it('knows a point on a panel from a point beside it', () => {
+    const panels = [{role: 'card', box: [900, 100, 1260, 700] as [number, number, number, number]}];
+    expect(onPanel([950, 300], panels)).toBe(true);
+    expect(onPanel([890, 300], panels)).toBe(false);
+    expect(onPanel([950, 300], [])).toBe(false);
   });
 });
 

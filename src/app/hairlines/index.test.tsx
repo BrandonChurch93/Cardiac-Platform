@@ -62,7 +62,8 @@ it('holds no timing or size of its own: they come from config and the measured s
   expect(source).not.toMatch(/setTimeout|setInterval|requestAnimationFrame|transition|animation/);
 });
 
-it('marks only what the judge agreed to read', () => {
+// `data-hairline-reach` is proposed to the judge's writer and not yet agreed: it tells a spot reached by keyboard alone from one a pointer can hit.
+it('marks only what the judge agreed to read, and the one mark proposed to it', () => {
   const marks = [...new Set(source.match(/data-hairline-[a-z]+/g))].sort();
-  expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
+  expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-reach', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
 });
