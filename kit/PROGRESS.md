@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 3, 11:32 PM MT · [Status 114: The site’s headline settles in the film](evidence/2026-12-03-2332-site-headline-in-film.md). Actual headline-only browser frames on `f505456`: blank 195, partial 205, settled 216, identical reverse 205. At 1280×800 the three lines and 32 character ranges match the passive site-layout control; the film's box is 5.84375 CSS px wider. An earlier selected-site screenshot independently corroborates the ink at unshifted positions. No real-time or full-shot claim. Phase 1 7/8; 2 advancing; 3–6 pending. No decision, installation, release or new clip.
+
 - December 3, 11:19 PM MT · [Status 113: The browser draws the film’s opening pulse](evidence/2026-12-03-2319-native-opening-line.md). On a true dedicated native transparent layer, the level line, crest, starting tail and clear are pictured. Frames 135/150/195/219 contain 242/303/309/0 nontransparent pixels at 640×360. A backwards seek reproduced both PNG and RGBA bytes. The main canvas was untouched; neither a heart nor a full F-02 shot. The private desktop directory's left and right reflections are now both visible. Phase 1 7/8; 2 advancing; 3–6 pending. No install, release, score, new clip or Brandon decision.
 
 - December 3, 11:15 PM MT · Unnumbered [native follow-through to 112](evidence/2026-12-03-2315-two-visible-glass-edges.md). New matched pixels on `eea1050`: the paper reserves 15 real pixels on its right; both intended 3×64 edge bands brighten (192/192 each), while the measured scrollbar control stays unchanged. All left-band pixels still match the prior revision in each pose. UI-035 resolved for this private desktop sitting; no repeat phone/PL-4 or install. Separate private film adapter `c1a39b1`: lead 29/29, both typechecks, compiled replay with 84 strokes/81 clears. A native isolated layer check is active; no film shot, score or final approval.
@@ -381,6 +383,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- December 3, 11:32 PM MT · [The headline on the selected site, and invisible, rising and settled in the private film](https://www.perplexity.ai/computer/a/869b77e1-342f-4658-91f2-241c3d7c3a82); [unchanged native 1280×800 settled frame](https://www.perplexity.ai/computer/a/69694edb-171d-4015-bc18-6c2a05e04d56); [four originals, selected-site picture and lead checks](https://www.perplexity.ai/computer/a/2382c0fc-8b11-4824-80c1-0a7e62eccaa9); [private source and independent replay](https://www.perplexity.ai/computer/a/30fa4577-3b05-4120-99f4-f84b77f75970); [unchanged last finished silent clip](https://www.perplexity.ai/computer/a/f8b93b43-8c0b-48b6-8955-cc16e5c343ee). No pictured heart in the title unit.
+
 - December 3, 11:19 PM MT · [Four actual opening-line samples on a labeled display matte](https://www.perplexity.ai/computer/a/38bcab86-dac0-4428-a6cc-a2ec22544cc1), [unaltered native transparent crest](https://www.perplexity.ai/computer/a/70e6635a-f336-4f0f-9166-2f3e00dbbb85), [both desktop glass edges](https://www.perplexity.ai/computer/a/def6644e-39d5-487a-a388-1557f557841c) and the [unchanged latest silent working clip](https://www.perplexity.ai/computer/a/35434849-e8af-4c1f-acde-9bbb488516f6). [Complete foreground originals and independent checks](https://www.perplexity.ai/computer/a/c2e235d7-4134-444c-9bf4-e1500dd7b638).
 
 - December 3, 11:15 PM MT · [Matched left and right responses](https://www.perplexity.ai/computer/a/def6644e-39d5-487a-a388-1557f557841c), [upper-left original](https://www.perplexity.ai/computer/a/6048d4e2-683b-4d0d-8914-1000ee5f99d2), [lower-right original](https://www.perplexity.ai/computer/a/38b7375c-0e7a-4938-9760-23096e7034de), [complete native visit and lead checks](https://www.perplexity.ai/computer/a/1311940b-59d5-47ab-b7de-2a4365a20d27). Current images of the corrected private desktop source; not installed product or film frames.
@@ -680,6 +684,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 3, 11:32:51 PM MT · Lead numbered 114, 12m55s after 113. The clock is paused at 0.00/36.00 quality hours; no unit lost its stand-ins; 18 remain reserved. No score or lowest. During this run source/records required CPU only and the one separate title-visit slot has closed.
+
 - December 3 · Ordinary lead-only polls 10:57:23 and 11:01:57 PM MT. Last numbered tick remains 10:51:55 PM. 0.00/36.00 hours; paused, 18.00 reserved for the full film. No new judged round or numbered notice.
 
 - December 3 · Ordinary lead-only poll at 10:46:06 PM MT; numbered status at 10:51:55 PM MT, 25m36s after 110. 0.00 of 36.00 quality hours used; 36.00 left, with 18.00 reserved for the full film. No quality round, score or lowest scene.
@@ -936,6 +942,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- 11:32 PM MT · Retire isolated title retakes at the tested viewport. Keep the positive letter-position evidence separate from the 5.84375 CSS px box-width difference and from untested layouts. Keep the selected R4-F stand-in unchanged. The next implementation is a deterministic sample of the actual selected opening-heart input, not a new model, creative redirection or release gate.
 
 - 11:19 PM MT · Retire idle retests of the F-02 line. Native evidence proves the line only. Give the film owner the actual selected S-1 headline/layout on the silent timeline; no invented copy, 3D heart shot, route change, or removed delivery blockers. A source-path discrepancy in two independently compiled modules was explained by reproducing the entire captured byte hash after substituting two emitted comment strings and nothing else.
 
@@ -1345,6 +1353,10 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 11:32 PM MT · The 1280×800 title visit completed and closed. Original receipt 128,284 B, SHA-256 `741765bdf6094da579823b5e5d0a884ee0c6549528cf591a6d7b8a3cca56014d`. Four PNGs, read-only geometry and font control, source and admission retained. Lead validated the complete package, replayed the original pixel reader, verified the browser document and compiled module against the independent build, and compared with the selected Status 102 S-1 pixel record. No browser/render job remains open.
+
+- December 3, 11:26 PM MT · New bounded private title-only 2D visit on the separate eligible host, film child `f505456`, unique slot. One 1280×800 CSS 1× sitting; compare the invisible, in-progress, settled and reverse samples with the actual site chapter if available. No repeat line/menu visit, native heart, atlas/full-shot request, local graphics, track or public address. Aim 11:37 PM MT; 15-minute heartbeat; hard partial 11:53 PM MT. Waiting for originals, not a pictured result.
+
 - 11:19 PM MT · Separate native 2D unit visit finished; operator's tab/server closed. Lead rehashed the unmodified incoming 52,557-B receipt (SHA-256 `48e02ba69f4c2e473d2a5340db93658dd391882a434baea2c149ad989038bb39`), its manifest, raw/native pixel hashes and eight pinned source/dependency inputs. It reproduced the operator's projection output and independently verified the alpha, source-path distance, reverse frame, clearance and full module hash. No graphics job active; new headline task is private source only.
 
 - 11:15 PM MT · The verified child native desktop sitting finished and its tab/server closed. Lead rehashed the 2,081,515-B archive and its internal manifest, verified event/capture brackets, mask versus measured client edges, face quadrilaterals and actual Close/focus; independently reproduced the small and wide pixel counts. Film child's instrumented platform replay and strict checks finished; source-only operator released. Only one separate-host native 2D-layer check is authorized. No local renderer, second desktop sitting, cold visit, release or changed installed product.
@@ -1682,6 +1694,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 3, 11:26 PM MT · `grid_cut_editor` returned the real S-1 chapter binding on `f505456`, seven film paths only, direct child of `c1a39b1`. Lead reproduced the compiled replay and 31 software checks; approved references and installed distribution unchanged. `candidate_private_visit` owns the one next title-only sitting on the separate host. The film owner now seeks an original, frame-addressable selected opening-heart sample in source only, not a new design: `early-hero` → `first-heart` → the light projection and actual point sampler. Aim 11:44 PM MT; 15-minute heartbeat; hard partial 12:05 AM MT. No heart pixels, draw, new model or full-shot permission.
 
 - 11:19 PM MT · `candidate_private_visit` returned the five native alpha samples, then the two literal emitted comment paths from its existing module; no repeat browser or build. `grid_cut_editor` owns one private S-1 headline-settle step on `c1a39b1`, actual product content and layout, with the line and final gates unchanged. Aim 11:31, 15-minute heartbeat, hard partial 11:47 PM MT; no pictures or media on that source task.
 
@@ -2131,6 +2145,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- [Status 114: The site’s headline settles in the film](https://www.perplexity.ai/computer/a/befff90f-dce8-4085-9400-f42036a50734) was delivered in this thread and queued once to the [delegated manager](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) at 11:34 PM MT, mail `aaed35a1-feb6-5e67-bfb1-f37a49bc8e00`. Two current screenshots, four untouched originals, the verified source replay, previous selected-site control and unchanged two-beat clip. No extra owner alert or stop line; the ordinary build heartbeat stays active.
 
 - [Status 113: The browser draws the film’s opening pulse](https://www.perplexity.ai/computer/a/9a624487-d581-4147-83a9-d4ac88420476) queued once to the [authorized manager thread](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc) at 11:21 PM MT, mail `cbef7d65-b8ef-5c8e-8987-5c4f60a9c6fd`. Changed evidence after 112: genuine native film-line samples and bilateral menu closure, with both original-image packets, current pictures and unchanged finished clip. Status ticks 11:08:53 and 11:19:55 PM MT clear the ten-minute minimum. No duplicate owner alert or stop; active fifteen-minute build heartbeat.
 
