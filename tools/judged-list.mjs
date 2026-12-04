@@ -76,32 +76,63 @@ export function judgedList(cfg,cut){
     block:[begin,header,row(...Array(10).fill('---')),...rows,end].join('\n')};
 }
 
+// How the gate decides that the block will display as the table. It is decided
+// for GitHub's view of the ledger (GitHub Flavored Markdown, then GitHub's HTML
+// filter). The gate does not try to understand Markdown in general. It accepts
+// one plain shape and refuses, with the line number, whatever it cannot place:
+//  1. Up to the end of the block, outside code fences, no line may hold "<"
+//     followed by a letter, "/", "!" or "?", except the two marker lines. That
+//     rules out every raw HTML element, comment, declaration and literal
+//     comment opener, whether it would hide the table or only looks as if it
+//     might: details, a hidden div, script, style, template, pre, textarea.
+//  2. A code fence counts only when it starts in the first column. An indented
+//     fence line outside a fence is refused, because whether it opens a block
+//     depends on the list around it. The heading and the block must be outside
+//     every fence. A line that starts with "$$" (a math block) is refused.
+//  3. There is exactly one line "## Judged list". Between it and the block every
+//     line is either empty or starts with a letter, so no heading of any form
+//     (indented, underlined with = or -, inside a quote or a list), rule, list,
+//     quote, table or fence can come between; the line before the block is empty.
+//  4. After the block, "<" followed by a letter, "/", "!" or "?" is allowed only
+//     inside a one-line code span.
+//  5. The block's bytes equal the generated block exactly (LF only, no trailing
+//     space), which fixes the header row, the delimiter row and all 42 rows.
+const html=/<[A-Za-z\/!?]/;
 export function matchJudgedList(progress,expected){
-  // Never normalize CRLF, spaces, Unicode or the block's separators. Read
-  // Markdown context before the heading as a fence/comment can start earlier.
   const raw=Buffer.isBuffer(progress)?progress:Buffer.from(progress);
-  const lines=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw).split('\n'),visible=[],offset=[];
-  let fence=null,comment=false,at=0;
-  for(const s of lines){
-    offset.push(at);at+=Buffer.byteLength(s)+1;
-    visible.push(!fence&&!comment);
-    if(fence){const close=/^ {0,3}(`{3,}|~{3,})[ \t]*\r?$/.exec(s);
-      if(close&&close[1][0]===fence[0]&&close[1].length>=fence.length)fence=null;
-      continue;}
-    if(!comment){const open=/^ {0,3}(`{3,}|~{3,})(.*)$/.exec(s);
-      if(open&&!(open[1][0]==='`'&&open[2].includes('`'))){fence=open[1];continue;}}
-    // Explicit begin/end markers are single-line HTML comments themselves.
-    // An inner marker must not release an already-open outer HTML comment.
-    if(comment&&(s===begin||s===end))continue;
-    for(let i=0;i<s.length;){const mark=comment?'-->':'<!--',j=s.indexOf(mark,i);
-      if(j<0)break;comment=!comment;i=j+mark.length;}
-  }
-  const heads=lines.flatMap((s,i)=>visible[i]&&s==='## Judged list'?[i]:[]),start=heads[0];
-  assert.equal(heads.length,1,'Missing/duplicate Judged list section');
-  const stop=lines.findIndex((s,i)=>i>start&&visible[i]&&/^#{1,2} /.test(s));
+  const lines=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(raw).split('\n'),offset=[],heads=[];
+  const refuse=(i,why)=>{throw Error('Cannot tell that the Phase 2 judged list displays as a table: ledger line '+(i+1)+' '+why);};
   assert(lines.filter(x=>x===begin).length===1&&lines.filter(x=>x===end).length===1,'Missing/duplicate Phase 2 ledger block');
-  const a=lines.indexOf(begin),b=lines.indexOf(end);
-  assert(a>start&&b>a&&(stop<0||b<stop)&&visible.slice(a,b+1).every(Boolean),'Phase 2 block must be visible inside Judged list, outside fences/comments');
+  const a=lines.indexOf(begin),b=lines.indexOf(end);assert(b>a,'Phase 2 ledger block markers are out of order');
+  let fence=null,opened=-1,at=0;
+  for(const [i,s] of lines.entries()){
+    offset.push(at);at+=Buffer.byteLength(s)+1;
+    if(i>b){
+      if(s==='## Judged list')heads.push(i);
+      if(html.test(s.replace(/`[^`\n]*`/g,'')))refuse(i,'holds raw HTML after the block, outside a one-line code span');
+      continue;
+    }
+    if(fence){
+      if(i>=a)refuse(i,'is inside the code fence opened on line '+(opened+1));
+      const close=/^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(s);
+      if(close&&close[1][0]===fence[0]&&close[1].length>=fence.length)fence=null;
+      continue;
+    }
+    if(i>=a)continue;
+    const open=/^([ \t]*)(`{3,}|~{3,})(.*)$/.exec(s);
+    if(open&&!(open[2][0]==='`'&&open[3].includes('`'))){
+      if(open[1])refuse(i,'is an indented code fence; whether it opens a block depends on the list around it');
+      fence=open[2];opened=i;continue;
+    }
+    if(html.test(s))refuse(i,'holds raw HTML or a comment opener before the block');
+    if(/^[ \t]*\$\$/.test(s))refuse(i,'starts a math block before the block');
+    if(s==='## Judged list')heads.push(i);
+  }
+  assert.equal(heads.length,1,'Missing/duplicate Judged list section');
+  const start=heads[0];assert(start<a,'Phase 2 block must come after the Judged list heading');
+  for(let i=start+1;i<a;i++)if(lines[i]!==''&&!/^\p{L}/u.test(lines[i]))
+    refuse(i,'between the Judged list heading and the block is neither empty nor plain text starting with a letter');
+  if(lines[a-1]!=='')refuse(a-1,'must be empty: the line before the block');
   const bytes=raw.subarray(offset[a],offset[b]+Buffer.byteLength(end));
   if(bytes.equals(Buffer.from(expected)))return;
   const actual=lines.slice(a,b+1),wanted=expected.split('\n');

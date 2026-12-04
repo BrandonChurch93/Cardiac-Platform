@@ -6,8 +6,9 @@
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {accessSync,closeSync,constants,fstatSync,lstatSync,openSync,readdirSync,readFileSync,realpathSync,statSync} from 'node:fs';
-import {basename,dirname,isAbsolute,join,resolve} from 'node:path';
+import {accessSync,appendFileSync,closeSync,constants,fstatSync,lstatSync,openSync,readdirSync,readFileSync,realpathSync,statSync} from 'node:fs';
+import {basename,dirname,isAbsolute,join,relative,resolve} from 'node:path';
+import {isMainThread} from 'node:worker_threads';
 export class NotRun extends Error {}
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const shaPattern=/^[a-f0-9]{64}$/;
@@ -85,18 +86,19 @@ function capture(root,name,max,allowAbsent){
   }catch(e){if(fd!==undefined)closeSync(fd);throw e;}
 }
 // Returns why a file counts as written in this run, or null when nothing shows
-// it. A file's times are compared only with the same file's earlier snapshot,
-// never with the process clock. ctime is not consulted: chmod, rename, a hard
-// link or a metadata sync moves it without one byte being written.
+// it. No file time is evidence: not ctime, not mtime, not atime, earlier or
+// later. chmod, utimes, touch, a hard link or a rename moves a time without one
+// byte being made. What counts is content made in this run: a file that was not
+// there before, a different file under the name (the snapshot holds the earlier
+// one open, so its inode number cannot be handed out again), or different bytes.
 export function writtenInRun(before,after){
   if(before===null)return 'created';
   const a=before.stat,b=after.stat;
   if(a.dev!==b.dev||a.ino!==b.ino)return 'replaced';
   if(before.digest!==after.digest)return 'bytes changed';
-  if(b.mtimeNs>a.mtimeNs)return 'rewritten';
   return null;
 }
-export const notProven=n=>'Not provably written in this run: '+n+' (same file, same bytes, and its modification time is not later than before the command). A fresh clone or a fresh output directory settles it.';
+export const notProven=n=>'Not provably written in this run: '+n+' (the same file with the same bytes as before the command; file times are not evidence). A fresh clone or a fresh output directory settles it.';
 export function captureOutputs(root,files){
   const prior=new Map();
   const close=()=>{for(const entry of prior.values())if(entry!==null)closeSync(entry.fd);prior.clear();};
@@ -185,6 +187,54 @@ export function readObservation(name,q,cfg,pin,start,finish){
   return detail+' ('+tally(q.how)+')';
 }
 
+// ---- Process receipts ----
+// Printed words and an exit code can come from any program. So every node
+// process a script starts is made to load this file first (npm's node-options
+// flag, see npmFlags), and when it exits it appends one line to a file inside
+// this run's directory: the nonce the gate chose for this check, its pid, its
+// arguments and its exit code. A script that is handed to something that runs
+// nothing leaves no line. The gate then requires one line with exit code 0 for
+// every command of the script. Nothing is written unless all four hold: the
+// variable is set, this file was preloaded, the process is the main thread, and
+// the path is a receipts file under out/work/gate-two-*.
+export const receiptVariable='CARDIAC_GATE_RECEIPT';
+export const witnessOption='--import='+import.meta.url;
+const receiptName=/\/out\/work\/gate-two-[^/]+\/receipts\/[a-z]+-[a-f0-9]{32}\.jsonl$/;
+const receiptCap=16<<20;
+export function prepareReceipts(runDir,name,nonce){
+  assert(/^[a-z]+$/.test(name)&&/^[a-f0-9]{32}$/.test(nonce),'Invalid receipt name');
+  const dir=join(resolve(runDir),'receipts'),file=name+'-'+nonce+'.jsonl',q=captureOutputs(dir,[[file,receiptCap]]);
+  if(q.prior.get(file)!==null){q.close();throw Error('Receipt file exists before the child: '+file);}
+  return Object.assign(q,{file,path:join(dir,file),nonce});
+}
+// expected: one string per command, the script path relative to the checkout
+// followed by its arguments, exactly as the process itself reported them.
+export function readReceipts(q,root,expected){
+  let bytes;
+  try{bytes=newOutputReader(q)(q.file,receiptCap);}
+  catch(e){if(e.code==='ENOENT')throw Error('No process receipt: no node process of this check reported its exit in this run');throw e;}
+  assert.equal(q.how[q.file],'created','Receipt file was not created in this run');
+  const lines=bytes.toString('utf8').split('\n');assert.equal(lines.pop(),'','Receipt file does not end with a complete line');
+  const rows=lines.map(s=>JSON.parse(s)),top=realpathSync(root);
+  for(const r of rows)assert(r.nonce===q.nonce&&Number.isInteger(r.pid)&&Array.isArray(r.argv)&&r.argv.every(a=>typeof a==='string')&&typeof r.cwd==='string',
+    'Receipt line is not from this check');
+  const told=rows.filter(r=>r.cwd===top&&r.argv.length).map(r=>({line:[isAbsolute(r.argv[0])?relative(top,r.argv[0]):r.argv[0],...r.argv.slice(1)].join(' '),code:r.code}));
+  for(const want of expected){
+    const hits=told.filter(t=>t.line===want);
+    assert(hits.length>0,'No process receipt for: node '+want);
+    assert(hits.every(h=>h.code===0),'A process reported a non-zero exit: node '+want);
+  }
+  return expected.length+' of '+expected.length+' commands left their own exit-0 receipt in this run ('+rows.length+' node processes reported)';
+}
+{
+  const target=process.env[receiptVariable],mark=Symbol.for('cardiac.gate.receipt');
+  if(target&&isMainThread&&!globalThis[mark]&&(process.env.NODE_OPTIONS??'').split(' ').includes(witnessOption)&&receiptName.test(target)){
+    globalThis[mark]=true;
+    const cwd=process.cwd(),argv=process.argv.slice(1),nonce=basename(target).slice(-38,-6);
+    process.on('exit',code=>{try{appendFileSync(target,JSON.stringify({nonce,pid:process.pid,ppid:process.ppid,cwd,argv,code})+'\n');}catch{}});
+  }
+}
+
 // ---- Programs and environment for every child ----
 // Nothing is looked up through the caller's PATH. node is the binary running
 // the gate; npm is the npm-cli.js installed beside it; git, sh and ffprobe come
@@ -232,10 +282,11 @@ export function childEnv(programs,caller=process.env){
 // Command-line flags outrank npm's environment variables and every npmrc. The
 // user and global config are pointed at two names inside this run's new
 // directory, which the gate never writes.
-export const npmFlags=runDir=>['--script-shell='+scriptShell,'--node-options=',
+export const npmFlags=runDir=>['--script-shell='+scriptShell,'--node-options='+witnessOption,
   '--userconfig='+join(resolve(runDir),'no-npm-user-config'),'--globalconfig='+join(resolve(runDir),'no-npm-global-config'),
   '--ignore-scripts','--no-update-notifier'];
-export function startChild(programs,env,kind,args,{runDir,timeout,cwd}={}){
+export function startChild(programs,env,kind,args,{runDir,timeout,cwd,receipt}={}){
+  if(receipt){assert(receiptName.test(receipt),'Receipt path is not inside this run\'s directory');env={...env,[receiptVariable]:receipt};}
   assert(kind==='npm'||kind==='node','Unknown child kind');
   if(kind==='npm')for(const n of ['no-npm-user-config','no-npm-global-config'])
     assert(!lstatSync(join(resolve(runDir),n),{throwIfNoEntry:false}),'npm config stand-in exists: '+n);

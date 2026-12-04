@@ -4,9 +4,9 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,disposition,limitMinutes,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,limitMinutes,publication,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
-import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,readObservation,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
+import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
 
 const json=p=>JSON.parse(readFileSync(p)),cfg=()=>json('config/showcase.json'),cut=()=>json('cut/DEFAULT-GRID.json');
@@ -48,7 +48,40 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
       '```\n'+ok+'\n```','<!-- hidden\n'+ok+'\n-->']){
       expect(()=>matchJudgedList(Buffer.from(bad),block)).toThrow();
     }
-    expect(()=>matchJudgedList(Buffer.from(ledger('```\nexample\n```\n<!--closed-->\n'+block)),block)).not.toThrow();
+    // A closed fence in the first column, before the heading, hides nothing.
+    expect(()=>matchJudgedList(Buffer.from('```\nexample\n```\n\n'+ok),block)).not.toThrow();
+    // A comment before the block is refused even when it is closed on its own line.
+    expect(()=>matchJudgedList(Buffer.from(ledger('<!--closed-->\n\n'+block)),block)).toThrow(/Cannot tell that the Phase 2 judged list displays as a table: ledger line 5 /);
+  });
+  // Finding 3 of 4:05 PM: 24 altered ledgers were accepted although the table no longer displays.
+  it('is accepted only where it will display as the table: raw HTML, a hidden fence or another heading before it is refused',()=>{
+    const {block}=list(),ok=ledger(block),cannot=/^Cannot tell that the Phase 2 judged list displays as a table: ledger line \d+ /;
+    expect(()=>matchJudgedList(Buffer.from(ok),block)).not.toThrow();
+    const wrap=(open,close)=>ledger(open+'\n\n'+block+'\n\n'+close);
+    const cases={
+      details:wrap('<details>','</details>'),'details with summary':wrap('<details><summary>plan</summary>','</details>'),
+      'hidden div':wrap('<div hidden>','</div>'),'styled div':wrap('<div style="display:none">','</div>'),
+      script:wrap('<script type="text/plain">','</script>'),style:wrap('<style>','</style>'),template:wrap('<template>','</template>'),
+      pre:wrap('<pre>','</pre>'),textarea:wrap('<textarea>','</textarea>'),noscript:wrap('<noscript>','</noscript>'),
+      'table cell':wrap('<table><tr><td>','</td></tr></table>'),'inline span left open':ledger('Plan <span hidden>\n\n'+block),
+      'html before the heading':'<details>\n\n'+ok+'\n</details>\n','declaration':ledger('<!DOCTYPE x\n\n'+block+'\n>'),
+      'processing instruction':ledger('<?x\n\n'+block+'\n?>'),'cdata':ledger('<![CDATA[\n\n'+block+'\n]]>'),
+      // A comment opener in running text is not a comment, so the fence after it is real and swallows the block.
+      'fence behind a literal comment opener':ledger('Write <!-- to open a comment.\n\n```\n-->\n\n'+block+'\n```'),
+      'the same, before the heading':'Write <!-- to open a comment.\n\n```\n-->\n\n'+ok+'\n```\n',
+      'fence inside a list item':'- item\n\n  ```\n  x\n\n```\n\n'+ok+'\n```\n','indented fence':'   ```\n\n'+ok,
+      'underlined heading =':ledger('Other plans\n===========\n\n'+block),'underlined heading -':ledger('Other plans\n---\n\n'+block),
+      'indented underline':ledger('Other plans\n   ===\n\n'+block),'indented heading':ledger('   ## Other plans\n\n'+block),
+      'one-space heading':ledger(' # Other plans\n\n'+block),'heading level 3':ledger('### Other plans\n\n'+block),
+      'heading in a quote':ledger('> ## Other plans\n\n'+block),'heading in a list':ledger('- ## Other plans\n\n'+block),
+      'heading in a numbered list':ledger('1. ## Other plans\n\n'+block),'rule':ledger('***\n\n'+block),
+      'math block':'$$\n\n'+ok+'\n$$\n','no empty line before the block':'## Judged list\n\nPhase 1 / heart test 01.\n'+block+'\n',
+      'html after the block':ok+'\n<style>table{display:none}</style>\n'
+    };
+    for(const [label,bad] of Object.entries(cases))expect(()=>matchJudgedList(Buffer.from(bad),block),label).toThrow(cannot);
+    // What the real ledger holds stays accepted: plain paragraphs before, a tag named inside a one-line code span after.
+    expect(()=>matchJudgedList(Buffer.from(ledger('Phase 1 / repair check 02. Pin `9469c5d`.\n\nPhase 2 / planned views.\n\n'+block)+
+      '\n- `node tools/replay.mjs <built-product> <extraction>` ran.\n'),block)).not.toThrow();
   });
   it('compares every line as written: a trailing space or tab on any line of the block fails',()=>{
     const {block,rows}=list(),lines=block.split('\n');
@@ -107,18 +140,17 @@ const mtimeNs=f=>lstatSync(f,{bigint:true}).mtimeNs;
 const T=1000;
 describe('a producer file is credited only when it is provably written in this run',()=>{
   const stat={dev:3n,ino:7n,ctimeNs:1000000000n,mtimeNs:1000000000n},before={stat,digest:'a'};
-  it('decides from identity, bytes and the file\'s own modification time; never from ctime',()=>{
+  it('decides from identity and bytes; no file time is evidence, earlier or later',()=>{
     expect(writtenInRun(null,{stat,digest:'a'})).toBe('created');
     expect(writtenInRun(before,{stat:{...stat,ino:8n},digest:'a'})).toBe('replaced');
     expect(writtenInRun(before,{stat:{...stat,dev:4n},digest:'a'})).toBe('replaced');
     expect(writtenInRun(before,{stat:{...stat},digest:'b'})).toBe('bytes changed');
-    expect(writtenInRun(before,{stat:{...stat,mtimeNs:stat.mtimeNs+1n},digest:'a'})).toBe('rewritten');
-    // Same file, same bytes: an equal or earlier modification time is refused.
+    // Same file, same bytes: refused whatever its times say.
     expect(writtenInRun(before,{stat:{...stat},digest:'a'})).toBe(null);
-    expect(writtenInRun(before,{stat:{...stat,mtimeNs:stat.mtimeNs-1n},digest:'a'})).toBe(null);
-    // ctime alone is never accepted, forwards or backwards, by any amount.
-    for(const c of [stat.ctimeNs+1n,stat.ctimeNs+10n**12n,stat.ctimeNs-1n])
-      expect(writtenInRun(before,{stat:{...stat,ctimeNs:c},digest:'a'})).toBe(null);
+    for(const d of [1n,10n**9n,10n**12n,-1n,-(10n**9n)])for(const moved of [['mtimeNs'],['ctimeNs'],['mtimeNs','ctimeNs']]){
+      const later={...stat};for(const k of moved)later[k]+=d;
+      expect(writtenInRun(before,{stat:later,digest:'a'})).toBe(null);
+    }
     expect(writtenInRun(before,{stat:{...stat,ctimeNs:stat.ctimeNs+5n,mtimeNs:stat.mtimeNs-5n},digest:'a'})).toBe(null);
   });
   it('the refusal does not call the file old and says what settles it',()=>{
@@ -127,7 +159,8 @@ describe('a producer file is credited only when it is provably written in this r
     expect(text).toMatch(/fresh clone or a fresh output directory/);
     expect(text).not.toMatch(/\bold\b|stale|unchanged/i);
   });
-  it('explicit utimes: same inode and bytes is accepted only when mtime is strictly later than the snapshot',()=>{
+  // Finding 2 of 4:05 PM. Explicit utimes calls; nothing waits for a clock.
+  it('explicit utimes: the same file with the same bytes is refused at every modification time, earlier, equal or later',()=>{
     const root=temp('utimes'),f=join(root,'audit.json');writeFileSync(f,'same bytes');utimesSync(f,T,T);
     const start=mtimeNs(f),q=captureOutputs(root,[['audit.json',1024]]);
     try{
@@ -136,13 +169,34 @@ describe('a producer file is credited only when it is provably written in this r
       utimesSync(f,T+50,T);expect(mtimeNs(f)).toBe(start);
       expect(()=>read()).toThrow(notProven('audit.json'));                       // only access time moved
       utimesSync(f,T,T-1);expect(mtimeNs(f)<start).toBe(true);
-      expect(()=>read()).toThrow(notProven('audit.json'));                       // earlier
+      expect(()=>read()).toThrow(notProven('audit.json'));                       // one second earlier
       utimesSync(f,T,T);expect(mtimeNs(f)).toBe(start);
-      expect(()=>read()).toThrow(notProven('audit.json'));                       // equal again
-      utimesSync(f,T,T+0.001);expect(mtimeNs(f)>start).toBe(true);
-      expect(read()).toBe('same bytes');expect(q.how['audit.json']).toBe('rewritten');   // one millisecond later
-      utimesSync(f,T,T+1);expect(read()).toBe('same bytes');
+      expect(()=>read()).toThrow(notProven('audit.json'));                       // set to the same time
+      for(const later of [0.001,1,3600]){
+        utimesSync(f,T,T+later);expect(mtimeNs(f)>start).toBe(true);
+        expect(()=>read()).toThrow(notProven('audit.json'));                     // later, same bytes
+      }
+      expect(Object.keys(q.how)).toEqual([]);
+      // Content made after the snapshot is what is accepted, at any time, even an earlier one.
+      writeFileSync(f,'other bytes');utimesSync(f,T,T-1);
+      expect(read()).toBe('other bytes');expect(q.how['audit.json']).toBe('bytes changed');
     }finally{q.close();}
+  });
+  it('the three guided files: chmod and back, utimes to the same time, a hard link, a rename away and back, and an earlier or later time are all refused',()=>{
+    const names=producerFiles('guided',cfg()).map(([n])=>n);
+    const moves={'chmod and back':f=>{chmodSync(f,0o600);chmodSync(f,0o644);},'utimes to the same time':f=>utimesSync(f,T,T),
+      'added hard link':f=>linkSync(f,f+'.second'),'rename away and back':f=>{renameSync(f,f+'.away');renameSync(f+'.away',f);},
+      'one second earlier':f=>utimesSync(f,T,T-1),'one second later':f=>utimesSync(f,T,T+1),'untouched':()=>{}};
+    for(const [label,move] of Object.entries(moves)){
+      const root=temp('guided-times');for(const n of names){writeFileSync(join(root,n),'kept '+n,{flag:'wx'});utimesSync(join(root,n),T,T);}
+      const q=prepareObservation('guided',root,cfg());
+      try{
+        for(const n of names)move(join(root,n));
+        const read=newOutputReader(q);
+        for(const n of names)expect(()=>read(n,1024),label+' '+n).toThrow(notProven(n));
+        expect(Object.keys(q.how),label).toEqual([]);
+      }finally{q.close();}
+    }
   });
   it('a change of mode, a second hard link or a rename away and back moves ctime only and is refused',()=>{
     const root=temp('ctime'),f=join(root,'audit.json');writeFileSync(f,'same bytes');utimesSync(f,T,T);
@@ -259,10 +313,15 @@ describe('the time written inside each record must fall inside the child that wr
     const q=prepareObservation('determinism',root,cfg());
     try{
       expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow(notProven('determinism.json'));
-      utimesSync(join(root,'determinism.json'),T,T+1);
+      // A later time on both files changes nothing.
+      for(const n of ['independent-frame.png','determinism.json'])utimesSync(join(root,n),T,T+1);
+      expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow(notProven('determinism.json'));
+      // The record is written again with new content; the picture is still the same file with the same bytes.
+      writeFileSync(join(root,'determinism.json'),JSON.stringify(proofRecord(src,pin.index,inside))+'\n');
       expect(()=>readObservation('determinism',q,cfg(),pin,start,finish)).toThrow(notProven('independent-frame.png'));
-      utimesSync(join(root,'independent-frame.png'),T,T+1);
-      expect(readObservation('determinism',q,cfg(),pin,start,finish)).toMatch(/\(2 rewritten\)$/);
+      // The picture is put there as a new file: both are now content of this run.
+      writeFileSync(join(root,'next.png'),pngBytes());renameSync(join(root,'next.png'),join(root,'independent-frame.png'));
+      expect(readObservation('determinism',q,cfg(),pin,start,finish)).toMatch(/\(1 bytes changed, 1 replaced\)$/);
     }finally{q.close();}
   });
   it('screens and guided: both recorded times are checked before anything else in the record',()=>{
@@ -371,22 +430,29 @@ describe('all named lines are enforced',()=>{
     // The only environment name the gate itself reads is the private blockout directory, an input.
     const reads=['tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']
       .flatMap(f=>[...readFileSync(f,'utf8').matchAll(/process\.env\.([A-Za-z0-9_]+)/g)].map(m=>m[1]));
-    expect(reads).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR']);
+    // NODE_OPTIONS is read only to see whether a child process was started with the witness preloaded.
+    expect(reads).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR','NODE_OPTIONS']);
   });
-  it('the gate sources can create a directory and nothing else: no remove, rename, write, copy or link call',()=>{
+  it('the gate sources can create a directory and append one receipt line, and nothing else: no remove, rename, write, copy or link call',()=>{
     const allowed=new Set(['accessSync','closeSync','constants','fstatSync','lstatSync','openSync','readdirSync','readFileSync','realpathSync','statSync']);
     for(const f of ['tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']){
       const text=readFileSync(f,'utf8');
       expect(text).not.toMatch(/node:fs\/promises|import \* as|require\(|\bimport\(/);
       const fromFs=[...text.matchAll(/import \{([^}]*)\} from 'node:fs';/g)].flatMap(m=>m[1].split(',').map(s=>s.trim()));
       const extra=fromFs.filter(n=>!allowed.has(n));
-      expect(extra).toEqual(f==='tools/phase-two-check.mjs'?['mkdirSync','mkdtempSync']:[]);
-      expect(text).not.toMatch(/\b(rm|rmdir|unlink|rename|writeFile|appendFile|copyFile|cp|truncate|ftruncate|symlink|link|chmod|chown|utimes|write|createWriteStream|openAsBlob)(Sync)?\(/);
+      expect(extra).toEqual(f==='tools/phase-two-check.mjs'?['mkdirSync','mkdtempSync']:f==='tools/phase-two-witness.mjs'?['appendFileSync']:[]);
+      expect(text.replace("try{appendFileSync(target,JSON.stringify({nonce,pid:process.pid,ppid:process.ppid,cwd,argv,code})+'\\n');}catch{}",'')).not.toMatch(/\b(rm|rmdir|unlink|rename|writeFile|appendFile|copyFile|cp|truncate|ftruncate|symlink|link|chmod|chown|utimes|write|createWriteStream|openAsBlob)(Sync)?\(/);
       expect(text).not.toMatch(/['"](rm|rmdir|unlink|mv|cp|clean|gc|prune|worktree|reset|checkout|stash|restore)['"]/);
       expect(text).not.toMatch(/O_(WRONLY|RDWR|CREAT|TRUNC|APPEND)/);
     }
     const check=readFileSync('tools/phase-two-check.mjs','utf8');
-    expect(check.match(/mkdirSync\(/g)).toHaveLength(1);expect(check).toContain("mkdirSync('out/work',{recursive:true})");
+    expect(check.match(/mkdirSync\(/g)).toHaveLength(2);expect(check).toContain("mkdirSync('out/work',{recursive:true})");
+    expect(check).toContain("liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');");
+    // The one append: a receipt line, only into a receipts file under out/work/gate-two-*.
+    const witness=readFileSync('tools/phase-two-witness.mjs','utf8');
+    expect(witness.match(/appendFileSync\(/g)).toHaveLength(1);
+    expect(witness).toContain("const receiptName=/\\/out\\/work\\/gate-two-[^/]+\\/receipts\\/[a-z]+-[a-f0-9]{32}\\.jsonl$/;");
+    expect(witness).toContain("includes(witnessOption)&&receiptName.test(target)){");
     expect(check.match(/mkdtempSync\(/g)).toHaveLength(1);expect(check).toContain("mkdtempSync('out/work/gate-two-')");
     const ignore=readFileSync('.gitignore','utf8').split('\n');
     for(const line of ['out/work/','dist/','node_modules/'])expect(ignore).toContain(line);
@@ -397,25 +463,26 @@ describe('all named lines are enforced',()=>{
 // No Chromium, recorder, subprocess, network or product modification in this matrix.
 const commands=names.slice(0,8),usesBuild=['determinism','routes','screens','layoutcheck','guided'];
 function fakeRun({change=()=>{},changeIO=()=>{}}={}){
-  const calls=[],prints=[],reads=[],l=list(),source=head;
+  const calls=[],prints=[],reads=[],told=[],l=list(),source=head;
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
     test:testLog,enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
     routes:'Verified 51 physical static entry files',layoutcheck:layoutLog()};
   const dist='c'.repeat(64),index='d'.repeat(64);
   const io={programs:()=>['Programs: stand-ins for this test'],
     context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),recheck:()=>'stand-in comparison with HEAD',
-    prepare:(n,dir)=>({name:n,dir}),prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
+    prepare:(n,dir)=>({name:n,dir}),prepareReceipts:(dir,n)=>({path:dir+'/receipts/'+n+'.jsonl'}),
+    readReceipts:(n,q,extra)=>{told.push({n,path:q.path,extra});return 'stand-in process receipts';},prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
     read:(n,q,c,pin,start,finish)=>{reads.push({n,pin,start,finish,now:Date.now()});return 'same-invocation test readback '+q.dir;},ledger:()=>ledger(l.block),
     list:()=>l,parts:()=>'checked source register',film:()=>'checked original bytes',publication:()=>'Publication withheld under 002'};
   changeIO(io);
   const runner=(cmd,args,options)=>{
-    expect(cmd).toBe('npm');const n=args[0]==='test'?'test':args[1];calls.push({n,args,timeout:options.timeout,at:Date.now()});
+    expect(cmd).toBe('npm');const n=args[0]==='test'?'test':args[1];calls.push({n,args,timeout:options.timeout,receipt:options.receipt,at:Date.now()});
     const result={pid:123,status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
     return result;
   };
   const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s)});
   const line=n=>prints.find(s=>s.includes(': '+n+' — '))??'';
-  return {ok,calls,prints,reads,line,dist,index};
+  return {ok,calls,prints,reads,told,line,dist,index};
 }
 describe('gate with injectable live-command runner',()=>{
   it('requires 8 actual invocations in kit order; exact proof fixture/output; WITHHELD stays non-green and nonblocking',()=>{
@@ -488,6 +555,40 @@ describe('gate with injectable live-command runner',()=>{
     const after=fakeRun({changeIO:io=>{io.recheck=()=>{throw Error('Working file differs from HEAD: package.json');};}});
     expect(after.ok).toBe(false);expect(after.calls).toHaveLength(8);
     expect(after.line(names[8])).toBe('HOLD: '+names[8]+' — Working file differs from HEAD: package.json');
+  });
+});
+// Ruling of 4:05 PM: no check is VERIFIED on a child's printed words or exit code alone.
+describe('each of the eight checks needs its own process receipts',()=>{
+  it('names the node processes each reviewed script must have run, with the arguments the gate appends',()=>{
+    const tests=['src/engine/a.node-test.mjs','src/engine/b.node-test.mjs'];
+    expect(Object.fromEntries(commands.map(n=>[n,expectedProcesses(n,n==='determinism'?['--fixture=proof','--out=o']:n==='screens'?['--out=o']:[],tests)]))).toEqual({
+      build:['tools/validate.mjs','node_modules/.bin/vite build','tools/credits.mjs','tools/route-files.mjs --emit'],test:['node_modules/.bin/vitest run'],
+      determinism:['tools/capture.mjs determinism --fixture=proof --out=o'],enginecheck:[...tests,'src/engine/cli.mjs check'],routes:['tools/route-files.mjs'],
+      screens:['src/scenes/route-audit/screens.mjs --out=o'],layoutcheck:['tools/layoutcheck/cli.mjs'],guided:['src/scenes/route-audit/guide-visitor.mjs']});
+    expect(()=>expectedProcesses('enginecheck',[],[])).toThrow(/No engine test file at HEAD/);
+  });
+  it('every child is started with its own receipt file and read back with the arguments it was given',()=>{
+    const r=fakeRun();expect(r.ok).toBe(true);
+    expect(r.calls.map(c=>c.receipt)).toEqual(commands.map(n=>'out/work/test-unique/receipts/'+n+'.jsonl'));
+    expect(r.told.map(t=>[t.n,t.path,t.extra])).toEqual(commands.map(n=>[n,'out/work/test-unique/receipts/'+n+'.jsonl',
+      n==='determinism'?['--fixture=proof','--out=out/work/test-unique/determinism']:n==='screens'?['--out=out/work/test-unique/screens']:[]]));
+    for(const n of commands)expect(r.line(n)).toContain(' s; stand-in process receipts');
+  });
+  for(const name of commands)it(name+': exit 0 and every expected printed line is a HOLD when its processes left no receipt',()=>{
+    for(const refusal of [()=>{throw Error('No process receipt: no node process of this check reported its exit in this run');},()=>'',()=>undefined]){
+      const r=fakeRun({changeIO:io=>{const read=io.readReceipts;io.readReceipts=(n,...rest)=>n===name?refusal():read(n,...rest);}});
+      expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
+      expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — exit 0 and its printed lines are not credited: '));
+    }
+  });
+  it('the real reader with nothing written: all eight hold, none on words alone',()=>{
+    const run=temp('no-receipts');mkdirSync(join(run,'receipts'));let k=0;
+    const r=fakeRun({changeIO:io=>{io.prepareReceipts=(dir,n)=>prepareReceipts(run,n,String(++k).repeat(32));io.readReceipts=(n,q)=>readReceipts(q,process.cwd(),expectedProcesses(n,[],['src/engine/engine.node-test.mjs']));}});
+    expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
+    for(const n of ['build','test','enginecheck'])expect(r.line(n)).toMatch(/^HOLD: .* — exit 0 and its printed lines are not credited: No process receipt: no node process of this check reported its exit in this run$/);
+    // The other five use the distribution, and a build that is not credited credits none of them.
+    for(const n of usesBuild)expect(r.line(n)).toMatch(/^HOLD: .* — current build did not pass$/);
+    expect(r.prints.filter(s=>s.startsWith('VERIFIED: ')).map(s=>s.split(' — ')[0])).toEqual(['VERIFIED: tracked files equal HEAD before and after','VERIFIED: private whole-film blockout','VERIFIED: every part registered','VERIFIED: judged list written']);
   });
 });
 // One test for each change that an earlier review made to the gate without any

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
+import {createHash,randomBytes} from 'node:crypto';
 import {mkdirSync,mkdtempSync,realpathSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
 import {NotRun,browserVersion,callerVariables,checkoutEqualsHead,distFingerprint,fixedVariables,gitBytes,kit,npmFlags,prepareBuild,readBuild,
-  prepareObservation,readObservation,refuseLocalOverrides,scriptShell,startChild,systemPath} from './phase-two-witness.mjs';
+  prepareObservation,prepareReceipts,readObservation,readReceipts,receiptVariable,refuseLocalOverrides,scriptShell,startChild,systemPath} from './phase-two-witness.mjs';
 
 const programs=Object.freeze({
   build:'node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit',
@@ -56,13 +56,25 @@ export function publication(tree,policy,log){
 // beside node, with flags that pin the script shell and switch off user and
 // global config. The environment is built from the fixed list, not inherited.
 let liveDir=null;
-const liveRunner=(cmd,args,{timeout})=>{
+const liveRunner=(cmd,args,{timeout,receipt})=>{
   assert(liveDir,'No run directory');const {programs:p,env}=kit();
-  return startChild(p,env,cmd,args,{runDir:liveDir,timeout});
+  return startChild(p,env,cmd,args,{runDir:liveDir,timeout,receipt});
 };
-function completed(cmd,args,runner,minutes){
+// The node processes a script must have run, one per command of the reviewed
+// script text: the script path and its arguments as the process itself reports
+// them. "node --test <glob>" is one process per test file of HEAD.
+export function expectedProcesses(name,extra,engineTests){
+  return programs[name].split(' && ').flatMap((command,i,all)=>{
+    const words=command.split(' ').concat(i===all.length-1?extra:[]);
+    if(words[0]!=='node')return ['node_modules/.bin/'+words.join(' ')];
+    if(words[1]!=='--test')return [words.slice(1).join(' ')];
+    assert(words[2]==='src/engine/*.node-test.mjs'&&words.length===3&&engineTests.length>0,'No engine test file at HEAD');
+    return engineTests;
+  });
+}
+function completed(cmd,args,runner,minutes,receipt){
   assert(Number.isFinite(minutes)&&minutes>0,'No time limit for '+cmd+' '+args.join(' '));
-  const command=cmd+' '+args.join(' '),r=runner(cmd,args,{timeout:minutes*60*1000});
+  const command=cmd+' '+args.join(' '),r=runner(cmd,args,{timeout:minutes*60*1000,receipt});
   if(!r||!Number.isInteger(r.pid)||r.pid<=0)throw new NotRun(command+' — child did not start: '+(r?.error?.message??'no process'));
   const output=((r.stdout??'')+'\n'+(r.stderr??'')).replace(/\x1b\[[0-9;]*m/g,'');
   if(r.error?.code==='ETIMEDOUT')throw Error(command+' — timed out after '+minutes+' minutes; a timeout is a HOLD, never a pass');
@@ -141,21 +153,26 @@ const liveIO={
         '; git '+p.git+'; script shell '+scriptShell+'; ffprobe '+(p.ffprobe??'not found in '+systemPath.join(', '))+'; browser '+browserVersion(p,env),
       'Child environment (complete; npm adds its own npm_* variables): '+Object.entries(env).map(([k,v])=>k+'='+v).join(' ')+
         '. From the caller by name only: '+callerVariables.join(', ')+'. Fixed: PATH (node directory, '+systemPath.join(', ')+'), '+Object.keys(fixedVariables).join(', ')+'.',
-      'Each "npm ..." below is started as: '+p.node+' '+p.npm+' '+npmFlags('out/work/gate-two-<run>').join(' ')+' ...'];
+      'Each "npm ..." below is started as: '+p.node+' '+p.npm+' '+npmFlags('out/work/gate-two-<run>').join(' ')+' ...',
+      'Process receipts: every node process a script starts loads tools/phase-two-witness.mjs first ('+receiptVariable+
+        '=out/work/gate-two-<run>/receipts/<check>-<nonce>.jsonl) and appends its arguments and exit code there when it exits. No check is VERIFIED on printed words or an exit code alone.'];
   },
   context(){
     const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
     // The gate writes only under ignored paths and removes nothing.
     assert.equal(git('check-ignore',...ignoredOutputs),ignoredOutputs.join('\n'),'Gate output paths are not all ignored');
     mkdirSync('out/work',{recursive:true});assert.equal(realpathSync('out/work'),resolve('out/work'),'Redirected private work directory');
-    liveDir=mkdtempSync('out/work/gate-two-');
+    liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');
     return {pkg:JSON.parse(committed('package.json')),cfg:JSON.parse(committed('config/showcase.json')),source:before.head,dir:liveDir,before};
   },
   recheck(ctx){
     const after=checkoutEqualsHead(process.cwd());assert.deepEqual(after,ctx.before,'HEAD or the tracked file list changed during the run');
     return after.files+' tracked working files hashed against HEAD '+after.head+' before the first child and after the last; no assume-unchanged or skip-worktree bit; ignored directories such as node_modules are not covered';
   },
-  prepare:prepareObservation,read:readObservation,parts,list:currentList,ledger:()=>committedBytes('kit/PROGRESS.md'),
+  prepare:prepareObservation,read:readObservation,parts,
+  prepareReceipts:(dir,name)=>prepareReceipts(dir,name,randomBytes(16).toString('hex')),
+  readReceipts:(name,q,extra)=>readReceipts(q,process.cwd(),expectedProcesses(name,extra,
+    gitBytes(['ls-tree','-z','--name-only','HEAD','src/engine/']).toString('utf8').split('\0').filter(n=>n.endsWith('.node-test.mjs')))),list:currentList,ledger:()=>committedBytes('kit/PROGRESS.md'),
   prepareBuild,readBuild,fingerprint:()=>distFingerprint('dist'),
   publication:()=>publication(gitBytes(['ls-tree','-z','HEAD:kit/addenda']).toString('utf8').split('\0').filter(Boolean).map(e=>{
       const tab=e.indexOf('\t'),[,type,id]=e.slice(0,tab).split(' ');return {name:e.slice(tab+1),type,id};}),committed('kit/addenda/002-partner-check-clarifications.md'),committed('kit/evidence/PHASE-0.md')),
@@ -182,10 +199,12 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
       if(name==='screens')args.push('--','--out='+dir);
       const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
       const observation=browser?io.prepare(name,dir,ctx.cfg):name==='build'?io.prepareBuild():null;
+      let receipts=null;
       try{
+        receipts=io.prepareReceipts(ctx.dir,name);
         // The distribution is fingerprinted before and after every check that uses it.
         const distBefore=usesDist&&built?io.fingerprint():null,start=Date.now();
-        const log=completed('npm',args,runner,limitMinutes[name]),finish=Date.now();
+        const log=completed('npm',args,runner,limitMinutes[name],receipts.path),finish=Date.now();
         // Run the named commands even after a failure, but never credit stale dist.
         if(usesDist){
           assert(built&&rows.some(r=>r.name==='build'&&r.state==='VERIFIED'),command+' — current build did not pass');
@@ -202,8 +221,11 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
           }
           assert(typeof detail==='string'&&(detail.length>0||!browser));
         }catch(e){throw Error(command+' — output validation failed: '+e.message);}
-        return command+' exit 0; '+((finish-start)/1000).toFixed(3)+' s'+(detail?'; '+detail:'');
-      }finally{observation?.close?.();}
+        // Printed words and exit 0 are not enough for any of the eight.
+        let told;try{told=io.readReceipts(name,receipts,args.slice(args.indexOf('--')+1||args.length));assert(typeof told==='string'&&told.length>0,'No process receipts');}
+        catch(e){throw Error(command+' — exit 0 and its printed lines are not credited: '+e.message);}
+        return command+' exit 0; '+((finish-start)/1000).toFixed(3)+' s; '+told+(detail?'; '+detail:'');
+      }finally{observation?.close?.();receipts?.close?.();}
     });
   }
   perform(unchanged,()=>{clean();return io.recheck(ctx);});

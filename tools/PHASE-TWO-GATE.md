@@ -2,7 +2,7 @@
 
 Run `npm run gate -- --phase 2` (or `--phase=2`) from the top of a fresh, full-history clone after `npm ci`, on a machine with the kit browser, adequate disk and ffprobe. The gate returns nonzero unless every required line is VERIFIED. The deployed-address line must say WITHHELD: this is a logged exception, not evidence that the site plays.
 
-One rule stands above the rest: a line is VERIFIED only when its own child process ran in this run and exited 0. Nothing stored stands in for a run. There is no receipt enrollment, no replay switch and no environment input that can turn a line green.
+One rule stands above the rest: a line is VERIFIED only when its own child process ran in this run and exited 0. Nothing stored stands in for a run. No line is VERIFIED on a child's printed words or exit code alone: each of the eight commands must also leave a result that only a real run of it produces (see Process receipts). Freshness is proved by content made in this run, never by a file time. There is no receipt enrollment, no replay switch and no environment input that can turn a line green.
 
 ## Lines
 
@@ -27,6 +27,27 @@ Fifteen lines are printed. Twelve are required, one is WITHHELD, two are informa
 
 `<run>` is a new `out/work/gate-two-<unique suffix>` directory per invocation. The gate prints the full command of every child, including the determinism form above. One failed command does not stop the list: every command still runs.
 
+For all eight commands the evidence in the table is required in addition to the process receipts below; neither is enough without the other.
+
+## Process receipts
+
+A program that runs nothing can print any words and exit 0. So the gate does not credit words and an exit code alone. Every node process that a script starts is made to load `tools/phase-two-witness.mjs` first, through npm's `--node-options` flag. When such a process exits it appends one line to `<run>/receipts/<check>-<nonce>.jsonl`: the nonce the gate drew for this check, its process id, its working directory, its arguments and its exit code. The file must not exist before the child and must be created during it. The gate then requires, for every command of the reviewed script text, a line from a process started in the checkout with exactly that script and those arguments, and exit code 0 on every such line:
+
+| Check | Processes that must have reported exit 0 |
+| --- | --- |
+| build | `tools/validate.mjs`; `node_modules/.bin/vite build`; `tools/credits.mjs`; `tools/route-files.mjs --emit` |
+| test | `node_modules/.bin/vitest run` |
+| determinism | `tools/capture.mjs determinism --fixture=proof --out=<run>/determinism` |
+| enginecheck | every `src/engine/*.node-test.mjs` of HEAD; `src/engine/cli.mjs check` |
+| routes | `tools/route-files.mjs` |
+| screens | `src/scenes/route-audit/screens.mjs --out=<run>/screens` |
+| layoutcheck | `tools/layoutcheck/cli.mjs` |
+| guided | `src/scenes/route-audit/guide-visitor.mjs` |
+
+If a script is handed to something that runs none of these, there is no receipt and the line is a HOLD: `exit 0 and its printed lines are not credited`. A process writes a receipt only when all of these hold: the gate's variable `CARDIAC_GATE_RECEIPT` is set, this file was preloaded through `NODE_OPTIONS`, the process is the main thread, and the path is a receipts file under `out/work/gate-two-*`.
+
+What a receipt is and is not. It is a line written by the node process itself as it exits, so it shows that node ran that script with those arguments in this run and how it ended. It is not written by the gate and it is not tamper-proof: a program built to imitate the format, started in place of the script, could write one, exactly as a program could write a false `audit.json`. The gate's defence against that is the fixed shell, the fixed npm settings and the comparison of every tracked file with HEAD, not the receipt.
+
 ## Programs and environment of every child
 
 Before the first child the gate resolves and prints absolute paths, and stops with no check run if it cannot:
@@ -45,7 +66,7 @@ Each child gets an environment built from a fixed list, which the gate prints in
 | `GIT_CONFIG_GLOBAL`, `GIT_CONFIG_SYSTEM` | `/dev/null` |
 | `GIT_CONFIG_NOSYSTEM`, `GIT_NO_REPLACE_OBJECTS`, `NO_COLOR` | `1` |
 
-npm adds its own `npm_*` variables on top. Every `npm` child is started as `<node> <npm-cli.js> --script-shell=/bin/sh --node-options= --userconfig=<run>/no-npm-user-config --globalconfig=<run>/no-npm-global-config --ignore-scripts --no-update-notifier ...`. Command-line flags outrank npm's environment variables and every npmrc, so no user or global npm config and no variable can change which program runs a script. The two config names point inside the new run directory and the gate never creates them. A project `.npmrc` is refused. npm puts `node_modules/.bin` of the checkout and of every directory above it in front of PATH, so the gate refuses to start when any of them holds `node`, `npm`, `npx`, `git`, `sh`, `python3`, `ffmpeg` or `ffprobe`.
+The gate adds one name of its own to each of the eight npm children: `CARDIAC_GATE_RECEIPT`, the receipts file of that check. npm adds its own `npm_*` variables on top, and sets `NODE_OPTIONS` for the script from the flag below. Every `npm` child is started as `<node> <npm-cli.js> --script-shell=/bin/sh --node-options=--import=<file URL of tools/phase-two-witness.mjs> --userconfig=<run>/no-npm-user-config --globalconfig=<run>/no-npm-global-config --ignore-scripts --no-update-notifier ...`. Command-line flags outrank npm's environment variables and every npmrc, so no user or global npm config and no variable can change which program runs a script. The two config names point inside the new run directory and the gate never creates them. A project `.npmrc` is refused. npm puts `node_modules/.bin` of the checkout and of every directory above it in front of PATH, so the gate refuses to start when any of them holds `node`, `npm`, `npx`, `git`, `sh`, `python3`, `ffmpeg` or `ffprobe`.
 
 The gate's own git calls use the same environment, so git reads no user or system config, and every status call passes `--untracked-files=all`. The repository's own `.git/config` stays reachable and is not checked.
 
@@ -63,14 +84,15 @@ Ignored directories are outside what the gate can prove. `node_modules` in parti
 
 ## Files written in this run
 
-A file a child is supposed to produce is credited only when it is provably written in this run. Before the child, the gate takes a snapshot of each expected path: if a regular file is there, it keeps a read-only descriptor open and takes its SHA-256, device, inode and modification time through that descriptor. After the child it reopens the path without following links, requires a regular file, and compares device and inode. The file is accepted when one of these holds:
+A file a child is supposed to produce is credited only when it is provably written in this run, and the proof is content made in this run, never a file time. Before the child, the gate takes a snapshot of each expected path: if a regular file is there, it keeps a read-only descriptor open and takes its SHA-256, device and inode through that descriptor. After the child it reopens the path without following links, requires a regular file, and compares device and inode. The file is accepted when one of these holds:
 
 - it did not exist before and exists now;
-- it has a different device or inode (the old one is still held open, so the number cannot have been reused);
-- its bytes changed;
-- same inode and identical bytes, and the file's own modification time in nanoseconds is strictly greater than in the snapshot.
+- it is a different file under the same name: a different device or inode (the old one is still held open, so the number cannot have been reused);
+- its bytes changed.
 
-ctime alone is never accepted: a change of mode, a rename, a hard link or a metadata sync moves it without one byte being written. A file time is never compared with the process clock. Anything else is refused with `Not provably written in this run: <file>`. That message does not say the file is from an earlier run. It says the gate cannot prove otherwise, and a fresh clone or a fresh output directory settles it.
+No file time is evidence, in either direction and by any amount: not ctime, not mtime, not atime. A change of mode and back, `utimes` to the same or another time, an added hard link, a rename away and back and a metadata sync all move a time without one byte being made, and all are refused. A file time is never compared with the process clock either. The same file with the same bytes is refused with `Not provably written in this run: <file>`. That message does not say the file is from an earlier run. It says the gate cannot prove otherwise, and a fresh clone or a fresh output directory settles it.
+
+A consequence to know about: a command that rewrites its own output in place with identical bytes cannot be told from one that did nothing. determinism and screens always get a new directory, so every file is created. `dist` is emptied and written again by the build, so its files are different files. The guided command writes to one directory per commit, and its two pictures are written in place: a second gate run on the same commit in the same clone therefore holds on guided when the pictures come out identical. The run of record uses a fresh clone, where all three files are created.
 
 The rule applies to every producer file the gate reads:
 
@@ -85,9 +107,9 @@ The fingerprint of `dist` (ordered names and content hashes) is taken from that 
 
 The private blockout files, the ledger and the source are inputs, not outputs; this rule does not apply to them.
 
-The time-window check is kept beside the new rule. Each browser record carries its own clock reading (`at` for determinism; `started` and `at` for screens; `started` and `finished` for guided), and each must fall between the start and finish of the child that wrote it. That is a time inside the JSON compared with the process clock, not a file time.
+The time-window check is kept beside this rule. Each browser record carries its own clock reading (`at` for determinism; `started` and `at` for screens; `started` and `finished` for guided), and each must fall between the start and finish of the child that wrote it. That is a time inside the JSON compared with the process clock, not a file time.
 
-The rule proves a file was written during the run. It does not prove which process wrote it, or that the bytes were computed rather than copied.
+The rule proves a file was made during the run. It does not prove which process made it, or that the bytes were computed rather than copied; the process receipts and the comparison of the source with HEAD cover the first as far as they go.
 
 ## Time limits
 
@@ -99,7 +121,7 @@ No stored audit can turn the layout line green: the environment input that used 
 
 ## Private blockout
 
-Set `CARDIAC_PHASE2_BLOCKOUT_DIR` to an explicit absolute private directory containing these exact files. This is the only environment name the gate itself reads, and it names inputs. The gate opens them read-only and compares both their sizes and hashes with the identities recorded in the committed ledger.
+Set `CARDIAC_PHASE2_BLOCKOUT_DIR` to an explicit absolute private directory containing these exact files. This is the only environment name the gate itself reads, and it names inputs. (Inside a child, the preloaded witness reads `CARDIAC_GATE_RECEIPT` and `NODE_OPTIONS`, both set by the gate and npm, not by the caller.) The gate opens them read-only and compares both their sizes and hashes with the identities recorded in the committed ledger.
 
 | Filename | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -113,18 +135,31 @@ An absent original produces UNAVAILABLE ON THIS MACHINE and blocks the gate. A w
 
 The committed part register must contain each configured part exactly once in its correct unit. The source-proof check verifies original hashes and reads existing source files against the declared baseline; this proves registration, not that the stand-ins are complete.
 
-`node tools/judged-list.mjs` prints the expected 42-row plan for the current commit. Its exact marked block belongs under `## Judged list` in the lead-owned `kit/PROGRESS.md`. The comparison is against HEAD's ledger, byte for byte: lines are split on `\n` only and nothing is trimmed, so a trailing space fails; a carriage return anywhere in the block fails; a block inside a code fence or an HTML comment fails. Three null heart poses and six unspecified whole-recording parameters are reported separately. Neither counts as a capture or a judgment.
+`node tools/judged-list.mjs` prints the expected 42-row plan for the current commit. Its exact marked block belongs under `## Judged list` in the lead-owned `kit/PROGRESS.md`. The comparison is against HEAD's ledger, byte for byte: lines are split on `\n` only and nothing is trimmed, so a trailing space fails; a carriage return anywhere in the block fails.
+
+The list is accepted only where it will display as the table. This is decided for GitHub's view of the file (GitHub Flavored Markdown, then GitHub's HTML filter). The gate does not try to understand Markdown in general: it accepts one plain shape and refuses whatever it cannot place, naming the ledger line.
+
+1. Up to the end of the block, outside code fences, no line may hold `<` followed by a letter, `/`, `!` or `?`, except the two marker lines. That refuses every raw HTML element, comment, declaration and literal comment opener before the block, whether it would hide the table (`details`, a hidden `div`, `script`, `style`, `template`, `pre`, `textarea`) or only might.
+2. A code fence counts only when it starts in the first column. An indented fence line outside a fence is refused, because whether it opens a block depends on the list around it. The heading and the block must be outside every fence. A line starting with `$$` is refused.
+3. There is exactly one line `## Judged list`. Between it and the block every line is either empty or starts with a letter, so no heading of any form (indented, underlined, inside a quote or list), rule, list, quote, table or fence can come between. The line before the block is empty.
+4. After the block, `<` followed by a letter, `/`, `!` or `?` is allowed only inside a one-line code span.
+5. The block equals the generated block byte for byte, which fixes the header row, the delimiter row and all 42 rows.
+
+This is stricter than Markdown needs. A harmless tag written in a code span above the block, or a bullet list between the heading and the block, is refused; write `&lt;` or move the text. Not examined: how a renderer other than GitHub's treats the file, and what the cell text itself (generated from the config) does inside a cell.
+
+Three null heart poses and six unspecified whole-recording parameters are reported separately. Neither counts as a capture or a judgment.
 
 The withheld-address line is a deliberate safeguard: it holds unless `kit/addenda` at HEAD is exactly the pinned list of names with the pinned blob ids (`addendaPins` in `tools/phase-two-check.mjs`), and the message names the file. Addenda are never edited; a new answer arrives as a new file, and the pin list is then updated in a commit of its own that says why. The private byte check and every other required line still block independently.
 
 ## What the gate writes
 
-The gate writes only under ignored paths: its own `out/work/gate-two-*` directory, and through its children `dist` and the guide directory `out/work/guide-visitor-<HEAD7>-native`. It checks that these paths are ignored before the first child. It never removes, renames or overwrites anything itself, and it leaves every run directory in place.
+The gate writes only under ignored paths: its own `out/work/gate-two-*` directory (which it creates, with a `receipts` directory inside), and through its children `dist`, the guide directory `out/work/guide-visitor-<HEAD7>-native` and the receipt lines under `out/work/gate-two-*/receipts`. It checks that these paths are ignored before the first child. It never removes, renames or overwrites anything itself, and it leaves every run directory in place. The one write call in the gate's sources is the receipt line, and it can only append to a receipts file of a gate run.
 
 ## Tests
 
-`node_modules/.bin/vitest run tools/phase-two-gate.test.mjs tools/phase-two-environment.test.mjs tools/phase-two-tripwire.test.mjs --maxWorkers=1`
+`node_modules/.bin/vitest run tools/phase-two-gate.test.mjs tools/phase-two-environment.test.mjs tools/phase-two-tripwire.test.mjs tools/phase-two-findings.test.mjs --maxWorkers=1`
 
 - `phase-two-gate.test.mjs`: the rules above with stand-in children injected at the module boundary. File times are set with explicit `utimes` calls; there are no sleeps and no retries. The CLI has no fake-runner mode.
-- `phase-two-environment.test.mjs`: real npm on a toy package whose script exits 7, under a caller that sets every override this review found, and real git in throwaway repositories, including a hostile user gitconfig under a temporary HOME.
+- `phase-two-environment.test.mjs`: real npm on a toy package whose script exits 7, under a caller that sets every override this review found, a script shell that runs nothing and prints the success phrases, real process receipts, and real git in throwaway repositories, including a hostile user gitconfig under a temporary HOME.
+- `phase-two-findings.test.mjs`: the three findings of December 4, 4:05 PM as the attacks that were measured (a child that prints the success phrases and runs nothing; file times moved on the three guided files; ledgers where the table no longer displays). It uses only what the gate files exported before the fix, so it can be run against commit `213e41b`, where it fails.
 - `phase-two-tripwire.test.mjs`: source-text check of a standing Phase 1 rule about the native close-up guard.
