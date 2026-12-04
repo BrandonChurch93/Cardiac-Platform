@@ -24,8 +24,9 @@ import type {FallbackKind} from './rate-fallback';
  *   beat-mirror.test.ts. The copy is applied to the drawn meshes' vertices at
  *   the drawn frame's time. The same holds for heart.outline: the camera, the
  *   canvas box and the meshes are the live ones; the beat is the copy.
- * - frame.frozen: true while the scene's clock does not advance (a fixed
- *   study frame, or reduced motion).
+ * - frame.frozen: true while the scene's clock does not advance: a fixed
+ *   study frame (?studyFrame=N). It is false under reduced motion, where the
+ *   beat and the wave run on the same clock as in moving mode.
  * - heart.outline [l,t,r,b]: the box around every drawn heart vertex at ONE
  *   time, that of the frame last drawn to the canvas. It is not clipped to
  *   the canvas or the viewport. It is null when that frame was blended from

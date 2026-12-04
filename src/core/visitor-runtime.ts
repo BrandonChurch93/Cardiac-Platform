@@ -30,7 +30,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   try{
     host.prepend(canvas);cleanup.push(()=>canvas.remove());
     core.setTier('balanced');
-    const reduced=matchMedia('(prefers-reduced-motion: reduce)'),freeze=new URLSearchParams(location.search).get('studyFrame');
+    const freeze=new URLSearchParams(location.search).get('studyFrame');
     const fixed=freeze!==null&&Number.isFinite(Number(freeze))?Number(freeze):null;
     let t=0,last=0,raf=0,onScreen=true,drag:number|null=null,baseAz=0;
     // The frame-rate fallback. `ratioCap` only ever falls; `ratio` is what the last sizing applied.
@@ -65,7 +65,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
     function tick(now:number){
-      const moving=!reduced.matches&&fixed===null;
+      // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
+      // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame holds it still.
+      const moving=fixed===null;
       if(onScreen&&!document.hidden&&(moving?now-last>=1000/config.film.fps-1:step.dirty())){
         if(moving&&last)t+=Math.min(.2,(now-last)/1000);
         draw();if(moving)last=now;
@@ -93,7 +95,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     cleanup.push(removePreview);
     // Read-only. Contract version 1 is written out in scene-readout.ts. Nothing in the product calls it.
     const readout=()=>readScene({host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
-      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig)}),frozen:()=>reduced.matches||fixed!==null});
+      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig)}),frozen:()=>fixed!==null});
     Object.defineProperty(host,'priorbeatReadout',{value:readout,configurable:true});
     cleanup.push(()=>{Reflect.deleteProperty(host,'priorbeatReadout');});
     return dispose;
