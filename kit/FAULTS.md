@@ -1,5 +1,11 @@
 # Carried visual faults
 
+## Measured Wave controls and manager picture notes · December 3, 7:20 PM MT
+
+UI-018 remains open. On the integrated product the mounted Wave controls update the schematic trace, but the ordinary heart stage subscribes only to navigation, not controls. The lead reproduced the working camera control, the moving/paused trace and the missing listener without drawing any new pixels. Do not equate the independent rest beat with an electrical wave. No new on-heart marks. A System screen keeping the previous Findings tab lit is intended (`02A-SCREENS.md`, System screens), not part of this fault.
+
+The manager’s 7:16 PM look at the 098–100 originals is advisory, not a phase gate. Retain the successful three-bead follow-up line and whole Restore/Undo/Redo controls. At unit judgment independently measure the short phone’s long two-colon Restore label, initial record visibility, phone/tablet heart height and small-cap height; the laptop’s panel turn; the dark box around the heart relative to K1; Twin entry clipping, History/card overflow and the tablet Case record overlap. K1’s wave, measured leaders, ring ticks and stronger room reflections remain distinct from a bounded floor reflection. Do not rebook the 184 pictures for this note.
+
 ## Follow-up and Working copy on two phones · December 3, 6:40 PM MT
 
 UI-027 · [Status 100](evidence/2026-12-03-1840-phone-records-and-restore.md) narrows this issue. Two native workspaces now show the case rather than internal screen codes in their record strips, with human headings, “Heart model” and the correct stand-in state. The longest eligible Restore label on C-0417 fits two lines on the 375×667 phone after an additional swipe. The button was not safely visible immediately after expanding Working copy. No whole-site copy or all-width layout clearance. On Marta’s 390×844 entry the three configured outcomes are visible beside the gold record markers. No new shape was placed on the heart. The planned Marta swipe was not performed; the recorded stop was an inspection assertion, not an observed app failure.
