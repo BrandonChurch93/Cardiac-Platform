@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 3, 10:11 PM MT · [Status 109: The Screen index works, but Findings shows through](evidence/2026-12-03-2211-directory-over-findings.md). The private menu contains 38 distinct screen destinations, focuses Close on opening, and returns focus to Screen index without moving the case. The originals show the Findings data behind its rows and a partly covered Demo data chip (UI-033). Independently, one cold signed-out root visit to this exact candidate measured ≤4,033,131 B including overhead. Installed `2c72b0e` is unchanged. Phase 1 7/8, Phase 2 advancing; no public address, film approval or new decision.
+
 - December 3, 9:58 PM MT · Unnumbered follow-through to 108: the private Screen index candidate's stock build has 87 files / 9,002,877 B (+8,378 on disk). Against the 22 original visit rows, 18 corresponding files are identical; four change: root HTML, bootstrap, app stylesheet and app JavaScript. The historic ≤4,030,521 B does **not** apply to this candidate. Its transfer is unknown. No installation, launch, native visit or repeat status.
 
 - December 3, 9:54 PM MT · [Status 108: The installed build passes all four hosting limits](evidence/2026-12-03-2154-four-host-limits.md). Four green kit lines on selected `2c72b0e` / `6422a5a9`: all 87 files 8,994,499 B; largest shipped 3,657,090 B; one cold local homepage ≤4,030,521 B; entire clean build 3.813291750 s. Separate fresh clone reproduced every byte. Prior visit diagnostic exit 1 stands. A private Screen index now gives pointer close a verified 200 ms exit; selected install unchanged. All other work continues; no public address or new decision.
@@ -363,6 +365,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- December 3, 10:11 PM MT · Status 109: private 1440×900 native [before opening](https://www.perplexity.ai/computer/a/1fb1fc0d-ae54-461e-bede-3426201b53b7), [settled open](https://www.perplexity.ai/computer/a/9ff91400-4639-465f-8f75-25e10505eff1) and [after pointer Close](https://www.perplexity.ai/computer/a/78565e25-9222-4f2a-b71a-e963074461a4), plus the [484×660 pixel-for-pixel fault crop](https://www.perplexity.ai/computer/a/74611b22-77fa-4a69-932d-5dd2286659cd). [Latest finished two-beat working preview](https://www.perplexity.ai/computer/a/cbe4ef6b-abc7-44d6-a2b2-e52cc00e5623) reattached unchanged, no new film render. Distinct visit records are [attached together](https://www.perplexity.ai/computer/a/02a65441-92ff-4e4c-99ad-28631d3ccfea).
+
 - 9:54 PM MT · Status 108 uses the existing [1280×800 opening](https://www.perplexity.ai/computer/a/e7186062-d168-4bed-8e43-48c5a1d0178c), [390×844 planning screen](https://www.perplexity.ai/computer/a/9ac874ef-0d96-4781-91bb-069a756fe045), [four native 176 mm crops](https://www.perplexity.ai/computer/a/3ee6805f-e59d-4dd8-b982-84c61e4c3002) and [latest finished silent working preview](https://www.perplexity.ai/computer/a/d10c16d1-b476-420b-8c2f-01827cff6e75). No native image of the installed PL-4 or the candidate directory, no new clip and no final.
 
 - 9:32 PM MT · In [Status 107](https://www.perplexity.ai/computer/a/0ff22253-a759-4228-bd2c-ec281d625201), the [desktop site](https://www.perplexity.ai/computer/a/e7186062-d168-4bed-8e43-48c5a1d0178c), [phone planning workspace](https://www.perplexity.ai/computer/a/9ac874ef-0d96-4781-91bb-069a756fe045) and [four 176 mm native crops](https://www.perplexity.ai/computer/a/3ee6805f-e59d-4dd8-b982-84c61e4c3002) are existing evidence, not new shots of the local installation. The [latest silent working clip](https://www.perplexity.ai/computer/a/d10c16d1-b476-420b-8c2f-01827cff6e75) is unchanged: 50 frames, 1280×720, no audio stream.
@@ -646,6 +650,8 @@ Opening status: both approved targets attached, plus frame 19 of the technical s
 
 ## Clock
 
+- December 3 · Numbered lead tick at 10:11:38 PM MT, 17m22s after 108; actual lead file `kit/CLOCK.json`. Build work only. Quality is paused, 0.00/36.00 hours used, 36.00 left; 18.00 reserved for the full film. Not scored: comparison sets missing. No lowest scene.
+
 - December 3 · Ordinary lead poll at 10:03:41 PM MT, no numbered report. Phase 1 build work only; 0.00/36.00 hours used, 36.00 left, 18.00 reserved for the full film; not scored, no lowest scene.
 
 - December 3 · Ordinary lead tick at 9:45:59 PM MT; numbered Status 108 at 9:54:16 PM MT, 21m53s after 107. Build team only, Phase 1. Quality paused, 0.00/36.00 hours used, 36.00 left; 18.00 reserved for the finished film. Not scored: comparison sets missing. No lowest scene.
@@ -890,6 +896,8 @@ Phase 1 / repair check 03. Pin `e8dc96c`, integrated as `e57abc8`. Two new neutr
 none
 
 ## Decisions made by the Builder
+
+- December 3, 10:11 PM MT · No new owner or manager decision. Apply the existing size ruling only to the exact measured startup. Do not install the menu to obtain a cosmetic fix: keep UI-033 private, change only the menu's reading surface/disclosure, and require a new matched native view before closing it. Nothing here advances the heart, score, public address or film approval.
 
 - December 3, 9:45 PM MT · Applied the [manager's ruling](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), not Brandon's words: make `hostcheck` the four kit size/time lines and keep the earlier native diagnostic separate. The closed-server whole-sitting bound is valid for this exact installed homepage, whose sole ordinary level is source-selected `balanced`. Actor/compositor/origin are not size prerequisites. Do not recycle the visit if startup changes; refer decimal/binary overlap to the manager. Actual-install PL-4 remains a non-holding physical check, its guard unchanged. Do not remove originals, evidence, rollback or non-exactly-rebuildable work for space; any such proposal first goes to Brandon via the manager. Use the demonstrated separate clean sandbox for stock builds, not as a substitute for the installed visit. [Change, cost, measured exit, storage exposure and route](evidence/2026-12-03-2154-four-host-limits.md).
 
@@ -1275,6 +1283,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 
 ## Running jobs
 
+- 10:06–10:11 PM MT · Two separate temporary machines finished two different visits to private `a580b1e` / `0a4198a4…`. Size: exact 87 rows checked; independent sum of six distinct socket closures 4,033,131 B, 22 successful responses (16 gzip/six identity), no cached/redirected entry; [original packet and visual receipts](https://www.perplexity.ai/computer/a/02a65441-92ff-4e4c-99ad-28631d3ccfea). Original cold packet SHA-256 `f6c125b01d768e112815dc6227259a3b3ad5b215f0193e904251ce884eb21f11`; lead retained original and replay under ignored `out/work/cardiac-109-private/`. Visual: C-0417, Tobias Vellquern, ordinary FI-4 at 1440×900 DPR 1; lead checked the three PNGs and focused Close/trigger records. No native exit timing, phone or public proof. Installed `dist/` unaffected, existing stock `hostcheck` still printed four green lines. At the 10:11:38 tick, 6,082,560 B free on lead root; 88,080,384 B on /run. No lead browser, render, file deletion or installed PL-4 substitute.
+
 - 10:04–10:06 PM MT · New private menu's size preflight is not a size measurement. Lead reproduced 18/18 CPU checks without skips, reproduced the exact manifest-only output, and verified a live-file control refuses the 87-file **parent** directory (exit 1). The separate stock-build machine rehashed all 87 real candidate files; its receipt `bc40370857c79e2cd9137e06177e65b4101868336258d818ff8ab601d0558bee` matches the lead's source/manifest output except the explicitly stronger actual-file scope. `balanced` is from this branch's ordinary source; native tier and first-download bytes remain null. Verified preflight packet `bfe6a0945a938fcbad311215ff713b6dd8325bd308aabd43afe03248a601b848` and replay logs retained under ignored `out/work/cardiac-108-private/`. No old receipt, visit length, number of requests, worker anomaly or socket count may be assumed on the successor.
 
 - The stock-build operator admitted **no** size visit, started no browser or server, and made no measurement: its supported persistent browser did not provide the isolation and raw multi-target controls of the historical exact-browser collector. Its size release closed unused. The kit accepts an inclusive server-written upper bound, which need not attach to any worker, provided cold scope and all served bytes are established. A single fresh isolated machine now owns the non-transferrable successor size sitting; use a fresh task browser, new private origin, ordinary route, supported browser tools and passive server counts. Never bypass the browser interface; if scope or coverage cannot be established, record UNKNOWN. No size retry or fresh selected sitting.
@@ -1596,6 +1606,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- 10:11 PM MT · The cold visitor and native desktop operators returned and closed their sittings. Glass/type owner received the originals and the exact FI-4 fault and is making a private, source-only child of `a580b1e`; aim 10:19 PM MT, 45-minute hard cap. Preserve 38 links, focus handling, phone layout, glass edge and tether; no global dimming, installation, fresh capture or timing claim. Next: check the returned source/controls, then obtain one matched ordinary desktop recheck before any visual closure. Do not transfer the parent's size proof to a changed startup.
 
 - 10:06 PM MT · Pacing preflight complete. Three bounded, disjoint roles: (1) fresh private visitor machine owns one candidate-only, no-input signed-out root size sitting, no images; (2) clean-build machine, whose prior size admission never started, owns one ordinary wide Wren FI-4 Screen index visit with before/open originals and focus, no bare root or transfer measurement; (3) glass owner is writing the small native check call sheet, no browser. One browser per independent machine; no lead native work, PL-4 substitute, publication or film render. Owners return in 10–15 minutes, hard cap 45. The 9:54 numbered report stands until new evidence warrants another.
 
@@ -2027,6 +2039,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 - After integrating the case-state UI `00b3b42` the gate explicitly invalidated the earlier whole-product screen sweep. At 09:03 MT it replayed six VERIFIED lines and two holds: fresh route screenshots for the changed product, and the still-failing native close-up. No layout regression is inferred from stale evidence. Run the new sweep on the integrated worker UI rather than capturing two successive unfinished revisions. `kit/evidence/phase-1-checks.json` still identifies the actual tested inputs; never advance its hashes by hand.
 
 ## Last report block
+
+- [Status 109 · attached report](https://www.perplexity.ai/computer/a/92db3c81-12d9-49ea-8ad1-26623def7c60), 10:11 PM MT. Four new pictures, latest silent clip and original visit records. 38 distinct links and exact pointer return, open glass/disclosure fault UI-033, one cold local upper bound of 4,033,131 B on the private menu build. No new decision, product install or launch. Manager and in-app receipts recorded after enqueue.
 
 - Post-delivery receipt for 108: the three-line manager message, including [commit 279a20c](https://github.com/BrandonChurch93/Cardiac-Platform/commit/279a20ccd25351a07b41e8d3c42d32275ea74cc9) and the [attached report](https://www.perplexity.ai/computer/a/89440f30-d058-4da1-9416-3295d396ce47), was queued once, ID `7ac3a3de-f15f-5793-bb38-ebaaecc3b317`. The unnumbered stock-package follow-through has no separate delivery.
 

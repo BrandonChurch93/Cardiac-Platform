@@ -1,5 +1,9 @@
 # Carried visual faults
 
+## Screen index over Findings · December 3, 10:11 PM MT
+
+UI-033 · OPEN on private `a580b1e`, not on the installed parent. At 1440×900, DPR 1, the settled FI-4 Screen index overlays the case name and Demo data chip in its upper right. Behind the link rows the Findings title, values and rules remain conspicuous. Compare the [untouched open view](https://www.perplexity.ai/computer/a/9ff91400-4639-465f-8f75-25e10505eff1) with the [native crop](https://www.perplexity.ai/computer/a/74611b22-77fa-4a69-932d-5dd2286659cd). The measured pointer open/close, 38 paths and exact focus return are useful controls, not a visual pass. Preserve the glass edge, tether, room and heart; give the directory words their own reading surface and keep the disclosure legible. Verify on a matched ordinary visit and retain the before frame; native phone behavior, keyboard timing and the whole K1 match remain untested by this pair. No score assigned.
+
 ## Selected stand-in: native close-up · December 3, 8:30 PM MT
 
 Lead observation, not a new reviewer vote or an independent capture witness. Four registered 448×448 sites from each of three real 4K frames still show repeating leaf-shaped muscle fibers and a stepped highlight at 96, 128 and 176 mm. These distances refer to the unchanged selected visitor heart only. At the widest tested field the camera already takes in nearly the whole organ. Distinct blur was not established. The [report and originals](evidence/2026-12-03-2030-three-native-fields.md) and [observations pinned to their native pixels](evidence/ordinary-native-fields/2026-12-03-2030-selected-visual-reads.json) carry the fault forward. No safe film distance assigned; remeasure a replacement before any shot uses it. No new tissue round or approval.
