@@ -1,0 +1,37 @@
+# Cardiac Platform — Status 151: The two-line study and the recording restart
+
+December 4, 2026 · 12:16 PM Mountain Time · Phase 2, private build. No decision is needed from Brandon. The film now plays through the drawing, study and comparison layouts. The working application shows what the study calculated; the film does not yet show that result.
+
+## What plays
+
+The [12.53-second silent clip, frames 1808–2183](https://www.perplexity.ai/computer/a/013a266d-1421-4bb5-8c0f-34610a2a9813) follows the previous download without a gap. At [frame 1920](https://www.perplexity.ai/computer/a/b01aba5c-c5f9-4938-84a3-c1758b864aa5), “Draw the treatment” opens with no lines drawn. At exactly 70 seconds, the [frame-2100 comparison](https://www.perplexity.ai/computer/a/74b039ca-6cc8-4403-8a7b-8141f9109522) shows the difference: the synthetic application's two-line sketch has reached 4,569 model cells. On the indicated local tick, 11 are newly reached; cell 2433 was reached and its neighbor 2434 was blocked. That is a local boundary, not a global stop, ECG, tissue wave or patient result. The film shows “Run it” and two reserved controls. At [frame 2183](https://www.perplexity.ai/computer/a/87512cac-5ba8-4eda-82a5-4cd4a5c45cff), the comparison panels are still reserved. Neither app pixels nor diagrams have been substituted for the missing film effects.
+
+MEASURED through unit 118: **2,000 of 2,700 frames** verified in 109 original segments (7,644,625 encoded bytes), up 376 in 19 segments since Status 150. All 376 playback RGB digests match their segment records; maximum timestamp error is 0.667 ms at 30 fps. The six playable stretches are 0–299, 320–533, 609–639, 660–674, 720–839 and 864–2183 inclusive. The last plays for **44.00 seconds without a gap**; only 10.00 seconds run from frame zero. At this cutoff the 700 positions outside the verified movie were 67 previously accepted but unsealed, 117 earlier positions without an acceptance, and 516 still ahead. The original film segments and the [stop and pixel checks](https://www.perplexity.ai/computer/a/3a301fb0-1041-4ebd-b1c2-570423012e7f) and [restart verification](https://www.perplexity.ai/computer/a/2465ce76-e4dc-43e9-a468-041cd48c2961) are attached.
+
+## Why recording resumed
+
+The old reserve check stopped before frame 2183 was reserved. The stop was observed by 12:08:18 PM MT; the time and free bytes of the exact failed check were not stored. There was no pending frame intent or lease. The recorder retained 23 original PNG payloads, frames 2160–2182, totaling 1,975,734 bytes. All 23 native identities match the eventual sealed frames; they were adopted without reshooting. Frame 2183 is a new, distinct, durable 83,412-byte PNG. Its transport file time is 12:11:57.296870; its 24-frame segment's file time is 12:11:58.268870. Durability was confirmed by 12:12:08, not timed to the microsecond.
+
+Under the [delegated manager's ruling](https://www.perplexity.ai/computer/tasks/d2adc00e-9946-41b2-94c5-81eaf90e04bc), the pre-reservation threshold changed from 3,315,886,528 to **3,240,000,000 bytes**. The protected 3,000,000,000-byte floor did not move. The 240 MB above it allows 119,832,576 bytes for a worst-case transfer unit, 100,800,000 for database/journal movement, 1,170,000 for the encoder and 18,197,424 additional margin. The previous observed peak for database, journal and encoder together was 2,863,104 bytes in 430 samples; sampling does not bound unseen peaks. The lead checked both actual driver sources, their admission and their 30 previously bound inputs. The existing sequence is unchanged: browser ready, physical free-block check, reserve, native capture and confirmation. No draw or score setting changed. The 3,313,864,704 bytes free at 12:12:08 was a spot reading after restart, not the reading at the reservation.
+
+## What storage bought
+
+MEASURED: 23 additional positive decisions for units 095–117 covered 5,179 redundant transfer parts (61,484,544 allocated bytes), retaining 456 complete original files. The cumulative total through 117 is 75 positive decisions, 17,518 redundant parts and 207,270,400 allocated bytes reclaimed; 1,416 complete originals were retained in those units. Occupied blocks are not the same as a live free-space reading.
+
+Two private archive trials are complete. All original files were archived off the recorder, downloaded afresh, checked against the sealed frame data, returned to the recorder and compared byte-for-byte to its actual local copies. Unit [059](https://www.perplexity.ai/computer/a/2c3aaec8-8283-44d2-bd98-2c5de119437f) proved 2/2 originals (207,126 bytes); unit [117](https://www.perplexity.ai/computer/a/407abb6c-8b1a-46c6-8726-efc5fd857b22) proved 8/8 (674,488 bytes). **The trials freed zero bytes**. The [filename-level ledger and both direct comparison receipts](https://www.perplexity.ai/computer/a/2465ce76-e4dc-43e9-a468-041cd48c2961) identify each archive, original and encoded segment by checksum. No new account, charge, public upload, deletion request or blanket eligibility. Any later removal requires its own platform decision naming each file and its evidence. A first new platform refusal ends all clearing; no retry or alternate method. Held frames, 650, 660, video, ledgers and unique receipts stay protected.
+
+Later recorder reports, not added to the 2,000 lead-verified frames: at 12:17:18, 2,257 frames were accepted, 2,171 encoded, and the Handoff layout had opened at 2355. Free space was 3,265,249,280 bytes, 25,249,280 above the new threshold. Since 12:13:22 the recorder accepted 138 more frames and used a net 36,151,296 bytes without clearing. At that rate the remaining headroom covered about 96 more acceptances against 326 forward positions then left: approximately 60.2 MB short before earlier gaps. This is a conditional range estimate, not the final frame or an ETA. At 12:17:42 the strict camera-width check refused frame 2386 before exposure. The preceding seven originals, 2379–2385, are held; 2386 was not retried. The 12:17:47 closed-page reading is not another point on the open-page forecast. The next independently scheduled start is 2400.
+
+## Phase standing
+
+| Phase | Standing | Deliverable |
+|---|---|---|
+| 0 · Tools | Complete | Input verification and capture calibration |
+| 1 · Heart test | 7 of 8 gates | Two-beat study; native tissue still misses R4-F at 96, 128 and 176 mm |
+| 2 · Engine and film blockout | Active, private | Working demo case; four required native stills delivered; silent cut in six stretches |
+| 3 · Look sample | Pending | Key workspace and motion compared with R4-F and K1 |
+| 4 · Remaining units | Pending | Finished screens, one long site, silent film and portfolio loop |
+| 5 · Whole product | Pending | Integrated product and film on Brandon's track |
+| 6 · Finish and delivery | Pending | One pre-final review, approved 4K cuts, review page and portfolio package |
+
+The lead's build-only poll was at 12:09:01.188 PM MT and the status tick at 12:16:03.216, 15m 47.853s after Status 150. Both approved image hashes checked. Quality: 0.00 of 36.00 hours spent, 36.00 left, 18.00 reserved for the finish. Not scored: comparison sets missing. No lowest scene has been established; stand-in cap 4, severe or unconfirmed cap 6. One private recorder; no parallel or final render, no public product address and zero ElevenLabs credits. The track, exact prompt and Brandon's own pre-final word remain outstanding. If all other work finishes before the track arrives, the film stops for the track.
