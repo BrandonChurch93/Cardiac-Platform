@@ -4,6 +4,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Status
 
+- December 4, 3:48 AM MT · [Status 127: The heart outline at release and the first scan slice](evidence/2026-12-04-0348-release-outline-and-scan.md). At 44 sampled native endpoint edges the maximum error is under 0.24 CSS px. The offline flight first escapes the card at 725 and changes depth/relief at release; it was not pictured. One warm Product reaches neutral Cases and returns by ordinary Back. Cold TW-3 requests the real paired synthetic outlines; all 89 segment pairs checked, no decision or sign. Phase 2 private; no approval needed.
+
 - December 4, 3:24 AM MT · [Status 126: The heart in the case card and the Findings room](evidence/2026-12-04-0324-first-card-and-findings-room.md). In one genuine private 960×540 visit, frame 720 shows the neutral directory’s first-card heart and 839 shows the same canvas in Tobias’s actual Findings room. The whole heart viewport fits by 6.40625 px; only the surrounding figure goes below frame. Both native RGBA readbacks match the canvas PNGs. No intervening picture, sync or floor contact. P0 complete, P1 7/8, P2 private blockout, P3–6 pending. No decision or stop.
 
 - December 4, 3:18 AM MT · Unnumbered build poll. The revised private card-to-room calculation starts from the actual projected heart, not a guessed center. Across 74,734 exterior vertices on three explicitly simulated room placements, corresponding release points agree to less than one billionth of a CSS pixel. The emitted program still refuses 118 intermediate frame requests without a draw or patient selection. A bounded separate-host measurement of the actual Findings stage is booked below. Not a new picture or quality pass.
@@ -425,6 +427,8 @@ The Builder's memory. Read it at the start of every task and after every compact
 
 ## Latest pictures
 
+- December 4, Status 127 · [Original 720 card](https://www.perplexity.ai/computer/a/0f30664e-fa80-4afb-9e1a-87c18ac6fe3a), [original 839 Findings room](https://www.perplexity.ai/computer/a/40ab8fcb-32d5-4f51-9821-40cffbbf5ee5), [current private source and new independent measurements](https://www.perplexity.ai/computer/a/38ad1b56-879a-4ef0-bb12-fee2a624f241), [unchanged latest finished MP4](https://www.perplexity.ai/computer/a/cee8b7e3-c7e7-4aa2-9b2c-82458aa42d0f). No new intermediate, scan image or movie.
+
 - December 4, Status 126 · [720: the card before the choice](https://www.perplexity.ai/computer/a/6677026e-74ac-4a0d-9518-11d66acc1fb1), [839: the actual Findings room](https://www.perplexity.ai/computer/a/b60bb8e7-77b1-49a7-8e34-c50689785fbf), [originals and independent geometry and pixel checks](https://www.perplexity.ai/computer/a/38be3265-b3d8-4d4a-8122-3b56cd255516), [the separate site-end source replay](https://www.perplexity.ai/computer/a/9b7c917f-bddd-4cdb-a056-4ebf682bfbcc) and [the unchanged finished two-beat silent movie](https://www.perplexity.ai/computer/a/60405615-49a6-4f99-a536-61400237dba4). No movie of the crossing.
 
 - December 4, Status 125 · [Native 584 before the site link](https://www.perplexity.ai/computer/a/6975aa3d-344a-423e-be37-5b0ab87f68c5), [native 585 with Tobias and two neighbors](https://www.perplexity.ai/computer/a/89b69ef4-a1a9-4419-afa0-a6e3318703fb), [four matched native-pixel crops](https://www.perplexity.ai/computer/a/bef6e353-3164-424a-a136-d60156993335), [original browser visit and independent pixel checks](https://www.perplexity.ai/computer/a/be5efd8d-129d-4589-8736-1a0fec295001) and the [unchanged finished 50-frame silent MP4](https://www.perplexity.ai/computer/a/ebe66e0a-474b-40e4-ba57-bacd2a0c481f). The [S-6→S-7 private replay](https://www.perplexity.ai/computer/a/e83e4741-bdb0-4fb6-835e-9f7bc9e795b9) contains source/CPU checks, not a new frame. No new movie.
@@ -749,6 +753,8 @@ Status 002 delivered in chat by 08:15 MT: actual four-sample 1280×720 two-beat 
 Opening status: both approved targets attached, plus frame 19 of the technical stand-in (960×540), its full 3840×2160 calibration counterpart, a silent 512×288 file-handoff clip, and wide/phone screenshots of the local review. `out/kept/phase-0/` holds public machine receipts; its preview image files stay local and in this chat only. No live URL, final render or musical rough cut. Deliveries use disposable copies; both approved masters rechecked.
 
 ## Clock
+
+- December 4, 3:48:42 AM MT · Lead `--phase=2 --status`, 24 min 27 s after 126. Quality paused on stand-ins, 0.00/36.00 h used, 18.00 h reserved. No score, missing comparison sets, lowest scene not established.
 
 - December 4, 3:08:18.859 AM MT · Lead Phase 2 build tick, not another numbered status. Quality 0.00/36.00 hours, paused; 18.00 reserved. Status 125 remains the last numbered report, 2:55:42.597 AM MT.
 
@@ -1431,6 +1437,8 @@ none
 
 ## Open items
 
+- December 4, 3:48 AM MT · F-05 can match the sampled endpoint edges but not yet demonstrate a lit flight. The historical numerical model crosses the source aperture at 725; do not make a fourth sitting, unfreeze F-05, claim landing on the bottom of the canvas or import a visit receipt into another take. F-06 sits on an older private lineage: its scoped suite is 32/33 because the original full-file record-copy pin differs on its unchanged parent, not because of a scan edit. Preserve the refusal; no baseline refresh.
+
 - After 126: FI-1's actual 960×540 stage is no longer unknown on the counted take. Registration is native; its 720→721 numerical displacement is not a drawn frame. The two real endpoint pages do not establish the flight, landing at a visible floor, tissue pass or music sync. The three late-product sittings are used. Continue private source work only; a historical receipt does not authorize another take.
 
 - After the 3:08 AM private source check: the real FI-1 destination at 839 has no checked native 960×540 measurement for this take. At two artificial stage positions the old proposed carrier fails release (RMS/max 9.43/18.03 and 12.15/23.37 px). Keep frames 721–838 withheld in that version. A separate next solver may use explicit test-only positions, never call them installed geometry. When a patient was opened, returning to the site by Back in both lead CPU layouts produced `/#s-8` at return/mount and `/#s-1` after two ordinary animation frames. The last chapter’s genuine CTA remains intact. No native post-patient Back claim. This does not change the pre-selection native Back recorded in 125.
@@ -1490,6 +1498,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 5. The heart's route, only if the heart test or his probe says the live heart misses the bar (`kit/08-BUILD-ORDER.md`, Phase 1).
 
 ## Running jobs
+
+- December 4, 3:48 AM MT · Lead verification completed for private `ba68333` (91 source frames, ten controls; three types, 33 ordinary outputs/91 modules), `2c62469` (47 neutral tuples both directions, eight controls, 210 retained descendants), `58e80dd` (four tests, 120 command rows/complete signature, refusal and summary), and `e7b4f88` (all five rebuilt outputs, two original command logs, raw triangle oracle, 32/33 scoped tests and same 33-file bootstrap). Extra lead contour measurement: 44 edges sampled from two original native readbacks; no frames synthesized. [35-member private evidence packet](https://www.perplexity.ai/computer/a/38ad1b56-879a-4ef0-bb12-fee2a624f241), SHA-256 `dc458da9f29f191750c0fbcf25dc08572d600585a9f4db13de27e5e87727f70d`. Checks ran serially on detached source; no private runtime on main.
 
 - December 4, 3:24 AM MT · Late-product 3/3 on `5ecbba2` closed (reservation pushed at `c5c7a7d`). SHA-256 `27e4719bfa995f3253d9a79f81bbcebdf2908df1da42a97c12ef2d84d1ac8087`; 20 members checked; four originals decoded, 2 × 2,073,600 native bytes matched independent canvas readbacks. Output roster matched the separate CPU build. Actual figure bottom 567.09375 versus gate bottom 533.59375. Two real links, no Back, no intervening painting, one renderer/cleanup. Private site-end `fac5031663d37be7dbcb0fd16fa9ca5770489a38` on `43c051d`: 24 receipt members, 547 physical inputs, 28/28 and three types, 33 ordinary outputs/91 modules. First Vitest fork stopped on an ENOSPC temporary transformed module before any assertion; retained refusal and all four serial green worker-thread suite logs. In-memory compiled 5/4/8/6 original, bridge, endpoint and warm outputs. Lead matched all 182 directional receipts in each of two layouts. No component or film installation. Git storage housekeeping packed identical verified loose objects only; project files/history unchanged.
 
@@ -1886,6 +1896,8 @@ Written by the planner on Dec 1, 2026. None of these stops the build. Each arriv
 - COMPLETED: the new 360-frame Cloud-only visitor budget and the independent corrected phone/route checks; see Probe results and `src/scenes/route-audit/UI-001-e787892.md`. 184/184 separate captures plus two focused first-viewport checks. The Phase 1 gate returned seven VERIFIED lines and exactly one HOLD: no passing native close-up on the current surface. No further full render or deployment started.
 
 ## Running agents
+
+- December 4, 3:48 AM MT · The evidence operator remains closed: all 3/3 late-product visits used. `screen_flow_engineer` is implementing and checking F-06’s section fan, heart assembly and locking slice on the private command port. `grid_cut_editor` is binding the actual previously selected simulated case, scar/field and trace to the F-07 K1 moment. Source work only, checkpoints 15 min and hard partial 45; no continuity, three mapped paths, signing, native visit, public write, sound or final inferred.
 
 - December 4, 3:24 AM MT · `candidate_private_visit` closed 3/3 and retained the originals: no more late-product seats. `screen_flow_engineer` is checking private drawing commands and temporal ordering against the measured endpoints without accepting external receipts or drawing a native intermediate. `grid_cut_editor` is joining the site end to the original Cases link; worker has an initial same-host reading, not yet independently verified or a new native picture. Source owner checkpoints 15 min, hard partial 45.
 
@@ -2382,6 +2394,8 @@ Phase 1 integration, 08:02 MT: the browser's site, app, capture lab and probe no
 
 ## Last report block
 
+- December 4 · [Status 127: The heart outline at release and the first scan slice](https://www.perplexity.ai/computer/a/c49b90c0-29c0-4df6-8b7f-64f520decda7), two reattached native endpoint pictures, latest unchanged silent MP4 and the new [source and verification packet](https://www.perplexity.ai/computer/a/38ad1b56-879a-4ef0-bb12-fee2a624f241). The report distinguishes matching edges from unproved lighting, and the cold scan controls from a transition or an actual signature. One routine manager message queued (mail `af57f77e-feea-593d-96a2-bac56eb124b8`); no separate pre-8 AM owner alert, stop or approval request. Heartbeat remains active.
+
 - December 4 · [Status 125: The live heart lands in the first case card](https://www.perplexity.ai/computer/a/e4a725f9-4868-4722-b0b4-503b81cc93df) delivered with two native screen originals, measured crop sheet, unchanged finished silent MP4, checksummed native and separate source evidence and all seven phase rows. One routine delegated manager packet queued (mail `5b7df2fe-22d1-5929-a23c-0c328dde158b`). Heartbeat remains active; no separate pre-8 AM owner alert, approval request or project stop. No further close-up attempt, ordinary install change, new public address, generated audio or final.
 
 - December 4 · [Status 124: Cases opens, but the cards are below the frame](https://www.perplexity.ai/computer/a/5dfd7176-bbbb-4e5b-a73b-83f4a6b3f656) delivered with three new native 960×540 screens, unchanged finished MP4, the original sitting archive, the eight-card compiled replay, and all seven phase rows. One routine delegated manager packet queued (mail `5a3fb5fd-f19b-5c18-a9f1-069cb6614da1`). No separate pre-8 AM owner alert, project stop or request for approval; heartbeat active. No fourth macro, ordinary install change, new public address, generated audio or final.
@@ -2604,6 +2618,8 @@ Status 005, Dec 2 09:20 MT, delivered with seven attachments; accepted through t
 Status 004, Dec 2 08:55 MT, delivered with seven attachments: revised two-beat clip, R4-F comparison, native four-crop detail, comparison archive, corrected phone, desktop and seven-phase status. The phone repair passed both named sizes, all ten findings remained reachable, and the expanded sweep passed 184/184 captures. Part of the branch is visibly raised; native tissue still fails. Phase 0 complete, Phase 1 active, independent blockout foundations under way; no later gate green. Not scored: comparison sets missing, no lowest unit, 0.00/36.00 quality hours used, 18 reserved. No decision or device code requested. No public address, new musical cut, final render or ElevenLabs use. The film needs Brandon's track and exact opening text; stop if the track is still absent after all independent work is done.
 
 ## Push log
+
+- December 4, 3:48 AM MT · Status 127 checkpoint based on published `9bd9583`: progress, clock and verification report only. Private film increments and numeric receipts travel in the attached evidence, not in the public product. Ordinary install, target PNGs and audio unchanged.
 
 - 10:53 PM MT · Public `6977d811df2613bd1e9b28d2c95ca14a1f2fcf9a` confirmed by ls-remote; the clean canonical checkout was fast-forwarded and its clock compared byte for byte with the sparse lead writer. Child implementation stays private in the [source-and-test packet](https://www.perplexity.ai/computer/a/4ba7be24-0bc4-414e-ab0f-264bac93ddfb).
 
