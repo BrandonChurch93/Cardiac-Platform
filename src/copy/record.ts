@@ -12,6 +12,10 @@ export function fill(template:string, values:Record<string,string|undefined>={})
 export type Row={key:string,value:string};
 const row=(key:string,value:Value|string|number):Row=>({key,value:typeof value==='object'?display(value):String(value)});
 const {wren:w,osei:o,ilves:i,calloway:c,whitlock:t}=config.cases;
+export function recordedRingCount(){
+  const count=c.plan.rings?.value;
+  return Number.isSafeInteger(count)&&count>=0?count:null;
+}
 const v=w.plans.v2;
 const planRows=()=>[row('Lines',v.lines),row('Length',v.length),row('Points',v.points)];
 export const signed=config.cases.people.find(p=>p.id===config.cases.signedInAs)!;
@@ -46,7 +50,7 @@ export function record(code:string,p?:Case):{title:string,rows:Row[],note?:strin
     case 'PL-5':return result('Safety distances',[row('Nearest artery',w.safety.nearestArtery),row('Breathing nerve',w.safety.breathingNerve),row('Demo artery rule',w.safety.arteryRule),row('Approach',w.plans.approach)],word('through-the-wall'));
     case 'PL-6':return result('Stent study',[row('Before',o.flow.score),row('With stent',o.flow.withStent),row('Diameter',o.stent.diameter),row('Length',o.stent.length)]);
     case 'PL-7':return result('Treatment rings',[
-      row('Rings around the veins',c.plan.rings),row('Points',c.plan.points),
+      row('Rings around the veins',recordedRingCount()??'Unavailable'),row('Points',c.plan.points),
       row('Recorded strength by wall thickness',`${display(c.plan.strengthMin)}–${display(c.plan.strengthMax)}; ${display(c.plan.nearFoodPipe)}`),
       row('Extra targets',`${display(c.plan.extraTargets)} · ${display(c.plan.extraTargetsLabel)}`),
       row('Planned time',c.plan.plannedTime)],'From the fictional plan record, not a new calculation.');
