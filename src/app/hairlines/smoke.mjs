@@ -1,0 +1,183 @@
+// FIXTURE smoke for the hairline layer. Not product evidence and not the judge.
+//
+// The scene does not yet report where its anchors are, so this script makes up a
+// heart box and anchor points over the stage and sends them to the page as the
+// drawn-frame event. Everything it measures is about the layer's own drawing:
+// stroke width, dot against the anchor it was given, label text, colour, and
+// what hiding the parts changes. Its pictures are FIXTURE pictures.
+//
+// Run after `npm run build`, from the repo root:
+//   node src/app/hairlines/smoke.mjs <new folder outside the repo>
+import {preview} from 'vite';
+import {chromium} from 'playwright-core';
+import sharp from 'sharp';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+const out = resolve(process.argv[2] ?? '');
+if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
+mkdirSync(out, {recursive: true});
+const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
+const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
+const server = await preview({logLevel: 'error', preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
+const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), limits: cfg.layout.hairlines, sizes: {}, errors: []};
+const round = n => Math.round(n * 100) / 100;
+/** Label id to anchor id, where they differ. Today they are the same. */
+const labelAnchor = {};
+
+const pixels = async buffer => { const {data, info} = await sharp(buffer).ensureAlpha().raw().toBuffer({resolveWithObject: true}); return {data, w: info.width, h: info.height}; };
+/** Where two pictures differ, as a mask, with the pixel of the first picture. */
+const ink = [243, 240, 233];
+/**
+ * Where two pictures differ. `d` is the largest change in any channel. `cover` is how far the pixel moved from what was
+ * under it toward the interface ink (0 to 1), and `off` is how far it lies from that straight path, in channel steps:
+ * a part painted in any other colour, red included, shows as a large `off`.
+ */
+const differ = (a, b) => { const hits = []; for (let i = 0; i < a.data.length; i += 4) {
+  const shown = [a.data[i], a.data[i + 1], a.data[i + 2]], under = [b.data[i], b.data[i + 1], b.data[i + 2]], d = Math.max(...shown.map((v, c) => Math.abs(v - under[c])));
+  if (!d) continue;
+  const c = [0, 1, 2].sort((p, q) => Math.abs(ink[q] - under[q]) - Math.abs(ink[p] - under[p]))[0], cover = (shown[c] - under[c]) / (ink[c] - under[c] || 1);
+  const off = Math.max(...shown.map((v, k) => Math.abs(v - (under[k] + cover * (ink[k] - under[k])))));
+  hits.push({x: (i / 4) % a.w, y: Math.floor(i / 4 / a.w), d, cover, off});
+} return hits; };
+
+/** The made-up frame: a heart box in the stage and four anchors on it, moved a little by `phase` (0..1). */
+const frameFor = (slot, index, phase, extra = {}) => {
+  const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
+  const envelope = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], travel = 3;
+  const at = (u, v, k) => { const rest = [envelope[0] + w * u, envelope[1] + h * v]; return {rest, screen: [rest[0] + travel * Math.sin(2 * Math.PI * phase + k), rest[1] + travel * Math.cos(2 * Math.PI * phase + k) * 0.6]}; };
+  const anchors = [['speed-healthy', 0.34, 0.40], ['speed-channel', 0.56, 0.60], ['wall-thinnest', 0.64, 0.34], ['channel-1', 0.48, 0.72], ['artery-nearest', 0.4, 0.3], ['nerve-breathing', 0.7, 0.5]]
+    .map(([id, u, v], k) => ({id, ...at(u, v, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
+  return {frame: {index, ...extra}, envelope, anchors};
+};
+
+const sizes = Object.entries(cfg.layout.sizes);
+try {
+  for (const [name, size] of sizes) {
+    const [width, height] = Array.isArray(size) ? size : [size.width, size.height];
+    const touch = width < 1000;
+    const row = report.sizes[name] = {viewport: [width, height], touch};
+    for (const [mode, reducedMotion] of [['plain', 'no-preference'], ['reduced', 'reduce']]) {
+      const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch, reducedMotion});
+      const page = await context.newPage();
+      page.on('pageerror', e => report.errors.push(name + ' ' + mode + ': ' + e.message));
+      await page.goto(base + path('FI-4') + '?studyFrame=19');
+      await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+      await page.locator('[data-hairline-layer]').waitFor({state: 'attached'});
+      const slot = await page.evaluate(() => { const r = document.getElementById('priorbeat-heart').getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height}; });
+      const send = detail => page.evaluate(d => { document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: d})); }, detail);
+      const parts = () => page.evaluate(() => [...document.querySelectorAll('[data-hairline-part]')].map(el => {
+        const r = el.getBoundingClientRect(), s = getComputedStyle(el), a = n => el.getAttribute(n);
+        return {id: a('data-hairline-id'), part: a('data-hairline-part'), kind: a('data-hairline-kind'), state: a('data-hairline-state'), box: [r.left, r.top, r.right, r.bottom],
+          x1: +a('x1'), y1: +a('y1'), x2: +a('x2'), y2: +a('y2'), cx: +a('cx'), cy: +a('cy'), r: +a('r'), strokeWidth: s.strokeWidth, opacity: a('stroke-opacity') ?? a('fill-opacity'),
+          weight: s.fontWeight, figures: s.fontVariantNumeric, fontSize: s.fontSize, family: s.fontFamily, colour: el.tagName === 'line' ? s.stroke : el.tagName === 'circle' ? s.fill : s.color, text: el.textContent, transform: s.transform};
+      }));
+
+      if (mode === 'plain') {
+        // 1. A frame held for study: everything is whole at once.
+        const still = frameFor(slot, 19, 0, {frozen: true});
+        // FIXTURE: config names no anchor on the Channel 1 row yet, so the script names one, as the row's own hook will.
+        row.sourceRow = await page.evaluate(() => { const el = document.querySelector('[data-layout-role] [data-highlight="true"]'); if (!el) return null; el.setAttribute('data-hairline-source', 'channel-1'); const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); });
+        await send(still);
+        const before = await parts();
+        // A second identical frame must change nothing.
+        await send(still);
+        row.sameAgain = JSON.stringify(before) === JSON.stringify(await parts());
+        const shown = await page.screenshot({path: join(out, name + '-FIXTURE-still.png')});
+        await page.addStyleTag({content: '[data-hairline-part]{visibility:hidden!important}'});
+        const hidden = await page.screenshot();
+        // The page's own flicker with nothing changed: two pictures of the same hidden state.
+        row.pageNoisePixels = differ(await pixels(hidden), await pixels(await page.screenshot())).length;
+        const afterHide = await parts();
+        row.hidingMovesNothing = JSON.stringify(before.map(p => p.box)) === JSON.stringify(afterHide.map(p => p.box));
+        const a = await pixels(shown), b = await pixels(hidden), hits = differ(a, b);
+        const near = (h, box, m) => h.x + 0.5 >= box[0] - m && h.x + 0.5 <= box[2] + m && h.y + 0.5 >= box[1] - m && h.y + 0.5 <= box[3] + m;
+        row.parts = {line: 0, dot: 0, label: 0}; row.lines = []; row.dots = []; row.labels = [];
+        const cap = await page.evaluate(() => { const el = document.querySelector('[data-hairline-layer]'), s = getComputedStyle(el), c = document.createElement('canvas').getContext('2d'); c.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; return {fontSize: s.fontSize, capital: c.measureText('H').actualBoundingBoxAscent, floor: getComputedStyle(el).getPropertyValue('--text-min')}; });
+        row.font = cap; row.minCapPx = round(cfg.layout.text.minCapShare * height);
+        for (const p of before) {
+          row.parts[p.part]++;
+          const mine = hits.filter(h => near(h, p.box, 1.5));
+          if (p.part === 'line') {
+            const length = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
+            // Painted width: the ink the stroke adds, in whole-pixel equivalents, over its length. Pixels under the dot or label are left out.
+            const others = before.filter(o => o.id === p.id && o.part !== 'line');
+            const clear = mine.filter(h => !others.some(o => near(h, o.box, 1)) && segDist([h.x + 0.5, h.y + 0.5], [p.x1, p.y1], [p.x2, p.y2]) <= 2);
+            const clearLength = length - (others.find(o => o.part === 'dot')?.r ?? 0) - 1;
+            row.lines.push({id: p.id, kind: p.kind, state: p.state, computedStrokeWidth: p.strokeWidth, lengthPx: round(length), paintedWidthPx: round(clear.reduce((s, h) => s + Math.min(1, Math.max(0, h.cover)), 0) / Math.max(1, clearLength)), colour: p.colour});
+          } else if (p.part === 'dot') {
+            const disc = mine.filter(h => Math.hypot(h.x + 0.5 - p.cx, h.y + 0.5 - p.cy) <= p.r + 1.5), weight = disc.reduce((s, h) => s + h.d, 0);
+            const centroid = [disc.reduce((s, h) => s + (h.x + 0.5) * h.d, 0) / weight, disc.reduce((s, h) => s + (h.y + 0.5) * h.d, 0) / weight];
+            const anchor = still.anchors.find(x => p.id === x.id || p.id === 'source:' + x.id || x.id === labelAnchor[p.id]);
+            row.dots.push({id: p.id, radius: p.r, attributeToAnchorPx: round(Math.hypot(p.cx - anchor.screen[0], p.cy - anchor.screen[1])), paintedCentroidToAnchorPx: round(Math.hypot(centroid[0] - anchor.screen[0], centroid[1] - anchor.screen[1])), colour: p.colour});
+          } else {
+            const ys = mine.map(h => h.y), xs = mine.map(h => h.x);
+            row.labels.push({id: p.id, text: p.text, weight: p.weight, figures: p.figures, fontSize: p.fontSize, colour: p.colour, transform: p.transform, box: p.box.map(round), inkHeightPx: mine.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0, inkInsideBox: mine.length > 0 && Math.min(...xs) >= Math.floor(p.box[0]) - 1 && Math.max(...xs) <= Math.ceil(p.box[2]) + 1});
+          }
+        }
+        const claimed = hits.filter(h => before.some(p => near(h, p.box, 1.5)));
+        row.paintedOutsideParts = hits.length - claimed.length;
+        // Red is the heart's. Every changed pixel must be what lay under it moved toward the ink, and no other colour.
+        row.pixelsNotInk = hits.filter(h => h.d > 3 && (h.off > 8 || h.cover < -0.05 || h.cover > 1.05)).length;
+        row.faintPixels = hits.filter(h => h.d <= 3).length;
+        row.changedPixels = hits.length;
+        row.outside = hits.filter(h => !claimed.includes(h)).slice(0, 8).map(h => [h.x, h.y, h.d]);
+        row.layerBox = await page.evaluate(() => { const r = document.querySelector('[data-hairline-layer]').getBoundingClientRect(), s = document.querySelector('[data-hairline-layer] svg').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, s.left, s.top, s.width, s.height]; });
+        row.partsWithNoPaint = before.filter(p => !hits.some(h => near(h, p.box, 1.5))).map(p => p.id + ':' + p.part);
+        // Labels against panels and each other, from the page's own boxes.
+        row.overlaps = await page.evaluate(() => {
+          const box = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+          const labels = [...document.querySelectorAll('[data-hairline-part="label"]')].map(box), panels = [...document.querySelectorAll('[data-layout-role]')].filter(e => e.getAttribute('aria-hidden') !== 'true').map(box).filter(b => b[2] > b[0] && b[3] > b[1]);
+          let labelLabel = 0, labelPanel = 0, offScreen = 0;
+          labels.forEach((a, i) => { labels.forEach((b, j) => { if (j > i && hit(a, b)) labelLabel++; }); if (panels.some(p => hit(a, p))) labelPanel++; if (a[0] < 0 || a[1] < 0 || a[2] > innerWidth || a[3] > innerHeight) offScreen++; });
+          return {labelLabel, labelPanel, offScreen, panels: panels.length};
+        });
+      }
+
+      // 2. A live heart: frames 1/60 s apart through one beat and a half. Read the state of each part on each frame.
+      const fresh = await context.newPage();
+      fresh.on('pageerror', e => report.errors.push(name + ' ' + mode + ' live: ' + e.message));
+      await fresh.goto(base + path('FI-4') + '?studyFrame=19');
+      await fresh.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+      const trace = await fresh.evaluate(({frames}) => {
+        const heart = document.getElementById('priorbeat-heart'), seen = [];
+        for (const f of frames) {
+          heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
+          seen.push({t: f.frame.timeMs, parts: [...document.querySelectorAll('[data-hairline-part]')].map(el => {
+            const a = n => el.getAttribute(n), r = el.getBoundingClientRect();
+            return {id: a('data-hairline-id'), part: a('data-hairline-part'), state: a('data-hairline-state'), x1: +a('x1'), y1: +a('y1'), x2: +a('x2'), y2: +a('y2'), cx: +a('cx'), cy: +a('cy'), left: r.left, top: r.top, opacity: a('stroke-opacity') ?? a('fill-opacity') ?? [...el.children].map(c => c.style.opacity).join('/'), text: el.textContent};
+          })});
+        }
+        return seen;
+      }, {frames: Array.from({length: 150}, (_, i) => frameFor(slot, i, (i / 60) % 1, {timeMs: i * 1000 / 60}))});
+      const live = row[mode + 'Live'] = {};
+      const stateAt = (id, part) => trace.map(f => f.parts.find(p => p.id === id && p.part === part)?.state ?? 'absent');
+      const firstHeld = states => states.findIndex(s => s === 'held');
+      for (const id of ['speed-healthy', 'wall-thinnest']) {
+        const line = stateAt(id, 'line'), label = stateAt(id, 'label'), dot = stateAt(id, 'dot');
+        live[id] = {dotFirstFrame: dot.findIndex(s => s !== 'absent'), lineFirstFrame: line.findIndex(s => s !== 'absent'), labelFirstFrame: label.findIndex(s => s !== 'absent'), heldFromFrame: firstHeld(label), heldFromMs: round(firstHeld(label) * 1000 / 60)};
+        const held = trace.slice(firstHeld(label)).map((f, i) => ({f, i: i + firstHeld(label)})).filter(x => x.f.parts.some(p => p.id === id && p.part === 'label'));
+        const labels = held.map(x => x.f.parts.find(p => p.id === id && p.part === 'label')), lines = held.map(x => x.f.parts.find(p => p.id === id && p.part === 'line')), dots = held.map(x => x.f.parts.find(p => p.id === id && p.part === 'dot'));
+        const anchorId = labelAnchor[id] ?? id;
+        live[id].heldFrames = held.length;
+        live[id].labelMovedPxWhileHeld = round(Math.max(...labels.map(l => Math.hypot(l.left - labels[0].left, l.top - labels[0].top))));
+        live[id].lineLabelEndMovedPxWhileHeld = round(Math.max(...lines.map(l => Math.hypot(l.x2 - lines[0].x2, l.y2 - lines[0].y2))));
+        live[id].dotToAnchorMaxPx = round(Math.max(...held.map((x, k) => { const a = frameFor(slot, x.i, (x.i / 60) % 1).anchors.find(q => q.id === anchorId); return Math.max(Math.hypot(dots[k].cx - a.screen[0], dots[k].cy - a.screen[1]), Math.hypot(lines[k].x1 - a.screen[0], lines[k].y1 - a.screen[1])); })));
+        live[id].dotTravelPxWhileHeld = round(Math.max(...dots.map(d => Math.hypot(d.cx - dots[0].cx, d.cy - dots[0].cy))));
+        live[id].textsSeen = [...new Set(trace.flatMap(f => f.parts.filter(p => p.id === id && p.part === 'label').map(p => p.text)))].length;
+      }
+      live.mostLinesOnAnyFrame = Math.max(...trace.map(f => f.parts.filter(p => p.part === 'line').length));
+      live.statesSeen = [...new Set(trace.flatMap(f => f.parts.map(p => p.state)))].sort();
+      await fresh.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-live-end.png')});
+      await context.close();
+    }
+  }
+} catch (e) { report.errors.push(String(e?.stack ?? e)); }
+finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
+writeFileSync(join(out, 'FIXTURE-report.json'), JSON.stringify(report, null, 1));
+console.log(JSON.stringify(report, null, 1));
+console.log('FIXTURE smoke written to', out);
+
+function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }

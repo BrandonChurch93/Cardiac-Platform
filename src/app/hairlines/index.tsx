@@ -52,6 +52,22 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   measure.className = css.measure;
   words.appendChild(measure);
 
+  /**
+   * Keep the layer's box on the viewport, so its units are the viewport's CSS pixels and a part's numbers are where it
+   * paints. A fixed box is placed from the viewport unless something above it tilts or holds perspective, as the
+   * workspace does below the wide size; then it is placed from that element and has to be moved back.
+   */
+  let shift: Pt = [0, 0], fitted = '';
+  const align = (viewport: Size) => {
+    const box = root.getBoundingClientRect();
+    const next: Pt = [shift[0] - box.left, shift[1] - box.top], fit = px(next[0]) + ',' + px(next[1]) + ',' + viewport.width + ',' + viewport.height;
+    if (fit === fitted) return;
+    shift = next; fitted = fit;
+    root.style.left = next[0] + 'px'; root.style.top = next[1] + 'px';
+    root.style.right = root.style.bottom = 'auto';
+    root.style.width = viewport.width + 'px'; root.style.height = viewport.height + 'px';
+  };
+
   /** The share of the font size a capital paints, measured in the face the browser really uses here. */
   const capShare = () => {
     try {
@@ -107,22 +123,22 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     if (part === 'text') { item.number = item.unit = null; item.at = ''; }
   };
 
-  function paint(item: Item, look: Look, ox: number, oy: number) {
+  function paint(item: Item, look: Look) {
     const g = item.shown;
     if (!g) { drop(item, 'line'); drop(item, 'dot'); drop(item, 'text'); return; }
     const [dot, end] = g.line, phase = item.life.phase;
     if (look.line > 0 && look.stroke > 0) {
       if (!item.line) { item.line = document.createElementNS(SVG, 'line'); mark(item.line, item, 'line'); svg.appendChild(item.line); }
       const l = item.line;
-      l.setAttribute('x1', px(dot[0] - ox)); l.setAttribute('y1', px(dot[1] - oy));
-      l.setAttribute('x2', px(dot[0] - ox + (end[0] - dot[0]) * look.line)); l.setAttribute('y2', px(dot[1] - oy + (end[1] - dot[1]) * look.line));
+      l.setAttribute('x1', px(dot[0])); l.setAttribute('y1', px(dot[1]));
+      l.setAttribute('x2', px(dot[0] + (end[0] - dot[0]) * look.line)); l.setAttribute('y2', px(dot[1] + (end[1] - dot[1]) * look.line));
       l.setAttribute('stroke-opacity', px(look.stroke));
       l.setAttribute('data-hairline-state', phase);
     } else drop(item, 'line');
     if (look.dot > 0 && look.grow > 0) {
       if (!item.dot) { item.dot = document.createElementNS(SVG, 'circle'); mark(item.dot, item, 'dot'); svg.appendChild(item.dot); }
       const c = item.dot;
-      c.setAttribute('cx', px(dot[0] - ox)); c.setAttribute('cy', px(dot[1] - oy));
+      c.setAttribute('cx', px(dot[0])); c.setAttribute('cy', px(dot[1]));
       c.setAttribute('r', px(dotRadius(cap) * look.grow));
       c.setAttribute('fill-opacity', px(look.dot));
       c.setAttribute('data-hairline-state', phase);
@@ -134,8 +150,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         item.unit.textContent = item.label.unit;
         item.text.appendChild(item.number); item.text.appendChild(item.unit); words.appendChild(item.text);
       }
-      const at = px(g.box[0] - ox) + ',' + px(g.box[1] - oy);
-      if (at !== item.at) { item.text.style.left = px(g.box[0] - ox) + 'px'; item.text.style.top = px(g.box[1] - oy) + 'px'; item.at = at; }
+      const at = px(g.box[0]) + ',' + px(g.box[1]);
+      if (at !== item.at) { item.text.style.left = px(g.box[0]) + 'px'; item.text.style.top = px(g.box[1]) + 'px'; item.at = at; }
       const figure = countAt(item.label, look.count);
       if (item.number!.textContent !== figure) item.number!.textContent = figure;
       item.number!.style.opacity = px(look.number); item.unit!.style.opacity = px(look.unit);
@@ -144,7 +160,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   }
 
   /** A focusable control on each spot whose label shows only when asked for. It paints nothing unless focused. */
-  function reach(ox: number, oy: number) {
+  function reach() {
     const wanted = new Set<string>();
     for (const label of labels) {
       if (label.show !== 'dwell') continue;
@@ -158,7 +174,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         b.addEventListener('click', () => { if (selected.has(label.id)) selected.delete(label.id); else selected.add(label.id); });
         words.appendChild(b); spots.set(label.id, b);
       }
-      b.style.left = px(dot.screen[0] - ox) + 'px'; b.style.top = px(dot.screen[1] - oy) + 'px';
+      b.style.left = px(dot.screen[0]) + 'px'; b.style.top = px(dot.screen[1]) + 'px';
       b.setAttribute('aria-pressed', String(selected.has(label.id)));
     }
     for (const [id, b] of spots) if (!wanted.has(id)) { b.remove(); spots.delete(id); }
@@ -170,7 +186,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     if (!drawn) return;
     const now = drawn.frame.timeMs ?? event.timeStamp, frozen = drawn.frame.frozen;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
-    const origin = root.getBoundingClientRect(), ox = origin.left, oy = origin.top;
+    align(viewport);
 
     const wantCap = capHeight(viewport.height, drawn.envelope[3] - drawn.envelope[1]);
     if (wantCap !== cap) {
@@ -214,10 +230,10 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       item.life = step(item.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same});
       if (item.life.phase === 'held') item.by = null;
       const look = lookAt(item.life, now);
-      paint(item, look, ox, oy);
+      paint(item, look);
       if (!target && item.life.phase === 'out' && gone(look)) items.delete(item.id);
     }
-    reach(ox, oy);
+    reach();
   }
 
   const onMove = (e: PointerEvent) => { pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'}; };
