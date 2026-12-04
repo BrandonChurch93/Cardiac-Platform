@@ -58,7 +58,8 @@ export function guardFreshNativePixels(p,field,expectedBody){
     "import sharp from 'sharp';import{createHash}from'node:crypto';const x=sharp(process.argv[1]),m=await x.metadata();const b=await x.toColourspace('srgb').ensureAlpha().raw().toBuffer();console.log(JSON.stringify([m.format,m.width,m.height,createHash('sha256').update(b).digest('hex')]))",path],{encoding:'utf8'}));
   guardFreshNativeRaster(decoded);
 }
-function observedOrdinaryMisses(a,p){
+// subjectSha reads one subject file by repository path. Default: the working tree.
+function observedOrdinaryMisses(a,p,subjectSha=sha){
   const checked=(path,digest)=>{assert.equal(sha(path),digest,'Enrolled native bracket evidence changed: '+path);return json(path);};
   const original=checked('src/world/heart/diagnostics/e8dc96c-native.json','379831ae050af5cc951fa98d651583d5ff7d912d400b545d3f0a81b20c57ef06');
   assert.deepEqual(p,original,'Cannot relabel the enrolled 80 mm control');
@@ -67,7 +68,7 @@ function observedOrdinaryMisses(a,p){
   for(const [w,mh,vh,raw,sheet] of bracketRows){
     const m=checked(nativeDir+'/ordinary-'+w+'mm-machine.json',mh),v=checked(nativeDir+'/ordinary-'+w+'mm-verification.json',vh);
     assert.equal(m.sourceHashes[bodyPath],ordinaryBody);assert.equal(p.glbSha256,ordinaryBody);
-    for(const [name,digest] of Object.entries(m.sourceHashes))assert.equal(sha(name),digest,'Ordinary native evidence is from a different surface or capture setup: '+name);
+    for(const [name,digest] of Object.entries(m.sourceHashes))assert.equal(subjectSha(name),digest,'Ordinary native evidence is from a different surface or capture setup: '+name);
     assert.deepEqual([m.image.sha256,v.rawPngSha256,m.cropSheetSha256,v.sheetSha256],[raw,raw,sheet,sheet]);
     assert.deepEqual([m.image.width,m.image.height,m.info.samples,m.info.frame,v.actualOrdinaryShellDraws,m.fixture.triangles],[3840,2160,16,18,16,149500]);
     assert.deepEqual(m.view,{...p.view,fieldWidthMm:w});assert.equal(v.widthMm,w);widths.push(w);
@@ -450,7 +451,7 @@ export function checkPhaseOne(){
   if(holds.length){console.error('Phase 1 stays active. No final, score, public address or later phase is approved.');return false;}
   console.log('PASS: Phase 1 evidence on the inspected pins; does not approve any later phase, public address or final render.');return true;
 }
-export function guardNativeCloseUp(cfg,log){
+export function guardNativeCloseUp(cfg,log,subjectSha=sha){
     const a=json(log.closeUpAssessment),p=json(join(dirname(log.closeUpAssessment),a.receipt));
     assert.equal(p.revision,a.revision);assert.equal(p.info.samples,cfg.capture.tiers.final.samples);
     const image=p.image??{width:p.info.width,height:p.info.height,sha256:p.pngSha256};
@@ -476,7 +477,7 @@ export function guardNativeCloseUp(cfg,log){
       if(current)assert.equal(p.glbSha256,sha(bodyPath),'Selected negative witness is not on the mounted surface; do not transfer a field');
       if(current&&p.glbSha256===ordinaryBody){
         if(log.closeUpAssessment==='kit/evidence/phase-1-macro-03.json'||p.pngSha256===controlPng||p.image?.sha256===controlPng)
-          assert.fail(observedOrdinaryMisses(a,p)+wider);
+          assert.fail(observedOrdinaryMisses(a,p,subjectSha)+wider);
         // A later inspected miss may legitimately be the latest measurement.
         // Never allow changing only selector/metadata to invent another observed step.
         assert.equal(a.visualResult,'fail');guardFreshNativePixels(p,p.view.fieldWidthMm,sha(bodyPath));
