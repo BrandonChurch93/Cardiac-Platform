@@ -18,9 +18,10 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, readDrawn, spotAt, type DrawnLine, type Hover, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, readDrawn, spotAt, type Hover, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
-import {gone, lookAt, step, timings, unborn, type Life, type Look, type Manner} from './motion';
+import {advance, type Piece} from './lives';
+import {timings, unborn, type Look, type Manner} from './motion';
 import type {Size} from './solver';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -28,28 +29,23 @@ const viewKeys: readonly string[] = (config.motion.interactions.find(i => i.n ==
 const touchRadius = config.layout.minTouchPx / 2;
 const px = (n: number) => String(Math.round(n * 100) / 100);
 
-type Item = {
-  id: string, kind: 'label' | 'source', label: Label | null, life: Life,
-  /** The geometry this item is drawn with. It changes only while the item is out, so a label never slides. */
-  shown: DrawnLine | null,
-  /** The manner of this item's next arrival, when a change of view or a key decided it. */
-  by: Manner | null,
-  line: SVGLineElement | null, dot: SVGCircleElement | null, text: HTMLSpanElement | null, number: HTMLSpanElement | null, unit: HTMLSpanElement | null,
-  at: string,
-};
+/** What a piece has in the page: its line, its dot, its text. Each is there only while it paints. */
+type Parts = {line: SVGLineElement | null, dot: SVGCircleElement | null, text: HTMLSpanElement | null, number: HTMLSpanElement | null, unit: HTMLSpanElement | null, at: string};
+const noParts = (): Parts => ({line: null, dot: null, text: null, number: null, unit: null, at: ''});
 
 /**
  * What a layer was showing when it was taken down. A change of screen replaces the whole stage, layer included, in one
  * step; the new layer picks this up so the old screen's labels leave as the view switch says and do not just vanish.
  * It lasts only for that step: a layer mounted any later starts with nothing.
  */
-type Carried = {code: string, state: string, labels: Label[], byKey: boolean, items: Pick<Item, 'id' | 'kind' | 'label' | 'life' | 'shown' | 'by'>[]};
+type Carried = {code: string, state: string, labels: Label[], byKey: boolean, pieces: Piece[]};
 let carried: Carried | null = null;
 
 function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) {
   let adopted = carried;
   carried = null;
-  const items = new Map<string, Item>();
+  let pieces: Piece[] = [];
+  const page = new Map<string, Parts>();
   const sizes = new Map<string, Size>(), spots = new Map<string, HTMLButtonElement>();
   let code = '', state = '', labels: Label[] = [], first = true;
   let cap = 0, ratio = 0, key = '', layout: Layout | null = null;
@@ -122,51 +118,54 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     return out;
   };
 
-  const mark = (el: Element, item: Item, part: 'line' | 'dot' | 'label') => {
+  const mark = (el: Element, item: Piece, part: 'line' | 'dot' | 'label') => {
     el.setAttribute('data-hairline-id', item.id);
     el.setAttribute('data-hairline-part', part);
     el.setAttribute('data-hairline-kind', item.kind);
   };
-  const drop = (item: Item, part: 'line' | 'dot' | 'text') => {
-    item[part]?.remove();
-    item[part] = null;
-    if (part === 'text') { item.number = item.unit = null; item.at = ''; }
+  const drop = (parts: Parts, part: 'line' | 'dot' | 'text') => {
+    parts[part]?.remove();
+    parts[part] = null;
+    if (part === 'text') { parts.number = parts.unit = null; parts.at = ''; }
   };
+  const clear = (id: string) => { const parts = page.get(id); if (parts) { drop(parts, 'line'); drop(parts, 'dot'); drop(parts, 'text'); page.delete(id); } };
 
-  function paint(item: Item, look: Look) {
+  function paint(item: Piece, look: Look) {
     const g = item.shown;
-    if (!g) { drop(item, 'line'); drop(item, 'dot'); drop(item, 'text'); return; }
+    if (!g) { clear(item.id); return; }
+    let parts = page.get(item.id);
+    if (!parts) page.set(item.id, parts = noParts());
     const [dot, end] = g.line, phase = item.life.phase;
     if (look.line > 0 && look.stroke > 0) {
-      if (!item.line) { item.line = document.createElementNS(SVG, 'line'); mark(item.line, item, 'line'); svg.appendChild(item.line); }
-      const l = item.line;
+      if (!parts.line) { parts.line = document.createElementNS(SVG, 'line'); mark(parts.line, item, 'line'); svg.appendChild(parts.line); }
+      const l = parts.line;
       l.setAttribute('x1', px(dot[0])); l.setAttribute('y1', px(dot[1]));
       l.setAttribute('x2', px(dot[0] + (end[0] - dot[0]) * look.line)); l.setAttribute('y2', px(dot[1] + (end[1] - dot[1]) * look.line));
       l.setAttribute('stroke-opacity', px(look.stroke));
       l.setAttribute('data-hairline-state', phase);
-    } else drop(item, 'line');
+    } else drop(parts, 'line');
     if (look.dot > 0 && look.grow > 0) {
-      if (!item.dot) { item.dot = document.createElementNS(SVG, 'circle'); mark(item.dot, item, 'dot'); svg.appendChild(item.dot); }
-      const c = item.dot;
+      if (!parts.dot) { parts.dot = document.createElementNS(SVG, 'circle'); mark(parts.dot, item, 'dot'); svg.appendChild(parts.dot); }
+      const c = parts.dot;
       c.setAttribute('cx', px(dot[0])); c.setAttribute('cy', px(dot[1]));
       c.setAttribute('r', px(dotRadius(cap) * look.grow));
       c.setAttribute('fill-opacity', px(look.dot));
       c.setAttribute('data-hairline-state', phase);
-    } else drop(item, 'dot');
+    } else drop(parts, 'dot');
     if (item.label && g.box && (look.number > 0 || look.unit > 0)) {
-      if (!item.text) {
-        item.text = document.createElement('span'); item.text.className = css.label; mark(item.text, item, 'label');
-        item.number = document.createElement('span'); item.unit = document.createElement('span');
-        item.unit.textContent = item.label.unit;
-        item.text.appendChild(item.number); item.text.appendChild(item.unit); words.appendChild(item.text);
+      if (!parts.text) {
+        parts.text = document.createElement('span'); parts.text.className = css.label; mark(parts.text, item, 'label');
+        parts.number = document.createElement('span'); parts.unit = document.createElement('span');
+        parts.unit.textContent = item.label.unit;
+        parts.text.appendChild(parts.number); parts.text.appendChild(parts.unit); words.appendChild(parts.text);
       }
       const at = px(g.box[0]) + ',' + px(g.box[1]);
-      if (at !== item.at) { item.text.style.left = px(g.box[0]) + 'px'; item.text.style.top = px(g.box[1]) + 'px'; item.at = at; }
+      if (at !== parts.at) { parts.text.style.left = px(g.box[0]) + 'px'; parts.text.style.top = px(g.box[1]) + 'px'; parts.at = at; }
       const figure = countAt(item.label, look.count);
-      if (item.number!.textContent !== figure) item.number!.textContent = figure;
-      item.number!.style.opacity = px(look.number); item.unit!.style.opacity = px(look.unit);
-      item.text.setAttribute('data-hairline-state', phase);
-    } else drop(item, 'text');
+      if (parts.number!.textContent !== figure) parts.number!.textContent = figure;
+      parts.number!.style.opacity = px(look.number); parts.unit!.style.opacity = px(look.unit);
+      parts.text.setAttribute('data-hairline-state', phase);
+    } else drop(parts, 'text');
   }
 
   const toggle = (id: string) => { if (selected.has(id)) selected.delete(id); else selected.add(id); };
@@ -222,30 +221,11 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       layout = layOut(scene, frozen ? null : layout?.solution ?? null);
       key = nextKey;
     }
-    const targets = new Map(linesOn(layout, drawn, asked).map(l => [l.id, l]));
-    for (const [id, target] of targets) {
-      if (!items.has(id)) items.set(id, {id, kind: target.kind, label: asked.find(l => l.id === id) ?? null, life: unborn, shown: null, by: null, line: null, dot: null, text: null, number: null, unit: null, at: ''});
-    }
-
     const calm: Manner = frozen ? 'instant' : reduced?.matches ? 'reduced' : 'draw';
-    const mayEnter = ![...items.values()].some(i => i.life.phase === 'returning');
-    for (const item of items.values()) {
-      const target = targets.get(item.id) ?? null;
-      if (target && (item.life.phase === 'out' || item.kind === 'source' || !item.shown)) item.shown = target;
-      const same = !!target && !!item.shown && (item.kind === 'source' || (!!target.box && !!item.shown.box && target.rail === item.shown.rail && target.box.every((v, i) => Math.abs(v - item.shown!.box![i]) < 0.01)));
-      // The dot end follows the tissue on every frame, whatever else the label is doing.
-      if (item.shown) {
-        const dot = target?.line[0] ?? drawn.anchors.find(a => a.id === item.shown!.anchor)?.screen;
-        if (dot) item.shown = {...item.shown, line: [dot, item.shown.line[1]]};
-      }
-      // A panel closed with Esc goes at once, and so does its line.
-      const manner: Manner = calm !== 'draw' ? calm : item.by ?? (item.kind !== 'source' ? 'draw' : !target && closedByKey ? 'instant' : 'source');
-      item.life = step(item.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same});
-      if (item.life.phase === 'held') item.by = null;
-      const look = lookAt(item.life, now);
-      paint(item, look);
-      if (!target && item.life.phase === 'out' && gone(look)) items.delete(item.id);
-    }
+    const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey});
+    pieces = next.pieces;
+    for (const id of next.left) clear(id);
+    pieces.forEach((piece, i) => paint(piece, next.looks[i]));
     reach();
   }
 
@@ -277,19 +257,18 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     /** The screen and heart state changed. Labels of the old view leave and those of the new arrive as the view switch says. */
     show(nextCode: string, nextState: string) {
       if (first && adopted) {
-        for (const it of adopted.items) items.set(it.id, {...it, line: null, dot: null, text: null, number: null, unit: null, at: ''});
-        ({code, state, labels} = adopted); lastInputWasKey = adopted.byKey; first = false;
+        ({code, state, labels, pieces} = adopted); lastInputWasKey = adopted.byKey; first = false;
       }
       adopted = null;
       const next = labelsFor(nextCode, nextState), changed = !first && (nextCode !== code || nextState !== state);
       if (changed) {
         const by: Manner = lastInputWasKey ? 'instant' : 'swap';
         const staying = new Set(next.filter(l => labels.some(o => o.id === l.id && o.text === l.text)).map(l => l.id));
-        for (const item of items.values()) if (item.kind === 'label' && !staying.has(item.id)) item.by = by;
-        for (const l of next) if (!staying.has(l.id) && !items.has(l.id)) items.set(l.id, {id: l.id, kind: 'label', label: l, life: unborn, shown: null, by, line: null, dot: null, text: null, number: null, unit: null, at: ''});
+        pieces = pieces.map(p => p.kind === 'label' && !staying.has(p.id) ? {...p, by} : p);
+        for (const l of next) if (!staying.has(l.id) && !pieces.some(p => p.id === l.id)) pieces.push({id: l.id, kind: 'label', label: l, life: unborn, shown: null, by});
         selected.clear();
       }
-      for (const l of next) { const item = items.get(l.id); if (item) item.label = l; }
+      pieces = pieces.map(p => { const l = next.find(x => x.id === p.id); return l ? {...p, label: l} : p; });
       code = nextCode; state = nextState; labels = next; first = false; key = '';
     },
     stop() {
@@ -300,13 +279,13 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       window.removeEventListener('pointercancel', onLeave);
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
-      const mine: Carried = {code, state, labels, byKey: lastInputWasKey, items: [...items.values()].map(({id, kind, label, life, shown, by}) => ({id, kind, label, life, shown, by}))};
+      const mine: Carried = {code, state, labels, byKey: lastInputWasKey, pieces};
       carried = mine;
       queueMicrotask(() => { if (carried === mine) carried = null; });
       // Take out only what this layer put in.
-      for (const item of items.values()) { drop(item, 'line'); drop(item, 'dot'); drop(item, 'text'); }
+      for (const id of [...page.keys()]) clear(id);
       for (const b of spots.values()) b.remove();
-      measure.remove(); items.clear(); spots.clear();
+      measure.remove(); spots.clear();
     },
   };
 }

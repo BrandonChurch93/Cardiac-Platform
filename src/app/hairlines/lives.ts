@@ -1,0 +1,62 @@
+// One frame of the labels' lives, with no page in it.
+//
+// The layer keeps one piece for every line it shows or is still putting away.
+// On each drawn frame it asks where each line should be (frame.ts) and calls
+// `advance`, which says how each piece looks on this frame. Nothing here reads
+// a clock or keeps anything of its own: the same pieces, targets and frame
+// time always give the same result, so any frame can be reached again by
+// playing the frames from the first one.
+
+import type {Drawn, DrawnLine} from './frame';
+import type {Label} from './labels';
+import {gone, lookAt, step, unborn, type Life, type Look, type Manner} from './motion';
+
+export type Piece = {
+  id: string, kind: 'label' | 'source', label: Label | null, life: Life,
+  /** The geometry this piece is drawn with. Its label end changes only while the piece is out, so a label never slides. */
+  shown: DrawnLine | null,
+  /** The manner of this piece's next move, when a change of view or a key decided it. */
+  by: Manner | null,
+};
+
+export type Wish = {
+  /** `draw` in the ordinary case; `reduced` for a visitor who asked for less motion; `instant` on a frame held for study. */
+  calm: Manner,
+  /** The last thing the visitor did was close with Esc: a panel's line leaves at once. */
+  closedByKey?: boolean,
+};
+
+const sameSlot = (a: DrawnLine, b: DrawnLine) => !!a.box && !!b.box && a.rail === b.rail && a.box.every((v, i) => Math.abs(v - b.box![i]) < 0.01);
+
+/**
+ * The pieces after this frame, in the order they were first seen, each with its look. A piece that has finished leaving
+ * is in `left` and no longer in `pieces`.
+ */
+export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[], labels: readonly Label[], drawn: Drawn, now: number, wish: Wish): {pieces: Piece[], looks: Look[], left: string[]} {
+  const all = [...pieces];
+  for (const target of targets) {
+    if (!all.some(p => p.id === target.id)) all.push({id: target.id, kind: target.kind, label: labels.find(l => l.id === target.id) ?? null, life: unborn, shown: null, by: null});
+  }
+  // Nothing new draws out while something is still drawing back: one move at a time.
+  const mayEnter = !all.some(p => p.life.phase === 'returning');
+  const out: Piece[] = [], looks: Look[] = [], left: string[] = [];
+  for (const piece of all) {
+    const target = targets.find(t => t.id === piece.id) ?? null;
+    let shown = piece.shown;
+    // A panel row's line follows its row. A label takes a new place only while it is out.
+    if (target && (piece.life.phase === 'out' || piece.kind === 'source' || !shown)) shown = target;
+    const same = !!target && !!shown && (piece.kind === 'source' || sameSlot(target, shown));
+    // The dot end follows the tissue on every frame, whatever else the piece is doing.
+    if (shown) {
+      const dot = target?.line[0] ?? drawn.anchors.find(a => a.id === shown!.anchor)?.screen;
+      if (dot) shown = {...shown, line: [dot, shown.line[1]]};
+    }
+    const manner: Manner = wish.calm !== 'draw' ? wish.calm : piece.by ?? (piece.kind !== 'source' ? 'draw' : !target && wish.closedByKey ? 'instant' : 'source');
+    const life = step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same});
+    const look = lookAt(life, now);
+    if (!target && life.phase === 'out' && gone(look)) { left.push(piece.id); continue; }
+    out.push({...piece, label: labels.find(l => l.id === piece.id) ?? piece.label, life, shown, by: life.phase === 'held' ? null : piece.by});
+    looks.push(look);
+  }
+  return {pieces: out, looks, left};
+}
