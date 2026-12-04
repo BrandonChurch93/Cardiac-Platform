@@ -10,7 +10,7 @@
     "buildTeamDone": false,
     "check": "not reached"
   },
-  "lastTickAt": "2026-12-03T23:58:03.352Z",
+  "lastTickAt": "2026-12-04T00:08:52.019Z",
   "lastStatusAt": "2026-12-03T23:58:03.352Z",
   "log": [
     {
@@ -1744,6 +1744,12 @@
     {
       "at": "2026-12-03T23:58:03.352Z",
       "event": "--phase=1 --status",
+      "phase": "1",
+      "running": false
+    },
+    {
+      "at": "2026-12-04T00:08:52.019Z",
+      "event": "--start --phase=1",
       "phase": "1",
       "running": false
     }
