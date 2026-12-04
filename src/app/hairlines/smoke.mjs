@@ -122,6 +122,7 @@ try {
         // Red is the heart's. Every changed pixel must be what lay under it moved toward the ink, and no other colour.
         row.pixelsNotInk = hits.filter(h => h.d > 3 && (h.off > 8 || h.cover < -0.05 || h.cover > 1.05)).length;
         row.faintPixels = hits.filter(h => h.d <= 3).length;
+        row.notInkSample = hits.filter(h => h.d > 3 && (h.off > 8 || h.cover < -0.05 || h.cover > 1.05)).slice(0, 12).map(h => ({at: [h.x, h.y], change: h.d, cover: round(h.cover), off: round(h.off), part: before.filter(p => near(h, p.box, 1.5)).map(p => p.id + ':' + p.part).join(' ')}));
         row.changedPixels = hits.length;
         row.outside = hits.filter(h => !claimed.includes(h)).slice(0, 8).map(h => [h.x, h.y, h.d]);
         row.layerBox = await page.evaluate(() => { const r = document.querySelector('[data-hairline-layer]').getBoundingClientRect(), s = document.querySelector('[data-hairline-layer] svg').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, s.left, s.top, s.width, s.height]; });
