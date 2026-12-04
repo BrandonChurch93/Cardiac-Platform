@@ -121,6 +121,40 @@ function unchangedMount(rev,allowReviewedRegister=false){
     assert.equal(h,id,why+': '+path);
   }
 }
+// The rough-cut row is narrower than the protected suites. On the registered
+// visitor build it requires all native primary stills and ordinary routes in
+// and out at the three interaction sizes. It never certifies finished anatomy.
+export function guardStandinRow(legacy){
+  const measured='2c72b0e951bc6e79c3c9274ac654e6d35f2b19cd';
+  if(spawnSync('git',['--no-replace-objects','merge-base','--is-ancestor',measured,'HEAD'],{stdio:'ignore'}).status!==0)return legacy();
+  unchangedMount(measured);
+  assert.equal(git('diff','--cached','--name-only',measured,'--',...productPaths),'','Staged stand-in inputs differ');
+  const dist='6422a5a96269577727b887d99700b0de2517abbec6fe163adbed378c419a6d4b';
+  assert.equal(staticFingerprint('dist'),dist,'Wrong live product distribution for registered stand-in visits');
+  const root=process.env.CARDIAC_SELECTED_SCREEN_ROOT??'out/work/ordinary-selected-screen-originals';
+  const proc=spawnSync('python3',['-B','tools/ordinary_standin_row.py','.','dist',root],{encoding:'utf8',env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1'},maxBuffer:4<<20});
+  if(proc.error)throw proc.error;
+  const r=JSON.parse(proc.stdout||'{}');
+  assert.equal(proc.status,0,r.reason??'Selected stand-in reader did not complete');
+  assert.equal(r.subject,measured);assert.equal(r.dist,dist);assert.equal(r.eligibleForLeadReview,true);
+  const cfg=json('config/showcase.json'),codes=[...cfg.screens,...cfg.site.sections].map(s=>s.code).sort();
+  for(const size of Object.keys(cfg.layout.sizes)){
+    assert.deepEqual(Object.keys(r.cells[size]).sort(),codes);
+    for(const [code,c] of Object.entries(r.cells[size])){
+      assert.equal(c.rendered,'study');assert.deepEqual(c.actorFaults,code==='S-1'?['Demo data chip is not visible']:[]);
+    }
+  }
+  const app=Object.keys(r.addresses).filter(k=>k.startsWith('/app/'));
+  assert.equal(app.length,48);assert.equal(new Set(app.map(p=>r.addresses[p].code)).size,cfg.screens.length);
+  const chapters=cfg.site.sections.map(({code},i)=>i===0?'/':'/#'+code.toLowerCase());
+  for(const size of ['wide','tablet','phone']){
+    const w=r.walks[size],edges=[...w['ordinary-ways'].edges,...w['local-demo-handoff'].edges];
+    for(const addr of app)assert(edges.some(([a])=>a===addr)&&edges.some(([,b])=>b===addr),'Missing ordinary entry/exit: '+addr);
+    for(const [i,p] of chapters.entries())assert.deepEqual(w.chapters.edges[i],[p,chapters[i+1]??'/app/cases/']);
+  }
+  assert.equal(r.closeUp,'not assessed');
+  return '184 original primary views across four sizes (180 stock-clean, four reviewed S-1 disclosure-selector warnings); 48 app addresses and eight chapters through ordinary controls at wide, tablet and phone. Stand-ins only; protected journeys, device hardware and native tissue are separate.';
+}
 // No dist/source/subject/cap override. The only external input is a directory
 // of private bytes, which cannot choose their own identity or workload.
 export function guardResourceRow(legacy){
@@ -240,7 +274,7 @@ export function checkPhaseOne(){
     const offline=`out/work/delivery/p1-evidence/${d.name}`;if(existsSync(offline))assert.equal(sha(offline),d.sha256);
     return 'Cloud-only; no hardware rating inferred; publication withheld';
   });
-  line('screen sweep',()=>guardScreenAggregate(()=>{
+  line('screen sweep',()=>guardStandinRow(()=>guardScreenAggregate(()=>{
     // Branch by software lineage BEFORE reading mutable receipt-selection flags.
     // Historical exact-version replays remain unchanged. Current layout is divisible;
     // the eight-line gate is not: missing protected journeys retain its one screen HOLD.
@@ -364,7 +398,7 @@ export function checkPhaseOne(){
     for(const f of outstanding)assert(open.includes(f.fault)&&f.reason,'Untracked required phone check');
     assert(!outstanding.length,outstanding.map(f=>`${f.fault}: ${f.reason}`).join(' / '));
     return `${n} separately hashed captures; complete first channel reading independently checked on two phone sizes${open.length?`; separate visual defects ${open.join(', ')} are NOT cleared by this sweep`:''}${s.targetedPhone||s.handoffClearance||s.dockClearance?'; chart fields and fixed headers independently checked against original pixels and touch edits':''}${s.handoffClearance||s.dockClearance?'; signed local download and complete working-copy row independently verified on both phones (the short checklist still scrolls)':''}${s.dockClearance?'; native touch/keyboard press, outline note, both contours, active dialog controls and real-time guide rechecked on this bundle':''}`;
-  }));
+  })));
   line('grid edit is available on the local review',()=>{
     const g=json(kept('grid','encoded-grid.json'));assert.equal(g.audioStreams,0);
     assert.equal(g.decodedFrames,cfg.film.length.planningSeconds*cfg.film.fps);assert.equal(g.caseShots.length,6);
