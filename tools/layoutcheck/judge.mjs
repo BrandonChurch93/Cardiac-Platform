@@ -27,6 +27,9 @@ export const CHROME_MARK_MAX_PX = 64;
 export const STAGE_RULE = {middleX: 0.5, toleranceX: 0.05, wideY: 0.411, toleranceY: 0.05, mediumY: [0.361, 0.55]};
 // Provisional, no kit source: how far the scene's readout and the judge's pictures may differ, in CSS px.
 export const READOUT_PX = 2;
+// Lead, 4 December 2026, 8:18 PM MT: READOUT_PX and the two numbers of the every-word case rule are accepted as provisional;
+// "Any failure that rests on them prints the word provisional."
+export const readoutSays = READOUT_PX + ' px (provisional)';
 // Lead, 4 December 2026, 6:44 PM MT: "The 18 group 2 screens at wide: print 'unproven: no ruled centre for this screen yet
 // (lead's table owed)'. Not failed. Do not widen the range." On 5f8f38c these screens drew a 290 x 375 px heart centred at 0.5208
 // of the height. Until the lead's table comes, where the heart's centre stands is not judged on them at wide and the clause cannot
@@ -297,12 +300,21 @@ export function followsTimeSentence(layout) {
 }
 
 // Words written in capitals pass only if the config itself writes them so.
+// Every word capitalised: counted only from CASE_RULE.words words of CASE_RULE.letters letters or more. The two numbers have no kit
+// source; the lead accepted them as provisional (4 December 2026, 8:18 PM MT) and a failure that rests on them says so.
+export const CASE_RULE = {words: 3, letters: 4};
+const EVERY_WORD = 'every word capitalised (provisional: counted from ' + CASE_RULE.words + ' words of ' + CASE_RULE.letters + ' letters or more)';
 export function caseFaults(text, configText) {
   const out = [], words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? [];
   for (const w of words) if (w.length >= 2 && w === w.toUpperCase() && !new RegExp('(^|[^A-Za-z])' + w.replace(/[-]/g, '\\$&') + '($|[^A-Za-z])').test(configText)) out.push(w);
-  const long = words.filter(w => w.length >= 4);
-  if (long.length >= 3 && long.every(w => w[0] !== w[0].toLowerCase()) && !configText.includes(text)) out.push('every word capitalised: ' + text.slice(0, 40));
+  const long = words.filter(w => w.length >= CASE_RULE.letters);
+  if (long.length >= CASE_RULE.words && long.every(w => w[0] !== w[0].toLowerCase()) && !configText.includes(text)) out.push(EVERY_WORD + ': ' + text.slice(0, 40));
   return out;
+}
+// The case part of a failed text clause: how many nodes, and how many of them fail only by the provisional numbers.
+export function caseSentence(badCase) {
+  const only = badCase.filter(b => String(b.why).startsWith(EVERY_WORD)).length;
+  return badCase.length + ' not in sentence case' + (only ? ' (' + only + ' of them only by the rule "every word capitalised", whose numbers ' + CASE_RULE.words + ' words and ' + CASE_RULE.letters + ' letters are provisional)' : '');
 }
 
 const loadFaults = (visit, tuple, census) => {
@@ -481,11 +493,11 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       else if (q?.error) out.push(obs('stage', clause, 'unproven', 'the scene readout threw: ' + q.error, facts));
       else if (cross && !same) out.push(obs('stage', clause, 'unproven', 'the scene readout changed between the first and the last still picture, so the pictures and the readout are not of one frame', facts));
       else if (cross && q.frame?.frozen !== true) out.push(obs('stage', clause, 'unproven', 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')', facts));
-      else if (cross && !cross.agrees) out.push(obs('stage', clause, 'failed', 'the scene readout and the pictures disagree by more than ' + READOUT_PX + ' px: ' + cross.why, facts));
+      else if (cross && !cross.agrees) out.push(obs('stage', clause, 'failed', 'the scene readout and the pictures disagree by more than ' + readoutSays + ': ' + cross.why, facts));
       else {
         const [l, t, r, b] = body.box, {cx, cy, bad, unruled} = centreFaults({screen: tuple.screen, band: tuple.band, box: body.box, W, H, topShare: L.phone.heartTopShare, rule: R});
         const cv = o.canvases ?? [];
-        if (cross && !cv.some(c => box[0] >= c[0] - READOUT_PX && box[1] >= c[1] - READOUT_PX && box[2] <= c[0] + c[2] + READOUT_PX && box[3] <= c[1] + c[3] + READOUT_PX)) bad.push('the readout\'s heart box ' + box.map(v => v.toFixed(1)).join(',') + ' is not whole inside any canvas, so the heart is cut by its canvas');
+        if (cross && !cv.some(c => box[0] >= c[0] - READOUT_PX && box[1] >= c[1] - READOUT_PX && box[2] <= c[0] + c[2] + READOUT_PX && box[3] <= c[1] + c[3] + READOUT_PX)) bad.push('the readout\'s heart box ' + box.map(v => v.toFixed(1)).join(',') + ' is not whole inside any canvas by more than ' + readoutSays + ', so the heart is cut by its canvas');
         Object.assign(facts, {heartBoxPx: body.box, centreShare: [cx, cy], bottomShare: b / H, heartFoundBy: cross ? 'largest joined body of changed pixels, equal to the readout\'s heart.outline within ' + READOUT_PX + ' px' : 'brightness rule alone (no readout on this page)'});
         const how = cross ? ', and is the readout\'s heart box within ' + READOUT_PX + ' px (sides differ by ' + cross.sides.join(', ') + ' px)' : '; no readout on this page, so heart and reflection are split by brightness alone, which proves no split';
         if (unruled) Object.assign(facts, {noRuledCentre: true});
@@ -533,7 +545,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     const facts = {textNodesOnGlass: runs.length, weightWanted: want, wrongWeight: bad.weight.length, wrongCase: bad.case.length, unequalFigures: bad.figures.length,
       examples: {weight: bad.weight.slice(0, 5), case: bad.case.slice(0, 5), figures: bad.figures.slice(0, 5)}, fontUsed: probe.fonts, holdsFor: 'the font this machine used, named in fontUsed'};
     const n = bad.weight.length + bad.case.length + bad.figures.length;
-    out.push(n ? obs('text', clause, 'failed', bad.weight.length + ' node(s) not weight ' + want + ', ' + bad.case.length + ' not in sentence case, ' + bad.figures.length + ' with unequal figures', facts)
+    out.push(n ? obs('text', clause, 'failed', bad.weight.length + ' node(s) not weight ' + want + ', ' + caseSentence(bad.case) + ', ' + bad.figures.length + ' with unequal figures', facts)
       : !cover ? obs('text', clause, 'unproven', 'no fault in the ' + runs.length + ' node(s) found on marked panels, but ' + (missing || sayFaults(m.roleFaults)), facts)
       : fontsUnproven.length ? obs('text', clause, 'unproven', 'the ten-digit probe could not be read in the same font for ' + fontsUnproven.length + ' style(s)', facts)
       : !runs.length ? na('text', clause, 'no-text-on-glass')
