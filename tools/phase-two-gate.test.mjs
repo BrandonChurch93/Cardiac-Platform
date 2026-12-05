@@ -1099,11 +1099,13 @@ describe('all named lines are enforced',()=>{
     const gone=['CARDIAC','PHASE2','LAYOUT','AUDIT'].join('_');
     for(const f of ['tools/gate.mjs','tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs','tools/PHASE-TWO-GATE.md'])
       expect(readFileSync(f,'utf8')).not.toContain(gone);
-    // The only environment name the gate itself reads is the private blockout directory, an input.
-    const reads=['tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']
+    // What this search shows, and no more: in the gate's five code files an environment name read in the written form
+    // process.env.NAME stands three times. The private blockout directory, an input, once. NODE_OPTIONS twice: by the gate
+    // at the start, to refuse a caller that set it, and inside a child, to see whether it was started with the witness
+    // preloaded. The search does not find a read written with a bracket or the whole of process.env taken, and
+    // tools/phase-two-witness.mjs holds one of each. What stands against another of those is the two pins of the gate's code.
+    const reads=['tools/gate.mjs','tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']
       .flatMap(f=>[...readFileSync(f,'utf8').matchAll(/process\.env\.([A-Za-z0-9_]+)/g)].map(m=>m[1]));
-    // NODE_OPTIONS is read twice: by the gate at the start, to refuse a caller that set it, and inside a child, to see
-    // whether it was started with the witness preloaded.
     expect(reads.sort()).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR','NODE_OPTIONS','NODE_OPTIONS']);
   });
   it('the gate sources can create a directory and append one receipt line, and nothing else: no remove, rename, write, copy or link call',()=>{
