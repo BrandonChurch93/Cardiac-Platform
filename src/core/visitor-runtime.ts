@@ -8,7 +8,7 @@ import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-de
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
-import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSources} from './scene-readout';
+import {drawnDetail,drawnHeartMeshes,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutSources} from './scene-readout';
 import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
 import {pointerKind,pressReport} from './spot-report';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
@@ -56,16 +56,31 @@ const NO_LAYERS={state:'',off:[],channel:''} as const;
 /** A drag turns the heart by this many radians for each CSS px the hand moves sideways. */
 export const TURN_RADIANS_PER_PX=.008;
 
+/** What the scene draws, in its own word: `data-rendered-state` and the readout's route.renderedState (lead, 12:58 AM MT, 5 December
+ * 2026: it stays as it is; what the tissue shows is said by `data-tissue-layers`). */
+const RENDERED_STATE='study';
+/** WHAT THE SCENE WAS ASKED (lead, 3:37 AM MT, 5 December 2026: "from the scene's own record of what it was asked (what it took at
+ * its start, and each event since), never read from the element at the time of the readout"). Taken once when the scene starts
+ * and once at each scene event: each of the four from the event's detail when it carries it as a string (`state`, `case`,
+ * `screen`, `section`), else from the element's own mark at that moment. Between events the element is not read for them: a mark
+ * written with no event changes nothing the scene does or says. */
+const askedOf=(host:HTMLElement,detail:unknown):Asked=>{
+  const told=(detail!==null&&typeof detail==='object'?detail:{}) as Record<string,unknown>,marked=host.dataset;
+  const one=(said:unknown,mark:string|undefined)=>typeof said==='string'?said:mark;
+  return {screen:one(told.screen,marked.screen),section:one(told.section,marked.section),heartState:one(told.state,marked.heartState),caseId:one(told.case,marked.case)};
+};
+
 type Atlas=(t:Parameters<typeof makeAtlasWith>[0],scene:Parameters<typeof makeAtlasWith>[1],cfg:typeof config,options:{heavy:boolean})=>ReturnType<typeof makeAtlasWith>;
 /** The element is physically reparented by the UI. Do not mount a scene per route. */
 export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(queue:(change:DrawChange)=>void)=>void) {
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-label','Atlas-derived beating heart. Drag to turn the study.');
   canvas.style.cssText='display:block;width:100%;height:100%;min-height:0;cursor:grab';
-  const floorEligible=()=>isFloorRoute(host.dataset.screen,host.dataset.section);
+  let asked=askedOf(host,undefined);
+  const floorEligible=()=>isFloorRoute(asked.screen,asked.section);
   // Where the heart is now: the application, the live section of the site, or the rest of the site (src/core/heart-zoom.ts). It
   // decides what a finger and the wheel do, and what the browser may do with a finger on the canvas (`touch-action`).
-  const place=()=>heartPlace(host.dataset.screen,host.dataset.section);
+  const place=()=>heartPlace(asked.screen,asked.section);
   const placed=()=>{const action=TOUCH_ACTION[place()];if(canvas.style.touchAction!==action)canvas.style.touchAction=action;};
   placed();
   // Kept only so the read-only readout and the frame-rate fallback can reach the objects that draw.
@@ -138,8 +153,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // what is asked, what the glue can do and what the last picture was given: never from a mark on the page.
     const layerReason=():LayerReason|null=>{
       if(!tissue)return 'no-heart';
-      if(!shownNames(layersWanted({state:host.dataset.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
-      if(!host.dataset.case)return 'no-case';
+      if(!shownNames(layersWanted({state:asked.heartState??'',off:controls.state().layersOff,channel})))return 'not-asked';
+      if(!asked.caseId)return 'no-case';
       return tissue.cannot()??(layersDrawn?null:'not-drawn-yet');
     };
     // THE READY MARK ON A HELD PAGE (lead, 2:29 AM MT, 5 December 2026: "data-heart-ready is set only when every layer the state
@@ -165,36 +180,49 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // WHAT THE PAGE WAITS FOR (lead, 3:06 AM MT: "while the mark is off the host says what it waits for ... so that a reader
     // that times out prints the cause"): `data-heart-waits`, the words of ready-waits.ts; there only while the mark is off.
     // Written from this scene's own state. The scene never reads it, or its own mark, back.
-    let cardsOwed=false,cardsAnswered=false,said:string|undefined;
+    // A FAULT'S CODE ON THE ELEMENT (lead, 3:37 AM MT, 5 December 2026: "a worker failing on a moving page: the scene publishes
+    // the fault's code there too, on the element as data-tissue-fault (on a held page as well; data-heart-waits stays as it is) and
+    // in the readout's tissue.reason ... The mark stays \"true\": the heart is drawn. The name is provisional."): `data-tissue-fault`
+    // is the reason's code while the reason is of the FAULT class, on a moving page and a held one alike, and is not there
+    // otherwise. Written with the ready mark, from the same reason; the scene never reads it back.
+    // KNOWN LIMIT: on a moving page a fault changes nothing the visitor sees or is told: the heart is drawn plain and the mark
+    // stays. The words on the screen are the interface's and are not built.
+    let cardsOwed=false,cardsAnswered=false,said:string|undefined,saidFault:LayerReason|undefined;
     const sayReady=()=>{
+      const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason],fault=kind==='fault'&&reason!==null?reason:undefined;
+      if(fault!==saidFault){saidFault=fault;if(fault)host.dataset.tissueFault=fault;else delete host.dataset.tissueFault;}
       let layer:LayerReason|null=null;
-      if(fixed!==null){
-        const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason];
-        layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
-      }
+      if(fixed!==null)layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
       const waits=waitsFor(pictured?null:WAITS_PICTURE,cardsOwed?WAITS_CARDS:null,layer);
       if(waits===said)return;said=waits;
       if(waits){delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
       else{delete host.dataset.heartWaits;host.dataset.heartReady='true';}
     };
-    cleanup.push(()=>{delete host.dataset.heartWaits;});
+    cleanup.push(()=>{delete host.dataset.heartWaits;delete host.dataset.tissueFault;});
     // `data-surface-detail` (surface-detail.ts). A heart that is made whole, with no caller to come after its first picture with
     // more, carries its full surface in that picture, and the scene says so then; it takes the word off when it ends. Where a
     // caller does come after (the site's opening, first-heart.ts), the word is the caller's and the scene writes nothing.
     const madeWhole=!afterDraw;
     if(madeWhole)cleanup.push(()=>unsaySurfaceDetail(host));
+    // `wholeSurface`: a picture drawn by this scene carries the surface's full detail. The scene's own knowledge, for the readout's
+    // frame.settled: a heart made whole from its first picture; a heart made light once the caller's change has been put on and
+    // drawn by the scene's own step (`presented`, first-detail-step.ts). A change that fails, or a caller whose detail never
+    // comes, leaves it false for good.
+    // `picturesDrawn`: the pictures this scene's step has drawn since it began (the readout's scene.drawn). Never set back. The
+    // cards' picture and the draw that puts the stage back after it are not the page's pictures and are not counted.
+    let wholeSurface=false,picturesDrawn=0;
     const askLayers=()=>{
       // A move starts at this moment on the pictures' own clock: never before the picture last drawn (`draw`).
       const now=Math.max(pictureMs??-Infinity,callback??clock());
       // Nothing can be drawn yet, or the heart carries another case: no layer is asked, so the next one comes in from nothing.
       if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;sayReady();return;}
       const how:How=fixed!==null?'at once':reducedMotion()?'reduced':'moving';
-      if(levels.ask({state:host.dataset.heartState??'',off:controls.state().layersOff,channel},now,how))layersSettled=false;
+      if(levels.ask({state:asked.heartState??'',off:controls.state().layersOff,channel},now,how))layersSettled=false;
       sayReady();
     };
     // The engine's wall, the map and the worker that asks the registration: loaded when the heart carries a case and its first
     // picture is done (lead, 1:22 AM MT, 5 December 2026), by a download of their own. The site's first picture pays nothing.
-    const prepareLayers=()=>{if(pictured&&host.dataset.case)tissue?.prepare(host.dataset.case,askLayers,sayReady);};
+    const prepareLayers=()=>{if(pictured&&asked.caseId)tissue?.prepare(asked.caseId,askLayers,sayReady);};
     const within=()=>{if(fixed!==null)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
     // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
     const envelope=heartEnvelope();
@@ -225,9 +253,23 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       else between.ask();
     });
     cleanup.push(()=>between.close());
-    const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
+    // THE READOUT'S frame.settled (lead, 3:37 AM MT, 5 December 2026): true only while the page owes its picture nothing more, on a
+    // moving page and a held one alike: the first picture is drawn; the cards' picture is not owed; the surface carries its full
+    // detail (`wholeSurface`); the layers are where they are going and no layer is waited for or at fault (a state that asks none,
+    // or a case with no wall, owes nothing); and the envelope of the present view is worked out and an event has carried it. It
+    // does not wait on the visitor's hand: that is frame.atRest, false while a throw coasts, while the heart travels back to the
+    // front, or while a zoom eases. Both are read from this scene's variables, never from a mark on the element.
+    const settled=()=>{
+      if(!pictured||cardsOwed||!wholeSurface||!layersSettled||owed)return false;
+      const reason=layerReason();
+      if(reason!==null&&REASON_CLASS[reason]!=='absent')return false;
+      return shown!==null&&envelope.read(shown.key)!==null;
+    };
+    const sources:ReadoutSources={canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
-      envelope:()=>shown?envelope.read(shown.key):null};
+      envelope:()=>shown?envelope.read(shown.key):null,
+      asked:()=>asked,renderedState:RENDERED_STATE,settled,atRest:()=>!turn.moving()&&!zoom.moving(),drawn:()=>picturesDrawn,
+      tissue:()=>({layers:layersDrawn,reason:layerReason()}),light:()=>light?light.read():null};
     // The nearest the heart may come here and stay whole inside the canvas, at any turn and through the whole beat (lead, 12:02 AM
     // MT, 5 December 2026: "no hard cut edge may ever be shown"; the rule is `turnReach` and `nearestWhole` in heart-zoom.ts). The
     // heart's reach is taken from the envelope's own balls, so it exists once the envelope's shape has been worked out; until then,
@@ -332,8 +374,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       wanted=false;pictureMs=fixed!==null?fixed*1000/config.film.fps:pictureTime(pictureMs,callback??clock(),clock);
       if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
       // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
-      const layersShown=tissue?.show(levels.at(pictureMs),host.dataset.screen)??'';layersSettled=!levels.moving(pictureMs);
-      core.draw(frame(),within());lampDirty=false;lampDrawn=clock();
+      const layersShown=tissue?.show(levels.at(pictureMs),asked.screen)??'';layersSettled=!levels.moving(pictureMs);
+      core.draw(frame(),within());picturesDrawn++;lampDirty=false;lampDrawn=clock();
       layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
@@ -354,8 +396,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
       // so depends on that shape.
       bound();applyZoom();
-      draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}
-      else if(madeWhole&&!pictured)saySurfaceDetail(host,SURFACE_DETAIL.full);
+      // The caller's change goes to the step as it gave it; the scene only notes, after the caller, that its step has drawn it.
+      draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;
+        notify(change=>step.queue({apply:()=>change.apply(),presented:()=>{change.presented();wholeSurface=true;},failed:()=>change.failed()}));}
+      else if(madeWhole&&!pictured){saySurfaceDetail(host,SURFACE_DETAIL.full);wholeSurface=true;}
       const info=core.info();pictured=true;sayReady();
       host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);prepareLayers();};
     let priorFloorRoute=floorEligible();
@@ -367,7 +411,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // `data-rendered-state` stays "study" (lead, 12:58 AM MT, 5 December 2026): what the tissue shows is said by `data-tissue-layers`.
     const beat=(event?:Event)=>{
-      core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState='study';placed();refreshFloor();
+      asked=askedOf(host,(event as CustomEvent<unknown>|undefined)?.detail);
+      core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState=RENDERED_STATE;placed();refreshFloor();
       // The channel picked in the list: "1", "2", "3", or "" for none; from the event's detail, or the element's own mark.
       const picked=((event as CustomEvent<unknown>|undefined)?.detail as {channel?:unknown}|null|undefined)?.channel;
       channel=typeof picked==='string'?picked:host.dataset.channel??'';
@@ -620,8 +665,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     });
     cleanup.push(removePreview);
     fit();raf=requestAnimationFrame(tick);cleanup.push(()=>cancelAnimationFrame(raf));
-    // Read-only. Contract version 1 is written out in scene-readout.ts. Nothing in the product calls it.
-    const readout=()=>readScene(sources);
+    // Read-only. Contract version 2 is written out in scene-readout.ts. Nothing in the product calls it. Its one argument is an
+    // object whose keys are a closed list (`READOUT_ARGUMENT_KEYS`); a key that is not on it throws.
+    const readout=(argument?:unknown)=>readScene(sources,readoutOptions(argument));
     Object.defineProperty(host,'priorbeatReadout',{value:readout,configurable:true});
     cleanup.push(()=>{Reflect.deleteProperty(host,'priorbeatReadout');});
     return dispose;

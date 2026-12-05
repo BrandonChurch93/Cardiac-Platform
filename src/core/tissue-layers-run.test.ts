@@ -5,18 +5,20 @@ import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
 import {LAYER_MOTION,type Levels} from './tissue-levels';
 import {LAYER_REASONS,REASON_CLASS} from './tissue-reasons';
+import type {ReadoutV2} from './scene-readout';
 
 /** The visitor's runtime with a renderer that only counts its pictures, and the layers' glue replaced by one that remembers
  * what each picture was told to show (tissue-layers.ts has its own test). What is read here is the wiring: what is asked of
  * the layers, when, how they get there picture by picture, what a held page draws for them, and the mark on the element. */
 const state=vi.hoisted(()=>({draws:0,shown:[] as {levels:{scar:number;channels:number[]};screen:string|undefined;at:number}[],
-  ready:false,cannot:null as string|null,prepared:[] as string[],arrived:(()=>{}) as ()=>void,never:(()=>{}) as (code:string)=>void,disposed:0,marks:[] as (string|undefined)[],host:null as null|{dataset:Record<string,string>}}));
+  bare:false,ready:false,cannot:null as string|null,prepared:[] as string[],arrived:(()=>{}) as ()=>void,never:(()=>{}) as (code:string)=>void,disposed:0,marks:[] as (string|undefined)[],host:null as null|{dataset:Record<string,string>}}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
     camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;lastWithin=0;scene={};fixture:unknown;coverage:unknown;
-    constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=factory({},{},{},{heavy:false});}
-    setTier(){} setBeat(){} dispose(){(this.fixture as {dispose():void}).dispose();}
+    // `state.bare`: a scene in which no heart was ever made.
+    constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=state.bare?null:factory({},{},{},{heavy:false});}
+    setTier(){} setBeat(){} dispose(){(this.fixture as {dispose():void}|null)?.dispose();}
     size(w:number,h:number){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     draw(frame:number,within=0){
@@ -67,7 +69,7 @@ function setup({search='',reduced=false,data={} as Record<string,string>}={}){
       host.dispatchEvent(new CustomEvent('priorbeat:scene',{bubbles:true,detail:channel===undefined?undefined:{channel}}));},
     last:()=>state.shown.at(-1)!.levels,mark:()=>host.dataset.tissueLayers};
 }
-afterEach(()=>{vi.unstubAllGlobals();forget();Object.assign(state,{draws:0,ready:false,cannot:null,arrived:()=>{},never:()=>{},disposed:0,host:null});state.shown.length=0;state.prepared.length=0;state.marks.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();Object.assign(state,{draws:0,bare:false,ready:false,cannot:null,arrived:()=>{},never:()=>{},disposed:0,host:null});state.shown.length=0;state.prepared.length=0;state.marks.length=0;});
 
 const [SCAR]=config.heart.layers.scar.states,BOTH=config.heart.layers.channels.states[0],LEVEL=config.look.layers.channels.level;
 const NONE={scar:0,channels:[0,0,0]},CASE={case:'c-0417'};
@@ -256,6 +258,99 @@ describe('the layers in the tissue, wired to the visitor\'s heart',()=>{
       // Nor does a fault hold a moving page's mark: the readout says the reason there.
       state.never('worker-failed');a.ticks(5);expect(ready(a)).toBe('true');expect(waits(a)).toBeUndefined();a.dispose();
     });
+  });
+  // Lead, 3:37 AM MT, 5 December 2026: "a worker failing on a moving page: the scene publishes the fault's code there too, on the
+  // element as data-tissue-fault (on a held page as well; data-heart-waits stays as it is) ... The mark stays \"true\": the heart is drawn."
+  describe('a fault\'s code on the element, data-tissue-fault: on a moving page and on a held one',()=>{
+    type Page={host:{dataset:Record<string,string>}};
+    const said=(a:Page)=>a.host.dataset.tissueFault,ready=(a:Page)=>a.host.dataset.heartReady,waits=(a:Page)=>a.host.dataset.heartWaits;
+    for(const search of ['','?studyFrame=19'])for(const fault of LAYER_REASONS.filter(code=>REASON_CLASS[code]==='fault'&&code!=='no-heart'&&code!=='no-case'))
+      it((search?'held':'moving')+': '+fault,()=>{
+        const a=setup({search,data:{...CASE,heartState:SCAR}});a.ticks(10);expect(said(a)).toBeUndefined();
+        state.never(fault);expect(said(a)).toBe(fault);a.ticks(60);expect(said(a)).toBe(fault);
+        // The moving page's mark stays, and it waits for nothing; the held page's words are as they were.
+        if(search){expect(ready(a)).toBeUndefined();expect(waits(a)).toBe(fault);}
+        else{expect(ready(a)).toBe('true');expect(waits(a)).toBeUndefined();}
+        // A state that asks no layer: the fault is not this picture's, and the element stops saying it.
+        a.scene('a state no list names');expect(said(a)).toBeUndefined();
+        a.scene(SCAR);expect(said(a)).toBe(fault);
+        // Ended with the heart.
+        a.dispose();expect(said(a)).toBeUndefined();
+      });
+    for(const search of ['','?studyFrame=19'])
+      it((search?'held':'moving')+': a state that asks a layer of a heart with no case says no-case; one that waits, or owes nothing, says nothing',()=>{
+        const bare=setup({search,data:{heartState:BOTH}});expect(said(bare)).toBe('no-case');bare.dispose();expect(said(bare)).toBeUndefined();
+        const a=setup({search,data:{...CASE,heartState:SCAR}});a.ticks(5);expect(said(a)).toBeUndefined();
+        state.never('no-wall');a.ticks(5);expect(said(a)).toBeUndefined();a.dispose();
+      });
+  });
+  // The readout, version 2 (lead, 3:37 AM MT, 5 December 2026): tissue.layers and tissue.reason, from the scene's own variables.
+  describe('the readout\'s tissue: the layers the last picture carried, and why none is drawn',()=>{
+    const read=(a:{host:unknown})=>(a.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
+    const said=new Set<string>();
+    for(const search of ['','?studyFrame=19']){
+      const where=search?'held':'moving',asking=()=>setup({search,data:{...CASE,heartState:SCAR}});
+      const says=(code:string,a:ReturnType<typeof setup>)=>{said.add(code);expect(read(a).tissue).toEqual({layers:[],reason:code});a.ticks(5);expect(read(a).tissue.reason).toBe(code);a.dispose();};
+      it(where+': loading',()=>{const a=asking();a.ticks(3);says('loading',a);});
+      for(const code of ['no-wall','map-failed','no-mesh','no-registration','worker-failed','no-term'])
+        it(where+': '+code,()=>{const a=asking();a.ticks(3);state.never(code);says(code,a);});
+      it(where+': no-heart',()=>{state.bare=true;says('no-heart',asking());});
+      it(where+': no-case',()=>{says('no-case',setup({search,data:{heartState:SCAR}}));});
+      it(where+': not-asked, by a state that asks no layer and by a switch that asks it off',()=>{
+        const a=asking();a.control({layer:'Scar',enabled:false});expect(read(a).tissue.reason).toBe('not-asked');a.dispose();
+        says('not-asked',setup({search,data:{...CASE,heartState:'a state no list names'}}));
+      });
+      it(where+': not-drawn-yet, then null with the names of the layers in the kit\'s order once a picture carries them',()=>{
+        const a=setup({search,data:{...CASE,heartState:BOTH}});a.ticks(3);state.arrived();
+        said.add('not-drawn-yet');expect(read(a).tissue).toEqual({layers:[],reason:'not-drawn-yet'});
+        a.tick();expect(read(a).tissue).toEqual({layers:['scar','channels'],reason:null});
+        a.control({layer:'Channels',enabled:false});a.ticks(2*pictures(LAYER_MOTION.comeMs)+2);expect(read(a).tissue).toEqual({layers:['scar'],reason:null});
+        a.dispose();
+      });
+    }
+    it('every code of the closed list has been said by a test above',()=>{expect([...said].sort()).toEqual([...LAYER_REASONS].sort());});
+    it('a mark written on the element with no scene event changes nothing the readout says; the event does',()=>{
+      const a=setup({data:{...CASE,heartState:SCAR}});a.ticks(3);
+      const before=read(a);expect(before.route).toEqual({screen:'FI-4',section:'',heartState:SCAR,renderedState:'study'});expect(before.tissue.reason).toBe('loading');
+      Object.assign(a.host.dataset,{screen:'another screen',section:'another section',heartState:'a state no list names',renderedState:'another word',tissueLayers:'scar',tissueFault:'no-term'});
+      delete a.host.dataset.case;a.ticks(3);
+      const after=read(a);expect(after.route).toEqual(before.route);expect(after.tissue).toEqual(before.tissue);
+      // The same marks with the event: the scene takes them, and says so. Its own word for what it draws is its own.
+      a.host.dispatchEvent(new CustomEvent('priorbeat:scene',{bubbles:true}));
+      expect(read(a).route).toEqual({screen:'another screen',section:'another section',heartState:'a state no list names',renderedState:'study'});
+      expect(read(a).tissue.reason).toBe('not-asked');
+      // What the event itself carries is taken before the element's marks.
+      a.host.dispatchEvent(new CustomEvent('priorbeat:scene',{bubbles:true,detail:{state:SCAR,case:'c-0417',screen:'FI-4',section:''}}));
+      expect(read(a).route).toEqual(before.route);expect(read(a).tissue.reason).toBe('loading');a.dispose();
+    });
+    it('the readout is gone with the scene, and its argument\'s keys are a closed list',()=>{
+      const a=setup({data:CASE}),host=a.host as unknown as {priorbeatReadout?(argument?:unknown):ReadoutV2};
+      expect(host.priorbeatReadout!().version).toBe(2);expect(host.priorbeatReadout!({visible:true}).anchors.every(site=>site.visible!==undefined)).toBe(true);
+      expect(()=>host.priorbeatReadout!({layers:true})).toThrow(TypeError);
+      a.dispose();expect(host.priorbeatReadout).toBeUndefined();
+    });
+  });
+  describe('the readout\'s frame.settled and the layers',()=>{
+    const read=(a:{host:unknown})=>(a.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout().frame.settled;
+    const HELD='?studyFrame=19',ENVELOPE=120;
+    it('held: false while a layer is waited for, true when the picture that carries it is drawn, false again when another is asked',()=>{
+      const a=setup({search:HELD,data:{...CASE,heartState:SCAR}});expect(read(a)).toBe(false);a.ticks(10);expect(read(a)).toBe(false);
+      state.arrived();expect(read(a)).toBe(false);a.tick();expect(read(a)).toBe(true);
+      a.scene(BOTH);expect(read(a)).toBe(false);a.tick();expect(read(a)).toBe(true);a.dispose();
+    });
+    it('moving: false until the envelope of the view is worked out; false while a layer comes in; true when it is at its level',()=>{
+      const a=setup({data:{...CASE,heartState:'a state no list names'}});expect(read(a)).toBe(false);a.ticks(ENVELOPE);expect(read(a)).toBe(true);
+      a.scene(SCAR);expect(read(a)).toBe(false);a.ticks(10);expect(read(a)).toBe(false);
+      state.arrived();a.ticks(3);expect(a.mark()).toBe('scar');expect(read(a)).toBe(false);
+      a.ticks(pictures(LAYER_MOTION.comeMs)+2);expect(read(a)).toBe(true);a.dispose();
+    });
+    for(const search of ['',HELD])
+      it((search?'held':'moving')+': a fault leaves it false for as long as the layer is asked; a case with no wall, and a state that asks no layer, owe nothing',()=>{
+        const a=setup({search,data:{...CASE,heartState:SCAR}});a.ticks(ENVELOPE);expect(read(a)).toBe(false);
+        state.never('worker-failed');a.ticks(600);expect(read(a)).toBe(false);
+        a.scene('a state no list names');expect(read(a)).toBe(true);a.scene(SCAR);expect(read(a)).toBe(false);a.dispose();
+        const none=setup({search,data:{...CASE,heartState:SCAR}});none.ticks(ENVELOPE);state.never('no-wall');expect(read(none)).toBe(true);none.dispose();
+      });
   });
   it('ends the layers with the heart',()=>{
     const a=setup({data:CASE});a.ticks(3);a.dispose();expect(state.disposed).toBe(1);

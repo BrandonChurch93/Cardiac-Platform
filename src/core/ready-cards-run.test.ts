@@ -1,6 +1,8 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {forget,pump} from './between-callbacks.double';
+import type {DrawChange} from './first-detail-step';
+import type {ReadoutV2} from './scene-readout';
 
 /** THE READY MARK AND THE CARDS' PICTURE (lead, 2:57 AM MT, 5 December 2026): "On a screen that shows the case cards, the page
  * does not call itself ready before the cards' picture is published (\"ready\" or \"unavailable\")."
@@ -8,7 +10,8 @@ import {forget,pump} from './between-callbacks.double';
  * The visitor's runtime with a renderer that only counts its pictures, the REAL store of the cards' picture
  * (caseAtlasPreview.ts) and a canvas whose toBlob answers when the test says. A card is a watcher of the store, as the rail is
  * (src/app/CaseRail.tsx). The scene is told of no screen: it goes by the store asking it for the picture. */
-const state=vi.hoisted(()=>({draws:[] as string[],blobs:[] as ((blob:Blob|null)=>void)[],fails:false,box:{width:800,height:400}}));
+const state=vi.hoisted(()=>({draws:[] as string[],blobs:[] as ((blob:Blob|null)=>void)[],fails:false,box:{width:800,height:400},
+  between:null as null|{pump():number;forget():void}}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
@@ -25,7 +28,9 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./tissue-layers',()=>({tissueLayers:()=>({ready:()=>false,cannot:()=>'loading',prepare(){},show:()=>'',dispose(){}})}));
-vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
+// Every page here is made of fresh modules (`vi.resetModules`), but this stand-in is made once and kept: the queue the runtimes ask
+// is the one of the module it was made from, which is kept in `state.between` so that a page's callbacks can run its tasks.
+vi.mock('./between-callbacks',async()=>{const made=await import('./between-callbacks.double');state.between=made;return made.double;});
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'a screen with cards',section:''};tabIndex=-1;width=1600;height=800;
@@ -41,7 +46,7 @@ function heart(){
 }
 /** A fresh store and a fresh runtime for each page; `cards` true: the rail is on the page before the heart is mounted, as it is
  * on a page opened by its address (src/bootstrap.ts: the app first, the heart after it). */
-async function page({search='',cards=true,afterDraw=undefined as undefined|(()=>void)}={}){
+async function page({search='',cards=true,afterDraw=undefined as undefined|((queue:(change:DrawChange)=>void)=>void)}={}){
   vi.resetModules();
   const raf=new Map<number,FrameRequestCallback>();let seq=0,canvas!:El,now=100000;
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('matchMedia',()=>({matches:false}));
@@ -57,13 +62,13 @@ async function page({search='',cards=true,afterDraw=undefined as undefined|(()=>
   if(cards)watch();
   let resized=()=>{};vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never,afterDraw);
-  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
+  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();state.between?.pump();};
   return {host,store,card,markThen,watch,dispose,tick,resized:()=>resized(),waits:()=>host.dataset.heartWaits,detail:()=>host.dataset.surfaceDetail,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},ready:()=>host.dataset.heartReady,shows:()=>store.readCaseAtlas().state};
 }
 /** Every microtask and one timer: what a page has done before its next animation callback or the next look from outside. */
 const later=()=>new Promise<void>(done=>setTimeout(done));
 const picture=()=>new Blob(['picture'],{type:'image/png'});
-afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.blobs.length=0;state.fails=false;state.box={width:800,height:400};});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.between?.forget();state.draws.length=0;state.blobs.length=0;state.fails=false;state.box={width:800,height:400};});
 
 describe('the ready mark on a page that shows the case cards: not before the cards\' picture is published',()=>{
   it('a page opened by its address: no mark while a card shows the word; the mark at the first animation callback after the picture is published',async()=>{
@@ -151,5 +156,42 @@ describe('data-surface-detail on a heart that is made whole (a page opened by it
     // The caller's word stands through a later picture of a new size and through the scene's end: the scene does not touch it.
     p.host.dataset.surfaceDetail='light';state.box={width:640,height:400};p.resized();expect(p.detail()).toBe('light');
     p.dispose();expect(p.detail()).toBe('light');
+  });
+});
+
+/** The readout, version 2 (lead, 3:37 AM MT, 5 December 2026). frame.settled: "True once the full detail has been drawn by the
+ * scene's own step. If the detail fails it stays false ... Not null."; and it is false while the cards' picture is owed. */
+describe('the readout\'s frame.settled: the cards\' picture and the surface\'s full detail',()=>{
+  const read=(p:{host:unknown})=>(p.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
+  /** Animation callbacks enough for a moving page to have worked out the envelope of its view. */
+  const ENVELOPE=120;
+  for(const search of ['','?studyFrame=19'])
+    it((search?'held':'moving')+': false while the cards\' picture is owed, true at the animation callback after it is published',async()=>{
+      const p=await page({search});await later();p.ticks(ENVELOPE);expect(read(p).frame.settled).toBe(false);
+      state.blobs.at(-1)!(picture());await later();expect(read(p).frame.settled).toBe(false);
+      p.tick();expect(p.ready()).toBe('true');expect(read(p).frame.settled).toBe(true);
+      // A page with no cards owes none.
+      const bare=await page({search,cards:false});bare.ticks(ENVELOPE);expect(read(bare).frame.settled).toBe(true);
+    });
+  it('scene.drawn counts the page\'s pictures: not the cards\' picture, nor the draw that puts the stage back after it',async()=>{
+    const p=await page({search:'?studyFrame=19'});await later();
+    expect(state.draws).toEqual(['visitor','case-preview','visitor']);expect(read(p).scene.drawn).toBe(1);
+  });
+  for(const search of ['','?studyFrame=19'])
+    it((search?'held':'moving')+': a heart made light is not settled until the caller\'s detail has been drawn by the scene\'s own step',async()=>{
+      let queue!:(change:DrawChange)=>void;const calls:string[]=[];
+      const p=await page({search,cards:false,afterDraw:q=>{queue=q;}});
+      p.ticks(ENVELOPE);expect(p.ready()).toBe('true');expect(read(p).frame.settled).toBe(false);
+      queue({apply:()=>{calls.push('apply');},presented:()=>{calls.push('presented');},failed:()=>{calls.push('failed');}});
+      // Asked of the step, not drawn yet.
+      expect(read(p).frame.settled).toBe(false);
+      p.tick();expect(calls).toEqual(['apply','presented']);p.ticks(ENVELOPE);expect(read(p).frame.settled).toBe(true);
+    });
+  it('detail that cannot be put on, or that never comes, leaves it false for good: false, not null',async()=>{
+    let queue!:(change:DrawChange)=>void;const calls:string[]=[];
+    const failed=await page({cards:false,afterDraw:q=>{queue=q;}});
+    queue({apply:()=>{throw Error('no maps');},presented:()=>{calls.push('presented');},failed:()=>{calls.push('failed');}});
+    failed.ticks(600);expect(calls).toEqual(['failed']);expect(read(failed).frame.settled).toBe(false);
+    const never=await page({cards:false,afterDraw:()=>{}});never.ticks(600);expect(read(never).frame.settled).toBe(false);
   });
 });

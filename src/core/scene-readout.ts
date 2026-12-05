@@ -1,15 +1,85 @@
 import {Matrix4,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import type {FallbackKind} from './rate-fallback';
 import {beatTimes,type NdcBox} from './heart-envelope';
-import {anchorsOf,anchorsUnknown,caseSites,type AnchorSite,type ReadoutAnchor} from './anchor-sites';
+import {anchorsOf,anchorsUnknown,caseSites,sitesSeen,type AnchorSite,type ReadoutAnchor} from './anchor-sites';
+import type {LayerReason} from './tissue-reasons';
 import config from '../../config/showcase.json';
 
-/** The read-only scene readout, contract version 1.
+/** The read-only scene readout, contract version 2 (lead, 3:37 AM MT, 5 December 2026).
  *
  * `document.getElementById('priorbeat-heart').priorbeatReadout()` returns a
  * fresh plain object describing the frame that was drawn last. It reads the
- * live camera, meshes, canvas and host that drew it. It draws nothing, writes
- * nothing and starts no timer; nothing in the product reads it.
+ * live camera, meshes and canvas that drew it, and the scene's own variables.
+ * It draws nothing, writes nothing and starts no timer; nothing in the
+ * product reads it.
+ *
+ * THE LAW. The readout is a claim the scene makes about itself. Nothing in
+ * it is computed from the page's marks: no attribute of the heart's element,
+ * or of any element, is read to make it (the element is not among
+ * `ReadoutSources`). A part that does not exist is null, never left out.
+ *
+ * THE ARGUMENT. `priorbeatReadout({visible:true})`: one object, its keys a
+ * closed list (`READOUT_ARGUMENT_KEYS`: `visible`). A key that is not on
+ * the list throws a TypeError, as does an argument that is not an object.
+ * No argument, or `visible` not true: the ordinary read.
+ *
+ * VERSION 2 keeps every key of version 1 with its meaning, and adds:
+ * - frame.settled (boolean, never null): true only while the page owes its
+ *   picture nothing more, on a moving page and a held one alike: the first
+ *   picture is drawn; the cards' picture is not owed; a picture drawn by the
+ *   scene's own step carries the surface's full detail (a heart made whole:
+ *   from its first picture; a heart made light: once the caller's detail
+ *   has been put on and drawn by that step; detail that fails, or never
+ *   comes, leaves it false for good); the layers in the tissue are where
+ *   they are going and tissue.reason is null or of the ABSENT class (a
+ *   WAITING reason makes it false until it passes, a FAULT for as long as
+ *   the layer is asked); and the envelope of the present view is worked out
+ *   and a drawn event has carried it. It does not wait on the visitor's hand.
+ * - frame.atRest (boolean): false while a thrown heart coasts, while the
+ *   heart travels back to the front (the reset control), or while the zoom
+ *   eases back; true otherwise: also with the heart held in the hand, and
+ *   after a key, which turns and resets at once.
+ * - heart.depthNear, heart.depthFar: mm in front of the camera along its
+ *   view axis to the nearest and the farthest drawn vertex of the heart at
+ *   frame.timeMs. heart.sizeMm [x, y, z]: the size of the box of the drawn
+ *   heart's vertices at rest, in the heart's own axes, mm. All three are
+ *   null where heart.depth is null.
+ * - camera.depthOfField: null. The scene has no pass that blurs by depth.
+ * - scene.pxPerMmAtHeart: CSS px to one mm across the view at heart.depth;
+ *   null where heart.depth or canvas.cssBox is null.
+ * - scene.drawn: a whole number, the pictures the scene's own step has drawn
+ *   since the scene began. It only rises and is never set back while the
+ *   scene lives. The cards' picture, and the draw that puts the stage back
+ *   after it, are not the page's pictures and are not counted.
+ * - floor.screenBox [l,t,r,b]: the floor's plane as the eye sees it, CSS px
+ *   of the page: the box of the plane's own square outline, cut to the view
+ *   (the canvas, and the nearest and farthest the camera draws). What stands
+ *   in front of the floor is not taken off, and the fading of the floor's
+ *   light toward its edges is not measured. Null where the floor's pass did
+ *   not draw, or none of the square is in the view.
+ * - anchors[].visible: null on an ordinary read. On a read that asks
+ *   (`{visible:true}`): true when the site faces the camera (`facing`) and no
+ *   drawn tissue of the heart is nearer than it on the straight line from
+ *   the camera to it, the tissue moved with the beat at frame.timeMs
+ *   (anchor-sites.ts, `sitesSeen`; tissue within SEEN_SLACK_MM of the site
+ *   does not hide it). Every drawn triangle is moved and tried, so this read
+ *   costs more than the ordinary one. Null with no heart, camera or frame.
+ * - light: the pointer's light as it is applied now (pointer-light-run.ts,
+ *   `read`): active (a mouse or pen is on the page), screen (its place, CSS
+ *   px), onTissue, nearestPanel (the id of the lit panel, or null),
+ *   othersDim (the strongest dimming of another panel, 0 to 1). Null on a
+ *   page with no pointer light. The lit panel's box is not carried.
+ * - tissue.layers: the names of the layers the last picture carried, lower
+ *   case, in the kit's order; empty when it carried none. tissue.reason:
+ *   null when a layer is drawn, else why none is: one code of the closed
+ *   list in tissue-reasons.ts. On a moving page and a held one alike.
+ * - route.screen, route.section, route.heartState: what the scene was
+ *   asked, as it took it at its start and at each `priorbeat:scene` event
+ *   since (from the event's detail where it carries the word, else from the
+ *   element at that event). An attribute written with no event changes
+ *   nothing here. route.renderedState: the scene's own constant.
+ * - quality.log and depthOrder.room are as they were.
+ * The drawn event's payload (`DrawnDetail`) stays version 1.
  *
  * Units. Positions: CSS px in viewport coordinates. Depths: mm from the camera
  * along the view axis. Buffer sizes: device px. Angles: degrees.
@@ -140,7 +210,7 @@ import config from '../../config/showcase.json';
  *   depth is mm in front of the camera along its view axis, as heart.depth.
  *   facing is the tissue's normal at the site, moved with the beat, toward
  *   the camera. A site that faces the camera behind other tissue still says
- *   facing: "not hidden" is not built (anchor-sites.ts).
+ *   facing; whether it is hidden is `visible`, above.
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
@@ -175,30 +245,56 @@ export interface DrawnDetail {
   envelope:[number,number,number,number]|null;
   anchors:Omit<ReadoutAnchor,'scenePoint'>[];
 }
-export interface ReadoutV1 {
-  version:1;
-  frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean;timeMs:number|null};
+/** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried). */
+export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}
+/** A site as version 2 says it: version 1's entry, and whether it is seen (null unless the read asks for it). */
+export type ReadoutAnchorV2=ReadoutAnchor&{visible:boolean|null};
+/** THE READ'S ARGUMENT: one object, every key optional. The keys are a closed list; a key that is not on it throws. */
+export const READOUT_ARGUMENT_KEYS=['visible'] as const;
+export interface ReadoutOptions {
+  /** true: anchors[].visible is worked out for this read (every drawn triangle of the heart is moved and tried). */
+  visible:boolean;
+}
+/** The argument as the read takes it. Nothing given, or null: every key off. Anything but a plain object, or a key that is not
+ * on the list, throws; a key's value counts only when it is `true`. */
+export function readoutOptions(argument:unknown):ReadoutOptions{
+  if(argument===undefined||argument===null)return {visible:false};
+  if(typeof argument!=='object'||Array.isArray(argument))throw new TypeError('priorbeatReadout: the argument is an object with the keys: '+READOUT_ARGUMENT_KEYS.join(', '));
+  for(const key of Object.keys(argument))
+    if(!(READOUT_ARGUMENT_KEYS as readonly string[]).includes(key))throw new TypeError('priorbeatReadout: "'+key+'" is not a key of the argument. Its keys: '+READOUT_ARGUMENT_KEYS.join(', '));
+  return {visible:(argument as {visible?:unknown}).visible===true};
+}
+export interface ReadoutV2 {
+  version:2;
+  frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean;timeMs:number|null;settled:boolean;atRest:boolean};
   canvas:{backing:[number,number]|null;cssBox:[number,number,number,number]|null;pixelRatio:number|null};
   quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut:number};
-  heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null;envelope:[number,number,number,number]|null};
-  camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null};
-  floor:{enabled:boolean;planeDepthAtHeart:number|null;targetSize:[number,number]|null;drawn:string[]};
+  heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null;envelope:[number,number,number,number]|null;
+    depthNear:number|null;depthFar:number|null;sizeMm:[number,number,number]|null};
+  camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null;depthOfField:null};
+  floor:{enabled:boolean;planeDepthAtHeart:number|null;targetSize:[number,number]|null;drawn:string[];screenBox:[number,number,number,number]|null};
   depthOrder:{room:null;floor:number|null;heart:number|null};
-  light:{active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}|null;
-  anchors:ReadoutAnchor[];
+  light:ReadoutLight|null;
+  anchors:ReadoutAnchorV2[];
   route:{screen:string|null;section:string|null;heartState:string|null;renderedState:string|null};
+  scene:{pxPerMmAtHeart:number|null;drawn:number};
+  tissue:{layers:string[];reason:LayerReason|null};
 }
+/** What the scene was asked: the screen, the section, the heart's state and the case, as it took them at its start and at each
+ * scene event since. */
+export interface Asked {screen:string|undefined;section:string|undefined;heartState:string|undefined;caseId:string|undefined}
 
 type Deform=(p:Vector3,seconds:number,out:Vector3)=>Vector3;
 export interface HeartSource {organ:Object3D;pointAtTime:Deform;describe():{restBpm?:number}}
-export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[]}}
+export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[];planeCenter?:number[];widthMm?:number}}
 export interface CoreSource {
   camera?:PerspectiveCamera;lastFrame?:number;lastWithin?:number;
   info?():{samples?:number;visitorTier?:string;fps?:number};
   setView?():{center:number[]};
 }
+/** Everything the readout is made from: the scene's own objects and its own variables. The heart's element is not among them:
+ * no mark on the page can reach the readout. A source that is not given reads as nothing (null, false, empty, 0). */
 export interface ReadoutSources {
-  host:{dataset:Record<string,string|undefined>};
   canvas:{width:number;height:number;getBoundingClientRect():{left:number;top:number;width:number;height:number}};
   core:CoreSource;
   heart():HeartSource|undefined;
@@ -208,8 +304,21 @@ export interface ReadoutSources {
   fps:number;
   /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
   envelope?():NdcBox|null;
-  /** The anchor sites to report, when they are not to be read from config for the case on the heart's element. */
+  /** The anchor sites to report, when they are not to be read from config for the case the scene was asked. */
   sites?():readonly AnchorSite[];
+  /** What the scene was asked (`Asked`). Never the element at the time of the read. */
+  asked?():Asked;
+  /** The scene's own word for what it draws. */
+  renderedState?:string;
+  /** frame.settled and frame.atRest, from the scene's own variables. */
+  settled?():boolean;
+  atRest?():boolean;
+  /** Pictures drawn since the scene began. */
+  drawn?():number;
+  /** The layers the last picture carried (names in the kit's order, one space between; '' for none), and why none is drawn. */
+  tissue?():{layers:string;reason:LayerReason|null};
+  /** The pointer's light as it is applied now; null where the page has none. */
+  light?():ReadoutLight|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -236,6 +345,10 @@ export interface HeartMeasure {
   /** Deformed over rest length along the heart's own long axis. */
   scale:number|null;
   vertices:number;
+  /** mm in front of the eye along its view axis: the nearest and the farthest drawn vertex, moved with the beat. */
+  near:number|null;far:number|null;
+  /** The box of the drawn vertices at rest, in the heart's own axes: its size along x, y and z, mm. */
+  sizeMm:[number,number,number]|null;
 }
 /** Reads matrices as the last render left them. Updates none. */
 export function measureHeart(meshes:readonly Mesh<BufferGeometry>[],deform:Deform,seconds:number,camera:PerspectiveCamera):HeartMeasure{
@@ -243,13 +356,16 @@ export function measureHeart(meshes:readonly Mesh<BufferGeometry>[],deform:Defor
   const rest=new Vector3(),moved=new Vector3(),world=new Vector3(),lowest=new Vector3();
   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity,vertices=0;
   const lo=new Vector3(Infinity,Infinity,Infinity),hi=new Vector3(-Infinity,-Infinity,-Infinity);
-  let restLo=Infinity,restHi=-Infinity,movedLo=Infinity,movedHi=-Infinity;
+  let restLo=Infinity,restHi=-Infinity,movedLo=Infinity,movedHi=-Infinity,near=Infinity,far=-Infinity;
+  const restMin=new Vector3(Infinity,Infinity,Infinity),restMax=new Vector3(-Infinity,-Infinity,-Infinity),e=camera.matrixWorldInverse.elements;
   for(const mesh of meshes){
     const position=mesh.geometry.getAttribute('position');
     for(let i=0;i<position.count;i++){
       rest.fromBufferAttribute(position,i);deform(rest,seconds,moved);
       restLo=Math.min(restLo,rest.y);restHi=Math.max(restHi,rest.y);movedLo=Math.min(movedLo,moved.y);movedHi=Math.max(movedHi,moved.y);
+      restMin.min(rest);restMax.max(rest);
       world.copy(moved).applyMatrix4(mesh.matrixWorld);lo.min(world);hi.max(world);vertices++;
+      const ahead=-(e[2]*world.x+e[6]*world.y+e[10]*world.z+e[14]);near=Math.min(near,ahead);far=Math.max(far,ahead);
       // Behind the eye a projection means nothing, and such a vertex is never drawn.
       const w=v[3]*world.x+v[7]*world.y+v[11]*world.z+v[15];
       if(!(w>0))continue;
@@ -257,10 +373,12 @@ export function measureHeart(meshes:readonly Mesh<BufferGeometry>[],deform:Defor
       minX=Math.min(minX,x);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);if(y<minY){minY=y;lowest.copy(world);}
     }
   }
-  if(!vertices)return {ndc:null,centre:null,depth:null,lowest:null,scale:null,vertices:0};
+  if(!vertices)return {ndc:null,centre:null,depth:null,lowest:null,scale:null,vertices:0,near:null,far:null,sizeMm:null};
   const centre=lo.clone().add(hi).multiplyScalar(.5),depth=viewDepth(centre,camera);
   return {ndc:[minX,maxX,minY,maxY].every(finite)?{minX,minY,maxX,maxY}:null,centre:[centre.x,centre.y,centre.z].every(finite)?centre:null,
-    depth:finite(depth)?depth:null,lowest:finite(minY)&&[lowest.x,lowest.y,lowest.z].every(finite)?lowest:null,scale:restHi>restLo&&finite(movedHi-movedLo)?(movedHi-movedLo)/(restHi-restLo):null,vertices};
+    depth:finite(depth)?depth:null,lowest:finite(minY)&&[lowest.x,lowest.y,lowest.z].every(finite)?lowest:null,scale:restHi>restLo&&finite(movedHi-movedLo)?(movedHi-movedLo)/(restHi-restLo):null,vertices,
+    near:finite(near)?near:null,far:finite(far)?far:null,
+    sizeMm:[restMax.x-restMin.x,restMax.y-restMin.y,restMax.z-restMin.z].every(finite)?[restMax.x-restMin.x,restMax.y-restMin.y,restMax.z-restMin.z]:null};
 }
 /** mm in front of the camera along its view axis. */
 export function viewDepth(point:Vector3,camera:PerspectiveCamera){
@@ -274,6 +392,37 @@ export function planeDepthAlongRay(camera:PerspectiveCamera,through:Vector3,plan
   if(!finite(along)||!(along>0))return null;
   const depth=viewDepth(eye.addScaledVector(ray,along),camera);
   return finite(depth)&&depth>0?depth:null;
+}
+/** The six sides of the view, as tests of a point in clip space [x, y, z, w]: inside when the answer is 0 or more. */
+const VIEW_SIDES:readonly ((c:readonly number[])=>number)[]=[c=>c[3]+c[2],c=>c[3]-c[2],c=>c[3]+c[0],c=>c[3]-c[0],c=>c[3]+c[1],c=>c[3]-c[1]];
+/** The box, in CSS px of the page, of a level square of the room as the eye sees it: its outline cut to the view (the canvas, and
+ * the nearest and farthest the eye draws), [left, top, right, bottom]. Null when none of it is in the view. What stands in front
+ * of the square is not taken off. Reads matrices as the last render left them. */
+export function levelSquareBox(camera:PerspectiveCamera,centre:readonly number[],widthMm:number,[l,top,w,h]:readonly [number,number,number,number]):[number,number,number,number]|null{
+  if(centre.length!==3||!centre.every(finite)||!(widthMm>0))return null;
+  const m=new Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).elements,half=widthMm/2;
+  let shape:number[][]=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sz])=>{
+    const x=centre[0]+sx*half,y=centre[1],z=centre[2]+sz*half;
+    return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14],m[3]*x+m[7]*y+m[11]*z+m[15]];
+  });
+  for(const side of VIEW_SIDES){
+    const cut:number[][]=[];
+    for(let i=0;i<shape.length;i++){
+      const a=shape[i],b=shape[(i+1)%shape.length],da=side(a),db=side(b);
+      if(da>=0)cut.push(a);
+      if((da>=0)!==(db>=0)){const t=da/(da-db);cut.push(a.map((v,k)=>v+(b[k]-v)*t));}
+    }
+    shape=cut;if(!shape.length)return null;
+  }
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(const c of shape){if(!(c[3]>0))continue;const x=c[0]/c[3],y=c[1]/c[3];minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
+  const out:[number,number,number,number]=[l+(minX+1)/2*w,top+(1-maxY)/2*h,l+(maxX+1)/2*w,top+(1-minY)/2*h];
+  return out.every(finite)?out:null;
+}
+/** CSS px to one mm, across the view, at `depth` mm in front of the eye. The picture's px are square, so one number serves both ways. */
+export function pxPerMm(camera:PerspectiveCamera,depth:number,cssHeight:number){
+  const across=2*Math.tan(camera.fov*Math.PI/360)*depth,out=cssHeight/across;
+  return depth>0&&across>0&&finite(out)?out:null;
 }
 export function cameraAngles(camera:PerspectiveCamera){
   const e=camera.matrixWorld.elements,fx=-e[8],fy=-e[9],fz=-e[10];
@@ -299,11 +448,11 @@ export function envelopeFact(source:ReadoutSources,box?:CssBox|null){
   box??=cssBox(source.canvas);
   return box?toCss(ndc,box):null;
 }
-/** One entry for each site the case on the heart's element names in config (anchor-sites.ts; lead, 10:55 PM MT, 4 December 2026).
+/** One entry for each site the case the scene was asked names in config (anchor-sites.ts; lead, 10:55 PM MT, 4 December 2026).
  * An empty list while config names none for it (lead, 3:58 PM MT: "report anchors as an empty list; do not invent points").
  * `cases` is config's `cases`; a test gives its own. */
 export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box?:CssBox|null):ReadoutAnchor[]{
-  const sites=source.sites?.()??caseSites(cases,source.host.dataset.case);
+  const sites=source.sites?.()??caseSites(cases,source.asked?.().caseId);
   if(!sites.length)return [];
   const heart=source.heart(),camera=source.core.camera,timeMs=frameFacts(source).timeMs;
   if(!heart||!camera||timeMs===null)return anchorsUnknown(sites);
@@ -316,19 +465,33 @@ export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):Dr
     anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))};
 }
 
-export function readScene(source:ReadoutSources):ReadoutV1{
-  const {core,host,canvas}=source,camera=core.camera,info=core.info?.(),facts=frameFacts(source),index=facts.index;
+/** The sites as version 2 says them. `visible` is null unless the read asks for it; then it is true for a site that faces the eye
+ * with no drawn tissue of the heart nearer on the eye's line to it, at the time of the frame last drawn. */
+function anchorsV2(source:ReadoutSources,box:CssBox|null,visible:boolean):ReadoutAnchorV2[]{
+  const anchors=anchorFacts(source,undefined,box);
+  if(!visible||!anchors.length)return anchors.map(anchor=>({...anchor,visible:null}));
+  const heart=source.heart(),camera=source.core.camera,timeMs=frameFacts(source).timeMs;
+  if(!heart||!camera||timeMs===null)return anchors.map(anchor=>({...anchor,visible:null}));
+  const seen=sitesSeen(anchors,{organ:heart.organ,deform:heart.pointAtTime,camera,seconds:timeMs/1000},drawnHeartMeshes(heart.organ));
+  return anchors.map((anchor,i)=>({...anchor,visible:seen[i]}));
+}
+export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:false}):ReadoutV2{
+  const {core,canvas}=source,camera=core.camera,info=core.info?.(),facts=frameFacts(source),index=facts.index;
   const box=cssBox(canvas);
   const quality=source.quality(),log=quality.log.map(entry=>({...entry}));
-  const heart=source.heart();
-  const out:ReadoutV1={version:1,
-    frame:{index,beatPhase:null,beatScale:null,frozen:facts.frozen,timeMs:facts.timeMs},
+  const heart=source.heart(),asked=source.asked?.(),tissue=source.tissue?.(),light=source.light?.()??null,drawn=source.drawn?.()??0;
+  const out:ReadoutV2={version:2,
+    frame:{index,beatPhase:null,beatScale:null,frozen:facts.frozen,timeMs:facts.timeMs,settled:source.settled?.()===true,atRest:source.atRest?.()===true},
     canvas:{backing:finite(canvas.width)&&finite(canvas.height)?[canvas.width,canvas.height]:null,cssBox:box,pixelRatio:quality.pixelRatio},
     quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0},
-    heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box)},
-    camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},
-    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source,undefined,box),
-    route:{screen:text(host.dataset.screen),section:text(host.dataset.section),heartState:text(host.dataset.heartState),renderedState:text(host.dataset.renderedState)}};
+    heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box),depthNear:null,depthFar:null,sizeMm:null},
+    camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},
+    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},depthOrder:{room:null,floor:null,heart:null},
+    light:light?{active:light.active,screen:light.screen?[light.screen[0],light.screen[1]]:null,onTissue:light.onTissue,nearestPanel:light.nearestPanel,othersDim:light.othersDim}:null,
+    anchors:anchorsV2(source,box,options.visible),
+    route:{screen:text(asked?.screen),section:text(asked?.section),heartState:text(asked?.heartState),renderedState:text(source.renderedState)},
+    scene:{pxPerMmAtHeart:null,drawn:Number.isInteger(drawn)&&drawn>0?drawn:0},
+    tissue:{layers:tissue?.layers?tissue.layers.split(' '):[],reason:tissue?tissue.reason:null}};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){
     const bpm=heart.describe().restBpm,count=info?.samples??1,t=(facts.timeMs??0)/1000;
@@ -336,6 +499,11 @@ export function readScene(source:ReadoutSources):ReadoutV1{
     if(camera&&count===1){
       const measured=measureHeart(drawnHeartMeshes(heart.organ),heart.pointAtTime,t,camera);lowest=measured.lowest;
       out.frame.beatScale=measured.scale;out.heart.depth=measured.depth;
+      // Where heart.depth is null these three are null: one measure makes them all.
+      if(measured.depth!==null){
+        out.heart.depthNear=measured.near;out.heart.depthFar=measured.far;out.heart.sizeMm=measured.sizeMm;
+        if(box)out.scene.pxPerMmAtHeart=pxPerMm(camera,measured.depth,box[3]);
+      }
       if(measured.ndc&&box){
         out.heart.outline=toCss(measured.ndc,box);
         out.heart.centre=[(out.heart.outline[0]+out.heart.outline[2])/2,(out.heart.outline[1]+out.heart.outline[3])/2];
@@ -345,14 +513,15 @@ export function readScene(source:ReadoutSources):ReadoutV1{
   if(camera){
     const a=cameraAngles(camera),aim=core.setView?.().center;
     out.camera={fovDeg:camera.fov,azimuth:a.azimuth,elevation:a.elevation,
-      focusDepth:aim&&aim.length===3&&aim.every(finite)?viewDepth(new Vector3(aim[0],aim[1],aim[2]),camera):null};
+      focusDepth:aim&&aim.length===3&&aim.every(finite)?viewDepth(new Vector3(aim[0],aim[1],aim[2]),camera):null,depthOfField:null};
   }
   // The floor: only what its pass did for the last drawn frame. A pass that did not run reports nothing drawn.
   const floor=source.floor()?.describe();
   if(floor?.enabled&&floor.visible){
     const size=floor.target,under=camera&&lowest&&finite(floor.planeY)?planeDepthAlongRay(camera,lowest,floor.planeY):null;
     out.floor={enabled:true,planeDepthAtHeart:under,
-      targetSize:size.length===2&&size.every(finite)?[size[0],size[1]]:null,drawn:[...floor.drawn]};
+      targetSize:size.length===2&&size.every(finite)?[size[0],size[1]]:null,drawn:[...floor.drawn],
+      screenBox:camera&&box&&floor.planeCenter&&finite(floor.widthMm)?levelSquareBox(camera,floor.planeCenter,floor.widthMm,box):null};
     out.depthOrder.floor=out.floor.planeDepthAtHeart;
   }
   out.depthOrder.heart=camera&&lowest?viewDepth(lowest,camera):null;

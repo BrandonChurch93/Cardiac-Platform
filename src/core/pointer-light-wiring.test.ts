@@ -90,6 +90,15 @@ describe('the pointer\'s light, in the running scene',()=>{
     const p=s.lamp()!.position;expect([p.x,p.y]).toEqual([expect.closeTo(0,6),expect.closeTo(0,6)]);expect(p.z).toBeCloseTo(20+TISSUE_LIGHT.liftMm,6);
     expect(state.draws.slice(before).some(d=>d.lamp&&Math.abs(d.level-full)<1e-9)).toBe(true);
   });
+  it('the readout\'s light says the light as it is applied: nothing before a pointer, then its place and whether it is on tissue',()=>{
+    type Light={active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}|null;
+    const s=setup(),read=():Light=>(s.host as unknown as {priorbeatReadout():{light:Light}}).priorbeatReadout().light;
+    s.run(100);expect(read()).toEqual({active:false,screen:null,onTissue:false,nearestPanel:null,othersDim:0});
+    s.pointer('pointermove',...MIDDLE);s.run(row.ms.in+60);expect(read()).toEqual({active:true,screen:[...MIDDLE],onTissue:true,nearestPanel:null,othersDim:0});
+    s.pointer('pointermove',...BESIDE);s.run(row.ms.out+60);expect(read()).toEqual({active:true,screen:[...BESIDE],onTissue:false,nearestPanel:null,othersDim:0});
+    // The panel's box is not carried.
+    expect(Object.keys(read()!)).toEqual(['active','screen','onTissue','nearestPanel','othersDim']);
+  });
   it('pointer out: the lamp goes down in ms.out and the scene is drawn again as it was, with no lamp',()=>{
     const s=setup();s.run(100);s.pointer('pointermove',...MIDDLE);s.run(row.ms.in+60);
     expect(state.draws.at(-1)).toEqual({lamp:true,level:expect.closeTo(full,9)});
