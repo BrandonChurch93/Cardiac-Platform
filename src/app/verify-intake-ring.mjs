@@ -31,6 +31,11 @@ try{for(const [width,height]of (noGpu?[[375,667]]:[[375,667],[390,844]])){
    await p.mouse.move(box.x+box.width/2,box.y+box.height/4);await p.mouse.wheel(0,by);await p.waitForFunction(w=>document.querySelector('[data-sheet-body]').scrollTop===w,Math.round(Math.min(by,end)))}
   z.dock=await place();assert(z.dock.scroll>0);assert.equal(z.dock.sheet,'rest','The sheet is not at rest before the tap that opens the dialog');
   await choices.tap();await p.getByRole('dialog',{name:'Other outline decisions'}).waitFor();assert.deepEqual(await place(),z.dock);await key('Escape');await settle();assert(await choices.evaluate(e=>document.activeElement===e));z.docked=await place();z.dockScroll=z.docked.scroll;assert.equal(z.docked.window,0);assert.equal(z.dockScroll,z.dock.scroll);assert.equal(z.docked.sheet,z.dock.sheet);
+  // The keyboard's own step onto a thing that already stands whole in the resting body moves nothing either: one
+  // step back to the control beside it (the same row), one step forward again. The sheet stays at rest.
+  {const beside=b('Review next flagged item'),whole=el=>el.evaluate(e=>{const r=e.getBoundingClientRect(),q=document.querySelector('[data-sheet-body]').getBoundingClientRect();return document.activeElement===e&&e.matches(':focus-visible')&&r.top>=q.top-0.5&&r.bottom<=q.bottom+0.5});
+   await key('Shift+Tab');await settle();assert(await whole(beside),'Shift+Tab did not reach the control beside, whole in the body');assert.deepEqual(await place(),z.docked,'The reader\'s place moved in the pose step-back');
+   await key('Tab');await settle();assert(await whole(choices));assert.deepEqual(await place(),z.docked,'The reader\'s place moved in the pose step-forward');z.stepped=await place()}
   if(noGpu){assert.equal(await p.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),false);assert((await p.locator('#priorbeat-heart').innerText()).includes('could not start'))}
   await chip.evaluate(e=>window.__invoker=e);
   for(const top of (noGpu?[20]:[20,0,36])){
