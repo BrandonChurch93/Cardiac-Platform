@@ -61,12 +61,22 @@ const HOT=`${hotPx} ${hotPx}`;
  * src and does not read a `not` over this feature). */
 const FORCED_COLOURS_OFF='@media (forced-colors:none)';
 const within=(rule:string)=>`${FORCED_COLOURS_OFF}{${rule}}`;
+/** What leaves a typed field out: the one that is written in, and the one marked read only. */
+const NOT_A_TYPED_FIELD=':not(:read-write):not([readonly])';
 /** What the product's rule is laid on: every element, less the typed field that is written in, less the one marked read only;
  * and the read-only one again once it is disabled. */
-const TAKES_THE_DOT='*:not(:read-write):not([readonly]),[readonly]:disabled';
+const TAKES_THE_DOT=`*${NOT_A_TYPED_FIELD},[readonly]:disabled`;
+/** What the mark's rule is laid on: the canvas inside the marked element, WITH THE PRODUCT'S OWN EXCLUSIONS AFTER IT (lead, 12:44 PM
+ * MT, 5 December 2026: "The mark's selector built in code from the product's own exclusions, so it outweighs by construction.").
+ * Both rules say `!important` and both are on the canvas while the mark stands, so the heavier selector has it. The mark's is the
+ * product's with a type in place of `*` and the mark before it: heavier by both, whatever the product's rule comes to leave out.
+ * A canvas is no typed field, so the exclusions take nothing from it. pointer-image.test.ts weighs the two. */
+const MARKED_CANVAS=`[${POINTER_RING_MARK}] canvas${NOT_A_TYPED_FIELD}`;
+/** The two selectors as the rules below carry them, for the test that weighs one against the other. */
+export const pointerSelectors={product:TAKES_THE_DOT,mark:MARKED_CANVAS} as const;
 /** The rules, as text, each one line with no break in it, so that a page that keeps its whole style on one line can carry it.
  * `product`: a line of the shell's inline style, and the same text in the /credits/ page's style. `mark`: a line of pointer-light.css. */
 export const pointerRules={
   product:within(`${TAKES_THE_DOT}{cursor:url("${pointerImages.dotInRing}") ${HOT},auto!important}`),
-  mark:within(`[${POINTER_RING_MARK}] canvas{cursor:url("${pointerImages.dotAlone}") ${HOT},grab!important}`),
+  mark:within(`${MARKED_CANVAS}{cursor:url("${pointerImages.dotAlone}") ${HOT},grab!important}`),
 } as const;
