@@ -9,7 +9,7 @@
 
 import type {Drawn, DrawnLine} from './frame';
 import type {Label} from './labels';
-import {gone, lookAt, step, unborn, type Life, type Look, type Manner} from './motion';
+import {departureMs, gone, lookAt, step, unborn, type Life, type Look, type Manner} from './motion';
 
 export type Piece = {
   id: string, kind: 'label' | 'source', label: Label | null, life: Life,
@@ -24,6 +24,8 @@ export type Wish = {
   calm: Manner,
   /** The last thing the visitor did was close with Esc: a panel's line leaves at once. */
   closedByKey?: boolean,
+  /** The labels whose spots are pressed. One that must wait for a label that is leaving shows its dot meanwhile. */
+  pressed?: readonly string[],
 };
 
 const sameSlot = (a: DrawnLine, b: DrawnLine) => !!a.box && !!b.box && a.rail === b.rail && a.box.every((v, i) => Math.abs(v - b.box![i]) < 0.01);
@@ -41,8 +43,10 @@ export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[],
   const plans = all.map(piece => {
     const target = targets.find(t => t.id === piece.id) ?? null;
     let shown = piece.shown;
-    // A panel row's line follows its row. A label takes a new place only while it is out.
-    if (target && (piece.life.phase === 'out' || piece.kind === 'source' || !shown)) shown = target;
+    // A panel row's line follows its row. A label takes a new place only while it is out, and it is out from the frame
+    // on which it has finished drawing back: it is wanted at the new place on that same frame, so its dot is not let go.
+    const drawnBack = piece.life.phase === 'returning' && now - piece.life.since >= departureMs(piece.life.manner);
+    if (target && (piece.life.phase === 'out' || drawnBack || piece.life.waits || piece.kind === 'source' || !shown)) shown = target;
     const same = !!target && !!shown && (piece.kind === 'source' || sameSlot(target, shown));
     // The dot end follows the tissue on every frame, whatever else the piece is doing.
     if (shown) {
@@ -58,7 +62,7 @@ export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[],
   const mayEnter = !plans.some(p => p.piece.life.phase === 'returning' || (leaving(p.piece.life.phase) && !p.same && p.manner !== 'instant'));
   const out: Piece[] = [], looks: Look[] = [], left: string[] = [];
   for (const {piece, target, shown, same, manner} of plans) {
-    const life = step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same});
+    const life = step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same, dotFirst: !!wish.pressed?.includes(piece.id)});
     const look = lookAt(life, now);
     if (!target && life.phase === 'out' && gone(look)) { left.push(piece.id); continue; }
     out.push({...piece, label: labels.find(l => l.id === piece.id) ?? piece.label, life, shown, by: life.phase === 'held' ? null : piece.by});

@@ -3,6 +3,7 @@ import css from '../ui/phone.module.css';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {sheetMotion,reducedMotion} from './phoneMotion';
 import {dragged,keyed,offsetAt,other,pressed,released,sheetBox,type SheetAt} from './sheetPosition';
+import type {Marker} from './panelLayout';
 // The sheet below the medium breakpoint: flat, risen from the bottom, with a
 // handle. It has two positions (sheetPosition.ts) and its height is all that
 // changes between them, so no part of it ever lies below the window; what does
@@ -16,8 +17,13 @@ export const sheetSafeVar='--safe-inset';
 type How='rise'|'lower'|'settle'|'key';
 type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
   // A sheet that stays at the heart's line (the case lists): it has no handle, since it has nowhere to go.
-  held?:boolean,keys?:PhoneKeys};
-export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=false,keys=phoneKeys()}:Props){
+  held?:boolean,keys?:PhoneKeys,
+  // The sheet is one surface and carries one mark: the one the room hands it
+  // (panelLayout.ts makes it). Handed none, it carries none; it writes none of its own.
+  mark?:Marker,
+  // A last row that stays put under the box that scrolls (the handoff working copy on a phone).
+  strip?:React.ReactNode};
+export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=false,keys=phoneKeys(),mark,strip}:Props){
   const sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),bodyId=useId();
   const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
   const box=()=>{
@@ -76,7 +82,7 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   // Enter and Space reach the button as a click with no pointer before it.
   const click=()=>{if(byHand.current){byHand.current=false;return}go(other(at),'key')};
   const key=(e:React.KeyboardEvent)=>{const to=keyed(e.key,at);if(to){e.preventDefault();if(to!==at)go(to,'key')}};
-  return <section ref={sheet} className={css.sheet} aria-label={name+' sheet'} data-phone-sheet="true" data-sheet-at={at} data-sheet-held={held?'true':undefined}>
+  return <section ref={sheet} className={css.sheet} data-pointer-glass="true" aria-label={name+' sheet'} data-phone-sheet="true" data-sheet-at={at} data-sheet-held={held?'true':undefined} {...mark}>
     {!held&&<button type="button" className={css.handle} aria-label={name+' sheet'} aria-expanded={at==='raised'} aria-controls={bodyId}
       onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key}><i aria-hidden="true"/></button>}
     <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus}>
@@ -84,5 +90,6 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
       <div id={panelId} className={css.sheetPanel}>{children}</div>
       <footer className={css.sheetFoot}>{foot}</footer>
     </div>
+    {strip&&<div className={css.sheetStrip} data-sheet-strip="true">{strip}</div>}
   </section>;
 }

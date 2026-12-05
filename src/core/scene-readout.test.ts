@@ -193,7 +193,9 @@ describe('the parts the readout shares with the drawn-frame event',()=>{
   });
   it('makes the event\'s payload from the same three parts',()=>{
     const source={...world({frame:45}).source,envelope:()=>({minX:-.5,minY:-.25,maxX:.5,maxY:1}),frozen:()=>true},r=readScene(source);
-    expect(drawnDetail(source)).toEqual({version:1,frame:{index:45,frozen:true,timeMs:1500},envelope:r.heart.envelope,anchors:[]});
+    expect(drawnDetail(source)).toEqual({version:1,frame:{index:45,frozen:true,timeMs:1500},pictureMs:null,envelope:r.heart.envelope,anchors:[]});
+    // The picture's own time is handed in by what drew the picture; it is no part of the readout.
+    expect(drawnDetail(source,1234.5).pictureMs).toBe(1234.5);expect(drawnDetail(source,Number.NaN).pictureMs).toBeNull();expect(JSON.stringify(r)).not.toContain('pictureMs');
     expect(frameFacts(source)).toEqual({index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs});
     expect(envelopeFact(source)).toEqual(r.heart.envelope);expect(anchorFacts(source)).toEqual(r.anchors);
   });

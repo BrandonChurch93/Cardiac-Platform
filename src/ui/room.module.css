@@ -129,7 +129,10 @@
 .rail a{width:44px;min-height:var(--touch);display:grid;place-items:center}.rail i{width:15px;height:1px;background:#6c675d}.rail a[aria-current] i{background:var(--accent);width:28px}
 .numbers{margin-top:20px!important}.numbers>div{border-top:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0}.numbers dt{color:var(--muted)}.numbers dd{margin:0;font-size:clamp(22px,2.2vw,44px);font-weight:420;letter-spacing:-.055em}.numbers small{font-size:max(14px,var(--text-min));letter-spacing:0}
 .embedded{margin-top:12px}.embedded>small{color:var(--muted)}.embedded .pane{margin:8px 0;padding:14px}.embedded .pane h2{font-size:22px}.embedded .pane dl>div{padding:5px 0}.embedded .textLink{margin-top:2px;font-size:max(14px,var(--text-min))}.embedded .pane p{margin-top:8px}.chapterCopy>.footline{font-size:max(14px,var(--text-min));margin-top:24px}
-@media(min-width:1440px){.leftWing{transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:hover,.leftWing:focus-within{transform:none}.leftWing{transition:transform var(--snap) var(--ease)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* A link on the turned rail shows a little smaller than it is laid: the turn carries it back.
+   The touch size is read on the screen (the lead's order of 9:43 PM MT, 4 December 2026), so
+   the rail's links are laid one pixel over it; turned-touch.test.ts works the sum. */
+@media(min-width:1440px){.leftWing{transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:hover,.leftWing:focus-within{transform:none}.leftWing{transition:transform var(--snap) var(--ease)}.leftWing{--touch-turned:calc(var(--touch) + 1px)}.leftWing .navList a{min-height:var(--touch-turned)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1024px) and (max-width:1439px){.leftWing{order:1}.wings{grid-template-columns:minmax(0,1.8fr) minmax(270px,.9fr)}.mobileViews{display:block}}
 @media(max-width:1023px){.topline,.siteTop{padding-inline:20px;gap:20px}.topline nav,.siteTop nav{gap:16px}.context,.workmain,.bottomline{padding-inline:20px}.leftWing{order:1}.mobileViews{display:block}.wings{grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr);min-height:49vh}.caseBoard{width:100%}.directoryStage{position:relative;top:auto;right:auto;width:100%;height:210px;margin-top:15px}.directoryStage .stage figcaption{justify-content:center;gap:20px}.caseCards{grid-template-columns:repeat(2,minmax(0,1fr))}.caseBoard{margin-top:20px}.chapterCopy{width:43%}.stickyStage{padding-right:5%}.rail{display:none}.storyBadge{right:20px}.siteTop nav{margin-left:auto}.topCta{margin-left:auto}}
 .mobileViews>button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;color:var(--muted);border-bottom:1px solid var(--line);margin-top:8px}.mobileViews nav{display:flex;flex-wrap:wrap;gap:0 15px}.mobileViews nav a{color:var(--accent)}
@@ -155,7 +158,14 @@
 .signal{min-width:0}.signalTitle,.edges{display:flex;align-items:baseline;justify-content:space-between;font-size:max(12px,var(--text-min));color:var(--muted)}.signalTitle b{margin:0 5px;color:#8e8779}.signalTitle span:last-child{color:var(--accent)}
 .plot{height:clamp(28px,3.8vh,44px);position:relative}.plot svg{width:100%;height:100%;overflow:visible}.plot path{fill:none;stroke:#e5dfd4;stroke-width:1.5;vector-effect:non-scaling-stroke}.plot i{position:absolute;height:100%;border-left:1px solid var(--accent);top:0}
 .scrub{height:var(--touch);display:flex;align-items:center;margin-top:-12px;margin-bottom:-13px;position:relative}.scrub input{display:block;width:100%;margin:0;padding:0;border:0;height:var(--touch);background:transparent;accent-color:var(--accent);cursor:ew-resize}
-.edges{pointer-events:none}.transportTools{display:flex;align-items:center;gap:4px}.transportTools button,.transportTools select{font-size:max(14px,var(--text-min))}.transportTools button{border:1px solid var(--line);border-radius:4px;padding:0 12px}.transportTools select{min-height:var(--touch);padding:0 3px}
+.edges{pointer-events:none}.transportTools{display:flex;align-items:center;gap:4px}.transportTools button,.transportTools select{font-size:max(14px,var(--text-min))}.transportTools button{border:1px solid var(--line);border-radius:4px;padding:0 12px}
+/* The Play and Pause words share one cell: the button takes the width of the longer
+   word in either state, and the word not showing is neither seen nor read out. */
+/* The time beside the trace's title, likewise: the longest time the beat can show
+   stands unseen in the same cell, so the box is one size whatever the digits, and the
+   time is set against the box's right end, where the row ends. */
+.readout{display:inline-grid}.readout>span{grid-area:1/1;text-align:end}.readout>span[aria-hidden="true"]{visibility:hidden}
+.transportTools button{display:inline-grid;align-items:center;justify-items:center}.transportTools button>span{grid-area:1/1}.transportTools button>span[aria-hidden="true"]{visibility:hidden}.transportTools select{min-height:var(--touch);padding:0 3px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
 .creditLink{display:inline-flex;align-items:center;gap:12px;color:var(--accent)!important;text-decoration:underline!important;text-underline-offset:4px}
 .caseRail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;align-items:stretch;scrollbar-width:thin;scrollbar-color:#776c58 transparent;padding:8px 2px 12px;touch-action:pan-x pan-y;user-select:none;position:relative}
@@ -304,12 +314,14 @@
   }
   /* The historical ring keeps its own original proportions in this slot.
      The outer aperture extends past it, leaving the room below the tip. */
-  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%;height:round(93.2%,1px)}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
   /* The drawing surface is 98svh high and hangs 14svh above the stage, as on the
      approved key screen K1: its middle is at 5.35 - 14 + 49 = 40.35svh. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
-    top:-14svh;bottom:auto;height:98svh;pointer-events:auto
+    top:-14svh;bottom:auto;height:98svh;pointer-events:auto;
+    /* Whole pixels, the same way as the stage: the plain values stand where round() is not known. */
+    top:round(-14svh,1px);height:round(98svh,1px)
   }
   /* On the other screens the stage keeps the height of the row's own minimum and
      stands at the top of the row, so a long panel beside it cannot pull the heart
@@ -333,6 +345,13 @@
   }
   .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
   .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
+  /* The square on whole pixels in a window of any size: an even side, and the top and
+     the left edge each rounded, so the canvas inside it is not resampled. The plain
+     values above stand for a browser that does not know round(). */
+  @supports (width:round(1px,1px)){
+    .workmain>.wings{--stage:round(min(56svh,44vw),2px)}
+    .workmain>.wings>.stage{inset:round(calc(50svh - var(--stage)/2),1px) auto auto round(calc(50% - var(--stage)/2),1px);margin:0}
+  }
   /* The label layer stands beside the stage figure in this row and is not a panel:
      it keeps the place and the level its own sheet gives it. */
   .workmain>.wings>:not(.stage,[data-hairline-layer]){grid-column:2;position:relative;z-index:1}
@@ -445,10 +464,22 @@
 .panelFoot .workflow{flex-wrap:wrap;padding-top:10px}
 .panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 .panelFoot>details{margin-top:8px}
+/* At medium the foot's items stand first in the row under the top line (.folds), one
+   touch high, on one line; the row ends at the right with the fold chips. */
+.footRow{display:flex;align-items:flex-start;gap:8px}
+.footRow,.footRow *{font-weight:var(--weight-glass)!important;text-transform:none!important}
+.footRow>*{flex:none}
+.footRow .workflow{flex-wrap:nowrap;padding-top:0;min-height:var(--touch);gap:8px}
+.footRow .limitsLink{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
+.footRow>details{margin:0;border:0}
+.footRow>details>summary{padding-block:0;display:flex;align-items:center}
 /* The bottom line's row, kept on every screen, as high as the wave screen's trace
    and scrubber row measures today at 1920x1080 and at 1280x800 (115px). The one-row
    bottom line fills its width and stands in the middle of its height. */
 .beatRow{flex:none;height:115px;display:flex;flex-direction:column;justify-content:center}
+/* The bottom band is one surface down to the window's bottom, as the wave screen has it:
+   the marked beat line takes all of the row's height; its controls stay in the middle. */
+.beatRow>[data-beat-line]{flex:1 1 auto}
 @media(min-width:1024px){
   .surface:has(>.workmain[data-room]){height:100svh}
   .surface:has(>.workmain[data-room])>.bottomline{display:none}
@@ -463,7 +494,7 @@
     box-shadow:inset 0 1px 0 rgba(248,240,221,.15),inset 1px 0 1px rgba(248,240,221,.08),0 10px 24px rgba(0,0,0,.13);
     padding:clamp(15px,1.6vw,30px)
   }
-  .workmain[data-room] [data-panel-place]:not(.leftWing)>[data-layout-role]{
+  .workmain[data-room] [data-panel-place]:not(.leftWing)>section{
     flex:0 1 auto;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;
     overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin
   }
@@ -482,15 +513,28 @@
    from the main area's top, comes down by the context row's height at both sizes. */
 @media(min-width:1440px){
   .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px));margin-top:round(calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px)),1px)}
-  /* The case lists' figure in whole pixels too; each plain line is the fallback. */
-  .workmain[data-room]>.directoryStage{right:4%;right:round(4%,1px);width:26%;width:round(26%,1px)}
-  .workmain[data-room]>.directoryStage:has(+.caseBoard .caseRail){height:min(57svh,640px);height:round(min(57svh,640px),1px)}
+  /* The figure the heart's canvas fills, in whole pixels on these screens. The main area's side
+     padding is whole, the row's gap is whole and its two side columns are whole, so the middle
+     column, which the figure fills, starts on a whole pixel and is whole wide. The shares are
+     the row's own (.83, 2.45 and 1). Where round() is not known the padding, the gap and the
+     columns stand as they are above. */
+  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"]){padding-inline:round(clamp(20px,3.8vw,82px),1px)}
+  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings{
+    column-gap:round(clamp(10px,1.3vw,30px),1px);
+    grid-template-columns:max(170px,round(calc((100% - 2*round(clamp(10px,1.3vw,30px),1px))*.83/(.83 + 2.45 + 1)),1px)) minmax(0,1fr) max(240px,round(calc((100% - 2*round(clamp(10px,1.3vw,30px),1px))/(.83 + 2.45 + 1)),1px))
+  }
   /* The kit's depth order: the glass panels stand in front of the hairline labels.
      The medium rule above already lifts them; this is the same lift at wide. */
   .workmain>.wings>:not(.stage,[data-hairline-layer]){position:relative;z-index:1}
 }
 @media(min-width:1024px){
   .workmain[data-room]>.directoryStage{margin-top:59px}
+  /* The case lists' figure in whole pixels; each plain line is the fallback. */
+  .workmain[data-room]>.directoryStage{right:4%;right:round(4%,1px);width:26%;width:round(26%,1px)}
+  .workmain[data-room]>.directoryStage:has(+.caseBoard .caseRail){height:min(57svh,640px);height:round(min(57svh,640px),1px)}
+  /* The caption's line is a whole number of pixels high (the page's 1.45 of its own size,
+     rounded), so the slot above it, which the canvas fills, ends on a whole pixel. */
+  .workmain[data-room] .stage figcaption{line-height:round(1.45em,1px)}
   /* The bottom line stands in front of the labels and of the panels. */
   .workmain>.waveTransport,.workmain>.beatRow{position:relative;z-index:2}
   /* The case lists' board is a panel like the others: in front of the labels. */

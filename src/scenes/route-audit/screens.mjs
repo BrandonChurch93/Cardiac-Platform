@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
-import {shortPhone,startPhone,checkFold,sweepFigures} from './phone-fold.mjs';
+import {shortPhone,startPhone,checkFold,sweepFigures,touchLine} from './phone-fold.mjs';
 import {readOpeningNotice,settleChip,noticeSelector,noticeWording} from './opening-notice.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
@@ -208,6 +208,7 @@ try{
             assert.deepEqual(row.geometry.atlas,prior.geometry.atlas);
           }
           if(mobile&&t.code==='FI-4'){row.firstFold=await checkFold(page,cdp,png,viewport,cfg);row.faults.push(...row.firstFold.faults);row.unproven.push(...row.firstFold.unproven);}
+          if(row.firstFold?.touch?.settles)console.log(touchLine(size,row.firstFold.touch));
           if(prior?.firstFold){for(const k of ['term','definition'])assert.deepEqual(row.firstFold[k].lines,prior.firstFold[k].lines);}
           if(g.canvasBox){const b=g.canvasBox, left=Math.ceil(b.left),top=Math.ceil(b.top),width=Math.floor(b.right)-left,height=Math.floor(b.bottom)-top;
             if(width>1&&height>1){const stats=await sharp(png).extract({left,top,width,height}).resize(64,64,{fit:'fill'}).removeAlpha().raw().toBuffer();

@@ -35,8 +35,20 @@ export function arrange(open:Open[],band:Band,caps:Caps,room:number):{panels:Pla
 export const settle=(open:Open[],closed:Placed[]):Open[]=>closed.length?open.filter(p=>!closed.some(c=>c.id===p.id)):open;
 // Reopening a panel makes it the newest.
 export const raise=(open:Open[],id:string):Open[]=>{const p=open.find(x=>x.id===id);return p?[...open.filter(x=>x!==p),p]:open};
+// The place a panel stands in carries this id while the panel is open; a folded
+// panel's chip names it in aria-controls.
+export const placeId=(id:string)=>'panel-'+id;
+// A pressed chip leaves the page with the press, so keyboard focus would fall to the
+// page's body. It goes to the heading in the opened panel's place instead: every
+// place has one, it takes focus without being a tab stop, and the next Tab reaches
+// the panel's first control. Says whether it found the heading.
+export function focusOpened(page:{getElementById(id:string):{querySelector(selector:string):unknown}|null},id:string):boolean{
+  const heading=page.getElementById(placeId(id))?.querySelector('h1') as {focus(options?:{preventScroll:boolean}):void}|null|undefined;
+  heading?.focus({preventScroll:true});
+  return !!heading;
+}
 export const marker=(p:Placed):Marker=>({'data-layout-role':p.role,'data-layout-opened':p.opened});
-export const fixed=(role:'card'|'chip'|'chrome'|'popover'|'notice'):Marker=>({'data-layout-role':role});
+export const fixed=(role:'card'|'chip'|'chrome'|'sheet'|'popover'|'notice'):Marker=>({'data-layout-role':role});
 
 // Hooks other layers rely on.
 // A row that owns a line to the heart names the tissue anchor it points at, as

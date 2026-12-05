@@ -1,6 +1,8 @@
 import {Matrix4,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import type {FallbackKind} from './rate-fallback';
-import type {NdcBox} from './heart-envelope';
+import {beatTimes,type NdcBox} from './heart-envelope';
+import {anchorsOf,anchorsUnknown,caseSites,type AnchorSite,type ReadoutAnchor} from './anchor-sites';
+import config from '../../config/showcase.json';
 
 /** The read-only scene readout, contract version 1.
  *
@@ -20,8 +22,8 @@ import type {NdcBox} from './heart-envelope';
  *   outline at any frame, and it exceeds the union of the outlines of those
  *   frames by no more than 0.01 CSS px (rounding in the arithmetic only). It
  *   is null until it has been worked out for the present view: on a moving
- *   page that work is done in slices from the first animation callback on
- *   (the first envelope of a page in larger slices than later ones) and
+ *   page that work is done in slices between animation callbacks, in tasks
+ *   of its own, from the first callback on, never inside a callback, and
  *   starts again when the view, the window or the drawn meshes change; under
  *   ?studyFrame=N it is done whole before the frame is reported.
  *   A moving page draws the heart at the time of each picture, so between
@@ -91,11 +93,13 @@ import type {NdcBox} from './heart-envelope';
  * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
  *   the scene was mounted, of animation callbacks in which the scene was
  *   animating (clock running, on screen, page visible, sized) and work on
- *   heart.envelope ran. They are to be left out of any quoted frame rate: a
+ *   heart.envelope ran since the callback before, or was still to be done.
+ *   They are to be left out of any quoted frame rate: a
  *   frame rate may be quoted only over a stretch of time in which this count
  *   did not rise: read it before and after, and refuse the stretch if it
- *   rose. The fallback's own window does count them, with the ms of envelope
- *   work in a callback taken off the interval that follows it. Only the
+ *   rose. The fallback's own window does count them. A slice that ended
+ *   before the next callback was due takes nothing off; the ms of a slice
+ *   worked although none fitted are taken off the interval it fell in. Only the
  *   work's own time is taken off: on a screen with a fixed refresh the work
  *   can also push a callback past a refresh, so in one interval the scene can
  *   look to the fallback faster than it is by up to the work's ms, or slower
@@ -133,12 +137,17 @@ import type {NdcBox} from './heart-envelope';
  *   camera); rest is where it would be drawn with the heart at rest, same
  *   view; travel is the greatest distance in CSS px between screen and rest
  *   over the frames of one beat, same view.
+ *   depth is mm in front of the camera along its view axis, as heart.depth.
+ *   facing is the tissue's normal at the site, moved with the beat, toward
+ *   the camera. A site that faces the camera behind other tissue still says
+ *   facing: "not hidden" is not built (anchor-sites.ts).
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
 export interface ReadoutLogEntry {step:number;kind:FallbackKind;from:number;to:number;atFrame:number}
-export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
-  rest:[number,number]|null;travel:number|null}
+// What is said of an anchor site is written where it is worked out (anchor-sites.ts), so that file takes nothing from this one:
+// only the file that installs the readout imports this module.
+export type {ReadoutAnchor};
 /** The drawn-frame event: what the scene says after each drawn frame, for the label layer.
  *
  * Event `priorbeat:drawn` on the heart's element (`#priorbeat-heart`); it bubbles and cannot be cancelled. It is sent
@@ -147,10 +156,22 @@ export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];scre
  * `detail` is this object, fresh each time. frame.index, frame.frozen and frame.timeMs are the readout's; envelope is
  * the readout's heart.envelope; anchors are the readout's without scenePoint. The same functions fill both, so for the
  * same frame they are equal (drawn-event.test.ts). While the envelope is not ready the event is still sent, with
- * envelope null. A held frame drawn again sends the same payload again, byte for byte. */
+ * envelope null.
+ *
+ * Two times, each read once for the picture and the same for every reader of the event (lead, 8:28 PM MT, 4 December 2026):
+ * - frame.timeMs, the wave's time: the time the heart and the wave were drawn with. It stands still while the visitor's Pause or
+ *   scrub holds the page, and under a study frame.
+ * - pictureMs, the picture's own time on the page's clock, in ms: the time the browser gave the animation callback the picture was
+ *   drawn in (the argument of requestAnimationFrame's callback), or performance.now() for a picture drawn outside one (a turn by
+ *   hand, a scrub, a resize); never earlier than the picture before. It goes on while the wave is held. Motion of a layer on the page
+ *   runs on this one. Under a study frame (?studyFrame=N) the page's clock is not read: pictureMs is the held frame's time, equal
+ *   to frame.timeMs. It is not in the readout. null only where no picture has been drawn.
+ * A study frame drawn again sends the same payload again, byte for byte. A frame held by the visitor's Pause, drawn again, sends
+ * the same but for pictureMs. */
 export interface DrawnDetail {
   version:1;
   frame:{index:number|null;frozen:boolean;timeMs:number|null};
+  pictureMs:number|null;
   envelope:[number,number,number,number]|null;
   anchors:Omit<ReadoutAnchor,'scenePoint'>[];
 }
@@ -187,6 +208,8 @@ export interface ReadoutSources {
   fps:number;
   /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
   envelope?():NdcBox|null;
+  /** The anchor sites to report, when they are not to be read from config for the case on the heart's element. */
+  sites?():readonly AnchorSite[];
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -276,11 +299,20 @@ export function envelopeFact(source:ReadoutSources,box?:CssBox|null){
   box??=cssBox(source.canvas);
   return box?toCss(ndc,box):null;
 }
-/** No anchor site is named in config yet (lead, 3:58 PM MT, 4 December 2026: "report anchors as an empty list; do not invent points"). */
-export function anchorFacts(_source:ReadoutSources):ReadoutAnchor[]{return [];}
-/** Cheap: it reads no vertex. */
-export function drawnDetail(source:ReadoutSources):DrawnDetail{
-  return {version:1,frame:frameFacts(source),envelope:envelopeFact(source),
+/** One entry for each site the case on the heart's element names in config (anchor-sites.ts; lead, 10:55 PM MT, 4 December 2026).
+ * An empty list while config names none for it (lead, 3:58 PM MT: "report anchors as an empty list; do not invent points").
+ * `cases` is config's `cases`; a test gives its own. */
+export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box?:CssBox|null):ReadoutAnchor[]{
+  const sites=source.sites?.()??caseSites(cases,source.host.dataset.case);
+  if(!sites.length)return [];
+  const heart=source.heart(),camera=source.core.camera,timeMs=frameFacts(source).timeMs;
+  if(!heart||!camera||timeMs===null)return anchorsUnknown(sites);
+  if(box===undefined)box=cssBox(source.canvas);
+  return anchorsOf(sites,{organ:heart.organ,deform:heart.pointAtTime,camera,box,seconds:timeMs/1000,times:beatTimes(source.fps,heart.describe().restBpm??0).times});
+}
+/** Cheap: it reads no vertex. With sites, a few points of each are moved through one beat. */
+export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
+  return {version:1,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
     anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))};
 }
 
@@ -295,7 +327,7 @@ export function readScene(source:ReadoutSources):ReadoutV1{
     quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0},
     heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box)},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},
-    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source),
+    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source,undefined,box),
     route:{screen:text(host.dataset.screen),section:text(host.dataset.section),heartState:text(host.dataset.heartState),renderedState:text(host.dataset.renderedState)}};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){

@@ -27,6 +27,14 @@ export function canvasFor(slot:{top:number,height:number},m:{outlineOverCanvas:n
   const height=slot.height/m.outlineOverCanvas;
   return {top:slot.top+slot.height/2-height/2-height*m.middleBelowCanvasMiddle,height};
 }
+// The same box on whole pixels, as the style sheet rounds it where round() is
+// known: the top edge and the bottom edge each go to the nearest pixel (a half
+// goes down the screen, as in the style sheet), so neither is more than half a
+// pixel from the sum above, and the height is whole.
+export function wholeCanvasFor(slot:{top:number,height:number},m:{outlineOverCanvas:number,middleBelowCanvasMiddle:number}=heartMeasure){
+  const {top,height}=canvasFor(slot,m),start=Math.round(top)+0,end=Math.round(top+height)+0;
+  return {top:start,height:end-start};
+}
 // The slot: the stage less its insets, and no higher than the aim. The outline is
 // aimed at layout.phone.heartAimShare of the screen's height and takes less where
 // the head, or a chip in the stage's corner, leaves less.

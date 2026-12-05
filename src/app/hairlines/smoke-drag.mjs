@@ -10,7 +10,7 @@
 //
 // Run from the repo root:
 //   node src/app/hairlines/smoke-drag.mjs <new folder outside the repo>
-import {build, preview} from 'vite';
+import {build, createServer, preview} from 'vite';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
 import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
@@ -22,8 +22,20 @@ if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) t
 mkdirSync(out, {recursive: true});
 const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
 const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
-const source = readFileSync('src/core/spot-press.ts', 'utf8');
-const slopMouse = Number(/PRESS_SLOP_PX=(\d+)/.exec(source)[1]), slopFinger = Number(/PRESS_SLOP_TOUCH_PX=(\d+)/.exec(source)[1]), afterTurnMs = Number(/CLICK_AFTER_TURN_MS=(\d+)/.exec(source)[1]);
+// The scene's own thresholds, imported by name from its module (a plain node script cannot import a .ts file, so the
+// repo's build tool loads it).
+const reader = await createServer({logLevel: 'error', configFile: false, appType: 'custom', server: {middlewareMode: true, hmr: false, ws: false, watch: null}, optimizeDeps: {noDiscovery: true}});
+const {PRESS_SLOP_PX: slopMouse, PRESS_SLOP_TOUCH_PX: slopFinger, CLICK_AFTER_TURN_MS: afterTurnMs} = await reader.ssrLoadModule('/src/core/spot-press.ts');
+const {coastWay, TURN} = await reader.ssrLoadModule('/src/core/heart-turn.ts');
+await reader.close();
+if (![slopMouse, slopFinger, afterTurnMs].every(Number.isFinite)) throw Error('src/core/spot-press.ts does not export the thresholds by name');
+if (typeof coastWay !== 'function' || !Number.isFinite(TURN?.coastMaxMs)) throw Error('src/core/heart-turn.ts does not export coastWay and TURN by name');
+// One number of the scene is not exported: the radians a pixel of travel turns the heart. It is read from the scene's text
+// for the forecast alone; the forecast is left out if it cannot be read.
+const perPx = Number(/TURN_RADIANS_PER_PX=([.\d]+)/.exec(readFileSync('src/core/visitor-runtime.ts', 'utf8'))?.[1] ?? NaN);
+/** Where the scene's own rule puts the heart after a one-move flick: the travel past the slop, and the coast from the speed it gives. */
+const forecast = (travelPx, slopPx, downToUpMs) => { if (!Number.isFinite(perPx) || !(downToUpMs > 0)) return null; const turned = (travelPx - slopPx) * perPx, turns = (turned + coastWay(turned / downToUpMs, TURN.coastMaxMs)) / (2 * Math.PI);
+  return {wholeTurns: Math.round(turns * 1000) / 1000, degreesFromWhereItBegan: Math.round(Math.abs(turns - Math.round(turns)) * 3600) / 10}; };
 
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
@@ -98,6 +110,14 @@ try {
     const shot = async () => { const style = await page.addStyleTag({content: '[data-hairline-layer]{visibility:hidden!important}'}); const png = await page.screenshot({clip}); await style.evaluate(el => el.remove());
       return (await sharp(png).ensureAlpha().raw().toBuffer({resolveWithObject: true})).data; };
     const differ = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 8 || Math.abs(a[i + 1] - b[i + 1]) > 8 || Math.abs(a[i + 2] - b[i + 2]) > 8) n++; return n; };
+    /** The same count, with the box that holds every changed pixel, in the page's own coordinates. */
+    const differBox = (a, b) => { let n = 0, l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity, sx = 0, sy = 0;
+      for (let i = 0, k = 0; i < a.length; i += 4, k++) if (Math.abs(a[i] - b[i]) > 8 || Math.abs(a[i + 1] - b[i + 1]) > 8 || Math.abs(a[i + 2] - b[i + 2]) > 8) {
+        const px = clip.x + k % clip.width, py = clip.y + Math.floor(k / clip.width); n++; sx += px; sy += py; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > bt) bt = py; }
+      return n ? {changed: n, box: [l, t, r + 1, bt + 1], middle: [Math.round(sx / n), Math.round(sy / n)]} : {changed: 0, box: null, middle: null}; };
+    // How long this smoke waits, after the mouse has left the heart, before it reads a picture. A wait of the instrument,
+    // not a number of the product.
+    const lightLeavesMs = 400;
     const still0 = await shot(); await wait(500);
     row.heartPixels = clip.width * clip.height; row.changedWithNoHand = differ(still0, await shot());
     const seenNow = () => page.evaluate(() => ({...window.__seen})), scrollNow = () => page.evaluate(() => Math.round(window.scrollY));
@@ -106,7 +126,10 @@ try {
     const act = async (doIt, during) => {
       const before = await shot(), seen0 = await seenNow();
       const mid = await doIt();
-      const state = await run(40), seen1 = await seenNow(); await wait(coastMs + 200); const after = await shot();
+      const state = await run(40), seen1 = await seenNow(); await wait(coastMs + 200);
+      // The mouse is taken off the heart before the second picture is read: the scene lights the tissue under a mouse, and
+      // that light is not a turn. (The row 'press, mouse left where it is' below shows where that light lies.)
+      await page.mouse.move(3, 3); await wait(lightLeavesMs); const after = await shot();
       const result = {...(mid ?? {}), pressed: state.pressed, label: state.label, heartPixelsChanged: differ(before, after), spotClicks: seen1.spotClicks - seen0.spotClicks, pointerClicksOnPage: seen1.clicks - seen0.clicks,
         canvasPresses: seen1.canvasDowns - seen0.canvasDowns, pointerCancels: seen1.cancels - seen0.cancels, cursorAfter: await cursorNow(), pageScrolledPx: await scrollNow()};
       if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
@@ -127,6 +150,17 @@ try {
       'dragged 80 px across': await act(mouseDrag(80, 0, 10)),
       'dragged 80 px down': await act(mouseDrag(0, 80, 10)),
     };
+    // Where the pixels a mouse changes without turning the heart lie: one press with the mouse left where it is, the box of
+    // the changed pixels beside the pointer's place, and the same heart read again once the mouse has left it.
+    { const before = await shot(); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); const state = await run(40); await wait(coastMs + 200);
+      const lit = differBox(before, await shot()), box = lit.box, sceneSaysLit = await page.evaluate(() => document.getElementById('priorbeat-heart').dataset.pointerLit ?? null);
+      await page.mouse.move(3, 3); await wait(lightLeavesMs); const left = differ(before, await shot());
+      row.mouse['press, mouse left where it is'] = {pointerAt: [Math.round(x), Math.round(y)], heartPixelsChanged: lit.changed, boxOfTheChangedPixels: box, middleOfTheChangedPixels: lit.middle,
+        pointerInsideTheBox: box ? x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] : null,
+        farthestChangedPixelFromThePointerPx: box ? Math.round(Math.max(...[[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]].map(([cx, cy]) => Math.hypot(cx - x, cy - y)))) : null,
+        heartPixelsChangedOnceTheMouseLeft: left, pressed: state.pressed, sceneSaysLitWhileTheMouseWasThere: sceneSaysLit, sceneSaysLitOnceItLeft: await page.evaluate(() => document.getElementById('priorbeat-heart').dataset.pointerLit ?? null)};
+      if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
+      await wait(afterTurnMs + 200); }
     // A plain click soon after a turn: is it the spot's, or is it lost?
     { const turn = mouseDrag(80, 0, 10); row.mouse['click 200 ms after a turn'] = await act(async () => { await turn(); await wait(200); await page.mouse.click(x, y); return {}; }); }
     row.finger = {
@@ -160,18 +194,47 @@ try {
         await page.mouse.move(3, 3); await wait(300);
         return out; };
       row.throwFromASpot = {coastMsInConfig: coastMs, pageCanScrollPx: canScroll, mouse: await thrown('mouse'), finger: await thrown('finger')}; }
+    // A flick the page hears as one move: down on the spot, one move of 120 px, up. Does the heart turn, and does the scene
+    // draw after the hand has gone? The wave is held, so every picture after the release is the heart's own turn or coast.
+    // Two rows: a hand's flick (120 px in 60 ms), and a far faster one (17 ms) that shows the scene's rule: let go, the heart
+    // keeps its speed, so a fast flick carries it whole turns round. Each event is sent with its own time written on it
+    // (seconds since 1970), so that the time from the down to the lift is the one named and a run can be made again. The
+    // rule's forecast stands beside each: a heart that comes to rest near a whole turn shows few pixels changed at rest,
+    // and that is not a lost turn (smoke-flick.mjs reads every picture of the coast).
+    { const flick = async (kind, downToUpMs) => {
+        const before = await shot(), seen0 = await seenNow(), mark = await page.evaluate(() => ({ups: window.__upAt.length, real: window.__realAt.length, hand: window.__hand.length}));
+        if (kind === 'mouse') await page.mouse.move(x, y);
+        const t0 = Date.now() / 1000, stamp = part => t0 + downToUpMs * part / 1000;
+        const sent = [], mouse = (type, px, part) => sent.push(cdp.send('Input.dispatchMouseEvent', {type, x: px, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse', timestamp: stamp(part)}));
+        const finger = (type, px, part) => sent.push(cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y, id: 1, radiusX: 1, radiusY: 1, force: 1}], timestamp: stamp(part)}));
+        if (kind === 'mouse') { mouse('mousePressed', x, 0); await wait(downToUpMs / 2); mouse('mouseMoved', x + 120, 0.5); await wait(downToUpMs / 2); mouse('mouseReleased', x + 120, 1); }
+        else { finger('touchStart', x, 0); await wait(downToUpMs / 2); finger('touchMove', x + 120, 0.5); await wait(downToUpMs / 2); finger('touchEnd', 0, 1); }
+        await Promise.all(sent);
+        await wait(coastMs + 500);
+        const state = await run(40), settled = await shot(), seen1 = await seenNow();
+        const seen = await page.evaluate(m => { const up = window.__upAt[m.ups] ?? null, after = up === null ? [] : window.__realAt.slice(m.real).filter(t => t > up), hand = window.__hand.slice(m.hand), down = hand.find(h => h[0] === 'pointerdown');
+          return {hand: hand.map(h => h[0].replace('pointer', '') + '@' + (up === null ? h[1] : Math.round((h[1] - up) * 10) / 10) + ':' + h[2]).join(' '), movesHeard: hand.filter(h => h[0] === 'pointermove' && (!down || h[1] >= down[1])).length,
+            downToUpMsHeard: up !== null && down ? Math.round((up - down[1]) * 10) / 10 : null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1) - up) : null}; }, mark);
+        const out = {downToUpMsAsked: downToUpMs, ...seen, heartPixelsChangedAtRest: differ(before, settled), theRuleForecasts: forecast(120, kind === 'mouse' ? slopMouse : slopFinger, seen.downToUpMsHeard), spotClicks: seen1.spotClicks - seen0.spotClicks, pressedAfter: state.pressed};
+        if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
+        await page.mouse.move(3, 3); await wait(afterTurnMs + 300);
+        return out; };
+      row.oneMoveFlickFromASpot = {'a hand, 120 px in 60 ms': {mouse: await flick('mouse', 60), finger: await flick('finger', 60)},
+        'fast, 120 px in 17 ms, shows the rule': {mouse: await flick('mouse', 17), finger: await flick('finger', 17)}}; }
     // A finger's turn from a spot sends no click of its own. Is a tap on another control soon after it lost? The times are the page's own.
-    { const other = await page.evaluate(() => { const hits = b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]; return r.width > 0 && document.elementFromPoint(c[0], c[1]) === b ? c : null; };
-        const b = [document.querySelector('button[aria-label="Play wave"],button[aria-label="Pause wave"]'), ...document.querySelectorAll('button:not([data-hairline-spot])')].find(x => x && hits(x)); if (!b) return null;
+    { const other = await page.evaluate(() => { const hits = b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]; return r.width > 0 && b.contains(document.elementFromPoint(c[0], c[1])) ? c : null; };
+        const b = [...document.querySelectorAll('button[aria-label="Play wave"],button[aria-label="Pause wave"]'), ...document.querySelectorAll('button:not([data-hairline-spot])')].find(x => x && hits(x)); if (!b) return null;
         window.__other = {ups: [], downs: [], clicks: []};
         document.addEventListener('pointerup', e => { if (e.pointerType === 'touch') window.__other.ups.push(e.timeStamp); }, true);
         document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') window.__other.downs.push(e.timeStamp); }, true);
-        b.addEventListener('click', e => { window.__other.clicks.push(e.timeStamp); });
+        // Heard on the document for whatever control stands at that point: the page may make the button anew when it is pressed.
+        const at = hits(b); document.addEventListener('click', e => { if (e.detail > 0 && Math.abs(e.clientX - at[0]) < 2 && Math.abs(e.clientY - at[1]) < 2 && e.target.closest('button')) window.__other.clicks.push(e.timeStamp); }, true);
         return {at: hits(b), name: b.getAttribute('aria-label') ?? b.textContent.trim().slice(0, 30)}; });
-      if (other) { const tapOther = async () => { await touch('touchStart', other.at[0], other.at[1]); await wait(30); await touch('touchEnd'); await wait(150); };
+      if (other) { const tapOther = async () => { const sent = [touch('touchStart', other.at[0], other.at[1])]; await wait(30); sent.push(touch('touchEnd')); await Promise.all(sent); await wait(150); };
         const read = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__other)));
-        await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= 5; i++) { await touch('touchMove', x + 16 * i, y); await wait(16); } await touch('touchEnd');
-        await tapOther(); const soon = await read();
+        await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= 5; i++) { await touch('touchMove', x + 16 * i, y); await wait(16); }
+        // The tap is sent 100 ms after the release, by this script's own clock; the page's own times are what is reported.
+        const let_ = touch('touchEnd'); await wait(100); await tapOther(); await let_; const soon = await read();
         await wait(afterTurnMs + 300);
         await tapOther(); const later = await read();
         row.otherControlAfterFingerTurn = {control: other.name, tapBeganMsAfterTheTurnWasLetGo: round(soon.downs.at(-1) - soon.ups[0]), clicksTheControlHeard: soon.clicks.length,
@@ -189,6 +252,7 @@ for (const [name, row] of Object.entries(report.sizes)) {
   console.log('   pictures in 500 ms with no hand', row.picturesIn500msWithNoHand, '| most anchors in the scene\'s own frames', row.realAnchorsMost);
   console.log('   throw from a spot |', JSON.stringify(row.throwFromASpot));
   console.log('   other control after a finger turn |', JSON.stringify(row.otherControlAfterFingerTurn));
+  for (const [what, r] of Object.entries(row.oneMoveFlickFromASpot ?? {})) for (const kind of ['mouse', 'finger']) console.log('   one-move flick from a spot |', what, '|', kind, '|', JSON.stringify(r[kind]));
   for (const kind of ['mouse', 'finger']) for (const [what, r] of Object.entries(row[kind] ?? {})) console.log('  ', kind, '|', what, '|', JSON.stringify(r));
 }
 console.log('errors', JSON.stringify(report.errors));
