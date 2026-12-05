@@ -14,7 +14,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {actsFixtures} from './fixtures/acts.mjs';
 import {inventory} from './inventory.mjs';
-import {checkReadings, readings, visitAll} from './readings.mjs';
+import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
@@ -128,10 +128,10 @@ test('every page of the reading acts is judged as written, in a real browser', {
       if (only && !only.some(n => f.name.includes(n))) continue;
       const size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-      const t0 = Date.now(), record = await visitAll(browser, at), own = record.readings.acts;
+      const t0 = Date.now(), asked = readingsFor(f), record = await visitAll(browser, at, asked), own = record.readings.acts; // as live.test.mjs and the command line's self-test do
       took.push(f.name + ' ' + (new Date(own.ended) - new Date(own.started)) + ' ms of ' + (Date.now() - t0));
       if (own.faults.length) { wrong.push(f.name + ': the visit had a fault: ' + own.faults.join('; ')); continue; } // said here, whole, before the seam says it in one line
-      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)});
+      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root), fixtureTokens: f.tokens, asked});
       for (const [clause, want] of Object.entries(f.expect)) {
         const seen = got.observations.filter(o => o.clause === clause);
         if (seen.length !== 1 || seen[0].result !== want) wrong.push(f.name + ' ' + clause + ': wanted ' + want + ', got ' + (seen.map(o => o.result + ' (' + o.reason + ')').join(' | ') || 'nothing'));
