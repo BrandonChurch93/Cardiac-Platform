@@ -11,6 +11,8 @@ import {pathToFileURL} from 'node:url';
 import {judgedList} from './judged-list.mjs';
 import {NotRun,browserPath,browserVersion,callerVariables,checkoutEqualsHead,childEnv,endGroup,fixedVariables,homeFolders,homeVariables,noHome,npmFlags,prepareReceipts,readReceipts,receiptVariable,refuseIndexBits,refuseLocalOverrides,
   resolvePrograms,scriptShell,startChild,systemPath,witnessOption,workingFilesEqualHead} from './phase-two-witness.mjs';
+// A stand-in for the gate's suite record (Job 6b), so that short stand-in outputs are read by the same rules.
+const standInSuite=Object.freeze([Object.freeze({skipped:93,ran:1,script:'vitest run',config:Object.freeze({'vite.config.ts':'a'.repeat(64),'vitest.config.ts':'b'.repeat(64)}),reason:'a stand-in record for the tests of the gate'})]);
 
 // These tests start real npm and git children. Inside the full suite the machine
 // is busy, so each test gets one minute instead of five seconds. No test is
@@ -105,12 +107,12 @@ describe('a child gets the fixed environment and nothing else from the caller',(
   it('fails closed through the gate: the build line is a HOLD with the child\'s exit 7, not a pass',()=>{
     const h=hostile(),dir=toy(),runDir=join(h.root,'run'),prints=[];
     const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
-    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,testConfig:()=>standInSuite[0].config,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
       prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
       ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
     const runner=(cmd,args,{timeout})=>args[1]==='build'?startChild(programs,childEnv(programs,h.env),cmd,args,{runDir,timeout,cwd:dir})
       :{pid:1,status:0,signal:null,stdout:'',stderr:''};
-    expect(checkPhaseTwo({runner,io,print:s=>prints.push(s)})).toBe(false);
+    expect(checkPhaseTwo({runner,io,print:s=>prints.push(s),record:standInSuite})).toBe(false);
     expect(prints.find(s=>s.includes(': build — '))).toMatch(/^HOLD: build — npm run build — exit 7: /);
   });
   it('what the script sees: the allow-list plus what npm and the shell add; no hostile name, value or program',()=>{
@@ -337,14 +339,14 @@ describe('a HEAD holding it.only is a HOLD',()=>{
   it('fails closed through the gate: the arguments the gate itself chooses for the test check turn that HEAD into "HOLD: test"',()=>{
     const t=only(),prints=[],started=[];
     const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
-    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,testConfig:()=>standInSuite[0].config,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
       prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
       ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
     const runner=(cmd,args)=>{
       if(args[0]!=='test')return {pid:1,status:0,signal:null,stdout:'',stderr:''};
       started.push(args);return startChild(programs,childEnv(programs),cmd,args,{runDir:t.run,timeout:60000,cwd:t.dir,home:makeChildHome(t.run,'test')});
     };
-    expect(checkPhaseTwo({runner,io,print:s=>prints.push(s)})).toBe(false);
+    expect(checkPhaseTwo({runner,io,print:s=>prints.push(s),record:standInSuite})).toBe(false);
     expect(started).toEqual([['test','--','--allowOnly=false']]);
     const line=prints.find(s=>s.includes(': test — '));
     expect(line).toMatch(/^HOLD: test — npm test -- --allowOnly=false — exit 1: .*only\.test\.mjs \(2 tests \| 1 failed \| 1 skipped\)/);
@@ -358,7 +360,37 @@ describe('more skipped tests than the recorded number is a HOLD',()=>{
     'a broken test under it.skip':{'toy.test.mjs':broken.replace('IT','it.skip')},
     'a name filter in the vitest config':{'toy.test.mjs':broken.replace('IT','it'),'vitest.config.mjs':"export default {test:{testNamePattern:'that runs'}};\n"}
   };
-  const why='a reason of more than twenty letters';
+  const why='a reason of more than twenty letters',full=(skipped,ran=1)=>({skipped,ran,script:'vitest run',config:standInSuite[0].config,reason:why});
+  // Job 6b, the reviewer's two cases on 6caaa58, with real vitest. Each child exits 0 with a good receipt.
+  function real(files){
+    const dir=temp('suite'),run=newRun(),args=['test','--','--allowOnly=false'];
+    symlinkSync(realpathSync('node_modules'),join(dir,'node_modules'));
+    writeFileSync(join(dir,'package.json'),JSON.stringify({name:'toy',version:'1.0.0',type:'module',scripts:{test:'vitest run'}}));
+    for(const [name,text] of Object.entries(files))writeFileSync(join(dir,name),text);
+    const q=prepareReceipts(run,'test','a'.repeat(32));let r,told;
+    try{
+      r=startChild(programs,childEnv(programs),'npm',args,{runDir:run,timeout:60000,cwd:dir,receipt:q.path,home:makeChildHome(run,'test')});
+      told=readReceipts(q,dir,expectedProcesses('test',args.slice(2),[]));
+    }finally{q.close();}
+    return {status:r.status,told,out:(r.stdout+'\n'+r.stderr).replace(/\x1b\[[0-9;]*m/g,'')};
+  }
+  const three="import {it,expect} from 'vitest';\nit('one',()=>{expect(1).toBe(1);});\nit('two',()=>{expect(2).toBe(2);});\nit('three',()=>{expect(3).toBe(3);});\n";
+  const four="import {it,expect} from 'vitest';\nIT('four is broken',()=>{expect(4).toBe(5);});\n";
+  it('an exclude line in the vitest config that leaves a broken test out: real vitest exits 0, and the gate holds below the least that must run',()=>{
+    const r=real({'a.test.mjs':three,'b.test.mjs':four.replace('IT','it'),'vitest.config.mjs':"export default {test:{exclude:['b.test.mjs','node_modules/**']}};\n"});
+    // The hole: exit 0, a clean summary with nothing skipped, a good receipt.
+    expect(r.status).toBe(0);expect(r.out).toMatch(/Tests {2}3 passed \(3\)/);expect(r.told).toMatch(/^1 of 1 commands left their own exit-0 receipt/);
+    // With the least recorded as the four tests the folder holds: HOLD. With three recorded: accepted.
+    expect(()=>verifyCpuOutput('test',r.out,'5'.repeat(40),[full(0,4)]))
+      .toThrow('tests run: 3, below the 4 recorded in tools/phase-two-check.mjs (skippedRecord) as the least that must run; tests may have been left out without being skipped. The number changes only with a new record line that gives the reason');
+    expect(verifyCpuOutput('test',r.out,'5'.repeat(40),[full(0,3)])).toContain('0 unrun, within the recorded 0; 3 run, not below the recorded 3');
+  });
+  it('a broken test marked it.fails: real vitest exits 0 and prints "expected fail", a word the gate does not know, so the line holds by rule',()=>{
+    const r=real({'a.test.mjs':three,'b.test.mjs':four.replace('IT','it.fails')});
+    expect(r.status).toBe(0);expect(r.out).toMatch(/Tests {2}3 passed \| 1 expected fail \(4\)/);expect(r.told).toMatch(/^1 of 1 commands left their own exit-0 receipt/);
+    expect(()=>verifyCpuOutput('test',r.out,'5'.repeat(40),[full(0,1)]))
+      .toThrow('the "Tests" summary line holds "expected fail"; the gate knows only passed, failed, skipped and todo there, and any other word is a HOLD: Tests  3 passed | 1 expected fail (4)');
+  });
   for(const [label,files] of Object.entries(toys))it(label+': real vitest exits 0 with a good receipt, and the gate\'s reading of its output holds',()=>{
     const dir=temp('skip'),run=newRun(),args=['test','--','--allowOnly=false'];
     symlinkSync(realpathSync('node_modules'),join(dir,'node_modules'));
@@ -373,9 +405,9 @@ describe('more skipped tests than the recorded number is a HOLD',()=>{
     // The hole: exit 0, a clean summary, a good receipt.
     expect(r.status).toBe(0);expect(out).toMatch(/Tests {2}1 passed \| 1 skipped \(2\)/);expect(told).toMatch(/^1 of 1 commands left their own exit-0 receipt/);
     // The gate's reading of that same output, with a record that allows none: HOLD wording. With a record that allows the one: accepted.
-    expect(()=>verifyCpuOutput('test',out,'5'.repeat(40),[{skipped:0,reason:why}]))
+    expect(()=>verifyCpuOutput('test',out,'5'.repeat(40),[full(0)]))
       .toThrow('skipped or todo tests: 1, above the 0 recorded in tools/phase-two-check.mjs (skippedRecord); a test may have been switched off. The number changes only with a new record line that gives the reason');
-    expect(verifyCpuOutput('test',out,'5'.repeat(40),[{skipped:1,reason:why}])).toContain('1 unrun, within the recorded 1');
+    expect(verifyCpuOutput('test',out,'5'.repeat(40),[full(1)])).toContain('1 unrun, within the recorded 1; 1 run, not below the recorded 1');
     // The gate's own record is the one it reads when no other is given.
     expect(skippedLimit(skippedRecord)).toBe(skippedRecord.at(-1).skipped);
   });
@@ -409,13 +441,13 @@ describe('a script cut off by the time limit leaves no process behind',()=>{
   it('fails closed through the gate: the line is a HOLD that says the group was ended, and nothing the script started is alive when the gate returns',()=>{
     const s=slow(),prints=[];let child;
     const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
-    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,testConfig:()=>standInSuite[0].config,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
       prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
       ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
     // The gate's own limit is 15 minutes; this runner hands the real launcher 5 seconds so that the test ends.
     const runner=(cmd,args)=>args[1]==='build'?child=startChild(programs,childEnv(programs),cmd,args,{runDir:s.run,timeout:5000,cwd:s.dir,home:makeChildHome(s.run,'build')})
       :{pid:1,status:0,signal:null,stdout:'',stderr:''};
-    expect(checkPhaseTwo({runner,io,print:t=>prints.push(t)})).toBe(false);
+    expect(checkPhaseTwo({runner,io,print:t=>prints.push(t),record:standInSuite})).toBe(false);
     expect(child.error?.code).toBe('ETIMEDOUT');expect(child.group).toBe('process group '+child.pid+' ended; no member of the group left');
     expect(prints.find(t=>t.includes(': build — '))).toBe('HOLD: build — npm run build — timed out after 15 minutes; process group '+child.pid+' ended; no member of the group left; a timeout is a HOLD, never a pass');
     const pids=read(s);expect(pids).toHaveLength(5);expect(pids.map(alive)).toEqual([false,false,false,false,false]);

@@ -130,42 +130,78 @@ function completed(cmd,args,runner,minutes,receipt,home){
   return output;
 }
 // One vitest summary line: "Tests  25 passed | 4 skipped (29)". Skipped and todo
-// tests are counted and printed apart; they are never added to passed.
+// tests are counted and printed apart; they are never added to passed. The gate
+// knows four words on that line: passed, failed, skipped, todo. Any other word
+// is a HOLD by rule and is named, because the gate cannot say what it counts
+// (vitest 4.1.12 prints "1 expected fail" for a test marked it.fails).
+const summaryWords=Object.freeze(['failed','passed','skipped','todo']);
 function summary(lines,label){
-  const shape=new RegExp('^'+label+'\\s+(\\d+ (?:failed|passed|skipped|todo)(?: \\| \\d+ (?:failed|passed|skipped|todo))*)\\s+\\((\\d+)\\)$');
-  const found=lines.map(s=>shape.exec(s.trim())).filter(Boolean);
+  const found=lines.map(s=>s.trim()).filter(s=>s.startsWith(label)&&/^\s/.test(s.slice(label.length)));
   assert.equal(found.length,1,'No single "'+label+'" summary line in command output');
+  const m=/^\s+(.+?)\s+\((\d+)\)$/.exec(found[0].slice(label.length));
+  assert(m,'The "'+label+'" summary line is not counts and a total: '+found[0]);
   const counts={failed:0,passed:0,skipped:0,todo:0},seen=new Set();
-  for(const part of found[0][1].split(' | ')){
-    const [n,kind]=part.split(' ');assert(!seen.has(kind),'Repeated count in "'+label+'" summary');seen.add(kind);counts[kind]=Number(n);
+  for(const part of m[1].split(' | ')){
+    const c=/^(\d+) (.+)$/.exec(part);
+    assert(c,'The "'+label+'" summary line is not counts and a total: '+found[0]);
+    assert(summaryWords.includes(c[2]),'the "'+label+'" summary line holds "'+c[2]+'"; the gate knows only passed, failed, skipped and todo there, and any other word is a HOLD: '+found[0]);
+    assert(!seen.has(c[2]),'Repeated count in "'+label+'" summary');seen.add(c[2]);counts[c[2]]=Number(c[1]);
   }
-  assert.equal(counts.failed+counts.passed+counts.skipped+counts.todo,Number(found[0][2]),'"'+label+'" counts do not add up');
+  assert.equal(counts.failed+counts.passed+counts.skipped+counts.todo,Number(m[2]),'"'+label+'" counts do not add up');
   assert(counts.failed===0&&counts.passed>0,'No completed test workload in command output');
-  return {counts,text:counts.passed+' passed, '+counts.skipped+' skipped, '+counts.todo+' todo ('+found[0][2]+')'};
+  return {counts,text:counts.passed+' passed, '+counts.skipped+' skipped, '+counts.todo+' todo ('+m[2]+')'};
 }
-// The most tests the suite may leave unrun (skipped plus todo). A broken test
-// put under it.skip, or a name filter in the vitest config, still exits 0 and
-// only raises that count; above the recorded number the test line is a HOLD.
-// The number is recorded here and nowhere else. To change it, add a line below
-// with the new number and the reason. The last line is the one in force, and a
-// line without a reason makes the test line a HOLD.
+// The record of the test suite. Four things are recorded together, here and
+// nowhere else:
+//   skipped  the most tests the suite may leave unrun (skipped plus todo). A
+//            broken test put under it.skip, or a name filter, still exits 0 and
+//            only raises that count; above the number the test line is a HOLD.
+//   ran      the least tests that must run (passed plus failed). An exclude
+//            line, a narrower include or a deleted test file exits 0 with fewer
+//            tests and no more skipped; below the number the line is a HOLD.
+//   script   the package's test script, as package.json at HEAD gives it.
+//   config   the SHA-256 at HEAD of each file that chooses which tests run:
+//            vitest.config.ts and vite.config.ts, which it merges in. A change
+//            to either, or to the script, is a HOLD before the suite is started.
+// To change any of them, add a line below with the new values and the reason.
+// The last line is the one in force and must hold all four; every line must
+// carry a reason, and a line without one makes the test line a HOLD.
+export const suiteFiles=Object.freeze(['vite.config.ts','vitest.config.ts']);
 export const skippedRecord=Object.freeze([
   Object.freeze({skipped:93,reason:'December 4, 2026: "Tests  1 failed | 455 passed | 93 skipped (549)" on agent/phase-two-gate at 5db70e9 and "Tests  578 passed | 93 skipped (671)" on agent/phase-two-subject at 2315588 and 506f328; the skipped tests are witness tests that stand aside when their private evidence is absent'}),
+  Object.freeze({skipped:93,ran:467,script:'vitest run',config:Object.freeze({'vite.config.ts':'3828c3b18f95303a0fb88a78ec4746bf3d065fdb5d803bbda3f02be17efbd92e','vitest.config.ts':'884c474c47d65e13269b1e21d3d5d503b1254478dc8fe7073605d223d7ca27eb'}),
+    reason:'December 4, 2026, the lead\'s Job 6b of 7:18 PM: "Tests  1 failed | 466 passed | 93 skipped (560)" measured through the gate\'s launcher on the tree of this commit (parent ba5a997 on agent/phase-two-gate), so 467 tests ran and 93 stood aside; the one failure is src/film/case-state.test.ts. The script and the two hashes are those of HEAD at ba5a997. Raise the least when a branch with more tests is merged'}),
 ]);
-export function skippedLimit(record){
+export function suiteRecord(record){
   assert(Array.isArray(record)&&record.length>0,'No recorded number of skipped tests');
   for(const [i,line] of record.entries()){
     assert(Number.isInteger(line?.skipped)&&line.skipped>=0,'Skipped-tests record line '+(i+1)+' holds no whole number');
     assert(typeof line.reason==='string'&&line.reason.trim().length>=20,'Skipped-tests record line '+(i+1)+' has no reason');
   }
-  return record.at(-1).skipped;
+  const last=record.at(-1),n=record.length;
+  assert(Number.isInteger(last.ran)&&last.ran>0,'Skipped-tests record line '+n+' (the one in force) holds no least number of tests that must run');
+  assert(typeof last.script==='string'&&last.script.length>0,'Skipped-tests record line '+n+' (the one in force) holds no test script');
+  assert(last.config&&typeof last.config==='object'&&Object.keys(last.config).sort().join()===[...suiteFiles].sort().join()&&
+    suiteFiles.every(f=>typeof last.config[f]==='string'&&/^[a-f0-9]{64}$/.test(last.config[f])),
+    'Skipped-tests record line '+n+' (the one in force) does not hold one SHA-256 for each of '+suiteFiles.join(' and '));
+  return last;
+}
+export function skippedLimit(record){return suiteRecord(record).skipped;}
+// Before the suite is started: the script and the two configuration files are the recorded ones.
+export function refuseChangedSuite(script,config,record=skippedRecord){
+  const line=suiteRecord(record),where='tools/phase-two-check.mjs (skippedRecord)',next='. It is a HOLD until a new record line there gives the new value and the reason';
+  assert(script===line.script,'the package\'s test script is '+JSON.stringify(script)+', not the '+JSON.stringify(line.script)+' recorded in '+where+next);
+  assert(config&&typeof config==='object','No reading of the files that choose which tests run');
+  for(const f of suiteFiles)assert(config[f]===line.config[f],f+' at HEAD has SHA-256 '+config[f]+', not the '+line.config[f]+' recorded in '+where+
+    '; a file that chooses which tests run has changed'+next);
 }
 export function verifyCpuOutput(name,log,source,record=skippedRecord){
   const lines=log.split('\n').map(s=>s.replace(/\r$/,''));
   if(name==='test'){
-    const tests=summary(lines,'Tests'),files=summary(lines,'Test Files'),limit=skippedLimit(record),unrun=tests.counts.skipped+tests.counts.todo;
+    const tests=summary(lines,'Tests'),files=summary(lines,'Test Files'),line=suiteRecord(record),limit=line.skipped,unrun=tests.counts.skipped+tests.counts.todo,ran=tests.counts.passed+tests.counts.failed;
     assert(unrun<=limit,'skipped or todo tests: '+unrun+', above the '+limit+' recorded in tools/phase-two-check.mjs (skippedRecord); a test may have been switched off. The number changes only with a new record line that gives the reason');
-    return 'tests '+tests.text+'; test files '+files.text+'; skipped and todo are not passes; '+unrun+' unrun, within the recorded '+limit;
+    assert(ran>=line.ran,'tests run: '+ran+', below the '+line.ran+' recorded in tools/phase-two-check.mjs (skippedRecord) as the least that must run; tests may have been left out without being skipped. The number changes only with a new record line that gives the reason');
+    return 'tests '+tests.text+'; test files '+files.text+'; skipped and todo are not passes; '+unrun+' unrun, within the recorded '+limit+'; '+ran+' run, not below the recorded '+line.ran;
   }
   if(name==='layoutcheck'){
     // Whole lines only, so "10 failed; 0 unproven;" or a result quoted inside
@@ -232,6 +268,8 @@ const liveIO={
     liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');mkdirSync(liveDir+'/home');
     return programLines(p,env,browserVersion(p,env,makeChildHome(liveDir,'browser')));
   },
+  // The two files that choose which tests run, as HEAD holds them.
+  testConfig:()=>Object.fromEntries(suiteFiles.map(f=>[f,digest(committedBytes(f))])),
   freeBytes(dir){assert(dir===liveDir,'Free disk is read for this run\'s directory only');return freeDiskBytes(dir);},
   context(){
     assert(liveDir,'No run directory');
@@ -254,7 +292,7 @@ const liveIO={
 };
 // Injection is a module-level testing seam only. The CLI has no fake-runner
 // flag, configuration selector or receipt-only alternative to the eight commands.
-export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}){
+export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,record=skippedRecord}={}){
   const rows=[];const emit=(name,state,detail)=>{rows.push({name,state});print(state+': '+name+' — '+detail);};
   const perform=(name,fn,state='VERIFIED')=>{
     try{const detail=fn();assert(typeof detail==='string'&&detail.length>0,'Missing synchronous check result');emit(name,state,detail);}
@@ -275,6 +313,8 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
       if(name==='test')args.push('--','--allowOnly=false');
       if(name==='screens')args.push('--','--out='+dir);
       const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
+      // The suite is not started when its script or the files that choose its tests are not the recorded ones.
+      if(name==='test'){try{refuseChangedSuite(ctx.pkg.scripts.test,io.testConfig(),record);}catch(e){throw Error(command+' — not started: '+e.message);}}
       // The layout judge is not started on a disk it would fill: read just before it, after the other checks have written.
       if(name==='layoutcheck'){
         let free;try{free=io.freeBytes(ctx.dir);refuseShortDisk(free,ctx.dir);}catch(e){throw Error(command+' — not started: '+e.message);}
@@ -294,7 +334,7 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
         let detail='';try{
           if(browser)detail=io.read(name,observation,ctx.cfg,{source:ctx.source,dist:built.fingerprint,index:built.index},start,finish);
           else{
-            detail=verifyCpuOutput(name,log,ctx.source);
+            detail=verifyCpuOutput(name,log,ctx.source,record);
             if(name==='build'){
               const b=io.readBuild(observation);assert.match(b.fingerprint,/^[a-f0-9]{64}$/);assert.match(b.index,/^[a-f0-9]{64}$/);
               built=b;detail=b.files+' dist files written in this run ('+b.how+'); fingerprint '+b.fingerprint;
@@ -317,7 +357,10 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
   const resolved=()=>{if(error)throw error;return list;};
   perform(informational[0],()=>resolved().nulls.length+' explicit null value(s): '+list.nulls.join(', '),'INFO');
   perform(informational[1],()=>resolved().unspecifiedCount+' fields in two recordings: pixel size, capture rate and frame count, each.','INFO');
-  perform('judged list written',()=>{const l=resolved();matchJudgedList(io.ledger(),l.block);return l.rows.length+' exact planned views; judged-list block SHA-256 '+digest(l.block)+' (the generated block, which the ledger\'s block equals byte for byte; not a hash of the ledger file); not actual judgments';});
+  perform('judged list written',()=>{
+    const l=resolved(),read=matchJudgedList(io.ledger(),l.block);
+    assert(read&&read.sha256===digest(l.block)&&read.bytes===Buffer.byteLength(l.block)&&read.rows===l.rows.length,'The ledger\'s block was not read as the generated block');
+    return l.rows.length+' exact planned views; the ledger\'s judged-list block: SHA-256 '+read.sha256+', '+read.bytes+' bytes, '+read.rows+' rows (read from the ledger\'s own bytes, which equal the generated block byte for byte; not a hash of the ledger file); the block is the first table in the file; not actual judgments';});
   const ok=disposition(rows);
   print((ok?'Phase 2 obligations satisfied with publication WITHHELD; no live playback claim.':'HOLD: Phase 2 did not pass.')+' Private blockout checked without recording or re-encoding; no public address started.');
   return ok;

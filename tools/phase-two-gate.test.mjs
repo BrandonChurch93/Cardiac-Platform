@@ -3,17 +3,19 @@ import {chmodSync,linkSync,lstatSync,mkdirSync,readFileSync,readdirSync,mkdtempS
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
-import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseShortDisk,skippedLimit,skippedRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
+import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
+// A stand-in for the gate's suite record (Job 6b), so that short stand-in outputs are read by the same rules.
+const standInSuite=Object.freeze([Object.freeze({skipped:93,ran:1,script:'vitest run',config:Object.freeze({'vite.config.ts':'a'.repeat(64),'vitest.config.ts':'b'.repeat(64)}),reason:'a stand-in record for the tests of the gate'})]);
 
 // A time limit is not what these tests are about. One of them, which only writes and reads small files, took 6.3 s on a
 // busy four-core machine and failed the 5 s default. One minute per test; no test sleeps and none is retried.
 vi.setConfig({testTimeout:60000});
 const json=p=>JSON.parse(readFileSync(p)),cfg=()=>json('config/showcase.json'),cut=()=>json('cut/DEFAULT-GRID.json');
-const list=()=>judgedList(cfg(),cut()),ledger=b=>'## Judged list\n\nPhase 1 / heart test 01.\n\n'+b+'\n\n## Look lock\n\nnone\n';
+const list=()=>judgedList(cfg(),cut()),ledger=b=>'## Judged list\n\n'+b+'\n\nPhase 1 / heart test 01.\n\n## Look lock\n\nnone\n';
 const privateLedger=readFileSync('kit/PROGRESS.md','utf8');
 describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
   it('resolves all 42 views, pixel sizes, shot containment, loop and nulls',()=>{
@@ -56,7 +58,7 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
     // A closed fence in the first column, before the heading, hides nothing.
     expect(()=>matchJudgedList(Buffer.from('```\nexample\n```\n\n'+ok),block)).not.toThrow();
     // A comment before the block is refused even when it is closed on its own line.
-    expect(()=>matchJudgedList(Buffer.from(ledger('<!--closed-->\n\n'+block)),block)).toThrow(/Cannot tell that the Phase 2 judged list displays as a table: ledger line 5 /);
+    expect(()=>matchJudgedList(Buffer.from(ledger('<!--closed-->\n\n'+block)),block)).toThrow(/Cannot tell that the Phase 2 judged list displays as a table: ledger line 3 /);
   });
   // Reviewer's return of 5:17 PM: eight ledgers accepted at 7665da6. GitHub ends a line at a carriage return and skips a
   // leading byte-order mark; the gate split on LF only, so a fence or a heading after a bare carriage return was not seen.
@@ -106,19 +108,23 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
     const cannot='Cannot tell that the Phase 2 judged list displays as a table: ledger line ';
     const header=n=>cannot+n+' is "---": the file page would read the top of the ledger as a header block, and the real ledger has none';
     const second=(n,real)=>cannot+n+' also reads as a Judged list heading; line '+real+' is the one "## Judged list" and there must be no other';
+    // Job 6a: a table above the block is refused first, at its delimiter row, whatever the heading over it is called.
+    const first=n=>cannot+n+' is a table delimiter row above the block (read with quote marks, list marks and indentation stripped); the judged list must be the first table in the file';
     // [ledger, the refusal]
     const cases={
       'a header block on top':['---\ntitle: Ledger\n---\n\n'+ok,header(1)],
       'a header block on top that is never closed':['---\n'+ok,header(1)],
       'a header block whose first line has trailing blanks':['--- \t\ntitle: Ledger\n---\n\n'+ok,header(1)],
-      'a second heading with a trailing space and its own table, above the real one':['## Judged list \n\n'+other+'\n'+ok,second(1,7)],
-      'the same with two trailing spaces and a tab':['## Judged list  \t\n\n'+other+'\n'+ok,second(1,7)],
+      'a second heading with a trailing space and its own table, above the real one':['## Judged list \n\n'+other+'\n'+ok,first(4)],
+      'a second heading with a trailing space and text, above the real one':['## Judged list \n\nOlder plan.\n\n'+ok,second(1,5)],
+      'the same with two trailing spaces and a tab':['## Judged list  \t\n\nOlder plan.\n\n'+ok,second(1,5)],
       'a second heading with a trailing space below the block':[ok+'\n## Judged list \n\n'+other,second(ok.split('\n').length+1,1)],
-      'a second heading at another level':['# Judged list\n\n'+other+'\n'+ok,second(1,7)],
-      'a second heading, indented':['  ## Judged list\n\n'+other+'\n'+ok,second(1,7)],
-      'a second heading with closing marks':['## Judged list ##\n\n'+other+'\n'+ok,second(1,7)],
-      'a second heading in other letter case':['## JUDGED LIST\n\n'+other+'\n'+ok,second(1,7)],
-      'a second heading, underlined':['Judged list\n-----------\n\n'+other+'\n'+ok,second(1,8)],
+      'a second heading at another level':['# Judged list\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a second heading, indented':['  ## Judged list\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a second heading with closing marks':['## Judged list ##\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a second heading in other letter case':['## JUDGED LIST\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a second heading, underlined':['Judged list\n-----------\n\nOlder plan.\n\n'+ok,second(1,6)],
+      'a second heading, underlined, with its own table':['Judged list\n-----------\n\n'+other+'\n'+ok,first(5)],
       'the real heading given a trailing space':[ok.slice(0,h)+'## Judged list \n'+ok.slice(h+'## Judged list\n'.length),'Missing/duplicate Judged list section']
     };
     for(const [label,[bad,refusal]] of Object.entries(cases)){
@@ -132,6 +138,80 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
     // The committed ledger has neither.
     expect(privateLedger.split('\n')[0]).not.toMatch(/^---/);
     expect(privateLedger.split('\n').filter(s=>/^[ \t]*#{1,6}[ \t]+judged list[ \t]*#*[ \t]*$/i.test(s))).toEqual(['## Judged list']);
+  });
+  // Job 6a (7:18 PM), from the reviewer's findings on 6caaa58: seven ledgers with a decoy table under a heading spelled
+  // almost like the real one were accepted (two blanks, bold, an entity, in a quote, in a list, a colon, underlined in a
+  // quote). The rule is now by position: the block is the first table in the file, whatever stands over a table above it.
+  it('by position, not by spelling: the block is the first table in the file, only empty lines stand under the heading, and no math stands above or in the block',()=>{
+    const {block,rows}=list(),cannot='Cannot tell that the Phase 2 judged list displays as a table: ledger line ';
+    const lineOf=(text,needle)=>{const i=text.indexOf(needle);expect(i,needle).toBeGreaterThanOrEqual(0);return text.slice(0,i).split('\n').length;};
+    const first=n=>cannot+n+' is a table delimiter row above the block (read with quote marks, list marks and indentation stripped); the judged list must be the first table in the file';
+    const tag=n=>cannot+n+' holds a raw HTML table or heading tag above the block; the judged list must be the first table in the file';
+    const dollar=(n,where='above')=>cannot+n+' is '+where+' the block and holds a dollar sign; the page could read it as the start of math';
+    const slash=(n,where='above')=>cannot+n+' is '+where+' the block and holds a backslash before "(" or "["; the page could read it as the start of math';
+    const between=n=>cannot+n+' between the Judged list heading and the block is not empty; only empty lines may stand between them';
+    const read=text=>{try{return matchJudgedList(Buffer.from(text),block);}catch(e){return e.message;}};
+    const accepted={sha256:createHash('sha256').update(block).digest('hex'),bytes:Buffer.byteLength(block),rows:rows.length};
+    // The committed ledger with the layout the lead gives it on main (Status 160): the section moved above the first other
+    // table, to stand before the heading over that table, and the notes that stood under the heading moved below the block.
+    const real=privateLedger,h0=real.indexOf('\n## Judged list\n')+1,a0=real.indexOf(begin),e0=real.indexOf(end)+end.length;
+    expect(h0>0&&a0>h0&&e0>a0).toBe(true);expect(real.slice(a0,e0)).toBe(block);
+    const notes=real.slice(h0+'## Judged list\n'.length,a0).trim(),without=real.slice(0,h0)+real.slice(e0).replace(/^\n+/,''),lines=without.split('\n');
+    const d=lines.findIndex(x=>/^\|( --- \|)+$/.test(x));let at=0;
+    if(d>=0){let k=d;while(k>0&&!/^#{1,6} /.test(lines[k]))k--;at=lines.slice(0,k).join('\n').length+(k?1:0);}
+    const moved=without.slice(0,at)+'## Judged list\n\n'+block+'\n\n'+(notes?notes+'\n\n':'')+without.slice(at);
+    expect(Buffer.byteLength(moved)).toBeGreaterThan(900000);
+    expect(read(moved)).toEqual(accepted);
+    // The committed ledger itself: accepted once main carries that move; until then it is refused at the first table above the block.
+    const now=read(real);
+    if(typeof now==='string')expect(now).toBe(first(lineOf(real,'\n| --- |')+1));else expect(now).toEqual(accepted);
+    // The reviewer's generator (7:24 PM), on that base: text put straight before the heading line, straight before the begin marker, or after the end marker.
+    const h=moved.indexOf('\n## Judged list\n')+1,a=moved.indexOf(begin),T='\n\n| view | judged |\n| --- | --- |\n| decoy | yes |\n\n';
+    const bh=x=>moved.slice(0,h)+x+moved.slice(h),bb=x=>moved.slice(0,a)+x+moved.slice(a),tail=(r,x)=>r.replace(end+'\n',()=>end+'\n\n'+x+'\n');
+    const decoys={m01:'## Judged  list',m02:'## **Judged list**',m03:'## Judged&#32;list',m04:'> ## Judged list',m05:'- ## Judged list',m06:'## Judged list:',m08:'> Judged list\n> ==='};
+    const cases={};
+    for(const [k,head] of Object.entries(decoys)){const text=bh(head+T);cases[k]=[text,first(lineOf(text,'| --- | --- |\n| decoy'))];}
+    {const text=bh(T.slice(2));cases.mdtable=[text,first(lineOf(text,'| --- | --- |\n| decoy'))];}
+    // The math ledgers, as the reviewer ran them (one dollar sign after the block) and as it meant them.
+    for(const [k,after] of [['n03run','End $'],['n03meant','End $$']]){const text=tail(bh('Note $$\n\n'),after);cases[k]=[text,dollar(lineOf(text,'Note $$'))];}
+    for(const [k,after] of [['n04run','End $'],['n04meant','End $$']]){const text=tail(bb('Note $$\n\n'),after);cases[k]=[text,dollar(lineOf(text,'Note $$'))];}
+    {const text=tail(bh('Note \\\\[\n\n'),'End \\\\]');cases.n06run=[text,slash(lineOf(text,'Note \\\\['))];}
+    {const text=tail(bh('Note \\[\n\n'),'End \\]');cases.n06meant=[text,slash(lineOf(text,'Note \\['))];}
+    {const text=bh('Note \\(x\\)\n\n');cases['inline math marks above']=[text,slash(lineOf(text,'Note \\('))];}
+    {const text=bh('Costs $5 and $6.\n\n');cases['two dollar signs in a sentence above']=[text,dollar(lineOf(text,'Costs $5'))];}
+    // The two HTML cases of the ruling.
+    {const text=bh('<h2>Judged list</h2>\n<table><tr><td>decoy</td><td>yes</td></tr></table>\n\n');cases.h2table=[text,tag(lineOf(text,'<h2>Judged list</h2>'))];}
+    {const text=bh('<table><tr><td>decoy</td><td>yes</td></tr></table>\n\n');cases.tablealone=[text,tag(lineOf(text,'<table><tr>'))];}
+    // A table in a container, and a tag or a table inside a code fence: the gate does not judge whether the fence is one on the page.
+    const delims={'in a quote':'> | a | b |\n> | --- | --- |','in a list':'- | a | b |\n  | --- | --- |','in a numbered list':'1. | a |\n   | - |',
+      'in a numbered list with a bracket':'2) | a |\n   |:-:|','indented four':'    | a | b |\n    | --- | --- |','indented with a tab':'\t| a | b |\n\t| --- | --- |',
+      'in a quote in a list in a quote':'> - > | a | b |\n> - > |:--|--:|','without outer pipes':'a | b\n--- | ---','one column with a colon':'a\n:--',
+      'one column with a pipe':'| a |\n| - |','in a code fence':'```\n| a | b |\n| --- | --- |\n```','in a tilde fence':'~~~\n| a | b |\n|---|---|\n~~~'};
+    for(const [k,x] of Object.entries(delims)){const text=bh(x+'\n\n'),second=x.split('\n').find(l=>/-/.test(l)&&!/[a-z]/.test(l));cases['a table '+k]=[text,first(lineOf(text,x)+x.split('\n').indexOf(second))];}
+    for(const x of ['<TABLE>','</table>','<h1>Plan</h1>','<H6 id="x">','<thead>','<tr>','<td>','<th scope="col">','<caption>','<colgroup>']){
+      const text=bh('```\n'+x+'\n```\n\n');cases['in a code fence: '+x]=[text,tag(lineOf(text,x))];}
+    {const text=moved.replace('## Judged list\n\n'+begin,()=>'## Judged list\n\nPhase 2 / planned views.\n\n'+begin);cases['a note under the heading']=[text,between(lineOf(text,'Phase 2 / planned views.\n\n'+begin))];}
+    for(const [label,[text,refusal]] of Object.entries(cases))expect(read(text),label).toBe(refusal);
+    expect(Object.keys(cases)).toHaveLength(41);
+    // Through the gate: the line is a HOLD with the same words.
+    for(const k of ['m01','m03','m04','n03run','tablealone']){
+      const r=fakeRun({changeIO:io=>{io.ledger=()=>Buffer.from(cases[k][0]);}});
+      expect(r.ok,k).toBe(false);expect(r.line('judged list written'),k).toBe('HOLD: judged list written — '+cases[k][1]);
+    }
+    const good=fakeRun({changeIO:io=>{io.ledger=()=>Buffer.from(moved);}});
+    expect(good.ok).toBe(true);expect(good.line('judged list written')).toContain('SHA-256 '+accepted.sha256+', '+accepted.bytes+' bytes, '+accepted.rows+' rows ');
+    // Not refused above the block: a rule, a list, an underlined heading, a row of cells with no delimiter row under it, a tag that is not a table or heading tag inside a fence.
+    for(const fine of ['---','- one\n- two','Older plans\n-----------','Older plans\n===','| a | b |','a | b','- --','```\n<thread>\n```','> quoted words'])
+      expect(read(bh(fine+'\n\n')),fine).toEqual(accepted);
+    // Tables and math after the block are not looked at.
+    expect(read(tail(moved,'| a | b |\n| --- | --- |\n| c | d |\n\nCosts $5.'))).toEqual(accepted);
+    // Inside the block: refused by rule before the bytes are compared, even when they equal the generated block.
+    const short=b=>'## Judged list\n\n'+b+'\n',put=x=>block.replace(rows[0],()=>rows[0].replace(/ \|$/,x+' |'));
+    for(const [x,refusal] of [['$',dollar(6,'inside')],['\\(',slash(6,'inside')],['\\[',slash(6,'inside')],['<b>',cannot+'6 is inside the block and holds raw HTML or a comment opener']]){
+      expect(()=>matchJudgedList(Buffer.from(short(put(x))),put(x)),x).toThrow(refusal);
+      expect(()=>matchJudgedList(Buffer.from(short(put(x))),block),x).toThrow(refusal);
+    }
+    expect(matchJudgedList(Buffer.from(short(put('x'))),put('x'))).toEqual({sha256:createHash('sha256').update(put('x')).digest('hex'),bytes:Buffer.byteLength(block)+1,rows:rows.length});
   });
   // Finding 3 of 4:05 PM: 24 altered ledgers were accepted although the table no longer displays.
   it('is accepted only where it will display as the table: raw HTML, a hidden fence or another heading before it is refused',()=>{
@@ -157,12 +237,16 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
       'heading in a numbered list':ledger('1. ## Other plans\n\n'+block),'a second level-2 heading':ledger('## Other plans\n\n'+block),
       'a level-1 heading':ledger('# Other plans\n\n'+block),'rule':ledger('***\n\n'+block),
       'math block':'$$\n\n'+ok+'\n$$\n','no empty line before the block':'## Judged list\n\nPhase 1 / heart test 01.\n'+block+'\n',
+      'the block straight under the heading':'## Judged list\n'+block+'\n','a paragraph between the heading and the block':ledger('Phase 2 / planned views.\n\n'+block),
+      'a line of blanks between the heading and the block':'## Judged list\n\n  \n\n'+block+'\n',
       'html after the block':ok+'\n<style>table{display:none}</style>\n'
     };
     for(const [label,bad] of Object.entries(cases))expect(()=>matchJudgedList(Buffer.from(bad),block),label).toThrow(cannot);
-    // What the real ledger holds stays accepted: plain paragraphs before, a tag named inside a one-line code span after.
-    expect(()=>matchJudgedList(Buffer.from(ledger('Phase 1 / repair check 02. Pin `9469c5d`.\n\nPhase 2 / planned views.\n\n'+block)+
+    // What stays accepted (Job 6a: the notes now stand after the block): plain paragraphs and a tag named inside a one-line code span, below it;
+    // more than one empty line between the heading and the block.
+    expect(()=>matchJudgedList(Buffer.from(ledger(block+'\n\nPhase 1 / repair check 02. Pin `9469c5d`.\n\nPhase 2 / planned views.')+
       '\n- `node tools/replay.mjs <built-product> <extraction>` ran.\n'),block)).not.toThrow();
+    expect(()=>matchJudgedList(Buffer.from('## Judged list\n\n\n\n'+block+'\n'),block)).not.toThrow();
   });
   it('compares every line as written: a trailing space or tab on any line of the block fails',()=>{
     const {block,rows}=list(),lines=block.split('\n');
@@ -477,22 +561,23 @@ describe('all named lines are enforced',()=>{
       expect(()=>verifyCpuOutput(cmd,out,head)).toThrow();
   });
   it('test line: skipped and todo counts are printed beside passed and never added to it',()=>{
-    const limit=skippedLimit(skippedRecord);
-    expect(verifyCpuOutput('test',testLog,head)).toBe('tests 12 passed, 3 skipped, 0 todo (15); test files 1 passed, 0 skipped, 0 todo (1); skipped and todo are not passes; 3 unrun, within the recorded '+limit);
-    expect(verifyCpuOutput('test',' Test Files  2 passed | 1 skipped (3)\n      Tests  7 passed | 4 skipped | 2 todo (13)',head))
-      .toBe('tests 7 passed, 4 skipped, 2 todo (13); test files 2 passed, 1 skipped, 0 todo (3); skipped and todo are not passes; 6 unrun, within the recorded '+limit);
+    const limit=skippedLimit(standInSuite);
+    expect(verifyCpuOutput('test',testLog,head,standInSuite)).toBe('tests 12 passed, 3 skipped, 0 todo (15); test files 1 passed, 0 skipped, 0 todo (1); skipped and todo are not passes; 3 unrun, within the recorded '+limit+'; 12 run, not below the recorded 1');
+    expect(verifyCpuOutput('test',' Test Files  2 passed | 1 skipped (3)\n      Tests  7 passed | 4 skipped | 2 todo (13)',head,standInSuite))
+      .toBe('tests 7 passed, 4 skipped, 2 todo (13); test files 2 passed, 1 skipped, 0 todo (3); skipped and todo are not passes; 6 unrun, within the recorded '+limit+'; 7 run, not below the recorded 1');
     for(const bad of ['Test Files 2 passed\nTests 7 passed',                                        // no totals
       ' Test Files  1 passed (1)\n      Tests  0 passed (0)',' Test Files  1 passed (1)\n      Tests  3 skipped (3)',
       ' Test Files  1 passed (1)\n      Tests  1 failed | 11 passed (12)',' Test Files  1 failed | 1 passed (2)\n      Tests  12 passed (12)',
       ' Test Files  1 passed (1)\n      Tests  12 passed | 3 skipped (12)',                         // skipped counted as passed
       ' Test Files  1 passed (1)\n      Tests  12 passed | 12 passed (24)',' Test Files  1 passed (1)',
       '      Tests  12 passed (12)',testLog+'\n      Tests  12 passed (12)','note: Tests  12 passed (12)\nnote: Test Files  1 passed (1)'])
-      expect(()=>verifyCpuOutput('test',bad,head)).toThrow();
+      expect(()=>verifyCpuOutput('test',bad,head,standInSuite)).toThrow();
   });
   // Reviewer's recheck of 5db70e9 (6:27 PM): a broken test put under it.skip, or a name filter in the vitest config,
   // still exits 0 with a clean summary; only the skipped count moves. Ruling 5b: above the recorded number is a HOLD.
   it('test line: more skipped or todo tests than the one recorded number is a HOLD; the number changes only with a reason line',()=>{
-    const limit=skippedLimit(skippedRecord),log=(skipped,todo=0)=>' Test Files  97 passed (97)\n      Tests  578 passed | '+skipped+' skipped'+(todo?' | '+todo+' todo':'')+' ('+(578+skipped+todo)+')';
+    const limit=skippedLimit(skippedRecord),least=suiteRecord(skippedRecord).ran,real={record:skippedRecord,changeIO:io=>{io.testConfig=()=>skippedRecord.at(-1).config;}};
+    const log=(skipped,todo=0)=>' Test Files  97 passed (97)\n      Tests  '+least+' passed | '+skipped+' skipped'+(todo?' | '+todo+' todo':'')+' ('+(least+skipped+todo)+')';
     expect(limit).toBe(skippedRecord.at(-1).skipped);expect(Object.isFrozen(skippedRecord)).toBe(true);
     for(const line of skippedRecord){expect(Number.isInteger(line.skipped)).toBe(true);expect(line.reason.trim().length).toBeGreaterThanOrEqual(20);expect(Object.isFrozen(line)).toBe(true);}
     // The number is written once in the gate's sources: the record line, and nowhere else as a bare figure.
@@ -504,19 +589,95 @@ describe('all named lines are enforced',()=>{
     // One test moved to todo is counted the same way.
     expect(()=>verifyCpuOutput('test',log(limit,1),head)).toThrow(above(limit+1));
     // Through the gate: the child exits 0, its receipts are good, and the line is still a HOLD.
-    const r=fakeRun({change:(n,p)=>{if(n==='test')p.stdout=log(limit+1);}});
+    const r=fakeRun({...real,change:(n,p)=>{if(n==='test')p.stdout=log(limit+1);}});
     expect(r.ok).toBe(false);
     expect(r.line('test')).toBe('HOLD: test — npm test -- --allowOnly=false — output validation failed: '+above(limit+1));
-    expect(fakeRun({change:(n,p)=>{if(n==='test')p.stdout=log(limit);}}).line('test')).toMatch(/^VERIFIED: test — /);
+    expect(fakeRun({...real,change:(n,p)=>{if(n==='test')p.stdout=log(limit);}}).line('test')).toMatch(/^VERIFIED: test — /);
     // The record: the last line is in force, and every line must carry a reason.
-    const why='a reason of more than twenty letters';
-    expect(skippedLimit([{skipped:3,reason:why},{skipped:5,reason:why}])).toBe(5);
-    expect(verifyCpuOutput('test',testLog,head,[{skipped:3,reason:why}])).toContain('3 unrun, within the recorded 3');
-    expect(()=>verifyCpuOutput('test',testLog,head,[{skipped:2,reason:why}])).toThrow('skipped or todo tests: 3, above the 2 recorded');
-    for(const bad of [[],undefined,[{skipped:200}],[{skipped:200,reason:''}],[{skipped:200,reason:'because'}],[{skipped:3,reason:why},{skipped:200,reason:' '}],
-      [{skipped:'200',reason:why}],[{skipped:-1,reason:why}],[{skipped:1.5,reason:why}],[null]]){
-      expect(()=>skippedLimit(bad)).toThrow();expect(()=>verifyCpuOutput('test',testLog,head,bad??null)).toThrow();
+    const why='a reason of more than twenty letters',full=(skipped,more={})=>({skipped,ran:1,script:'vitest run',config:standInSuite[0].config,reason:why,...more});
+    expect(skippedLimit([{skipped:3,reason:why},full(5)])).toBe(5);
+    expect(verifyCpuOutput('test',testLog,head,[full(3)])).toContain('3 unrun, within the recorded 3');
+    expect(()=>verifyCpuOutput('test',testLog,head,[full(2)])).toThrow('skipped or todo tests: 3, above the 2 recorded');
+    for(const bad of [[],undefined,[{skipped:200}],[full(200,{reason:''})],[full(200,{reason:'because'})],[{skipped:3,reason:why},full(200,{reason:' '})],
+      [full('200')],[full(-1)],[full(1.5)],[null],[{skipped:3,reason:' '},full(3)],
+      // Job 6b: the line in force must hold the least that must run, the script and one hash for each of the two files.
+      [{skipped:3,reason:why}],[full(3,{ran:0})],[full(3,{ran:'12'})],[full(3,{ran:1.5})],[full(3,{ran:undefined})],[full(3,{script:''})],[full(3,{script:undefined})],
+      [full(3,{config:undefined})],[full(3,{config:{'vitest.config.ts':'b'.repeat(64)}})],[full(3,{config:{...standInSuite[0].config,'other.ts':'c'.repeat(64)}})],
+      [full(3,{config:{'vite.config.ts':'A'.repeat(64),'vitest.config.ts':'b'.repeat(64)}})],[full(3,{config:{'vite.config.ts':'a'.repeat(63),'vitest.config.ts':'b'.repeat(64)}})],
+      [full(3),{skipped:3,reason:why}]]){
+      expect(()=>skippedLimit(bad),JSON.stringify(bad)).toThrow();expect(()=>verifyCpuOutput('test',testLog,head,bad??null),JSON.stringify(bad)).toThrow();
     }
+  });
+  // Job 6b, from the reviewer's findings on 6caaa58 (7:24 PM). An exclude line in the vitest config leaves a broken test out:
+  // vitest exits 0, the summary is clean and the skipped count does not move. So the record also holds the least that must run.
+  it('test line: fewer tests run than the recorded least is a HOLD',()=>{
+    const line=suiteRecord(skippedRecord),least=line.ran,real={record:skippedRecord,changeIO:io=>{io.testConfig=()=>skippedRecord.at(-1).config;}};
+    expect(Number.isInteger(least)&&least>0).toBe(true);
+    const log=(passed,skipped=line.skipped)=>' Test Files  73 passed (73)\n      Tests  '+passed+' passed | '+skipped+' skipped ('+(passed+skipped)+')';
+    const below=n=>'tests run: '+n+', below the '+least+' recorded in tools/phase-two-check.mjs (skippedRecord) as the least that must run; tests may have been left out without being skipped. The number changes only with a new record line that gives the reason';
+    expect(verifyCpuOutput('test',log(least),head)).toContain('; '+line.skipped+' unrun, within the recorded '+line.skipped+'; '+least+' run, not below the recorded '+least);
+    expect(verifyCpuOutput('test',log(least+40),head)).toContain('; '+(least+40)+' run, not below the recorded '+least);
+    expect(()=>verifyCpuOutput('test',log(least-1),head)).toThrow(below(least-1));
+    // The reviewer's exclude line, as its toy printed it, and its stand-in output of seven lines, read with the gate's own record.
+    expect(()=>verifyCpuOutput('test',' Test Files  1 passed | 1 skipped (2)\n      Tests  3 passed | 93 skipped (96)',head)).toThrow(below(3));
+    const standIn=[' RUN  v4.1.12 /x','',' Test Files  1 passed (1)','      Tests  3 passed (3)','   Start at  01:00:00','   Duration  1.00s',''].join('\n');
+    expect(()=>verifyCpuOutput('test',standIn,'x')).toThrow(below(3));
+    // Through the gate: exit 0, good receipts, one test fewer than the least, and the line is a HOLD; with the least, VERIFIED.
+    const r=fakeRun({...real,change:(n,p)=>{if(n==='test')p.stdout=log(least-1);}});
+    expect(r.ok).toBe(false);expect(r.line('test')).toBe('HOLD: test — npm test -- --allowOnly=false — output validation failed: '+below(least-1));
+    expect(fakeRun({...real,change:(n,p)=>{if(n==='test')p.stdout=standIn;}}).line('test')).toBe('HOLD: test — npm test -- --allowOnly=false — output validation failed: '+below(3));
+    const good=fakeRun({...real,change:(n,p)=>{if(n==='test')p.stdout=log(least);}});
+    expect(good.ok).toBe(true);expect(good.line('test')).toMatch(new RegExp('^VERIFIED: test — .*; '+least+' run, not below the recorded '+least+'$'));
+    // Another record: the last line is the one in force.
+    const why='a reason of more than twenty letters',full=ran=>({skipped:93,ran,script:'vitest run',config:standInSuite[0].config,reason:why});
+    expect(verifyCpuOutput('test',log(12),head,[full(40),full(12)])).toContain('12 run, not below the recorded 12');
+    expect(()=>verifyCpuOutput('test',log(12),head,[full(12),full(13)])).toThrow('tests run: 12, below the 13 recorded');
+  });
+  it('test line: a word on a summary line other than passed, failed, skipped or todo is a HOLD by rule, and the word is named',()=>{
+    const rule=(label,word,line)=>'the "'+label+'" summary line holds "'+word+'"; the gate knows only passed, failed, skipped and todo there, and any other word is a HOLD: '+line;
+    // What vitest 4.1.12 prints for a test marked it.fails (measured December 4, 2026; the reviewer's expected-failure case).
+    const fails='Tests  2 passed | 1 expected fail (3)';
+    expect(()=>verifyCpuOutput('test',' Test Files  1 passed (1)\n      '+fails,head,standInSuite)).toThrow(rule('Tests','expected fail',fails));
+    for(const word of ['expected fail','pending','flaky','retried','PASSED','passed.','xfail'])
+      expect(()=>verifyCpuOutput('test',' Test Files  1 passed (1)\n      Tests  2 passed | 1 '+word+' (3)',head,standInSuite),word).toThrow(rule('Tests',word,'Tests  2 passed | 1 '+word+' (3)'));
+    expect(()=>verifyCpuOutput('test',' Test Files  1 passed | 1 queued (2)\n      Tests  3 passed (3)',head,standInSuite)).toThrow(rule('Test Files','queued','Test Files  1 passed | 1 queued (2)'));
+    // A summary line that is not counts and a total, and a second line that starts with the label, are refused too.
+    for(const bad of [' Test Files  1 passed (1)\n      Tests  passed (3)',' Test Files  1 passed (1)\n      Tests  3 passed',' Test Files  1 passed (1)\n      Tests  3 passed | (3)',
+      ' Test Files  1 passed (1)\n      Tests  3 passed (3)\nTests  1 expected fail (1)',' Test Files  1 passed (1)\n      Tests  3 passed (3)\nTests are done'])
+      expect(()=>verifyCpuOutput('test',bad,head,standInSuite),bad).toThrow();
+    // Through the gate.
+    const r=fakeRun({change:(n,p)=>{if(n==='test')p.stdout=' Test Files  1 passed (1)\n      '+fails;}});
+    expect(r.ok).toBe(false);expect(r.line('test')).toBe('HOLD: test — npm test -- --allowOnly=false — output validation failed: '+rule('Tests','expected fail',fails));
+  });
+  it('test line: the test script and the two files that choose the tests are pinned in the same record; a change holds before the suite is started',()=>{
+    const line=suiteRecord(skippedRecord),sha=b=>createHash('sha256').update(b).digest('hex');
+    // The record in force equals this commit: both files as HEAD holds them, and package.json's test script.
+    expect([...suiteFiles]).toEqual(['vite.config.ts','vitest.config.ts']);
+    expect(line.config).toEqual(Object.fromEntries(suiteFiles.map(f=>[f,sha(committedBytes(f))])));
+    expect(line.script).toBe(JSON.parse(committedBytes('package.json')).scripts.test);
+    // vitest.config.ts merges vite.config.ts in, which is why both are pinned.
+    expect(committedBytes('vitest.config.ts').toString()).toContain("import viteConfig from './vite.config.ts';");
+    expect(()=>refuseChangedSuite(line.script,{...line.config})).not.toThrow();
+    const where='tools/phase-two-check.mjs (skippedRecord)',next='. It is a HOLD until a new record line there gives the new value and the reason';
+    const other='e'.repeat(64),file=f=>f+' at HEAD has SHA-256 '+other+', not the '+line.config[f]+' recorded in '+where+'; a file that chooses which tests run has changed'+next;
+    for(const f of suiteFiles)expect(()=>refuseChangedSuite(line.script,{...line.config,[f]:other}),f).toThrow(file(f));
+    const script='the package\'s test script is "vitest run --exclude src/film", not the "vitest run" recorded in '+where+next;
+    expect(()=>refuseChangedSuite('vitest run --exclude src/film',{...line.config})).toThrow(script);
+    for(const none of [undefined,null,{},{'vitest.config.ts':line.config['vitest.config.ts']}])expect(()=>refuseChangedSuite(line.script,none)).toThrow();
+    // Through the gate: the suite is not started, the other seven are, and the line is a HOLD that names the file.
+    for(const f of suiteFiles){
+      const r=fakeRun({record:skippedRecord,changeIO:io=>{io.testConfig=()=>({...line.config,[f]:other});}});
+      expect(r.ok,f).toBe(false);expect(r.calls.map(c=>c.n),f).toEqual(commands.filter(n=>n!=='test'));
+      expect(r.line('test'),f).toBe('HOLD: test — npm test -- --allowOnly=false — not started: '+file(f));
+      expect(commands.filter(n=>n!=='test').map(n=>r.line(n).split(':')[0]),f).toEqual(Array(7).fill('VERIFIED'));
+    }
+    // A gate whose reader of the two files is missing or throws holds the line the same way.
+    const none=fakeRun({changeIO:io=>{delete io.testConfig;}});
+    expect(none.line('test')).toMatch(/^HOLD: test — npm test -- --allowOnly=false — not started: /);expect(none.calls.map(c=>c.n)).not.toContain('test');
+    // The live gate reads the two files from HEAD by the gate's own git, once, before the suite.
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text).toContain("testConfig:()=>Object.fromEntries(suiteFiles.map(f=>[f,digest(committedBytes(f))])),");
+    expect(text.match(/io\.testConfig\(/g)).toHaveLength(1);
   });
   it('layout line: whole anchored lines only, zero failed and zero unproven, and the printed source is HEAD',()=>{
     expect(verifyCpuOutput('layoutcheck',layoutLog(),head)).toBe('source equals HEAD; '+layoutResult);
@@ -581,13 +742,13 @@ describe('all named lines are enforced',()=>{
 // These stub children are reachable only via module injection, never gate.mjs.
 // No Chromium, recorder, subprocess, network or product modification in this matrix.
 const commands=names.slice(0,8),usesBuild=['determinism','routes','screens','layoutcheck','guided'];
-function fakeRun({change=()=>{},changeIO=()=>{}}={}){
+function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite}={}){
   const calls=[],prints=[],reads=[],told=[],l=list(),source=head;
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
     test:testLog,enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
     routes:'Verified 51 physical static entry files',layoutcheck:layoutLog()};
   const dist='c'.repeat(64),index='d'.repeat(64);
-  const io={programs:()=>['Programs: stand-ins for this test'],freeBytes:()=>layoutDiskBytes,
+  const io={programs:()=>['Programs: stand-ins for this test'],freeBytes:()=>layoutDiskBytes,testConfig:()=>standInSuite[0].config,
     context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),recheck:()=>'stand-in comparison with HEAD',
     prepare:(n,dir)=>({name:n,dir}),prepareReceipts:(dir,n)=>({path:dir+'/receipts/'+n+'.jsonl'}),
     readReceipts:(n,q,extra)=>{told.push({n,path:q.path,extra});return 'stand-in process receipts';},prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
@@ -599,7 +760,7 @@ function fakeRun({change=()=>{},changeIO=()=>{}}={}){
     const result={pid:123,status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
     return result;
   };
-  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s)});
+  const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record});
   const line=n=>prints.find(s=>s.includes(': '+n+' — '))??'';
   return {ok,calls,prints,reads,told,line,dist,index};
 }
@@ -607,8 +768,10 @@ describe('gate with injectable live-command runner',()=>{
   it('requires 8 actual invocations in kit order; exact proof fixture/output; WITHHELD stays non-green and nonblocking',()=>{
     const r=fakeRun();expect(r.ok).toBe(true);expect(r.calls.map(c=>c.n)).toEqual(commands);
     // The number on the judged-list line is the hash of the generated block, and the line says so (it used to say "ledger SHA-256").
-    expect(r.line('judged list written')).toBe('VERIFIED: judged list written — 42 exact planned views; judged-list block SHA-256 '+
-      createHash('sha256').update(list().block).digest('hex')+' (the generated block, which the ledger\'s block equals byte for byte; not a hash of the ledger file); not actual judgments');
+    // Job 6a (4): the line gives the block's SHA-256, its length in bytes and its number of rows, read from the ledger's own bytes.
+    expect(r.line('judged list written')).toBe('VERIFIED: judged list written — 42 exact planned views; the ledger\'s judged-list block: SHA-256 '+
+      createHash('sha256').update(list().block).digest('hex')+', '+Buffer.byteLength(list().block)+' bytes, 42 rows (read from the ledger\'s own bytes, which equal the generated block byte for byte; not a hash of the ledger file); the block is the first table in the file; not actual judgments');
+    expect(matchJudgedList(Buffer.from(ledger(list().block)),list().block)).toEqual({sha256:createHash('sha256').update(list().block).digest('hex'),bytes:Buffer.byteLength(list().block),rows:42});
     expect(r.calls[2].args).toEqual(['run','determinism','--','--fixture=proof','--out=out/work/test-unique/determinism']);
     expect(r.calls[5].args).toEqual(['run','screens','--','--out=out/work/test-unique/screens']);expect(r.calls[7].args).toEqual(['run','guided']);
     expect(r.line('determinism')).toContain('npm run determinism -- --fixture=proof --out=out/work/test-unique/determinism exit 0;');

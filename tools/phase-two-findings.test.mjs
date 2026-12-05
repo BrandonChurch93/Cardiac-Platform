@@ -9,10 +9,12 @@ import {join} from 'node:path';
 import {judgedList,matchJudgedList} from './judged-list.mjs';
 import {checkPhaseTwo} from './phase-two-check.mjs';
 import * as witness from './phase-two-witness.mjs';
+// A stand-in for the gate's suite record (Job 6b), so that short stand-in outputs are read by the same rules.
+const standInSuite=Object.freeze([Object.freeze({skipped:93,ran:1,script:'vitest run',config:Object.freeze({'vite.config.ts':'a'.repeat(64),'vitest.config.ts':'b'.repeat(64)}),reason:'a stand-in record for the tests of the gate'})]);
 
 const json=p=>JSON.parse(readFileSync(p)),cfg=()=>json('config/showcase.json'),list=()=>judgedList(cfg(),json('cut/DEFAULT-GRID.json'));
 const temp=label=>mkdtempSync(join(tmpdir(),'phase-two-finding-'+label+'-'));
-const ledger=b=>'## Judged list\n\nPhase 1 / heart test 01.\n\n'+b+'\n\n## Look lock\n\nnone\n';
+const ledger=b=>'## Judged list\n\n'+b+'\n\nPhase 1 / heart test 01.\n\n## Look lock\n\nnone\n';
 
 describe('finding 1: a child that prints the success phrases and exits 0 without running anything',()=>{
   it('no check is VERIFIED on printed words and an exit code alone',()=>{
@@ -24,13 +26,13 @@ describe('finding 1: a child that prints the success phrases and exits 0 without
       layoutcheck:'Layout evidence: complete | source '+head+'\n1672 passed; 0 failed; 0 unproven; 0 whole-cell N/A. 0 unproven with partial observations; 0 without observations.'};
     // What the fake shell did: every script handed over, none run, the phrases printed, exit 0.
     const runner=(cmd,args)=>({pid:4242,status:0,signal:null,stdout:words[args[0]==='test'?'test':args[1]]??'',stderr:''});
-    const io={programs:()=>['stand-in programs'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg:cfg(),source:head,dir:run}),recheck:()=>'stand-in',
+    const io={programs:()=>['stand-in programs'],freeBytes:()=>Number.MAX_SAFE_INTEGER,testConfig:()=>standInSuite[0].config,context:()=>({pkg:json('package.json'),cfg:cfg(),source:head,dir:run}),recheck:()=>'stand-in',
       prepare:()=>({}),read:()=>{throw Error('no output file of this run');},prepareBuild:()=>({}),
       readBuild:()=>({fingerprint:'c'.repeat(64),index:'d'.repeat(64),files:1,how:'1 created'}),fingerprint:()=>'c'.repeat(64),
       // The real receipt reader, when this tree has one. Nothing ran, so nothing was written.
       prepareReceipts:(dir,n)=>witness.prepareReceipts(dir,n,String(++k).repeat(32)),readReceipts:(n,q)=>witness.readReceipts(q,process.cwd(),['anything']),
       ledger:()=>ledger(l.block),list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
-    checkPhaseTwo({runner,io,print:s=>prints.push(s)});
+    checkPhaseTwo({runner,io,print:s=>prints.push(s),record:standInSuite});
     const state=n=>(prints.find(s=>s.includes(': '+n+' — '))??'missing').split(':')[0];
     expect(Object.fromEntries(['build','test','enginecheck','routes','layoutcheck'].map(n=>[n,state(n)])))
       .toEqual({build:'HOLD',test:'HOLD',enginecheck:'HOLD',routes:'HOLD',layoutcheck:'HOLD'});

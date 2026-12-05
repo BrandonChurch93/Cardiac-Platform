@@ -1,5 +1,6 @@
 // A list of planned observations, not evidence that any view was captured or judged.
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {gitBytes} from './phase-two-witness.mjs';
@@ -98,20 +99,40 @@ export function judgedList(cfg,cut){
 //  3. There is exactly one line "## Judged list", and no other line anywhere
 //     outside a fence that reads as a heading of that name (trailing blanks, a
 //     different level, indented, closing "#", other letter case, or underlined).
-//     The first line of the file is not "---". Between it and the block every
-//     line is either empty or starts with a letter, so no heading of any form
-//     (indented, underlined with = or -, inside a quote or a list), rule, list,
-//     quote, table or fence can come between; the line before the block is empty.
+//     The first line of the file is not "---". Between it and the block there
+//     are empty lines only, and at least one: nothing at all can come between,
+//     so nothing between can be read as a heading, a table, a quote or math.
 //  4. After the block, "<" followed by a letter, "/", "!" or "?" is allowed only
 //     inside a one-line code span.
 //  5. The block's bytes equal the generated block exactly (LF only, no trailing
 //     space), which fixes the header row, the delimiter row and all 42 rows.
+//  6. By position, not by spelling: the block is the first table in the file.
+//     Above the begin marker no line, inside a code fence or not, may be a
+//     table delimiter row (cells of hyphens with optional colons, with a "|"
+//     or a ":" somewhere) once quote marks, list marks and indentation are
+//     stripped from its front, and none may hold a raw HTML table or heading
+//     tag. So whatever a table above is called, and whatever it sits in, the
+//     first table a reader meets is the block. Tables after the block are not
+//     looked at.
+//  7. Above the block and inside it, inside a code fence or not: no dollar
+//     sign and no backslash before "(" or "[" (the three ways the page starts
+//     math; whether math opened above the block can swallow it on the file
+//     page is not known, so it is refused). Inside the block also no "<"
+//     followed by a letter, "/", "!" or "?".
+// What is accepted is reported from the ledger's own bytes: the block's
+// SHA-256, its length in bytes and its number of rows.
 const html=/<[A-Za-z\/!?]/;
 // A line that reads as a heading named "Judged list": the "#" form at any level,
 // with or without leading or trailing blanks or closing "#", in any letter case,
 // or the words alone on a line underlined with "=" or "-".
 const headingAlike=(lines,i)=>/^[ \t]*#{1,6}[ \t]+judged list[ \t]*#*[ \t]*$/i.test(lines[i])||
   /^[ \t]*judged list[ \t]*$/i.test(lines[i])&&/^[ \t]*(=+|-+)[ \t]*$/.test(lines[i+1]??'');
+// Rule 6. The front of a line with its containers taken off one at a time: the
+// line itself, then without leading blanks, a quote mark or a list mark, and so
+// on until nothing more comes off. A delimiter row at any of those stages counts.
+const fronts=s=>{const out=[s];for(;;){const m=/^[ \t]*(?:>|[-+*](?=[ \t]|$)|\d{1,9}[.)](?=[ \t]|$))?[ \t]*/.exec(s);if(!m[0])return out;s=s.slice(m[0].length);out.push(s);}};
+const delimiterRow=s=>/^\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/.test(s)&&/[|:]/.test(s);
+const tableTag=/<\/?(?:table|thead|tbody|tfoot|caption|colgroup|col|tr|td|th|h[1-6])(?![A-Za-z0-9-])/i;
 // Rule 0, on the bytes, before anything is decoded. Returns nothing or throws
 // naming the first offending byte and its offset from the start of the file.
 function refuseUnsureBytes(raw){
@@ -141,6 +162,17 @@ export function matchJudgedList(progress,expected){
   let fence=null,opened=-1,at=0;
   for(const [i,s] of lines.entries()){
     offset.push(at);at+=Buffer.byteLength(s)+1;
+    if(i<a){
+      // Rule 6, before anything is known about fences: a fence the gate reads may not be one on the page.
+      if(fronts(s).some(delimiterRow))refuse(i,'is a table delimiter row above the block (read with quote marks, list marks and indentation stripped); the judged list must be the first table in the file');
+      if(tableTag.test(s))refuse(i,'holds a raw HTML table or heading tag above the block; the judged list must be the first table in the file');
+    }
+    if(i<b&&i!==a){
+      const where=i<a?'is above the block':'is inside the block';
+      if(s.includes('$'))refuse(i,where+' and holds a dollar sign; the page could read it as the start of math');
+      if(/\\[(\[]/.test(s))refuse(i,where+' and holds a backslash before "(" or "["; the page could read it as the start of math');
+      if(i>a&&html.test(s))refuse(i,where+' and holds raw HTML or a comment opener');
+    }
     if(i>b){
       if(headingAlike(lines,i))alike.push(i);
       if(s==='## Judged list')heads.push(i);
@@ -169,11 +201,11 @@ export function matchJudgedList(progress,expected){
   // one with its own table above the real one would be the table a reader finds.
   for(const i of alike)if(i!==heads[0])refuse(i,'also reads as a Judged list heading; line '+(heads[0]+1)+' is the one "## Judged list" and there must be no other');
   const start=heads[0];assert(start<a,'Phase 2 block must come after the Judged list heading');
-  for(let i=start+1;i<a;i++)if(lines[i]!==''&&!/^\p{L}/u.test(lines[i]))
-    refuse(i,'between the Judged list heading and the block is neither empty nor plain text starting with a letter');
-  if(lines[a-1]!=='')refuse(a-1,'must be empty: the line before the block');
+  for(let i=start+1;i<a;i++)if(lines[i]!=='')refuse(i,'between the Judged list heading and the block is not empty; only empty lines may stand between them');
+  if(a-start<2)refuse(a,'is the block marker directly under the Judged list heading; one empty line must stand between them');
   const bytes=raw.subarray(offset[a],offset[b]+Buffer.byteLength(end));
-  if(bytes.equals(Buffer.from(expected)))return;
+  // Reported from the ledger's own bytes, not from the generated text.
+  if(bytes.equals(Buffer.from(expected)))return {sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,rows:b-a-3};
   const actual=lines.slice(a,b+1),wanted=expected.split('\n');
   for(let i=0;i<Math.max(actual.length,wanted.length);i++){
     if(actual[i]!==wanted[i]){
