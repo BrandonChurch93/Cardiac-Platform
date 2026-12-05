@@ -253,7 +253,7 @@ export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], 
   return best;
 }
 
-export type Spot = {id: string, screen: Pt, /** Reached by keyboard alone: an earlier spot closer than a fingertip keeps the pointer and the finger. */ keysOnly: boolean};
+export type Spot = {id: string, screen: Pt};
 type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean};
 /** What already holds places on the tissue: how close two dots may come, and the dots of the panel rows' lines. */
 export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number}[]};
@@ -268,10 +268,10 @@ export function separationOf(labels: readonly Label[], sizes: Readonly<Record<st
  * its label could stand if asked. So none where the tissue is turned away, off screen or under a panel, and none where
  * a label the screen shows at load, or a panel row's line, already holds the dot's place: a spot is never offered that
  * would have to refuse (ruling of the lead). The test is the solver's, made on resting points, so a spot does not come
- * and go with the beat. Of two closer than `radius`, the earlier keeps the pointer and the finger; the later is still
- * reached by keyboard (ruling of the lead).
+ * and go with the beat. However close two stand, each is offered to the pointer, the finger and the keyboard: where
+ * their targets meet, the nearest centre takes the press (target.ts; ruling of the lead).
  */
-export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[], panels: readonly PanelBox[], viewport: Size, radius: number, held: Held = {separation: 0}): Spot[] {
+export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[], panels: readonly PanelBox[], viewport: Size, held: Held = {separation: 0}): Spot[] {
   const screen: Box = [0, 0, viewport.width, viewport.height], out: Spot[] = [];
   const obstacles = panels.filter(p => isBox(p.box));
   const resting = (a: SpotAnchor) => ({screen: a.rest ?? a.screen, travel: a.travel});
@@ -290,7 +290,7 @@ export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[
     if (label.show !== 'dwell' || out.some(o => o.id === label.id)) continue;
     const a = anchors.find(x => x.id === label.anchor);
     if (!stands(a) || taken.some(t => dotsShare(t, resting(a), held.separation))) continue;
-    out.push({id: label.id, screen: a.screen, keysOnly: out.some(o => !o.keysOnly && Math.hypot(o.screen[0] - a.screen[0], o.screen[1] - a.screen[1]) < radius)});
+    out.push({id: label.id, screen: a.screen});
   }
   return out;
 }
