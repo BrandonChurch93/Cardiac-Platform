@@ -388,6 +388,9 @@ test('a visit that broke off before its waits: by its load fault the view reads 
   assert.deepEqual(plain.faults, [timeout, 'picture missing or not 1920x1080']);
   assert.deepEqual(runs(plain), [['failed', timeout + '; picture missing or not 1920x1080. ' + noLook('plain') + stays]]);
   assert.deepEqual(plain.observations.find(o => o.clause === 'application-runs').facts.noLook, {by: [noLook('plain')], said: 'failed'});
+  // The plain visit broke off inside its reading: its record holds the look before and none after, and the fault. The same.
+  const cut = await judged({...visitOf(tree(look(), null)), faults: [timeout], still: visitOf(tree()), reduced: visitOf(tree())});
+  assert.deepEqual(runs(cut), [['failed', timeout + '; picture missing or not 1920x1080. the page was not looked at after the reading (plain visit): whether it was at rest when the reading ended is not known' + stays]]);
   // The visit with reduced motion broke off, and the plain one is whole: the beating check fails by that visit's load fault.
   const reduced = await judged({...visitOf(tree()), faults: [], still: visitOf(tree()), reduced: {...visitOf(undefined), faults: [timeout]}});
   assert.equal(reduced.voided?.sentence, noLook('reduced'));
