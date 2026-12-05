@@ -317,10 +317,9 @@
   }
   .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
   .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
-  .workmain>.wings>:not(.stage){grid-column:2;position:relative;z-index:1}
   /* The label layer stands beside the stage figure in this row and is not a panel:
      it keeps the place and the level its own sheet gives it. */
-  .workmain>.wings>[data-hairline-layer]{grid-column:auto;position:fixed;z-index:0}
+  .workmain>.wings>:not(.stage,[data-hairline-layer]){grid-column:2;position:relative;z-index:1}
 }
 /* Limit "smallerScreens", below the medium breakpoint. The heart keeps the top
    --heart-share of the screen (config layout.phone.heartTopShare, written on the
