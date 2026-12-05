@@ -8,6 +8,11 @@ import {POINTER_IMAGE,POINTER_RING_MARK,pointerImages,pointerRules} from './poin
  * the pages carry the rules as text, so that they are there at first paint. This test reads the pages. */
 const root=resolve(__dirname,'..','..');
 const page=readFileSync(resolve(root,'index.html'),'utf8'),sheet=readFileSync(resolve(__dirname,'pointer-light.css'),'utf8');
+/** The /credits/ page is written whole by one line of tools/credits.mjs, as text; it loads nothing of the product. Read here as
+ * text, never imported. */
+const credits=readFileSync(resolve(root,'tools','credits.mjs'),'utf8');
+/** That page's one style element, as the tool's text carries it. */
+const creditsStyle=(tool:string)=>{const from=tool.indexOf('<style>'),to=tool.indexOf('</style>',from);return from<0||to<0?'':tool.slice(from,to);};
 /** The shell's own inline style (the lead's "index.html line 14"): the page's one style element whose tag stands on a line of its own. */
 const SHELL_STYLE='\n<style>\n';
 const shellStyle=(html:string)=>{const from=html.indexOf(SHELL_STYLE),to=html.indexOf('</style>',from);return from<0||to<0?'':html.slice(from,to);};
@@ -82,6 +87,20 @@ describe('the page\'s pointer: the pages carry the rules as they are made',()=>{
     expect(count(shellStyle(page),pointerRules.product)).toBe(1);
     expect(count(page,pointerRules.product)).toBe(1);
     expect(count(page,'cursor:url(')).toBe(1);
+  });
+  it('the /credits/ page\'s style carries the same rule once, word for word, on the one line that writes the page',()=>{
+    expect(count(credits,'<style>')).toBe(1);
+    expect(count(creditsStyle(credits),pointerRules.product)).toBe(1);
+    expect(count(credits,'cursor:')).toBe(1);
+    const line=credits.split('\n').filter(l=>l.includes('<style>'));
+    expect(line).toHaveLength(1);expect(count(line[0],pointerRules.product)).toBe(1);
+    // The tool writes the page from a template: the rule must hold nothing a template would read.
+    expect(pointerRules.product).not.toMatch(/[`\\]|\$\{/);
+  });
+  it('the two pages carry one and the same rule',()=>{
+    const cut=(text:string)=>{const from=text.indexOf('@media (forced-colors:none){'),to=text.indexOf('!important}}',from);return from<0||to<0?null:text.slice(from,to+'!important}}'.length);};
+    expect(cut(shellStyle(page))).not.toBeNull();
+    expect(cut(creditsStyle(credits))).toBe(cut(shellStyle(page)));
   });
   it('the runtime\'s stylesheet carries the mark\'s rule once, word for word, and sets no other pointer',()=>{
     expect(count(sheet,pointerRules.mark)).toBe(1);
