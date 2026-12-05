@@ -200,6 +200,15 @@ level, `balanced`, once when it starts (`visitor-runtime.ts`, `core.setTier`), a
 fallback (`rate-fallback.ts`) lowers the pixel ratio and then the size of the floor's reflection, step by step; it does not step
 through the levels. The readout says so: `quality.tier` does not change, and `quality.log` lists the steps taken.
 
+A STEP IS NOT A NEW VIEW (lead, 8:36 AM MT, 5 December 2026). The camera's proportion on a visitor's page is the proportion of
+the host's box in CSS px, not that of the picture's px. The px are whole numbers, so after a step theirs is the box's only where
+the box divides evenly. `SceneCore.size` takes the proportion as an optional fourth argument; the visitor's sizing gives the
+box's, and gives it again when the stage is put back after the cards' picture. So a step changes the picture's px and nothing of
+the view: the envelope of the present view stays the one already worked out, `frame.settled` does not drop, and the drawn events
+after the step carry that envelope. A box of whole px at device ratio 1 gets the same proportion as before, to the bit. A box
+with a fraction of a px now gets its own proportion and no longer that of its rounded px. The film and the capture pages call
+`SceneCore.size` without the argument and are as they were.
+
 ## The level by address: `?tier=`
 
 Lead, 8:06 AM MT, 5 December 2026. kit/05-ARCHITECTURE.md line 85 lists "the level" in what the screen is a function of and

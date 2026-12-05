@@ -59,10 +59,13 @@ export class SceneCore {
       uniforms:this.present.uniforms,depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
   }
-  size(w:number,h:number,name='custom'){
+  /** The picture's px, and the camera's proportion. Without `proportion` the camera takes the px' own, w over h, as the film and
+   * the capture pages have it. A caller whose picture is stretched to a box the px do not divide evenly (the visitor's page at a
+   * step of the fallback) gives the box's proportion, so that the view is the same view whatever the px. */
+  size(w:number,h:number,name='custom',proportion?:number){
     this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;
     this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
-    this.camera.aspect=this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
+    this.camera.aspect=proportion??this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
     this.present.uniforms.texel.value.set(1/this.w,1/this.h);
   }
   setFormat(name:keyof typeof cfg.formats){const f=cfg.formats[name];if(!f)throw Error('Unknown format');this.size(f.width,f.height,name);}
