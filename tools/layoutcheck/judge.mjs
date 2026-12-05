@@ -126,7 +126,7 @@ export {BEAT_MIN_PX, BEAT_STILL_MS};
 export function beatVerdict(x, label) {
   const un = why => ({result: 'unproven', why: label + ': ' + why}), bad = why => ({result: 'failed', why: label + ': ' + why});
   if (!x) return un('no visit was made for the beating check');
-  if (x.loadFaults?.length) return bad('the page did not load clean: ' + x.loadFaults[0]);
+  if (x.loadFaults?.length) return {...bad('the page did not load clean: ' + x.loadFaults[0]), byLoadFault: x.loadFaults[0]}; // marked: a load fault needs no rest to be a fault (tree.mjs, applyVoid)
   if (!x.probe) return un('no beating record was written' + (x.faults?.length ? ' (' + x.faults[0] + ')' : ''));
   const p = x.probe, n = p.eventsSinceFirstPicture, later = p.later ?? [], reads = [p.a?.before, p.a?.after, ...later.flatMap(b => [b.before, b.after])].filter(Boolean);
   if (reads.some(r => r.readout?.error)) return un('the scene readout threw: ' + reads.find(r => r.readout?.error).readout.error);
@@ -371,6 +371,20 @@ export function caseSentence(badCase) {
   return badCase.length + ' not in sentence case' + (only ? ' (' + only + ' of them only by the rule "every word capitalised", whose numbers ' + CASE_RULE.words + ' words and ' + CASE_RULE.letters + ' letters are provisional)' : '');
 }
 
+// application-runs, from what was found on arrival and the two beating checks: what was found on arrival stands first; a
+// failed beat fails the clause, an unproven one leaves it unproven. Where a beating check failed by its visit's load fault the
+// clause reads failed whichever speaks, and the observation is marked with that fault's words: a load fault needs no rest to
+// be a fault, so a visit that holds no look of the rest reader does not turn it unproven (lead, 5 December 2026, 11:58 AM MT;
+// tree.mjs, applyVoid).
+export function runsWithBeats(arrival, beats, facts) {
+  const worst = beats.find(b => b.result === 'failed') ?? beats.find(b => b.result === 'unproven') ?? null, fault = beats.find(b => b.byLoadFault);
+  const o = arrival.result === 'failed' || !worst ? (worst || arrival.result !== 'satisfied' ? arrival : {...arrival, reason: arrival.reason + '; ' + beats.map(b => b.why).join('; ')})
+    : worst.result === 'failed' ? obs('smallerScreens', 'application-runs', 'failed', worst.why, facts)
+    : arrival.result === 'unproven' ? arrival
+    : obs('smallerScreens', 'application-runs', 'unproven', 'on arrival nothing is cut; ' + worst.why, facts);
+  return fault ? {...o, facts: {...o.facts, byLoadFault: fault.why}} : o;
+}
+
 const loadFaults = (visit, tuple, census) => {
   const l = visit.load, f = [...visit.faults];
   if (l.http !== 200) f.push('HTTP status ' + l.http);
@@ -433,7 +447,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   if (census && !probe) faults.push('digit probe missing');
   const runFacts = {address: visit.load.address, http: visit.load.http, files: visit.files.map(f => f.name)};
   if (!census || faults.length) {
-    out.push(obs('smallerScreens', 'application-runs', 'failed', faults.join('; ') || 'no census was saved', runFacts));
+    out.push(obs('smallerScreens', 'application-runs', 'failed', faults.join('; ') || 'no census was saved', {...runFacts, byLoadFault: faults[0] ?? 'no census was saved'})); // marked for tree.mjs, applyVoid
     return {observations: out, faults: faults.length ? faults : ['no census was saved'], brief: null};
   }
   const m = measure(census, tuple), L = config.layout, cover = m.complete && !m.roleFaults.length;
@@ -467,11 +481,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     Object.assign(facts, {beat: {boundMs: beat?.plain?.probe?.boundMs ?? null, boundSource: 'the lead, 4 December 2026, 7:02 PM MT: 10 s, provisional until a real graphics card', longestGapBetweenDrawnEventsMs: gaps.length ? Math.max(...gaps) : null, minChangedPx: BEAT_MIN_PX, stillAfterMs: BEAT_STILL_MS, thresholdsSource: 'provisional, no kit source',
       plain: {...beats[0], box: beat?.plain?.box ?? null, boxFrom: beat?.plain?.boxFrom ?? null, changed: beat?.plain?.changed ?? null, probe: beat?.plain?.probe ?? null},
       reducedMotion: {...beats[1], box: beat?.reduced?.box ?? null, boxFrom: beat?.reduced?.boxFrom ?? null, changed: beat?.reduced?.changed ?? null, probe: beat?.reduced?.probe ?? null}}});
-    const worst = beats.find(b => b.result === 'failed') ?? beats.find(b => b.result === 'unproven') ?? null;
-    out.push(arrival.result === 'failed' || !worst ? (worst || arrival.result !== 'satisfied' ? arrival : {...arrival, reason: arrival.reason + '; ' + beats.map(b => b.why).join('; ')})
-      : worst.result === 'failed' ? obs('smallerScreens', 'application-runs', 'failed', worst.why, facts)
-      : arrival.result === 'unproven' ? arrival
-      : obs('smallerScreens', 'application-runs', 'unproven', 'on arrival nothing is cut; ' + worst.why, facts));
+    out.push(runsWithBeats(arrival, beats, facts));
   }
   // What an incomplete cover does to a clause: a marked element that does not measure as its role fails the clauses
   // of its own kind; a surface or text with no marker fails the count (it cannot be counted) and leaves the rest unproven.

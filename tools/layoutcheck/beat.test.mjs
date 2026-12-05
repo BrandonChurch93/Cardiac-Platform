@@ -4,7 +4,7 @@ const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await imp
 import assert from 'node:assert/strict';
 import * as outline from './outline.mjs';
 const {changedIn} = outline;
-import {beatVerdict, BEAT_MIN_PX, BEAT_STILL_MS} from './judge.mjs';
+import {beatVerdict, runsWithBeats, BEAT_MIN_PX, BEAT_STILL_MS} from './judge.mjs';
 
 const pic = (w, h, paint = () => [0, 0, 0]) => { const data = new Uint8Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(paint(x, y), (y * w + x) * 3); return {width: w, height: h, data}; };
 
@@ -98,4 +98,26 @@ test('events whose time stands fail; too few events, no record and no box are un
   assert.equal(beatVerdict(record({later: [[150, 500], [720, 900]], frozenSeen: true}), 'x').result, 'failed');
   assert.equal(beatVerdict({...record({later: [[150, 500], [720, 900]]}), loadFaults: ['page error: boom']}, 'x').result, 'failed');
   assert.equal(beatVerdict({...record({later: [[150, 500], [720, 900]]}), error: 'picture .b1.png is missing'}, 'x').result, 'unproven');
+});
+
+// A LOAD FAULT NEEDS NO REST TO BE A FAULT (lead, 5 December 2026, 11:58 AM MT). A beating check that failed by its visit's load
+// fault says so with the fault's own words, and application-runs carries them whichever of its parts speaks: by that mark a
+// visit that holds no look of the rest reader does not turn the clause unproven (tree.mjs, applyVoid; rest-judge.test.mjs).
+test('a beating check that failed by a load fault is marked with the fault, and application-runs carries the mark whichever part speaks', () => {
+  const beats = record({later: [[150, 500], [720, 900]]}), fine = beatVerdict(beats, 'untouched page');
+  const off = beatVerdict({probe: null, faults: ['Timeout 150000ms exceeded.'], loadFaults: ['Timeout 150000ms exceeded.']}, 'untouched page with reduced motion asked for');
+  assert.deepEqual(off, {result: 'failed', why: 'untouched page with reduced motion asked for: the page did not load clean: Timeout 150000ms exceeded.', byLoadFault: 'Timeout 150000ms exceeded.'});
+  assert.equal(fine.byLoadFault, undefined); assert.equal(beatVerdict(record({later: [[150, 500], [720, 900]], frozenSeen: true}), 'x').byLoadFault, undefined, 'a held frame is no load fault');
+  const obs = (result, reason) => ({limit: 'smallerScreens', clause: 'application-runs', result, reason, facts: {address: 'a'}});
+  // Nothing cut on arrival: the beat's load fault fails the clause, and marks it.
+  const byBeat = runsWithBeats(obs('satisfied', 'loaded'), [fine, off], {address: 'a'});
+  assert.deepEqual([byBeat.result, byBeat.reason, byBeat.facts.byLoadFault], ['failed', off.why, off.why]);
+  // A surface cut on arrival speaks first, as it did; the load fault beside it marks the clause all the same.
+  const byArrival = runsWithBeats(obs('failed', 'a card is cut'), [fine, off], {address: 'a'});
+  assert.deepEqual([byArrival.result, byArrival.reason, byArrival.facts.byLoadFault, byArrival.facts.address], ['failed', 'a card is cut', off.why, 'a']);
+  // No load fault: no mark, and the clause as it was.
+  const held = beatVerdict(record({later: [[150, 500], [720, 900]], frozenSeen: true}), 'untouched page');
+  assert.equal(runsWithBeats(obs('satisfied', 'loaded'), [held, fine], {}).facts.byLoadFault, undefined); assert.equal(runsWithBeats(obs('satisfied', 'loaded'), [held, fine], {}).result, 'failed');
+  assert.equal(runsWithBeats(obs('failed', 'a card is cut'), [fine, fine], {}).facts.byLoadFault, undefined);
+  const calm = obs('satisfied', 'loaded'); assert.deepEqual(runsWithBeats(calm, [fine, fine], {}), {...calm, reason: 'loaded; ' + fine.why + '; ' + fine.why});
 });
