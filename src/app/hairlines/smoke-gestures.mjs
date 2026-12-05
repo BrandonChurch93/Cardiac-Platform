@@ -55,10 +55,10 @@ if (typeof eyeTurnPerPx !== 'function' || ![slop.touch, TURN?.coastMaxMs].every(
 const NOT_STATED = 'the page does not state the radius that served at the grab (src/core/README.md: "The page says nothing of which was used"): the turn is printed and NOT JUDGED';
 const wanted = (process.env.HAIRLINE_SMOKE_SIZES ?? 'wide,phone').split(',');
 
-const spot = 'speed-channel-entrance';
+const spot = 'speed-channel-2';
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
-  {id: spot, anchor: spot, value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
+  {id: spot, anchor: spot, value: 'cases.wren.speeds.channel2', show: 'dwell'},
 ]};
 const dist = join(out, 'dist');
 await buildInto(out, {logLevel: 'error', plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {

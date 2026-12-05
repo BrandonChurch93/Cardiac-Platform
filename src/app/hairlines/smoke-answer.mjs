@@ -53,10 +53,10 @@ const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).add
 const row6 = cfg.motion.interactions.find(i => i.n === 6), feedbackMs = cfg.motion.feedbackMs, fingertip = cfg.layout.minTouchPx;
 const wanted = (process.env.HAIRLINE_SMOKE_SIZES ?? 'wide,medium,tablet,phone').split(','), only = process.env.HAIRLINE_SMOKE_CASE ?? '';
 
-const spot = 'speed-channel-entrance';
+const spot = 'speed-channel-2';
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
-  {id: spot, anchor: spot, value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
+  {id: spot, anchor: spot, value: 'cases.wren.speeds.channel2', show: 'dwell'},
 ]};
 const dist = join(out, 'dist');
 await buildInto(out, {logLevel: 'error', plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {

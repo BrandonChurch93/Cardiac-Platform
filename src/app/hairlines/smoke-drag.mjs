@@ -46,7 +46,7 @@ const forecast = (travelPx, slopPx, downToUpMs, radiusPx) => { const perPx = rad
 
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
-  {id: 'speed-channel-entrance', anchor: 'speed-channel-entrance', value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
+  {id: 'speed-channel-2', anchor: 'speed-channel-2', value: 'cases.wren.speeds.channel2', show: 'dwell'},
 ]};
 const dist = join(out, 'dist');
 await buildInto(out, {logLevel: 'error', plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
@@ -60,7 +60,7 @@ const server = await preview({logLevel: 'error', build: {outDir: dist}, preview:
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScenesModule: {slopMouse, slopFinger, afterTurnMs}, sizes: {}, errors: []};
 const round = n => Math.round(n * 100) / 100, wait = ms => new Promise(r => setTimeout(r, ms));
-const spot = 'speed-channel-entrance';
+const spot = 'speed-channel-2';
 // The heart's coast after a throw, from config's row 11.
 const coastMs = cfg.motion.interactions.find(i => i.n === 11).ms.coastMax, unpinMs = cfg.motion.interactions.find(i => i.n === 17).ms.unpin;
 
@@ -68,7 +68,7 @@ const frameFor = (slot, index) => {
   const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
   const envelope = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
   const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v];
-  const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel-entrance', on(0.5, 0.62)]].map(([id, rest]) => ({id, rest, screen: rest, travel: 0, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
+  const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel-2', on(0.5, 0.62)]].map(([id, rest]) => ({id, rest, screen: rest, travel: 0, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
   return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, pictureMs: index * 1000 / 60, envelope, anchors};
 };
 
