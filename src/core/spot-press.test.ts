@@ -15,10 +15,10 @@ describe('a press that starts on a dwell spot',()=>{
     p.down(at(200));expect(p.up(at(200,300,{timeStamp:1100}))).toBe(false);
     expect(h.turns).toEqual([]);expect(p.swallows({timeStamp:1101,detail:1})).toBe(false);
   });
-  it('that moves less than the slop is still a press, in any direction',()=>{
+  it('that moves less than the slop across is still a press, however far it goes up or down',()=>{
     const h=heart(),p=spotPress(h.hooks,.008);
     p.down(at(200));
-    for(const [x,y] of [[205,300],[196,304],[200,305.9],[203,295]])expect(p.move(at(x,y))).toBeNull();
+    for(const [x,y] of [[205,300],[196,304],[200,305.9],[203,295],[205.9,100],[194.1,700]])expect(p.move(at(x,y))).toBeNull();
     expect(p.turning()).toBe(false);expect(p.up(at(203,295))).toBe(false);expect(h.turns).toEqual([]);
     expect(p.swallows({timeStamp:1001,detail:1})).toBe(false);
   });
@@ -43,10 +43,21 @@ describe('a press that starts on a dwell spot',()=>{
       expect(p.move(at(100+slop-.01,100,{pointerType})),pointerType).toBeNull();expect(p.move(at(100+slop,100,{pointerType})),pointerType).toBe('began');
     }
   });
-  it('a drag straight up or down from a spot is a drag too, and turns nothing sideways',()=>{
+  // Lead, 10:00 PM MT, 4 December 2026: "'turned' must be true." Only movement across turns the heart, so only movement across
+  // makes a press a turn.
+  it('a slide straight up or down from a spot, however long, is not a turn: nothing begins, nothing turns, no click is waited for',()=>{
+    for(const pointerType of ['mouse','pen','touch']){
+      const h=heart();let began=0;const p=spotPress({...h.hooks,begin:()=>{began++;}},.008);
+      p.down(at(200,300,{pointerType}));
+      for(const y of [320,360,100,900])expect(p.move(at(200,y,{pointerType})),pointerType).toBeNull();
+      expect([began,h.turns,p.turning()],pointerType).toEqual([0,[],false]);
+      expect(p.up(at(200,900,{pointerType,timeStamp:1100})),pointerType).toBe(false);expect(p.swallows({timeStamp:1101,detail:1})).toBe(false);
+    }
+  });
+  it('a slide up that then goes across becomes a turn where it crosses the slop across, and turns by what lies past it',()=>{
     const h=heart(),p=spotPress(h.hooks,.008);
-    p.down(at(200,300));expect(p.move(at(200,320))).toBe('began');expect(p.move(at(200,360))).toBe('turned');
-    expect(h.at()).toBeCloseTo(.5,12);expect(p.up(at(200,360))).toBe(true);
+    p.down(at(200,300));expect(p.move(at(203,200))).toBeNull();expect(p.move(at(230,180))).toBe('began');
+    expect(h.at()).toBeCloseTo(.5+(30-6)*.008,12);expect(p.up(at(230,180))).toBe(true);
   });
   it('never cancels a click from the keyboard, a late click, or a click after the browser took the gesture away',()=>{
     const h=heart(),p=spotPress(h.hooks,.008);
@@ -77,10 +88,13 @@ describe('a press that starts on a dwell spot',()=>{
       expect(p.up(at(330,300,{pointerType,timeStamp:1060}))).toBe(true);
     }
   });
-  it('counts a slanted crossing along the line from the press point, and leftward as leftward',()=>{
+  it('counts a slanted crossing from where it left the slop across, and leftward as leftward',()=>{
     const h=heart(),p=spotPress(h.hooks,.008);
-    // 30 across and 40 down is 50 from the press point; the slop of 6 is left at 3.6 across.
-    p.down(at(200,300));expect(p.move(at(230,340))).toBe('began');expect(h.at()).toBeCloseTo(.5+(30-3.6)*.008,12);
+    // 30 across and 40 down: the slop of 6 is left at 6 across, whatever the way down.
+    p.down(at(200,300));expect(p.move(at(230,340))).toBe('began');expect(h.at()).toBeCloseTo(.5+(30-6)*.008,12);
+    // 5 across and 40 down is 40 from the press point and still a press: 5 is under the slop across.
+    const f=heart(),r=spotPress(f.hooks,.008);
+    r.down(at(200,300));expect(r.move(at(205,340))).toBeNull();expect(f.turns).toEqual([]);
     const g=heart(),q=spotPress(g.hooks,.008);
     q.down(at(200,300));expect(q.move(at(140,300))).toBe('began');expect(g.at()).toBeCloseTo(.5-(60-6)*.008,12);
   });

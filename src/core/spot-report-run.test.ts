@@ -151,6 +151,22 @@ describe('its letting go is reported once, before what follows from it',()=>{
     const s=setup();s.pointer('pointerdown',400,finger);s.pointer('pointercancel',400,finger);
     expect(s.heard).toEqual(['press 1 sinus-node touch','end 1 cancelled']);
   });
+  // Lead, 10:00 PM MT, 4 December 2026: "'turned' must be true ... an upward slide that the browser takes ends 'cancelled'."
+  it('a finger sliding straight up from a spot, which the browser then takes to scroll: cancelled, never turned, and the heart stays',()=>{
+    const s=setup(),before=s.turn();s.pointer('pointerdown',400,finger);
+    for(const clientY of [290,270,240,200])s.pointer('pointermove',400,{...finger,clientY});
+    expect(s.heard).toEqual(['press 1 sinus-node touch']);
+    s.pointer('pointercancel',400,{...finger,clientY:200});
+    expect(s.heard).toEqual(['press 1 sinus-node touch','end 1 cancelled']);expect(s.turn()).toBe(before);
+    // Nothing turns afterwards either, and the next press is a press.
+    s.pointer('pointermove',460,{...finger,clientY:200});s.tick();expect(s.turn()).toBe(before);
+  });
+  it('a mouse sliding straight up from a spot and let go off it: left, never turned',()=>{
+    const s=setup(),before=s.turn();s.pointer('pointerdown',400);
+    for(const clientY of [280,240,200])s.pointer('pointermove',400,{clientY});
+    s.doc.under=null;s.pointer('pointerup',400,{clientY:200});
+    expect(s.heard).toEqual(['press 1 sinus-node mouse','end 1 left']);expect(s.turn()).toBe(before);
+  });
 });
 
 describe('the pairing, in the running scene',()=>{
