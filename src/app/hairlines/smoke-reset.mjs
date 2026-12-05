@@ -11,10 +11,12 @@
 //     the envelope before any hand touched it. Printed: at once, or over how many ms and pictures;
 //   - the key R, pressed once per size on the page (the scene's own key, not this control's): the same reading, for the lead.
 //   - under the system's reduce-motion setting (one page per size): what a press by pointer does.
-// The disabled state cannot be read from the scene until its event carries `atHome`; the script says which it met. Until then
-// one part is a FIXTURE and says so on every line: the last real drawn event is sent again from the heart's element with
-// `atHome: true` added, to read what the control does when it turns disabled while it holds the focus. It must stay the
-// focused element, stay in the tab order, carry aria-disabled="true" and no native `disabled`, and send nothing when pressed.
+//   - the control that turns disabled while it holds the focus: it must stay the focused element, stay in the tab order, carry
+//     aria-disabled="true" and no native `disabled`, and send nothing when pressed. Where the scene's event carries `atHome` this
+//     is read REAL, from the scene's own pictures. Where it does not, that part is a FIXTURE and says so on every line: the last
+//     real drawn event is sent again from the heart's element with `atHome: true` added. The script says which it met.
+// The pictures counted after a press are those drawn at or after the press's own first event; a picture of the beat that was
+// drawn between the reading before the press and the press itself is not one of them.
 //
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-reset.mjs <new folder outside the repo>
@@ -129,7 +131,7 @@ try {
           await press();
           const end = Date.now() + 20000; let back = null;
           while (Date.now() < end) {
-            back = await page.evaluate(([m, home]) => { const t = window.__k[m.k]?.at ?? null, after = window.__d.slice(m.d);
+            back = await page.evaluate(([m, home]) => { const t = window.__k[m.k]?.at ?? null, after = t === null ? [] : window.__d.slice(m.d).filter(d => d.at >= t);
               const i = after.findIndex(d => d.envelope && d.envelope.every((v, j) => Math.abs(v - home[j]) <= 0.5)); return i < 0 ? null : {t, i, after: after.slice(0, i + 1)}; }, [before, home]);
             if (back) break; await wait(200);
           }
@@ -156,32 +158,39 @@ try {
           if (hasFact && (before.disabled !== (before.atHome === true) || after.disabled !== (after.atHome === true))) fault(where, how + ': disabled does not follow atHome');
         }
         if (!reduced) {
-          // FIXTURE from here to the end of the page: the scene of this build may not say `atHome`, so the last real picture is
-          // sent again from the heart's element with `atHome: true` added, while the control holds the focus.
-          const say = (what, s) => console.log('   FIXTURE', what, '| focus:', s.focus, '| native disabled', s.native, '| aria-disabled', JSON.stringify(s.aria), '| opacity', s.opacity, '| cursor', s.cursor, '| tabIndex', s.tabIndex);
+          // The control that turns disabled while it holds the focus. Where the scene's event says `atHome`, the reading is REAL:
+          // the heart is turned away by hand, the control is focused and pressed by Enter, and the scene's own pictures say home.
+          // Where it does not, it is a FIXTURE and says so on every line: the last real picture is sent again from the heart's
+          // element with `atHome: true` added.
+          const tag = hasFact ? 'REAL' : 'FIXTURE';
+          const say = (what, s) => console.log('   ' + tag, what, '| focus:', s.focus, '| native disabled', s.native, '| aria-disabled', JSON.stringify(s.aria), '| opacity', s.opacity, '| cursor', s.cursor, '| tabIndex', s.tabIndex);
           const again = on => page.evaluate(on => { window.__fix = on; const {atHome, ...rest} = window.__last ?? {};
             document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:drawn', {bubbles: true, detail: on ? {...rest, atHome: true} : rest})); }, on);
+          const turnAway = async () => { await page.mouse.move(cx, cy); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(cx + i * 20, cy); await wait(30); } await page.mouse.up(); await rest(); };
+          if (hasFact) await turnAway();
           await page.locator('[data-reset-view]').focus();
-          const f0 = await state(); say('the control focused, enabled', f0);
-          await again(true); await wait(200);
-          const f1 = await state(); say('one picture later that says atHome: true', f1);
+          const f0 = await state(); say('the control focused, the view ' + (hasFact ? 'turned away by hand' : 'as it stands'), f0);
+          if (hasFact) { await page.keyboard.press('Enter'); await rest(); } else { await again(true); await wait(200); }
+          const f1 = await state(); say(hasFact ? 'after Enter on it, the view home and the scene saying atHome: true' : 'one picture later that says atHome: true', f1);
           await page.keyboard.press('Enter'); await page.keyboard.press('Space'); await page.mouse.click((c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2); await wait(300);
-          const f2 = await state(); say('after Enter, Space and a pointer press on it: resets sent ' + (f2.sent - f1.sent), f2);
+          const f2 = await state(); say('after Enter, Space and a pointer press on the disabled control: resets sent ' + (f2.sent - f1.sent), f2);
           await page.evaluate(() => [...document.querySelector('[data-reset-view]').closest('section').querySelectorAll('select')].at(-1).focus());
           await page.keyboard.press('Tab');
           const f3 = await state(); say('Tab from the speed control', f3);
-          await again(false); await wait(200);
-          const f4 = await state(); say('one picture later that says nothing of home', f4);
-          row.fixture = {focused: f0, turnedDisabled: f1, pressed: f2, tabbedTo: f3, enabledAgain: f4};
-          if (f0.focus !== 'the control') fault(where, 'FIXTURE: the control did not take the focus');
-          if (f1.aria !== 'true' || f1.native) fault(where, 'FIXTURE: turned disabled it carries native disabled ' + f1.native + ', aria-disabled ' + JSON.stringify(f1.aria));
-          if (f1.focus !== 'the control') fault(where, 'FIXTURE: the focused control turned disabled and is no longer document.activeElement (the focus is on ' + f1.focus + ')');
-          if (f1.opacity !== '0.35' || f1.cursor !== 'default') fault(where, 'FIXTURE: the disabled look is opacity ' + f1.opacity + ', cursor ' + f1.cursor);
-          if (f2.sent !== f1.sent) fault(where, 'FIXTURE: a press on the disabled control sent ' + (f2.sent - f1.sent) + ' reset(s)');
-          if (f2.focus !== 'the control') fault(where, 'FIXTURE: a press on the disabled control moved the focus to ' + f2.focus);
-          if (f3.focus !== 'the control') fault(where, 'FIXTURE: Tab from the speed control does not reach the disabled control (the focus is on ' + f3.focus + ')');
-          if (f4.native || f4.aria === 'true' || f4.opacity !== '1') fault(where, 'FIXTURE: not enabled again (native ' + f4.native + ', aria-disabled ' + JSON.stringify(f4.aria) + ', opacity ' + f4.opacity + ')');
-          if (f4.focus !== 'the control') fault(where, 'FIXTURE: enabled again, the focus is on ' + f4.focus);
+          if (hasFact) await turnAway(); else { await again(false); await wait(200); }
+          const f4 = await state(); say(hasFact ? 'the view turned away by hand again (the press on the heart takes the focus)' : 'one picture later that says nothing of home', f4);
+          row[hasFact ? 'real' : 'fixture'] = {focused: f0, turnedDisabled: f1, pressed: f2, tabbedTo: f3, enabledAgain: f4};
+          if (f0.focus !== 'the control') fault(where, tag + ': the control did not take the focus');
+          if (f0.aria === 'true' || f0.native) fault(where, tag + ': disabled before the view came home');
+          if (f1.aria !== 'true' || f1.native) fault(where, tag + ': turned disabled it carries native disabled ' + f1.native + ', aria-disabled ' + JSON.stringify(f1.aria));
+          if (f1.focus !== 'the control') fault(where, tag + ': the focused control turned disabled and is no longer document.activeElement (the focus is on ' + f1.focus + ')');
+          if (f1.opacity !== '0.35' || f1.cursor !== 'default') fault(where, tag + ': the disabled look is opacity ' + f1.opacity + ', cursor ' + f1.cursor);
+          if (hasFact && f1.sent - f0.sent !== 1) fault(where, tag + ': Enter on the focused control sent ' + (f1.sent - f0.sent) + ' reset(s)');
+          if (f2.sent !== f1.sent) fault(where, tag + ': a press on the disabled control sent ' + (f2.sent - f1.sent) + ' reset(s)');
+          if (f2.focus !== 'the control') fault(where, tag + ': a press on the disabled control moved the focus to ' + f2.focus);
+          if (f3.focus !== 'the control') fault(where, tag + ': Tab from the speed control does not reach the disabled control (the focus is on ' + f3.focus + ')');
+          if (f4.native || f4.aria === 'true' || f4.opacity !== '1') fault(where, tag + ': not enabled again (native ' + f4.native + ', aria-disabled ' + JSON.stringify(f4.aria) + ', opacity ' + f4.opacity + ')');
+          if (!hasFact && f4.focus !== 'the control') fault(where, tag + ': enabled again, the focus is on ' + f4.focus);
         }
         if (errors.length) fault(where, 'page errors ' + JSON.stringify(errors));
       } catch (e) { fault(where, 'ERROR ' + e.message + ' ' + JSON.stringify(errors)); }
