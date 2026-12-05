@@ -14,7 +14,7 @@ export const readingFiles = record => record.readings && Object.keys(record.read
 
 // One row of the self-test: the fixture, what it must be judged as, whether it was, and every file its three visits wrote.
 export function fixtureRow(f, record, wrong, asked) {
-  return {fixture: f.name, size: f.size, expected: f.expect, ...(f.tokens ? {fixtureTokens: f.tokens} : {}), ...(asked ? {readingsAsked: asked.map(r => r.name)} : {}), ok: !wrong.length, wrong, files: record.files, still: visitFiles(record.still), reduced: visitFiles(record.reduced), ...readingFiles(record)};
+  return {fixture: f.name, size: f.size, ...(f.window ? {window: f.window} : {}), expected: f.expect, ...(f.tokens ? {fixtureTokens: f.tokens} : {}), ...(asked ? {readingsAsked: asked.map(r => r.name)} : {}), ok: !wrong.length, wrong, files: record.files, still: visitFiles(record.still), reduced: visitFiles(record.reduced), ...readingFiles(record)};
 }
 
 // The names the audit lists, held against the names in the output folder (the audit file itself left out by the caller).
