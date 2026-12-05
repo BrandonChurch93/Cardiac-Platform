@@ -1,4 +1,4 @@
-import React,{useId,useMemo,useState,useEffect} from 'react';
+import React,{useId,useState} from 'react';
 import {config,type Case,type Screen} from './routes';
 import {signed} from '../copy/record';
 import {Arrow} from '../ui/chrome';
@@ -10,7 +10,7 @@ import {PhoneHead,type HeadLink} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
 import {LayerMarks,type LayerMark} from './LayerMarks';
 import {BeatLine,BeatFacts} from './BeatLine';
-import {beatSetup,createBeat} from './beat';
+import {useBeat} from './beat';
 import {heartAimVar,heartFillVar,heartMeasure,heartMiddleVar} from './heartFit';
 import {type SheetAt} from './sheetPosition';
 // The application's room below the medium breakpoint, on a phone and on a tablet.
@@ -46,8 +46,7 @@ export type PhoneRoomProps={
 };
 export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,list=false,slot,open,keys=phoneKeys()}:PhoneRoomProps){
   const [moved,setAt]=useState<SheetAt>('rest'),at:SheetAt=list?'raised':moved;
-  const beat=useMemo(()=>createBeat(beatSetup(p)),[p?.slug]);
-  useEffect(()=>()=>beat.stop(),[beat]);
+  const beat=useBeat(p);
   const raised=at==='raised'&&!list;
   // A folded panel's chip opens its panel in the sheet's panel box: the chip names that box and says its own panel is not open.
   const panelId=useId();

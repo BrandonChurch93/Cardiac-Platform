@@ -1,4 +1,4 @@
-import {useSyncExternalStore} from 'react';
+import {useEffect,useMemo,useSyncExternalStore} from 'react';
 import {config,type Case} from './routes';
 import {control} from './sceneControls';
 // The bottom line's one time axis: where the beat is, how fast it plays, whether
@@ -48,3 +48,11 @@ export function createBeat(setup:BeatSetup){
   };
 }
 export const useBeatState=(beat:Beat):BeatState=>useSyncExternalStore(beat.listen,beat.read,beat.read);
+// The one beat of a screen, for whichever bottom line the size mounts: made once per
+// case, stopped when the screen leaves. It sends nothing until it is played, sought
+// or given a speed.
+export function useBeat(patient?:Case):Beat{
+  const beat=useMemo(()=>createBeat(beatSetup(patient)),[patient?.slug]);
+  useEffect(()=>()=>beat.stop(),[beat]);
+  return beat;
+}
