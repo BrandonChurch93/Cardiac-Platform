@@ -620,27 +620,27 @@ export function judgeFiles(listing,read){
     return {path,sha256:digest(read(path))};
   });
 }
-// The names of the judge's fixture pages, from the rows of its one list as HEAD holds the file. Between the list's two brackets a line is a plain row,
-// or a whole-line comment in plain characters (not a row to the judge either, and not counted); any other line is a fault, not a smaller count.
-// A row may end with a fourth argument, as the judge's file holds since 8896e31: the bare word zero, or {[word]: 'words'} with one entry or more, the words
-// in single quotes, of plain characters, a quote inside written \' and no other backslash. It changes no name, and the gate takes only the name from a row.
-// Whether the judge held its own words is read where it was: the self-test's ok and wrong in this run's audit.json.
-const rowWords="\\[[a-z]+\\]: '(?:[\\x20-\\x26\\x28-\\x5b\\x5d-\\x7e]|\\\\')*'";
-const fixtureRow=new RegExp("^  fx\\('([a-z0-9-]+)', '([a-z]+)', \\{(?:\\[[a-z]+\\]: [A-Z](?:, \\[[a-z]+\\]: [A-Z])*)?\\}(?:, (?:zero|\\{"+rowWords+"(?:, "+rowWords+")*\\}))?\\),?$");
+// Read the source text of the one fixture table, never the judge's module.
+// Its two reviewed dialects are described in PHASE-TWO-GATE.md. The implementation
+// is at the end of this file so the gate's other published code addresses stand.
+// Both readers refuse any row they cannot consume; neither searches for likely
+// constructor calls, and neither trusts the fixture names given by the audit.
+//
+// The small prelude before the list supplies its naming helpers. Check its code
+// before interpreting either grammar. The end of the list must end the module.
+// A new declaration dialect needs its own review, not a smaller fixture count.
+//
+// The earlier list uses ordinary single-line fx entries with optional reasons.
+// The later one adds literal window dimensions, wrapped rows and listed evidence.
+// Evidence may itself contain brackets, comments' signs, strings and expressions
+// written inside regex literals; none of those is another constructor.
+//
+// A returned list is complete, nonempty and contains no duplicate names.
+// A refusal is passed back as a judge fault: no layout pass can then verify.
+//
+// This public entry point and the rest of the gate use no parser package.
 export function fixtureNames(text){
-  const file='tools/layoutcheck/fixtures/index.mjs';
-  assert(typeof text==='string','No '+file+' at HEAD');
-  const lines=text.split('\n'),open=lines.indexOf('export const fixtures = ['),close=lines.indexOf('];',open);
-  assert(open>=0&&close>open+1&&lines.filter(s=>/\bfixtures\b/.test(s)).length===1,'The list of fixture pages in '+file+' is not one the gate can read');
-  const names=[];
-  lines.slice(open+1,close).forEach((s,i)=>{
-    if(/^  \/\/ [\x20-\x7e]*$/.test(s))return;
-    const m=fixtureRow.exec(s);
-    assert(m,'Line '+(open+2+i)+' of '+file+' is not a plain fixture row');
-    names.push(m[1]+'-'+m[2]);
-  });
-  assert(names.length>0&&new Set(names).size===names.length,'A fixture page is listed twice, or none is listed, in '+file);
-  return names;
+  return sourceFixtureNames(text);
 }
 const layoutWords=Object.freeze(['complete','INCOMPLETE','PARTIAL RUN, NOT A VERDICT']);
 const four=n=>n.passed+' passed; '+n.failed+' failed; '+n.unproven+' unproven; '+n.notApplicable+' not applicable';
@@ -974,4 +974,105 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
   const ok=disposition(rows);
   print((ok?'Phase 2 obligations satisfied with publication WITHHELD; no live playback claim.':'HOLD: Phase 2 did not pass.')+' Private blockout checked without recording or re-encoding; no public address started.');
   return ok;
+}
+
+const oldKey='\\[(?:count|one|sheets|chips|text|runs|touch|wings|cap|stage|hair)\\]: ';
+const oldStatus=oldKey+'[SFU]',rowWords=oldKey+"'(?:[\\x20-\\x26\\x28-\\x5b\\x5d-\\x7e]|\\\\')*'";
+const fixtureRow=new RegExp("^  fx\\('([a-z0-9-]+)', '(wide|medium|phone|tablet)', \\{(?:"+oldStatus+"(?:, "+oldStatus+")*)?\\}(?:, (?:zero|\\{"+rowWords+"(?:, "+rowWords+")*\\}))?\\),?$");
+// A row is data, but its constructor decides its name. Recognise the two reviewed
+// declaration preludes (nonempty, non-comment lines in order). Do not run even a
+// naming helper. A new helper or a new statement before/after the array is a HOLD.
+// The following are digests of the preludes alone, NOT of the fixture rows.
+const gPrelude='21df943a115de7f6ee79fecf5229b684c5b269d91b109b950afa436b779ac784';
+const e95Prelude='f3b133cd84f896b7bc257243c80ed0932b002e892a52ad4165f8a17f611797c0';
+function newerFixtureRows(body,first,file){
+  let at=0;
+  const stop=why=>{throw Error('Line '+(first+body.slice(0,at).split('\n').length-1)+' of '+file+': '+why);};
+  const space=()=>{while(body[at]===' '||body[at]==='\n')at++;};
+  const take=s=>{space();if(!body.startsWith(s,at))return false;at+=s.length;return true;};
+  const need=s=>{if(!take(s))stop('wanted '+s+' in a fixture row');};
+  const match=(re,why)=>{space();re.lastIndex=at;const m=re.exec(body);if(!m)stop(why);at=re.lastIndex;return m[0];};
+  const words=()=>match(/'(?:[^\x00-\x1f'\\]|\\['\\])*'/y,'wanted a single-quoted fixture literal');
+  const key=()=>match(/(?:stage|chips|hair|edge|one|touch|wings|hover|sheets|text|square|runs|cap|count)\b/y,'unknown fixture clause');
+  const status=()=>match(/[SFUN]\b/y,'unknown fixture result');
+  const dimension=()=>{const s=match(/[1-9]\d*/y,'wanted a positive window dimension');if(!Number.isSafeInteger(Number(s)))stop('window dimension out of range');return s;};
+  const angleResult=()=>{need('(');status();need(')');};
+  function entries(says){
+    if(!says&&take('angles')){angleResult();return;}
+    need('{');if(take('}')){if(says)stop('empty reason map');return;}
+    do{
+      if(take('...')){
+        if(says)need('zero');
+        else{need('angles');angleResult();}
+      }else{
+        need('[');key();need(']');need(':');
+        if(!says)status();else if(!take('flatSheets')&&!take('stageNotBuilt'))words();
+      }
+    }while(take(','));
+    need('}');
+  }
+  function evidence(){
+    space();if(body[at]==="'"){words();return;}
+    // Scan the literal as JS delimits it (including quoted slashes and character
+    // classes). The native syntax check below never matches it against any data.
+    if(!take('/')||body[at]==='/'||body[at]==='*')stop('wanted a listed string or regex literal');
+    const start=at;let bracket=false;
+    while(at<body.length&&body[at]!=='\n'){
+      const c=body[at++];
+      if(c==='\\'){if(at===body.length||body[at]==='\n')stop('unfinished regex escape');at++;continue;}
+      if(c==='[')bracket=true;else if(c===']')bracket=false;
+      else if(c==='/'&&!bracket){
+        const pattern=body.slice(start,at-1),flags=body[at]==='m'?(at++,'m'):'';
+        try{new RegExp(pattern,flags);}catch{stop('invalid listed regex literal');}
+        return;
+      }
+    }
+    stop('unterminated listed regex literal');
+  }
+  function comments(){
+    for(;;){space();if(!body.startsWith('//',at))return;const end=body.indexOf('\n',at);at=end===-1?body.length:end+1;}
+  }
+  const names=[];
+  for(;;){
+    comments();if(at===body.length)break;
+    const wrap=take('{');if(wrap)need('...');
+    const custom=take('fxAt');if(!custom)need('fx');need('(');
+    const slug=match(/'[a-z0-9][a-z0-9.-]*'/y,'wanted a literal fixture name').slice(1,-1);need(',');
+    let size;
+    if(custom){const w=dimension();need(',');size=w+'x'+dimension();}
+    else size=match(/'(?:wide|medium|phone|tablet)'/y,'wanted a known fixture size').slice(1,-1);
+    need(',');entries(false);
+    if(take(',')&&!take('zero'))entries(true);
+    need(')');
+    if(wrap){
+      need(',');
+      if(take('refuses')){need(':');words();}
+      else{need('listed');need(':');need('[');do{evidence();}while(take(','));need(']');}
+      need('}');
+    }
+    names.push(slug+'-'+size);
+    if(!take(',')){comments();if(at!==body.length)stop('wanted a comma between fixture rows');break;}
+  }
+  return names;
+}
+function sourceFixtureNames(text){
+  const file='tools/layoutcheck/fixtures/index.mjs';
+  assert(typeof text==='string','No '+file+' at HEAD');
+  assert(!/[^\x20-\x7e\n]/.test(text),file+' contains a non-plain character');
+  const lines=text.split('\n'),open=lines.indexOf('export const fixtures = ['),close=lines.length-2;
+  assert(open>=0&&close>open+1&&lines[close]==='];'&&lines.at(-1)==='','The list of fixture pages in '+file+' is not one the gate can read to its end');
+  const prelude=digest(lines.slice(0,open).filter(s=>s!==''&&!s.startsWith('//')).join('\n'));
+  assert(prelude===gPrelude||prelude===e95Prelude,'Unrecognised fixture declarations before line '+(open+1)+' in '+file);
+  const body=lines.slice(open+1,close);
+  const names=prelude===e95Prelude?newerFixtureRows(body.join('\n'),open+2,file):[];
+  let comma=true;
+  if(prelude===gPrelude)body.forEach((s,i)=>{
+    if(/^  \/\/ [\x20-\x7e]*$/.test(s))return;
+    const m=fixtureRow.exec(s);
+    assert(m&&comma,'Line '+(open+2+i)+' of '+file+' is not a plain fixture row');
+    comma=s.endsWith(',');
+    names.push(m[1]+'-'+m[2]);
+  });
+  assert(names.length>0&&new Set(names).size===names.length,'A fixture page is listed twice, or none is listed, in '+file);
+  return names;
 }
