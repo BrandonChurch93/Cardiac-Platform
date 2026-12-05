@@ -24,7 +24,13 @@ const at=(selector:string,media:string[]=[])=>rules.filter(f=>f.rule.selectors.i
 
 // The sizes at which the column is held to the window. A size joins this list in the
 // commit that makes its contents fit; the list never shrinks.
-const held:(keyof typeof config.layout.sizes)[]=[];
+const held:(keyof typeof config.layout.sizes)[]=['wide','medium'];
+// The room that is held: the main area the application marks data-room at the medium
+// breakpoint and wider. A media rule reaches a size when the size is at least as wide
+// as its min-width and the rule names no upper bound.
+const room='.surface:has(>.workmain[data-room])',roomMain='.surface>.workmain[data-room]',foot=room+'>.bottomline';
+const reaches=(media:string[],width:number)=>media.length>0&&media.every(m=>{const min=m.match(/^\(min-width:(\d+)px\)$/);return !!min&&width>=Number(min[1])});
+const inRoom=(selector:string,width:number)=>rules.filter(f=>f.rule.selectors.includes(selector)&&reaches(f.media,width)).map(f=>decls(f.rule));
 
 describe('the frame of the application',()=>{
   it('is one column, at least as high as the window',()=>{
@@ -39,6 +45,19 @@ describe('the frame of the application',()=>{
     const first=rules.findIndex(f=>f.rule.selectors.includes(frame));
     const own=rules.findIndex(f=>f.rule.selectors.includes('.surface:has([data-wall-workspace="phone"])'));
     expect(first).toBeGreaterThanOrEqual(0);expect(own).toBeGreaterThan(first);
+  });
+  it.each(held)('at %s is exactly as high as the window, lets the main area shrink to fit, and shows no foot row',size=>{
+    const width=config.layout.sizes[size].width;
+    expect(width).toBeGreaterThanOrEqual(config.layout.breakpoints.medium);
+    expect(inRoom(room,width)).toEqual([{height:'100svh'}]);
+    expect(inRoom(roomMain,width).map(d=>d['min-height'])).toEqual(['0']);
+    expect(inRoom(foot,width)).toEqual([{display:'none'}]);
+  });
+  it('holds no size below the medium breakpoint from this sheet\'s wide rules',()=>{
+    for(const size of ['tablet','phone'] as const){
+      const width=config.layout.sizes[size].width;
+      expect(inRoom(room,width)).toEqual([]);expect(inRoom(roomMain,width)).toEqual([]);
+    }
   });
   it('names only sizes that config has',()=>{
     for(const size of held)expect(config.layout.sizes[size]).toBeDefined();
