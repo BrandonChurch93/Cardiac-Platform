@@ -23,6 +23,8 @@ export const pointInBox = (p: Pt, b: Box) => p[0] >= b[0] && p[0] <= b[2] && p[1
 
 export const distance = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const segLength = (s: Seg) => distance(s[0], s[1]);
+/** From a point to the nearest edge of a box; nought inside the box and on its edge. */
+export const pointBoxDistance = (p: Pt, b: Box) => Math.hypot(Math.max(b[0] - p[0], 0, p[0] - b[2]), Math.max(b[1] - p[1], 0, p[1] - b[3]));
 
 /** Does the segment touch the box, edges included? Liang and Barsky's clip test. */
 export function segmentHitsBox(s: Seg, b: Box): boolean {

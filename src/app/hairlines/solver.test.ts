@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
-import {boxesOverlap, segmentsMeet, type Box, type Seg} from './geometry';
+import config from '../../../config/showcase.json';
+import {boxesOverlap, distance, pointBoxDistance, pointSegmentDistance, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import {beat, fixture, inputFor, labelSize, limits, seeded, sizeNames, type SizeName} from './fixtures';
 import {attachPoint, audit, follow, replay, resolveSpacing, solve, type Anchor, type Placement, type Rail, type Solution, type SolveInput} from './solver';
 
@@ -336,5 +337,172 @@ describe.each(sizeNames)('a layout that needs no history at %s', (name: SizeName
     for (const n of [0, 1, 17, 44, 89]) expect(replay(frames.slice(0, n + 1))[n]).toEqual(live[n]);
     // History matters in this run, or the test would prove nothing: some frame differs from that frame solved alone.
     expect(frames.some((input, n) => JSON.stringify(boxes(solve(input))) !== JSON.stringify(boxes(live[n])))).toBe(true);
+  });
+});
+
+// Rulings of the lead, 5 December 2026, 1:16 AM MT (and 3:13 AM MT for the pair nearer than the least distance).
+// (i) A spot's own words stand no nearer to it than half the least touch size, the spot's travel counted.
+// (ii) The same distance keeps every label's words and line from every OTHER spot. Where two spots stand nearer to
+//      each other than that, a line keeps as far from the other spot as its own dot is (PROVISIONAL).
+// (iii) At a touch size no words stand below the heart while a slot on another rail is free.
+// The least distance is no number of the solver's: the caller gives it from the key that holds the least touch size.
+describe('spots and the words and lines around them', () => {
+  const least = config.layout.minTouchPx / 2;
+  const f = fixture('wide'), base = inputFor(f), [l, t, r, b] = base.heart.outline;
+  const size = labelSize('0.29 m/s', base.viewport.height, b - t);
+  const one = (id: string, screen: Pt, travel?: number): SolveInput => ({...base, anchors: [{id, screen, facing: true, ...(travel === undefined ? {} : {travel})}], sizes: {[id]: size}});
+
+  it('takes the least distance from the caller and holds no number of its own', () => {
+    expect(least).toBe(22);
+    const near: Pt = [r - 4, (t + b) / 2], input = one('a', near);
+    // With no least distance given, or no spot, nothing changes: the words stand where they always did.
+    const plain = solve(input);
+    expect(solve({...input, spots: [{id: 'a', screen: near}]})).toEqual(plain);
+    expect(solve({...input, spotClear: least})).toEqual(plain);
+  });
+
+  it('(i) keeps a spot\'s own words half the least touch size from it, and its whole travel more', () => {
+    // A dot just inside the heart's right edge: the nearest slot on the right rail is nearer than the least distance.
+    const near: Pt = [r - 4, (t + b) / 2], input = one('a', near);
+    const plain = solve(input).shown[0];
+    expect(pointBoxDistance(near, plain.box)).toBeLessThan(least);
+    const spotted = {...input, spots: [{id: 'a', screen: near}], spotClear: least}, answer = solve(spotted);
+    expect(ids(answer)).toEqual(['a']);
+    expect(pointBoxDistance(near, answer.shown[0].box)).toBeGreaterThanOrEqual(least);
+    expect(audit(spotted, answer)).toEqual([]);
+    // The audit says so of the answer that was found without the rule.
+    expect(audit(spotted, solve(input))).toEqual(['words nearer than ' + least + ' px to their own spot: a']);
+    // The dot's travel through the beat: the nearest of its places counts.
+    for (const travel of [3, 9]) {
+      const moving = {...one('a', near, travel), spots: [{id: 'a', screen: near, travel}], spotClear: least}, there = solve(moving);
+      expect(ids(there)).toEqual(['a']);
+      expect(pointBoxDistance(near, there.shown[0].box)).toBeGreaterThanOrEqual(least + travel);
+      expect(audit(moving, there)).toEqual([]);
+    }
+  });
+
+  it('(ii) keeps a label\'s words and its line the same distance from every other spot', () => {
+    const dot: Pt = [r - 90, (t + b) / 2], input = one('a', dot), plain = solve(input).shown[0];
+    // A spot that waits, standing on the line the label would draw; and one beside the words it would show.
+    const onLine: Pt = [(plain.line[0][0] + plain.line[1][0]) / 2, (plain.line[0][1] + plain.line[1][1]) / 2 + 3];
+    const byWords: Pt = [plain.box[0] - 6, plain.box[3] + 6];
+    for (const [other, fault] of [[onLine, 'line nearer than ' + least + ' px to another spot: a to w'], [byWords, 'words nearer than ' + least + ' px to another spot: a to w']] as const) {
+      const spotted = {...input, spots: [{id: 'w', screen: other}], spotClear: least}, answer = solve(spotted);
+      expect(audit(spotted, solve(input))).toContain(fault);
+      expect(ids(answer)).toEqual(['a']);
+      expect(pointBoxDistance(other, answer.shown[0].box)).toBeGreaterThanOrEqual(least);
+      expect(pointSegmentDistance(other, answer.shown[0].line)).toBeGreaterThanOrEqual(least);
+      expect(audit(spotted, answer)).toEqual([]);
+    }
+    // The other spot's travel counts, and the line's own.
+    const moving = {...one('a', dot, 4), spots: [{id: 'w', screen: onLine, travel: 5}], spotClear: least}, there = solve(moving);
+    expect(ids(there)).toEqual(['a']);
+    expect(pointSegmentDistance(onLine, there.shown[0].line)).toBeGreaterThanOrEqual(least + 5 + 4);
+    expect(pointBoxDistance(onLine, there.shown[0].box)).toBeGreaterThanOrEqual(least + 5);
+    expect(audit(moving, there)).toEqual([]);
+  });
+
+  it('(ii) for two spots nearer than the least distance: each line keeps as far from the other spot as its own dot is', () => {
+    // 16.8 px apart, as two of the surveyor's sites stand at the phone size (STATED by the lead; no place is tuned to them).
+    const a: Pt = [r - 120, (t + b) / 2], c: Pt = [a[0] + 11, a[1] + 12.7], apart = distance(a, c);
+    expect(apart).toBeLessThan(least);
+    const input: SolveInput = {...base, anchors: [{id: 'a', screen: a, facing: true}, {id: 'c', screen: c, facing: true}], sizes: {a: size, c: size},
+      spots: [{id: 'a', screen: a}, {id: 'c', screen: c}], spotClear: least, spacing: {dotSeparation: 4}};
+    const answer = solve(input);
+    expect(ids(answer)).toEqual(['a', 'c']);
+    const [pa, pc] = answer.shown;
+    expect(pointSegmentDistance(c, pa.line)).toBeGreaterThanOrEqual(apart - 1e-6);
+    expect(pointSegmentDistance(a, pc.line)).toBeGreaterThanOrEqual(apart - 1e-6);
+    for (const p of answer.shown) for (const s of [a, c]) expect(pointBoxDistance(s, p.box)).toBeGreaterThanOrEqual(least);
+    expect(audit(input, answer)).toEqual([]);
+    // A line that leaves its dot toward the other spot is a fault, and the audit names it.
+    const toward: Solution = {...answer, shown: [{...pa, line: [a, [c[0] + (c[0] - a[0]), c[1] + (c[1] - a[1]) - 3]]}, pc]};
+    expect(audit(input, toward).some(x => x.startsWith('line nearer than its own dot to another spot: a to c'))).toBe(true);
+  });
+
+  it.each(sizeNames)('holds the rules for scattered dots and scattered spots at %s', (name: SizeName) => {
+    const start = inputFor(fixture(name), {rails: allRails}), random = seeded(7300 + sizeNames.indexOf(name));
+    const [hl, ht, hr, hb] = start.heart.outline;
+    let shown = 0, bitten = 0;
+    for (let run = 0; run < 60; run++) {
+      const input = scatter(start, random, 5, 1);
+      // Every scattered dot is a spot, and three more wait with no label asked for.
+      const waiting = Array.from({length: 3}, (_, i) => ({id: 'w' + i, screen: [hl + (0.1 + 0.8 * random()) * (hr - hl), ht + (0.1 + 0.8 * random()) * (hb - ht)] as Pt}));
+      const spotted: SolveInput = {...input, spots: [...input.anchors.map(a => ({id: a.id, screen: a.screen})), ...waiting], spotClear: least};
+      const answer = solve(spotted);
+      expect(audit(spotted, answer)).toEqual([]);
+      for (const p of answer.shown) for (const s of spotted.spots!) {
+        expect(pointBoxDistance(s.screen, p.box)).toBeGreaterThanOrEqual(least);
+        if (s.id !== p.id) expect(pointSegmentDistance(s.screen, p.line)).toBeGreaterThanOrEqual(Math.min(least, distance(s.screen, p.line[0])) - 1e-6);
+      }
+      shown += answer.shown.length;
+      if (audit(spotted, solve(input)).length) bitten++;
+    }
+    // Labels are still shown, and the rules bite: the answer found without them breaks them in some runs.
+    expect(shown).toBeGreaterThan(60);
+    expect(bitten).toBeGreaterThan(0);
+  });
+});
+
+describe('words below the heart at a touch size', () => {
+  const least = config.layout.minTouchPx / 2;
+  const f = fixture('phone'), base = inputFor(f, {rails: allRails}), [l, t, r, b] = base.heart.outline;
+  const size = labelSize('0.29 m/s', base.viewport.height, b - t);
+  // A dot low in the middle of the heart: the slot below it is the cheapest by far.
+  const low: Pt = [(l + r) / 2, b - 12];
+  const input: SolveInput = {...base, anchors: [{id: 'a', screen: low, facing: true}], sizes: {a: size}, obstacles: [], spots: [{id: 'a', screen: low}], spotClear: least};
+
+  // Surfaces that fill the room left of, right of and above the heart, the whole height of the window.
+  const walls = [{role: 'chrome', box: [l - 2, 0, r + 2, t - 2] as Box}, {role: 'card', box: [0, 0, l - 2, base.viewport.height] as Box}, {role: 'card', box: [r + 2, 0, base.viewport.width, base.viewport.height] as Box}];
+
+  it('(iii) is the rail of last resort: with a slot free on another rail the words do not stand below', () => {
+    expect(solve(input).shown[0].rail).toBe('below');
+    const touch = {...input, touch: true}, answer = solve(touch);
+    expect(ids(answer)).toEqual(['a']);
+    expect(answer.shown[0].rail).not.toBe('below');
+    expect(audit(touch, answer)).toEqual([]);
+    // The audit names words below at a touch size while another rail is free, and says nothing of them elsewhere.
+    expect(audit(touch, solve(input))).toEqual(['words below the heart at a touch size while another rail is free: a']);
+    expect(audit(input, solve(input))).toEqual([]);
+  });
+
+  it('(iii) still stands below when no slot on another rail is free', () => {
+    const touch = {...input, obstacles: walls, touch: true}, answer = solve(touch);
+    expect(ids(answer)).toEqual(['a']);
+    expect(answer.shown[0].rail).toBe('below');
+    expect(audit(touch, answer)).toEqual([]);
+  });
+
+  it('(iii) leaves the rail below as soon as another is free, and keeps it elsewhere', () => {
+    const before = solve(input);
+    expect(before.shown[0].rail).toBe('below');
+    // Not a touch size: the label keeps its slot, as every kept label does.
+    expect(solve(input, before).shown[0]).toEqual(before.shown[0]);
+    expect(solve(input, before).kept).toBe(1);
+    // A touch size: it moves.
+    const touch = {...input, touch: true}, after = solve(touch, before);
+    expect(after.shown[0].rail).not.toBe('below');
+    expect(audit(touch, after)).toEqual([]);
+    // And at a touch size a label that had to stand below keeps its slot there while no other rail is free.
+    const held = {...touch, obstacles: walls}, first = solve(held), again = solve(held, first);
+    expect(again.shown[0]).toEqual(first.shown[0]);
+    expect(again.kept).toBe(1);
+  });
+
+  it.each(sizeNames)('(iii) holds for scattered dots at %s, and the same input gives the same answer', (name: SizeName) => {
+    const start = inputFor(fixture(name), {rails: allRails, touch: true}), random = seeded(7400 + sizeNames.indexOf(name));
+    let below = 0, moved = 0;
+    for (let run = 0; run < 60; run++) {
+      const scattered = scatter(start, random, 5, 1);
+      const spotted: SolveInput = {...scattered, spots: scattered.anchors.map(a => ({id: a.id, screen: a.screen})), spotClear: least};
+      const answer = solve(spotted);
+      expect(audit(spotted, answer)).toEqual([]);
+      expect(solve(spotted)).toEqual(answer);
+      below += answer.shown.filter(p => p.rail === 'below').length;
+      moved += solve({...spotted, touch: false}).shown.filter(p => p.rail === 'below').length;
+    }
+    // Never more words below than where touch is not said; and at the phone size, where the rail below is used, fewer.
+    expect(below).toBeLessThanOrEqual(moved);
+    if (name === 'phone') expect(moved).toBeGreaterThan(below);
   });
 });

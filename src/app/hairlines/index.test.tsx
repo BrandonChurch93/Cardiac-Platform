@@ -89,6 +89,15 @@ it('marks only what the judge agreed to read', () => {
   expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-press', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
 });
 
+it('takes only the listed walls for surfaces in the labels\' way: the stage, where they stand, is not one', () => {
+  // The lists are in one place (./surfaces: the walls and the not-walls). Not "every marked thing but the stage": a role
+  // added later must not become a wall, or a hole, by default.
+  expect(source).toMatch(/import \{inTheWay\} from '\.\/surfaces';/);
+  expect(source).toMatch(/const role = el\.getAttribute\('data-layout-role'\);\n      if \(!inTheWay\(role\) \|\| el\.getAttribute\('aria-hidden'\) === 'true' \|\| root\.contains\(el\)\) continue;/);
+  expect(source).not.toMatch(/role === 'stage'|role !== 'stage'/);
+  expect(source).toMatch(/out\.push\(\{role: role!, box\}\);/);
+});
+
 it('cuts each crowded spot\'s target to the share nearest its own centre, and takes the pointer from no spot', () => {
   // Every other spot on the frame is asked about, whatever its place in config.
   expect(source).toMatch(/const cut = clipOf\(ownShare\(spot\.screen, reachable\.filter\(o => o !== spot\)\.map\(o => o\.screen\), touchRadius\), touchRadius\);/);
@@ -101,6 +110,8 @@ it('cuts each crowded spot\'s target to the share nearest its own centre, and ta
 it('draws the keyboard\'s outline of a cut spot whole, on a piece of its own that takes no pointer', () => {
   // A cut target cuts its own outline with it.
   // The piece has no outline of its own in the sheet: it takes the spot's, as the page computes it (the room's rule for every button, where it holds).
+  // The spot has no outline of its own in the sheet either: the one that paints in the application is the room's (src/ui/room.module.css, every button).
+  expect(sheet).not.toMatch(/outline/);
   expect(sheet).not.toMatch(/\.focus\{[^}]*outline/);
   expect(sheet).not.toMatch(/\.focus[,{][^}]*\{?[^}]*outline:/);
   expect(source).toMatch(/const own = getComputedStyle\(b\);\n    ring\.style\.outline = own\.outlineWidth \+ ' ' \+ own\.outlineStyle \+ ' ' \+ own\.outlineColor; ring\.style\.outlineOffset = own\.outlineOffset;/);
@@ -172,4 +183,18 @@ it('passes a wheel over anything of the layer that takes the pointer on to the h
   expect(source).toMatch(/root\.addEventListener\('wheel', onWheel, \{passive: false\}\)/);
   expect(source).toMatch(/root\.removeEventListener\('wheel', onWheel\)/);
   expect(source.match(/'wheel'/g)).toHaveLength(3);
+});
+
+it('tells the layout every spot of the frame and whether this is a touch size, by the frame\'s own two tests', () => {
+  // Ruling of the lead, 5 December 2026: a touch size is a coarse first pointer, or a window narrower than the medium
+  // breakpoint. The layer asks the device for the first and gives the window to frame.ts for the second.
+  expect(source).toMatch(/matchMedia\('\(pointer: coarse\)'\)/);
+  // The window, by the layout's own question (frame.ts, mediumQuery), never the layer's width; with no browser to ask, the
+  // band is the wide one, as in src/app/useBand.ts.
+  expect(source).toMatch(/matchMedia\(mediumQuery\)/);
+  expect(source).toMatch(/touch: touchSize\(medium \? medium\.matches : true, !!coarse\?\.matches\)/);
+  expect(source).not.toMatch(/touchSize\(viewport/);
+  expect(source).toMatch(/spots: spotsAtRest\(reachable, labels, drawn\.anchors\)/);
+  // The breakpoint is frame.ts's to read from config; the layer writes no width of its own.
+  expect(source).not.toMatch(/breakpoints|\b1024\b/);
 });
