@@ -34,7 +34,8 @@
 // holds the words in HAIRLINE_SMOKE_CASE.
 // Ends with exit 1 on any error, on a press with no painted difference, or on one painted later than motion.feedbackMs;
 // with exit 2 where the only shortfall is that the machine gave the page its first picture after the down later than
-// motion.feedbackMs, and the dot was in that picture (NOT SHOWN here, and not a pass).
+// motion.feedbackMs, and the dot was in that picture, or that a label had no time to open because the scene's own pictures
+// after the lift carried one time (each such press printed, with their count). NOT SHOWN here, and not a pass.
 
 import {build, preview} from 'vite';
 import {chromium} from 'playwright-core';
@@ -68,7 +69,7 @@ const server = await preview({logLevel: 'error', build: {outDir: dist}, preview:
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const report = {FIXTURE: 'the spot (two made-up sites written into the scene\'s own drawn events, a dwell label added to config in memory)', REAL: 'the pictures and their times, the press and its end, the pictures asked for (the scene\'s code)', BUILT: true,
   commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromConfig: {feedbackMs, downMs: row6.ms.down, releaseMs: row6.ms.release, scale: row6.values.scale, fingertipPx: fingertip, reducedFadeMs: cfg.motion.reduced.fadeMs},
-  sizes: {}, errors: [], failed: [], notShownOnThisMachine: []};
+  sizes: {}, errors: [], failed: [], notShownOnThisMachine: [], picturesWithOneTime: []};
 const round = (n, to = 10) => n === null || n === undefined ? null : Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
 const holdMs = 400, half = Math.ceil(fingertip / 2) + 10;
 
@@ -237,10 +238,11 @@ try {
         else if (first.t - handed > feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs);
         if (!kind.hover && (!firstDot || withDot !== 0)) report.failed.push(where + 'the dot was not in the page in the scene\'s first picture after the down');
         if (line.selection.readsSelectedWhileDown) report.failed.push(where + 'the spot read selected before the lift');
-        // A label moves by the pictures' own times. Where the machine gave no picture with a later time than the one in which the spot first read selected, the label has had no time to open: not shown here, and not a pass.
-        const chosen = afterLift.find(d => d.selected), later = chosen ? afterLift.filter(d => d.pictureMs > chosen.pictureMs).length : 0;
+        // A label moves by the pictures' own times. Only where the scene's own pictures carry one time (the picture in which the spot first read selected, then at least one more, none with a later time on the page's clock) has the label had no time to open: not shown here, and not a pass. Each such press is printed, with their count. A label not shown for any other reason is a failure.
+        const chosen = afterLift.find(d => d.selected), more = chosen ? afterLift.slice(afterLift.indexOf(chosen) + 1) : [];
+        const oneTime = !!chosen && chosen.pictureMs !== null && more.length >= 1 && more.every(d => d.pictureMs !== null && d.pictureMs <= chosen.pictureMs);
         if (!line.selection.readsSelectedAfterTheLift) report.failed.push(where + 'the spot did not read selected after the lift');
-        else if (!line.selection.labelOpenedAfterTheLift && later === 0) report.notShownOnThisMachine.push(where + 'the label did not open in the pictures read: after the picture in which the spot read selected (' + round(chosen.done - lifted) + ' ms after the lift) this machine gave ' + (afterLift.length - 1 - afterLift.indexOf(chosen)) + ' more, none with a later time on the page\'s clock');
+        else if (!line.selection.labelOpenedAfterTheLift && oneTime) { const said = where + 'the label did not open in the pictures read: after the picture in which the spot read selected (' + round(chosen.done - lifted) + ' ms after the lift) the scene gave ' + more.length + ' more, each carrying the same time on the page\'s clock'; report.picturesWithOneTime.push(said); report.notShownOnThisMachine.push(said); }
         else if (!line.selection.labelOpenedAfterTheLift) report.failed.push(where + 'the label did not open at the lift');
       } catch (e) { line.error = String(e?.stack ?? e).slice(0, 500); report.errors.push(name + ', ' + kind.name + ': ' + line.error); }
       finally { await context.close(); }
@@ -255,6 +257,7 @@ for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name
 console.log('errors', JSON.stringify(report.errors));
 console.log('failed', JSON.stringify(report.failed));
 console.log('NOT SHOWN on this machine (not a pass)', JSON.stringify(report.notShownOnThisMachine));
+console.log('of these, presses whose label had no time because the scene\'s pictures carried one time:', report.picturesWithOneTime.length, JSON.stringify(report.picturesWithOneTime));
 console.log('FIXTURE answer smoke written to', out);
 if (report.errors.length || report.failed.length) process.exitCode = 1;
 else if (report.notShownOnThisMachine.length) process.exitCode = 2;
