@@ -4,13 +4,15 @@
 // never above it, so the heart keeps its share. The sheet's bottom is always the
 // screen's bottom. Everything here is a sum from those two shares and the screen's
 // height; "offset" is how far the sheet's top stands below the raised line, in px.
+// Where the window has a bottom safe inset (a phone's home bar) the sheet rests one
+// inset higher: what it shows above the safe line is what it shows with no inset.
 export type SheetAt='rest'|'raised';
 export type SheetBox={raisedTop:number,restTop:number,travel:number};
 export const other=(at:SheetAt):SheetAt=>at==='rest'?'raised':'rest';
 
-export function sheetBox(screen:number,heartTopShare:number,restTopShare:number):SheetBox{
+export function sheetBox(screen:number,heartTopShare:number,restTopShare:number,safeInset=0):SheetBox{
   if(!(restTopShare>=heartTopShare))throw Error('the sheet rests below the heart line');
-  const raisedTop=screen*heartTopShare,restTop=screen*restTopShare;
+  const raisedTop=screen*heartTopShare,restTop=Math.max(raisedTop,screen*restTopShare-safeInset);
   return {raisedTop,restTop,travel:restTop-raisedTop};
 }
 export const offsetAt=(at:SheetAt,box:SheetBox)=>at==='rest'?box.travel:0;

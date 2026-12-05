@@ -272,6 +272,50 @@ it('puts each case list in a sheet that stays at the heart\'s line, with the bot
     expect(sheet,code).toContain('data-foot-line="true">'+config.brand.footLine);
   }
 });
+it('gives the list\'s head row to the sheet\'s heading: the day, Play the case and the count, in no row of their own',()=>{
+  const playWords=config.cases.wording.find(w=>w.id==='play-the-case')!.text,upcoming=config.cases.list.filter(p=>p.group==='upcoming').length;
+  for(const code of ['IN-2','IN-3']){
+    const h=screen(code),sheet=h.slice(h.indexOf('data-phone-sheet')),heading=sheet.slice(sheet.indexOf('<header'),sheet.indexOf('</header>')),panel=sheet.slice(sheet.indexOf('</header>'));
+    // The head row of the wider sizes (its eyebrow, its h2 and its button) is not drawn in the sheet.
+    expect(sheet,code).not.toContain('_boardHead_');expect(sheet,code).not.toContain('Case directory');
+    // The day stands beside the facility.
+    expect(heading,code).toMatch(new RegExp('<span>'+config.cases.hospital+'</span><span>'+config.cases.today+'</span>'));
+    // "Play the case" stands in the heading, beside the h1, where the list has it, and nowhere else.
+    expect(count(sheet,new RegExp(playWords,'g')),code).toBe(code==='IN-2'?1:0);
+    expect(count(heading,/<button type="button"[^>]*data-list-play="true"/g),code).toBe(code==='IN-2'?1:0);
+    // The count: on the pressed tab in the h2's own form, or as a status at the head of the filters, in words.
+    expect(count(sheet,/data-case-count="true"/g),code).toBe(1);
+    if(code==='IN-2')expect(panel).toMatch(new RegExp('<button aria-pressed="true">Upcoming <sup data-case-count="true">'+String(upcoming).padStart(2,'0')+'</sup></button><button aria-pressed="false">Finished</button>'));
+    else expect(panel).toMatch(new RegExp('_filters_[^"]*"><span role="status" data-case-count="true">'+config.cases.list.length+' cases</span><label>Search cases<input'));
+  }
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  // The button is a whole touch target from the config's key, and takes the heading's second column, not a row.
+  expect(rules).toMatch(/\.room \.listPlay\{grid-column:2;grid-row:1\/span 3;[^}]*min-height:var\(--touch\)/);
+  // The count is out of the flow, at the right end of the filters' first line.
+  expect(rules).toMatch(/span\[data-case-count\]\{position:absolute;top:0;right:0/);
+  // At the medium breakpoint and wider the list keeps its head row.
+  const workspace=readFileSync(new URL('./Workspace.tsx',import.meta.url),'utf8');
+  expect(workspace).toMatch(/function Cases\(\{find,play,head,sheet=false\}/);
+  expect(count(workspace,/<Cases [^>]*\bsheet\/>/g)).toBe(1);
+  expect(workspace).toMatch(/\{!sheet&&<div className=\{css\.boardHead\}>/);
+});
+it('rests the sheet one bottom safe inset higher and leaves the heart and the raised line alone',()=>{
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  expect(rules).toMatch(/@property --safe-inset\{syntax:'<length>';inherits:true;initial-value:0px\}/);
+  expect(rules).toMatch(/\.room\{--safe-inset:env\(safe-area-inset-bottom,0px\)\}/);
+  // The room under the sheet at rest, the marks and bottom line, and the sheet's rest all give up one inset.
+  expect(rules).toMatch(/\.main\{[^}]*padding-bottom:calc\(var\(--box\) - var\(--room\)\*var\(--sheet-rest\) \+ var\(--safe-inset\)\)\}/);
+  expect(rules).toMatch(/\.low\{[^}]*height:calc\(var\(--room\)\*\(var\(--sheet-rest\) - var\(--heart-share\)\) - var\(--safe-inset\)\);/);
+  expect(rules).toMatch(/\.sheet\[data-sheet-at=rest\]\{--sheet-offset:calc\(var\(--room\)\*\(var\(--sheet-rest\) - var\(--heart-share\)\) - var\(--safe-inset\)\)\}/);
+  // The raised sheet's height has no inset in it: its top is the heart's line.
+  expect(rules).toMatch(/\.sheet\{--sheet-offset:0px;[^}]*bottom:0;height:calc\(var\(--box\) - var\(--room\)\*var\(--heart-share\) - var\(--sheet-offset\)\);/);
+  // The inset is space inside the sheet, as much of it as lies under the room.
+  expect(rules).toMatch(/\.sheetBody\{[^}]*padding:0 16px calc\(16px \+ var\(--sheet-under\)\)\}/);
+  // The handle reads the same length.
+  const source=readFileSync(new URL('./PhoneSheet.tsx',import.meta.url),'utf8');
+  expect(source).toContain("export const sheetSafeVar='--safe-inset';");
+  expect(source).toMatch(/sheetBox\(el\.ownerDocument\.documentElement\.clientHeight,keys\.heartTopShare,keys\.sheetRestTopShare,Number\.isFinite\(safe\)\?safe:0\)/);
+});
 it('keeps the name, age and case number in the head and the group line and title in the sheet on the key screen',()=>{
   const h=screen('FI-4'),head=h.slice(h.indexOf('<header'),h.indexOf('</header>')),sheet=h.slice(h.indexOf('data-phone-sheet'));
   expect(head).toContain(demo.patient+', '+demo.age);expect(head).toContain('>'+demo.id+'<');
