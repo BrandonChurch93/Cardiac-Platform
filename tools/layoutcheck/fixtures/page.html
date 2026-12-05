@@ -121,8 +121,23 @@
     'hairline-outside-layer': () => { const l = hairlines(1); l.removeAttribute('data-hairline-layer'); main.append(l); },
     'screen-reader-text': () => first.append(el('span', {style: 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0'}, 'Playback speed 2')),
     'text-in-short-box': () => { p.style.height = '12px'; p.style.overflow = 'hidden'; },
+    // The judge scrolls each scrolling box itself. Rows in a panel's own box that scrolling brings into view pass; these do not.
+    // The box stands in the top line, which is no panel: what it cuts is not allowed.
+    'scroller-in-top-line': () => { main.querySelector('.top').append(el('div', {style: 'display:inline-block;vertical-align:top;width:120px;height:20px;overflow:auto'}, '<div style="height:20px">Row 1</div><div style="height:20px">Row 2</div>')); },
+    // The box arrives scrolled part of the way: its first row is cut on arrival.
+    'scroller-starts-part-way': () => { const s = el('div', {style: 'height:50px;overflow:auto'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); s.scrollTop = 20; },
+    // The panel that scrolls has no heading.
+    'scroller-in-panel-with-no-heading': () => { first.querySelector('h2').remove(); const s = el('div', {style: 'height:50px;overflow:auto'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); },
+    // The second row is scrolled out of view and paints nothing when it is brought in.
+    'unseen-text-in-scroller': () => { const s = el('div', {style: 'height:40px;overflow:auto;padding:2px 0'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0;color:transparent">Scrolled row 2</p>'); first.append(s); },
+    // The scrolling boxes of these pages have 2 px of room above and below their rows, so that the box of a character (the font's own
+    // height, which can be taller than its line) is not cut by the box's edge where no scrolling can reach. See row-box-above-scroller-top.
+    // A scrolling box inside a scrolling box: the judge scrolls one at a time, so the inner box's second row is not settled.
+    'scroller-in-scroller': () => { const s = el('div', {style: 'height:40px;overflow:auto;padding:2px 0'}, '<p style="margin:0;height:40px">Row 1</p><div style="height:30px;overflow:auto;padding:2px 0"><p style="margin:0;height:30px">Inner row 1</p><p style="margin:0">Inner row 2</p></div>'); first.append(s); },
+    // More content than the judge's 40 stops reach: the last row is not settled.
+    'scroller-too-long': () => { const s = el('div', {style: 'height:40px;overflow:auto;padding:2px 0'}, '<p style="margin:0;height:3000px">Row 1</p><p style="margin:0">Last row</p>'); first.append(s); },
     // A figure that lies out of view inside a scrolling box, below the window's bottom edge in page terms: the box cuts it, not the window.
-    'figure-out-of-view-in-scroller': () => { const s = el('div', {style: 'height:120px;overflow:auto'}, '<p style="margin:0;height:1600px">Rows above the figure.</p><figure style="margin:0;height:80px;background:#2b3a4a;border:1px solid #777"><figcaption>Slice 4</figcaption></figure>'); first.append(s); },
+    'figure-out-of-view-in-scroller': () => { const s = el('div', {style: 'height:120px;overflow:auto;padding:2px 0'}, '<p style="margin:0;height:1600px">Rows above the figure.</p><figure style="margin:0;height:80px;background:#2b3a4a;border:1px solid #777"><figcaption>Slice 4</figcaption></figure>'); first.append(s); },
     // A figure taller than the scrolling box it stands in: no scrolling shows it whole.
     'figure-taller-than-scroller': () => { const s = el('div', {style: 'height:120px;overflow:auto'}, '<figure style="margin:0;height:180px;background:#2b3a4a;border:1px solid #777"><figcaption>Slice 4</figcaption></figure>'); first.append(s); },
     // A painted block of 60 px wholly hidden by a box that cannot scroll (judged at medium, where the panel is not turned): once with a fill of its own, once with its whole fill in a ::before layer.
@@ -148,7 +163,10 @@
     'fill-changes-under-judge': () => { new MutationObserver(() => { if (document.head.querySelectorAll('style').length > 1) p.style.background = '#5a5548'; }).observe(document.head, {childList: true}); },
     'text-below-window': () => { document.body.style.overflow = 'visible'; main.style.overflow = 'visible'; main.append(el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:16px;top:120vh;margin:0'}, 'Below the window 12')); },
     'text-hidden-in-fixed-box': () => { const s = el('div', {style: 'height:40px;overflow:hidden'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Hidden row 2</p>'); first.append(s); },
-    'text-scrolled-out': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    'text-scrolled-out': () => { const s = el('div', {style: 'height:40px;overflow:auto;padding:2px 0'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    // The same with no room above the first row and a line shorter than the font's own box: the boxes of the first row's characters
+    // stand a little above the scrolling box's top edge, and no scrolling brings that part into view. Nothing else differs.
+    'row-box-above-scroller-top': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:0;height:40px;line-height:20px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
     'text-in-closed-box': () => { const s = el('div', {style: 'height:0;overflow:hidden'}, '<p style="margin:0">Folded away 3</p>'); first.append(s); },
     'small-text-in-inline-overflow': () => { p.innerHTML = '<span style="overflow:hidden;font-size:11px">Rate 72 in a span</span>'; },
     'small-capitals': () => { p.style.fontSize = '11px'; },

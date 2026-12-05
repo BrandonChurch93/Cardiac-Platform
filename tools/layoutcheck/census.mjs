@@ -130,8 +130,13 @@ export function census(opts) {
   }
   // Text: one row per text node that paints inside the viewport.
   const runs = [], clippedToNothing = [], outOfView = [], walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+  const up = parent => { const a = []; for (let n = parent; n && n !== document.body; n = n.parentElement) a.push(index.get(n)); return a; };
+  const styleOf = s => ({fontFamily: s.fontFamily, fontSize: parseFloat(s.fontSize), fontWeight: Number(s.fontWeight), fontStyle: s.fontStyle, textTransform: s.textTransform,
+    fontVariantNumeric: s.fontVariantNumeric, fontFeatureSettings: s.fontFeatureSettings, letterSpacing: s.letterSpacing, color: s.color});
+  let order = -1;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const parent = node.parentElement, text = node.data;
+    order++;
     if (!parent || !text.trim() || ['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(parent.tagName) || !rendered(parent)) continue;
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
@@ -144,7 +149,8 @@ export function census(opts) {
     if (!c) {
       // No part of this text is in view. It is never dropped unseen: it is listed with what hides it.
       const name = text.replace(/\s+/g, ' ').trim().slice(0, 80), h = hiddenBy(parent, r);
-      outOfView.push({text: name, in: desc(parent), rect: box(r), fontSize: parseFloat(cs(parent).fontSize), by: h ? (h.scrolls ? 'scrolling box' : 'box that cannot scroll') : 'window', ...(h ? {box: h.desc} : {})});
+      outOfView.push({text: name, in: desc(parent), rect: box(r), fontSize: parseFloat(cs(parent).fontSize), by: h ? (h.scrolls ? 'scrolling box' : 'box that cannot scroll') : 'window', ...(h ? {box: h.desc} : {}),
+        style: styleOf(cs(parent)), order, parent: index.get(parent), ancestors: up(parent), heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'), markedBy: marked(parent)});
       continue;
     }
     const s = cs(parent), digits = {};
@@ -167,17 +173,21 @@ export function census(opts) {
     }
     runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), ...(by.length ? {clippedBy: by} : {}), ...(chars ? {chars, opacity: opacity(parent)} : {}), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
       inTarget: !!parent.closest(targetSel), transforms: chain(parent).length,
-      ancestors: (() => { const a = []; for (let n = parent; n && n !== document.body; n = n.parentElement) a.push(index.get(n)); return a; })(),
-      style: {fontFamily: s.fontFamily, fontSize: parseFloat(s.fontSize), fontWeight: Number(s.fontWeight), fontStyle: s.fontStyle, textTransform: s.textTransform,
-        fontVariantNumeric: s.fontVariantNumeric, fontFeatureSettings: s.fontFeatureSettings, letterSpacing: s.letterSpacing, color: s.color},
+      ancestors: up(parent), order, heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'),
+      style: styleOf(s),
       digits});
   }
+  // Every box that scrolls: where it stands, how far it can go and where it is now. The judge scrolls these itself, last of all.
+  const scrollers = [];
+  for (const n of all) { const s = cs(n); if (!rendered(n) || !scrolls(n, s)) continue; const q = n.getBoundingClientRect();
+    scrollers.push({i: index.get(n), desc: desc(n), role: n.getAttribute('data-layout-role'), markedBy: marked(n), box: [q.left, q.top, q.right, q.bottom].map(v => Math.round(v * 1000) / 1000), laid: laid(n),
+      client: [n.clientWidth, n.clientHeight], content: [n.scrollWidth, n.scrollHeight], at: [n.scrollLeft, n.scrollTop], overflow: [s.overflowX, s.overflowY], ancestors: up(n.parentElement)}); }
   const host = document.getElementById('priorbeat-heart');
   return {schema: 'cardiac-layout-census/1', href: location.href, viewport: [vw, vh], devicePixelRatio, scroll: [scrollX, scrollY],
     document: [document.documentElement.scrollWidth, document.documentElement.scrollHeight],
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, pointerFine: matchMedia('(pointer: fine)').matches,
     host: host ? {i: index.get(host) ?? -1, data: {...host.dataset}, rect: box(host.getBoundingClientRect())} : null,
-    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs, clippedToNothing, outOfView};
+    readout: host && typeof host.priorbeatReadout === 'function', elementCount: all.length, elements, runs, clippedToNothing, outOfView, scrollers};
 }
 
 // Last step of a visit, after the census and the picture: a hidden line is

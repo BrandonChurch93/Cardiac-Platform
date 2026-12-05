@@ -26,22 +26,24 @@ export const witness = ch => /[A-IK-PR-Z0-9]/.test(ch);
 // Letters as tall as the x-height and no taller, with nothing below the line. Recorded, not judged.
 export const xWitness = ch => /[acemnorsuvwxz]/.test(ch);
 
-export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floor = INK.floor}) {
+// With perChar, each row also carries `states`, one letter for each character in order: o out of view, c cut, i inked, n no ink,
+// m over moving pixels; and `caps`, the painted height of each capital or digit that was whole in view, by its place in the row.
+export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floor = INK.floor, perChar = false}) {
   const W = a1.width, H = a1.height, same = p => p.width === W && p.height === H;
   if (!same(a2) || !same(a3) || !same(b)) throw Error('the pictures are not one size');
   const out = [];
   for (const [n, run] of census.runs.entries()) {
     const c = colour(run.style.color), row = {run: n, text: run.text.slice(0, 60), in: run.parentDesc, style: run.style, characters: 0, clipped: 0, cut: 0, noInk: 0, noInkExamples: [],
       moving: 0, witnesses: 0, paintedCapPx: null, smallestWitness: null, paintedXHeightPx: null, colourRead: !!c};
-    out.push(row);
+    out.push(row); const states = [], caps = []; if (perChar) { row.states = ''; row.caps = caps; }
     if (!c || !run.chars) continue;
     const alpha = c[3] * (run.opacity ?? 1), v = run.visible, vx1 = v[0] + v[2], vy1 = v[1] + v[3];
-    for (const [ch, x, y, w, h] of run.chars) {
-      if (x + w <= v[0] || x >= vx1 || y + h <= v[1] || y >= vy1) { row.clipped++; continue; }
+    for (const [k, [ch, x, y, w, h]] of run.chars.entries()) {
+      if (x + w <= v[0] || x >= vx1 || y + h <= v[1] || y >= vy1) { row.clipped++; states[k] = 'o'; continue; }
       const x0 = Math.max(0, Math.floor(x)), x1 = Math.min(W, Math.ceil(x + w)), y0 = Math.max(0, Math.floor(y)), y1 = Math.min(H, Math.ceil(y + h));
-      if (x1 <= x0 || y1 <= y0) { row.clipped++; continue; }
+      if (x1 <= x0 || y1 <= y0) { row.clipped++; states[k] = 'o'; continue; }
       // A character whose box is partly outside what its clipping boxes and the window let through is cut, not covered.
-      if (x < v[0] - 0.5 || y < v[1] - 0.5 || x + w > vx1 + 0.5 || y + h > vy1 + 0.5) { row.cut++; continue; }
+      if (x < v[0] - 0.5 || y < v[1] - 0.5 || x + w > vx1 + 0.5 || y + h > vy1 + 0.5) { row.cut++; states[k] = 'c'; continue; }
       row.characters++;
       let first = -1, last = -1, moving = 0;
       for (let py = y0; py < y1; py++) {
@@ -58,8 +60,10 @@ export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floo
       const height = first < 0 ? 0 : last - first + 1;
       if (!height) { row.noInk++; if (row.noInkExamples.length < 5) row.noInkExamples.push({character: ch, box: [x, y, w, h]}); }
       if (xWitness(ch) && height && (row.paintedXHeightPx === null || height < row.paintedXHeightPx)) row.paintedXHeightPx = height;
+      states[k] = moving ? 'm' : height ? 'i' : 'n'; if (perChar && witness(ch) && height && !moving) caps.push([k, height]);
       if (witness(ch)) { row.witnesses++; if (row.paintedCapPx === null || height < row.paintedCapPx) { row.paintedCapPx = height; row.smallestWitness = ch; } }
     }
+    if (perChar) row.states = states.join('');
   }
   return out;
 }
