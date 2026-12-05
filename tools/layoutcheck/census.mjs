@@ -91,6 +91,9 @@ export function census(opts) {
   // is where the words are, so words directly in the stage are unmarked.
   const marked = (e, own = true) => { const m = e.closest('[data-layout-role],[data-hairline-part]');
     return !m || (m.getAttribute('data-layout-role') === 'stage' && !(own && m === e)) ? -1 : index.get(m); };
+  // The stage an element stands in: the index of its nearest mark where that mark is a stage and not the element itself. An element with
+  // a nearer mark of its own, or with no mark above it, has none. The judge reads it to know the room's own paint (judge.mjs, roomPaint).
+  const stageOf = e => { const m = e.closest('[data-layout-role],[data-hairline-part]'); return m && m !== e && m.getAttribute('data-layout-role') === 'stage' ? index.get(m) : null; };
   const targetSel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=link],[role=slider],' +
     '[role=checkbox],[role=switch],[role=radio],[role=menuitem],[role=option],[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable=true]';
   const targets = new Set(document.body.querySelectorAll(targetSel));
@@ -105,6 +108,16 @@ export function census(opts) {
     for (const w of ['::before', '::after']) { const s = getComputedStyle(e, w);
       if (!s || s.content === 'none' || s.content === 'normal' || s.display === 'none' || s.visibility !== 'visible' || parseFloat(s.opacity) === 0) continue;
       const p = paintOf(s); if (Object.values(p).some(Boolean)) out[w] = Object.entries(p).filter(x => x[1]).map(x => x[0]); }
+    return out; };
+  // A layer's own box, where it can be read: the layer is laid out by `position: absolute` against its element (which is positioned),
+  // its four insets and four margins come back in px, and nothing from the layer up is turned, scaled or moved by a transform. Then the
+  // box is the element's padding box less the insets and margins. Anywhere else null: the box is not read, and the judge says so.
+  const layerBoxes = (e, l) => { const out = {}, s = cs(e), r = e.getBoundingClientRect(), px = v => /^-?[\d.]+px$/.test(v) ? parseFloat(v) : null;
+    const still = x => x.transform === 'none' && (!x.rotate || x.rotate === 'none') && (!x.scale || x.scale === 'none') && (!x.translate || x.translate === 'none');
+    let flat = true; for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (!still(cs(n))) flat = false;
+    for (const w of Object.keys(l)) { const t = getComputedStyle(e, w), v = ['left', 'top', 'right', 'bottom', 'marginLeft', 'marginTop', 'marginRight', 'marginBottom'].map(k => px(t[k]));
+      out[w] = flat && still(t) && t.position === 'absolute' && s.position !== 'static' && v.every(n => n !== null)
+        ? [r.left + e.clientLeft + v[0] + v[4], r.top + e.clientTop + v[1] + v[5], e.clientWidth - v[0] - v[2] - v[4] - v[6], e.clientHeight - v[1] - v[3] - v[5] - v[7]].map(n => Math.round(n * 1000) / 1000) : null; }
     return out; };
   const paint = e => { const p = paintOf(cs(e)), l = layers(e), own = Object.values(p).some(Boolean); for (const kinds of Object.values(l)) for (const k of kinds) p[k] = true; return [p, l, own]; };
   const elements = [];
@@ -126,7 +139,8 @@ export function census(opts) {
     }
     const c = clip(e, r), by = clippers;
     const row = {i: index.get(e), desc: desc(e), tag: e.tagName.toLowerCase(), rect: box(r), laid: laid(e), visible: c, role, opened: e.getAttribute('data-layout-opened'),
-      markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, ...(Object.keys(layerPaint).length ? {paintFromLayers: layerPaint, paintsOfItsOwn} : {}), transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
+      markedBy: marked(e), ...(stageOf(e) !== null ? {stage: stageOf(e)} : {}), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p,
+      ...(Object.keys(layerPaint).length ? {paintFromLayers: layerPaint, paintsOfItsOwn, ...(stageOf(e) !== null ? {layerBoxes: layerBoxes(e, layerPaint)} : {})} : {}), transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
       pointerEvents: s.pointerEvents, ...(by.length ? {clippedBy: by} : {}), ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
         id: (e.closest('[data-hairline-id]') ?? e).getAttribute('data-hairline-id'), inLayer: !!e.closest('[data-hairline-layer]'), alsoLayoutRole: e.getAttribute('data-layout-role')}} : {}),
       position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: [],
@@ -159,10 +173,10 @@ export function census(opts) {
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) continue;
     // Text clipped to nothing is not on the page, but it is listed by name so that real text cannot hide there unseen.
-    if (clippedOut(parent)) { clippedToNothing.push({text: text.replace(/\s+/g, ' ').trim().slice(0, 80), in: desc(parent)}); continue; }
+    if (clippedOut(parent)) { clippedToNothing.push({text: text.replace(/\s+/g, ' ').trim().slice(0, 80), in: desc(parent), ancestors: up(parent)}); continue; }
     // A clipping box with no width or no height of its own (layout size, so a turned panel does not hide it) shows nothing of what it holds.
     const folded = foldedBy(parent);
-    if (folded) { clippedToNothing.push({text: text.replace(/\s+/g, ' ').trim().slice(0, 80), in: desc(parent), by: folded + ' (a clipping box with no width or no height)'}); continue; }
+    if (folded) { clippedToNothing.push({text: text.replace(/\s+/g, ' ').trim().slice(0, 80), in: desc(parent), by: folded + ' (a clipping box with no width or no height)', ancestors: up(parent)}); continue; }
     const c = clip(parent, r, true), by = clippers;
     if (!c) {
       // No part of this text is in view. It is never dropped unseen: it is listed with what hides it.
