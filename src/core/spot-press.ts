@@ -32,10 +32,15 @@ export interface PressHooks {
   turnTo(azimuth:number):void;
 }
 
-/** `turnPerPx`: the heart's turn, in radians of `azimuth`, for one CSS px the hand moves across, for a press that began at `press`.
- * Asked once, as the press becomes a turn, and kept for that turn (heart-drag.ts: the radius found at the grab). */
-export function spotPress(hooks:PressHooks,turnPerPx:(press:PressPoint)=>number){
+/** `hold`: the hand takes hold of the heart at `from`, the point where the distance was crossed, at the press's own height. It gives
+ * the heart's turn, in radians of `azimuth`, for a hand now at `clientX`: nought at `from`. Asked once, as the press becomes a turn,
+ * and kept for that turn (heart-drag.ts, `takeHold`). */
+export function spotPress(hooks:PressHooks,hold:(from:PressPoint)=>(clientX:number)=>number){
   let press:{id:number;x:number;at:PressPoint;slop:number;from:number|null;base:number;perPx:number;t:number}|null=null,swallowUntil=-Infinity;
+  // The hold of the turn in hand: taken as a press becomes a turn, and read by that turn alone. (The press's `perPx` is read by
+  // nothing now. It is left, so that no line a press runs through is changed while the cause of a slow press is still being read:
+  // lead, 2:38 PM MT, 5 December 2026.)
+  let turned:(clientX:number)=>number=()=>0;
   const mine=(e:PressPoint)=>press!==null&&e.pointerId===press.id;
   return {
     /** A press began on a spot. */
@@ -51,10 +56,10 @@ export function spotPress(hooks:PressHooks,turnPerPx:(press:PressPoint)=>number)
         const dx=e.clientX-press.x;
         if(Math.abs(dx)<press.slop){press.t=e.timeStamp??press.t;return null;}
         // Where the pointer left the slop, across: the turn counts from there.
-        press.from=press.x+Math.sign(dx)*press.slop;press.base=hooks.azimuth();press.perPx=turnPerPx(press.at);hooks.begin?.(press.t);
-        hooks.turnTo(press.base+(e.clientX-press.from)*press.perPx);return 'began';
+        press.from=press.x+Math.sign(dx)*press.slop;press.base=hooks.azimuth();turned=hold({...press.at,clientX:press.from});hooks.begin?.(press.t);
+        hooks.turnTo(press.base+turned(e.clientX));return 'began';
       }
-      hooks.turnTo(press.base+(e.clientX-press.from)*press.perPx);return 'turned';
+      hooks.turnTo(press.base+turned(e.clientX));return 'turned';
     },
     /** The pointer was let go, or the browser took the gesture away. True when the press had become a turn. */
     up(e:PressPoint,cancelled=false):boolean{

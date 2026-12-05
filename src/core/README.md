@@ -233,15 +233,15 @@ address there: `?tier=low` is no word, and the page runs `balanced` with its fal
 ## The hand's drag
 
 kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and
-settles." The rule is one pure function, `dragTurnPerPx` in `src/core/heart-drag.ts`: radians the near face turns for one CSS px
-of hand, signed with the hand, 1 over a radius in CSS px. The scene turns the eye and not the heart, so its angle goes the other
-way (`eyeTurnPerPx`). A test or a smoke takes its figure from that function and the heart's outline; there is no constant.
+settles." The rule is `takeHold` in `src/core/heart-drag.ts` (THE LONG DRAG, below): the point under the hand stays under it. At
+the turn's line it turns the near face 1 over a radius in CSS px for one CSS px of hand, signed with the hand, which is the pure
+function `dragTurnPerPx`. The scene turns the eye and not the heart, so its angle goes the other way (`eyeTurnPerPx`).
 
-The radius is found once, as the hand takes hold, and kept for that drag (`grabRadius`): how far in front of the turn's upright
-line the tissue stands at the hand's height, in px of the page at that depth. The same holds for a turn that begins on a label
-spot, which is found as the press becomes a turn, at the height the press began at.
+The radius is found once, as the hand takes hold, and kept for that drag (`grabRadius`): the level distance from the turn's
+upright line of the tissue under the hand's own place, in px of the page at that depth. The same holds for a turn that begins on
+a label spot, which is found as the press becomes a turn, where the press left its slop, at the height the press began at.
 
-THE STAND-IN. Where the hand's height meets no tissue, or meets it on the line or behind it, the radius is half the width of a
+THE STAND-IN. Where the hand meets no tissue, or meets it on the line or behind it, the radius is half the width of a
 box about the heart as drawn. Which box (lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box;
 else the last box the scene held, if the layers are the same; else one measure, as today."):
 
@@ -261,7 +261,9 @@ taken hold on this page; then it states, for the last taking of hold, `radiusPx`
 was read from: `tissue`, `envelope`, `envelope-kept`, `outline` or `canvas`; the list is closed) and `count` (which grab of this
 page it was, counted from 1). The pair is the one `grabRadius` returned for that grab, unaltered. A reading takes the radius from
 there and does not work it back from the turn it is judging; it reads `count` before and after its own gesture to know the grab
-is its own. The arrow keys, the reset and two fingers' zoom write nothing to it.
+is its own. Two more keys (lead, 2:38 PM MT, 5 December 2026): `fromDeg`, how far round from face-on the hand took hold, in
+degrees, to the eye's right the greater; and `straight`, true where the hand stood past the limit at the drag's last move (at the
+taking of hold, if it has not moved). The arrow keys, the reset and two fingers' zoom write nothing to it.
 
 THE BOUND. The radius is never less than the stand-in. Where the tissue met stands close to the turn's line (a great vessel at
 the top, the tip at the bottom) its own radius is small, and a small move of the hand would swing the whole heart: the heart
@@ -270,7 +272,20 @@ outrunning the hand, not following it. There the stand-in is the radius, and `gr
 bound's figure is the stand-in's, so it moved with the stand-in: half the envelope's width where it was half the outline's.
 PROVISIONAL until the look sample on a real device, the bound and its figure alike.
 
-PROVISIONAL. The turn is straight in the hand's px and a point on a turning face moves across by the sine of its turn, so on a
-long drag the point that was met falls behind the hand. Not mended.
+THE LONG DRAG (lead, 1:44 PM MT, 5 December 2026: "Whole or not at all: the arc, the hand's own place and the eye's depth
+together."). A point on a turning face moves across by the sine of its turn, so under a turn that is straight in the hand's px
+the point that was met falls behind the hand. `takeHold` keeps it under the hand instead. The point goes round the turn's line
+on a level circle; where it stands across the view, for its angle round from face-on, is the picture's own projection written
+out along that circle (the lens, the eye's lift and distance, and the picture's middle wherever the view has put it), and that is
+solved for the angle in one step for the hand's place. The circle is the met tissue's own where `by` is `tissue`; otherwise the
+stand-in's, level with the centre, of the radius given, and the place on it that stands under the hand.
+
+AT THE RIM. Near the rim of its circle a point crosses the view more and more slowly, and to keep it under the hand the heart
+would have to turn without end. Within `ARC_LIMIT_DEG` (48 degrees) of face-on, either way, the point follows the hand; past it
+the turn goes on straight at the rate it had at the limit, one unbroken line from far left to far right. A hand that takes hold
+past the limit turns straight from the start. The number is PROVISIONAL until the look sample on a real device.
+
+WHAT IS NOT IN IT. The hold is taken once: a zoom or a beat during the drag does not move the circle it was taken on. A finger
+drawn down the heart still does nothing (no tilt).
 
 The arrow keys on the heart are as they were: a fixed step, the right arrow turning the eye right.
