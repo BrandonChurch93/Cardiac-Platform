@@ -335,6 +335,13 @@
   }
   .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
   .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
+  /* The square on whole pixels in a window of any size: an even side, and the top and
+     the left edge each rounded, so the canvas inside it is not resampled. The plain
+     values above stand for a browser that does not know round(). */
+  @supports (width:round(1px,1px)){
+    .workmain>.wings{--stage:round(min(56svh,44vw),2px)}
+    .workmain>.wings>.stage{inset:round(calc(50svh - var(--stage)/2),1px) auto auto round(calc(50% - var(--stage)/2),1px);margin:0}
+  }
   /* The label layer stands beside the stage figure in this row and is not a panel:
      it keeps the place and the level its own sheet gives it. */
   .workmain>.wings>:not(.stage,[data-hairline-layer]){grid-column:2;position:relative;z-index:1}

@@ -52,3 +52,26 @@ it('rounds the case lists\' figure and the caption\'s line from the medium break
   expect(page.length).toBe(1);
   expect(values(medium,'.workmain[data-room] .stage figcaption','line-height')).toEqual(['round('+page[0]+'em,1px)']);
 });
+
+it('puts the medium square on whole pixels in any window, behind a round() check, after the plain values',()=>{
+  // The lead's ruling, 8:23 PM MT, 4 December 2026: the four sizes are where the box is
+  // measured, not the only windows where it must be whole.
+  const between='(min-width:'+config.layout.breakpoints.medium+'px)and(max-width:'+(config.layout.breakpoints.wide-1)+'px)';
+  const plain=values(between,'.workmain>.wings','--stage');
+  expect(plain.length).toBe(1);
+  expect(values(between,'.workmain>.wings>.stage','inset')).toEqual(['calc(50svh - var(--stage)/2) 0 auto']);
+  const inside:Record<string,Record<string,string>>={};let after=false;
+  sheet.walkAtRules('supports',at=>{
+    const media=at.parent as AtRule|undefined;
+    if(media?.type!=='atrule'||media.name!=='media'||media.params.replace(/\s+/g,'')!==between)return;
+    expect(at.params.replace(/\s+/g,'')).toBe('(width:round(1px,1px))');
+    // After the plain rules in the same @media, so it wins where round() is known.
+    const plainRule=media.nodes!.findIndex(n=>n.type==='rule'&&n.selector==='.workmain>.wings>.stage');
+    after=plainRule>=0&&media.nodes!.indexOf(at)>plainRule;
+    at.walkRules(r=>{inside[r.selector]=Object.fromEntries(r.nodes.flatMap(d=>d.type==='decl'?[[d.prop,d.value]]:[]))});
+  });
+  expect(after).toBe(true);
+  // An even side: half of it is whole, so the middle of the square can sit on the middle of the screen.
+  expect(inside['.workmain>.wings']).toEqual({'--stage':'round('+plain[0]+',2px)'});
+  expect(inside['.workmain>.wings>.stage']).toEqual({inset:'round(calc(50svh - var(--stage)/2),1px) auto auto round(calc(50% - var(--stage)/2),1px)',margin:'0'});
+});
