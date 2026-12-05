@@ -92,7 +92,7 @@ it('stands the stage in the middle of the screen between the medium and wide bre
 });
 
 it('stands the one open panel beside the stage, above it in the stack',()=>{
-  const panel='.workmain>.wings>:not(.stage)';
+  const panel='.workmain>.wings>:not(.stage,[data-hairline-layer])';
   expect(declared(panel,'grid-column',band)).toEqual(['2']);
   expect(declared(panel,'z-index',band)).toEqual(['1']);
 });
