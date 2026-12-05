@@ -317,10 +317,9 @@
   }
   .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
   .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
-  .workmain>.wings>:not(.stage){grid-column:2;position:relative;z-index:1}
   /* The label layer stands beside the stage figure in this row and is not a panel:
      it keeps the place and the level its own sheet gives it. */
-  .workmain>.wings>[data-hairline-layer]{grid-column:auto;position:fixed;z-index:0}
+  .workmain>.wings>:not(.stage,[data-hairline-layer]){grid-column:2;position:relative;z-index:1}
 }
 /* Limit "smallerScreens", below the medium breakpoint. The heart keeps the top
    --heart-share of the screen (config layout.phone.heartTopShare, written on the
@@ -362,12 +361,6 @@
   .workmain[data-screen="FI-4"][data-wave]>.workflow>a{translate:0 -14px}
 }
 
-/* Completed unguided comparison only. Keep the tall result in document flow. */
-@media(min-width:1024px) and (max-width:1439px) and (max-height:840px){
-  .workmain[data-screen="PL-4"]:not([data-guided] *):has([data-guide-target="computed-before"]):has([data-computed-study])>.wings>.stage{
-    align-self:start;height:70svh;min-height:0
-  }
-}
 @media(min-width:1440px) and (max-width:1799px){
   .workmain[data-screen="PL-4"]:not([data-guided] *) .rightWing>.pane:has([data-guide-target="computed-before"]):has([data-computed-study]){
     /* Auto width resolves against the right track; borrow only from its start.
@@ -420,10 +413,10 @@
 .panelFoot .workflow{flex-wrap:wrap;padding-top:10px}
 .panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 .panelFoot>details{margin-top:8px}
-/* The bottom line's row, kept on every screen. Until the one-row bottom line is
-   mounted here it stands empty, as high as the wave screen's trace and scrubber
-   row measures today at 1920x1080 and at 1280x800 (115px). */
-.beatRow{flex:none;height:115px}
+/* The bottom line's row, kept on every screen, as high as the wave screen's trace
+   and scrubber row measures today at 1920x1080 and at 1280x800 (115px). The one-row
+   bottom line fills its width and stands in the middle of its height. */
+.beatRow{flex:none;height:115px;display:flex;flex-direction:column;justify-content:center}
 @media(min-width:1024px){
   .surface:has(>.workmain[data-room]){height:100svh}
   .surface:has(>.workmain[data-room])>.bottomline{display:none}
