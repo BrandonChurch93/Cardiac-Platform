@@ -1,5 +1,7 @@
 // The smoke for the two case lists (IN-2 Cases, IN-3 Find a case) below the medium
-// breakpoint. Real heart; one local Chromium process, one page at a time.
+// breakpoint. Real heart, held on one beat frame as in the other phone smokes, so the outline
+// read is the layout's and not the beat's; every row prints the frame it read. One local
+// Chromium process, one page at a time.
 //   node src/app/verify-phone-lists.mjs <a private directory for the pictures and the receipt>
 import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
@@ -13,7 +15,9 @@ mkdirSync(out,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
 const codes=(process.env.SCREENS??'IN-2,IN-3').split(',');
 const sizes=['phone','tablet'].filter(n=>!process.env.SIZES||process.env.SIZES.split(',').includes(n)).map(n=>[n,cfg.layout.sizes[n]]);
-const address=code=>cfg.routes.app+cfg.screens.find(x=>x.code===code).address;
+// FRAME=<n> reads another frame (the outline is smaller where the heart is squeezed).
+const frameNo=process.env.FRAME??'19',held='?studyFrame='+frameNo;
+const address=code=>cfg.routes.app+cfg.screens.find(x=>x.code===code).address+held;
 const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -30,6 +34,7 @@ function measure(){
     return r.bottom>H+0.5}).map(e=>e.tagName.toLowerCase()+'.'+String(e.className).slice(0,30)+' '+Math.round(e.getBoundingClientRect().bottom));
   return {window:[W,H],documentHeight:document.documentElement.scrollHeight,documentWidth:document.documentElement.scrollWidth,
     headEnds:head?+head.getBoundingClientRect().bottom.toFixed(1):null,phoneHead:!!q('[data-phone-head]'),
+    frame:read?.frame?{timeMs:read.frame.timeMs,frozen:read.frame.frozen}:null,
     outline:read?.heart.outline??null,outlineShare:read?.heart.outline?+((read.heart.outline[3]-read.heart.outline[1])/H).toFixed(4):null,
     list:box(list),listScroll:list?[list.scrollHeight,list.clientHeight,list.scrollWidth,list.clientWidth]:null,
     cards:all('a[class*=caseCard]').length,firstCard:box(q('a[class*=caseCard]')),
@@ -92,13 +97,14 @@ try{
       if(Math.abs(r.sheetTopShare-cfg.layout.phone.heartTopShare)>0.002)fail.push('the sheet\'s top is at '+r.sheetTopShare);
       if(r.outlineShare<cfg.layout.phone.heartMinShare[size])fail.push('the outline is '+r.outlineShare+' of the screen height, under the least');
       if(r.outlineClear&&(r.outlineClear[0]<0||r.outlineClear[1]<0))fail.push('the outline is under the head or the bottom line: '+r.outlineClear);
+      if(!r.frame?.frozen)fail.push('the heart was read while it beat: the frame is not held ('+JSON.stringify(r.frame)+')');
       if(r.h1.length!==1)fail.push('h1 count '+r.h1.length);
       if(r.documentHeight>height)fail.push('the page is '+r.documentHeight+' px long in a window of '+height);
       if(r.documentWidth>width)fail.push('the page is '+r.documentWidth+' px wide in a window of '+width);
       if(r.belowWindow.length)fail.push('below the window: '+r.belowWindow.join(', '));
       if(row.errors.length)fail.push('page errors: '+row.errors.join(' | '));
       row.failures=fail;receipt.failures+=fail.length;receipt.rows.push(row);
-      console.log([size,code,'head ends',r.headEnds,'doc',r.documentHeight+'/'+height,'outline',JSON.stringify(r.outline?.map(n=>+n.toFixed(1))),'share',r.outlineShare,'sheet top',r.sheet?.top,'beat whole',r.beatWhole,'outline clear of head and line',JSON.stringify(r.outlineClear),'cards',r.cards,'first card',JSON.stringify(r.firstCard&&[r.firstCard.top,r.firstCard.bottom]),'sheet body',JSON.stringify(r.list&&[r.list.top,r.list.bottom]),'play',JSON.stringify(r.play&&[r.play.left,r.play.top,r.play.right,r.play.bottom]),'count',JSON.stringify(r.count.map(c=>[c.words,c.fontPx,...c.box])),'sheet scroll',JSON.stringify(r.listScroll?.slice(0,2)),'focus whole',row.focus.map(f=>f.whole).join(),'back',JSON.stringify(row.back)].join(' '));
+      console.log([size,code,'frame',frameNo,r.frame?.frozen?'held':'NOT HELD','at',r.frame?.timeMs==null?null:+r.frame.timeMs.toFixed(1),'ms','head ends',r.headEnds,'doc',r.documentHeight+'/'+height,'outline',JSON.stringify(r.outline?.map(n=>+n.toFixed(1))),'share',r.outlineShare,'sheet top',r.sheet?.top,'beat whole',r.beatWhole,'outline clear of head and line',JSON.stringify(r.outlineClear),'cards',r.cards,'first card',JSON.stringify(r.firstCard&&[r.firstCard.top,r.firstCard.bottom]),'sheet body',JSON.stringify(r.list&&[r.list.top,r.list.bottom]),'play',JSON.stringify(r.play&&[r.play.left,r.play.top,r.play.right,r.play.bottom]),'count',JSON.stringify(r.count.map(c=>[c.words,c.fontPx,...c.box])),'sheet scroll',JSON.stringify(r.listScroll?.slice(0,2)),'focus whole',row.focus.map(f=>f.whole).join(),'back',JSON.stringify(row.back)].join(' '));
       for(const f of fail)console.log('  FAIL '+f);
       await page.close();
     }

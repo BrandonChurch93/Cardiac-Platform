@@ -126,7 +126,7 @@ try{
       if(strange.length)fail.push('payloads outside the four: '+JSON.stringify(strange));
       row.errors=errors;if(errors.length)fail.push('page errors: '+errors.join(' | '));
       row.failures=fail;receipt.rows.push(row);fail.forEach(f=>receipt.failures.push(size+' '+code+': '+f));
-      console.log(size,code,'arrival: heart box',JSON.stringify(heartBox),'control',JSON.stringify(a.buttonBox),'doc',a.documentHeight+'/'+height,'line',a.line,'control reads',JSON.stringify(a.button),'first event',JSON.stringify(first));
+      console.log(size,code,'arrival: heart beating, read at',a.heartMs,'ms, frame held',a.frozen,'; heart box (the '+(a.envelope?'envelope of the whole beat':'outline at that frame')+')',JSON.stringify(heartBox),'control',JSON.stringify(a.buttonBox),'doc',a.documentHeight+'/'+height,'line',a.line,'control reads',JSON.stringify(a.button),'first event',JSON.stringify(first));
       const say=l=>l.rows.map(s=>s.position+'/'+s.heartMs).join(' ')+' | most apart '+l.mostApartMs+' ms, limit '+l.limitMs+' ms (longest gap '+l.longestGapMs+' ms x '+l.speed+' + 1; '+l.drawnEvents+' drawn events) '+(l.within?'WITHIN':'OVER');
       console.log('  playing after arrival at '+row.playing.speed+'x (page position/heart ms):',say(row.playing));
       console.log('  paused:',JSON.stringify(row.paused));
