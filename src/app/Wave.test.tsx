@@ -4,7 +4,8 @@ import {renderToStaticMarkup} from 'react-dom/server';
 import {describe,expect,it} from 'vitest';
 import config from '../../config/showcase.json';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
-import {WaveTransport,drawnBeatMs,followDrawn} from './Wave';
+import {drawnBeatMs,followDrawn} from '../core/drawn-time';
+import {WaveTransport} from './Wave';
 
 /** One time per drawn event (lead, 8:05 PM MT, 4 December 2026): the wave transport shows the time the scene drew the heart with,
  * taken from the scene's `priorbeat:drawn` event, and keeps no clock of its own. */
@@ -37,6 +38,7 @@ describe('the wave transport\'s time',()=>{
     expect(source).not.toMatch(/requestAnimationFrame|setInterval|setTimeout|performance\.now|Date\.now/);
     // And its one way to a new time while playing is the drawn event.
     expect(source.match(/priorbeat:drawn/g)!.length).toBeGreaterThanOrEqual(2);expect(source).toMatch(/followDrawn\(host,ms=>flushSync\(\(\)=>setPosition\(ms\)\)\)/);
+    expect(source).toMatch(/import \{followDrawn\} from '\.\.\/core\/drawn-time'/);
   });
   it('opens on the recorded playhead, as a whole number of ms, on the number and on the scrubber',()=>{
     const start=config.cases.wren.playhead.position.value,html=renderToStaticMarkup(<WaveTransport/>);
