@@ -1,67 +1,129 @@
-import {execFileSync} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
+// npm run layoutcheck: the live judge. It takes no stored result of any kind.
+// It needs a clean checkout at HEAD and a built dist, drives a real browser
+// over every screen at every size, writes what it saw into a directory that
+// did not exist, and judges only those files. See README.md.
+import {writeFileSync, readdirSync, statSync} from 'node:fs';
+import {availableParallelism} from 'node:os';
+import {join} from 'node:path';
 import {parseArgs} from 'node:util';
 import {inventory, settle, summarize} from './inventory.mjs';
-import {consume, sha} from './readers.mjs';
+import {distFingerprint, newOutput, root, sha, subject} from './bind.mjs';
+import {quoteFinder} from './basis.mjs';
+import {judgeFromDisk} from './disk.mjs';
+import {acrossScreens} from './judge.mjs';
+import {serve} from './serve.mjs';
+import {browserFlags, browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
+import {fixtures, fixtureDir} from './fixtures/index.mjs';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const git = (...args) => execFileSync('git', args, {cwd:root, stdio:['ignore','pipe','pipe'],
-  env:{...process.env,GIT_NO_LAZY_FETCH:'1',GIT_NO_REPLACE_OBJECTS:'1'}});
-const usage = 'npm run layoutcheck -- [--source FULL_COMMIT] [(--receipt ORIGINAL_JSON | --native-stage ORIGINAL_AUDIT) --dist STATIC_DIR] [--json]';
+const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
+
+async function pool(items, jobs, work) {
+  const out = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({length: Math.min(jobs, items.length)}, async () => { while (next < items.length) { const i = next++; out[i] = await work(items[i], i); } }));
+  return out;
+}
 
 async function main() {
-  const {values:v, tokens} = parseArgs({tokens:true, options:{
-    source:{type:'string'}, receipt:{type:'string'}, 'native-stage':{type:'string'}, dist:{type:'string'}, json:{type:'boolean'}, help:{type:'boolean'}
-  }});
-  const names = tokens.map(t => t.name);
+  const {values: v, tokens} = parseArgs({tokens: true, options: {only: {type: 'string'}, out: {type: 'string'}, jobs: {type: 'string'}, json: {type: 'boolean'}, help: {type: 'boolean'}}});
+  const names = tokens.filter(t => t.kind === 'option').map(t => t.name);
   if (new Set(names).size !== names.length) throw Error('repeated option');
   if (v.help) { console.log(usage); return 0; }
-  const rev = ref => git('rev-parse','--verify',ref).toString().trim();
-  const checkout = rev('HEAD'), source = v.source ?? checkout;
-  if (!/^[0-9a-f]{40}$/.test(source) || git('cat-file','-t',source).toString().trim() !== 'commit')
-    throw Error('source must be a locally available full commit ID');
-  const tree = rev(source+'^{tree}'), configBlob = rev(source+':config/showcase.json');
-  const readerCheckout = {source:checkout, tree:rev(checkout+'^{tree}')};
-  const configBytes = git('show', source + ':config/showcase.json'), config = JSON.parse(configBytes);
-  const cells = inventory(config);
-  let evidence = null, inputError = null;
+  const jobs = v.jobs === undefined ? Math.min(4, availableParallelism()) : Number(v.jobs);
+  if (!Number.isInteger(jobs) || jobs < 1 || jobs > 16) throw Error('--jobs must be a whole number from 1 to 16');
+  const started = new Date(), s = subject(), {config} = s, configText = s.configBytes.toString('utf8');
+  const cells = inventory(config), tuples = new Map();
+  for (const c of cells) if (!tuples.has(c.screen + '/' + c.size)) tuples.set(c.screen + '/' + c.size, {id: c.screen + '/' + c.size, screen: c.screen, size: c.size, path: c.path, width: c.width, height: c.height, band: c.band});
+  let chosen = [...tuples.values()];
+  if (v.only !== undefined) {
+    const ids = v.only.split(',');
+    for (const id of ids) if (!tuples.has(id)) throw Error('unknown tuple ' + id + '; write SCREEN/size, for example FI-1/wide');
+    if (new Set(ids).size !== ids.length) throw Error('repeated tuple');
+    chosen = ids.map(id => tuples.get(id));
+  }
+  const partial = chosen.length !== tuples.size, dist = join(root, 'dist'), distBefore = distFingerprint(dist);
+  const dir = newOutput(v.out ?? join(root, 'out/work/layoutcheck', 'run-' + started.toISOString().replace(/[-:.]/g, '') + '-' + process.pid));
+  const basis = quoteFinder(root), browser = await launch(), site = await serve(dist), fx = await serve(fixtureDir);
+  const say = t => { if (!v.json) console.log(t); };
+  let selfTest, records;
   try {
-    if (Object.hasOwn(v,'native-stage')) {
-      if (Object.hasOwn(v,'receipt')) throw Error('choose exactly one evidence reader');
-      const {consumeNativeStage} = await import('./native-stage.mjs');
-      evidence = await consumeNativeStage({audit:v['native-stage'],dist:v.dist,source,tree,configBlob,configBytes,config,cells});
-    } else {
-      if (v.dist && !v.receipt) throw Error('static tree alone is not a native observation');
-      if (v.receipt) evidence = consume({receipt:v.receipt,dist:v.dist,source,configBytes,config,cells});
+    // The judge first judges its own small pages in this browser on this machine.
+    // A fixture that is not judged as written stops the run: exit 2, no verdict.
+    selfTest = [];
+    for (const f of fixtures) {
+      const tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...config.layout.sizes[f.size],
+        band: config.layout.sizes[f.size].width >= config.layout.breakpoints.wide ? 'wide' : config.layout.sizes[f.size].width >= config.layout.breakpoints.medium ? 'medium' : 'sheets'};
+      const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
+      const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
+      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis});
+      const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
+        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
+      selfTest.push({fixture: f.name, size: f.size, expected: f.expect, ok: !wrong.length, wrong, files: record.files});
     }
-  } catch (e) { inputError = e.code === 'ENOENT' ? 'required input not found' : e.message; }
+    const broken = selfTest.filter(t => !t.ok);
+    if (broken.length) {
+      writeFileSync(join(dir, 'self-test-failed.json'), JSON.stringify(selfTest, null, 1), {flag: 'wx'});
+      throw Error('the judge did not judge its own fixtures as written (' + broken.map(b => b.fixture).join(', ') + '); details in ' + join(dir, 'self-test-failed.json'));
+    }
+    say('Judge self-test: ' + selfTest.length + ' fixture pages judged as written.');
+    let done = 0;
+    records = await pool(chosen, jobs, async t => {
+      const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visit(browser, at);
+      r.still = await stillVisit(browser, at); r.reduced = await reducedVisit(browser, at);
+      if (!v.json && (++done % 10 === 0 || done === chosen.length)) console.log('visited ' + done + ' of ' + chosen.length);
+      return r;
+    });
+  } finally { await browser.close().catch(() => {}); await site.close(); await fx.close(); }
+  const version = browser.version(), tupleRows = [];
+  const judged = [];
+  for (const [n, t] of chosen.entries()) judged.push({tuple: t, ...await judgeFromDisk({dir, record: records[n], tuple: t, config, configText, basis})});
+  // What is judged across the screens of one size (the content edges of the top and the bottom line), among the tuples of this run.
+  const across = acrossScreens(judged);
+  for (const [n, t] of chosen.entries()) {
+    const j = judged[n];
+    for (const o of j.observations) {
+      const cell = cells.find(c => c.screen === t.screen && c.size === t.size && c.limit === o.limit), rule = cell?.clauses.find(c => c.id === o.clause);
+      if (!rule) throw Error('observation for an unknown clause ' + o.limit + '/' + o.clause);
+      if (rule.when.startsWith('excluded:')) continue; // outside this band or group by the inventory
+      cell.observations.push({clause: o.clause, result: o.result, reason: o.reason, facts: o.facts, ...(o.basis ? {basis: o.basis} : {}), address: o.facts?.address ?? records[n].load.address});
+    }
+    tupleRows.push({...t, started: records[n].started, ended: records[n].ended, load: records[n].load, faults: j.faults, files: records[n].files, still: {address: records[n].still.load.address, started: records[n].still.started, ended: records[n].still.ended, load: records[n].still.load, faults: records[n].still.faults, files: records[n].still.files},
+      reduced: {address: records[n].reduced.load.address, started: records[n].reduced.started, ended: records[n].reduced.ended, load: records[n].reduced.load, faults: records[n].reduced.faults, files: records[n].reduced.files}, census: j.brief});
+  }
   cells.forEach(settle);
-  const counts = summarize(cells);
-  const complete = !inputError && !evidence?.rejectedTuples.length && counts.unproven === 0 && counts.failed === 0;
-  const report = {scope:'committed product source only; layout evidence, not overall Phase 2 acceptance',
-    source, tree, configBlob, readerCheckout, historicalSubject:source !== checkout,
-    configSha256:sha(configBytes), complete, inputError, evidence, counts,
-    limits:config.layout.limits, sizes:config.layout.sizes, breakpoints:config.layout.breakpoints,
-    heartFill:config.checks.heartFill, minTouchPx:config.layout.minTouchPx, cells};
+  const distAfter = distFingerprint(dist), again = subject(), ended = new Date();
+  const counts = summarize(cells), faulted = tupleRows.filter(t => t.faults.length).map(t => t.id);
+  const bound = distAfter === distBefore && again.commit === s.commit && again.tree === s.tree;
+  const complete = !partial && bound && !faulted.length && counts.unproven === 0 && counts.failed === 0;
+  const clauseCounts = {};
+  for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
+  const report = {schema: 'cardiac-layout-live/1', scope: 'live layout judgement of committed source; not overall Phase 2 acceptance',
+    verdict: partial ? 'PARTIAL RUN, NOT A VERDICT' : complete ? 'complete' : 'INCOMPLETE', partial, complete,
+    subject: {commit: s.commit, tree: s.tree, configBlob: s.configBlob, configSha256: s.configSha256}, judge: s.judgeFiles,
+    dist: {before: distBefore, after: distAfter, unchanged: distAfter === distBefore, note: 'this command does not build; it shows the dist was the same before and after the pass'},
+    window: {started: started.toISOString(), ended: ended.toISOString(), seconds: (ended - started) / 1000},
+    browser: {path: browserPath(), version, flags: browserFlags, deviceScaleFactor: 1, jobs}, machine: {cores: availableParallelism(), platform: process.platform, node: process.version},
+    output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
+    limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
+  // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
+  const written = readdirSync(dir).map(f => statSync(join(dir, f))).filter(st => st.isFile());
+  report.written = {filesBeforeTheAudit: written.length, bytesBeforeTheAudit: written.reduce((n, st) => n + st.size, 0), note: 'the audit file itself is one file more; its bytes are printed at the end of the pass'};
+  const auditBytes = Buffer.from(JSON.stringify(report));
+  writeFileSync(join(dir, 'audit.json'), auditBytes, {flag: 'wx'});
   if (v.json) console.log(JSON.stringify(report));
   else {
-    console.log('Layout evidence: ' + (complete ? 'complete' : 'INCOMPLETE') + ' | source ' + source);
-    if (source !== checkout) console.log('Historical subject tree ' + tree + '; not evidence for reader checkout ' + checkout + '.');
-    console.log(config.screens.length + ' screens × ' + Object.keys(config.layout.sizes).length +
-      ' sizes × ' + config.layout.limits.length + ' limits = ' + counts.total + ' cells');
-    console.log(counts.passed + ' passed; ' + counts.failed + ' failed; ' + counts.unproven + ' unproven; ' +
-      counts.notApplicable + ' whole-cell N/A. ' + counts.partiallyObservedUnproven + ' unproven with partial observations; ' +
-      counts.withoutObservations + ' without observations.');
-    if (evidence) {
-      console.log(evidence.reader + ': ' + evidence.acceptedTuples + ' accepted screen/size tuples; ' +
-        evidence.excludedTuples + ' outside configured inventory; ' + evidence.rejectedTuples.length + ' rejected.');
-      for (const r of evidence.rejectedTuples) console.log('Rejected ' + r.tuple + ': ' + r.reason);
-    } else console.log(inputError ? 'Rejected input: ' + inputError : 'No native receipt supplied on this source.');
-    const failed = cells.filter(c => c.status === 'failed').map(c => c.id);
-    if (failed.length) console.log('Failed cells: ' + failed.join(', '));
-    console.log('Use --json for every cell, applicability, measurement and remaining obligations.');
+    console.log('Layout, measured live: ' + report.verdict + ' | source ' + s.commit);
+    console.log('dist ' + distBefore + (distAfter === distBefore ? ' (unchanged during the pass)' : ' CHANGED DURING THE PASS to ' + distAfter));
+    console.log(chosen.length + ' of ' + tuples.size + ' screen/size tuples visited in ' + report.window.seconds.toFixed(1) + ' s with ' + jobs + ' page(s) at a time; ' + faulted.length + ' with load faults.');
+    console.log(config.screens.length + ' screens × ' + Object.keys(config.layout.sizes).length + ' sizes × ' + config.layout.limits.length + ' limits = ' + counts.total + ' cells.');
+    // The result stands on a line of its own so that a caller can match the whole line.
+    console.log(counts.passed + ' passed; ' + counts.failed + ' failed; ' + counts.unproven + ' unproven; ' + counts.notApplicable + ' not applicable.');
+    for (const [k, c] of Object.entries(clauseCounts)) if (c.passed || c.failed) console.log('  ' + k + ': ' + c.passed + ' passed, ' + c.failed + ' failed, ' + c.unproven + ' unproven, ' + c.notApplicable + ' outside this size by the inventory or not applicable');
+    if (faulted.length) console.log('Load faults: ' + faulted.join(', '));
+    if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
+    console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));
+    console.log('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');
   }
-  return inputError || evidence?.rejectedTuples.length ? 2 : complete ? 0 : 1;
+  return complete ? 0 : 1;
 }
 
 try { process.exitCode = await main(); }

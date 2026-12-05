@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Layout judge fixture</title>
+<style>
+  /* A small stand-in screen for the layout judge's own tests. Not the product. */
+  html,body{margin:0;height:100%;background:#141311;color:#f3f0e9;font:500 20px/1.3 system-ui,sans-serif;overflow:hidden}
+  main{position:relative;width:100vw;height:100vh;overflow:hidden}
+  .top,.bottom{position:absolute;left:0;right:0;height:56px;display:flex;align-items:center;gap:16px;padding:0 16px;box-sizing:border-box;background:#1b1a17}
+  .top{top:0}.bottom{bottom:0}
+  .chip{position:absolute;top:60px;right:16px;padding:4px 10px;border:1px solid #777;border-radius:20px;background:#1b1a17}
+  #priorbeat-heart{position:absolute;left:30%;width:40%;top:64px;height:calc(55vh - 72px)}
+  .sheets #priorbeat-heart{top:104px;height:calc(55vh - 112px)} /* clear of the chip, which is as wide as the gap beside the heart at phone size */
+  canvas{display:block;width:100%;height:100%}
+  .panel{position:absolute;top:120px;width:24%;padding:16px;box-sizing:border-box;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.3);font-weight:500;font-variant-numeric:tabular-nums}
+  .left{left:2%}.right{right:2%}
+  .wide .left{transform:perspective(900px) rotateY(12deg);transform-origin:left center}
+  .wide .right{transform:perspective(900px) rotateY(-12deg);transform-origin:right center}
+  .sheets .panel{top:auto;left:0;right:0;bottom:0;width:auto;height:40vh}
+  .sheets .bottom{bottom:calc(40vh + 12px);height:44px} /* below 1024 px the bottom line stands 12 px above the sheet's resting top */
+  @keyframes fx-in{from{opacity:0}to{opacity:1}}
+  @keyframes fx-pulse{from{opacity:.2}to{opacity:1}}
+  button,a.btn{min-width:56px;min-height:56px;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;background:#333;border:0;padding:0 14px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<script>
+  const q = new URLSearchParams(location.search).get('case') || 'ok', held = new URLSearchParams(location.search).has('studyFrame');
+  const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
+  const band = innerWidth >= 1440 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
+  const main = el('main', {'data-screen': 'FX-1', class: band});
+  const words = 'Rate 72 a minute. Interval 418 ms. Cycle 369 ms. Count 1050.';
+  const panel = (role, side, text = words) => el('section', {'data-layout-role': role, 'data-layout-opened': '1', class: 'panel ' + side, 'aria-label': role}, '<h2 style="font:inherit;margin:0 0 8px">Findings</h2><p style="margin:0 0 8px">' + text + '</p><button>Open</button>');
+  main.append(el('header', {'data-layout-role': 'chrome', class: 'top'}, '<span>Fixture</span><a class="btn" href="#a">Cases</a><span data-layout-role="notice" class="notice">Demo data</span>'));
+  main.append(el('div', {'data-layout-role': 'chip', class: 'chip'}, 'Layers'));
+  const notice = main.querySelector('.notice');
+  const host = el('div', {id: 'priorbeat-heart'}), canvas = el('canvas'); host.append(canvas); main.append(host);
+  if (band === 'wide') { main.append(panel('main', 'left'), panel('supporting', 'right')); }
+  else if (band === 'medium') main.append(panel('main', 'right'));
+  else main.append(panel('main', 'left'));
+  main.append(el('footer', {'data-layout-role': 'chrome', class: 'bottom'}, '<span>Trace</span>'));
+  document.body.append(main);
+  const first = main.querySelector('.panel'), p = first.querySelector('p');
+  // n hairlines beside the heart: a 1 px line, a dot and a label each, in one layer that takes no pointer.
+  const hairlines = n => {
+    const layer = el('div', {'data-hairline-layer': '', style: 'position:absolute;inset:0;pointer-events:none'});
+    for (let k = 0; k < n; k++) {
+      const y = 190 + 34 * k, g = el('div', {'data-hairline-id': 'h' + k, 'data-hairline-state': 'held', 'data-hairline-kind': 'label'});
+      g.innerHTML = '<svg style="position:absolute;left:58%;top:' + y + 'px;width:8%;height:9px;overflow:visible"><line data-hairline-part="line" x1="4" y1="4.5" x2="100%" y2="4.5" stroke="#f3f0e9" stroke-width="1"/><circle data-hairline-part="dot" cx="4" cy="4.5" r="3" fill="#f3f0e9"/></svg>' +
+        '<span data-hairline-part="label" style="position:absolute;left:66.5%;top:' + (y - 9) + 'px;white-space:nowrap">Wall ' + (11 + k) + ' mm</span>';
+      layer.append(g);
+    }
+    return layer;
+  };
+  const faults = {
+    'ok': () => {},
+    'unmarked-panel': () => first.removeAttribute('data-layout-role'),
+    'unmarked-text': () => main.append(el('p', {style: 'position:absolute;left:45%;top:70%;margin:0'}, 'Loose words')),
+    'too-many-supporting': () => { for (let i = 0; i < 2; i++) { const e = panel('supporting', 'right'); e.style.top = (300 + 180 * i) + 'px'; e.style.transform = 'none'; main.append(e); } },
+    'two-main': () => { const e = panel('main', 'left'); e.style.top = '420px'; main.append(e); },
+    'two-panels-medium': () => main.append(panel('supporting', 'left')),
+    'weight-400': () => { p.style.fontWeight = '400'; },
+    'uppercase': () => { p.style.textTransform = 'uppercase'; },
+    'shouting': () => { p.textContent = 'RHYTHM is steady. Rate 72 a minute.'; },
+    'title-case': () => { p.textContent = 'Every Single Word Capitalised Here'; },
+    'unequal-figures': () => { p.style.fontVariantNumeric = 'proportional-nums'; p.style.fontFamily = 'serif'; },
+    'small-target': () => { const b = first.querySelector('button'); b.style.minWidth = '30px'; b.style.minHeight = '30px'; b.style.padding = '0'; b.textContent = 'x'; },
+    // The "Demo data" notice: one, whole, flat, uncovered, and inside the top line from 1024 px.
+    'no-notice': () => notice.remove(),
+    'notice-is-a-chip': () => { notice.remove(); main.querySelector('.chip').textContent = 'Demo data'; },
+    'two-notices': () => notice.after(el('span', {'data-layout-role': 'notice'}, 'Demo data')),
+    'notice-under-top-line': () => { notice.style.cssText = 'position:absolute;top:64px;left:16px'; },
+    'notice-turned': () => { notice.style.cssText = 'display:inline-block;transform:rotate(8deg)'; },
+    'notice-covered': () => { const r = notice.getBoundingClientRect(); main.append(el('div', {style: 'position:fixed;left:' + (r.left + r.width / 2) + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;background:#1b1a17;z-index:5'})); },
+    'notice-cut-by-window': () => { notice.style.cssText = 'position:absolute;top:16px;right:-30px'; },
+    // Below 1024 px: the bottom line's bottom edge 8 to 20 px above the sheet's resting top (provisional, the lead's numbers).
+    'bottom-line-on-window-edge': () => { main.querySelector('.bottom').style.bottom = '0'; },
+    'bottom-line-far-above-sheet': () => { main.querySelector('.bottom').style.bottom = 'calc(40vh + 40px)'; },
+    'bottom-line-on-sheet': () => { main.querySelector('.bottom').style.bottom = 'calc(40vh + 2px)'; },
+    'bottom-line-20-above-sheet': () => { main.querySelector('.bottom').style.bottom = 'calc(40vh + 20px)'; },
+    // A chip that is flat, under the top line and right of the middle, but over the heart.
+    'chip-over-heart': () => { const c = main.querySelector('.chip'); c.style.right = 'auto'; c.style.left = '52%'; c.style.top = '35vh'; },
+    'four-chips': () => { for (let i = 0; i < 3; i++) { const c = el('div', {'data-layout-role': 'chip', class: 'chip'}, 'Chip'); c.style.right = (140 + 90 * i) + 'px'; main.append(c); } },
+    'chip-left': () => { const c = main.querySelector('.chip'); c.style.right = 'auto'; c.style.left = '16px'; },
+    'chrome-wrapper': () => { const w = el('div', {'data-layout-role': 'chrome', style: 'position:absolute;inset:0;background:rgba(255,255,255,.01)'}); for (const s of main.querySelectorAll('.panel')) { s.removeAttribute('data-layout-role'); w.append(s); } main.append(w); },
+    'turned-sheet': () => { first.style.transform = 'perspective(900px) rotateY(10deg)'; },
+    'floating-sheet': () => { first.style.bottom = '60px'; },
+    'sheet-role-above-medium': () => first.setAttribute('data-layout-role', 'sheet'),
+    'sheet-is-main': () => first.setAttribute('data-layout-role', 'sheet'),
+    'two-sheets': () => { first.setAttribute('data-layout-role', 'sheet'); first.style.right = '50%'; const e = panel('sheet', 'left'); e.style.left = '50%'; main.append(e); },
+    'sheet-and-main': () => { first.setAttribute('data-layout-role', 'sheet'); first.style.right = '50%'; const e = panel('main', 'left'); e.style.left = '50%'; main.append(e); },
+    'panel-across-centre': () => { first.style.left = '35%'; first.style.width = '30%'; first.style.transform = 'none'; },
+    'page-error': () => setTimeout(() => { throw new Error('fixture page error'); }, 0),
+    'console-error': () => console.error('fixture console error'),
+    'missing-file': () => { const i = new Image(); i.src = 'not-there.png'; main.append(i); },
+    'outside-request': () => { const i = new Image(); i.src = 'http://203.0.113.1/x.png'; main.append(i); },
+    // the five ways text can be on the page and not be readable
+    'cover-all': () => main.append(el('div', {style: 'position:fixed;inset:0;background:#141311;pointer-events:none;z-index:9'})),
+    'text-transparent': () => { p.style.color = 'transparent'; },
+    'text-1px': () => { p.style.fontSize = '1px'; },
+    'cover-left-45': () => { first.style.overflow = 'hidden'; const r = p.getBoundingClientRect(), q = first.getBoundingClientRect(); const c = el('div', {style: 'position:absolute;background:#22211e;pointer-events:none;left:' + (p.offsetLeft) + 'px;top:' + p.offsetTop + 'px;width:' + (p.offsetWidth * .45) + 'px;height:' + p.offsetHeight + 'px'}); first.append(c); },
+    'blur-20': () => { p.style.filter = 'blur(20px)'; },
+    'faded-out': () => { p.style.opacity = '0'; },
+    'span-rule': () => { const s = el('style'); s.textContent = '.panel span{font-size:31px}'; document.head.append(s); },
+    'closed-details': () => { const d = el('details', {}, '<summary style="min-height:56px;display:flex;align-items:center">More</summary><p style="margin:0">Hidden until opened 123</p>'); first.append(d); },
+    'cut-by-window': () => { const e = el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:45%;margin:0;bottom:-12px;background:#1b1a17'}, 'Cut Words 12'); main.append(e); },
+    'card-cut-by-window': () => { first.style.top = 'auto'; first.style.bottom = '-40px'; },
+    'line-below-window': () => { const b = main.querySelector('.bottom'); b.style.bottom = '-56px'; },
+    'rows-cut-by-scroller': () => { const s = el('div', {style: 'height:50px;overflow:auto'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); },
+    'popover-on-arrival': () => main.append(el('div', {'data-layout-role': 'popover', style: 'position:absolute;top:104px;right:16px;width:260px;padding:12px;background:#1b1a17;border:1px solid #777'}, 'Demo data notice 1')),
+    'popover-over-heart': () => main.append(el('div', {'data-layout-role': 'popover', style: 'position:absolute;top:104px;left:35%;width:30%;height:300px;padding:12px;box-sizing:border-box;background:#1b1a17;border:1px solid #777'}, 'Screen index 2')),
+    'pointer-mark': () => main.append(el('div', {'data-layout-role': 'chrome', style: 'position:absolute;left:28%;top:50%;width:24px;height:24px;border-radius:12px;background:#f3f0e9;pointer-events:none'})),
+    'big-mark': () => main.append(el('div', {'data-layout-role': 'chrome', style: 'position:absolute;left:26%;top:50%;width:200px;height:200px;background:rgba(255,255,255,.2);pointer-events:none'})),
+    'mark-takes-pointer': () => main.append(el('div', {'data-layout-role': 'chrome', style: 'position:absolute;left:28%;top:50%;width:24px;height:24px;background:#f3f0e9'})),
+    'hairline': () => main.append(hairlines(1)),
+    'six-hairlines': () => main.append(hairlines(6)),
+    'hairline-boxed-label': () => { const l = hairlines(1); l.querySelector('[data-hairline-part=label]').style.cssText += ';background:#1b1a17;border:1px solid #777;padding:8px'; main.append(l); },
+    'hairline-outside-layer': () => { const l = hairlines(1); l.removeAttribute('data-hairline-layer'); main.append(l); },
+    'screen-reader-text': () => first.append(el('span', {style: 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0'}, 'Playback speed 2')),
+    'text-in-short-box': () => { p.style.height = '12px'; p.style.overflow = 'hidden'; },
+    // A figure that lies out of view inside a scrolling box, below the window's bottom edge in page terms: the box cuts it, not the window.
+    'figure-out-of-view-in-scroller': () => { const s = el('div', {style: 'height:120px;overflow:auto'}, '<p style="margin:0;height:1600px">Rows above the figure.</p><figure style="margin:0;height:80px;background:#2b3a4a;border:1px solid #777"><figcaption>Slice 4</figcaption></figure>'); first.append(s); },
+    // A figure taller than the scrolling box it stands in: no scrolling shows it whole.
+    'figure-taller-than-scroller': () => { const s = el('div', {style: 'height:120px;overflow:auto'}, '<figure style="margin:0;height:180px;background:#2b3a4a;border:1px solid #777"><figcaption>Slice 4</figcaption></figure>'); first.append(s); },
+    // A painted block of 60 px wholly hidden by a box that cannot scroll (judged at medium, where the panel is not turned): once with a fill of its own, once with its whole fill in a ::before layer.
+    'block-hidden-by-fixed-box': () => { first.append(el('div', {style: 'height:20px;overflow:hidden'}, '<div style="height:20px"></div><div style="height:60px;background:#2b3a4a"></div>')); },
+    'layer-hidden-by-fixed-box': () => { document.head.append(el('style', {}, '.byLayer{position:relative;z-index:0}.byLayer::before{content:"";position:absolute;inset:-1px;z-index:-1;background:#2b3a4a}'));
+      first.append(el('div', {style: 'height:20px;overflow:hidden'}, '<div style="height:20px"></div><div class="byLayer" style="height:60px"></div>')); },
+    'cut-by-fixed-box': () => { const s = el('div', {style: 'height:50px;overflow:hidden'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); },
+    'page-longer': () => { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'visible'; document.body.style.height = 'auto'; main.style.height = '120vh'; },
+    'no-capitals': () => { p.textContent = 'all in lower case, no figures'; },
+    'no-capitals-small': () => { p.textContent = 'all in lower case, no figures'; p.style.fontSize = '11px'; },
+    'slow-opening': () => { p.style.animation = 'fx-in 1200ms linear both'; },
+    'never-rests': () => { p.style.animation = 'fx-pulse 900ms linear infinite alternate'; },
+    'opening-too-long': () => { p.style.animation = 'fx-in 60s linear both'; },
+    // The reviewer's trial line of 5:43 PM: one line that does not wrap and is wider than the 390 px window.
+    'line-wider-than-window': () => { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'visible'; document.body.append(el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:0;top:60px;font-family:system-ui;font-size:16px;white-space:nowrap;width:max-content;margin:0;padding:0'}, 'Reviewer trial line: this sentence is fitted to the phone width.')); },
+    'line-wider-than-window-clipped': () => { document.body.append(el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:0;top:60px;font-family:system-ui;font-size:16px;white-space:nowrap;width:max-content;margin:0;padding:0'}, 'Reviewer trial line: this sentence is fitted to the phone width.')); },
+    // A fill that the style engine reports as constant but that is not the same in two pictures (seen on IN-3's first card on 4 Dec).
+    // The fill climbs three levels every 40 ms for forty steps and comes down again the same way (a turn takes 3.2 s), so two
+    // pictures taken less than 3 s apart show the same fill only when they stand at equal distances on either side of a turn.
+    // (Until 4 December 2026, 7:05 PM MT the fill swapped between two colours every 40 ms: a picture pair could catch the
+    // same colour twice, and the fixture was then judged satisfied. Seen once in a run that shared the machine with a second browser.)
+    'fill-keeps-changing': () => { let n = 0; setInterval(() => { const k = ++n % 80, v = 34 + 3 * (k < 40 ? k : 80 - k); p.style.background = 'rgb(' + v + ',' + v + ',' + (v - 4) + ')'; }, 40); },
+    'fill-changes-under-judge': () => { new MutationObserver(() => { if (document.head.querySelectorAll('style').length > 1) p.style.background = '#5a5548'; }).observe(document.head, {childList: true}); },
+    'text-below-window': () => { document.body.style.overflow = 'visible'; main.style.overflow = 'visible'; main.append(el('p', {'data-layout-role': 'chrome', style: 'position:absolute;left:16px;top:120vh;margin:0'}, 'Below the window 12')); },
+    'text-hidden-in-fixed-box': () => { const s = el('div', {style: 'height:40px;overflow:hidden'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Hidden row 2</p>'); first.append(s); },
+    'text-scrolled-out': () => { const s = el('div', {style: 'height:40px;overflow:auto'}, '<p style="margin:0;height:40px">Row 1</p><p style="margin:0">Scrolled row 2</p>'); first.append(s); },
+    'text-in-closed-box': () => { const s = el('div', {style: 'height:0;overflow:hidden'}, '<p style="margin:0">Folded away 3</p>'); first.append(s); },
+    'small-text-in-inline-overflow': () => { p.innerHTML = '<span style="overflow:hidden;font-size:11px">Rate 72 in a span</span>'; },
+    'small-capitals': () => { p.style.fontSize = '11px'; },
+    // The sheet and the bottom line are lowered with it, so the low heart is in view and not under them.
+    'heart-low': () => { host.style.height = '70vh'; first.style.height = '20vh'; main.querySelector('.bottom').style.bottom = 'calc(20vh + 12px)'; },
+    'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
+    'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
+    // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
+    'readout-agrees': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    // The beating check (see the end of this script): what the page does at its plain address, untouched.
+    'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
+    'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}
+  };
+  if (!faults[q]) throw Error('unknown fixture case ' + q);
+  faults[q]();
+  const g = canvas.getContext('2d'); canvas.width = Math.max(1, Math.round(host.clientWidth)); canvas.height = Math.max(1, Math.round(host.clientHeight));
+  const said = q.startsWith('readout-');
+  if (!said || q === 'readout-on-dark-canvas') { g.fillStyle = '#070605'; g.fillRect(0, 0, canvas.width, canvas.height); }
+  // The heart: an ellipse. At wide and medium its centre stands at 0.411 of the window's height; on sheets, in the middle of the canvas.
+  let e = {cx: canvas.width / 2, cy: canvas.height / 2, rx: canvas.width * .22, ry: canvas.height * .4};
+  if (band !== 'sheets') { e.cy = innerHeight * .411 - host.getBoundingClientRect().top; e.ry = Math.min(e.cy, canvas.height - e.cy) - 6; }
+  const hearts = {
+    'heart-too-high': () => { e.cy = canvas.height * .3; e.ry = canvas.height * .25; },
+    'heart-off-middle': () => { e.cx = canvas.width * .2; e.rx = canvas.width * .15; },
+    'no-heart': () => { e = null; },
+    'heart-small-in-tall-canvas': () => { e.cy = 150; e.ry = 100; }
+  };
+  if (hearts[q]) hearts[q]();
+  if (e) { g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.fill(); }
+  if (said) {
+    // The reflection: dim, under the heart, 6 px clear of it unless the case joins them.
+    const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
+    g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
+    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0; let calls = 0;
+    host.priorbeatReadout = () => ({version: 1, frame: held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()},
+      heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry]}});
+  }
+  // Under ?studyFrame the page is held, as it always was here: two events of one time, marked frozen, and nothing moves.
+  // At the plain address the heart beats from load: a bar inside the heart moves with the scene's time (which runs four
+  // times as fast as the clock here, so the pages are judged sooner), and each drawn frame sends the scene's own event.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (q === 'page-error-under-reduced-motion' && reduce && !held) setTimeout(() => { throw Error('fixture: page error under reduced motion'); }, 0);
+  const send = (timeMs, frozen) => host.dispatchEvent(new CustomEvent('priorbeat:drawn', {bubbles: true, detail: {version: 1, frame: {index: Math.floor(timeMs * 30 / 1000), frozen, timeMs}}}));
+  if (held) { send(0, true); send(0, true); }
+  else if (q !== 'beat-no-events' || e) {
+    const stands = q === 'beat-time-stands' || (q === 'beat-stops-under-reduced-motion' && reduce);
+    const base = e ? g.getImageData(0, 0, canvas.width, canvas.height) : null;
+    const draw = () => {
+      const t = stands ? 0 : sceneMs();
+      if (e && q !== 'beat-picture-stands' && !stands) {
+        g.putImageData(base, 0, 0); g.fillStyle = '#b8493a';
+        // Inside the heart the bar runs from left to right once in twelve seconds of scene time; in one case it runs outside the heart, in the canvas's top left corner.
+        if (q === 'beat-outside-heart-only') g.fillRect(2 + (t / 12000 % 1) * 20, 2, 6, 24);
+        else g.fillRect(e.cx - e.rx * .5 + (t / 12000 % 1) * e.rx, e.cy - Math.min(30, e.ry * .5), 6, Math.min(60, e.ry));
+      }
+      if (q !== 'beat-no-events') send(t, q === 'beat-held-at-plain');
+    };
+    draw(); setInterval(draw, 40);
+  }
+  host.dataset.heartReady = 'true';
+</script>
+</body>
+</html>

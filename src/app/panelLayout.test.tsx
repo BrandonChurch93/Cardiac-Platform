@@ -4,18 +4,23 @@ import {beforeEach,expect,it,vi} from 'vitest';
 import {addresses,config} from './routes';
 import {emptyBook} from './caseSession';
 import {wallBookReducer} from './wallPoint';
-import {arrange,bandOf,chipRoom,raise,settle,type Band,type Open} from './panelLayout';
+import {arrange,bandOf,chipRoom,focusOpened,placeId,raise,settle,type Band,type Open} from './panelLayout';
 
 let band:Band='wide';
+// Set to draw a screen as it stands after its folded left panel's chip is pressed: the
+// two panels a screen starts with (supporting, then main) are handed to it the other
+// way round, which is what raise() makes of them. Nothing else's state is touched.
+let leftRaised=false;
+const startsWithBoth=(v:unknown):v is [Open,Open]=>Array.isArray(v)&&v.length===2&&v[0]?.kind==='supporting'&&v[1]?.kind==='main'&&typeof v[0].id==='string';
 vi.mock('./useBand',()=>({useBand:()=>band}));
 vi.mock('react',async original=>{
   const react=await original<typeof import('react')>();
-  return {...react,useSyncExternalStore:<T,>(subscribe:(cb:()=>void)=>()=>void,read:()=>T,server?:()=>T)=>
+  return {...react,useState:(first:unknown)=>react.useState(leftRaised&&startsWithBoth(first)?raise(first,first[0].id):first),useSyncExternalStore:<T,>(subscribe:(cb:()=>void)=>()=>void,read:()=>T,server?:()=>T)=>
     react.useSyncExternalStore(subscribe,read,server??read)};
 });
 const {Workspace}=await import('./Workspace');
 const {CaseContext}=await import('./SessionPanels');
-beforeEach(()=>{band='wide'});
+beforeEach(()=>{band='wide';leftRaised=false});
 
 const caps=config.layout.panels,bp=config.layout.breakpoints,cap=config.layout.chips.max;
 const open=(...kinds:Open['kind'][]):Open[]=>kinds.map((kind,i)=>({id:'p'+(i+1),kind}));
@@ -140,13 +145,87 @@ it('has each fold chip say its panel is closed and name the place that panel ope
   }
   expect(seen).toBeGreaterThan(30);
 });
-it('marks the top line, the context row and the bottom line as chrome and each case card as a card',()=>{
+it('moves keyboard focus to the heading of the panel a chip opened',()=>{
+  // The lead's ruling, 8:28 PM MT, 4 December 2026: a pressed chip is gone from the next
+  // picture, and focus must not fall to the page's body. This suite has no page to press
+  // in, so it holds two things: the function that picks the target, against a stand-in
+  // page; and that the place of whichever panel is open at medium begins with the panel
+  // head, whose h1 takes focus without being a tab stop.
+  const calls:unknown[]=[],asked:string[]=[];
+  const heading={focus:(o:unknown)=>{calls.push(o)}};
+  const page={getElementById:(id:string)=>{asked.push(id);return id==='panel-views'?{querySelector:(q:string)=>{asked.push(q);return heading}}:null}};
+  expect(placeId('views')).toBe('panel-views');
+  expect(focusOpened(page,'views')).toBe(true);
+  expect(asked).toEqual(['panel-views','h1']);expect(calls).toEqual([{preventScroll:true}]);
+  expect(focusOpened(page,'working')).toBe(false);expect(calls.length).toBe(1);
+  expect(focusOpened({getElementById:()=>({querySelector:()=>null})},'views')).toBe(false);
+  let seen=0;
+  for(const [path,r] of addresses){
+    if(r.kind!=='screen'||['IN-2','IN-3'].includes(r.screen.code))continue;
+    band='medium';
+    const before=screen(path);leftRaised=true;const after=screen(path);leftRaised=false;
+    const chip=(h:string)=>[...h.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*aria-controls="(panel-[a-z]+)"/g)].map(m=>m[1]);
+    const place=(h:string)=>[...h.matchAll(/<(?:div|aside)\b[^>]*\bid="(panel-[a-z]+)"[^>]*>(<div class="[^"]*_panelHead_[^"]*">.*?<h1 tabindex="-1">)?/g)];
+    // Before the press the right panel is open and the left one is the chip; after it, the other way round.
+    expect(chip(before).length,path).toBe(1);expect(chip(after).length,path).toBe(1);
+    expect(place(before).length,path).toBe(1);expect(place(after).length,path).toBe(1);
+    expect(place(after)[0][1],path).toBe(chip(before)[0]);expect(chip(after)[0],path).toBe(place(before)[0][1]);
+    // The open place begins with the panel head and its h1, in both states, and the page has one h1.
+    for(const h of [before,after]){
+      expect(place(h)[0][2],path).toBeTruthy();
+      expect(place(h)[0][2],path).not.toMatch(/<\/div><\/div>|<section|<aside|<figure/);
+      expect(h.match(/<h1\b/g)?.length,path).toBe(1);
+    }
+    seen++;
+  }
+  expect(seen).toBeGreaterThan(30);
+});
+it('marks the top line and the bottom line as chrome, holds the name, the case and the Demo data notice inside the marked top line, and marks each case card as a card',()=>{
   const wave=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='FI-4'&&r.patient?.data==='wren')![0]);
-  for(const cls of ['_topline_','_context_','_bottomline_','_waveTransport_'])expect(wave).toMatch(new RegExp('class="[^"]*'+cls+'[^"]*"[^>]*data-layout-role="chrome"'));
+  for(const cls of ['_topline_','_bottomline_','_waveTransport_'])expect(wave).toMatch(new RegExp('class="[^"]*'+cls+'[^"]*"[^>]*data-layout-role="chrome"'));
+  // The top line is one surface from edge to edge and carries the one chrome mark (the
+  // lead's ruling of 9:36 PM MT, 4 December 2026: one surface, one mark, on the element
+  // that spans the whole of it). Its right end, the patient's name, the case and the Demo
+  // data notice, stands inside it as content: the group that holds the three carries no
+  // mark, and nothing inside the top line is marked chrome a second time.
+  for(const b of ['wide','medium'] as Band[]){
+    band=b;const h=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='FI-4'&&r.patient?.data==='wren')![0]);
+    const top=/<header class="[^"]*_topline_[^"]*"[^>]*data-layout-role="chrome"[^>]*>([\s\S]*?)<\/header>/.exec(h);
+    expect(top,b).not.toBeNull();
+    const end=/<div class="[^"]*_context_[^"]*"([^>]*)>([\s\S]*?)<\/div>/.exec(top![1]);
+    expect(end,b).not.toBeNull();
+    expect(end![1],b).not.toContain('data-layout-role');
+    expect(end![2],b).toMatch(/^<span>[^<]+<\/span><span>Case [^<]+<\/span><button class="[^"]*_demo_[^"]*" data-layout-role="notice"[^>]*>[\s\S]*<\/button>$/);
+    expect(top![1],b).not.toContain('data-layout-role="chrome"');
+  }
+  band='wide';
   expect(wave).toMatch(/<button class="[^"]*_demo_[^"]*" data-layout-role="notice"/);
   const cases=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='IN-3')![0]);
   const cards=[...cases.matchAll(/<a\b[^>]*class="[^"]*_caseCard_[^"]*"[^>]*>/g)];
   expect(cards.length).toBeGreaterThan(0);for(const [tag] of cards)expect(tag).toContain('data-layout-role="card"');
+});
+it('lets the beat line fill the bottom row, so its one chrome mark spans the band',async()=>{
+  // The lead's ruling of 9:36 PM MT, 4 December 2026: the bottom band is the surface, down
+  // to the window's bottom, as the wave screen has it; one mark, on the element that spans
+  // the band. The marked section is the row's only child and takes all of the row's height;
+  // its controls stay in the middle of it.
+  const {readFileSync}=await import('node:fs');
+  const css=readFileSync('src/ui/room.module.css','utf8');
+  expect(css).toMatch(/\.beatRow>\[data-beat-line\]\{flex:1 1 auto\}/);
+  for(const b of ['wide','medium'] as Band[]){
+    band=b;const h=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='PL-4')![0]);
+    expect(h,b).toMatch(/<div class="_beatRow_[^"]*"><section class="[^"]*"[^>]*data-beat-line="[^"]+"[^>]*data-layout-role="chrome"[^>]*>[\s\S]*?<\/section><\/div>/);
+    expect(/<div class="_beatRow_[^"]*"/.exec(h)![0],b).not.toContain('data-layout-role');
+  }
+});
+it('marks the Working copy control as a chip where it stands in the row under the top line, and not where it is the panel\'s content',()=>{
+  // The lead's ruling of 9:36 PM MT, 4 December 2026: at wide the foot stands inside the
+  // panel and its control is the panel's content, so it carries no chip mark; at medium the
+  // same control is a chip in the row and is marked as one.
+  const path=[...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='PL-4')![0];
+  const tools=(h:string)=>[...h.matchAll(/<details class="[^"]*_tools_[^"]*"([^>]*)>/g)].map(m=>m[1]);
+  band='wide';expect(tools(screen(path))).toEqual(['']);
+  band='medium';expect(tools(screen(path))).toEqual([' data-layout-role="chip"']);
 });
 it('marks a surface opened from a chip or the top line as a popover, and the guide pointer as chrome',async()=>{
   const {Dialog}=await import('../ui/chrome');

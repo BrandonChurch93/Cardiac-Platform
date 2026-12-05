@@ -1,4 +1,4 @@
-import React,{useContext,useEffect,useState} from 'react';
+import React,{useContext,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
@@ -12,7 +12,7 @@ import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
 import css from '../ui/room.module.css';
-import {arrange,chipRoom,fixed,marker,raise,settle,type Marker,type Open} from './panelLayout';
+import {arrange,chipRoom,fixed,focusOpened,marker,placeId,raise,settle,type Marker,type Open} from './panelLayout';
 import {sentence} from '../ui/glass-text';
 import {useBand} from './useBand';
 import {useSheetFit} from './useSheetFit';
@@ -85,6 +85,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   useSheetFit(wings,band==='sheet');
   const {panels,chips,closed}=arrange(isList?[]:stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
   useEffect(()=>{if(closed.length)setStack(open=>settle(open,closed))},[closed.map(c=>c.id).join()]);
+  // The chip a visitor pressed is gone once its panel is open; focus follows the panel.
+  const pressed=useRef<string|null>(null);
+  useLayoutEffect(()=>{const id=pressed.current;if(id&&panels.some(x=>x.id===id)){pressed.current=null;focusOpened(document,id)}});
   const shown=(id:string)=>{const x=panels.find(x=>x.id===id);return x&&marker(x)};
   const leftShown=shown(left.id),rightShown=shown(right.id);
   const navStage=[['Cases','IN'],['Twin','TW'],['Findings','FI'],['Plan','PL'],['Handoff','HO']];
@@ -124,8 +127,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const limits=needsLimits&&<a className={css.limitsLink} href={screenPath('SY-1',p)}>Model limits</a>;
   // A folded panel's chip says its panel is closed and names the place the panel opens
   // in; that place carries the name as its id while the panel is open.
-  const placeId=(id:string)=>'panel-'+id;
-  const folds=chips.map(c=><button key={c.id} className={css.fold} {...marker(c)} aria-expanded={false} aria-controls={placeId(c.id)} onClick={()=>setStack(raise(stack,c.id))}>{(c.id===left.id?left:right).name} <span aria-hidden="true">+</span></button>);
+  const folds=chips.map(c=><button key={c.id} className={css.fold} {...marker(c)} aria-expanded={false} aria-controls={placeId(c.id)} onClick={()=>{pressed.current=c.id;setStack(raise(stack,c.id))}}>{(c.id===left.id?left:right).name} <span aria-hidden="true">+</span></button>);
   const title=<><div className={css.eyebrow}>{groupTitles[s.group]} <b>/</b> {s.view??'Overview'}</div>
       <h1 tabIndex={-1}>{head[0].toUpperCase()+head.slice(1)}</h1></>;
   const links=!isList&&<div className={css.workflow}><a className={css.quietLink} href={prev?target(prev):screenPath('IN-2')}><Arrow back/>{prev?prev.name:'Cases'}</a>
@@ -133,14 +135,20 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // The open main panel's place carries the heading and the foot, outside the panel's
   // own section; with one panel open, that one's place does.
   const panelHead=<div className={css.panelHead}>{title}{p&&<small>{p.procedure} · {p.status}</small>}</div>;
-  const panelFoot=<div className={css.panelFoot}>{links}{limits}{tools&&<SessionTools screen={s}/>}</div>;
+  // At medium (the lead's rulings of 9:31 and 9:36 PM MT, 4 December 2026) the foot's four
+  // items stand, in the markup and in the same order, first in the row under the top line,
+  // before the fold chips and ending against them, and the panel has no foot. At wide the
+  // foot stays in the panel.
+  const footInRow=band==='medium'&&!isList;
+  const footItems=<>{links}{limits}{tools&&<SessionTools screen={s} inPanel={!footInRow}/>}</>;
+  const panelFoot=footInRow?undefined:<div className={css.panelFoot}>{footItems}</div>;
   const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
   return <>
     <header className={css.topline} data-room="true" {...fixed('chrome')}><Mark/>{stages}
       {views}
-      <div className={css.context} {...fixed('chrome')}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
+      <div className={css.context}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
       {index}
-      {folds.length>0&&<div className={css.folds}>{folds}</div>}
+      {(footInRow||folds.length>0)&&<div className={css.folds}>{footInRow&&<div className={css.footRow}>{footItems}</div>}{folds}</div>}
     </header>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play} head={panelHead}/></>:
@@ -149,7 +157,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         {leftFoot}</aside>)}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown} headed/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
       </div>}
       {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
     </main>

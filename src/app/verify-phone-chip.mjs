@@ -7,6 +7,13 @@
 // other thing in the main area hidden, the chip too (its box is read first): text
 // over the canvas is smoothed differently when the canvas is gone, and that would
 // count as heart.
+// The lead's rule (6:42 PM MT): the 8 px are for what is painted. So a third
+// picture is taken with the canvas hidden and the chip alone shown: the chip's
+// painted part is the box of the pixels that differ from the picture with nothing
+// shown. The table gives, per frame, the gap from the nearest heart pixel to that
+// painted part and to the chip's whole touch box, and the heart pixels inside the
+// touch box. The row may be shared if the painted part keeps the limit at every
+// frame and no heart pixel is inside the touch box at any.
 //   node src/app/verify-phone-chip.mjs <private directory> [screen codes]
 import {createServer} from 'vite';
 import {chromium} from 'playwright-core';
@@ -61,23 +68,32 @@ try{
       const shown=await page.screenshot({clip}),again=await page.screenshot({clip});
       await page.addStyleTag({content:'html #priorbeat-heart,html #priorbeat-heart *{visibility:hidden!important}'});await page.waitForTimeout(120);
       const hidden=await page.screenshot({clip});
+      await page.addStyleTag({content:'html [data-phone-room] main [data-heart-stage] button[data-layout-role=chip],html [data-phone-room] main [data-heart-stage] button[data-layout-role=chip] *{visibility:visible!important}'});await page.waitForTimeout(120);
+      const chipOnly=await page.screenshot({clip});
       const local=b=>[b[0],b[1]-clip.y,b[2],b[3]-clip.y];
       const byBox=await bench.evaluate(gap,[shown.toString('base64'),hidden.toString('base64'),local(m.chip),levels]);
       const byText=await bench.evaluate(gap,[shown.toString('base64'),hidden.toString('base64'),local(m.chipText),levels]);
       const still=await bench.evaluate(gap,[shown.toString('base64'),again.toString('base64'),local(m.chip),[0]]);
+      // The chip's painted part: where the picture with the chip alone differs from the picture with nothing.
+      const paint=(await bench.evaluate(gap,[chipOnly.toString('base64'),hidden.toString('base64'),local(m.chip),[levels[0]]]))[levels[0]];
+      const painted=paint.bounds,byPaint=painted?await bench.evaluate(gap,[shown.toString('base64'),hidden.toString('base64'),painted,levels]):null;
       const row={frame,chip:m.chip,chipText:m.chipText,outline:m.outline,share:m.outline?+((m.outline[3]-m.outline[1])/height).toFixed(4):null,documentHeight:m.documentHeight,
         heartPixels:byBox[levels[0]].pixels,drawnBounds:byBox[levels[0]].bounds&&[byBox[levels[0]].bounds[0],byBox[levels[0]].bounds[1]+clip.y,byBox[levels[0]].bounds[2],byBox[levels[0]].bounds[3]+clip.y],
-        gapToBox:Object.fromEntries(levels.map(l=>[l,byBox[l].gap])),insideBox:byBox[levels[0]].inside,gapToText:Object.fromEntries(levels.map(l=>[l,byText[l].gap])),movedBetweenTwoPictures:still[0].pixels};
+        gapToBox:Object.fromEntries(levels.map(l=>[l,byBox[l].gap])),insideBox:byBox[levels[0]].inside,chipPainted:painted&&[painted[0],painted[1]+clip.y,painted[2],painted[3]+clip.y],chipPaintedPixels:paint.pixels,gapToPainted:byPaint&&Object.fromEntries(levels.map(l=>[l,byPaint[l].gap])),insidePainted:byPaint?byPaint[levels[0]].inside:null,gapToText:Object.fromEntries(levels.map(l=>[l,byText[l].gap])),movedBetweenTwoPictures:still[0].pixels};
       rows.push(row);
-      if(frame===frames[0]||frame===12){writeFileSync(join(out,code+'-frame'+frame+'-shared-row.png'),withChip);writeFileSync(join(out,code+'-frame'+frame+'-heart-only.png'),shown);writeFileSync(join(out,code+'-frame'+frame+'-heart-hidden.png'),hidden)}
-      console.log(code,'frame',frame,'chip',JSON.stringify(m.chip),'outline',JSON.stringify(m.outline),'share',row.share,'gap to chip box',JSON.stringify(row.gapToBox),'inside',row.insideBox,'gap to chip text',JSON.stringify(row.gapToText),'moved',row.movedBetweenTwoPictures,'doc',m.documentHeight);
+      if(frame===frames[0]||frame===12){writeFileSync(join(out,code+'-frame'+frame+'-shared-row.png'),withChip);writeFileSync(join(out,code+'-frame'+frame+'-heart-only.png'),shown);writeFileSync(join(out,code+'-frame'+frame+'-heart-hidden.png'),hidden);writeFileSync(join(out,code+'-frame'+frame+'-chip-only.png'),chipOnly)}
+      console.log(code,'frame',frame,'chip',JSON.stringify(m.chip),'outline',JSON.stringify(m.outline),'share',row.share,'painted',JSON.stringify(row.chipPainted),'gap to painted',JSON.stringify(row.gapToPainted),'gap to chip box',JSON.stringify(row.gapToBox),'heart pixels inside the box',row.insideBox,'gap to chip text',JSON.stringify(row.gapToText),'moved',row.movedBetweenTwoPictures,'doc',m.documentHeight);
       await page.close();
     }
     if(rows.length){const least=l=>Math.min(...rows.map(r=>r.gapToBox[l]??Infinity));
       screen.smallestGapToBox=Object.fromEntries(levels.map(l=>[l,least(l)]));screen.smallestGapToText=Object.fromEntries(levels.map(l=>[l,Math.min(...rows.map(r=>r.gapToText[l]??Infinity))]));
       screen.framesRead=rows.length;screen.shares=[Math.min(...rows.map(r=>r.share)),Math.max(...rows.map(r=>r.share))];
       screen.atLeastLimitAtEveryFrame=rows.every(r=>r.gapToBox[levels[0]]>=limit);
-      console.log(code,'as built',JSON.stringify(screen.asBuilt),'| frames',rows.length,'| smallest gap to the chip box',JSON.stringify(screen.smallestGapToBox),'| to the chip text',JSON.stringify(screen.smallestGapToText),'| shares',screen.shares.join(' to '),'| at least',limit,'px at every frame:',screen.atLeastLimitAtEveryFrame);
+      screen.smallestGapToPainted=Object.fromEntries(levels.map(l=>[l,Math.min(...rows.map(r=>r.gapToPainted?.[l]??Infinity))]));
+      screen.paintedKeepsLimitAtEveryFrame=rows.every(r=>r.gapToPainted&&r.gapToPainted[levels[0]]>=limit);
+      screen.noHeartPixelInsideBox=rows.every(r=>r.insideBox===0);
+      screen.rowMayBeShared=screen.paintedKeepsLimitAtEveryFrame&&screen.noHeartPixelInsideBox;
+      console.log(code,'as built',JSON.stringify(screen.asBuilt),'| frames',rows.length,'| smallest gap to the chip box',JSON.stringify(screen.smallestGapToBox),'| to the chip text',JSON.stringify(screen.smallestGapToText),'| shares',screen.shares.join(' to '),'| the box keeps',limit,'px at every frame:',screen.atLeastLimitAtEveryFrame,'| smallest gap to the painted part',JSON.stringify(screen.smallestGapToPainted),'| the painted part keeps',limit,'px at every frame:',screen.paintedKeepsLimitAtEveryFrame,'| no heart pixel inside the box at any frame:',screen.noHeartPixelInsideBox,'| the row may be shared:',screen.rowMayBeShared);
     }else console.log(code,'as built',JSON.stringify(screen.asBuilt),'|',screen.note);
   }
 }finally{

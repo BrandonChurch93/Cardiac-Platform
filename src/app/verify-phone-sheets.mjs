@@ -207,7 +207,11 @@ try{
         const touch=(type,yy)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:Math.round(yy),id:1}]});
         await touch('touchStart',y);
         for(let i=1;i<=8;i++){await touch('touchMove',y-travel*0.8*i/8);await page.waitForTimeout(16)}
-        const mid=await state();await page.waitForTimeout(400);await touch('touchEnd');await page.waitForTimeout(900);
+        // The finger is still down. Read the sheet once it stands where the finger holds it: the same
+        // top in two readings two drawn frames apart. (A reading a fixed 16 ms after the last move
+        // caught the sheet one move behind when the machine was busy.)
+        let mid=await state();
+        for(let k=0;k<60;k++){await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const again=await state();if(again.top===mid.top)break;mid=again}await page.waitForTimeout(400);await touch('touchEnd');await page.waitForTimeout(900);
         const up=await state(),scrolled=await page.evaluate(()=>scrollY);
         const hb2=await handle.boundingBox(),y2=hb2.y+hb2.height/2;
         await touch('touchStart',y2);await page.waitForTimeout(50);await touch('touchEnd');await page.waitForTimeout(900);

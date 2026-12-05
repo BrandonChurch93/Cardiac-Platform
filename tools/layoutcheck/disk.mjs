@@ -1,0 +1,57 @@
+// Reads back what the visits wrote, checks each file against the digest taken
+// when it was written, and judges from those bytes only.
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {decode, inkOf, sameLayout} from './ink.mjs';
+import {outlineOf, changedIn} from './outline.mjs';
+import {judgeTuple} from './judge.mjs';
+
+const sha = b => createHash('sha256').update(b).digest('hex');
+export async function judgeFromDisk({dir, record, tuple, config, configText, basis}) {
+  const reader = rec => suffix => {
+    const f = rec.files.find(x => x.name.endsWith(suffix)); if (!f) return null;
+    const bytes = readFileSync(join(dir, f.name));
+    if (sha(bytes) !== f.sha256) throw Error('file changed after it was written: ' + f.name);
+    return bytes;
+  };
+  const read = reader(record), c = read('.census.json'), p = read('.probe.json'), png = read('.png');
+  const picture = png && png.length >= 33 && png.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) && png.toString('ascii', 12, 16) === 'IHDR'
+    ? {width: png.readUInt32BE(16), height: png.readUInt32BE(20)} : null;
+  const census = c && JSON.parse(c);
+  let still = null;
+  if (record.still) {
+    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png'), c = r('.still.c.png'), a3 = r('.still.a3.png'), said = r('.still.readout.json');
+    still = {record: record.still, census: sc && JSON.parse(sc), readout: said ? JSON.parse(said) : null, ink: null, layout: null, outline: null, error: null};
+    try {
+      const B = b && await decode(b);
+      if (still.census && a1 && a2 && a3 && B) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), a3: await decode(a3), b: B, census: still.census});
+      if (B && c && still.census) still.outline = outlineOf({b: B, c: await decode(c), canvases: still.census.elements.filter(e => e.tag === 'canvas' && e.rect && e.rect[2] > 0 && e.rect[3] > 0).map(e => e.rect)});
+      if (still.census && census) still.layout = sameLayout(census, still.census);
+    } catch (e) { still.error = String(e.message ?? e).slice(0, 200); }
+  }
+  // The beating check: two pictures of the untouched plain page and what the scene's own events said between them, once
+  // as the page comes and once in a page that asks for reduced motion. The box to compare inside is the scene's own heart
+  // box where it gave one, else the heart measured in the still pictures.
+  const beatOf = async (rec, suffix) => {
+    if (!rec) return null;
+    const r = reader(rec), j = r(suffix + '.json'), a = r(suffix + '.a.png');
+    const l = rec.load, loadFaults = suffix === '.beat' ? [] : [...(rec.faults ?? []), ...(l.http !== 200 ? ['HTTP status ' + l.http] : []), ...(l.finalPath !== null && l.finalPath !== tuple.path ? ['address changed to ' + l.finalPath] : []),
+      ...l.pageErrors.map(e => 'page error: ' + e), ...l.consoleErrors.map(e => 'console error: ' + e), ...l.failedRequests.map(e => 'failed request: ' + e), ...l.badResponses.map(e => 'response ' + e.join(' ')), ...l.outsideRequests.map(e => 'request to an outside address: ' + e)];
+    if (!j) return {probe: null, faults: rec.faults ?? [], loadFaults};
+    const probe = JSON.parse(j), reads = [probe.a.before, probe.a.after, ...probe.later.flatMap(b => [b.before, b.after])];
+    const boxes = reads.map(x => x?.readout?.outline).filter(o => Array.isArray(o) && o.length === 4 && o.every(Number.isFinite));
+    const measured = still?.outline?.heart?.box ?? null; // with no readout, the heart is the largest bright body in the still pictures
+    const box = boxes.length ? [Math.min(...boxes.map(o => o[0])), Math.min(...boxes.map(o => o[1])), Math.max(...boxes.map(o => o[2])), Math.max(...boxes.map(o => o[3]))] : measured;
+    const out = {probe, box, boxFrom: boxes.length ? 'the scene readout\'s heart.outline at the pictures' : measured ? 'the heart measured in the still pictures' : null, changed: [], error: null, loadFaults};
+    try {
+      if (!a) throw Error('the first picture is missing');
+      if (a && box) { const first = await decode(a), [dx, dy] = probe.clip ? [probe.clip.x, probe.clip.y] : [0, 0];
+        for (const b of probe.later) { const bytes = r(b.file); if (!bytes) throw Error('picture ' + b.file + ' is missing');
+          out.changed.push({file: b.file, sceneMs: b.before?.last?.timeMs ?? null, ...changedIn({a: first, b: await decode(bytes), box: [box[0] - dx, box[1] - dy, box[2] - dx, box[3] - dy]})}); } }
+    } catch (e) { out.error = String(e.message ?? e).slice(0, 200); }
+    return out;
+  };
+  const beat = {plain: await beatOf(record, '.beat'), reduced: await beatOf(record.reduced, '.reduced.beat')};
+  return judgeTuple({tuple, config, configText, visit: record, census, probe: p && JSON.parse(p), picture, basis, still, beat});
+}
