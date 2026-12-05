@@ -18,8 +18,14 @@
 // drawn at all (a row inside a closed disclosure has a box and is not drawn). Then the row is brought into view inside
 // its own panel: that panel alone is set (scrollTop), no wheel is turned, the page is not scrolled. It is said on the
 // row's line, with what the scroll alone did, and the row is tried. A row no scroll can show is listed with the reason.
-// After any row that answered in any way, after every focus and after every scroll, the screen is loaded fresh, so that
-// no row colours another's reading.
+// A row inside a closed disclosure is reached as a visitor reaches it: the pointer goes down and up on the disclosure's
+// head (its summary). Nothing else outside a row is pressed, and no key. The opening is an observation of its own, with
+// its own line: what the page showed before and after, what the opening alone did, where the focus went, and whether
+// the head can take keyboard focus (a reading). It is never counted as a row's answer: the row is tried after it, laid
+// beside the page as it stood with the disclosure open, and its line says so by the disclosure's name. One press and
+// one fresh load for each row inside; nothing read after an opening is carried to a row at rest.
+// After any row that answered in any way, after every focus, every scroll and every opening, the screen is loaded
+// fresh, so that no row colours another's reading.
 // Its own proof, printed: on how many rows the pointer arrived (the row answered :hover) and the press landed (the page's
 // own pointer-down was heard on the row). A row where it did not is named. And the reader's own control: on each screen's
 // line, what the pass read at rest (marks and sites counted), and one line that sums it. That is proof that the reader
@@ -79,7 +85,7 @@ try{
     window.__rowInputName=el=>!el||el===document.body?'body':el.tagName.toLowerCase()+' "'+(el.textContent??'').replace(/\s+/g,' ').trim().slice(0,40)+'"';
   });
   // The instrument's own proof, not a reading of the product: did the pointer arrive on the row, did the press land on it.
-  const proof={tried:0,arrived:0,landed:0,missed:[]};
+  const proof={tried:0,arrived:0,landed:0,openings:0,opened:0,missed:[]};
   const pages=[];
   for(const screen of screens){
     const page=await browser.newPage(),url=server.origin+'/app/'+screen.address+'?studyFrame='+frame;
@@ -100,10 +106,14 @@ try{
         const source=(r.holder??r.dt).closest('[data-hairline-source]');
         // For a row not reached: how it stands, for the print made before any scroll.
         const cls=el=>(el.getAttribute('class')??'').replace(/\s+/g,' ').trim().slice(0,60),panel=window.__rowInputPanel(r.target),pb=panel?.getBoundingClientRect();
-        const shut=r.dt.closest('details:not([open])'),head=shut?.querySelector(':scope > summary'),closedIn=shut&&!head?.contains(r.dt)?text(head).slice(0,40)||'no words on its head':null;
+        const shut=r.dt.closest('details:not([open])'),head=shut?.querySelector(':scope > summary'),closedIn=shut&&head&&!head.contains(r.dt)?text(head).slice(0,40)||'no words on its head':null;
         const before=inside&&own?null:{mid,inside,top:top?{tag:top.tagName.toLowerCase(),cls:cls(top),words:text(top).slice(0,40)}:null,rowBox:[b.x,b.y,b.width,b.height],
           panel:panel?{tag:panel.tagName.toLowerCase(),cls:cls(panel),box:[pb.x,pb.y,pb.width,pb.height],overflow:getComputedStyle(panel).overflowY,at:panel.scrollTop,room:panel.scrollHeight-panel.clientHeight}:null,
-          closedIn,drawn:typeof r.target.checkVisibility==='function'?r.target.checkVisibility({contentVisibilityAuto:true,opacityProperty:true,visibilityProperty:true}):null};
+          closedIn,head:closedIn===null?null:(()=>{const hb=head.getBoundingClientRect(),hm=[hb.x+hb.width/2,hb.y+hb.height/2],on=hm[0]>=0&&hm[1]>=0&&hm[0]<vw&&hm[1]<vh?document.elementFromPoint(hm[0],hm[1]):null;
+            const hp=window.__rowInputPanel(head),hpb=hp?.getBoundingClientRect();
+            return {mid:hm,reached:!!on&&(on===head||head.contains(on)),tabIndex:head.tabIndex,
+              panel:hp?{tag:hp.tagName.toLowerCase(),cls:cls(hp),box:[hpb.x,hpb.y,hpb.width,hpb.height],overflow:getComputedStyle(hp).overflowY,at:hp.scrollTop,room:hp.scrollHeight-hp.clientHeight}:null};})(),
+          drawn:typeof r.target.checkVisibility==='function'?r.target.checkVisibility({contentVisibilityAuto:true,opacityProperty:true,visibilityProperty:true}):null};
         return {words:text(r.dt),value:text(r.dd),source:source&&r.dt.closest('dl').contains(source)?source.getAttribute('data-hairline-source'):null,mid,
           reach:!inside?`not reached: the row's middle ${at} is outside the picture`:!own?`not reached: the row's middle ${at} lies under something else (${window.__rowInputName(top)})`:'reached',
           before,takesFocus:r.focus?window.__rowInputName(r.focus):null};})};},[vw,vh]);
@@ -111,21 +121,52 @@ try{
     if(!ready)say(`${screen.code}: the heart did not say it was ready within ${waitS} s; the page is read as it stood`);
     const first=await rowsNow(),atRest=await read(),caseKey=caseKeyOf(M.config,first.case),p={code:screen.code,atRest,rows:[]};
     for(let i=0;i<first.rows.length;i++){
-      const now=await rowsNow(),was=first.rows[i];let row=now.rows[i],before=null,scroll=null;
+      const now=await rowsNow(),was=first.rows[i];let row=now.rows[i],before=null,scroll=null,opening=null,after=null;
       const base={words:was.words,value:was.value,named:siteOfRow(M.config,caseKey,was).named.map(n=>n.id),lineAtRest:lineOfRow(was,atRest.marks).drawn,takesFocus:was.takesFocus};
       if(!row||row.words!==was.words){p.rows.push({...base,reach:'not reached: the row is not in the page as it was first read',steps:null});continue;}
       if(row.reach!=='reached'){
         // The print is made of the row as it stands now, before anything is scrolled. Then its own panel, and only that, is scrolled.
         before=row.before;
-        const plan=scrollPlan(before,[vw,vh]);
-        if(plan.why){p.rows.push({...base,before,reach:'not reached: '+plan.why,steps:null});continue;}
+        if(before.drawn===false&&before.head){
+          // The row is not drawn: it sits inside a closed disclosure. The visitor's way in: the pointer down and up on the disclosure's head.
+          const unopened=await read();let head=before.head,headScroll=null;
+          if(!head.reached){
+            // The head itself is out of view: it is brought into view inside its own panel, as a row is, and that is said.
+            const plan=scrollPlan({mid:head.mid,panel:head.panel,drawn:true},[vw,vh]);
+            if(!plan.why){
+              const at=await page.evaluate(([i,by])=>{const r=window.__rowInputRows()[i],h=r.dt.closest('details').querySelector(':scope > summary'),panel=window.__rowInputPanel(h);panel.scrollTop+=by;return panel.scrollTop;},[i,plan.by]);
+              await settle();
+              headScroll={by:Math.round(at-head.panel.at),at,room:head.panel.room};
+              head=(await rowsNow()).rows[i]?.before?.head??{...head,reached:false};}
+            if(!head.reached){
+              p.rows.push({...base,before,reach:`not reached: the row is not drawn: it sits inside a closed disclosure ("${before.closedIn}"), and the head of that disclosure is itself not reached`+
+                (headScroll?` after its panel was scrolled by ${headScroll.by} px`:`: ${plan.why}`)+'; nothing was pressed',steps:null});
+              if(headScroll)await load();continue;}
+          }
+          const [hx,hy]=head.mid;
+          await page.mouse.move(hx,hy,{steps:4});await page.mouse.down();await page.mouse.up();await settle();
+          const opened=await read();
+          // The instrument's own proof of the opening: the page heard the pointer-down on the head, and the disclosure stands open.
+          const state=await page.evaluate(i=>{const r=window.__rowInputRows()[i],d=r?.dt.closest('details'),h=d?.querySelector(':scope > summary'),down=window.__rowInputDown;
+            return {open:!!d?.hasAttribute('open'),heard:!!h&&!!down&&(h===down||h.contains(down))};},i);
+          await page.mouse.move(AWAY[0],AWAY[1],{steps:4});await settle();
+          opening={name:before.closedIn,tabIndex:before.head.tabIndex,unopened,opened,open:state.open,heard:state.heard,...(headScroll?{headScroll}:{})};
+          proof.openings++;if(state.heard&&state.open)proof.opened++;else proof.missed.push(`${screen.code} "${was.words}" (the press on the head of "${before.closedIn}" ${state.heard?'was heard and the disclosure did not open':'was not heard on the head'})`);
+          row=(await rowsNow()).rows[i];
+          if(!state.open||!row){p.rows.push({...base,before,opening,reach:`not reached: the press on the head of its disclosure "${before.closedIn}" did not open it`,steps:null});await load();continue;}
+          if(row.reach!=='reached')after=row.before;
+        }
+      }
+      if(row.reach!=='reached'){
+        const stood=after??before,plan=scrollPlan(stood,[vw,vh]);
+        if(plan.why){p.rows.push({...base,before,...(opening?{opening,after}:{}),reach:'not reached: '+plan.why,steps:null});if(opening)await load();continue;}
         const unscrolled=await read();
         const at=await page.evaluate(([i,by])=>{const r=window.__rowInputRows()[i],panel=window.__rowInputPanel(r.target);panel.scrollTop+=by;return panel.scrollTop;},[i,plan.by]);
         await settle();
         row=(await rowsNow()).rows[i];
-        scroll={by:Math.round(at-before.panel.at),at,room:before.panel.room,mid:row?.mid??before.mid,unscrolled};
+        scroll={by:Math.round(at-stood.panel.at),at,room:stood.panel.room,mid:row?.mid??stood.mid,unscrolled};
         if(!row||row.reach!=='reached'){
-          p.rows.push({...base,before,scroll,reach:row?row.reach.replace('not reached:','not reached after the scroll:'):'not reached after the scroll: the row is not in the page as it was first read',steps:null});
+          p.rows.push({...base,before,...(opening?{opening,after}:{}),scroll,reach:row?row.reach.replace('not reached:','not reached after the scroll:'):'not reached after the scroll: the row is not in the page as it was first read',steps:null});
           await load();continue;}
       }
       const [x,y]=row.mid,steps={};
@@ -140,21 +181,24 @@ try{
       if(!arrived||!landed)proof.missed.push(`${screen.code} "${was.words}" (${arrived?'':'the pointer did not arrive'}${!arrived&&!landed?'; ':''}${landed?'':'the press was not heard on the row'})`);
       const pageChanged=pageChangeOf(steps.rest,steps.press).length>0,pressed=changesOf(steps.rest,steps.press).length>0;
       if(pressed&&steps.press.address===steps.rest.address){await page.mouse.move(AWAY[0],AWAY[1],{steps:4});await settle();steps.pressAway=await read();}
-      const dirty=!!scroll||pageChanged||pressed||changesOf(steps.rest,steps.over).length>0||changesOf(steps.rest,steps.away).length>0;
-      if(dirty)await load();else{await page.mouse.move(AWAY[0],AWAY[1],{steps:4});await settle();}
+      const dirty=!!scroll||!!opening||pageChanged||pressed||changesOf(steps.rest,steps.over).length>0||changesOf(steps.rest,steps.away).length>0;
+      // A row inside a disclosure keeps its load until its focus, if it takes one, is read: a fresh load would close the disclosure over it.
+      if(dirty&&!opening)await load();else{await page.mouse.move(AWAY[0],AWAY[1],{steps:4});await settle();}
       if(row.takesFocus){
         const el=await page.evaluateHandle(i=>window.__rowInputRows()[i]?.focus??null,i),target=el.asElement();
-        if(target){await target.focus();await settle();steps.focus=await read();await load();}
+        if(target){await target.focus();await settle();steps.focus=await read();if(!opening)await load();}
       }
-      p.rows.push({...base,reach:'reached',steps,...(before?{before,scroll}:{})});
+      if(opening)await load();
+      p.rows.push({...base,reach:'reached',steps,...(before?{before,scroll}:{}),...(opening?{opening,after}:{})});
     }
     say(`${screen.code}: ${restWords(atRest)}; ${first.rows.length} rows; the screen was loaded ${loads} times`);
     pages.push(p);
     await page.close();
   }
   say(`the instrument's own proof: the pointer arrived on ${proof.arrived} of ${proof.tried} rows tried (the row answered :hover); the press landed on ${proof.landed} of ${proof.tried} (the page's own pointer-down was heard on the row, or the address changed)`+
+    (proof.openings?`; the press on a disclosure's head was heard on the head and left the disclosure open on ${proof.opened} of ${proof.openings} openings`:'')+
     (proof.missed.length?'; not so: '+proof.missed.join('; '):''));
-  for(const line of inputLines(inputOf(pages),{built,limits:`${vw}x${vh}: `+'one size, frame '+frame+', PIN camera, software drawing'+`; the pointer's away point [${AWAY.join(', ')}]; no key pressed; nothing scrolled but a row's own panel, for a row not reached at first`}))say(line);
+  for(const line of inputLines(inputOf(pages),{built,limits:`${vw}x${vh}: `+'one size, frame '+frame+', PIN camera, software drawing'+`; the pointer's away point [${AWAY.join(', ')}]; no key pressed; nothing scrolled but a row's own panel, for a row not reached at first; nothing pressed outside a row but the head of a closed disclosure, for a row inside it`}))say(line);
   made=true;
 }finally{
   await browser.close();await server.close?.();

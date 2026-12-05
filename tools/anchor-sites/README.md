@@ -569,12 +569,34 @@ as far as the panel can go. No wheel is turned, so a page that listens for the w
 and every other box stay where they were. Only a panel a person can scroll is scrolled (overflow auto or scroll).
 What the scroll alone did to the reading is printed, and is not counted as the row answering: the row's steps are
 laid beside the reading taken after the scroll. A row that no scroll can show (not drawn, no panel that scrolls,
-nothing left to scroll) is listed with the reason, and is not tried. The pass does not open a disclosure.
+nothing left to scroll) is listed with the reason, and is not tried.
+
+A row inside a closed disclosure is reached as a visitor reaches it: the pointer goes down and up on the
+disclosure's head (its `summary`). Ruled by the lead, 5 December 2026, 7:50 AM MT. Nothing else outside a row is
+pressed, and no key.
+- The opening is an observation of its own, with its own lines, one for each disclosure of a screen: what the page
+  showed before the press and after it (marks and sites counted), what the opening alone did to the lines, dots,
+  sites and address, where the focus went, how many things stand open, and whether the head can take keyboard
+  focus. That last is a reading (the browser's `tabIndex` for the head); the head is not given focus by the
+  instrument and no key is pressed.
+- The opening is never counted as a row's answer. The row is tried after it and laid beside the page as it stood
+  with the disclosure open and the pointer away; its line says it was tried after the disclosure, by its name, was
+  opened by a press. If the row is still not reached then, the print (on top, the row's box, its panel's box) is
+  made again, headed "after the opening, before any scroll", and the row is brought into view inside its panel.
+- One press and one fresh load for each row inside: the screen is loaded fresh after each such row, and the line
+  says so. Nothing read after an opening is carried to a row at rest. A focus, where such a row takes one, is
+  given on the same load, after the press, since a fresh load would close the disclosure over it.
+- The instrument's own proof names the openings too: on how many the page heard the pointer-down on the head and
+  the disclosure stood open after it.
+
+The last line counts the rows in both ways: all the rows the page holds, and of them those drawn at rest and those
+not drawn (a row inside a closed disclosure is not drawn).
 
 The lines it prints: every row that answered input in any way, with what it did; the rows the first pass listed
 NOT READ AT REST, by name, with what input showed; the rows not reached at first, each with the print made before
-any scroll and what was done; the rows not tried, with the reason; and the counts, the presses that changed the
-page and the rows tried only after a scroll among them.
+any scroll and what was done; the disclosures opened, each with its own observation; the rows not tried, with
+the reason; and the counts, the presses on a row that changed the page, the rows tried only after an opening and
+the rows tried only after a scroll among them.
 
 The instrument's own proof is printed before the lists: on how many of the rows tried the pointer arrived (the row
 answered `:hover`) and the press landed (the page's own pointer-down was heard on the row; listened for, never

@@ -3,7 +3,7 @@
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {SURVEY_CODE} from './row-sites-core.mjs';
-import {beforeWords,changesOf,headOf,inputLines,inputOf,keyOf,pageChangeOf,restWords,scrollPlan} from './row-input-core.mjs';
+import {beforeWords,changesOf,headOf,inputLines,inputOf,keyOf,openingWords,pageChangeOf,restWords,scrollPlan} from './row-input-core.mjs';
 
 const line=(id,state='held',kind='label')=>({id,part:'line',kind,state}),dot=(id,state='held',kind='label')=>({id,part:'dot',kind,state});
 const rest={address:'/app/x/?studyFrame=0',marks:[line('speed-healthy'),dot('speed-healthy'),{id:'speed-healthy',part:'label',kind:'label',state:'held'}],
@@ -68,7 +68,7 @@ describe('the pass with input',()=>{
     {code:'FI-3',rows:[row('Channel 1',{rest,over:rest,away:rest,press:rest,focus:rest},{named:['speed-channel-entrance'],takesFocus:'a "Channel 1"'})]}];
   const r=inputOf(pages);
   it('sorts the rows: those that answered, those that did nothing, those not reached',()=>{
-    expect(r.counts).toEqual({screens:2,rows:5,tried:4,answered:2,nothing:2,notReached:1,afterScroll:0,pressesChangedPage:1,focused:1});
+    expect(r.counts).toEqual({screens:2,rows:5,notDrawn:0,tried:4,answered:2,nothing:2,notReached:1,afterScroll:0,afterOpening:0,openings:0,pressesChangedPage:1,focused:1});
     expect(r.answered.map(a=>[a.screen,a.words])).toEqual([['FI-1','Thinnest wall'],['FI-1','Scar']]);
     expect(r.answered[0].did).toEqual(['pointer over: line source:wall-thinnest came (held)','pointer away: as at rest','press: line source:wall-thinnest came (held)','pointer away after the press: as at rest']);
     expect(r.answered[1].did).toEqual(['pointer over: nothing','pointer away: as at rest','press: the address: /app/x/?studyFrame=0, then /app/z/; the page changed: the address changed to /app/z/, the focus moved from body to a "Scar"; the screen was loaded fresh after it']);
@@ -87,7 +87,7 @@ describe('the pass with input',()=>{
     expect(body).toContain('  FI-3 "Channel 1" (speed-channel-entrance): pointer over: nothing | pointer away: as at rest | press: nothing | focus on a "Channel 1": nothing');
     expect(body).toContain('rows not reached, and not tried: 1');
     expect(body).toContain('  FI-1 "Hidden": not reached: the row\'s middle [10, 2000] is outside the picture');
-    expect(body.at(-1)).toBe('2 screens, 5 rows: 4 tried, 2 answered, 2 did nothing, 1 not reached; 0 tried only after a scroll inside their own panel; 1 presses changed the page; 1 rows took focus. No verdict is made and no check hangs on this');
+    expect(body.at(-1)).toBe('2 screens, 5 rows (5 drawn at rest, 0 not drawn): 4 tried, 2 answered, 2 did nothing, 1 not reached; 0 tried only after their disclosure was opened by a press; 0 tried only after a scroll inside their own panel; 1 presses on a row changed the page; 1 rows took focus. No verdict is made and no check hangs on this');
     expect(SURVEY_CODE).toBe(4);
   });
   it('is run by an instrument that gives only the ordered input and leaves with the survey\'s code',()=>{
@@ -143,7 +143,7 @@ describe('a row not reached at first',()=>{
     {code:'SY-2',atRest:rest,rows:[row('Friday',null,{before:hidden,reach:'not reached: '+scrollPlan(hidden,[1920,1080]).why})]}];
   const r=inputOf(pages),body=inputLines(r,{built:'5294fe8',limits:'x'}).map(l=>l.slice(headOf('5294fe8').length));
   it('tries it after the scroll, says so on its line, and reads what the scroll alone did',()=>{
-    expect(r.counts).toEqual({screens:2,rows:5,tried:3,answered:0,nothing:3,notReached:2,afterScroll:2,pressesChangedPage:0,focused:0});
+    expect(r.counts).toEqual({screens:2,rows:5,notDrawn:1,tried:3,answered:0,nothing:3,notReached:2,afterScroll:2,afterOpening:0,openings:0,pressesChangedPage:0,focused:0});
     expect(r.notReachedAtFirst.map(x=>[x.screen,x.words,x.tried])).toEqual([['PL-2','Line 1',true],['PL-2','Line 2',true],['PL-2','Line 3',false],['SY-2','Friday',false]]);
     expect(body).toContain('rows not reached at first: 4. For each: what stood there before any scroll, then what was done');
     expect(body).toContain('  PL-2 "Line 1": '+beforeWords(before)+' | brought into view: its panel scrolled by 138 px (to 138 of 138 px); the row\'s middle now [1646, 561] | the scroll alone: nothing | pointer over: nothing | pointer away: as at rest | press: nothing');
@@ -155,10 +155,93 @@ describe('a row not reached at first',()=>{
   it('still lists the rows not tried, and counts those tried only after a scroll',()=>{
     expect(body).toContain('rows not reached, and not tried: 2');
     expect(body).toContain('  SY-2 "Friday": not reached: the row is not drawn: it sits inside a closed disclosure ("Recorded case clock"); no scroll can show it; nothing was scrolled');
-    expect(body.at(-1)).toBe('2 screens, 5 rows: 3 tried, 0 answered, 3 did nothing, 2 not reached; 2 tried only after a scroll inside their own panel; 0 presses changed the page; 0 rows took focus. No verdict is made and no check hangs on this');
+    expect(body.at(-1)).toBe('2 screens, 5 rows (4 drawn at rest, 1 not drawn): 3 tried, 0 answered, 3 did nothing, 2 not reached; 0 tried only after their disclosure was opened by a press; 2 tried only after a scroll inside their own panel; 0 presses on a row changed the page; 0 rows took focus. No verdict is made and no check hangs on this');
   });
   it('is read by an instrument that prints before it scrolls, and asks the browser whether a row is drawn',()=>{
     const tool=readFileSync(new URL('./row-input.mjs',import.meta.url),'utf8');
     for(const word of ['scrollPlan(','checkVisibility','details:not([open])','unscrolled'])expect(tool.includes(word),word).toBe(true);
+  });
+});
+
+// Ruled by the lead, 5 December 2026, 7:50 AM MT: the tool may press the disclosure's head. The press is the visitor's (pointer down
+// and up on the summary); nothing else outside a row is pressed. The opening is its own observation with its own line and is never
+// counted as a row's answer. Each row's line says it was tried after the disclosure, by its name, was opened by a press. The screen
+// is loaded fresh afterwards and the tool says so. Whether the head can take keyboard focus is said as a reading; no key is pressed.
+describe('a row inside a closed disclosure',()=>{
+  const panel={tag:'section',cls:'_pane_9',box:[1475,342,341,337],overflow:'auto',at:0,room:0};
+  const hidden={mid:[1646,702],inside:true,top:{tag:'div',cls:'_w',words:'Model limits'},rowBox:[1475,679,341,46],panel,closedIn:'Recorded case clock',drawn:false};
+  const after={mid:[1646,1247],inside:false,top:null,rowBox:[1475,1212,341,70],panel:{...panel,room:602},closedIn:null,drawn:true};
+  const open={...rest,focus:'summary "Recorded case clock"',open:1},drew={...open,marks:[...rest.marks,line('source:x','held','source')]};
+  const opening={name:'Recorded case clock',tabIndex:0,unopened:rest,opened:open,open:true,heard:true};
+  const shown='the page showed 3 marks (1 lines, 1 dots, 1 others) and 2 sites in the drawn event (2 facing)';
+  it('reads the opening as an observation of its own: before, after, what the opening alone did, the focus, and whether the head can take keyboard focus',()=>{
+    expect(openingWords(opening)).toBe(`before the press: closed; ${shown} | after the press: open; ${shown} | the opening alone: no line or dot came or went, no site changed, the address stayed | `+
+      'the focus after the press: summary "Recorded case clock"; things standing open: 0, then 1 | its head can take keyboard focus: yes (the browser gives it tabIndex 0); no key was pressed');
+    expect(openingWords({...opening,opened:drew}).includes(' | the opening alone: line source:x came (held) | ')).toBe(true);
+    expect(openingWords({...opening,tabIndex:-1}).endsWith('its head can take keyboard focus: no (the browser gives it tabIndex -1); no key was pressed')).toBe(true);
+    expect(openingWords({...opening,opened:rest,open:false}).includes(' | after the press: still closed; ')).toBe(true);
+  });
+  const row=(words,steps,more={})=>({words,value:'1',named:[],lineAtRest:false,reach:'reached',steps,...more});
+  const steps={rest:open,over:open,away:open,press:open},lit={rest:open,over:drew,away:open,press:open};
+  const pages=[{code:'SY-2',atRest:rest,rows:[
+      row('Shown',{rest,over:rest,away:rest,press:rest}),
+      row('Friday',steps,{before:hidden,opening}),
+      row('Mon 10:12',lit,{before:hidden,opening:{...opening,opened:drew}}),
+      row('Thu 07:30',steps,{before:hidden,opening,after,scroll:{by:602,at:602,room:602,mid:[1646,645],unscrolled:open}}),
+      row('Stuck',null,{before:hidden,opening:{...opening,opened:rest,open:false},reach:'not reached: the press on the head of its disclosure "Recorded case clock" did not open it'})]}];
+  const r=inputOf(pages),body=inputLines(r,{built:'5294fe8',limits:'x'}).map(l=>l.slice(headOf('5294fe8').length));
+  const said='its disclosure "Recorded case clock" was opened by a press on its head (pointer down and up); the row was tried after that';
+  it('tries the row after the opening and says so on its line, by the disclosure\'s name; the screen is loaded fresh after it',()=>{
+    expect(body).toContain('  SY-2 "Friday": '+beforeWords(hidden)+' | '+said+' | pointer over: nothing | pointer away: as it stood with the disclosure open | press: nothing | the screen was loaded fresh after it');
+    expect(body).toContain('  SY-2 "Thu 07:30": '+beforeWords(hidden)+' | '+said+' | '+beforeWords(after,'after the opening, before any scroll: ')+
+      ' | brought into view: its panel scrolled by 602 px (to 602 of 602 px); the row\'s middle now [1646, 645] | the scroll alone: nothing | pointer over: nothing | pointer away: as it stood with the disclosure open | press: nothing | the screen was loaded fresh after it');
+    expect(beforeWords(after,'after the opening, before any scroll: ').startsWith('after the opening, before any scroll: nothing is on top: the row\'s middle [1646, 1247] is outside the picture; ')).toBe(true);
+    expect(body).toContain('  SY-2 "Stuck": '+beforeWords(hidden)+' | not reached: the press on the head of its disclosure "Recorded case clock" did not open it | the screen was loaded fresh after it');
+  });
+  it('never counts the opening as a row\'s answer: a row answers only against the page as it stood with the disclosure open',()=>{
+    // "Mon 10:12": the opening alone drew a line; the row is laid beside the page after the opening, and answered by its own pointer.
+    expect(r.answered.map(x=>x.words)).toEqual(['Mon 10:12']);
+    expect(r.answered[0].did.slice(2,5)).toEqual(['pointer over: line source:x came (held)','pointer away: as it stood with the disclosure open','press: nothing']);
+    // "Friday": the opening changed the focus and what stands open; that is the opening's, and the row did nothing.
+    expect(r.rows.find(x=>x.words==='Friday').answered).toBe(false);
+    expect(r.counts).toEqual({screens:1,rows:5,notDrawn:4,tried:4,answered:1,nothing:3,notReached:1,afterScroll:1,afterOpening:3,openings:4,pressesChangedPage:0,focused:0});
+  });
+  it('does not count as the row\'s what the opening left behind: the focus leaving the head, where the opening had put it, for the body',()=>{
+    // Seen in a real browser on BUILT 5294fe8: the press on the head leaves the focus on the head; the next press, on a row, sends it to the body.
+    const left={rest:open,over:open,away:open,press:{...open,focus:'body'}};
+    const one=inputOf([{code:'SY-2',atRest:rest,rows:[row('Friday',left,{before:hidden,opening}),row('Mon 10:12',{...left,press:{...open,focus:'a "Scar"'}},{before:hidden,opening})]}]);
+    expect(one.rows[0].answered).toBe(false);
+    expect(one.rows[0].did.at(-2)).toBe('press: nothing; the focus left the disclosure\'s head, where the opening had put it, for the body: that is the opening\'s, and is not counted as the row\'s');
+    // A press that sends the focus anywhere else is the row's.
+    expect(one.rows[1].answered).toBe(true);
+    expect(one.rows[1].did.at(-2)).toBe('press: nothing in the lines, dots, sites or address; the page changed: the focus moved from summary "Recorded case clock" to a "Scar"; the screen was loaded fresh after it');
+    expect(one.counts.pressesChangedPage).toBe(1);
+    // A row at rest is as it was: the focus going anywhere is a change of the page.
+    const plain=inputOf([{code:'X',atRest:rest,rows:[row('A',{rest:open,over:open,away:open,press:{...open,focus:'body'}})]}]);
+    expect(plain.rows[0].answered).toBe(true);
+  });
+  it('says when the disclosure\'s head had first to be brought into view inside its panel',()=>{
+    const far={...opening,headScroll:{by:96,at:96,room:96}};
+    expect(openingWords(far).startsWith('its head was first brought into view: its panel scrolled by 96 px (to 96 of 96 px) | before the press: closed; ')).toBe(true);
+    const one=inputOf([{code:'HO-2',atRest:rest,rows:[row('Line 1',steps,{before:hidden,opening:far})]}]);
+    expect(one.rows[0].did[1]).toBe('its disclosure "Recorded case clock" was opened by a press on its head (pointer down and up), the head first brought into view inside its panel; the row was tried after that');
+  });
+  it('gives the opening its own lines, one for each disclosure, and says when every press showed the same',()=>{
+    const at=body.indexOf('disclosures opened by a press on their head: 1, by 4 presses, each on a fresh load, one for each row inside. An observation of its own: never counted as a row\'s answer, and nothing read after it is carried to a row at rest');
+    expect(at).toBeGreaterThan(0);
+    expect(body.slice(at+1,at+4)).toEqual([
+      '  SY-2 "Recorded case clock", the press made for "Friday", "Thu 07:30": '+openingWords(opening),
+      '  SY-2 "Recorded case clock", the press made for "Mon 10:12": '+openingWords({...opening,opened:drew}),
+      '  SY-2 "Recorded case clock", the press made for "Stuck": '+openingWords({...opening,opened:rest,open:false})]);
+    const same=inputLines(inputOf([{code:'PL-2',atRest:rest,rows:[row('Line 1',steps,{before:hidden,opening}),row('Line 2',steps,{before:hidden,opening})]}]),{built:'5294fe8',limits:'x'}).map(l=>l.slice(headOf('5294fe8').length));
+    expect(same).toContain('  PL-2 "Recorded case clock", 2 presses, the same each time: '+openingWords(opening));
+    expect(body.at(-1)).toBe('1 screens, 5 rows (1 drawn at rest, 4 not drawn): 4 tried, 1 answered, 3 did nothing, 1 not reached; 3 tried only after their disclosure was opened by a press; 1 tried only after a scroll inside their own panel; 0 presses on a row changed the page; 0 rows took focus. No verdict is made and no check hangs on this');
+  });
+  it('is pressed by an instrument that presses nothing else outside a row, and presses no key',()=>{
+    const tool=readFileSync(new URL('./row-input.mjs',import.meta.url),'utf8');
+    for(const word of ['.click(','keyboard.','dispatchEvent','.open=','setAttribute(','removeAttribute('])expect(tool.includes(word),word).toBe(false);
+    for(const word of [':scope > summary','tabIndex','opening','headScroll'])expect(tool.includes(word),word).toBe(true);
+    // The pointer goes down in two places and no more: on a row, and on a disclosure's head for a row inside it.
+    expect(tool.split('mouse.down(').length-1).toBe(2);
   });
 });
