@@ -24,6 +24,7 @@
     "routes": "node tools/route-files.mjs",
     "heartpack": "node tools/capture.mjs heartpack --fixture=atlas --tier=review --format=review --out=out/work/heartpack",
     "screens": "node src/scenes/route-audit/screens.mjs",
+    "smokes": "node src/app/smoke-run.mjs",
     "guided": "node src/scenes/route-audit/guide-visitor.mjs",
     "guided:receipt": "node tools/verify-guided-receipt.mjs",
     "parts": "node tools/parts.mjs",
