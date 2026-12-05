@@ -1,0 +1,394 @@
+import {describe, expect, it} from 'vitest';
+import config from '../../../config/showcase.json';
+import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
+import {askedFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, readDrawnKeeping, onPanel, rowEnd, rowMiddle, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import type {Label} from './labels';
+import {audit, follow, type SolveInput} from './solver';
+
+const label = (id: string, text: string): Label => ({id, anchor: id, show: 'load', text, number: text, unit: '', amount: null, decimals: 0});
+
+/** A fixture as the layer would see it at a phase of the beat, with one panel row pointing at its own dot in the tissue. */
+function sceneFor(name: SizeName, phase = 0, withRow = true): Scene {
+  const f = fixture(name), raw = drawnFor(f, phase);
+  const [l, t, r, b] = f.readout.heart.outline, panel = f.panels.find(p => p.role === 'main' || p.role === 'sheet')!;
+  const rest: [number, number] = [l + 0.62 * (r - l), t + 0.55 * (b - t)], far = Math.hypot(rest[0] - (l + r) / 2, rest[1] - (t + b) / 2) * 0.1;
+  const s = Math.sin(phase * 2 * Math.PI);
+  raw.anchors.push({id: 'channel-1', screen: [rest[0] + far * s * 0.7, rest[1] - far * s * 0.7], rest, travel: far, facing: true});
+  const rows: SourceRow[] = withRow ? [{anchor: 'channel-1', box: panel.role === 'sheet' ? [panel.box[0] + 20, panel.box[1] + 16, panel.box[2] - 20, panel.box[1] + 44] : [panel.box[0] + 24, panel.box[1] + 300, panel.box[2] - 24, panel.box[1] + 330]}] : [];
+  return {viewport: f.viewport, drawn: readDrawn(raw)!, labels: f.labels.map(x => label(x.id, x.text)), sizes: f.sizes, panels: f.panels, rows};
+}
+
+/** The solver's input as it would be if the dots stood where they are drawn on this frame. */
+function asDrawn(scene: Scene, input: SolveInput, sources: ReturnType<typeof layOut>['sources']): SolveInput {
+  const at = (id: string) => scene.drawn.anchors.find(a => a.id === id)!.screen;
+  return {...input, anchors: input.anchors.map(a => ({...a, screen: at(a.id), travel: 0})), reserved: sources.map(s => [at(s.anchor), s.line[1]]), reservedTravel: []};
+}
+
+describe('reading a drawn frame', () => {
+  it('takes the envelope and each anchor\'s dot, rest, travel and facing', () => {
+    const drawn = readDrawn({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true, depth: 3}]})!;
+    expect(drawn).toEqual({frame: {index: 7, frozen: true, timeMs: 116.7}, envelope: [10, 20, 110, 220], steady: true, anchors: [{id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true}]});
+  });
+
+  it('falls back to the outline and to the dot itself when the steadier values are missing, and says so', () => {
+    const drawn = readDrawn({frame: {index: 0}, heart: {outline: [0, 0, 100, 100]}, anchors: [{id: 'a', screen: [5, 6], facing: true}]})!;
+    expect(drawn.envelope).toEqual([0, 0, 100, 100]);
+    expect(drawn.anchors[0]).toEqual({id: 'a', screen: [5, 6], rest: [5, 6], travel: 0, facing: true});
+    expect(drawn.steady).toBe(false);
+    expect(drawn.frame).toEqual({index: 0, frozen: false, timeMs: null});
+  });
+
+  it('refuses what is not a frame and drops anchors it cannot use', () => {
+    for (const bad of [null, 3, 'x', {}, {anchors: []}, {envelope: [0, 0, 1], anchors: []}, {envelope: [5, 5, 1, 1], anchors: []}]) expect(readDrawn(bad)).toBeNull();
+    const drawn = readDrawn({envelope: [0, 0, 9, 9], anchors: [null, {id: 'a'}, {id: '', screen: [1, 1]}, {id: 'b', screen: [1, NaN]}, {id: 'c', screen: [1, 2], facing: 'yes'}, {id: 'c', screen: [3, 4], facing: true}]})!;
+    expect(drawn.anchors).toEqual([{id: 'c', screen: [1, 2], rest: [1, 2], travel: 0, facing: false}]);
+  });
+});
+
+describe('label size', () => {
+  it('is never under the text limit and keeps the key picture\'s proportion to the heart', () => {
+    for (const name of sizeNames) {
+      const {height} = config.layout.sizes[name];
+      for (const heart of [0, 100, 300, 640, 900]) {
+        const cap = capHeight(height, heart);
+        expect(Number.isInteger(cap)).toBe(true);
+        expect(cap).toBeGreaterThanOrEqual(config.layout.text.minCapShare * height);
+        expect(cap).toBeGreaterThanOrEqual(k1.capPx / k1.heartPx * heart);
+        expect(cap).toBeLessThan(Math.max(config.layout.text.minCapShare * height, k1.capPx / k1.heartPx * heart) + 1);
+      }
+    }
+    // On K1 itself: 941 px tall, heart 640 px, capitals 20 px, dot 10 px across.
+    expect(capHeight(941, 640)).toBe(20);
+    expect(dotRadius(20)).toBe(5);
+  });
+});
+
+const sheets = (name: SizeName) => fixture(name).viewport.width < config.layout.breakpoints.medium;
+
+describe.each(sizeNames)('laying out a frame at %s', (name: SizeName) => {
+  it('breaks no rule at rest, and none at any phase of a beat that swells and twists', () => {
+    const rest = sceneFor(name), layout = layOut(rest);
+    expect(audit(layout.input, layout.solution)).toEqual([]);
+    expect(layout.solution.shown.length).toBeGreaterThan(0);
+    // Below the medium breakpoint the panels are flat sheets and a row has no line to its source.
+    expect(layout.sources.map(s => s.id)).toEqual(sheets(name) ? [] : ['source:channel-1']);
+    for (let i = 0; i < 48; i++) {
+      const scene = sceneFor(name, i / 48), lines = linesOn(layout, scene.drawn, scene.labels);
+      const dots = Object.fromEntries(scene.labels.map(l => [l.id, scene.drawn.anchors.find(a => a.id === l.anchor)!.screen]));
+      expect(audit(asDrawn(scene, layout.input, layout.sources), follow(layout.solution, dots))).toEqual([]);
+      // Every line ends exactly on its dot of this frame; the label and the far end have not moved.
+      for (const line of lines) {
+        expect(line.line[0]).toEqual(scene.drawn.anchors.find(a => a.id === line.anchor)!.screen);
+        const placed = layout.solution.shown.find(p => p.id === line.id);
+        if (placed) { expect(line.box).toEqual(placed.box); expect(line.line[1]).toEqual(placed.line[1]); }
+      }
+    }
+  });
+
+  it('solves once for a pose: the key does not change through the beat and does change with the pose', () => {
+    const key = layoutKey(sceneFor(name));
+    for (let i = 1; i < 12; i++) expect(layoutKey(sceneFor(name, i / 12))).toBe(key);
+    const turned = sceneFor(name);
+    turned.drawn.anchors[0].rest = [turned.drawn.anchors[0].rest[0] + 3, turned.drawn.anchors[0].rest[1]];
+    expect(layoutKey(turned)).not.toBe(key);
+    expect(layoutKey({...sceneFor(name), panels: []})).not.toBe(key);
+  });
+
+  it('gives the same layout for the same frame, with no history', () => {
+    expect(layOut(sceneFor(name))).toEqual(layOut(sceneFor(name)));
+  });
+
+  it('counts a panel row\'s line toward the maximum and keeps labels clear of it', () => {
+    const scene = sceneFor(name), [l, t, r, b] = scene.drawn.envelope, max = config.layout.hairlines.max;
+    const many = Array.from({length: max}, (_, i) => 'm' + i);
+    const anchors = [...scene.drawn.anchors.filter(a => a.id === 'channel-1'), ...many.map((id, i) => ({id, screen: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], rest: [l + (r - l) * (0.2 + 0.12 * i), t + (b - t) * (0.2 + 0.1 * i)] as [number, number], travel: 0, facing: true}))];
+    const crowded: Scene = {...scene, drawn: {...scene.drawn, anchors}, labels: many.map(id => label(id, '0.65 m/s')), sizes: Object.fromEntries(many.map(id => [id, labelSize('0.65 m/s', scene.viewport.height, b - t)]))};
+    const layout = layOut(crowded);
+    expect(audit(layout.input, layout.solution)).toEqual([]);
+    expect(layout.sources).toHaveLength(sheets(name) ? 0 : 1);
+    expect(layout.solution.shown.length + layout.sources.length).toBeLessThanOrEqual(max);
+    if (!sheets(name)) expect(layout.solution.hidden.map(h => h.reason)).toContain('over-limit');
+    expect(layOut({...crowded, rows: []}).solution.hidden.map(h => h.reason)).not.toContain('over-limit');
+  });
+});
+
+describe('a panel row\'s line to its source', () => {
+  const scene = sceneFor('wide');
+  it('ends on the outer edge of the row\'s panel that faces the heart, at the row\'s height', () => {
+    expect(rowEnd([1400, 300, 1800, 330], [600, 0, 1200, 900], [1380, 100, 1820, 800])).toEqual([1380, 315]);
+    expect(rowEnd([100, 300, 400, 330], [600, 0, 1200, 900], [80, 100, 420, 800])).toEqual([420, 315]);
+    // A row that reports no panel ends on its own edge.
+    expect(rowEnd([1400, 300, 1800, 330], [600, 0, 1200, 900])).toEqual([1400, 315]);
+    expect(rowEnd([100, 300, 400, 330], [600, 0, 1200, 900], null)).toEqual([400, 315]);
+  });
+  it('follows a turned panel\'s slanting row out to the panel\'s edge', () => {
+    // The row's middle line falls 6 px over 300 px; the panel's edge is 20 px beyond the first point.
+    expect(rowEnd([1400, 300, 1800, 336], [600, 0, 1200, 900], [1380, 100, 1820, 800], [[1400, 312], [1700, 318]])).toEqual([1380, 311.6]);
+    // Two points on top of each other say nothing about the slant.
+    expect(rowEnd([1400, 300, 1800, 336], [600, 0, 1200, 900], [1380, 100, 1820, 800], [[1400, 312], [1400.5, 318]])).toEqual([1380, 318]);
+  });
+  it('finds a slanting row\'s middle line by asking which points lie on it', () => {
+    // A row 30 px tall whose top falls from 300 to 306 across 400 px.
+    const top = (x: number) => 300 + 6 * (x - 1400) / 400, on = (x: number, y: number) => x >= 1400 && x <= 1800 && y >= top(x) && y <= top(x) + 30;
+    const [a, b] = rowMiddle([1400, 300, 1800, 336], on)!;
+    expect(a[1]).toBeCloseTo(top(a[0]) + 15, 1);
+    expect(b[1]).toBeCloseTo(top(b[0]) + 15, 1);
+    expect(rowMiddle([1400, 300, 1800, 336], () => false)).toBeNull();
+    expect(rowMiddle([1400, 300, 1406, 336], on)).toBeNull();
+  });
+  it('has no end on a panel that is not beside the heart', () => {
+    expect(rowEnd([300, 700, 1500, 730], [600, 0, 1200, 900], [200, 650, 1600, 900])).toBeNull();
+    const across: SourceRow = {anchor: 'channel-1', box: [300, 700, 1500, 730], panel: [200, 650, 1600, 900]};
+    expect(sourceLines(scene.drawn, [across], scene.viewport)).toEqual([]);
+  });
+  it('lies nowhere under its panel: its far end is on the panel\'s edge and the rest is outside the panel', () => {
+    const [line] = sourceLines(scene.drawn, scene.rows.map(r => ({...r, panel: [r.box[0] - 24, r.box[1] - 200, r.box[2] + 24, r.box[3] + 200] as [number, number, number, number]})), scene.viewport);
+    expect(line.line[1][0]).toBe(scene.rows[0].box[0] - 24);
+    expect(line.line[0][0]).toBeLessThan(line.line[1][0]);
+  });
+  it('is not drawn below the medium breakpoint, where panels are flat sheets', () => {
+    for (const name of sizeNames) {
+      const s = sceneFor(name);
+      expect(sourceLines(s.drawn, s.rows, s.viewport).length, name).toBe(s.viewport.width < config.layout.breakpoints.medium ? 0 : 1);
+    }
+    const wide = sceneFor('wide');
+    expect(sourceLines(wide.drawn, wide.rows, {...wide.viewport, width: config.layout.breakpoints.medium - 1})).toEqual([]);
+  });
+  it('is not drawn to tissue that faces away, to an unknown anchor, or twice to one dot', () => {
+    const away = {...scene.drawn, anchors: scene.drawn.anchors.map(a => ({...a, facing: false}))};
+    expect(sourceLines(away, scene.rows, scene.viewport)).toEqual([]);
+    expect(sourceLines(scene.drawn, [{anchor: 'nowhere', box: [0, 0, 10, 10]}], scene.viewport)).toEqual([]);
+    expect(sourceLines(scene.drawn, [...scene.rows, ...scene.rows], scene.viewport)).toHaveLength(1);
+    expect(sourceLines(scene.drawn, scene.rows, scene.viewport, 0)).toEqual([]);
+  });
+});
+
+describe('finding the spot under the pointer', () => {
+  const anchors = [{id: 'a', screen: [100, 100] as [number, number]}, {id: 'b', screen: [130, 100] as [number, number]}];
+  it('takes the nearest dot within the touch radius and none outside it', () => {
+    const radius = config.layout.minTouchPx / 2;
+    expect(spotAt([104, 101], anchors, radius)).toBe('a');
+    expect(spotAt([120, 100], anchors, radius)).toBe('b');
+    expect(spotAt([100, 100 + radius], anchors, radius)).toBe('a');
+    expect(spotAt([100, 101 + radius], anchors, radius)).toBeNull();
+  });
+});
+
+describe('the spots a visitor can reach', () => {
+  const radius = config.layout.minTouchPx / 2, viewport = {width: 1280, height: 800};
+  const dwell = (id: string): Label => ({...label(id, '0.08 m/s'), show: 'dwell'});
+  const at = (id: string, x: number, y: number, facing = true) => ({id, screen: [x, y] as [number, number], facing});
+  const ids = (s: {id: string}[]) => s.map(x => x.id);
+
+  it('gives a spot to each label that waits to be asked for, in config\'s order, and none to a label shown at load', () => {
+    const labels = [label('a', '0.65 m/s'), dwell('c'), dwell('b')];
+    expect(ids(spotsFor(labels, [at('a', 100, 100), at('b', 300, 100), at('c', 500, 100)], [], viewport, radius))).toEqual(['c', 'b']);
+  });
+  it('gives none where the tissue is turned away, off screen, missing, or under a panel', () => {
+    const labels = [dwell('away'), dwell('off'), dwell('gone'), dwell('under'), dwell('clear')];
+    const anchors = [at('away', 100, 100, false), at('off', -5, 100), at('under', 1000, 400), at('clear', 600, 400)];
+    const panels = [{role: 'supporting', box: [900, 100, 1260, 700] as [number, number, number, number]}];
+    expect(ids(spotsFor(labels, anchors, panels, viewport, radius))).toEqual(['clear']);
+  });
+  it('lets the earlier of two spots closer than a fingertip keep the pointer, leaves the later to the keyboard, and gives it back when they part', () => {
+    const labels = [dwell('first'), dwell('second'), dwell('third')];
+    const close = spotsFor(labels, [at('first', 400, 400), at('second', 400 + radius - 1, 400), at('third', 400 + 2 * radius - 2, 400)], [], viewport, radius);
+    // The third is close to the second but not to the first; the second holds no pointer, so the third keeps its own.
+    expect(close.map(s => [s.id, s.keysOnly])).toEqual([['first', false], ['second', true], ['third', false]]);
+    const apart = spotsFor(labels, [at('first', 400, 400), at('second', 400 + radius, 400)], [], viewport, radius);
+    expect(apart.map(s => [s.id, s.keysOnly])).toEqual([['first', false], ['second', false]]);
+  });
+  it('lets the oldest selected label go when a new line would pass the limit, and never a label the screen shows at load', () => {
+    const max = config.layout.hairlines.max, atLoad = ['a', 'b', 'c'].map(id => label(id, '0.65 m/s')), picked = ['p1', 'p2', 'p3'].map(dwell);
+    expect(letGo([...atLoad, picked[0]], ['p1'], 1, max)).toEqual([]);
+    expect(letGo([...atLoad, picked[0], picked[1]], ['p1', 'p2'], 1, max)).toEqual(['p1']);
+    expect(letGo([...atLoad, picked[1], picked[0]], ['p2', 'p1'], 1, max)).toEqual(['p2']);
+    expect(letGo([...atLoad, ...picked], ['p1', 'p2', 'p3'], 1, max)).toEqual(['p1', 'p2']);
+    expect(letGo([...atLoad, ...picked], ['p1', 'p2', 'p3'], 0, max)).toEqual(['p1']);
+    // Nothing selected to let go: the solver's own limit is what holds then.
+    expect(letGo([...atLoad, ...atLoad, ...atLoad], [], 1, max)).toEqual([]);
+  });
+  describe('where a place on the tissue is already held', () => {
+    const size = {width: 90, height: 24}, labels = [label('load', '0.65 m/s'), dwell('near'), dwell('far')];
+    const sizes = {load: size, near: size, far: size}, separation = separationOf(labels, sizes);
+    const beating = (id: string, x: number, y: number, travel: number, facing = true) => ({id, screen: [x + travel, y] as [number, number], rest: [x, y] as [number, number], travel, facing});
+
+    it('takes the smallest distance between two dots from the solver, for the labels\' measured sizes', () => {
+      expect(separation).toBeGreaterThan(0);
+      expect(separationOf(labels, {load: size, near: {width: 90, height: 48}, far: size})).toBe(2 * separation);
+    });
+    it('offers no spot whose dot would share a place with a label the screen shows at load, and offers it again when they part', () => {
+      const close = [beating('load', 400, 400, 3), beating('near', 400 + separation + 5, 400, 3), beating('far', 700, 400, 3)];
+      expect(ids(spotsFor(labels, close, [], viewport, radius, {separation}))).toEqual(['far']);
+      const apart = [beating('load', 400, 400, 3), beating('near', 400 + separation + 6, 400, 3), beating('far', 700, 400, 3)];
+      expect(ids(spotsFor(labels, apart, [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+    });
+    it('offers the spot when the label at load does not stand: turned away, off screen, missing or under a panel', () => {
+      const near = beating('near', 405, 400, 3), far = beating('far', 700, 400, 3);
+      expect(ids(spotsFor(labels, [beating('load', 400, 400, 3, false), near, far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [near, far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [beating('load', -4, 400, 3), beating('near', 5, 400, 3), far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      const panel = [{role: 'supporting', box: [900, 100, 1260, 700] as [number, number, number, number]}];
+      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], panel, viewport, radius, {separation}))).toEqual(['near', 'far']);
+      // The same two with no panel there: the label at load stands and the spot beside it is not offered.
+      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], [], viewport, radius, {separation}))).toEqual(['far']);
+    });
+    it('offers no spot beside the dot of a panel row\'s line', () => {
+      const anchors = [beating('near', 400, 400, 3), beating('far', 700, 400, 3)];
+      expect(ids(spotsFor(labels, anchors, [], viewport, radius, {separation, sources: [{at: [404, 400], travel: 3}]}))).toEqual(['far']);
+      expect(ids(spotsFor(labels, anchors, [], viewport, radius, {separation, sources: []}))).toEqual(['near', 'far']);
+    });
+    it('judges by where the dots rest, so a spot does not come and go with the beat', () => {
+      const through = [0, 0.25, 0.5, 0.75].map(phase => { const d = 3 * Math.sin(2 * Math.PI * phase);
+        return ids(spotsFor(labels, [{...beating('load', 400, 400, 3), screen: [400 - d, 400]}, {...beating('near', 400 + separation + 5, 400, 3), screen: [400 + separation + 5 + d, 400]}], [], viewport, radius, {separation})); });
+      expect(new Set(through.map(String)).size).toBe(1);
+    });
+    it('agrees with the solver: a spot that is offered has its label shown when it alone is asked for, and one that is not offered would have been hidden', () => {
+      const anchors = [beating('load', 640, 400, 3), beating('near', 640 + separation + 5, 400, 3), beating('far', 700, 330, 3)];
+      const offered = ids(spotsFor(labels, anchors, [], viewport, radius, {separation}));
+      for (const l of labels.filter(x => x.show === 'dwell')) {
+        const scene: Scene = {viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors})!, labels: [labels[0], l], sizes, panels: [], rows: []};
+        expect(layOut(scene).solution.shown.some(p => p.id === l.id)).toBe(offered.includes(l.id));
+      }
+      expect(offered).toEqual(['far']);
+    });
+  });
+  describe('two selected spots whose dots would share a place', () => {
+    const size = {width: 90, height: 24}, labels = [label('load', '0.65 m/s'), dwell('p1'), dwell('p2')], sizes = {load: size, p1: size, p2: size};
+    const anchors = [{id: 'load', screen: [600, 330], rest: [600, 330], travel: 3, facing: true}, {id: 'p1', screen: [640, 450], rest: [640, 450], travel: 3, facing: true}, {id: 'p2', screen: [650, 450], rest: [650, 450], travel: 3, facing: true}];
+    const sceneOf = (selected: string[], rested: string | null = null): Scene => ({viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors})!,
+      labels: ranked(labels.filter(l => l.show === 'load' || selected.includes(l.id) || l.id === rested), selected), sizes, panels: [], rows: []});
+
+    it('puts the labels at load first, then the selected with the newest first, then the one rested on', () => {
+      const all = [label('a', '1'), dwell('b'), dwell('c'), dwell('d'), label('e', '2')];
+      expect(ids(ranked(all, ['c', 'b']))).toEqual(['a', 'e', 'b', 'c', 'd']);
+      expect(ids(ranked(all, ['b', 'c']))).toEqual(['a', 'e', 'c', 'b', 'd']);
+      expect(ids(ranked(all, []))).toEqual(['a', 'e', 'b', 'c', 'd']);
+    });
+    it('shows the newest and lets the older go, whichever stands first in config', () => {
+      const later = layOut(sceneOf(['p1', 'p2'])).solution;
+      expect(ids(later.shown)).toEqual(['load', 'p2']);
+      expect(crowdedOut(later, ['p1', 'p2'])).toEqual(['p1']);
+      const earlier = layOut(sceneOf(['p2', 'p1'])).solution;
+      expect(ids(earlier.shown)).toEqual(['load', 'p1']);
+      expect(crowdedOut(earlier, ['p2', 'p1'])).toEqual(['p2']);
+    });
+    it('leaves every selected label shown once the crowded ones have let go', () => {
+      const after = layOut(sceneOf(['p2'])).solution;
+      expect(crowdedOut(after, ['p2'])).toEqual([]);
+      expect(ids(after.shown)).toEqual(['load', 'p2']);
+    });
+    it('never lets a selected label go for a label the pointer only rests on', () => {
+      const rested = layOut(sceneOf(['p2'], 'p1')).solution;
+      expect(ids(rested.shown)).toEqual(['load', 'p2']);
+      expect(crowdedOut(rested, ['p2'])).toEqual([]);
+    });
+    it('settles a shared place before the limit, so a label that gives way beside a newer one costs no older selection its place', () => {
+      // Two at load, one row's line, an older selection far off, and the two that share a place: six asked, five lines needed.
+      const far = {id: 'p0', screen: [560, 520], rest: [560, 520], travel: 3, facing: true}, second = {id: 'load2', screen: [700, 300], rest: [700, 300], travel: 3, facing: true};
+      const all = [label('load', '0.65 m/s'), label('load2', '0.29 m/s'), dwell('p0'), dwell('p1'), dwell('p2')], selected = ['p0', 'p1', 'p2'];
+      const scene: Scene = {viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors: [...anchors, far, second]})!,
+        labels: ranked(all, selected), sizes: {...sizes, p0: size, load2: size}, panels: [], rows: []};
+      const solution = layOut(scene).solution;
+      expect(givingWay(solution, all, selected, 0, 4)).toEqual(['p1']);
+      // With one line fewer allowed, the oldest selection lets go as well: the limit is counted on the labels that could stand.
+      const tight = layOut({...scene, labels: ranked(all, selected)}).solution;
+      expect(givingWay(tight, all, selected, 1, 4)).toEqual(['p1', 'p0']);
+      // A label the pointer rests on, past the limit, takes the oldest selection's place (ruling: a new line lets the oldest pinned go).
+      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'over-limit'}], kept: 0}, all, ['p0', 'p1'], 0, 4)).toEqual(['p0']);
+      // Nothing lets go for a label that is turned away: it is no line.
+      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1'], 0, 4)).toEqual([]);
+    });
+    it('lets nothing go that is hidden for another reason, and nothing that is not selected', () => {
+      expect(crowdedOut({shown: [], hidden: [{id: 'p1', reason: 'turned-away'}, {id: 'p2', reason: 'off-screen'}, {id: 'load', reason: 'shared-dot'}], kept: 0}, ['p1', 'p2'])).toEqual([]);
+      expect(crowdedOut({shown: [], hidden: [{id: 'p1', reason: 'no-room'}, {id: 'p2', reason: 'shared-dot'}], kept: 0}, ['p1', 'p2'])).toEqual(['p1', 'p2']);
+    });
+  });
+  it('is the same for the same frame', () => {
+    const labels = [dwell('a'), dwell('b')], anchors = [at('a', 100, 100), at('b', 300, 100)];
+    expect(spotsFor(labels, anchors, [], viewport, radius)).toEqual(spotsFor(labels, anchors, [], viewport, radius));
+  });
+  it('knows a point on a panel from a point beside it', () => {
+    const panels = [{role: 'card', box: [900, 100, 1260, 700] as [number, number, number, number]}];
+    expect(onPanel([950, 300], panels)).toBe(true);
+    expect(onPanel([890, 300], panels)).toBe(false);
+    expect(onPanel([950, 300], [])).toBe(false);
+  });
+});
+
+describe('which labels are asked for', () => {
+  const atLoad = label('a', '0.65 m/s'), onDwell: Label = {...label('b', '0.08 m/s'), show: 'dwell'}, other: Label = {...label('c', '0.34 m/s'), show: 'dwell'};
+  const all = [atLoad, onDwell, other], spots = [{id: 'b', screen: [100, 100] as [number, number]}, {id: 'c', screen: [300, 100] as [number, number]}];
+  const dwell = config.motion.interactions.find(i => i.n === 16)!.ms.dwell as number, radius = config.layout.minTouchPx / 2;
+  const none = new Set<string>(), ids = (l: Label[]) => l.map(x => x.id);
+
+  it('shows only the labels the screen shows at load until something is asked for', () => {
+    expect(ids(askedFor(all, none, {id: null, since: 0}, 5000, false, dwell))).toEqual(['a']);
+  });
+  it('adds a label only after the pointer has rested on its spot for the dwell time, and drops it when the pointer leaves', () => {
+    let hover = hoverAt({id: null, since: 0}, {at: [104, 97], touch: false}, spots, radius, 1000);
+    expect(hover).toEqual({id: 'b', since: 1000});
+    expect(ids(askedFor(all, none, hover, 1000 + dwell - 1, false, dwell))).toEqual(['a']);
+    // Staying on the spot keeps the time it came; the dwell does not restart each frame.
+    hover = hoverAt(hover, {at: [110, 104], touch: false}, spots, radius, 1000 + dwell - 1);
+    expect(hover.since).toBe(1000);
+    expect(ids(askedFor(all, none, hover, 1000 + dwell, false, dwell))).toEqual(['a', 'b']);
+    hover = hoverAt(hover, {at: [200, 100], touch: false}, spots, radius, 2000);
+    expect(ids(askedFor(all, none, hover, 2000, false, dwell))).toEqual(['a']);
+    // Moving straight to another spot starts that spot's own dwell.
+    hover = hoverAt(hoverAt(hover, {at: [100, 100], touch: false}, spots, radius, 3000), {at: [300, 100], touch: false}, spots, radius, 3100);
+    expect(hover).toEqual({id: 'c', since: 3100});
+    expect(ids(askedFor(all, none, hover, 3100 + dwell - 1, false, dwell))).toEqual(['a']);
+  });
+  it('never dwells for a finger: touch shows a label by selection only', () => {
+    const hover = hoverAt({id: null, since: 0}, {at: [100, 100], touch: true}, spots, radius, 1000);
+    expect(hover.id).toBeNull();
+    expect(ids(askedFor(all, none, hover, 9000, false, dwell))).toEqual(['a']);
+    expect(ids(askedFor(all, new Set(['c']), hover, 9000, false, dwell))).toEqual(['a', 'c']);
+  });
+  it('keeps config order whatever order things were selected in', () => {
+    expect(ids(askedFor(all, new Set(['c', 'b']), {id: null, since: 0}, 0, false, dwell))).toEqual(['a', 'b', 'c']);
+  });
+  it('counts a rest at once on a frame held for study, which has no clock', () => {
+    expect(ids(askedFor(all, none, {id: 'b', since: 0}, 0, true, dwell))).toEqual(['a', 'b']);
+  });
+});
+
+describe('a frame the scene sends with no envelope, as it does for a while after every turn', () => {
+  const page = {width: 1280, height: 800};
+  const frame = (index: number, envelope: number[] | null, x: number) => ({version: 1, frame: {index, frozen: false, timeMs: index * 1000 / 30}, envelope, anchors: [{id: 'a', screen: [x, 60], rest: [x, 60], travel: 0, facing: true, depth: 1}]});
+
+  it('is not drawn while no envelope has been reported yet', () => {
+    expect(readDrawnKeeping(frame(0, null, 50), null, page)).toEqual({drawn: null, kept: null});
+  });
+  it('goes on with the envelope reported last, and with its own anchors and time', () => {
+    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
+    expect(first.drawn!.envelope).toEqual([10, 20, 110, 220]);
+    expect(first.kept).toEqual({envelope: [10, 20, 110, 220], width: 1280, height: 800});
+    const turned = readDrawnKeeping(frame(32, null, 58), first.kept, page);
+    expect(turned.drawn!.envelope).toEqual([10, 20, 110, 220]);
+    expect(turned.drawn!.anchors[0].screen).toEqual([58, 60]);
+    expect(turned.drawn!.frame.timeMs).toBe(32 * 1000 / 30);
+    expect(turned.kept).toBe(first.kept);
+  });
+  it('takes the new envelope as soon as the scene has it', () => {
+    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
+    const settled = readDrawnKeeping(frame(90, [14, 22, 120, 218], 70), readDrawnKeeping(frame(32, null, 58), first.kept, page).kept, page);
+    expect(settled.drawn!.envelope).toEqual([14, 22, 120, 218]);
+    expect(settled.kept!.envelope).toEqual([14, 22, 120, 218]);
+  });
+  it('does not carry an envelope over to a page of another size', () => {
+    const first = readDrawnKeeping(frame(31, [10, 20, 110, 220], 50), null, page);
+    expect(readDrawnKeeping(frame(32, null, 58), first.kept, {width: 834, height: 1194})).toEqual({drawn: null, kept: null});
+  });
+  it('gives the same again when the same run of frames is played again', () => {
+    const run = [frame(0, null, 40), frame(31, [10, 20, 110, 220], 50), frame(32, null, 58), frame(33, null, 61), frame(90, [14, 22, 120, 218], 70)];
+    const play = () => { let kept: Parameters<typeof readDrawnKeeping>[1] = null; return run.map(f => { const r = readDrawnKeeping(f, kept, page); kept = r.kept; return r.drawn; }); };
+    expect(play()).toEqual(play());
+    expect(play().map(d => d?.envelope ?? null)).toEqual([null, [10, 20, 110, 220], [10, 20, 110, 220], [10, 20, 110, 220], [14, 22, 120, 218]]);
+  });
+  it('still refuses what is not a frame at all', () => {
+    const kept = {envelope: [10, 20, 110, 220] as [number, number, number, number], width: 1280, height: 800};
+    for (const bad of [null, 3, 'x', {}, {envelope: null}]) expect(readDrawnKeeping(bad, kept, page).drawn).toBeNull();
+  });
+});

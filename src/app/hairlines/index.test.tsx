@@ -1,0 +1,69 @@
+import {readFileSync} from 'node:fs';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {expect, it} from 'vitest';
+import {config} from '../routes';
+import {HairlineLayer} from './index';
+
+const sheet = readFileSync('src/app/hairlines/hairlines.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const source = readFileSync('src/app/hairlines/index.tsx', 'utf8');
+const html = renderToStaticMarkup(<HairlineLayer code="FI-4" state="fused-channel"/>);
+
+it('renders one flat layer holding one svg in viewport pixels and one holder for the words', () => {
+  expect(html.match(/data-hairline-layer/g)).toHaveLength(1);
+  expect(html.match(/<svg\b/g)).toHaveLength(1);
+  expect(html).not.toMatch(/viewBox/i);
+  expect(html).toMatch(/^<div [^>]*data-hairline-layer=""[^>]*><svg [^>]*><\/svg><div [^>]*><\/div><\/div>$/);
+});
+
+it('puts no part in the page before the scene has drawn a frame', () => {
+  expect(html).not.toMatch(/data-hairline-part/);
+  expect(html).not.toMatch(/<line|<circle/);
+});
+
+it('takes the line width from config and nowhere else', () => {
+  expect(html).toContain('--hairline-width:' + config.layout.hairlines.widthPx + 'px');
+  expect(sheet).toMatch(/\.lines line\{[^}]*stroke-width:var\(--hairline-width\)/);
+  expect(sheet).toMatch(/\.lines line\{[^}]*vector-effect:non-scaling-stroke/);
+  expect(sheet.match(/stroke-width/g)).toHaveLength(1);
+});
+
+it('sets label text at the weight for glass, in tabular figures, never under the text floor', () => {
+  expect(sheet).toMatch(new RegExp('\\.layer\\{[^}]*font-weight:' + config.layout.text.weightOnGlass + '[;}]'));
+  expect(sheet).toMatch(/\.layer\{[^}]*font-variant-numeric:tabular-nums/);
+  expect(sheet).toMatch(/\.label,\.measure\{[^}]*font-variant-numeric:tabular-nums/);
+  expect(sheet).toMatch(/\.layer\{[^}]*font-size:max\(var\(--text-min,0px\),var\(--hairline-font,1rem\)\)/);
+  expect(sheet.match(/font-weight/g)).toHaveLength(1);
+  expect(sheet.match(/font-size/g)).toHaveLength(1);
+});
+
+it('uses the interface ink only: no red, and no colour of its own', () => {
+  const colours = sheet.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:red|crimson|tomato|firebrick|maroon|salmon|coral|orangered)\b/gi) ?? [];
+  expect(colours).toEqual(['#f3f0e9']);
+  expect(source).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+});
+
+it('never tilts, scales or boxes a part', () => {
+  expect(sheet).not.toMatch(/transform|rotate|perspective|filter|backdrop/);
+  expect(source).not.toMatch(/\.style\.transform|setAttribute\('transform'/);
+  expect(sheet).toMatch(/\.label,\.measure\{[^}]*background:none;border:0;box-shadow:none;text-shadow:none/);
+});
+
+it('lets every press through to the heart except on a spot that can be selected', () => {
+  expect(sheet).toMatch(/\.layer\{[^}]*pointer-events:none/);
+  expect(sheet.match(/pointer-events:auto/g)).toHaveLength(1);
+  expect(sheet).toMatch(/\.spot\{[^}]*width:var\(--touch\);height:var\(--touch\)[^}]*pointer-events:auto/);
+});
+
+it('holds no timing or size of its own: they come from config and the measured still', () => {
+  // Numbers allowed in the layer: rounding to hundredths, the canvas probe's 100 px and its sanity bounds, array indices.
+  const numbers = (source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').match(/(?<![\w.'\[])\d+(?:\.\d+)?(?![\w'\]])/g) ?? []).filter(n => !['0', '1', '2', '3', '100', '0.3', '0.01', '23'].includes(n));
+  expect(numbers).toEqual([]);
+  expect(source).not.toMatch(/setTimeout|setInterval|requestAnimationFrame|transition|animation/);
+});
+
+// `data-hairline-reach` is proposed to the judge's writer and not yet agreed: it tells a spot reached by keyboard alone from one a pointer can hit.
+it('marks only what the judge agreed to read, and the one mark proposed to it', () => {
+  const marks = [...new Set(source.match(/data-hairline-[a-z]+/g))].sort();
+  expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-reach', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
+});
