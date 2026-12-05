@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,layoutLimitMinutes,limitMinutes,publication,refuseCallerNodeSettings,skippedLimit,skippedRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseShortDisk,skippedLimit,skippedRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
 import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
@@ -546,7 +546,7 @@ describe('all named lines are enforced',()=>{
     expect(reads.sort()).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR','NODE_OPTIONS','NODE_OPTIONS']);
   });
   it('the gate sources can create a directory and append one receipt line, and nothing else: no remove, rename, write, copy or link call',()=>{
-    const allowed=new Set(['accessSync','closeSync','constants','fstatSync','lstatSync','openSync','readdirSync','readFileSync','realpathSync','statSync']);
+    const allowed=new Set(['accessSync','closeSync','constants','fstatSync','lstatSync','openSync','readdirSync','readFileSync','realpathSync','statSync','statfsSync']);
     for(const f of ['tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']){
       const text=readFileSync(f,'utf8');
       expect(text).not.toMatch(/node:fs\/promises|import \* as|require\(|\bimport\(/);
@@ -587,7 +587,7 @@ function fakeRun({change=()=>{},changeIO=()=>{}}={}){
     test:testLog,enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
     routes:'Verified 51 physical static entry files',layoutcheck:layoutLog()};
   const dist='c'.repeat(64),index='d'.repeat(64);
-  const io={programs:()=>['Programs: stand-ins for this test'],
+  const io={programs:()=>['Programs: stand-ins for this test'],freeBytes:()=>layoutDiskBytes,
     context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),recheck:()=>'stand-in comparison with HEAD',
     prepare:(n,dir)=>({name:n,dir}),prepareReceipts:(dir,n)=>({path:dir+'/receipts/'+n+'.jsonl'}),
     readReceipts:(n,q,extra)=>{told.push({n,path:q.path,extra});return 'stand-in process receipts';},prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
@@ -620,26 +620,63 @@ describe('gate with injectable live-command runner',()=>{
     expect(r.line('layoutcheck')).toContain('source equals HEAD; '+layoutResult);
     expect(r.line('tracked files equal HEAD before and after')).toMatch(/^VERIFIED: /);
   });
-  it('prints one time limit per check and passes it to the child: 36 minutes for layoutcheck from one named constant, 15 for the other seven',()=>{
+  it('prints one time limit per check and passes it to the child: 45 minutes for layoutcheck from one named constant, 15 for the other seven',()=>{
     expect(Object.keys(limitMinutes)).toEqual(commands);expect(Object.isFrozen(limitMinutes)).toBe(true);
-    expect(layoutLimitMinutes).toBe(36);
+    expect(layoutLimitMinutes).toBe(45);
     for(const n of commands)expect(limitMinutes[n]).toBe(n==='layoutcheck'?layoutLimitMinutes:15);
     // The figure is written once: the table reads the constant, and no other line of the gate holds it.
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
     expect(text.match(/layoutLimitMinutes/g)).toHaveLength(2);expect(text).toContain('layoutcheck:layoutLimitMinutes,');
-    expect(text.match(/(?<![\w.])36(?![\w.])/g)).toHaveLength(2);
+    expect(text.match(/(?<![\w.])45(?![\w.])/g)).toHaveLength(2);expect(text).not.toMatch(/(?<![\w.])36(?![\w.])/);
     const r=fakeRun();
-    expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(n=>n+' '+limitMinutes[n]).join(', '));
-    expect(r.prints.join('\n')).toContain('layoutcheck 36');
+    expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(n=>n+' '+limitMinutes[n]).join(', ')+
+      '. Free disk needed before layoutcheck is started (less is a HOLD): 783117274 bytes');
+    expect(r.prints.join('\n')).toContain('layoutcheck 45');
     expect(r.calls.map(c=>c.n)).toEqual(commands);
     for(const c of r.calls)expect(c.timeout).toBe(limitMinutes[c.n]*60*1000);
-    expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2160000);
+    expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2700000);
+  });
+  // Ruling of 6:10 PM, item 2.4, built with G7: the layout judge is not started on a disk it would fill.
+  it('layoutcheck is not started with less free disk than twice a measured full pass: a HOLD naming the bytes free and the bytes needed',()=>{
+    expect(layoutPassBytes).toBe(391558637);expect(layoutDiskBytes).toBe(783117274);expect(layoutDiskBytes).toBe(2*layoutPassBytes);
+    // The two figures are written once each: the measured pass, and twice that.
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text.match(/391558637|783117274/g)).toEqual(['391558637']);expect(text).toContain('export const layoutDiskBytes=2*layoutPassBytes;');
+    const short=free=>'HOLD: layoutcheck — npm run layoutcheck — not started: '+free+' bytes free under out/work/test-unique, 783117274 needed (twice the 391558637 bytes one measured full pass of the layout judge wrote); short disk is a HOLD';
+    for(const free of [0,1,358400,783117273]){
+      const asked=[],r=fakeRun({changeIO:io=>{io.freeBytes=dir=>{asked.push(dir);return free;};}});
+      expect(r.ok,String(free)).toBe(false);expect(r.line('layoutcheck')).toBe(short(free));
+      // Read once, for this run's directory, and the judge was never started; the other seven were.
+      expect(asked).toEqual(['out/work/test-unique']);expect(r.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!=='layoutcheck'));
+      expect(r.told.map(t=>t.n)).not.toContain('layoutcheck');
+      for(const n of commands.filter(n=>n!=='layoutcheck'))expect(r.line(n),n).toMatch(/^VERIFIED: /);
+    }
+    // Exactly enough, and more, start it.
+    for(const free of [783117274,783117275,Number.MAX_SAFE_INTEGER]){
+      const r=fakeRun({changeIO:io=>{io.freeBytes=()=>free;}});
+      expect(r.calls.map(c=>c.n)).toEqual(commands);expect(r.line('layoutcheck')).toMatch(/^VERIFIED: layoutcheck — /);
+    }
+    // No reading is not a pass: a reader that fails, or gives something that is not a whole number of bytes, holds the line unstarted.
+    for(const reading of [()=>{throw Error('statfs failed');},()=>undefined,()=>NaN,()=>-1,()=>1e300,()=>'783117274',()=>783117274.5]){
+      const r=fakeRun({changeIO:io=>{io.freeBytes=reading;}});
+      expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    }
+    const none=fakeRun({changeIO:io=>{delete io.freeBytes;}});
+    expect(none.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck — not started: /);expect(none.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    expect(refuseShortDisk(783117274,'x')).toBe(783117274);expect(()=>refuseShortDisk(10,'x',11)).toThrow('10 bytes free under x, 11 needed');
+    expect(()=>refuseShortDisk(10,'x',0)).toThrow();expect(()=>refuseShortDisk(10,'x',NaN)).toThrow();
+    // The live reader is the file system's own count for the run directory, read with statfs and nothing else.
+    expect(text).toContain("const s=statfsSync(dir,{bigint:true}),free=s.bavail*s.bsize;");expect(text.match(/statfsSync\(/g)).toHaveLength(1);
+    expect(text.match(/io\.freeBytes\(/g)).toHaveLength(1);expect(text).toContain("return freeDiskBytes(dir);},");
+    // On a real directory it is a whole, positive number of bytes; a path that is not there has no reading.
+    const real=freeDiskBytes(temp('disk'));expect(Number.isSafeInteger(real)&&real>0).toBe(true);
+    expect(()=>freeDiskBytes(join(temp('disk'),'absent'))).toThrow();
   });
   for(const name of commands)it('a timeout of '+name+' is a HOLD, never a pass',()=>{
     const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'}),
       group:'process group 123 ended; no member of the group left'});}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
-    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?36:15)+' minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass$'));
+    expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — timed out after '+(name==='layoutcheck'?45:15)+' minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass$'));
     // A runner that does not say what became of the group is reported as such, never as ended.
     const silent=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
     expect(silent.line(name)).toMatch(/ minutes; its process group was not ended by the gate; a timeout is a HOLD, never a pass$/);

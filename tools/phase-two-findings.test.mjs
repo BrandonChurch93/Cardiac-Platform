@@ -24,7 +24,7 @@ describe('finding 1: a child that prints the success phrases and exits 0 without
       layoutcheck:'Layout evidence: complete | source '+head+'\n1672 passed; 0 failed; 0 unproven; 0 whole-cell N/A. 0 unproven with partial observations; 0 without observations.'};
     // What the fake shell did: every script handed over, none run, the phrases printed, exit 0.
     const runner=(cmd,args)=>({pid:4242,status:0,signal:null,stdout:words[args[0]==='test'?'test':args[1]]??'',stderr:''});
-    const io={programs:()=>['stand-in programs'],context:()=>({pkg:json('package.json'),cfg:cfg(),source:head,dir:run}),recheck:()=>'stand-in',
+    const io={programs:()=>['stand-in programs'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg:cfg(),source:head,dir:run}),recheck:()=>'stand-in',
       prepare:()=>({}),read:()=>{throw Error('no output file of this run');},prepareBuild:()=>({}),
       readBuild:()=>({fingerprint:'c'.repeat(64),index:'d'.repeat(64),files:1,how:'1 created'}),fingerprint:()=>'c'.repeat(64),
       // The real receipt reader, when this tree has one. Nothing ran, so nothing was written.

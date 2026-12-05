@@ -105,7 +105,7 @@ describe('a child gets the fixed environment and nothing else from the caller',(
   it('fails closed through the gate: the build line is a HOLD with the child\'s exit 7, not a pass',()=>{
     const h=hostile(),dir=toy(),runDir=join(h.root,'run'),prints=[];
     const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
-    const io={programs:()=>['toy'],context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
       prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
       ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
     const runner=(cmd,args,{timeout})=>args[1]==='build'?startChild(programs,childEnv(programs,h.env),cmd,args,{runDir,timeout,cwd:dir})
@@ -337,7 +337,7 @@ describe('a HEAD holding it.only is a HOLD',()=>{
   it('fails closed through the gate: the arguments the gate itself chooses for the test check turn that HEAD into "HOLD: test"',()=>{
     const t=only(),prints=[],started=[];
     const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
-    const io={programs:()=>['toy'],context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
       prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
       ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
     const runner=(cmd,args)=>{
@@ -409,7 +409,7 @@ describe('a script cut off by the time limit leaves no process behind',()=>{
   it('fails closed through the gate: the line is a HOLD that says the group was ended, and nothing the script started is alive when the gate returns',()=>{
     const s=slow(),prints=[];let child;
     const json=p=>JSON.parse(readFileSync(p)),cfg=json('config/showcase.json'),l=judgedList(cfg,json('cut/DEFAULT-GRID.json'));
-    const io={programs:()=>['toy'],context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
+    const io={programs:()=>['toy'],freeBytes:()=>Number.MAX_SAFE_INTEGER,context:()=>({pkg:json('package.json'),cfg,source:'5'.repeat(40),dir:'out/work/unused'}),recheck:()=>'stand-in',
       prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
       ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
     // The gate's own limit is 15 minutes; this runner hands the real launcher 5 seconds so that the test ends.

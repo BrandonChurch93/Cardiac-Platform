@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash,randomBytes} from 'node:crypto';
-import {mkdirSync,mkdtempSync,realpathSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,realpathSync,statfsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {committed,committedBytes,currentList,matchJudgedList} from './judged-list.mjs';
 import {checkPrivateFilm,Unavailable} from './phase-two-blockout.mjs';
@@ -16,11 +16,31 @@ const programs=Object.freeze({
 });
 // Time limit of each child, in minutes. One row per check so a single check can
 // be given longer without touching the others. A timeout is a HOLD, never a pass.
-// The layout figure is this one constant. 36 is twice the judge's measured full
-// pass of 17 min 42 s, rounded up to a whole minute (the lead's word of
+// The layout figure is this one constant. 45 is twice the judge's measured full
+// pass of 1,347.8 s (2,695.6 s), rounded up to a whole minute (the lead's word of
 // December 4, 2026; work.overrunFactor in config/showcase.json is 2). The judge
 // is not complete, so expect this number to change: change it here only.
-export const layoutLimitMinutes=36;
+export const layoutLimitMinutes=45;
+// Free disk the layout judge needs before it is started: twice what one measured
+// full pass wrote (391,558,637 bytes in 2,421 files, the same pass as the time
+// above, reported by the layout scoper on December 4, 2026). With fewer bytes
+// free the layoutcheck line is a HOLD that names both numbers, and the judge is
+// not started. Provisional like the time; these two constants are the only
+// place to change it.
+export const layoutPassBytes=391558637;
+export const layoutDiskBytes=2*layoutPassBytes;
+// The gate's reading of free disk: bytes an ordinary user may still write on
+// the file system that holds the run directory.
+export function freeDiskBytes(dir){
+  const s=statfsSync(dir,{bigint:true}),free=s.bavail*s.bsize;
+  assert(free<=BigInt(Number.MAX_SAFE_INTEGER),'Free-disk reading out of range');return Number(free);
+}
+export function refuseShortDisk(free,where,needed=layoutDiskBytes){
+  assert(Number.isSafeInteger(free)&&free>=0,'No reading of free disk under '+where);
+  assert(Number.isSafeInteger(needed)&&needed>0,'No figure for the disk the layout judge needs');
+  assert(free>=needed,free+' bytes free under '+where+', '+needed+' needed (twice the '+layoutPassBytes+' bytes one measured full pass of the layout judge wrote); short disk is a HOLD');
+  return free;
+}
 export const limitMinutes=Object.freeze({build:15,test:15,determinism:15,enginecheck:15,routes:15,screens:15,layoutcheck:layoutLimitMinutes,guided:15});
 const partsMinutes=15;
 const graphics=new Set(['determinism','screens','guided']);
@@ -212,6 +232,7 @@ const liveIO={
     liveDir=mkdtempSync('out/work/gate-two-');mkdirSync(liveDir+'/receipts');mkdirSync(liveDir+'/home');
     return programLines(p,env,browserVersion(p,env,makeChildHome(liveDir,'browser')));
   },
+  freeBytes(dir){assert(dir===liveDir,'Free disk is read for this run\'s directory only');return freeDiskBytes(dir);},
   context(){
     assert(liveDir,'No run directory');
     const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
@@ -241,7 +262,8 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
   };
   let preflight,ctx,built=null;
   try{for(const line of io.programs())print(line);ctx=io.context();}catch(e){preflight=e;}
-  print('Child time limits in minutes (a timeout is a HOLD): '+Object.entries(limitMinutes).map(([n,m])=>n+' '+m).join(', '));
+  print('Child time limits in minutes (a timeout is a HOLD): '+Object.entries(limitMinutes).map(([n,m])=>n+' '+m).join(', ')+
+    '. Free disk needed before layoutcheck is started (less is a HOLD): '+layoutDiskBytes+' bytes');
   const clean=()=>{if(preflight)throw preflight;};
   for(const [name,script] of Object.entries(programs)){
     perform(name,()=>{
@@ -253,6 +275,10 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log}={}
       if(name==='test')args.push('--','--allowOnly=false');
       if(name==='screens')args.push('--','--out='+dir);
       const usesDist=browser||['routes','layoutcheck'].includes(name),command='npm '+args.join(' ');
+      // The layout judge is not started on a disk it would fill: read just before it, after the other checks have written.
+      if(name==='layoutcheck'){
+        let free;try{free=io.freeBytes(ctx.dir);refuseShortDisk(free,ctx.dir);}catch(e){throw Error(command+' — not started: '+e.message);}
+      }
       const observation=browser?io.prepare(name,dir,ctx.cfg):name==='build'?io.prepareBuild():null;
       let receipts=null;
       try{
