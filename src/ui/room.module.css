@@ -431,6 +431,12 @@
   .surface:has(>.topline>.viewBar)>.workmain[data-room]>.wings{padding-top:var(--touch)}
 }
 @media(min-width:1280px) and (max-width:1321px){.topline[data-room]{gap:20px}}
+/* From 1024 px every word in the top line takes the text floor of the largest 16:9
+   frame that fits the window (src/ui/frame-floor.ts), so a tall window does not
+   grow the line past its margin. In a 16:9 window it is the same floor. The mark
+   and the index button inherit the product's size, so that size is stated again
+   here, where the floor is the frame's. */
+@media(min-width:1024px){.topline[data-room]{--text-min:var(--text-min-frame);font-size:max(16px,var(--text-min))}}
 .panelHead,.panelHead *,.panelFoot,.panelFoot *{font-weight:var(--weight-glass)!important;text-transform:none!important}
 .panelHead{flex:none;margin-bottom:clamp(10px,1.4vh,18px)}
 .panelHead h1{font-size:clamp(25px,2vw,40px);letter-spacing:-.065em;line-height:1.04;margin-top:3px;text-wrap:balance}

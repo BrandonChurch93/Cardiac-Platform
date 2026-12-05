@@ -24,6 +24,9 @@ export interface FallbackLadder {
    * slack half of such windows would read as under. The scene's own draw loop
    * already allows the same 1 ms (visitor-runtime.ts, `1000/fps-1`). */
   toleranceMs:number;
+  /** How many windows in a row must be under the rate before a step is taken. One slow window (a page still loading, a tab
+   * just shown) is not yet a slow machine. */
+  confirmWindows:number;
 }
 export interface FallbackConfig {minFps:number;probeFrames:number;ladder:FallbackLadder}
 export interface FallbackLevel {pixelRatio:number;reflectionPx:number}
@@ -34,13 +37,15 @@ export interface FallbackDecision {
   /** Mean rate of the window in frames a second; null while there is nothing to measure. */
   fps:number|null;
   under:boolean;
+  /** The step to take now. Null when the window is not under the rate, when no step is left, and when the window is under
+   * but fewer than `confirmWindows` windows in a row have been. */
   next:FallbackStep|null;
   /** True when the rate is under the minimum and no step is left. */
   exhausted:boolean;
 }
 
 /** Used for any value `perf.fallback` does not give. Proposed to the lead with these values. */
-export const proposedLadder:FallbackLadder={pixelRatios:[1,.75,.5],reflectionPx:[256,192,128],minIntervals:5,toleranceMs:1};
+export const proposedLadder:FallbackLadder={pixelRatios:[1,.75,.5],reflectionPx:[256,192,128],minIntervals:5,toleranceMs:1,confirmWindows:2};
 
 const positive=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n)&&n>0;
 function descending(values:readonly number[],below:number){
@@ -50,6 +55,7 @@ function check(config:FallbackConfig){
   if(!positive(config.minFps)||!positive(config.probeFrames)||!Number.isInteger(config.probeFrames))throw RangeError('Invalid fallback rate settings');
   if(!positive(config.ladder.minIntervals)||!Number.isInteger(config.ladder.minIntervals))throw RangeError('Invalid fallback window');
   if(!Number.isFinite(config.ladder.toleranceMs)||config.ladder.toleranceMs<0)throw RangeError('Invalid fallback tolerance');
+  if(!positive(config.ladder.confirmWindows)||!Number.isInteger(config.ladder.confirmWindows))throw RangeError('Invalid fallback confirmation');
 }
 
 /** Every step that can still be taken from `level`, in the order it is taken:
@@ -87,11 +93,13 @@ export function meanFps(intervalsMs:readonly number[]):number|null{
  * `minFps` itself. */
 export const stepBelowFps=(config:FallbackConfig)=>config.ladder.toleranceMs?1000/(1000/config.minFps+config.ladder.toleranceMs):config.minFps;
 
-/** One decision. Call it with the intervals gathered since the last step (or
- * since the scene last started to animate). While `ready` is false the caller
- * keeps gathering. When `ready` is true the caller starts a new window, and
- * applies `next` if there is one. */
-export function decide(intervalsMs:readonly number[],config:FallbackConfig,level:FallbackLevel,taken=0):FallbackDecision{
+/** One decision. Call it with the intervals gathered since the last whole
+ * window (or since the scene last started to animate). While `ready` is false
+ * the caller keeps gathering. When `ready` is true the caller starts a new
+ * window, and applies `next` if there is one. `underBefore` is how many whole
+ * windows just before this one, with no break and no step between, were under
+ * the rate: a step is taken by the window that makes `confirmWindows` in a row. */
+export function decide(intervalsMs:readonly number[],config:FallbackConfig,level:FallbackLevel,taken=0,underBefore=0):FallbackDecision{
   check(config);
   const ok=intervalsMs.filter(positive),total=ok.reduce((a,b)=>a+b,0);
   const ready=ok.length>=config.probeFrames||(ok.length>=config.ladder.minIntervals&&total>=windowMs(config));
@@ -99,8 +107,8 @@ export function decide(intervalsMs:readonly number[],config:FallbackConfig,level
   if(!ready||mean===null)return {ready:false,fps,under:false,next:null,exhausted:false};
   // Under the minimum rate means a longer mean interval than the minimum rate's, by more than the slack.
   const under=mean>1000/config.minFps+config.ladder.toleranceMs;
-  const next=under?remainingSteps(config,level,taken)[0]??null:null;
-  return {ready,fps,under,next,exhausted:under&&!next};
+  const left=under?remainingSteps(config,level,taken)[0]??null:null;
+  return {ready,fps,under,next:underBefore+1>=config.ladder.confirmWindows?left:null,exhausted:under&&!left};
 }
 
 /** The level after a step. */
@@ -114,5 +122,6 @@ export function ladderFrom(perf:unknown):FallbackLadder{
   const list=(value:unknown,fallback:readonly number[])=>Array.isArray(value)&&value.every(positive)?value as number[]:fallback;
   return {pixelRatios:list(given?.pixelRatios,proposedLadder.pixelRatios),reflectionPx:list(given?.reflectionPx,proposedLadder.reflectionPx),
     minIntervals:positive(given?.minIntervals)&&Number.isInteger(given.minIntervals)?given.minIntervals:proposedLadder.minIntervals,
-    toleranceMs:typeof given?.toleranceMs==='number'&&Number.isFinite(given.toleranceMs)&&given.toleranceMs>=0?given.toleranceMs:proposedLadder.toleranceMs};
+    toleranceMs:typeof given?.toleranceMs==='number'&&Number.isFinite(given.toleranceMs)&&given.toleranceMs>=0?given.toleranceMs:proposedLadder.toleranceMs,
+    confirmWindows:positive(given?.confirmWindows)&&Number.isInteger(given.confirmWindows)?given.confirmWindows:proposedLadder.confirmWindows};
 }

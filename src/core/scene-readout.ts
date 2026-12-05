@@ -83,18 +83,26 @@ import type {NdcBox} from './heart-envelope';
  *   interval of one window of animation callbacks. A window is
  *   `perf.probeFrames` (90) intervals, or 3000 ms with at least 5 intervals,
  *   whichever comes first; a new window starts after every step and whenever
- *   the scene is hidden, off screen, resized or still. Both keys were added
- *   on the lead's condition of 3:53 PM MT, 4 December 2026.
+ *   the scene is hidden, off screen, resized or still. A step is taken only
+ *   after `perf.fallback.confirmWindows` (2) windows in a row were under the
+ *   rate; a new start of the window for any of those reasons starts that
+ *   count again. Both keys were added on the lead's condition of 3:53 PM MT,
+ *   4 December 2026.
  * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
  *   the scene was mounted, of animation callbacks in which the scene was
- *   animating (clock running, on screen, page visible, sized) but which were
- *   kept out of the frame-rate window because work on heart.envelope ran in
- *   them. Each such callback also starts the window again, so a window never
- *   spans one. It is 0 on a page whose clock does not advance. It only ever
- *   rises. A frame rate may be quoted only over a stretch of time in which
- *   this count did not rise: read it before and after, and refuse the
- *   stretch if it rose. Added on the lead's condition of 5:44 PM MT,
- *   4 December 2026.
+ *   animating (clock running, on screen, page visible, sized) and work on
+ *   heart.envelope ran. They are to be left out of any quoted frame rate: a
+ *   frame rate may be quoted only over a stretch of time in which this count
+ *   did not rise: read it before and after, and refuse the stretch if it
+ *   rose. The fallback's own window does count them, with the ms of envelope
+ *   work in a callback taken off the interval that follows it. Only the
+ *   work's own time is taken off: on a screen with a fixed refresh the work
+ *   can also push a callback past a refresh, so in one interval the scene can
+ *   look to the fallback faster than it is by up to the work's ms, or slower
+ *   by up to one refresh. It is 0 on a page whose clock does not advance. It
+ *   only ever rises. Added on the lead's condition of 5:44 PM MT, 4 December
+ *   2026; the fallback's use of these callbacks on the lead's order of 6:42
+ *   PM MT.
  * - quality.tier is the level from `perf.tiers` the scene runs at. The
  *   fallback does not change it.
  * - floor.enabled: the floor's mirror pass ran for the frame last drawn, and
