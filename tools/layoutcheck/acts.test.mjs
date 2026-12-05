@@ -4,7 +4,7 @@
 // live.test.mjs runs every page; it is asked for the same way (LAYOUTCHECK_LIVE_FIXTURES=1) and is skipped, and says so, otherwise.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
-import {existsSync, mkdtempSync, readFileSync} from 'node:fs';
+import {existsSync, mkdtempSync, readdirSync, readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {quoteFinder} from './basis.mjs';
@@ -13,23 +13,30 @@ import {judgeFromDisk} from './disk.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
-import {actsFixtures, actsGlassPages, dim, light} from './fixtures/acts.mjs';
+import * as actsPages from './fixtures/acts.mjs';
+import {actsFixtures, actsGlassPages, dim, fold, hover, light} from './fixtures/acts.mjs';
 import {decode} from './ink.mjs';
 import {opened} from './reading-kit.mjs';
 import {fixtureTuple, inventory} from './inventory.mjs';
 import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
+import {readingVoid} from './tree.mjs';
 import {browserPath, launch} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
 const have = existsSync(browserPath()), asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1' : have ? false : 'no browser at ' + browserPath();
+// THE PAGES THIS FILE JUDGES IN A REAL BROWSER: one place. Each real-browser test below that judges pages takes its name and its
+// pages from here and from nowhere else, and the test without a browser (the registered list) holds every page and every case
+// on disk to this list or to the registered one (ACTS.md, ruling 47).
+const liveHere = [
+  {test: 'every page of the reading acts is judged as written, in a real browser', pages: actsFixtures},
+  {test: 'the glass half is read as written on every page of its own, at the live address after the page\'s own Pause, in a real browser', pages: actsGlassPages}];
 const only = process.env.LAYOUTCHECK_ACTS_ONLY ? process.env.LAYOUTCHECK_ACTS_ONLY.split(',') : null; // a builder's shortcut: names of pages, in part
 
 test('the reading acts is on the list, owns its four clauses, and each is bitten both ways by a page of its own', () => {
   const mine = readings.find(r => r.name === 'acts');
   assert.deepEqual(mine.clauses, ['angles/hover-panel-facing', 'light/other-panels-dim', 'light/pointer-light-on-tissue-and-nearest-glass', 'count/oldest-fold-on-overflow']);
-  assert.equal(mine.fixtures, actsFixtures);
   assert.equal(checkReadings([mine], new Set(inventory(config).flatMap(c => c.clauses.map(k => c.limit + '/' + k.id)))), true);
   for (const f of actsFixtures) assert.match(f.path, /^\/acts\.html\?case=[a-z0-9-]+$/);
   // The judge owner's rule for every fixture page (live.test.mjs: "the pages named readout- have one, the others none"): this
@@ -43,6 +50,52 @@ test('the reading acts is on the list, owns its four clauses, and each is bitten
   for (const f of actsGlassPages) { assert.match(f.path, /^\/acts\.html\?case=readout-[a-z0-9-]+$/); assert.ok(html.includes("'" + f.path.split('case=readout-')[1] + "': {"), 'fixtures/acts.html knows no case ' + f.path); }
   assert.deepEqual([...new Set(actsGlassPages.map(f => f.glass))].sort(), ['failed', 'none', 'satisfied', 'unproven']);
   assert.ok(html.includes("'aria-label', held ? 'Play wave' : 'Pause wave'"), 'the page carries its own Pause wave control at the live address');
+});
+
+// THE REGISTERED LIST (ACTS.md, ruling 47). What the reading registers with the judge is what the judge owner's live test and
+// every pass's self-test judge: the pages that prove the seam, each kind once, and not the whole list. The whole list stays
+// judged in a real browser by this file. So two things are held here, without a browser:
+//   (a) the registered list is exactly the pages named below, each the same entry as in the whole list, and by them alone a
+//       pass's self-test still shows each of the four clauses once satisfied and once failed, the ink at the six known
+//       opacities, the refused download, the moved address and the page with no readout;
+//   (b) every list of pages fixtures/acts.mjs holds, every case fixtures/acts.html knows and every page of the reading on disk
+//       is judged in a real browser by a test of this file or is registered. One in neither is red.
+test('the registered list is the pages that prove the seam, each an entry of the whole list; every page, every case and every list on disk is judged in a real browser by this file or is registered', async () => {
+  const {actsSeamPages, judgedNowhere} = actsPages;
+  assert.ok(Array.isArray(actsSeamPages), 'fixtures/acts.mjs exports actsSeamPages'); assert.equal(typeof judgedNowhere, 'function', 'fixtures/acts.mjs exports judgedNowhere');
+  const mine = readings.find(r => r.name === 'acts');
+  // (a)
+  assert.equal(mine.fixtures, actsSeamPages, 'the reading registers the seam\'s pages and no other list');
+  assert.deepEqual(actsSeamPages.map(f => f.name), ['acts-faces-wide', 'acts-no-facing-wide', 'acts-flat-wide', 'acts-no-dim-wide', 'acts-dim-half-wide', 'acts-flat-no-dim-wide', 'acts-flat-dim-half-wide',
+    'acts-light-tissue-only-wide', 'acts-no-readout-wide', 'acts-fold-wide', 'acts-no-fold-wide', 'acts-asks-download-medium', 'acts-moves-address-medium']);
+  for (const f of actsSeamPages) assert.ok(actsFixtures.includes(f), f.name + ' is the same entry as in the whole list: one page is written once');
+  const by = (id, want) => actsSeamPages.filter(f => f.expect[id] === want).map(f => f.name);
+  for (const id of [hover, dim, light, fold]) { assert.ok(by(id, 'satisfied').length >= 1, id + ' is satisfied on a registered page'); assert.ok(by(id, 'failed').length >= 1, id + ' is failed on a registered page'); }
+  const inks = actsSeamPages.filter(f => /^\(\d\.\d to one decimal place$/.test(f.says?.[dim] ?? '')).map(f => (f.path.includes('readout-flat') ? 'flat ' : 'turned ') + f.says[dim].slice(1, 4)).sort();
+  assert.deepEqual(inks, ['flat 0.5', 'flat 0.8', 'flat 1.0', 'turned 0.5', 'turned 0.8', 'turned 1.0'], 'the ink is read at the six known opacities by the registered pages');
+  assert.ok(actsSeamPages.some(f => /asked for a download, which was refused/.test(f.says?.[fold] ?? '')), 'the refused download is registered');
+  assert.ok(actsSeamPages.some(f => /changed the address/.test(f.says?.[fold] ?? '')), 'the moved address is registered');
+  assert.deepEqual(actsSeamPages.filter(f => !f.path.includes('case=readout-')).map(f => f.name), ['acts-no-readout-wide'], 'the page with no readout is registered');
+  // ACTS.md says in plain words what a pass's self-test shows of the acts and what it does not, with the count as it stands.
+  const md = readFileSync(join(root, 'tools/layoutcheck/ACTS.md'), 'utf8').replace(/\s+/g, ' ');
+  assert.ok(md.includes('## What a pass\'s self-test shows of the acts, and what it does not'), 'ACTS.md has the section');
+  assert.ok(md.includes('What it does not show: the other ' + (actsFixtures.length - actsSeamPages.length) + ' pages of the list.'), 'ACTS.md names the pages a pass does not judge, ' + (actsFixtures.length - actsSeamPages.length) + ' as the lists stand');
+  // (b)
+  const html = readFileSync(join(fixtureDir, 'acts.html'), 'utf8'), from = html.indexOf('const cases = {'), cases = [...html.slice(from, html.indexOf('};', from)).matchAll(/^\s*'([a-z0-9-]+)': \{/gm)].map(m => m[1]);
+  assert.ok(cases.includes('faces') && cases.includes('moves-address'), 'the cases of fixtures/acts.html were read: ' + cases.length);
+  const lists = Object.entries(actsPages).filter(([, v]) => Array.isArray(v)).map(([name, pages]) => ({name, pages}));
+  const files = readdirSync(fixtureDir).filter(n => /^acts.*\.html$/.test(n));
+  const now = {cases, files, lists, live: liveHere, registered: mine.fixtures};
+  assert.deepEqual(judgedNowhere(now), []);
+  // Both ways, with stand-ins: a page in no browser test and not registered, a list no test walks, a case no page names, a file no page is served from.
+  const stray = {name: 'acts-stray-wide', size: 'wide', path: '/acts.html?case=readout-stray', expect: {}};
+  assert.deepEqual(judgedNowhere({...now, lists: [...lists, {name: 'actsStrayPages', pages: [stray]}]}), ['the page acts-stray-wide (list actsStrayPages of fixtures/acts.mjs) is judged in a real browser by no test of acts.test.mjs and is not registered']);
+  assert.deepEqual(judgedNowhere({...now, cases: [...cases, 'stray']}), ['the case stray of fixtures/acts.html is named by no page that is judged in a real browser']);
+  assert.deepEqual(judgedNowhere({...now, files: [...files, 'acts-other.html']}), ['the file fixtures/acts-other.html is the page of nothing that is judged in a real browser']);
+  assert.deepEqual(judgedNowhere({...now, live: liveHere.slice(0, 1)}).filter(x => x.startsWith('the page ')).length, actsGlassPages.length, 'with the glass test gone every page of its list is named');
+  assert.deepEqual(judgedNowhere({...now, registered: [...mine.fixtures, stray]}), ['the registered page acts-stray-wide is an entry of no list of fixtures/acts.mjs', 'the case stray of the registered page acts-stray-wide is not one fixtures/acts.html knows']);
+  // The registered page and the stray list together: registered, it is judged by the judge owner's live test and by every pass.
+  assert.deepEqual(judgedNowhere({...now, cases: [...cases, 'stray'], lists: [...lists, {name: 'actsStrayPages', pages: [stray]}], registered: [...mine.fixtures, stray]}), []);
 });
 
 // ---- no browser: the reading's own arithmetic ----
@@ -315,6 +368,24 @@ test('every ruling a reason cites stands numbered in ACTS.md, and no reason cite
   assert.equal(cite(4, 24), 'ACTS.md, ruling 4 and ACTS.md, ruling 24');
 });
 
+// The measure of the glass makes no input: what it holds in place of the page answers and takes pictures, and stops at the first
+// word that would move a pointer, press a key or go to another address. Both ways: the same words on the page itself go through.
+test('the walk of the glass makes no input of its own: a press and a move are functions handed in, and the page it holds refuses the rest', async () => {
+  const {inputless, liveGlass} = await import('./acts.mjs');
+  assert.equal(typeof inputless, 'function', 'acts.mjs exports inputless');
+  const calls = [], page = {mouse: {move: async (x, y) => { calls.push(['move', x, y]); }, click: async () => { calls.push(['click']); }}, keyboard: {press: async k => { calls.push(['key', k]); }}, touchscreen: {}, click: async () => { calls.push(['click']); },
+    hover: async () => {}, locator: () => ({click: async () => {}}), goto: async () => {}, url() { return this.address; }, address: 'http://x/', evaluate: async fn => 'answered', waitForTimeout: async () => {}, screenshot: async () => Buffer.from('p')};
+  const held = inputless(page);
+  for (const word of ['mouse', 'keyboard', 'touchscreen', 'click', 'hover', 'locator', 'goto']) assert.throws(() => held[word], new RegExp('page\\.' + word + '.*makes no input'), word + ' is refused');
+  assert.equal(held.url(), 'http://x/'); assert.equal(await held.evaluate(() => 1), 'answered'); assert.equal((await held.screenshot()).toString(), 'p');
+  await page.mouse.move(1, 2); assert.deepEqual(calls, [['move', 1, 2]], 'the page itself is untouched by the guard');
+  // Without a press, and without a move, the walk does not begin.
+  const args = {where: {viewport: {width: 1920, height: 1080}}, config};
+  await assert.rejects(liveGlass(page, () => {}, {...args, move: async () => {}}), /the press is handed in/);
+  await assert.rejects(liveGlass(page, () => {}, {...args, press: async () => {}}), /the move is handed in, move\(x, y, restMs\)/);
+  assert.deepEqual(calls, [['move', 1, 2]], 'and it made no input meanwhile');
+});
+
 // ONE BROWSER AT A TIME. A test of this file takes its browser through here. It waits until the browser of the test before it
 // has gone; and when its own time runs out (the test's own signal says so) its browser is closed there and then, so that the
 // next test never starts one beside it. Closing the browser also ends whatever the test still waited for from it.
@@ -367,10 +438,10 @@ test('with the real browser: a page that never answers is ended by the time runn
   assert.equal(up, 0, 'no browser is left standing');
 });
 
-test('every page of the reading acts is judged as written, in a real browser', {skip, timeout: 900000}, async t => {
+test(liveHere[0].test, {skip, timeout: 900000}, async t => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-acts-')), fx = await serve(fixtureDir), wrong = [], took = [];
   await withBrowser(t, async browser => { try {
-    for (const f of actsFixtures) {
+    for (const f of liveHere[0].pages) {
       if (only && !only.some(n => f.name.includes(n))) continue;
       const tuple = fixtureTuple(f, config); // the judge owner's: the window and its band (inventory.mjs); the reading makes no band of its own
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
@@ -397,17 +468,25 @@ test('every page of the reading acts is judged as written, in a real browser', {
 // The glass half on the reading's own pages, at the live address after the page's own "Pause wave": through the walk the reading
 // is to make (liveGlass), the figures it is to read from the saved pictures (glassRows) and its verdict (glassHalf). The page is
 // opened as every reading's is (reading-kit.mjs `opened`), with no ?studyFrame; its files are read back from the run folder.
-test('the glass half is read as written on every page of its own, at the live address after the page\'s own Pause, in a real browser', {skip, timeout: 900000}, async t => {
+test(liveHere[1].test, {skip, timeout: 900000}, async t => {
   const {liveGlass, glassRows, glassHalf} = await import('./acts.mjs');
   assert.equal(typeof liveGlass, 'function', 'acts.mjs exports liveGlass'); assert.equal(typeof glassRows, 'function', 'acts.mjs exports glassRows'); assert.equal(typeof glassHalf, 'function', 'acts.mjs exports glassHalf');
   const dir = mkdtempSync(join(tmpdir(), 'layout-acts-glass-')), fx = await serve(fixtureDir), wrong = [], took = [];
   await withBrowser(t, async browser => { try {
-    for (const f of actsGlassPages) {
+    for (const f of liveHere[1].pages) {
       if (only && !only.some(n => f.name.includes(n))) continue;
-      const tuple = fixtureTuple(f, config), id = 'fixture-' + f.name, t0 = Date.now(), presses = []; let live = null;
-      const rec = await opened(browser, {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id, dir, readyMs: 20000}, 'actsglass', async (page, save) => { live = await liveGlass(page, save, {where: {viewport: tuple}, config, press: async (x, y) => { presses.push([x, y]); await page.mouse.click(x, y); }}); });
+      const tuple = fixtureTuple(f, config), id = 'fixture-' + f.name, t0 = Date.now(), presses = [], moves = []; let live = null;
+      const rec = await opened(browser, {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id, dir, readyMs: 20000}, 'actsglass', async (page, save, {act}) => { live = await liveGlass(page, save, {where: {viewport: tuple}, config,
+        // Each is one act of the judge owner's kit: a press; the pointer's coming together with its rest.
+        press: async (x, y) => { presses.push([x, y]); await act('a press at ' + x + ',' + y, p => p.mouse.click(x, y)); },
+        move: async (x, y, restMs) => { moves.push([x, y, restMs]); let came; await act('the pointer comes to ' + x + ',' + y + ' and rests ' + restMs + ' ms', async p => { await p.mouse.move(x, y, {steps: 3}); came = Date.now(); await p.waitForTimeout(restMs); }); return came; }}); });
       took.push(f.name + ' ' + (Date.now() - t0) + ' ms');
       if (rec.faults.length || !live) { wrong.push(f.name + ': the visit had a fault: ' + (rec.faults.join('; ') || 'nothing came back')); continue; }
+      // Under the kit's watch: the walk did nothing to the page outside the acts handed in, each move rested as long as the walk asked, and each is an act of the record.
+      const void_ = readingVoid(rec), acts = rec.load.tree.work.steps.filter(x => x.kind === 'act');
+      if (void_ && f.void !== true) wrong.push(f.name + ': the walk\'s visit is void: ' + void_.sentence);
+      if (acts.length !== presses.length + moves.length) wrong.push(f.name + ': wanted one act of the kit for every press and move handed in (' + (presses.length + moves.length) + '), got ' + acts.length);
+      if (moves.some(m => !Number.isFinite(m[2]) || m[2] <= 0)) wrong.push(f.name + ': a move was handed in with no rest: ' + JSON.stringify(moves.find(m => !Number.isFinite(m[2]) || m[2] <= 0)));
       if (!rec.load.address.endsWith(f.path) || rec.load.address.includes('studyFrame')) wrong.push(f.name + ': not read at the live address: ' + rec.load.address);
       const png = async (suffix, clip) => { const file = rec.files.find(x => x.name === id + '.actsglass' + suffix); return file ? {...await decode(readFileSync(join(dir, file.name))), x: clip?.x ?? 0, y: clip?.y ?? 0} : null; };
       const rows = live.glass ? await glassRows(live.glass, png) : [];
@@ -417,6 +496,13 @@ test('the glass half is read as written on every page of its own, at the live ad
       if (!/ACTS\.md, ruling /.test(half.why) || /AM MT/.test(half.why)) wrong.push(f.name + ': the reason cites no ruling of ACTS.md, or cites a minute: ' + half.why);
       // The walk presses nothing itself: the one press is the one handed in, on the page's own Pause, and none where there is no such control.
       if (presses.length !== (live.pause.pressed ? 1 : 0)) wrong.push(f.name + ': wanted ' + (live.pause.pressed ? 'one press' : 'no press') + ' through the press handed in, got ' + presses.length);
+      // The walk moves no pointer itself either: every move is one handed in, and the record accounts for each. Once to the parking
+      // place after the Pause; then, for every pair of places read, three comings to a place, each followed by a parking, and one
+      // move more wherever the place was laid again from the corners as they stood with the pointer in the panel.
+      const pictures = (live.glass?.panels ?? []).flatMap(p => p.pairs).flatMap(pair => [pair.q, pair.a, pair.b]);
+      const owed = !live.pause.pressed ? 0 : 1 + 2 * pictures.length + pictures.filter(x => x.point[0] !== x.cameTo[0] || x.point[1] !== x.cameTo[1]).length;
+      if (moves.length !== owed) wrong.push(f.name + ': wanted ' + owed + ' move(s) of the pointer through the move handed in, as the record accounts for them, got ' + moves.length);
+      if (live.made?.presses !== presses.length || live.made?.moves !== moves.length) wrong.push(f.name + ': the record says ' + JSON.stringify(live.made) + ' of its presses and moves, and ' + presses.length + ' press(es) and ' + moves.length + ' move(s) were handed in');
       // The reason prints the counts; a view with one unproven edge is not passed for the glass.
       if (live.pause.pressed && rows.length && !/edges read \d+, unproven \d+, with a point not on top \d+/.test(half.why)) wrong.push(f.name + ': the reason does not print the counts of edges read and unproven: ' + half.why);
       if (half.result === 'satisfied' && half.unproven !== 0) wrong.push(f.name + ': satisfied with ' + half.unproven + ' edge(s) unproven');

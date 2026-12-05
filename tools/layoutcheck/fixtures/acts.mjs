@@ -79,6 +79,31 @@ export const actsFixtures = [
   fx('moves-address', 'medium', {[fold]: N}, {[fold]: '1 press changed the address'})
 ];
 
+// THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the pages of the list above that prove the seam, each kind once, the
+// same entries and no copies. These, with the judge's own pages, are what the judge owner's live test and every pass's self-test
+// judge. By them each of the four clauses is once satisfied and once failed, the ink is read at the six known opacities (0.5,
+// 0.8 and 1, flat and turned), and the refused download, the moved address and the page with no readout are each met once. The
+// whole list above is judged in a real browser by the reading's own suite (acts.test.mjs), and by nothing else.
+const SEAM = ['acts-faces-wide', 'acts-no-facing-wide', 'acts-flat-wide', 'acts-no-dim-wide', 'acts-dim-half-wide', 'acts-flat-no-dim-wide', 'acts-flat-dim-half-wide',
+  'acts-light-tissue-only-wide', 'acts-no-readout-wide', 'acts-fold-wide', 'acts-no-fold-wide', 'acts-asks-download-medium', 'acts-moves-address-medium'];
+export const actsSeamPages = actsFixtures.filter(f => SEAM.includes(f.name));
+
+// What is judged in a real browser by nobody, in sentences; none where all is held (acts.test.mjs holds this file, the cases of
+// fixtures/acts.html and the reading's pages on disk to it). cases: the names fixtures/acts.html knows. files: the reading's
+// pages on disk. lists: every list of pages this file exports, {name, pages}. live: the lists the real-browser tests of
+// acts.test.mjs walk, {test, pages}. registered: what the reading registers, which the judge owner's live test and every pass's
+// self-test judge.
+export function judgedNowhere({cases, files, lists, live, registered}) {
+  const out = [], judged = [...new Set([...live.flatMap(l => l.pages), ...registered])], caseOf = f => (f.path.split('?case=')[1] ?? '').replace(/^readout-/, ''), fileOf = f => f.path.split('?')[0].slice(1);
+  for (const l of lists) for (const f of l.pages) if (!judged.includes(f)) out.push('the page ' + f.name + ' (list ' + l.name + ' of fixtures/acts.mjs) is judged in a real browser by no test of acts.test.mjs and is not registered');
+  for (const f of registered) {
+    if (!lists.some(l => l.pages.includes(f))) out.push('the registered page ' + f.name + ' is an entry of no list of fixtures/acts.mjs');
+    if (!cases.includes(caseOf(f))) out.push('the case ' + caseOf(f) + ' of the registered page ' + f.name + ' is not one fixtures/acts.html knows'); }
+  for (const c of cases) if (!judged.some(f => caseOf(f) === c)) out.push('the case ' + c + ' of fixtures/acts.html is named by no page that is judged in a real browser');
+  for (const n of files) if (!judged.some(f => fileOf(f) === n)) out.push('the file fixtures/' + n + ' is the page of nothing that is judged in a real browser');
+  return out;
+}
+
 // THE GLASS HALF of light/pointer-light-on-tissue-and-nearest-glass, read at the live address (the same page with no
 // ?studyFrame) after the page's own "Pause wave" (ACTS.md, rulings 30 to 33): the pointer resting in an open panel lights that
 // panel's nearest edge. Until the seam's read of the scene's readout is in the tree the reading's own visit does not go to the

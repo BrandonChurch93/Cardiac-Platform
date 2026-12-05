@@ -104,12 +104,70 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     list names them, and the reset's verdict never turns the light's. The words: "Press the reset control or R to bring it
     back" (kit/02-SUBJECT.md line 73). The control half reads unproven, "no reset control on the page".
 38. Every run prints, for each picture, how long the corners took to come steady after the pointer came.
+39. The walk of the glass makes no input of its own. The press on the page's Pause and every move of the pointer are functions
+    handed in, `press(x, y)` and `move(x, y, restMs)`; a move is the pointer's coming together with its rest, one gesture, so
+    that whoever hands it in holds both inside one act of the judge owner's kit (ruling 43). The record counts both (`made`),
+    and the test counts them again and holds the record to its count: one move to the parking place after the Pause, then for
+    every pair of places read three comings and three parkings, and one move more wherever a place was laid again; and one
+    act of the kit for every press and every move. What the walk holds in place of the page (`inputless`) answers and takes
+    pictures, and stops the walk at the first word that would move a pointer, press a key or go to another address (that
+    guard is the builder's; the lead ruled the two functions and the count). Without a press handed in, or without a move,
+    the walk does not begin.
+43. Every input this reading makes is made through the judge owner's kit (`reading-kit.mjs`, `opened`): a move of the pointer,
+    a press, a key, a drag, each inside his `act`, one act for one gesture (the pointer's coming together with its rest; a
+    drag from down to up; a press together with the pointer's going back to its park), each named in words that reach the
+    visit's record; and every load after the first through his `load`, in the same page. The reading opens ONE page for a
+    view. His kit watches the page round the work: a counted change outside every act, a wait of his that runs out after an
+    act or a load, or the document replaced outside them voids this reading's clauses on that view, and that word is his
+    seam's, in his sentence; this reading judges nothing of it. Three limits are his and named in his README: a change the
+    page makes by itself inside an act's window is taken as the act's; an effect of a press that lands after the quiet that
+    follows it voids; a press not made through `act` voids. One limit is this reading's: what it reads at a time bound to a
+    gesture (settled within the bound of ruling 6 after the config's dwell and turn; the pictures with the pointer resting;
+    the picture and the outline after the reset key) it reads INSIDE that gesture's act, before the kit's waits, as it read
+    them before the kit watched. The kit's quiet waits for a page that still moves, and a page that is slow must not pass by
+    being waited for. So the windows of those acts are as long as their readings, and by the first of his limits what the
+    page does by itself in them is taken as the act's. What follows a press (the census of what opened) is read after his
+    waits.
+
+47. What the reading registers with the judge is the pages that prove the seam, not its whole list (`actsSeamPages` in
+    `fixtures/acts.mjs`, thirteen entries of the whole list, the same entries and no copies). The reason is a measure: with
+    the whole list registered the judge owner's live test of every fixture page ran out of its own 1,200,000 ms (about
+    1,477 s, December 5, 2026, with nothing else running on the machine), and every pass's self-test would have carried the
+    same pages. The whole list stays judged in a real browser, every page of it, by the reading's own suite
+    (`acts.test.mjs`), and a test there without a browser holds it: the registered list is exactly those thirteen, and every
+    list of pages in `fixtures/acts.mjs`, every case `fixtures/acts.html` knows and every page of the reading on disk is
+    judged in a real browser by a test of that file or is registered. One in neither is red. Ruling 24 stands as written.
+
+Numbers 40 to 42 and 44 to 46 are the lead's rulings on the page's bound, the points not on top, the Pause's name, the drag,
+the reset and the step; each is written here with its build.
+
+## What a pass's self-test shows of the acts, and what it does not
+
+A pass's self-test judges the judge's own pages and the thirteen pages this reading registers (ruling 47). It no longer judges
+the reading's whole list.
+
+What it shows of the acts, on every pass: each of the four clauses once satisfied and once failed (the facing, the dimming,
+the pointer's light, the fold); the ink of a dimmed panel at the six known opacities (0.5, 0.8 and 1, on flat panels and on
+turned ones), each held to its own figure; a press that asks for a download, refused and counted; a press that moves the
+address, counted and the page loaded again; and the page that gives no readout, unproven in those words.
+
+What it does not show: the other 32 pages of the list. Among them are every page that must read unproven but the one with no
+readout (a mouse in a window of a finger's size, a facing that never settles, a page deaf to the pointer, a heart's outline that
+is not four numbers or lies where no tissue is, a held frame, a view with no panel open); the narrower windows (medium but for
+the two pages of the guards, tablet, phone, and the two windows 1440 px across); the light that is not there, does not follow
+or is no wider than the ring; something as bright as tissue beside the heart; the panel a press opens beside one at rest; the
+chain's other failures (the youngest folded, a chip that does not open its panel again, a page that takes the width alone for
+the band); and the panel that does not turn back or turns part of the way. Only the acts' own suite shows those, run with a real browser:
+`LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of them. The pages
+of the glass half (`actsGlassPages`) are likewise judged by that suite alone.
 
 What of rulings 30 to 38 is built: the measures and the verdict tables (`edgePoints`, `nearestEdge`, `edgeBrighter`,
 `unmovedGapMs`, `glassHalf`, `tissueHalf`, `lightClause`, `inBoth`, `resetByKey`, `resetByControl`), the walk of the glass at
-the live address (`liveGlass`, `glassRows`), and their pages and tests. They are NOT yet joined to the reading: until the judge
-owner's entry for the readout is in the tree, the reading named `acts` still judges the light at the still address, by rulings
-10, 26 and 28, and its observations say what those rulings say. Nothing above changes an observation of a pass today.
+the live address (`liveGlass`, `glassRows`), and their pages and tests. They are NOT yet joined to the reading: the reading
+named `acts` still judges the light at the still address, by rulings 10, 26 and 28, and its observations say what those rulings
+say. Nothing above changes an observation of a pass today. The judge owner's entry for the readout is in the tree and the
+reading asks the readout through it: one call, no argument, the answer handed whole to his `takeActs`, sent into the page with
+his `inPage`. The second load, at the live address, is his kit's `load` (ruling 43); the joining is the next piece.
 
 ## The heart's box, and a held frame
 

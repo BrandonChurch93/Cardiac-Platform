@@ -32,7 +32,7 @@
 // reason that uses one says so and cites the ruling by its number in ACTS.md, where the words stand in the tree ("ACTS.md, ruling N").
 import {readFileSync} from 'node:fs';
 import {census} from './census.mjs';
-import {actsFixtures} from './fixtures/acts.mjs';
+import {actsSeamPages} from './fixtures/acts.mjs';
 import {decode} from './ink.mjs';
 import {BEAT_MIN_PX, flatTransform, measure} from './judge.mjs';
 import {STAGE} from './outline.mjs';
@@ -377,9 +377,15 @@ function marked() { const all = [...document.body.querySelectorAll('*')]; return
 
 const configAsBuilt = () => JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
 export function visit(browser, where) {
-  return opened(browser, where, NAME, (page, save) => work(page, save, where, configAsBuilt()), {still: 0});
+  return opened(browser, where, NAME, (page, save, kit) => work(page, save, where, configAsBuilt(), kit), {still: 0});
 }
-async function work(page, save, where, config) {
+// EVERY INPUT IS THE KIT'S (reading-kit.mjs, opened; ACTS.md, ruling 43). The page is watched round this work: whatever is done
+// to it, a move of the pointer, a press, a key, a drag, is done inside the kit's `act` (here `did`), one act for one gesture,
+// and every load after the first is the kit's `load` (here `loadAgain`). Anything done to the page outside them voids this
+// reading's clauses on the view. What is read at a time bound to a gesture (settled within the bound after the dwell; the
+// picture after the reset key) is read inside that gesture's act, before the kit's waits, as it was read before the kit
+// watched: the kit's quiet waits out a page that is slow, and a slow page must not pass by being waited for.
+async function work(page, save, where, config, {act: did, load: loadAgain}) {
   const t0 = Date.now(), vw = where.viewport.width, vh = where.viewport.height, band = where.viewport.band, ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle;
   if (!['wide', 'medium', 'sheets'].includes(band)) throw Error('the visit was given no band: the band is the judge\'s own, read from the tuple, and this reading makes none');
   const rec = {schema: 'cardiac-layout-acts/1', address: page.url(), viewport: [vw, vh], band, used: {dwellMs: ms.dwell, turnMs: ms.turn, backMs: ms.back, ...ACTS}, loads: 1, downloads: [], tookMs: {}};
@@ -389,13 +395,8 @@ async function work(page, save, where, config) {
   await cdp.send('Page.setDownloadBehavior', {behavior: 'deny'});
   let during = 'rest'; const asked = [];
   page.on('download', d => { const row = {file: d.suggestedFilename(), during, ended: null}; rec.downloads.push(row); asked.push(d.failure().then(f => { row.ended = f ?? 'saved'; }, () => { row.ended = 'unknown'; })); });
-  const load = async () => {
-    await page.goto(rec.address, {waitUntil: 'domcontentloaded'});
-    await page.locator('main[data-screen="' + where.code + '"]').first().waitFor({state: 'attached'});
-    await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
-    await page.evaluate(() => document.fonts.ready.then(() => true));
-    await page.waitForTimeout(400); await page.evaluate(atRest, REST_MS); rec.loads++;
-  };
+  // The same still address again, in the same page, by the kit's load: it waits as the first load did.
+  const stillAt = new URL(rec.address), load = async () => { await loadAgain(stillAt.pathname + stillAt.search, {code: where.code}); rec.loads++; };
   // After an act: a short wait, then the judge's own rest. An act that took the page to another address is waited out.
   const settled = async () => { await page.waitForTimeout(ACTS.afterActMs); try { await page.evaluate(atRest, REST_MS); } catch { await page.waitForLoadState('domcontentloaded'); await page.waitForTimeout(ACTS.afterActMs); } };
   const look = () => page.evaluate(census, {});
@@ -422,19 +423,24 @@ async function work(page, save, where, config) {
     const point = await page.evaluate(reach, {i: p.i, points: insidePoints(node.quad)});
     if (!point) { h.unreached = true; return h; }
     if (dim) await pair(dim.suffix + '-rest', dim.clip);
-    h.at = point; await page.mouse.move(point[0], point[1], {steps: 2}); await page.waitForTimeout(ms.dwell + ms.turn);
-    h.on = await settle(node.nodeId);
-    if (dim) await pair(dim.suffix + '-hover', dim.clip);
-    await toPark();
-    if (dim || quadOff(h.on.quad, node.quad) > S.withinPx) { await page.waitForTimeout(ms.back); h.off = await settle(node.nodeId); await page.evaluate(atRest, REST_MS); }
-    else { await page.waitForTimeout(ACTS.afterActMs); h.off = {settled: true, quad: await quadOf(node.nodeId), frames: []}; }
+    h.at = point;
+    await did('the pointer comes to rest on the panel "' + p.name + '" at ' + point.join(','), async () => {
+      await page.mouse.move(point[0], point[1], {steps: 2}); await page.waitForTimeout(ms.dwell + ms.turn);
+      h.on = await settle(node.nodeId);
+      if (dim) await pair(dim.suffix + '-hover', dim.clip); });
+    const back = dim || quadOff(h.on.quad, node.quad) > S.withinPx;
+    await did('the pointer leaves the panel "' + p.name + '" for its park', async () => {
+      await toPark();
+      if (back) { await page.waitForTimeout(ms.back); h.off = await settle(node.nodeId); }
+      else { await page.waitForTimeout(ACTS.afterActMs); h.off = {settled: true, quad: await quadOf(node.nodeId), frames: []}; } });
+    if (back) await page.evaluate(atRest, REST_MS);
     return h;
   };
   const dimOf = (s, q, first, suffix) => { const others = s.panels.filter(p => p !== first && q.get(p.i)?.quad).map(p => ({i: p.i, name: p.name, box: boxOf(q.get(p.i).quad)})), clip = others.length ? clipOf(others.map(o => o.box)) : null;
     return clip ? {suffix, clip, others, hovered: first.name} : null; };
 
   // 1. at rest
-  await page.mouse.move(park[0], park[1]); await page.waitForTimeout(ACTS.afterActMs);
+  await did('the pointer goes to its park at ' + park.join(','), async () => { await page.mouse.move(park[0], park[1]); await page.waitForTimeout(ACTS.afterActMs); });
   const c0 = await look(), s0 = stateOf(c0), restSig = sig(s0); keep('.rest.census.json', c0);
   const parkedBytes = await shot(); keep('.parked.png', parkedBytes);
   const q0 = await quads();
@@ -460,15 +466,18 @@ async function work(page, save, where, config) {
       rec.light.tissue = tis.box; rec.light.points = tis.points; rec.light.reached = await page.evaluate(onCanvas, tis.points);
       if (rec.light.reached.every(r => r === true)) {
         const [p1, p2] = tis.points;
-        await page.mouse.move(p1[0], p1[1], {steps: 3}); await page.waitForTimeout(ACTS.pointerRestMs); keep('.light-1.png', await shot());
-        await page.mouse.move(p2[0], p2[1], {steps: 3}); await page.waitForTimeout(ACTS.pointerRestMs); const second = await shot(); keep('.light-2.png', second);
+        let second, heldBytes, outlineHeld;
+        await did('the pointer comes to rest on the tissue at ' + p1.join(','), async () => { await page.mouse.move(p1[0], p1[1], {steps: 3}); await page.waitForTimeout(ACTS.pointerRestMs); keep('.light-1.png', await shot()); });
+        await did('the pointer comes to rest on the tissue at ' + p2.join(','), async () => { await page.mouse.move(p2[0], p2[1], {steps: 3}); await page.waitForTimeout(ACTS.pointerRestMs); second = await shot(); keep('.light-2.png', second); });
         // The turn: pressed at the second point, moved by one eighth of the width in eight steps toward the roomier side, pictured while held.
         const by = vw * ACTS.turn.share * (p2[0] + vw * ACTS.turn.share < vw - 2 ? 1 : -1), clip = clipOf([[canvas.visible[0], canvas.visible[1], canvas.visible[0] + canvas.visible[2], canvas.visible[1] + canvas.visible[3]]]);
-        during = 'turn'; await page.mouse.down();
-        for (let k = 1; k <= ACTS.turn.steps; k++) { await page.mouse.move(p2[0] + by * k / ACTS.turn.steps, p2[1]); await page.waitForTimeout(16); }
-        await page.waitForTimeout(ACTS.afterActMs); const heldBytes = await shot(clip); keep('.turn-held.png', heldBytes); const outlineHeld = heartBox(await readout()).box;
-        if (c0.elements.some(e => e.role === 'hairline')) keep('.turn-held.census.json', await look());
-        await page.mouse.up(); await toPark(); await page.waitForTimeout(ACTS.afterActMs);
+        during = 'turn';
+        await did('a drag on the tissue from ' + p2.join(',') + ' by ' + Math.round(by) + ' px, pictured while held, let go, then the pointer to its park', async () => {
+          await page.mouse.down();
+          for (let k = 1; k <= ACTS.turn.steps; k++) { await page.mouse.move(p2[0] + by * k / ACTS.turn.steps, p2[1]); await page.waitForTimeout(16); }
+          await page.waitForTimeout(ACTS.afterActMs); heldBytes = await shot(clip); keep('.turn-held.png', heldBytes); outlineHeld = heartBox(await readout()).box;
+          if (c0.elements.some(e => e.role === 'hairline')) keep('.turn-held.census.json', await look());
+          await page.mouse.up(); await toPark(); await page.waitForTimeout(ACTS.afterActMs); });
         rec.turn = {from: p2, byPx: by, steps: ACTS.turn.steps, clip, outlineAtRest: heart.box, outlineHeld, reset: null};
         // The way back: the key the config names (motion.interactions[11].values.resetKey; "by key, instant"), pressed as a visitor
         // presses it, with no Shift. What is left of the turn is read on the canvas's own pixels against the picture at rest,
@@ -476,18 +485,20 @@ async function work(page, save, where, config) {
         const key = config.motion.interactions.find(x => x.n === 11)?.values?.resetKey ?? null, whole = [clip.x, clip.y, clip.x + clip.width, clip.y + clip.height];
         if (typeof key === 'string' && key) {
           // The heart's outline is asked at once after the key and again againMs after it (ruling 29); both are printed and decide nothing.
+          await did('the key ' + key + ' (the config\'s reset key), pictured after it', async () => {
           await page.keyboard.press(/^[A-Za-z]$/.test(key) ? 'Key' + key.toUpperCase() : key); const pressed = Date.now(), outlineAtOnce = heartBox(await readout()).box, atOnceMs = Date.now() - pressed;
           await page.waitForTimeout(ACTS.afterActMs);
           const backBytes = await shot(clip); keep('.turn-reset.png', backBytes);
           const back = {...await decode(backBytes), x: clip.x, y: clip.y};
           await page.waitForTimeout(Math.max(0, ACTS.turn.againMs - (Date.now() - pressed))); const laterMs = Date.now() - pressed, outlineLater = heartBox(await readout()).box;
           rec.turn.reset = {key, remainderPx: changedPx(parked, back, tis.box), inTheWholeCanvasPx: changedPx(parked, back, whole), outlineAtOnce, atOnceMs, outlineLater, laterMs}; // the whole canvas may carry a focus ring once a key is pressed
+          });
         }
         turnedHeart = rec.turn.reset ? rec.turn.reset.remainderPx > 0 : changedPx({...await decode(second), x: 0, y: 0}, {...await decode(heldBytes), x: clip.x, y: clip.y}, whole) > 0;
       }
     }
   }
-  await toPark(); rec.tookMs.light = Date.now() - t;
+  await did('the pointer goes to its park', () => toPark()); rec.tookMs.light = Date.now() - t;
 
   // 4. depth 1: every control of the resting view, once
   during = 'press'; t = Date.now();
@@ -497,7 +508,7 @@ async function work(page, save, where, config) {
   if (pressable.length && turnedHeart) await load();
   for (const [k, x] of pressable.entries()) {
     during = 'press ' + k; const p = {k, on: x.name, tag: x.tag, at: centre(x.box)}, before = page.url(), n0 = rec.downloads.length; rec.presses.push(p);
-    await page.mouse.click(p.at[0], p.at[1]); await toPark(); await settled();
+    await did('a press on the control "' + x.name + '" at ' + p.at.join(',') + ', then the pointer to its park', async () => { await page.mouse.click(p.at[0], p.at[1]); await toPark(); }); await settled();
     p.askedDownload = rec.downloads.length - n0;
     if (page.url() !== before) { p.addressChanged = true; p.wentTo = page.url().slice(where.origin.length); await load(); continue; }
     const c = await look(), s = stateOf(c);
@@ -505,7 +516,7 @@ async function work(page, save, where, config) {
     p.changed = true; p.file = '.press-' + k + '.census.json'; keep(p.file, c);
     p.opened = s.panels.filter(n => !s0.panels.some(o => o.name === n.name)).map(n => n.name);
     p.newControls = s.controls.filter(n => !s0.controls.some(o => o.tag === n.tag && o.name === n.name && o.box.every((v, i) => Math.abs(v - n.box[i]) < 0.5))).map(n => ({tag: n.tag, name: n.name, rect: n.rect, disabled: n.disabled}));
-    await page.keyboard.press('Escape'); await settled();
+    await did('the key Escape', () => page.keyboard.press('Escape')); await settled();
     p.backByEscape = sig(stateOf(await look())) === restSig; if (!p.backByEscape) await load();
   }
   rec.tookMs.press = Date.now() - t;
@@ -517,7 +528,7 @@ async function work(page, save, where, config) {
     await load();
     const steps = [{kind: 'rest', ...lite(s0)}], chain = rec.chain = {steps, openings: 0, chipPresses: 0, stopped: null, dim: null}; let cur = s0;
     const act = async (kind, point, on, extra = {}) => { const n = steps.length; during = 'chain ' + n;
-      await page.mouse.click(point[0], point[1]); await toPark(); await settled();
+      await did('a press on "' + on + '" at ' + point.join(',') + ' (' + (kind === 'chip' ? 'a chip' : 'an opening') + ' of the chain), then the pointer to its park', async () => { await page.mouse.click(point[0], point[1]); await toPark(); }); await settled();
       const c = await look(); cur = stateOf(c); keep('.chain-' + n + '.census.json', c); steps.push({kind, on, file: '.chain-' + n + '.census.json', ...lite(cur), ...extra});
       if (!chain.dim && s0.panels.length < 2 && cur.panels.length >= 2) { const q = await quads(), one = cur.panels.find(p => q.get(p.i)?.quad), dim = one && dimOf(cur, q, one, '.chain-dim');
         if (dim) chain.dim = {...dim, afterPress: n, hover: await hover(one, q.get(one.i), dim)}; } };
@@ -549,8 +560,7 @@ function controlNamed(name) { return [...document.querySelectorAll('button,[role
 // Inside the page: for each point, whether the element of that census index, or something it holds, is on top there.
 function onTopOf({i, points}) { const e = document.body.querySelectorAll('*')[i]; return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); return !!e && !!hit && (hit === e || e.contains(hit)); }); }
 export const PAUSE = 'Pause wave';
-// The page is at the live address (no ?studyFrame). Its own "Pause wave" is pressed, by the press handed in, press(x, y): this
-// walk makes no press of its own. With no such control on top nothing more is
+// The page is at the live address (no ?studyFrame). Its own "Pause wave" is pressed. With no such control on top nothing more is
 // done, and `pause.why` says so. Then, for every open panel of the census taken there, the pointer rests at four places, a
 // quarter of the panel's shorter side inside the middle of each edge, in pairs of opposite places (top and bottom, right and
 // left), each pair only where both places are on top:
@@ -563,18 +573,34 @@ export const PAUSE = 'Pause wave';
 // goes there inside the panel (so that "nearest edge" is said of the panel as drawn, not as it lay before the pointer came). Every picture is
 // cut round the panel as it lies then, and the panel's corners are read just before it and just after it: where they differ by more than
 // 0.5 px the picture is taken again, every 100 ms, for 2,000 ms at most; the last one is kept and says whether it was steady.
-export async function liveGlass(page, keep, {where, config, press, cdp = null}) {
-  if (typeof press !== 'function') throw Error('liveGlass presses nothing itself: the press is handed in, press(x, y)');
+// The walk makes no input of its own (ACTS.md, ruling 39). The press on the page's Pause and every move of the pointer are
+// functions handed in, each called and waited for in turn; the record counts them (made):
+//   press(x, y)           one press there;
+//   move(x, y, restMs)    the pointer comes there and rests restMs: ONE gesture, the coming together with its rest, so that
+//                         whoever hands it in can hold both inside one act of the judge owner's kit. It may give back the
+//                         clock time at which the pointer came; where it gives none the walk takes the time it asked.
+// What the walk holds in place of the page (inputless) answers its questions and takes its pictures, and stops it at the first
+// word that would move a pointer, press a key or go to another address.
+const INPUTS = ['mouse', 'keyboard', 'touchscreen', 'click', 'dblclick', 'hover', 'tap', 'press', 'type', 'fill', 'focus', 'check', 'uncheck', 'selectOption', 'dragAndDrop', 'dispatchEvent', 'setInputFiles',
+  'locator', 'frameLocator', 'getByRole', 'getByText', 'getByLabel', 'getByTitle', 'getByTestId', 'getByPlaceholder', 'getByAltText', 'goto', 'reload', 'goBack', 'goForward', 'setContent', 'setViewportSize', 'emulateMedia'];
+export const inputless = page => new Proxy(page, {get(target, word) {
+  if (INPUTS.includes(word)) throw Error('the measure reached for page.' + String(word) + ': it makes no input itself; a press or a move of the pointer is a function handed in');
+  const value = target[word]; return typeof value === 'function' ? value.bind(target) : value; }});
+export async function liveGlass(thePage, keep, {where, config, press: thePress, move: theMove, cdp = null}) {
+  if (typeof thePress !== 'function') throw Error('liveGlass presses nothing itself: the press is handed in, press(x, y)');
+  if (typeof theMove !== 'function') throw Error('liveGlass moves no pointer itself: the move is handed in, move(x, y, restMs)');
+  const page = inputless(thePage), made = {presses: 0, moves: 0}, press = async (x, y) => { made.presses++; await thePress(x, y); };
+  const move = async (x, y, restMs) => { made.moves++; const asked = Date.now(), came = await theMove(x, y, restMs); return typeof came === 'number' ? came : asked; };
   const vw = where.viewport.width, vh = where.viewport.height, ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle, t0 = Date.now();
   if (/[?&]studyFrame=/.test(page.url())) throw Error('the glass is read at the live address, and this page stands at a still one: ' + page.url());
-  const live = {address: page.url(), pause: {control: PAUSE, found: 0, pressed: false, why: null}, park: null, glass: null, tookMs: null};
+  const live = {address: page.url(), pause: {control: PAUSE, found: 0, pressed: false, why: null}, park: null, glass: null, made, tookMs: null};
   const found = await page.evaluate(controlNamed, PAUSE), control = found.find(x => x.reached); live.pause.found = found.length;
   if (!control) { live.pause.why = 'no "' + PAUSE + '" control ' + (found.length ? 'is on top' : 'stands') + ' on the page at the live address, so the page could not be stopped by its own control and the light was not read (' + cite(30) + ')'; live.tookMs = Date.now() - t0; return live; }
   await press(control.at[0], control.at[1]); await page.waitForTimeout(ACTS.pointerRestMs);
   Object.assign(live.pause, {pressed: true, at: control.at, stillSoNamed: (await page.evaluate(controlNamed, PAUSE)).length});
   const park = live.park = await page.evaluate(parkPoint);
   if (!park) throw Error('no point of the window is clear of every panel, chip, control and canvas: the pointer cannot be parked');
-  const toPark = async () => { await page.mouse.move(park[0], park[1], {steps: 2}); await page.waitForTimeout(ms.back); };
+  const toPark = () => move(park[0], park[1], ms.back);
   await toPark(); await page.waitForTimeout(ACTS.afterActMs);
   const c = await page.evaluate(census, {}), s = stateOf(c); keep('.live.census.json', Buffer.from(JSON.stringify(c)));
   const session = cdp ?? await page.context().newCDPSession(page), idx = await page.evaluate(marked), {root} = await session.send('DOM.getDocument', {depth: 0}), {nodeIds} = await session.send('DOM.querySelectorAll', {nodeId: root.nodeId, selector: '[data-layout-role]'});
@@ -599,9 +625,9 @@ export async function liveGlass(page, keep, {where, config, press, cdp = null}) 
       for (;;) { await page.waitForTimeout(S.everyMs); const b2 = await quadOf(node), steady = quadOff(a, b2) <= S.withinPx; if (steady || Date.now() - began >= S.boundMs) return {quad: b2, steady}; a = b2; } };
     // The pointer comes to place k as the panel lay at rest; a panel that turns to the pointer then lies otherwise, so the place
     // is laid again from the corners as they stand with the pointer in it, and the pointer goes there without leaving the panel.
-    const rest = async (k, suffix) => { const first = row.points[k]; await page.mouse.move(first[0], first[1], {steps: 3}); const came = Date.now(); await page.waitForTimeout(ms.dwell + ms.turn);
+    const rest = async (k, suffix) => { const first = row.points[k], came = await move(first[0], first[1], ms.dwell + ms.turn);
       const now = await drawn(), want = edgePoints(now.quad)[k]; let point = first;
-      if (now.steady && dist(want, first) >= 1 && withinQuad(want, now.quad)) { await page.mouse.move(want[0], want[1], {steps: 3}); point = want; await page.waitForTimeout(ms.turn); }
+      if (now.steady && dist(want, first) >= 1 && withinQuad(want, now.quad)) { await move(want[0], want[1], ms.turn); point = want; }
       const [onTop] = await page.evaluate(onTopOf, {i: p.i, points: [point]});
       return {...await take(suffix, came), came: came - from, point, cameTo: first, onTop}; };
     const again = async (shot, sinceMs, suffix) => { await page.waitForTimeout(Math.max(0, shot.at + unmovedGapMs(sinceMs) - (Date.now() - from))); return {...await take(suffix, shot.came + from), came: shot.came, point: shot.point, cameTo: shot.cameTo, onTop: shot.onTop}; };
@@ -769,4 +795,6 @@ export async function judge({tuple, config, basis, read, still}) {
   return out;
 }
 
-export const reading = {name: NAME, clauses: CLAUSES, fixtures: actsFixtures, visit, judge};
+// What is registered is the pages that prove the seam (fixtures/acts.mjs, actsSeamPages; ACTS.md, ruling 47), not the whole
+// list: the whole list is judged in a real browser by acts.test.mjs.
+export const reading = {name: NAME, clauses: CLAUSES, fixtures: actsSeamPages, visit, judge};
