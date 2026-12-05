@@ -122,11 +122,14 @@ export function judgedList(cfg,cut){
 // What is accepted is reported from the ledger's own bytes: the block's
 // SHA-256, its length in bytes and its number of rows.
 const html=/<[A-Za-z\/!?]/;
-// A line that reads as a heading named "Judged list": the "#" form at any level,
-// with or without leading or trailing blanks or closing "#", in any letter case,
-// or the words alone on a line underlined with "=" or "-".
-const headingAlike=(lines,i)=>/^[ \t]*#{1,6}[ \t]+judged list[ \t]*#*[ \t]*$/i.test(lines[i])||
-  /^[ \t]*judged list[ \t]*$/i.test(lines[i])&&/^[ \t]*(=+|-+)[ \t]*$/.test(lines[i+1]??'');
+// A heading line that holds the word "judged" in any letter case, however the
+// rest of it is spelled: the "#" form at any level, read with indentation,
+// quote marks and list marks taken off, or any line underlined with "=" or "-".
+// Only one such line may stand in the file: the "## Judged list" directly above
+// the block (the lead's ruling of December 4, 2026, 8:05 PM MT). A look-alike
+// with a list or a table under it would be the one a reader finds.
+const headingAlike=(lines,i)=>/judged/i.test(lines[i])&&(fronts(lines[i]).some(s=>/^#{1,6}(?:[ \t]|$)/.test(s))||
+  lines[i].trim()!==''&&fronts(lines[i+1]??'').some(s=>/^(?:=+|-+)[ \t]*$/.test(s)));
 // Rule 6. The front of a line with its containers taken off one at a time: the
 // line itself, then without leading blanks, a quote mark or a list mark, and so
 // on until nothing more comes off. A delimiter row at any of those stages counts.
@@ -199,7 +202,7 @@ export function matchJudgedList(progress,expected){
   assert(heads.length===1,'Missing/duplicate Judged list section');
   // One heading of that name in the whole file, however it is spelled: a second
   // one with its own table above the real one would be the table a reader finds.
-  for(const i of alike)if(i!==heads[0])refuse(i,'also reads as a Judged list heading; line '+(heads[0]+1)+' is the one "## Judged list" and there must be no other');
+  for(const i of alike)if(i!==heads[0])refuse(i,'is a heading line that holds the word "judged"; line '+(heads[0]+1)+' is the one "## Judged list" and there must be no other such heading above or below the block');
   const start=heads[0];assert(start<a,'Phase 2 block must come after the Judged list heading');
   for(let i=start+1;i<a;i++)if(lines[i]!=='')refuse(i,'between the Judged list heading and the block is not empty; only empty lines may stand between them');
   if(a-start<2)refuse(a,'is the block marker directly under the Judged list heading; one empty line must stand between them');

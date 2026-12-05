@@ -107,7 +107,7 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
     expect(()=>matchJudgedList(Buffer.from(ok),block)).not.toThrow();
     const cannot='Cannot tell that the Phase 2 judged list displays as a table: ledger line ';
     const header=n=>cannot+n+' is "---": the file page would read the top of the ledger as a header block, and the real ledger has none';
-    const second=(n,real)=>cannot+n+' also reads as a Judged list heading; line '+real+' is the one "## Judged list" and there must be no other';
+    const second=(n,real)=>cannot+n+' is a heading line that holds the word "judged"; line '+real+' is the one "## Judged list" and there must be no other such heading above or below the block';
     // Job 6a: a table above the block is refused first, at its delimiter row, whatever the heading over it is called.
     const first=n=>cannot+n+' is a table delimiter row above the block (read with quote marks, list marks and indentation stripped); the judged list must be the first table in the file';
     // [ledger, the refusal]
@@ -125,7 +125,20 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
       'a second heading in other letter case':['## JUDGED LIST\n\nOlder plan.\n\n'+ok,second(1,5)],
       'a second heading, underlined':['Judged list\n-----------\n\nOlder plan.\n\n'+ok,second(1,6)],
       'a second heading, underlined, with its own table':['Judged list\n-----------\n\n'+other+'\n'+ok,first(5)],
-      'the real heading given a trailing space':[ok.slice(0,h)+'## Judged list \n'+ok.slice(h+'## Judged list\n'.length),'Missing/duplicate Judged list section']
+      'the real heading given a trailing space':[ok.slice(0,h)+'## Judged list \n'+ok.slice(h+'## Judged list\n'.length),'Missing/duplicate Judged list section'],
+      // The lead's ruling of 8:05 PM: any heading line with the word "judged" in it, in any letter case, above or below.
+      'a look-alike above the block with a list under it':['## Judged views\n\n- wide\n- phone\n\n'+ok,second(1,6)],
+      'a look-alike below the block':[ok+'\n## Views judged so far\n\n- none\n',second(ok.split('\n').length+1,1)],
+      'a look-alike below the block with its own table':[ok+'\n### The JUDGED list, older\n\n'+other,second(ok.split('\n').length+1,1)],
+      'a look-alike in other letter case with other words':['# jUdGeD\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'the word inside a longer word':['## Prejudged views\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a look-alike with no blank after the marks':['##\tJudged\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a look-alike in a quote':['> ## Judged list\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a look-alike in a list item':['- ## Judged list\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a look-alike in a numbered item inside a quote':['> 1. ### judged\n\nOlder plan.\n\n'+ok,second(1,5)],
+      'a look-alike underlined with "="':['Views judged\n===\n\nOlder plan.\n\n'+ok,second(1,6)],
+      'a look-alike underlined inside a quote':['> The judged ones\n> ---\n\nOlder plan.\n\n'+ok,second(1,6)],
+      'a look-alike underlined, below the block':[ok+'\nJudged, second list\n-------\n\n- none\n',second(ok.split('\n').length+1,1)]
     };
     for(const [label,[bad,refusal]] of Object.entries(cases)){
       expect(()=>matchJudgedList(Buffer.from(bad),block),label).toThrow(refusal);
@@ -133,11 +146,15 @@ describe('judged list is a reproducible Phase 2 record, not a judgment',()=>{
       expect(r.ok,label).toBe(false);expect(r.line('judged list written'),label).toBe('HOLD: judged list written — '+refusal);
     }
     // Not refused: "---" as a rule lower in the file, the words in running text, and a heading of that name inside a closed fence.
-    for(const fine of ['Ledger of the build.\n\n---\n\n'+ok,'The Judged list is below.\n\n'+ok,'```\n## Judged list \n```\n\n'+ok])
+    for(const fine of ['Ledger of the build.\n\n---\n\n'+ok,'The Judged list is below.\n\n'+ok,'```\n## Judged list \n```\n\n'+ok,
+      // The real heading alone; other headings without the word; the word in running text, in a list and under a rule that follows a blank line.
+      ok,'## Phases\n\n### Views\n\n'+ok,ok+'\n## Phases\n\nThe judged list is above.\n\n- judged: none yet\n\n---\n','#judged is not a heading.\n\n'+ok])
       expect(()=>matchJudgedList(Buffer.from(fine),block),fine.slice(0,30)).not.toThrow();
     // The committed ledger has neither.
     expect(privateLedger.split('\n')[0]).not.toMatch(/^---/);
     expect(privateLedger.split('\n').filter(s=>/^[ \t]*#{1,6}[ \t]+judged list[ \t]*#*[ \t]*$/i.test(s))).toEqual(['## Judged list']);
+    // No other heading line of the committed ledger holds the word, in "#" form or underlined.
+    expect(privateLedger.split('\n').filter((s,i,all)=>/judged/i.test(s)&&(/^[ \t>*+-]*(?:\d+[.)][ \t]*)?#{1,6}(?:[ \t]|$)/.test(s)||/^[ \t>]*(?:=+|-+)[ \t]*$/.test(all[i+1]??'')&&s.trim()!==''))).toEqual(['## Judged list']);
   });
   // Job 6a (7:18 PM), from the reviewer's findings on 6caaa58: seven ledgers with a decoy table under a heading spelled
   // almost like the real one were accepted (two blanks, bold, an entity, in a quote, in a list, a colon, underlined in a
