@@ -10,11 +10,17 @@ import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSources} from './scene-readout';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
 import {beatControls} from './beat-controls';
+import {BEAT_LENGTH_MS} from './beat-length';
 
 /** On a moving page the envelope is worked out in slices: this many ms in an animation callback that drew a frame, this many in one that
- * did not, and none before this many callbacks have passed. Once the heart's shape has been worked through (once for a page), a new
- * view is small work, and up to ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. */
-const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_VIEW_MS=10,ENVELOPE_AFTER_CALLBACKS=30;
+ * did not. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to ENVELOPE_VIEW_MS of it
+ * is done with the draw itself, so that a turned frame can carry its envelope.
+ *
+ * Until the page's first envelope exists no label can be placed, so that one is hurried (lead, 5:44 PM MT, 4 December 2026): from the
+ * first callback on, each callback works on it until ENVELOPE_FIRST_CALLBACK_MS have passed since that callback began, its draw
+ * included, and never for less than ENVELOPE_SLICE_MS. A slow draw gets less envelope work, not a longer frame. After the first
+ * envelope the two slice numbers above are back in force. Held pages do the whole of it before their first event, as before. */
+const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_VIEW_MS=10,ENVELOPE_FIRST_CALLBACK_MS=12;
 
 type Atlas=(t:Parameters<typeof makeAtlasWith>[0],scene:Parameters<typeof makeAtlasWith>[1],cfg:typeof config,options:{heavy:boolean})=>ReturnType<typeof makeAtlasWith>;
 /** The element is physically reparented by the UI. Do not mount a scene per route. */
@@ -47,7 +53,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // still, and reduced motion slows nothing but removes travel." So the heart beats at its own rate from load, and from the visitor's
     // first transport, scrub or speed event (`followed`) it follows the control, under reduced motion too. From then on the scene's time
     // is continuous: `within` is the part of a frame past the whole frame, so that a slowed beat changes shape on every drawn frame.
-    const controls=beatControls(Math.round(60000/config.heart.beat.restBpm));let followed=false;
+    // And from then on it is worked from real time since the last control event, not from a sum of per-frame steps and with no limit
+    // on one step (lead, 6:07 PM MT, 4 December 2026): after time off screen, a hidden tab or a long frame the next picture is where
+    // the beat has got to, in step with the page's own beat line, with no new event. Nothing is drawn while off screen, as before.
+    const controls=beatControls(BEAT_LENGTH_MS);let followed=false;
     const within=()=>{if(fixed!==null||!followed)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
     // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
     const envelope=heartEnvelope();
@@ -58,9 +67,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       return {key:envelopeKey(meshes,camera,heart.pointAtTime,times),meshes,deform:heart.pointAtTime,times,camera};
     };
     // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
-    let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,callbacks=0,worked=false;
+    let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,worked=false;
+    // `firstEnvelope`: the page has had an envelope. `leftOut`: animated callbacks kept out of the frame-rate window by envelope work.
+    // `owed`: an envelope was finished on a held clock, where nothing more is drawn by itself, so no event has carried it yet.
+    let firstEnvelope=false,leftOut=0,owed=false;
     const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
-      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig)}),frozen:()=>fixed!==null,
+      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null};
     /** After every drawn frame: one event on the heart's element for the label layer. The product reads the event, never the readout. */
     const drawn=()=>{
@@ -70,6 +82,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(shown&&fixed!==null)envelope.work(shown,Infinity);
       else if(shown&&!envelope.done(shown.key)&&envelope.shaped(shown.key)){envelope.work(shown,ENVELOPE_VIEW_MS);worked=true;}
       unfinished=shown&&!envelope.done(shown.key)?shown:null;
+      if(shown&&!unfinished){firstEnvelope=true;owed=false;}
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
         host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources)}));
     };
@@ -99,33 +112,43 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
+    const clock=()=>performance.now();
     function tick(now:number){
+      const began=clock();controls.frame(now);
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
       const moving=fixed===null&&controls.playing();
       const drawing=onScreen&&!document.hidden&&(moving?now-last>=1000/config.film.fps-1:step.dirty());
       if(drawing){
-        if(moving&&last)t+=controls.advance(Math.min(.2,(now-last)/1000));
+        // The heart's own clock, before any control: a sum of steps, none longer than a fifth of a second. A followed clock: real time.
+        if(followed)t=controls.seconds(now);else if(moving&&last)t+=Math.min(.2,(now-last)/1000);
         draw();if(moving)last=now;
       }
-      // The envelope's slices are not the scene's load: while they run, the frame-rate window is not counted.
-      const slicing=unfinished!==null&&++callbacks>ENVELOPE_AFTER_CALLBACKS;
-      if(slicing&&unfinished&&envelope.work(unfinished,drawing?ENVELOPE_SLICE_MS:ENVELOPE_IDLE_SLICE_MS))unfinished=null;
+      // The envelope's slices are not the scene's load: a callback they ran in is left out of the frame-rate window, and counted as left out.
+      const slicing=unfinished!==null;
+      if(unfinished){
+        const budget=firstEnvelope?(drawing?ENVELOPE_SLICE_MS:ENVELOPE_IDLE_SLICE_MS):Math.max(ENVELOPE_SLICE_MS,ENVELOPE_FIRST_CALLBACK_MS-(clock()-began));
+        if(envelope.work(unfinished,budget)){unfinished=null;firstEnvelope=true;owed=!moving;}
+      }
+      // A visitor's Pause before the envelope existed: the held frame is drawn once more, the same picture, so that one event carries
+      // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.
+      if(owed&&onScreen&&!document.hidden){owed=false;draw();}
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
-      rate.frame(now,moving&&onScreen&&!document.hidden&&ratio!==null&&!slicing&&!worked);worked=false;
+      const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
+      if(animating&&enveloping)leftOut++;
+      rate.frame(now,animating&&!enveloping);worked=false;
       raf=requestAnimationFrame(tick);
     }
     const control=(event:Event)=>{
       // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not the element, not a pixel.
       if(fixed!==null)return;
-      const change=controls.apply((event as CustomEvent<unknown>).detail);
+      const change=controls.apply((event as CustomEvent<unknown>).detail,t);
       // Layer switches are stated on the element and change no drawing: the scene has no wave, scar or channel, and no switch for fat or
       // vessels. `data-layers-off` lists the layers asked off, in the kit's order, separated by spaces; empty when all are on.
       if(change.layers)host.dataset.layersOff=controls.state().layersOff.join(' ');
       if(!change.time)return;
-      followed=true;
-      if(change.seekSeconds!==undefined)t=change.seekSeconds;
+      followed=true;t=controls.seconds();
       // A held clock is not a frame rate: the window starts again, and the next running callback only sets the clock's mark.
       if(change.transport){last=0;rate.restart();}
       if(change.seekSeconds!==undefined&&host.dataset.heartReady==='true')draw();

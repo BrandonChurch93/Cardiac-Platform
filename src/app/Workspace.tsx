@@ -1,4 +1,4 @@
-import React,{useContext,useEffect,useMemo,useState} from 'react';
+import React,{useContext,useEffect,useState} from 'react';
 import {byCode,config,demo,patients,screens,screenPath,word,type Case,type Screen} from './routes';
 import {display,record,recordedRingCount,signed} from '../copy/record';
 import {RingSchematic} from './RingSchematic';
@@ -7,7 +7,7 @@ import {Mark,Arrow,DemoChip,Stage} from '../ui/chrome';
 import {Layers,Findings,WaveTransport,layerNames,LayerIcon,schematic} from './Wave';
 import {PhoneRoom} from './PhoneRoom';
 import {BeatLine} from './BeatLine';
-import {beatSetup,createBeat} from './beat';
+import {useBeat} from './beat';
 import {CaseCard,CaseRail} from './CaseRail';
 import {CaseContext,hasWorkingPanel,SessionPanel,SessionTools} from './SessionPanels';
 import {ReviewLog} from './TwinIntake';
@@ -88,10 +88,9 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const chosen=p??demo;
   const head=s.name.includes(':')?s.name.split(': ')[1]:s.name;
   const groupTitles:Record<string,string>={IN:'Workspace',TW:'Twin',FI:'Findings',PL:'Plan',HO:'Handoff',PO:'Outcome',SY:'System'};
-  // The bottom line's beat at the medium breakpoint and wider: one per case, as the
-  // phone room makes its own. Made here because a hook may not follow the branch below.
-  const beat=useMemo(()=>createBeat(beatSetup(p)),[p?.slug]);
-  useEffect(()=>()=>beat.stop(),[beat]);
+  // The bottom line's beat: one per case, for whichever line the size mounts (the
+  // phone room's below medium). Made here because a hook may not follow the branch below.
+  const beat=useBeat(p);
   // Below the medium breakpoint the room is PhoneRoom's: its own head, the heart, the
   // layer marks, the one-row bottom line and the sheet. On the two case lists the list is the sheet's content.
   // (Typed as a plain yes or no so the rows after this branch still read `band` whole.)
@@ -108,7 +107,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
       layers={wave?layerNames.map((name,i)=>({name,icon:<LayerIcon n={i}/>})):[]} trace={schematic}
       previous={isList?undefined:{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
       next={isList?undefined:{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}
-      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} slot={slot} open={open}/>;
+      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} beat={beat} slot={slot} open={open}/>;
   }
   // At the medium breakpoint and wider the room is the window: the top line carries
   // the view, the patient, the case number and the Demo data chip; the title is the

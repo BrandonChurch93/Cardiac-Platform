@@ -1,6 +1,7 @@
 // The three older phone modes, with the room below the medium breakpoint in place:
 // a chart opened as its own phone workspace, the handoff strip, and the guided case.
-// Each must still open and work.  node src/app/verify-phone-modes.mjs <private directory>
+// Each must still open and work, at the phone size and at the tablet size (both from
+// layout.sizes).  node src/app/verify-phone-modes.mjs <private directory>
 import {createServer} from 'vite';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
@@ -15,9 +16,10 @@ const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.route
 const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'warn'});await server.listen();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base='http://127.0.0.1:'+server.httpServer.address().port,{width,height}=cfg.layout.sizes.phone;
-const receipt={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:browser.version(),window:[width,height],modes:{},failures:[]};
-const fail=(mode,what)=>{receipt.failures.push(mode+': '+what);console.log('  FAIL '+mode+': '+what)};
+const base='http://127.0.0.1:'+server.httpServer.address().port;
+const receipt={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:browser.version(),sizes:{},failures:[]};
+let size='';
+const fail=(mode,what)=>{receipt.failures.push(size+' '+mode+': '+what);console.log('  FAIL '+size+' '+mode+': '+what)};
 function boxes(){
   const box=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return {top:+r.top.toFixed(1),bottom:+r.bottom.toFixed(1),left:+r.left.toFixed(1),right:+r.right.toFixed(1),height:+r.height.toFixed(1)}};
   return {window:[innerWidth,innerHeight],documentHeight:document.documentElement.scrollHeight,scrollY,
@@ -25,17 +27,32 @@ function boxes(){
     chart:box('[data-wall-workspace="phone"]'),chartSvg:box('[data-wall-workspace="phone"] svg'),strip:box('aside[aria-label="Handoff working copy"]'),guide:box('aside[aria-label="Guided case"]'),
     surfaceScroll:(()=>{const s=document.querySelector('[data-phone-room]')?.parentElement;return s?[s.scrollHeight,s.clientHeight]:null})()};
 }
-try{
+try{for(size of ['phone','tablet']){
+  const {width,height}=cfg.layout.sizes[size],modes=receipt.sizes[size]={window:[width,height]};
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const open=async code=>{const page=await context.newPage();page.setDefaultTimeout(20000);const errors=[];page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
     await page.goto(base+address(code)+'?studyFrame=19');await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.waitForTimeout(400);return {page,errors}};
-  { // 1. The chart as its own phone workspace, on PL-2.
+  if(size==='tablet'){ // The chart is its own workspace only at phone width (entry.tsx, max-width 650 px). Here it opens in the sheet.
+    const {page,errors}=await open('PL-2'),m={};
+    const raise=page.locator('[data-phone-sheet]>button');await raise.focus();await page.keyboard.press('Home');
+    const opener=page.getByRole('button',{name:'Open wall chart'});await opener.scrollIntoViewIfNeeded();await opener.tap();await page.waitForTimeout(400);
+    m.open=await page.evaluate(boxes);await page.screenshot({path:join(out,size+'-mode-chart-open.png')});
+    m.inSheet=await page.evaluate(()=>{const svg=document.querySelector('[data-phone-sheet] svg[role],[data-phone-sheet] section svg');const sheet=document.querySelector('[data-phone-sheet]').getBoundingClientRect();if(!svg)return null;const r=svg.getBoundingClientRect();return {svg:[+r.left.toFixed(1),+r.top.toFixed(1),+r.right.toFixed(1),+r.bottom.toFixed(1)],sheet:[+sheet.left.toFixed(1),+sheet.top.toFixed(1),+sheet.right.toFixed(1),+sheet.bottom.toFixed(1)]}});
+    if(m.open.chart)fail('chart','the phone workspace opened at tablet width');
+    if(!m.inSheet)fail('chart','no chart is drawn in the sheet');
+    if(m.open.documentHeight>height)fail('chart','the page is '+m.open.documentHeight+' px long');
+    if(!m.open.stage||!m.open.beat)fail('chart','the heart or the bottom line left the room');
+    await page.getByRole('button',{name:'Close wall chart'}).tap();await page.waitForTimeout(300);
+    m.closed=await page.evaluate(boxes);if(m.closed.documentHeight>height)fail('chart','after closing the page is '+m.closed.documentHeight+' px long');
+    m.errors=errors;if(errors.length)fail('chart','page errors: '+errors.join(' | '));
+    modes.chart=m;console.log(size,'chart: opens in the sheet',JSON.stringify(m.inSheet),'doc',m.open.documentHeight,'closed doc',m.closed.documentHeight);await page.close();
+  }else{ // 1. The chart as its own phone workspace, on PL-2.
     const {page,errors}=await open('PL-2'),m={};
     await page.keyboard.press('Tab');
     const raise=page.locator('[data-phone-sheet]>button');await raise.focus();await page.keyboard.press('Home');
     const opener=page.getByRole('button',{name:'Open wall chart'});await opener.scrollIntoViewIfNeeded();await opener.tap();
     await page.locator('[data-wall-workspace="phone"]').waitFor();await page.waitForTimeout(300);
-    m.open=await page.evaluate(boxes);await page.screenshot({path:join(out,'mode-chart-open.png')});
+    m.open=await page.evaluate(boxes);await page.screenshot({path:join(out,size+'-mode-chart-open.png')});
     m.closeFocused=await page.evaluate(()=>document.activeElement?.textContent);
     if(!m.open.chart)fail('chart','the chart workspace did not open');
     else{
@@ -49,12 +66,28 @@ try{
     if(m.closed.chart||!m.closed.stage||!m.closed.beat||!m.closed.sheet)fail('chart','closing did not bring the room back');
     if(m.closed.documentHeight>height)fail('chart','after closing the page is '+m.closed.documentHeight+' px long');
     m.errors=errors;if(errors.length)fail('chart','page errors: '+errors.join(' | '));
-    receipt.modes.chart=m;console.log('chart: open',JSON.stringify(m.open.chart),'head',m.open.head?.bottom,'doc',m.open.documentHeight,'closed doc',m.closed.documentHeight);await page.close();
+    modes.chart=m;console.log(size,'chart: open',JSON.stringify(m.open.chart),'head',m.open.head?.bottom,'doc',m.open.documentHeight,'closed doc',m.closed.documentHeight);await page.close();
   }
   { // 2. The handoff strip, on HO-3.
     const {page,errors}=await open('HO-3'),m={};
-    m.rest=await page.evaluate(boxes);await page.screenshot({path:join(out,'mode-handoff-strip.png')});
+    m.rest=await page.evaluate(boxes);await page.screenshot({path:join(out,size+'-mode-handoff-strip.png')});
     const r=m.rest;
+    if(size==='tablet'){ // The strip is docked only at phone width (entry.tsx, max-width 650 px). Here the working copy stands in the sheet.
+      if(r.strip)fail('handoff','the docked strip is on the page at tablet width');
+      if(r.documentHeight>height)fail('handoff','the page is '+r.documentHeight+' px long');
+      if(Math.abs(r.room.bottom-height)>0.5)fail('handoff','the room ends at '+r.room.bottom);
+      const raise=page.locator('[data-phone-sheet]>button');await raise.focus();await page.keyboard.press('Home');await page.waitForTimeout(500);
+      const summary=page.locator('[data-phone-sheet] summary').filter({hasText:'Working copy'});
+      m.copies=await summary.count();if(m.copies!==1)fail('handoff','working copies in the sheet: '+m.copies);
+      else{await summary.scrollIntoViewIfNeeded();await summary.tap();await page.waitForTimeout(300);
+        m.opened=await page.evaluate(()=>{const d=[...document.querySelectorAll('[data-phone-sheet] details')].find(x=>x.querySelector('summary')?.textContent.includes('Working copy'));const sheet=document.querySelector('[data-phone-sheet]').getBoundingClientRect(),r=d.getBoundingClientRect(),sm=d.querySelector('summary').getBoundingClientRect();
+          return {open:d.open,height:+r.height.toFixed(1),summary:[+sm.top.toFixed(1),+sm.bottom.toFixed(1)],sheet:[+sheet.top.toFixed(1),+sheet.bottom.toFixed(1)],buttons:d.querySelectorAll('button').length,documentHeight:document.documentElement.scrollHeight}});
+        if(!m.opened.open||!m.opened.buttons)fail('handoff','the working copy did not open in the sheet');
+        if(m.opened.summary[0]<m.opened.sheet[0]-0.5||m.opened.summary[1]>height+0.5)fail('handoff','its summary is not in view: '+JSON.stringify(m.opened));
+        if(m.opened.documentHeight>height)fail('handoff','open, the page is '+m.opened.documentHeight+' px long');}
+      m.errors=errors;if(errors.length)fail('handoff','page errors: '+errors.join(' | '));
+      modes.handoff=m;console.log(size,'handoff: no docked strip; room',r.room?.bottom,'doc',r.documentHeight,'working copy in the sheet',JSON.stringify(m.opened));await page.close();
+    }else{
     if(!r.strip)fail('handoff','the strip is not on the page');
     else{
       if(r.strip.bottom>height+0.5)fail('handoff','the strip ends below the window: '+r.strip.bottom);
@@ -68,20 +101,25 @@ try{
     if(!(m.stripOpen.strip.height>r.strip.height))fail('handoff','the strip did not open');
     if(m.stripOpen.strip.bottom>height+0.5||m.stripOpen.documentHeight>height)fail('handoff','the open strip leaves the window');
     m.errors=errors;if(errors.length)fail('handoff','page errors: '+errors.join(' | '));
-    receipt.modes.handoff=m;console.log('handoff: room',r.room?.bottom,'strip',JSON.stringify(r.strip),'sheet top',r.sheet?.top,'doc',r.documentHeight,'strip open',m.stripOpen.strip.height);await page.close();
-  }
+    modes.handoff=m;console.log(size,'handoff: room',r.room?.bottom,'strip',JSON.stringify(r.strip),'sheet top',r.sheet?.top,'doc',r.documentHeight,'strip open',m.stripOpen.strip.height);await page.close();
+  }}
   { // 3. The guided case: started from the cases screen, it opens the first guided screen with its bar.
     const page=await context.newPage(),errors=[],m={};page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
     await page.goto(base+cfg.routes.app+'cases/?studyFrame=19');await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();
     await page.getByRole('button',{name:/Play the case/}).tap();
     await page.locator('aside[aria-label="Guided case"]').waitFor();await page.locator('[data-phone-room]').waitFor();await page.waitForTimeout(500);
     m.screen=await page.locator('main[data-screen]').getAttribute('data-screen');
-    m.playing=await page.evaluate(boxes);await page.screenshot({path:join(out,'mode-guided.png')});
+    m.playing=await page.evaluate(boxes);await page.screenshot({path:join(out,size+'-mode-guided.png')});
     const g=m.playing;
     if(!g.guide)fail('guided','the guide bar is not on the page');
     else{
       if(g.guide.bottom>height+0.5)fail('guided','the guide bar ends below the window: '+g.guide.bottom);
       if(g.room.bottom>g.guide.top+0.5)fail('guided','the room runs under the guide bar: room '+g.room.bottom+', bar '+g.guide.top);
+      // Whatever the bar's place, the end of the sheet's content must be readable clear of it.
+      m.end=await page.evaluate(()=>{const body=document.querySelector('[data-phone-sheet] [data-sheet-body]')??[...document.querySelectorAll('[data-phone-sheet] *')].find(e=>/auto|scroll/.test(getComputedStyle(e).overflowY));if(!body)return null;
+        body.scrollTop=body.scrollHeight;const kids=[...body.querySelectorAll('a,button,p,dd,summary')].filter(e=>e.getClientRects().length),last=kids.at(-1),r=last?.getBoundingClientRect();
+        return {scroll:[body.scrollHeight,body.clientHeight],last:last?[last.tagName,(last.textContent||'').trim().slice(0,30),+r.top.toFixed(1),+r.bottom.toFixed(1)]:null}});
+      if(m.end?.last&&m.end.last[3]>g.guide.top+0.5)fail('guided','the end of the sheet stays under the guide bar: '+JSON.stringify(m.end.last)+', bar top '+g.guide.top);
       if(g.surfaceScroll[0]>g.surfaceScroll[1]+1)fail('guided','the room scrolls under the bar: '+g.surfaceScroll);
       if(g.documentHeight>height)fail('guided','the page is '+g.documentHeight+' px long');
     }
@@ -92,9 +130,10 @@ try{
     if(m.afterExit.guide)fail('guided','the guide bar stayed after Exit');
     if(Math.abs(m.afterExit.room.bottom-height)>0.5)fail('guided','after Exit the room ends at '+m.afterExit.room.bottom);
     m.errors=errors;if(errors.length)fail('guided','page errors: '+errors.join(' | '));
-    receipt.modes.guided=m;console.log('guided: screen',m.screen,'room',g.room?.bottom,'bar',JSON.stringify(g.guide),'doc',g.documentHeight,'after exit room',m.afterExit.room?.bottom);await page.close();
+    modes.guided=m;console.log(size,'guided: screen',m.screen,'room',g.room?.bottom,'bar',JSON.stringify(g.guide),'doc',g.documentHeight,'after exit room',m.afterExit.room?.bottom);await page.close();
   }
-}finally{
+  await context.close();
+}}finally{
   writeFileSync(join(out,'modes-receipt.json'),JSON.stringify(receipt,null,1));
   await browser.close();await server.close();
 }

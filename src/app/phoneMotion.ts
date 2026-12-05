@@ -44,4 +44,5 @@ export const sheetMotion={
 };
 // Row 20, "Play or pause"; row 18, "Scrubber drag"; rows 5 and 6, hover and press.
 export const beatMotion={playMs:row(20).ms.ease,playEasing:bezier(row(20).tokens.ease)};
-export const reducedMotion=()=>typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Is motion reduced: the one shared read (the system setting or the product's own switch).
+export {reducedMotion} from '../core/reduced-motion';

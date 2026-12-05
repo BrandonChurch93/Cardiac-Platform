@@ -114,3 +114,13 @@
 .room:has([data-wall-workspace=phone]) .sheet{position:relative;flex:1 1 0;min-height:0;height:auto;border-top:0}
 .room:has([data-wall-workspace=phone]) .sheetBody{display:grid;overflow:hidden;padding:0}
 .room:has([data-wall-workspace=phone]) .sheetPanel{display:grid;min-height:0}
+
+/* The guided case below the medium breakpoint. At phone width the guide bar is already
+   a row under the room (room.module.css). These rules give the wider widths below
+   medium the same: the bar is a row, the room takes the row above it, and nothing of
+   the sheet lies under the bar. Each is written weaker than the phone rules, which
+   therefore still decide at phone width. */
+div:global([data-guided]):where(:has(>div>.room)){display:grid;grid-template-rows:minmax(0,1fr) auto;height:100svh;overflow:hidden}
+div:global([data-guided])>div:where(:has(>.room)){min-height:0}
+div:global([data-guided])>div>.room{height:100%}
+:global([data-guided]):where(:has(>div>.room))>aside[aria-label="Guided case"]{position:relative;inset:auto;transform:none;margin:8px auto}
