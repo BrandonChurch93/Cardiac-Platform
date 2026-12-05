@@ -138,9 +138,13 @@ drawn there, to its place on the chart (the registration's `fromFace`), to its c
 Every layer paints its own cells only (PROVISIONAL, for the look sample). What a cell is comes from the engine's
 tissue byte and from `placed-cells.json`, never from the scene's code:
 - Scar: its own cells are dead, have a place and lie over the main chamber (1,533 today);
-- Channels: its own cells are of channel 1, 2 or 3 and have a place.
+- Channels: its own cells are of channel 1, 2 or 3 and have a place (517 today: channel 1 306, channel 2 126,
+  channel 3 85). Which channel a cell is of comes from the engine's own channel field. The entrance is channel 1's
+  own (the lead's ruling, 5 December 2026): the engine gives its 45 cells the number 1, the case's key for it is
+  `cases.wren.speeds.channel1Entrance`, and the case's channel 1 (34 by 9 mm, 306 cells) holds them. The print
+  names them apart, as "channel 1, its entrance".
 
-Every other placed cell must not change: healthy, a channel (for Scar), an entrance, weak, an alive path through
+Every other placed cell must not change: healthy, a channel or its entrance (for Scar), weak, an alive path through
 the scar, a dead cell over the right chamber, a scar cell (for Channels). The print names what the failing pixels
 are on.
 

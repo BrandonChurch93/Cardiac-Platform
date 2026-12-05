@@ -5,12 +5,12 @@
 // -> its place on the chart (the registration's own fromFace) -> the cell -> what that cell is.
 // Every layer paints its own cells only (`layerCells`):
 //   - Scar: a cell that is dead, has a place and lies over the main chamber;
-//   - Channels: a cell of channel 1, 2 or 3 that has a place.
+//   - Channels: a cell of channel 1, 2 or 3 that has a place. The entrance is channel 1's own (the engine's channel field).
 // What a cell is comes from the engine's tissue byte and from placed-cells.json (has a place; over which
 // chamber), never from the scene's code. The verdict is FAIL when
 //   - no pixel changed (the layer is not drawn: never a pass),
-//   - a changed pixel lands on a placed cell that is not the layer's own (healthy, channel, entrance, weak,
-//     an alive path, a dead cell over the right chamber), on tissue with no place, or off the heart,
+//   - a changed pixel lands on a placed cell that is not the layer's own (healthy, weak, an alive path, a dead
+//     cell over the right chamber; for Scar a channel or its entrance), on tissue with no place, or off the heart,
 //   - the change does not rise inward from the layer's own edge (`strengthField`, `riseOf`),
 //   - the switch was not taken by the page, or two pictures of the same state differ (not steady),
 //   - the page never marked the layer as drawn (data-tissue-layers) inside the time limit.
@@ -188,23 +188,28 @@ export const STATED={scar:{edgeMm:1.5}};
  * `placed` is tools/anchor-sites/placed-cells.json: rows[v][u] is "." (no place), "M" (has a place, over the
  * main chamber) or "R" (has a place, over the right chamber).
  *   Scar: its own cells are dead, have a place and lie over the main chamber.
- *   Channels: its own cells are of channel 1, 2 or 3 and have a place.
+ *   Channels: its own cells are of channel 1, 2 or 3 and have a place. Which channel a cell is of comes from
+ *   the engine's own channel field (inspectWall's `channel`), so the entrance is channel 1's own.
+ * `channels` (Channels only) counts the own cells by channel.
  * Returns own (1 where the layer may paint), has (1 where the cell has a place), nameOf(u,v) (the words for a
  * cell, own or not), and the counts on the whole chart.
  */
 export function layerCells(wall,placed,layer){
   const [nx,ny,nz]=wall.dimensions,outer=nz-1,word=layer.toLowerCase();
   if(placed.dimensions[0]!==nx||placed.dimensions[1]!==ny||placed.rows.length!==ny)throw Error('placed-cells.json is not of this chart');
-  const rule={scar:(t,l)=>t===0&&l==='M',channels:(t,l)=>t>=4&&t<=6&&l!=='.'}[word];
+  const rule={scar:(t,l)=>t===0&&l==='M',channels:(t,l,c)=>c!==0&&l!=='.'}[word];
   if(!rule)throw Error(`no rule says which cells the ${layer} layer paints`);
-  const own=new Uint8Array(nx*ny),has=new Uint8Array(nx*ny),tissueAt=(u,v)=>wall.tissue[u+nx*(v+ny*outer)],letter=(u,v)=>placed.rows[v][u],parts={};
-  const nameOf=(u,v)=>{const t=tissueAt(u,v),l=letter(u,v);return l==='.'?'no place':t===0?(l==='M'?'dead, over the main chamber':'dead, over the right chamber'):tissueName(t);};
+  const own=new Uint8Array(nx*ny),has=new Uint8Array(nx*ny),tissueAt=(u,v)=>wall.tissue[u+nx*(v+ny*outer)],channelAt=(u,v)=>wall.channel[u+nx*(v+ny*outer)],letter=(u,v)=>placed.rows[v][u],parts={},channels={};
+  const nameOf=(u,v)=>{const t=tissueAt(u,v),l=letter(u,v);return l==='.'?'no place':t===0?(l==='M'?'dead, over the main chamber':'dead, over the right chamber'):
+    t===3?`channel ${channelAt(u,v)}, its entrance`:tissueName(t);};
+  const sorted=o=>Object.fromEntries(Object.entries(o).sort(([a],[b])=>a<b?-1:1));
   let count=0;
   for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){const k=u+nx*v;if(letter(u,v)!=='.')has[k]=1;
-    if(rule(tissueAt(u,v),letter(u,v))){own[k]=1;count++;const n=nameOf(u,v);parts[n]=(parts[n]??0)+1;}}
-  return {layer,word,nx,ny,own,has,count,parts:Object.fromEntries(Object.entries(parts).sort(([a],[b])=>a<b?-1:1)),nameOf,isOwn:(u,v)=>own[u+nx*v]===1,placedAt:(u,v)=>has[u+nx*v]===1,
+    if(rule(tissueAt(u,v),letter(u,v),channelAt(u,v))){own[k]=1;count++;const n=nameOf(u,v);parts[n]=(parts[n]??0)+1;
+      if(word==='channels'){const c='channel '+channelAt(u,v);channels[c]=(channels[c]??0)+1;}}}
+  return {layer,word,nx,ny,own,has,count,parts:sorted(parts),...(word==='channels'?{channels:sorted(channels)}:{}),nameOf,isOwn:(u,v)=>own[u+nx*v]===1,placedAt:(u,v)=>has[u+nx*v]===1,
     ownWords:word==='scar'?'a scar cell (dead, with a place, over the main chamber)':'a channel\'s own cell',
-    ruleWords:word==='scar'?'dead, with a place, over the main chamber':'of channel 1, 2 or 3, with a place'};
+    ruleWords:word==='scar'?'dead, with a place, over the main chamber':'of channel 1, 2 or 3, its entrance with it, with a place'};
 }
 
 /**
