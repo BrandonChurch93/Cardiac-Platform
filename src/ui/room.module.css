@@ -158,6 +158,10 @@
 .edges{pointer-events:none}.transportTools{display:flex;align-items:center;gap:4px}.transportTools button,.transportTools select{font-size:max(14px,var(--text-min))}.transportTools button{border:1px solid var(--line);border-radius:4px;padding:0 12px}
 /* The Play and Pause words share one cell: the button takes the width of the longer
    word in either state, and the word not showing is neither seen nor read out. */
+/* The time beside the trace's title, likewise: the longest time the beat can show
+   stands unseen in the same cell, so the box is one size whatever the digits, and the
+   time is set against the box's right end, where the row ends. */
+.readout{display:inline-grid}.readout>span{grid-area:1/1;text-align:end}.readout>span[aria-hidden="true"]{visibility:hidden}
 .transportTools button{display:inline-grid;align-items:center;justify-items:center}.transportTools button>span{grid-area:1/1}.transportTools button>span[aria-hidden="true"]{visibility:hidden}.transportTools select{min-height:var(--touch);padding:0 3px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
 .creditLink{display:inline-flex;align-items:center;gap:12px;color:var(--accent)!important;text-decoration:underline!important;text-underline-offset:4px}

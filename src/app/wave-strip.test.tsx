@@ -11,6 +11,7 @@ import {beforeEach,expect,it,vi} from 'vitest';
 let held=false;
 vi.mock('./beat',async original=>({...await original<typeof import('./beat')>(),beatHeld:()=>held}));
 const {WaveTransport}=await import('./Wave');
+const {config}=await import('./routes');
 beforeEach(()=>{held=false});
 
 const sheet=parse(readFileSync(new URL('../ui/room.module.css',import.meta.url),'utf8'));
@@ -41,4 +42,32 @@ it('draws the Play and Pause button with both words in either state, so its widt
   // No width is written for the button anywhere: the words set it.
   for(const r of rules)if(/\.transportTools button(?![\w-])/.test(r.selector))for(const n of r.nodes)if(n.type==='decl')
     expect(n.prop,r.selector).not.toMatch(/^(?:min-|max-)?(?:width|inline-size)$|^flex(?:-basis)?$/);
+});
+
+// The lead's ruling of 8:39 PM MT, 4 December 2026. Two marks, each narrow:
+// data-follows-time="place" for a thing with no words and one size whose place follows
+// the time; data-follows-time="words" for a thing whose words follow the time and whose
+// box does not.
+it('marks the playhead "place" and the time "words", and nothing else in the strip',()=>{
+  const longest=config.cases.wren.patient.beatLength.value+' ms';
+  for(const state of ['playing','held'] as const){
+    const html=strip(state),marks=[...html.matchAll(/<(\w+)\b[^>]*data-follows-time="([^"]*)"[^>]*>/g)].map(m=>m[1]+' '+m[2]);
+    expect(marks,state).toEqual(['span words','i place']);
+    // The playhead holds nothing: no words, no child.
+    expect(html,state).toMatch(/<i data-follows-time="place" style="left:[\d.]+%"><\/i>/);
+    // The time: the longest time the beat can show, unseen and not read out, then the time now.
+    const readout=/<span class="_readout_[^"]*" data-follows-time="words">([\s\S]*?<\/span>)<\/span>/.exec(html);
+    expect(readout,state).not.toBeNull();
+    expect(readout![1],state).toMatch(new RegExp('^<span aria-hidden="true">'+longest+'</span><span>\\d+ ms</span>$'));
+  }
+  // The scrubber stops at that longest time, so no time shown has more digits than it,
+  // and the page's digits are all one width.
+  expect(strip('held')).toContain('max="'+config.cases.wren.patient.beatLength.value+'"');
+  expect(rules.find(r=>r.selector==='.product')!.nodes.some(n=>n.type==='decl'&&n.prop==='font-variant-numeric'&&n.value==='tabular-nums')).toBe(true);
+  // Both stand in one cell of the box, each filling it, the time set against its right end.
+  expect(plain('.readout')).toEqual({display:'inline-grid'});
+  expect(plain('.readout>span')).toEqual({'grid-area':'1/1','text-align':'end'});
+  expect(plain('.readout>span[aria-hidden="true"]')).toEqual({visibility:'hidden'});
+  // The playhead's one size: a line as high as the plot, with no width of its own to change.
+  expect(plain('.plot i')).toEqual({position:'absolute',height:'100%','border-left':'1px solid var(--accent)',top:'0'});
 });
