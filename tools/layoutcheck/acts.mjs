@@ -41,12 +41,12 @@ import {atRest, hideText, REST_MS} from './visit.mjs';
 
 const NAME = 'acts', PANEL = ['main', 'supporting', 'sheet'];
 const CLAUSES = ['angles/hover-panel-facing', 'light/other-panels-dim', 'light/pointer-light-on-tissue-and-nearest-glass', 'count/oldest-fold-on-overflow'];
-export const RULED = "the lead's ruling of December 5, 2026, 2:11 AM MT";
+export const RULED = "the lead's ruling of December 5, 2026, 2:11 AM MT", RULED_LATER = "the lead's later ruling of December 5, 2026 (the ink and the corner)";
 export const ACTS = {
   depth: 1,                                                   // R1: controls of the resting view only
   settle: {everyMs: 100, withinPx: 0.5, boundMs: 2000},       // R6: settled is two readings that agree within 0.5 px; the bound is 2,000 ms
   dimWithin: 0.05,                                            // R4: the ink stands at 1 - othersDim of rest, plus or minus 0.05 of rest
-  light: {levels: 8, acrossPx: 16, bandPx: 4, ringPx: 24},    // R8 and R9
+  light: {levels: 8, acrossPx: 16, bandPx: 4, ringPx: 24, cornerPx: 1}, // R8 and R9; cornerPx is the builder's own figure, printed provisional (the lead's later ruling of December 5, 2026)
   turn: {share: 1 / 8, steps: 8},                             // R11: one eighth of the width, in 8 steps
   chain: {openings: 5, chipPresses: 2},                       // R1: the chain as bound
   pointerRestMs: 300, afterActMs: 100, inkFloor: 2000         // the builder's own waits, and the least ink (summed levels) a panel must show to be read
@@ -85,7 +85,6 @@ export function stateOf(c) {
 const sig = s => JSON.stringify([s.panels.map(p => [p.role, p.name]), s.chips.map(p => p.name), s.controls.map(x => [x.tag, x.name, x.box.map(Math.round)])]);
 const lite = s => ({panels: s.panels.map(p => ({role: p.role, name: p.name})), chips: s.chips.map(p => ({name: p.name}))});
 const centre = b => [Math.round(b[0] + b[2] / 2), Math.round(b[1] + b[3] / 2)];
-const bandOf = (config, w) => w >= config.layout.breakpoints.wide ? 'wide' : w >= config.layout.breakpoints.medium ? 'medium' : 'sheets';
 
 // ---- the caps and the chain ----
 // The caps are the judge's own: layout.panels (main, supporting; below the medium breakpoint a "sheet" is the main panel), and
@@ -192,8 +191,8 @@ export function lightAt({parked, shot, canvas, pointer, other, rule = ACTS.light
   return {litPx: n, litInsideRingPx: ring, acrossPx: across, middle: mid ? mid.map(v => Math.round(v * 10) / 10) : null, nearerItsOwnPoint: !!mid && dist(mid, pointer) < dist(mid, other)};
 }
 // The light on the nearest edge of glass: of the open panels the one whose drawn outline is nearest the pointer, and its edge
-// nearest the pointer. Where the nearest point is a corner two edges are equally near (within 1 px), and the better lit of the two
-// is read. Inside the panel, within `bandPx` of the edge, the pixels that rose by `levels` or more are laid along the edge;
+// nearest the pointer. Where the nearest point is a corner two edges are equally near (within `cornerPx`, 1 px, provisional), and
+// the better lit of the two is read. Inside the panel, within `bandPx` of the edge, the pixels that rose by `levels` or more are laid along the edge;
 // `acrossPx` places of it must be lit.
 export function glassAt({parked, shot, panels, pointer, rule = ACTS.light}) {
   let near = null; const sides = ['top', 'right', 'bottom', 'left'], m = rule.bandPx + 1;
@@ -201,7 +200,7 @@ export function glassAt({parked, shot, panels, pointer, rule = ACTS.light}) {
   if (!near) return null;
   const v = pts(near.p.quad); let best = null;
   for (let k = 0; k < 4; k++) {
-    const a = v[k], b = v[(k + 1) % 4]; if (toSegment(pointer, a, b).d > near.d + 1) continue;
+    const a = v[k], b = v[(k + 1) % 4]; if (toSegment(pointer, a, b).d > near.d + rule.cornerPx) continue;
     const along = new Set();
     for (let y = Math.floor(Math.min(a[1], b[1]) - m); y <= Math.ceil(Math.max(a[1], b[1]) + m); y++) for (let x = Math.floor(Math.min(a[0], b[0]) - m); x <= Math.ceil(Math.max(a[0], b[0]) + m); x++) {
       const i = at(parked, x, y), j = at(shot, x, y); if (i < 0 || j < 0) continue;
@@ -213,8 +212,11 @@ export function glassAt({parked, shot, panels, pointer, rule = ACTS.light}) {
   return best;
 }
 // The same ink at the core of the strokes: of the pixels of a box that show any ink, the ink of the one that stands at the 99th
-// part of a hundred. The sum above moves when the browser changes how it smooths letters (a panel that takes an opacity loses its
-// coloured edges); the core of a stroke does not. It is printed beside the sum and decides nothing.
+// part of a hundred. THE CORE DECIDES the dimming (the lead's later ruling of December 5, 2026 (the ink and the corner), provisional until the look
+// sample); the sum above is printed beside it and decides nothing. The cause, measured on this reading's own pages: the sum moves
+// when the browser changes how it smooths letters. A flat panel that takes an opacity loses the coloured edges of its letters
+// (4,082 such pixels at rest, 0 while dimmed), and a panel dimmed to exactly 0.8 then reads 0.756 by the sum and 0.801 at the
+// core. The limit did not move: 0.05 either side of 1 - othersDim.
 export function inkCore(shown, hidden, box) {
   const v = [];
   for (let y = Math.floor(box[1]); y < Math.ceil(box[3]); y++) for (let x = Math.floor(box[0]); x < Math.ceil(box[2]); x++) {
@@ -250,7 +252,8 @@ export function visit(browser, where) {
   return opened(browser, where, NAME, (page, save) => work(page, save, where, configAsBuilt()), {still: 0});
 }
 async function work(page, save, where, config) {
-  const t0 = Date.now(), vw = where.viewport.width, vh = where.viewport.height, band = bandOf(config, vw), ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle;
+  const t0 = Date.now(), vw = where.viewport.width, vh = where.viewport.height, band = where.viewport.band, ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle;
+  if (!['wide', 'medium', 'sheets'].includes(band)) throw Error('the visit was given no band: the band is the judge\'s own, read from the tuple, and this reading makes none');
   const rec = {schema: 'cardiac-layout-acts/1', address: page.url(), viewport: [vw, vh], band, used: {dwellMs: ms.dwell, turnMs: ms.turn, backMs: ms.back, ...ACTS}, loads: 1, downloads: [], tookMs: {}};
   const keep = (suffix, what) => save(suffix, Buffer.isBuffer(what) ? what : Buffer.from(JSON.stringify(what)));
   // Downloads are refused for the whole visit (R2). The command goes to this page's own DevTools session; it is no launch flag.
@@ -460,8 +463,8 @@ export async function judge({tuple, config, basis, read}) {
     if (d && h && !h.unreached) { const a = await png(d.suffix + '-rest.png', d.clip), b = await png(d.suffix + '-rest-hidden.png', d.clip), c = await png(d.suffix + '-hover.png', d.clip), e = await png(d.suffix + '-hover-hidden.png', d.clip);
       if (a && b && c && e) for (const o of d.others) { const inkRest = inkIn(a, b, o.box), inkHover = inkIn(c, e, o.box); const coreRest = inkCore(a, b, o.box), coreHover = inkCore(c, e, o.box);
         rows.push({name: o.name, inkRest, inkHover, share: inkRest > 0 ? r3(inkHover / inkRest) : null, coreRest, coreHover, coreShare: coreRest > 0 ? r3(coreHover / coreRest) : null}); } }
-    const facts = {wanted: want, within: ACTS.dimWithin, hovered: d?.hovered ?? null, others: rows, inChain, presses: presses.length};
-    const figures = rows.length ? 'while ' + q(d.hovered) + ' had the pointer ' + rows.map(r => q(r.name) + ' kept ' + (r.share ?? 'no readable share') + ' of its ink' + (r.coreShare === null ? '' : ' (' + r.coreShare + ' at the core of its strokes, which decides nothing)')).join(' and ') + '; ' + want + ' plus or minus ' + ACTS.dimWithin + ' is ruled (' + provisional + ')' : 'no dimming was read';
+    const facts = {wanted: want, within: ACTS.dimWithin, decidedBy: 'the ink at the core of the strokes', hovered: d?.hovered ?? null, others: rows, inChain, presses: presses.length};
+    const figures = rows.length ? 'while ' + q(d.hovered) + ' had the pointer ' + rows.map(r => q(r.name) + ' kept ' + (r.coreShare === null ? 'no readable share' : r.coreShare + ' of its ink at the core of its strokes (' + r.coreShare.toFixed(1) + ' to one decimal place; ' + r.share + ' by the sum of its ink, which decides nothing)')).join(' and ') + '; ' + want + ' plus or minus ' + ACTS.dimWithin + ' is ruled (' + provisional + '), and the core decides (provisional until the look sample, ' + RULED_LATER + ')' : 'no dimming was read';
     if (sheets) out.push(obs(DIM, 'unproven', FINGER + ': ' + figures + '. ' + whereSays, facts));
     else if (unaccounted) out.push(obs(DIM, 'unproven', unaccounted + '. ' + whereSays, facts));
     else if (!d) out.push(obs(DIM, 'not-applicable', 'the view never held two panels at once in anything the judge opened: ' + plural(s0.panels.length, 'panel') + ' at rest, by the census; ' + depth
@@ -470,12 +473,13 @@ export async function judge({tuple, config, basis, read}) {
     else if (!h.on.settled) out.push(obs(DIM, 'unproven', q(d.hovered) + ' was not settled under the pointer (' + frames(h.on.frames) + '; ' + settledSays + '), so the others were not read. ' + whereSays, facts));
     else if (!rows.length) out.push(obs(DIM, 'unproven', 'the pictures of the other panels were not saved. ' + whereSays, facts));
     else if (rows.some(r => r.inkRest < ACTS.inkFloor)) out.push(obs(DIM, 'unproven', rows.filter(r => r.inkRest < ACTS.inkFloor).map(r => q(r.name)).join(' and ') + ' shows too little text at rest to read a dimming from (' + figures + '). ' + whereSays, facts));
-    else out.push(obs(DIM, rows.every(r => Math.abs(r.share - want) <= ACTS.dimWithin + 1e-9) ? 'satisfied' : 'failed', figures[0].toUpperCase() + figures.slice(1) + '. ' + whereSays, facts));
+    else if (rows.some(r => r.coreShare === null)) out.push(obs(DIM, 'unproven', rows.filter(r => r.coreShare === null).map(r => q(r.name)).join(' and ') + ' shows no stroke at rest to read a dimming from (' + figures + '). ' + whereSays, facts));
+    else out.push(obs(DIM, rows.every(r => Math.abs(r.coreShare - want) <= ACTS.dimWithin + 1e-9) ? 'satisfied' : 'failed', figures[0].toUpperCase() + figures.slice(1) + '. ' + whereSays, facts));
   }
 
   // light/pointer-light-on-tissue-and-nearest-glass
   {
-    const li = rec.light ?? {}, eye = ' Light is counted farther than ' + L.ringPx + ' px from the pointer only, and an eye must tell light from the ring round a pointer or a focused control. (' + L.levels + ' levels, ' + L.acrossPx + ' px, a band of ' + L.bandPx + ' px, ' + L.ringPx + ' px: ' + provisional + '.)';
+    const li = rec.light ?? {}, eye = ' Light is counted farther than ' + L.ringPx + ' px from the pointer only, and an eye must tell light from the ring round a pointer or a focused control. (' + L.levels + ' levels, ' + L.acrossPx + ' px, a band of ' + L.bandPx + ' px, ' + L.ringPx + ' px: ' + provisional + '. Where the nearest point of a panel is a corner, two edges meet there and neither is the nearer, so the better lit of the edges within ' + L.cornerPx + ' px of the nearest is read: ' + L.cornerPx + ' px, the builder\'s own figure, provisional until the look sample, ' + RULED_LATER + '.)';
     const facts = {canvas: li.canvas, tissue: li.tissue, points: li.points, rule: L};
     const said = (result, words) => out.push(obs(LIGHT, result, (sheets && !words.startsWith(FINGER) ? FINGER + ': ' : '') + words + eye, facts));
     const finger = sheets ? FINGER + ': ' : '';
@@ -500,7 +504,7 @@ export async function judge({tuple, config, basis, read}) {
       facts.turn = rec.turn ?? null;
       if (sheets) said('unproven', finger + tissueSays + '; ' + glassSays + (wrong.length ? '; ' + wrong.join(' and ') : '') + '. ' + how + '.');
       else if (!wrong.length && unaccounted && g[0] === null) said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + unaccounted + ', so the nearest edge of glass could not be found.');
-      else if (!wrong.length && g[0] === null) said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + glassSays + ': the half of the clause that names the glass was not read.');
+      else if (!wrong.length && g[0] === null) { facts.glassHalfNotRead = true; said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + glassSays + ': the half of the clause that names the glass was not read.'); }
       else if (!wrong.length) said('satisfied', 'the pointer carried a light across the tissue, and it followed: ' + tissueSays + '; ' + glassSays + '. ' + how + '.');
       else if (answers) said('failed', wrong.join(' and ') + ': ' + tissueSays + '; ' + glassSays + '. The page answers the pointer at the still address: ' + how[0].toLowerCase() + how.slice(1) + '.');
       else said('unproven', 'the page does not answer the pointer at the still address (' + how[0].toLowerCase() + how.slice(1) + '), so the lack of a light proves nothing: ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '.');
