@@ -461,10 +461,22 @@
 .panelFoot .workflow{flex-wrap:wrap;padding-top:10px}
 .panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
 .panelFoot>details{margin-top:8px}
+/* At medium the foot's items stand first in the row under the top line (.folds), one
+   touch high, on one line; the row ends at the right with the fold chips. */
+.footRow{display:flex;align-items:flex-start;gap:8px}
+.footRow,.footRow *{font-weight:var(--weight-glass)!important;text-transform:none!important}
+.footRow>*{flex:none}
+.footRow .workflow{flex-wrap:nowrap;padding-top:0;min-height:var(--touch);gap:8px}
+.footRow .limitsLink{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
+.footRow>details{margin:0;border:0}
+.footRow>details>summary{padding-block:0;display:flex;align-items:center}
 /* The bottom line's row, kept on every screen, as high as the wave screen's trace
    and scrubber row measures today at 1920x1080 and at 1280x800 (115px). The one-row
    bottom line fills its width and stands in the middle of its height. */
 .beatRow{flex:none;height:115px;display:flex;flex-direction:column;justify-content:center}
+/* The bottom band is one surface down to the window's bottom, as the wave screen has it:
+   the marked beat line takes all of the row's height; its controls stay in the middle. */
+.beatRow>[data-beat-line]{flex:1 1 auto}
 @media(min-width:1024px){
   .surface:has(>.workmain[data-room]){height:100svh}
   .surface:has(>.workmain[data-room])>.bottomline{display:none}

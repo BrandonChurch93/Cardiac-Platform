@@ -147,10 +147,22 @@ export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];scre
  * `detail` is this object, fresh each time. frame.index, frame.frozen and frame.timeMs are the readout's; envelope is
  * the readout's heart.envelope; anchors are the readout's without scenePoint. The same functions fill both, so for the
  * same frame they are equal (drawn-event.test.ts). While the envelope is not ready the event is still sent, with
- * envelope null. A held frame drawn again sends the same payload again, byte for byte. */
+ * envelope null.
+ *
+ * Two times, each read once for the picture and the same for every reader of the event (lead, 8:28 PM MT, 4 December 2026):
+ * - frame.timeMs, the wave's time: the time the heart and the wave were drawn with. It stands still while the visitor's Pause or
+ *   scrub holds the page, and under a study frame.
+ * - pictureMs, the picture's own time on the page's clock, in ms: the time the browser gave the animation callback the picture was
+ *   drawn in (the argument of requestAnimationFrame's callback), or performance.now() for a picture drawn outside one (a turn by
+ *   hand, a scrub, a resize); never earlier than the picture before. It goes on while the wave is held. Motion of a layer on the page
+ *   runs on this one. Under a study frame (?studyFrame=N) the page's clock is not read: pictureMs is the held frame's time, equal
+ *   to frame.timeMs. It is not in the readout. null only where no picture has been drawn.
+ * A study frame drawn again sends the same payload again, byte for byte. A frame held by the visitor's Pause, drawn again, sends
+ * the same but for pictureMs. */
 export interface DrawnDetail {
   version:1;
   frame:{index:number|null;frozen:boolean;timeMs:number|null};
+  pictureMs:number|null;
   envelope:[number,number,number,number]|null;
   anchors:Omit<ReadoutAnchor,'scenePoint'>[];
 }
@@ -279,8 +291,8 @@ export function envelopeFact(source:ReadoutSources,box?:CssBox|null){
 /** No anchor site is named in config yet (lead, 3:58 PM MT, 4 December 2026: "report anchors as an empty list; do not invent points"). */
 export function anchorFacts(_source:ReadoutSources):ReadoutAnchor[]{return [];}
 /** Cheap: it reads no vertex. */
-export function drawnDetail(source:ReadoutSources):DrawnDetail{
-  return {version:1,frame:frameFacts(source),envelope:envelopeFact(source),
+export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
+  return {version:1,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
     anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))};
 }
 

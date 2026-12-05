@@ -59,6 +59,12 @@ export function spotPress(hooks:PressHooks,radiansPerPx:number){
       if(turned&&!cancelled)swallowUntil=(e.timeStamp??0)+CLICK_AFTER_TURN_MS;
       return turned;
     },
+    /** A press that has not become a turn is given up (another pointer came down, the pointer or the page was lost): nothing turns
+     * for it, and no click is waited for. A turn already begun goes on. True when a press was given up. */
+    drop():boolean{
+      if(!press||press.from!==null)return false;
+      press=null;return true;
+    },
     /** True while a press that began on a spot is turning the heart. */
     turning:()=>press!==null&&press.from!==null,
     /** True, once, for the pointer click that follows a turn: the caller cancels that click so the spot is not chosen. */

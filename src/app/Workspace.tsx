@@ -135,14 +135,20 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   // The open main panel's place carries the heading and the foot, outside the panel's
   // own section; with one panel open, that one's place does.
   const panelHead=<div className={css.panelHead}>{title}{p&&<small>{p.procedure} · {p.status}</small>}</div>;
-  const panelFoot=<div className={css.panelFoot}>{links}{limits}{tools&&<SessionTools screen={s}/>}</div>;
+  // At medium (the lead's rulings of 9:31 and 9:36 PM MT, 4 December 2026) the foot's four
+  // items stand, in the markup and in the same order, first in the row under the top line,
+  // before the fold chips and ending against them, and the panel has no foot. At wide the
+  // foot stays in the panel.
+  const footInRow=band==='medium'&&!isList;
+  const footItems=<>{links}{limits}{tools&&<SessionTools screen={s} inPanel={!footInRow}/>}</>;
+  const panelFoot=footInRow?undefined:<div className={css.panelFoot}>{footItems}</div>;
   const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
   return <>
     <header className={css.topline} data-room="true" {...fixed('chrome')}><Mark/>{stages}
       {views}
-      <div className={css.context} {...fixed('chrome')}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
+      <div className={css.context}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
       {index}
-      {folds.length>0&&<div className={css.folds}>{folds}</div>}
+      {(footInRow||folds.length>0)&&<div className={css.folds}>{footInRow&&<div className={css.footRow}>{footItems}</div>}{folds}</div>}
     </header>
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play} head={panelHead}/></>:
