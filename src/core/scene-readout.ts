@@ -20,9 +20,18 @@ import type {NdcBox} from './heart-envelope';
  *   outline at any frame, and it exceeds the union of the outlines of those
  *   frames by no more than 0.01 CSS px (rounding in the arithmetic only). It
  *   is null until it has been worked out for the present view: on a moving
- *   page that work is done in slices after the first frames and starts again
- *   when the view, the window or the drawn meshes change; under
+ *   page that work is done in slices from the first animation callback on
+ *   (the first envelope of a page in larger slices than later ones) and
+ *   starts again when the view, the window or the drawn meshes change; under
  *   ?studyFrame=N it is done whole before the frame is reported.
+ *   On a page whose time controls have been used the heart is also drawn
+ *   between whole frames, and there heart.outline can pass this box. Stated
+ *   margin for that case: 0.25 CSS px on any side. Measured, not proved: a
+ *   sweep of one beat on FI-4, front view, every 2 ms at 1920x1080 gave at
+ *   most 0.093 CSS px and every 1 ms at 390x844 at most 0.025 CSS px, both on
+ *   the left side only and both 0.00016 of the box's width. Turned views
+ *   were not swept. On a page whose time controls were not used, and under
+ *   ?studyFrame=N, the outline is never outside the box (margin 0).
  * - camera.azimuth: 0 is the front view; positive moves the camera to the
  *   viewer's right (+x). camera.elevation: positive is above the heart.
  *   camera.focusDepth: depth of the point the camera is aimed at.
@@ -74,6 +83,16 @@ import type {NdcBox} from './heart-envelope';
  *   whichever comes first; a new window starts after every step and whenever
  *   the scene is hidden, off screen, resized or still. Both keys were added
  *   on the lead's condition of 3:53 PM MT, 4 December 2026.
+ * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
+ *   the scene was mounted, of animation callbacks in which the scene was
+ *   animating (clock running, on screen, page visible, sized) but which were
+ *   kept out of the frame-rate window because work on heart.envelope ran in
+ *   them. Each such callback also starts the window again, so a window never
+ *   spans one. It is 0 on a page whose clock does not advance. It only ever
+ *   rises. A frame rate may be quoted only over a stretch of time in which
+ *   this count did not rise: read it before and after, and refuse the
+ *   stretch if it rose. Added on the lead's condition of 5:44 PM MT,
+ *   4 December 2026.
  * - quality.tier is the level from `perf.tiers` the scene runs at. The
  *   fallback does not change it.
  * - floor.enabled: the floor's mirror pass ran for the frame last drawn, and
@@ -129,7 +148,7 @@ export interface ReadoutV1 {
   version:1;
   frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean;timeMs:number|null};
   canvas:{backing:[number,number]|null;cssBox:[number,number,number,number]|null;pixelRatio:number|null};
-  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null};
+  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut:number};
   heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null;envelope:[number,number,number,number]|null};
   camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null};
   floor:{enabled:boolean;planeDepthAtHeart:number|null;targetSize:[number,number]|null;drawn:string[]};
@@ -153,7 +172,7 @@ export interface ReadoutSources {
   core:CoreSource;
   heart():HeartSource|undefined;
   floor():FloorSource|undefined;
-  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null};
+  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut?:number};
   frozen():boolean;
   fps:number;
   /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
@@ -263,7 +282,7 @@ export function readScene(source:ReadoutSources):ReadoutV1{
   const out:ReadoutV1={version:1,
     frame:{index,beatPhase:null,beatScale:null,frozen:facts.frozen,timeMs:facts.timeMs},
     canvas:{backing:finite(canvas.width)&&finite(canvas.height)?[canvas.width,canvas.height]:null,cssBox:box,pixelRatio:quality.pixelRatio},
-    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps},
+    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0},
     heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box)},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},
     floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source),

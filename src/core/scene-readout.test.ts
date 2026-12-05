@@ -33,7 +33,7 @@ describe('the read-only scene readout, version 1',()=>{
     expect(a.version).toBe(1);expect(a).toEqual(b);expect(a).not.toBe(b);expect(a.quality.log).not.toBe(b.quality.log);
     expect(Object.keys(a.frame)).toEqual(['index','beatPhase','beatScale','frozen','timeMs']);
     expect(Object.keys(a.canvas)).toEqual(['backing','cssBox','pixelRatio']);
-    expect(Object.keys(a.quality)).toEqual(['tier','samples','fallbackStep','log','minFps','stepBelowFps']);
+    expect(Object.keys(a.quality)).toEqual(['tier','samples','fallbackStep','log','minFps','stepBelowFps','callbacksLeftOut']);
     expect(Object.keys(a.heart)).toEqual(['outline','centre','depth','envelope']);expect(a.anchors).toEqual([]);
     expect(Object.keys(a.camera)).toEqual(['fovDeg','azimuth','elevation','focusDepth']);
     expect(Object.keys(a.route)).toEqual(['screen','section','heartState','renderedState']);
@@ -44,7 +44,7 @@ describe('the read-only scene readout, version 1',()=>{
     const {source,log}=world(),r=readScene(source);
     expect(r.canvas).toEqual({backing:[1600,800],cssBox:[100,50,800,400],pixelRatio:2});
     expect(r.route).toEqual({screen:'FI-4',section:'',heartState:'H-rest',renderedState:'study'});
-    expect(r.quality).toEqual({tier:'balanced',samples:1,fallbackStep:1,log:[{step:1,kind:'pixel-ratio',from:1.5,to:1,atFrame:12}],minFps:30,stepBelowFps:29.126});
+    expect(r.quality).toEqual({tier:'balanced',samples:1,fallbackStep:1,log:[{step:1,kind:'pixel-ratio',from:1.5,to:1,atFrame:12}],minFps:30,stepBelowFps:29.126,callbacksLeftOut:0});
     r.quality.log[0].to=99;r.quality.log.push(r.quality.log[0]);expect(log).toEqual([{step:1,kind:'pixel-ratio',from:1.5,to:1,atFrame:12}]);
   });
   it('gives the outline of the drawn tissue only, at the drawn frame\'s one time, in viewport px',()=>{
@@ -109,7 +109,7 @@ describe('the read-only scene readout, version 1',()=>{
     const bare=readScene({...source,core:{},canvas:{width:Number.NaN,height:0,getBoundingClientRect:()=>({left:Number.NaN,top:0,width:0,height:0})},
       host:{dataset:{}},quality:()=>({pixelRatio:null,log:[],minFps:null,stepBelowFps:null}),frozen:()=>true});
     expect(bare).toEqual({version:1,frame:{index:null,beatPhase:null,beatScale:null,frozen:true,timeMs:null},canvas:{backing:null,cssBox:null,pixelRatio:null},
-      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null},heart:{outline:null,centre:null,depth:null,envelope:null},
+      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null,callbacksLeftOut:0},heart:{outline:null,centre:null,depth:null,envelope:null},
       camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},
       depthOrder:{room:null,floor:null,heart:null},light:null,anchors:[],
       route:{screen:null,section:null,heartState:null,renderedState:null}});
