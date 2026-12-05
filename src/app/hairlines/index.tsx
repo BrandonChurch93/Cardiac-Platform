@@ -32,6 +32,7 @@ import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import type {Size} from './solver';
+import {clipOf, ownShare} from './target';
 import {passWheel} from './wheel';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -62,6 +63,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
+  let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
   const selected = new Set<string>();
@@ -264,21 +266,36 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         words.appendChild(b); spots.set(label.id, b);
       }
       b.style.left = px(spot.screen[0]) + 'px'; b.style.top = px(spot.screen[1]) + 'px';
-      const by = spot.keysOnly ? 'keyboard' : 'pointer';
-      if (b.getAttribute('data-hairline-reach') !== by) { b.setAttribute('data-hairline-reach', by); b.style.pointerEvents = spot.keysOnly ? 'none' : ''; }
+      // Where another spot's target reaches into this one, each keeps the share nearest its own centre: the nearest centre takes the press.
+      const cut = clipOf(ownShare(spot.screen, reachable.filter(o => o !== spot).map(o => o.screen), touchRadius), touchRadius);
+      if (b.style.clipPath !== cut) b.style.clipPath = cut;
       // A spot reads pressed from the frame of the press: a selection that is let go on a frame is let go before this.
       b.setAttribute('aria-pressed', String(selected.has(spot.id)));
       // Down, from the scene's press to its end. It says nothing of selection.
       if (answers.get(spot.id)?.endAt === null) b.setAttribute('data-hairline-press', 'down'); else b.removeAttribute('data-hairline-press');
     }
     for (const [id, b] of spots) if (!reachable.some(s => s.id === id)) { b.remove(); spots.delete(id); }
-    // The spots stand in the page in config's order, so that "the earlier one keeps the target" can be read from the page.
+    // The spots stand in the page in config's order: the order the keyboard goes through them.
     const inOrder = reachable.map(s => spots.get(s.id)!);
     if (inOrder.some((b, i) => i > 0 && !(inOrder[i - 1].compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING))) {
       const focused = document.activeElement;
       for (const b of inOrder) words.appendChild(b);
       if (focused instanceof HTMLButtonElement && inOrder.includes(focused)) focused.focus();
     }
+    outline();
+  }
+
+  /** A cut target cuts its own outline with it, so the keyboard's outline of a cut spot is drawn whole on a piece of its own. */
+  function outline() {
+    const b = document.activeElement instanceof HTMLButtonElement ? document.activeElement : null;
+    const spot = b ? reachable.find(s => spots.get(s.id) === b) : undefined;
+    const shown = spot && b && b.style.clipPath !== '' && b.matches(':focus-visible');
+    if (!shown) { if (ring) ring.style.display = ''; return; }
+    if (!ring) { ring = document.createElement('i'); ring.className = css.focus; ring.setAttribute('aria-hidden', 'true'); words.appendChild(ring); }
+    // The outline is the spot's own, as the page computes it: no width, colour or offset is written here.
+    const own = getComputedStyle(b);
+    ring.style.outline = own.outlineWidth + ' ' + own.outlineStyle + ' ' + own.outlineColor; ring.style.outlineOffset = own.outlineOffset;
+    ring.style.left = px(spot.screen[0]) + 'px'; ring.style.top = px(spot.screen[1]) + 'px'; ring.style.display = 'block';
   }
 
   /** Nothing can be drawn from this frame: no part and no spot is left standing from an earlier one. */
@@ -314,8 +331,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     const sources = rows(), sourced = sourceLines(drawn, sources, viewport);
     // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
     const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
-    reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, touchRadius, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
-    hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable.filter(s => !s.keysOnly), touchRadius, now);
+    reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
+    hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable, touchRadius, now);
     /** A selected label lets go, in the unpin time. */
     const release = (ids: readonly string[]) => {
       for (const id of ids) selected.delete(id);
@@ -417,6 +434,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', fit);
   root.addEventListener('wheel', onWheel, {passive: false});
+  root.addEventListener('focusin', outline);
+  root.addEventListener('focusout', outline);
 
   return {
     /** The screen and heart state changed. Labels of the old view leave and those of the new arrive as the view switch says. */
@@ -451,6 +470,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', fit);
       root.removeEventListener('wheel', onWheel);
+      root.removeEventListener('focusin', outline);
+      root.removeEventListener('focusout', outline);
       const mine: Carried = {code, state, labels, byKey: lastInputWasKey, pieces};
       carried = mine;
       queueMicrotask(() => { if (carried === mine) carried = null; });
@@ -458,7 +479,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       for (const id of [...page.keys()]) clear(id);
       for (const b of spots.values()) b.remove();
       for (const c of lone.values()) c.remove();
-      measure.remove(); spots.clear(); lone.clear(); answers.clear();
+      measure.remove(); ring?.remove(); ring = null; spots.clear(); lone.clear(); answers.clear();
     },
   };
 }

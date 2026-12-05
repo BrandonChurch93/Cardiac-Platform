@@ -103,12 +103,12 @@ try {
     // 2. The spots as the page has them: size, what is hit at the centre, what they hold and paint.
     row.spots = await page.evaluate(() => [...document.querySelectorAll('button[data-hairline-spot]')].map(b => {
       const r = b.getBoundingClientRect(), s = getComputedStyle(b), c = [r.left + r.width / 2, r.top + r.height / 2];
-      return {id: b.getAttribute('data-hairline-spot'), reach: b.getAttribute('data-hairline-reach'), width: r.width, height: r.height, centre: c, centreHitsItself: document.elementFromPoint(c[0], c[1]) === b,
+      return {id: b.getAttribute('data-hairline-spot'), target: b.style.clipPath !== '' ? 'cut' : 'whole', width: r.width, height: r.height, centre: c, centreHitsItself: document.elementFromPoint(c[0], c[1]) === b,
         touchAction: s.touchAction, text: b.textContent, name: b.getAttribute('aria-label'), pressed: b.getAttribute('aria-pressed'), isPart: b.hasAttribute('data-hairline-part'), hasRole: b.hasAttribute('data-layout-role'),
         inLayer: !!b.closest('[data-hairline-layer]'), background: s.backgroundColor, border: s.borderTopWidth, outline: s.outlineStyle, tabIndex: b.tabIndex};
     }));
     for (const s of row.spots) { const a = anchorNow(s.id); s.centreToAnchorPx = round(Math.hypot(s.centre[0] - a.screen[0], s.centre[1] - a.screen[1])); s.centre = s.centre.map(round); }
-    row.spotIds = row.spots.map(s => s.id + ':' + s.reach);
+    row.spotIds = row.spots.map(s => s.id + ':' + s.target);
     // Spots that are not offered at this size because a label the screen shows at load holds the dot's place: counted and listed.
     { const now = frameFor(slot, index - 1), load = fixtureLabels['FI-4'].filter(l => l.show !== 'dwell'), offered = row.spots.map(s => s.id);
       row.notOffered = fixtureLabels['FI-4'].filter(l => l.show === 'dwell' && !offered.includes(l.id)).map(l => { const a = now.anchors.find(x => x.id === l.anchor);
@@ -174,8 +174,8 @@ try {
     row.keyboard = {focus: focusRing, ringAfterKey: ring, pressedAfterEnter: keyOn, labelAfterEnter: keyed.at(-1).labels[first] ?? 'absent', bothPressed: [await pressedOf(first), await pressedOf(second)],
       linesWithBoth: both.at(-1).lines, mostLinesWithBoth: Math.max(...both.map(f => f.lines)), labelsWithBoth: Object.keys(both.at(-1).labels), max: cfg.layout.hairlines.max};
     await page.screenshot({path: join(out, name + '-FIXTURE-both-selected.png')});
-    // 7. The third spot lies ten pixels from the second: their dots would read as one, so both labels cannot stand. It is
-    // reached by keyboard alone. Selecting it lets the second go (the newest stands) and the second is no longer pressed.
+    // 7. The third spot lies ten pixels from the second: their dots would read as one, so both labels cannot stand. Its
+    // target is cut to the share nearest its own centre (before 5 December 2026 it was reached by keyboard alone). Selecting it lets the second go (the newest stands) and the second is no longer pressed.
     const third = 'speed-channel-3', extra = 'speed-extra';
     await page.locator('button[data-hairline-spot="' + third + '"]').focus(); await page.keyboard.press('Enter');
     const shared = await run(120);
@@ -199,7 +199,7 @@ try {
     await page.keyboard.press('Escape'); await unmark(); const closedByKey = await run(30);
     row.source = {rowMarked: marked, drawn: opened.some(sourceOf), firstFrame: opened.findIndex(sourceOf), mostLines: Math.max(...opened.map(f => f.lines), ...reopened.map(f => f.lines)),
       goneAfterMsWithoutKey: round(closedByPointer.findIndex(f => !sourceOf(f)) * 1000 / 60), goneAfterMsWithEsc: round(closedByKey.findIndex(f => !sourceOf(f)) * 1000 / 60), screenAfterEsc: await page.locator('main[data-screen]').getAttribute('data-screen')};
-    // 9. The Tab key alone, from the top of the page: every spot is reached, in config's order, the keyboard-only one too;
+    // 9. The Tab key alone, from the top of the page: every spot is reached, in config's order, the crowded one too;
     // Enter and Space each toggle it.
     await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
     const inPage = await page.evaluate(() => [...document.querySelectorAll('button[data-hairline-spot]')].map(b => b.getAttribute('data-hairline-spot')));
@@ -209,7 +209,7 @@ try {
     // FIXTURE: the made-up anchors do not move with the page, so the page is put back where they were made before the next frames.
     const scrolledByTab = await page.evaluate(() => { const y = window.scrollY; window.scrollTo(0, 0); return y; });
     const stateOf = async () => { const trace = await run(40); return {pressed: await pressedOf(third), label: trace.at(-1).labels[third] ?? 'absent', dot: trace.at(-1).dots.includes(third)}; };
-    const onThird = await page.evaluate(() => ({id: document.activeElement?.getAttribute?.('data-hairline-spot') ?? null, reach: document.activeElement?.getAttribute?.('data-hairline-reach') ?? null, pointerEvents: getComputedStyle(document.activeElement).pointerEvents, tabIndex: document.activeElement.tabIndex}));
+    const onThird = await page.evaluate(() => ({id: document.activeElement?.getAttribute?.('data-hairline-spot') ?? null, target: document.activeElement?.style?.clipPath ? 'cut' : 'whole', pointerEvents: getComputedStyle(document.activeElement).pointerEvents, tabIndex: document.activeElement.tabIndex}));
     const before = await stateOf();
     await page.keyboard.press('Enter'); const afterEnter = await stateOf();
     await page.keyboard.press('Space'); const afterSpace = await stateOf();

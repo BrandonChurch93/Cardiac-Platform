@@ -84,10 +84,33 @@ it('judges whether a row is seen against its panel and every parent that cuts it
 });
 
 // `data-hairline-press` ("down" on a spot from the scene's press to its end) is accepted by the lead for the first answer at the down.
-// `data-hairline-reach` is proposed to the judge's writer and not yet agreed: it tells a spot reached by keyboard alone from one a pointer can hit.
-it('marks only what the judge agreed to read, and the one mark proposed to it', () => {
+it('marks only what the judge agreed to read', () => {
   const marks = [...new Set(source.match(/data-hairline-[a-z]+/g))].sort();
-  expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-press', 'data-hairline-reach', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
+  expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-press', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
+});
+
+it('cuts each crowded spot\'s target to the share nearest its own centre, and takes the pointer from no spot', () => {
+  // Every other spot on the frame is asked about, whatever its place in config.
+  expect(source).toMatch(/const cut = clipOf\(ownShare\(spot\.screen, reachable\.filter\(o => o !== spot\)\.map\(o => o\.screen\), touchRadius\), touchRadius\);/);
+  expect(source).toMatch(/if \(b\.style\.clipPath !== cut\) b\.style\.clipPath = cut;/);
+  expect(source).not.toMatch(/pointerEvents|keysOnly/);
+  // The pointer's own rest is found among all the spots, nearest first.
+  expect(source).toMatch(/hover = hoverAt\(hover, pointer && !onPanel\(pointer\.at, surfaces\) \? pointer : null, reachable, touchRadius, now\);/);
+});
+
+it('draws the keyboard\'s outline of a cut spot whole, on a piece of its own that takes no pointer', () => {
+  // A cut target cuts its own outline with it.
+  // The piece has no outline of its own in the sheet: it takes the spot's, as the page computes it (the room's rule for every button, where it holds).
+  expect(sheet).not.toMatch(/\.focus\{[^}]*outline/);
+  expect(sheet).not.toMatch(/\.focus[,{][^}]*\{?[^}]*outline:/);
+  expect(source).toMatch(/const own = getComputedStyle\(b\);\n    ring\.style\.outline = own\.outlineWidth \+ ' ' \+ own\.outlineStyle \+ ' ' \+ own\.outlineColor; ring\.style\.outlineOffset = own\.outlineOffset;/);
+  expect(sheet).toMatch(/\.focus\{[^}]*pointer-events:none[^}]*display:none/);
+  expect(sheet).toMatch(/\.focus\{[^}]*width:var\(--touch\);height:var\(--touch\)[^}]*border-radius:50%/);
+  expect(source).toMatch(/const shown = spot && b && b\.style\.clipPath !== '' && b\.matches\(':focus-visible'\);/);
+  expect(source).toMatch(/root\.addEventListener\('focusin', outline\)/);
+  expect(source).toMatch(/root\.addEventListener\('focusout', outline\)/);
+  expect(source).toMatch(/root\.removeEventListener\('focusin', outline\)/);
+  expect(source).toMatch(/root\.removeEventListener\('focusout', outline\)/);
 });
 
 it('moves the labels by the picture\'s time on the page\'s clock and reads the wave\'s time nowhere', () => {
