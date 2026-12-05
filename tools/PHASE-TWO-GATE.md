@@ -138,15 +138,17 @@ The rule proves a file was made during the run. It does not prove which process 
 
 The screens probe waits for a moving panel to come to rest before it reads or taps it. A reading that never came to rest is neither a pass nor a fault. The probe writes it into the row's `unproven` list, sets the row's `state` to `unproven` and leaves `faults` as it was, so a reader of `faults` alone would take the row for clear. Shape as the phone builder gave it on December 4, 2026: every row carries `unproven` (a list, empty when nothing is unproven) and `state` (`clear`, `fault` or `unproven`); the record carries `unproven`, the count of such rows.
 
-The gate reads both fields on every row of this run's `audit.json`, before it reads the record's own `passed`:
+The gate reads the rows of this run's `audit.json` itself, before it reads the record's own `passed` (the lead's ruling of December 4, 2026, 7:57 PM MT):
 
+- A row passes only when its `state` is exactly `clear` and its `unproven` and `faults` are both empty lists. A row without a `state` or without an `unproven` list is not passed, and the line says that the receipt does not say whether the row is proven. A field of the wrong kind, or a state other than the three words, is not passed either.
 - Any row with an entry in `unproven`, or with state `unproven`, is a HOLD that names the row and each entry: its check, which reading did not settle, and the reason. On a row with a `firstFold` reading the same holds for `firstFold.unproven`, `firstFold.touch.unproven` and any wait in `firstFold.touch.settles` whose `settled` is not `true`. Up to five rows are named and the rest counted.
-- Cannot tell is a HOLD: a row without an `unproven` list, a state other than the three words, a record without a whole-number count, a count above zero with no row to show for it.
-- For VERIFIED every row must read `faults` empty, `unproven` empty and state `clear`.
+- The state must be the one the row's own lists give: `fault` if `faults` has an entry, else `unproven` if `unproven` has an entry, else `clear`. A disagreement is a HOLD.
+- The gate counts the unproven rows (rows whose `unproven` list is not empty) and the clean rows (state `clear` and a picture) itself. The record's own `unproven` and `clean` must equal that count, and `unproven` must be the number 0.
+- `"passed": true` is never enough by itself: the rows are read first, and the record's word is read after them.
 
 When the probe itself exits non-zero the record is not read; the HOLD then quotes, as the child's own words, up to three printed lines that hold the word `UNPROVEN` in capitals. Text taken from the child is cut to length and stripped of control characters, so it cannot add a line to the gate's output.
 
-Limit: a source tree whose probe does not yet write the two fields is a HOLD on the screens line, by the second rule.
+Limit: a source tree whose probe does not yet write the two fields is a HOLD on the screens line, by the first rule.
 
 ## Time limits
 

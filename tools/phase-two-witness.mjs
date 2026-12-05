@@ -22,23 +22,39 @@ function png(bytes,sha,width,height){
 // or taps it. A reading that never came to rest is neither a pass nor a fault:
 // the probe writes it into the row's "unproven" list, sets the row's "state"
 // to "unproven" and leaves "faults" as it was. A reader of "faults" alone
-// would take such a row for clear, so the gate reads the two fields on every
-// row and holds on any unproven row, naming it. It also holds when it cannot
-// tell: a row without the two fields, a state it does not know, a state that
-// contradicts the lists, a count that is not a number. The text it quotes is
-// the child's own; it is cut to length and stripped of control characters.
+// would take such a row for clear. So the gate reads the rows itself, before
+// the record's own word "passed":
+//   1. A row passes only when its state is exactly "clear" and its "unproven"
+//      and "faults" are both empty lists. A row without a state or without an
+//      "unproven" list is not passed: the receipt does not say whether the row
+//      is proven.
+//   2. An unproven row is a HOLD that names the row and every entry.
+//   3. The state must be the one the row's own lists give: "fault" if faults
+//      has an entry, else "unproven" if unproven has an entry, else "clear".
+//      A disagreement is a HOLD.
+//   4. The gate counts the unproven rows and the clean rows (state clear and a
+//      picture) itself. The record's own two figures must equal that count,
+//      and its "unproven" must be the number 0.
+// The text it quotes is the child's own; it is cut to length and stripped of
+// control characters.
 const quote=(v,n=200)=>typeof v==='string'&&v.length>0?JSON.stringify(v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,' ').slice(0,n)+(v.length>n?'…':'')):'(no text)';
 const entry=e=>e&&typeof e==='object'&&!Array.isArray(e)?quote(e.check)+' after '+quote(e.after)+': '+quote(e.reason):'an entry that is not a record';
-export const rowStates=Object.freeze(['clear','fault','unproven']);
-export function refuseUnprovenRows(r){
+const rowStates=Object.freeze(['clear','fault','unproven']);
+const some=list=>list.slice(0,5).join(' | ')+(list.length>5?' | and '+(list.length-5)+' more':'');
+function refuseUnprovenRows(r){
   assert(r&&typeof r==='object'&&Array.isArray(r.rows),'The screens record holds no list of rows');
-  const named=[];
+  const named=[],torn=[];let unproven=0,clean=0;
   for(const [i,x] of r.rows.entries()){
     const at='screens row '+(i+1)+(x&&typeof x==='object'?' ('+quote(x.size,40)+' / '+quote(x.code,40)+')':'');
     assert(x&&typeof x==='object'&&!Array.isArray(x),at+' is not a record');
-    assert(Array.isArray(x.unproven),at+' carries no "unproven" list; the gate cannot tell that nothing on it is unproven');
-    assert(rowStates.includes(x.state),at+' carries the state '+quote(x.state,40)+'; the gate knows only clear, fault and unproven, and cannot tell that the row is not unproven');
-    const found=x.unproven.map(entry);
+    assert(x.unproven!==undefined&&x.unproven!==null,at+': the receipt does not say whether the row is proven; it carries no "unproven" list');
+    assert(x.state!==undefined&&x.state!==null,at+': the receipt does not say whether the row is proven; it carries no "state"');
+    assert(Array.isArray(x.unproven),at+' carries an "unproven" that is not a list; the gate cannot tell that the row is proven');
+    assert(rowStates.includes(x.state),at+' carries the state '+quote(typeof x.state==='string'?x.state:String(x.state),40)+'; the gate knows only clear, fault and unproven, and cannot tell that the row is proven');
+    assert(Array.isArray(x.faults),at+' carries no "faults" list');
+    const rule=x.faults.length?'fault':x.unproven.length?'unproven':'clear',found=x.unproven.map(entry);
+    if(x.unproven.length)unproven++;
+    if(rule==='clear'&&x.png)clean++;
     // On the phone first-fold row the same entries are kept in two more places, with every wait listed.
     const fold=x.firstFold;
     if(fold!==undefined&&fold!==null){
@@ -51,15 +67,21 @@ export function refuseUnprovenRows(r){
       const settles=fold.touch?.settles;
       if(settles!==undefined){
         assert(Array.isArray(settles),at+' carries firstFold.touch.settles that is not a list');
-        for(const s of settles)if(!(s&&typeof s==='object'&&s.settled===true))found.push('a wait that did not settle after '+quote(s?.after));
+        for(const w of settles)if(!(w&&typeof w==='object'&&w.settled===true))found.push('a wait that did not settle after '+quote(w?.after));
       }
     }
     if(x.state==='unproven'&&!found.length)found.push('state "unproven" with an empty list');
-    if(found.length)named.push(at+': '+found.join('; '));
+    if(found.length)named.push(at+': '+found.join('; ')+(x.state===rule||x.state==='unproven'?'':'; its state reads "'+x.state+'"'));
+    else if(x.state!==rule)torn.push(at+' reads state "'+x.state+'" where its own lists give "'+rule+'"');
   }
-  if(named.length)throw Error(named.length+' unproven screens row'+(named.length===1?'':'s')+'; an unproven row is a HOLD, never a pass: '+named.slice(0,5).join(' | ')+(named.length>5?' | and '+(named.length-5)+' more':''));
-  assert(Number.isSafeInteger(r.unproven),'The screens record carries no count of unproven rows');
-  assert.equal(r.unproven,0,'The screens record counts '+r.unproven+' unproven rows and lists none');
+  if(named.length)throw Error(named.length+' unproven screens row'+(named.length===1?'':'s')+'; an unproven row is a HOLD, never a pass: '+some(named)+
+    (r.unproven===unproven?'':'. The record itself counts '+(Number.isSafeInteger(r.unproven)?r.unproven:'no whole number')+' where the gate counts '+unproven+' from the rows'));
+  if(torn.length)throw Error('The state of '+torn.length+' screens row'+(torn.length===1?'':'s')+' disagrees with the row\'s own lists (fault if faults has an entry, else unproven if unproven has an entry, else clear); a disagreement is a HOLD: '+some(torn));
+  for(const [word,[count,how]] of Object.entries({unproven:[unproven,'rows whose unproven list is not empty'],clean:[clean,'rows with state clear and a picture']})){
+    assert(typeof r[word]==='number'&&Number.isSafeInteger(r[word])&&r[word]>=0,'The screens record carries no whole-number count of '+word+' rows');
+    assert(r[word]===count,'The screens record counts '+r[word]+' '+word+' rows; the gate counts '+count+' from the rows ('+how+')');
+  }
+  assert(r.unproven===0,'The screens record counts '+r.unproven+' unproven rows');
 }
 export function verifyObservation(name,r,pin,cfg,read){
   if(name==='determinism'){

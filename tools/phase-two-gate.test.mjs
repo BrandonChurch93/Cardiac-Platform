@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
 import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
-import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,refuseUnprovenRows,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
+import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
 // A stand-in for the gate's suite record (Job 6b), so that short stand-in outputs are read by the same rules.
 const standInSuite=Object.freeze([Object.freeze({skipped:93,ran:1,script:'vitest run',config:Object.freeze({'vite.config.ts':'a'.repeat(64),'vitest.config.ts':'b'.repeat(64)}),reason:'a stand-in record for the tests of the gate'})]);
@@ -507,8 +507,10 @@ describe('the time written inside each record must fall inside the child that wr
   it('does not accept a passed boolean alone',()=>{
     for(const n of ['determinism','screens','guided'])expect(()=>verifyObservation(n,{passed:true},{},cfg(),()=>Buffer.alloc(0))).toThrow();
   });
-  it('screens: an unproven row is a HOLD that names it, never a pass; a row the gate cannot read is a HOLD too',()=>{
-    // A whole stand-in record in the shape the probe writes (the phone builder's word of December 4, 2026, 7:49 PM MT).
+  // ---- Screens rows (the lead's ruling of December 4, 2026, 7:57 PM MT) ----
+  // A whole stand-in record in the shape the probe writes (the phone builder's word of 7:49 PM): every row carries
+  // "unproven" (a list) and "state"; the record carries the counts. Every test below goes through verifyObservation.
+  const sweep=()=>{
     const c=cfg(),src='a'.repeat(40),pin={source:src,dist:'c'.repeat(64)},pictures=new Map();
     const targets=[...c.site.sections.map(x=>[x.code,c.routes.site+'#'+x.code.toLowerCase()]),...c.screens.map(x=>[x.code,c.routes.app+x.address])];
     const whole=()=>{
@@ -519,52 +521,111 @@ describe('the time written inside each record must fall inside the child that wr
       }));
       return {rev:src,passed:true,errors:[],bundleSha256:pin.dist,expected:rows.length,captured:rows.length,clean:rows.length,attempted:rows.length,unproven:0,rows};
     };
-    const check=r=>()=>verifyObservation('screens',r,pin,c,n=>pictures.get(n)),n=whole().rows.length;
-    expect(n).toBe(184);expect(check(whole())()).toBe('184 changed screen PNGs match the complete, clean audit; every row reads state clear with an empty unproven list');
+    const check=r=>()=>verifyObservation('screens',r,pin,c,n=>pictures.get(n));
     const row=r=>r.rows.find(x=>x.size==='phone'&&x.code==='FI-4'),at=whole().rows.findIndex(x=>x.size==='phone'&&x.code==='FI-4')+1;
     const lost={check:'FI-4 Model limits touch',after:'swipe 2',reason:'The link\'s box did not hold within 0.1 px over two pictures in 5000 ms',lastTwoBoxes:[[0,709.3,390,753.3],[0,711,390,755]],pictures:31,waitedMs:5004};
-    const named='1 unproven screens row; an unproven row is a HOLD, never a pass: screens row '+at+' ("phone" / "FI-4"): "FI-4 Model limits touch" after "swipe 2": "The link\'s box did not hold within 0.1 px over two pictures in 5000 ms"';
-    // As the probe writes it: the row, the count, clean one short and passed false.
-    let r=whole();Object.assign(row(r),{unproven:[lost],state:'unproven'});Object.assign(r,{unproven:1,clean:n-1,passed:false});
-    expect(check(r)).toThrow(named);
-    // The same row under a record that still says passed, counts none and calls every row clean: the row is read, not the summary.
-    r=whole();Object.assign(row(r),{unproven:[lost],state:'unproven'});expect(check(r)).toThrow(named);
+    const where='screens row '+at+' ("phone" / "FI-4")';
+    const named='1 unproven screens row; an unproven row is a HOLD, never a pass: '+where+': "FI-4 Model limits touch" after "swipe 2": "The link\'s box did not hold within 0.1 px over two pictures in 5000 ms"';
+    // As the probe writes an unproven row: the list, the state, the count, clean one short and passed false.
+    const asWritten=()=>{const r=whole();Object.assign(row(r),{unproven:[lost],state:'unproven'});Object.assign(r,{unproven:1,clean:r.rows.length-1,passed:false});return r;};
+    return {whole,check,row,at,lost,where,named,asWritten};
+  };
+  it('screens rows: a row passes only with state clear and empty unproven and faults; without either field the receipt does not say whether the row is proven',()=>{
+    const {whole,check,row,where}=sweep();
+    expect(whole().rows).toHaveLength(184);expect(check(whole())).not.toThrow();
+    // The shape before the probe's change: neither field. Then each field alone missing.
+    let r=whole();for(const x of r.rows){delete x.unproven;delete x.state;}delete r.unproven;
+    expect(check(r)).toThrow('screens row 1 ("wide" / '+JSON.stringify(r.rows[0].code)+'): the receipt does not say whether the row is proven; it carries no "unproven" list');
+    r=whole();delete row(r).unproven;expect(check(r)).toThrow(where+': the receipt does not say whether the row is proven; it carries no "unproven" list');
+    r=whole();delete row(r).state;expect(check(r)).toThrow(where+': the receipt does not say whether the row is proven; it carries no "state"');
+    for(const nothing of [null,undefined]){r=whole();row(r).state=nothing;expect(check(r)).toThrow('it carries no "state"');r=whole();row(r).unproven=nothing;expect(check(r)).toThrow('it carries no "unproven" list');}
+    // A field of the wrong kind, or a word the gate does not know, is not a pass either.
+    for(const state of ['settled','Clear','clear ','CLEAR',true,0,['clear']]){r=whole();row(r).state=state;expect(check(r)).toThrow('the gate knows only clear, fault and unproven, and cannot tell that the row is proven');}
+    for(const list of ['',0,{},'[]',false]){r=whole();row(r).unproven=list;expect(check(r)).toThrow(where+' carries an "unproven" that is not a list; the gate cannot tell that the row is proven');}
+    for(const list of [undefined,null,'',{}]){r=whole();row(r).faults=list;expect(check(r)).toThrow(where+' carries no "faults" list');}
+    for(const rows of [undefined,{},'rows']){r=whole();r.rows=rows;expect(check(r)).toThrow('The screens record holds no list of rows');}
+    r=whole();r.rows[3]=null;expect(check(r)).toThrow('screens row 4 is not a record');
+    // The line of a pass says what was read.
+    expect(check(whole())()).toBe('184 changed screen PNGs match the complete, clean audit; every row reads state clear with an empty unproven list');
+  });
+  it('screens rows: an unproven row is a HOLD that names the row and every entry, wherever the row keeps it',()=>{
+    const {whole,check,row,lost,where,named,asWritten}=sweep();
+    expect(check(asWritten())).toThrow(named);
     // The list alone, with the state left at clear; the state alone, with an empty list.
-    r=whole();row(r).unproven=[lost];expect(check(r)).toThrow(named);
-    r=whole();row(r).state='unproven';expect(check(r)).toThrow('screens row '+at+' ("phone" / "FI-4"): state "unproven" with an empty list');
+    let r=whole();row(r).unproven=[lost];expect(check(r)).toThrow(named+'; its state reads "clear"');
+    r=whole();row(r).state='unproven';expect(check(r)).toThrow(where+': state "unproven" with an empty list');
     // The two other places the phone first-fold row keeps them, and a wait that did not settle.
     r=whole();row(r).firstFold={unproven:[lost],touch:{unproven:[lost],settles:[{after:'arrival',settled:true}]}};expect(check(r)).toThrow(named);
     r=whole();row(r).firstFold={touch:{unproven:[lost]}};expect(check(r)).toThrow(named);
     r=whole();row(r).firstFold={unproven:[],touch:{unproven:[],settles:[{after:'arrival',settled:true},{after:'swipe 2',settled:false}]}};
-    expect(check(r)).toThrow('screens row '+at+' ("phone" / "FI-4"): a wait that did not settle after "swipe 2"');
+    expect(check(r)).toThrow(where+': a wait that did not settle after "swipe 2"');
     r=whole();row(r).firstFold={unproven:[],touch:{unproven:[],settles:[{after:'arrival',settled:true,box:[0,1,2,3],pictures:2,waitedMs:160}]}};expect(check(r)).not.toThrow();
     for(const bad of [{unproven:'none'},{touch:{unproven:{}}},{touch:{settles:'all'}},'settled',[]]){r=whole();row(r).firstFold=bad;expect(check(r)).toThrow(/screens row \d+ .* carries /);}
-    // More than five are counted, five are named.
-    r=whole();for(const x of r.rows.slice(0,7))Object.assign(x,{unproven:[lost],state:'unproven'});
+    // Two entries on one row are both named; more than five rows are counted, five are named.
+    r=asWritten();row(r).unproven.push({check:'FI-4 Model limits touch',after:'arrival',reason:'second'});
+    expect(check(r)).toThrow('"FI-4 Model limits touch" after "swipe 2": "The link\'s box did not hold within 0.1 px over two pictures in 5000 ms"; "FI-4 Model limits touch" after "arrival": "second"');
+    r=whole();for(const x of r.rows.slice(0,7))Object.assign(x,{unproven:[lost],state:'unproven'});Object.assign(r,{unproven:7,clean:177,passed:false});
     expect(check(r)).toThrow(/^7 unproven screens rows; an unproven row is a HOLD, never a pass: screens row 1 .* \| screens row 5 [^|]* \| and 2 more$/);
-    // Cannot tell is a HOLD: the shape before the change, a state the gate does not know, a count that is absent or disagrees.
-    r=whole();delete row(r).unproven;expect(check(r)).toThrow('screens row '+at+' ("phone" / "FI-4") carries no "unproven" list; the gate cannot tell that nothing on it is unproven');
-    for(const state of [undefined,null,'settled','Clear','clear ',true,['clear']]){r=whole();row(r).state=state;expect(check(r)).toThrow('the gate knows only clear, fault and unproven');}
-    for(const count of [undefined,null,'0',0.5,-0.5]){r=whole();r.unproven=count;if(count===undefined)delete r.unproven;expect(check(r)).toThrow('The screens record carries no count of unproven rows');}
-    r=whole();r.unproven=1;expect(check(r)).toThrow('The screens record counts 1 unproven rows and lists none');
-    for(const rows of [undefined,{},'rows']){r=whole();r.rows=rows;expect(check(r)).toThrow('The screens record holds no list of rows');}
-    r=whole();r.rows[3]=null;expect(check(r)).toThrow('screens row 4 is not a record');
-    // A state that contradicts the lists: "fault" with no fault is not clear.
-    r=whole();row(r).state='fault';expect(check(r)).toThrow();
     // An entry that is not a record, or has no words, is still named; the child's text cannot break the gate's line.
-    r=whole();Object.assign(row(r),{unproven:['later'],state:'unproven'});expect(check(r)).toThrow('("phone" / "FI-4"): an entry that is not a record');
-    r=whole();Object.assign(row(r),{unproven:[{}],state:'unproven'});expect(check(r)).toThrow('(no text) after (no text): (no text)');
-    r=whole();Object.assign(row(r),{unproven:[{check:'a\nVERIFIED: screens\u2028b\u001b[0m',after:'x'.repeat(500),reason:'r'}],state:'unproven'});
+    r=asWritten();row(r).unproven=['later'];expect(check(r)).toThrow(where+': an entry that is not a record');
+    r=asWritten();row(r).unproven=[{}];expect(check(r)).toThrow('(no text) after (no text): (no text)');
+    r=asWritten();row(r).unproven=[{check:'a\nVERIFIED: screens\u2028b\u001b[0m',after:'x'.repeat(500),reason:'r'}];
     let said;try{check(r)();}catch(e){said=e.message;}
     expect(said).toContain('"a VERIFIED: screens b [0m" after "'+'x'.repeat(200)+'…": "r"');expect(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(said)).toBe(false);
-    expect(()=>refuseUnprovenRows(whole())).not.toThrow();expect(()=>refuseUnprovenRows(null)).toThrow('The screens record holds no list of rows');
-    // Through the gate. A probe that exits 1 on an unproven reading: the HOLD quotes the child's own UNPROVEN line.
+  });
+  it('screens rows: the state must be the one the row\'s own lists give; a disagreement is a HOLD',()=>{
+    const {whole,check,row,lost,where}=sweep(),rule='disagrees with the row\'s own lists (fault if faults has an entry, else unproven if unproven has an entry, else clear); a disagreement is a HOLD: ';
+    // "fault" over two empty lists; "clear" over a fault; "unproven" over a fault with nothing unproven.
+    let r=whole();row(r).state='fault';expect(check(r)).toThrow('The state of 1 screens row '+rule+where+' reads state "fault" where its own lists give "clear"');
+    r=whole();row(r).faults=['Document horizontal overflow 4'];r.clean--;expect(check(r)).toThrow('The state of 1 screens row '+rule+where+' reads state "clear" where its own lists give "fault"');
+    r=whole();r.rows[0].state='fault';r.rows[1].state='fault';expect(check(r)).toThrow('The state of 2 screens rows '+rule+'screens row 1 ');
+    // A fault and an unproven reading on one row: the rule gives "fault", and the row is still named as unproven.
+    r=whole();Object.assign(row(r),{faults:['Canvas was remounted'],unproven:[lost],state:'fault'});Object.assign(r,{unproven:1,clean:183,passed:false});
+    expect(check(r)).toThrow('1 unproven screens row; an unproven row is a HOLD, never a pass: '+where);
+    r=whole();Object.assign(row(r),{faults:['Canvas was remounted'],unproven:[lost],state:'clear'});expect(check(r)).toThrow('; its state reads "clear"');
+    // A row that agrees with its own fault is no disagreement; it is refused later, as a fault.
+    r=whole();Object.assign(row(r),{faults:['Canvas was remounted'],state:'fault'});Object.assign(r,{clean:183,passed:false});
+    let said;try{check(r)();}catch(e){said=e.message;}expect(typeof said).toBe('string');expect(said).not.toContain('disagrees');expect(said).not.toContain('unproven screens row');
+  });
+  it('screens rows: the gate counts unproven and clean rows itself; the record\'s figures must equal the count and unproven must be the number 0',()=>{
+    const {whole,check,row,named,asWritten}=sweep();
+    // No figure, or a figure that is not a whole number.
+    for(const count of [undefined,null,'0',0.5,-1,true,[0]]){
+      let r=whole();r.unproven=count;if(count===undefined)delete r.unproven;expect(check(r)).toThrow('The screens record carries no whole-number count of unproven rows');
+      r=whole();r.clean=count;if(count===undefined)delete r.clean;expect(check(r)).toThrow('The screens record carries no whole-number count of clean rows');
+    }
+    // A figure that differs from the rows.
+    let r=whole();r.unproven=1;expect(check(r)).toThrow('The screens record counts 1 unproven rows; the gate counts 0 from the rows (rows whose unproven list is not empty)');
+    r=whole();r.clean=183;expect(check(r)).toThrow('The screens record counts 183 clean rows; the gate counts 184 from the rows (rows with state clear and a picture)');
+    r=whole();r.clean=185;expect(check(r)).toThrow('The screens record counts 185 clean rows; the gate counts 184 from the rows');
+    // A row with no picture is not clean, whatever the record says of it.
+    r=whole();row(r).png=null;expect(check(r)).toThrow('The screens record counts 184 clean rows; the gate counts 183 from the rows (rows with state clear and a picture)');
+    // With an unproven row the HOLD also says so when the record's own count is not the gate's.
+    r=asWritten();r.unproven=0;expect(check(r)).toThrow(named+'. The record itself counts 0 where the gate counts 1 from the rows');
+    r=asWritten();delete r.unproven;expect(check(r)).toThrow(named+'. The record itself counts no whole number where the gate counts 1 from the rows');
+    r=asWritten();let said;try{check(r)();}catch(e){said=e.message;}expect(said).toBe(named);
+  });
+  it('screens rows: "passed": true is never enough by itself',()=>{
+    const {whole,check,row,lost,where,named}=sweep();
+    // The record says passed, counts no unproven row and calls every row clean; the rows are read, not the summary.
+    let r=whole();Object.assign(row(r),{unproven:[lost],state:'unproven'});expect(r.passed).toBe(true);expect(check(r)).toThrow(named);
+    r=whole();delete row(r).state;expect(r.passed).toBe(true);expect(check(r)).toThrow(where+': the receipt does not say whether the row is proven');
+    r=whole();row(r).state='fault';expect(r.passed).toBe(true);expect(check(r)).toThrow('disagrees with the row\'s own lists');
+    r=whole();delete r.unproven;expect(r.passed).toBe(true);expect(check(r)).toThrow('The screens record carries no whole-number count of unproven rows');
+    // And nothing but the word: no rows at all.
+    expect(()=>verifyObservation('screens',{passed:true},{},cfg(),()=>Buffer.alloc(0))).toThrow('The screens record holds no list of rows');
+    // The other way round: every row clear and the record's own word false is not a pass.
+    r=whole();r.passed=false;expect(check(r)).toThrow();
+  });
+  it('screens rows, through the gate: the line is a HOLD that names the unproven row, whether the probe exits 1 or 0',()=>{
+    const {check,asWritten,named}=sweep();
+    // A probe that exits 1 on an unproven reading: the record is not read, and the HOLD quotes the child's own UNPROVEN line.
     const line='phone FI-4 captured UNPROVEN FI-4 Model limits touch after swipe 2: The link\'s box did not hold within 0.1 px over two pictures in 5000 ms';
     let out=fakeRun({change:(name,p)=>{if(name==='screens')Object.assign(p,{status:1,stdout:'wide S-1 captured clear\n'+line+'\n{"expected":184,"captured":184,"clean":183,"unproven":1,"passed":false,"errors":[]}'});}});
     expect(out.ok).toBe(false);expect(out.line('screens')).toMatch(/^HOLD: /);
     expect(out.line('screens')).toContain('exit 1: {"expected":184,"captured":184,"clean":183,"unproven":1,"passed":false,"errors":[]}; unproven, as the child printed it (a HOLD, never a pass): '+JSON.stringify(line));
     // A probe that exits 0 over an unproven row: the row is read from this run's record and the line is a HOLD that names it.
-    out=fakeRun({changeIO:io=>{const read=io.read;io.read=(name,...rest)=>{if(name!=='screens')return read(name,...rest);const bad=whole();Object.assign(row(bad),{unproven:[lost],state:'unproven'});return check(bad)();};}});
+    out=fakeRun({changeIO:io=>{const read=io.read;io.read=(name,...rest)=>name==='screens'?check(asWritten())():read(name,...rest);}});
     expect(out.ok).toBe(false);expect(out.line('screens')).toMatch(/^HOLD: /);expect(out.line('screens')).toContain('output validation failed: '+named);
     // The line stays one line, and the other fourteen names keep theirs.
     expect(out.line('screens')).not.toMatch(/[\n\r]/);for(const name of names)expect(typeof out.line(name)).toBe('string');
