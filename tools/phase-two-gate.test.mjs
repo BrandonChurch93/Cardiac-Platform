@@ -4,6 +4,8 @@ import {chmodSync,linkSync,lstatSync,mkdirSync,readFileSync,readdirSync,mkdtempS
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {types} from 'node:util';
 import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
 import {addendaPins,checkPhaseTwo,fixtureNames,importClosure,judgeFiles,judgePin,judgeTestNames,layoutCells,layoutNeeds,layoutRecord,readLayoutPass,refuseCarriedCounts,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
@@ -1902,12 +1904,33 @@ describe('a fixture row with a fourth argument',()=>{
 // it changes only with a new line and a reason, and from here every change of a record forces a change of this test.
 describe('the record in force is stated in a test',()=>{
   const source=readFileSync('tools/phase-two-check.mjs','utf8');
-  const blockOf=(t,name)=>{
-    const parts=t.split('export const '+name+'=Object.freeze([\n');expect({name,found:parts.length-1}).toEqual({name,found:1});
-    const close=parts[1].indexOf('\n]);\n');expect({name,closed:close>0}).toEqual({name,closed:true});return parts[1].slice(0,close);
-  };
   const keys={layoutRecord:['judge','head','auditSha256','auditBytes','fileBytes','windowSeconds','wallSeconds','cores','platform','node','judgePin','passPin','passed','failed','unproven','notApplicable','reason'],
     skippedRecord:['skipped','ran','commit','script','config','reason']};
+  // HELD. For each record: how many times its name stands in tools/phase-two-check.mjs, and for every line, the older ones
+  // and the one in force, two hashes: of the line's source as written and of its loaded value (JSON.stringify of the line).
+  // One pair for each line: a new line adds a pair and leaves the others alone; an edit of an older line changes its own pair.
+  const held={
+    layoutRecord:{name:6,lines:[
+      {source:'ab30ddd23c3ea219e8690dbe155a322f041a6865eb9e0cdfb41e88f9f7b6f85d',value:'bde5e4c535465dc7673e7a1f826fcbbfa98b526ca7de3d3e02d93505c2d0db98'},
+      {source:'4b8c5118aca357bdfa6f537a53b9e3505c6d4de39ba7537e8135f69b3d1723ff',value:'09ebef485689e8334b9ba578db589346a06408ff6582a6d0fa306db00cbafce1'},
+      {source:'534d9199acd96d4824714205dbbecf1c5b7207f635bd11576b9e835b47fca8f7',value:'358024f9aae2b795244f9249ca42e706f6ec56a06992ced79ff5cb338ee7c2d0'},
+      {source:'5d203600942e977b24aa4395b5e888db3f8f49a115a85154fe66dc607721ffa3',value:'07ab032eb42da795da6737785bd66d1c82abc731a4070adfc2f61901cf491321'},
+    ]},
+    skippedRecord:{name:9,lines:[
+      {source:'16489bff0b914675b6da49306b68f6f3171b6ba20a2204efcdcd9c4728ac1024',value:'9f8325b7014870d06b7ace3229f69c489df8603a429054cfae4c403855f6f085'},
+      {source:'4db7d54b89d881e6d8a0de43c29dccfbb66520f29e01fdb0f0e4da7d9c43ddb3',value:'37ebf448b014f45385171ec6ab29e1757ca4351f038820b140c7f1756dd03da0'},
+      {source:'c465b6ed501f33c281a74deefcbc6e6e10cf187e44791bcc7322f85e4fae34ba',value:'e711888e62de3be9ea9bf38e0169b89a6f5f271717dbdee1fa2d82c319e4c005'},
+      {source:'561aaa64170b1cd69da1632e7de2a2a44d1aa8d5293689426a81348d089175b7',value:'9e01829619b32a072f161dfa7d62e6da9b46c15dd556c967f05e5e12a6c6dd20'},
+      {source:'eb0f9a9e6fc6f6782c17dd327ccda90bbf9f0a7c5f0e22cf2284775b8a54605f',value:'5b20bf5ec6951411eb177a26d4dcee18dab5c0b3eff73724914a0c10210fe0d4'},
+    ]},
+  };
+  const opening=name=>'export const '+name+'=Object.freeze([\n';
+  const cut=(t,name)=>{
+    const parts=t.split(opening(name));if(parts.length!==2)return null;
+    const close=parts[1].indexOf('\n]);\n');return close>0?{before:parts[0]+opening(name),block:parts[1].slice(0,close),after:parts[1].slice(close)}:null;
+  };
+  const linesOf=block=>block.split(/\n(?=  Object\.freeze\(\{)/);
+  const count=(t,name)=>(t.match(new RegExp('(?<![\\w$])'+name+'(?![\\w$])','g'))||[]).length;
   // What is left of a record's source when everything a record may hold is taken out: lines of Object.freeze({key:value}),
   // a value being a string in single quotes, a number written the one way JavaScript prints it, or the frozen table of
   // hashes. Anything left is code, a key the record does not have, or a number spelled another way.
@@ -1915,19 +1938,60 @@ describe('the record in force is stated in a test',()=>{
     .replace(new RegExp('(?<![\\w$.])(?:'+keys[name].join('|')+')(?=:)','g'),'')
     .replace(/(?<![\w$.])\d+(?:\.\d+)?(?![\w$.])/g,n=>String(Number(n))===n?'':n)
     .replace(/Object\.freeze\(\{|\}\)|''|[,:\s]/g,'');
-  it('the two lines in force field by field with no other key, both records by the digest of their source, and a record holds data only: a changed figure, an added key or code in a record fails here',()=>{
+  // A loaded record is a frozen list of frozen plain objects whose own properties are plain values under the record's keys:
+  // strings and numbers, and under config a frozen table of strings. A getter, a proxy, another key or another kind of value is a fault.
+  const loadedFaults=(name,record)=>{
+    const faults=[];
+    const data=(o,allowed,where)=>{
+      if(o===null||typeof o!=='object'||types.isProxy(o)||Object.getPrototypeOf(o)!==Object.prototype||!Object.isFrozen(o)){faults.push(where+': not a frozen plain object');return;}
+      for(const k of Reflect.ownKeys(o)){
+        const d=Object.getOwnPropertyDescriptor(o,k);
+        if(typeof k!=='string'||(allowed&&!allowed.includes(k)))faults.push(where+': a key the record does not have, '+String(k));
+        else if(!('value' in d))faults.push(where+'.'+k+': not a plain value');
+        else if(allowed&&k==='config')data(d.value,null,where+'.config');
+        else if(!(typeof d.value==='string'||(allowed&&typeof d.value==='number'&&Number.isFinite(d.value))))faults.push(where+'.'+k+': not a string'+(allowed?' or a number':''));
+      }
+    };
+    if(!Array.isArray(record)||types.isProxy(record)||!Object.isFrozen(record)||Reflect.ownKeys(record).length!==record.length+1){faults.push(name+': not a frozen list of lines and no more');return faults;}
+    record.forEach((line,i)=>data(line,keys[name],name+' line '+(i+1)));return faults;
+  };
+  // The file is loaded by node itself from its text, with its three local imports named by their full addresses. Nothing is written to disk.
+  const load=t=>import('data:text/javascript;base64,'+Buffer.from(t.replace(/(from\s*')(\.\/[^'\n]+)(')/g,(all,a,p,c)=>a+pathToFileURL(resolve('tools',p)).href+c)).toString('base64'));
+  let marks=0;
+  // Every fault of a check file's text against what is held. The last step proves that the source found is the declaration that
+  // loads: a mark is written into every reason of the source found, the marked text is loaded, and every loaded line must carry the mark.
+  // A record whose text stands in a comment while another spelling of it loads fails there, whatever the other steps say.
+  const faultsOf=async(t,want)=>{
+    const faults=[],mark='mark-'+(++marks)+'-'+sha256(t).slice(0,12);let marked=t;
+    for(const name of Object.keys(want)){
+      const stands=count(t,name);if(stands!==want[name].name)faults.push(name+': the name stands '+stands+' times in the file, not '+want[name].name);
+      const found=cut(t,name);if(!found){faults.push(name+': not found once as it is written');continue;}
+      const lines=linesOf(found.block);if(lines.length!==want[name].lines.length)faults.push(name+': '+lines.length+' lines in the source, not '+want[name].lines.length);
+      lines.forEach((line,i)=>{if(sha256(line)!==want[name].lines[i]?.source)faults.push(name+' line '+(i+1)+': the source differs');});
+      const rest=left(found.block,name);if(rest!=='')faults.push(name+': the source holds more than data, '+rest.slice(0,40));
+      const pieces=found.block.split('reason:\'');if(pieces.length-1!==lines.length)faults.push(name+': '+(pieces.length-1)+' reasons in '+lines.length+' lines of source');
+      const again=cut(marked,name);marked=again.before+pieces.join('reason:\''+mark+' ')+again.after;
+    }
+    let loaded,loadedMarked;
+    try{loaded=await load(t);loadedMarked=await load(marked);}catch(e){faults.push('the file does not load: '+String(e.message).slice(0,80));return faults;}
+    for(const name of Object.keys(want)){
+      const record=loaded[name],other=loadedMarked[name],before=faults.length;faults.push(...loadedFaults(name,record));if(faults.length>before)continue;
+      if(record.length!==want[name].lines.length)faults.push(name+': '+record.length+' lines loaded, not '+want[name].lines.length);
+      record.forEach((line,i)=>{if(sha256(JSON.stringify(line))!==want[name].lines[i]?.value)faults.push(name+' line '+(i+1)+': the loaded value differs');});
+      const live=Array.isArray(other)&&other.length===record.length&&record.every((line,i)=>JSON.stringify(other[i])===JSON.stringify({...line,reason:mark+' '+line.reason}));
+      if(!live)faults.push(name+': the source found is not the declaration that loads');
+    }
+    return faults;
+  };
+  it('every line of both records, older and in force, by its loaded value and by its source, one pair of hashes for each line; the line in force field by field with no other key; each record\'s name counted; the source found is the declaration that loads; a record holds data only',async()=>{
+    // The file as it stands: names counted, every line by its source and by the value node loads from that source, data only, and the source found is the one that loads.
+    expect(await faultsOf(source,held)).toEqual([]);
     // The layout line in force.
     const layout=layoutRecord.at(-1),{reason:layoutReason,...layoutFigures}=layout;
-    expect(layoutRecord).toHaveLength(3);
-    expect(layoutFigures).toStrictEqual({judge:'8896e311798a581adc7e0acc98c99d874828f925',head:'ba60f02f5c84a1d9f5939a71fd559939a5caf88b',
-      auditSha256:'da7b0104f9da2320e153c8f93bc867e5993637254558cc933d7bd65daf24f5e6',auditBytes:5300202,fileBytes:574564075,
-      windowSeconds:3589.785,wallSeconds:3590.693,cores:4,platform:'linux',node:'v20.20.2',
-      judgePin:'eab29dee487535db27c7dcd4ebd66ea3b59add29938174e1dfb48f47568af45f',
-      passed:45,failed:191,unproven:1436,notApplicable:0});
-    expect({bytes:layoutReason.length,sha256:sha256(layoutReason)}).toEqual({bytes:3313,sha256:'844d19791954cde8a80365f17285a6c373dbc10e6e2f93456eb9ff639ac87025'});
+    expect(layoutFigures).toStrictEqual({judge:'8896e311798a581adc7e0acc98c99d874828f925',head:'a4beeab0db20f9eca0554592e4052fbd911936f5',auditSha256:'da7b0104f9da2320e153c8f93bc867e5993637254558cc933d7bd65daf24f5e6',auditBytes:5300202,fileBytes:574564075,windowSeconds:3589.785,wallSeconds:3590.693,cores:4,platform:'linux',node:'v20.20.2',judgePin:'eab29dee487535db27c7dcd4ebd66ea3b59add29938174e1dfb48f47568af45f',passed:45,failed:191,unproven:1436,notApplicable:0});
+    expect({characters:layoutReason.length,sha256:sha256(layoutReason)}).toEqual({characters:1753,sha256:'2a3821b099964cd6676fd18d2db74b9ce9e36a83a430c277470ffbbf1f809cb1'});
     // The test line in force.
     const test=skippedRecord.at(-1),{reason:testReason,config,...testFigures}=test;
-    expect(skippedRecord).toHaveLength(5);
     expect(testFigures).toStrictEqual({skipped:95,ran:1309,commit:'504efe973b82c5e501bb6b7fece2f16fca917ced',script:'vitest run'});
     expect({...config}).toStrictEqual({
       'tools/first-heart-assets.mjs':'c659cccd0c8f775fa7afb283810ac17b1602c4fb88599b4f47bf8b4329a737d3',
@@ -1936,20 +2000,50 @@ describe('the record in force is stated in a test',()=>{
       'tools/pack-heart-fields.mjs':'1efa7fd4c795003d9286a04cb620068b54697168b549e35ba43a2236c70ec855',
       'vite.config.ts':'3828c3b18f95303a0fb88a78ec4746bf3d065fdb5d803bbda3f02be17efbd92e',
       'vitest.config.ts':'884c474c47d65e13269b1e21d3d5d503b1254478dc8fe7073605d223d7ca27eb'});
-    expect({bytes:testReason.length,sha256:sha256(testReason)}).toEqual({bytes:1322,sha256:'493e57cb50764ce4f25c34e3f40b7aacb5c7ed3413b5092022560235de70273e'});
+    expect({characters:testReason.length,sha256:sha256(testReason)}).toEqual({characters:1322,sha256:'493e57cb50764ce4f25c34e3f40b7aacb5c7ed3413b5092022560235de70273e'});
     // What those figures make the gate ask and accept.
     const needs=layoutNeeds(layoutRecord,{cores:4,platform:'linux'});
     expect({minutes:needs.minutes,bytes:needs.bytes,skipped:skippedLimit(skippedRecord),ran:suiteRecord(skippedRecord).ran}).toEqual({minutes:120,bytes:1159728554,skipped:95,ran:1309});
-    // A record holds data only.
-    for(const name of ['layoutRecord','skippedRecord'])expect({name,left:left(blockOf(source,name),name)}).toEqual({name,left:''});
-    // Every line of both records, the earlier ones too, by the digest of the source between the record's brackets.
-    expect({layoutRecord:sha256(blockOf(source,'layoutRecord')),skippedRecord:sha256(blockOf(source,'skippedRecord'))}).toEqual({
-      layoutRecord:'407a957571ae676a6abd05a75e442ed65ccefb93da38807f3396f27782182540',
-      skippedRecord:'963844a5c21f216ec525dac93c85980e9e01b006020494aa622a38bbff76268a'});
+    // Every line by the value this test file itself loaded, and that value is data and nothing else.
+    for(const [name,record] of [['layoutRecord',layoutRecord],['skippedRecord',skippedRecord]]){
+      expect({name,faults:loadedFaults(name,record)}).toEqual({name,faults:[]});
+      expect({name,values:record.map(line=>sha256(JSON.stringify(line)))}).toEqual({name,values:held[name].lines.map(line=>line.value)});
+    }
     // The reading of "data only" bites: each of these, put in place of the passed cells of the layout line in force, leaves something.
-    const real=blockOf(source,'layoutRecord'),was='passed:45,',at=real.lastIndexOf(was);expect(at).toBeGreaterThan(0);
+    const real=cut(source,'layoutRecord').block,was='passed:45,',at=real.lastIndexOf(was);expect(at).toBeGreaterThan(0);
     for(const cheat of ['passed:45+0,','passed:45.0,','passed:0x2d,','passed:(45),','passed:[45][0],','passed:45,extra:1,','get passed(){return 45;},','passed:Number(\'45\'),',
       'passed:\'45\'-0,','passed:`45`,','passed:"45",','passed:45/*x*/,','passed:45,...more,','passed:failed,','passed:1e2,'])
       expect({cheat,left:left(real.slice(0,at)+cheat+real.slice(at+was.length),'layoutRecord')!==''}).toEqual({cheat,left:true});
+    // The loaded value bites: a getter, a line that is not frozen, another key, a value that is not a string or a number.
+    const copy=()=>layoutRecord.map(line=>({...line})),frozen=lines=>Object.freeze(lines.map(line=>Object.freeze(line)));
+    expect(loadedFaults('layoutRecord',frozen(copy()))).toEqual([]);
+    const getter=copy();Object.defineProperty(getter[0],'passed',{get(){return 0;},enumerable:true});
+    const more=copy();more[1].extra=1;const other=copy();other[2].failed=[191];const proxy=copy();proxy[0]=new Proxy(Object.freeze(proxy[0]),{});
+    expect(loadedFaults('layoutRecord',frozen(getter))).toEqual(['layoutRecord line 1.passed: not a plain value']);
+    expect(loadedFaults('layoutRecord',frozen(more))).toEqual(['layoutRecord line 2: a key the record does not have, extra']);
+    expect(loadedFaults('layoutRecord',frozen(other))).toEqual(['layoutRecord line 3.failed: not a string or a number']);
+    expect(loadedFaults('layoutRecord',Object.freeze(proxy.map((line,i)=>i?Object.freeze(line):line)))).toEqual(['layoutRecord line 1: not a frozen plain object']);
+    expect(loadedFaults('layoutRecord',Object.freeze(copy()))).toHaveLength(layoutRecord.length);expect(loadedFaults('layoutRecord',copy().map(line=>Object.freeze(line)))).toEqual(['layoutRecord: not a frozen list of lines and no more']);
+    // The reader's decoy (G7, on 28d9c72), on a short file that holds the two records and nothing else. The record's text as it is held
+    // stands in a comment; the record that loads opens with one more space, has a figure of its oldest line altered and code in the
+    // line in force. Three things refuse it, each alone: the count of the name, the loaded value of the altered line, and the mark.
+    const layoutBlock=real,testBlock=cut(source,'skippedRecord').block,close='\n]);\n';expect((layoutBlock+testBlock).includes('*/')).toBe(false);
+    const short=opening('layoutRecord')+layoutBlock+close+opening('skippedRecord')+testBlock+close;
+    const once={layoutRecord:{...held.layoutRecord,name:1},skippedRecord:{...held.skippedRecord,name:1}};
+    expect(await faultsOf(short,once)).toEqual([]);
+    const coded=layoutBlock.slice(0,at)+'passed:(globalThis.gateDecoyRan=45),'+layoutBlock.slice(at+was.length),oldest=coded.indexOf('failed:');
+    const altered=coded.slice(0,oldest)+'failed:1'+coded.slice(oldest+'failed:'.length);expect(altered).not.toBe(coded);
+    const comment='/*\n'+opening('layoutRecord')+layoutBlock+close+'*/\n',rest=opening('skippedRecord')+testBlock+close;
+    delete globalThis.gateDecoyRan;
+    expect(await faultsOf(comment+'export const layoutRecord =Object.freeze([\n'+altered+close+rest,once)).toEqual([
+      'layoutRecord: the name stands 2 times in the file, not 1','layoutRecord line 1: the loaded value differs','layoutRecord: the source found is not the declaration that loads']);
+    expect(globalThis.gateDecoyRan).toBe(45);
+    // The same decoy with nothing altered but the code in the line in force, and the name that loads spelled with an escape, so that the
+    // count of the name and every loaded value are as held: the mark alone refuses it.
+    expect(await faultsOf(comment+'export const layoutRecor\\u0064=Object.freeze([\n'+coded+close+rest,once)).toEqual(['layoutRecord: the source found is not the declaration that loads']);
+    // And the plain cases on the short file: a figure altered in an older line, a key added, code in a line, each in the record that loads.
+    expect(await faultsOf(opening('layoutRecord')+altered.replace('passed:(globalThis.gateDecoyRan=45),',was)+close+rest,once)).toEqual(['layoutRecord line 1: the source differs','layoutRecord line 1: the loaded value differs']);
+    expect(await faultsOf(opening('layoutRecord')+coded+close+rest,once)).toEqual(['layoutRecord line '+layoutRecord.length+': the source differs','layoutRecord: the source holds more than data, (globalThis.gateDecoyRan=)']);
+    delete globalThis.gateDecoyRan;
   });
 });
