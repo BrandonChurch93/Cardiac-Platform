@@ -54,6 +54,12 @@
    outside a box there would stand above the head: cut by the window's top, or over a top
    inset. In that row the ring is drawn on the inside of each box's edge. */
 .head:has(.whoCase:only-child) .headTop :is(a,button):focus-visible{outline-offset:-2px}
+/* Where a name does stand above it, the notice's touch box ends on the first row's lower edge, so a ring
+   drawn outside that box crosses the rule under the row, and a workspace opened under the head covers its
+   lower side. There the ring is drawn round the painted capsule, as the wide layout draws it: same width,
+   same colour, whole inside the row. */
+.head:not(:has(.whoCase:only-child)) .whoCase>button:focus-visible{outline:none}
+.head:not(:has(.whoCase:only-child)) .whoCase>button:focus-visible::before{outline:2px solid var(--accent);outline-offset:2px}
 .headNavs{display:flex;flex-wrap:wrap;column-gap:20px;border-top:1px solid var(--line)}
 .headNavs nav{display:flex;flex:1 1 auto;justify-content:space-between;gap:4px}
 .headNavs nav+nav{flex:0 1 auto;gap:8px}
