@@ -8,7 +8,7 @@ import {addresses, config, demo} from '../routes';
 import {wallBookReducer} from '../wallPoint';
 import {emptyBook} from '../caseSession';
 import {CaseContext} from '../SessionPanels';
-import {atHome, homeFact, RESET, ResetButton, ResetView} from './ResetView';
+import {atHome, homeFact, RESET, RESET_AT_ONCE, ResetButton, ResetView} from './ResetView';
 
 // The band is the layout's own question (useBand asks the configured media queries); here a double answers it.
 const band = vi.hoisted(() => ({now: 'wide' as 'wide' | 'medium' | 'sheet'}));
@@ -20,7 +20,9 @@ const {Workspace} = await import('../Workspace');
 const strip = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 const phone = strip(readFileSync('src/ui/phone.module.css', 'utf8')), room = readFileSync('src/ui/room.module.css', 'utf8');
 type Props = React.ComponentProps<typeof ResetButton>;
-const button = (props: Props) => ResetButton(props) as React.ReactElement<{onClick(): void, disabled: boolean}>;
+const button = (props: Props) => ResetButton(props) as React.ReactElement<{onClick(e: {detail: number}): void, disabled?: boolean, 'aria-disabled'?: string}>;
+// A click as the browser makes it: `detail` counts the pointer's presses, and is 0 where a key (Enter or Space on the button) made it.
+const byPointer = {detail: 1}, byKey = {detail: 0};
 
 /** A double of the page: it keeps the listeners it is given and plays a drawn event to them. */
 function page() {
@@ -82,20 +84,29 @@ it('one page listener serves every control that watches, and goes with the last 
   expect(doc.heard.size).toBe(0);
 });
 
-it('enabled where the event carries no such fact: a press sends the reset to the scene exactly once', () => {
+it('enabled where the event carries no such fact: a press by the pointer sends the reset exactly once and keeps the row\'s time', () => {
   const send = vi.fn(), el = button({home: false, glyph: false, send});
   expect(el.type).toBe('button');
-  expect(el.props.disabled).toBe(false);
-  el.props.onClick();
+  el.props.onClick(byPointer);
   expect(send.mock.calls).toEqual([[{view: 'reset'}]]);
   expect(RESET).toEqual({view: 'reset'});
-  expect(render(<ResetButton home={false} glyph={false} send={send}/>)).not.toMatch(/disabled/);
+  // A second and a third press of the pointer in a row (detail 2, 3) are the pointer's too.
+  el.props.onClick({detail: 2});
+  expect(send.mock.calls.at(-1)).toEqual([{view: 'reset'}]);
+});
+
+it('a press by the keyboard asks the scene to land at once, as the key R does: the reset with the word atOnce', () => {
+  const send = vi.fn(), el = button({home: false, glyph: true, send});
+  el.props.onClick(byKey);
+  expect(send.mock.calls).toEqual([[{view: 'reset', atOnce: true}]]);
+  expect(RESET_AT_ONCE).toEqual({view: 'reset', atOnce: true});
 });
 
 it('disabled where the event says home, as the product disables a control, and a press sends nothing', () => {
   const send = vi.fn(), el = button({home: true, glyph: true, send});
   expect(el.props.disabled).toBe(true);
-  el.props.onClick();
+  el.props.onClick(byPointer);
+  el.props.onClick(byKey);
   expect(send).not.toHaveBeenCalled();
   expect(render(<ResetButton home glyph={false} send={send}/>)).toMatch(/^<button type="button"[^>]* disabled=""/);
 });
