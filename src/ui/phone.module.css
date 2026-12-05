@@ -160,6 +160,11 @@
    stand): the box above the strip is not drawn and keeps nothing, and the strip takes all the
    sheet has under its handle. The heading is back when the strip closes. */
 .sheet[data-sheet-heading=away] .sheetBody:has(+.sheetStrip details[open]){min-height:0;padding-bottom:0;visibility:hidden}
+/* At rest nothing is cut. Where the resting sheet cannot hold the closed strip whole under its
+   heading (data-sheet-row="away", set by PhoneSheet.tsx from the boxes as they stand), the strip
+   is not shown at rest: it keeps no height and its line is not drawn. It still takes the focus,
+   and a focus on it raises the sheet, where it is whole. */
+.sheet[data-sheet-at=rest][data-sheet-row=away] .sheetStrip{flex:none;height:0;min-height:0;overflow:hidden;border-top-color:transparent}
 .sheetHead{padding-bottom:10px}
 .groupLine{font-size:var(--text-min);line-height:1.2;color:var(--muted)}
 .groupLine b,.signedLine b{color:var(--faint);margin:0 .45em}

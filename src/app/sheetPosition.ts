@@ -78,3 +78,9 @@ export function openRow(sheetHeight:number,bodyTop:number,keep:number,controls:r
   if(!controls.some(c=>!c.summary)||controls.some(c=>c.summary&&whole(c))&&controls.some(c=>!c.summary&&whole(c)))return {heading:true,height:kept};
   return {heading:false,height:wholeRows(stripRoom(sheetHeight,bodyTop,0),controls)};
 }
+
+// At rest nothing is cut (the lead, 1:28 AM MT, item 3). The resting sheet shows its handle,
+// its heading whole and its closed last row whole. `restHeight` is the resting sheet's height,
+// `bodyTop` and `keep` as above, `rowHeight` the closed row's whole height. Where that does
+// not fit, the row is not shown at rest; half a px is an edge on an edge, not a cut.
+export const restHolds=(restHeight:number,bodyTop:number,keep:number,rowHeight:number)=>stripRoom(restHeight,bodyTop,keep)>=rowHeight-0.5;

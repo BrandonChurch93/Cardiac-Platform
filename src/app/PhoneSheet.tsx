@@ -1,8 +1,8 @@
-import React,{useEffect,useId,useRef} from 'react';
+import React,{useEffect,useId,useLayoutEffect,useRef} from 'react';
 import css from '../ui/phone.module.css';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {sheetMotion,reducedMotion} from './phoneMotion';
-import {dragged,keyed,offsetAt,openRow,other,pressed,released,sheetBox,stripToggled,type SheetAt} from './sheetPosition';
+import {dragged,keyed,offsetAt,openRow,other,pressed,released,restHolds,sheetBox,stripToggled,type SheetAt} from './sheetPosition';
 import type {Marker} from './panelLayout';
 // The sheet below the medium breakpoint: flat, risen from the bottom, with a
 // handle. It has two positions (sheetPosition.ts) and its height is all that
@@ -17,6 +17,9 @@ import type {Marker} from './panelLayout';
 // wherever the room under it holds the row's summary and one whole control: the row takes
 // what the sheet has left below the heading and scrolls for the rest. Where that room is
 // too small (a short window) the heading gives way until the row is closed (sheetPosition.ts openRow).
+// At rest nothing is cut: where the resting sheet cannot hold the closed row whole under its
+// heading, the row is not shown at rest; the sheet rises when the focus reaches the row, and
+// the row is whole when the sheet is raised (sheetPosition.ts restHolds).
 export const sheetOffsetVar='--sheet-offset';
 // The window's bottom safe inset, a length the style sheet registers (phone.module.css).
 export const sheetSafeVar='--safe-inset';
@@ -27,6 +30,8 @@ export const sheetKeepVar='--sheet-keep';
 export const sheetRowVar='--sheet-row';
 // Set to "away" on the sheet while its heading has given way to an open last row (phone.module.css reads it).
 export const sheetHeadingAttr='data-sheet-heading';
+// Set to "away" on the sheet where its closed last row is not shown at rest (phone.module.css reads it).
+export const sheetRowAttr='data-sheet-row';
 type How='rise'|'lower'|'settle'|'key';
 type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
   // A sheet that stays at the heart's line (the case lists): it has no handle, since it has nowhere to go.
@@ -46,10 +51,11 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     const el=sheet.current!,safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));
     return sheetBox(el.ownerDocument.documentElement.clientHeight,keys.heartTopShare,keys.sheetRestTopShare,Number.isFinite(safe)?safe:0);
   };
-  // Closes the last row. `mind`: a focus inside it goes to its summary.
+  // Closes the last row. `mind`: a focus inside it goes to its summary; where the row is not shown at
+  // rest, to the sheet's handle instead, which is (the lead, 2:37 AM MT, 5 December 2026).
   const shut=(mind:boolean)=>row.current?.querySelectorAll<HTMLDetailsElement>('details[open]').forEach(d=>{
     const had=mind&&d.contains(d.ownerDocument.activeElement);d.open=false;
-    if(had)d.querySelector<HTMLElement>(':scope>summary')?.focus({preventScroll:true});
+    if(had)(sheet.current?.getAttribute(sheetRowAttr)==='away'?sheet.current.querySelector<HTMLElement>(':scope>button'):d.querySelector<HTMLElement>(':scope>summary'))?.focus({preventScroll:true});
   });
   function go(to:SheetAt,how:How,byRow=false){
     const el=sheet.current!;
@@ -113,14 +119,18 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   // is whole or it is not shown. Where that room would show the row's summary alone, the heading gives way
   // and the row takes all the sheet has under its handle. All read again whenever the head, the sheet or
   // the row changes its box.
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const el=sheet.current,inner=body.current,headEl=head.current,strip=row.current;if(!el||!inner||!headEl||!strip)return;
     const measure=()=>{
       const mark=headEl.querySelector('h1')??headEl,top=inner.getBoundingClientRect().top,keep=mark.getBoundingClientRect().bottom-top+inner.scrollTop;
-      if(!(Number.isFinite(keep)&&keep>0)){el.style.removeProperty(sheetKeepVar);el.style.removeProperty(sheetRowVar);el.removeAttribute(sheetHeadingAttr);return}
+      if(!(Number.isFinite(keep)&&keep>0)){el.style.removeProperty(sheetKeepVar);el.style.removeProperty(sheetRowVar);el.removeAttribute(sheetHeadingAttr);el.removeAttribute(sheetRowAttr);return}
       el.style.setProperty(sheetKeepVar,keep+'px');
       // The row's own box, its top line included, as it would stand whole.
-      const here=el.getBoundingClientRect(),height=here.bottom-box().raisedTop,under=top-here.top,full=strip.scrollHeight+strip.clientTop;
+      const here=el.getBoundingClientRect(),place=box(),height=here.bottom-place.raisedTop,under=top-here.top,full=strip.scrollHeight+strip.clientTop;
+      if(!strip.querySelector('details[open]')){
+        // Closed: does the resting sheet hold it whole under the heading? Read while it is closed; open, the answer stands.
+        if(restHolds(here.bottom-place.restTop,under,keep,full))el.removeAttribute(sheetRowAttr);else el.setAttribute(sheetRowAttr,'away');
+      }
       if(!strip.querySelector('details[open]')||full<=height-under-keep){el.style.removeProperty(sheetRowVar);el.removeAttribute(sheetHeadingAttr);return}
       const from=strip.getBoundingClientRect().top-strip.scrollTop;
       const controls=[...strip.querySelectorAll<HTMLElement>('summary,button,a,select,input,textarea')].filter(c=>c.getClientRects().length>0)
@@ -145,6 +155,8 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     if(!el.closest('header')&&row.current?.querySelector('details[open]')){lifted.current=false;shut(false)}
     if(!held&&at==='rest'&&!el.closest('header')){go('raised','key');requestAnimationFrame(show)}else show();
   };
+  // A focus on the last row while it is not shown at rest: the sheet rises, with no motion, so the focused thing is drawn.
+  const rowFocus=()=>{if(!held&&at==='rest'&&sheet.current?.getAttribute(sheetRowAttr)==='away')go('raised','key')};
   // Enter and Space reach the button as a click with no pointer before it.
   const click=()=>{if(byHand.current){byHand.current=false;return}go(other(at),'key')};
   const key=(e:React.KeyboardEvent)=>{const to=keyed(e.key,at);if(to){e.preventDefault();if(to!==at)go(to,'key')}};
@@ -156,6 +168,6 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
       <div id={panelId} className={css.sheetPanel}>{children}</div>
       <footer className={css.sheetFoot}>{foot}</footer>
     </div>
-    {strip&&<div ref={row} className={css.sheetStrip} data-sheet-strip="true">{strip}</div>}
+    {strip&&<div ref={row} className={css.sheetStrip} data-sheet-strip="true" onFocus={rowFocus}>{strip}</div>}
   </section>;
 }

@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,openRow,stripRoom,stripToggled,wholeRows} from './sheetPosition';
+import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -116,4 +116,19 @@ it('keeps the heading where the row holds no control but its summary, and gives 
   // Too short even without the heading: the heading gives way all the same, and the caller can tell (no control whole).
   const got=openRow(150,45,40,[{top:2,bottom:46,summary:true},{top:110,bottom:154}]);
   expect(got).toEqual({heading:false,height:105});
+});
+
+// The lead's ruling of 1:28 AM MT, 5 December 2026, item 3: at rest nothing is cut. Where the
+// resting sheet cannot hold its closed last row whole under its handle and its heading, the
+// row is not shown at rest. Made-up figures, and the two measured ones that began it.
+it('shows the closed last row at rest only where the resting sheet holds it whole under the heading',()=>{
+  // 140 high at rest, 45 of handle, 40 of heading: 55 left for a row of 46.
+  expect(restHolds(140,45,40,46)).toBe(true);
+  // 131 high: exactly 46 left. Whole.
+  expect(restHolds(131,45,40,46)).toBe(true);
+  // 120 high: 35 left. The row is not shown at rest.
+  expect(restHolds(120,45,40,46)).toBe(false);
+  // MEASURED on HO-3 in the guided case: 390x844 holds it, 375x667 does not.
+  expect(restHolds(137.8,45,42.63,46)).toBe(true);
+  expect(restHolds(93.41,45,39.42,46)).toBe(false);
 });
