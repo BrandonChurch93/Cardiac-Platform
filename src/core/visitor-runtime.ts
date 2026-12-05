@@ -14,6 +14,10 @@ import {BEAT_LENGTH_MS} from './beat-length';
 import {SPOT_SELECTOR,spotPress} from './spot-press';
 import {TURN,heartTurn} from './heart-turn';
 import {reducedMotion} from './reduced-motion';
+import {GLASS_ROLES} from './pointer-light';
+import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './pointer-light-run';
+import {pointerLightScene} from './pointer-light-scene';
+import './pointer-light.css';
 
 /** On a moving page the envelope is worked out in slices: this many ms in an animation callback that drew a frame, this many in one that
  * did not. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to ENVELOPE_VIEW_MS of it
@@ -101,7 +105,70 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
         host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources)}));
     };
-    const step=visitorDrawStep(),draw=()=>step.draw(()=>{core.draw(frame(),within());drawn();});
+    // The pointer's light (kit/04-LOOK.md line 44: "The pointer carries a small light that touches tissue and the nearest glass edge.";
+    // config limit `light`: "Panels dim when another has the pointer."). A mouse and a pen carry it, a finger does not. Its decisions are
+    // in pointer-light.ts and pointer-light-run.ts, its lamp in pointer-light-scene.ts, its drawing on the page in pointer-light.css.
+    // The lamp is this runtime's own object in the scene; SceneCore knows nothing of it and the film never has one. A held study frame
+    // (?studyFrame=N) is never lit: its picture stays the same whatever the pointer does. On the page it states `data-pointer-lit` (on
+    // the heart's element: "tissue"; on a panel: the lit edge's name) and `data-pointer-dim` (on each dimmed panel).
+    const lamp=pointerLightScene(core.scene);cleanup.push(()=>lamp.dispose());
+    let lampLevel=0,lampPoint:readonly [number,number,number]|null=null,lampDirty=false,lampDrawn=0,lampAzimuth=core.azimuth;
+    const page=typeof document.querySelectorAll==='function'&&!!document.body;
+    const light=page?pointerLightRun<HTMLElement>(settingsFrom(config.motion,0),(()=>{
+      const glow=document.createElement('div');glow.setAttribute('data-pointer-glow','');glow.setAttribute('aria-hidden','true');
+      document.body.append(glow);cleanup.push(()=>glow.remove());
+      let litPanel:HTMLElement|null=null;
+      cleanup.push(()=>{litPanel?.removeAttribute('data-pointer-lit');if(host.dataset.pointerLit!==undefined)delete host.dataset.pointerLit;});
+      return {
+        panels():LivePanel<HTMLElement>[]{
+          const found:LivePanel<HTMLElement>[]=[];
+          for(const element of document.querySelectorAll<HTMLElement>('[data-layout-role]')){
+            const role=element.dataset.layoutRole??'';
+            // Glass panels only: the top line, the bottom line, chips, cards and notices are never lit and never dimmed.
+            if(!GLASS_ROLES.includes(role))continue;
+            // The mark may sit on a panel's content, inside the element that draws its glass. Where the page names that element
+            // (`data-pointer-glass`, on the panel or around it), its box is the glass; otherwise the marked element's own box is.
+            const r=(element.closest<HTMLElement>('[data-pointer-glass]')??element).getBoundingClientRect();
+            found.push({element,id:element.id||null,role,opened:Number(element.dataset.layoutOpened)||0,box:[r.left,r.top,r.right,r.bottom]});
+          }
+          return found;
+        },
+        tissue(x:number,y:number){
+          if(fixed!==null||!heart||host.dataset.heartReady!=='true')return null;
+          const r=canvas.getBoundingClientRect();
+          if(!(r.width>0&&r.height>0))return null;
+          return lamp.hit(heart.organ,drawnHeartMeshes(heart.organ),core.camera,(x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
+        },
+        lightTissue(level:number,point:readonly [number,number,number]|null){
+          lampLevel=level;lampPoint=point;
+          if(level>0){if(host.dataset.pointerLit!=='tissue')host.dataset.pointerLit='tissue';}
+          else if(host.dataset.pointerLit!==undefined)delete host.dataset.pointerLit;
+        },
+        lightGlass(lit:GlassLight<HTMLElement>|null){
+          if(litPanel&&litPanel!==lit?.element)litPanel.removeAttribute('data-pointer-lit');
+          litPanel=lit?.element??null;
+          if(!lit){glow.removeAttribute('data-edge');glow.style.setProperty('--pointer-glow-level','0');return;}
+          if(lit.element.getAttribute('data-pointer-lit')!==lit.edge)lit.element.setAttribute('data-pointer-lit',lit.edge);
+          const [l,t,r,b]=lit.box,px=(n:number)=>n.toFixed(2)+'px';
+          glow.setAttribute('data-edge',lit.edge);
+          for(const [name,value] of [['left',px(l)],['top',px(t)],['w',px(r-l)],['h',px(b-t)],['x',px(lit.x*(r-l))],['y',px(lit.y*(b-t))],['level',lit.strength.toFixed(3)]] as const)
+            glow.style.setProperty('--pointer-glow-'+name,value);
+        },
+        dimPanel(element:HTMLElement,amount:number){
+          if(!(amount>0)){element.removeAttribute('data-pointer-dim');element.style.removeProperty('--pointer-dim');return;}
+          if(!element.hasAttribute('data-pointer-dim'))element.setAttribute('data-pointer-dim','');
+          element.style.setProperty('--pointer-dim',amount.toFixed(3));
+        }
+      };
+    })()):null;
+    if(light)cleanup.push(()=>light.dispose());
+    const step=visitorDrawStep(),draw=()=>step.draw(()=>{
+      if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
+      core.draw(frame(),within());lampDirty=false;lampDrawn=clock();
+      // The heart turned under a pointer that stood still: the point under it is looked for again at the next callback.
+      if(light&&core.azimuth!==lampAzimuth){lampAzimuth=core.azimuth;light.sceneMoved();}
+      drawn();
+    });
     const reflection=()=>{const painter=floorPass?.painter;return painter?.enabled?painter.resolution:null;};
     const rateConfig={minFps:config.perf.minFps,probeFrames:config.perf.probeFrames,ladder:ladderFrom(config.perf)};
     const rate=fallbackRun(rateConfig,{
@@ -112,7 +179,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       }});
     const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;
       const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id==='balanced')!.pixelRatioMax,ratioCap);
-      ratio=dpr;rate.restart();
+      ratio=dpr;rate.restart();light?.stale();
       core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');
       draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}const info=core.info();host.dataset.heartReady='true';
       host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);};
@@ -136,7 +203,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const moving=fixed===null&&controls.playing();
       // A thrown heart coasting, or on its way back to the front: a picture each time one is due, on a held page too (`lastTurn`).
       const turning=turn.moving();
-      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:turning?now-lastTurn>=PICTURE_MS-1:step.dirty());
+      // The pointer's light is worked out here, once a callback. On a held page a change in it is drawn as it comes, a picture each time one is due.
+      if(light?.frame(now))lampDirty=true;
+      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:turning?now-lastTurn>=PICTURE_MS-1:step.dirty()||(lampDirty&&clock()-lampDrawn>=PICTURE_MS-1));
       if(drawing){
         if(turning){core.azimuth=turn.at(now)??core.azimuth;lastTurn=now;}
         // The heart's own clock, before any control: a sum of steps, none longer than a fifth of a second. A followed clock: real time.
@@ -190,16 +259,17 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // A press that starts on a dwell spot (a button of the label layer, over the canvas) and moves turns the heart; one that does not
     // move is the spot's own click (src/core/spot-press.ts). The spots are not inside the heart's element or its figure, so the
-    // presses are heard on the document. The click that follows a turn is cancelled before the page hears it.
+    // presses are heard on the document. The click that follows a turn is cancelled before the page hears it; a new press anywhere
+    // ends that wait, so the next tap on another control is heard.
     if(typeof document.addEventListener==='function'){
       let spotTime=0;
-      const spots=spotPress({azimuth:()=>core.azimuth,turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
+      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
       const onSpot=(e:Event)=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'&&!!target.closest(SPOT_SELECTOR);};
-      const down=(e:PointerEvent)=>{if(e.isPrimary!==false&&!(e.pointerType==='mouse'&&e.button!==0)&&host.dataset.heartReady==='true'&&onSpot(e))spots.down(e);};
+      const down=(e:PointerEvent)=>{spots.pressed();if(e.isPrimary!==false&&!(e.pointerType==='mouse'&&e.button!==0)&&host.dataset.heartReady==='true'&&onSpot(e))spots.down(e);};
       const move=(e:PointerEvent)=>{
+        light?.move(e.clientX,e.clientY,e.pointerType,e.target===canvas||onSpot(e));
         spotTime=e.timeStamp;
         if(spots.move(e)!=='began')return;
-        turn.grab();turn.track(core.azimuth,e.timeStamp);
         // From here the hand has the heart: moves and the release come to the canvas wherever the pointer goes.
         canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId);}catch{/* the pointer is already gone */}
       };
@@ -217,8 +287,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         if(target?.isContentEditable||(typeof target?.closest==='function'&&target.closest('input,textarea,select,[contenteditable]')))return;
         reset(true,e.timeStamp);
       };
-      const heard:[string,EventListener,boolean][]=[['keydown',key as EventListener,false],['pointerdown',down as EventListener,false],['pointermove',move as EventListener,false],['pointerup',up as EventListener,false],
+      const heard:[string,EventListener,boolean][]=[['keydown',key as EventListener,false],['pointerdown',down as EventListener,true],['pointermove',move as EventListener,false],['pointerup',up as EventListener,false],
         ['pointercancel',up as EventListener,false],['click',click as EventListener,true]];
+      // The pointer's light goes out when the pointer leaves the window, and is looked for again when the page scrolls under it.
+      if(light)heard.push(['pointerout',(e=>{if(!(e as PointerEvent).relatedTarget)light.leave();}) as EventListener,false],['scroll',(()=>light.stale()) as EventListener,true]);
       for(const [type,listener,capture] of heard)document.addEventListener(type,listener,capture);
       cleanup.push(()=>{for(const [type,listener,capture] of heard)document.removeEventListener(type,listener,capture);});
     }
