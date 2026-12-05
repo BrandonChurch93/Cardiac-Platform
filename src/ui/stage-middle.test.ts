@@ -54,7 +54,8 @@ it('keeps the stage of the other screens at the top of its row at its own height
 
 // Between the medium and wide breakpoints: one panel at a time, the stage a square
 // out of the page's flow with its middle on the middle of the screen.
-const band=`(min-width:${config.layout.breakpoints.medium}px)and(max-width:${config.layout.breakpoints.wide-1}px),(min-width:${config.layout.breakpoints.wide}px)and(max-height:${config.layout.breakpoints.wideMinHeight-1}px)`;
+// The band is written as what the wide band is not (5 December 2026), so no window stands between them.
+const band=`(min-width:${config.layout.breakpoints.medium}px)and(not(${wide}))`;
 function length(value:string,screen:{width:number,height:number},vars:Record<string,string>={}):number{
   const text=flat(value).replace(/var\((--[\w-]+)\)/g,(_,name)=>{if(!(name in vars))throw Error('no '+name);return '('+vars[name]+')'});
   const js=text.replace(/calc\(/g,'(').replace(/min\(/g,'Math.min(')
