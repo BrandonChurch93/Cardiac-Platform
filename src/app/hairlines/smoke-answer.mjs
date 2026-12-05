@@ -237,7 +237,11 @@ try {
         else if (first.t - handed > feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs);
         if (!kind.hover && (!firstDot || withDot !== 0)) report.failed.push(where + 'the dot was not in the page in the scene\'s first picture after the down');
         if (line.selection.readsSelectedWhileDown) report.failed.push(where + 'the spot read selected before the lift');
-        if (!line.selection.readsSelectedAfterTheLift || !line.selection.labelOpenedAfterTheLift) report.failed.push(where + 'the label did not open at the lift');
+        // A label moves by the pictures' own times. Where the machine gave no picture with a later time than the one in which the spot first read selected, the label has had no time to open: not shown here, and not a pass.
+        const chosen = afterLift.find(d => d.selected), later = chosen ? afterLift.filter(d => d.pictureMs > chosen.pictureMs).length : 0;
+        if (!line.selection.readsSelectedAfterTheLift) report.failed.push(where + 'the spot did not read selected after the lift');
+        else if (!line.selection.labelOpenedAfterTheLift && later === 0) report.notShownOnThisMachine.push(where + 'the label did not open in the pictures read: after the picture in which the spot read selected (' + round(chosen.done - lifted) + ' ms after the lift) this machine gave ' + (afterLift.length - 1 - afterLift.indexOf(chosen)) + ' more, none with a later time on the page\'s clock');
+        else if (!line.selection.labelOpenedAfterTheLift) report.failed.push(where + 'the label did not open at the lift');
       } catch (e) { line.error = String(e?.stack ?? e).slice(0, 500); report.errors.push(name + ', ' + kind.name + ': ' + line.error); }
       finally { await context.close(); }
     }

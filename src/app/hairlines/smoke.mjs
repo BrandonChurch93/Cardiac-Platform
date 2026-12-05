@@ -122,8 +122,11 @@ try {
             const anchor = still.anchors.find(x => p.id === x.id || p.id === 'source:' + x.id || x.id === labelAnchor[p.id]);
             row.dots.push({id: p.id, radius: p.r, attributeToAnchorPx: round(Math.hypot(p.cx - anchor.screen[0], p.cy - anchor.screen[1])), paintedCentroidToAnchorPx: round(Math.hypot(centroid[0] - anchor.screen[0], centroid[1] - anchor.screen[1])), colour: p.colour});
           } else {
-            const ys = mine.map(h => h.y), xs = mine.map(h => h.x);
-            row.labels.push({id: p.id, text: p.text, weight: p.weight, figures: p.figures, fontSize: p.fontSize, colour: p.colour, transform: p.transform, box: p.box.map(round), inkHeightPx: mine.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0, inkInsideBox: mine.length > 0 && Math.min(...xs) >= Math.floor(p.box[0]) - 1 && Math.max(...xs) <= Math.ceil(p.box[2]) + 1});
+            const ys = mine.map(h => h.y), xs = mine.map(h => h.x), dot = before.find(q => q.id === p.id && q.part === 'dot'), spot = dot ? {cx: (dot.box[0] + dot.box[2]) / 2, cy: (dot.box[1] + dot.box[3]) / 2} : null;
+            row.labels.push({id: p.id, text: p.text, weight: p.weight, figures: p.figures, fontSize: p.fontSize, colour: p.colour, transform: p.transform, box: p.box.map(round), inkHeightPx: mine.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0, inkInsideBox: mine.length > 0 && Math.min(...xs) >= Math.floor(p.box[0]) - 1 && Math.max(...xs) <= Math.ceil(p.box[2]) + 1,
+              // From the middle of the label's spot (its dot) to the nearest edge of its words: of their box, and of their painted pixels.
+              spotToWordsBoxPx: spot ? round(Math.hypot(Math.max(p.box[0] - spot.cx, 0, spot.cx - p.box[2]), Math.max(p.box[1] - spot.cy, 0, spot.cy - p.box[3]))) : null,
+              spotToWordsInkPx: spot && mine.length ? round(Math.min(...mine.map(h => Math.hypot(Math.max(h.x - spot.cx, 0, spot.cx - h.x - 1), Math.max(h.y - spot.cy, 0, spot.cy - h.y - 1))))) : null, spot: spot ? [round(spot.cx), round(spot.cy)] : null});
           }
         }
         // The source line's far end against its panel's outer edge and its row's height.

@@ -1,0 +1,207 @@
+// SURVEY COPY smoke: the hairline layer with the surveyor's five sites, so that a ruling can be made on real places
+// and not on made-up ones. Not product evidence and not the judge: no site is in config, and the product draws none.
+//
+// The sites below are the surveyor's figures as the lead stated them to this script's author (1:00 AM MT, 5 December
+// 2026): product camera, heart at rest, in page px, at 1920x1080 and at 390x844. They are written into the scene's own
+// drawn events in the page, as they stand, with no fitting: each site is where it was stated to be. A site has no
+// travel here (how far the beat carries it is not in the figures), so nothing in this reading is about the beat.
+// The labels are added to config in memory, in the build this script makes in the folder it is given; no file in
+// config/ is touched. The words are config's own speeds (cases.wren.speeds).
+//
+// Before anything is read the frame is checked, by rule and not by eye: every site must lie inside the heart's
+// envelope as the scene reports it on FI-4 at that size. If one does not, the script stops with exit 3 and reads
+// nothing. It also prints each site's place as a share of the envelope at both sizes, to be compared.
+//
+// Read, for two sets (healthy with channel; all five) at both sizes, the wave held:
+// - shown at load: where each label's words stand, the distance from its spot to the nearest edge of its words, which
+//   labels have no words in the page, any words or line within a fingertip's radius of another spot;
+// - waiting for a press (dwell): each spot's touch target, how it is reached, which targets overlap, which target is
+//   on top at each spot's middle; then every spot opened by key in config's order, and the same reading of the words.
+//
+// Run from the repo root:
+//   node src/app/hairlines/smoke-sites.mjs <new folder outside the repo>
+// Sizes: both, or those named in HAIRLINE_SMOKE_SIZES (wide,phone).
+// Ends with exit 1 on an error, exit 3 where the frame does not fit.
+
+import {build, preview} from 'vite';
+import {chromium} from 'playwright-core';
+import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+const out = resolve(process.argv[2] ?? '');
+if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
+mkdirSync(out, {recursive: true});
+const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
+const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
+const fingertip = cfg.layout.minTouchPx, radius = fingertip / 2;
+const wanted = (process.env.HAIRLINE_SMOKE_SIZES ?? 'wide,phone').split(',');
+const screen = 'FI-4';
+
+// SURVEY COPY. In config's order here: the order the lead listed them in.
+const sites = [
+  {name: 'healthy', id: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle', wide: [1104.0, 756.6], phone: [256.9, 437.4]},
+  {name: 'channel', id: 'speed-channel', value: 'cases.wren.speeds.channel1', wide: [1197.0, 553.4], phone: [296.9, 350.0]},
+  {name: 'entrance', id: 'speed-channel-entrance', value: 'cases.wren.speeds.channel1Entrance', wide: [1182.4, 661.2], phone: [290.7, 396.4]},
+  {name: 'channel 2', id: 'speed-channel-2', value: 'cases.wren.speeds.channel2', wide: [1123.7, 602.0], phone: [265.4, 370.9]},
+  {name: 'channel 3', id: 'speed-channel-3', value: 'cases.wren.speeds.channel3', wide: [1218.3, 520.5], phone: [306.1, 335.9]},
+];
+const sets = [{name: 'healthy with channel', ids: ['speed-healthy', 'speed-channel']}, {name: 'all five', ids: sites.map(s => s.id)}];
+const modes = ['load', 'dwell'];
+
+const round = (n, to = 10) => n === null || n === undefined ? null : Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
+const toBox = (p, b) => Math.hypot(Math.max(b[0] - p[0], 0, p[0] - b[2]), Math.max(b[1] - p[1], 0, p[1] - b[3]));
+const toSegment = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], l = d[0] * d[0] + d[1] * d[1], t = l ? Math.min(1, Math.max(0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l)) : 0; return Math.hypot(p[0] - a[0] - d[0] * t, p[1] - a[1] - d[1] * t); };
+const side = (p, b) => (b[2] < p[0] ? 'left of the spot by ' + round(p[0] - b[2]) : b[0] > p[0] ? 'right of the spot by ' + round(b[0] - p[0]) : 'over the spot\'s column')
+  + ', ' + (b[3] < p[1] ? 'above it by ' + round(p[1] - b[3]) : b[1] > p[1] ? 'below it by ' + round(b[1] - p[1]) : 'level with it');
+
+const report = {SURVEY_COPY: 'the five sites as stated by the lead from the surveyor\'s figures, written into the scene\'s drawn events; labels added to config in memory', BUILT: true, NOT_A_PRODUCT_READING: true,
+  commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), screen, fromConfig: {max: cfg.layout.hairlines.max, minTouchPx: fingertip}, fit: {}, readings: [], errors: [], stopped: null};
+
+/** What the page is made to note, before any of its own code runs: the sites go into each drawn event that has an envelope. */
+const inPage = () => {
+  window.__sites = null; window.__envelope = null; window.__drawn = 0;
+  window.addEventListener('priorbeat:drawn', e => {
+    const d = e.detail;
+    if (!d || !Array.isArray(d.envelope)) return;
+    window.__envelope = d.envelope; window.__drawn++;
+    if (!window.__sites) return;
+    const made = window.__sites.map(([id, x, y]) => ({id, screen: [x, y], rest: [x, y], travel: 0, depth: 0, facing: true}));
+    try { d.anchors = made; d.SURVEY_COPY = 'the sites'; } catch { /* read below */ }
+    if (d.anchors !== made) window.__notWritten = true;
+  }, true);
+};
+
+/** The layer's parts and the spots, as the page holds them. */
+const read = () => ({
+  parts: [...document.querySelectorAll('[data-hairline-part]')].map(el => { const r = el.getBoundingClientRect(), a = n => el.getAttribute(n);
+    return {id: a('data-hairline-id'), part: a('data-hairline-part'), kind: a('data-hairline-kind'), state: a('data-hairline-state'), box: [r.left, r.top, r.right, r.bottom], text: el.tagName === 'SPAN' ? el.textContent : null,
+      line: el.tagName === 'line' ? [+a('x1'), +a('y1'), +a('x2'), +a('y2')] : null}; }),
+  spots: [...document.querySelectorAll('button[data-hairline-spot]')].map(b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2], top = document.elementFromPoint(c[0], c[1]);
+    return {id: b.getAttribute('data-hairline-spot'), box: [r.left, r.top, r.right, r.bottom], middle: c, reach: b.getAttribute('data-hairline-reach'), selected: b.getAttribute('aria-pressed') === 'true',
+      onTopAtItsMiddle: top === b ? 'itself' : top?.getAttribute?.('data-hairline-spot') ?? top?.tagName?.toLowerCase() ?? null}; }),
+  panels: [...document.querySelectorAll('[data-layout-role]')].filter(e => e.getAttribute('aria-hidden') !== 'true').map(e => { const r = e.getBoundingClientRect(); return {role: e.getAttribute('data-layout-role'), box: [r.left, r.top, r.right, r.bottom]}; }).filter(p => p.box[2] > p.box[0] && p.box[3] > p.box[1]),
+  window: [innerWidth, innerHeight], envelope: window.__envelope, notWritten: !!window.__notWritten,
+});
+
+/** The words, the lines and the spots of one reading, against the sites of its set. */
+function judge(page, at, ids) {
+  const mine = sites.filter(s => ids.includes(s.id)), where = id => at[id];
+  const words = page.parts.filter(p => p.part === 'label' && p.kind === 'label'), lines = page.parts.filter(p => p.part === 'line' && p.kind === 'label');
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const labels = mine.map(s => {
+    const w = words.find(p => p.id === s.id), l = lines.find(p => p.id === s.id), dot = page.parts.find(p => p.part === 'dot' && p.id === s.id), p = where(s.id);
+    if (!w) return {site: s.name, words: null, note: 'no words in the page', dotInPage: !!dot};
+    return {site: s.name, words: w.text, state: w.state, box: w.box.map(v => round(v)), stands: side(p, w.box), spotToWordsPx: round(toBox(p, w.box)), linePx: l ? round(Math.hypot(l.line[2] - l.line[0], l.line[3] - l.line[1])) : null,
+      dotToSitePx: dot ? round(Math.hypot((dot.box[0] + dot.box[2]) / 2 - p[0], (dot.box[1] + dot.box[3]) / 2 - p[1]), 100) : null,
+      offScreen: w.box[0] < 0 || w.box[1] < 0 || w.box[2] > page.window[0] || w.box[3] > page.window[1], onAPanel: page.panels.filter(q => hit(w.box, q.box)).map(q => q.role)};
+  });
+  const near = [];
+  for (const s of mine) for (const o of mine) {
+    if (o.id === s.id) continue;
+    const w = words.find(p => p.id === s.id), l = lines.find(p => p.id === s.id);
+    if (w && toBox(where(o.id), w.box) < radius) near.push({what: 'the words of ' + s.name, nearTheSpotOf: o.name, px: round(toBox(where(o.id), w.box))});
+    if (l && toSegment(where(o.id), [l.line[0], l.line[1]], [l.line[2], l.line[3]]) < radius) near.push({what: 'the line of ' + s.name, nearTheSpotOf: o.name, px: round(toSegment(where(o.id), [l.line[0], l.line[1]], [l.line[2], l.line[3]]))});
+  }
+  const wordsOverWords = [];
+  words.forEach((a, i) => words.forEach((b, j) => { if (j > i && hit(a.box, b.box)) wordsOverWords.push([a.id, b.id]); }));
+  return {labels, withinAFingertipOfAnotherSpot: near, wordsOverWords, linesInThePage: page.parts.filter(p => p.part === 'line').map(p => p.id)};
+}
+function targets(page, at, ids) {
+  const mine = sites.filter(s => ids.includes(s.id));
+  const spots = mine.map(s => { const b = page.spots.find(x => x.id === s.id); return b ? {site: s.name, box: b.box.map(v => round(v)), widthPx: round(b.box[2] - b.box[0]), heightPx: round(b.box[3] - b.box[1]), reach: b.reach, onTopAtItsMiddle: b.onTopAtItsMiddle === 'itself' ? 'itself' : sites.find(x => x.id === b.onTopAtItsMiddle)?.name ?? b.onTopAtItsMiddle, middleToSitePx: round(Math.hypot(b.middle[0] - at[s.id][0], b.middle[1] - at[s.id][1]), 100)} : {site: s.name, spot: null, note: 'no spot in the page'}; });
+  const pairs = [];
+  mine.forEach((a, i) => mine.forEach((b, j) => { if (j <= i) return; const d = Math.hypot(at[a.id][0] - at[b.id][0], at[a.id][1] - at[b.id][1]), A = page.spots.find(x => x.id === a.id), B = page.spots.find(x => x.id === b.id);
+    const boxes = !!A && !!B && A.box[0] < B.box[2] && B.box[0] < A.box[2] && A.box[1] < B.box[3] && B.box[1] < A.box[3];
+    pairs.push({sites: a.name + ' and ' + b.name, betweenPx: round(d), circlesOfAFingertipOverlap: d < fingertip, targetBoxesOverlapInThePage: boxes, closerThanAFingertipsRadius: d < radius}); }));
+  return {spots, pairs: pairs.filter(p => p.circlesOfAFingertipOverlap || p.targetBoxesOverlapInThePage), pairsRead: pairs.length, leastBetweenPx: Math.min(...pairs.map(p => p.betweenPx))};
+}
+
+const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+const servers = [];
+try {
+  for (const set of sets) for (const mode of modes) {
+    const folder = join(out, (set.ids.length === 2 ? 'two' : 'five') + '-' + mode), dist = join(folder, 'dist');
+    mkdirSync(folder);
+    const labels = {[screen]: sites.filter(s => set.ids.includes(s.id)).map(s => ({id: s.id, anchor: s.id, value: s.value, ...(mode === 'dwell' ? {show: 'dwell'} : {})}))};
+    await build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'survey-copy-labels', enforce: 'pre', transform(code, id) {
+      if (!id.split('?')[0].endsWith('/config/showcase.json')) return null;
+      const c = JSON.parse(code); c.layout.hairlines.labels = labels; return JSON.stringify(c);
+    }}]});
+    mkdirSync(join(dist, 'credits'));
+    symlinkSync(resolve('config'), join(folder, 'config'));
+    execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: folder});
+    const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
+    servers.push(server);
+    for (const [name, size] of Object.entries(cfg.layout.sizes)) {
+      if (!wanted.includes(name) || !(name in sites[0])) continue;
+      const [width, height] = Array.isArray(size) ? size : [size.width, size.height];
+      const at = Object.fromEntries(sites.map(s => [s.id, s[name]]));
+      const row = {set: set.name, shown: mode, size: name, viewport: [width, height]};
+      report.readings.push(row);
+      const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: width < 1000});
+      try {
+        await context.addInitScript(inPage);
+        const page = await context.newPage();
+        page.on('pageerror', e => report.errors.push([set.name, mode, name].join(', ') + ': ' + e.message));
+        await page.goto(base + path(screen));
+        await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 60000});
+        await page.locator('[data-hairline-layer]').waitFor({state: 'attached'});
+        row.waveHeld = await page.evaluate(() => { const b = document.querySelector('button[aria-label="Pause wave"]'); if (!b) return false; b.click(); return true; });
+        const ask = () => page.evaluate(() => document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:picture')));
+        // The frame, before any site is written: the envelope the scene reports, and each site against it.
+        await ask();
+        await page.waitForFunction(() => !!window.__envelope, null, {timeout: 60000});
+        const envelope = await page.evaluate(() => window.__envelope), [l, t, r, b] = envelope;
+        const fit = sites.map(s => ({site: s.name, at: s[name], inside: s[name][0] >= l && s[name][0] <= r && s[name][1] >= t && s[name][1] <= b, shareOfTheEnvelope: [round((s[name][0] - l) / (r - l), 1000), round((s[name][1] - t) / (b - t), 1000)]}));
+        report.fit[name] ??= {envelope: envelope.map(v => round(v)), sites: fit};
+        row.envelope = envelope.map(v => round(v));
+        if (fit.some(f => !f.inside)) { report.stopped = name + ': a site lies outside the heart\'s envelope; nothing is read. Ask the surveyor.'; throw Error(report.stopped); }
+        await page.evaluate(list => { window.__sites = list; }, sites.filter(s => set.ids.includes(s.id)).map(s => [s.id, ...s[name]]));
+        // At rest: the layer has been sent four more pictures (a held page draws one only when asked), and every part it has in the page reads held.
+        const settle = async () => {
+          await page.evaluate(() => { window.__from = window.__drawn; });
+          await page.waitForFunction(() => { document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:picture'));
+            return window.__drawn - window.__from >= 4 && [...document.querySelectorAll('[data-hairline-part]')].every(p => p.getAttribute('data-hairline-state') === 'held'); }, null, {timeout: 60000, polling: 250}).catch(() => { row.didNotComeToRest = true; });
+          await wait(300); };
+        if (mode === 'load') {
+          await settle();
+          const seen = await page.evaluate(read);
+          if (seen.notWritten) throw Error('the sites could not be written into the drawn event');
+          row.panels = seen.panels.map(p => p.role);
+          Object.assign(row, judge(seen, at, set.ids));
+        } else {
+          await settle();
+          const seen = await page.evaluate(read);
+          if (seen.notWritten) throw Error('the sites could not be written into the drawn event');
+          row.beforeAnyPress = {...targets(seen, at, set.ids), wordsInThePage: seen.parts.filter(p => p.part === 'label').map(p => p.id)};
+          // Every spot opened by key, in config's order.
+          row.openedByKey = [];
+          for (const id of set.ids) {
+            const opened = await page.evaluate(id => { const b = document.querySelector('button[data-hairline-spot="' + id + '"]'); if (!b) return false; b.focus(); b.click(); return true; }, id);
+            await settle();
+            const now = await page.evaluate(read);
+            row.openedByKey.push({site: sites.find(s => s.id === id).name, spotInThePage: opened, selected: now.spots.filter(s => s.selected).map(s => sites.find(x => x.id === s.id)?.name), wordsInThePage: now.parts.filter(p => p.part === 'label' && p.kind === 'label').map(p => sites.find(x => x.id === p.id)?.name)});
+          }
+          const after = await page.evaluate(read);
+          row.afterAllAreOpened = {...judge(after, at, set.ids), targets: targets(after, at, set.ids)};
+        }
+        await page.screenshot({path: join(out, name + '-SURVEY-COPY-' + (set.ids.length === 2 ? 'two' : 'five') + '-' + mode + '.png')});
+      } catch (e) { report.errors.push([set.name, mode, name].join(', ') + ': ' + e.message); }
+      finally { await context.close(); }
+      if (report.stopped) break;
+    }
+    if (report.stopped) break;
+  }
+} finally {
+  await browser.close();
+  for (const s of servers) await new Promise(r => s.httpServer.close(r));
+}
+writeFileSync(join(out, 'SURVEY-COPY-sites-report.json'), JSON.stringify(report, null, 1));
+console.log('SURVEY COPY, BUILT at', report.commit.slice(0, 7), '(not a product reading)');
+console.log('fit', JSON.stringify(report.fit));
+for (const r of report.readings) console.log('  ', JSON.stringify(r));
+console.log('errors', JSON.stringify(report.errors));
+console.log('stopped', JSON.stringify(report.stopped));
+console.log('Sites smoke written to', out);
+process.exitCode = report.stopped ? 3 : report.errors.length ? 1 : 0;
