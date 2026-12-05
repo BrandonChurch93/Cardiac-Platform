@@ -39,6 +39,10 @@ function heart(){
 function setup(search=''){
   const raf=new Map<number,FrameRequestCallback>(),resize=new Set<()=>void>();let seq=0,canvas!:El;
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',2);
+  // The page's clock is held by the test: it reads what the last animation callback was given, and no time passes inside a callback.
+  // The envelope's first slice has a budget in milliseconds (visitor-runtime.ts, ENVELOPE_FIRST_CALLBACK_MS); on the machine's own clock
+  // a busy machine could spend it before this small heart was done, and the frame after it still said null.
+  let clock=0;vi.stubGlobal('performance',{now:()=>clock});
   vi.stubGlobal('document',{hidden:false,createElement:()=>canvas=new El()});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   vi.stubGlobal('ResizeObserver',class{constructor(private f:()=>void){}observe(){resize.add(this.f);}disconnect(){resize.delete(this.f);}});
@@ -56,7 +60,7 @@ function setup(search=''){
     const now=read();if(now)matches.push(JSON.stringify(e.detail)===JSON.stringify(fromReadout(now,e.detail.pictureMs)));
   });
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const tick=(now:number)=>{const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=(now:number)=>{clock=now;const [id,f]=[...raf][0];raf.delete(id);f(now);};
   return {host,canvas:()=>canvas,events,matches,read,fromReadout,tick,resize,dispose,bubbled:()=>bubbled,ready};
 }
 afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.made.length=0;state.covered.length=0;state.preview=null;});
