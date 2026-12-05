@@ -259,7 +259,13 @@ describe('the read-only scene readout, version 2: what it adds',()=>{
     expect(readScene(world().source).light).toBeNull();expect(readScene({...world().source,light:()=>null}).light).toBeNull();
     const applied={active:true,screen:[412,300] as [number,number],onTissue:false,nearestPanel:'reading',nearestPanelBox:[1,2,3,4],othersDim:.35};
     const r=readScene({...world().source,light:()=>applied});
-    expect(r.light).toEqual({active:true,screen:[412,300],onTissue:false,nearestPanel:'reading',othersDim:.35});expect(r.light!.screen).not.toBe(applied.screen);
+    expect(r.light).toEqual({active:true,screen:[412,300],onTissue:false,nearestPanel:'reading',othersDim:.35,ring:null});expect(r.light!.screen).not.toBe(applied.screen);
+    // light.ring (lead, 8:54 AM MT, 5 December 2026: "One key: `light.ring`, null when not drawn in the last picture, else
+    // `{at:[x,y], on:'tissue'|'canvas'}`"): a copy of what the scene says, and nothing beside it.
+    const ring={at:[410.5,298.25] as [number,number],on:'tissue' as const,more:1},ringed=readScene({...world().source,light:()=>({...applied,ring})}).light!;
+    expect(ringed.ring).toEqual({at:[410.5,298.25],on:'tissue'});expect(ringed.ring!.at).not.toBe(ring.at);
+    expect(Object.keys(ringed)).toEqual(['active','screen','onTissue','nearestPanel','othersDim','ring']);
+    expect(readScene({...world().source,light:()=>({...applied,ring:null})}).light!.ring).toBeNull();
   });
   it('route is what the scene was asked and the scene\'s own word for what it draws: never the element',()=>{
     const {source}=world();

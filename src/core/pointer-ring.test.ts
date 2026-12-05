@@ -2,7 +2,7 @@ import {describe,expect,it} from 'vitest';
 import config from '../../config/showcase.json';
 import {POINTER_IMAGE} from './pointer-image';
 import {settingsFrom} from './pointer-light-run';
-import {POINTER_RING,RING_RATE,blendedNormal,mmPerPx,noRingRate,pointerRingRun,ringNormal,ringRate,shortShare,type RingRate,type Vec} from './pointer-ring';
+import {POINTER_RING,RING_RATE,alongArc,blendedNormal,mmPerPx,noRingRate,pointerRingRun,ringNormal,ringRate,shortShare,type RingRate,type Vec} from './pointer-ring';
 
 /** THE RING, its decisions (lead, 8:54, 10:32 and 10:56 AM MT, 5 December 2026). kit/02-SUBJECT.md line 41: "Over tissue the ring
  * lies on the surface and lights it softly." Nothing here has a page, a renderer or a scene. */
@@ -106,6 +106,16 @@ describe('the ring\'s lie',()=>{
       before=share;
     }
     expect(before).toBeCloseTo(Math.max(least,dot(surface,eye)),10);
+  });
+  it('goes along the arc between two lies: the first itself at 0, the second itself at 1, equal steps of angle between',()=>{
+    const a:Vec=[0,0,1],b:Vec=[Math.SQRT1_2,0,Math.SQRT1_2];
+    expect(alongArc(a,b,0)).toEqual([0,0,1]);expect(alongArc(a,b,1)).toEqual([Math.SQRT1_2,0,Math.SQRT1_2]);expect(alongArc(a,b,-1)).toEqual([0,0,1]);expect(alongArc(a,b,2)).toEqual([...b]);
+    for(let i=1;i<10;i++){
+      const n=alongArc(a,b,i/10);
+      expect(Math.hypot(...n)).toBeCloseTo(1,12);expect(Math.acos(n[2])).toBeCloseTo(i/10*Math.PI/4,12);expect(n[1]).toBe(0);
+    }
+    // The same lie twice: itself.
+    expect(alongArc(a,a,.5)).toEqual([0,0,1]);
   });
   it('is sized in CSS px: a radius laid in the scene at any depth comes back as that many px',()=>{
     for(const [depth,fov,height] of [[400,30,800],[1200,35,1194],[250,22,844]] as const){

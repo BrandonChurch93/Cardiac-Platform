@@ -63,10 +63,11 @@ const mix=(a:Vec,ka:number,b:Vec,kb:number):[number,number,number]=>[a[0]*ka+b[0
 /** The ring's short axis as a share of its long one, as the eye sees a ring whose plane has the unit normal `normal`. */
 export const shortShare=(normal:Vec,toEye:Vec)=>Math.abs(dot(normal,toEye));
 
-/** Part of the way from unit vector `a` to unit vector `b`, along the arc between them. */
-function along(a:Vec,b:Vec,part:number):[number,number,number]{
+/** Part of the way from unit vector `a` to unit vector `b`, along the arc between them: `a` itself at 0, `b` itself at 1. */
+export function alongArc(a:Vec,b:Vec,part:number):[number,number,number]{
   const cos=Math.min(1,Math.max(-1,dot(a,b))),angle=Math.acos(cos),sin=Math.sin(angle);
-  if(!(sin>1e-9))return [a[0],a[1],a[2]];
+  if(!(part>0)||!(sin>1e-9))return [a[0],a[1],a[2]];
+  if(part>=1)return [b[0],b[1],b[2]];
   return unit(mix(a,Math.sin((1-part)*angle)/sin,b,Math.sin(part*angle)/sin))??[a[0],a[1],a[2]];
 }
 
@@ -85,7 +86,7 @@ export function ringNormal(surface:Vec|null,toEye:Vec,turn:number):[number,numbe
     const across=unit(mix(facing,1,eye,-cos));
     lie=across?mix(eye,least,across,Math.sqrt(1-least*least)):eye;
   }
-  return turn>=1?lie:along(eye,lie,turn);
+  return turn>=1?lie:alongArc(eye,lie,turn);
 }
 
 /** The length in the scene, mm, that one CSS px covers at `depthMm` in front of an eye whose picture is `heightPx` CSS px high and
