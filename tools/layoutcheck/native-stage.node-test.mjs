@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {checkBracket,consumeNativeStage,heightObservation,measureBand} from './native-stage.mjs';
 import {inventory} from './inventory.mjs';
 
-const cli = fileURLToPath(new URL('./cli.mjs',import.meta.url));
+const cli = fileURLToPath(new URL('./records.mjs',import.meta.url));
 const root = dirname(dirname(dirname(cli)));
 const git = (...args) => execFileSync('git',args,{cwd:root,env:{...process.env,GIT_NO_REPLACE_OBJECTS:'1',GIT_NO_LAZY_FETCH:'1'}});
 const rev = ref => git('rev-parse',ref).toString().trim();
