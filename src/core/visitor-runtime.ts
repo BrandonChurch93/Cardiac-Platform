@@ -9,7 +9,7 @@ import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-de
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
-import {drawnDetail,drawnHeartMeshes,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutSources} from './scene-readout';
+import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutSources} from './scene-readout';
 import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
 import {pointerKind,pressReport} from './spot-report';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
@@ -17,6 +17,7 @@ import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
 import {SPOT_SELECTOR,spotPress} from './spot-press';
 import {TURN,atFront,heartTurn} from './heart-turn';
+import {eyeTurnPerPx,grabRadius,inScene} from './heart-drag';
 import {TOUCH_ACTION,ballsAbout,fieldWidthMm,fingersHoldHeart,fingersOnHeart,heartPlace,heartZoom,nearestWhole,turnReach,wheelZoomsHeart,type TurnReach} from './heart-zoom';
 import {reducedMotion} from './reduced-motion';
 import {betweenCallbacks} from './between-callbacks';
@@ -43,6 +44,15 @@ import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-le
  * ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. Held pages (?studyFrame=N) do the
  * whole of it before their first event, as before; nothing here runs for them. The four numbers are named here and nowhere else. */
 const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIEW_MS=10;
+/** THE LEVEL, AND THE LEVEL BY ADDRESS (lead, 8:06 AM MT, 5 December 2026). `LEVEL` is the level a visitor's page runs: its name in
+ * `perf.tiers`, written here once. kit/05-ARCHITECTURE.md line 85 lists "the level" in what the screen is a function of and says
+ * "State enters by address". The address's word for it is `tier` (`LEVEL_WORD`; the capture page's word, src/main.ts), read once,
+ * where the study frame is read. "It is taken only where its value is the name of the level the page runs"; "Any other value is
+ * no word: the page behaves as with none." Where it is taken "the level is the address's, and the fallback takes NO step. … The
+ * page moves as ever": the frame-rate fallback is told at every callback that the run is not one it measures, so it gathers no
+ * window, decides nothing and logs nothing. The readout says so (quality.held). A page without the word is as it was.
+ * NAMED LIMIT: a visitor's page runs one level; the other names in `perf.tiers` are not yet taken by address here. */
+const LEVEL='balanced',LEVEL_WORD='tier';
 /** A moving page draws a picture at most this often. kit/02-SUBJECT.md line 90: "Quality levels: auto-probe `perf.probeFrames` frames,
  * step down below `perf.minFps`, aim for `perf.targetFps`." (60; lead, 6:42 PM MT, 4 December 2026.) The film's 30 frames a second stay
  * the scene's frame numbers; a picture between two of them is drawn at its own time (`within`), so each of the sixty differs. */
@@ -54,8 +64,6 @@ export function pictureTime(before:number|null,inHand:number,clock:()=>number):n
 }
 /** The ask that shows no layer: no state, no switch, no channel. */
 const NO_LAYERS={state:'',off:[],channel:''} as const;
-/** A drag turns the heart by this many radians for each CSS px the hand moves sideways. */
-export const TURN_RADIANS_PER_PX=.008;
 
 /** What the scene draws, in its own word: `data-rendered-state` and the readout's route.renderedState (lead, 12:58 AM MT, 5 December
  * 2026: it stays as it is; what the tissue shows is said by `data-tissue-layers`). */
@@ -99,8 +107,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
   try{
     host.prepend(canvas);cleanup.push(()=>canvas.remove());
-    core.setTier('balanced');
-    const freeze=new URLSearchParams(location.search).get('studyFrame');
+    core.setTier(LEVEL);
+    const address=new URLSearchParams(location.search),freeze=address.get('studyFrame');
+    // The level is the address's where the address names the level this page runs: the fallback then takes no step (`LEVEL`, above).
+    const levelHeld=address.get(LEVEL_WORD)===LEVEL;
     const fixed=freeze!==null&&Number.isFinite(Number(freeze))?Number(freeze):null;
     let t=0,last=0,lastTurn=0,raf=0,onScreen=true,drag:number|null=null,dragId:number|null=null,baseAz=0;
     // Throw, coast and settle, and the way back to the front view (src/core/heart-turn.ts).
@@ -287,7 +297,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       return shown!==null&&envelope.read(shown.key)!==null;
     };
     const sources:ReadoutSources={canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
-      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
+      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut,held:levelHeld}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null,
       asked:()=>asked,renderedState:RENDERED_STATE,settled,atRest:()=>!turn.moving()&&!zoom.moving(),drawn:()=>picturesDrawn,
       // The drawn event's `atHome` (scene-readout.ts, `DrawnDetail`): the visitor's turn and size are the resting view's. Not in the readout.
@@ -413,7 +423,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         return frame();
       }});
     const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;
-      const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id==='balanced')!.pixelRatioMax,ratioCap);
+      const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id===LEVEL)!.pixelRatioMax,ratioCap);
       ratio=dpr;rate.restart();light?.stale();
       core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');boxW=r.width;boxH=r.height;
       // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
@@ -500,7 +510,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
       const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
       if(animating&&enveloping)leftOut++;
-      rate.frame(now,animating,envelopeBefore);worked=false;callback=null;
+      // Where the address named the level, no callback is one the fallback measures: no window, no decision, no step, no log.
+      rate.frame(now,animating&&!levelHeld,envelopeBefore);worked=false;callback=null;
       raf=requestAnimationFrame(tick);
     }
     // Back to the front view and the approved size, together. By the key, and under reduced motion, at once; by the page's reset
@@ -545,7 +556,18 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // its handle." A mouse or a pen drags the heart everywhere, as before. A finger is the heart's only where `place` says so; there
     // the first turns it, and a second stops the turn where it is, with no throw, and the two zoom (`fingersOnHeart`).
     const isFinger=(e:{pointerType?:string})=>e.pointerType==='touch';
-    const grabTurn=(e:PointerEvent)=>{turn.grab();drag=e.clientX;dragId=e.pointerId;baseAz=core.azimuth;turn.track(baseAz,e.timeStamp);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
+    // kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and settles."
+    // The eye's turn for one px of hand, for a hand that takes hold at the height `clientY` of the page (heart-drag.ts; lead, 6:20 AM MT,
+    // 5 December 2026: "turn = hand px over the radius found at the grab, the face going WITH the hand"). Found once as the hand takes
+    // hold and kept for that drag. The tissue is met by the ray that crosses the turn's upright line at the hand's height: the middle
+    // of the view across, since the eye looks at the point it turns about.
+    const turnPerPx=(clientY:number)=>{
+      const r=canvas.getBoundingClientRect(),camera=core.camera,meshes=heart?drawnHeartMeshes(heart.organ):[],seconds=(frame()+within())/config.film.fps;
+      const beating=heart,met=beating&&r.width>0&&r.height>0?inScene(lamp.hit(beating.organ,meshes,camera,0,1-(clientY-r.top)/r.height*2),beating,seconds):null;
+      return eyeTurnPerPx(grabRadius({camera,center:core.setView().center,met,canvas:r,outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null}).px);
+    };
+    let dragPerPx=0;
+    const grabTurn=(e:PointerEvent)=>{turn.grab();drag=e.clientX;dragId=e.pointerId;baseAz=core.azimuth;dragPerPx=turnPerPx(e.clientY);turn.track(baseAz,e.timeStamp);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
     // `stopSpotTurn` ends a press that began on a label spot (below), when there is one.
     let stopSpotTurn=()=>{};
     /** A first finger has come down on the page: no other finger is down, so any the heart still knows of lifted unheard. */
@@ -573,7 +595,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     canvas.onpointermove=e=>{
       if(isFinger(e))fingerMoved(e);
-      if(drag!==null&&e.pointerId===dragId){core.azimuth=baseAz+(e.clientX-drag)*TURN_RADIANS_PER_PX;turn.track(core.azimuth,e.timeStamp);draw();}
+      if(drag!==null&&e.pointerId===dragId){core.azimuth=baseAz+(e.clientX-drag)*dragPerPx;turn.track(core.azimuth,e.timeStamp);draw();}
     };
     // Let go: the heart keeps the hand's speed and coasts. A gesture the browser took away throws nothing.
     canvas.onpointercancel=canvas.onpointerup=e=>{
@@ -605,7 +627,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // drawn-time.ts). The end is sent before what follows from it: here, before the first picture of the turn.
       const report=pressReport((name,detail)=>{if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')host.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));});
       let pressed:{contains?(other:unknown):boolean}|null=null;
-      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{const id=report.open();if(id!==null)report.end(id,'turned',spotTime);turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
+      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{const id=report.open();if(id!==null)report.end(id,'turned',spotTime);turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},press=>turnPerPx(press.clientY));
       type Spot={getAttribute?(name:string):string|null;contains?(other:unknown):boolean};
       const spotOf=(e:Event):Spot|null=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'?(target.closest(SPOT_SELECTOR) as Spot|null)??null:null;};
       const onSpot=(e:Event)=>spotOf(e)!==null;

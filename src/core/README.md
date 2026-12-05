@@ -198,3 +198,43 @@ kit/02-SUBJECT.md line 90 names the quality levels of `perf.tiers`. Today's fall
 level, `balanced`, once when it starts (`visitor-runtime.ts`, `core.setTier`), and never changes it. When the frame rate falls the
 fallback (`rate-fallback.ts`) lowers the pixel ratio and then the size of the floor's reflection, step by step; it does not step
 through the levels. The readout says so: `quality.tier` does not change, and `quality.log` lists the steps taken.
+
+## The level by address: `?tier=`
+
+Lead, 8:06 AM MT, 5 December 2026. kit/05-ARCHITECTURE.md line 85 lists "the level" in what the screen is a function of and
+says "State enters by address". On a visitor's page the address's word for the level is `tier`, read once as the scene is made,
+where `studyFrame` is read (`LEVEL_WORD` and `LEVEL` in `src/core/visitor-runtime.ts`). It is taken only where its value is the
+name of the level the page runs, which is `balanced` today. Any other value is no word, and the page is as with none.
+
+Where it is taken the level is the address's and the frame-rate fallback takes no step on that page: the canvas keeps its size
+however slow the machine. The page moves as ever. The readout says it: `quality.held` is true, `quality.log` stays empty and
+`quality.fallbackStep` stays 0. A page without the word is unchanged.
+
+NAMED LIMIT. A visitor's page runs one level. The other names in `perf.tiers` (`low`, `high`, `ultra`) are not yet taken by
+address there: `?tier=low` is no word, and the page runs `balanced` with its fallback.
+
+## The hand's drag
+
+kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and
+settles." The rule is one pure function, `dragTurnPerPx` in `src/core/heart-drag.ts`: radians the near face turns for one CSS px
+of hand, signed with the hand, 1 over a radius in CSS px. The scene turns the eye and not the heart, so its angle goes the other
+way (`eyeTurnPerPx`). A test or a smoke takes its figure from that function and the heart's outline; there is no constant.
+
+The radius is found once, as the hand takes hold, and kept for that drag (`grabRadius`): how far in front of the turn's upright
+line the tissue stands at the hand's height, in px of the page at that depth. The same holds for a turn that begins on a label
+spot, which is found as the press becomes a turn, at the height the press began at.
+
+THE STAND-IN. Where the hand's height meets no tissue, or meets it on the line or behind it, the radius is half the width of
+the heart's outline as drawn; with no heart to measure, half the canvas's width. The page says nothing of which was used: a
+reading works it out from the turn it measured, the function and the outline.
+
+THE BOUND. The radius is never less than the stand-in. Where the tissue met stands close to the turn's line (a great vessel at
+the top, the tip at the bottom) its own radius is small, and a small move of the hand would swing the whole heart: the heart
+outrunning the hand, not following it. There the stand-in is the radius, and `grabRadius` answers with the stand-in's own word
+(`outline` or `canvas`); it says `tissue` only where the tissue's own radius is the one given. PROVISIONAL until the look sample
+on a real device.
+
+PROVISIONAL. The turn is straight in the hand's px and a point on a turning face moves across by the sine of its turn, so on a
+long drag the point that was met falls behind the hand. Not mended.
+
+The arrow keys on the heart are as they were: a fixed step, the right arrow turning the eye right.

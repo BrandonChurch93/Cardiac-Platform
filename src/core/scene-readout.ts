@@ -3,6 +3,7 @@ import type {FallbackKind} from './rate-fallback';
 import {beatTimes,type NdcBox} from './heart-envelope';
 import {anchorsOf,anchorsUnknown,caseSites,sitesSeen,type AnchorSite,type ReadoutAnchor} from './anchor-sites';
 import type {LayerReason} from './tissue-reasons';
+import {pxPerMm,viewDepth} from './view-scale';
 import config from '../../config/showcase.json';
 
 /** The read-only scene readout, contract version 2 (lead, 3:37 AM MT, 5 December 2026).
@@ -179,6 +180,17 @@ import config from '../../config/showcase.json';
  *   PM MT.
  * - quality.tier is the level from `perf.tiers` the scene runs at. The
  *   fallback does not change it.
+ * - quality.held: true where the page's address named the level the scene
+ *   runs (`?tier=` and that level's name, quality.tier), false otherwise:
+ *   with no such word, with any other value, and where the scene says
+ *   nothing of it. Where it is true the level is the address's and the
+ *   frame-rate fallback takes no step on that page: quality.log stays empty,
+ *   quality.fallbackStep stays 0 and canvas.pixelRatio is not lowered, however
+ *   slow the page; the page moves as ever, and quality.callbacksLeftOut
+ *   counts as on any page. It does not change while the page lives. Added
+ *   on the lead's word of 8:06 AM MT, 5 December 2026 ("YES to ONE new key
+ *   under quality, `held`, true where the address named the level, false
+ *   otherwise").
  * - floor.enabled: the floor's mirror pass ran for the frame last drawn, and
  *   its plane was drawn with that frame. floor.drawn: every object that pass
  *   drew onto the reflection's target, read from the renderer's own list for
@@ -287,7 +299,7 @@ export interface ReadoutV2 {
   version:2;
   frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean;timeMs:number|null;settled:boolean;atRest:boolean};
   canvas:{backing:[number,number]|null;cssBox:[number,number,number,number]|null;pixelRatio:number|null};
-  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut:number};
+  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut:number;held:boolean};
   heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null;envelope:[number,number,number,number]|null;
     depthNear:number|null;depthFar:number|null;sizeMm:[number,number,number]|null};
   camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null;depthOfField:null};
@@ -304,6 +316,8 @@ export interface ReadoutV2 {
 export interface Asked {screen:string|undefined;section:string|undefined;heartState:string|undefined;caseId:string|undefined}
 
 type Deform=(p:Vector3,seconds:number,out:Vector3)=>Vector3;
+/** The view's two measures of length live in view-scale.ts; the readout gives them on under the names it always had. */
+export {pxPerMm,viewDepth};
 export interface HeartSource {organ:Object3D;pointAtTime:Deform;describe():{restBpm?:number}}
 export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[];planeCenter?:number[];widthMm?:number}}
 export interface CoreSource {
@@ -318,7 +332,7 @@ export interface ReadoutSources {
   core:CoreSource;
   heart():HeartSource|undefined;
   floor():FloorSource|undefined;
-  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut?:number};
+  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut?:number;held?:boolean};
   frozen():boolean;
   fps:number;
   /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
@@ -401,11 +415,6 @@ export function measureHeart(meshes:readonly Mesh<BufferGeometry>[],deform:Defor
     near:finite(near)?near:null,far:finite(far)?far:null,
     sizeMm:[restMax.x-restMin.x,restMax.y-restMin.y,restMax.z-restMin.z].every(finite)?[restMax.x-restMin.x,restMax.y-restMin.y,restMax.z-restMin.z]:null};
 }
-/** mm in front of the camera along its view axis. */
-export function viewDepth(point:Vector3,camera:PerspectiveCamera){
-  const e=camera.matrixWorldInverse.elements;
-  return -(e[2]*point.x+e[6]*point.y+e[10]*point.z+e[14]);
-}
 /** Depth of the point where the ray from the camera through `through` meets the level plane at height `planeY`;
  * null when the ray runs level, or meets the plane behind the camera. */
 export function planeDepthAlongRay(camera:PerspectiveCamera,through:Vector3,planeY:number){
@@ -439,11 +448,6 @@ export function levelSquareBox(camera:PerspectiveCamera,centre:readonly number[]
   for(const c of shape){if(!(c[3]>0))continue;const x=c[0]/c[3],y=c[1]/c[3];minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
   const out:[number,number,number,number]=[l+(minX+1)/2*w,top+(1-maxY)/2*h,l+(maxX+1)/2*w,top+(1-minY)/2*h];
   return out.every(finite)?out:null;
-}
-/** CSS px to one mm, across the view, at `depth` mm in front of the eye. The picture's px are square, so one number serves both ways. */
-export function pxPerMm(camera:PerspectiveCamera,depth:number,cssHeight:number){
-  const across=2*Math.tan(camera.fov*Math.PI/360)*depth,out=cssHeight/across;
-  return depth>0&&across>0&&finite(out)?out:null;
 }
 export function cameraAngles(camera:PerspectiveCamera){
   const e=camera.matrixWorld.elements,fx=-e[8],fy=-e[9],fz=-e[10];
@@ -504,7 +508,7 @@ export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:
   const out:ReadoutV2={version:2,
     frame:{index,beatPhase:null,beatScale:null,frozen:facts.frozen,timeMs:facts.timeMs,settled:source.settled?.()===true,atRest:source.atRest?.()===true},
     canvas:{backing:finite(canvas.width)&&finite(canvas.height)?[canvas.width,canvas.height]:null,cssBox:box,pixelRatio:quality.pixelRatio},
-    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0},
+    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0,held:quality.held===true},
     heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box),depthNear:null,depthFar:null,sizeMm:null},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},
     floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},depthOrder:{room:null,floor:null,heart:null},

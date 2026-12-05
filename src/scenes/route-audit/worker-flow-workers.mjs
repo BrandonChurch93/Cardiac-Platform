@@ -18,20 +18,27 @@ export const studyWorker=/^\/assets\/worker-[^/]+\.js$/;
 export const tissueWorker=/^\/assets\/tissue-place\.worker-[^/]+\.js$/;
 
 export const studyStartsAtLeast=2;
+// The scene's worker is held to a count as the src/app smokes hold it (smoke-workers.mjs,
+// the scene builder's rule): one for each page load that shows a heart carrying a case the
+// engine knows. Exact, not a ceiling. The number is written here for the reason the names
+// are, and the test holds it equal to the one there. (The lead's order, 7:24 AM MT.)
+export const tissuePerPageLoad=1;
 
 // `urls`: the address of every worker the page started, in order, as the browser gave it.
 // `base`: the origin the built site is served from. `inDist(path)`: is that path a file in dist?
+// `pageLoads`: how often the script loads the page.
 // Returns what is wrong, in words; nothing when nothing is.
-export function workerFlowFaults(urls,{base,inDist}){
-  const faults=[];let study=0;
+export function workerFlowFaults(urls,{base,inDist,pageLoads}){
+  const faults=[];let study=0,tissue=0;
   for(const url of urls){
     let at;try{at=new URL(url)}catch{faults.push('a worker with no readable address was started: '+url);continue}
     if(at.origin!==base||(at.protocol!=='http:'&&at.protocol!=='https:')){faults.push('a worker not served by the site was started: '+url);continue}
     const path=at.pathname,isStudy=studyWorker.test(path);
     if(!isStudy&&!tissueWorker.test(path)){faults.push('a worker of neither name was started: '+path);continue}
     if(!inDist(path)){faults.push('a worker that is not in dist was started: '+path);continue}
-    if(isStudy)study++;
+    if(isStudy)study++;else tissue++;
   }
   if(study<studyStartsAtLeast)faults.push('the study\'s worker (/assets/worker-*.js, in dist): '+study+', where '+studyStartsAtLeast+' or more are held');
+  if(tissue!==tissuePerPageLoad*pageLoads)faults.push('tissue workers (/assets/tissue-place.worker-*.js, in dist): '+tissue+', where '+tissuePerPageLoad*pageLoads+' are held ('+tissuePerPageLoad+' for each of '+pageLoads+' page loads)');
   return faults;
 }

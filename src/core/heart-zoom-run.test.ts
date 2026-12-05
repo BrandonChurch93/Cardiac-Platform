@@ -1,7 +1,8 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
-import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
+import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
+import {boxPerPx} from './drag-box.double';
 import {TURN} from './heart-turn';
 import type {ReadoutV2} from './scene-readout';
 import {PINCH_WHEEL_PX_PER_DOUBLING,WHEEL_PX_PER_DOUBLING,ZOOM_EDGE_PX,ZOOM_NEAREST} from './heart-zoom';
@@ -11,7 +12,7 @@ import {PINCH_WHEEL_PX_PER_DOUBLING,WHEEL_PX_PER_DOUBLING,ZOOM_EDGE_PX,ZOOM_NEAR
  * a clock the test owns. The approved view stands 400 mm from the heart's centre here: a heart drawn twice as large is drawn from
  * 200 mm. */
 const REST_MM=400;
-const state=vi.hoisted(()=>({draws:[] as {azimuth:number;mm:number}[],core:null as null|{azimuth:number;fieldWidthMm:number|null},preview:null as null|(()=>Promise<unknown>)}));
+const state=vi.hoisted(()=>({draws:[] as {azimuth:number;mm:number}[],core:null as null|{azimuth:number;fieldWidthMm:number|null;camera:{fov:number}},preview:null as null|(()=>Promise<unknown>)}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera,Vector3}=await import('three');
   return {SceneCore:class{
@@ -58,6 +59,8 @@ function heart(){
   tissue.userData.restSpace='heart-local millimetres';tissue.userData.layer='muscle';organ.add(tissue);organ.updateMatrixWorld(true);
   return {organ,pointAtTime:(p:Vector3,_seconds:number,out:Vector3)=>out.copy(p),describe:()=>({restBpm:72}),dispose(){}};
 }
+/** The height on the page of every hand here: the middle of the canvas's box (El), so the hand is on the small box. */
+const HAND_Y=250;
 type Where={screen?:string;section?:string;unshaped?:boolean};
 function setup(where:Where={},search=''){
   const raf=new Map<number,FrameRequestCallback>();let seq=0,now=100000;const doc=new Doc();
@@ -75,13 +78,13 @@ function setup(where:Where={},search=''){
   if(where.unshaped!==true){tick();tick();}
   const stamped=<T extends Event>(e:T,more:Record<string,unknown>={})=>{Object.assign(e,more);Object.defineProperty(e,'timeStamp',{value:now});return e;};
   /** A finger on the canvas. */
-  const finger=(type:'down'|'move'|'up'|'cancel',pointerId:number,clientX:number,clientY=300)=>
+  const finger=(type:'down'|'move'|'up'|'cancel',pointerId:number,clientX:number,clientY=HAND_Y)=>
     doc.canvas[`onpointer${type}`]!({type:'pointer'+type,pointerId,pointerType:'touch',isPrimary:pointerId===1,clientX,clientY,timeStamp:now});
   /** A pointer on the page, heard on the document: on a label spot over the heart while `doc.on` is 'spot'. */
   const onPage=(type:'down'|'move'|'up'|'cancel',pointerId:number,clientX:number,more:Record<string,unknown>={})=>
-    doc.dispatchEvent(stamped(new Event('pointer'+type,{cancelable:true}),{pointerId,pointerType:'touch',isPrimary:pointerId===1,button:0,clientX,clientY:300,...more}));
+    doc.dispatchEvent(stamped(new Event('pointer'+type,{cancelable:true}),{pointerId,pointerType:'touch',isPrimary:pointerId===1,button:0,clientX,clientY:HAND_Y,...more}));
   /** A mouse on the canvas. */
-  const mouse=(type:'down'|'move'|'up',clientX:number)=>doc.canvas[`onpointer${type}`]!({type:'pointer'+type,pointerId:9,pointerType:'mouse',isPrimary:true,button:0,clientX,clientY:300,timeStamp:now});
+  const mouse=(type:'down'|'move'|'up',clientX:number)=>doc.canvas[`onpointer${type}`]!({type:'pointer'+type,pointerId:9,pointerType:'mouse',isPrimary:true,button:0,clientX,clientY:HAND_Y,timeStamp:now});
   /** The wheel over the heart's canvas. Returns the event, to ask whether the page was kept from having it. */
   const wheel=(deltaY:number,more:Record<string,unknown>={})=>{const e=stamped(new Event('wheel',{cancelable:true,bubbles:true}),{deltaY,deltaMode:0,ctrlKey:false,metaKey:false,...more});doc.canvas.dispatchEvent(e);return e;};
   const key=(k:string)=>doc.dispatchEvent(stamped(new Event('keydown',{cancelable:true}),{key:k,ctrlKey:false,metaKey:false,altKey:false}));
@@ -90,6 +93,9 @@ function setup(where:Where={},search=''){
   const last=()=>state.draws[state.draws.length-1];
   return {doc,host,homes,onPage,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},finger,mouse,wheel,key,send,go,dispose,resize:(width:number,height:number)=>{host.box={...host.box,width,height};resized();},
     turn:()=>state.core!.azimuth,draws:()=>state.draws.length,
+    /** The eye's turn for one px of hand to the right, by the drag's rule (heart-drag.ts), for a hand that takes hold now: from the
+     * distance the last picture was drawn from, the canvas's box and the heart's box. */
+    perPx:()=>boxPerPx({eyeMm:state.draws.at(-1)!.mm,lensDeg:state.core!.camera.fov,canvasHeightPx:doc.canvas.box.height,halfWidthMm:size.box[0]/2,halfDepthMm:size.box[2]/2},state.core!.azimuth),
     /** How many times larger than the approved view the last picture drew the heart. */
     zoom:()=>REST_MM/last().mm,last};
 }
@@ -121,17 +127,17 @@ describe('the two faults against line 62',()=>{
 
 describe('fingers on the heart',()=>{
   it('in the application one finger turns the heart one to one and throws it, as before',()=>{
-    const s=setup();
+    const s=setup(),perPx=s.perPx();
     s.finger('down',1,400);for(let i=1;i<=6;i++){s.tick();s.finger('move',1,400+20*i);}
-    expect(s.turn()).toBeCloseTo(120*TURN_RADIANS_PER_PX,12);expect(s.doc.canvas.captured).toEqual([1]);
-    const held=s.turn();s.finger('up',1,520);s.ticks(10);expect(s.turn()).toBeGreaterThan(held);expect(s.zoom()).toBe(1);
+    expect(s.turn()).toBeCloseTo(120*perPx,12);expect(s.doc.canvas.captured).toEqual([1]);
+    const held=s.turn();s.finger('up',1,520);s.ticks(10);expect((s.turn()-held)*Math.sign(perPx)).toBeGreaterThan(0);expect(s.zoom()).toBe(1);
   });
   it('in the live section of the site one finger turns and two zoom',()=>{
-    const s=setup({screen:'PL-2',section:'S-6'});
-    s.finger('down',1,400);s.tick();s.finger('move',1,440);expect(s.turn()).toBeCloseTo(40*TURN_RADIANS_PER_PX,12);s.finger('up',1,440);
+    const s=setup({screen:'PL-2',section:'S-6'}),perPx=s.perPx();
+    s.finger('down',1,400);s.tick();s.finger('move',1,440);expect(s.turn()).toBeCloseTo(40*perPx,12);s.finger('up',1,440);
     const turned=s.turn();
     s.finger('down',1,400);s.finger('down',2,500);s.tick();s.finger('move',2,550);
-    expect(s.zoom()).toBeCloseTo(1.5,9);expect(s.turn()).toBeGreaterThanOrEqual(turned);
+    expect(s.zoom()).toBeCloseTo(1.5,9);expect((s.turn()-turned)*Math.sign(perPx)).toBeGreaterThanOrEqual(0);
   });
   it('a second finger stops the turn where it is, with no throw',()=>{
     const s=setup();
@@ -148,11 +154,13 @@ describe('fingers on the heart',()=>{
     s.finger('move',2,550);expect(s.zoom()).toBeCloseTo(1.5,9);
   });
   it('when one of the two lifts, the finger left turns nothing; when all have lifted the next finger turns',()=>{
-    const s=setup();s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,550);s.finger('up',2,550);
+    const s=setup(),far=s.perPx();s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,550);s.finger('up',2,550);
     s.tick();s.finger('move',1,300);s.tick();s.finger('move',1,200);
     expect(s.turn()).toBe(0);expect(s.zoom()).toBeCloseTo(1.5,9);
     s.finger('up',1,200);s.ticks(20);expect(s.turn()).toBe(0);
-    s.finger('down',1,400);s.tick();s.finger('move',1,430);expect(s.turn()).toBeCloseTo(30*TURN_RADIANS_PER_PX,12);expect(s.zoom()).toBeCloseTo(1.5,9);
+    // The heart is drawn half as large again: the same hand turns it less (the radius is longer on the page).
+    const perPx=s.perPx();expect(Math.abs(perPx)).toBeLessThan(Math.abs(far));
+    s.finger('down',1,400);s.tick();s.finger('move',1,430);expect(s.turn()).toBeCloseTo(30*perPx,12);expect(s.zoom()).toBeCloseTo(1.5,9);
   });
   it('a gesture the browser takes away leaves the zoom where it is and throws nothing',()=>{
     const s=setup();s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,560);s.finger('cancel',1,400);s.finger('cancel',2,560);s.ticks(20);
@@ -160,17 +168,17 @@ describe('fingers on the heart',()=>{
   });
   it('a mouse drags the heart everywhere, as before, and zooms nothing',()=>{
     for(const where of [{},{screen:'',section:'S-2'},{screen:'PL-2',section:'S-6'}]){
-      const s=setup(where);s.mouse('down',400);s.tick();s.mouse('move',450);
-      expect(s.turn()).toBeCloseTo(50*TURN_RADIANS_PER_PX,12);expect(s.zoom()).toBe(1);s.mouse('up',450);s.dispose();
+      const s=setup(where),perPx=s.perPx();s.mouse('down',400);s.tick();s.mouse('move',450);
+      expect(s.turn()).toBeCloseTo(50*perPx,12);expect(s.zoom()).toBe(1);s.mouse('up',450);s.dispose();
     }
   });
 });
 
 describe('a finger on a label spot over the heart',()=>{
   it('turns the heart from the spot in the application; with a second finger on the canvas the two zoom, the turn stops and nothing is thrown',()=>{
-    const s=setup();s.doc.on='spot';
+    const s=setup(),perPx=s.perPx();s.doc.on='spot';
     s.onPage('down',1,400);s.tick();s.onPage('move',1,440);s.tick();s.onPage('move',1,460);
-    const turned=s.turn();expect(turned).toBeCloseTo(50*TURN_RADIANS_PER_PX,12);
+    const turned=s.turn();expect(turned).toBeCloseTo(50*perPx,12);
     s.finger('down',2,560);s.tick();s.onPage('move',1,410);
     expect(s.zoom()).toBeCloseTo(1.5,9);expect(s.turn()).toBe(turned);
     s.onPage('up',1,410);s.finger('up',2,560);s.ticks(30);expect(s.turn()).toBe(turned);expect(s.zoom()).toBeCloseTo(1.5,9);
@@ -187,13 +195,13 @@ describe('a finger on a label spot over the heart',()=>{
     expect(s.turn()).toBe(0);expect(s.doc.canvas.captured).toEqual([]);
     s.onPage('down',1,400);s.onPage('down',2,500);s.onPage('move',2,700);s.onPage('up',2,700);s.onPage('up',1,400);expect(s.zoom()).toBe(1);
     s.onPage('down',5,400,{pointerType:'mouse',isPrimary:true});s.tick();s.onPage('move',5,460,{pointerType:'mouse'});
-    expect(s.turn()).toBeGreaterThan(0);
+    expect(s.turn()).not.toBe(0);
   });
   it('a finger whose lift the page never heard is forgotten when the next first finger comes down',()=>{
     const s=setup();s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,550);
     // Neither lift is heard. The next touch begins with a first finger: it turns, it does not zoom.
-    s.finger('down',1,400);s.tick();s.finger('move',1,430);
-    expect(s.turn()).toBeCloseTo(30*TURN_RADIANS_PER_PX,12);expect(s.zoom()).toBeCloseTo(1.5,9);
+    const perPx=s.perPx();s.finger('down',1,400);s.tick();s.finger('move',1,430);
+    expect(s.turn()).toBeCloseTo(30*perPx,12);expect(s.zoom()).toBeCloseTo(1.5,9);
   });
 });
 
