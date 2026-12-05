@@ -17,6 +17,9 @@
 // the page read). Way A is a model and is not BUILT. Where the two differ both are printed. Neither is tuned:
 // the slack and the normal's step are read from the scene's file (src/core/anchor-sites.ts) and used as they are.
 // Beside the word it prints the scene's facing and visible for each site at each turn: facing is what a label obeys today.
+// For each mark of the page over a site it prints the mark's tag and the nearest ancestor that carries a name (an id,
+// a class, or a data-, aria-label, role, title or name attribute), as the page gives them. It works out no owner.
+// It prints the hand's travel and each seen site's travel side by side, for a drag across and for a drag up.
 // It also prints: which way a drag to the right takes camera.azimuth, and which way the seen sites then move on
 // the page (with the hand or against it); how far the turn reached and whether that is all round; whether a drag up or down changes anything the readout gives; which frames were read; and, at
 // every turn where a site's word is not the same at each frame, the word frame by frame, so a flip shows.
@@ -35,7 +38,7 @@ import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes} from './page-boxes.mjs';
 import {sceneView,readoutVersionOf} from './scar-truth-core.mjs';
-import {changedKeys,differ,dragBy,dragOf,facingOf,findPress,flipOf,handOf,nearestHiding,offCanvas,perPxOf,reachOf,restOf,runsOf,sceneWord,senseOf,shortWay,sightOf,turnsOf} from './site-turns-core.mjs';
+import {changedKeys,differ,dragBy,dragOf,facingOf,findPress,flipOf,handOf,markedShapes,nearestHiding,offCanvas,perPxOf,reachOf,restOf,runsOf,sceneWord,senseOf,shortWay,sightOf,travelOf,turnsOf} from './site-turns-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -151,7 +154,7 @@ try{
       for(let k=0;k<pass.reads;k++){
         if(k)await wait(Math.round(1000*beatFrames/fps/pass.reads));
         const r=await asked(),box=r.canvas.cssBox,within=[Math.max(0,box[0]),Math.max(0,box[1]),Math.min(vw,box[0]+box[2]),Math.min(vh,box[1]+box[3])];
-        const shapes=paintedShapes(await page.evaluate(readPage,{within})),seconds=(r.frame.timeMs??0)/1000,model=wayA(r.camera,box,seconds);
+        const shapes=markedShapes(await page.evaluate(readPage,{within}),paintedShapes),seconds=(r.frame.timeMs??0)/1000,model=wayA(r.camera,box,seconds);
         const words=r.anchors.map(a=>sceneWord(a,{canvas:box,window:[vw,vh],shapes})),diffs=words.map((w,i)=>differ(w,model[i]));
         const gap=Math.max(...r.anchors.map((a,i)=>a.screen&&model[i].screen?Math.hypot(a.screen[0]-model[i].screen[0],a.screen[1]-model[i].screen[1]):0));
         const rec={pass:pi,frame:pass.frame??r.frame.index,asked:askedDeg,azimuth:r.camera.azimuth,elevation:r.camera.elevation,seconds,words,model,diffs,gap,readout:r};
@@ -172,10 +175,15 @@ try{
       await drag(0,-UP_DOWN_PX);const up=await asked();await drag(0,UP_DOWN_PX);const down=await asked();
       const list=(a,b,aside)=>changedKeys(a,b,aside).join(', ')||'nothing';
       answers.push(`a drag up or down, at home: ${UP_DOWN_PX} px straight up changed in the readout: ${list(before,up,[])}; then ${UP_DOWN_PX} px straight down, against the read before both: ${list(before,down,[])}. Apart from the pointer's light and the count of pictures drawn: ${list(before,up,SET_ASIDE)}, then ${list(before,down,SET_ASIDE)}. camera.elevation read ${fix(before.camera.elevation)}, ${fix(up.camera.elevation)}, ${fix(down.camera.elevation)}`);
+      // The hand's travel and each seen site's, side by side: for the drag up here, for the drag across below.
+      const travels=(hand,a,b)=>{const both=a.anchors.map((x,i)=>x.visible===true&&b.anchors[i].visible===true&&x.screen&&b.anchors[i].screen?i:-1).filter(i=>i>=0);
+        return {both,words:both.map(i=>{const t=travelOf(hand,a.anchors[i].screen,b.anchors[i].screen);return `${a.anchors[i].id} ${fix(t.across,1)} across and ${fix(t.down,1)} down (${fix(t.forOne,2)} px for one px of the hand)`;}).join(', ')||'none'};};
+      answers.push(`the hand's travel and each seen site's, side by side, a drag up: the hand travelled 0 px across and ${-UP_DOWN_PX} px down (up); each site the scene says visible before and after travelled: ${travels([0,-UP_DOWN_PX],before,up).words}. One to one would be 1.00 for each`);
       // With the hand or against it: where each site is on the page before and after one drag to the right, then the same drag back.
       const there=await asked();await drag(HAND_PX);const turned=await asked();await drag(-HAND_PX);const back=await asked();
       const seenBoth=there.anchors.map((a,i)=>a.visible===true&&turned.anchors[i].visible===true&&a.screen&&turned.anchors[i].screen?i:-1).filter(i=>i>=0);
       answers.push(`with the hand or against it: a drag of ${HAND_PX} px to the right took camera.azimuth from ${fix(there.camera.azimuth,4)} to ${fix(turned.camera.azimuth,4)}; x on the page before and after, for each site the scene says visible at both: ${seenBoth.map(i=>`${there.anchors[i].id} ${fix(there.anchors[i].screen[0],1)} to ${fix(turned.anchors[i].screen[0],1)} (${fix(turned.anchors[i].screen[0]-there.anchors[i].screen[0],1)})`).join(', ')||'none'}; the seen sites moved ${handOf(HAND_PX,seenBoth.map(i=>turned.anchors[i].screen[0]-there.anchors[i].screen[0])).words}; the same drag back left camera.azimuth at ${fix(back.camera.azimuth,4)}`);
+      answers.push(`the hand's travel and each seen site's, side by side, a drag across: the hand travelled ${HAND_PX} px across (to the right) and 0 px down; each site the scene says visible before and after travelled: ${travels([HAND_PX,0],there,turned).words}. One to one would be 1.00 for each`);
       now=back.camera.azimuth;
       // The sense of a drag, read: one drag to the right.
       const px=Math.max(1,Math.round(step*Math.PI/180/perPx));await drag(px);const after=(await plain()).azimuth;sense=senseOf(now,after,px,perPx);
@@ -242,6 +250,9 @@ try{
   const under=new Map();for(const r of records)r.words.forEach(w=>{for(const u of w.under){const k=`${w.id} under ${u}`;if(!under.has(k))under.set(k,new Set());under.get(k).add(r.asked);}});
   if(!under.size)say('the page\'s boxes over a site: none at any turn read');
   for(const [k,at] of under)say(`the page's boxes over a site: ${k}, at ${at.size===turns.length?'every turn read':[...at].sort((a,b)=>a-b).join(', ')}`);
+  // Each such mark as the page gives it: its tag and the nearest ancestor that carries a name. No owner is worked out here.
+  const marks=new Map();for(const r of records)r.words.forEach(w=>{for(const m of w.marks){const k=`${m}; read over ${w.id}`;if(!marks.has(k))marks.set(k,new Set());marks.get(k).add(r.asked);}});
+  for(const [k,at] of marks)say(`a mark of the page over a site, as the page gives it and no further: ${k}, at ${at.size===turns.length?'every turn read':[...at].sort((a,b)=>a-b).join(', ')}`);
   say(`the scene's place for a site and way A's: the greatest distance between them at any reading is ${fix(gap,3)} px`);
   say(`the reading was made: ${records.length} readings of ${ids.length} sites; ${flips} turns of a site where the scene's word flips inside the beat; ${differing} words of a site at a reading where the scene and way A differ, each printed above with both sides. Not a verdict.`);
 }

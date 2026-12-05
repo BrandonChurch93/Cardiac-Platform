@@ -395,6 +395,13 @@ It gives no verdict: every line is headed "a reading, not a verdict". Exit code 
   scene's `visible`, for a site that faces), `off the canvas` (the scene's `screen` against its canvas box and the window).
 - Beside that word, and no part of it: which boxes of the page paint over the site (`page-boxes.mjs`).
   A label's own line or dot on its site is such a box, and is named as the page names it.
+- For each such mark it prints the mark's tag, the name it carries of its own, and the nearest ancestor that
+  carries a name, with how many steps above the mark it stands. A name is an id, a class, or a `data-`,
+  `aria-label`, `aria-labelledby`, `role`, `title` or `name` attribute, printed as the page has it. Where there
+  is none, that is said. It works out no owner.
+- It prints the hand's travel and each seen site's travel side by side, for one drag across (20 px) and one
+  drag up (40 px): pixels across, pixels down, and pixels along the hand's way for one pixel of the hand.
+  One to one is 1.00; a figure below 0 goes against the hand.
 - It reads a page held at each frame asked. If a held page takes no drag, it says so and reads a live page, the frames as they come.
 - Way A stands beside the scene's word: this tool's own model (`sightOf` in `site-turns-core.mjs`, the scene's
   rule written again, on the heart file's drawn mesh moved by the product's beat, at the azimuth the page read).
@@ -411,3 +418,7 @@ Limits. The pointer is a mouse at every size; a finger is not tried. Elevation a
 loads them. The walk goes one way round; the other way is tried once. A turn asked lands within half a pixel
 of drag (0.23 degrees). The pointer stays on the canvas where it let go, so the pointer's light is on.
 One browser (software GL), pixel ratio 1. It writes no file; the browser's profile stays in one folder, its size printed.
+
+Not test first, said plainly. Two changes to this tool were made with test and code together, after trial runs,
+and not test first: the pointer's stride (8 px a move, where it was 1) and where the pointer may press (room
+asked for each side, where it was the same room on both). Every other change had its test written and seen red first.

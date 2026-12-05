@@ -5,6 +5,8 @@
 //   - the scene's word for a site (turned away, behind tissue, off the canvas, under a box of the page);
 //   - way A, this tool's own model of the same word, and where the two differ: both are printed, neither is tuned;
 //   - a word that flips inside one beat shows as a flip;
+//   - a mark of the page over a site is printed with its tag and the nearest ancestor that carries a name, as the page gives them: nothing is guessed;
+//   - the hand's travel and each seen site's travel are printed side by side;
 //   - the tool asks the product for its readout and nothing else, edits nothing, and makes no pointer event of its own.
 // The browser part runs only when it is asked for by this tool's own word, ANCHOR_SITES_BROWSER=1 (as page-boxes.test.mjs):
 //   ANCHOR_SITES_BROWSER=1 npx vitest run tools/anchor-sites/site-turns.test.mjs
@@ -12,7 +14,8 @@ import {describe,expect,it} from 'vitest';
 import {existsSync,mkdirSync,readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {HOLD_MS,STRIDE_PX,changedKeys,differ,dragBy,dragOf,facingOf,findPress,flipOf,handOf,nearestHiding,perPxOf,reachOf,restOf,runsOf,sceneWord,senseOf,shapesOver,shortWay,sightOf,turnsOf} from './site-turns-core.mjs';
+import {HOLD_MS,STRIDE_PX,carriedWords,changedKeys,differ,dragBy,dragOf,facingOf,findPress,flipOf,handOf,markedShapes,nearestHiding,perPxOf,reachOf,restOf,runsOf,sceneWord,senseOf,shapesOver,shortWay,sightOf,travelOf,turnsOf,whoseOf} from './site-turns-core.mjs';
+import {paintedShapes,readPage} from './page-boxes.mjs';
 
 describe('the walk',()=>{
   it('reads the radians a pixel of drag turns from the product\'s own source, and nothing when it is not there',()=>{
@@ -132,7 +135,7 @@ describe('facing, which a label obeys today, beside the word',()=>{
 describe('the scene\'s word for a site',()=>{
   const view={canvas:[100,0,400,300],window:[450,280],shapes:[]},on={id:'a',screen:[200,100],facing:true,visible:true};
   it('seen: it faces the eye, nothing is nearer, and it is on the canvas',()=>{
-    expect(sceneWord(on,view)).toEqual({id:'a',known:true,seen:true,by:[],under:[],facing:true,behind:false,off:false});
+    expect(sceneWord(on,view)).toEqual({id:'a',known:true,seen:true,by:[],under:[],marks:[],facing:true,behind:false,off:false});
   });
   it('turned away is the scene\'s facing; behind tissue is its visible, said only of a site that faces',()=>{
     expect(sceneWord({...on,facing:false,visible:false},view)).toMatchObject({seen:false,by:['turned away'],behind:null});
@@ -229,6 +232,54 @@ describe('the table',()=>{
   });
 });
 
+describe('whose mark lies over a site: as the page gives it, nothing guessed',()=>{
+  const bare={tag:'line',id:'',classes:[],attrs:{}};
+  const rec={name:'line',tag:'line',rect:[0,0,2,2],opacity:1,line:{points:[[0,0],[1,1],[2,2]],half:.5},own:bare,from:{tag:'div',id:'',classes:['labels','on'],attrs:{'data-layer':'hairlines'},above:2}};
+  it('what an element carries is said as the page has it: tag, id, every class, and the attributes it is known by',()=>{
+    expect(carriedWords({tag:'g',id:'a',classes:['b','c'],attrs:{'data-site':'speed-channel',role:'img'}})).toBe('g#a.b.c [data-site="speed-channel"] [role="img"]');
+    expect(carriedWords(bare)).toBe('line');
+  });
+  it('a mark with no name of its own is printed with its tag and the nearest ancestor that carries one, and how far above it',()=>{
+    expect(whoseOf(rec)).toBe('tag line, no name of its own; the nearest ancestor that carries a name: div.labels.on [data-layer="hairlines"], 2 above it');
+  });
+  it('a mark that carries a name is printed with it',()=>{
+    expect(whoseOf({...rec,own:{...bare,classes:['hairline'],attrs:{'data-site':'wall-thinnest'}}})).toMatch(/^tag line, its own name: line\.hairline \[data-site="wall-thinnest"\]; the nearest ancestor/);
+  });
+  it('where no ancestor carries a name that is said, and where the page was not read for it that is said: no owner is guessed',()=>{
+    expect(whoseOf({...rec,from:null})).toBe('tag line, no name of its own; no ancestor of it carries a name');
+    expect(whoseOf({tag:'line'})).toBe('tag line; its name and its ancestors were not read');
+    // Beyond the page's own names the line holds no word for an owner.
+    expect(whoseOf({...rec,from:{tag:'div',id:'',classes:['x'],attrs:{},above:1}})).toBe('tag line, no name of its own; the nearest ancestor that carries a name: div.x, 1 above it');
+  });
+  it('each shape keeps the tag, the name and the ancestor of the record it was made from',()=>{
+    const shapes=markedShapes([rec,{...rec,name:'p.note',tag:'p',line:null,ground:1,rect:[10,10,20,20],own:{tag:'p',id:'',classes:['note'],attrs:{}},from:null,texts:[],boxShadow:'none',textShadow:'none'}],paintedShapes);
+    expect(shapes.map(s=>[s.name,s.kind,s.tag,s.from?.above??null])).toEqual([['line','line','line',2],['p.note','ground','p',null]]);
+    expect(shapes[0].own).toEqual(bare);
+  });
+  it('the scene\'s word for a site names each mark over it that way, beside the scene\'s word and no part of it',()=>{
+    const view={canvas:[0,0,100,100],window:[100,100],shapes:markedShapes([rec],paintedShapes)};
+    const w=sceneWord({id:'s',facing:true,visible:true,screen:[1,1]},view);
+    expect(w.seen).toBe(true);expect(w.under).toEqual(['line (line)']);
+    expect(w.marks).toEqual(['line (line): tag line, no name of its own; the nearest ancestor that carries a name: div.labels.on [data-layer="hairlines"], 2 above it']);
+  });
+});
+
+describe('the hand\'s travel and a site\'s, side by side',()=>{
+  it('how far a site travelled on the page, across and down, and how far for one pixel of the hand along the hand\'s way',()=>{
+    expect(travelOf([20,0],[1123.7,500],[1080.1,500])).toEqual({across:expect.closeTo(-43.6,6),down:0,forOne:expect.closeTo(-2.18,6)});
+    expect(travelOf([20,0],[100,100],[120,100]).forOne).toBe(1);
+    expect(travelOf([0,-40],[100,100],[100,100])).toEqual({across:0,down:0,forOne:0});
+    expect(travelOf([0,-40],[100,100],[103,60]).forOne).toBe(1);
+  });
+  it('a hand that did not travel gives no figure for one pixel of it',()=>{
+    expect(travelOf([0,0],[1,1],[2,2]).forOne).toBe(null);
+  });
+  it('the tool prints the hand\'s travel beside each seen site\'s, for the drag across and for the drag up',()=>{
+    const text=readFileSync(new URL('./site-turns.mjs',import.meta.url),'utf8');
+    expect(text).toMatch(/a drag up: the hand travelled/);expect(text).toMatch(/a drag across: the hand travelled/);expect(text).toMatch(/travelOf\(hand,/);
+  });
+});
+
 describe('what the tool asks of the product',()=>{
   const read=name=>readFileSync(new URL(name,import.meta.url),'utf8'),text=()=>read('./site-turns.mjs'),both=()=>text()+read('./site-turns-core.mjs');
   it('the readout as it is today, anchors asked with {visible:true}, and no other door',()=>{
@@ -293,6 +344,23 @@ describe.skipIf(!asked)('in a real browser, on a page made here (ANCHOR_SITES_BR
       expect(moves.map(e=>e.x-press.x)).toEqual([8,16,22]);
       expect(heard.at(-1).x-heard[0].x).toBe(22);
       expect(heard.at(-1).at-moves.at(-1).at).toBeGreaterThanOrEqual(HOLD_MS-5);
+    }finally{await browser.close();}
+  },60000);
+  it('reads, for a mark with no name, its tag and the nearest ancestor that carries a name',async()=>{
+    const {chromium}=await import('playwright-core');
+    const profile=join(tmpdir(),'anchor-sites-site-turns-test-profile');mkdirSync(profile,{recursive:true});
+    const browser=await chromium.launchPersistentContext(profile,{executablePath:chrome,headless:true,args:['--no-sandbox','--disable-dev-shm-usage'],viewport:{width:500,height:400},deviceScaleFactor:1});
+    try{
+      const page=await browser.newPage();
+      await page.setContent(html.replace('<div id="panel"></div>',`<div class="labels on" data-layer="hairlines" style="position:absolute;left:0;top:0"><svg width="400" height="300"><g>
+        <line x1="20" y1="20" x2="120" y2="60" stroke="#fff" stroke-width="1"/><circle class="dot" data-site="wall-thinnest" cx="120" cy="60" r="3" fill="#fff"/></g></svg></div>
+        <svg width="50" height="50" style="position:absolute;left:300px;top:200px"><line x1="0" y1="0" x2="40" y2="40" stroke="#fff"/></svg>`));
+      const shapes=markedShapes(await page.evaluate(readPage,{within:[0,0,500,400]}),paintedShapes);
+      const line=shapesOver(shapes,[70,40]),dot=shapesOver(shapes,[120,60]).filter(s=>s.kind==='shape'),lone=shapesOver(shapes,[320,220]);
+      expect(line.map(whoseOf)).toEqual(['tag line, no name of its own; the nearest ancestor that carries a name: div.labels.on [data-layer="hairlines"], 3 above it']);
+      expect(dot.map(whoseOf)).toEqual(['tag circle, its own name: circle.dot [data-site="wall-thinnest"]; the nearest ancestor that carries a name: div.labels.on [data-layer="hairlines"], 3 above it']);
+      // A line whose ancestors carry no name, up to the top of the page: said so, and no owner is given.
+      expect(lone.map(whoseOf)).toEqual(['tag line, no name of its own; no ancestor of it carries a name']);
     }finally{await browser.close();}
   },60000);
   it('finds no press where a box of the page lies over the whole canvas',async()=>{

@@ -117,6 +117,38 @@ export function shapesOver(shapes,[x,y],grace=1){
   return shapes.filter(s=>s.kind==='line'?s.points.some(([px,py])=>inBox([px-s.half,py-s.half,px+s.half,py+s.half])):inBox(s.rect));
 }
 
+/**
+ * The shapes that paint, each with what the page gave of the element it was made from: its tag, what it
+ * carries of its own (`own`) and the nearest ancestor that carries a name (`from`), as `readPage` read them.
+ * `painted` is page-boxes.mjs's `paintedShapes`.
+ */
+export const markedShapes=(records,painted)=>records.flatMap(e=>painted([e]).map(s=>({...s,tag:e.tag,own:e.own,from:e.from})));
+
+/** What an element carries, as the page has it: its tag, #id, every .class, and the attributes it is known by ([name="value"]). */
+export const carriedWords=c=>c.tag+(c.id?'#'+c.id:'')+c.classes.map(x=>'.'+x).join('')+Object.entries(c.attrs).map(([k,v])=>` [${k}="${v}"]`).join('');
+
+/**
+ * Whose a mark of the page is, as far as the page says and no further: its tag, the name it carries of its own
+ * (or that it carries none), and the nearest ancestor that carries a name with how many steps above the mark it
+ * stands (or that none does). A name is an id, a class, or one of the attributes `readPage` reads for it.
+ * Where the page was not read for these, that is said. No owner is worked out.
+ */
+export function whoseOf({tag,own,from}){
+  if(!own||from===undefined)return `tag ${tag}; its name and its ancestors were not read`;
+  const named=!!(own.id||own.classes.length||Object.keys(own.attrs).length);
+  return `tag ${tag}, ${named?'its own name: '+carriedWords(own):'no name of its own'}; ${from?`the nearest ancestor that carries a name: ${carriedWords(from)}, ${from.above} above it`:'no ancestor of it carries a name'}`;
+}
+
+/**
+ * How far a site travelled on the page under a travel of the hand ([across,down], pixels): across, down, and
+ * `forOne`: its travel along the hand's own way for one pixel of the hand (1: it follows the hand one to one;
+ * below 0: it goes against the hand). Null when the hand did not travel.
+ */
+export function travelOf([hx,hy],before,after){
+  const across=after[0]-before[0],down=after[1]-before[1],far=hx*hx+hy*hy;
+  return {across,down,forOne:far?(across*hx+down*hy)/far:null};
+}
+
 /** A place on the page ([x,y], or null) is off the canvas when it is outside the canvas box ([left,top,width,height]) or outside the window ([width,height]). */
 export const offCanvas=(s,canvas,[ww,wh])=>!s||!(s[0]>=Math.max(0,canvas[0])&&s[0]<=Math.min(ww,canvas[0]+canvas[2])&&s[1]>=Math.max(0,canvas[1])&&s[1]<=Math.min(wh,canvas[1]+canvas[3]));
 
@@ -127,15 +159,16 @@ export const offCanvas=(s,canvas,[ww,wh])=>!s||!(s[0]>=Math.max(0,canvas[0])&&s[
  *   off the canvas the scene's `screen` is null, or outside the canvas box ([left,top,width,height]) or the window ([width,height]): worked here from the scene's own figures;
  * `under` names every shape of the page that paints over the scene's `screen` (the page's, read here; none for a
  * site off the canvas). It is said beside the scene's word and is no part of it: `seen` and `by` are the scene's alone.
+ * `marks` says of each such shape whose it is as far as the page says (`whoseOf`): its tag and its nearest named ancestor.
  * A read that did not answer `visible` is no word: known is false and nothing is guessed.
  */
 export function sceneWord(anchor,{canvas,window:[ww,wh],shapes}){
-  if(typeof anchor.visible!=='boolean'||typeof anchor.facing!=='boolean')return {id:anchor.id,known:false,seen:null,by:[],under:[],facing:null,behind:null,off:null};
+  if(typeof anchor.visible!=='boolean'||typeof anchor.facing!=='boolean')return {id:anchor.id,known:false,seen:null,by:[],under:[],marks:[],facing:null,behind:null,off:null};
   const s=anchor.screen,facing=anchor.facing,behind=facing?!anchor.visible:null;
   const off=offCanvas(s,canvas,[ww,wh]);
-  const under=off?[]:[...new Set(shapesOver(shapes,s).map(x=>`${x.name} (${x.kind})`))];
+  const over=off?[]:shapesOver(shapes,s),under=[...new Set(over.map(x=>`${x.name} (${x.kind})`))],marks=[...new Set(over.map(x=>`${x.name} (${x.kind}): ${whoseOf(x)}`))];
   const by=[!facing?'turned away':'',behind?'behind tissue':'',off?'off the canvas':''].filter(Boolean);
-  return {id:anchor.id,known:true,seen:by.length===0,by,under,facing,behind,off};
+  return {id:anchor.id,known:true,seen:by.length===0,by,under,marks,facing,behind,off};
 }
 
 /**

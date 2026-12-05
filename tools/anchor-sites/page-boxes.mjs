@@ -94,6 +94,10 @@ export function coverOf(shapes,width,height,{grace=1}={}){
  *   textShadow (as computed), behind (it blurs what is behind it), replaced (a picture or a form field),
  *   pseudo (it has a ::before or ::after part), and for a drawn shape: line ({points,half}: its stroke, when
  *   it has no fill), or fill with stroke (half the stroke's width).
+ *   own: what the element carries by which the page names it ({tag,id,classes,attrs}: its id, every class, and
+ *   the attributes data-*, aria-label, aria-labelledby, role, title, name, each value cut at 60 letters);
+ *   from: the same for the nearest ancestor that carries any of these, with `above` (1: its parent), or null
+ *   when none does, up to the top of the page. Nothing is worked out from them here.
  * It must stand alone: the browser is given its text, so it can name nothing outside itself.
  */
 export function readPage({within,canvas:selector='#priorbeat-heart canvas',reach=64}={}){
@@ -110,6 +114,10 @@ export function readPage({within,canvas:selector='#priorbeat-heart canvas',reach
   };
   const seen=new Map(),opacity=e=>{if(!e)return 1;let o=seen.get(e);if(o===undefined){o=Number(getComputedStyle(e).opacity)*opacity(e.parentElement);seen.set(e,o);}return o;};
   const hasPart=(e,which)=>{const c=getComputedStyle(e,which).content;return !!c&&c!=='none'&&c!=='normal';};
+  const carried=e=>{const attrs={};
+    for(const a of e.attributes)if(a.name.startsWith('data-')||['aria-label','aria-labelledby','role','title','name'].includes(a.name))attrs[a.name]=a.value.slice(0,60);
+    return {tag:e.tagName.toLowerCase(),id:e.id||'',classes:(typeof e.className==='string'?e.className:e.className?.baseVal??'').trim().split(/\s+/).filter(Boolean),attrs};};
+  const fromOf=e=>{let above=1;for(let p=e.parentElement;p;p=p.parentElement,above++){const c=carried(p);if(c.id||c.classes.length||Object.keys(c.attrs).length)return {...c,above};}return null;};
   const out=[];
   for(const e of document.querySelectorAll('body *')){
     if(parents.has(e))continue;
@@ -122,7 +130,7 @@ export function readPage({within,canvas:selector='#priorbeat-heart canvas',reach
     const words=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim().replace(/\s+/g,' ')).join(' ');
     const cls=typeof e.className==='string'?e.className:e.className?.baseVal??'';
     const rec={name:tag+(e.id?'#'+e.id:cls.trim()?'.'+cls.trim().split(/\s+/)[0]:'')+(words?' "'+words.slice(0,40)+'"':''),tag,rect:box(r),opacity:o,texts:[],ground:0,image:false,
-      border:[0,0,0,0],outline:0,boxShadow:'none',textShadow:'none',behind:false,replaced:false,pseudo:false,line:null,fill:false,stroke:0};
+      border:[0,0,0,0],outline:0,boxShadow:'none',textShadow:'none',behind:false,replaced:false,pseudo:false,line:null,fill:false,stroke:0,own:carried(e),from:fromOf(e)};
     const drawn=typeof SVGElement!=='undefined'&&e instanceof SVGElement&&e.ownerSVGElement;
     if(drawn){
       if(e.closest('defs,clipPath,mask,symbol,pattern,marker'))continue;
