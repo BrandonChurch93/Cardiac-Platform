@@ -101,8 +101,20 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
     if(r.kind!=='screen')continue;band=b;const h=screen(path),panels=[...h.matchAll(glass)].map(m=>m[0]);
     const list=['IN-2','IN-3'].includes(r.screen.code);
     expect(panels.length,b+' '+path).toBe(list?0:b==='wide'?2:1);
-    if(b==='sheet')for(const tag of panels){expect(tag,b+' '+path).toMatch(/data-layout-role="sheet"/);expect(tag,b+' '+path).toMatch(/data-layout-opened="[1-9]\d*"/);}
-    else{
+    if(b==='sheet'){
+      // Below the medium breakpoint the surface is the sheet (the lead's rulings of 10:20 PM and
+      // 11:08 PM MT, 4 December 2026): the role "sheet" stands once, on the sheet's own element,
+      // which spans it from its resting top to the window's bottom edge, and the pane inside it
+      // carries no role. A panel's sheet keeps the panel's opening number; the case lists'
+      // sheet (IN-2, IN-3) holds no panel and has none.
+      const sheets=[...h.matchAll(/<(\w+)\b[^>]*data-layout-role="sheet"[^>]*>/g)].map(m=>m[0]);
+      expect(sheets.length,b+' '+path).toBe(1);
+      expect(sheets[0],b+' '+path).toMatch(/^<section\b[^>]*data-phone-sheet="true"/);
+      if(list)expect(sheets[0],b+' '+path).not.toContain('data-layout-opened');
+      else expect(sheets[0],b+' '+path).toMatch(/data-layout-opened="[1-9]\d*"/);
+      for(const tag of panels)expect(tag,b+' '+path).not.toContain('data-layout-role');
+      expect(marks(h.slice(h.indexOf(sheets[0])+sheets[0].length),'(?:main|supporting|sheet)'),b+' '+path).toBe(0);
+    }else{
       // From the medium breakpoint up the mark stands on the element that draws the glass (the
       // lead's ruling 1 of 10:20 PM MT, 4 December 2026: one surface, one mark; the pane inside
       // carries none). A place draws the glass of the panel it holds, head and foot included; a
@@ -121,7 +133,7 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
     }
     expect(marks(h,'main'),b+' '+path).toBe(list||b==='sheet'?0:1);
     expect(marks(h,'supporting'),b+' '+path).toBe(!list&&b==='wide'?1:0);
-    expect(marks(h,'sheet'),b+' '+path).toBe(!list&&b==='sheet'?1:0);
+    expect(marks(h,'sheet'),b+' '+path).toBe(b==='sheet'?1:0);
     // A folded panel is a chip button with its own open order, not a hidden panel.
     const folds=[...h.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*data-layout-opened="(\d+)"[^>]*>/g)];
     // Below the medium breakpoint the Layers panel does not fold into a chip: its

@@ -99,17 +99,19 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const beat=useBeat(p);
   // Below the medium breakpoint the room is PhoneRoom's: its own head, the heart, the
   // layer marks, the one-row bottom line and the sheet. On the two case lists the list is the sheet's content.
+  // The sheet is the surface there, so the one "sheet" mark goes to the sheet's own element and the pane
+  // inside carries none: the open panel's mark with its opening number, or on the lists the bare role.
   // (Typed as a plain yes or no so the rows after this branch still read `band` whole.)
   const below:boolean=band==='sheet';
   if(below){
     const views=p&&s.group==='FI'?[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=>({label,href:screenPath(code,p),current:label.toLowerCase()===s.view})):[];
     const stages=navStage.flatMap(([label,group])=>{const link=group==='IN'?byCode('IN-2'):screens.find(x=>chosen.screens.includes(x.code)&&(x.group===group||(group==='HO'&&x.group==='PO')));return link?[{label,href:screenPath(link.code,link.case?chosen:undefined),current:label===lit}]:[]});
-    const panel=isList?<div data-case-board={s.code}><Cases key={s.code} find={s.code==='IN-3'} play={play} sheet/></div>:leftShown?(wave?<Layers layout={leftShown}/>:<aside className={css.leftWing} {...leftShown}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div><div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div></aside>):
-      rightShown?(wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>):null;
+    const panel=isList?<div data-case-board={s.code}><Cases key={s.code} find={s.code==='IN-3'} play={play} sheet/></div>:leftShown?(wave?<Layers/>:<aside className={css.leftWing}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div><div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div></aside>):
+      rightShown?(wave?<Findings patient={p!}/>:working?<SessionPanel screen={s}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>):null;
     // The Layers panel's switches stand in the room as the layer marks, so it has no chip there.
     const folded=chips.filter(c=>!(wave&&c.id===left.id)).map(c=>({id:c.id,name:(c.id===left.id?left:right).name,marker:marker(c),open:()=>setStack(raise(stack,c.id))}));
     return <PhoneRoom screen={s} patient={p} stages={stages} views={views} group={groupTitles[s.group]} title={head}
-      panelName={isList?head:(leftShown?left:right).name} panel={panel} chips={folded} list={isList} play={s.code==='IN-2'?play:undefined}
+      panelName={isList?head:(leftShown?left:right).name} panel={panel} sheetMark={isList?fixed('sheet'):leftShown??rightShown} chips={folded} list={isList} play={s.code==='IN-2'?play:undefined}
       layers={wave?layerNames.map((name,i)=>({name,icon:<LayerIcon n={i}/>})):[]} trace={schematic}
       previous={isList?undefined:{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
       next={isList?undefined:{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}

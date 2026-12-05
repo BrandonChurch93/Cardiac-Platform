@@ -301,7 +301,8 @@ it('puts each case list in a sheet that stays at the heart\'s line, with the bot
     expect(count(h,/data-phone-head=/g),code).toBe(1);expect(count(h,/data-beat-line=/g),code).toBe(1);
     for(const gone of ['_topline_','_context_','_screenHead_','_bottomline_','_directoryStage_'])expect(h,code+' '+gone).not.toContain(gone);
     // No handle: the sheet has nowhere to go. The bottom line is not shut off under it.
-    expect(sheet,code).toMatch(/^data-phone-sheet="true" data-sheet-at="raised" data-sheet-held="true"><div id=/);
+    // The sheet's element carries the one "sheet" mark, with no opening number: it holds no panel.
+    expect(sheet,code).toMatch(/^data-phone-sheet="true" data-sheet-at="raised" data-sheet-held="true" data-layout-role="sheet"><div id=/);
     expect(h,code).not.toMatch(/<div class="[^"]*_low_[^"]*" inert/);
     expect(h,code).not.toContain('bpm');
     // The list is the sheet's content, the same component as at the other sizes.
