@@ -73,3 +73,23 @@ them the top had moved less than 12 px from rest: the rise had begun late as wel
 "no rise is drawn" line seen at about 6:19 AM that day, before the smoke printed the milliseconds; its cause is not
 known. The smoke now prints the milliseconds beside the reading and in the failure line. The reading is not held to
 the clock.
+
+### Where the scene never draws, the beat line does not move
+
+On a page where the heart's host stands, the beat line keeps no clock of its own: while it plays, its place is the
+time of the picture the scene last drew (`createBeat` in `src/app/beat.ts`, through `followDrawn`; the lead's order of
+5 December 2026, 8:48 AM MT). If the scene never draws, no time comes, and the playhead stands where it started. The
+play control still changes its word and still tells the scene, and the scrubber still moves the playhead under a
+hand or a key; Play itself moves nothing.
+
+Read on the built page on 5 December 2026 at 390x844 and 1280x800, on PL-2, with the canvas refused a WebGL context
+by the reading's own script: the heart's host held the words "The moving heart could not start on this browser. The
+demo screens remain available." and no canvas; no drawn event came in the 10 seconds read; the line said it was
+playing and stood at 212 ms throughout, through a Pause and a Play; End and one step left put it at 832 ms.
+
+Two more things follow from the same rule. Where pictures come seldom (a slow machine), the playhead steps with them
+instead of gliding. And where the scene stops drawing for a while (the heart off screen, a hidden tab), the line
+stands for that while and is at the next picture's time when one comes.
+
+Where no heart's host stands on the page, and where the line is held (a study frame, the film), the line runs on its
+own clock as before.
