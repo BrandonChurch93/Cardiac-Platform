@@ -4,11 +4,17 @@
 // At each of the four sizes, on a held page (?studyFrame) and a moving one, it reads:
 //   - the control: one in the room, the last control of the bottom line, right of the speed control; words or glyph; its
 //     accessible name; its box; whether it is disabled; whether the drawn event carries the fact `atHome`;
-//   - a press by pointer, by Enter and by Space: after a turn and a zoom by hand, each must send {view:'reset'} exactly once,
-//     and the view must come home. "Home" is judged by the drawn event alone: the envelope of the heart back within 0.5 px of
+//   - a press by pointer, by Enter and by Space: after a turn and a zoom by hand, each must send the reset exactly once, and
+//     the view must come home. A pointer's press sends {view:'reset'} and keeps the row's time; a key-made press sends
+//     {view:'reset',atOnce:true}. Whether the scene of this build lands a key-made press at once is printed, and listed
+//     under "waits on the scene" where it does not: that is the scene's to read, not a fault of the control. "Home" is judged by the drawn event alone: the envelope of the heart back within 0.5 px of
 //     the envelope before any hand touched it. Printed: at once, or over how many ms and pictures;
 //   - the key R, pressed once per size on the page (the scene's own key, not this control's): the same reading, for the lead.
-// The disabled state cannot be read here until the scene's event carries `atHome`; the script says which it met.
+//   - under the system's reduce-motion setting (one page per size): what a press by pointer does.
+// The disabled state cannot be read from the scene until its event carries `atHome`; the script says which it met. Until then
+// one part is a FIXTURE and says so on every line: the last real drawn event is sent again from the heart's element with
+// `atHome: true` added, to read what the control does when it turns disabled while it holds the focus. It must stay the
+// focused element, stay in the tab order, carry aria-disabled="true" and no native `disabled`, and send nothing when pressed.
 //
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-reset.mjs <new folder outside the repo>
@@ -31,7 +37,7 @@ const near = (a, b) => !!a && !!b && a.every((v, i) => Math.abs(v - b[i]) <= 0.5
 const server = await preview({logLevel: 'error', preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim();
-const report = {BUILT: commit, rows: [], faults: []};
+const report = {BUILT: commit, rows: [], faults: [], waitsOnTheScene: []};
 const fault = (where, what) => { report.faults.push(where + ': ' + what); console.log('   FAULT', where + ':', what); };
 console.log('BUILT, dist of', commit, '| home = the heart\'s envelope in the drawn event within 0.5 px of the envelope before any hand');
 
@@ -41,11 +47,15 @@ try {
   for (const [name, size] of Object.entries(cfg.layout.sizes)) {
     if (!sizes.includes(name)) continue;
     const [width, height] = Array.isArray(size) ? size : [size.width, size.height], wantGlyph = width < medium;
-    for (const code of codes) for (const kind of kinds) {
-      const where = [name + ' ' + width + 'x' + height, code, kind].join(' | ');
-      const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1});
+    const runs = codes.flatMap(code => kinds.map(kind => ({code, kind, reduced: false})));
+    runs.push({code: codes[0], kind: kinds.includes('moving') ? 'moving' : kinds[0], reduced: true});
+    for (const {code, kind, reduced} of runs) {
+      const where = [name + ' ' + width + 'x' + height, code, kind, ...(reduced ? ['REDUCED MOTION'] : [])].join(' | ');
+      const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference'});
       await context.addInitScript(() => {
         window.__d = []; window.__k = [];
+        // The window hears a picture before the page does. While the fixture is on, every picture is made to say "at home".
+        window.addEventListener('priorbeat:drawn', e => { if (window.__fix && e.detail && typeof e.detail === 'object') e.detail.atHome = true; window.__last = e.detail; }, true);
         window.addEventListener('priorbeat:drawn', e => window.__d.push({at: performance.now(), envelope: Array.isArray(e.detail?.envelope) ? [...e.detail.envelope] : null, keys: Object.keys(e.detail ?? {}), atHome: e.detail?.atHome}), true);
         window.addEventListener('keydown', e => window.__k.push({at: performance.now(), what: 'key ' + e.key}), true);
         window.addEventListener('priorbeat:controls', e => window.__k.push({at: performance.now(), what: JSON.stringify(e.detail)}), true);
@@ -71,9 +81,10 @@ try {
           const line = el.closest('section'), controls = [...line.querySelectorAll('button,select,input')], speed = [...line.querySelectorAll('select')].at(-1);
           const b = box(el), at = document.elementFromPoint((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), look = getComputedStyle(el), svg = el.querySelector('svg'), other = line.querySelector('button:not([data-reset-view]) svg');
           const stroke = g => g ? (({strokeWidth, strokeLinecap, strokeLinejoin, fill}) => ({strokeWidth, strokeLinecap, strokeLinejoin, fill, box: (r => [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10])(g.getBoundingClientRect())}))(getComputedStyle(g)) : null;
-          return {count: all.length, kind: el.dataset.resetView, text: el.textContent, name: el.getAttribute('aria-label') ?? el.textContent, disabled: el.disabled, box: b, line: line.getAttribute('aria-label'), lineBox: box(line),
+          return {count: all.length, kind: el.dataset.resetView, text: el.textContent, name: el.getAttribute('aria-label') ?? el.textContent, disabled: el.disabled || el.getAttribute('aria-disabled') === 'true', native: el.disabled, aria: el.getAttribute('aria-disabled'), box: b, line: line.getAttribute('aria-label'), lineBox: box(line),
             last: controls.at(-1) === el, lastChild: el.parentElement.lastElementChild === el, speedBox: speed ? box(speed) : null, others: controls.filter(c => c !== el).map(c => [c.tagName.toLowerCase(), ...box(c)]),
-            hit: at === el || el.contains(at), opacity: look.opacity, font: look.fontSize, border: look.borderTopWidth + ' ' + look.borderTopStyle, radius: look.borderTopLeftRadius, glyph: stroke(svg), otherGlyph: stroke(other),
+            hit: at === el || el.contains(at), opacity: look.opacity, font: look.fontSize, border: ['Top', 'Right', 'Bottom', 'Left'].map(s => look['border' + s + 'Width'] + ' ' + look['border' + s + 'Style'] + ' ' + look['border' + s + 'Color']).filter((v, i, a) => a.indexOf(v) === i).join(' / '),
+            speedBorder: speed ? (l => l.borderTopWidth + ' ' + l.borderTopStyle + ' ' + l.borderTopColor)(getComputedStyle(speed)) : null, cursor: look.cursor, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches, radius: look.borderTopLeftRadius, glyph: stroke(svg), otherGlyph: stroke(other),
             window: [innerWidth, innerHeight], drawnKeys: window.__d.at(-1)?.keys ?? null, atHome: window.__d.at(-1)?.atHome};
         });
         const c = await read();
@@ -82,7 +93,7 @@ try {
         if (c.count !== 1) { fault(where, 'controls in the room: ' + c.count); continue; }
         const w = c.box[2] - c.box[0], h = c.box[3] - c.box[1], hasFact = c.drawnKeys?.includes('atHome') ?? false;
         console.log(where, '| line "' + c.line + '" | the control:', c.kind, JSON.stringify(c.text), '| accessible name', JSON.stringify(c.name), '| box', JSON.stringify(c.box), '(' + round(w) + ' by ' + round(h) + ')',
-          '| last control of the line', c.last, '| speed control', JSON.stringify(c.speedBox), '| font', c.font, '| border', c.border, 'radius', c.radius, '| opacity', c.opacity, '| disabled', c.disabled);
+          '| last control of the line', c.last, '| speed control', JSON.stringify(c.speedBox), '| font', c.font, '| border', c.border, 'radius', c.radius, '(the speed control\'s border ' + c.speedBorder + ')', '| opacity', c.opacity, '| disabled', c.disabled, '(native ' + c.native + ', aria-disabled ' + JSON.stringify(c.aria) + ')', reduced ? '| the page says reduce motion: ' + c.reduced : '');
         console.log('   the line', JSON.stringify(c.lineBox), '| its other controls', JSON.stringify(c.others), c.glyph ? '| glyph ' + JSON.stringify(c.glyph) + ' | the row\'s other glyph ' + JSON.stringify(c.otherGlyph) : '');
         console.log('   the drawn event\'s detail keys', JSON.stringify(c.drawnKeys), '|', hasFact ? 'it carries atHome = ' + c.atHome + ' at home' : 'it carries NO atHome: the disabled state cannot be read here, the control must be enabled');
         if (!c.last || !c.lastChild) fault(where, 'not the last control of the line');
@@ -100,16 +111,21 @@ try {
         await page.screenshot({path: join(out, [name, code, kind, 'control'].join('-') + '.png'), clip: {x: Math.max(0, c.box[0] - 60), y: Math.max(0, c.box[1] - 12), width: Math.min(width - Math.max(0, c.box[0] - 60), w + 72), height: Math.min(height - Math.max(0, c.box[1] - 12), h + 24)}});
 
         const canvas = await page.locator('#priorbeat-heart canvas').boundingBox(), cx = canvas.x + canvas.width / 2, cy = canvas.y + canvas.height / 2;
-        const ways = [['the control, by pointer', async () => { await page.mouse.click((c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2); }],
+        if (reduced && !c.reduced) fault(where, 'the page does not say reduce motion');
+        if (c.native) fault(where, 'carries the native disabled');
+        const state = () => page.evaluate(() => { const el = document.querySelector('[data-reset-view]'), look = getComputedStyle(el), a = document.activeElement;
+          return {focus: a === el ? 'the control' : a?.tagName.toLowerCase() ?? null, native: el.disabled, aria: el.getAttribute('aria-disabled'), opacity: look.opacity, cursor: look.cursor, tabIndex: el.tabIndex, sent: window.__k.filter(k => k.what.includes('"view"')).length}; });
+        const all = [['the control, by pointer', async () => { await page.mouse.click((c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2); }],
           ['the control, by Enter', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Enter'); }],
           ['the control, by Space', async () => { await page.locator('[data-reset-view]').focus(); await page.keyboard.press('Space'); }],
           ['the key R', async () => { await page.keyboard.press('r'); }]];
+        const ways = reduced ? all.slice(0, 1) : all;
         for (const [how, press] of ways) {
           // Away by hand: a turn and a zoom on the heart.
           await page.mouse.move(cx, cy); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(cx + i * 20, cy); await wait(30); } await page.mouse.up();
           await page.mouse.wheel(0, -240);
           const away = await rest(), moved = away ? round(Math.max(...away.map((v, i) => Math.abs(v - home[i])))) : null;
-          const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, disabled: document.querySelector('[data-reset-view]')?.disabled ?? null, atHome: window.__d.at(-1)?.atHome}));
+          const before = await page.evaluate(() => ({d: window.__d.length, k: window.__k.length, disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome}));
           await press();
           const end = Date.now() + 20000; let back = null;
           while (Date.now() < end) {
@@ -119,8 +135,9 @@ try {
           }
           await wait(700);
           const after = await page.evaluate(m => ({said: window.__k.slice(m.k).map(k => k.what), focus: document.activeElement?.hasAttribute('data-reset-view') ? 'the control' : document.activeElement?.tagName.toLowerCase() ?? null,
-            disabled: document.querySelector('[data-reset-view]')?.disabled ?? null, atHome: window.__d.at(-1)?.atHome, late: window.__d.slice(m.d).map(d => d.envelope)}), before);
-          const resets = after.said.filter(x => x === '{"view":"reset"}').length, ms = back ? round(back.after[back.i].at - back.t) : null, bare = back ? back.after.filter(d => !d.envelope).length : null;
+            disabled: (el => el ? el.disabled || el.getAttribute('aria-disabled') === 'true' : null)(document.querySelector('[data-reset-view]')), atHome: window.__d.at(-1)?.atHome, late: window.__d.slice(m.d).map(d => d.envelope)}), before);
+          const byKey = how.includes('Enter') || how.includes('Space'), want = byKey ? '{"view":"reset","atOnce":true}' : '{"view":"reset"}';
+          const resets = after.said.filter(x => x.includes('"view":"reset"')).length, ms = back ? round(back.after[back.i].at - back.t) : null, bare = back ? back.after.filter(d => !d.envelope).length : null;
           const stayed = back ? near(after.late.filter(Boolean).at(-1), home) : false;
           const one = {how, movedAwayPx: moved, said: after.said, resets, homeAfterMs: ms, pictures: back ? back.i + 1 : null, picturesWithoutEnvelope: bare, stayedHome: stayed, disabledBefore: before.disabled, disabledAfter: after.disabled, focusAfter: after.focus};
           row.presses.push(one);
@@ -128,11 +145,43 @@ try {
             '| still home 0.7 s later', stayed, '| control disabled before/after', before.disabled + '/' + after.disabled, hasFact ? '| atHome before/after ' + before.atHome + '/' + after.atHome : '', '| focus after:', after.focus);
           if (moved === null || moved <= 0.5) fault(where, how + ': the hand did not move the view away (' + moved + ')');
           if (how !== 'the key R' && resets !== 1) fault(where, how + ': sent the reset ' + resets + ' times');
+          if (how !== 'the key R' && resets === 1 && !after.said.includes(want)) fault(where, how + ': said ' + JSON.stringify(after.said) + ', not ' + want);
+          if (byKey && back && back.i !== 0) { const w = where + ': ' + how + ': the control said ' + JSON.stringify(after.said) + ' and the scene of this build took ' + ms + ' ms, ' + (back.i + 1) + ' pictures';
+            report.waitsOnTheScene.push(w); console.log('   WAITS ON THE SCENE', w); }
+          if (reduced && back && back.i !== 0) fault(where, how + ': under reduced motion the view travelled, ' + ms + ' ms over ' + (back.i + 1) + ' pictures');
           if (how === 'the key R' && resets !== 0) fault(where, how + ': the page sent a reset of its own');
           if (!back) fault(where, how + ': the view did not come home in 20 s');
           else if (!stayed) fault(where, how + ': the view did not stay home');
           if (!hasFact && (before.disabled || after.disabled)) fault(where, how + ': disabled without the fact');
           if (hasFact && (before.disabled !== (before.atHome === true) || after.disabled !== (after.atHome === true))) fault(where, how + ': disabled does not follow atHome');
+        }
+        if (!reduced) {
+          // FIXTURE from here to the end of the page: the scene of this build may not say `atHome`, so the last real picture is
+          // sent again from the heart's element with `atHome: true` added, while the control holds the focus.
+          const say = (what, s) => console.log('   FIXTURE', what, '| focus:', s.focus, '| native disabled', s.native, '| aria-disabled', JSON.stringify(s.aria), '| opacity', s.opacity, '| cursor', s.cursor, '| tabIndex', s.tabIndex);
+          const again = on => page.evaluate(on => { window.__fix = on; const {atHome, ...rest} = window.__last ?? {};
+            document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:drawn', {bubbles: true, detail: on ? {...rest, atHome: true} : rest})); }, on);
+          await page.locator('[data-reset-view]').focus();
+          const f0 = await state(); say('the control focused, enabled', f0);
+          await again(true); await wait(200);
+          const f1 = await state(); say('one picture later that says atHome: true', f1);
+          await page.keyboard.press('Enter'); await page.keyboard.press('Space'); await page.mouse.click((c.box[0] + c.box[2]) / 2, (c.box[1] + c.box[3]) / 2); await wait(300);
+          const f2 = await state(); say('after Enter, Space and a pointer press on it: resets sent ' + (f2.sent - f1.sent), f2);
+          await page.evaluate(() => [...document.querySelector('[data-reset-view]').closest('section').querySelectorAll('select')].at(-1).focus());
+          await page.keyboard.press('Tab');
+          const f3 = await state(); say('Tab from the speed control', f3);
+          await again(false); await wait(200);
+          const f4 = await state(); say('one picture later that says nothing of home', f4);
+          row.fixture = {focused: f0, turnedDisabled: f1, pressed: f2, tabbedTo: f3, enabledAgain: f4};
+          if (f0.focus !== 'the control') fault(where, 'FIXTURE: the control did not take the focus');
+          if (f1.aria !== 'true' || f1.native) fault(where, 'FIXTURE: turned disabled it carries native disabled ' + f1.native + ', aria-disabled ' + JSON.stringify(f1.aria));
+          if (f1.focus !== 'the control') fault(where, 'FIXTURE: the focused control turned disabled and is no longer document.activeElement (the focus is on ' + f1.focus + ')');
+          if (f1.opacity !== '0.35' || f1.cursor !== 'default') fault(where, 'FIXTURE: the disabled look is opacity ' + f1.opacity + ', cursor ' + f1.cursor);
+          if (f2.sent !== f1.sent) fault(where, 'FIXTURE: a press on the disabled control sent ' + (f2.sent - f1.sent) + ' reset(s)');
+          if (f2.focus !== 'the control') fault(where, 'FIXTURE: a press on the disabled control moved the focus to ' + f2.focus);
+          if (f3.focus !== 'the control') fault(where, 'FIXTURE: Tab from the speed control does not reach the disabled control (the focus is on ' + f3.focus + ')');
+          if (f4.native || f4.aria === 'true' || f4.opacity !== '1') fault(where, 'FIXTURE: not enabled again (native ' + f4.native + ', aria-disabled ' + JSON.stringify(f4.aria) + ', opacity ' + f4.opacity + ')');
+          if (f4.focus !== 'the control') fault(where, 'FIXTURE: enabled again, the focus is on ' + f4.focus);
         }
         if (errors.length) fault(where, 'page errors ' + JSON.stringify(errors));
       } catch (e) { fault(where, 'ERROR ' + e.message + ' ' + JSON.stringify(errors)); }
@@ -141,5 +190,5 @@ try {
   }
 } finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1));
-console.log(report.faults.length ? 'FAULTS ' + report.faults.length : 'no faults', '| output', out);
+console.log(report.faults.length ? 'FAULTS ' + report.faults.length : 'no faults', '| waits on the scene', report.waitsOnTheScene.length, '| output', out);
 process.exit(report.faults.length ? 1 : 0);
