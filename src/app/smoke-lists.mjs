@@ -46,8 +46,8 @@ export const GATE=[
   {file:'src/app/hairlines/smoke.mjs',how:'new',why:'FIXTURE: the hairline layer on frames the smoke makes; exit 1 on an error it lists'},
   {file:'src/app/hairlines/smoke-answer.mjs',how:'new',why:'FIXTURE: the first painted answer at the down on a spot; exit 1 on an error or a failed read, exit 2 when the machine could not show it'},
   {file:'src/app/hairlines/smoke-box.mjs',how:'new',why:'the hairline layer\'s own box on the product as built; exit 1 on an error or a failed read'},
-  {file:'src/app/hairlines/smoke-drag.mjs',how:'new',judges:false,why:'FIXTURE: a press that begins on a spot, press or turn; prints, and stops only if the scene\'s names are missing'},
-  {file:'src/app/hairlines/smoke-flick.mjs',how:'new',judges:false,why:'FIXTURE: a one-move flick from a spot, many times; prints, and stops only if the scene\'s names or the spot are missing'},
+  {file:'src/app/hairlines/smoke-drag.mjs',how:'new',why:'FIXTURE: a press that begins on a spot, press or turn; exit 1 on an error or a fault it lists'},
+  {file:'src/app/hairlines/smoke-flick.mjs',how:'new',why:'FIXTURE: a one-move flick from a spot, many times; exit 1 on an error or a fault it lists'},
   {file:'src/app/hairlines/smoke-gestures.mjs',how:'new',why:'FIXTURE: six gestures that begin on a spot; exit 1 on an error it lists'},
   {file:'src/app/hairlines/smoke-mark.mjs',how:'new',why:'SURVEY COPY: the time from the mark to the first placed label; exit 1 on an error or a failed read'},
   {file:'src/app/hairlines/smoke-nearest.mjs',how:'new',why:'SURVEY COPY: a finger\'s press goes to the nearest spot; exit 1 on an error or a failed read, exit 3 when a site lies outside the heart'},
@@ -61,6 +61,8 @@ export const GATE=[
   {file:'src/app/hairlines/smoke-stage.mjs',how:'new',why:'the heart\'s stage: caption, the judge\'s mark, the drawn box against the element\'s middle; exit 1 on an error it lists'},
   {file:'src/app/hairlines/smoke-surface.mjs',how:'new',why:'SURVEY COPY: spots and labels on a figure that carries the judge\'s stage mark; exit 1 on an error or a failed read, exit 3 when a site lies outside the heart'},
   {file:'src/app/hairlines/smoke-wheel.mjs',how:'new',why:'FIXTURE: the wheel over a spot zooms the heart as over its canvas; exit 1 on an error or a failed read'},
+  {file:'src/app/hairlines/smoke-why.mjs',how:'new',why:'why a label stands or does not, on the dist of the checkout; exit 1 on a fault it lists'},
+  {file:'src/app/hairlines/smoke-word.mjs',how:'new',why:'the layer\'s word against the pictures and the parts, on the dist of the checkout; exit 1 on a fault it lists'},
 ];
 
 export const READINGS=[
