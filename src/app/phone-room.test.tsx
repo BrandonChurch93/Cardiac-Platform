@@ -162,17 +162,86 @@ it('says where it is once more when the heart is first drawn, if the scene was n
   const beat=createBeat(beatSetup(demo),false);beat.start();
   const play={transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value};
   expect(sent).toEqual([play]);expect(Object.keys(heard)).toEqual(['priorbeat:drawn']);
-  // The second goes through play, which starts the line's own mark afresh (agreed with
-  // the scene builder, 6:35 PM): its animation callback is asked for again.
+  // The second goes through play, with the same payload. Where a heart's host stands the
+  // line has no clock of its own (the lead's order of 5 December, 8:48 AM MT): no
+  // animation callback is asked for; until then (4 December, 6:35 PM) one was.
   const asked=vi.fn(()=>2);vi.stubGlobal('requestAnimationFrame',asked);
   heard['priorbeat:drawn']();
-  expect(sent).toEqual([play,play]);expect(asked).toHaveBeenCalledTimes(1);expect(beat.read().playing).toBe(true);
+  expect(sent).toEqual([play,play]);expect(asked).not.toHaveBeenCalled();expect(beat.read().playing).toBe(true);
   // Leaving the screen stops listening.
   beat.stop();expect(Object.keys(heard)).toEqual([]);
-  // A scene that is ready at mount is told once.
+  // A scene that is ready at mount is told once; the line hears its pictures, and nothing else.
   const once:unknown[]=[],none=heartHost(once,true);
   const ready=createBeat(beatSetup(demo),false);ready.start();
-  expect(once).toEqual([play]);expect(Object.keys(none)).toEqual([]);ready.stop();
+  expect(once).toEqual([play]);expect(Object.keys(none)).toEqual(['priorbeat:drawn']);ready.stop();expect(Object.keys(none)).toEqual([]);
+});
+// The lead's order of 5 December, 8:48 AM MT: "with a heart, the picture's time; with no heart
+// drawn, the line's own clock, today's code untouched; never both on one page. ... the picture's
+// time rules WHILE PLAYING. A hand on the line (press, scrub, keys) moves the playhead at once, as
+// today, and the scene follows the hand; a drawn picture older than the hand's last word never
+// pulls the playhead back."
+// A heart's host that draws as the scene does (src/core/visitor-runtime.ts): a payload that
+// carries a place is drawn at once, inside the event that brought it, when the scene listens.
+const drawingHost=(ready:boolean)=>{
+  type Tell=(e:{detail:unknown})=>void;
+  const heard:[Tell,Tell][]=[],sent:Record<string,unknown>[]=[],scene={listens:ready};
+  const drawn=(timeMs:number)=>{for(const [,tell] of [...heard])tell({detail:{version:1,frame:{index:0,frozen:false,timeMs},pictureMs:timeMs}})};
+  const off=(tell:Tell)=>{const i=heard.findIndex(([own])=>own===tell);if(i>=0)heard.splice(i,1)};
+  const host={dataset:ready?{heartReady:'true'}:{},
+    dispatchEvent:(e:CustomEvent<Record<string,unknown>>)=>{sent.push(e.detail);if(scene.listens&&typeof e.detail.positionMs==='number')drawn(e.detail.positionMs);return true},
+    addEventListener:(type:string,tell:Tell,options?:{once?:boolean})=>{if(type==='priorbeat:drawn')heard.push([tell,options?.once?e=>{off(tell);tell(e)}:tell])},
+    removeEventListener:(type:string,tell:Tell)=>{if(type==='priorbeat:drawn')off(tell)}};
+  vi.stubGlobal('document',{getElementById:(id:string)=>id==='priorbeat-heart'?host:null});
+  const asked=vi.fn(()=>1);vi.stubGlobal('requestAnimationFrame',asked);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  return {sent,scene,drawn,asked,listeners:()=>heard.length};
+};
+it('with a heart, shows the time of the picture last drawn while it plays and keeps no clock of its own',()=>{
+  const h=drawingHost(true),w=config.cases.wren,beat=createBeat(beatSetup(demo),false);beat.start();
+  // No animation callback is asked for: the line has no clock of its own here.
+  expect(h.asked).not.toHaveBeenCalled();expect(beat.read()).toEqual({position:w.playhead.position.value,speed:w.playhead.speed.value,playing:true});
+  h.drawn(250.5);expect(beat.read().position).toBe(250.5);
+  // The picture's time is not wrapped at the beat's end; the line's place is.
+  h.drawn(BEAT_LENGTH_MS+10);expect(beat.read().position).toBeCloseTo(10,6);
+  beat.setSpeed(1);h.drawn(300.25);expect(beat.read()).toEqual({position:300.25,speed:1,playing:true});
+  // Pause holds it where the last picture left it, and says that place to the scene.
+  beat.play(false);expect(h.sent.at(-1)).toEqual({transport:'pause',positionMs:300,speed:1});expect(beat.read().playing).toBe(false);
+  expect(h.asked).not.toHaveBeenCalled();
+  beat.stop();expect(h.listeners()).toBe(0);
+  // The one way to the picture's time is the scene's own (src/core/drawn-time.ts), as the wave transport reads it.
+  expect(readFileSync(new URL('./beat.ts',import.meta.url),'utf8')).toMatch(/import \{followDrawn\} from '\.\.\/core\/drawn-time';/);
+});
+it('moves at once under a hand, and no picture drawn before the hand\'s last word pulls it back',()=>{
+  const h=drawingHost(true),beat=createBeat(beatSetup(demo),false);beat.start();
+  h.drawn(260);expect(beat.read().position).toBe(260);
+  // A scrub: the line is where the hand put it before any picture comes, and it is stopped.
+  beat.seek(400);expect(beat.read()).toEqual({position:400,speed:config.cases.wren.playhead.speed.value,playing:false});
+  expect(h.sent.at(-1)).toEqual({transport:'pause',positionMs:400,speed:config.cases.wren.playhead.speed.value});
+  // A picture on a stopped line (a turn of the heart, a layer) moves nothing, whatever time it carries.
+  h.drawn(123);expect(beat.read().position).toBe(400);
+  // Play: from the hand's place, then the pictures' times again.
+  beat.play(true);expect(beat.read()).toMatchObject({position:400,playing:true});
+  h.drawn(402.5);expect(beat.read().position).toBe(402.5);
+  expect(h.asked).not.toHaveBeenCalled();beat.stop();
+  // A scene that was not ready at mount: its first picture was drawn before it heard the line. The line
+  // says where it is once more and takes nothing from that picture; the scene's answer is the line's own place.
+  const late=drawingHost(false),w=config.cases.wren,second=createBeat(beatSetup(demo),false);second.start();
+  const play={transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value};
+  expect(late.sent).toEqual([play]);late.scene.listens=true;
+  late.drawn(700.5);
+  expect(late.sent).toEqual([play,play]);expect(second.read()).toEqual({position:w.playhead.position.value,speed:w.playhead.speed.value,playing:true});
+  late.drawn(230.75);expect(second.read().position).toBe(230.75);
+  expect(late.asked).not.toHaveBeenCalled();second.stop();expect(late.listeners()).toBe(0);
+});
+it('with no heart on the page, runs on its own clock as before',()=>{
+  vi.stubGlobal('document',{getElementById:()=>null});
+  let tick:(now:number)=>void=()=>{};const asked=vi.fn((call:(now:number)=>void)=>{tick=call;return 1});
+  vi.stubGlobal('requestAnimationFrame',asked);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const w=config.cases.wren,beat=createBeat(beatSetup(demo),false);beat.start();
+  expect(asked).toHaveBeenCalledTimes(1);expect(beat.read().playing).toBe(true);
+  // The first callback only sets the mark; from the second the line moves by the time gone times the speed.
+  tick(1000);expect(beat.read().position).toBe(w.playhead.position.value);
+  tick(1100);expect(beat.read().position).toBeCloseTo(w.playhead.position.value+100*w.playhead.speed.value,6);
+  beat.stop();
 });
 it('is held and silent under a study frame and in the film',()=>{
   for(const held of ['?studyFrame=19','?studyFrame=0','?mode=capture','?fixture=atlas','?a=1&studyFrame=7'])expect(beatHeld(held),held).toBe(true);
