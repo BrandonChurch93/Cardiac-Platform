@@ -88,9 +88,12 @@ async function page({search='',cards=true,imgs=0,afterDraw=undefined as undefine
   let resized=()=>{};vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never,afterDraw);
   const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();state.between?.pump();};
+  // One animation frame of a page with more than one loop of callbacks (the scene's and a beat line's): every callback asked for
+  // before the frame runs in it, in the order asked, with the frame's one time; one that was cancelled meanwhile does not.
+  const frame=()=>{now+=1000/60;for(const [id,f] of [...raf])if(raf.delete(id))f(now);pump();state.between?.pump();};
   const go=()=>host.dispatchEvent(new CustomEvent('priorbeat:scene',{bubbles:true}));
   call='the microtasks after the mount';
-  return {host,store,card,markThen,watch,rail,first,history,during,go,fault:()=>host.dataset.cardsFault,dispose,tick,resized:()=>resized(),waits:()=>host.dataset.heartWaits,detail:()=>host.dataset.surfaceDetail,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},ready:()=>host.dataset.heartReady,shows:()=>store.readCaseAtlas().state};
+  return {host,store,card,markThen,watch,rail,first,history,during,go,frame,fault:()=>host.dataset.cardsFault,dispose,tick,resized:()=>resized(),waits:()=>host.dataset.heartWaits,detail:()=>host.dataset.surfaceDetail,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},ready:()=>host.dataset.heartReady,shows:()=>store.readCaseAtlas().state};
 }
 /** Every microtask and one timer: what a page has done before its next animation callback or the next look from outside. */
 const later=()=>new Promise<void>(done=>setTimeout(done));
@@ -307,6 +310,43 @@ describe('the mark goes up once, and not before every watching card\'s word',()=
       p.first!.gone();const late=p.rail(1);expect(read().frame.settled).toBe(false);
       p.ticks(5);expect(read().frame.settled).toBe(false);
       late.load(0);expect(read().frame.settled).toBe(false);p.tick();expect(read().frame.settled).toBe(true);
+    });
+    /** THE RESIDUE (lead, 6:20 AM MT, 5 December 2026: "the residue stands in a test of its own: a line that mounts while the mark
+     * is down by the mend is told its place once (not twice), and the place sent equals the place held."). The page's beat line
+     * (src/app/beat.ts, the real one) says its place when it mounts; where the mark is not up then, it says it once more at the
+     * first picture after. The scene's clock starts at the animation callback after a place is said, so the beat stands at that
+     * place for one callback more than it does for a line that mounts with the mark up. */
+    const lineMounts=async(markDown:boolean)=>{
+      const p=await page({imgs:1});await later();await published(p);p.first!.load(0);p.tick();expect(p.ready()).toBe('true');
+      p.first!.gone();const late=markDown?p.rail(1):null;expect(p.ready()).toBe(markDown?undefined:'true');
+      (document as unknown as {getElementById(id:string):unknown}).getElementById=()=>p.host;
+      const {createBeat}=await import('../app/beat'),{BEAT_LENGTH_MS}=await import('./beat-length');
+      const START_MS=215,beat=createBeat({duration:BEAT_LENGTH_MS,start:START_MS,speed:1,speeds:[1]},false);
+      // Every message to the scene's controls with the place the line held when it sent it; every picture's wave time by its frame.
+      const told:{sent:unknown,held:number}[]=[],pictures:{frame:number,timeMs:number}[]=[];let frames=0;
+      p.host.addEventListener('priorbeat:controls',event=>told.push({sent:(event as CustomEvent<{positionMs?:unknown}>).detail.positionMs,held:Math.round(beat.read().position)}));
+      p.host.addEventListener('priorbeat:drawn',event=>pictures.push({frame:frames,timeMs:(event as CustomEvent<{frame:{timeMs:number}}>).detail.frame.timeMs}));
+      beat.start();
+      const run=(n:number)=>{for(let i=0;i<n;i++){frames++;p.frame();}};
+      run(12);late?.load(0);run(60);beat.stop();
+      // The wave's time in the last picture of each animation frame.
+      const byFrame=Array.from({length:frames},(_,i)=>pictures.filter(picture=>picture.frame===i+1).at(-1)?.timeMs);
+      return {p,told,byFrame,START_MS};
+    };
+    it('THE RESIDUE: a beat line that mounts while the mark is down by a late claim says its place once more, once; the place sent is the place held, and the beat stands there one callback more',async()=>{
+      const {p,told,byFrame,START_MS}=await lineMounts(true);
+      // The mount's own word, and one more at the first picture after it: not a third, through the mark's going up and after.
+      expect(told.length).toBe(2);expect(p.ready()).toBe('true');
+      for(const word of told){expect(word.sent).toBe(START_MS);expect(word.sent).toBe(word.held);}
+      // The beat's place: the same on the callback of the second word and on the one after it; moving from the next, and never back.
+      expect(byFrame[0]).toBe(byFrame[1]);expect(byFrame[2]).toBeGreaterThan(byFrame[1]!);
+      for(let i=3;i<byFrame.length;i++)expect(byFrame[i]).toBeGreaterThan(byFrame[i-1]!);
+    });
+    it('a beat line that mounts with the mark up says its place once: the beat stands at it for the one callback that starts the clock',async()=>{
+      const {told,byFrame,START_MS}=await lineMounts(false);
+      expect(told.length).toBe(1);expect(told[0].sent).toBe(START_MS);expect(told[0].sent).toBe(told[0].held);
+      expect(byFrame[1]).toBeGreaterThan(byFrame[0]!);
+      for(let i=2;i<byFrame.length;i++)expect(byFrame[i]).toBeGreaterThan(byFrame[i-1]!);
     });
     it('a scene that has ended is told of no claim: its mark is not written again',async()=>{
       const p=await page({imgs:1});await later();await published(p);p.first!.load(0);p.tick();expect(p.ready()).toBe('true');
