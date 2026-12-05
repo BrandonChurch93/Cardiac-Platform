@@ -2282,6 +2282,32 @@ describe('the record in force is stated in a test',()=>{
     expect(gateCheck.recordLinesLoaded('layoutRecord',module.layoutRecord).fault).toBe('layoutRecord line '+last+' of '+last+' is not plain data: the line, key passPin, is not enumerable');
     expect(lent).toEqual(lack.map(n=>'layoutRecord line '+n+'.passPin: read from the parent, the line does not hold it'));
   });
+  // THE SHORT LINE, STARTED BY A TEST (the lead's ruling of December 5, 2026, 6:25 AM MT). Limit 16 is held by procedure: the
+  // reader runs the short line of tools/PHASE-TWO-GATE.md under plain node and compares the nine printed hashes with the table
+  // above. This test does the same at every run of the tests: it takes that line from the document, starts it with the node that
+  // runs the tests, in a child whose environment holds PATH and nothing else, so no word of the test runner is in it, and holds the
+  // nine printed lines against the table. It narrows the limit and does not close it. It catches code in a gate file that asks for
+  // the runner through the environment, the form of the trial that the document tells. It does not catch code that tells this
+  // child from the gate's real run another way: by its parent, by how it was started, by the clock, by a file. The procedure stands.
+  it('the short line of PHASE-TWO-GATE.md, started by this test under plain node with no word of the test runner in the child\'s environment, prints the nine hashes of the table; a table line changed by one character does not match (it narrows limit 16 and does not close it)',()=>{
+    const found=readFileSync('tools/PHASE-TWO-GATE.md','utf8').split('\n').filter(line=>line.startsWith('node -e "'));
+    expect(found.length).toBe(1);
+    const script=/^node -e "(.*)"$/.exec(found[0])?.[1]??'';
+    // Between its double quotes the line holds nothing a shell would change, so the child gets the words a reader's shell would give.
+    expect([script.length>0,/["\\$!]/.test(script),script.includes(String.fromCharCode(96))]).toEqual([true,false,false]);
+    const env={PATH:process.env.PATH},child=code=>execFileSync(process.execPath,['-e',code],{env,encoding:'utf8',timeout:120000,stdio:['ignore','pipe','pipe']});
+    // What the child sees of the runner: nothing. Under the runner the same question finds it.
+    const question='console.log(JSON.stringify([Object.keys(process.env),typeof process.send]))';
+    expect(child(question)).toBe('[["PATH"],"undefined"]\n');expect(Object.hasOwn(process.env,'VITEST')).toBe(true);
+    const lines=child(script).split('\n');expect(lines.pop()).toBe('');
+    const table=t=>[...printed('layoutRecord',t.layoutRecord.lines.map(line=>line.value)),...printed('skippedRecord',t.skippedRecord.lines.map(line=>line.value))];
+    expect(lines.length).toBe(9);expect(lines).toEqual(table(held));
+    // One character of one line of the table, each of the nine in turn: the printed lines are not that table.
+    for(const name of ['layoutRecord','skippedRecord'])for(let i=0;i<held[name].lines.length;i++){
+      const other=structuredClone(held),was=other[name].lines[i].value;other[name].lines[i].value=was.slice(0,-1)+(was.endsWith('0')?'1':'0');
+      expect({name,line:i+1,same:JSON.stringify(lines)===JSON.stringify(table(other))}).toEqual({name,line:i+1,same:false});
+    }
+  });
   // THE READER'S FOUR SMALL THINGS on b870381 (the lead's mails of December 5, 2026, 6:03 and 6:25 AM MT). The reader's own words did
   // not reach the gate's author; the lead's four labels did, and each place was read in the check file from its label.
   // 1. "The hash check does not require the frozen line." A line that is not frozen can be given other figures after its hash is
