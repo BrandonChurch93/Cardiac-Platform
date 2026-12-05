@@ -8,6 +8,7 @@ import {join} from 'node:path';
 import {strict as assert} from 'node:assert';
 import {execFileSync} from 'node:child_process';
 import {buildInto} from './smoke-build.mjs';
+import {tissueRule,workerFaults} from './smoke-workers.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),p=cfg.cases.list.find(x=>x.id===cfg.cases.demoCase),w=cfg.cases.wren;
 const path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address;
 const out=mkdtempSync(join(tmpdir(),'priorbeat-session-'));
@@ -66,7 +67,7 @@ try{
   await fill(p.patient,p.id);const saveRecorded=page.waitForEvent('download');await submit.focus();await page.keyboard.press('Enter');const recorded=await saveRecorded;
   const recordedPath=join(out,'direct-'+recorded.suggestedFilename());await recorded.saveAs(recordedPath);const cold=JSON.parse(readFileSync(recordedPath,'utf8'));
   assert.equal(cold.approval.source,'recorded');assert.equal(cold.approval.who,signed.who);assert.equal(cold.transfer.recordedTime,w.handoff.sent.value);assert.deepEqual(cold.plan,data.plan);
-  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);assert(workers.length>=3&&workers.every(path=>/^\/assets\/worker-[^/]+\.js$/.test(path)));
+  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);console.log(tissueRule);assert.deepEqual(workerFaults(workers,{calculations:{atLeast:3},pageLoads:2}),[]);
   const receipt={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:browser.version(),viewport:page.viewportSize(),steps,refusals:2,downloads,workerModule:[...new Set(workers)],workerCount:workers.length,calculations:{v1,v2},chart:{input:[[42,42],[42,47]],loops:fullCut},verified:{production:true,cancel:true,sketchNotExportable:true,versions:true,computedV1:true,computedV2:true,supersededStudyCleared:true,undo:true,back:true,directPreset:true,recordedSignature:true,tabSignature:true,identity:true,destination:true,configValues:true,dock:true,notification:true,sameHeart:true},errors,outside};
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));console.log('Private demo file and receipt: '+out);
 }finally{await browser.close();await server.close()}

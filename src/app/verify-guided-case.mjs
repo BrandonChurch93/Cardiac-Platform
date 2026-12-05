@@ -9,6 +9,7 @@ import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {fixturePaths} from '../engine/index.mjs';
 import {buildInto} from './smoke-build.mjs';
+import {tissueRule,workerFaults} from './smoke-workers.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),w=cfg.cases.wren,paths=c=>cfg.routes.app+cfg.screens.find(s=>s.code===c).address;
 const pin=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty=execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();
 // Every step `npm run build` runs, in its order, with the bundle in this smoke's own folder.
@@ -63,8 +64,8 @@ try{
   assert.deepEqual(witness.drawn,fixturePaths(w.versions.current.plan));assert.equal(witness.controls.filter(c=>c.target==='wall-chart'&&c.action==='pointerup').length,witness.drawn.flat().length);assert(witness.pointerPositions.length>4);
   assert(witness.pointers.length>=cfg.guidedCase.steps.flatMap(s=>s.screens).length);for(const id of ['twin-signed','plan-signed']){const signed=w.signoffs.find(s=>s.id===id);assert(witness.signatures.some(text=>text.includes(signed.who)&&text.includes(signed.when)))}
   assert.equal(await p.getByLabel('Confirm demo patient name').inputValue(),'');assert.equal(await p.getByLabel('Confirm demo case ID').inputValue(),'');assert.equal(await p.getByRole('complementary',{name:'Local room dock'}).count(),0);
-  assert(await mount.evaluate(el=>el===document.getElementById('priorbeat-heart')));assert.deepEqual(downloads,[]);assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);assert.equal(workers.length,2);
-  assert(workers.every(url=>/^\/assets\/worker-[^/]+\.js$/.test(url)));await restore();await at('IN-2');
+  assert(await mount.evaluate(el=>el===document.getElementById('priorbeat-heart')));assert.deepEqual(downloads,[]);assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);console.log(tissueRule);
+  assert.deepEqual(workerFaults(workers,{calculations:{exactly:2},pageLoads:1}),[]);await restore();await at('IN-2');
   const receipt={pin,dirty,browser:browser.version(),viewport:p.viewportSize(),activeMs,elapsedMs,pauseMs,takeoverMs,witness,workers,before,after,downloads,errors,outside,restore:'Wheel/touch takeover and a changed step restored; S-6 stop restored prior v1; completed IN-2 playback returned to its prior directory.'};
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));console.log('Private text receipt: '+out+'/receipt.json');
 }finally{await browser.close();await server.close()}
