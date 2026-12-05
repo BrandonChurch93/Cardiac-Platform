@@ -2,7 +2,7 @@
 // It needs a clean checkout at HEAD and a built dist, drives a real browser
 // over every screen at every size, writes what it saw into a directory that
 // did not exist, and judges only those files. See README.md.
-import {writeFileSync} from 'node:fs';
+import {writeFileSync, readdirSync, statSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
@@ -10,8 +10,9 @@ import {inventory, settle, summarize} from './inventory.mjs';
 import {distFingerprint, newOutput, root, sha, subject} from './bind.mjs';
 import {quoteFinder} from './basis.mjs';
 import {judgeFromDisk} from './disk.mjs';
+import {acrossScreens} from './judge.mjs';
 import {serve} from './serve.mjs';
-import {browserFlags, browserPath, launch, stillVisit, visit} from './visit.mjs';
+import {browserFlags, browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
 import {fixtures, fixtureDir} from './fixtures/index.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
@@ -52,7 +53,7 @@ async function main() {
       const tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...config.layout.sizes[f.size],
         band: config.layout.sizes[f.size].width >= config.layout.breakpoints.wide ? 'wide' : config.layout.sizes[f.size].width >= config.layout.breakpoints.medium ? 'medium' : 'sheets'};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-      const record = await visit(browser, at); record.still = await stillVisit(browser, at);
+      const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis});
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
         .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
@@ -67,21 +68,26 @@ async function main() {
     let done = 0;
     records = await pool(chosen, jobs, async t => {
       const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visit(browser, at);
-      r.still = await stillVisit(browser, at);
+      r.still = await stillVisit(browser, at); r.reduced = await reducedVisit(browser, at);
       if (!v.json && (++done % 10 === 0 || done === chosen.length)) console.log('visited ' + done + ' of ' + chosen.length);
       return r;
     });
   } finally { await browser.close().catch(() => {}); await site.close(); await fx.close(); }
   const version = browser.version(), tupleRows = [];
+  const judged = [];
+  for (const [n, t] of chosen.entries()) judged.push({tuple: t, ...await judgeFromDisk({dir, record: records[n], tuple: t, config, configText, basis})});
+  // What is judged across the screens of one size (the content edges of the top and the bottom line), among the tuples of this run.
+  const across = acrossScreens(judged);
   for (const [n, t] of chosen.entries()) {
-    const j = await judgeFromDisk({dir, record: records[n], tuple: t, config, configText, basis});
+    const j = judged[n];
     for (const o of j.observations) {
       const cell = cells.find(c => c.screen === t.screen && c.size === t.size && c.limit === o.limit), rule = cell?.clauses.find(c => c.id === o.clause);
       if (!rule) throw Error('observation for an unknown clause ' + o.limit + '/' + o.clause);
       if (rule.when.startsWith('excluded:')) continue; // outside this band or group by the inventory
       cell.observations.push({clause: o.clause, result: o.result, reason: o.reason, facts: o.facts, ...(o.basis ? {basis: o.basis} : {}), address: o.facts?.address ?? records[n].load.address});
     }
-    tupleRows.push({...t, started: records[n].started, ended: records[n].ended, load: records[n].load, faults: j.faults, files: records[n].files, still: {address: records[n].still.load.address, started: records[n].still.started, ended: records[n].still.ended, load: records[n].still.load, faults: records[n].still.faults, files: records[n].still.files}, census: j.brief});
+    tupleRows.push({...t, started: records[n].started, ended: records[n].ended, load: records[n].load, faults: j.faults, files: records[n].files, still: {address: records[n].still.load.address, started: records[n].still.started, ended: records[n].still.ended, load: records[n].still.load, faults: records[n].still.faults, files: records[n].still.files},
+      reduced: {address: records[n].reduced.load.address, started: records[n].reduced.started, ended: records[n].reduced.ended, load: records[n].reduced.load, faults: records[n].reduced.faults, files: records[n].reduced.files}, census: j.brief});
   }
   cells.forEach(settle);
   const distAfter = distFingerprint(dist), again = subject(), ended = new Date();
@@ -96,8 +102,11 @@ async function main() {
     dist: {before: distBefore, after: distAfter, unchanged: distAfter === distBefore, note: 'this command does not build; it shows the dist was the same before and after the pass'},
     window: {started: started.toISOString(), ended: ended.toISOString(), seconds: (ended - started) / 1000},
     browser: {path: browserPath(), version, flags: browserFlags, deviceScaleFactor: 1, jobs}, machine: {cores: availableParallelism(), platform: process.platform, node: process.version},
-    output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts,
+    output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
     limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
+  // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
+  const written = readdirSync(dir).map(f => statSync(join(dir, f))).filter(st => st.isFile());
+  report.written = {filesBeforeTheAudit: written.length, bytesBeforeTheAudit: written.reduce((n, st) => n + st.size, 0), note: 'the audit file itself is one file more; its bytes are printed at the end of the pass'};
   const auditBytes = Buffer.from(JSON.stringify(report));
   writeFileSync(join(dir, 'audit.json'), auditBytes, {flag: 'wx'});
   if (v.json) console.log(JSON.stringify(report));
@@ -112,6 +121,7 @@ async function main() {
     if (faulted.length) console.log('Load faults: ' + faulted.join(', '));
     if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
     console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));
+    console.log('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');
   }
   return complete ? 0 : 1;
 }

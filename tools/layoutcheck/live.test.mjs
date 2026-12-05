@@ -10,7 +10,7 @@ import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {fixtures, fixtureDir} from './fixtures/index.mjs';
 import {serve} from './serve.mjs';
-import {browserPath, launch, stillVisit, visit} from './visit.mjs';
+import {browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
 const bandOf = w => w >= config.layout.breakpoints.wide ? 'wide' : w >= config.layout.breakpoints.medium ? 'medium' : 'sheets';
@@ -22,7 +22,7 @@ test('every fixture page is judged as written, in a real browser', {skip: have ?
     for (const f of fixtures) {
       const size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-      const record = await visit(browser, at); record.still = await stillVisit(browser, at);
+      const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)});
       for (const [clause, want] of Object.entries(f.expect)) {
         const seen = got.observations.filter(o => o.clause === clause);
@@ -38,7 +38,7 @@ test('a saved file that is altered after the visit is refused', {skip: have ? fa
   try {
     const f = fixtures[0], size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
     const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-    const record = await visit(browser, at); record.still = await stillVisit(browser, at);
+    const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
     const file = join(dir, record.files.find(x => x.name.endsWith('.census.json')).name);
     writeFileSync(file, readFileSync(file, 'utf8').replace('"main"', '"chrome"'));
     await assert.rejects(judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)}), /file changed after it was written/);

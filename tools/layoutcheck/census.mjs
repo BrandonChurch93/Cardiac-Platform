@@ -42,6 +42,8 @@ export function census(opts) {
     return null;
   };
   const clippedOut = e => { for (let n = e; n && n !== document.documentElement; n = n.parentElement) if (nothing(cs(n))) return true; return false; };
+  // The size an element is laid out at, before any turn or scale: its box on screen is larger or smaller than this under a transform.
+  const laid = n => typeof n.offsetWidth === 'number' ? [n.offsetWidth, n.offsetHeight] : n.clientWidth > 0 && n.clientHeight > 0 ? [n.clientWidth, n.clientHeight] : null;
   const clip = (e, r, own = false) => {
     let l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
     clippers = [];
@@ -53,7 +55,7 @@ export function census(opts) {
         const q = n.getBoundingClientRect(), was = [l, t, rt, b];
         if (s.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); }
         if (s.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
-        if (l - was[0] > 0.5 || t - was[1] > 0.5 || was[2] - rt > 0.5 || was[3] - b > 0.5) clippers.push({i: index.get(n), desc: desc(n), scrolls: scrolls(n, s)});
+        if (l - was[0] > 0.5 || t - was[1] > 0.5 || was[2] - rt > 0.5 || was[3] - b > 0.5) clippers.push({i: index.get(n), desc: desc(n), scrolls: scrolls(n, s), box: [q.left, q.top, q.right, q.bottom].map(v => Math.round(v * 1000) / 1000), clips: [s.overflowX !== 'visible', s.overflowY !== 'visible'], laid: laid(n)});
       }
     }
     return rt - l > 0 && b - t > 0 ? [l, t, rt - l, b - t].map(n => Math.round(n * 1000) / 1000) : null;
@@ -78,19 +80,27 @@ export function census(opts) {
   const targetSel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=link],[role=slider],' +
     '[role=checkbox],[role=switch],[role=radio],[role=menuitem],[role=option],[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable=true]';
   const targets = new Set(document.body.querySelectorAll(targetSel));
-  const paint = e => {
-    const s = cs(e), sides = ['Top', 'Right', 'Bottom', 'Left'];
+  const paintOf = s => { const sides = ['Top', 'Right', 'Bottom', 'Left'];
     return {background: alpha(s.backgroundColor) > 0, image: s.backgroundImage !== 'none', backdrop: (s.backdropFilter || 'none') !== 'none',
       border: sides.some(k => parseFloat(s['border' + k + 'Width']) > 0 && s['border' + k + 'Style'] !== 'none' && alpha(s['border' + k + 'Color']) > 0),
-      shadow: s.boxShadow !== 'none'};
-  };
+      shadow: s.boxShadow !== 'none'}; };
+  // An element's ::before and ::after layers are no nodes and have no box the page gives out. What they paint (fill, picture,
+  // blur, border, shadow) is counted as their element's own paint, so a surface whose whole fill is such a layer is still a
+  // surface here. The layer's own box is not read: it is taken to be its element's.
+  const layers = e => { const out = {};
+    for (const w of ['::before', '::after']) { const s = getComputedStyle(e, w);
+      if (!s || s.content === 'none' || s.content === 'normal' || s.display === 'none' || s.visibility !== 'visible' || parseFloat(s.opacity) === 0) continue;
+      const p = paintOf(s); if (Object.values(p).some(Boolean)) out[w] = Object.entries(p).filter(x => x[1]).map(x => x[0]); }
+    return out; };
+  const paint = e => { const p = paintOf(cs(e)), l = layers(e), own = Object.values(p).some(Boolean); for (const kinds of Object.values(l)) for (const k of kinds) p[k] = true; return [p, l, own]; };
   const elements = [];
   for (const e of all) {
     if (!shown(e)) continue;
     // A hairline part is a claim like any other marker: the role is 'hairline' and the judge measures what it is.
     const part = e.getAttribute('data-hairline-part');
-    const role = e.getAttribute('data-layout-role') ?? (part !== null ? 'hairline' : null), isTarget = targets.has(e), p = paint(e), painted = Object.values(p).some(Boolean);
-    if (role === null && !isTarget && !painted && e.tagName !== 'CANVAS' && e.tagName !== 'MAIN') continue;
+    const role = e.getAttribute('data-layout-role') ?? (part !== null ? 'hairline' : null), isTarget = targets.has(e), [p, layerPaint, paintsOfItsOwn] = paint(e), painted = Object.values(p).some(Boolean);
+    // Figures, pictures and charts are listed whether or not they paint a fill of their own: each must be seen whole (see judge.mjs).
+    if (role === null && !isTarget && !painted && !['CANVAS', 'MAIN', 'FIGURE', 'IMG', 'PICTURE', 'SVG', 'VIDEO'].includes(e.tagName.toUpperCase())) continue;
     const s = cs(e); let r = e.getBoundingClientRect();
     // The box of a drawn SVG shape leaves out its stroke, so a level or upright line has a box of no height or width.
     // Its box here is widened by half the stroke on every side: the stroke's own box, taken with square ends.
@@ -99,8 +109,8 @@ export function census(opts) {
       r = {left: r.left - h, top: r.top - h, right: r.right + h, bottom: r.bottom + h, width: r.width + 2 * h, height: r.height + 2 * h};
     }
     const c = clip(e, r), by = clippers;
-    const row = {i: index.get(e), desc: desc(e), tag: e.tagName.toLowerCase(), rect: box(r), visible: c, role, opened: e.getAttribute('data-layout-opened'),
-      markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
+    const row = {i: index.get(e), desc: desc(e), tag: e.tagName.toLowerCase(), rect: box(r), laid: laid(e), visible: c, role, opened: e.getAttribute('data-layout-opened'),
+      markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, ...(Object.keys(layerPaint).length ? {paintFromLayers: layerPaint, paintsOfItsOwn} : {}), transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
       pointerEvents: s.pointerEvents, ...(by.length ? {clippedBy: by} : {}), ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
         id: (e.closest('[data-hairline-id]') ?? e).getAttribute('data-hairline-id'), inLayer: !!e.closest('[data-hairline-layer]'), alsoLayoutRole: e.getAttribute('data-layout-role')}} : {}),
       position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: []};
@@ -111,6 +121,9 @@ export function census(opts) {
         name: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 60),
         inline: s.display === 'inline', reached: !!hit && (hit === e || e.contains(hit) || hit.contains(e))};
     }
+    // A notice must not be covered: what stands on top at its centre and at four points 2 px inside its corners.
+    if (role === 'notice' && c) row.reachedAt = [[c[0] + c[2] / 2, c[1] + c[3] / 2], [c[0] + 2, c[1] + 2], [c[0] + c[2] - 2, c[1] + 2], [c[0] + 2, c[1] + c[3] - 2], [c[0] + c[2] - 2, c[1] + c[3] - 2]].map(([x, y]) => {
+      const hit = document.elementFromPoint(x, y), reached = !!hit && (hit === e || e.contains(hit)); return {at: [Math.round(x * 10) / 10, Math.round(y * 10) / 10], reached, ...(reached ? {} : {by: hit ? desc(hit) : 'nothing'})}; });
     if (e.tagName === 'CANVAS') row.canvas = {backing: [e.width, e.height]};
     if (e.tagName === 'MAIN') row.screen = e.getAttribute('data-screen');
     elements.push(row);

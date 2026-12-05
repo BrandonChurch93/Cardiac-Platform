@@ -25,17 +25,78 @@ import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
+import {decode} from './ink.mjs';
+import {changedIn} from './outline.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 // A picture must not change the page. By default the picture-taker adds a style to the page to hide the text caret and
 // takes it away again; on 4 December 2026 that alone made a card's fill differ from one picture to the next.
 const SHOT = {type: 'png', caret: 'initial'};
+// The beating check (lead's ruling 14, 4 December 2026, 5:46 PM MT): "wait for two priorbeat:drawn events with different
+// frame.timeMs, bounded at 5 s, then compare inside the outline; with reduced motion on as well. The judge visits before any
+// control event." The bound was raised by the lead at 7:02 PM MT the same day: "10 s granted, provisional until a real
+// graphics card; print the longest gap seen." The judge sends the page no pointer, key or scroll in these visits.
+export const BEAT_BOUND_MS = 10000;
+// Set before any script of the page runs: a listener on the document for the scene's own event. It keeps the frame facts of
+// each event and when it came, in a list the page's own code has no name for. It changes nothing the page reads.
+const listenForDrawn = () => {
+  const log = []; Object.defineProperty(window, '__layoutcheckDrawn', {value: log, enumerable: false});
+  document.addEventListener('priorbeat:drawn', e => { const f = (e.detail && e.detail.frame) || {};
+    log.push({at: Math.round(performance.now() * 10) / 10, index: f.index ?? null, timeMs: f.timeMs ?? null, frozen: f.frozen ?? null}); }, true);
+};
+const readBeat = () => { const h = document.getElementById('priorbeat-heart'), log = window.__layoutcheckDrawn || []; let q = null;
+  try { q = h && typeof h.priorbeatReadout === 'function' ? h.priorbeatReadout() : null; } catch (e) { q = {error: String(e).slice(0, 200)}; }
+  return {at: Math.round(performance.now() * 10) / 10, events: log.length, last: log.length ? log[log.length - 1] : null,
+    readout: q ? (q.error ? {error: q.error} : {frame: q.frame ?? null, outline: (q.heart && q.heart.outline) || null}) : null}; };
+// Pictures of the untouched page, each cut to the heart's host (#priorbeat-heart) inside the window, or closer (see clip below).
+// Picture a lies between two readings of the event list. Picture b1 is taken only after at least two more events have come
+// and the last of them carries a later frame.timeMs than any seen up to picture a, so a and b1 cannot be of one frame.
+// A heart can rest between beats, so one pair a moment apart may show no change on a heart that does beat. If b1's bytes
+// equal a's, a further picture is taken once the scene's time has gone on by BEAT_LATER_MS[0], and if that equals a too,
+// one more at BEAT_LATER_MS[1]; all inside the one bound. The byte test here only decides how many pictures are taken.
+// What changed, and where, is measured later from the saved files.
+export const BEAT_LATER_MS = [600, 1500];
+// The same count the judge asks for (judge.mjs BEAT_MIN_PX); here it only saves pictures, the judge decides from the pictures kept.
+const BEAT_EARLY_PX = 16;
+async function beatProbe(page, save, suffix, boundMs) {
+  // Where the scene's readout gives the heart's box, the pictures are cut to that box and 24 px around it, inside the host: they are smaller,
+  // and the judge compares inside the box only. With no readout they are the whole host.
+  const clip = await page.evaluate(() => { const h = document.getElementById('priorbeat-heart'), r = h && h.getBoundingClientRect();
+    if (!r) return null; let l = Math.max(0, Math.floor(r.left)), t = Math.max(0, Math.floor(r.top)), ri = Math.min(innerWidth, Math.ceil(r.right)), b = Math.min(innerHeight, Math.ceil(r.bottom));
+    let o = null; try { o = typeof h.priorbeatReadout === 'function' ? h.priorbeatReadout()?.heart?.outline : null; } catch {}
+    if (!(Array.isArray(o) && o.length === 4 && o.every(Number.isFinite) && o[2] > o[0] && o[3] > o[1])) o = null;
+    try { if (o) { l = Math.max(l, Math.floor(o[0]) - 24); t = Math.max(t, Math.floor(o[1]) - 24); ri = Math.min(ri, Math.ceil(o[2]) + 24); b = Math.min(b, Math.ceil(o[3]) + 24); } } catch {}
+    return ri - l >= 1 && b - t >= 1 ? {x: l, y: t, width: ri - l, height: b - t, ...(o ? {outline: o} : {})} : null; });
+  const box = clip?.outline ? [clip.outline[0] - clip.x, clip.outline[1] - clip.y, clip.outline[2] - clip.x, clip.outline[3] - clip.y] : null; let aPic = null;
+  const shot = () => page.screenshot(clip ? {...SHOT, clip: {x: clip.x, y: clip.y, width: clip.width, height: clip.height}} : SHOT);
+  const a = {before: await page.evaluate(readBeat)}, aBytes = await shot(); save(suffix + '.a.png', aBytes); a.after = await page.evaluate(readBeat);
+  const started = Date.now(), t0 = a.after.last ? a.after.last.timeMs : null, n0 = a.after.events, later = [], waits = [0, ...BEAT_LATER_MS];
+  let timedOut = false;
+  for (const [k, add] of waits.entries()) {
+    const left = boundMs - (Date.now() - started);
+    if (left <= 0) { timedOut = true; break; }
+    try { await page.waitForFunction(([n, t, add]) => { const l = window.__layoutcheckDrawn || [], x = l[l.length - 1]; return l.length >= n + 2 && x.timeMs !== null && (t === null || x.timeMs >= t + add) && (t === null || x.timeMs > t); },
+      [n0, t0, add], {timeout: left, polling: 50}); } catch { timedOut = true; break; }
+    const b = {before: await page.evaluate(readBeat)}, bytes = await shot(); save(suffix + '.b' + (k + 1) + '.png', bytes); b.after = await page.evaluate(readBeat);
+    later.push({...b, file: suffix + '.b' + (k + 1) + '.png', sameBytesAsFirst: bytes.equals(aBytes)});
+    // The later pictures are left out only when this one already shows a change inside the heart's box. The visit can say that
+    // only when the scene's readout gave the box; with no readout a change may lie beside the heart, so all three are taken.
+    if (box && changedIn({a: aPic ??= await decode(aBytes), b: await decode(bytes), box}).pixels >= BEAT_EARLY_PX) break;
+  }
+  const waitedMs = Date.now() - started;
+  const end = await page.evaluate(() => { const l = window.__layoutcheckDrawn || []; let gap = null; for (let k = 1; k < l.length; k++) { const d = Math.round((l[k].at - l[k - 1].at) * 10) / 10; if (gap === null || d > gap.ms) gap = {ms: d, afterEvent: k, atMs: l[k - 1].at}; }
+    return {events: l.length, times: [...new Set(l.map(e => e.timeMs))].length, frozenSeen: l.some(e => e.frozen === true), firstEventAtMs: l.length ? l[0].at : null, longestGap: gap, first: l.slice(0, 12), last: l.slice(-12)}; });
+  const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const out = {boundMs, laterMs: BEAT_LATER_MS, clip, reducedMotion: reduced, a, later, waitedMs, timedOut, eventsSinceFirstPicture: end.events - n0, end};
+  save(suffix + '.json', Buffer.from(JSON.stringify(out)));
+  return out;
+}
 export const browserPath = () => process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome';
 export const browserFlags = ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
   '--no-first-run', '--disable-background-networking'];
 export const launch = () => chromium.launch({executablePath: browserPath(), headless: true, args: browserFlags});
 
-export async function visit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000}) {
+export async function visit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000, beatMs = BEAT_BOUND_MS}) {
   const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [];
   const load = {address: origin + path, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
   const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
@@ -52,6 +113,7 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
       load.outsideRequests.push(u.slice(0, 200)); return r.abort();
     });
     page.setDefaultTimeout(readyMs);
+    await page.addInitScript(listenForDrawn);
     const response = await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
     load.http = response ? response.status() : null;
     await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
@@ -82,6 +144,38 @@ export async function visit(browser, {origin, path, code, viewport, id, dir, rea
     for (const r of seen.runs) { const k = JSON.stringify([r.style.fontFamily, r.style.fontSize, r.style.fontWeight, r.style.fontStyle, r.style.fontVariantNumeric, r.style.fontFeatureSettings, r.style.letterSpacing]); if (!styles.has(k)) styles.set(k, r.parent); }
     const probe = await page.evaluate(figureProbe, [...styles.values()]);
     save('.probe.json', Buffer.from(JSON.stringify({fonts, styles: [...styles.keys()].map((k, n) => ({style: JSON.parse(k), ...probe[n]}))})));
+    // Last on this page: does the heart beat, untouched? Up to here the judge has read the page and, for the digit probe, put one
+    // measuring span into each text style's parent and taken it out again. It has sent no pointer, key or scroll.
+    await beatProbe(page, save, '.beat', beatMs);
+  } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
+  finally { await page.close().catch(() => {}); }
+  return {id, code, path, viewport, started, ended: new Date().toISOString(), load, files, faults};
+}
+
+// reducedVisit: the plain address once more, in a page that asks for reduced motion. Only the beating check is made there.
+export async function reducedVisit(browser, {origin, path, code, viewport, id, dir, readyMs = 150000, beatMs = BEAT_BOUND_MS}) {
+  const started = new Date().toISOString(), name = id.replaceAll('/', '-'), files = [], faults = [];
+  const load = {address: origin + path, http: null, finalPath: null, pageErrors: [], consoleErrors: [], failedRequests: [], badResponses: [], outsideRequests: []};
+  const save = (suffix, bytes) => { const file = name + suffix; writeFileSync(join(dir, file), bytes, {flag: 'wx'}); files.push({name: file, bytes: bytes.length, sha256: sha(bytes)}); return file; };
+  const page = await browser.newPage({viewport: {width: viewport.width, height: viewport.height}, deviceScaleFactor: 1, reducedMotion: 'reduce'});
+  try {
+    page.on('pageerror', e => load.pageErrors.push(String(e).slice(0, 300)));
+    page.on('console', m => { if (m.type() === 'error') load.consoleErrors.push(m.text().slice(0, 300)); });
+    page.on('requestfailed', r => { if (r.url().startsWith(origin + '/')) load.failedRequests.push(new URL(r.url()).pathname); });
+    page.on('response', r => { if (r.status() >= 400) load.badResponses.push([r.status(), new URL(r.url()).pathname]); });
+    await page.route('**/*', r => {
+      const u = r.request().url();
+      if (u.startsWith(origin + '/') || u.startsWith('data:') || u.startsWith('blob:')) return r.continue();
+      load.outsideRequests.push(u.slice(0, 200)); return r.abort();
+    });
+    page.setDefaultTimeout(readyMs);
+    await page.addInitScript(listenForDrawn);
+    const response = await page.goto(origin + path, {waitUntil: 'domcontentloaded'});
+    load.http = response ? response.status() : null;
+    await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
+    await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
+    const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
+    await beatProbe(page, save, '.reduced.beat', beatMs);
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
   return {id, code, path, viewport, started, ended: new Date().toISOString(), load, files, faults};

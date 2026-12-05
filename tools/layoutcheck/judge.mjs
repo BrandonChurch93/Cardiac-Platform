@@ -11,13 +11,38 @@ import {noStageHeart, notApplicableRules} from './basis.mjs';
 import {againstReadout} from './outline.mjs';
 
 export const EPS = 0.02;           // CSS px. Chrome lays out in 1/64 px; values are saved to 0.001.
-const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome', 'popover', 'hairline'];
+// Provisional, the lead's numbers: how far the bottom line's bottom edge stands above the sheet's resting top below 1024 px.
+// 8 to 16 px at 7:02 PM MT on 4 December 2026; widened at 7:05 PM MT: "the phone reference P-3 (941x1672, a reference, not an
+// approved master) shows the beat row above the sheet with 38 px clear, about 16 to 19 px at 390x844. Widen my provisional gap to 8 to 20 px."
+export const SHEET_LINE_GAP_PX = [8, 20];
+// Lead's ruling 6 (ii) (4 December 2026, 7:02 PM MT): "at each size the left and right content edges are the same on all 38 screens, within 1 px."
+export const LINE_EDGE_PX = 1;
+// Report only: the approved picture K1's edges as shares of its width, as the lead gave them (see where they are used).
+export const K1_SHARES = {topLineLeft: 0.0239, topLineRight: 0.9833, topLineLettersRight: 0.9737, leftPanelOuterRim: 0.0437, rightPanelOuterRim: 0.9659};
+const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome', 'popover', 'hairline', 'notice'];
 // Proposed, not ruled: the largest side of a small mark that may be called chrome without being a line (the guide's pointer).
 export const CHROME_MARK_MAX_PX = 64;
 // Where the heart stands, as shares of the window. Ruled by the lead (3:36 PM and 4:45 PM MT, 4 December 2026); the medium range is provisional.
 export const STAGE_RULE = {middleX: 0.5, toleranceX: 0.05, wideY: 0.411, toleranceY: 0.05, mediumY: [0.361, 0.55]};
 // Provisional, no kit source: how far the scene's readout and the judge's pictures may differ, in CSS px.
 export const READOUT_PX = 2;
+// Lead, 4 December 2026, 6:44 PM MT: "The 18 group 2 screens at wide: print 'unproven: no ruled centre for this screen yet
+// (lead's table owed)'. Not failed. Do not widen the range." On 5f8f38c these screens drew a 290 x 375 px heart centred at 0.5208
+// of the height. Until the lead's table comes, where the heart's centre stands is not judged on them at wide and the clause cannot
+// be more than unproven there; that it is whole, inside its canvas and equal to the readout is still judged.
+export const NO_RULED_CENTRE_AT_WIDE = ['IN-1', 'IN-4', 'TW-1', 'TW-2', 'TW-3', 'TW-4', 'HO-1', 'HO-2', 'HO-3', 'HO-4', 'HO-5', 'PO-1', 'PO-2', 'PO-3', 'SY-1', 'SY-2', 'SY-3', 'SY-4'];
+export const NO_RULED_CENTRE = "no ruled centre for this screen yet (lead's table owed)";
+// Where the heart's box [left, top, right, bottom] stands in a window W x H: the faults against the ruled ranges, and whether a range is ruled at all.
+export function centreFaults({screen, band, box, W, H, topShare, rule = STAGE_RULE}) {
+  const [l, t, r, b] = box, cx = (l + r) / 2 / W, cy = (t + b) / 2 / H, bad = [], R = rule;
+  const unruled = band === 'wide' && NO_RULED_CENTRE_AT_WIDE.includes(screen);
+  if (!unruled && Math.abs(cx - R.middleX) > R.toleranceX + 1e-9) bad.push('its centre is at ' + cx.toFixed(4) + ' of the width, outside ' + R.middleX + ' +/- ' + R.toleranceX);
+  if (!unruled && band === 'wide' && Math.abs(cy - R.wideY) > R.toleranceY + 1e-9) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.wideY + ' +/- ' + R.toleranceY);
+  if (band === 'medium' && (cy < R.mediumY[0] - 1e-9 || cy > R.mediumY[1] + 1e-9)) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.mediumY.join(' to '));
+  if (band === 'sheets' && b / H > topShare + 1e-9) bad.push('it ends at ' + (b / H).toFixed(4) + ' of the height, below the top ' + topShare);
+  if (l <= 0 || t <= 0 || r >= W || b >= H) bad.push('it touches the edge of the window, so it is cut or larger than the window');
+  return {cx, cy, bad, unruled};
+}
 const area = b => b ? b[2] * b[3] : 0;
 const obs = (limit, clause, result, reason, facts = {}, basis) => ({limit, clause, result, reason, facts, ...(basis ? {basis} : {})});
 
@@ -34,6 +59,68 @@ export function flatTransform(t) {
 const flat = e => e.transforms.every(t => flatTransform(t.transform) && (!t.rotate || t.rotate === 'none'));
 
 // Facts every clause shares, measured once per tuple.
+// How far a box [left, top, width, height] is painted past the window's four edges (left, top, right, bottom), in CSS px.
+// Only what its clipping ancestors let through counts: a box that lies out of view inside a clipping box that itself stands
+// inside the window is not painted past the window at all. A census saved without the clipping boxes is read against the
+// box's own edges, as before.
+// What can only be judged across the screens of one size. Lead's ruling 6 (ii) (4 December 2026, 7:02 PM MT): "at each size
+// the left and right content edges are the same on all 38 screens, within 1 px", for the top and the bottom line.
+// judged: [{tuple, observations}] as judgeTuple gave them. The edge that more than half the screens of a size share (within
+// the limit) is the size's edge; a screen away from it fails the flat-chrome clause. Where no edge has more than half,
+// every screen of that size fails. A screen with no such line is left as it was judged. Observations are changed in place.
+export function acrossScreens(judged, clause = 'flat-chrome-chip-position-and-maximum') {
+  const rows = judged.map(j => ({j, o: j.observations.find(o => o.clause === clause)})).filter(x => x.o?.facts?.lineEdges), report = {};
+  for (const size of new Set(rows.map(x => x.j.tuple.size))) {
+    const here = rows.filter(x => x.j.tuple.size === size), faults = new Map(here.map(x => [x, []]));
+    for (const line of ['top', 'bottom']) for (const side of ['left', 'right']) {
+      const have = here.filter(x => x.o.facts.lineEdges[line]), values = have.map(x => x.o.facts.lineEdges[line][side]);
+      if (have.length < 2) continue;
+      const best = values.map(v => ({v, n: values.filter(w => Math.abs(w - v) <= LINE_EDGE_PX).length})).sort((p, q) => q.n - p.n || p.v - q.v)[0], common = best.n * 2 > have.length ? best.v : null;
+      (report[size] ??= {})[line + ' line, ' + side + ' edge'] = {screens: have.length, commonPx: common, sharedBy: best.n, minPx: Math.min(...values), maxPx: Math.max(...values)};
+      for (const x of have) { const v = x.o.facts.lineEdges[line][side];
+        if (common === null) faults.get(x).push('the ' + line + ' line\'s ' + side + ' content edge is at ' + v + ' px and no edge is shared by more than half of the ' + have.length + ' screens at this size (they run from ' + Math.min(...values) + ' to ' + Math.max(...values) + ' px)');
+        else if (Math.abs(v - common) > LINE_EDGE_PX) faults.get(x).push('the ' + line + ' line\'s ' + side + ' content edge is at ' + v + ' px (' + x.o.facts.lineEdges[line][side + 'most'] + '); ' + best.n + ' of the ' + have.length + ' screens at this size have it at ' + common + ' px, and ' + LINE_EDGE_PX + ' px is allowed'); }
+    }
+    for (const [x, f] of faults) { x.o.facts.lineEdgesAcrossScreens = {comparedAmong: here.length, size, limitPx: LINE_EDGE_PX, faults: f, edges: report[size] ?? {}};
+      if (f.length && x.o.result !== 'failed') { x.o.reason = f.join('; ') + (x.o.result === 'satisfied' ? '' : '; before this comparison: ' + x.o.result + ', ' + x.o.reason); x.o.result = 'failed'; }
+      else if (f.length) x.o.reason += '; also ' + f.join('; '); }
+  }
+  return report;
+}
+// The beating check. Lead's ruling 14 (4 December 2026, 5:46 PM MT): the heart beats from load on a page nobody has touched,
+// with reduced motion on as well. Proof asked: two drawn events with different frame.timeMs within the bound, and pixels
+// that changed inside the heart's box between a picture before them and a picture after them.
+// Provisional, no kit source: how many pixels must change inside the box for the judge to say the drawn heart moved, and
+// how long the scene's time must have run with no such change before the judge says the heart stands (a heart rests between beats).
+export const BEAT_MIN_PX = 16, BEAT_STILL_MS = 1500;
+export function beatVerdict(x, label) {
+  const un = why => ({result: 'unproven', why: label + ': ' + why}), bad = why => ({result: 'failed', why: label + ': ' + why});
+  if (!x) return un('no visit was made for the beating check');
+  if (x.loadFaults?.length) return bad('the page did not load clean: ' + x.loadFaults[0]);
+  if (!x.probe) return un('no beating record was written' + (x.faults?.length ? ' (' + x.faults[0] + ')' : ''));
+  const p = x.probe, n = p.eventsSinceFirstPicture, later = p.later ?? [], reads = [p.a?.before, p.a?.after, ...later.flatMap(b => [b.before, b.after])].filter(Boolean);
+  if (reads.some(r => r.readout?.error)) return un('the scene readout threw: ' + reads.find(r => r.readout?.error).readout.error);
+  if (p.end?.frozenSeen || reads.some(r => r.readout?.frame?.frozen === true)) return bad('the scene says its frame is held (frame.frozen true) at the plain address');
+  const t1 = p.a?.after?.last?.timeMs ?? null;
+  if (!later.length) return n >= 2 ? bad(n + ' drawn events came in the ' + p.boundMs + ' ms after the first picture and frame.timeMs did not pass ' + t1 + ': the heart\'s time does not move on an untouched page')
+    : un('only ' + n + ' drawn event(s) came in the ' + p.boundMs + ' ms after the first picture on this machine; two are needed' + (p.end?.events ? '' : ' (no priorbeat:drawn event at all since the page loaded)'));
+  if (x.error) return un('the pictures could not be compared: ' + x.error);
+  if (!x.box || x.changed.length !== later.length) return un('frame.timeMs moved on from ' + t1 + ', but there is no heart box to compare the pictures inside (no readout outline, and no heart measured in the still pictures)');
+  const moved = x.changed.find(c => c.pixels >= BEAT_MIN_PX), last = x.changed[x.changed.length - 1], ran = t1 === null || last.sceneMs === null ? null : last.sceneMs - t1;
+  if (moved) return {result: 'satisfied', why: label + ': frame.timeMs moved from ' + t1 + ' to ' + moved.sceneMs + ' and ' + moved.pixels + ' pixels changed inside the heart\'s box'};
+  const most = Math.max(...x.changed.map(c => c.pixels));
+  return ran !== null && ran >= BEAT_STILL_MS ? bad('frame.timeMs ran on by ' + Math.round(ran) + ' ms (from ' + t1 + ') and at most ' + most + ' pixel(s) changed inside the heart\'s box in ' + later.length + ' later picture(s), under ' + BEAT_MIN_PX + ': the time moves and the drawn heart does not')
+    : un('frame.timeMs ran on by ' + (ran === null ? 'an unknown time' : Math.round(ran) + ' ms') + ' within the ' + p.boundMs + ' ms bound and at most ' + most + ' pixel(s) changed inside the heart\'s box; ' + BEAT_STILL_MS + ' ms of scene time with no change are needed to say the heart stands');
+}
+export function pastWindow(rect, clippedBy, vw, vh) {
+  const b = [rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3]], clips = clippedBy ?? [];
+  if (clips.every(c => Array.isArray(c.box) && Array.isArray(c.clips))) for (const c of clips) {
+    if (c.clips[0]) { b[0] = Math.max(b[0], c.box[0]); b[2] = Math.min(b[2], c.box[2]); }
+    if (c.clips[1]) { b[1] = Math.max(b[1], c.box[1]); b[3] = Math.min(b[3], c.box[3]); }
+  }
+  if (!(b[2] - b[0] > 0 && b[3] - b[1] > 0)) return [0, 0, 0, 0];
+  return [Math.max(0, -b[0]), Math.max(0, -b[1]), Math.max(0, b[2] - vw), Math.max(0, b[3] - vh)];
+}
 export function measure(census, tuple) {
   const [vw, vh] = census.viewport, byIndex = new Map(census.elements.map(e => [e.i, e]));
   const visible = census.elements.filter(e => e.visible);
@@ -48,16 +135,31 @@ export function measure(census, tuple) {
   const unmarkedSurfaces = surfaces.filter(e => e.markedBy < 0), unmarkedText = census.runs.filter(r => r.markedBy < 0);
   const host = census.host, centre = host ? [host.rect[0] + host.rect[2] / 2, host.rect[1] + host.rect[3] / 2] : null;
   const top = marks.filter(e => e.role === 'chrome' && e.visible[1] <= 1), topBottom = top.length ? Math.max(...top.map(e => e.visible[1] + e.visible[3])) : null;
-  const roleFaults = [], unverified = [];
+  const roleFaults = [], unverified = [], bottomLine = [];
   for (const e of marks) {
     // Each fault names the kind of clause it belongs to: panel, line (chrome and chips), hairline, or unknown.
-    const kind = PANEL.includes(e.role) || e.role === 'popover' || e.role === 'card' ? 'panel' : e.role === 'chrome' || e.role === 'chip' ? 'line' : e.role === 'hairline' ? 'hairline' : 'unknown';
+    const kind = PANEL.includes(e.role) || e.role === 'popover' || e.role === 'card' ? 'panel' : e.role === 'chrome' || e.role === 'chip' || e.role === 'notice' ? 'line' : e.role === 'hairline' ? 'hairline' : 'unknown';
     const b = e.visible, say = why => roleFaults.push({element: e.desc, i: e.i, role: e.role, kind, why, box: b});
     const overCentre = () => centre && b[0] <= centre[0] && centre[0] <= b[0] + b[2] && b[1] <= centre[1] && centre[1] <= b[1] + b[3];
     if (!ROLES.includes(e.role)) { say('unknown role'); continue; }
     if (e.role === 'chrome') {
       if (!flat(e)) say('chrome is turned or tilted');
-      const atTop = b[1] <= 1, atBottom = b[1] + b[3] >= vh - 1 || e.rect[1] + e.rect[3] + census.scroll[1] >= census.document[1] - 1;
+      let atBottom = b[1] + b[3] >= vh - 1 || e.rect[1] + e.rect[3] + census.scroll[1] >= census.document[1] - 1;
+      const atTop = b[1] <= 1;
+      // Below the medium breakpoint the bottom line does not stand on the window's bottom edge. Lead's ruling c (4 December 2026,
+      // 7:02 PM MT): "Below 1024 the sheet's bottom is on the window's bottom edge and the bottom line stands directly above the
+      // sheet's resting top: its bottom edge 8 to 16 px above it (built: 12). Judge it at rest. Print as provisional, the lead's numbers".
+      // The range is SHEET_LINE_GAP_PX, which the lead widened three minutes later.
+      if (tuple.band === 'sheets' && !atTop && !e.ancestors.some(a => top.some(t => t.i === a)) && (holds.has(e.i) || Math.max(e.rect[2], e.rect[3]) > CHROME_MARK_MAX_PX || e.pointerEvents !== 'none')) {
+        const sheet = marks.filter(p => PANEL.includes(p.role) && Math.abs(p.visible[1] + p.visible[3] - vh) <= 1).sort((x, y) => x.rect[1] - y.rect[1])[0];
+        const gap = sheet ? sheet.rect[1] - (e.rect[1] + e.rect[3]) : null;
+        if (atBottom) say('bottom line stands on the window\'s bottom edge below the medium breakpoint; it is ruled to stand above the sheet\'s resting top');
+        else if (gap === null) say('bottom line below the medium breakpoint with no sheet on the window\'s bottom edge to stand above');
+        else if (gap < SHEET_LINE_GAP_PX[0] - 0.5 || gap > SHEET_LINE_GAP_PX[1] + 0.5) say('bottom line\'s bottom edge is ' + (Math.round(gap * 10) / 10) + ' px above the sheet\'s resting top; ' + SHEET_LINE_GAP_PX.join(' to ') + ' px is ruled (provisional, the lead\'s numbers)');
+        atBottom = true;
+      }
+      // The bottom line, for the edges compared across screens: chrome that stands as a bottom line and is no part of the top line.
+      if (atBottom && !atTop && !e.ancestors.some(a => top.some(t => t.i === a))) bottomLine.push(e);
       if (atTop === atBottom) {
         // Not a line. The one other shape: a small mark with no text and no control that the pointer passes through.
         const mark = !holds.has(e.i) && e.pointerEvents === 'none' && Math.max(e.rect[2], e.rect[3]) <= CHROME_MARK_MAX_PX;
@@ -71,6 +173,20 @@ export function measure(census, tuple) {
       if (topBottom === null) say('chip without a top line to sit under');
       else if (b[1] < topBottom - 1) say('chip is not under the top line');
       if (b[0] < vw / 2) say('chip is not under the right end of the top line');
+    }
+    // The "Demo data" notice. Lead's ruling (4 December 2026, 7:02 PM MT): "'Demo data' is not a chip at any size ... Its rule:
+    // whole in the first view on every screen at four sizes, never turned, never covered, inside the top line from 1024 px."
+    if (e.role === 'notice') {
+      if (!flat(e)) say('notice is turned or tilted');
+      const r = e.rect, whole = Math.abs(b[0] - r[0]) <= 0.5 && Math.abs(b[1] - r[1]) <= 0.5 && Math.abs(b[2] - r[2]) <= 0.5 && Math.abs(b[3] - r[3]) <= 0.5;
+      if (!whole) say('notice is not whole in the first view: ' + b.map(n => Math.round(n * 10) / 10).join(',') + ' in view of its box ' + r.map(n => Math.round(n * 10) / 10).join(','));
+      const covered = (e.reachedAt ?? []).filter(x => !x.reached);
+      if (!e.reachedAt) say('notice was not probed for cover'); else if (covered.length) say('notice is covered at ' + covered.length + ' of ' + e.reachedAt.length + ' points, first by ' + covered[0].by);
+      if (tuple.band !== 'sheets') {
+        const line = top.length ? [Math.min(...top.map(t => t.visible[0])), Math.min(...top.map(t => t.visible[1])), Math.max(...top.map(t => t.visible[0] + t.visible[2])), Math.max(...top.map(t => t.visible[1] + t.visible[3]))] : null;
+        if (!line) say('notice without a top line to stand in');
+        else if (r[0] < line[0] - 1 || r[1] < line[1] - 1 || r[0] + r[2] > line[2] + 1 || r[1] + r[3] > line[3] + 1) say('notice is not inside the top line (' + line.map(n => Math.round(n * 10) / 10).join(',') + ' left, top, right, bottom)');
+      }
     }
     if (PANEL.includes(e.role)) {
       if (tuple.band === 'sheets') {
@@ -96,14 +212,22 @@ export function measure(census, tuple) {
     }
     if (e.role === 'card') unverified.push({element: e.desc, i: e.i, role: 'card', why: 'no measurable definition of a card is approved yet'});
   }
+  // One notice on every screen at every size, in view. A notice that is marked and lies wholly out of view is not among the marks above.
+  const notices = census.elements.filter(e => e.role === 'notice');
+  if (notices.length !== 1) roleFaults.push({element: notices.length ? notices[1].desc : 'no element', i: notices.length ? notices[1].i : -1, role: 'notice', kind: 'line', box: null,
+    why: notices.length ? notices.length + ' elements are marked notice; one is ruled' : 'is marked notice: the "Demo data" notice is not marked on this screen (lead\'s ruling of 4 December 2026, 7:02 PM MT: whole in the first view on every screen at four sizes)'});
+  else if (!notices[0].visible) roleFaults.push({element: notices[0].desc, i: notices[0].i, role: 'notice', kind: 'line', box: null, why: 'notice has no part in view on arrival'});
   // Containment on arrival: every measured surface and every marked element whole inside the window.
-  // "Cut by the window" is read from the element's own box; "cut by a clipping box" from what its ancestors let through.
+  // "Cut by the window" is read from what the element's clipping ancestors let through of its own box, so a surface that lies
+  // out of view inside a scrolling box is not called cut by the window; "cut by a clipping box" from what is left of it in view.
+  // (Until 4 December 2026, 6:50 PM MT the window was read against the element's own box: TW-4 at 1280 x 800 on 5f8f38c was
+  // then printed as "cut by the window by 124.4 px" for a figure that lay wholly inside a scrolling box, out of view.)
   // Only the outermost cut element of a nest is listed. The page's own ground (90 percent of the window or more) is not a surface.
   const painted = e => Object.values(e.paint).some(Boolean);
   const candidates = census.elements.filter(e => !['canvas', 'main'].includes(e.tag) && !e.target && !e.inTarget && area(e.rect) < 0.9 * vw * vh &&
     (e.role !== null || (painted(e) && (holds.has(e.i) || (!e.visible && area(e.rect) >= 44 * 44)))));
   const cutOf = e => {
-    const r = e.rect, win = [Math.max(0, -r[0]), Math.max(0, -r[1]), Math.max(0, r[0] + r[2] - vw), Math.max(0, r[1] + r[3] - vh)];
+    const r = e.rect, win = pastWindow(r, e.clippedBy, vw, vh);
     if (win.some(x => x > 0.5)) return {by: 'window', px: win};
     // A clipping box that can scroll may bring the surface into view; one that cannot, never will.
     const can = !!e.clippedBy?.length && e.clippedBy.every(c => c.scrolls), by = can ? 'scrolling box' : 'fixed clipping box';
@@ -115,12 +239,45 @@ export function measure(census, tuple) {
   const cut = candidates.filter(e => cutAll.has(e.i) && !e.ancestors.some(a => cutAll.has(a))).map(e => ({element: e.desc, i: e.i, role: e.role, box: e.rect, by: cutAll.get(e.i).by,
     cutPxLeftTopRightBottom: cutAll.get(e.i).px.map(x => Math.round(x * 10) / 10), whollyOutside: !e.visible,
     ...(cutAll.get(e.i).boxes ? {clippingBoxes: cutAll.get(e.i).boxes.map(c => c.desc + (c.scrolls ? ' (scrolls)' : ' (cannot scroll)'))} : {})}));
-  const containment = {window: [vw, vh], document: census.document, scroll: census.scroll, pageLongerThanWindowPx: [Math.max(0, census.document[0] - vw), Math.max(0, census.document[1] - vh)],
+  // Lead's ruling (4 December 2026, 7:02 PM MT): "A figure, picture, chart or control must be seen whole: taller or wider
+  // than its scrolling box is FAILED, worded 'cannot be seen whole in its box'. Running text and lists of rows pass when
+  // every part can be reached by scrolling." The judge reads the kind from the element: figure, img, picture, svg, canvas
+  // or video, or a control (a touch target). The scrolling box is taken at its outer edges, which is the generous reading:
+  // an element larger than that can be whole in no position. Only the outermost such element of a nest is listed.
+  const wholeKind = e => ['figure', 'img', 'picture', 'svg', 'canvas', 'video'].includes(e.tag) || !!e.target;
+  // Both are taken as laid out where the page gives that, so a turned panel, whose boxes on screen are stretched by the turn, is read true.
+  const tooBigIn = e => { for (const c of e.clippedBy ?? []) { if (!c.scrolls || !c.box) continue;
+    const both = e.laid && c.laid, mine = both ? e.laid : [e.rect[2], e.rect[3]], its = both ? c.laid : [c.box[2] - c.box[0], c.box[3] - c.box[1]], over = [c.clips[0] ? mine[0] - its[0] : 0, c.clips[1] ? mine[1] - its[1] : 0];
+    if (over[0] > 0.5 || over[1] > 0.5) return {box: c.desc, size: mine.map(n => Math.round(n * 10) / 10), boxSize: its.map(n => Math.round(n * 10) / 10), overPx: over.map(n => Math.round(Math.max(0, n) * 10) / 10), measured: both ? 'as laid out' : 'as on screen'}; } return null; };
+  const tooBigAll = new Map(census.elements.filter(e => e.tag !== 'main' && wholeKind(e)).map(e => [e.i, tooBigIn(e)]).filter(x => x[1]));
+  const tooBig = census.elements.filter(e => tooBigAll.has(e.i) && !e.ancestors.some(a => tooBigAll.has(a))).map(e => ({element: e.desc, i: e.i, kind: e.target ? 'control' : e.tag, ...tooBigAll.get(e.i)}));
+  const containment = {window: [vw, vh], document: census.document, scroll: census.scroll, cannotBeSeenWhole: tooBig, pageLongerThanWindowPx: [Math.max(0, census.document[0] - vw), Math.max(0, census.document[1] - vh)],
     surfacesChecked: candidates.length, cutByWindow: cut.filter(c => c.by === 'window'), cutByFixedBox: cut.filter(c => c.by === 'fixed clipping box'), cutByScrollingBox: cut.filter(c => c.by === 'scrolling box'),
     boxes: candidates.filter(e => !e.ancestors.some(a => candidates.some(c => c.i === a))).slice(0, 24).map(e => ({element: e.desc, role: e.role, box: e.rect.map(n => Math.round(n * 10) / 10)}))};
+  // The content edges of the top and the bottom line: the leftmost and the rightmost edge of the words, controls and marked
+  // elements that stand inside the line's chrome element(s). The line's own box is not content.
+  const edgesOf = line => { if (!line.length) return null; const ids = new Set(line.map(e => e.i)), inside = x => x.ancestors.some(a => ids.has(a));
+    const boxes = [...census.elements.filter(e => (e.target || e.role !== null) && e.visible && inside(e)).map(e => [e.rect, e.desc]), ...census.runs.filter(r => inside(r)).map(r => [r.rect, '"' + r.text.slice(0, 30) + '"'])].filter(x => x[0] && x[0][2] > 0 && x[0][3] > 0);
+    if (!boxes.length) return null; const l = boxes.reduce((p, q) => q[0][0] < p[0][0] ? q : p), r = boxes.reduce((p, q) => q[0][0] + q[0][2] > p[0][0] + p[0][2] ? q : p);
+    const words = census.runs.filter(r => inside(r) && r.rect && r.rect[2] > 0).map(r => r.rect), r1 = n => Math.round(n * 10) / 10;
+    return {left: r1(l[0][0]), right: r1(r[0][0] + r[0][2]), leftmost: l[1], rightmost: r[1], of: boxes.length,
+      lettersLeft: words.length ? r1(Math.min(...words.map(w => w[0]))) : null, lettersRight: words.length ? r1(Math.max(...words.map(w => w[0] + w[2]))) : null}; };
+  const lineEdges = {top: edgesOf(top), bottom: edgesOf(bottomLine)};
+  // Lead's ruling 6 (i) (4 December 2026, 7:05 PM MT): "K1 as measured by the visitor (1672 wide): the top line's ink starts at 40 px
+  // (.0239 W); it ends at 1644 px (.9833 W) with the Demo data pill's rim, 1628 px (.9737 W) for letters alone. The left panel's outer
+  // rim starts at 73 px (.0437 W); the right panel's ends at 1615 px (.9659 W) ... Build (i) as a printed comparison at wide and medium,
+  // built against these fractions, report only. I set pass and fail after one reading." So this is printed and judges nothing.
+  const k1 = (() => {
+    if (tuple.band === 'sheets' || !lineEdges.top) return null;
+    const ps = marks.filter(e => PANEL.includes(e.role)), f = n => n === null ? null : Math.round(n / vw * 10000) / 10000, r1 = n => n === null ? null : Math.round(n * 10) / 10;
+    const got = {topLineLeft: lineEdges.top.left, topLineRight: lineEdges.top.right, topLineLettersRight: lineEdges.top.lettersRight,
+      leftPanelOuterRim: ps.length ? Math.min(...ps.map(e => e.rect[0])) : null, rightPanelOuterRim: ps.length ? Math.max(...ps.map(e => e.rect[0] + e.rect[2])) : null};
+    const rows = {}; for (const [k, v] of Object.entries(got)) rows[k] = {measuredPx: r1(v), measuredShareOfWidth: f(v), k1ShareOfWidth: K1_SHARES[k], k1AtThisWidthPx: r1(K1_SHARES[k] * vw), differencePx: v === null ? null : r1(v - K1_SHARES[k] * vw)};
+    return {reportOnly: true, judges: 'nothing; the lead sets pass and fail after one reading', source: 'the lead, 4 December 2026, 7:05 PM MT: K1 as measured by the visitor, 1672 px wide (STATED, not measured by the judge)', rows};
+  })();
   const role = r => marks.filter(e => e.role === r);
   const complete = !unmarkedSurfaces.length && !unmarkedText.length;
-  return {vw, vh, byIndex, surfaces, marks, role, containment, unmarkedSurfaces, unmarkedText, roleFaults, unverified, complete, centre, topBottom,
+  return {vw, vh, byIndex, surfaces, marks, role, containment, unmarkedSurfaces, unmarkedText, roleFaults, unverified, complete, centre, topBottom, lineEdges, k1,
     panels: marks.filter(e => PANEL.includes(e.role)),
     glassRuns: census.runs.filter(r => r.markedBy >= 0 && PANEL.includes(byIndex.get(r.markedBy)?.role)),
     brief: {surfaces: surfaces.length, marked: marks.length, unmarkedSurfaces: unmarkedSurfaces.slice(0, 12).map(e => ({element: e.desc, box: e.visible})),
@@ -159,7 +316,7 @@ const loadFaults = (visit, tuple, census) => {
   return f;
 };
 
-export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis, still = null}) {
+export function judgeTuple({tuple, config, configText, visit, census, probe, picture, basis, still = null, beat = null}) {
   const out = [], faults = loadFaults(visit, tuple, census);
   if (!picture || picture.width !== tuple.width || picture.height !== tuple.height) faults.push('picture missing or not ' + tuple.width + 'x' + tuple.height);
   if (census && !probe) faults.push('digit probe missing');
@@ -173,11 +330,24 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   {
     const k = m.containment, w = [...k.cutByWindow, ...k.cutByFixedBox], c = k.cutByScrollingBox, long = k.pageLongerThanWindowPx, rest = census.rest ?? null;
     const say = x => x.element + ' by ' + x.cutPxLeftTopRightBottom.join(',') + ' px (left, top, right, bottom)' + (x.by === 'window' ? '' : ' in a ' + x.by), facts = {...runFacts, containment: k, rest};
-    out.push(long[0] > 0 || long[1] > 0 ? obs('smallerScreens', 'application-runs', 'failed', 'loaded with no error, but the page is longer than the window by ' + long[1] + ' px and wider by ' + long[0] + ' px' + (w.length ? '; ' + w.length + ' surface(s) cut or outside: ' + w.slice(0, 3).map(say).join('; ') : ''), facts)
+    const arrival = (long[0] > 0 || long[1] > 0 ? obs('smallerScreens', 'application-runs', 'failed', 'loaded with no error, but the page is longer than the window by ' + long[1] + ' px and wider by ' + long[0] + ' px' + (w.length ? '; ' + w.length + ' surface(s) cut or outside: ' + w.slice(0, 3).map(say).join('; ') : ''), facts)
       : w.length ? obs('smallerScreens', 'application-runs', 'failed', 'loaded with no error, but on arrival ' + w.length + ' surface(s) are cut by the window, lie outside it, or are cut by a box that cannot scroll: ' + w.slice(0, 3).map(say).join('; '), facts)
+      : k.cannotBeSeenWhole.length ? obs('smallerScreens', 'application-runs', 'failed', 'loaded with no error, but ' + k.cannotBeSeenWhole.length + ' figure(s), picture(s), chart(s) or control(s) cannot be seen whole in its box: ' + k.cannotBeSeenWhole.slice(0, 3).map(x => x.element + ' (' + x.size.join(' x ') + ' px) in the scrolling box ' + x.box + ' (' + x.boxSize.join(' x ') + ' px), over by ' + x.overPx.join(', ') + ' px (wide, tall)').join('; '), facts)
       : rest && !rest.settled ? obs('smallerScreens', 'application-runs', 'unproven', 'the page did not come to rest within ' + rest.limitMs + ' ms: ' + rest.running.filter(a => !a.endless).length + ' animation(s) with an end were still running at the census', facts)
       : c.length ? obs('smallerScreens', 'application-runs', 'unproven', 'loaded with no error and nothing is cut by the window, but ' + c.length + ' surface(s) are cut by a scrolling box: ' + say(c[0]) + '; they are to be measured after scrolling that box (slice 2)', facts)
       : obs('smallerScreens', 'application-runs', 'satisfied', 'loaded at the plain address with no error, one screen, heart ready, picture saved, the page no longer than the window, ' + k.surfacesChecked + ' surface(s) whole inside the window on arrival', facts));
+    // The same clause holds the beating check: on a page nobody has touched the heart beats, with reduced motion on as well.
+    // What was found on arrival stands first; a failed beat fails the clause, an unproven one leaves it unproven.
+    const beats = [beatVerdict(beat?.plain, 'untouched page'), beatVerdict(beat?.reduced, 'untouched page with reduced motion asked for')];
+    const gaps = [beat?.plain, beat?.reduced].map(b => b?.probe?.end?.longestGap?.ms ?? null).filter(x => x !== null);
+    Object.assign(facts, {beat: {boundMs: beat?.plain?.probe?.boundMs ?? null, boundSource: 'the lead, 4 December 2026, 7:02 PM MT: 10 s, provisional until a real graphics card', longestGapBetweenDrawnEventsMs: gaps.length ? Math.max(...gaps) : null, minChangedPx: BEAT_MIN_PX, stillAfterMs: BEAT_STILL_MS, thresholdsSource: 'provisional, no kit source',
+      plain: {...beats[0], box: beat?.plain?.box ?? null, boxFrom: beat?.plain?.boxFrom ?? null, changed: beat?.plain?.changed ?? null, probe: beat?.plain?.probe ?? null},
+      reducedMotion: {...beats[1], box: beat?.reduced?.box ?? null, boxFrom: beat?.reduced?.boxFrom ?? null, changed: beat?.reduced?.changed ?? null, probe: beat?.reduced?.probe ?? null}}});
+    const worst = beats.find(b => b.result === 'failed') ?? beats.find(b => b.result === 'unproven') ?? null;
+    out.push(arrival.result === 'failed' || !worst ? (worst || arrival.result !== 'satisfied' ? arrival : {...arrival, reason: arrival.reason + '; ' + beats.map(b => b.why).join('; ')})
+      : worst.result === 'failed' ? obs('smallerScreens', 'application-runs', 'failed', worst.why, facts)
+      : arrival.result === 'unproven' ? arrival
+      : obs('smallerScreens', 'application-runs', 'unproven', 'on arrival nothing is cut; ' + worst.why, facts));
   }
   // What an incomplete cover does to a clause: a marked element that does not measure as its role fails the clauses
   // of its own kind; a surface or text with no marker fails the count (it cannot be counted) and leaves the rest unproven.
@@ -197,16 +367,17 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
 
   // count: open main and supporting panels within the caps; cards and chips do not count.
   {
-    const main = m.role('main').length, supporting = m.role('supporting').length, sheets = m.role('sheet').length;
-    const facts = {main, supporting, sheets, caps: L.panels, ...m.brief};
+    // Ruled 4 December 2026, 5:46 PM MT (ruling 12): below the medium breakpoint the marker "sheet" is the main panel and counts as one.
+    // At medium and wide a "sheet" marker is a role fault (above), so it never reaches the counting here.
+    const sheets = m.role('sheet').length, main = m.role('main').length + (tuple.band === 'sheets' ? sheets : 0), supporting = m.role('supporting').length;
+    const facts = {main, supporting, sheets, sheetsCountedAsMain: tuple.band === 'sheets', caps: L.panels, ...m.brief};
     const clause = 'open-main-and-supporting-caps-excluding-cards-and-chips';
     // A marked element that does not measure as its role accounts for nothing inside it: surfaces it holds are uncounted panels.
     const holdsSurfaces = f => m.surfaces.some(s => s.i !== f.i && s.ancestors.includes(f.i));
     const fs = m.roleFaults.filter(f => ['panel', 'unknown', 'hairline'].includes(f.kind) || holdsSurfaces(f)), wait = awaiting('card', 'popover');
     if (missing) out.push(obs('count', clause, 'failed', missing, facts));
     else if (fs.length) out.push(obs('count', clause, 'failed', sayFaults(fs), facts));
-    else if (main > L.panels.main || supporting > L.panels.supporting) out.push(obs('count', clause, 'failed', main + ' main and ' + supporting + ' supporting panels open', facts));
-    else if (sheets) out.push(obs('count', clause, 'unproven', 'role "sheet" does not say main or supporting, so the caps cannot be counted', facts));
+    else if (main > L.panels.main || supporting > L.panels.supporting) out.push(obs('count', clause, 'failed', main + ' main and ' + supporting + ' supporting panels open' + (tuple.band === 'sheets' && sheets ? ' (' + sheets + ' marked "sheet", each counted as a main panel)' : ''), facts));
     else if (wait.length) out.push(obs('count', clause, 'unproven', wait.length + ' element(s) claim a role that does not count toward the caps (card or popover): ' + wait[0].element + ', ' + wait[0].why, facts));
     else out.push(obs('count', clause, 'satisfied', main + ' main and ' + supporting + ' supporting; every surface and text node is inside a marked element that measures as its role', facts));
   }
@@ -260,17 +431,14 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       else if (cross && q.frame?.frozen !== true) out.push(obs('stage', clause, 'unproven', 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')', facts));
       else if (cross && !cross.agrees) out.push(obs('stage', clause, 'failed', 'the scene readout and the pictures disagree by more than ' + READOUT_PX + ' px: ' + cross.why, facts));
       else {
-        const [l, t, r, b] = body.box, cx = (l + r) / 2 / W, cy = (t + b) / 2 / H, bad = [];
-        if (Math.abs(cx - R.middleX) > R.toleranceX + 1e-9) bad.push('its centre is at ' + cx.toFixed(4) + ' of the width, outside ' + R.middleX + ' +/- ' + R.toleranceX);
-        if (tuple.band === 'wide' && Math.abs(cy - R.wideY) > R.toleranceY + 1e-9) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.wideY + ' +/- ' + R.toleranceY);
-        if (tuple.band === 'medium' && (cy < R.mediumY[0] - 1e-9 || cy > R.mediumY[1] + 1e-9)) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.mediumY.join(' to '));
-        if (tuple.band === 'sheets' && b / H > L.phone.heartTopShare + 1e-9) bad.push('it ends at ' + (b / H).toFixed(4) + ' of the height, below the top ' + L.phone.heartTopShare);
-        if (l <= 0 || t <= 0 || r >= W || b >= H) bad.push('it touches the edge of the window, so it is cut or larger than the window');
+        const [l, t, r, b] = body.box, {cx, cy, bad, unruled} = centreFaults({screen: tuple.screen, band: tuple.band, box: body.box, W, H, topShare: L.phone.heartTopShare, rule: R});
         const cv = o.canvases ?? [];
         if (cross && !cv.some(c => box[0] >= c[0] - READOUT_PX && box[1] >= c[1] - READOUT_PX && box[2] <= c[0] + c[2] + READOUT_PX && box[3] <= c[1] + c[3] + READOUT_PX)) bad.push('the readout\'s heart box ' + box.map(v => v.toFixed(1)).join(',') + ' is not whole inside any canvas, so the heart is cut by its canvas');
         Object.assign(facts, {heartBoxPx: body.box, centreShare: [cx, cy], bottomShare: b / H, heartFoundBy: cross ? 'largest joined body of changed pixels, equal to the readout\'s heart.outline within ' + READOUT_PX + ' px' : 'brightness rule alone (no readout on this page)'});
         const how = cross ? ', and is the readout\'s heart box within ' + READOUT_PX + ' px (sides differ by ' + cross.sides.join(', ') + ' px)' : '; no readout on this page, so heart and reflection are split by brightness alone, which proves no split';
+        if (unruled) Object.assign(facts, {noRuledCentre: true});
         out.push(bad.length ? obs('stage', clause, 'failed', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px): ' + bad.join('; '), facts)
+          : unruled ? obs('stage', clause, 'unproven', NO_RULED_CENTRE + '; measured: the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px) stands at ' + cx.toFixed(4) + ', ' + cy.toFixed(4) + ' of the window' + how, facts)
           : obs('stage', clause, 'unproven', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px) stands at ' + cx.toFixed(4) + ', ' + cy.toFixed(4) + ' of the window, inside the range' + how + '; the focal plane is not yet cross-checked in pixels (slice 3)', facts));
       }
     }
@@ -279,8 +447,15 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   {
     const chips = m.role('chip').length, chrome = m.role('chrome'), clause = 'flat-chrome-chip-position-and-maximum';
     const hasTop = chrome.some(e => e.visible[1] <= 1), hasBottom = chrome.some(e => e.visible[1] > 1);
-    const facts = {chips, max: L.chips.max, topLine: hasTop, bottomLine: hasBottom, ...m.brief};
+    // Lead's ruling 4 (4 December 2026, 5:46 PM MT): "the rule that counts is 'no chip pixel inside the measured outline'". The outline is
+    // the heart's box as the judge measured it in the still pictures (the readout's box only where the pictures bear it out; see the stage clause).
+    const so = still?.outline ?? null, sq = still?.readout?.before ?? null, heartBox = so ? ((sq && !sq.error ? so.drawn.largest : so.heart)?.box ?? null) : null;
+    const over = heartBox ? m.role('chip').map(e => { const b = e.visible, w = Math.min(b[0] + b[2], heartBox[2]) - Math.max(b[0], heartBox[0]), h = Math.min(b[1] + b[3], heartBox[3]) - Math.max(b[1], heartBox[1]);
+      return w > 0.5 && h > 0.5 ? {element: e.desc, box: b.map(n => Math.round(n * 10) / 10), overPx: [Math.round(w * 10) / 10, Math.round(h * 10) / 10]} : null; }).filter(Boolean) : [];
+    const facts = {chips, max: L.chips.max, topLine: hasTop, bottomLine: hasBottom, measuredHeartBoxPx: heartBox, chipsOverTheHeart: over, lineEdges: m.lineEdges, k1Comparison: m.k1, ...m.brief};
     out.push(gate('depthLayers', clause, ['line', 'unknown'], facts) ?? (chips > L.chips.max ? obs('depthLayers', clause, 'failed', chips + ' chips', facts)
+      : over.length ? obs('depthLayers', clause, 'failed', over.length + ' chip(s) stand over the heart\'s measured box (' + heartBox.join(',') + '): ' + over[0].element + ' by ' + over[0].overPx.join(' x ') + ' px', facts)
+      : chips && !heartBox ? obs('depthLayers', clause, 'unproven', chips + ' chip(s), and no heart outline was measured in the still pictures to hold them clear of', facts)
       : !hasTop || !hasBottom ? obs('depthLayers', clause, 'unproven', 'no ' + (!hasTop ? 'top' : 'bottom') + ' line is in view at rest', facts)
       : awaiting('chrome').length ? obs('depthLayers', clause, 'unproven', awaiting('chrome').length + ' small mark(s) claimed as chrome: ' + awaiting('chrome')[0].why, facts)
       : obs('depthLayers', clause, 'satisfied', 'top and bottom line flat; ' + chips + ' chip(s), each flat under the right end of the top line', facts)));
@@ -340,7 +515,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
         if (!r.moving && r.witnesses && r.paintedCapPx < limit - 1e-9) bad.painted.push({...where, paintedCapPx: r.paintedCapPx, character: r.smallestWitness});
         if (r.cut || r.clipped) {
           // Cut by the window, or by a box that cannot scroll: failed. Cut by a scrolling box: to be measured after scrolling.
-          const run = stillRuns[r.run], q = run?.rect, byWindow = !!q && (q[0] < -0.5 || q[1] < -0.5 || q[0] + q[2] > tuple.width + 0.5 || q[1] + q[3] > tuple.height + 0.5);
+          const run = stillRuns[r.run], q = run?.rect, byWindow = !!q && pastWindow(q, run.clippedBy, tuple.width, tuple.height).some(x => x > 0.5);
           const fixed = !byWindow && !(run?.clippedBy?.length && run.clippedBy.every(c => c.scrolls)), row = {...where, charactersCut: r.cut + r.clipped, of: r.cut + r.clipped + r.characters, by: byWindow ? 'window' : fixed ? 'box that cannot scroll' : 'scrolling box'};
           if (byWindow || fixed) bad.cut.push(row); else { open.scrollCut++; if (cutExamples.length < 5) cutExamples.push(row); }
         }
@@ -356,7 +531,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
         if (o.by === 'scrolling box') { open.scrollCut++; if (cutExamples.length < 5) cutExamples.push(row); } else bad.cut.push(row);
       }
       const n = bad.metric.length + bad.noInk.length + bad.painted.length + bad.cut.length, hidden = still.census?.clippedToNothing ?? [];
-      const facts = {address: sl.address, limitPx: limit, share: L.text.minCapShare, textNodes: rows.length, fontCapUnderLimit: bad.metric.length, nodesWithUninkedCharacters: bad.noInk.length,
+      const facts = {address: sl.address, limitPx: limit, share: L.text.minCapShare, stillnessProvenFor: 'the three still pictures taken with the text shown, no more: text that flips between two looks can fall on the same look in all three', textNodes: rows.length, fontCapUnderLimit: bad.metric.length, nodesWithUninkedCharacters: bad.noInk.length,
         paintedCapUnderLimit: bad.painted.length, smallestPaintedCapPx: rows.reduce((m, r) => r.paintedCapPx === null ? m : Math.min(m, r.paintedCapPx), Infinity),
         cutByWindowOrFixedBox: bad.cut.length, judgedByFontCapitalOnly: fontCapOnly, smallestPaintedXHeightPx: Number.isFinite(smallestX) ? smallestX : null, xHeightNote: 'recorded, not judged',
         textNodesWithNoPartInView: {count: away.length, by: awayBy}, clippedToNothing: {count: hidden.length, nodes: hidden.slice(0, 40)}, rest: still.census?.rest ?? null,

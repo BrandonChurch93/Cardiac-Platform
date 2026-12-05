@@ -58,3 +58,14 @@ export function againstReadout({drawn, box, width, height, tolerance}) {
   const sides = got.map((v, i) => +(v - want[i]).toFixed(3)), worst = Math.max(...sides.map(Math.abs));
   return {agrees: worst <= tolerance + 1e-9, why: worst <= tolerance + 1e-9 ? null : 'the largest drawn body is at ' + got.join(',') + ' and the readout puts the heart at ' + want.map(v => v.toFixed(1)).join(',') + ' (left, top, right, bottom); they differ by ' + sides.join(', ') + ' px', sides, readoutBox: box, tolerance};
 }
+
+// How many pixels differ by `differ` levels or more in any channel between two pictures of one size, inside a box
+// [left, top, right, bottom] in CSS px (rounded outward, cut to the picture). Used to see whether the heart moved between two frames.
+export function changedIn({a, b, box, differ = STAGE.differ}) {
+  if (a.width !== b.width || a.height !== b.height) throw Error('pictures of different sizes');
+  const l = Math.max(0, Math.floor(box[0])), t = Math.max(0, Math.floor(box[1])), r = Math.min(a.width, Math.ceil(box[2])), bo = Math.min(a.height, Math.ceil(box[3]));
+  let n = 0;
+  for (let y = t; y < bo; y++) for (let x = l, p = (y * a.width + l) * 3; x < r; x++, p += 3)
+    if (Math.abs(a.data[p] - b.data[p]) >= differ || Math.abs(a.data[p + 1] - b.data[p + 1]) >= differ || Math.abs(a.data[p + 2] - b.data[p + 2]) >= differ) n++;
+  return {pixels: n, box: [l, t, r, bo], area: Math.max(0, r - l) * Math.max(0, bo - t)};
+}
