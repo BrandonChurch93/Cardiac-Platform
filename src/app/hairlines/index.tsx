@@ -30,7 +30,7 @@ import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, he
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
-import {answerLook, began, ended, mixed, seenAt, selects, still, type Answer, type DotLook} from './press';
+import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import type {Size} from './solver';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -348,9 +348,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     // When the envelope arrives after frames that had none, the labels come in as a fade.
     const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope);
     afterNoEnvelope = false;
-    // The presses being answered, as this picture finds them. One whose dot stands whole hands a label that opens now a dot already drawn.
+    // The presses being answered, as this picture finds them. One whose dot stands whole hands a label that opens now a dot already drawn, however late this picture comes after the lift.
     for (const [id, answer] of answers) answers.set(id, seenAt(answer, now));
-    const stands = [...answers].filter(([, answer]) => answerLook(answer, now, unanswered)?.dot === 1).map(([id]) => id);
+    const stands = [...answers].filter(([id, answer]) => standsWhole(answer, now, selected.has(id))).map(([id]) => id);
     const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey, pressed: [...selected], stands});
     pieces = next.pieces;
     for (const id of next.left) clear(id);

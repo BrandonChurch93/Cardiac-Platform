@@ -108,6 +108,11 @@ it('answers a press inside the event that reports it: the spot is marked down an
   expect(source).toMatch(/function onPressEnd\(event: Event\) \{[\s\S]*?askForPicture\([\s\S]*?\n  \}/);
 });
 
+it('hands a label that opens the dot the press left, however late the first picture after the lift comes', () => {
+  // Asked of the answer as it will be drawn for a spot that is selected, not as it would be for one that is not.
+  expect(source).toMatch(/const stands = \[\.\.\.answers\]\.filter\(\(\[id, answer\]\) => standsWhole\(answer, now, selected\.has\(id\)\)\)\.map\(\(\[id\]\) => id\);/);
+});
+
 it('opens on a click only by key or after a press that ended "lifted", and reads selected from the selection alone', () => {
   expect(source).toMatch(/b\.addEventListener\('click', e => \{ if \(!selects\(e\.detail, lastEnd, label\.id\)\) return;/);
   expect(source).not.toMatch(/addEventListener\('click', \(\) =>/);

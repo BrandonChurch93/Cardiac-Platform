@@ -2,8 +2,8 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import {config} from '../routes';
 import {springPath} from '../phoneMotion';
-import {timings} from './motion';
-import {answerLook, began, ended, mixed, pressRow, seenAt, selects, springBack, still, type Answer} from './press';
+import {lookAt, step, timings, unborn} from './motion';
+import {answerLook, began, ended, mixed, pressRow, seenAt, selects, springBack, standsWhole, still, type Answer} from './press';
 
 const row6 = config.motion.interactions.find(i => i.n === 6)!;
 const down = (at = 1000, calm = false): Answer => began({version: 1, pointerId: 7, spot: 'b', pointer: 'touch', pageMs: at}, calm)!;
@@ -122,6 +122,34 @@ describe('the answer at the down, for a visitor who asked for less motion', () =
     expect(answerLook(a, a.endAt! + pictureMs, {opens: true, own: 0.1})!.dot).toBeGreaterThan(answerLook(a, a.endAt!, {opens: true, own: 0})!.dot);
     expect(answerLook(a, 1000 + timings.fade, {opens: true, own: 0.8})).toEqual({dot: 1, grow: 1});
     expect(answerLook(a, 1000 + timings.fade, {opens: true, own: 1})).toBeNull();
+  });
+});
+
+describe('whether the press has left a whole dot for a label that opens in this picture', () => {
+  it('says so while the finger is down and through the spring back', () => {
+    const a = down();
+    expect(standsWhole(a, 1000 + pictureMs, false)).toBe(true);
+    const b = lift(a, 1200);
+    for (const opening of [false, true]) expect(standsWhole(b, 1200 + pressRow.releaseMs / 2, opening)).toBe(true);
+  });
+  it('still says so when the first picture after the lift comes late, where the label opens: that dot is the one in the page', () => {
+    const a = lift(down(), 1200);
+    for (const late of [pressRow.releaseMs, pressRow.releaseMs + timings.out / 2, pressRow.releaseMs + timings.out, 5000]) {
+      expect(standsWhole(a, 1200 + late, true)).toBe(true);
+      // And the label's line is then in the very next picture, with the dot's time spent.
+      const life = step(unborn, 1200 + late, {wanted: true, manner: 'draw', mayEnter: true, dotStands: standsWhole(a, 1200 + late, true)});
+      expect(lookAt(life, 1200 + late + pictureMs).line).toBeGreaterThan(0);
+    }
+  });
+  it('does not say so for a dot that is leaving or gone, where no label opens', () => {
+    const a = lift(down(), 1200);
+    expect(standsWhole(a, 1200 + pressRow.releaseMs + timings.out / 2, false)).toBe(false);
+    expect(standsWhole(a, 1200 + pressRow.releaseMs + timings.out, false)).toBe(false);
+  });
+  it('for a visitor who asked for less motion, says so only once the fade has brought the dot whole', () => {
+    const a = down(1000, true);
+    expect(standsWhole(a, 1000 + timings.fade / 2, true)).toBe(false);
+    expect(standsWhole(a, 1000 + timings.fade, true)).toBe(true);
   });
 });
 

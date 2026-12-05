@@ -118,6 +118,16 @@ export function answerLook(answer: Answer, now: number, label: {opens: boolean, 
   return leaving < timings.out ? {dot: departing(leaving, 'draw', {...absent, dot: 1}).dot, grow: 1} : null;
 }
 
+/**
+ * Whether the press has put a whole dot where a label that opens in this picture would draw its own, so that the label
+ * may begin with the dot's time spent. `opening`: the spot is selected. Asked of the dot as it will be drawn in this
+ * picture: where the label opens the dot stands on after the spring, however late the picture comes; where none opens
+ * it is leaving by then, and is not whole.
+ */
+export function standsWhole(answer: Answer, now: number, opening: boolean): boolean {
+  return answerLook(answer, now, {opens: opening, own: 0})?.dot === 1;
+}
+
 /** Whether the answer will look the same in the next picture: the finger rests and the down has run. From the end it moves until it is over. */
 export function still(answer: Answer, now: number): boolean {
   return answer.endAt === null && now - answer.downAt >= (answer.calm ? timings.fade : pressRow.downMs);
