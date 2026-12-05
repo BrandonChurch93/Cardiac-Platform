@@ -239,7 +239,21 @@
     'follows-words': () => follower('words', {left: 300, text: held ? '0.0 s' : '1.4 s'}),
     'follows-words-box-differs': () => follower('words', {left: held ? 300 : 360, text: held ? '0.0 s' : '1.4 s'}),
     'follows-unknown-value': () => follower('time', {left: held ? 300 : 360}),
-    'follows-marked-at-one-address': () => follower(held ? 'place' : null, {left: held ? 300 : 360})
+    'follows-marked-at-one-address': () => follower(held ? 'place' : null, {left: held ? 300 : 360}),
+    // The stage (lead's rulings of 5 December 2026, 1:33 AM and 2:57 AM MT): data-layout-role="stage" is the room the heart stands in,
+    // a role of its own kind, neither panel nor line. It covers nothing: words whose nearest mark is the stage are outside every mark.
+    // The window may cut its box, and so may a clipping box above it; what is left is its visible box. An empty visible box fails.
+    'stage-marked': () => host.setAttribute('data-layout-role', 'stage'),
+    'stage-holds-words': () => { host.setAttribute('data-layout-role', 'stage'); host.append(el('p', {style: 'position:absolute;left:8px;top:8px;margin:0'}, 'Loose words')); },
+    // A stage 1.2 windows wide, under everything else; the scene's host inside it, where it stands on every other page.
+    'stage-cut-by-window': () => { const s = el('div', {'data-layout-role': 'stage', class: 'stage', style: 'position:absolute;left:-10%;width:120%;top:64px;height:calc(55vh - 72px)'});
+      main.prepend(s); s.append(host); host.style.cssText = 'left:33.3333%;width:33.3333%;top:0;height:100%'; },
+    // A box that cannot scroll, where the host stands on every other page, and inside it a stage 50 px larger on every side.
+    'stage-cut-by-fixed-box': () => { const c = el('div', {style: 'position:absolute;left:30%;width:40%;top:64px;height:calc(55vh - 72px);overflow:hidden'}),
+      s = el('div', {'data-layout-role': 'stage', class: 'stage', style: 'position:absolute;left:-50px;top:-50px;right:-50px;bottom:-50px'});
+      host.replaceWith(c); c.append(s); s.append(host); host.style.cssText = 'left:50px;top:50px;right:50px;bottom:50px;width:auto;height:auto'; },
+    // A marked stage of which nothing is left in the window. The heart stands where it stands on every other page, outside that stage.
+    'stage-out-of-view': () => main.append(el('div', {'data-layout-role': 'stage', class: 'stage', style: 'position:absolute;left:-400px;top:200px;width:300px;height:300px'}))
   };
   if (!faults[q]) throw Error('unknown fixture case ' + q);
   faults[q]();
