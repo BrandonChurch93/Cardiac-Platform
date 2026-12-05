@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useSyncExternalStore} from 'react';
 import {config,type Case} from './routes';
-import {control} from './sceneControls';
+import {control,heartHostId} from './sceneControls';
 // The bottom line's one time axis: where the beat is, how fast it plays, whether
 // it runs. The trace, the scrubber, the play control and the readout in the sheet
 // all read this one state, and every change goes to the scene as the same event
@@ -10,9 +10,10 @@ export type BeatSetup={duration:number,start:number,speed:number,speeds:number[]
 export type Beat=ReturnType<typeof createBeat>;
 const w=config.cases.wren,msPerMinute=60000;
 
-// The demo case has a recorded beat length, resting rate and playhead. Any other
-// case, and a screen with no case, has no rate to show: the trace still runs, one
-// beat at the heart's resting rate (heart.beat.restBpm), from its start.
+// The demo case has a recorded beat length, resting rate and playhead: its line
+// starts from that playhead, at the playhead's speed. Any other case, and a screen
+// with no case, has no rate to show: the trace still runs, one beat at the heart's
+// resting rate (heart.beat.restBpm), from its start at full speed.
 // Playback speeds: the recorded one from config, then half and full speed. The two
 // have no config key yet (the lead is collecting keys); they are typed here once,
 // and the wave transport at wide and medium (Wave.tsx) imports this list.
@@ -20,24 +21,50 @@ export const speeds:number[]=[w.playhead.speed.value,.5,1];
 export function beatSetup(patient?:Case):BeatSetup{
   return patient?.data==='wren'
     ?{duration:w.patient.beatLength.value,start:w.playhead.position.value,speed:w.playhead.speed.value,speeds,rate:w.patient.restingRate}
-    :{duration:Math.round(msPerMinute/config.heart.beat.restBpm),start:0,speed:w.playhead.speed.value,speeds};
+    :{duration:Math.round(msPerMinute/config.heart.beat.restBpm),start:0,speed:1,speeds};
 }
-export function createBeat(setup:BeatSetup){
-  let state:BeatState={position:setup.start,speed:setup.speed,playing:false},frame=0,last=0;
+// Held: where the scene holds one frame (?studyFrame=N, read as the scene reads it)
+// and in the film (capture mode or a fixture, where no room is mounted at all). There
+// the line neither runs nor speaks to the scene until the visitor works it.
+export function beatHeld(search:string=typeof location==='undefined'?'':location.search):boolean{
+  const q=new URLSearchParams(search),frame=q.get('studyFrame');
+  return (frame!==null&&Number.isFinite(Number(frame)))||q.get('mode')==='capture'||q.has('fixture');
+}
+export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
+  // On an ordinary visit the line runs from the moment it mounts, so it reads as
+  // running from its first picture; `start` sets it going and tells the scene.
+  let state:BeatState={position:setup.start,speed:setup.speed,playing:!held},frame=0,last=0,started=false,unhear=()=>{};
   const heard=new Set<()=>void>();
   const set=(next:Partial<BeatState>)=>{state={...state,...next};heard.forEach(tell=>tell())};
   const tick=(now:number)=>{
     if(last)set({position:(state.position+(now-last)*state.speed)%setup.duration});
     last=now;frame=requestAnimationFrame(tick);
   };
-  const stop=()=>{if(frame)cancelAnimationFrame(frame);frame=0;last=0};
+  const halt=()=>{if(frame)cancelAnimationFrame(frame);frame=0;last=0};
+  const stop=()=>{halt();unhear();unhear=()=>{}};
+  // Where the line is and whether it runs, as the one transport payload.
+  const tell=()=>control({transport:state.playing?'play':'pause',positionMs:Math.round(state.position),speed:state.speed});
   const play=(on:boolean)=>{
-    stop();set({playing:on});
+    halt();set({playing:on});
     if(on&&typeof requestAnimationFrame==='function')frame=requestAnimationFrame(tick);
-    control({transport:on?'play':'pause',positionMs:Math.round(state.position),speed:state.speed});
+    tell();
+  };
+  // Called once, by the line when it mounts. Held, it does nothing. Otherwise it
+  // plays from where it stands and sends the play event. On a first load the scene
+  // may not be listening yet: the line says where it is once more when the heart is
+  // first drawn, with the same payload.
+  const start=()=>{
+    if(started||held)return;started=true;play(true);
+    const host=typeof document==='undefined'?null:document.getElementById(heartHostId);
+    if(host&&host.dataset?.heartReady!=='true'&&typeof host.addEventListener==='function'){
+      // Sent through `play`, which starts the line's own mark afresh: the scene starts
+      // its clock at the next animation callback after a transport event, and so does this.
+      const again=()=>play(state.playing);
+      host.addEventListener('priorbeat:drawn',again,{once:true});unhear=()=>host.removeEventListener('priorbeat:drawn',again);
+    }
   };
   return {
-    setup,
+    setup,held,start,
     read:()=>state,
     listen:(tell:()=>void)=>{heard.add(tell);return()=>{heard.delete(tell)}},
     play,
@@ -49,8 +76,7 @@ export function createBeat(setup:BeatSetup){
 }
 export const useBeatState=(beat:Beat):BeatState=>useSyncExternalStore(beat.listen,beat.read,beat.read);
 // The one beat of a screen, for whichever bottom line the size mounts: made once per
-// case, stopped when the screen leaves. It sends nothing until it is played, sought
-// or given a speed.
+// case, stopped when the screen leaves. The line that mounts it starts it (BeatLine).
 export function useBeat(patient?:Case):Beat{
   const beat=useMemo(()=>createBeat(beatSetup(patient)),[patient?.slug]);
   useEffect(()=>()=>beat.stop(),[beat]);
