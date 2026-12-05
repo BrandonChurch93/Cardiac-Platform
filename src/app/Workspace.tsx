@@ -146,7 +146,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   return <>
     <header className={css.topline} data-room="true" {...fixed('chrome')}><Mark/>{stages}
       {views}
-      <div className={css.context} {...fixed('chrome')}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
+      <div className={css.context}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
       {index}
       {(footInRow||folds.length>0)&&<div className={css.folds}>{footInRow&&<div className={css.footRow}>{footItems}</div>}{folds}</div>}
     </header>

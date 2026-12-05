@@ -180,9 +180,25 @@ it('moves keyboard focus to the heading of the panel a chip opened',()=>{
   }
   expect(seen).toBeGreaterThan(30);
 });
-it('marks the top line, the context row and the bottom line as chrome and each case card as a card',()=>{
+it('marks the top line and the bottom line as chrome, holds the name, the case and the Demo data notice inside the marked top line, and marks each case card as a card',()=>{
   const wave=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='FI-4'&&r.patient?.data==='wren')![0]);
-  for(const cls of ['_topline_','_context_','_bottomline_','_waveTransport_'])expect(wave).toMatch(new RegExp('class="[^"]*'+cls+'[^"]*"[^>]*data-layout-role="chrome"'));
+  for(const cls of ['_topline_','_bottomline_','_waveTransport_'])expect(wave).toMatch(new RegExp('class="[^"]*'+cls+'[^"]*"[^>]*data-layout-role="chrome"'));
+  // The top line is one surface from edge to edge and carries the one chrome mark (the
+  // lead's ruling of 9:36 PM MT, 4 December 2026: one surface, one mark, on the element
+  // that spans the whole of it). Its right end, the patient's name, the case and the Demo
+  // data notice, stands inside it as content: the group that holds the three carries no
+  // mark, and nothing inside the top line is marked chrome a second time.
+  for(const b of ['wide','medium'] as Band[]){
+    band=b;const h=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='FI-4'&&r.patient?.data==='wren')![0]);
+    const top=/<header class="[^"]*_topline_[^"]*"[^>]*data-layout-role="chrome"[^>]*>([\s\S]*?)<\/header>/.exec(h);
+    expect(top,b).not.toBeNull();
+    const end=/<div class="[^"]*_context_[^"]*"([^>]*)>([\s\S]*?)<\/div>/.exec(top![1]);
+    expect(end,b).not.toBeNull();
+    expect(end![1],b).not.toContain('data-layout-role');
+    expect(end![2],b).toMatch(/^<span>[^<]+<\/span><span>Case [^<]+<\/span><button class="[^"]*_demo_[^"]*" data-layout-role="notice"[^>]*>[\s\S]*<\/button>$/);
+    expect(top![1],b).not.toContain('data-layout-role="chrome"');
+  }
+  band='wide';
   expect(wave).toMatch(/<button class="[^"]*_demo_[^"]*" data-layout-role="notice"/);
   const cases=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='IN-3')![0]);
   const cards=[...cases.matchAll(/<a\b[^>]*class="[^"]*_caseCard_[^"]*"[^>]*>/g)];
