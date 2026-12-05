@@ -3,8 +3,8 @@ import * as T from 'three';
 import config from '../../config/showcase.json';
 import {tissue} from '../world/heart/tissue';
 import {inspectWall,caseId} from '../engine/index.mjs';
-import {ANCHORS,PATCH_PROGRAM,PLACE_ATTRIBUTE,TERM_KEY,carryTerm,chartUniform,linearColor,termAt,termUniforms,withTerm} from './tissue-term';
-import {tissueMap,type Wall} from './tissue-map';
+import {ANCHORS,CHANNEL_EDGE_PROGRAM,PATCH_PROGRAM,PLACE_ATTRIBUTE,SCAR_EDGE_PROGRAM,TERM_KEY,carryTerm,chartUniform,linearColor,termAt,termUniforms,withTerm} from './tissue-term';
+import {FIELDS,tissueMap,toMm,type Wall} from './tissue-map';
 import {chartFrame,chartPlace} from './tissue-chart';
 
 /** The heart's real muscle material, made as the heart makes it, and its program as three hands it over to be finished. */
@@ -15,7 +15,11 @@ function real(){
   return {material,shader};
 }
 const count=(text:string,part:string)=>text.split(part).length-1;
-const edges={scarMm:config.look.layers.scar.edgeMm,channelMm:config.look.layers.channels.edgeMm,patchFadeMm:config.look.layers.patchFadeMm,patchFadeCurve:config.look.layers.patchFadeCurve};
+const LOOK=config.look.layers;
+const edges={scarMm:LOOK.scar.edgeMm,scarCurve:LOOK.scar.edgeCurve,channelMm:LOOK.channels.edgeMm,channelCurve:LOOK.channels.edgeCurve,patchFadeMm:LOOK.patchFadeMm,patchFadeCurve:LOOK.patchFadeCurve};
+/** The three curves config names, as the term takes them; and all three by one name. */
+const curves={patch:LOOK.patchFadeCurve,scar:LOOK.scar.edgeCurve,channels:LOOK.channels.edgeCurve};
+const all=(name:unknown)=>({patch:name,scar:name,channels:name});
 
 describe('the term in the tissue\'s own program',()=>{
   it('ANCHOR: the heart\'s real program holds each line the term hangs on exactly once',()=>{
@@ -30,11 +34,11 @@ describe('the term in the tissue\'s own program',()=>{
   });
   it('is carried from the making: the heart\'s own program first, whole, then the term, once',()=>{
     const {material,shader}=real(),plain=shader();material.onBeforeCompile(plain as never,undefined as never);
-    const keyBefore=material.customProgramCacheKey(),uniforms=termUniforms(),state=carryTerm(material as never,uniforms,config.look.layers.patchFadeCurve),with_=shader();
+    const keyBefore=material.customProgramCacheKey(),uniforms=termUniforms(),state=carryTerm(material as never,uniforms,curves),with_=shader();
     expect(state.carried()).toBe(null);material.onBeforeCompile(with_ as never,undefined as never);expect(state.carried()).toBe(true);
-    expect(material.customProgramCacheKey()).toBe(keyBefore+TERM_KEY+config.look.layers.patchFadeCurve);
+    expect(material.customProgramCacheKey()).toBe(keyBefore+TERM_KEY+[curves.patch,curves.scar,curves.channels].join('/'));
     // Taking the term's own text out gives back the heart's program, to the letter.
-    const again=withTerm(plain.vertexShader,plain.fragmentShader,config.look.layers.patchFadeCurve)!;
+    const again=withTerm(plain.vertexShader,plain.fragmentShader,curves)!;
     expect(with_.vertexShader).toBe(again.vertexShader);expect(with_.fragmentShader).toBe(again.fragmentShader);
     expect(with_.vertexShader.replace(`attribute float ${PLACE_ATTRIBUTE};varying float hPlace;\n`,'').replace(`hPlace=${PLACE_ATTRIBUTE};`,'')).toBe(plain.vertexShader);
     const start=with_.fragmentShader.indexOf('// The layers in the tissue'),end=with_.fragmentShader.indexOf(ANCHORS.fragment);
@@ -48,29 +52,52 @@ describe('the term in the tissue\'s own program',()=>{
     for(const name of Object.keys(plain.uniforms))expect(with_.uniforms[name],name).toBeDefined();
   });
   it('leaves the heart\'s program as it was made when a line it hangs on is missing or stands twice',()=>{
-    expect(withTerm('void main(){}','void main(){}','linear')).toBe(null);
-    expect(withTerm(ANCHORS.vertex+ANCHORS.vertex,ANCHORS.fragment,'linear')).toBe(null);expect(withTerm(ANCHORS.vertex,ANCHORS.fragment+ANCHORS.fragment,'linear')).toBe(null);
+    expect(withTerm('void main(){}','void main(){}',all('linear'))).toBe(null);
+    expect(withTerm(ANCHORS.vertex+ANCHORS.vertex,ANCHORS.fragment,all('linear'))).toBe(null);expect(withTerm(ANCHORS.vertex,ANCHORS.fragment+ANCHORS.fragment,all('linear'))).toBe(null);
     const material={onBeforeCompile(s:{vertexShader:string}){s.vertexShader='made';},customProgramCacheKey:()=>'k'},shader={uniforms:{},vertexShader:'',fragmentShader:'f'};
-    const state=carryTerm(material as never,termUniforms(),'linear');material.onBeforeCompile(shader as never);
+    const state=carryTerm(material as never,termUniforms(),all('linear'));material.onBeforeCompile(shader as never);
     expect(state.carried()).toBe(false);expect(shader).toEqual({uniforms:{},vertexShader:'made',fragmentShader:'f'});
   });
   it('the patch\'s fade in the program is the curve that is named, and that one alone; a name that is not known leaves the heart\'s program as it was made',()=>{
-    const smooth=withTerm(ANCHORS.vertex,ANCHORS.fragment,'smoothstep')!,straight=withTerm(ANCHORS.vertex,ANCHORS.fragment,'linear')!;
+    const smooth=withTerm(ANCHORS.vertex,ANCHORS.fragment,all('smoothstep'))!,straight=withTerm(ANCHORS.vertex,ANCHORS.fragment,{...all('smoothstep'),patch:'linear'})!;
     expect(PATCH_PROGRAM.smoothstep).not.toBe(PATCH_PROGRAM.linear);
     expect(count(smooth.fragmentShader,'float tPatch='+PATCH_PROGRAM.smoothstep+';')).toBe(1);expect(count(smooth.fragmentShader,PATCH_PROGRAM.linear)).toBe(0);
     expect(count(straight.fragmentShader,'float tPatch='+PATCH_PROGRAM.linear+';')).toBe(1);expect(count(straight.fragmentShader,PATCH_PROGRAM.smoothstep)).toBe(0);
     // The two programs differ in that one line and nowhere else, and each has a key of its own.
     expect(straight.fragmentShader.replace(PATCH_PROGRAM.linear,PATCH_PROGRAM.smoothstep)).toBe(smooth.fragmentShader);expect(straight.vertexShader).toBe(smooth.vertexShader);
     for(const name of ['cubic','',undefined,null,'toString']){
-      expect(withTerm(ANCHORS.vertex,ANCHORS.fragment,name),String(name)).toBe(null);
+      expect(withTerm(ANCHORS.vertex,ANCHORS.fragment,{...all('smoothstep'),patch:name}),String(name)).toBe(null);
       const material={onBeforeCompile(s:{vertexShader:string}){s.vertexShader=ANCHORS.vertex;},customProgramCacheKey:()=>'k'},shader={uniforms:{},vertexShader:'',fragmentShader:ANCHORS.fragment};
-      const state=carryTerm(material as never,termUniforms(),name);material.onBeforeCompile(shader as never);
+      const state=carryTerm(material as never,termUniforms(),{...all('smoothstep'),patch:name});material.onBeforeCompile(shader as never);
       expect(state.carried(),String(name)).toBe(false);expect(shader).toEqual({uniforms:{},vertexShader:ANCHORS.vertex,fragmentShader:ANCHORS.fragment});
     }
-    const keys=['smoothstep','linear'].map(name=>{const material={onBeforeCompile(){},customProgramCacheKey:()=>'k'};carryTerm(material as never,termUniforms(),name);return material.customProgramCacheKey();});
-    expect(keys).toEqual(['k'+TERM_KEY+'smoothstep','k'+TERM_KEY+'linear']);
+    const keys=['smoothstep','linear'].map(name=>{const material={onBeforeCompile(){},customProgramCacheKey:()=>'k'};carryTerm(material as never,termUniforms(),{...all('smoothstep'),patch:name});return material.customProgramCacheKey();});
+    expect(keys).toEqual(['k'+TERM_KEY+'smoothstep/smoothstep/smoothstep','k'+TERM_KEY+'linear/smoothstep/smoothstep']);
     // The heart's real program with the config's curve carries the config's line.
     expect(Object.keys(PATCH_PROGRAM)).toContain(config.look.layers.patchFadeCurve);
+  });
+  it('each layer\'s rise from its own edge in the program is the curve named for it (edgeCurve), and that one alone; a name that is not known leaves the heart\'s program as it was made',()=>{
+    const smooth=withTerm(ANCHORS.vertex,ANCHORS.fragment,all('smoothstep'))!;
+    for(const [layer,program] of [['scar',SCAR_EDGE_PROGRAM],['channels',CHANNEL_EDGE_PROGRAM]] as const){
+      expect(program.smoothstep).not.toBe(program.linear);
+      const straight=withTerm(ANCHORS.vertex,ANCHORS.fragment,{...all('smoothstep'),[layer]:'linear'})!;
+      expect(count(smooth.fragmentShader,program.smoothstep),layer).toBe(1);expect(count(smooth.fragmentShader,program.linear),layer).toBe(0);
+      expect(count(straight.fragmentShader,program.linear),layer).toBe(1);expect(count(straight.fragmentShader,program.smoothstep),layer).toBe(0);
+      // That layer's rise is the one thing that differs, and the program has a key of its own.
+      expect(straight.fragmentShader.replace(program.linear,program.smoothstep),layer).toBe(smooth.fragmentShader);expect(straight.vertexShader).toBe(smooth.vertexShader);
+      for(const name of ['cubic','',undefined,null,'toString']){
+        expect(withTerm(ANCHORS.vertex,ANCHORS.fragment,{...all('smoothstep'),[layer]:name}),layer+' '+String(name)).toBe(null);
+        const material={onBeforeCompile(s:{vertexShader:string}){s.vertexShader=ANCHORS.vertex;},customProgramCacheKey:()=>'k'},shader={uniforms:{},vertexShader:'',fragmentShader:ANCHORS.fragment};
+        const state=carryTerm(material as never,termUniforms(),{...all('smoothstep'),[layer]:name});material.onBeforeCompile(shader as never);
+        expect(state.carried(),layer+' '+String(name)).toBe(false);expect(shader).toEqual({uniforms:{},vertexShader:ANCHORS.vertex,fragmentShader:ANCHORS.fragment});
+      }
+    }
+    // The scar reads the map's first field and the channels the other three, each over its own width.
+    expect(SCAR_EDGE_PROGRAM.linear).toContain('tissueEdge.x');expect(SCAR_EDGE_PROGRAM.linear).toContain('tDepth.r');
+    expect(CHANNEL_EDGE_PROGRAM.linear).toContain('tissueEdge.y');expect(CHANNEL_EDGE_PROGRAM.linear).toContain('tDepth.gba');
+    const key=(c:object)=>{const material={onBeforeCompile(){},customProgramCacheKey:()=>'k'};carryTerm(material as never,termUniforms(),c as never);return material.customProgramCacheKey();};
+    expect(new Set([key(all('smoothstep')),key({...all('smoothstep'),scar:'linear'}),key({...all('smoothstep'),channels:'linear'}),key({...all('smoothstep'),patch:'linear'})]).size).toBe(4);
+    expect(Object.keys(SCAR_EDGE_PROGRAM)).toContain(LOOK.scar.edgeCurve);expect(Object.keys(CHANNEL_EDGE_PROGRAM)).toContain(LOOK.channels.edgeCurve);
   });
   it('the chart\'s frame as the program takes it gives the chart\'s own place',()=>{
     const frame=chartFrame(),{u,v}=chartUniform(frame);
@@ -139,5 +166,28 @@ describe('what the term adds, on the engine\'s wall',()=>{
     expect(termAt(map,[u,v],quarter,{...edges,patchFadeCurve:'smoothstep'}).scar).toBeCloseTo(.25*.25*(3-2*.25),6);
     expect(termAt(map,[u,v],quarter,{...edges,patchFadeCurve:'cubic'})).toEqual({scar:0,channels:[0,0,0]});
     expect(termAt(map,[-1,5],deep,edges)).toEqual({scar:0,channels:[0,0,0]});expect(termAt(map,[nx,5],deep,edges)).toEqual({scar:0,channels:[0,0,0]});
+  });
+  it('a layer rises from its own edge by the curve named for it: straight is the depth over the width, the smooth step its polynomial; a name not known gives nothing',()=>{
+    const smoothOf=(t:number)=>t*t*(3-2*t);let scars=0,lit=0;
+    for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){
+      // At a cell's middle the map is read at that cell alone: its byte is the depth.
+      const depth=(f:number)=>toMm(map.data[(v*nx+u)*FIELDS+f]);
+      const scarT=depth(0)/edges.scarMm;
+      if(map.member(0,u,v)&&scarT>0&&scarT<1){
+        scars++;
+        expect(termAt(map,[u,v],deep,{...edges,scarCurve:'linear'}).scar,`scar ${u},${v}`).toBeCloseTo(scarT,9);
+        expect(termAt(map,[u,v],deep,{...edges,scarCurve:'smoothstep'}).scar,`scar ${u},${v}`).toBeCloseTo(smoothOf(scarT),9);
+        expect(termAt(map,[u,v],deep,{...edges,scarCurve:'cubic'})).toEqual({scar:0,channels:[0,0,0]});
+      }
+      const channel=wall.channel[outer+v*nx+u];if(!channel)continue;
+      const t=depth(channel)/edges.channelMm;if(!(t>0&&t<1))continue;
+      lit++;
+      expect(termAt(map,[u,v],deep,{...edges,channelCurve:'linear'}).channels[channel-1],`channel ${u},${v}`).toBeCloseTo(t,9);
+      expect(termAt(map,[u,v],deep,{...edges,channelCurve:'smoothstep'}).channels[channel-1],`channel ${u},${v}`).toBeCloseTo(smoothOf(t),9);
+      // The scar's curve is the scar's alone: it does not touch a channel.
+      expect(termAt(map,[u,v],deep,{...edges,channelCurve:'smoothstep',scarCurve:'linear'}).channels[channel-1]).toBeCloseTo(smoothOf(t),9);
+      expect(termAt(map,[u,v],deep,{...edges,channelCurve:'cubic'})).toEqual({scar:0,channels:[0,0,0]});
+    }
+    expect(scars).toBeGreaterThan(0);expect(lit).toBeGreaterThan(0);
   });
 });

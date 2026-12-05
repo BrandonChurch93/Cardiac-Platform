@@ -18,7 +18,9 @@ import {patchCurve,patchFade,type PatchCurve} from './tissue-place';
  *   the back wall, a second sheet and a grazing face get nothing, and 0 on a cell of the chart with no place; elsewhere the
  *   straight distance on the chart to the nearest such cell. Every layer is multiplied by the patch's fade of it, by the curve
  *   config names (look.layers.patchFadeCurve; `PATCH_PROGRAM`);
- * - the tissue map (tissue-map.ts): which layer the point's own cell belongs to, and how far inside it.
+ * - the tissue map (tissue-map.ts): which layer the point's own cell belongs to, and how far inside it. A layer rises from
+ *   its own edge over its edgeMm by the curve config names for it (look.layers.scar.edgeCurve, look.layers.channels.edgeCurve;
+ *   `SCAR_EDGE_PROGRAM`, `CHANNEL_EDGE_PROGRAM`).
  *
  * WHAT IT DOES: the muscle's colour goes toward the scar's pale by the scar's strength; a channel adds light in the view's
  * accent by its level, less under fat.
@@ -45,14 +47,34 @@ export const ANCHORS={
 } as const;
 /** The name of the per-vertex number: how far inside the chart's patch, in mm (tissue-place.ts). A geometry without it reads 0. */
 export const PLACE_ATTRIBUTE='tissuePlace';
-/** Added to the tissue's program key, with the name of the patch's curve after it, so a program with the term is never taken
- * for one without, nor one curve's program for the other's. */
+/** Added to the tissue's program key, with the names of the three curves after it, so a program with the term is never taken
+ * for one without, nor one curve's program for another's. */
 export const TERM_KEY='+layers-v1';
 /** The patch's fade as the program works it, for each curve config may name (tissue-place.ts, `PATCH_CURVES`: the same
  * arithmetic in TypeScript). `hPlace` is the distance inside in mm, `tissueEdge.z` the fade's width. */
 export const PATCH_PROGRAM:Record<PatchCurve,string>={
   smoothstep:'smoothstep(0.,tissueEdge.z,hPlace)',
   linear:'clamp(hPlace/tissueEdge.z,0.,1.)',
+};
+/** The scar's rise from its own edge as the program works it, for each curve config may name (look.layers.scar.edgeCurve; the
+ * names are the patch's, `PATCH_CURVES`). `tDepth.r` is the depth inside the scar in mm, `tissueEdge.x` the edge's width. */
+export const SCAR_EDGE_PROGRAM:Record<PatchCurve,string>={
+  smoothstep:'smoothstep(0.,tissueEdge.x,tDepth.r)',
+  linear:'clamp(tDepth.r/tissueEdge.x,0.,1.)',
+};
+/** The channels' rise from their own edges, likewise (look.layers.channels.edgeCurve): `tDepth.gba` the depth inside each of
+ * the three, `tissueEdge.y` the edge's width. */
+export const CHANNEL_EDGE_PROGRAM:Record<PatchCurve,string>={
+  smoothstep:'smoothstep(vec3(0.),vec3(tissueEdge.y),tDepth.gba)',
+  linear:'clamp(tDepth.gba/tissueEdge.y,0.,1.)',
+};
+/** The three curves the term takes, each by the name config gives it: the patch's fade (look.layers.patchFadeCurve), the scar's
+ * edge (look.layers.scar.edgeCurve), the channels' edge (look.layers.channels.edgeCurve). */
+export type TermCurves={patch:unknown;scar:unknown;channels:unknown};
+/** The three as known names, or null when any one of them is not known. */
+const named=(curves:TermCurves)=>{
+  const patch=patchCurve(curves.patch),scar=patchCurve(curves.scar),channels=patchCurve(curves.channels);
+  return patch===null||scar===null||channels===null?null:{patch,scar,channels};
 };
 /** The least width a soft edge may be asked, in mm: a width of nothing has no curve to work. */
 export const LEAST_EDGE_MM=1e-3;
@@ -62,7 +84,7 @@ const head=`
 uniform float tissueOn;uniform sampler2D tissueMap;uniform vec2 tissueSize;uniform vec4 tissueChartU;uniform vec4 tissueChartV;
 uniform vec4 tissueScar;uniform vec3 tissueEdge;uniform vec3 tissueAccent;uniform vec3 tissueChannels;varying float hPlace;
 `;
-const body=(patch:string)=>`
+const body=(patch:string,scar:string,channels:string)=>`
       // The layers in the tissue (src/core/tissue-term.ts). Skipped whole when no layer is shown.
       if(tissueOn>0.&&hPlace>0.){
         vec2 tPlace=vec2(dot(vec4(hRest,1.),tissueChartU),dot(vec4(hRest,1.),tissueChartV));
@@ -71,8 +93,8 @@ const body=(patch:string)=>`
           vec4 tOf=step(${glsl(toByte(0)/BYTE)},texelFetch(tissueMap,tCell,0));
           vec4 tDepth=texture2D(tissueMap,(tPlace+${glsl(HALF_CELL)})/tissueSize)*${glsl(FIELD_MAX_MM-FIELD_MIN_MM)}+(${glsl(FIELD_MIN_MM)});
           float tPatch=${patch};
-          muscle=mix(muscle,tissueScar.rgb,tOf.r*smoothstep(0.,tissueEdge.x,tDepth.r)*tPatch*tissueScar.a);
-          vec3 tLit=tOf.gba*smoothstep(vec3(0.),vec3(tissueEdge.y),tDepth.gba)*tissueChannels*tPatch;
+          muscle=mix(muscle,tissueScar.rgb,tOf.r*${scar}*tPatch*tissueScar.a);
+          vec3 tLit=tOf.gba*${channels}*tissueChannels*tPatch;
           totalEmissiveRadiance+=tissueAccent*(tLit.x+tLit.y+tLit.z)*(1.-fat);
         }
       }
@@ -80,14 +102,14 @@ const body=(patch:string)=>`
 
 /** How often `anchor` stands in `text`. */
 const count=(text:string,anchor:string)=>text.split(anchor).length-1;
-/** The tissue's two shaders with the term in them, the patch's fade by the curve named; or null when a line the term hangs on is
- * missing or stands more than once, or the curve's name is not known. */
-export function withTerm(vertexShader:string,fragmentShader:string,curve:unknown):{vertexShader:string;fragmentShader:string}|null{
-  const named=patchCurve(curve);
-  if(named===null||count(vertexShader,ANCHORS.vertex)!==1||count(fragmentShader,ANCHORS.fragment)!==1)return null;
+/** The tissue's two shaders with the term in them, the patch's fade and each layer's edge by the curves named; or null when a
+ * line the term hangs on is missing or stands more than once, or a curve's name is not known. */
+export function withTerm(vertexShader:string,fragmentShader:string,curves:TermCurves):{vertexShader:string;fragmentShader:string}|null{
+  const by=named(curves);
+  if(by===null||count(vertexShader,ANCHORS.vertex)!==1||count(fragmentShader,ANCHORS.fragment)!==1)return null;
   return {
     vertexShader:`attribute float ${PLACE_ATTRIBUTE};varying float hPlace;\n`+vertexShader.replace(ANCHORS.vertex,ANCHORS.vertex+`hPlace=${PLACE_ATTRIBUTE};`),
-    fragmentShader:head+fragmentShader.replace(ANCHORS.fragment,body(PATCH_PROGRAM[named])+ANCHORS.fragment),
+    fragmentShader:head+fragmentShader.replace(ANCHORS.fragment,body(PATCH_PROGRAM[by.patch],SCAR_EDGE_PROGRAM[by.scar],CHANNEL_EDGE_PROGRAM[by.channels])+ANCHORS.fragment),
   };
 }
 
@@ -131,33 +153,34 @@ export function linearColor(hex:string):[number,number,number]{
 }
 
 type Material={onBeforeCompile:(shader:{uniforms:Record<string,unknown>;vertexShader:string;fragmentShader:string},renderer:never)=>void;customProgramCacheKey:()=>string};
-/** Put the term in a tissue material's program, the patch's fade by the curve named (config look.layers.patchFadeCurve). Call it
- * before the material is first drawn. The material's own making of its program runs first, untouched; if the lines the term
- * hangs on are not there, or the curve's name is not known, the program is left as the heart made it and `carried()` says so. */
-export function carryTerm(material:Material,uniforms:TermUniforms,curve:unknown):{carried():boolean|null}{
+/** Put the term in a tissue material's program, the patch's fade and each layer's edge by the curves named (config look.layers).
+ * Call it before the material is first drawn. The material's own making of its program runs first, untouched; if the lines the
+ * term hangs on are not there, or a curve's name is not known, the program is left as the heart made it and `carried()` says so. */
+export function carryTerm(material:Material,uniforms:TermUniforms,curves:TermCurves):{carried():boolean|null}{
   const made=material.onBeforeCompile,key=material.customProgramCacheKey;let carried:boolean|null=null;
   material.onBeforeCompile=function(shader,renderer){
     made.call(this,shader,renderer);
-    const both=withTerm(shader.vertexShader,shader.fragmentShader,curve);carried=both!==null;if(!both)return;
+    const both=withTerm(shader.vertexShader,shader.fragmentShader,curves);carried=both!==null;if(!both)return;
     Object.assign(shader.uniforms,uniforms);shader.vertexShader=both.vertexShader;shader.fragmentShader=both.fragmentShader;
   };
-  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+String(curve);};
+  material.customProgramCacheKey=function(){return key.call(this)+TERM_KEY+[curves.patch,curves.scar,curves.channels].map(String).join('/');};
   return {carried:()=>carried};
 }
 
-const smooth=(edge:number,x:number)=>{const t=Math.min(1,Math.max(0,x/edge));return t*t*(3-2*t);};
 /** The same term in TypeScript: what the program adds at a place on the chart, `insideMm` inside the patch.
  * `scar` is how far the muscle's colour goes to the scar's pale (0 to 1 before the scar's strength); `channels` how lit each
  * channel is (0 to 1 before its level). The fat is the tissue's own and is not counted here. */
-export function termAt(map:TissueMap,place:readonly [number,number],insideMm:number,edges:{scarMm:number;channelMm:number;patchFadeMm:number;patchFadeCurve:unknown}){
+export function termAt(map:TissueMap,place:readonly [number,number],insideMm:number,edges:{scarMm:number;scarCurve:unknown;channelMm:number;channelCurve:unknown;patchFadeMm:number;patchFadeCurve:unknown}){
   const none={scar:0,channels:[0,0,0] as [number,number,number]};
-  const curve=patchCurve(edges.patchFadeCurve);
-  if(curve===null||!(insideMm>0))return none;
+  const by=named({patch:edges.patchFadeCurve,scar:edges.scarCurve,channels:edges.channelCurve});
+  if(by===null||!(insideMm>0))return none;
   const [u,v]=cellOf(place);if(u<0||v<0||u>=map.width||v>=map.height)return none;
   // Read between cells as the texture is: four cells, each as far as the place is from it, held at the chart's edge.
   const x0=Math.floor(place[0]),y0=Math.floor(place[1]),fx=place[0]-x0,fy=place[1]-y0;
   const byte=(f:number,x:number,y:number)=>map.data[(Math.min(map.height-1,Math.max(0,y))*map.width+Math.min(map.width-1,Math.max(0,x)))*FIELDS+f];
   const depth=(f:number)=>((byte(f,x0,y0)*(1-fx)+byte(f,x0+1,y0)*fx)*(1-fy)+(byte(f,x0,y0+1)*(1-fx)+byte(f,x0+1,y0+1)*fx)*fy)/BYTE*(FIELD_MAX_MM-FIELD_MIN_MM)+FIELD_MIN_MM;
-  const patch=patchFade(insideMm,edges.patchFadeMm,curve),at=(f:number,edge:number)=>map.member(f,u,v)?smooth(edgeMm(edge),depth(f))*patch:0;
-  return {scar:at(0,edges.scarMm),channels:[at(1,edges.channelMm),at(2,edges.channelMm),at(3,edges.channelMm)] as [number,number,number]};
+  // A layer's rise from its own edge is the patch's arithmetic over the edge's width, by the layer's own curve.
+  const patch=patchFade(insideMm,edges.patchFadeMm,by.patch),at=(f:number,edge:number,curve:PatchCurve)=>map.member(f,u,v)?patchFade(depth(f),edgeMm(edge),curve)*patch:0;
+  const lit=(f:number)=>at(f,edges.channelMm,by.channels);
+  return {scar:at(0,edges.scarMm,by.scar),channels:[lit(1),lit(2),lit(3)] as [number,number,number]};
 }
