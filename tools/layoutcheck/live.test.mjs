@@ -17,6 +17,7 @@ import {fixtureTuple} from './inventory.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {opened} from './reading-kit.mjs';
 import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
+import {readoutRefusal} from './readout.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
@@ -32,6 +33,13 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
       const tuple = fixtureTuple(f, config);
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const asked = readingsFor(f), record = await visitAll(browser, at, asked); // as the command line's self-test does
+      // The version guard, as the command line's self-test asks it: the page that must be refused is, and no other.
+      const refusal = readoutRefusal(record, f.name), said = [record.load.readout, record.still.load.readout, record.reduced.load.readout];
+      if (f.refuses ? !refusal?.includes(f.refuses) : refusal !== null) wrong.push(f.name + ' readout version: wanted ' + (f.refuses ? 'a refusal that ' + f.refuses : 'no refusal') + ', got ' + (refusal ?? 'no refusal'));
+      // What each visit records of the readout: the pages named readout- have one, the others none.
+      const word = !f.path.includes('case=readout-') ? 'no readout' : 'version ' + (/case=readout-version-(\d+)/.exec(f.path)?.[1] ?? '1');
+      if (said.some(x => x !== word)) wrong.push(f.name + ' readout in the record: wanted ' + word + ' in all three visits, got ' + said.join(' | '));
+      if (f.refuses) continue; // refused, so not judged
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root), fixtureTokens: f.tokens, asked});
       for (const [clause, want] of Object.entries(f.expect)) {
         const seen = got.observations.filter(o => o.clause === clause);

@@ -84,3 +84,16 @@ export function openRow(sheetHeight:number,bodyTop:number,keep:number,controls:r
 // `bodyTop` and `keep` as above, `rowHeight` the closed row's whole height. Where that does
 // not fit, the row is not shown at rest; half a px is an edge on an edge, not a cut.
 export const restHolds=(restHeight:number,bodyTop:number,keep:number,rowHeight:number)=>stripRoom(restHeight,bodyTop,keep)>=rowHeight-0.5;
+
+// The guided case (the lead, 1:28 AM MT, item 4). A step is one pointed target. The sheet
+// rises before the aim for a target that does not fit whole in the resting sheet's body
+// (`restRoom` is that body's height as it stands at rest); half a px is an edge on an edge.
+// It does not lower between targets of the same screen. `byGuide` remembers that the guide
+// raised it; a sheet the visitor raised is the visitor's and the guide takes no credit.
+export function guideAimed(at:SheetAt,targetHeight:number,restRoom:number,byGuide:boolean):{to:SheetAt|null,byGuide:boolean}{
+  if(at==='raised')return {to:null,byGuide};
+  return targetHeight>restRoom+0.5?{to:'raised',byGuide:true}:{to:null,byGuide:false};
+}
+// The guide left the screen or ended: the sheet lowers only if the guide raised it and the
+// visitor has not moved it since (a move by the visitor clears `byGuide`).
+export const guideLeft=(at:SheetAt,byGuide:boolean):SheetAt|null=>byGuide&&at==='raised'?'rest':null;
