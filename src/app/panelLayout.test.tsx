@@ -204,6 +204,20 @@ it('marks the top line and the bottom line as chrome, holds the name, the case a
   const cards=[...cases.matchAll(/<a\b[^>]*class="[^"]*_caseCard_[^"]*"[^>]*>/g)];
   expect(cards.length).toBeGreaterThan(0);for(const [tag] of cards)expect(tag).toContain('data-layout-role="card"');
 });
+it('lets the beat line fill the bottom row, so its one chrome mark spans the band',async()=>{
+  // The lead's ruling of 9:36 PM MT, 4 December 2026: the bottom band is the surface, down
+  // to the window's bottom, as the wave screen has it; one mark, on the element that spans
+  // the band. The marked section is the row's only child and takes all of the row's height;
+  // its controls stay in the middle of it.
+  const {readFileSync}=await import('node:fs');
+  const css=readFileSync('src/ui/room.module.css','utf8');
+  expect(css).toMatch(/\.beatRow>\[data-beat-line\]\{flex:1 1 auto\}/);
+  for(const b of ['wide','medium'] as Band[]){
+    band=b;const h=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='PL-4')![0]);
+    expect(h,b).toMatch(/<div class="_beatRow_[^"]*"><section class="[^"]*"[^>]*data-beat-line="[^"]+"[^>]*data-layout-role="chrome"[^>]*>[\s\S]*?<\/section><\/div>/);
+    expect(/<div class="_beatRow_[^"]*"/.exec(h)![0],b).not.toContain('data-layout-role');
+  }
+});
 it('marks a surface opened from a chip or the top line as a popover, and the guide pointer as chrome',async()=>{
   const {Dialog}=await import('../ui/chrome');
   const dialog=render(<Dialog title="Screen index" close={()=>{}}>Body</Dialog>);

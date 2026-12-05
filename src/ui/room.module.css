@@ -474,6 +474,9 @@
    and scrubber row measures today at 1920x1080 and at 1280x800 (115px). The one-row
    bottom line fills its width and stands in the middle of its height. */
 .beatRow{flex:none;height:115px;display:flex;flex-direction:column;justify-content:center}
+/* The bottom band is one surface down to the window's bottom, as the wave screen has it:
+   the marked beat line takes all of the row's height; its controls stay in the middle. */
+.beatRow>[data-beat-line]{flex:1 1 auto}
 @media(min-width:1024px){
   .surface:has(>.workmain[data-room]){height:100svh}
   .surface:has(>.workmain[data-room])>.bottomline{display:none}
