@@ -15,7 +15,7 @@ import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {opened} from './reading-kit.mjs';
-import {allFixtures, judgeReadings, visitAll} from './readings.mjs';
+import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
@@ -31,8 +31,8 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
     for (const f of fixtures) {
       const size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-      const record = await visitAll(browser, at);
-      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)});
+      const asked = readingsFor(f), record = await visitAll(browser, at, asked); // as the command line's self-test does
+      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root), fixtureTokens: f.tokens, asked});
       for (const [clause, want] of Object.entries(f.expect)) {
         const seen = got.observations.filter(o => o.clause === clause);
         if (seen.length !== 1 || seen[0].result !== want) wrong.push(f.name + ' ' + clause + ': wanted ' + want + ', got ' + (seen.map(o => o.result + ' (' + o.reason + ')').join(' | ') || 'nothing'));
@@ -70,7 +70,12 @@ test('a reading\'s own visit runs after the judge\'s three, under the same guard
       visit: (b, where) => opened(b, where, 'probe', async (page, save, {rest}) => { save('.seen.json', Buffer.from(JSON.stringify({screen: await page.evaluate(() => document.querySelector('main').dataset.screen), settled: rest.settled}))); }),
       judge: ({read, census, visit}) => { const said = JSON.parse(read('.seen.json'));
         return [{limit: 'accentColor', clause: 'red-confined-to-heart', result: 'unproven', reason: 'the page says ' + said.screen + '; the census holds ' + (census.elements.length > 0 ? 'elements' : 'nothing'), facts: {...said, files: visit.files.map(x => x.name)}}]; }};
-    const record = await visitAll(browser, at, [reading]), own = record.readings.probe;
+    // a reading that this page does not name is not asked: no visit of it is made here. One that the page names is.
+    const elsewhere = {name: 'elsewhere', clauses: ['light/other-panels-dim'], fixtures: [], judge: () => [], visit: () => { throw Error('visited a page that does not name it'); }};
+    const named = {...reading, fixtures: [f]};
+    assert.deepEqual(readingsFor(f, [elsewhere, named]), [named]);
+    const record = await visitAll(browser, at, readingsFor(f, [elsewhere, named])), own = record.readings.probe;
+    assert.deepEqual(Object.keys(record.readings), ['probe']);
     assert.deepEqual(own.faults, []); assert.equal(own.load.http, 200); assert.deepEqual(own.load.outsideRequests, []);
     assert.deepEqual(own.files.map(x => x.name), ['fixture-' + f.name + '.probe.seen.json']);
     assert.equal(record.files.length > 0 && record.still.files.length > 0 && record.reduced.files.length > 0, true); // the judge's three were made as before
