@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {inventory, settle} from './inventory.mjs';
 import {fixtures} from './fixtures/index.mjs';
 import {fixtureRow, listing} from './listing.mjs';
-import {allFixtures, checkReadings, judgeReadings, readings} from './readings.mjs';
+import {allFixtures, checkReadings, foldParts, judgeReadings, readings} from './readings.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), sha = b => createHash('sha256').update(b).digest('hex');
 const config = JSON.parse(readFileSync(join(here, '../../config/showcase.json'), 'utf8')), cells = inventory(config);
@@ -125,4 +125,94 @@ test('the audit lists the files of a reading\'s visit, for a fixture page and fo
   assert.deepEqual(listing({selfTest: [row], tuples: [tupleRow]}, all.slice(0, 5)).listedAndNotInTheFolder, ['FI-4-wide.colour.pixels.json']);
   // with no reading registered a row has no such key: the audit keeps the shape it had
   assert.equal('readings' in fixtureRow({name: 'a-wide', size: 'wide', expect: {}}, {files: [], still: null, reduced: null}, []), false);
+});
+
+// A PART OF A CLAUSE (the contract given to the author of slices B and D, 5 December 2026, 2:01 AM MT).
+const touch = 'smallerScreens/minimum-touch-targets', after = 'controls-after-action', T = 'minimum-touch-targets';
+const partPage = (name, result, says) => ({name, size: 'phone', path: '/action.html?case=' + name, expect: {[T]: result}, ...(says ? {says: {[T]: says}} : {})});
+const partPages = [partPage('opened-control-56', 'satisfied'), partPage('opened-control-30', 'failed', 'after it is opened')];
+const parted = (over = {}) => ({name: 'action', clauses: [], parts: [{clause: touch, part: after}], judge: () => [], fixtures: partPages, ...over});
+const partSays = (result, more = {}) => () => [{limit: 'smallerScreens', clause: T, part: after, result, reason: '3 controls measured after they were opened', facts: {controls: 3}, ...more}];
+const theirs = (result, facts = {}) => ({limit: 'smallerScreens', clause: T, result, reason: 'every control on arrival measures 44 px or more', facts});
+const other = {limit: 'count', clause: 'main-and-supporting-caps', result: 'satisfied', reason: '1 main and 1 supporting', facts: {}};
+const phone = {id: 'FI-4/phone', screen: 'FI-4', size: 'phone', band: 'sheets'};
+
+test('a part of a clause is named, held by one reading, kept out of every whole clause, and bitten both ways', () => {
+  assert.equal(checkReadings([parted()], known), true);
+  assert.equal(checkReadings([parted(), good()], known), true);
+  assert.throws(() => checkReadings([parted({parts: []})], known), refused('parts is a list'));
+  assert.throws(() => checkReadings([parted({parts: undefined})], known), refused('owns no clause'));
+  assert.throws(() => checkReadings([parted({parts: [{clause: touch, part: 'After Action'}]})], known), refused('lower-case letters, digits and hyphens'));
+  assert.throws(() => checkReadings([parted({parts: [{clause: 'smallerScreens/somewhere', part: after}]})], known), refused('a part of a clause the inventory does not hold'));
+  assert.throws(() => checkReadings([parted(), parted({name: 'action2', fixtures: [partPage('a-phone', 'satisfied'), partPage('b-phone', 'failed', 'x')]})], known), refused(touch + ' part ' + after + ' is held by action and by action2'));
+  // two readings may hold different parts of one clause
+  assert.equal(checkReadings([parted(), parted({name: 'action2', parts: [{clause: touch, part: 'controls-in-sheets'}], fixtures: [partPage('a-phone', 'satisfied'), partPage('b-phone', 'failed', 'x')]})], known), true);
+  // a clause is whole in one reading's hands or in parts, never both: in one reading, and across two
+  assert.throws(() => checkReadings([parted({clauses: [touch]})], known), refused(touch + ' is owned whole by action and held in part by action'));
+  assert.throws(() => checkReadings([parted(), {name: 'whole', clauses: [touch], judge: () => [], fixtures: [partPage('a-phone', 'satisfied'), partPage('b-phone', 'failed')]}], known), refused('is owned whole by whole and held in part by action'));
+  // its pages: the whole clause satisfied on one, and failed on another with words held by says
+  assert.throws(() => checkReadings([parted({fixtures: [partPages[1]]})], known), refused('no fixture page must be judged satisfied for ' + touch));
+  assert.throws(() => checkReadings([parted({fixtures: [partPages[0], partPage('opened-control-30', 'failed')]})], known), refused('with words held by says, for its part ' + after));
+  assert.throws(() => checkReadings([parted({fixtures: [partPage('n', 'not-applicable'), partPages[1]]})], known), refused('no fixture page must be judged satisfied for ' + touch));
+});
+
+test('a reading speaks for its part where judge.mjs spoke, is given what judge.mjs said to read, and is refused outside its part', async () => {
+  const judged = [theirs('unproven', {open: [after]})];
+  assert.deepEqual(await ask(parted({judge: partSays('satisfied')}), {judged, tuple: phone}),
+    [{limit: 'smallerScreens', clause: T, part: after, result: 'satisfied', reason: '3 controls measured after they were opened', facts: {controls: 3, reading: 'action'}}]);
+  let seen = null;
+  await ask(parted({judge: ({judged}) => { seen = judged; judged[0].result = 'satisfied'; return []; }}), {judged, tuple: phone});
+  assert.deepEqual(seen[0].facts, {open: [after]}); assert.equal(judged[0].result, 'unproven'); // a copy: the reading cannot change judge.mjs's word
+  await assert.rejects(ask(parted({judge: partSays('satisfied', {part: 'dots'})}), {judged}), refused('a part it does not hold: ' + touch + ' part "dots"'));
+  await assert.rejects(ask(parted({judge: partSays('not-applicable')}), {judged}), refused('a part is satisfied, failed, unproven'));
+  await assert.rejects(ask(parted({judge: partSays('satisfied', {reason: ''})}), {judged}), refused('needs a reason in words'));
+  await assert.rejects(ask(parted({judge: () => [...partSays('unproven')(), ...partSays('satisfied')()]}), {judged}), refused('spoke twice for one part'));
+  // the whole clause is not its own: without the part's name it is refused as before
+  await assert.rejects(ask(parted({judge: () => [theirs('satisfied')]}), {judged}), refused('a clause it does not own: ' + touch));
+  // a reading that throws leaves its part unproven
+  const threw = await ask(parted({judge: () => { throw Error('boom'); }}), {judged});
+  assert.equal(threw.length, 1); assert.equal(threw[0].part, after); assert.equal(threw[0].result, 'unproven'); assert.match(threw[0].reason, /threw: boom/);
+});
+
+test('parts are folded into judge.mjs\'s one observation: any failure fails, and it passes only when judge.mjs names exactly the open parts and each comes back satisfied', () => {
+  const part = (result, name = after, reading = 'action') => ({limit: 'smallerScreens', clause: T, part: name, result, reason: 'measured after opening', facts: {reading}});
+  const one = (judged, more) => { const got = foldParts(judged, more).filter(o => o.clause === T); assert.equal(got.length, 1); assert.equal('part' in got[0], false); return got[0]; };
+  const settled = obs => { const cell = structuredClone(cells.find(c => c.screen === 'FI-4' && c.size === 'phone' && c.limit === 'smallerScreens')); cell.observations.push(...obs.filter(o => o.limit === 'smallerScreens')); return settle(cell).clauses.find(k => k.id === T).status; };
+  // nothing to fold: the list is what it was, in order
+  assert.deepEqual(foldParts([other, theirs('satisfied')], []), [other, theirs('satisfied')]);
+  // judge.mjs open on exactly this part, the part satisfied: the clause is satisfied, once, with both reasons; other clauses untouched and in place
+  const ok = foldParts([other, theirs('unproven', {open: [after]})], [part('satisfied')]);
+  assert.equal(ok.length, 2); assert.deepEqual(ok[0], other); assert.equal(ok[1].result, 'satisfied');
+  assert.match(ok[1].reason, /every control on arrival.*part controls-after-action \(reading action\): measured after opening/);
+  assert.equal(ok[1].facts.judge[0].result, 'unproven'); assert.equal(ok[1].facts.parts[0].result, 'satisfied'); assert.equal(settled(ok), 'passed');
+  // the part failed: failed whatever judge.mjs said, with the part named
+  for (const j of [theirs('unproven', {open: [after]}), theirs('satisfied'), theirs('unproven')]) { const o = one([j], [part('failed')]); assert.equal(o.result, 'failed'); assert.match(o.reason, /^part controls-after-action \(reading action\)/); }
+  // judge.mjs failed: failed though the part is satisfied, and both failures are told when both fail
+  assert.equal(one([theirs('failed', {open: [after]})], [part('satisfied')]).result, 'failed');
+  assert.match(one([theirs('failed')], [part('failed')]).reason, /every control on arrival.*; part controls-after-action/);
+  // the part unproven: unproven
+  assert.equal(one([theirs('unproven', {open: [after]})], [part('unproven')]).result, 'unproven');
+  // judge.mjs unproven and names no part open: a satisfied part cannot pass the clause
+  assert.equal(one([theirs('unproven')], [part('satisfied')]).result, 'unproven');
+  assert.equal(one([theirs('unproven', {open: []})], [part('satisfied')]).result, 'unproven');
+  // judge.mjs names two parts open and one comes back: unproven; both back satisfied: satisfied; one of them failed: failed
+  const two = theirs('unproven', {open: [after, 'controls-in-sheets']});
+  assert.match(one([two], [part('satisfied')]).reason, /part controls-in-sheets was not returned/); assert.equal(one([two], [part('satisfied')]).result, 'unproven');
+  assert.equal(one([two], [part('satisfied'), part('satisfied', 'controls-in-sheets', 'sheets')]).result, 'satisfied');
+  assert.equal(one([two], [part('satisfied'), part('failed', 'controls-in-sheets', 'sheets')]).result, 'failed');
+  // a part comes back that judge.mjs does not name open: unproven
+  assert.match(one([theirs('unproven', {open: [after]})], [part('satisfied'), part('satisfied', 'controls-in-sheets', 'sheets')]).reason, /part controls-in-sheets is not one judge\.mjs names open/);
+  // judge.mjs said satisfied or not applicable of the whole clause, and a part of it came back: it cannot have seen the part, so nothing is passed
+  assert.equal(one([theirs('satisfied')], [part('satisfied')]).result, 'unproven');
+  assert.equal(one([{...theirs('not-applicable'), basis: {file: 'kit/x.md', line: 1}}], [part('satisfied')]).result, 'unproven');
+  // judge.mjs silent: a part can fail the clause and cannot pass it
+  assert.equal(one([other], [part('satisfied')]).result, 'unproven'); assert.equal(settled(foldParts([other], [part('satisfied')])), 'unproven');
+  assert.equal(one([other], [part('failed')]).result, 'failed'); assert.equal(settled(foldParts([other], [part('failed')])), 'failed');
+  // judge.mjs said two things of the clause: failed if one failed, else unproven
+  assert.equal(one([theirs('unproven', {open: [after]}), theirs('unproven', {open: [after]})], [part('satisfied')]).result, 'unproven');
+  assert.equal(one([theirs('unproven', {open: [after]}), theirs('failed')], [part('satisfied')]).result, 'failed');
+  // a reading's whole clause beside the parts goes through as it is, after judge.mjs's
+  const whole = {limit: 'accentColor', clause: 'red-confined-to-heart', result: 'satisfied', reason: 'x', facts: {reading: 'colour'}};
+  assert.deepEqual(foldParts([other], [whole]), [other, whole]);
+  assert.deepEqual(foldParts([theirs('unproven', {open: [after]})], [whole, part('satisfied')]).map(o => o.clause + ' ' + o.result), [T + ' satisfied', 'red-confined-to-heart satisfied']);
 });

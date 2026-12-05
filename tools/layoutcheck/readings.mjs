@@ -23,6 +23,22 @@
 //   fixtures  its pages, as fixtures/index.mjs writes them ({name, size, path, expect, says?}), served from fixtures/. For every
 //             clause it owns: one page that must be judged satisfied or not applicable, and one that must be judged failed.
 //
+// A PART OF A CLAUSE. Where judge.mjs speaks for a clause and a reading holds one part of it (what a control measures after it
+// is opened, say), the reading names the part instead of the clause:
+//   parts     optional: [{clause: 'limit/clause', part: 'name'}], the name lower-case letters, digits and hyphens. A clause
+//             named in any reading's parts is in no reading's clauses. Two readings may hold different parts of one clause; no
+//             two hold the same part. A reading may have parts and no whole clause.
+//   judge     also receives judged: what judge.mjs said of this tuple, a copy, to read. For a part it returns one observation
+//             {limit, clause, part, result, reason, facts}: 'satisfied' (its part, whole), 'failed' or 'unproven', never
+//             'not-applicable'. It may return none on a tuple where its part has nothing to say.
+//   The seam writes no second observation of the clause. It folds the parts into judge.mjs's one (foldParts, below): failed
+//   when judge.mjs or any part says failed, with every party's reason. Satisfied only when judge.mjs's own observation is
+//   unproven and carries facts.open, a list of exactly the parts still open, which judge.mjs writes only when everything else
+//   of the clause is proven, and every part listed came back satisfied. Unproven otherwise. Where judge.mjs is silent on the
+//   clause a part can fail it and cannot pass it.
+//   fixtures  for every part: one page on which the whole clause must be judged satisfied, and one on which it must be judged
+//             failed with words held by `says` (the words of that part's own failure).
+//
 // THE LIST. To register a reading, add one line here and nothing else in this file.
 export const readings = (await Promise.all([
   import('./acts.mjs'),
@@ -35,22 +51,29 @@ import {fixtures} from './fixtures/index.mjs';
 import {READING_NAME} from './reading-kit.mjs';
 import {reducedVisit, stillVisit, visit} from './visit.mjs';
 
-const RESULTS = ['satisfied', 'failed', 'unproven', 'not-applicable'], BANDS = ['wide', 'medium', 'sheets'], sha = b => createHash('sha256').update(b).digest('hex');
+const RESULTS = ['satisfied', 'failed', 'unproven', 'not-applicable'], PART_RESULTS = ['satisfied', 'failed', 'unproven'], PART_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/, BANDS = ['wide', 'medium', 'sheets'], sha = b => createHash('sha256').update(b).digest('hex');
 const refuse = why => { throw Error('reading refused: ' + why); };
 
 // Held before a pass starts and by test. known: every 'limit/clause' of the inventory.
 export function checkReadings(list, known, own = fixtures) {
-  const names = new Set(), owned = new Map(), pages = new Set(own.map(f => f.name));
+  const names = new Set(), owned = new Map(), parted = new Map(), pages = new Set(own.map(f => f.name));
   for (const r of list) {
     if (!r || typeof r.name !== 'string' || !READING_NAME.test(r.name)) refuse('a name of lower-case letters and digits is needed, got ' + JSON.stringify(r?.name));
     if (names.has(r.name)) refuse('two readings are named ' + r.name); names.add(r.name);
     if (typeof r.judge !== 'function') refuse(r.name + ' has no judge');
     if (r.visit !== undefined && typeof r.visit !== 'function') refuse(r.name + ': visit is not a function');
-    if (!Array.isArray(r.clauses) || !r.clauses.length) refuse(r.name + ' owns no clause');
+    if (r.parts !== undefined && !(Array.isArray(r.parts) && r.parts.length)) refuse(r.name + ': parts is a list of {clause, part} with one entry at least');
+    if (!Array.isArray(r.clauses) || (!r.clauses.length && !r.parts)) refuse(r.name + ' owns no clause');
     if (r.bands !== undefined && !(Array.isArray(r.bands) && r.bands.length && r.bands.every(b => BANDS.includes(b)))) refuse(r.name + ': bands are ' + BANDS.join(', '));
     for (const c of r.clauses) {
       if (!known.has(c)) refuse(r.name + ' names a clause the inventory does not hold: ' + c);
       if (owned.has(c)) refuse(c + ' is owned by ' + owned.get(c) + ' and by ' + r.name); owned.set(c, r.name);
+    }
+    for (const x of r.parts ?? []) {
+      if (!x || typeof x.clause !== 'string' || typeof x.part !== 'string' || !PART_NAME.test(x.part)) refuse(r.name + ': a part is {clause, part}, the part\'s name lower-case letters, digits and hyphens, got ' + JSON.stringify(x));
+      if (!known.has(x.clause)) refuse(r.name + ' names a part of a clause the inventory does not hold: ' + x.clause);
+      const key = x.clause + ' part ' + x.part;
+      if (parted.has(key)) refuse(key + ' is held by ' + parted.get(key) + ' and by ' + r.name); parted.set(key, r.name);
     }
     const fx = r.fixtures;
     if (!Array.isArray(fx) || !fx.length) refuse(r.name + ' brings no fixture page');
@@ -62,7 +85,13 @@ export function checkReadings(list, known, own = fixtures) {
     for (const c of r.clauses) { const id = c.split('/')[1], wants = fx.map(f => f.expect[id]);
       if (!wants.some(w => w === 'satisfied' || w === 'not-applicable')) refuse(r.name + ': no fixture page must be judged satisfied or not applicable for ' + c);
       if (!wants.includes('failed')) refuse(r.name + ': no fixture page must be judged failed for ' + c); }
+    // A part is bitten both ways too: the whole clause passed on one page, and failed on another with words the page holds it to.
+    for (const x of r.parts ?? []) { const id = x.clause.split('/')[1];
+      if (!fx.some(f => f.expect[id] === 'satisfied')) refuse(r.name + ': no fixture page must be judged satisfied for ' + x.clause + ', of which it holds the part ' + x.part);
+      if (!fx.some(f => f.expect[id] === 'failed' && typeof f.says?.[id] === 'string' && f.says[id].trim())) refuse(r.name + ': no fixture page must be judged failed for ' + x.clause + ' with words held by says, for its part ' + x.part); }
   }
+  // A clause is whole in one reading's hands or in parts beside judge.mjs, never both.
+  for (const key of parted.keys()) { const c = key.split(' part ')[0]; if (owned.has(c)) refuse(c + ' is owned whole by ' + owned.get(c) + ' and held in part by ' + parted.get(key)); }
   return true;
 }
 
@@ -83,28 +112,37 @@ export async function visitAll(browser, at, list = readings) {
   return record;
 }
 
-// What the readings say of one tuple, after judge.mjs has spoken (judged: its observations). Returns their observations only.
+// What the readings say of one tuple, after judge.mjs has spoken (judged: its observations). Returns their observations only:
+// those of whole clauses as they stand, and those of parts (each with `part`), which foldParts then folds into judge.mjs's.
 export async function judgeReadings({dir, record, tuple, config, configText, basis, census, still, judged}, list = readings) {
-  const out = [], spoken = new Set(judged.map(o => o.limit + '/' + o.clause));
+  const out = [], spoken = new Set(judged.map(o => o.limit + '/' + o.clause)), theirWord = JSON.stringify(judged);
   for (const r of list) {
     if (r.bands && !r.bands.includes(tuple.band)) continue;
-    const own = record.readings?.[r.name] ?? null, mine = new Set(r.clauses);
+    const own = record.readings?.[r.name] ?? null, mine = new Set(r.clauses), myParts = new Set((r.parts ?? []).map(x => x.clause + ' part ' + x.part));
     const read = suffix => { const f = own?.files.find(x => x.name.endsWith(suffix)); if (!f) return null;
       const bytes = readFileSync(join(dir, f.name)); if (sha(bytes) !== f.sha256) throw Error('file changed after it was written: ' + f.name); return bytes; };
     const theirs = {plain: record, still: record.still, reduced: record.reduced}, stem = (record.id ?? tuple.id).replaceAll('/', '-');
     const saved = (which, suffix) => { if (!Object.hasOwn(theirs, which)) refuse(r.name + ': saved(which, suffix) takes plain, still or reduced, got ' + JSON.stringify(which));
       const f = theirs[which]?.files?.find(x => x.name === stem + suffix); if (!f) return null;
       const bytes = readFileSync(join(dir, f.name)); if (sha(bytes) !== f.sha256) throw Error('file changed after it was written: ' + f.name); return bytes; };
-    const unproven = why => r.clauses.map(c => ({limit: c.split('/')[0], clause: c.split('/')[1], result: 'unproven', reason: why, facts: {reading: r.name}}));
+    const unproven = why => [...r.clauses.map(c => ({limit: c.split('/')[0], clause: c.split('/')[1], result: 'unproven', reason: why, facts: {reading: r.name}})),
+      ...(r.parts ?? []).map(x => ({limit: x.clause.split('/')[0], clause: x.clause.split('/')[1], part: x.part, result: 'unproven', reason: why, facts: {reading: r.name}}))];
     let got;
     if (!census) got = unproven('no census was saved, so the reading ' + r.name + ' was not made');
     else if (r.visit && !own) got = unproven('the visit of the reading ' + r.name + ' was not made');
     else if (own?.faults.length) got = unproven('the visit of the reading ' + r.name + ' had a fault: ' + own.faults.join('; '));
-    else try { got = await r.judge({tuple, config, configText, basis, census, still, saved, visit: own, read}); }
+    else try { got = await r.judge({tuple, config, configText, basis, census, still, saved, visit: own, read, judged: JSON.parse(theirWord)}); }
       catch (e) { if (/^(file changed after it was written|reading refused): /.test(e?.message ?? '')) throw e; got = unproven('the reading ' + r.name + ' threw: ' + String(e?.message ?? e).split('\n')[0].slice(0, 200)); }
     if (!Array.isArray(got)) refuse(r.name + ': its judge did not return a list of observations');
     for (const o of got) {
       const id = o?.limit + '/' + o?.clause;
+      if (o?.part !== undefined) {
+        if (!myParts.has(id + ' part ' + o.part)) refuse(r.name + ' spoke for a part it does not hold: ' + id + ' part ' + JSON.stringify(o.part));
+        if (!PART_RESULTS.includes(o.result)) refuse(r.name + ': a part is ' + PART_RESULTS.join(', ') + ', got ' + JSON.stringify(o.result) + ' (' + id + ' part ' + o.part + ')');
+        if (typeof o.reason !== 'string' || !o.reason.trim()) refuse(r.name + ': an observation needs a reason in words (' + id + ' part ' + o.part + ')');
+        out.push({limit: o.limit, clause: o.clause, part: o.part, result: o.result, reason: o.reason, facts: {...(o.facts ?? {}), reading: r.name}});
+        continue;
+      }
       if (!mine.has(id)) refuse(r.name + ' spoke for a clause it does not own: ' + id);
       if (spoken.has(id)) refuse(id + ' on ' + tuple.id + ' is spoken for by judge.mjs or by an earlier reading, and by ' + r.name + ': a clause has one owner');
       if (!RESULTS.includes(o.result)) refuse(r.name + ': a result is one of ' + RESULTS.join(', ') + ', got ' + JSON.stringify(o.result));
@@ -113,9 +151,45 @@ export async function judgeReadings({dir, record, tuple, config, configText, bas
       out.push({limit: o.limit, clause: o.clause, result: o.result, reason: o.reason, facts: {...(o.facts ?? {}), reading: r.name}, ...(o.basis ? {basis: o.basis} : {})});
     }
     // Two observations of one clause from one reading would let one 'satisfied' settle what the other left open.
-    const said = got.map(o => o.limit + '/' + o.clause);
+    const said = got.filter(o => o.part === undefined).map(o => o.limit + '/' + o.clause), partsSaid = got.filter(o => o.part !== undefined).map(o => o.limit + '/' + o.clause + ' part ' + o.part);
     if (new Set(said).size !== said.length) refuse(r.name + ' spoke twice for one clause on ' + tuple.id);
+    if (new Set(partsSaid).size !== partsSaid.length) refuse(r.name + ' spoke twice for one part on ' + tuple.id);
     for (const id of said) spoken.add(id);
   }
   return out;
+}
+
+// One observation a clause: the parts the readings returned (those of `more` with `part`) are folded into what judge.mjs said
+// (`judged`), and the readings' whole clauses follow as they are. A clause no part touches is left exactly as it was.
+//   failed      judge.mjs or any part says failed: every party's reason is given.
+//   satisfied   judge.mjs said one thing of the clause, unproven, with facts.open a list of exactly the parts still open, and
+//               every part listed came back satisfied, and no part came back that is not listed.
+//   unproven    everything else: a part open or not returned, a part judge.mjs did not name, judge.mjs silent, or judge.mjs
+//               saying satisfied or not applicable of a clause while a part of it came back (it cannot have seen that part).
+export function foldParts(judged, more) {
+  const parts = more.filter(o => o.part !== undefined), whole = more.filter(o => o.part === undefined);
+  if (!parts.length) return [...judged, ...whole];
+  const by = new Map(); for (const o of parts) { const id = o.limit + '/' + o.clause; by.set(id, [...(by.get(id) ?? []), o]); }
+  const out = [], done = new Set();
+  const fold = (id, theirs) => {
+    const mine = by.get(id), [limit, clause] = id.split('/'), named = o => 'part ' + o.part + ' (reading ' + o.facts.reading + '): ' + o.reason;
+    const facts = {parts: mine.map(o => ({part: o.part, reading: o.facts.reading, result: o.result, reason: o.reason, facts: o.facts})),
+      judge: theirs.map(o => ({result: o.result, reason: o.reason, facts: o.facts, ...(o.basis ? {basis: o.basis} : {})}))};
+    const failed = [...theirs.filter(o => o.result === 'failed').map(o => o.reason), ...mine.filter(o => o.result === 'failed').map(named)];
+    if (failed.length) return {limit, clause, result: 'failed', reason: failed.join('; '), facts};
+    const one = theirs.length === 1 ? theirs[0] : null, open = one?.result === 'unproven' && Array.isArray(one.facts?.open) ? one.facts.open : null;
+    if (open && open.length && mine.length === open.length && open.every(p => mine.some(o => o.part === p && o.result === 'satisfied')))
+      return {limit, clause, result: 'satisfied', reason: one.reason + '; ' + mine.map(named).join('; '), facts};
+    const why = !theirs.length ? 'judge.mjs says nothing of this clause here, and a part cannot pass it'
+      : !open ? (one ? 'judge.mjs says ' + one.result + ' of this clause and names no part open (' + one.reason + ')' : 'judge.mjs says ' + theirs.length + ' things of this clause')
+      : [...open.filter(p => !mine.some(o => o.part === p)).map(p => 'part ' + p + ' was not returned'), ...mine.filter(o => !open.includes(o.part)).map(o => 'part ' + o.part + ' is not one judge.mjs names open'),
+        ...(open.length ? [] : ['judge.mjs names no part open']), one.reason].join('; ');
+    return {limit, clause, result: 'unproven', reason: why + '; ' + mine.map(named).join('; '), facts};
+  };
+  for (const o of judged) { const id = o.limit + '/' + o.clause;
+    if (!by.has(id)) { out.push(o); continue; }
+    if (done.has(id)) continue; done.add(id);
+    out.push(fold(id, judged.filter(x => x.limit + '/' + x.clause === id))); }
+  for (const id of by.keys()) if (!done.has(id)) out.push(fold(id, []));
+  return [...out, ...whole];
 }

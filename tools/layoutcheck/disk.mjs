@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {decode, inkOf, sameLayout} from './ink.mjs';
 import {outlineOf, changedIn} from './outline.mjs';
 import {judgeTuple} from './judge.mjs';
-import {judgeReadings} from './readings.mjs';
+import {foldParts, judgeReadings} from './readings.mjs';
 import {mergeStops} from './scroll.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
@@ -78,5 +78,5 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const judged = judgeTuple({tuple, config, configText, visit: record, census, probe: p && JSON.parse(p), picture, basis, still, beat});
   // The readings registered in readings.mjs speak after judge.mjs, each for the clauses it owns and no other.
   const more = await judgeReadings({dir, record, tuple, config, configText, basis, census, still, judged: judged.observations});
-  return more.length ? {...judged, observations: [...judged.observations, ...more]} : judged;
+  return more.length ? {...judged, observations: foldParts(judged.observations, more)} : judged;
 }
