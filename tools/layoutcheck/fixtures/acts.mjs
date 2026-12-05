@@ -79,14 +79,11 @@ export const actsFixtures = [
   fx('moves-address', 'medium', {[fold]: N}, {[fold]: '1 press changed the address'})
 ];
 
-// THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the pages of the list above that prove the seam, each kind once, the
-// same entries and no copies. These, with the judge's own pages, are what the judge owner's live test and every pass's self-test
-// judge. By them each of the four clauses is once satisfied and once failed, the ink is read at the six known opacities (0.5,
-// 0.8 and 1, flat and turned), and the refused download, the moved address and the page with no readout are each met once. The
-// whole list above is judged in a real browser by the reading's own suite (acts.test.mjs), and by nothing else.
-const SEAM = ['acts-faces-wide', 'acts-no-facing-wide', 'acts-flat-wide', 'acts-no-dim-wide', 'acts-dim-half-wide', 'acts-flat-no-dim-wide', 'acts-flat-dim-half-wide',
-  'acts-light-tissue-only-wide', 'acts-no-readout-wide', 'acts-fold-wide', 'acts-no-fold-wide', 'acts-asks-download-medium', 'acts-moves-address-medium'];
-export const actsSeamPages = actsFixtures.filter(f => SEAM.includes(f.name));
+// THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the whole list above, every page of it, and no shorter one. They are
+// what the judge owner's live fixture test judges in a part of its own and what every pass's self-test judges, with the judge's
+// own pages. The pages of the glass half, below, are not registered: the reading's own suite (acts.test.mjs) judges them.
+// The pages of the whole list a registered list leaves out, in sentences; none where the registered list holds every entry.
+export const leftOut = (whole, registered) => whole.filter(f => !registered.includes(f)).map(f => 'the page ' + f.name + ' of the reading\'s whole list is not registered: neither the judge owner\'s live fixture test nor a pass\'s self-test would judge it');
 
 // What is judged in a real browser by nobody, in sentences; none where all is held (acts.test.mjs holds this file, the cases of
 // fixtures/acts.html and the reading's pages on disk to it). cases: the names fixtures/acts.html knows. files: the reading's

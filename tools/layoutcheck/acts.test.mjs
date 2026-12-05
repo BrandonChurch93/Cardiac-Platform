@@ -19,7 +19,7 @@ import {decode} from './ink.mjs';
 import {opened} from './reading-kit.mjs';
 import {readoutRefusal} from './readout.mjs';
 import {fixtureTuple, inventory} from './inventory.mjs';
-import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
+import {checkReadings, fixtureParts, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
 import {readingUnstated, readingVoid} from './tree.mjs';
 import {browserPath, launch} from './visit.mjs';
@@ -59,34 +59,32 @@ test('the reading acts is on the list, owns its four clauses, and each is bitten
   assert.ok(html.includes("'aria-label', held ? 'Play wave' : 'Pause wave'"), 'the page carries its own Pause wave control at the live address');
 });
 
-// THE REGISTERED LIST (ACTS.md, ruling 47). What the reading registers with the judge is what the judge owner's live test and
-// every pass's self-test judge: the pages that prove the seam, each kind once, and not the whole list. The whole list stays
-// judged in a real browser by this file. So two things are held here, without a browser:
-//   (a) the registered list is exactly the pages named below, each the same entry as in the whole list, and by them alone a
-//       pass's self-test still shows each of the four clauses once satisfied and once failed, the ink at the six known
-//       opacities, the refused download, the moved address and the page with no readout;
+// THE REGISTERED LIST (ACTS.md, ruling 47). What the reading registers with the judge is its whole list, every page of it: so
+// the judge owner's live fixture test (a part of its own for this reading, readings.mjs, fixtureParts) and every pass's
+// self-test judge every page. Two things are held here, without a browser:
+//   (a) the registered list is the whole list itself; a list shorter than the whole is red, and names the pages left out;
 //   (b) every list of pages fixtures/acts.mjs holds, every case fixtures/acts.html knows and every page of the reading on disk
 //       is judged in a real browser by a test of this file or is registered. One in neither is red.
-test('the registered list is the pages that prove the seam, each an entry of the whole list; every page, every case and every list on disk is judged in a real browser by this file or is registered', async () => {
-  const {actsSeamPages, judgedNowhere} = actsPages;
-  assert.ok(Array.isArray(actsSeamPages), 'fixtures/acts.mjs exports actsSeamPages'); assert.equal(typeof judgedNowhere, 'function', 'fixtures/acts.mjs exports judgedNowhere');
+test('the registered list is the reading\'s whole list, and a shorter one is red; every page, every case and every list on disk is judged in a real browser by this file or is registered', async () => {
+  const {judgedNowhere, leftOut} = actsPages;
+  assert.equal(typeof judgedNowhere, 'function', 'fixtures/acts.mjs exports judgedNowhere'); assert.equal(typeof leftOut, 'function', 'fixtures/acts.mjs exports leftOut');
   const mine = readings.find(r => r.name === 'acts');
   // (a)
-  assert.equal(mine.fixtures, actsSeamPages, 'the reading registers the seam\'s pages and no other list');
-  assert.deepEqual(actsSeamPages.map(f => f.name), ['acts-faces-wide', 'acts-no-facing-wide', 'acts-flat-wide', 'acts-no-dim-wide', 'acts-dim-half-wide', 'acts-flat-no-dim-wide', 'acts-flat-dim-half-wide',
-    'acts-light-tissue-only-wide', 'acts-no-readout-wide', 'acts-fold-wide', 'acts-no-fold-wide', 'acts-asks-download-medium', 'acts-moves-address-medium']);
-  for (const f of actsSeamPages) assert.ok(actsFixtures.includes(f), f.name + ' is the same entry as in the whole list: one page is written once');
-  const by = (id, want) => actsSeamPages.filter(f => f.expect[id] === want).map(f => f.name);
-  for (const id of [hover, dim, light, fold]) { assert.ok(by(id, 'satisfied').length >= 1, id + ' is satisfied on a registered page'); assert.ok(by(id, 'failed').length >= 1, id + ' is failed on a registered page'); }
-  const inks = actsSeamPages.filter(f => /^\(\d\.\d to one decimal place$/.test(f.says?.[dim] ?? '')).map(f => (f.path.includes('readout-flat') ? 'flat ' : 'turned ') + f.says[dim].slice(1, 4)).sort();
-  assert.deepEqual(inks, ['flat 0.5', 'flat 0.8', 'flat 1.0', 'turned 0.5', 'turned 0.8', 'turned 1.0'], 'the ink is read at the six known opacities by the registered pages');
-  assert.ok(actsSeamPages.some(f => /asked for a download, which was refused/.test(f.says?.[fold] ?? '')), 'the refused download is registered');
-  assert.ok(actsSeamPages.some(f => /changed the address/.test(f.says?.[fold] ?? '')), 'the moved address is registered');
-  assert.deepEqual(actsSeamPages.filter(f => !f.path.includes('case=readout-')).map(f => f.name), ['acts-no-readout-wide'], 'the page with no readout is registered');
-  // ACTS.md says in plain words what a pass's self-test shows of the acts and what it does not, with the count as it stands.
+  assert.deepEqual(leftOut(actsFixtures, mine.fixtures), [], 'every page of the whole list is registered');
+  assert.equal(mine.fixtures, actsFixtures, 'the reading registers its whole list and no other');
+  assert.equal(actsPages.actsSeamPages, undefined, 'no shorter list stands in fixtures/acts.mjs to be registered in its place');
+  // Both ways, with stand-ins: the whole but one, and the thirteen the list was once cut to.
+  assert.deepEqual(leftOut(actsFixtures, actsFixtures.slice(1)), ['the page ' + actsFixtures[0].name + ' of the reading\'s whole list is not registered: neither the judge owner\'s live fixture test nor a pass\'s self-test would judge it']);
+  assert.equal(leftOut(actsFixtures, actsFixtures.filter(f => ['acts-faces-wide', 'acts-no-facing-wide', 'acts-flat-wide', 'acts-no-dim-wide', 'acts-dim-half-wide', 'acts-flat-no-dim-wide', 'acts-flat-dim-half-wide',
+    'acts-light-tissue-only-wide', 'acts-no-readout-wide', 'acts-fold-wide', 'acts-no-fold-wide', 'acts-asks-download-medium', 'acts-moves-address-medium'].includes(f.name))).length, actsFixtures.length - 13);
+  assert.deepEqual(leftOut(actsFixtures, [...actsFixtures]), [], 'a copy that holds every entry leaves none out');
+  // In the judge owner's live fixture test the reading's pages are a part of their own, and that part is the whole list.
+  assert.deepEqual(fixtureParts().filter(p => p.pages === actsFixtures).map(p => p.name), ['the pages of the registered reading acts']);
+  // ACTS.md says in plain words what a pass's self-test shows of the acts and what it does not, with the counts as they stand.
   const md = readFileSync(join(root, 'tools/layoutcheck/ACTS.md'), 'utf8').replace(/\s+/g, ' ');
   assert.ok(md.includes('## What a pass\'s self-test shows of the acts, and what it does not'), 'ACTS.md has the section');
-  assert.ok(md.includes('What it does not show: the other ' + (actsFixtures.length - actsSeamPages.length) + ' pages of the list.'), 'ACTS.md names the pages a pass does not judge, ' + (actsFixtures.length - actsSeamPages.length) + ' as the lists stand');
+  assert.ok(md.includes('its whole list, ' + actsFixtures.length + ' pages'), 'ACTS.md names the pages a pass judges, ' + actsFixtures.length + ' as the list stands');
+  assert.ok(md.includes('What it does not show: the ' + actsGlassPages.length + ' pages of the glass half'), 'ACTS.md names the pages a pass does not judge, ' + actsGlassPages.length + ' as the list stands');
   // (b)
   const html = readFileSync(join(fixtureDir, 'acts.html'), 'utf8'), from = html.indexOf('const cases = {'), cases = [...html.slice(from, html.indexOf('};', from)).matchAll(/^\s*'([a-z0-9-]+)': \{/gm)].map(m => m[1]);
   assert.ok(cases.includes('faces') && cases.includes('moves-address'), 'the cases of fixtures/acts.html were read: ' + cases.length);

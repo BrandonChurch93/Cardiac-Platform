@@ -32,7 +32,7 @@
 // reason that uses one says so and cites the ruling by its number in ACTS.md, where the words stand in the tree ("ACTS.md, ruling N").
 import {readFileSync} from 'node:fs';
 import {census} from './census.mjs';
-import {actsSeamPages} from './fixtures/acts.mjs';
+import {actsFixtures} from './fixtures/acts.mjs';
 import {decode} from './ink.mjs';
 import {BEAT_MIN_PX, flatTransform, measure} from './judge.mjs';
 import {STAGE} from './outline.mjs';
@@ -795,6 +795,5 @@ export async function judge({tuple, config, basis, read, still}) {
   return out;
 }
 
-// What is registered is the pages that prove the seam (fixtures/acts.mjs, actsSeamPages; ACTS.md, ruling 47), not the whole
-// list: the whole list is judged in a real browser by acts.test.mjs.
-export const reading = {name: NAME, clauses: CLAUSES, fixtures: actsSeamPages, visit, judge};
+// What is registered is the reading's whole list, every page of it (fixtures/acts.mjs; ACTS.md, ruling 47).
+export const reading = {name: NAME, clauses: CLAUSES, fixtures: actsFixtures, visit, judge};

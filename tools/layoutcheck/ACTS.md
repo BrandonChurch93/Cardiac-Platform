@@ -136,14 +136,15 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     frame-rate fallback inside the reading voids it by his seam, in his sentence. This reading's part is its fixture page
     alone: `fixtures/acts.html` says `quality.held` true where its address names the level and false elsewhere, as the scene
     does, and the test of the glass half asks his guard of every page it opens at the live address.
-47. What the reading registers with the judge is the pages that prove the seam, not its whole list (`actsSeamPages` in
-    `fixtures/acts.mjs`, thirteen entries of the whole list, the same entries and no copies). The reason is a measure: with
-    the whole list registered the judge owner's live test of every fixture page ran out of its own 1,200,000 ms (about
-    1,477 s, December 5, 2026, with nothing else running on the machine), and every pass's self-test would have carried the
-    same pages. The whole list stays judged in a real browser, every page of it, by the reading's own suite
-    (`acts.test.mjs`), and a test there without a browser holds it: the registered list is exactly those thirteen, and every
-    list of pages in `fixtures/acts.mjs`, every case `fixtures/acts.html` knows and every page of the reading on disk is
-    judged in a real browser by a test of that file or is registered. One in neither is red. Ruling 24 stands as written.
+47. The reading registers its whole list with the judge, every page of it (`actsFixtures` in `fixtures/acts.mjs`), and no
+    shorter one. On this branch from 43b7676 to 7df094d the registered list was cut to thirteen pages, by the
+    lead's ruling and only for a bound: with the whole list registered the judge owner's live test of every fixture page, then
+    one test, ran out of its own 1,200,000 ms (about 1,477 s, December 5, 2026, with nothing else running on the machine).
+    The judge owner has since split that test in parts, each under the same 1,200,000 ms, one part for each registered
+    reading (`readings.mjs`, `fixtureParts`), and the cut is taken back. A test without a browser holds it
+    (`acts.test.mjs`): a registered list shorter than the whole is red and names the pages left out; and every list of pages
+    in `fixtures/acts.mjs`, every case `fixtures/acts.html` knows and every page of the reading on disk is judged in a real
+    browser by a test of that file or is registered. One in neither is red. Ruling 24 stands as written.
 48. Rest is the judge owner's (`rest.mjs`; his README, "Rest"): a reading begins only when one look finds `frame.settled` true,
     `frame.atRest` true and the label layer's word `data-hairlines` `held` or `none`. The waits his kit takes before this
     reading and after each of its acts and loads are that reader's; this reading adds no wait for rest of its own to them
@@ -158,31 +159,20 @@ and the reset; each is written here with its build.
 
 ## What a pass's self-test shows of the acts, and what it does not
 
-A pass's self-test judges the judge's own pages and the thirteen pages this reading registers (ruling 47). It no longer judges
-the reading's whole list.
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 45 pages
+(ruling 47). The judge owner's live fixture test judges the same 45 in a part of its own.
 
-What it shows of the acts, on every pass: each of the four clauses once satisfied and once failed (the facing, the dimming,
-the pointer's light, the fold); the ink of a dimmed panel at the six known opacities (0.5, 0.8 and 1, on flat panels and on
-turned ones), each held to its own figure; a press that asks for a download, refused and counted; a press that moves the
-address, counted and the page loaded again; and the page that gives no readout, unproven in those words.
+What it shows of the acts, on every pass: each of the four clauses satisfied and failed (the facing, the dimming, the
+pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
+known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
+download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
+readout, unproven in those words. A pass stops at the self-test if one page of the 45 is judged otherwise than written.
 
-What it does not show: the other 32 pages of the list. Among them are every page that must read unproven but the one with no
-readout (a mouse in a window of a finger's size, a facing that never settles, a page deaf to the pointer, a heart's outline that
-is not four numbers or lies where no tissue is, a held frame, a view with no panel open); the narrower windows (medium but for
-the two pages of the guards, tablet, phone, and the two windows 1440 px across); the light that is not there, does not follow
-or is no wider than the ring; something as bright as tissue beside the heart; the panel a press opens beside one at rest; the
-chain's other failures (the youngest folded, a chip that does not open its panel again, a page that takes the width alone for
-the band); and the panel that does not turn back or turns part of the way. Only the acts' own suite shows those, run with a real browser:
-`LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of them. The pages
-of the glass half (`actsGlassPages`) are likewise judged by that suite alone.
-
-What of rulings 30 to 38 is built: the measures and the verdict tables (`edgePoints`, `nearestEdge`, `edgeBrighter`,
-`unmovedGapMs`, `glassHalf`, `tissueHalf`, `lightClause`, `inBoth`, `resetByKey`, `resetByControl`), the walk of the glass at
-the live address (`liveGlass`, `glassRows`), and their pages and tests. They are NOT yet joined to the reading: the reading
-named `acts` still judges the light at the still address, by rulings 10, 26 and 28, and its observations say what those rulings
-say. Nothing above changes an observation of a pass today. The judge owner's entry for the readout is in the tree and the
-reading asks the readout through it: one call, no argument, the answer handed whole to his `takeActs`, sent into the page with
-his `inPage`. The second load, at the live address, is his kit's `load` (ruling 43); the joining is the next piece.
+What it does not show: the 12 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
+address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
+real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
+them. It costs time: the 45 pages took 348 to 361 s in the judge owner's live test on the builder's machine (December 5,
+2026), and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame
 
