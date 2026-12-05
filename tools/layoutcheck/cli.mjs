@@ -16,6 +16,7 @@ import {browserFlags, browserPath, launch} from './visit.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {fixtureRow, listing, verdictOf} from './listing.mjs';
 import {allFixtures, checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
+import {readoutRefusal} from './readout.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -62,6 +63,14 @@ async function main() {
       const tuple = fixtureTuple(f, config); // one of the config's sizes, or a window of the page's own; the band from the width and the height together
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const asked = readingsFor(f), record = await visitAll(browser, at, asked); // a reading is asked on the fixture pages that name it, and no other
+      // The version guard, on the judge's own pages first: the page that says a version the judge does not know must be refused,
+      // and is then not judged; any other page that is refused is not as written.
+      const refusal = readoutRefusal(record, f.name);
+      if (f.refuses || refusal) {
+        const as = f.refuses && refusal?.includes(f.refuses);
+        selfTest.push(fixtureRow(f, record, as ? [] : [{clause: 'readout version', want: f.refuses ? 'a refusal that ' + f.refuses : 'no refusal', got: [refusal ?? 'no refusal']}], readings.length ? asked : undefined));
+        continue;
+      }
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens: f.tokens, asked}); // a fixture's own tokens reach its own view and no other
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
         .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
@@ -76,6 +85,8 @@ async function main() {
     let done = 0;
     records = await pool(chosen, jobs, async t => {
       const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visitAll(browser, at);
+      // A readout version the judge does not know ends the pass here: exit 2, no verdict, no audit (readout.mjs).
+      const refusal = readoutRefusal(r, t.id); if (refusal) throw Error(refusal);
       if (!v.json && (++done % 10 === 0 || done === chosen.length)) console.log('visited ' + done + ' of ' + chosen.length);
       return r;
     });
