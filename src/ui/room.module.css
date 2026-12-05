@@ -304,12 +304,14 @@
   }
   /* The historical ring keeps its own original proportions in this slot.
      The outer aperture extends past it, leaving the room below the tip. */
-  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%}
+  .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%;height:round(93.2%,1px)}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
   /* The drawing surface is 98svh high and hangs 14svh above the stage, as on the
      approved key screen K1: its middle is at 5.35 - 14 + 49 = 40.35svh. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
-    top:-14svh;bottom:auto;height:98svh;pointer-events:auto
+    top:-14svh;bottom:auto;height:98svh;pointer-events:auto;
+    /* Whole pixels, the same way as the stage: the plain values stand where round() is not known. */
+    top:round(-14svh,1px);height:round(98svh,1px)
   }
   /* On the other screens the stage keeps the height of the row's own minimum and
      stands at the top of the row, so a long panel beside it cannot pull the heart
@@ -482,15 +484,28 @@
    from the main area's top, comes down by the context row's height at both sizes. */
 @media(min-width:1440px){
   .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px));margin-top:round(calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px)),1px)}
-  /* The case lists' figure in whole pixels too; each plain line is the fallback. */
-  .workmain[data-room]>.directoryStage{right:4%;right:round(4%,1px);width:26%;width:round(26%,1px)}
-  .workmain[data-room]>.directoryStage:has(+.caseBoard .caseRail){height:min(57svh,640px);height:round(min(57svh,640px),1px)}
+  /* The figure the heart's canvas fills, in whole pixels on these screens. The main area's side
+     padding is whole, the row's gap is whole and its two side columns are whole, so the middle
+     column, which the figure fills, starts on a whole pixel and is whole wide. The shares are
+     the row's own (.83, 2.45 and 1). Where round() is not known the padding, the gap and the
+     columns stand as they are above. */
+  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"]){padding-inline:round(clamp(20px,3.8vw,82px),1px)}
+  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings{
+    column-gap:round(clamp(10px,1.3vw,30px),1px);
+    grid-template-columns:max(170px,round(calc((100% - 2*round(clamp(10px,1.3vw,30px),1px))*.83/(.83 + 2.45 + 1)),1px)) minmax(0,1fr) max(240px,round(calc((100% - 2*round(clamp(10px,1.3vw,30px),1px))/(.83 + 2.45 + 1)),1px))
+  }
   /* The kit's depth order: the glass panels stand in front of the hairline labels.
      The medium rule above already lifts them; this is the same lift at wide. */
   .workmain>.wings>:not(.stage,[data-hairline-layer]){position:relative;z-index:1}
 }
 @media(min-width:1024px){
   .workmain[data-room]>.directoryStage{margin-top:59px}
+  /* The case lists' figure in whole pixels; each plain line is the fallback. */
+  .workmain[data-room]>.directoryStage{right:4%;right:round(4%,1px);width:26%;width:round(26%,1px)}
+  .workmain[data-room]>.directoryStage:has(+.caseBoard .caseRail){height:min(57svh,640px);height:round(min(57svh,640px),1px)}
+  /* The caption's line is a whole number of pixels high (the page's 1.45 of its own size,
+     rounded), so the slot above it, which the canvas fills, ends on a whole pixel. */
+  .workmain[data-room] .stage figcaption{line-height:round(1.45em,1px)}
   /* The bottom line stands in front of the labels and of the panels. */
   .workmain>.waveTransport,.workmain>.beatRow{position:relative;z-index:2}
   /* The case lists' board is a panel like the others: in front of the labels. */
