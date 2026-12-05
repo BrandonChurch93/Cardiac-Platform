@@ -90,6 +90,12 @@
 .folds{position:absolute;top:0;right:16px;display:flex;gap:8px}
 .fold{display:inline-flex;align-items:center;gap:6px;padding-inline:8px;font-size:max(14px,var(--text-min));color:var(--ink)}
 .low{position:relative;z-index:1;flex:none;height:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)) - var(--safe-inset));display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 16px 12px}
+/* The band is never shorter than what it holds: in a short window with a bottom safe inset the sum above is
+   less than the band's two rows, and the marks then stood over the heart's outline. The stage gives the height.
+   In a window 700 px tall or less the band gives the inset back from its bottom padding, down to 8 px, so that
+   the heart keeps its least share; with no inset the padding is as above. */
+.low{min-height:min-content}
+@media(max-height:700px){.low{padding-bottom:max(8px,calc(12px - var(--safe-inset)))}}
 
 /* The band's painted rows, in one box at the band's foot: it carries the band's one mark. */
 .band{display:flex;flex-direction:column;gap:8px}
