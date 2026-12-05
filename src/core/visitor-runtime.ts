@@ -15,7 +15,7 @@ import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
 import {SPOT_SELECTOR,spotPress} from './spot-press';
 import {TURN,heartTurn} from './heart-turn';
-import {TOUCH_ACTION,fieldWidthMm,fingersHoldHeart,fingersOnHeart,heartPlace,heartZoom,wheelZoomsHeart} from './heart-zoom';
+import {TOUCH_ACTION,ballsAbout,fieldWidthMm,fingersHoldHeart,fingersOnHeart,heartPlace,heartZoom,nearestWhole,turnReach,wheelZoomsHeart,type TurnReach} from './heart-zoom';
 import {reducedMotion} from './reduced-motion';
 import {betweenCallbacks} from './between-callbacks';
 import {GLASS_ROLES} from './pointer-light';
@@ -82,12 +82,16 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const zoom=heartZoom(),fingers=fingersOnHeart();
     let restMm:number|null=null,widthAsked:number|null=null;
     const askWidth=(width:number|null)=>{if(width!==widthAsked){widthAsked=width;core.setView({fieldWidthMm:width});}};
-    const applyZoom=()=>{
-      const camera=core.camera;
-      if(restMm===null&&widthAsked===null&&zoom.value()!==zoom.farthest){
-        const [x,y,z]=core.setView().center,mm=Math.hypot(camera.position.x-x,camera.position.y-y,camera.position.z-z);
+    const rest=()=>{
+      if(restMm===null&&widthAsked===null){
+        const camera=core.camera,[x,y,z]=core.setView().center,mm=Math.hypot(camera.position.x-x,camera.position.y-y,camera.position.z-z);
         if(mm>0)restMm=mm;
       }
+      return restMm;
+    };
+    const applyZoom=()=>{
+      const camera=core.camera;
+      if(zoom.value()!==zoom.farthest)rest();
       askWidth(restMm===null?null:fieldWidthMm(zoom.value(),camera.aspect,2*Math.tan(camera.fov*Math.PI/360)*restMm));
     };
     // The frame-rate fallback. `ratioCap` only ever falls; `ratio` is what the last sizing applied.
@@ -135,6 +139,26 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null};
+    // The nearest the heart may come here and stay whole inside the canvas, at any turn and through the whole beat (lead, 12:02 AM
+    // MT, 5 December 2026: "no hard cut edge may ever be shown"; the rule is `turnReach` and `nearestWhole` in heart-zoom.ts). The
+    // heart's reach is taken from the envelope's own balls, so it exists once the envelope's shape has been worked out; until then,
+    // and before the first picture, the bound is the approved view and nothing zooms. The reach is worked again when the shape or
+    // where it stands changes, the bound when the picture's shape or size does. `bound` holds the zoom to it and returns the zoom.
+    let reach:TurnReach|null=null,reachBalls:Float32Array|null|undefined=null,reachStands='',nearestFor='',nearestHere=zoom.farthest,boxW=0,boxH=0;
+    const bound=()=>{
+      const input=shown,whole=input&&host.dataset.heartReady==='true'?envelope.whole(input.key):null,mm=whole?rest():null;
+      if(!input||!whole||mm===null)return zoom.hold(zoom.farthest);
+      const view=core.setView(),camera=core.camera,stands=view.center.join(',')+input.meshes.map(mesh=>'|'+mesh.matrixWorld.elements.join(',')).join('');
+      if(reach===null||whole[0]!==reachBalls||stands!==reachStands){
+        reach=turnReach(ballsAbout(whole,input.meshes.map(mesh=>mesh.matrixWorld.elements),view.center));reachBalls=whole[0];reachStands=stands;nearestFor='';
+      }
+      const now=[camera.aspect,camera.fov,view.elevation,mm,boxW,boxH].join(',');
+      if(now!==nearestFor){
+        nearestFor=now;
+        nearestHere=nearestWhole(reach,{aspect:camera.aspect,halfTan:Math.tan(camera.fov*Math.PI/360),elevation:view.elevation,restMm:mm,widthPx:boxW,heightPx:boxH});
+      }
+      return zoom.hold(nearestHere);
+    };
     // The picture's own time on the page's clock (lead, 8:28 PM MT, 4 December 2026), read once for each picture and sent with it:
     // the time of the animation callback the picture is drawn in (`callback`), or performance.now() outside one, never earlier than
     // the picture before. Under a study frame (?studyFrame=N) the page's clock is not read: the picture's own time is the held
@@ -230,9 +254,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;
       const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id==='balanced')!.pixelRatioMax,ratioCap);
       ratio=dpr;rate.restart();light?.stale();
-      core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');
-      // The heart stays as many times larger as it was: the width that shows it so depends on the picture's shape.
-      applyZoom();
+      core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');boxW=r.width;boxH=r.height;
+      // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
+      // so depends on that shape.
+      bound();applyZoom();
       draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}const info=core.info();host.dataset.heartReady='true';
       host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);};
     let priorFloorRoute=floorEligible();
@@ -348,7 +373,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     /** A finger moved. One of the two that zoom draws the heart at its new size, a picture for each move that changes it. */
     const fingerMoved=(e:PointerEvent)=>{
       const apart=fingers.move(e);if(apart===null)return;
-      const size=zoom.value();
+      const size=zoom.value();bound();
       if(zoom.move(apart)!==size){applyZoom();draw();}
     };
     /** A finger lifted, or the browser took it away. The zoom stays where it is; nothing is thrown. */
@@ -376,7 +401,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const wheel=(e:WheelEvent)=>{
         if(!wheelZoomsHeart(place(),e)||host.dataset.heartReady!=='true')return;
         e.preventDefault();
-        const size=zoom.value();
+        const size=zoom.value();bound();
         if(zoom.wheel(e)!==size){applyZoom();draw();}
       };
       canvas.addEventListener('wheel',wheel,{passive:false});cleanup.push(()=>canvas.removeEventListener('wheel',wheel));

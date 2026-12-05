@@ -3,7 +3,7 @@ import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
-import {PINCH_WHEEL_PX_PER_DOUBLING,WHEEL_PX_PER_DOUBLING,ZOOM_NEAREST} from './heart-zoom';
+import {PINCH_WHEEL_PX_PER_DOUBLING,WHEEL_PX_PER_DOUBLING,ZOOM_EDGE_PX,ZOOM_NEAREST} from './heart-zoom';
 
 /** Two fingers and the wheel in the running scene (kit/02-SUBJECT.md lines 62 and 73; lead, 9:06 PM MT, 4 December 2026). A renderer
  * that only remembers the turn and the distance it was asked to draw from, a document that hears events, and animation callbacks on
@@ -49,21 +49,27 @@ class Doc extends EventTarget{
   /** Events sent to the document are on a label spot over the heart, or on the page beside it. */
   closest(){return this.on==='spot'?{}:null;}
 }
+// The heart here is a small box, 20 by 30 by 12 mm, so that it is whole in the 800 by 400 px picture at ZOOM_NEAREST and the tests of
+// the fingers' and the wheel's arithmetic reach that cap. `size.box` makes it another size for the tests of the nearest zoom's rule.
+const size=vi.hoisted(()=>({box:[20,30,12] as [number,number,number],cuts:2}));
 function heart(){
-  const organ=new Group(),tissue=new Mesh(new BoxGeometry(60,100,40,2,2,2),new MeshBasicMaterial());
+  const organ=new Group(),tissue=new Mesh(new BoxGeometry(...size.box,size.cuts,size.cuts,size.cuts),new MeshBasicMaterial());
   tissue.userData.restSpace='heart-local millimetres';tissue.userData.layer='muscle';organ.add(tissue);organ.updateMatrixWorld(true);
   return {organ,pointAtTime:(p:Vector3,_seconds:number,out:Vector3)=>out.copy(p),describe:()=>({restBpm:72}),dispose(){}};
 }
-type Where={screen?:string;section?:string};
+type Where={screen?:string;section?:string;unshaped?:boolean};
 function setup(where:Where={},search=''){
   const raf=new Map<number,FrameRequestCallback>();let seq=0,now=100000;const doc=new Doc();
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('document',doc);
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   let resized:()=>void=()=>{};
   vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
-  const host=new El();Object.assign(host.dataset,{screen:'FI-4',section:'',...where});
+  const host=new El();Object.assign(host.dataset,{screen:'FI-4',section:'',...(where.screen===undefined?{}:{screen:where.screen}),...(where.section===undefined?{}:{section:where.section})});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
+  // The heart's shape is worked out between the first callbacks; until it is known nothing zooms. Every test but the one of that
+  // starts with it known.
+  if(where.unshaped!==true){tick();tick();}
   const stamped=<T extends Event>(e:T,more:Record<string,unknown>={})=>{Object.assign(e,more);Object.defineProperty(e,'timeStamp',{value:now});return e;};
   /** A finger on the canvas. */
   const finger=(type:'down'|'move'|'up'|'cancel',pointerId:number,clientX:number,clientY=300)=>
@@ -84,7 +90,7 @@ function setup(where:Where={},search=''){
     /** How many times larger than the approved view the last picture drew the heart. */
     zoom:()=>REST_MM/last().mm,last};
 }
-afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;state.preview=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;state.preview=null;size.box=[20,30,12];size.cuts=2;});
 
 describe('the two faults against line 62',()=>{
   it('two fingers do not turn the heart: they zoom it',()=>{
@@ -262,5 +268,52 @@ describe('the zoom and the rest of the scene',()=>{
     await state.preview!();
     const during=state.draws.slice(before);
     expect(during[0]).toEqual({azimuth:0,mm:REST_MM});expect(during[during.length-1].mm).toBeCloseTo(REST_MM/ZOOM_NEAREST,9);expect(s.zoom()).toBeCloseTo(ZOOM_NEAREST,9);
+  });
+});
+
+/** Lead, 12:02 AM MT, 5 December 2026: "no hard cut edge may ever be shown. ... the heart stays whole inside the canvas box at the
+ * nearest zoom, at every layout, through the whole beat and at any turn." Here the heart is a box 90 by 150 by 60 mm of many small
+ * faces, which is whole in the 800 by 400 px picture at the approved view and is not at ZOOM_NEAREST. */
+describe('the nearest zoom keeps the heart whole in the picture',()=>{
+  const big=()=>{size.box=[90,150,60];size.cuts=24;};
+  /** How far past the picture's edge, in px, any corner of the box is at the eye's distance `mm`, over every turn: under 0, inside. */
+  const pastEdgePx=(mm:number,width:number,height:number)=>{
+    const [w,h,d]=size.box,t=Math.tan(15*Math.PI/180);let past=-Infinity;
+    for(let k=0;k<360;k++){const a=2*Math.PI*k/360;
+      for(const x of [-w/2,w/2])for(const y of [-h/2,h/2])for(const z of [-d/2,d/2]){
+        const across=x*Math.cos(a)-z*Math.sin(a),toward=x*Math.sin(a)+z*Math.cos(a),depth=mm-toward;
+        past=Math.max(past,(Math.abs(across)/(depth*t*width/height)-1)*width/2,(Math.abs(y)/(depth*t)-1)*height/2);
+      }}
+    return past;
+  };
+  it('the test\'s own heart: whole at the approved view, cut at ZOOM_NEAREST',()=>{
+    big();expect(pastEdgePx(REST_MM,800,400)).toBeLessThan(0);expect(pastEdgePx(REST_MM/ZOOM_NEAREST,800,400)).toBeGreaterThan(0);
+  });
+  it('the wheel and the fingers stop where the heart is still whole at every turn, with ZOOM_EDGE_PX to spare, and not far short of it',()=>{
+    big();const s=setup();
+    s.wheel(-4*WHEEL_PX_PER_DOUBLING);const nearest=s.zoom();
+    expect(nearest).toBeGreaterThan(1);expect(nearest).toBeLessThan(ZOOM_NEAREST);
+    expect(pastEdgePx(REST_MM/nearest,800,400)).toBeLessThanOrEqual(-ZOOM_EDGE_PX);
+    // The rule is careful, not timid: a third nearer, the box is cut at some turn.
+    expect(pastEdgePx(REST_MM/(nearest*4/3),800,400)).toBeGreaterThan(0);
+    s.key('r');expect(s.zoom()).toBe(1);
+    s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,900);expect(s.zoom()).toBeCloseTo(nearest,9);
+    // Fingers that went past the limit come back the same distance before the size changes.
+    s.finger('move',2,500+100*(nearest-1));expect(s.zoom()).toBeCloseTo(nearest,9);s.finger('move',2,500);expect(s.zoom()).toBe(1);
+  });
+  it('a picture that changes shape under a zoomed heart: the zoom comes back to what is whole there, and no picture is drawn nearer',()=>{
+    big();const s=setup();
+    s.wheel(-4*WHEEL_PX_PER_DOUBLING);const wide=s.zoom(),from=s.draws();
+    s.resize(240,400);
+    const narrow=s.zoom();expect(narrow).toBeLessThan(wide);expect(narrow).toBeGreaterThan(1);
+    for(const d of state.draws.slice(from))expect(pastEdgePx(d.mm,240,400)).toBeLessThanOrEqual(-ZOOM_EDGE_PX);
+    // And wider again does not put it back by itself: the zoom is the visitor's.
+    s.resize(800,400);expect(s.zoom()).toBeCloseTo(narrow,9);
+  });
+  it('until the heart\'s shape is known nothing zooms, and the wheel is still kept from the page',()=>{
+    big();const s=setup({unshaped:true});
+    const e=s.wheel(-WHEEL_PX_PER_DOUBLING);expect(s.zoom()).toBe(1);expect(state.core!.fieldWidthMm).toBeNull();expect(e.defaultPrevented).toBe(true);
+    s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,700);expect(s.zoom()).toBe(1);s.finger('up',2,700);s.finger('up',1,400);
+    s.ticks(3);s.wheel(-WHEEL_PX_PER_DOUBLING/4);expect(s.zoom()).toBeGreaterThan(1);
   });
 });

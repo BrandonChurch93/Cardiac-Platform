@@ -1,8 +1,9 @@
 import {describe,expect,it} from 'vitest';
+import {Matrix4,PerspectiveCamera,Vector3} from 'three';
 import config from '../../config/showcase.json';
 import {TURN} from './heart-turn';
-import {LIVE_SECTION,PINCH_MIN_PX,PINCH_WHEEL_PX_PER_DOUBLING,TOUCH_ACTION,WHEEL_LINE_PX,WHEEL_PAGE_PX,WHEEL_PX_PER_DOUBLING,ZOOM,ZOOM_FARTHEST,ZOOM_NEAREST,fieldWidthMm,fingersHoldHeart,
-  fingersOnHeart,heartPlace,heartZoom,heldZoom,wheelZoomsHeart,zoomAfterWheel} from './heart-zoom';
+import {LIVE_SECTION,PINCH_MIN_PX,PINCH_WHEEL_PX_PER_DOUBLING,TOUCH_ACTION,WHEEL_LINE_PX,WHEEL_PAGE_PX,WHEEL_PX_PER_DOUBLING,ZOOM,ZOOM_EDGE_PX,ZOOM_FARTHEST,ZOOM_NEAREST,ballsAbout,fieldWidthMm,fingersHoldHeart,
+  fingersOnHeart,heartPlace,heartZoom,heldZoom,nearestWhole,turnReach,wheelZoomsHeart,zoomAfterWheel} from './heart-zoom';
 
 /** kit/02-SUBJECT.md line 62: "On the site a finger on the page scrolls the page and never grabs the heart, except in the section that
  * holds the live application. In the application one finger turns the heart, two fingers zoom, and a sheet is dragged by its handle."
@@ -178,5 +179,85 @@ describe('the fingers on the heart',()=>{
   });
   it('a lift of a finger it does not know is nothing',()=>{
     const f=fingersOnHeart();expect(f.up(at(9,0))).toBe(false);expect(f.count()).toBe(0);
+  });
+});
+
+/** Lead, 12:02 AM MT, 5 December 2026: "no hard cut edge may ever be shown. ... the nearest zoom is bound by a rule, not a typed
+ * number: the heart stays whole inside the canvas box at the nearest zoom, at every layout, through the whole beat and at any turn.
+ * Take the bound from the scene's own shapes ... and the canvas box; ZOOM_NEAREST stays as the cap's name above it." */
+describe('the nearest the heart may come and stay whole',()=>{
+  const REST_MM=341,T=Math.tan(15*Math.PI/180);
+  const view=(more:Partial<Parameters<typeof nearestWhole>[1]>={})=>({aspect:1,halfTan:T,elevation:0,restMm:REST_MM,widthPx:1e9,heightPx:1e9,...more});
+  // A heart of balls, mm about the point the eye looks at: off the upright line, taller than it is wide, lumpy.
+  const balls:number[]=[];
+  for(let i=0;i<400;i++){const a=i*2.399963,h=-70+140*i/399,rad=12+38*Math.abs(Math.sin(i*.37));balls.push(9+rad*Math.cos(a),h,-6+rad*Math.sin(a),.5+2*((i*7)%5)/5);}
+  /** The greatest reach past the middle of any ball, as a part of the half picture (1: at the edge), over every turn asked. */
+  const farthestOut=(zoom:number,v:ReturnType<typeof view>,turns=180)=>{
+    const camera=new PerspectiveCamera(30,v.aspect,1,5000),mm=v.restMm/zoom,p=new Vector3();let out=0;
+    for(let k=0;k<turns;k++){
+      const az=2*Math.PI*k/turns,ring=mm*Math.cos(v.elevation);
+      camera.position.set(ring*Math.sin(az),mm*Math.sin(v.elevation),ring*Math.cos(az));camera.lookAt(0,0,0);camera.updateMatrixWorld(true);camera.updateProjectionMatrix();
+      const right=new Vector3().setFromMatrixColumn(camera.matrixWorld,0),up=new Vector3().setFromMatrixColumn(camera.matrixWorld,1);
+      for(let i=0;i<balls.length;i+=4)for(const [sx,sy] of [[1,0],[-1,0],[0,1],[0,-1],[.7071,.7071],[-.7071,.7071],[.7071,-.7071],[-.7071,-.7071]]){
+        // The ball's own edge as the eye sees it: its centre moved by its radius across the picture.
+        p.set(balls[i],balls[i+1],balls[i+2]).addScaledVector(right,sx*balls[i+3]).addScaledVector(up,sy*balls[i+3]).project(camera);
+        out=Math.max(out,Math.abs(p.x),Math.abs(p.y));
+      }
+    }
+    return out;
+  };
+  it('the reach about the upright line: each height keeps the farthest any ball there comes from the line, never less',()=>{
+    const reach=turnReach([30,10,0,5, 0,10,-12,1, 3,-40,4,2]);
+    const at=(mm:number)=>reach.reach[Math.min(reach.reach.length-1,Math.floor((mm-reach.low)/reach.step))];
+    expect(reach.low).toBeCloseTo(-42,9);expect(reach.low+reach.step*reach.reach.length).toBeCloseTo(15,9);
+    for(const mm of [5.01,10,14.99])expect(at(mm),String(mm)).toBeCloseTo(35,9);
+    for(const mm of [-41.9,-40,-38.1])expect(at(mm),String(mm)).toBeCloseTo(7,9);
+    expect(at(-20)).toBeLessThan(0);
+  });
+  it('the envelope\'s balls are put where their mesh stands, about the point the eye looks at, and grow with a mesh drawn larger',()=>{
+    const stands=new Matrix4().makeRotationY(Math.PI/2).scale(new Vector3(2,3,2)).setPosition(10,20,30);
+    const about=ballsAbout([new Float32Array([1,1,1,.5]),new Float32Array([0,0,0,2, 5,0,0,1])],[stands.elements,new Matrix4().elements],[1,2,3]);
+    const p=new Vector3(1,1,1).applyMatrix4(stands);
+    expect([...about.slice(0,4)].map(v=>+v.toFixed(9))).toEqual([+(p.x-1).toFixed(9),+(p.y-2).toFixed(9),+(p.z-3).toFixed(9),1.5]);
+    expect([...about.slice(4)]).toEqual([-1,-2,-3,2, 4,-2,-3,1]);
+    expect(ballsAbout([],[],[0,0,0]).length).toBe(0);
+  });
+  it('one point beside the line: the nearest is where its circle just fits, known exactly',()=>{
+    // A point 50 mm from the line at the eye's height, in a square picture: as it goes round it needs the eye 50*sqrt(1+1/T^2) away.
+    const nearest=nearestWhole(turnReach([50,0,0,0]),view(),{farthest:1,nearest:100}),exact=REST_MM/(50*Math.hypot(1,1/T));
+    expect(nearest).toBeLessThanOrEqual(exact);expect(nearest).toBeGreaterThan(exact*.995);
+  });
+  it('at the nearest the whole heart is inside the picture at every turn; a little nearer and it is not',()=>{
+    for(const v of [view(),view({aspect:940/1058}),view({aspect:834/730}),view({aspect:390/455}),view({elevation:.3}),view({aspect:2,elevation:-.2})]){
+      const reach=turnReach(balls),nearest=nearestWhole(reach,v,{farthest:.01,nearest:100});
+      expect(farthestOut(nearest,v),JSON.stringify(v)).toBeLessThanOrEqual(1);
+      // Not so careful that it is useless: 15% nearer, some turn has the heart past an edge.
+      expect(farthestOut(nearest*1.15,v),JSON.stringify(v)).toBeGreaterThan(1);
+    }
+  });
+  it('a px is kept between the heart and the edge: ZOOM_EDGE_PX on every side',()=>{
+    expect(ZOOM_EDGE_PX).toBe(1);
+    const reach=turnReach(balls),v=view({widthPx:448,heightPx:448}),nearest=nearestWhole(reach,v,{farthest:.01,nearest:100});
+    expect(nearest).toBeLessThan(nearestWhole(reach,view(),{farthest:.01,nearest:100}));
+    expect(farthestOut(nearest,v)).toBeLessThanOrEqual(1-2*ZOOM_EDGE_PX/448);
+  });
+  it('never nearer than ZOOM_NEAREST, never farther than the approved view; with no shape known, or no picture, the approved view',()=>{
+    expect(nearestWhole(turnReach([1,0,0,0]),view())).toBe(ZOOM_NEAREST);
+    expect(nearestWhole(turnReach([500,0,0,0]),view())).toBe(ZOOM_FARTHEST);
+    // A point on the line itself is still a point: far above the eye it is past the top.
+    expect(nearestWhole(turnReach([0,300,0,0, 0,-300,0,0]),view())).toBe(ZOOM_FARTHEST);expect(nearestWhole(turnReach([0,0,0,0]),view())).toBe(ZOOM_NEAREST);
+    expect(nearestWhole(turnReach([]),view())).toBe(ZOOM_FARTHEST);
+    expect(nearestWhole(null,view())).toBe(ZOOM_FARTHEST);
+    for(const bad of [view({aspect:0}),view({restMm:Number.NaN}),view({widthPx:2}),view({heightPx:0}),view({halfTan:0})])expect(nearestWhole(turnReach(balls),bad)).toBe(ZOOM_FARTHEST);
+  });
+  it('the zoom is held to it: the wheel and the fingers stop there, a nearer zoom comes back to it, and it never passes ZOOM_NEAREST',()=>{
+    const z=heartZoom();
+    expect(z.hold(1.3)).toBe(1);z.wheel({deltaY:-10*WHEEL_PX_PER_DOUBLING});expect(z.value()).toBeCloseTo(1.3,12);expect(z.nearest()).toBeCloseTo(1.3,12);
+    z.begin(100);expect(z.move(400)).toBeCloseTo(1.3,12);expect(z.move(100)).toBeCloseTo(1.3,12);expect(z.move(50)).toBeCloseTo(1,12);z.end();
+    expect(z.hold(99)).toBe(1);z.wheel({deltaY:-10*WHEEL_PX_PER_DOUBLING});expect(z.value()).toBe(ZOOM_NEAREST);
+    // The picture grew smaller under a zoomed heart: the zoom comes back to what is whole there.
+    expect(z.hold(1.2)).toBeCloseTo(1.2,12);expect(z.value()).toBeCloseTo(1.2,12);
+    expect(z.hold(.5)).toBe(1);expect(z.nearest()).toBe(1);z.wheel({deltaY:-10*WHEEL_PX_PER_DOUBLING});expect(z.value()).toBe(1);
+    expect(z.hold(Number.NaN)).toBe(1);expect(z.nearest()).toBe(1);
   });
 });
