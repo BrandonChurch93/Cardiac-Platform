@@ -22,4 +22,6 @@ for(const row of c.motion.interactions){assert(row.closing,`Missing closing ${ro
 assert(Math.abs(Object.values(c.film.shots).reduce((n,s)=>n+s.share,0)-1)<1e-8);
 assert(Math.abs(c.card.frames-c.card.beats*c.card.fps*60/c.heart.beat.restBpm)<1e-8);
 assert(c.checks.heartFill.share>0&&c.checks.heartFill.share<1);
+const CURVES=['smoothstep','linear'],L=c.look.layers;
+for(const [key,value] of [['look.layers.patchFadeCurve',L.patchFadeCurve],['look.layers.scar.edgeCurve',L.scar.edgeCurve],['look.layers.channels.edgeCurve',L.channels.edgeCurve]])assert(CURVES.includes(value),`Unknown curve at ${key}: ${value}`);
 console.log(`Config and ${keys.size} approved hashes verified. ${screens.size} screen definitions (not evidence of built pages).`);
