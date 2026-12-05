@@ -8,7 +8,7 @@ import {outlineOf, changedIn} from './outline.mjs';
 import {judgeTuple} from './judge.mjs';
 import {foldParts, holdAsked, holdTokens, judgeReadings} from './readings.mjs';
 import {mergeStops} from './scroll.mjs';
-import {applyVoid, voidOf} from './tree.mjs';
+import {applyUnstated, applyVoid, unstatedOf, voidOf} from './tree.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 export async function judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens, asked}) {
@@ -89,6 +89,8 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const whole = more.length ? {...judged, observations: foldParts(judged.observations, more)} : judged;
   // Last of all: a reading taken on a page that changed under it, or after it and before the page was closed, is void (tree.mjs).
   // Every clause of the view then reads unproven with what changed and when; nothing is read again yet.
-  const v = voidOf(record);
-  return v ? {...whole, observations: applyVoid(whole.observations, v), voided: v} : whole;
+  // And a view whose label layer had no word at the look before a reading is unstated (tree.mjs, unstatedOf): not void, and
+  // every clause read from the page unproven with that sentence.
+  const v = voidOf(record), u = unstatedOf(record);
+  return v || u ? {...whole, observations: applyUnstated(applyVoid(whole.observations, v), u), ...(v ? {voided: v} : {}), ...(u ? {unstated: u} : {})} : whole;
 }

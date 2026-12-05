@@ -8,7 +8,9 @@ const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await imp
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as R from './readout.mjs';
-import {levelSeen, levelWord, readingVoid, treeLine, voidOf, workWatch} from './tree.mjs';
+import {levelSeen, levelWord, readingVoid, settle, treeLine, treeSeen, voidOf, workWatch} from './tree.mjs';
+import {restAsk, restWait} from './rest.mjs';
+import {afterReading, beforeReading, levelAsk} from './visit.mjs';
 
 const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const at = (over = {}) => ({atMs: 905, path: '/app/sign-in/?tier=balanced', named: true, readout: 'said', pixelRatio: 1, logLength: 0, held: true, ...over});
@@ -157,4 +159,34 @@ test('the three pages of the level are cases the fixture page knows, and are on 
     assert.equal(page.includes("'" + name + "': () => {}"), true, 'the page knows the case ' + name);
     assert.equal(fixtures.filter(f => f.path === '/page.html?case=' + name).length, 1, name + ' is on the list once');
   }
+});
+
+// THE LOOK ITSELF, in the visit (lead, 5 December 2026, 9:36 AM MT: "Which test, by file and title, fails when the level's look is
+// taken out of the judge? If none does, that test is owed"). No browser: a page that answers what the visit asks of it and
+// keeps the order of the askings. With either look taken out of visit.mjs this test fails; before it, only live.test.mjs's
+// fixture test could, through the fixture pages whose names begin readout-version-2-level-.
+test('the visit looks at the level once when the reading begins and once when it ends, and both answers stand in its record', async () => {
+  const asked = []; let looks = 0;
+  const page = {evaluate: async what => {
+    if (what === levelAsk) { asked.push('level'); return at({logLength: looks++}); }
+    if (what === settle) { asked.push('quiet'); return {watching: true, quiet: true, markStands: true, endedAtMs: 900}; }
+    if (what === treeSeen) { asked.push('tree'); return {watching: true, nowMs: 1902, since: []}; }
+    // The rest reader's wait and its look (rest.mjs), which the visit asks before and after the level's: a page with no readout and the layer's word none.
+    const rest = {atMs: 900, markStands: true, layer: {word: 'none', elements: 1}, readout: 'no readout', version: null, settled: null, atRest: null, reason: null};
+    if (typeof what === 'string' && what.startsWith('(' + restWait.toString())) { asked.push('rest wait'); return {...rest, asked: 1, waitedMs: 0, missing: []}; }
+    if (what === restAsk) { asked.push('rest look'); return rest; }
+    asked.push('clock'); return 1900;
+  }, locator: () => ({waitFor: async () => { throw Error('the mark stood: it is not waited for again'); }})};
+  const seen = await beforeReading(page, 1000);
+  assert.equal(asked.filter(a => a === 'level').length, 1, 'one look when the reading begins');
+  assert.ok(asked.indexOf('level') > asked.indexOf('quiet'), 'and it is taken after the quiet has been had');
+  assert.deepEqual(seen.fallback, {atStart: at({logLength: 0}), atEnd: null});
+  await afterReading(page, seen);
+  assert.deepEqual(asked.slice(-3), ['clock', 'level', 'tree'], 'one look when the reading has ended, before the watch is read');
+  assert.equal(asked.filter(a => a === 'level').length, 2);
+  assert.deepEqual(seen.fallback, {atStart: at({logLength: 0}), atEnd: at({logLength: 1})});
+  // Where the reading's kit has taken the second look already (tree.mjs, workWatch), the visit does not take it again.
+  const kit = await beforeReading(page, 1000); kit.fallback.atEnd = at({logLength: 9});
+  await afterReading(page, kit);
+  assert.equal(asked.filter(a => a === 'level').length, 3); assert.deepEqual(kit.fallback.atEnd, at({logLength: 9}));
 });

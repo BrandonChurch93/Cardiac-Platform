@@ -27,8 +27,9 @@ import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
 import {decode} from './ink.mjs';
 import {changedIn, seenTwice, stoodFrom, BEAT_MIN_PX, BEAT_STILL_MS} from './outline.mjs';
-import {hadTheWord, levelSeen, listenForTree, settle, settledWait, treeSeen, QUIET_MS, QUIET_BOUND_MS, SETTLED_BOUND_MS, SETTLED_EVERY_MS, OWN_MARK} from './tree.mjs';
-import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, takeLevel, takeSettled, inPage, LEVEL, levelPath} from './readout.mjs';
+import {hadTheWord, levelSeen, listenForTree, settle, treeSeen, QUIET_MS, QUIET_BOUND_MS, OWN_MARK} from './tree.mjs';
+import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, takeLevel, inPage, LEVEL, levelPath} from './readout.mjs';
+import {readRest, restAsk} from './rest.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 // A picture must not change the page. By default the picture-taker adds a style to the page to hide the text caret and
@@ -126,10 +127,14 @@ export const watchTree = page => page.addInitScript(listenForTree, {styles: [hid
 // until the mark stands, nothing counted has changed for QUIET_MS and every img of the page is complete (tree.mjs, settle).
 // Where the wait ends with the mark taken down, it waits for the mark again under the bound the first wait for it had, and
 // then for the quiet again: a reading begins only while the mark stands.
-// THE ORDER (lead, 5 December 2026, 4:38 AM MT): the mark, which the visit has waited for before it comes here; then the
-// readout's own word that the page owes its picture nothing more (tree.mjs, settledWait: bounded, and at once where there is no
-// readout or the readout has no such word); then the quiet. A mark that is down at either wait's end sends the visit back to
-// the mark, and both waits are taken again.
+// THE ORDER (lead, 5 December 2026, 4:38 AM MT, and for rest 9:01, 9:16 and 9:51 AM MT): the mark, which the visit has waited for
+// before it comes here; then the rest reader (rest.mjs, readRest): its bounded wait until one look finds the three true: the
+// readout's two words (the page owes its picture nothing more; it is at rest) and the label layer's word held or none (at once
+// for the readout's two where there is no readout or the readout has no such word; the layer's word is asked all the same); then the quiet; then the look at the level; then, as the
+// LAST thing before the reading, the reader's one look in one call. A look that is not at rest goes back to the wait under
+// what is left of the same bound, and the quiet and the level are taken again; with the bound used up the reading is begun
+// and is void (tree.mjs, waitVoids). A mark that is down at the end of the wait or of the quiet sends the visit back to the
+// mark, and all of it is taken again under a bound begun again.
 // from: only after a press made through the kit (reading-kit.mjs, act): the moment the press's function returned, from which
 // the quiet is counted at the earliest (tree.mjs, settle).
 // THE LEVEL (lead, 5 December 2026, 8:11 AM MT; readout.mjs, THE LEVEL): when the quiet has been had, which is when the reading
@@ -139,24 +144,27 @@ export const watchTree = page => page.addInitScript(listenForTree, {styles: [hid
 // readout does not say quality.held true at either refuses the view (readout.mjs, readoutRefusal).
 export const levelAsk = inPage(levelSeen, takeLevel, LEVEL.word, LEVEL.value);
 export async function beforeReading(page, readyMs, from = null) {
-  const until = Date.now() + readyMs, ask = inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS), askOnce = inPage(settledWait, takeSettled, 0, SETTLED_EVERY_MS); let settled, quiet, again = 0;
-  for (;;) {
-    settled = await page.evaluate(ask);
-    quiet = settled.markStands ? await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS, from]) : null;
-    if (quiet && quiet.markStands) break;
+  const until = Date.now() + readyMs; let quiet, atStart, again = 0;
+  const rest = await readRest(page, {quiet: async wait => {
+    quiet = wait.markStands ? await page.evaluate(settle, [QUIET_MS, QUIET_BOUND_MS, from]) : null;
+    if (quiet && quiet.markStands) { atStart = await page.evaluate(levelAsk); return true; }
     await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached', timeout: Math.max(1, until - Date.now())});
-    again++;
-  }
-  // AT THE READING (lead, 5 December 2026, 6:04 AM MT): where the wait had the readout's word, the readout is asked once more,
-  // now that the quiet has been had, and what it says of its frame then is printed in the view's line. It decides nothing here.
-  // A page read with the quiet alone is not asked again. The reading began when the quiet ended; this asking falls inside it.
-  const atStart = await page.evaluate(levelAsk), atReading = hadTheWord(settled) ? await page.evaluate(askOnce) : null;
-  return {settled, quiet: {...quiet, waitedForTheMarkAgain: again}, atReading, reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, fallback: {atStart, atEnd: null}, end: null};
+    again++; return false;
+  }});
+  // WHAT THE RECORD HOLDS. settled: the reader's wait, with the keys the wait on the readout's word had. atReading: the reader's
+  // look, where the readout has that word (a page read with the quiet alone has none here, as before). rest: the look
+  // itself, taken last before the reading, and the same look taken first after it (afterReading). The reading began when the
+  // quiet ended; the look at the level and the reader's look fall inside it, and neither changes the page.
+  return {settled: rest.wait, quiet: {...quiet, waitedForTheMarkAgain: again}, atReading: hadTheWord(rest.look) ? rest.look : null, rest: {atStart: rest.look, atEnd: null, boundMs: rest.wait.boundMs, backToTheWait: rest.backToTheWait},
+    reading: {beganAtMs: quiet.endedAtMs, endedAtMs: null}, openAfterReadingMs: null, fallback: {atStart, atEnd: null}, end: null};
 }
 // AFTER IT, as the last thing done on the page: when the reading ended, and everything the watch saw, with what it saw after
 // the reading began. A counted change after that moment voids the reading (tree.mjs, voidOf). The page is closed next, so a
 // change that lands later is not seen by the judge.
 export async function afterReading(page, tree) {
+  // First of all, the rest reader's look once more (lead, 9:16 AM MT: "the same look once more as the first thing after the
+  // reading"), unless the reading's kit has taken it already (tree.mjs, workWatch).
+  if (tree.rest && tree.rest.atEnd === null) tree.rest.atEnd = await page.evaluate(restAsk);
   tree.reading.endedAtMs = await page.evaluate(() => Math.round(performance.now() * 10) / 10);
   // The second look at the level, unless the reading's kit has taken it already (tree.mjs, workWatch).
   if (tree.fallback && tree.fallback.atEnd === null) tree.fallback.atEnd = await page.evaluate(levelAsk);

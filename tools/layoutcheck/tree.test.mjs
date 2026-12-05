@@ -173,7 +173,10 @@ test('the line of a view says frame.settled and frame.atRest as the readout gave
   assert.ok(treeLine('X', record(tree({}, {settled: settled(), atReading: atReading({readout: 'no readout', settled: null, atRest: null})}))).includes('at the reading: no readout |'));
 });
 
-test('frame.atRest decides nothing: a view that reads settled true and atRest false is listed and not voided', () => {
+// Superseded for every record the judge now makes (lead, 5 December 2026, 9:51 AM MT): the rest reader's look decides, and a view
+// that reads frame.atRest false there is void (rest-judge.test.mjs). What is held here is a record made before the reader, with
+// no `rest` in it: it is read as it was.
+test('a record made before the rest reader: a view that reads settled true and atRest false is listed and not voided', () => {
   const moving = tree({}, {settled: settled(), atReading: atReading({atRest: false})}), still = tree({}, {settled: settled(), atReading: atReading()});
   const rec = record(still, moving, still), lists = treeLists([{id: 'FI-4/wide', record: rec}, {id: 'IN-1/wide', record: record(still, still, still)}]);
   assert.equal(voidOf(rec), null);
@@ -184,7 +187,7 @@ test('frame.atRest decides nothing: a view that reads settled true and atRest fa
   assert.deepEqual(treeLists([{id: 'A', record: record(tree({}, {settled: settled(), atReading: atReading({atRest: null})}))}]).settledNotAtRest, []);
 });
 
-test('a readout that said frame.settled true in the wait and not at the reading is listed, with its word; not ruled, so nothing is voided', () => {
+test('a record made before the rest reader: a readout that said frame.settled true in the wait and not at the reading is listed, with its word, and nothing is voided', () => {
   const fell = tree({}, {settled: settled(), atReading: atReading({settled: false, atRest: false, reason: 'loading'})});
   const rec = record(fell), lists = treeLists([{id: 'TW-1/wide', record: rec}]);
   assert.ok(treeLine('TW-1/wide', rec).includes('at the reading: frame.settled false (tissue.reason "loading"), frame.atRest false |'));
@@ -232,7 +235,7 @@ test('an animation that ended inside the bound voids nothing; the line says what
 });
 
 test('the quiet asks the page for its animations with an end, and the README names what it cannot see', () => {
-  const src = readFileSync(new URL('./tree.mjs', import.meta.url), 'utf8'), settleText = src.slice(src.indexOf('export function settle('), src.indexOf('export function settledWait('));
+  const src = readFileSync(new URL('./tree.mjs', import.meta.url), 'utf8'), settleText = src.slice(src.indexOf('export function settle('), src.indexOf('export function levelSeen('));
   assert.ok(settleText.includes('document.getAnimations()') && settleText.includes('endTime'), 'the quiet looks at the running animations and their end');
   const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
   assert.ok(readme.includes('Motion a script draws frame by frame is not seen by this wait.'));

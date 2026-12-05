@@ -11,9 +11,14 @@
 // {rest, quiet, act, load}. A reading that does anything to the page does it through these two, and through nothing else:
 //   act(name, press)   name: what is done, in words. press: async page => the one thing done to the page (a click, a key, a
 //                      drag: one act for one gesture, however many inputs make it). The kit looks at the watch just
-//                      before, runs the press, then takes the waits before a reading again (the mark, frame.settled, the
-//                      quiet with its animations, counted from the moment the press's function returned), and gives back
-//                      {changes, replacedTheDocument, settled, quiet, atReading}. What changed in between is the act's own.
+//                      before, runs the press, then takes the waits before a reading again (the mark, the wait for rest, the
+//                      quiet with its animations, counted from the moment the press's function returned, the look at the
+//                      level and the rest reader's look), and gives back
+//                      {changes, replacedTheDocument, settled, quiet, atReading, rest}. What changed in between is the act's own.
+// REST (lead, 5 December 2026, 9:16 AM MT; rest.mjs; tree.mjs, workWatch). Every wait the kit takes holds the rest reader's two
+// looks: the one taken last before the reading reads on, and the same look taken first when it stops: just before each press,
+// before a second load, and at the end of the work. Not at rest at the first when the bound ran out, or one of the three no
+// longer true at the second, voids the reading's own clauses; a label layer with no word leaves them unproven, unstated.
 //   load(path, {code}) a second load of a page of the same origin: closes what went before, opens the address in the same page
 //                      and waits as the first load did. code: the screen's code where it is another screen's. Gives back
 //                      {rest, quiet}.
@@ -29,6 +34,7 @@ import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {afterReading, atRest, beforeReading, levelAsk, REST_MS, stillPath, watchTree} from './visit.mjs';
+import {restAsk} from './rest.mjs';
 import {LEVEL, levelPath} from './readout.mjs';
 import {treeSeen, workWatch} from './tree.mjs';
 
@@ -73,18 +79,18 @@ export async function opened(browser, {origin, path, code, viewport, id, dir, re
     // the tree did while the reading worked is held to the reading's own acts (tree.mjs, workWatch).
     load.tree = first.tree; const quiet = load.tree.quiet;
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
-    const watch = workWatch(load.tree, since => again(() => page.evaluate(treeSeen, since)), from => again(() => beforeReading(page, readyMs, from)), () => again(() => page.evaluate(levelAsk)));
+    const watch = workWatch(load.tree, since => again(() => page.evaluate(treeSeen, since)), from => again(() => beforeReading(page, readyMs, from)), () => again(() => page.evaluate(levelAsk)), () => again(() => page.evaluate(restAsk)));
     load.tree.work = watch.work;
     const act = (name, press) => watch.act(name, () => press(page));
     const second = async (to, {code: screen = code} = {}) => {
       if (typeof to !== 'string' || !to.startsWith('/')) throw Error('a second load takes a path of the same origin, beginning with /: ' + to);
-      const what = 'the load of ' + to; await watch.close(what); await watch.leave();
+      const what = 'the load of ' + to; await watch.leave(); await watch.close(what);
       const asks = to.includes('studyFrame=') ? to : levelPath(to); // a live address names the level; a still one does not
       const next = await arrive(asks, screen); watch.reopen(next.tree, what, {address: origin + asks, http: next.http, restSettled: next.rest.settled});
       return {rest: next.rest, quiet: next.tree.quiet};
     };
     await work(page, save, {rest, quiet, act, load: second});
-    await watch.close('the end of the reading'); await watch.leave();
+    await watch.leave(); await watch.close('the end of the reading');
     await afterReading(page, load.tree);
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
