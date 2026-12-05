@@ -19,7 +19,7 @@ import {useSheetFit} from './useSheetFit';
 import followUp from './FollowUpChecks.module.css';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
-export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,layout:Marker}) {
+export function RecordPane({screen,patient,layout}:{screen:Screen,patient?:Case,layout?:Marker}) {
   const {book}=useContext(CaseContext);
   const {title,rows,note}=record(screen.code,patient);
   const [detail,setDetail]=useState(false),[tab,setTab]=useState(0);
@@ -153,11 +153,11 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
     <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play} head={panelHead}/></>:
       <div className={css.wings} ref={setWings}>
-        {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined}>{leftHead}<Layers layout={leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
+        {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         {leftFoot}</aside>)}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown} headed/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown}>{panelHead}{wave?<Findings patient={p!}/>:working?<SessionPanel screen={s} headed/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}{panelFoot}</div>}
       </div>}
       {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
     </main>

@@ -73,8 +73,10 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
     listen:(tell:()=>void)=>{heard.add(tell);return()=>{heard.delete(tell)}},
     play,
     // Scrubbing holds the beat where the hand puts it: a whole millisecond, as the
-    // scrubber steps, from 0 to the beat's length.
-    seek:(ms:number)=>{play(false);const position=Math.round(Math.min(setup.duration,Math.max(0,ms)));set({position});control({positionMs:position})},
+    // scrubber steps, from 0 to the beat's length. One move is one message: the stop
+    // and the new place go to the scene together, as the one transport payload, so
+    // the scene draws one picture, at the new place.
+    seek:(ms:number)=>{halt();set({playing:false,position:Math.round(Math.min(setup.duration,Math.max(0,ms)))});tell()},
     setSpeed:(speed:number)=>{set({speed});control({speed})},
     stop,
   };

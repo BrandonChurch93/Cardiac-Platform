@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import type {DrawnDetail,ReadoutV1} from './scene-readout';
 import {BEAT_LENGTH_MS} from './beat-length';
 
@@ -23,6 +24,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
@@ -49,7 +52,7 @@ function setup(search='',reduced=false){
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const read=()=>(host as unknown as {priorbeatReadout():ReadoutV1}).priorbeatReadout();
   /** One animation callback: a sixtieth of a second later, as on a 60 Hz screen, unless another wait is given in ms. */
-  const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
   /** The scene time of the frame drawn last, in ms. */
   const timeMs=()=>events.at(-1)!.frame.timeMs!;
@@ -57,7 +60,7 @@ function setup(search='',reduced=false){
     /** The heart comes on to or goes off the screen. */
     screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;});
 
 describe('the time controls on the visitor\'s heart',()=>{
   it('leaves the heart beating at its own rate from load, sixty pictures a second and each at its own time, until the visitor first touches a time control',()=>{

@@ -129,7 +129,10 @@
 .rail a{width:44px;min-height:var(--touch);display:grid;place-items:center}.rail i{width:15px;height:1px;background:#6c675d}.rail a[aria-current] i{background:var(--accent);width:28px}
 .numbers{margin-top:20px!important}.numbers>div{border-top:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:6px 0}.numbers dt{color:var(--muted)}.numbers dd{margin:0;font-size:clamp(22px,2.2vw,44px);font-weight:420;letter-spacing:-.055em}.numbers small{font-size:max(14px,var(--text-min));letter-spacing:0}
 .embedded{margin-top:12px}.embedded>small{color:var(--muted)}.embedded .pane{margin:8px 0;padding:14px}.embedded .pane h2{font-size:22px}.embedded .pane dl>div{padding:5px 0}.embedded .textLink{margin-top:2px;font-size:max(14px,var(--text-min))}.embedded .pane p{margin-top:8px}.chapterCopy>.footline{font-size:max(14px,var(--text-min));margin-top:24px}
-@media(min-width:1440px){.leftWing{transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:hover,.leftWing:focus-within{transform:none}.leftWing{transition:transform var(--snap) var(--ease)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* A link on the turned rail shows a little smaller than it is laid: the turn carries it back.
+   The touch size is read on the screen (the lead's order of 9:43 PM MT, 4 December 2026), so
+   the rail's links are laid one pixel over it; turned-touch.test.ts works the sum. */
+@media(min-width:1440px){.leftWing{transform:perspective(880px) rotateY(9deg);transform-origin:left center}.leftWing:hover,.leftWing:focus-within{transform:none}.leftWing{transition:transform var(--snap) var(--ease)}.leftWing{--touch-turned:calc(var(--touch) + 1px)}.leftWing .navList a{min-height:var(--touch-turned)}.caseCards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1024px) and (max-width:1439px){.leftWing{order:1}.wings{grid-template-columns:minmax(0,1.8fr) minmax(270px,.9fr)}.mobileViews{display:block}}
 @media(max-width:1023px){.topline,.siteTop{padding-inline:20px;gap:20px}.topline nav,.siteTop nav{gap:16px}.context,.workmain,.bottomline{padding-inline:20px}.leftWing{order:1}.mobileViews{display:block}.wings{grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr);min-height:49vh}.caseBoard{width:100%}.directoryStage{position:relative;top:auto;right:auto;width:100%;height:210px;margin-top:15px}.directoryStage .stage figcaption{justify-content:center;gap:20px}.caseCards{grid-template-columns:repeat(2,minmax(0,1fr))}.caseBoard{margin-top:20px}.chapterCopy{width:43%}.stickyStage{padding-right:5%}.rail{display:none}.storyBadge{right:20px}.siteTop nav{margin-left:auto}.topCta{margin-left:auto}}
 .mobileViews>button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;color:var(--muted);border-bottom:1px solid var(--line);margin-top:8px}.mobileViews nav{display:flex;flex-wrap:wrap;gap:0 15px}.mobileViews nav a{color:var(--accent)}
@@ -491,7 +494,7 @@
     box-shadow:inset 0 1px 0 rgba(248,240,221,.15),inset 1px 0 1px rgba(248,240,221,.08),0 10px 24px rgba(0,0,0,.13);
     padding:clamp(15px,1.6vw,30px)
   }
-  .workmain[data-room] [data-panel-place]:not(.leftWing)>[data-layout-role]{
+  .workmain[data-room] [data-panel-place]:not(.leftWing)>section{
     flex:0 1 auto;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;
     overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin
   }

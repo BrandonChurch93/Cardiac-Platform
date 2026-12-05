@@ -99,9 +99,26 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
   let seen=0;
   for(const b of ['wide','medium','sheet'] as Band[])for(const [path,r] of addresses){
     if(r.kind!=='screen')continue;band=b;const h=screen(path),panels=[...h.matchAll(glass)].map(m=>m[0]);
-    for(const tag of panels){expect(tag,b+' '+path).toMatch(/data-layout-role="(main|supporting|sheet)"/);expect(tag,b+' '+path).toMatch(/data-layout-opened="[1-9]\d*"/);}
     const list=['IN-2','IN-3'].includes(r.screen.code);
     expect(panels.length,b+' '+path).toBe(list?0:b==='wide'?2:1);
+    if(b==='sheet')for(const tag of panels){expect(tag,b+' '+path).toMatch(/data-layout-role="sheet"/);expect(tag,b+' '+path).toMatch(/data-layout-opened="[1-9]\d*"/);}
+    else{
+      // From the medium breakpoint up the mark stands on the element that draws the glass (the
+      // lead's ruling 1 of 10:20 PM MT, 4 December 2026: one surface, one mark; the pane inside
+      // carries none). A place draws the glass of the panel it holds, head and foot included; a
+      // panel with no place around it (the rail, and the layers beside the wave at wide) draws
+      // its own. So each drawn panel is marked once, on its place or else on itself, with its
+      // opening number, and a pane inside a place carries no role.
+      const marked=[...h.matchAll(/<(\w+)\b[^>]*data-layout-role="(?:main|supporting)"[^>]*>/g)].map(m=>m[0]);
+      expect(marked.length,b+' '+path).toBe(panels.length);
+      for(const tag of marked)expect(tag,b+' '+path).toMatch(/data-layout-opened="[1-9]\d*"/);
+      for(const m of h.matchAll(/<(div|aside)\b[^>]*data-panel-place="true"[^>]*>/g)){
+        expect(m[0],b+' '+path).toMatch(/data-layout-role="(main|supporting)"/);
+        if(m[1]==='aside')continue;
+        const inside=h.slice(m.index!+m[0].length).match(glass)?.[0];
+        expect(inside,b+' '+path).toBeTruthy();expect(inside,b+' '+path).not.toContain('data-layout-role');
+      }
+    }
     expect(marks(h,'main'),b+' '+path).toBe(list||b==='sheet'?0:1);
     expect(marks(h,'supporting'),b+' '+path).toBe(!list&&b==='wide'?1:0);
     expect(marks(h,'sheet'),b+' '+path).toBe(!list&&b==='sheet'?1:0);

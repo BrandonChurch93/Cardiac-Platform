@@ -4,12 +4,14 @@
  * reaches the canvas. kit/02-SUBJECT.md line 73: "Turn the heart by dragging it, throw it, let it coast." A hand that happens to start
  * on a spot is still dragging the heart. The kit gives no distance that separates a press from a drag; these are the lead's to change:
  *
- * - PRESS_SLOP_PX: with a mouse or a pen, a pointer that has moved this many CSS px or more from the press point is dragging.
+ * - PRESS_SLOP_PX: with a mouse or a pen, a pointer that has moved this many CSS px or more ACROSS from the press point is dragging.
  * - PRESS_SLOP_TOUCH_PX: the same for a finger.
+ * - The distance is read across only (lead, 10:00 PM MT, 4 December 2026: "'turned' must be true"): only movement across turns the
+ *   heart (visitor-runtime.ts), so a slide up or down, however long, is not a turn. It stays a press: if the browser takes it to
+ *   scroll the page the press ends as cancelled; if it is let go it ends as lifted or left.
  * - Under that distance it stays a press, nothing turns, and the spot's own click goes through untouched.
- * - The turn counts from the point where the distance was crossed, so the heart does not jump by the slop. That point is on the
- *   straight line from the press point to the move that crossed it, and the same move turns the heart by what lies past it: a
- *   flick the page hears as one long move turns the heart and can throw it.
+ * - The turn counts from the point where the distance was crossed, so the heart does not jump by the slop, and the same move turns
+ *   the heart by what lies past it: a flick the page hears as one long move turns the heart and can throw it.
  * - CLICK_AFTER_TURN_MS: the click the browser sends when a turn is let go is the turn's, not a choice of the spot. One pointer click
  *   inside this time of the release is to be cancelled by the caller (`swallows`). A click from the keyboard is never cancelled.
  * - That click comes with no press before it. Any new press, anywhere on the page, ends the wait (`pressed`): a finger's turn sends
@@ -31,12 +33,12 @@ export interface PressHooks {
 }
 
 export function spotPress(hooks:PressHooks,radiansPerPx:number){
-  let press:{id:number;x:number;y:number;slop:number;from:number|null;base:number;t:number}|null=null,swallowUntil=-Infinity;
+  let press:{id:number;x:number;slop:number;from:number|null;base:number;t:number}|null=null,swallowUntil=-Infinity;
   const mine=(e:PressPoint)=>press!==null&&e.pointerId===press.id;
   return {
     /** A press began on a spot. */
     down(e:PressPoint){
-      press={id:e.pointerId,x:e.clientX,y:e.clientY,slop:e.pointerType==='touch'?PRESS_SLOP_TOUCH_PX:PRESS_SLOP_PX,from:null,base:0,t:e.timeStamp??0};swallowUntil=-Infinity;
+      press={id:e.pointerId,x:e.clientX,slop:e.pointerType==='touch'?PRESS_SLOP_TOUCH_PX:PRESS_SLOP_PX,from:null,base:0,t:e.timeStamp??0};swallowUntil=-Infinity;
     },
     /** A press began somewhere on the page, on a spot or not: the click of an earlier turn is no longer waited for. */
     pressed(){swallowUntil=-Infinity;},
@@ -44,10 +46,10 @@ export function spotPress(hooks:PressHooks,radiansPerPx:number){
     move(e:PressPoint):'began'|'turned'|null{
       if(!mine(e)||!press)return null;
       if(press.from===null){
-        const dx=e.clientX-press.x,far=Math.hypot(dx,e.clientY-press.y);
-        if(far<press.slop){press.t=e.timeStamp??press.t;return null;}
-        // Where the straight line from the press point to here left the slop: the turn counts from there.
-        press.from=press.x+dx/far*press.slop;press.base=hooks.azimuth();hooks.begin?.(press.t);
+        const dx=e.clientX-press.x;
+        if(Math.abs(dx)<press.slop){press.t=e.timeStamp??press.t;return null;}
+        // Where the pointer left the slop, across: the turn counts from there.
+        press.from=press.x+Math.sign(dx)*press.slop;press.base=hooks.azimuth();hooks.begin?.(press.t);
         hooks.turnTo(press.base+(e.clientX-press.from)*radiansPerPx);return 'began';
       }
       hooks.turnTo(press.base+(e.clientX-press.from)*radiansPerPx);return 'turned';

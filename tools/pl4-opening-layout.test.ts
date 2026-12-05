@@ -87,7 +87,7 @@ it('makes the page as high as the window from the medium breakpoint up, so a res
   expect(room('','.beatRow')).toMatchObject({flex:'none',height:'115px'});
   // The place is a column; the card inside it may shrink and scrolls up and down inside itself.
   expect(room(up,'.workmain[data-room] [data-panel-place]:not(.leftWing)')).toMatchObject({display:'flex','flex-direction':'column'});
-  expect(room(up,'.workmain[data-room] [data-panel-place]:not(.leftWing)>[data-layout-role]')).toMatchObject({flex:'0 1 auto','min-height':'0',overflow:'hidden auto'});
+  expect(room(up,'.workmain[data-room] [data-panel-place]:not(.leftWing)>section')).toMatchObject({flex:'0 1 auto','min-height':'0',overflow:'hidden auto'});
 });
 
 it('sizes and places the figure from the window alone, with its caption ending above the bottom row',()=>{
@@ -135,8 +135,8 @@ it('takes the repeated eyebrow and heading out of the PL-4 and TW-4 card in the 
     // panel foot. At medium the place ends with the card: the panel has no foot there (the
     // lead's ruling of 9:31 PM MT, 4 December 2026, which amends the links' place at medium).
     const place=(band==='wide'
-      ?/<div class="_rightWing_[^"]*" id="panel-working"[^>]*>(<div class="_panelHead_[^"]*">[\s\S]*?<\/div>)(<section\b[^>]*data-layout-role="main"[^>]*>[\s\S]*?<\/section>)<div class="_panelFoot_/
-      :/<div class="_rightWing_[^"]*" id="panel-working"[^>]*>(<div class="_panelHead_[^"]*">[\s\S]*?<\/div>)(<section\b[^>]*data-layout-role="main"[^>]*>[\s\S]*?<\/section>)<\/div><\/div><div class="_beatRow_/).exec(html);
+      ?/<div class="_rightWing_[^"]*" id="panel-working"[^>]*data-layout-role="main"[^>]*>(<div class="_panelHead_[^"]*">[\s\S]*?<\/div>)(<section\b(?![^>]*data-layout-role)[^>]*>[\s\S]*?<\/section>)<div class="_panelFoot_/
+      :/<div class="_rightWing_[^"]*" id="panel-working"[^>]*data-layout-role="main"[^>]*>(<div class="_panelHead_[^"]*">[\s\S]*?<\/div>)(<section\b(?![^>]*data-layout-role)[^>]*>[\s\S]*?<\/section>)<\/div><\/div><div class="_beatRow_/).exec(html);
     expect(place,where).not.toBeNull();
     // Previous, next, Model limits and Working copy stand once each in the markup, in that
     // order and in one holder: at wide the panel's foot, after the panel's section; at medium
@@ -170,5 +170,5 @@ it('takes the repeated eyebrow and heading out of the PL-4 and TW-4 card in the 
   }
   // Every other working screen in the room is as it was: its card keeps both.
   const other=drawn('PL-1','wide');
-  expect(/<section\b[^>]*data-layout-role="main"[^>]*>([\s\S]*?)<\/section>/.exec(other)?.[1]).toMatch(/^<div class="_instrument_[^"]*">[\s\S]*?<\/div><h2>/);
+  expect(/<div class="_rightWing_[^"]*"[^>]*data-layout-role="main"[^>]*><div class="_panelHead_[^"]*">[\s\S]*?<\/div><section\b(?![^>]*data-layout-role)[^>]*>([\s\S]*?)<\/section>/.exec(other)?.[1]).toMatch(/^<div class="_instrument_[^"]*">[\s\S]*?<\/div><h2>/);
 });

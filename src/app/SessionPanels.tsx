@@ -77,7 +77,7 @@ export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1',
 // eyebrow and heading (the room from the medium breakpoint up). There, on the two
 // screens whose panel scrolls inside itself (PL-4 and TW-4), the card does not repeat
 // them (the lead's ruling C (i), 6:42 PM MT, 4 December 2026).
-export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout:Marker,headed?:boolean}){
+export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?:Marker,headed?:boolean}){
   const {book,dispatch,phoneChart}=useContext(CaseContext);const s=book.current,code=screen.code;
   const bare=headed&&(code==='PL-4'||code==='TW-4');
   // A figure is never taller than the window it scrolls in: in the room this panel is that window.

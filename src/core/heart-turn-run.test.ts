@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
-import {mountVisitor} from './visitor-runtime';
+import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
 import {PRESS_SLOP_PX} from './spot-press';
 
@@ -22,6 +23,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 type Handler=((e:unknown)=>void)|null;
 class El extends EventTarget{
@@ -48,7 +51,7 @@ function setup(search=''){
   vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{constructor(f:typeof seen){seen=f;}observe(){}disconnect(){}});
   const host=new El(),dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   /** One animation callback, a sixtieth of a second later unless another wait is given in ms. */
-  const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   const stamped=<T extends Event>(e:T,more:Record<string,unknown>={})=>{Object.assign(e,more);Object.defineProperty(e,'timeStamp',{value:now});return e;};
   /** A pointer event on the canvas, stamped with the clock's time. */
   const canvas=(type:'down'|'move'|'up'|'cancel',clientX:number)=>doc.canvas[`onpointer${type}`]!({type:'pointer'+type,pointerId:1,clientX,clientY:300,timeStamp:now});
@@ -65,7 +68,7 @@ function setup(search=''){
   return {doc,host,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},canvas,page,key,send,hurl,dispose,turn:()=>state.core!.azimuth,draws:()=>state.draws.length,
     screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.core=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;});
 
 /** The whole way of a coast, from the rule and config: the speed starts at the release speed, its part above the floor a plain
  * half-life would leave at the end halves every half-life, and it is 0 at the end. */
@@ -136,6 +139,17 @@ describe('a thrown heart, in the running scene',()=>{
     s.screen(true);s.tick();
     expect(s.draws()).toBe(drawn+1);expect(s.turn()).toBeCloseTo(at+wholeWay(120*.008/100),9);
     s.ticks(10);expect(s.draws()).toBe(drawn+1);
+  });
+});
+
+/** Lead, 10:00 PM MT, 4 December 2026: "TURN_RADIANS_PER_PX exported by name: yes". */
+describe('the hand\'s turn, in the running scene',()=>{
+  it('a drag turns the heart by TURN_RADIANS_PER_PX for each px across, read by name by whoever needs it',()=>{
+    expect(TURN_RADIANS_PER_PX).toBe(.008);
+    for(const px of [1,37,250,-90]){
+      const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+px);
+      expect(s.turn()).toBeCloseTo(px*TURN_RADIANS_PER_PX,12);s.dispose();state.draws.length=0;
+    }
   });
 });
 

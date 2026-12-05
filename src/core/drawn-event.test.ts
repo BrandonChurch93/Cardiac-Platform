@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import type {DrawnDetail,ReadoutV1} from './scene-readout';
 
 /** The scene's renderer is replaced by a camera that turns and a draw that only remembers its frame: what the
@@ -22,6 +23,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:(source:()=>Promise<unknown>)=>{state.preview=source;return ()=>{};}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
@@ -39,6 +42,10 @@ function heart(){
 function setup(search=''){
   const raf=new Map<number,FrameRequestCallback>(),resize=new Set<()=>void>();let seq=0,canvas!:El;
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',2);
+  // The page's clock is held by the test: it reads what the last animation callback was given, and no time passes inside a callback.
+  // The envelope's first slice has a budget in milliseconds (visitor-runtime.ts, ENVELOPE_FIRST_CALLBACK_MS); on the machine's own clock
+  // a busy machine could spend it before this small heart was done, and the frame after it still said null.
+  let clock=0;vi.stubGlobal('performance',{now:()=>clock});
   vi.stubGlobal('document',{hidden:false,createElement:()=>canvas=new El()});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   vi.stubGlobal('ResizeObserver',class{constructor(private f:()=>void){}observe(){resize.add(this.f);}disconnect(){resize.delete(this.f);}});
@@ -56,10 +63,10 @@ function setup(search=''){
     const now=read();if(now)matches.push(JSON.stringify(e.detail)===JSON.stringify(fromReadout(now,e.detail.pictureMs)));
   });
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const tick=(now:number)=>{const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=(now:number)=>{clock=now;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   return {host,canvas:()=>canvas,events,matches,read,fromReadout,tick,resize,dispose,bubbled:()=>bubbled,ready};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.made.length=0;state.covered.length=0;state.preview=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.made.length=0;state.covered.length=0;state.preview=null;});
 
 describe('the drawn-frame event',()=>{
   it('fires once on the heart\'s element after each drawn frame, bubbling and not cancelable',()=>{

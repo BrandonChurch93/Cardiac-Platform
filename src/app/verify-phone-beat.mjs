@@ -79,10 +79,18 @@ try{
       if(p2.button!=='Play wave'||p1.position!==p2.position||Math.abs(p1.heartMs-p2.heartMs)>0.05)fail.push('Pause did not hold both: '+JSON.stringify(row.paused));
       // 4. Scrub, by the keyboard on the scrubber itself: End, then Home, then twelve steps right.
       const range=page.locator('[data-beat-line] input[type=range]');await range.focus();
-      const scrub=async(keys,name)=>{for(const k of keys)await page.keyboard.press(k);await page.waitForTimeout(250);const s=await page.evaluate(read);return {to:name,position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,sceneBeat),line:s.line}};
+      // One move is one message (the lead's law of 4 December, 9:57 PM): each key sends
+      // the scene one transport payload, a pause at the place the scrubber then reads.
+      const scrub=async(keys,name)=>{
+        const before=(await page.evaluate(read)).sent.length;
+        for(const k of keys)await page.keyboard.press(k);await page.waitForTimeout(250);const s=await page.evaluate(read),messages=s.sent.slice(before);
+        return {to:name,position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,sceneBeat),line:s.line,moves:keys.length,messages};
+      };
       row.scrub=[await scrub(['End'],'the end'),await scrub(['Home'],'the start'),await scrub(Array(12).fill('ArrowRight'),'twelve steps')];
       // The beat's end and its start are one place in the beat.
       for(const s of row.scrub)if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
+      const oneEach=s=>s.messages.length===s.moves&&s.messages.every(d=>d&&d.transport==='pause'&&Object.keys(d).sort().join(',')==='positionMs,speed,transport')&&s.messages.at(-1).positionMs===s.position;
+      for(const s of row.scrub)if(!oneEach(s))fail.push('a scrub to '+s.to+' ('+s.moves+' moves) sent '+s.messages.length+' messages: '+JSON.stringify(s.messages));
       // 5. Speed: at each speed, play for a while; how far each moved against the clock.
       row.speeds=[];
       for(const speed of [1,0.5,w.playhead.speed.value]){
@@ -105,6 +113,12 @@ try{
         if(!both.within)fail.push('playing at '+speed+'x: page and heart '+both.mostApartMs+' ms apart, limit '+both.limitMs+' ms (longest gap between drawn events '+both.longestGapMs+' ms)');
         if(rec.apartAfterPause>2)fail.push('after playing at '+speed+'x and pausing the heart is '+rec.apartAfterPause+' ms from the page');
       }
+      // The same while the line plays: one move stops it and places it with one message.
+      await page.getByRole('button',{name:'Play wave'}).tap();await page.waitForTimeout(300);await range.focus();
+      row.scrubWhilePlaying=await scrub(['Home'],'the start while playing');
+      {const s=row.scrubWhilePlaying;
+        if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
+        if(!oneEach(s))fail.push('a scrub to '+s.to+' sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
       const end=await page.evaluate(read);row.sent=end.sent;row.frozen=end.frozen;delete row.arrival.drawn;delete row.arrival.sent;
       // Only the four payloads of src/app/FLOW.md line 10.
       const shape=d=>Object.keys(d).sort().join(',');
@@ -116,7 +130,7 @@ try{
       const say=l=>l.rows.map(s=>s.position+'/'+s.heartMs).join(' ')+' | most apart '+l.mostApartMs+' ms, limit '+l.limitMs+' ms (longest gap '+l.longestGapMs+' ms x '+l.speed+' + 1; '+l.drawnEvents+' drawn events) '+(l.within?'WITHIN':'OVER');
       console.log('  playing after arrival at '+row.playing.speed+'x (page position/heart ms):',say(row.playing));
       console.log('  paused:',JSON.stringify(row.paused));
-      console.log('  scrub:',row.scrub.map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart).join(' | '));
+      console.log('  scrub:',[...row.scrub,row.scrubWhilePlaying].map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart+', '+s.moves+' moves '+s.messages.length+' messages').join(' | '));
       for(const s of row.speeds)console.log('  '+s.speed+'x over '+s.realMs+' ms: heart moved '+s.heartMovedMs+' ms (rate '+s.heartRate+' of the clock);',say(s.look),'| after pause apart',s.apartAfterPause);
       console.log('  events sent:',end.sent.length,fail.length?'':'ok');fail.forEach(f=>console.log('  FAIL '+f));
       await page.close();

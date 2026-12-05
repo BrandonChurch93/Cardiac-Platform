@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import {PRESS,PRESS_END,type PressDetail,type PressEndDetail} from './drawn-time';
 import {PRESS_SLOP_PX,PRESS_SLOP_TOUCH_PX} from './spot-press';
 
@@ -24,6 +25,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
@@ -64,7 +67,7 @@ function setup(search=''){
   host.addEventListener(PRESS_END,e=>{const d=(e as CustomEvent<PressEndDetail>).detail;reports.push(d);note(`end ${d.pointerId} ${d.why}`);});
   host.addEventListener('priorbeat:drawn',()=>note('picture'));
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   let stamp=5000;const spot=new Spot('sinus-node');doc.on=spot;doc.under=spot;
   /** An event on the document, 10 ms after the one before. Pointer events are the first mouse pointer unless said. */
   const send=(type:string,more:Record<string,unknown>={})=>{
@@ -77,7 +80,7 @@ function setup(search=''){
   tick();tick();heard.length=0;turnAt.length=0;
   return {doc,host,spot,tick,send,pointer,click,dispose,heard,reports,turnAt,turn:()=>state.core!.azimuth};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.core=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;});
 const finger={pointerType:'touch'};
 
 describe('a press on a spot is reported as it begins',()=>{
@@ -150,6 +153,22 @@ describe('its letting go is reported once, before what follows from it',()=>{
   it('a gesture the browser takes away ends the press as cancelled',()=>{
     const s=setup();s.pointer('pointerdown',400,finger);s.pointer('pointercancel',400,finger);
     expect(s.heard).toEqual(['press 1 sinus-node touch','end 1 cancelled']);
+  });
+  // Lead, 10:00 PM MT, 4 December 2026: "'turned' must be true ... an upward slide that the browser takes ends 'cancelled'."
+  it('a finger sliding straight up from a spot, which the browser then takes to scroll: cancelled, never turned, and the heart stays',()=>{
+    const s=setup(),before=s.turn();s.pointer('pointerdown',400,finger);
+    for(const clientY of [290,270,240,200])s.pointer('pointermove',400,{...finger,clientY});
+    expect(s.heard).toEqual(['press 1 sinus-node touch']);
+    s.pointer('pointercancel',400,{...finger,clientY:200});
+    expect(s.heard).toEqual(['press 1 sinus-node touch','end 1 cancelled']);expect(s.turn()).toBe(before);
+    // Nothing turns afterwards either, and the next press is a press.
+    s.pointer('pointermove',460,{...finger,clientY:200});s.tick();expect(s.turn()).toBe(before);
+  });
+  it('a mouse sliding straight up from a spot and let go off it: left, never turned',()=>{
+    const s=setup(),before=s.turn();s.pointer('pointerdown',400);
+    for(const clientY of [280,240,200])s.pointer('pointermove',400,{clientY});
+    s.doc.under=null;s.pointer('pointerup',400,{clientY:200});
+    expect(s.heard).toEqual(['press 1 sinus-node mouse','end 1 left']);expect(s.turn()).toBe(before);
   });
 });
 
