@@ -76,7 +76,7 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   // Enter and Space reach the button as a click with no pointer before it.
   const click=()=>{if(byHand.current){byHand.current=false;return}go(other(at),'key')};
   const key=(e:React.KeyboardEvent)=>{const to=keyed(e.key,at);if(to){e.preventDefault();if(to!==at)go(to,'key')}};
-  return <section ref={sheet} className={css.sheet} aria-label={name+' sheet'} data-phone-sheet="true" data-pointer-glass="true" data-sheet-at={at} data-sheet-held={held?'true':undefined}>
+  return <section ref={sheet} className={css.sheet} data-pointer-glass="true" aria-label={name+' sheet'} data-phone-sheet="true" data-sheet-at={at} data-sheet-held={held?'true':undefined}>
     {!held&&<button type="button" className={css.handle} aria-label={name+' sheet'} aria-expanded={at==='raised'} aria-controls={bodyId}
       onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key}><i aria-hidden="true"/></button>}
     <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus}>
