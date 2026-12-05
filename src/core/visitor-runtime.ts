@@ -22,6 +22,10 @@ import {SPOT_SELECTOR,spotPress} from './spot-press';
  * included, and never for less than ENVELOPE_SLICE_MS. A slow draw gets less envelope work, not a longer frame. After the first
  * envelope the two slice numbers above are back in force. Held pages do the whole of it before their first event, as before. */
 const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_VIEW_MS=10,ENVELOPE_FIRST_CALLBACK_MS=12;
+/** A moving page draws a picture at most this often. kit/02-SUBJECT.md line 90: "Quality levels: auto-probe `perf.probeFrames` frames,
+ * step down below `perf.minFps`, aim for `perf.targetFps`." (60; lead, 6:42 PM MT, 4 December 2026.) The film's 30 frames a second stay
+ * the scene's frame numbers; a picture between two of them is drawn at its own time (`within`), so each of the sixty differs. */
+const PICTURE_MS=1000/config.perf.targetFps;
 /** A drag turns the heart by this many radians for each CSS px the hand moves sideways. */
 const TURN_RADIANS_PER_PX=.008;
 
@@ -60,7 +64,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // on one step (lead, 6:07 PM MT, 4 December 2026): after time off screen, a hidden tab or a long frame the next picture is where
     // the beat has got to, in step with the page's own beat line, with no new event. Nothing is drawn while off screen, as before.
     const controls=beatControls(BEAT_LENGTH_MS);let followed=false;
-    const within=()=>{if(fixed!==null||!followed)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
+    const within=()=>{if(fixed!==null)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
     // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
     const envelope=heartEnvelope();
     const envelopeInput=():EnvelopeInput|null=>{
@@ -122,7 +126,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
       const moving=fixed===null&&controls.playing();
-      const drawing=onScreen&&!document.hidden&&(moving?now-last>=1000/config.film.fps-1:step.dirty());
+      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:step.dirty());
       if(drawing){
         // The heart's own clock, before any control: a sum of steps, none longer than a fifth of a second. A followed clock: real time.
         if(followed)t=controls.seconds(now);else if(moving&&last)t+=Math.min(.2,(now-last)/1000);
