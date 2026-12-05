@@ -22,8 +22,12 @@ import {Matrix4,Vector3,type BufferGeometry,type Mesh,type PerspectiveCamera} fr
  *    so the box is the same box.
  *
  * Both parts can be done in slices: `work(input, budgetMs)` does a little
- * and says whether the box for that view is ready. Nothing here starts a
- * timer, draws, or touches the page. */
+ * and says whether the box for that view is ready. It looks at the clock
+ * after every cell (lead, 10:56 AM MT, 5 December 2026: "A named bound must
+ * hold. A clock read at every cell"), so a slice runs past its budget by one
+ * cell's work at most; no cell is split. Two steps are not cells and are not
+ * split either: sorting one mesh's vertices into cells, and the first four
+ * cells of a view. Nothing here starts a timer, draws, or touches the page. */
 
 /** Normalised device coordinates, x right and y up. */
 export interface NdcBox {minX:number;minY:number;maxX:number;maxY:number}
@@ -209,7 +213,7 @@ export function heartEnvelope(){
           const {count}=cells[shapeMesh];
           while(shapeCell<count){
             ballsOf(input,shapeMesh,shapeCell++);
-            if((shapeCell&7)===0&&spent())return false;
+            if(spent())return false;
           }
         }
         shaped=true;
@@ -231,11 +235,12 @@ export function heartEnvelope(){
           }
           for(const c of new Set([left,right,low,high]))if(c>=0)for(let t=0;t<T;t++)exact(input,mesh,c,t,e);
           seeded=true;
+          if(spent())return false;
         }
         while(cell<count){
           const c=cell++;
           if(reaches(whole,4*c,e,nx,ny,nw))for(let t=0;t<T;t++)if(reaches(balls,(c*T+t)*4,e,nx,ny,nw))exact(input,mesh,c,t,e);
-          if((cell&63)===0&&spent())return false;
+          if(spent())return false;
         }
       }
       ready=true;

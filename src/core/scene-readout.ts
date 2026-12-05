@@ -254,6 +254,9 @@ import config from '../../config/showcase.json';
  *   facing is the tissue's normal at the site, moved with the beat, toward
  *   the camera. A site that faces the camera behind other tissue still says
  *   facing; whether it is hidden is `visible`, above.
+ *   visibleThroughBeat is true only if the site is facing now and at every
+ *   frame of the beat, for this picture's camera. It says nothing of tissue
+ *   in front.
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
@@ -297,6 +300,7 @@ export const DRAWN_VERSION=1;
  *
  * THE VERSION'S RULE (lead, 4:09 AM MT, 5 December 2026): the version rises when a key is taken away, renamed, or changes its
  * type, its meaning or its moment; a key added that changes no other key leaves it. atHome was added so: the version STAYS 1.
+ * anchors[].visibleThroughBeat was added so (lead, 11:05 AM MT, 5 December 2026): the version STAYS 1.
  * scene-readout.test.ts pins the list of version 1's keys and their kinds, so a removal or a rename fails until the number
  * rises. */
 export interface DrawnDetail {
@@ -525,7 +529,7 @@ export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box
 /** Cheap: it reads no vertex. With sites, a few points of each are moved through one beat. */
 export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
   return {version:DRAWN_VERSION,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
-    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel})),atHome:source.atHome?.()===true};
+    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel,visibleThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat})),atHome:source.atHome?.()===true};
 }
 
 /** The sites as version 2 says them. `visible` is null unless the read asks for it; then it is true for a site that faces the eye
