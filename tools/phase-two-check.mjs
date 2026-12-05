@@ -77,7 +77,29 @@ export function refuseShortDisk(free,where,needed=layoutDiskBytes,words=floorDis
 // another machine". The gate keeps nothing between runs: after a full pass
 // it prints what it measured, and that replaces the record only when it is
 // entered here as a new line.
-export const layoutRecord=Object.freeze([]);
+// NAMED LIMITS of the gate at the record below, in the lead's words (rulings of
+// December 4, 2026, 9:51 PM, 10:00 PM and 10:30 PM MT), one line each. No check
+// enforces any of them at this commit; each is to be mended after G7. The gate
+// prints neither these lines nor the reason of a record line.
+//  1. the judge's source guard is short of what the build takes in (a worker today, src/world/heart/light-unpack.worker.ts; any file taken in by address) and does not see five spellings of a read (found by the reviewer, MEASURED); tonight's safety is the reviewer's plain search of the real tree at R; the guard is made again after G7
+//  2. under the gate both live tests are skipped, and nothing stands in for the second, 'a saved file that is altered after the visit is refused'
+//  3. the judge's source test touches node_modules/.vite-temp and leaves small trees under the system temp folder
+//  4. what a control reveals after arrival is not judged
+//  5. the gate reads the load faults of the main visit only; a fault written on the still visit or the reduced visit, or a load record of HTTP 500 with an empty fault list, does not hold the line
+//  6. no visit has to list any file; a pass whose visits list none still verifies if the counts agree
+//  7. every pass loads 13 local files and 12 are under the pin; tools/static-fingerprint.mjs is not. The gate's own dist value guards it tonight.
+//  8. Four tests of src/ui/sheet-band.test.tsx read style rules that no screen draws. The test line counts them; they prove nothing about a layout.
+//  9. The layout line visits four sizes only: 1920x1080, 1280x800, 834x1194, 390x844. No wide window shorter than 1080 px is read.
+// 10. Touch size is read from a control's bounding box. On a turned surface the box is larger than the control's shortest side, which is not read.
+export const layoutRecord=Object.freeze([
+  Object.freeze({judge:'24dbdffd8884b6d2aaceddb62a6e4a3a826440b1',head:'bfc082adcd4e76f67b378ab036f76461e7aea675',
+    auditSha256:'80bcf18383c34745a1fcf891de7a7839aff754d4b587929d26ae1fb967e9d535',auditBytes:4821753,fileBytes:508826768,
+    windowSeconds:3304.225,wallSeconds:3304.825,cores:4,platform:'linux',node:'v20.20.2',
+    judgePin:'f36dba79a920e62bfbc5ea110e358e1c10a34e208d3e375e6005820052d1e7a7',
+    passPin:'2de787e93d181e01ffdd23cdb8c18d8d6d5e55d4e22eb60b5b9b78eed6de5838',
+    passed:0,failed:452,unproven:1220,notApplicable:0,
+    reason:'December 4, 2026, the lead\'s two rulings on the pin at R, the later at 9:43 PM MT. The figures of this line are STATED by the judge\'s author at 9:10 PM MT from one full pass (exit 1; "0 passed; 452 failed; 1220 unproven; 0 not applicable."; 128 fixture pages; 4961 files of 513,648,521 bytes, of which audit.json is 4,821,753; window 3304.225 s, command 3304.825 s) on its merge 6c4b15e125d1165cb400f03714ab810a54b3fc53 of judge 24dbdff with head bfc082a; the gate\'s author did not run that pass and has not read its audit.json. They are bounds learned on the judge of passPin and no more: the least cells judged 1672, the most not applicable 0, the time and the bytes. judgePin is the judge at b298e69cff47d78d15b00f61af093d69e8261d12, which this branch holds; between the two only tools/layoutcheck/source.mjs differs outside the test files (measured with git), a file no pass loads (stated by the judge\'s author, tried by the reviewer). That pass is not offered as a pass of the judge at this commit, and no full pass of the judge of judgePin is recorded'}),
+]);
 export function layoutNeeds(record=layoutRecord,machine){
   const where='tools/phase-two-check.mjs (layoutRecord)';
   assert(Array.isArray(record),'No layout record in '+where);
@@ -310,6 +332,14 @@ export const skippedRecord=Object.freeze([
     'vite.config.ts':'3828c3b18f95303a0fb88a78ec4746bf3d065fdb5d803bbda3f02be17efbd92e',
     'vitest.config.ts':'884c474c47d65e13269b1e21d3d5d503b1254478dc8fe7073605d223d7ca27eb'}),
     reason:'December 4, 2026, the lead\'s ruling of 8:05 PM MT on the reviewer\'s finding (a file that vite.config.ts imports was changed and the test line still read VERIFIED): the record now holds the whole local import closure of vite.config.ts and vitest.config.ts as the gate computes it, six files at this commit. Neither configuration file names a setup file or a global setup (both read at 8:04 PM MT). The two counts are unchanged; 467 and 93 stand until two parties state the same count for the G7 subject commit'}),
+  Object.freeze({skipped:95,ran:1063,commit:'db0b3432e0a2ea91c76ae0826d79f9bb0c1bcd12',script:'vitest run',config:Object.freeze({
+    'tools/first-heart-assets.mjs':'c659cccd0c8f775fa7afb283810ac17b1602c4fb88599b4f47bf8b4329a737d3',
+    'tools/first-site-document.mjs':'ce7d68ab5b8fa90a072c99dc82dca87a6c70459e16287171c624e4347d60084d',
+    'tools/hosted-heart.mjs':'df4967454cdca42af21b12e5757b6e2cfd5a0a4c656bb946eda3a42746f1b154',
+    'tools/pack-heart-fields.mjs':'1efa7fd4c795003d9286a04cb620068b54697168b549e35ba43a2236c70ec855',
+    'vite.config.ts':'3828c3b18f95303a0fb88a78ec4746bf3d065fdb5d803bbda3f02be17efbd92e',
+    'vitest.config.ts':'884c474c47d65e13269b1e21d3d5d503b1254478dc8fe7073605d223d7ca27eb'}),
+    reason:'December 4, 2026, the lead\'s word of 10:30 PM MT: " Test Files  121 passed | 1 skipped (122)" and "      Tests  1063 passed | 95 skipped (1158)", test exit 0 in 59.7 s, measured once by the gate\'s author at 10:21 PM MT through the gate\'s launcher on the tree of the commit named here, with nothing run beside it; the reviewer read the same Tests line on that tree at 10:25 PM MT (stated by the lead). The script and the six hashes are those of HEAD there, unchanged from the line above. Of the 95, 93 are the witness tests of the lines above, which stand aside when their private evidence is absent. The other two are the judge\'s two live tests in tools/layoutcheck/live.test.mjs, the one skipped file: "every fixture page is judged as written, in a real browser" and "a saved file that is altered after the visit is refused", both skipped unless LAYOUTCHECK_LIVE_FIXTURES=1. The layout line requires the work of the first from this run\'s audit.json instead; nothing stands in for the second. The two names were read in the file; the run printed no skipped names, so that these two make the 93 into 95 is the lead\'s statement and the sum'}),
 ]);
 export function suiteRecord(record){
   assert(Array.isArray(record)&&record.length>0,'No recorded number of skipped tests');
