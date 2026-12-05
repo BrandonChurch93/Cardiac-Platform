@@ -76,11 +76,26 @@ describe('throw, coast and settle',()=>{
     // Let go 50 ms after the last move: 50 ms of movement at .004, then 50 ms of none, in the last 100 ms.
     expect(turn.speed(angle,t+50)).toBeCloseTo(.002,9);
   });
-  it('on a slow machine, where the hand is heard only now and then, the last two positions give the speed',()=>{
+  it('on a slow machine, where the hand is heard only now and then, the speed is read between the positions heard',()=>{
     const turn=heartTurn();turn.grab();turn.track(0,1000);turn.track(.6,1250);turn.track(1.2,1500);
-    expect(turn.speed(1.2,1510)).toBeCloseTo(.6/260,9);
+    // The last 100 ms before letting go at 1510: 90 ms at the hand's .6 in 250 ms, then 10 ms of none.
+    expect(turn.speed(1.2,1510)).toBeCloseTo(.6/250*90/100,12);
     // But not when the last of them is older than the 100 ms: the hand was still.
     expect(turn.speed(1.2,1601)).toBe(0);
+  });
+  it('the same movement gives the same throw however the browser grouped its reports',()=>{
+    // 120 px in 90 ms at a steady speed, let go 10 ms later. Measured in the browser, 4 December 2026: the page heard it as one
+    // move, or as two (100 px at 75 ms, 120 px at 90.1 ms), and once the press was 100.1 ms before the release.
+    const px=.008,speeds=[[[0,0],[120,90]],[[0,0],[100,75],[120,90]],[[0,0],[20,15],[40,30],[60,45],[80,60],[100,75],[120,90]]].map(heard=>{
+      const turn=heartTurn();turn.grab();for(const [x,ms] of heard)turn.track(x*px,5000+ms);return turn.speed(120*px,5100);});
+    for(const speed of speeds)expect(speed).toBeCloseTo(120*px/100,12);
+    const late=heartTurn();late.grab();late.track(0,5000);late.track(100*px,5075);late.track(120*px,5090.1);
+    expect(late.speed(120*px,5100.1)/(120*px/100)).toBeGreaterThan(.998);expect(late.speed(120*px,5100.1)/(120*px/100)).toBeLessThan(1);
+    // A press held still and then flicked: only the last 100 ms count, read from where the heart was when they began.
+    const flick=heartTurn();flick.grab();flick.track(0,1000);flick.track(0,2000);flick.track(.3,2050);
+    expect(flick.speed(.3,2050)).toBeCloseTo(.3/100,12);
+    // Taken less than 100 ms ago: measured from where it was taken.
+    const quick=heartTurn();quick.grab();quick.track(0,1000);quick.track(.2,1040);expect(quick.speed(.2,1040)).toBeCloseTo(.2/40,12);
   });
   it('under reduced motion there is no coast: the heart stops where it was let go',()=>{
     const turn=heartTurn(),{angle,t}=drag(turn,.004);

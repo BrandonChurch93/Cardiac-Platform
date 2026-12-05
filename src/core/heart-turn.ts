@@ -17,8 +17,8 @@ import config from '../../config/showcase.json';
  *   `values.resetKey` (R) does it at once ("By key, instant.").
  * - under reduced motion there is no coast: the heart stops where it was let go, and every reset is at once (lead, 6:48 PM MT,
  *   4 December 2026).
- * One number is not in config: THROW_SAMPLE_MS, the stretch of the hand's last movement the release speed is taken from. A hand
- * that has been still for that long before letting go throws nothing.
+ * One number is not in config yet: THROW_SAMPLE_MS, the stretch of the hand's last movement the release speed is taken from. A
+ * hand that has been still for that long before letting go throws nothing. The lead moves it to config (7:02 PM MT).
  *
  * This module turns nothing itself. It is told where the hand put the heart and when, and answers where the heart is at a time.
  * Angles are radians of azimuth; times are ms on one clock (the page's: event time stamps and animation callback times). */
@@ -67,12 +67,16 @@ export function heartTurn(numbers:{halfLifeMs:number;coastMaxMs:number;resetMs:n
       // Kept: the movement of the last THROW_SAMPLE_MS, and the one position before it.
       while(hand.length>2&&hand[1].t<timeMs-THROW_SAMPLE_MS)hand.shift();
     },
-    /** The speed the heart would be thrown with if let go now, in radians a ms. */
+    /** The speed the heart would be thrown with if let go now, in radians a ms: how far the hand took it in the last THROW_SAMPLE_MS,
+     * over that time. Where the heart was at the start of that stretch is read between the two positions either side of it, so the
+     * answer does not depend on how many positions the browser reported or when. A hand that took the heart less than
+     * THROW_SAMPLE_MS ago is measured from where it took it. */
     speed(angle:number,timeMs:number):number{
-      const last=hand.at(-1);
-      if(!last||timeMs-last.t>THROW_SAMPLE_MS)return 0;
-      const base=hand.find(s=>s.t>=timeMs-THROW_SAMPLE_MS&&s!==last)??hand.at(-2);
-      return base&&timeMs>base.t?(angle-base.a)/(timeMs-base.t):0;
+      if(!hand.length)return 0;
+      const from=timeMs-THROW_SAMPLE_MS,i=hand.findIndex(s=>s.t>=from);
+      const before=hand[i-1],after=hand[i];
+      const base=i===-1?{t:from,a:hand[hand.length-1].a}:i===0?after:{t:from,a:before.a+(after.a-before.a)*(from-before.t)/(after.t-before.t)};
+      return timeMs>base.t?(angle-base.a)/(timeMs-base.t):0;
     },
     /** The hand let go with the heart at this angle. True when a coast begins. Under reduced motion none does. */
     release(angle:number,timeMs:number,reduced:boolean):boolean{
