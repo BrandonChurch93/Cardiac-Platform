@@ -315,7 +315,8 @@ const BANDS=[[0,.25],[.25,.5],[.5,.75],[.75,1],[1,Infinity]],bandName=i=>i===4?'
  * put in a band by its computed strength (`strength`, of the pixel's own place on the chart), and the
  * pixel's step between the two pictures (`step`, 0 to 255; 0 where nothing changed) is averaged in each band.
  * A band is judged when it holds `least` pixels or more. The rise fails when the mean step of a judged band
- * is lower than that of a weaker judged band by more than `slack` of the largest mean, or when the
+ * is lower than that of the judged band next below it in strength by more than `slack` of the largest mean
+ * (each band is held to the one before it, not to every weaker band), or when the
  * strongest judged band does not step more than the weakest. With fewer than two judged bands, or with no
  * changed pixel on the layer's cells, it is not judged.
  * `under` (k => a number, 0 for none) names the pixels under a box of the page; they are left out.

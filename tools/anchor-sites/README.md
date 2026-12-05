@@ -167,8 +167,9 @@ over `edgeMm`, 1 at most; then, when `look.layers.patchFadeMm` is in the config,
 cells end (the distance to the nearest cell with no place, or to the chart's edge, over `patchFadeMm`, 1 at most).
 The look's amount is one number for the whole layer and is left out. The pixels are put in five bands of strength
 (0 to 0.25, 0.25 to 0.5, 0.5 to 0.75, 0.75 to 1, full) and the mean step between the two pictures is printed for
-each. The rise fails when a stronger band steps less than a weaker one by more than 15% of the largest mean, or when
-the strongest band does not step more than the weakest. A band with fewer than 20 pixels is not judged; with fewer
+each. The rise fails when a judged band steps less than the judged band next below it in strength by more than 15%
+of the largest mean, or when the strongest band does not step more than the weakest. Each band is held to the one
+before it, not to every weaker band: a fall spread over two steps, each under the line, does not fail. A band with fewer than 20 pixels is not judged; with fewer
 than two judged bands, or with no changed pixel on the layer's cells, the rise is not judged, and the print says so. Until the config holds `look.layers.scar.edgeMm`
 the instrument takes the lead's stated 1.5 mm and prints that it is stated. With no edge for a layer
 the rise is not judged.
@@ -225,9 +226,9 @@ lead's word, and no part is joined to another and no cut is moved to mend a verd
 
 The judgment, for the Scar.
 - Inside each part the pixels are put in the same five bands of strength, and the same rule is held with the same
-  numbers: a band is judged with 20 pixels or more (PROVISIONAL); the rise fails when a stronger band steps less
-  than a weaker one by more than 15% (PROVISIONAL) of the part's largest band mean, or when the part's strongest
-  judged band does not step more than its weakest.
+  numbers: a band is judged with 20 pixels or more (PROVISIONAL); the rise fails when a judged band steps less
+  than the judged band next below it in strength by more than 15% (PROVISIONAL) of the part's largest band mean,
+  or when the part's strongest judged band does not step more than its weakest.
 - A part is judged when a pixel of it changed and two of its bands or more are judged.
 - A fall inside any judged part FAILS, whatever else holds. The part is named. Nothing is averaged across parts.
 - No pixel is excused by its part. A pixel is judged when it lies in a judged band of a judged part. The print
