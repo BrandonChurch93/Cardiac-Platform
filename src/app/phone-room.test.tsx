@@ -14,6 +14,7 @@ import {BeatLine,BeatFacts} from './BeatLine';
 import {beatHeld,beatSetup,createBeat,speeds} from './beat';
 import {reducedMotion} from './phoneMotion';
 import {reducedMotion as sharedReducedMotion} from '../core/reduced-motion';
+import {BEAT_LENGTH_MS} from '../core/beat-length';
 import {layerNames,schematic} from './Wave';
 import {sheetMotion,springPath,settledWithin} from './phoneMotion';
 
@@ -94,7 +95,12 @@ it('draws the bottom line in one row on one axis, with the rate only where the r
   const other=config.cases.list.find(p=>p.data!=='wren')!,plain=createBeat(beatSetup(other));
   const bare=render(<BeatLine beat={plain} trace={schematic}/>);
   expect(bare).not.toContain('data-beat-rate');expect(bare).not.toContain('bpm');
-  expect(plain.setup.duration).toBe(Math.round(60000/config.heart.beat.restBpm));
+  // One beat length (the lead's order C, 6:14 PM): the scene's own, in both branches,
+  // unrounded; the page shows it in whole milliseconds.
+  expect(plain.setup.duration).toBe(BEAT_LENGTH_MS);expect(beatSetup(demo).duration).toBe(BEAT_LENGTH_MS);
+  expect(BEAT_LENGTH_MS).toBe(60000/config.heart.beat.restBpm);expect(Math.round(BEAT_LENGTH_MS)).toBe(w.patient.beatLength.value);
+  expect(bare).toContain('max="'+w.patient.beatLength.value+'"');
+  expect(readFileSync(new URL('./beat.ts',import.meta.url),'utf8')).toMatch(/import \{BEAT_LENGTH_MS\} from '\.\.\/core\/beat-length';/);
   expect(render(<BeatLine beat={createBeat(beatSetup())} trace={schematic}/>)).not.toContain('bpm');
   // What the wide transport says beside its trace stands in the sheet.
   const facts=render(<BeatFacts beat={beat}/>);
