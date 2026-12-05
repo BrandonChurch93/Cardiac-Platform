@@ -129,6 +129,13 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     page does by itself in them is taken as the act's. What follows a press (the census of what opened) is read after his
     waits.
 
+46. The level and the step are the judge owner's (his README, "The level named in the address, and the frame-rate fallback
+    held"). His kit names the level in every live address it opens for this reading, the first and each second load, and in
+    no still one; this reading adds no word to an address, imports nothing for the level and judges nothing of it. A visit at
+    an address that names the level whose readout does not say `quality.held` true is refused by his guard, and a step of the
+    frame-rate fallback inside the reading voids it by his seam, in his sentence. This reading's part is its fixture page
+    alone: `fixtures/acts.html` says `quality.held` true where its address names the level and false elsewhere, as the scene
+    does, and the test of the glass half asks his guard of every page it opens at the live address.
 47. What the reading registers with the judge is the pages that prove the seam, not its whole list (`actsSeamPages` in
     `fixtures/acts.mjs`, thirteen entries of the whole list, the same entries and no copies). The reason is a measure: with
     the whole list registered the judge owner's live test of every fixture page ran out of its own 1,200,000 ms (about
@@ -138,8 +145,8 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     list of pages in `fixtures/acts.mjs`, every case `fixtures/acts.html` knows and every page of the reading on disk is
     judged in a real browser by a test of that file or is registered. One in neither is red. Ruling 24 stands as written.
 
-Numbers 40 to 42 and 44 to 46 are the lead's rulings on the page's bound, the points not on top, the Pause's name, the drag,
-the reset and the step; each is written here with its build.
+Numbers 40 to 42, 44 and 45 are the lead's rulings on the page's bound, the points not on top, the Pause's name, the drag
+and the reset; each is written here with its build.
 
 ## What a pass's self-test shows of the acts, and what it does not
 

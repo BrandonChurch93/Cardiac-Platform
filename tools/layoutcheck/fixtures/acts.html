@@ -205,9 +205,14 @@
   // The scene's readout, as the product's heart gives it (version 1): the frame and the heart's outline, left, top, right, bottom
   // in px of the window. This page says its frame is NOT held, as a live page of the product stopped by the visitor's own Pause
   // would; the cases held-* say it is held, as the product does at ?studyFrame, where its source says nothing is ever lit.
+  // The level (the judge owner's readout.mjs, THE LEVEL): as the scene does and as his fixture page does, this page says
+  // quality.held true where its address names the level (tier=balanced) and false elsewhere, with an empty quality.log and
+  // canvas.pixelRatio 1. The word comes to the address from his kit; no page of this reading's lists writes it.
+  const levelNamed = new URLSearchParams(location.search).get('tier') === 'balanced';
   { const at = host.getBoundingClientRect(), outline = o.outline === 'three' ? [at.left, at.top, at.right] : o.outline === 'dark' ? [at.left + 2, at.top + 2, at.left + 12, at.top + 12]
       : [at.left + e.cx - e.rx, at.top + e.cy - e.ry, at.left + e.cx + e.rx, at.top + e.cy + e.ry];
-    if (o.readout) host.priorbeatReadout = () => ({version: 1, frame: held ? {index: 0, frozen: o.heldFrame, timeMs: 0} : {index: Math.floor((paused ? pausedAt : sceneMs()) * 30 / 1000), frozen: false, timeMs: paused ? pausedAt : sceneMs()}, heart: {outline}}); }
+    if (o.readout) host.priorbeatReadout = () => ({version: 1, frame: held ? {index: 0, frozen: o.heldFrame, timeMs: 0} : {index: Math.floor((paused ? pausedAt : sceneMs()) * 30 / 1000), frozen: false, timeMs: paused ? pausedAt : sceneMs()}, heart: {outline},
+      canvas: {pixelRatio: 1}, quality: {tier: 'balanced', held: levelNamed, log: []}}); }
   paint(held ? null : 0);
   // Under ?studyFrame the page is held: two events of one time, marked frozen, and nothing moves but what the visitor moves.
   // At the plain address the heart beats from load, as in fixtures/page.html, and each drawn frame sends the scene's own event.

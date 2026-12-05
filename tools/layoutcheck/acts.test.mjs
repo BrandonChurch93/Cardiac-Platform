@@ -17,6 +17,7 @@ import * as actsPages from './fixtures/acts.mjs';
 import {actsFixtures, actsGlassPages, dim, fold, hover, light} from './fixtures/acts.mjs';
 import {decode} from './ink.mjs';
 import {opened} from './reading-kit.mjs';
+import {readoutRefusal} from './readout.mjs';
 import {fixtureTuple, inventory} from './inventory.mjs';
 import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
@@ -45,6 +46,9 @@ test('the reading acts is on the list, owns its four clauses, and each is bitten
   const html = readFileSync(join(fixtureDir, 'acts.html'), 'utf8');
   assert.ok(html.includes("readout: named.startsWith('readout-')"), 'the page gives a readout where its address says case=readout-, and nowhere else');
   assert.ok(!/\breadout: (true|false)\b/.test(html), 'no case of the page sets the readout by itself');
+  // The level: the page says quality.held as its address names the level, and no page of the reading's lists writes the word into its own address.
+  assert.ok(html.includes("held: levelNamed, log: []") && html.includes("const levelNamed = new URLSearchParams(location.search).get('tier') === 'balanced';"), 'the page says quality.held where its address names the level');
+  for (const f of [...actsFixtures, ...actsGlassPages]) assert.ok(!/[?&]tier=/.test(f.path), f.name + ' adds no word to its address');
   assert.equal(config.motion.interactions.find(x => x.n === 11).values.resetKey, 'R'); // the key fixtures/acts.html answers; a changed config changes the page
   // The glass half's pages: the same page at the live address, each a case the page knows; the half is bitten both ways.
   for (const f of actsGlassPages) { assert.match(f.path, /^\/acts\.html\?case=readout-[a-z0-9-]+$/); assert.ok(html.includes("'" + f.path.split('case=readout-')[1] + "': {"), 'fixtures/acts.html knows no case ' + f.path); }
@@ -487,7 +491,14 @@ test(liveHere[1].test, {skip, timeout: 900000}, async t => {
       if (void_ && f.void !== true) wrong.push(f.name + ': the walk\'s visit is void: ' + void_.sentence);
       if (acts.length !== presses.length + moves.length) wrong.push(f.name + ': wanted one act of the kit for every press and move handed in (' + (presses.length + moves.length) + '), got ' + acts.length);
       if (moves.some(m => !Number.isFinite(m[2]) || m[2] <= 0)) wrong.push(f.name + ': a move was handed in with no rest: ' + JSON.stringify(moves.find(m => !Number.isFinite(m[2]) || m[2] <= 0)));
-      if (!rec.load.address.endsWith(f.path) || rec.load.address.includes('studyFrame')) wrong.push(f.name + ': not read at the live address: ' + rec.load.address);
+      // The live address, as the judge owner's kit opened and recorded it: the page's own path, and after it nothing, or the level's
+      // word as his record names it (readout.mjs, THE LEVEL). The reading and this test add no word to an address themselves.
+      const asked = rec.load.askedPath ?? '', level = rec.load.level, tail = asked.slice(f.path.length);
+      if (rec.load.address !== fx.origin + asked || !asked.startsWith(f.path) || !(tail === '' || (level && tail === '&' + level.word + '=' + level.value)) || rec.load.address.includes('studyFrame')) wrong.push(f.name + ': not read at the live address: ' + rec.load.address);
+      // His guard, asked as a pass asks it: at an address that names the level the page's readout says quality.held true, at both looks.
+      const refused = readoutRefusal({readings: {actsglass: rec}}, id);
+      if (refused) wrong.push(f.name + ': ' + refused);
+      if (level?.inTheAddress && !(rec.load.tree.fallback?.atStart?.named && rec.load.tree.fallback?.atEnd?.named)) wrong.push(f.name + ': the kit named the level in the address and its two looks do not say so: ' + JSON.stringify(rec.load.tree.fallback));
       const png = async (suffix, clip) => { const file = rec.files.find(x => x.name === id + '.actsglass' + suffix); return file ? {...await decode(readFileSync(join(dir, file.name))), x: clip?.x ?? 0, y: clip?.y ?? 0} : null; };
       const rows = live.glass ? await glassRows(live.glass, png) : [];
       const half = !live.pause.pressed ? {result: 'unproven', why: live.pause.why} : glassHalf(rows);
