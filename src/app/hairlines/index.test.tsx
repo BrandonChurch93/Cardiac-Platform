@@ -2,6 +2,7 @@ import {readFileSync} from 'node:fs';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect, it} from 'vitest';
+import {TOUCH_ACTION} from '../../core/heart-zoom';
 import {config} from '../routes';
 import {HairlineLayer} from './index';
 
@@ -55,9 +56,11 @@ it('lets every press through to the heart except on a spot that can be selected'
   expect(sheet).toMatch(/\.spot\{[^}]*width:var\(--touch\);height:var\(--touch\)[^}]*pointer-events:auto/);
 });
 
-it('lets a finger that begins on a spot and moves sideways turn the heart, and names it so that the room\'s rule for buttons does not win', () => {
+it('leaves a finger that begins on a spot to the heart, as the canvas does in the application, and names it so that the room\'s rule for buttons does not win', () => {
+  // The layer stands only in the application, where the scene's canvas has touch-action none (src/core/heart-zoom.ts, TOUCH_ACTION).
+  expect(TOUCH_ACTION.application).toBe('none');
   expect(sheet.match(/touch-action/g)).toHaveLength(1);
-  expect(sheet).toMatch(/\.layer \.spot\{touch-action:pan-y\}/);
+  expect(sheet).toMatch(/\.layer \.spot\{touch-action:none\}/);
   // A finger's tap paints no highlight of the browser's own over the heart.
   expect(sheet).toMatch(/\.spot\{[^}]*-webkit-tap-highlight-color:transparent[^}]*\}/);
 });
