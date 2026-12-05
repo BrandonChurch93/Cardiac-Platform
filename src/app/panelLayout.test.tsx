@@ -113,6 +113,33 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
   }
   expect(seen).toBeGreaterThan(100);
 });
+it('has each fold chip say its panel is closed and name the place that panel opens in',()=>{
+  // The lead's ruling F, 6:42 PM MT, 4 December 2026. A folded panel is not in the page, so
+  // the chip's aria-controls names a place that is not there yet; the same screen with
+  // both panels open (wide) shows that place carrying that id.
+  const ids=(h:string)=>[...h.matchAll(/\bid="(panel-[a-z]+)"/g)].map(m=>m[1]);
+  let seen=0;
+  for(const [path,r] of addresses){
+    if(r.kind!=='screen'||['IN-2','IN-3'].includes(r.screen.code))continue;
+    band='medium';const medium=screen(path);band='wide';const wide=screen(path);
+    const chips=[...medium.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*data-layout-opened="\d+"[^>]*>/g)].map(m=>m[0]);
+    expect(chips.length,path).toBe(1);
+    for(const tag of chips){
+      expect(tag,path).toContain('aria-expanded="false"');
+      const controls=tag.match(/aria-controls="([^"]+)"/)?.[1];
+      expect(controls,path).toMatch(/^panel-[a-z]+$/);
+      // The folded panel's place is not drawn at medium; the open one's is, under its own id.
+      expect(ids(medium),path).not.toContain(controls);expect(ids(medium).length,path).toBe(1);
+      // At wide both places are drawn, each id once, and the chip's is one of them.
+      expect(ids(wide).length,path).toBe(2);expect(new Set(ids(wide)).size,path).toBe(2);
+      expect(ids(wide),path).toContain(controls);expect(ids(wide),path).toContain(ids(medium)[0]);
+      seen++;
+    }
+    // No fold chip at wide, and so no such attribute on one.
+    expect(wide,path).not.toMatch(/<button\b[^>]*data-layout-role="chip"[^>]*aria-controls=/);
+  }
+  expect(seen).toBeGreaterThan(30);
+});
 it('marks the top line, the context row and the bottom line as chrome and each case card as a card',()=>{
   const wave=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='FI-4'&&r.patient?.data==='wren')![0]);
   for(const cls of ['_topline_','_context_','_bottomline_','_waveTransport_'])expect(wave).toMatch(new RegExp('class="[^"]*'+cls+'[^"]*"[^>]*data-layout-role="chrome"'));
