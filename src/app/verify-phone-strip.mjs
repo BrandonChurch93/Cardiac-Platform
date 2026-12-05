@@ -2,7 +2,9 @@
 // phone), read from the build. Below the medium breakpoint, at the phone and the
 // tablet size (layout.sizes), on every screen: plain, and in the guided case on the
 // screens it plays (guidedCase.steps).
-//   node src/app/verify-phone-strip.mjs <new private directory> [screen codes] [plain|guided]
+//   node src/app/verify-phone-strip.mjs <new private directory> [screen codes|all] [plain|guided|both] [sizes]
+// `sizes` are other windows to read instead of the two of layout.sizes, as 375x667,360x640
+// (the short phones; the lead names them, no size is typed here).
 // It fails when: a sheet's bottom is not the room's bottom, or plain not the window's;
 // the page is longer than the window; a working copy that is the sheet's last row is
 // missing where the entry asks for it (HO-3 at the phone size), is not the last
@@ -15,6 +17,13 @@
 // what the sheet did, when plain an open row leaves a control or the sheet's heading
 // not whole in view, when guided an open row shows a control cut by an edge or no
 // button whole, or when the handle lowers the sheet and leaves the row open.
+// While the row is open the sheet's handle and the sheet's heading stay whole in view,
+// plain and guided, and the row takes what is left below the heading (the lead, 1:06 AM
+// MT, 5 December 2026): it fails when either is not whole in view or has something over it.
+// When the handle lowers the sheet and so closes the row, a focus that was inside the row
+// goes to the row's summary: it fails when the focus is left on a control that is not drawn.
+// When the keyboard's focus goes from the open row up into the sheet's own box, the row
+// closes and the sheet stays raised, so the focused thing is seen.
 // It prints, and does not judge, the gap from the band's rows to the sheet's top.
 import {chromium} from 'playwright-core';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -28,11 +37,12 @@ if(existsSync(join(out,'strip-receipt.json')))throw Error('That directory holds 
 mkdirSync(out,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase),touch=cfg.layout.minTouchPx;
 const only=process.argv[3]&&process.argv[3]!=='all'?process.argv[3].split(','):null,part=process.argv[4]??'both';
+const sizes=process.argv[5]?process.argv[5].split(',').map(s=>{const m=/^(\d+)x(\d+)$/.exec(s);if(!m)throw Error('sizes as 375x667,360x640');return [s,{width:+m[1],height:+m[2]}]}):['phone','tablet'].map(s=>[s,cfg.layout.sizes[s]]);
 const screens=cfg.screens.filter(s=>!only||only.includes(s.code));
 const address=s=>cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)+'?studyFrame=19';
 const guided=cfg.guidedCase.steps.flatMap(s=>s.screens),guidedMs=(cfg.guidedCase.seconds+cfg.guidedCase.toleranceSeconds)*1000;
 // Where the entry asks for the working copy as the sheet's last row (entry.tsx: HO-3 of the demo case, its phone reader).
-const wantsStrip=(size,code)=>size==='phone'&&code==='HO-3';
+const wantsStrip=(size,code)=>size!=='tablet'&&code==='HO-3';
 const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -48,7 +58,8 @@ function read(){
     return {name:(e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,60),tag:e.tagName.toLowerCase(),box:[r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(2)),width:+r.width.toFixed(2),height:+r.height.toFixed(2),
       inWindow:r.top>=-0.5&&r.bottom<=H+0.5,inStrip:!!t&&r.top>=t[1]-0.5&&r.bottom<=t[3]+0.5,cut:!!t&&(r.top<Math.min(t[3],H)-0.5&&r.bottom>Math.min(t[3],H)+0.5||r.top<t[1]-0.5&&r.bottom>t[1]+0.5),onTop:!!top&&(top===e||e.contains(top))}}):[];
   return {window:[W,H],screen:q('main[data-screen]')?.getAttribute('data-screen')??null,documentHeight:document.documentElement.scrollHeight,room:b(q('[data-phone-room]')),sheet:s,at:sheet?.dataset.sheetAt??null,held:sheet?.hasAttribute('data-sheet-held')??null,
-    handle:!!sheet?.querySelector(':scope>button'),expanded:sheet?.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,heading:b(sheet?.querySelector('header h1')),marks:document.querySelectorAll('[data-layout-role="sheet"]').length,markOnSheet:sheet?.getAttribute('data-layout-role')??null,band,gap:s&&band?+(s[1]-band[3]).toFixed(2):null,
+    handle:!!sheet?.querySelector(':scope>button'),expanded:sheet?.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,heading:b(sheet?.querySelector('header h1')),headingOnTop:(()=>{const h=sheet?.querySelector('header h1');if(!h)return null;const r=h.getBoundingClientRect(),cy=(r.top+r.bottom)/2,top=cy>=0&&cy<H?document.elementFromPoint((r.left+r.right)/2,cy):null;return !!top&&(top===h||h.contains(top)||top.contains(h))})(),handleBox:b(sheet?.querySelector(':scope>button')),
+    focus:(()=>{const a=document.activeElement;if(!a||a===document.body)return null;const r=a.getBoundingClientRect();return {tag:a.tagName.toLowerCase(),name:(a.getAttribute('aria-label')||a.textContent||'').trim().replace(/\s+/g,' ').slice(0,60),drawn:shown(a),box:[+r.top.toFixed(2),+r.bottom.toFixed(2)],inStrip:!!strip?.contains(a),inBody:!!body?.contains(a)}})(),marks:document.querySelectorAll('[data-layout-role="sheet"]').length,markOnSheet:sheet?.getAttribute('data-layout-role')??null,band,gap:s&&band?+(s[1]-band[3]).toFixed(2):null,
     guide:b(q('aside[aria-label="Guided case"]')),strip:t,stripLast:!!strip&&sheet.lastElementChild===strip,stripOpen:strip?.querySelector('details')?.open??null,stripScroll:strip?[strip.scrollHeight,strip.clientHeight]:null,
     body:b(body),bodyScroll:body?[body.scrollHeight,body.clientHeight]:null,controls,oldAside:!!q('aside[aria-label="Handoff working copy"]')};
 }
@@ -62,6 +73,8 @@ function reach(){
 }
 const fail=(row,what)=>{row.failures.push(what);receipt.failures.push(row.size+' '+row.code+' '+row.mode+' '+row.state+': '+what)};
 const n=v=>v==null?'none':typeof v==='number'?String(+v.toFixed(2)):v;
+// How many px of the heading's height show: inside the box it stands in, above the strip, inside the window.
+const headingShown=r=>{if(!r.heading||!r.body)return 0;const top=Math.max(r.heading[1],r.body[1],0),bottom=Math.min(r.heading[3],r.body[3],r.strip?r.strip[1]:Infinity,r.window[1]);return +Math.max(0,bottom-top).toFixed(2)};
 function judge(row){
   const r=row.read,[,H]=r.window;
   if(r.screen!==row.code)fail(row,'the page shows '+r.screen);
@@ -88,6 +101,9 @@ function judge(row){
   }else if(r.strip)fail(row,'a strip row is drawn where none is asked for');
   const e=row.expect;
   if(e&&r.strip){
+    if(e.focus==='summary'&&!(r.focus&&r.focus.tag==='summary'&&r.focus.drawn))fail(row,'the focus is not on the strip\'s summary: '+JSON.stringify(r.focus));
+    if(e.focus==='body'&&!(r.focus&&r.focus.inBody&&r.focus.drawn&&r.body&&r.focus.box[0]>=r.body[1]-0.5&&r.focus.box[1]<=r.body[3]+0.5))fail(row,'the focused control is not whole in view in the sheet\'s box: '+JSON.stringify(r.focus)+', the box '+JSON.stringify(r.body));
+    if(r.focus&&!r.focus.drawn)fail(row,'the focus is on a control that is not drawn: '+JSON.stringify(r.focus));
     if(r.at!==e.at)fail(row,'the sheet is at '+r.at+', it should be at '+e.at);
     if(e.top!=null&&Math.abs(r.sheet[1]-e.top)>0.5)fail(row,'the sheet\'s top is '+r.sheet[1]+', its '+e.at+' top is '+e.top);
     if(r.expanded!==String(r.at==='raised'))fail(row,'the handle says aria-expanded '+r.expanded+' with the sheet at '+r.at);
@@ -95,19 +111,25 @@ function judge(row){
     if(e.open&&r.stripOpen){
       const cut=r.controls.filter(c=>c.cut),whole=r.controls.filter(c=>c.inWindow&&c.inStrip),buttons=whole.filter(c=>c.tag==='button');
       for(const c of cut)fail(row,'"'+c.name+'" is cut by an edge: '+c.box[1]+' to '+c.box[3]+', the strip '+r.strip[1]+' to '+r.strip[3]);
-      if(row.mode==='plain'){
+      // Plain at the phone size of layout.sizes the whole strip fits under the heading (the lead, 11:49 PM MT).
+      if(row.mode==='plain'&&row.size==='phone'){
         if(whole.length<r.controls.length)fail(row,'only '+whole.length+' of '+r.controls.length+' controls are whole in view without scrolling');
-        if(!r.heading||!r.body||r.heading[1]<r.body[1]-0.5||r.heading[3]>r.body[3]+0.5)fail(row,'the sheet\'s heading is not shown whole: heading '+JSON.stringify(r.heading)+', the box it stands in '+JSON.stringify(r.body));
-      }else if(!buttons.length)fail(row,'no button is whole in view above the guide bar');
+      }
+      // Both modes: the handle and the heading whole in view while the row is open.
+      row.headingShown=headingShown(r);
+      if(!r.heading)fail(row,'the sheet has no heading');
+      else if(row.headingShown<r.heading[3]-r.heading[1]-0.5||!r.headingOnTop)fail(row,'the sheet\'s heading is not whole in view: '+row.headingShown+' px of '+n(r.heading[3]-r.heading[1])+' shown, heading '+r.heading[1]+' to '+r.heading[3]+', the box it stands in '+(r.body?r.body[1]+' to '+r.body[3]:'none')+', the strip from '+r.strip[1]+(r.headingOnTop?'':', something lies over it'));
+      if(!r.handleBox||r.handleBox[1]<-0.5||r.handleBox[3]>r.strip[1]+0.5||r.handleBox[1]<r.sheet[1]-0.5)fail(row,'the handle is not whole in view: '+JSON.stringify(r.handleBox));
+      // The lead's stop: less room than the summary and one whole control.
+      if(!buttons.length)fail(row,'the open strip shows less than its summary and one whole control: strip '+r.strip[1]+' to '+r.strip[3]);
     }
   }
   const whole=r.controls.filter(c=>c.inWindow&&c.inStrip).length;
   console.log(row.size,row.code,row.mode,row.state+':',r.sheet?'sheet '+r.sheet[1]+' to '+r.sheet[3]+' of '+H+(r.room?' (room ends '+r.room[3]+')':''):'NO SHEET','| at',n(r.at)+(r.held?' held':''),r.at==='rest'||r.held?'| gap above '+n(r.gap):'','| marks',r.marks,r.markOnSheet?'on the sheet':'',
-    r.guide?'| guide bar '+r.guide[1]+' to '+r.guide[3]:'',r.strip?'| strip '+r.strip[1]+' to '+r.strip[3]+' last '+r.stripLast+' open '+r.stripOpen+' scroll '+r.stripScroll.join('/')+' | body '+(r.body?r.body[1]+' to '+r.body[3]:'none')+' | controls '+r.controls.map(c=>'"'+c.name.slice(0,34)+'" '+c.width+'x'+c.height+' at '+c.box[1]+' to '+c.box[3]).join('; ')+' | whole in view before scrolling '+whole+' of '+r.controls.length+', cut '+r.controls.filter(c=>c.cut).length+' | handle says expanded '+r.expanded+' | heading '+(r.heading?r.heading[1]+' to '+r.heading[3]:'none')+(row.reach?' | each can be brought whole into view '+row.reach.every(c=>c.whole):''):'',
+    r.guide?'| guide bar '+r.guide[1]+' to '+r.guide[3]:'',r.strip?'| strip '+r.strip[1]+' to '+r.strip[3]+' last '+r.stripLast+' open '+r.stripOpen+' scroll '+r.stripScroll.join('/')+' | body '+(r.body?r.body[1]+' to '+r.body[3]:'none')+' | controls '+r.controls.map(c=>'"'+c.name.slice(0,34)+'" '+c.width+'x'+c.height+' at '+c.box[1]+' to '+c.box[3]).join('; ')+' | whole in view before scrolling '+whole+' of '+r.controls.length+', cut '+r.controls.filter(c=>c.cut).length+' | handle says expanded '+r.expanded+' | heading '+(r.heading?r.heading[1]+' to '+r.heading[3]+(r.stripOpen?' shown '+headingShown(r)+' of '+n(r.heading[3]-r.heading[1])+' px':''):'none')+(r.stripOpen||row.expect?.focus?' | focus on '+(r.focus?r.focus.tag+' "'+r.focus.name.slice(0,30)+'"'+(r.focus.drawn?'':' NOT DRAWN'):'nothing'):'')+(row.reach?' | each can be brought whole into view '+row.reach.every(c=>c.whole):''):'',
     row.failures.length?'| FAIL '+row.failures.join(' ; '):'');
 }
-try{for(const size of ['phone','tablet']){
-  const {width,height}=cfg.layout.sizes[size];
+try{for(const [size,{width,height}] of sizes){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const take=async(page,code,mode,state,withReach=false,expect=null)=>{const row={size,code,mode,state,expect,read:await page.evaluate(read),failures:[]};if(withReach&&row.read.strip)row.reach=await page.evaluate(reach);receipt.rows.push(row);judge(row);return row};
   // The sheet's heights by key, with no motion: Home raises, End rests (sheetPosition.ts keyed).
@@ -130,6 +152,17 @@ try{for(const size of ['phone','tablet']){
     const row=await take(page,code,mode,'strip opened by Enter on its summary',true,{at:'raised',open:true,top:tops.raised});
     row.focusOnSummary=await page.evaluate(()=>document.activeElement?.tagName==='SUMMARY');if(!row.focusOnSummary)fail(row,'the focus left the summary');
     await page.keyboard.press('Enter');await still(page);await take(page,code,mode,'strip closed by Enter',true,{at:'rest',open:false,top:tops.rest});
+    // 5. The focus is inside the open strip and the handle lowers the sheet without taking the focus (a browser
+    // that does not focus a button on a tap): the strip closes and the focus goes to the strip's summary.
+    await move(page,'End');await summary.tap();await still(page);
+    const inside=await page.evaluate(()=>{const b=document.querySelector('section[data-phone-sheet] [data-sheet-strip] details button');if(!b)return false;b.focus({preventScroll:true});const on=document.activeElement===b;document.querySelector('section[data-phone-sheet]>button').click();return on});
+    await still(page);const lowered=await take(page,code,mode,'focus in the open strip, then lowered by the handle',true,{at:'rest',open:false,top:tops.rest,focus:'summary'});
+    if(!inside)fail(lowered,'the smoke could not put the focus inside the open strip');
+    // 6. The keyboard's focus goes from the open strip's summary back into the sheet's own box: the strip closes,
+    // the sheet stays raised and the focused thing is whole in view.
+    await move(page,'End');await summary.focus();await page.keyboard.press('Enter');await still(page);await page.keyboard.press('Shift+Tab');await still(page);
+    await take(page,code,mode,'strip open, then Shift+Tab into the sheet',true,{at:'raised',open:false,top:tops.raised,focus:'body'});
+    await move(page,'End');
   };
   if(part!=='guided')for(const s of [...screens].sort((a,b)=>(b.code==='HO-3')-(a.code==='HO-3'))){ // HO-3 first.
     const page=await context.newPage(),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e).slice(0,300)));

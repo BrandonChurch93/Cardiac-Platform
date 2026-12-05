@@ -52,3 +52,16 @@ export function stripToggled(open:boolean,at:SheetAt,lifted:boolean):{to:SheetAt
   if(open)return at==='rest'?{to:'raised',lifted:true}:{to:null,lifted:false};
   return {to:lifted&&at==='raised'?'rest':null,lifted:false};
 }
+
+// While that row is open the sheet's heading stays whole in view. `sheetHeight` is the
+// raised sheet's height, `bodyTop` how far its scrolling box starts below its top (the
+// handle), `keep` how much of that box the heading needs: the row may take the rest.
+export const stripRoom=(sheetHeight:number,bodyTop:number,keep:number)=>Math.max(0,sheetHeight-bodyTop-keep);
+// A control in the open row is whole or it is not shown. `controls` are their tops and
+// bottoms measured from the top of the row's content; `room` is the height the row may
+// take. Where the row's foot would cut controls in two, the row ends at the top of the
+// highest of them; half a px either way is a control's edge on the foot, not a cut.
+export function wholeRows(room:number,controls:readonly {top:number,bottom:number}[]):number{
+  const cut=controls.filter(c=>c.top<room-0.5&&c.bottom>room+0.5);
+  return cut.length?Math.min(...cut.map(c=>c.top)):room;
+}

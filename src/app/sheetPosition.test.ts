@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,stripToggled} from './sheetPosition';
+import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,stripRoom,stripToggled,wholeRows} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -72,4 +72,24 @@ it('returns to rest when that row is closed, only if opening it raised the sheet
   // Closed while the sheet is at rest already (the visitor lowered it): nothing moves.
   expect(stripToggled(false,'rest',true)).toEqual({to:null,lifted:false});
   expect(stripToggled(false,'rest',false)).toEqual({to:null,lifted:false});
+});
+
+// The open last row and the sheet's heading (the lead, 1:06 AM MT, 5 December 2026): the row
+// takes what the raised sheet has left below the heading, and where its foot would cut a
+// control in two it ends above that control. The figures here are made up for the sums.
+it('gives the open row what the raised sheet has left under its own top and its heading',()=>{
+  expect(stripRoom(300,45,40)).toBe(215);
+  // Never less than nothing.
+  expect(stripRoom(60,45,40)).toBe(0);
+});
+it('ends the open row above the first control its foot would cut, and leaves it alone where none is cut',()=>{
+  const controls=[{top:2,bottom:46},{top:110,bottom:154},{top:180,bottom:224},{top:280,bottom:324}];
+  // The foot at 215 would cut the control from 180 to 224: the row ends at 180.
+  expect(wholeRows(215,controls)).toBe(180);
+  // The foot at 260 stands between two controls: nothing is cut.
+  expect(wholeRows(260,controls)).toBe(260);
+  // A control that ends exactly on the foot is whole.
+  expect(wholeRows(224,controls)).toBe(224);
+  // Two controls side by side are both cut: the row ends above the higher of the two tops.
+  expect(wholeRows(200,[{top:182,bottom:226},{top:180,bottom:224}])).toBe(180);
 });
