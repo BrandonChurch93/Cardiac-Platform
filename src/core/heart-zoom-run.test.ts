@@ -101,7 +101,7 @@ describe('the two faults against line 62',()=>{
       const s=setup({screen:'',section}),before=s.draws();
       s.finger('down',1,400);for(let i=1;i<=6;i++){s.tick();s.finger('move',1,400+20*i);}s.finger('up',1,520);s.ticks(30);
       expect(s.turn(),section).toBe(0);expect(s.doc.canvas.captured,section).toEqual([]);expect(s.doc.canvas.style.cursor??'',section).not.toBe('grabbing');
-      // Two fingers there are the browser's own: nothing zooms.
+      // Two fingers there are not the heart's: nothing zooms.
       s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,700);s.finger('up',1,400);s.finger('up',2,700);s.ticks(5);
       expect(s.turn(),section).toBe(0);expect(s.zoom(),section).toBe(1);expect(s.doc.canvas.captured,section).toEqual([]);
       expect(state.draws.slice(before).every(d=>d.azimuth===0&&d.mm===REST_MM),section).toBe(true);
@@ -189,10 +189,10 @@ describe('a finger on a label spot over the heart',()=>{
 });
 
 describe('the browser\'s part of a finger on the canvas',()=>{
-  it('is nothing in the application, the page\'s up and down in the live section, everything on the rest of the site, and follows the scene',()=>{
+  it('is nothing in the application and in the live section, the page\'s up and down on the rest of the site, and follows the scene',()=>{
     const s=setup();expect(s.doc.canvas.style.touchAction).toBe('none');
-    s.go({screen:'',section:'S-2'});expect(s.doc.canvas.style.touchAction).toBe('auto');
-    s.go({screen:'PL-2',section:'S-6'});expect(s.doc.canvas.style.touchAction).toBe('pan-y');
+    s.go({screen:'',section:'S-2'});expect(s.doc.canvas.style.touchAction).toBe('pan-y');
+    s.go({screen:'PL-2',section:'S-6'});expect(s.doc.canvas.style.touchAction).toBe('none');
     s.go({screen:'IN-1',section:''});expect(s.doc.canvas.style.touchAction).toBe('none');
   });
 });
