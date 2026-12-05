@@ -182,7 +182,12 @@ try {
             if (bare === back.i) { report.unproven.push(w + ' | the ' + bare + ' picture(s) before it carried no envelope'); console.log('   UNPROVEN', w, '| the', bare, 'picture(s) before it carried no envelope'); }
             else fault(where, how + ': a key-made press was not home in the first picture: picture ' + (back.i + 1) + ', ' + ms + ' ms | a step between: ' + (stepIn ? 'YES' : 'no'));
           }
-          if (reduced && back && back.i !== 0) fault(where, how + ': under reduced motion the view travelled, ' + ms + ' ms over ' + (back.i + 1) + ' pictures');
+          // Reduced motion, by pointer (a key-made press is judged above): the same rule for a picture without an envelope.
+          if (reduced && !byKey && back && back.i !== 0) {
+            const w = where + ': ' + how + ': under reduced motion the view was home in picture ' + (back.i + 1) + ', ' + ms + ' ms | a step between: ' + (stepIn ? 'YES' : 'no');
+            if (bare === back.i) { report.unproven.push(w + ' | the ' + bare + ' picture(s) before it carried no envelope'); console.log('   UNPROVEN', w, '| the', bare, 'picture(s) before it carried no envelope'); }
+            else fault(where, how + ': under reduced motion the view travelled, ' + ms + ' ms over ' + (back.i + 1) + ' pictures | a step between: ' + (stepIn ? 'YES' : 'no'));
+          }
           if (how === 'the key R' && resets !== 0) fault(where, how + ': the page sent a reset of its own');
           if (!back) fault(where, how + ': the view did not come home in 20 s');
           else if (!stayed) fault(where, how + ': the view did not stay home');
