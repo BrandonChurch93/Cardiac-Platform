@@ -50,7 +50,8 @@ const frameFor = (slot, index, phase, extra = {}) => {
   const at = (u, v, k) => { const rest = [envelope[0] + w * u, envelope[1] + h * v]; return {rest, screen: [rest[0] + travel * Math.sin(2 * Math.PI * phase + k), rest[1] + travel * Math.cos(2 * Math.PI * phase + k) * 0.6]}; };
   const anchors = [['speed-healthy', 0.34, 0.40], ['speed-channel', 0.56, 0.60], ['wall-thinnest', 0.64, 0.34], ['channel-1', 0.48, 0.72], ['artery-nearest', 0.4, 0.3], ['nerve-breathing', 0.7, 0.5]]
     .map(([id, u, v], k) => ({id, ...at(u, v, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
-  return {FIXTURE: true, frame: {index, ...extra}, envelope, anchors};
+  // The labels move by the picture's time on the page's clock: a made-up frame's is its made-up clock.
+  return {FIXTURE: true, frame: {index, ...extra}, pictureMs: extra.timeMs ?? null, envelope, anchors};
 };
 
 const sizes = Object.entries(cfg.layout.sizes);
@@ -61,6 +62,8 @@ try {
     const row = report.sizes[name] = {viewport: [width, height], touch};
     for (const [mode, reducedMotion] of [['plain', 'no-preference'], ['reduced', 'reduce']]) {
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch, reducedMotion});
+      // One size or mode that fails must not hide the ones after it: its error is kept and the run goes on.
+      try {
       // The scene now sends its own drawn-frame events, with no anchors. A fixture run answers only its own made-up frames.
       await context.addInitScript(() => window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) e.stopImmediatePropagation(); }, true));
       const page = await context.newPage();
@@ -119,14 +122,17 @@ try {
             const anchor = still.anchors.find(x => p.id === x.id || p.id === 'source:' + x.id || x.id === labelAnchor[p.id]);
             row.dots.push({id: p.id, radius: p.r, attributeToAnchorPx: round(Math.hypot(p.cx - anchor.screen[0], p.cy - anchor.screen[1])), paintedCentroidToAnchorPx: round(Math.hypot(centroid[0] - anchor.screen[0], centroid[1] - anchor.screen[1])), colour: p.colour});
           } else {
-            const ys = mine.map(h => h.y), xs = mine.map(h => h.x);
-            row.labels.push({id: p.id, text: p.text, weight: p.weight, figures: p.figures, fontSize: p.fontSize, colour: p.colour, transform: p.transform, box: p.box.map(round), inkHeightPx: mine.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0, inkInsideBox: mine.length > 0 && Math.min(...xs) >= Math.floor(p.box[0]) - 1 && Math.max(...xs) <= Math.ceil(p.box[2]) + 1});
+            const ys = mine.map(h => h.y), xs = mine.map(h => h.x), dot = before.find(q => q.id === p.id && q.part === 'dot'), spot = dot ? {cx: (dot.box[0] + dot.box[2]) / 2, cy: (dot.box[1] + dot.box[3]) / 2} : null;
+            row.labels.push({id: p.id, text: p.text, weight: p.weight, figures: p.figures, fontSize: p.fontSize, colour: p.colour, transform: p.transform, box: p.box.map(round), inkHeightPx: mine.length ? Math.max(...ys) - Math.min(...ys) + 1 : 0, inkInsideBox: mine.length > 0 && Math.min(...xs) >= Math.floor(p.box[0]) - 1 && Math.max(...xs) <= Math.ceil(p.box[2]) + 1,
+              // From the middle of the label's spot (its dot) to the nearest edge of its words: of their box, and of their painted pixels.
+              spotToWordsBoxPx: spot ? round(Math.hypot(Math.max(p.box[0] - spot.cx, 0, spot.cx - p.box[2]), Math.max(p.box[1] - spot.cy, 0, spot.cy - p.box[3]))) : null,
+              spotToWordsInkPx: spot && mine.length ? round(Math.min(...mine.map(h => Math.hypot(Math.max(h.x - spot.cx, 0, spot.cx - h.x - 1), Math.max(h.y - spot.cy, 0, spot.cy - h.y - 1))))) : null, spot: spot ? [round(spot.cx), round(spot.cy)] : null});
           }
         }
         // The source line's far end against its panel's outer edge and its row's height.
         const sourceLine = before.find(p => p.part === 'line' && p.kind === 'source');
         row.sourceEnd = sourceLine && row.sourcePanel ? {end: [round(sourceLine.x2), round(sourceLine.y2)], panelEdgeFacingHeart: round(sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]),
-          toPanelEdgePx: round(Math.abs(sourceLine.x2 - (sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]))), toRowMiddlePx: round(Math.abs(sourceLine.y2 - (row.sourceRow[1] + row.sourceRow[3]) / 2)),
+          toPanelEdgePx: round(Math.abs(sourceLine.x2 - (sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]))), /* Against the middle of the row's box, the box rounded to whole pixels: on a turned panel that is not the row's middle line. smoke-slant.mjs reads the true one. */ toRoundedBoxMiddlePx: round(Math.abs(sourceLine.y2 - (row.sourceRow[1] + row.sourceRow[3]) / 2)),
           changedPixelsInsidePanel: hits.filter(h => h.d >= 8 && h.x + 0.5 > row.sourcePanel.box[0] + 1 && h.x + 0.5 < row.sourcePanel.box[2] - 1 && h.y + 0.5 > row.sourcePanel.box[1] && h.y + 0.5 < row.sourcePanel.box[3]).length} : {drawn: !!sourceLine, panel: !!row.sourcePanel};
         const claimed = hits.filter(h => before.some(p => near(h, p.box, 1.5)));
         row.paintedOutsideParts = hits.length - claimed.length;
@@ -204,8 +210,10 @@ try {
       live.statesSeen = [...new Set(trace.flatMap(f => f.parts.map(p => p.state)))].sort();
       // 3. Leave the screen by its own next link (no reload). The old screen's labels must go, by the view switch's timing.
       const from = await fresh.locator('main[data-screen]').getAttribute('data-screen');
-      // The link to the next screen: beside the heart at the wider sizes, in the sheet (which may lie below the fold) at the narrower.
-      await fresh.evaluate(() => (document.querySelector('main[data-screen] a[class*="next"]') ?? document.querySelector('main[data-screen] a[class*="stepOn"]')).click());
+      // The link to the next screen: beside the heart at the widest size, in the top bar below that, in the sheet (which
+      // may lie below the fold) at the narrower sizes. It is found wherever the page has it.
+      await fresh.evaluate(() => { const link = [...document.querySelectorAll('a[class*="next"], a[class*="stepOn"]')].find(a => a.getClientRects().length);
+        if (!link) throw Error('The smoke found no link to the next screen on this page'); link.click(); });
       await fresh.waitForFunction(code => document.querySelector('main[data-screen]')?.getAttribute('data-screen') !== code, from);
       const heartKept = await fresh.evaluate(() => !!document.getElementById('priorbeat-heart'));
       const after = heartKept ? await fresh.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart'); return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f})); return [...document.querySelectorAll('[data-hairline-part]')].map(el => el.getAttribute('data-hairline-state')); }); },
@@ -308,7 +316,8 @@ try {
       }
       await turner.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-turn-end.png')});
       await fresh.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-live-end.png')});
-      await context.close();
+      } catch (e) { report.errors.push(name + ' ' + mode + ': ' + String(e?.stack ?? e)); }
+      finally { await context.close(); }
     }
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
@@ -316,5 +325,7 @@ finally { await browser.close(); await new Promise(r => server.httpServer.close(
 writeFileSync(join(out, 'FIXTURE-report.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify(report, null, 1));
 console.log('FIXTURE smoke written to', out);
+// A run with an error has read less than it says: it must not pass for a whole one.
+if (report.errors.length) { console.log('FAILED with', report.errors.length, 'error(s); sizes read whole:', Object.entries(report.sizes).filter(([, r]) => r.reducedNullEnvelope).map(([n]) => n).join(', ') || 'none'); process.exitCode = 1; }
 
 function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
