@@ -37,6 +37,13 @@ const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox',
 const receipt={served:site.kind,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),frame:held,rows:[],failures:[]};
 const fail=(where,what)=>{receipt.failures.push(where+': '+what);console.log('  FAIL '+where+': '+what)};
 const near=(a,b)=>Math.abs(a-b)<=0.6;
+// The share of its travel by which the rise's spring passes its end at the most: the first peak of the
+// spring of motion row 1, worked from its mass, stiffness and damping in config. Nothing if it does not swing.
+const spring=cfg.motion.tokens[cfg.motion.interactions.find(r=>r.n===1).tokens.move];
+const zeta=spring.damping/(2*Math.sqrt(spring.stiffness*spring.mass)),springPeak=zeta<1?Math.exp(-zeta*Math.PI/Math.sqrt(1-zeta*zeta)):0;
+// A top is printed to two places, and two printed tops are compared (the highest and the settled one);
+// that rounding is the only allowance.
+const printed=0.005;
 // In the page: watch the guide's aim, and stand in for the page's line where the page has none.
 function watchAims(){
   const name='priorbeat:guide-aim',scroll=Element.prototype.scrollIntoView;
@@ -205,7 +212,8 @@ try{if(part==='wide')await wide();else for(const [size,{width,height}] of sizes)
     if(low.at!=='rest'||!near(low.top,tops.rest))fail(where,'a sheet the visitor lowered is not at rest after the guide ended: '+JSON.stringify(low));
     if(low.documentHeight>height)fail(where,'the page is '+low.documentHeight+' px long');
     // 8. How far the rise passes the raised line before it settles: the handle's own rise (a tap), and the
-    // rise drawn for an aim. Every frame's top is read. Noted, and a fault only if it does not settle on the line.
+    // rise drawn for an aim. Every frame's top is read. A fault if it does not settle on the line, or if it
+    // passes the line by more than the spring's own peak (a named limit; the lead, 5:46 AM MT, 5 December 2026).
     let paths=null;
     if(!reduced){
       const path=async act=>{
@@ -213,7 +221,7 @@ try{if(part==='wide')await wide();else for(const [size,{width,height}] of sizes)
           const step=()=>{window.__tops.push(+s.getBoundingClientRect().top.toFixed(2));if(performance.now()-t0<ms)requestAnimationFrame(step)};requestAnimationFrame(step)},riseMs+500);
         await act();await page.waitForTimeout(riseMs+700);
         const seen=await page.evaluate(()=>window.__tops);
-        return {frames:seen.length,highest:Math.min(...seen),settled:seen.at(-1),past:+(tops.raised-Math.min(...seen)).toFixed(2)};
+        return {frames:seen.length,highest:Math.min(...seen),settled:seen.at(-1),past:+(tops.raised-Math.min(...seen)).toFixed(2),peak:+(springPeak*(tops.rest-tops.raised)).toFixed(3)};
       };
       const byHandle=await path(()=>page.locator('section[data-phone-sheet]>button').tap());
       await page.locator('section[data-phone-sheet]>button').focus();await page.keyboard.press('End');await frames(page);
@@ -222,10 +230,12 @@ try{if(part==='wide')await wide();else for(const [size,{width,height}] of sizes)
       await mark(page,false);await frames(page);await page.waitForTimeout(riseMs+100);
       paths=say('how far the rise passes the raised line',{byHandle,byAim});
       for(const [name,v] of Object.entries(paths))if(!near(v.settled,tops.raised))fail(where,'the rise ('+name+') does not settle on the raised line: '+JSON.stringify(v));
+      // The passing is held to the spring's own peak over this window's travel.
+      for(const [name,v] of Object.entries(paths))if(v.settled-v.highest>springPeak*(tops.rest-tops.raised)+2*printed)fail(where,'the rise ('+name+') passes the line it settles on by '+(v.settled-v.highest).toFixed(2)+' px, more than the spring\'s own peak of '+v.peak+' px ('+springPeak.toFixed(5)+' of the travel of '+(tops.rest-tops.raised).toFixed(2)+' px)');
     }
     if(errors.length)fail(where,'page errors: '+errors.join(' | '));
     row.errors=errors;receipt.rows.push(row);
-    if(paths)console.log(size,code,'the rise against the raised line',+tops.raised.toFixed(2)+': by the handle, highest top',paths.byHandle.highest,'('+paths.byHandle.past+' px past), settles at',paths.byHandle.settled,'in',paths.byHandle.frames,'frames | for an aim, highest top',paths.byAim.highest,'('+paths.byAim.past+' px past), settles at',paths.byAim.settled,'in',paths.byAim.frames,'frames');
+    if(paths)console.log(size,code,'the rise against the raised line',+tops.raised.toFixed(2)+': by the handle, highest top',paths.byHandle.highest,'('+paths.byHandle.past+' px past), settles at',paths.byHandle.settled,'in',paths.byHandle.frames,'frames | for an aim, highest top',paths.byAim.highest,'('+paths.byAim.past+' px past), settles at',paths.byAim.settled,'in',paths.byAim.frames,'frames | the spring\'s own peak here',paths.byAim.peak,'px ('+springPeak.toFixed(5)+' of the travel of '+(tops.rest-tops.raised).toFixed(2)+' px), the most a rise may pass the line it settles on');
     console.log(size,code,reduced?'reduced motion':'motion','double: rest',arrival.top,'| fits ('+small.height+' in '+small.before.room+'): stays',small.after.top,'| does not fit ('+big.height+' in '+big.before.room+'): top at the read',big.after.top,'target',big.box.join(' to '),'body',big.body.join(' to '),
       '| two frames later ('+drawn.msSinceAim+' ms after the aim) top',drawn.top,'animations',JSON.stringify(drawn.animations.map(a=>a.duration+' ms '+a.properties.join('+'))),'| next small target: stays',next.after.top,'| guide ended:',ended.at,ended.top,'| moved by the visitor, then the guide ended:',kept.at,kept.top,'| lowered by the visitor, then the guide ended:',low.at,low.top,'| doc',low.documentHeight+'/'+height);
     await context.close();
