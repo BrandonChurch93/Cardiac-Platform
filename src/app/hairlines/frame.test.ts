@@ -634,6 +634,15 @@ describe('a site the scene says is not seen', () => {
     for (const none of [undefined, null, 'yes', 1]) expect(readDrawn(raw(none))!.anchors[0].visibleThroughBeat).toBeNull();
   });
 
+  // The lead, 11:33 AM MT, 5 December 2026: no refusal in the product; the scene and the layer ship in one build. This is the
+  // one watch. It reads the scene's file as text (the layer imports nothing of src/core).
+  // RED HERE: the scene changed what it draws. Read again `readDrawn` in frame.ts against `drawnDetail` and the type `DrawnDetail`
+  // in src/core/scene-readout.ts, key by key (THE VERSION'S RULE stands above that type), and `seen`; only then change this number.
+  it('was written against the scene\'s drawn event of version 1', () => {
+    const said = /^export const DRAWN_VERSION\s*=\s*(\d+)\s*;/m.exec(readFileSync('src/core/scene-readout.ts', 'utf8'));
+    expect(said && Number(said[1])).toBe(1);
+  });
+
   it('reads the word under the name visibleThroughBeat alone: a key named visible is no word', () => {
     const old = readDrawn(raw(false, true, 'visible'))!.anchors[0];
     expect(old).toEqual({id: 'a', screen: [50, 60], rest: [51, 61], travel: 4, facing: true, visibleThroughBeat: null});
