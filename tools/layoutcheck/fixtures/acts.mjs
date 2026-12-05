@@ -5,6 +5,9 @@ const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 export const hover = 'hover-panel-facing', dim = 'other-panels-dim', light = 'pointer-light-on-tissue-and-nearest-glass', fold = 'oldest-fold-on-overflow';
 const fx = (name, size, expect, says) => ({name: 'acts-' + name + '-' + size, size, path: '/acts.html?case=' + name, expect, ...(says ? {says} : {})});
 const finger = 'a mouse at a finger size; the kit names no hover for a finger';
+// The ink of a dimmed panel at a known opacity, as the reason prints it to one decimal place: the judge's own measure is read on
+// pages of opacity 0.5, 0.8 and 1, flat and turned, on every pass, and a pass stops at the self-test if one comes back otherwise.
+const ink = share => '(' + share.toFixed(1) + ' to one decimal place';
 
 export const actsFixtures = [
   // The page answers as the kit says. Below 1024 px the two readings made with a mouse read unproven, and say why.
@@ -17,16 +20,18 @@ export const actsFixtures = [
   fx('part-facing', 'wide', {[hover]: F}, {[hover]: 'did not face'}),
   fx('no-return', 'wide', {[hover]: F}, {[hover]: 'did not go back'}),
   fx('slow-facing', 'wide', {[hover]: U}, {[hover]: 'not settled'}),
-  fx('flat', 'wide', {[hover]: N, [dim]: S}, {[hover]: 'was flat at rest'}),
+  fx('flat', 'wide', {[hover]: N, [dim]: S}, {[hover]: 'was flat at rest', [dim]: ink(0.8)}),
   // Panels dim when another has the pointer.
-  fx('no-dim', 'wide', {[hover]: S, [dim]: F}),
-  fx('dim-half', 'wide', {[dim]: F}),
+  fx('no-dim', 'wide', {[hover]: S, [dim]: F}, {[dim]: ink(1)}),
+  fx('dim-half', 'wide', {[dim]: F}, {[dim]: ink(0.5)}),
+  fx('flat-no-dim', 'wide', {[dim]: F}, {[dim]: ink(1)}),
+  fx('flat-dim-half', 'wide', {[dim]: F}, {[dim]: ink(0.5)}),
   fx('one-then-two', 'wide', {[dim]: S, [fold]: S}, {[dim]: 'at depth 1'}),
   fx('one-then-two-no-dim', 'wide', {[dim]: F}, {[dim]: 'at depth 1'}),
   // The pointer carries a soft light across the tissue and the nearest edge of glass.
   fx('no-light', 'wide', {[light]: F}, {[light]: 'an eye must tell light from the ring'}),
   fx('no-light', 'medium', {[light]: F}),
-  fx('light-tissue-only', 'wide', {[light]: F}, {[light]: 'nearest edge of glass'}),
+  fx('light-tissue-only', 'wide', {[dim]: S, [light]: F}, {[dim]: ink(0.8), [light]: 'nearest edge of glass'}), // and the ink of a turned panel at 0.8
   fx('light-ring', 'wide', {[light]: F}, {[light]: 'an eye must tell light from the ring'}),
   fx('light-stuck', 'medium', {[light]: F}, {[light]: 'did not follow'}),
   fx('deaf', 'wide', {[hover]: F, [light]: U}, {[light]: 'does not answer the pointer'}),

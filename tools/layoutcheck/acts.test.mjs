@@ -12,7 +12,8 @@ import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
-import {actsFixtures} from './fixtures/acts.mjs';
+import {glassHalfUnread, lines} from './acts-unread.mjs';
+import {actsFixtures, dim} from './fixtures/acts.mjs';
 import {inventory} from './inventory.mjs';
 import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
@@ -119,6 +120,30 @@ test('ink and change: the text of a box is what differs once the text is hidden;
   const clip = {...picture(10, 5, () => [243, 240, 233]), x: 10, y: 5}; // the same letters, pictured as a clip of the window
   assert.equal(inkIn(clip, hidden, [0, 0, 40, 20]), full);
   assert.equal(changedPx(shown, hidden, [0, 0, 40, 20]), 50); assert.equal(changedPx(shown, shown, [0, 0, 40, 20]), 0);
+});
+
+test('the ink is read at every known opacity, flat and turned: pages of 0.5, 0.8 and 1 each way, each held to its own figure', () => {
+  // The fixture page's own cases (fixtures/acts.html): `turned: false` is flat, `dim` is the opacity the other panels take; 0.8 where unsaid.
+  const page = readFileSync(join(fixtureDir, 'acts.html'), 'utf8'), known = [];
+  for (const f of actsFixtures.filter(f => f.size === 'wide' && /^\(\d\.\d to one decimal place$/.test(f.says?.[dim] ?? ''))) {
+    const name = f.path.split('case=')[1], line = page.split('\n').find(l => l.trimStart().startsWith("'" + name + "': {"));
+    assert.ok(line, 'no case ' + name + ' in fixtures/acts.html');
+    const opacity = Number(/\bdim: ([\d.]+)/.exec(line)?.[1] ?? 0.8), flat = /turned: false/.test(line);
+    assert.equal(f.says[dim], '(' + opacity.toFixed(1) + ' to one decimal place', name + ' is held to the opacity its page takes');
+    assert.equal(f.expect[dim], Math.abs(opacity - (1 - config.motion.interactions.find(x => x.n === 3).values.othersDim)) <= ACTS.dimWithin ? 'satisfied' : 'failed');
+    known.push((flat ? 'flat ' : 'turned ') + opacity.toFixed(1));
+  }
+  assert.deepEqual([...new Set(known)].sort(), ['flat 0.5', 'flat 0.8', 'flat 1.0', 'turned 0.5', 'turned 0.8', 'turned 1.0']);
+});
+test('the views where the glass half was not read are listed from a pass\'s audit, and an audit the reading did not speak in says so', () => {
+  const o = (more = {}) => ({clause: 'pointer-light-on-tissue-and-nearest-glass', result: 'unproven', reason: 'r', facts: {reading: 'acts', ...more}, address: '/x?studyFrame=0'});
+  const audit = {cells: [
+    {screen: 'A-1', size: 'wide', width: 1920, height: 1080, limit: 'light', observations: [o({glassHalfNotRead: true}), {clause: 'other-panels-dim', result: 'satisfied', facts: {reading: 'acts'}}]},
+    {screen: 'A-2', size: 'wide', width: 1920, height: 1080, limit: 'light', observations: [o()]},
+    {screen: 'A-1', size: 'wide', width: 1920, height: 1080, limit: 'count', observations: [{clause: 'oldest-fold-on-overflow', result: 'unproven', facts: {reading: 'acts', glassHalfNotRead: true}}]}]};
+  assert.deepEqual(glassHalfUnread(audit), [{view: 'A-1/wide', width: 1920, height: 1080, result: 'unproven', address: '/x?studyFrame=0'}]);
+  assert.deepEqual(lines(audit), ['Glass half not read (no panel open): 1 of the 2 views the reading acts spoke of for light/pointer-light-on-tissue-and-nearest-glass.', '  A-1/wide (1920 x 1080) unproven /x?studyFrame=0']);
+  assert.match(lines({cells: []}).at(-1), /spoke of no view in this audit: the list says nothing/);
 });
 
 test('every page of the reading acts is judged as written, in a real browser', {skip, timeout: 900000}, async () => {

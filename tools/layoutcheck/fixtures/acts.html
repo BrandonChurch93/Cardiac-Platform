@@ -40,6 +40,8 @@
     'flat': {turned: false},                      // nothing stands turned at rest
     'no-dim': {dim: 1},                           // the other panels keep their full ink
     'dim-half': {dim: .5},                        // they dim to half, not to 0.8
+    'flat-no-dim': {turned: false, dim: 1},       // the same two on flat panels: the judge's ink is read at every known opacity,
+    'flat-dim-half': {turned: false, dim: .5},    // flat and turned (0.5, 0.8 and 1), on every pass
     'one-then-two': {supportingAtRest: 0, opener: true},             // one panel at rest; a press opens a second
     'one-then-two-no-dim': {supportingAtRest: 0, opener: true, dim: 1},
     'no-light': {light: null},                    // the pointer rests on the heart and nothing lights
