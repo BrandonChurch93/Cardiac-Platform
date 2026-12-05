@@ -30,13 +30,16 @@ function screen(path:string){
 // holds it and the layout role of the nearest marked ancestor.
 const empty=new Set(['br','hr','img','input','meta','link','path','circle','rect','line','ellipse','polyline','polygon','use','stop','source','col','area','wbr']);
 function runs(html:string){
-  const out:{text:string,classes:string,role:string}[]=[],stack:{classes:string,role:string}[]=[];
+  // "undrawn" is text the browser lays out no box for as the page is served: the options of
+  // a closed select, and what a closed disclosure holds besides its summary.
+  const out:{text:string,classes:string,role:string,undrawn:boolean}[]=[],stack:{classes:string,role:string,tag:string,open:boolean,undrawn:boolean}[]=[];
   for(const [token] of html.matchAll(/<[^>]+>|[^<]+/g)){
     if(token.startsWith('</'))stack.pop();
     else if(token.startsWith('<')){
       const tag=/^<([\w-]+)/.exec(token)![1],role=/data-layout-role="(\w+)"/.exec(token)?.[1]??stack.at(-1)?.role??'';
-      if(!token.endsWith('/>')&&!empty.has(tag))stack.push({classes:/\bclass="([^"]*)"/.exec(token)?.[1]??'',role});
-    }else if(token.trim())out.push({text:token.replace(/&amp;/g,'&').replace(/&#x27;/g,"'").replace(/&quot;/g,'"').trim(),classes:stack.at(-1)?.classes??'',role:stack.at(-1)?.role??''});
+      const up=stack.at(-1),undrawn=!!up?.undrawn||tag==='option'||(up?.tag==='details'&&!up.open&&tag!=='summary');
+      if(!token.endsWith('/>')&&!empty.has(tag))stack.push({classes:/\bclass="([^"]*)"/.exec(token)?.[1]??'',role,tag,open:/\sopen(=|\s|>)/.test(token),undrawn});
+    }else if(token.trim())out.push({text:token.replace(/&amp;/g,'&').replace(/&#x27;/g,"'").replace(/&quot;/g,'"').trim(),classes:stack.at(-1)?.classes??'',role:stack.at(-1)?.role??'',undrawn:!!stack.at(-1)?.undrawn});
   }
   expect(stack).toEqual([]);
   return out;
@@ -117,4 +120,34 @@ it('shows no label in lower case on any glass surface of any screen',()=>{
       for(const [,name] of m[1].matchAll(/<span>([^<]+)<\/span>/g)){labels++;expect(name,b+' '+path).toMatch(/^[A-Z0-9]/);}
   }
   expect(checked).toBeGreaterThan(1000);expect(labels).toBeGreaterThan(300);
+});
+
+// A word written in capitals shouts. The judge's rule (tools/layoutcheck/judge.mjs,
+// caseFaults) lets one pass only where the config itself writes it so, as it does a name
+// name. This holds the same for every text run on glass that is drawn as the page is served,
+// at every band and address; text with no box (see "undrawn" above) is not read here, as the
+// judge's census does not read it. Found by the layout map of 5 December 2026: the slice frame's
+// "SYNTHETIC" on TW-3 and TW-4 (the lead's order of 1:16 AM MT: "Synthetic").
+const configText=readFileSync('config/showcase.json','utf8');
+const shouted=(text:string)=>(text.match(/[A-Za-z][A-Za-z'’-]*/g)??[]).filter(w=>
+  w.length>=2&&w===w.toUpperCase()&&!new RegExp('(^|[^A-Za-z])'+w.replace(/[-]/g,'\\$&')+'($|[^A-Za-z])').test(configText));
+
+it('reads a word in capitals as the judge does',()=>{
+  expect(shouted('Atlas section SYNTHETIC')).toEqual(['SYNTHETIC']);
+  expect(shouted('Atlas section Synthetic')).toEqual([]);
+  expect(shouted('A v2 plan, 46 mm')).toEqual([]);
+  // A name the config writes in capitals passes; one it does not write fails.
+  const name=/"[^"]*\b([A-Z]{2,})\b[^"]*"/.exec(configText)![1];
+  expect(shouted('The '+name+' wall')).toEqual([]);
+  expect(shouted('The QQZX wall')).toEqual(['QQZX']);
+});
+
+it('draws no word in capitals on any glass surface unless the config writes it so',()=>{
+  const found=new Set<string>();let checked=0;
+  for(const b of ['wide','medium','sheet'] as Band[])for(const [path,r] of addresses){
+    if(r.kind!=='screen')continue;band=b;
+    for(const t of runs(screen(path)).filter(t=>glass(t.role)&&!t.undrawn)){checked++;for(const w of shouted(t.text))found.add(r.screen.code+': '+w+' in "'+t.text.slice(0,40)+'"')}
+  }
+  expect(checked).toBeGreaterThan(1000);
+  expect([...found]).toEqual([]);
 });

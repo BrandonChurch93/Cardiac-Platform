@@ -29,7 +29,7 @@ function Sheet({index,flag,dispatch,onReady,onPaint}:{index:number,flag?:Flag,di
       dispatch({type:'seen',e:{id:flag.id,slice:index,mesh:flag.mesh,segments:lines.length,hash:contourId(lines),proposalHash:contourId(shift)}});
     }onReady?.(true);onPaint?.(index);
   },[slice,flag,layer,dispatch]);
-  return <figure className={css.sliceFrame}><div><span>Atlas section</span><strong>SYNTHETIC</strong></div>
+  return <figure className={css.sliceFrame}><div><span>Atlas section</span><strong>Synthetic</strong></div>
     <canvas ref={canvas} width="176" height="176" data-slice={slice?.index} data-exterior={slice&&contourId(slice.lines[outside])} role="img" aria-label={'Synthetic cross-section '+index+(flag?', '+flag.label+' outlines':'')}/>
     <figcaption>{error?'Section unavailable. No review decision can be made.':slice?'Slice '+index+' / '+count+' · rest plane y '+slice.y.toFixed(2)+' mm':'Computing atlas cross-section…'}</figcaption>
     {flag&&<label className={css.field}>Outline display<select value={layer} onChange={e=>setLayer(e.target.value)}><option value="both">Compare both outlines</option><option value="reference">Reconstructed edge only</option><option value="proposal">Proposed outline only</option><option value="image">Grayscale section only</option></select></label>}
