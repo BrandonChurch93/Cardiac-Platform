@@ -91,13 +91,14 @@ describe('the pointer\'s light, in the running scene',()=>{
     expect(state.draws.slice(before).some(d=>d.lamp&&Math.abs(d.level-full)<1e-9)).toBe(true);
   });
   it('the readout\'s light says the light as it is applied: nothing before a pointer, then its place and whether it is on tissue',()=>{
-    type Light={active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}|null;
+    type Light={active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number;ring:unknown}|null;
     const s=setup(),read=():Light=>(s.host as unknown as {priorbeatReadout():{light:Light}}).priorbeatReadout().light;
-    s.run(100);expect(read()).toEqual({active:false,screen:null,onTissue:false,nearestPanel:null,othersDim:0});
-    s.pointer('pointermove',...MIDDLE);s.run(row.ms.in+60);expect(read()).toEqual({active:true,screen:[...MIDDLE],onTissue:true,nearestPanel:null,othersDim:0});
-    s.pointer('pointermove',...BESIDE);s.run(row.ms.out+60);expect(read()).toEqual({active:true,screen:[...BESIDE],onTissue:false,nearestPanel:null,othersDim:0});
-    // The panel's box is not carried.
-    expect(Object.keys(read()!)).toEqual(['active','screen','onTissue','nearestPanel','othersDim']);
+    s.run(100);expect(read()).toEqual({active:false,screen:null,onTissue:false,nearestPanel:null,othersDim:0,ring:null});
+    s.pointer('pointermove',...MIDDLE);s.run(row.ms.in+60);expect(read()).toEqual({active:true,screen:[...MIDDLE],onTissue:true,nearestPanel:null,othersDim:0,ring:null});
+    s.pointer('pointermove',...BESIDE);s.run(row.ms.out+60);expect(read()).toEqual({active:true,screen:[...BESIDE],onTissue:false,nearestPanel:null,othersDim:0,ring:null});
+    // The panel's box is not carried. `ring` is the scene's ring (pointer-ring-wiring.test.ts); a pointer on an element over the
+    // heart, as here, has none.
+    expect(Object.keys(read()!)).toEqual(['active','screen','onTissue','nearestPanel','othersDim','ring']);
   });
   it('pointer out: the lamp goes down in ms.out and the scene is drawn again as it was, with no lamp',()=>{
     const s=setup();s.run(100);s.pointer('pointermove',...MIDDLE);s.run(row.ms.in+60);

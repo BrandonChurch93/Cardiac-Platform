@@ -70,6 +70,9 @@ import config from '../../config/showcase.json';
  *   px), onTissue, nearestPanel (the id of the lit panel, or null),
  *   othersDim (the strongest dimming of another panel, 0 to 1). Null on a
  *   page with no pointer light. The lit panel's box is not carried.
+ *   light.ring: the scene's ring (pointer-ring.ts): null when the last
+ *   picture carried none, else {at:[x,y], on:'tissue'|'canvas'}: where its
+ *   middle is, CSS px of the page, and what it lies on.
  * - tissue.layers: the names of the layers the last picture carried, lower
  *   case, in the kit's order; empty when it carried none. tissue.reason:
  *   null when a layer is drawn, else why none is: one code of the closed
@@ -315,8 +318,10 @@ export interface DrawnDetail {
 export interface ReadoutGrab {radiusPx:number;by:'tissue'|'envelope'|'envelope-kept'|'outline'|'canvas';count:number}
 /** The words a grab's radius can be read from (heart-drag.ts, `GrabRadius`). */
 const GRAB_WORDS:readonly string[]=['tissue','envelope','envelope-kept','outline','canvas'];
-/** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried). */
-export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}
+/** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried), and the scene's ring. */
+export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number;ring:ReadoutRing|null}
+/** The scene's ring in the last picture: where its middle is, CSS px of the page, and what it lies on. */
+export interface ReadoutRing {at:[number,number];on:'tissue'|'canvas'}
 /** A site as version 2 says it: version 1's entry, and whether it is seen (null unless the read asks for it). */
 export type ReadoutAnchorV2=ReadoutAnchor&{visible:boolean|null};
 /** THE READ'S ARGUMENT: one object, every key optional. The keys are a closed list; a key that is not on it throws. */
@@ -393,7 +398,7 @@ export interface ReadoutSources {
   /** The layers the last picture carried (names in the kit's order, one space between; '' for none), and why none is drawn. */
   tissue?():{layers:string;reason:LayerReason|null};
   /** The pointer's light as it is applied now; null where the page has none. */
-  light?():ReadoutLight|null;
+  light?():(Omit<ReadoutLight,'ring'>&{ring?:ReadoutRing|null})|null;
   /** The last taking of hold: the pair heart-drag.ts `grabRadius` returned for it, and which grab of the page it was (from 1); null for none. */
   grab?():{px:number;by:ReadoutGrab['by'];count:number}|null;
 }
@@ -560,7 +565,8 @@ export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:
     heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box),depthNear:null,depthFar:null,sizeMm:null},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},
     floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},depthOrder:{room:null,floor:null,heart:null},
-    light:light?{active:light.active,screen:light.screen?[light.screen[0],light.screen[1]]:null,onTissue:light.onTissue,nearestPanel:light.nearestPanel,othersDim:light.othersDim}:null,
+    light:light?{active:light.active,screen:light.screen?[light.screen[0],light.screen[1]]:null,onTissue:light.onTissue,nearestPanel:light.nearestPanel,othersDim:light.othersDim,
+      ring:light.ring?{at:[light.ring.at[0],light.ring.at[1]],on:light.ring.on}:null}:null,
     anchors:anchorsV2(source,box,options.visible),
     route:{screen:text(asked?.screen),section:text(asked?.section),heartState:text(asked?.heartState),renderedState:text(source.renderedState)},
     scene:{pxPerMmAtHeart:null,drawn:Number.isInteger(drawn)&&drawn>0?drawn:0},

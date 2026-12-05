@@ -9,7 +9,7 @@ import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-de
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
-import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutSources} from './scene-readout';
+import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutRing,type ReadoutSources} from './scene-readout';
 import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
 import {pointerKind,pressReport} from './spot-report';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
@@ -23,6 +23,9 @@ import {reducedMotion} from './reduced-motion';
 import {betweenCallbacks,waitThen} from './between-callbacks';
 import {GLASS_ROLES} from './pointer-light';
 import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './pointer-light-run';
+import {POINTER_RING_MARK} from './pointer-image';
+import {RING_RATE,noRingRate,pointerRingRun,ringRate,type RingShown} from './pointer-ring';
+import {pointerRingScene} from './pointer-ring-scene';
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 import {tissueLayers} from './tissue-layers';
@@ -323,13 +326,15 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // The last taking of hold: the pair heart-drag.ts `grabRadius` gave for it, and which grab of this page it was, counted from 1
     // (the readout's `grab`; lead, 8:36 AM MT, 5 December 2026). Written where the radius is found (`turnPerPx`), and nowhere else.
     let lastGrab:(GrabRadius&{count:number})|null=null;
+    // The scene's ring as the last picture carried it (the readout's `light.ring`); set where the ring is made, below.
+    let ringNow:()=>ReadoutRing|null=()=>null;
     const sources:ReadoutSources={canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut,held:levelHeld}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null,
       asked:()=>asked,renderedState:RENDERED_STATE,settled,atRest:()=>!turn.moving()&&!zoom.moving(),drawn:()=>picturesDrawn,
       // The drawn event's `atHome` (scene-readout.ts, `DrawnDetail`): the visitor's turn and size are the resting view's. Not in the readout.
       atHome:()=>atFront(core.azimuth)&&zoom.value()===zoom.farthest,
-      tissue:()=>({layers:layersDrawn,reason:layerReason()}),light:()=>light?light.read():null,grab:()=>lastGrab};
+      tissue:()=>({layers:layersDrawn,reason:layerReason()}),light:()=>light?{...light.read(),ring:ringNow()}:null,grab:()=>lastGrab};
     // The nearest the heart may come here and stay whole inside the canvas, at any turn and through the whole beat (lead, 12:02 AM
     // MT, 5 December 2026: "no hard cut edge may ever be shown"; the rule is `turnReach` and `nearestWhole` in heart-zoom.ts). The
     // heart's reach is taken from the envelope's own balls, so it exists once the envelope's shape has been worked out; until then,
@@ -416,7 +421,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
           if(fixed!==null||!heart||!pictured)return null;
           const r=canvas.getBoundingClientRect();
           if(!(r.width>0&&r.height>0))return null;
-          return lamp.hit(heart.organ,drawnHeartMeshes(heart.organ),core.camera,(x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
+          const met=lamp.hit(heart.organ,drawnHeartMeshes(heart.organ),core.camera,(x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2);
+          // The surface's smoothed normal there, for the ring: taken with the point, before any other ray is sent.
+          ringSurface=met?lamp.normal():null;
+          return met;
         },
         lightTissue(level:number,point:readonly [number,number,number]|null){
           lampLevel=level;lampPoint=point;
@@ -441,13 +449,84 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       };
     })()):null;
     if(light)cleanup.push(()=>light.dispose());
+    // THE RING (kit/02-SUBJECT.md line 41, "The pointer": "Over tissue the ring lies on the surface and lights it softly."; lead,
+    // 8:54, 10:32 and 10:56 AM MT, 5 December 2026: "THE RING IS THE SCENE'S, over the canvas, at each picture"). Its decisions are
+    // in pointer-ring.ts, its object in pointer-ring-scene.ts; the dot is the page's own pointer image (pointer-image.ts) and
+    // nothing of it is here. This runtime's own object in the scene, as the lamp is; the film never has one.
+    //   - A mouse or a pen on the canvas itself, with no element of the page over it and no glass about it. A finger: none.
+    //   - THE MARK: `data-pointer-ring` on the heart's element while the last picture carries the ring; the page's image is then
+    //     the dot alone (pointer-light.css). Off, and the image carries its own ring, whenever the scene draws none.
+    //   - THE RATE: the gaps between this scene's pictures against 1000/perf.minFps (`ringRate`). On a page stopped by the time
+    //     controls a picture is drawn as the pointer moves, and the gap is taken from the move to the end of its picture. Under the
+    //     rate, and until RING_RATE.pictures gaps have been taken: mark off, no ring from the scene, the tissue's light as built.
+    //   - NEVER: on a held study frame (?studyFrame=N), under forced colours, on a hidden page, off the screen, with the context
+    //     lost. The measure starts again after each of the last three.
+    //   - `light.ring` in the readout: null when the last picture carried none, else where its middle is on the page and what it lies on.
+    const ringScene=pointerRingScene(core.scene);cleanup.push(()=>ringScene.dispose());
+    const ringRun=pointerRingRun(settingsFrom(config.motion,0)),RING_LIMIT_MS=1000/config.perf.minFps;
+    const forcedColours=typeof matchMedia==='function'?matchMedia('(forced-colors: active)'):null;
+    let ringShown:RingShown={level:0,turn:0},ringMeasure=noRingRate(),ringKey='',ringSurface:readonly [number,number,number]|null=null;
+    // Where the pointer was last looked at, the canvas's box read then, and the pointer in the view (x and y from -1 to 1, y up).
+    let ringAt:readonly [number,number]|null=null,ringBox:[number,number,number,number]|null=null,ringView:[number,number]|null=null;
+    let ringHit:readonly [number,number,number]|null=null,ringRead:{at:[number,number];on:'tissue'|'canvas'}|null=null;
+    // The time the next gap is counted from; `run`: the page is drawing picture after picture, so the gap is between two pictures.
+    let ringSince:{at:number;run:boolean}|null=null,ringPictureAt=0,ringMovedAt=0,ringRunning=false,contextLost=false;
+    ringNow=()=>ringRead;
+    if(typeof canvas.addEventListener==='function'){
+      const lost=()=>{contextLost=true;},restored=()=>{contextLost=false;};
+      canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('webglcontextrestored',restored);
+      cleanup.push(()=>{canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('webglcontextrestored',restored);});
+    }
+    // The mark's name as the element's own dataset spells it.
+    const RING_MARK=POINTER_RING_MARK.replace(/^data-/,'').replace(/-(.)/g,(_dash,letter:string)=>letter.toUpperCase());
+    const unmark=()=>{ringRead=null;if(host.dataset[RING_MARK]!==undefined)delete host.dataset[RING_MARK];};
+    cleanup.push(unmark);
+    /** The ring for the next picture, worked out once a callback after the light. True when a picture is owed to it. */
+    const ringFrame=(now:number,running:boolean):boolean=>{
+      if(!light)return false;
+      const where=light.where(),moved=where.at!==ringAt;
+      if(moved){
+        ringAt=where.at;ringBox=null;ringView=null;
+        if(where.at){const r=canvas.getBoundingClientRect();
+          if(r.width>0&&r.height>0){ringBox=[r.left,r.top,r.width,r.height];ringView=[(where.at[0]-r.left)/r.width*2-1,1-(where.at[1]-r.top)/r.height*2];}}
+      }
+      ringHit=where.hit;ringRunning=running;
+      // A gap counted from a picture is for the picture after it: once the page no longer draws by itself there is none.
+      if(!running&&ringSince?.run)ringSince=null;
+      const may=fixed===null&&heart!==null&&pictured&&!forcedColours?.matches&&!document.hidden&&onScreen&&!contextLost;
+      if(!may){ringMeasure=noRingRate();ringSince=null;}
+      const allowed=may&&ringMeasure.on;
+      // A hand that holds the heart has the canvas wherever it goes: the ring is drawn only inside the picture.
+      const over=where.bare&&ringView!==null&&Math.abs(ringView[0])<=1&&Math.abs(ringView[1])<=1;
+      if(!allowed)ringRun.drop();
+      ringShown=ringRun.frame({now,allowed,overCanvas:over,onTissue:over&&where.hit!==null,reduced:(over||ringShown.level>0)&&reducedMotion()});
+      // No ring for the next picture: the mark goes now, not at that picture (a hidden page draws none).
+      if(!(ringShown.level>0))unmark();
+      const key=ringShown.level>0?ringShown.level+' '+ringShown.turn+' '+(over?ringView!.join(' '):'')+' '+(where.hit?where.hit.join(' '):''):'';
+      let owed=key!==ringKey;ringKey=key;
+      // A stopped page that has not yet taken its gaps draws a picture as the pointer moves over the canvas, to take them.
+      if(may&&!running&&moved&&over&&ringMeasure.gaps.length<RING_RATE.pictures)owed=true;
+      if(owed&&!running&&moved&&ringSince===null)ringSince={at:Math.max(ringMovedAt,ringPictureAt),run:false};
+      return owed;
+    };
     const step=visitorDrawStep(),draw=()=>step.draw(()=>{
       // This picture answers every request made before it; one made while it is reported is for the next.
       wanted=false;pictureMs=fixed!==null?fixed*1000/config.film.fps:pictureTime(pictureMs,callback??clock(),clock);
       if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
+      if(light&&heart)ringScene.show(ringShown,{view:ringView,rest:ringHit,normal:ringHit?ringSurface:null},heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera,ringBox?ringBox[3]:0);
       // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
       const layersShown=tissue?.show(levels.at(pictureMs),asked.screen)??'';layersSettled=!levels.moving(pictureMs);
       core.draw(frame(),within());picturesDrawn++;lampDirty=false;lampDrawn=clock();
+      // The ring as this picture carries it: the mark and the readout say it; the gap to this picture's end is taken.
+      const laid=light?ringScene.drawn(core.camera):null;
+      if(laid&&ringBox){
+        ringRead={at:[ringBox[0]+(laid.view[0]+1)/2*ringBox[2],ringBox[1]+(1-laid.view[1])/2*ringBox[3]],on:laid.on};
+        if(host.dataset[RING_MARK]===undefined)host.dataset[RING_MARK]='';
+      }else if(light)unmark();
+      if(light&&fixed===null){
+        if(ringSince)ringMeasure=ringRate(ringMeasure,lampDrawn-ringSince.at,RING_LIMIT_MS);
+        ringPictureAt=lampDrawn;ringSince=ringRunning?{at:lampDrawn,run:true}:null;
+      }
       layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
@@ -530,6 +609,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const turning=turn.moving(),zooming=zoom.moving(),layering=!layersSettled,travelling=turning||zooming||layering;
       // The pointer's light is worked out here, once a callback. On a held page a change in it is drawn as it comes, a picture each time one is due.
       if(light?.frame(now))lampDirty=true;
+      // The ring after the light, from what the light found. A picture is owed to it as one is to the lamp.
+      if(ringFrame(now,moving||travelling))lampDirty=true;
       // One more picture a layer asked for is drawn here, on a held page too, when one is due after the picture before. A page that
       // is drawing anyway (the wave running, the heart coasting) draws no more for it: the request is answered by the next picture.
       const asked=wanted&&now-(pictureMs??-Infinity)>=REQUESTED_PICTURE_MS-1;
@@ -705,7 +786,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         report.begin({pointerId:e.pointerId,spot:(typeof spot.getAttribute==='function'?spot.getAttribute('data-hairline-spot'):null)??'',pointer:pointerKind(e.pointerType),pageMs:e.timeStamp});
       };
       const move=(e:PointerEvent)=>{
-        light?.move(e.clientX,e.clientY,e.pointerType,e.target===canvas||onSpot(e));
+        light?.move(e.clientX,e.clientY,e.pointerType,e.target===canvas||onSpot(e),e.target===canvas);ringMovedAt=e.timeStamp;
         spotTime=e.timeStamp;
         if(isFinger(e))fingerMoved(e);
         if(spots.move(e)!=='began')return;
