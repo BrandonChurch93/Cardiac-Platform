@@ -386,7 +386,7 @@ describe('the hand\'s grab while the present view has no box',()=>{
   it('takes the last box the scene held, asked of the envelope for the present view, and says envelope-kept',()=>{
     const a=setup();a.tick();expect(a.read().heart.envelope).toBeNull();expect(state.worked.length).toBeGreaterThan(0);
     state.kept={minX:-.4,minY:-.5,maxX:.3,maxY:.5};press(a);
-    expect(a.read().grab).toEqual({radiusPx:(.3+.4)/2*state.box.width/2,by:'envelope-kept',count:1});
+    expect(a.read().grab).toMatchObject({radiusPx:(.3+.4)/2*state.box.width/2,by:'envelope-kept',count:1});
     // Asked once, with the key of the view on the page: the one the envelope is being worked for.
     expect(state.keptAsked).toEqual([state.worked[state.worked.length-1]]);
     a.dispose();

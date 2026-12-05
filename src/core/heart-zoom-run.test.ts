@@ -2,7 +2,9 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
-import {boxPerPx} from './drag-box.double';
+import {boxHold} from './drag-box.double';
+import {ARC_LIMIT_DEG} from './heart-drag';
+import {PRESS_SLOP_TOUCH_PX} from './spot-press';
 import {TURN} from './heart-turn';
 import type {ReadoutV2} from './scene-readout';
 import {PINCH_WHEEL_PX_PER_DOUBLING,WHEEL_PX_PER_DOUBLING,ZOOM_EDGE_PX,ZOOM_NEAREST} from './heart-zoom';
@@ -93,9 +95,14 @@ function setup(where:Where={},search=''){
   const last=()=>state.draws[state.draws.length-1];
   return {doc,host,homes,onPage,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},finger,mouse,wheel,key,send,go,dispose,resize:(width:number,height:number)=>{host.box={...host.box,width,height};resized();},
     turn:()=>state.core!.azimuth,draws:()=>state.draws.length,
-    /** The eye's turn for one px of hand to the right, by the drag's rule (heart-drag.ts), for a hand that takes hold now: from the
-     * distance the last picture was drawn from, the canvas's box and the heart's box. */
-    perPx:()=>boxPerPx({eyeMm:state.draws.at(-1)!.mm,lensDeg:state.core!.camera.fov,canvasHeightPx:doc.canvas.box.height,halfWidthMm:size.box[0]/2,halfDepthMm:size.box[2]/2},state.core!.azimuth),
+    /** A hand takes hold now at `fromX` of the page: the eye's turn for that hand at `toX`, as the long drag's rule should have it
+     * (drag-box.double.ts), from the distance the last picture was drawn from, the canvas's box and the heart's box. A press on a
+     * spot that becomes a turn takes hold where it left the slop. */
+    held:(fromX:number)=>{
+      const line=doc.canvas.box.left+doc.canvas.box.width/2;
+      const hold=boxHold({eyeMm:state.draws.at(-1)!.mm,lensDeg:state.core!.camera.fov,canvasHeightPx:doc.canvas.box.height,halfWidthMm:size.box[0]/2,halfDepthMm:size.box[2]/2},ARC_LIMIT_DEG,state.core!.azimuth,fromX-line);
+      return (toX:number)=>hold.eye(toX-line);
+    },
     /** How many times larger than the approved view the last picture drew the heart. */
     zoom:()=>REST_MM/last().mm,last};
 }
@@ -127,17 +134,17 @@ describe('the two faults against line 62',()=>{
 
 describe('fingers on the heart',()=>{
   it('in the application one finger turns the heart one to one and throws it, as before',()=>{
-    const s=setup(),perPx=s.perPx();
+    const s=setup(),eye=s.held(400);
     s.finger('down',1,400);for(let i=1;i<=6;i++){s.tick();s.finger('move',1,400+20*i);}
-    expect(s.turn()).toBeCloseTo(120*perPx,12);expect(s.doc.canvas.captured).toEqual([1]);
-    const held=s.turn();s.finger('up',1,520);s.ticks(10);expect((s.turn()-held)*Math.sign(perPx)).toBeGreaterThan(0);expect(s.zoom()).toBe(1);
+    expect(s.turn()).toBeCloseTo(eye(520),9);expect(s.doc.canvas.captured).toEqual([1]);
+    const held=s.turn();s.finger('up',1,520);s.ticks(10);expect((s.turn()-held)*Math.sign(eye(520))).toBeGreaterThan(0);expect(s.zoom()).toBe(1);
   });
   it('in the live section of the site one finger turns and two zoom',()=>{
-    const s=setup({screen:'PL-2',section:'S-6'}),perPx=s.perPx();
-    s.finger('down',1,400);s.tick();s.finger('move',1,440);expect(s.turn()).toBeCloseTo(40*perPx,12);s.finger('up',1,440);
+    const s=setup({screen:'PL-2',section:'S-6'}),eye=s.held(400);
+    s.finger('down',1,400);s.tick();s.finger('move',1,440);expect(s.turn()).toBeCloseTo(eye(440),9);s.finger('up',1,440);
     const turned=s.turn();
     s.finger('down',1,400);s.finger('down',2,500);s.tick();s.finger('move',2,550);
-    expect(s.zoom()).toBeCloseTo(1.5,9);expect((s.turn()-turned)*Math.sign(perPx)).toBeGreaterThanOrEqual(0);
+    expect(s.zoom()).toBeCloseTo(1.5,9);expect((s.turn()-turned)*Math.sign(eye(440))).toBeGreaterThanOrEqual(0);
   });
   it('a second finger stops the turn where it is, with no throw',()=>{
     const s=setup();
@@ -154,13 +161,13 @@ describe('fingers on the heart',()=>{
     s.finger('move',2,550);expect(s.zoom()).toBeCloseTo(1.5,9);
   });
   it('when one of the two lifts, the finger left turns nothing; when all have lifted the next finger turns',()=>{
-    const s=setup(),far=s.perPx();s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,550);s.finger('up',2,550);
+    const s=setup(),far=s.held(400)(430);s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,550);s.finger('up',2,550);
     s.tick();s.finger('move',1,300);s.tick();s.finger('move',1,200);
     expect(s.turn()).toBe(0);expect(s.zoom()).toBeCloseTo(1.5,9);
     s.finger('up',1,200);s.ticks(20);expect(s.turn()).toBe(0);
     // The heart is drawn half as large again: the same hand turns it less (the radius is longer on the page).
-    const perPx=s.perPx();expect(Math.abs(perPx)).toBeLessThan(Math.abs(far));
-    s.finger('down',1,400);s.tick();s.finger('move',1,430);expect(s.turn()).toBeCloseTo(30*perPx,12);expect(s.zoom()).toBeCloseTo(1.5,9);
+    const near=s.held(400)(430);expect(Math.abs(near)).toBeLessThan(Math.abs(far));
+    s.finger('down',1,400);s.tick();s.finger('move',1,430);expect(s.turn()).toBeCloseTo(near,9);expect(s.zoom()).toBeCloseTo(1.5,9);
   });
   it('a gesture the browser takes away leaves the zoom where it is and throws nothing',()=>{
     const s=setup();s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,560);s.finger('cancel',1,400);s.finger('cancel',2,560);s.ticks(20);
@@ -168,17 +175,17 @@ describe('fingers on the heart',()=>{
   });
   it('a mouse drags the heart everywhere, as before, and zooms nothing',()=>{
     for(const where of [{},{screen:'',section:'S-2'},{screen:'PL-2',section:'S-6'}]){
-      const s=setup(where),perPx=s.perPx();s.mouse('down',400);s.tick();s.mouse('move',450);
-      expect(s.turn()).toBeCloseTo(50*perPx,12);expect(s.zoom()).toBe(1);s.mouse('up',450);s.dispose();
+      const s=setup(where),eye=s.held(400);s.mouse('down',400);s.tick();s.mouse('move',450);
+      expect(s.turn()).toBeCloseTo(eye(450),9);expect(s.zoom()).toBe(1);s.mouse('up',450);s.dispose();
     }
   });
 });
 
 describe('a finger on a label spot over the heart',()=>{
   it('turns the heart from the spot in the application; with a second finger on the canvas the two zoom, the turn stops and nothing is thrown',()=>{
-    const s=setup(),perPx=s.perPx();s.doc.on='spot';
+    const s=setup(),eye=s.held(400+PRESS_SLOP_TOUCH_PX);s.doc.on='spot';
     s.onPage('down',1,400);s.tick();s.onPage('move',1,440);s.tick();s.onPage('move',1,460);
-    const turned=s.turn();expect(turned).toBeCloseTo(50*perPx,12);
+    const turned=s.turn();expect(turned).toBeCloseTo(eye(460),9);
     s.finger('down',2,560);s.tick();s.onPage('move',1,410);
     expect(s.zoom()).toBeCloseTo(1.5,9);expect(s.turn()).toBe(turned);
     s.onPage('up',1,410);s.finger('up',2,560);s.ticks(30);expect(s.turn()).toBe(turned);expect(s.zoom()).toBeCloseTo(1.5,9);
@@ -200,8 +207,8 @@ describe('a finger on a label spot over the heart',()=>{
   it('a finger whose lift the page never heard is forgotten when the next first finger comes down',()=>{
     const s=setup();s.finger('down',1,400);s.finger('down',2,500);s.finger('move',2,550);
     // Neither lift is heard. The next touch begins with a first finger: it turns, it does not zoom.
-    const perPx=s.perPx();s.finger('down',1,400);s.tick();s.finger('move',1,430);
-    expect(s.turn()).toBeCloseTo(30*perPx,12);expect(s.zoom()).toBeCloseTo(1.5,9);
+    const eye=s.held(400);s.finger('down',1,400);s.tick();s.finger('move',1,430);
+    expect(s.turn()).toBeCloseTo(eye(430),9);expect(s.zoom()).toBeCloseTo(1.5,9);
   });
 });
 

@@ -2,8 +2,8 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3,type PerspectiveCamera} from 'three';
 import {mountVisitor} from './visitor-runtime';
-import {dragTurnPerPx,eyeTurnPerPx} from './heart-drag';
-import {boxOutlineHalfPx,boxPerPx,boxRadiusPx,boxTissuePx,type BoxView} from './drag-box.double';
+import {ARC_LIMIT_DEG,dragTurnPerPx} from './heart-drag';
+import {boxHold,boxOutlineHalfPx,boxRadiusPx,boxTissuePx,type BoxView} from './drag-box.double';
 import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
 import type {ReadoutV2} from './scene-readout';
@@ -48,12 +48,22 @@ class El extends EventTarget{
  * the page (El), and the heart, a box (`heart` below), half as wide, as high and as deep as these. The box is deeper than it is wide:
  * from the front its near wall stands farther in front of the turn's line than half its outline is wide, so the tissue's own radius
  * serves there; from the side it does not, and the bound serves. */
-const EYE_MM=400,LENS_DEG=30,CANVAS={left:100,top:50,width:800,height:400},HALF_WIDTH_MM=20,HALF_HEIGHT_MM=50,HALF_DEPTH_MM=30;
+const EYE_MM=400,LENS_DEG=30,CANVAS={left:0,top:50,width:800,height:400},HALF_WIDTH_MM=20,HALF_HEIGHT_MM=50,HALF_DEPTH_MM=30;
 const VIEW:BoxView={eyeMm:EYE_MM,lensDeg:LENS_DEG,canvasHeightPx:CANVAS.height,halfWidthMm:HALF_WIDTH_MM,halfDepthMm:HALF_DEPTH_MM};
-/** The radius the rule is given for a grab on the box with the eye at `azimuth`, and the eye's turn for one px of hand to the right. */
-const radiusPx=(azimuth=0)=>boxRadiusPx(VIEW,azimuth),perPx=(azimuth=0)=>boxPerPx(VIEW,azimuth);
+/** The turn's line on the page: the middle of the canvas across. The hands of these tests come down on it, at clientX 400. */
+const LINE_X=CANVAS.left+CANVAS.width/2;
+/** The radius the rule is given for a grab on the box, at the turn's line, with the eye at `azimuth`. */
+const radiusPx=(azimuth=0)=>boxRadiusPx(VIEW,azimuth);
+/** A hand that takes hold at the turn's line with the eye at `azimuth`, as the long drag's rule should have it (drag-box.double.ts):
+ * on the box, or at a height where no tissue is. */
+const hold=(azimuth=0,onBox=true)=>boxHold(VIEW,ARC_LIMIT_DEG,azimuth,0,onBox);
+/** The eye's turn for such a hand gone `px` to the right. */
+const eye=(px:number,azimuth=0)=>hold(azimuth).eye(px);
+/** How far to the right such a hand must go for the eye to have turned `turn` radians, for a turn past the limit, where the rule is
+ * straight: read off two places out there. */
+const pxFor=(turn:number)=>{const way=turn<0?1:-1,near=way*1000,far=way*2000;return near+(turn-eye(near))*(far-near)/(eye(far)-eye(near));};
 /** The way the eye's angle goes for a hand going right. */
-const WAY=Math.sign(perPx());
+const WAY=Math.sign(eye(1));
 class Doc extends EventTarget{
   hidden=false;reduced=false;documentElement={hasAttribute:()=>this.reduced};canvas!:El;on:'spot'|'page'|'field'='page';
   createElement(){return this.canvas=new El();}
@@ -100,8 +110,8 @@ const wholeWay=(release:number)=>{const floor=2**(-TURN.coastMaxMs/TURN.halfLife
 describe('a thrown heart, in the running scene',()=>{
   it('keeps its speed when let go, coasts, and has settled 900 ms later',()=>{
     const s=setup();s.ticks(3);
-    const at=s.hurl(120),speed=120*perPx()/100;
-    expect(at).toBeCloseTo(120*perPx(),9);
+    const at=s.hurl(120),speed=eye(120)/100;
+    expect(at).toBeCloseTo(eye(120),9);
     s.tick();
     // The first picture after the release: a sixtieth of a second further at very nearly the hand's speed.
     expect((s.turn()-at)/(speed*1000/60)).toBeGreaterThan(.96);expect((s.turn()-at)/(speed*1000/60)).toBeLessThan(1);
@@ -117,7 +127,7 @@ describe('a thrown heart, in the running scene',()=>{
     const held=s.draws();s.ticks(10);expect(s.draws()).toBe(held);
     const at=s.hurl(120);const drawn=s.draws();
     s.ticks(54);
-    expect(s.draws()-drawn).toBe(54);expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
+    expect(s.draws()-drawn).toBe(54);expect(s.turn()).toBeCloseTo(at+wholeWay(eye(120)/100),9);
     const settled=s.draws(),end=s.turn();s.ticks(30);expect(s.draws()).toBe(settled);expect(s.turn()).toBe(end);
   });
   it('never draws more than sixty pictures a second while coasting: every second callback of a 120 Hz screen, held page or moving',()=>{
@@ -152,9 +162,11 @@ describe('a thrown heart, in the running scene',()=>{
     const s=setup();s.ticks(3);s.doc.on='spot';
     s.page('pointerdown',400);s.tick();s.page('pointermove',400+PRESS_SLOP_PX);
     for(let i=1;i<=6;i++){s.tick();s.page('pointermove',400+PRESS_SLOP_PX+i*20);}
-    const at=s.turn();expect(at).toBeCloseTo(120*perPx(),9);
+    // The hand takes hold where it left the slop, beside the line, and its last 100 ms are the whole of the turn.
+    const spot=boxHold(VIEW,ARC_LIMIT_DEG,0,PRESS_SLOP_PX).eye(PRESS_SLOP_PX+120);
+    const at=s.turn();expect(at).toBeCloseTo(spot,9);
     s.page('pointerup',400+PRESS_SLOP_PX+120);s.ticks(60);
-    expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
+    expect(s.turn()).toBeCloseTo(at+wholeWay(spot/100),9);
   });
   // kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and
   // settles." The speed kept is the hand's under the radius of the drag it was thrown by, not under some one radius (lead, 8:03 AM
@@ -163,29 +175,31 @@ describe('a thrown heart, in the running scene',()=>{
   it('keeps the speed of the hand under that drag\'s own radius: a throw made where the bound serves ends where that grab\'s radius puts it',()=>{
     const s=setup();s.ticks(3);
     // A quarter turn by hand, held still before it is let go so that nothing is thrown: the box's wide side now faces the eye.
-    const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+    const quarter=Math.round(pxFor(0-Math.PI/2));
     s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
-    const from=s.turn();expect(from).toBeCloseTo(quarter*perPx(),9);
+    const from=s.turn();expect(from).toBeCloseTo(eye(quarter),9);
     // There the bound serves, and its radius is neither the tissue's own there nor the radius of a grab from the front.
-    const here=eyeTurnPerPx(boxOutlineHalfPx(VIEW,from));
-    expect(boxTissuePx(VIEW,from)).toBeLessThan(boxOutlineHalfPx(VIEW,from));expect(here).not.toBeCloseTo(perPx(),4);
-    const at=s.hurl(120),speed=120*here/100;
-    expect(at).toBeCloseTo(from+120*here,9);
+    const here=hold(from);
+    expect(boxTissuePx(VIEW,from)).toBeLessThan(boxOutlineHalfPx(VIEW,from));expect(here.tissue).toBe(false);expect(here.radiusPx).toBe(boxOutlineHalfPx(VIEW,from));
+    expect(here.eye(120)).not.toBeCloseTo(eye(120),4);
+    // The hand's speed is the whole of its last 100 ms: here, the whole throw.
+    const at=s.hurl(120),speed=here.eye(120)/100;
+    expect(at).toBeCloseTo(from+here.eye(120),9);
     s.tick();
     // The first picture after the release: a sixtieth of a second further at very nearly the hand's speed under this grab's radius.
     expect((s.turn()-at)/(speed*1000/60)).toBeGreaterThan(.96);expect((s.turn()-at)/(speed*1000/60)).toBeLessThan(1);
     s.ticks(55);
     expect(s.turn()).toBeCloseTo(at+wholeWay(speed),9);
     // Not where the front's radius would have put it, nor where the tissue's own radius there would have.
-    expect(s.turn()).not.toBeCloseTo(at+wholeWay(120*perPx()/100),4);
-    expect(s.turn()).not.toBeCloseTo(at+wholeWay(120*eyeTurnPerPx(boxTissuePx(VIEW,from))/100),4);
+    expect(s.turn()).not.toBeCloseTo(at+wholeWay(eye(120)/100),4);
+    expect(s.turn()).not.toBeCloseTo(at+wholeWay(0-120/boxTissuePx(VIEW,from)/100),4);
     s.ticks(30);expect(s.turn()).toBeCloseTo(at+wholeWay(speed),9);
   });
   it('off screen nothing is drawn; seen again, the heart is where the coast ended',()=>{
     const s=setup();s.ticks(3);s.send({transport:'pause',positionMs:300,speed:1});s.ticks(2);
     const at=s.hurl(120);s.screen(false);const drawn=s.draws();s.ticks(120);expect(s.draws()).toBe(drawn);
     s.screen(true);s.tick();
-    expect(s.draws()).toBe(drawn+1);expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
+    expect(s.draws()).toBe(drawn+1);expect(s.turn()).toBeCloseTo(at+wholeWay(eye(120)/100),9);
     s.ticks(10);expect(s.draws()).toBe(drawn+1);
   });
 });
@@ -199,34 +213,59 @@ describe('the hand\'s turn, in the running scene',()=>{
   const acrossPx=(point:Vector3)=>CANVAS.left+(point.clone().project(state.core!.camera as PerspectiveCamera).x+1)/2*CANVAS.width;
   /** The point of the box's near wall straight in front of the turn's line, at the height of a hand at clientY 300. */
   const middle=()=>new Vector3(0,(1-(300-CANVAS.top)/CANVAS.height*2)*Math.tan(LENS_DEG*Math.PI/360)*(EYE_MM-HALF_DEPTH_MM),HALF_DEPTH_MM);
-  it('a drag turns the eye by the rule\'s turn for the radius found at the grab, for each px across',()=>{
-    expect(perPx()).toBe(0-dragTurnPerPx(radiusPx()));
+  it('a drag turns the eye so that the point met stays under the hand: along its arc within the limit, straight past it',()=>{
+    // At the turn's line the first px is the old rule's: hand px over the radius found at the grab.
+    expect(eye(1)).toBeCloseTo(0-dragTurnPerPx(radiusPx()),5);
+    // 37 px is within the limit, where the turn outruns the straight rule; 250 px and 90 px the other way are past it.
+    expect(hold().straight(37)).toBe(false);expect(Math.abs(eye(37))).toBeGreaterThan(37*dragTurnPerPx(radiusPx())*1.01);
+    expect(hold().straight(250)).toBe(true);expect(hold().straight(-90)).toBe(true);
     for(const px of [1,37,250,-90]){
       const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+px);
-      expect(s.turn()).toBeCloseTo(px*perPx(),12);s.dispose();state.draws.length=0;
+      expect(s.turn()).toBeCloseTo(eye(px),12);s.dispose();state.draws.length=0;
     }
   });
-  it('the middle of the near face goes with the hand, a px for a px',()=>{
-    for(const px of [1,-1,3]){
-      const s=setup();s.ticks(3);const from=acrossPx(middle());
+  // kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one". Lead, 1:44 PM MT, 5 December 2026: "Whole or not at
+  // all: the arc, the hand's own place and the eye's depth together."; "At the rim: (b)."
+  it('the point met on the near face stays under the hand, a px for a px, as far as the limit; past it the point falls behind and the turn is straight',()=>{
+    expect(LINE_X).toBe(400);
+    const edge=[1,2,3].map(px=>hold().straight(px*20));expect(edge).toEqual([false,false,true]);
+    for(const px of [1,-1,3,20,-28,40,-40]){
+      const s=setup();s.ticks(3);const from=acrossPx(middle());expect(from).toBeCloseTo(LINE_X,9);
       s.canvas('down',400);s.tick();s.canvas('move',400+px);
-      const moved=acrossPx(middle())-from;
-      expect(Math.sign(moved)).toBe(Math.sign(px));expect(Math.abs(moved-px)).toBeLessThan(.01);
+      expect(acrossPx(middle())-from,`${px} px`).toBeCloseTo(px,6);
+      s.dispose();state.draws.length=0;
+    }
+    // Past the limit the same point is behind the hand, and each further px turns the heart by the same angle.
+    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();
+    s.canvas('move',500);const first=s.turn();expect(acrossPx(middle())-LINE_X).toBeLessThan(100);expect(acrossPx(middle())-LINE_X).toBeGreaterThan(0);
+    s.canvas('move',550);const second=s.turn();s.canvas('move',600);
+    expect(s.turn()-second).toBeCloseTo(second-first,12);expect((second-first)*WAY).toBeGreaterThan(0);s.canvas('up',600);
+  });
+  it('the hand\'s own place: a hand that comes down beside the line keeps the point it met there under it',()=>{
+    for(const [down,px] of [[415,10],[385,-12],[420,-45],[380,30]]){
+      const s=setup();s.ticks(3);
+      // The point of the near wall under a hand `down - LINE_X` px from the line, at the hand's height.
+      const side=(down-LINE_X)*2*Math.tan(LENS_DEG*Math.PI/360)*(EYE_MM-HALF_DEPTH_MM)/CANVAS.height,met=middle().setX(side);
+      expect(acrossPx(met)).toBeCloseTo(down,9);
+      s.canvas('down',down);s.tick();s.canvas('move',down+px);
+      expect(boxHold(VIEW,ARC_LIMIT_DEG,0,down-LINE_X).straight(down+px-LINE_X)).toBe(false);
+      expect(acrossPx(met),`${down} and ${px} px`).toBeCloseTo(down+px,6);
+      expect(s.turn()).toBeCloseTo(boxHold(VIEW,ARC_LIMIT_DEG,0,down-LINE_X).eye(down+px-LINE_X),9);
       s.dispose();state.draws.length=0;
     }
   });
   it('the radius is found once, at the grab, and kept for that drag',()=>{
     const s=setup();s.ticks(3);s.canvas('down',400);s.tick();
     // The box shows a nearer corner on the way: a radius read again at each move would turn it otherwise.
-    for(const x of [430,520,610,650]){s.canvas('move',x);expect(s.turn()).toBeCloseTo((x-400)*perPx(),12);}
+    for(const x of [430,520,610,650]){s.canvas('move',x);expect(s.turn()).toBeCloseTo(eye(x-400),12);}
     s.canvas('up',650);
   });
   it('the next grab finds its own radius, with the heart as it then stands',()=>{
     const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
     s.canvas('down',400);s.tick();s.canvas('move',430);s.ticks(10);s.canvas('up',430);s.ticks(3);
-    const at=s.turn();expect(at).toBeCloseTo(30*perPx(),12);expect(radiusPx(at)).not.toBeCloseTo(radiusPx(),3);
+    const at=s.turn();expect(at).toBeCloseTo(eye(30),12);expect(radiusPx(at)).not.toBeCloseTo(radiusPx(),3);
     s.canvas('down',400);s.tick();s.canvas('move',417);
-    expect(s.turn()).toBeCloseTo(at+17*perPx(at),9);s.canvas('up',417);
+    expect(s.turn()).toBeCloseTo(at+eye(17,at),9);s.canvas('up',417);
   });
   it('where the hand\'s height meets no tissue the radius is half the width of the heart\'s outline',()=>{
     const s=setup();s.ticks(3);
@@ -236,7 +275,8 @@ describe('the hand\'s turn, in the running scene',()=>{
     expect(standIn).toBeCloseTo(boxOutlineHalfPx(VIEW),9);expect(standIn).toBeLessThan(radiusPx());
     // Above the box's top: a hand at the canvas's upper edge.
     s.canvas('down',400,CANVAS.top+5);s.tick();s.canvas('move',460,CANVAS.top+5);
-    expect(s.turn()).toBeCloseTo(60*eyeTurnPerPx(standIn),9);s.canvas('up',460,CANVAS.top+5);
+    const above=hold(0,false);expect(above.tissue).toBe(false);expect(above.radiusPx).toBeCloseTo(standIn,9);
+    expect(s.turn()).toBeCloseTo(above.eye(60),9);s.canvas('up',460,CANVAS.top+5);
   });
   // Lead, 7:41 AM MT, 5 December 2026: "The radius is never less than the stand-in (half the outline's drawn width; with no outline, half
   // the canvas)."
@@ -245,13 +285,14 @@ describe('the hand\'s turn, in the running scene',()=>{
     expect(boxTissuePx(VIEW)).toBeGreaterThan(boxOutlineHalfPx(VIEW));expect(radiusPx()).toBe(boxTissuePx(VIEW));
     const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
     // A quarter turn by hand, held still before it is let go so that nothing is thrown: the box's wide side now faces the eye.
-    const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+    const quarter=Math.round(pxFor(0-Math.PI/2));
     s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
-    const at=s.turn();expect(at).toBeCloseTo(quarter*perPx(),9);
+    const at=s.turn();expect(at).toBeCloseTo(eye(quarter),9);
     // There the wall met stands nearer the line than half the outline is wide: the tissue's own radius would turn the heart faster.
     expect(boxTissuePx(VIEW,at)).toBeLessThan(boxOutlineHalfPx(VIEW,at));
     s.canvas('down',400);s.tick();s.canvas('move',423);
-    expect(s.turn()).toBeCloseTo(at+23*eyeTurnPerPx(boxOutlineHalfPx(VIEW,at)),9);
+    expect(hold(at).tissue).toBe(false);expect(hold(at).radiusPx).toBe(boxOutlineHalfPx(VIEW,at));
+    expect(s.turn()).toBeCloseTo(at+hold(at).eye(23),9);
     expect(Math.abs(s.turn()-at)).toBeLessThan(23/boxTissuePx(VIEW,at));s.canvas('up',423);
   });
 });
@@ -260,7 +301,7 @@ describe('bringing the heart back to the front view',()=>{
   it('the R key: at once, in one picture, upper or lower case',()=>{
     for(const k of ['r','R']){
       const s=setup();s.ticks(3);s.send({transport:'pause',positionMs:300,speed:1});s.ticks(2);
-      s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);expect(s.turn()).toBeCloseTo(100*perPx(),9);
+      s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);expect(s.turn()).toBeCloseTo(eye(100),9);
       const drawn=s.draws();s.key(k);
       expect(s.turn()).toBe(0);expect(s.draws()).toBe(drawn+1);s.ticks(10);expect(s.draws()).toBe(drawn+1);
       // Already at the front: nothing is drawn.
@@ -289,7 +330,7 @@ describe('bringing the heart back to the front view',()=>{
   });
   it('the reset control, {view:\'reset\'}: back in 500 ms, never past the front, the short way round',()=>{
     const s=setup();s.ticks(3);
-    s.canvas('down',400);s.tick();s.canvas('move',400+Math.round((2*Math.PI+1)/perPx()));s.ticks(10);s.canvas('up',0);
+    s.canvas('down',400);s.tick();s.canvas('move',400+Math.round(pxFor(2*Math.PI+1)));s.ticks(10);s.canvas('up',0);
     expect(s.turn()).toBeGreaterThan(2*Math.PI);
     s.send({view:'reset'});
     // The same view, the short way: about one radian to go, not seven.
@@ -307,7 +348,7 @@ describe('bringing the heart back to the front view',()=>{
   });
   it('on a held study frame the heart can be thrown and brought back like anywhere else',()=>{
     const s=setup('?studyFrame=7');s.ticks(3);
-    const at=s.hurl(120);s.ticks(60);expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
+    const at=s.hurl(120);s.ticks(60);expect(s.turn()).toBeCloseTo(at+wholeWay(eye(120)/100),9);
     s.send({view:'reset'});s.ticks(32);expect(s.turn()).toBe(0);
     const settled=s.draws();s.ticks(20);expect(s.draws()).toBe(settled);
   });
@@ -322,20 +363,22 @@ describe('bringing the heart back to the front view',()=>{
  * it was, counted from 1), so a script can see that ITS gesture made the grab it reads and that it is not reading the one before."). */
 describe('the readout\'s grab, in the running scene',()=>{
   const grab=(s:{host:unknown})=>(s.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout().grab;
-  /** The grab read is this one: the word and the count exactly, the radius to the harness's own arithmetic. */
-  const states=(read:ReadoutV2['grab'],radiusPx:number,by:string,count:number)=>{
-    expect(read).not.toBe(null);expect(Object.keys(read!)).toEqual(['radiusPx','by','count']);
+  /** The grab read is this one: the word, the count and whether the turn is straight exactly, the radius and the angle the hand took
+   * hold at to the harness's own arithmetic. A hand that comes down on the turn's line takes hold face-on. */
+  const states=(read:ReadoutV2['grab'],radiusPx:number,by:string,count:number,fromDeg=0,straight=false)=>{
+    expect(read).not.toBe(null);expect(Object.keys(read!)).toEqual(['radiusPx','by','count','fromDeg','straight']);
     expect(read!.by).toBe(by);expect(read!.count).toBe(count);expect(read!.radiusPx).toBeCloseTo(radiusPx,9);
+    expect(read!.fromDeg).toBeCloseTo(fromDeg,9);expect(read!.straight).toBe(straight);
   };
   it('is null until a hand takes hold; then it states the radius that served, its word and the count, from the taking of hold on',()=>{
     const s=setup();s.ticks(3);expect(grab(s)).toBe(null);
     // From the front, on the box: the tissue's own radius serves. Stated as the hand comes down, before it has moved.
     s.canvas('down',400);states(grab(s),boxTissuePx(VIEW),'tissue',1);
     s.tick();s.canvas('move',460);
-    // The reading a script makes: the hand's px over the stated radius is the turn it sees, the face going with the hand.
-    expect(s.turn()).toBeCloseTo(0-60/grab(s)!.radiusPx,12);states(grab(s),boxTissuePx(VIEW),'tissue',1);
+    // 60 px on, the hand stands past the limit: the turn is the rule's, and the reading says it is straight there.
+    expect(s.turn()).toBeCloseTo(eye(60),9);states(grab(s),boxTissuePx(VIEW),'tissue',1,0,true);
     // It stays the last grab's after the let-go, through the coast and at rest.
-    s.canvas('up',460);s.ticks(80);states(grab(s),boxTissuePx(VIEW),'tissue',1);
+    s.canvas('up',460);s.ticks(80);states(grab(s),boxTissuePx(VIEW),'tissue',1,0,true);
   });
   it('where the hand\'s height meets no tissue it states the stand-in and its word, and the count goes up by one a grab',()=>{
     const s=setup();s.ticks(3);
@@ -343,24 +386,42 @@ describe('the readout\'s grab, in the running scene',()=>{
     // Above the box's top: a hand at the canvas's upper edge. The scene holds this view's box by now, and the box heart does not
     // beat: its envelope is its outline, and the word is the envelope's.
     s.canvas('down',400,CANVAS.top+5);states(grab(s),boxOutlineHalfPx(VIEW),'envelope',2);
-    s.tick();s.canvas('move',460,CANVAS.top+5);expect(s.turn()).toBeCloseTo(0-60/grab(s)!.radiusPx,12);s.canvas('up',460,CANVAS.top+5);
+    s.tick();s.canvas('move',460,CANVAS.top+5);expect(s.turn()).toBeCloseTo(hold(0,false).eye(60),9);s.canvas('up',460,CANVAS.top+5);
     // A press that never moves is a grab too: the hand took hold.
     s.ticks(3);s.canvas('down',300);s.canvas('up',300);expect(grab(s)!.count).toBe(3);
   });
   it('where the tissue is met but the bound serves it states the stand-in, with the stand-in\'s word',()=>{
     const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
     // A quarter turn by hand, held still before it is let go so that nothing is thrown: the box's wide side now faces the eye.
-    const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+    const quarter=Math.round(pxFor(0-Math.PI/2));
     s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
     const at=s.turn();expect(boxTissuePx(VIEW,at)).toBeLessThan(boxOutlineHalfPx(VIEW,at));
     s.canvas('down',400);const read=grab(s)!;states(read,boxOutlineHalfPx(VIEW,at),'envelope',2);
-    s.tick();s.canvas('move',420);expect(s.turn()-at).toBeCloseTo(0-20/read.radiusPx,12);s.canvas('up',420);
+    s.tick();s.canvas('move',420);expect(s.turn()-at).toBeCloseTo(hold(at).eye(20),9);s.canvas('up',420);
   });
   it('a pressed spot\'s drag is a grab from where it begins to turn; a press on a spot that never turns is none',()=>{
     const s=setup();s.ticks(3);s.doc.on='spot';
     s.page('pointerdown',400);s.tick();expect(grab(s)).toBe(null);s.page('pointerup',400);s.ticks(3);expect(grab(s)).toBe(null);
-    s.page('pointerdown',400);s.tick();s.page('pointermove',400+PRESS_SLOP_PX);states(grab(s),boxTissuePx(VIEW),'tissue',1);
-    s.page('pointermove',400+PRESS_SLOP_PX+30);expect(s.turn()).toBeCloseTo(0-30/grab(s)!.radiusPx,12);s.page('pointerup',400+PRESS_SLOP_PX+30);
+    // The hand takes hold where it left the slop: beside the line, on the near wall, a little to the eye's right of face-on.
+    const spot=boxHold(VIEW,ARC_LIMIT_DEG,0,PRESS_SLOP_PX);expect(spot.tissue).toBe(true);expect(spot.fromDeg).toBeGreaterThan(0);
+    s.page('pointerdown',400);s.tick();s.page('pointermove',400+PRESS_SLOP_PX);states(grab(s),spot.radiusPx,'tissue',1,spot.fromDeg);
+    s.page('pointermove',400+PRESS_SLOP_PX+30);expect(s.turn()).toBeCloseTo(spot.eye(PRESS_SLOP_PX+30),9);s.page('pointerup',400+PRESS_SLOP_PX+30);
+  });
+  // Lead, 1:44 PM and 2:38 PM MT, 5 December 2026: "two new `grab` keys allowed"; "`fromDeg` and `straight` stand".
+  it('fromDeg is the angle the hand took hold at; straight follows the drag\'s last move, out past the limit and back within it',()=>{
+    const s=setup();s.ticks(3);
+    // On the near wall, 20 px to the left of the line: the tissue's own angle, to the eye's left.
+    const left=boxHold(VIEW,ARC_LIMIT_DEG,0,-20);expect(left.tissue).toBe(true);expect(left.fromDeg).toBeLessThan(0);expect(left.fromDeg).toBeGreaterThan(0-ARC_LIMIT_DEG);
+    s.canvas('down',380);states(grab(s),left.radiusPx,'tissue',1,left.fromDeg,false);
+    const out=[390,430,440,520,440,430,300,380].map(x=>{s.tick();s.canvas('move',x);expect(s.turn(),`at ${x}`).toBeCloseTo(left.eye(x-LINE_X),9);return grab(s)!.straight;});
+    expect(out).toEqual([390,430,440,520,440,430,300,380].map(x=>left.straight(x-LINE_X)));expect(out).toEqual([false,false,false,true,false,false,true,false]);
+    // The angle is the taking of hold's, and does not move with the hand.
+    // Held still before it is let go, so that nothing is thrown: the heart is back where the hand took hold.
+    expect(grab(s)!.fromDeg).toBeCloseTo(left.fromDeg,9);s.ticks(10);s.canvas('up',380);s.ticks(3);const at=s.turn();expect(at).toBeCloseTo(0,12);
+    // A hand that comes down wide of the heart, past the limit of the stand-in's circle, turns straight from the start.
+    const wide=boxHold(VIEW,ARC_LIMIT_DEG,at,-100,false);expect(wide.fromDeg).toBeLessThan(0-ARC_LIMIT_DEG);
+    s.canvas('down',300);states(grab(s),wide.radiusPx,'envelope',2,wide.fromDeg,true);
+    s.tick();s.canvas('move',280);expect(s.turn()-at).toBeCloseTo(wide.eye(-120),9);expect(grab(s)!.straight).toBe(true);s.canvas('up',280);
   });
   it('the arrow keys, the reset key and the reset message write nothing to it',()=>{
     const s=setup();s.ticks(3);
@@ -389,7 +450,7 @@ describe('the readout\'s grab, in the running scene',()=>{
       });
     it('the bound is the held box\'s half: from the side it serves, with its word, and no measure is made',()=>{
       const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
-      const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+      const quarter=Math.round(pxFor(0-Math.PI/2));
       s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
       const at=s.turn(),held=heldHalf(s);expect(held).not.toBe(null);expect(boxTissuePx(VIEW,at)).toBeLessThan(held!);state.measures=0;
       s.canvas('down',400);states(grab(s),held!,'envelope',2);expect(state.measures).toBe(0);
@@ -461,7 +522,7 @@ describe('the reset message\'s atOnce, in the running scene',()=>{
     const s=setup(search);s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);s.ticks(3);
     const said:{turn:number;atHome:unknown}[]=[];
     s.host.addEventListener('priorbeat:drawn',e=>said.push({turn:s.turn(),atHome:(e as CustomEvent<{atHome?:unknown}>).detail.atHome}));
-    expect(s.turn()).toBeCloseTo(100*perPx(),9);expect(s.homes.at(-1)).toBe(false);
+    expect(s.turn()).toBeCloseTo(eye(100),9);expect(s.homes.at(-1)).toBe(false);
     return {...s,said};
   };
   for(const search of ['','?studyFrame=7'])
@@ -473,14 +534,14 @@ describe('the reset message\'s atOnce, in the running scene',()=>{
     });
   it('without the word the way back keeps the row\'s time: not home before TURN.resetMs, home on the picture that arrives',()=>{
     const s=turned();s.send({view:'reset'});
-    expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(100*perPx(),9);
+    expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(eye(100),9);
     for(let ms=1000/60;ms<TURN.resetMs-1000/60;ms+=1000/60){s.tick();expect(s.turn()*WAY).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});}
     s.ticks(3);expect(s.turn()).toBe(0);expect(s.said.at(-1)).toEqual({turn:0,atHome:true});
   });
   for(const word of [1,'true',false,null,{},[true]] as unknown[])
     it('a word that is not exactly true counts as absent: '+JSON.stringify(word),()=>{
       const s=turned();s.send({view:'reset',atOnce:word});
-      expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(100*perPx(),9);
+      expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(eye(100),9);
       s.tick();s.tick();expect(s.turn()*WAY).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});
       s.ticks(Math.ceil(TURN.resetMs/(1000/60))+2);expect(s.turn()).toBe(0);expect(s.said.at(-1)).toEqual({turn:0,atHome:true});
     });
@@ -521,9 +582,9 @@ describe('the drawn event\'s atHome, in the running scene',()=>{
     const s=setup();s.ticks(3);arrow(s,'ArrowLeft');expect(s.homes.at(-1)).toBe(false);arrow(s,'Home');expect(s.turn()).toBe(0);expect(s.homes.at(-1)).toBe(true);
   });
   it('a whole round by hand is the same view, and is home: the angle is taken the short way',()=>{
-    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+2*Math.PI/perPx());
+    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+pxFor(2*Math.PI));
     expect(s.turn()).toBeCloseTo(2*Math.PI,9);expect(s.homes.at(-1)).toBe(true);
-    s.canvas('move',400+(2*Math.PI+.3)/perPx());expect(s.homes.at(-1)).toBe(false);s.canvas('up',0);
+    s.canvas('move',400+pxFor(2*Math.PI+.3));expect(s.homes.at(-1)).toBe(false);s.canvas('up',0);
   });
   /** The guide's aim (src/app/guideAim.ts; lead, 4:09 AM MT: "state, with a test, what the key reads while a guide's aim ... holds
    * the heart turned, and where a reset returns to then"). By the source the guide's aim turns nothing: it is a word said on a frame of
@@ -544,7 +605,7 @@ describe('the drawn event\'s atHome, in the running scene',()=>{
     });
     it('said over a heart the visitor has turned, it turns nothing: the key stays false, and a reset returns to the front',()=>{
       const s=setup('?studyFrame=7');s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);s.ticks(3);
-      const at=s.turn(),pictures=s.draws();expect(at).toBeCloseTo(100*perPx(),9);expect(s.homes.at(-1)).toBe(false);
+      const at=s.turn(),pictures=s.draws();expect(at).toBeCloseTo(eye(100),9);expect(s.homes.at(-1)).toBe(false);
       said(s);s.ticks(5);expect(s.turn()).toBe(at);expect(s.draws()).toBe(pictures);expect(s.homes.at(-1)).toBe(false);
       s.send({view:'reset'});s.ticks(Math.ceil(TURN.resetMs/(1000/60))+2);expect(s.turn()).toBe(0);expect(s.homes.at(-1)).toBe(true);
     });

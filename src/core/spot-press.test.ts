@@ -2,8 +2,9 @@ import {describe,expect,it} from 'vitest';
 import {CLICK_AFTER_TURN_MS,PRESS_SLOP_PX,PRESS_SLOP_TOUCH_PX,SPOT_SELECTOR,spotPress} from './spot-press';
 import {heartTurn} from './heart-turn';
 
-/** A turn made up for these tests, radians of the heart's angle for one px of hand: the scene's own comes from heart-drag.ts. */
-const PER_PX=.008,perPx=()=>PER_PX;
+/** A hold made up for these tests: the heart's angle goes PER_PX radians for each px the hand stands from where it took hold. The
+ * scene's own comes from heart-drag.ts (`takeHold`), and is not straight. */
+const PER_PX=.008,perPx=(from:{clientX:number})=>(clientX:number)=>(clientX-from.clientX)*PER_PX;
 const heart=()=>{const turns:number[]=[];let azimuth=.5;return {turns,hooks:{azimuth:()=>azimuth,turnTo:(a:number)=>{azimuth=a;turns.push(a);}},at:()=>azimuth};};
 const at=(clientX:number,clientY=300,more:{pointerId?:number;pointerType?:string;timeStamp?:number}={})=>({pointerId:1,clientX,clientY,pointerType:'mouse',timeStamp:1000,...more});
 
@@ -24,18 +25,26 @@ describe('a press that starts on a dwell spot',()=>{
     expect(p.turning()).toBe(false);expect(p.up(at(203,295))).toBe(false);expect(h.turns).toEqual([]);
     expect(p.swallows({timeStamp:1001,detail:1})).toBe(false);
   });
-  it('asks for the turn of a px once, as the press becomes a turn, with the point the press began at, and keeps it for that turn',()=>{
+  it('takes hold once, as the press becomes a turn, at the point where the slop was crossed and the height the press began at, and keeps that hold for the turn',()=>{
     const asked:{clientX:number;clientY:number;pointerType?:string}[]=[];let next=PER_PX;
-    const h=heart(),p=spotPress(h.hooks,press=>{asked.push({clientX:press.clientX,clientY:press.clientY,pointerType:press.pointerType});return next;});
+    const h=heart(),p=spotPress(h.hooks,from=>{const rate=next;asked.push({clientX:from.clientX,clientY:from.clientY,pointerType:from.pointerType});return clientX=>(clientX-from.clientX)*rate;});
     p.down(at(200,310));expect(p.move(at(203,320))).toBeNull();expect(asked).toEqual([]);
-    expect(p.move(at(206,330))).toBe('began');expect(asked).toEqual([{clientX:200,clientY:310,pointerType:'mouse'}]);
-    // A turn of a px that changed while the hand holds the heart is not this turn's.
+    expect(p.move(at(206,330))).toBe('began');expect(asked).toEqual([{clientX:200+PRESS_SLOP_PX,clientY:310,pointerType:'mouse'}]);
+    // A hold that would be another's while the hand holds the heart is not this turn's.
     next=5*PER_PX;
     expect(p.move(at(256,340))).toBe('turned');expect(h.at()).toBeCloseTo(.5+50*PER_PX,12);expect(asked).toHaveLength(1);
     p.up(at(256));
-    // The next press asks again.
-    p.down(at(100,90));expect(p.move(at(120,90))).toBe('began');expect(asked).toHaveLength(2);expect(asked[1]).toMatchObject({clientX:100,clientY:90});
-    expect(h.at()).toBeCloseTo(.5+50*PER_PX+(20-PRESS_SLOP_PX)*5*PER_PX,12);
+    // The next press takes hold again: leftward, the crossing lies to the left of the press.
+    p.down(at(100,90));expect(p.move(at(80,90))).toBe('began');expect(asked).toHaveLength(2);expect(asked[1]).toMatchObject({clientX:100-PRESS_SLOP_PX,clientY:90});
+    expect(h.at()).toBeCloseTo(.5+50*PER_PX-(20-PRESS_SLOP_PX)*5*PER_PX,12);
+  });
+  it('turns by what the hold says for the hand\'s place, straight or not: the heart is where the hold puts it at every move',()=>{
+    // A hold that is no straight line: the turn goes as the square of the px from where the hand took hold.
+    const h=heart(),p=spotPress(h.hooks,from=>clientX=>(clientX-from.clientX)**2*PER_PX);
+    p.down(at(200));expect(p.move(at(210))).toBe('began');expect(h.at()).toBeCloseTo(.5+(10-PRESS_SLOP_PX)**2*PER_PX,12);
+    expect(p.move(at(230))).toBe('turned');expect(h.at()).toBeCloseTo(.5+(30-PRESS_SLOP_PX)**2*PER_PX,12);
+    // Back at the crossing the heart is where it was when the hand took hold.
+    expect(p.move(at(200+PRESS_SLOP_PX))).toBe('turned');expect(h.at()).toBeCloseTo(.5,12);
   });
   it('that moves the slop or more turns the heart and does not select: the click that follows is the turn\'s',()=>{
     const h=heart(),p=spotPress(h.hooks,perPx);

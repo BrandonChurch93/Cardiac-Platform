@@ -2,7 +2,8 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
-import {boxPerPx,type BoxView} from './drag-box.double';
+import {boxHold,type BoxView} from './drag-box.double';
+import {ARC_LIMIT_DEG} from './heart-drag';
 import {PRESS_SLOP_PX,SPOT_SELECTOR} from './spot-press';
 
 /** The visitor's runtime with a renderer that only remembers the turn it was asked to draw, and a document that hears events. The event's
@@ -25,8 +26,13 @@ vi.mock('./SceneCore',async()=>{
 });
 /** The harness's own measures (the SceneCore above, the canvas's box, the heart's box below): what the drag's rule is given here. */
 const VIEW:BoxView={eyeMm:400,lensDeg:30,canvasHeightPx:400,halfWidthMm:30,halfDepthMm:20};
-/** The eye's turn for one px of hand to the right (heart-drag.ts), for a grab with the eye at `azimuth`. */
-const perPx=(azimuth=0)=>boxPerPx(VIEW,azimuth);
+/** The turn's line on the page: the middle of the canvas across (its box is the element's below). */
+const LINE_X=100+800/2;
+/** The eye's turn for a hand that took hold at `fromX` of the page and now stands at `toX`, as the long drag's rule should have it
+ * (drag-box.double.ts). A press that becomes a turn takes hold where it left the slop. */
+const turned=(fromX:number,toX:number)=>boxHold(VIEW,ARC_LIMIT_DEG,0,fromX-LINE_X).eye(toX-LINE_X);
+/** The way the eye's angle goes for a hand going right. */
+const WAY=Math.sign(turned(400,401));
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
 // The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
 vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
@@ -82,15 +88,15 @@ describe('a press on a dwell spot, in the running scene',()=>{
     // That move went no further than the slop: the heart is drawn where it was, with no jump.
     expect(s.turn()).toBeCloseTo(0,12);expect(state.draws.length).toBe(drawn+1);
     s.pointer('pointermove',400+PRESS_SLOP_PX+100);
-    expect(s.turn()).toBeCloseTo(100*perPx(),12);
+    expect(s.turn()).toBeCloseTo(turned(400+PRESS_SLOP_PX,400+PRESS_SLOP_PX+100),9);
     // Each move of the hand is drawn at once, not at the next picture of the beat.
-    expect(state.draws.length).toBe(drawn+2);expect(state.draws.at(-1)).toBeCloseTo(100*perPx(),12);
+    expect(state.draws.length).toBe(drawn+2);expect(state.draws.at(-1)).toBeCloseTo(turned(400+PRESS_SLOP_PX,400+PRESS_SLOP_PX+100),9);
     s.pointer('pointerup',400+PRESS_SLOP_PX+100);
     expect(s.doc.canvas.style.cursor).toBe('grab');
     expect(s.click()).toBe('cancelled');
     // Only that one click. The next press on the spot selects it.
     s.pointer('pointerdown',400);s.pointer('pointerup',400);expect(s.click()).toBe('selects');
-    expect(s.turn()).toBeCloseTo(100*perPx(),12);
+    expect(s.turn()).toBeCloseTo(turned(400+PRESS_SLOP_PX,400+PRESS_SLOP_PX+100),9);
   });
   it('a press on a spot that does not move selects the spot and turns nothing',()=>{
     const s=setup();s.tick();s.tick();const drawn=state.draws.length;
@@ -109,16 +115,16 @@ describe('a press on a dwell spot, in the running scene',()=>{
   it('a gesture the browser takes away turns no further and cancels no click',()=>{
     const s=setup();s.tick();s.tick();
     s.pointer('pointerdown',400,300,{pointerType:'touch'});s.pointer('pointermove',420,300,{pointerType:'touch'});s.pointer('pointermove',470,300,{pointerType:'touch'});
-    // 70 px from the press, less a finger's 10 px of slop.
-    const turned=s.turn();expect(turned).toBeCloseTo(60*perPx(),12);
+    // 70 px from the press; the hand took hold where it left a finger's 10 px of slop.
+    const byHand=s.turn();expect(byHand).toBeCloseTo(turned(410,470),9);
     s.pointer('pointercancel',470,300,{pointerType:'touch'});s.pointer('pointermove',600,300,{pointerType:'touch'});
-    expect(s.turn()).toBe(turned);expect(s.click()).toBe('selects');expect(s.doc.canvas.style.cursor).toBe('grab');
+    expect(s.turn()).toBe(byHand);expect(s.click()).toBe('selects');expect(s.doc.canvas.style.cursor).toBe('grab');
   });
   it('after a finger\'s turn from a spot, a tap on another control 100 ms later is heard',()=>{
     const s=setup();s.tick();s.tick();
     s.pointer('pointerdown',400,300,{pointerType:'touch'});s.pointer('pointermove',430,300,{pointerType:'touch'});s.pointer('pointermove',480,300,{pointerType:'touch'});
     s.pointer('pointerup',480,300,{pointerType:'touch',stampAfterMs:10});
-    expect(s.turn()).toBeCloseTo(70*perPx(),12);
+    expect(s.turn()).toBeCloseTo(turned(410,480),9);
     // A finger's turn sends no click. The finger taps another control: press 100 ms after the release, release, click.
     s.doc.on='page';
     s.pointer('pointerdown',900,700,{pointerType:'touch',stampAfterMs:100});s.pointer('pointerup',900,700,{pointerType:'touch'});
@@ -136,12 +142,12 @@ describe('a press on a dwell spot, in the running scene',()=>{
     // The events are stamped on the clock the animation callbacks run on, as in a browser. Down, one move of 120 px, up: 20 ms in all.
     s.stampTo(s.now());
     s.pointer('pointerdown',400,300,{pointerType:'touch'});s.pointer('pointermove',520,300,{pointerType:'touch'});
-    const byHand=s.turn();expect(byHand).toBeCloseTo((120-10)*perPx(),12);
+    const byHand=s.turn();expect(byHand).toBeCloseTo(turned(410,520),9);
     s.pointer('pointerup',520,300,{pointerType:'touch'});
     const drawn=state.draws.length;let last=byHand;
-    for(let i=0;i<8;i++){s.tick();expect((s.turn()-last)*Math.sign(perPx())).toBeGreaterThanOrEqual(0);last=s.turn();}
+    for(let i=0;i<8;i++){s.tick();expect((s.turn()-last)*WAY).toBeGreaterThanOrEqual(0);last=s.turn();}
     // The coast: further round than the hand left it, and drawn at every callback.
-    expect((last-byHand)*Math.sign(perPx())).toBeGreaterThan(.5);expect(state.draws.length).toBe(drawn+8);
+    expect((last-byHand)*WAY).toBeGreaterThan(.5);expect(state.draws.length).toBe(drawn+8);
     // And the spot is not selected by it: a finger sends no click after a turn, and one that came would be cancelled.
     expect(s.click()).toBe('cancelled');
   });

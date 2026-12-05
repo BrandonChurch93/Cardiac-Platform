@@ -59,20 +59,24 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
   // Lead, 8:36 AM MT, 5 December 2026: "Top level `grab`, last key, as you propose: null until a hand has taken hold, then the pair
   // `grabRadius` returned for that grab, unaltered. ONE ADDITION: a count beside the pair (which grab of this page it was, counted
   // from 1)".
-  it('grab is null until the scene says a hand has taken hold, then the radius that served, its word and which grab it was, unaltered',()=>{
+  // Lead, 1:44 PM and 2:38 PM MT, 5 December 2026: "two new `grab` keys allowed"; "`fromDeg` and `straight` stand".
+  it('grab is null until the scene says a hand has taken hold, then the radius that served, its word, which grab it was, how far round the hand took hold and whether its turn is straight, unaltered',()=>{
     const {source}=world();
     expect(readScene(source).grab).toBe(null);expect(readScene({...source,grab:()=>null}).grab).toBe(null);
-    for(const by of ['tissue','envelope','envelope-kept','outline','canvas'] as const){
-      const said={px:116.21484375,by,count:3},read=readScene({...source,grab:()=>said}).grab;
-      expect(read).toEqual({radiusPx:116.21484375,by,count:3});expect(Object.keys(read!)).toEqual(['radiusPx','by','count']);
+    for(const by of ['tissue','envelope','envelope-kept','outline','canvas'] as const)for(const straight of [false,true]){
+      const said={px:116.21484375,by,count:3,fromDeg:-21.625,straight},read=readScene({...source,grab:()=>said}).grab;
+      expect(read).toEqual({radiusPx:116.21484375,by,count:3,fromDeg:-21.625,straight});expect(Object.keys(read!)).toEqual(['radiusPx','by','count','fromDeg','straight']);
     }
     // The readout hands out its own copy: a reader that writes into it changes nothing in the scene.
-    const kept={px:40,by:'outline' as const,count:1},first=readScene({...source,grab:()=>kept}).grab!;first.radiusPx=1;
-    expect(kept).toEqual({px:40,by:'outline',count:1});
-    // A pair that is no pair reads as no grab: no radius that is no length, no word but the five, no count but a whole number from 1.
-    const bad=[{px:0,by:'tissue',count:1},{px:-4,by:'tissue',count:1},{px:Number.NaN,by:'tissue',count:1},{px:Infinity,by:'outline',count:1},{px:40,by:'hand',count:1},{px:40,by:'envelope kept',count:1},{px:40,by:'kept',count:1},
-      {px:40,by:'tissue',count:0},{px:40,by:'tissue',count:1.5},{px:40,by:'tissue'},{by:'tissue',count:1}];
-    for(const said of bad)expect(readScene({...source,grab:()=>said as never}).grab).toBe(null);
+    const kept={px:40,by:'outline' as const,count:1,fromDeg:0,straight:false},first=readScene({...source,grab:()=>kept}).grab!;first.radiusPx=1;first.straight=true;
+    expect(kept).toEqual({px:40,by:'outline',count:1,fromDeg:0,straight:false});
+    // What is no grab reads as no grab: no radius that is no length, no word but the five, no count but a whole number from 1, no
+    // angle that is no number, no word for straight but true or false.
+    const good={px:40,by:'tissue',count:1,fromDeg:12,straight:false};
+    expect(readScene({...source,grab:()=>good as never}).grab).not.toBe(null);
+    const bad=[{px:0},{px:-4},{px:Number.NaN},{px:Infinity},{by:'hand'},{by:'envelope kept'},{by:'kept'},{count:0},{count:1.5},{count:undefined},{px:undefined},
+      {fromDeg:Number.NaN},{fromDeg:Infinity},{fromDeg:undefined},{fromDeg:'12'},{straight:undefined},{straight:0},{straight:'false'}];
+    for(const wrong of bad)expect(readScene({...source,grab:()=>({...good,...wrong}) as never}).grab).toBe(null);
   });
   it('gives the outline of the drawn tissue only, at the drawn frame\'s one time, in viewport px',()=>{
     // Straight on, 400 mm away, 30 degree field, canvas 800 x 400 at (100, 50). Box 60 x 100 x 40 at half scale.
