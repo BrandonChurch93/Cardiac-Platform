@@ -20,7 +20,7 @@
 // The picture is the page's, so a box of the page laid over the canvas (a label, a line, a panel) is in it.
 // The instrument reads which boxes paint there (page-boxes.mjs), before the first picture and after the last,
 // counts the changed pixels under them apart, and prints how much of the layer lay under them: its limit.
-// It reads the readout's version first, prints it, and cannot judge a version whose keys it has not read (1 today).
+// It reads the readout's version first, prints it, and cannot judge a version whose keys it has not read (1 and 2 today).
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
 // The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge, 3 UNPROVEN.
 // With --diagnosis it gives no verdict: every line it prints is headed "diagnosis, not a verdict", it prints for

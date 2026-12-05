@@ -395,15 +395,27 @@ export function diagnosisLines(rise,own='the layer'){
     `${head}no cut is moved by these figures and no verdict is taken from them`];
 }
 
-/** The versions of the scene's readout whose keys this instrument has read. A version is added only after its keys are read. */
-export const READOUT_VERSIONS=[1];
+/**
+ * The versions of the scene's readout whose keys this instrument has read. A version is added only after its keys are read.
+ * 1: src/core/scene-readout.ts as the subject carried it (2adb95e).
+ * 2: the same file at the scene's 56343de (the readout is its commit 1a79755), read on 5 December 2026. Its header says
+ *    "VERSION 2 keeps every key of version 1 with its meaning", and the lines that fill the keys taken here are the same
+ *    lines in both: canvas.cssBox and canvas.pixelRatio; heart.outline; camera.fovDeg, azimuth and elevation; frame.index
+ *    and frame.timeMs; floor.enabled, targetSize, drawn and planeDepthAtHeart. The camera of version 2 also carries
+ *    depthOfField (null); the camera is only compared with itself between the two pictures, so that key changes nothing.
+ *    The keys version 2 adds (frame.settled, frame.atRest, heart.depthNear, depthFar and sizeMm, scene, tissue,
+ *    floor.screenBox, anchors[].visible, light, route as the scene's own record) are not taken.
+ */
+export const READOUT_VERSIONS=[1,2];
+/** The parts of the readout the instrument takes from the page, and no other. A part is added only after it is read in every known version. */
+export const READOUT_PARTS=['version','canvas','heart','camera','frame','floor'];
 /**
  * The version the scene's readout says, and whether this instrument knows it. `readout` is what the page's
  * priorbeatReadout() gave. The instrument prints `words` and stops with "cannot judge" when it is not known:
  * a key may mean something else in a version nobody here has read.
  */
 export function readoutVersionOf(readout){
-  const v=readout?.version,only=`this instrument knows version ${READOUT_VERSIONS.join(', ')} only: its keys have not been read for that version`;
+  const v=readout?.version,only=`this instrument knows version${READOUT_VERSIONS.length>1?'s':''} ${READOUT_VERSIONS.join(', ')} only: its keys have not been read for that version`;
   if(v===undefined||v===null)return {version:null,known:false,words:`the scene's readout gives no version, and ${only}`};
   if(typeof v!=='number')return {version:v,known:false,words:`the scene's readout says version ${JSON.stringify(v)} (not a number), and ${only}`};
   return READOUT_VERSIONS.includes(v)?{version:v,known:true,words:`the scene's readout says version ${v}, which this instrument knows`}
