@@ -11,6 +11,8 @@ import {dragged,keyed,offsetAt,other,pressed,released,sheetBox,type SheetAt} fro
 // speed and settles on the nearer position; by key it moves with no motion. With
 // reduced motion travel becomes a fade of motion.reduced.fadeMs.
 export const sheetOffsetVar='--sheet-offset';
+// The window's bottom safe inset, a length the style sheet registers (phone.module.css).
+export const sheetSafeVar='--safe-inset';
 type How='rise'|'lower'|'settle'|'key';
 type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
   // A sheet that stays at the heart's line (the case lists): it has no handle, since it has nowhere to go.
@@ -20,7 +22,8 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
   const box=()=>{
     // The shares are of the window's height, as in the style sheet, also where a guide bar or strip shortens the room.
-    return sheetBox(sheet.current!.ownerDocument.documentElement.clientHeight,keys.heartTopShare,keys.sheetRestTopShare);
+    const el=sheet.current!,safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));
+    return sheetBox(el.ownerDocument.documentElement.clientHeight,keys.heartTopShare,keys.sheetRestTopShare,Number.isFinite(safe)?safe:0);
   };
   function go(to:SheetAt,how:How){
     const el=sheet.current!;
