@@ -18,6 +18,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {opened} from './reading-kit.mjs';
 import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
+import {unlisted} from './tree.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
@@ -37,7 +38,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
       const refusal = readoutRefusal(record, f.name), said = [record.load.readout, record.still.load.readout, record.reduced.load.readout];
       if (f.refuses ? !refusal?.includes(f.refuses) : refusal !== null) wrong.push(f.name + ' readout version: wanted ' + (f.refuses ? 'a refusal that ' + f.refuses : 'no refusal') + ', got ' + (refusal ?? 'no refusal'));
       // What each visit records of the readout: the pages named readout- have one, the others none.
-      const word = !f.path.includes('case=readout-') ? 'no readout' : f.refuses ? 'version 2' : 'version 1';
+      const word = !f.path.includes('case=readout-') ? 'no readout' : 'version ' + (/case=readout-version-(\d+)/.exec(f.path)?.[1] ?? '1');
       if (said.some(x => x !== word)) wrong.push(f.name + ' readout in the record: wanted ' + word + ' in all three visits, got ' + said.join(' | '));
       if (f.refuses) continue; // refused, so not judged
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root), fixtureTokens: f.tokens, asked});
@@ -46,6 +47,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
         if (seen.length !== 1 || seen[0].result !== want) wrong.push(f.name + ' ' + clause + ': wanted ' + want + ', got ' + (seen.map(o => o.result + ' (' + o.reason + ')').join(' | ') || 'nothing'));
       }
       for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
+      for (const u of unlisted(f, record)) wrong.push(f.name + ' tree watch: wanted the view\'s line and lists to hold ' + u.want + ', got ' + u.got);
     }
   } finally { await browser.close(); await fx.close(); }
   assert.deepEqual(wrong, []);

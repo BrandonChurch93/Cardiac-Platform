@@ -37,6 +37,7 @@ import {decode} from './ink.mjs';
 import {BEAT_MIN_PX, flatTransform, measure} from './judge.mjs';
 import {STAGE} from './outline.mjs';
 import {opened} from './reading-kit.mjs';
+import {inPage, takeActs} from './readout.mjs';
 import {atRest, hideText, REST_MS} from './visit.mjs';
 
 const NAME = 'acts', PANEL = ['main', 'supporting', 'sheet'];
@@ -356,6 +357,11 @@ export function resetByControl(names) {
 }
 
 // ---- the visit ----
+// What the heart says of itself, asked inside the page: the one call this file makes of the scene's readout, with no argument,
+// its answer handed whole to the judge owner's taker for a reading that acts (readout.mjs, the entry acts: the version, whether
+// the frame is held, whether the page is at rest, the heart's outline). null where the heart has no readout; {error} where it threw.
+const ASK = inPage(take => { const h = document.getElementById('priorbeat-heart'); if (!h || typeof h.priorbeatReadout !== 'function') return null;
+  try { return take(h.priorbeatReadout()); } catch (e) { return {error: String(e?.message ?? e).slice(0, 200)}; } }, takeActs);
 // Inside the page: a point of the window that is on no panel, chip, control or canvas, for the pointer to rest on between acts.
 function parkPoint() {
   const not = '[data-layout-role="main"],[data-layout-role="supporting"],[data-layout-role="sheet"],[data-layout-role="chip"],[data-layout-role="popover"],[data-layout-role="card"],canvas,a[href],button,input,select,textarea,summary,[role=button],[role=tab],[tabindex]';
@@ -445,8 +451,7 @@ async function work(page, save, where, config) {
   during = 'light'; t = Date.now();
   const canvas = c0.elements.find(e => e.tag === 'canvas' && e.visible && c0.host && e.ancestors.includes(c0.host.i)) ?? c0.elements.find(e => e.tag === 'canvas' && e.visible);
   // The scene's own word of its frame and of the heart's box, asked of the page as the judge's still visit asks it (ruling 27).
-  const readout = () => page.evaluate(() => { const h = document.getElementById('priorbeat-heart'); if (!h || typeof h.priorbeatReadout !== 'function') return null;
-    try { const q = h.priorbeatReadout(); return {version: q?.version ?? null, frozen: q?.frame?.frozen ?? null, outline: q?.heart?.outline ?? null}; } catch (e) { return {error: String(e?.message ?? e).slice(0, 200)}; } });
+  const readout = () => page.evaluate(ASK);
   const said = await readout(), heart = heartBox(said), area = canvas && heart.box ? areaOf(canvas.visible, heart.box) : null;
   rec.light = {canvas: canvas?.visible ?? null, readout: said, outline: heart.box, noBox: heart.why, area, tissue: null, points: null, reached: null}; let turnedHeart = false;
   if (canvas && area) {

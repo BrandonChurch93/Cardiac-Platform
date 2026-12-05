@@ -32,3 +32,14 @@ test('one screen alone, or a screen with no line, is left as judged', () => {
   acrossScreens(j);
   assert.deepEqual(j.map(x => x.observations[0].result), ['satisfied', 'satisfied', 'satisfied']);
 });
+
+// A reading that was void (tree.mjs) is not held against the others, and the others are not held against it: its edges were
+// read on a page that changed.
+test('a view whose reading was void takes no part in the comparison', () => {
+  const j = [...['IN-1', 'TW-1', 'HO-1'].map(s => row(s, 'medium', [48, 1231.4], [48, 1232])), row('IN-2', 'medium', [48, 1260.2], [48, 1232], 'unproven')];
+  j[3].observations[0].facts.voided = {by: ['the page changed during the reading (plain visit): …'], said: 'satisfied'};
+  const report = acrossScreens(j);
+  assert.equal(j[3].observations[0].result, 'unproven'); assert.equal(j[3].observations[0].reason, 'as judged');
+  assert.equal(j[3].observations[0].facts.lineEdgesAcrossScreens, undefined);
+  assert.equal(report.medium['top line, right edge'].screens, 3);
+});

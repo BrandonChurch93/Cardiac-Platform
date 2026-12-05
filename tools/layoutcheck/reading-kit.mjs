@@ -9,7 +9,7 @@
 import {createHash} from 'node:crypto';
 import {writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import {atRest, REST_MS, stillPath} from './visit.mjs';
+import {afterReading, atRest, beforeReading, REST_MS, stillPath, watchTree} from './visit.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 export const READING_NAME = /^[a-z][a-z0-9]*$/;
@@ -32,6 +32,7 @@ export async function opened(browser, {origin, path, code, viewport, id, dir, re
       load.outsideRequests.push(u.slice(0, 200)); return r.abort();
     });
     page.setDefaultTimeout(readyMs);
+    await watchTree(page);
     const response = await page.goto(origin + address, {waitUntil: 'domcontentloaded'});
     load.http = response ? response.status() : null;
     await page.locator('main[data-screen="' + code + '"]').first().waitFor({state: 'attached'});
@@ -39,8 +40,12 @@ export async function opened(browser, {origin, path, code, viewport, id, dir, re
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.waitForTimeout(400);
     const rest = await page.evaluate(atRest, REST_MS);
+    // The same short quiet as the judge's own visits, and the same watch: the reading is handed what the wait found, and what
+    // the tree did while the reading worked is kept in the record (a reading that acts on the page changes it itself).
+    load.tree = await beforeReading(page, readyMs); const quiet = load.tree.quiet;
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
-    await work(page, save, {rest});
+    await work(page, save, {rest, quiet});
+    await afterReading(page, load.tree);
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
   return {id, code, path, viewport, reading, started, ended: new Date().toISOString(), load, files, faults};

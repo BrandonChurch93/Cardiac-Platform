@@ -109,6 +109,36 @@
     'page-error': () => setTimeout(() => { throw new Error('fixture page error'); }, 0),
     'console-error': () => console.error('fixture console error'),
     'missing-file': () => { const i = new Image(); i.src = 'not-there.png'; main.append(i); },
+    // THE TREE WATCH (tree.mjs). Each of these does something to the document after the ready mark, which is set where this
+    // script ends; the timers below run after it. Nothing here paints: what is put in is hidden or empty.
+    // A page that keeps changing, with quiet stretches between: an element is put in every 450 ms. A reading that lasts longer
+    // than that has a change inside it.
+    'tree-changes-during': () => { setInterval(() => document.body.append(el('span', {hidden: ''})), 450); },
+    // A page that never stays still for the quiet count: an element every 120 ms.
+    'tree-never-still': () => { setInterval(() => document.body.append(el('span', {hidden: ''})), 120); },
+    // The ready mark is taken down for 40 ms every 500 ms, and the page says what it waits for while it is down.
+    'tree-mark-withdrawn': () => { setInterval(() => { host.dataset.heartWaits = 'things'; delete host.dataset.heartReady;
+      setTimeout(() => { delete host.dataset.heartWaits; host.dataset.heartReady = 'true'; }, 40); }, 500); },
+    // The mark is taken down 150 ms after it went up, before any quiet count can end, and stands again at 7 s, once: longer than
+    // the quiet wait's bound, so a visit that saw the first mark must wait for the mark a second time before it reads. Nothing
+    // changes after that.
+    'tree-mark-down-before-reading': () => { setTimeout(() => { host.dataset.heartWaits = 'things'; delete host.dataset.heartReady; }, 150);
+      setTimeout(() => { delete host.dataset.heartWaits; host.dataset.heartReady = 'true'; }, 7000); },
+    // A canvas, hidden and outside the heart's element, is given another width every 450 ms.
+    'tree-canvas-resized': () => { const c = el('canvas', {width: 2, height: 2, hidden: ''}); document.body.append(c); setInterval(() => { c.width = c.width === 2 ? 3 : 2; }, 450); },
+    // What is seen and not counted, every 120 ms: an attribute changed, the characters of a text node changed, and a text node
+    // put into and taken out of a span that is visibility hidden (as the product's label ruler does).
+    'tree-not-counted': () => { const ruler = el('span', {style: 'visibility:hidden;position:absolute;left:0;top:0'}), kept = el('span', {style: 'visibility:hidden;position:absolute;left:0;top:0'}), t = document.createTextNode('0');
+      kept.append(t); document.body.append(ruler, kept); let n = 0;
+      setInterval(() => { n++; main.dataset.tick = n; t.data = String(n); ruler.textContent = n % 2 ? '0.65 m/s' : ''; }, 120); },
+    // An img that is in the tree at the ready mark and not complete: the browser has put its load off (loading=lazy inside a box
+    // that is display none). 1.2 s after the mark the box is shown and the img loads: 40 by 1200 px, taller than any window
+    // here. A judge that waits for it reads the tall img; one that does not reads a page with nothing in the box.
+    // The page may grow (as page-longer lets it), and the box stands after main: shown, its img makes the page longer than the window.
+    'tree-img-late': () => { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'visible'; document.body.style.height = 'auto';
+      const box = el('div', {style: 'display:none'}); box.append(el('img', {loading: 'lazy', src: 'tall.svg', alt: '', style: 'display:block'})); document.body.append(box); setTimeout(() => { box.style.display = ''; }, 1200); },
+    // The same img, never shown: it never loads. The wait is bounded, and the img is printed by its address.
+    'tree-img-never': () => { const box = el('div', {style: 'display:none'}); box.append(el('img', {loading: 'lazy', src: 'tall.svg', alt: ''})); main.append(box); },
     'outside-request': () => { const i = new Image(); i.src = 'http://203.0.113.1/x.png'; main.append(i); },
     // the five ways text can be on the page and not be readable
     'cover-all': () => main.append(el('div', {style: 'position:fixed;inset:0;background:#141311;pointer-events:none;z-index:9'})),
@@ -225,10 +255,10 @@
     'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
     'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
-    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
-    'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {},
+    'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
     // Elements that follow time: in the bottom line, standing differently at the still address (?studyFrame) than at the plain one.
     // A bar marked "place" may stand elsewhere; it may not hold text and may not change size. A box marked "words" may hold other
     // words; its box may not change. The mark lets off only the element that carries it, and only while it keeps its condition.
@@ -277,8 +307,32 @@
     const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
     g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
     const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0; let calls = 0;
-    host.priorbeatReadout = () => ({version: q === 'readout-version-2' ? 2 : 1, frame: held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()},
-      heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry]}});
+    const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' ? 2 : 1;
+    // The wait on frame.settled (tree.mjs, settledWait). 'readout-version-2-settles-late' says version 2 and frame.settled false, with
+    // tissue.reason "loading", until 2,500 ms after this script ran, and true with "not-asked" from then on: the judge must be
+    // seen to wait for it. 'readout-version-2-never-settles' says false for good, with "worker-failed": every clause of the view unproven.
+    const lateMs = q === 'readout-version-2-settles-late' ? 2500 : q === 'readout-version-2-never-settles' ? Infinity : 0, born = performance.now(), owes = () => performance.now() - born < lateMs;
+    // What version 2 adds, as the scene's source lists it (src/core/scene-readout.ts at 56343de): keys inside frame and heart,
+    // and whole parts beside them. Its read throws a TypeError for an argument that is not an object, or an object with a key
+    // but `visible`; so does this page's, at versions 2 and 3.
+    // 'readout-version-2-not-at-rest' says version 2, frame.settled true and frame.atRest false, always: the judge prints it and lists the
+    // view, and judges the page as the page of version 2 is judged (frame.atRest decides nothing).
+    const restless = q === 'readout-version-2-not-at-rest';
+    const two = version >= 2 || lateMs > 0 || restless, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
+      scene: {pxPerMmAtHeart: 2.4, drawn: 2}, anchors: [], light: {active: false, screen: null, onTissue: false, nearestPanel: null, othersDim: 0}, tissue: {layers: [], reason: 'not-asked'},
+      route: {screen: 'fixture', section: null, heartState: 'whole', renderedState: 'whole'}} : {};
+    host.priorbeatReadout = (...given) => {
+      if (two && given.length && (given[0] === null || typeof given[0] !== 'object' || Object.keys(given[0]).some(k => k !== 'visible'))) throw new TypeError('priorbeatReadout: the argument is not one of the list');
+      return {version: lateMs || restless ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
+        heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
+        ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {})}; };
+    // One arrival, and no beat (lead, 5 December 2026, 3:37 AM MT: "a heart that stands with one arrival"). The judge asks the readout
+    // once in its wait on frame.settled (this page's readout is version 1 and has no such word, so once), once to cut its pictures
+    // to the heart, once before its first picture and once after it. On the fourth asking, when the first picture has been taken, a square arrives inside the heart, once; nothing moves after it, and the scene's time runs on.
+    // Timed by the asking and not by the clock, so the arrival falls between the first picture and the next on any machine. The
+    // page's expected reason ("changed once (a to b1") fails the page if the judge ever asks in another order.
+    if (q === 'readout-one-arrival' && !held) { const plain = host.priorbeatReadout; let asked = 0;
+      host.priorbeatReadout = (...given) => { if (++asked === 4) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - 15, e.cy - 15, 30, 30); } return plain(...given); }; }
   }
   // Under ?studyFrame the page is held, as it always was here: two events of one time, marked frozen, and nothing moves.
   // At the plain address the heart beats from load: a bar inside the heart moves with the scene's time (which runs four
@@ -292,7 +346,7 @@
     const base = e ? g.getImageData(0, 0, canvas.width, canvas.height) : null;
     const draw = () => {
       const t = stands ? 0 : sceneMs();
-      if (e && q !== 'beat-picture-stands' && !stands) {
+      if (e && q !== 'beat-picture-stands' && q !== 'readout-one-arrival' && !stands) {
         g.putImageData(base, 0, 0); g.fillStyle = '#b8493a';
         // Inside the heart the bar runs from left to right once in twelve seconds of scene time; in one case it runs outside the heart, in the canvas's top left corner.
         if (q === 'beat-outside-heart-only') g.fillRect(2 + (t / 12000 % 1) * 20, 2, 6, 24);

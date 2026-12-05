@@ -2,7 +2,8 @@
 // Runs under `npm test` (Vitest) and under `node --test`. No browser: the pictures are made here.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
-import {changedIn} from './outline.mjs';
+import * as outline from './outline.mjs';
+const {changedIn} = outline;
 import {beatVerdict, BEAT_MIN_PX, BEAT_STILL_MS} from './judge.mjs';
 
 const pic = (w, h, paint = () => [0, 0, 0]) => { const data = new Uint8Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(paint(x, y), (y * w + x) * 3); return {width: w, height: h, data}; };
@@ -18,15 +19,65 @@ test('changedIn counts only pixels inside the box that differ by the threshold o
 });
 
 const read = (events, timeMs, frozen = false, outline = null) => ({at: 0, events, last: events ? {at: 0, index: 0, timeMs, frozen} : null, readout: outline ? {frame: {index: 0, frozen, timeMs}, outline} : null});
-const record = ({t0 = 100, later = [[150, 0]], n = 6, frozenSeen = false, bound = 5000, box = [0, 0, 10, 10]} = {}) => ({
-  probe: {boundMs: bound, a: {before: read(3, t0 - 10), after: read(4, t0)}, later: later.map(([t], k) => ({before: read(6 + k, t), after: read(7 + k, t + 5), file: '.b' + (k + 1) + '.png'})),
+// A beating record as disk.mjs hands it to the judge. Each later picture is [scene time before it, what it shows]: pictures
+// that show the same number are the same picture inside the heart's box, and two that differ differ by `px` pixels there
+// (or by the difference of the numbers where px is not given). Picture a shows 0. The reading after a picture is 5 ms later.
+const record = ({t0 = 100, later = [[150, 0]], n = 6, frozenSeen = false, bound = 5000, box = [0, 0, 10, 10], px = null} = {}) => {
+  const shows = [0, ...later.map(l => l[1])], pairs = [];
+  for (let i = 0; i < shows.length; i++) for (let j = i + 1; j < shows.length; j++) pairs.push({from: i, to: j, pixels: shows[i] === shows[j] ? 0 : px ?? Math.abs(shows[i] - shows[j])});
+  return {probe: {boundMs: bound, a: {before: read(3, t0 - 10), after: read(4, t0)}, later: later.map(([t], k) => ({before: read(6 + k, t), after: read(7 + k, t + 5), file: '.b' + (k + 1) + '.png'})),
     waitedMs: 300, timedOut: later.length < 3, eventsSinceFirstPicture: n, end: {events: 4 + n, frozenSeen}},
-  box, boxFrom: 'test', changed: later.map(([t, pixels], k) => ({file: '.b' + (k + 1) + '.png', sceneMs: t, pixels})), error: null, loadFaults: []});
+  box, boxFrom: 'test', changed: later.map(([t], k) => ({file: '.b' + (k + 1) + '.png', sceneMs: t, pixels: pairs.find(p => p.from === 0 && p.to === k + 1).pixels})), pairs, error: null, loadFaults: []};
+};
 
-test('a heart whose time moves and whose pixels change inside its box beats', () => {
-  const v = beatVerdict(record({later: [[150, BEAT_MIN_PX]]}), 'untouched page');
-  assert.equal(v.result, 'satisfied'); assert.match(v.why, /^untouched page: frame.timeMs moved from 100 to 150 and 16 pixels changed/);
-  assert.equal(beatVerdict(record({later: [[150, 0], [720, 3], [1700, 900]]}), 'x').result, 'satisfied', 'a later picture may show the change');
+// Lead, 5 December 2026, 3:37 AM MT: "the change seen twice, first to a later picture and again between two later ones, 16 pixels
+// or more each; the reason prints which pairs changed and by how many pixels."
+test('the two pure parts: which two changes do not overlap in time, and from which picture on nothing changed', () => {
+  const {seenTwice, stoodFrom} = outline;
+  assert.equal(typeof seenTwice, 'function'); assert.equal(typeof stoodFrom, 'function');
+  const P = (...l) => l.map(([from, to, pixels]) => ({from, to, pixels}));
+  // one arrival between a and b1: every pair from a changed, none between later pictures
+  const once = P([0, 1, 40], [0, 2, 40], [0, 3, 40], [1, 2, 0], [1, 3, 0], [2, 3, 0]);
+  assert.equal(seenTwice(once, 16), null); assert.equal(stoodFrom(once, 4, 16), 1);
+  // one arrival between b1 and b2: a to b2 and b1 to b2 both changed, and they are one change
+  const late = P([0, 1, 0], [0, 2, 40], [0, 3, 40], [1, 2, 40], [1, 3, 40], [2, 3, 0]);
+  assert.equal(seenTwice(late, 16), null); assert.equal(stoodFrom(late, 4, 16), 2);
+  // a beat: a to b1, then b1 to b2
+  const beat = P([0, 1, 40], [0, 2, 60], [1, 2, 30]);
+  assert.deepEqual(seenTwice(beat, 16), [{from: 0, to: 1, pixels: 40}, {from: 1, to: 2, pixels: 30}]); assert.equal(stoodFrom(beat, 3, 16), 2);
+  // under the count is no change
+  assert.equal(seenTwice(P([0, 1, 40], [0, 2, 40], [1, 2, 15]), 16), null);
+  // nothing changed at all: it stood from the first picture
+  assert.equal(stoodFrom(P([0, 1, 0], [0, 2, 3], [1, 2, 3]), 3, 16), 0);
+  assert.equal(seenTwice([], 16), null); assert.equal(stoodFrom([], 1, 16), 0);
+});
+
+test('a heart whose picture changes twice inside its box, in two stretches that do not overlap, beats; the reason names the pairs', () => {
+  const v = beatVerdict(record({later: [[150, 40], [720, 70]]}), 'untouched page');
+  assert.equal(v.result, 'satisfied');
+  assert.match(v.why, /^untouched page: frame.timeMs moved from 100 to 720 and the picture inside the heart's box changed twice: a to b1 by 40 pixels, then b1 to b2 by 30 pixels/);
+  assert.match(v.why, /all pairs: a-b1 40, a-b2 70, b1-b2 30/);
+  const rest = beatVerdict(record({later: [[150, 0], [720, 30], [1700, 900]]}), 'x');
+  assert.equal(rest.result, 'satisfied', 'a heart may rest before the first change');
+  assert.match(rest.why, /a to b2 by 30 pixels, then b2 to b3 by 870 pixels/);
+});
+
+test('one change is an arrival, not a beat: failed once the ruled stretch of scene time has passed after it with no other, unproven before', () => {
+  // satisfied before this rule: the first later picture differs from the first, and that was all that was asked
+  const one = beatVerdict(record({later: [[150, BEAT_MIN_PX]]}), 'x');
+  assert.equal(one.result, 'unproven'); assert.match(one.why, /changed once \(a to b1 by 16 pixels\).*a second change/);
+  const stood = beatVerdict(record({later: [[150, 40], [720, 40], [1700, 40]]}), 'x');
+  assert.equal(stood.result, 'failed');
+  assert.match(stood.why, /changed once \(a to b1 by 40 pixels\) and then stood for 1545 ms of scene time \(b1 to b3\)/);
+  assert.match(stood.why, /all pairs: a-b1 40, a-b2 40, a-b3 40, b1-b2 0, b1-b3 0, b2-b3 0/);
+  const short = beatVerdict(record({later: [[150, 40], [720, 40], [155 + BEAT_STILL_MS - 1, 40]]}), 'x');
+  assert.equal(short.result, 'unproven'); assert.match(short.why, /changed once .* only 1499 ms of scene time were watched after it/);
+  // an arrival between two later pictures is one change as well, though two pairs show it
+  const late = beatVerdict(record({later: [[150, 0], [720, 40], [725 + BEAT_STILL_MS, 40]]}), 'x');
+  assert.equal(late.result, 'failed'); assert.match(late.why, /changed once \(a to b2 by 40 pixels\) and then stood for 1500 ms of scene time \(b2 to b3\)/);
+  // a record with no pairs (written by an older visit) is not read as a beat
+  const old = record({later: [[150, 40], [720, 70]]}); delete old.pairs;
+  assert.equal(beatVerdict(old, 'x').result, 'unproven');
 });
 
 test('time that moves over a picture that does not is failed only after the ruled stretch of scene time', () => {
@@ -43,8 +94,8 @@ test('events whose time stands fail; too few events, no record and no box are un
   assert.equal(beatVerdict(record({later: [], n: 0}), 'x').result, 'unproven');
   assert.equal(beatVerdict(null, 'x').result, 'unproven');
   assert.equal(beatVerdict({probe: null, faults: ['Timeout 20000ms exceeded'], loadFaults: []}, 'x').result, 'unproven');
-  assert.equal(beatVerdict({...record({later: [[150, 500]]}), box: null, changed: []}, 'x').result, 'unproven');
-  assert.equal(beatVerdict(record({later: [[150, 500]], frozenSeen: true}), 'x').result, 'failed');
-  assert.equal(beatVerdict({...record({later: [[150, 500]]}), loadFaults: ['page error: boom']}, 'x').result, 'failed');
-  assert.equal(beatVerdict({...record({later: [[150, 500]]}), error: 'picture .b1.png is missing'}, 'x').result, 'unproven');
+  assert.equal(beatVerdict({...record({later: [[150, 500], [720, 900]]}), box: null, changed: [], pairs: []}, 'x').result, 'unproven');
+  assert.equal(beatVerdict(record({later: [[150, 500], [720, 900]], frozenSeen: true}), 'x').result, 'failed');
+  assert.equal(beatVerdict({...record({later: [[150, 500], [720, 900]]}), loadFaults: ['page error: boom']}, 'x').result, 'failed');
+  assert.equal(beatVerdict({...record({later: [[150, 500], [720, 900]]}), error: 'picture .b1.png is missing'}, 'x').result, 'unproven');
 });

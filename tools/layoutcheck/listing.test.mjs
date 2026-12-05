@@ -42,6 +42,12 @@ test('the listing counts every file named in the audit and names any file in the
 // of the three kinds ... a verdict stands on its evidence, and there the evidence is not what the audit says it is."
 const green = {partial: false, bound: true, loadFaults: 0, counts: {passed: 1672, failed: 0, unproven: 0, notApplicable: 0}};
 const asListed = {filesListed: 8, bytesListed: 24, inTheFolderAndNotListed: [], listedAndNotInTheFolder: [], listedTwice: []};
+// Lead (5 December 2026, 4:09 AM MT, Q1): "The pass must not exit 0 on it". A view whose reading was void makes the pass
+// INCOMPLETE by itself, also where every clause of the view was not applicable and so no cell changed.
+test('a pass with a void reading is INCOMPLETE whatever its cells say', () => {
+  assert.deepEqual(verdictOf({...green, listed: asListed, voided: 0}), {complete: true, verdict: 'complete', asListed: true});
+  assert.deepEqual(verdictOf({...green, listed: asListed, voided: 1}), {complete: false, verdict: 'INCOMPLETE', asListed: true});
+});
 test('a pass with every cell passed and its folder as listed is complete', () => {
   assert.deepEqual(verdictOf({...green, listed: asListed}), {complete: true, verdict: 'complete', asListed: true});
 });
