@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {inspectWall} from '../engine/index.mjs';
-import placed from '../../tools/anchor-sites/placed-cells.json';
+import placed from './placed-cells.json';
 import {SCAR_LETTER,caseMap,scarCells} from './tissue-wall';
 import {CHANNELS,type Wall} from './tissue-map';
 

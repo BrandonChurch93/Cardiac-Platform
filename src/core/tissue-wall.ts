@@ -1,5 +1,5 @@
 import {inspectWall} from '../engine/index.mjs';
-import placed from '../../tools/anchor-sites/placed-cells.json';
+import placed from './placed-cells.json';
 import {tissueMap,type TissueMap,type Wall} from './tissue-map';
 
 /** The tissue map of a case, from the engine's own wall and the survey's placed cells. Loaded only when a heart that carries a
@@ -10,7 +10,8 @@ import {tissueMap,type TissueMap,type Wall} from './tissue-map';
  * - A channel's cells are the engine's (the wall's `channel`, read in tissue-map.ts).
  * - THE SCAR'S BASE (lead, 1:16 AM MT, 5 December 2026): "A cell is a scar cell when its byte is dead AND it has a place AND
  *   it lies over the main chamber." Dead is the engine's byte. The place and the chamber are the survey's data, one letter a
- *   cell (tools/anchor-sites/placed-cells.json, `rows[v][u]`, published on agent/anchor-sites and pinned by its own test):
+ *   cell (src/core/placed-cells.json, `rows[v][u]`: the surveyor's one file in the product tree, written by his tool and pinned by
+ *   its test, tools/anchor-sites/sites.test.mjs; nothing of the product imports from tools/**):
  *   `scarCells` takes the cells whose letter is `SCAR_LETTER`. No cell is counted or tested here. */
 /** The engine's byte for a cell it never sets: dead (src/engine/grid.mjs). */
 const DEAD=0;
