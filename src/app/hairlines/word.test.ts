@@ -97,8 +97,11 @@ it('says held, not none, where something is owed and the layout gives it no plac
   expect(wordFor({...rest, phases: []})).toBe('held');
 });
 
-it('says held for a label opened by a press on a screen that owes none at rest, and none again when it has gone', () => {
-  expect(wordFor({...rest, phases: ['held']})).toBe('held');
+it('says held for a label opened on a screen that owes none at rest, by a rest or by a press, and none again when it has gone', () => {
+  // By a pointer's rest: nothing is owed, and the piece that stands is all the layer has.
+  expect(wordFor({...bare, phases: ['held']})).toBe('held');
+  // By a press: the selection is owed for as long as it lasts (the layer hands `selected.size > 0` in as owed).
+  expect(wordFor({...bare, owed: true, phases: ['held']})).toBe('held');
   expect(wordFor(bare)).toBe('none');
 });
 
