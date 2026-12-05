@@ -11,7 +11,9 @@ import {fileURLToPath} from 'node:url';
 import {inventory, settle} from './inventory.mjs';
 import {fixtures} from './fixtures/index.mjs';
 import {fixtureRow, listing} from './listing.mjs';
-import {allFixtures, checkReadings, foldParts, judgeReadings, readings} from './readings.mjs';
+import {allFixtures, checkReadings, foldParts, isFixtureView, judgeReadings, readings} from './readings.mjs';
+import {judgeFromDisk} from './disk.mjs';
+import {spawnSync} from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url)), sha = b => createHash('sha256').update(b).digest('hex');
 const config = JSON.parse(readFileSync(join(here, '../../config/showcase.json'), 'utf8')), cells = inventory(config);
@@ -215,4 +217,85 @@ test('parts are folded into judge.mjs\'s one observation: any failure fails, and
   const whole = {limit: 'accentColor', clause: 'red-confined-to-heart', result: 'satisfied', reason: 'x', facts: {reading: 'colour'}};
   assert.deepEqual(foldParts([other], [whole]), [other, whole]);
   assert.deepEqual(foldParts([theirs('unproven', {open: [after]})], [whole, part('satisfied')]).map(o => o.clause + ' ' + o.result), [T + ' satisfied', 'red-confined-to-heart satisfied']);
+});
+
+// A FIXTURE'S OWN TOKENS (lead, 5 December 2026, 2:11 AM MT): a fixed value in the fixture's own file, bound to a fixture view only.
+const ink = {redInk: '#c8102e'}, fixtureView = {id: 'fixture/red-on-heart-wide', screen: 'FX-1', size: 'wide', band: 'wide'};
+const tokenPages = [{...page('red-on-heart-wide', {'red-confined-to-heart': 'satisfied'}), tokens: ink}, {...page('red-on-glass-wide', {'red-confined-to-heart': 'failed'}), tokens: ink},
+  page('red-no-token-wide', {'red-confined-to-heart': 'unproven'})];
+
+test('a fixture may carry its own tokens: fixed values, on a reading\'s page only, and what passes with them must read unproven without them', () => {
+  assert.doesNotThrow(() => checkReadings([good({fixtures: tokenPages})], known, fixtures));
+  for (const bad of [{}, [], 'red', {redInk: null}, {redInk: {r: 200}}, {redInk: NaN}])
+    assert.throws(() => checkReadings([good({fixtures: [{...tokenPages[0], tokens: bad}, tokenPages[1], tokenPages[2]]})], known, fixtures), refused('the tokens of the fixture red-on-heart-wide'));
+  // the page that reads unproven under the real config is owed: two pages with the token and none without are refused
+  assert.throws(() => checkReadings([good({fixtures: tokenPages.slice(0, 2)})], known, fixtures), refused('no page of its own without tokens must be judged unproven'));
+  // and a page that carries tokens does not count as that page
+  assert.throws(() => checkReadings([good({fixtures: [tokenPages[0], tokenPages[1], {...tokenPages[2], tokens: ink}]})], known, fixtures), refused('no page of its own without tokens must be judged unproven'));
+  // judge.mjs is given the config and nothing beside it: one of its own pages with tokens is refused
+  assert.throws(() => checkReadings([], known, [{...fixtures[0], tokens: ink}]), refused('carries tokens'));
+  // the tokens are not in the config and no entry of the committed list carries any
+  assert.equal(JSON.stringify(config).includes('redInk'), false);
+  assert.deepEqual(allFixtures().filter(f => f.tokens && !readings.some(r => r.fixtures.includes(f))), []);
+});
+
+test('the tokens reach a reading\'s judge on a fixture view, beside the real config and never in it, and nowhere else', async () => {
+  const before = JSON.stringify(config); let given;
+  const reading = good({judge: x => { given = x; return says('satisfied')(); }});
+  const got = await judgeReadings({dir: tmpdir(), record: {files: []}, tuple: fixtureView, config, configText: '', basis: () => null, census, still: null, judged: [], fixtureTokens: ink}, [reading]);
+  assert.equal(got[0].result, 'satisfied');
+  assert.deepEqual(given.fixtureTokens, ink); assert.equal(Object.isFrozen(given.fixtureTokens), true); assert.notEqual(given.fixtureTokens, ink);
+  assert.equal(given.config, config); assert.equal(JSON.stringify(config), before); // the real config, the same object, unchanged
+  await judgeReadings({dir: tmpdir(), record: {files: []}, tuple: fixtureView, config, configText: '', basis: () => null, census, still: null, judged: []}, [reading]);
+  assert.equal('fixtureTokens' in given, false); // a fixture page without tokens: nothing is handed over
+  await ask(reading); assert.equal('fixtureTokens' in given, false); // a product view: nothing is handed over
+  assert.equal(isFixtureView(fixtureView), true);
+  for (const t of [tuple, phone, {...fixtureView, screen: 'FI-4'}, {...fixtureView, id: 'FI-4/wide'}, {id: 'fixture', screen: 'FX-1'}, undefined]) assert.equal(isFixtureView(t), false);
+});
+
+test('tokens offered for a product view are refused before anything is read, with the reason, and the process that asked ends not 0', async () => {
+  const why = refused('which is not a fixture view: they bind to a fixture page only');
+  let asked = 0; const reading = good({judge: () => { asked++; return says('satisfied')(); }});
+  await assert.rejects(ask(reading, {fixtureTokens: ink}), why);
+  await assert.rejects(ask(reading, {fixtureTokens: ink, tuple: {...fixtureView, screen: 'FI-4'}}), why);
+  await assert.rejects(judgeReadings({dir: tmpdir(), record: {files: []}, tuple, config, configText: '', basis: () => null, census, still: null, judged: [], fixtureTokens: ink}, []), why); // with no reading registered too
+  await assert.rejects(ask(reading, {fixtureTokens: null}), why); await assert.rejects(ask(reading, {fixtureTokens: {}}), why);
+  assert.equal(asked, 0);
+  // the door the cli uses (disk.mjs): refused before a saved file is opened: the folder named here does not exist
+  await assert.rejects(judgeFromDisk({dir: join(tmpdir(), 'no-such-folder-of-the-judge'), record: {files: []}, tuple, config, configText: '', basis: () => null, fixtureTokens: ink}), why);
+  await assert.rejects(judgeReadings({dir: tmpdir(), record: {files: []}, tuple: fixtureView, config, configText: '', basis: () => null, census, still: null, judged: [], fixtureTokens: {redInk: null}}, [reading]), refused('are not {name: value}'));
+  // a process that asks: it ends not 0 and prints the reason
+  const script = `import {judgeFromDisk} from ${JSON.stringify(new URL('./disk.mjs', import.meta.url).href)};
+    await judgeFromDisk({dir: '.', record: {files: []}, tuple: {id: 'FI-4/wide', screen: 'FI-4', size: 'wide', band: 'wide'}, config: {}, configText: '', basis: () => null, fixtureTokens: {redInk: '#c8102e'}});`;
+  const p = spawnSync(process.execPath, ['--input-type=module', '-e', script], {encoding: 'utf8'});
+  assert.notEqual(p.status, 0); assert.match(p.stderr, /reading refused: a fixture's own tokens \(redInk\) were offered for FI-4\/wide, which is not a fixture view/);
+});
+
+test('a fixture\'s row names the tokens it carried and stands among the self-test rows, never among the screens', () => {
+  const row = fixtureRow(tokenPages[0], {files: [], still: null, reduced: null}, []);
+  assert.deepEqual(row.fixtureTokens, ink); assert.equal(row.fixture, 'red-on-heart-wide');
+  assert.equal('fixtureTokens' in fixtureRow(tokenPages[2], {files: [], still: null, reduced: null}, []), false);
+  for (const k of ['screen', 'tuple', 'cells', 'verdict']) assert.equal(k in row, false);
+});
+
+// Two faults of the seam found by the author of slices B and D (his mail of 5 December 2026, 2:46 AM MT).
+test('a fault of a reading leaves a clause judge.mjs already spoke for on the tuple to judge.mjs: the run goes on and the rest read unproven', async () => {
+  const facing = 'angles/hover-panel-facing', spoke = [{limit: 'angles', clause: 'hover-panel-facing', result: 'not-applicable', reason: 'no hover below the medium breakpoint', facts: {}}];
+  const two = over => good({clauses: [red, facing], ...over}), row = o => [o.limit + '/' + o.clause, o.result];
+  for (const [over, more] of [[{judge: () => { throw Error('no such key'); }}, {}], [{visit: async () => ({}), judge: says('satisfied')}, {}], [{judge: says('satisfied')}, {census: null}],
+    [{visit: async () => ({}), judge: says('satisfied')}, {record: {files: [], readings: {colour: {load: {}, files: [], faults: ['Timeout 150000ms exceeded.']}}}}]]) {
+    assert.deepEqual((await ask(two(over), {tuple: phone, judged: spoke, ...more})).map(row), [[red, 'unproven']]); // judge.mjs spoke for the facing here: the reading's fault says nothing of it
+    assert.deepEqual((await ask(two(over), more)).map(row), [[red, 'unproven'], [facing, 'unproven']]); // where judge.mjs is silent the fault leaves both unproven
+  }
+  // a reading that itself speaks where judge.mjs spoke is refused as before
+  await assert.rejects(ask(two({judge: () => spoke}), {tuple: phone, judged: spoke}), refused('a clause has one owner'));
+});
+
+test('a reading that asks for a file by an ending two of its files share is stopped, not handed the first', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-readings-')), f = (name, text) => { const bytes = Buffer.from(text); writeFileSync(join(dir, name), bytes); return {name, bytes: bytes.length, sha256: sha(bytes)}; };
+  const record = {files: [], readings: {colour: {load: {address: 'http://x/'}, files: [f('FI-4-wide.colour.rest.census.json', '{"rest":1}'), f('FI-4-wide.colour.json', '{"record":1}')], faults: []}}};
+  const asks = suffix => good({visit: async () => ({}), judge: ({read}) => { const said = JSON.parse(read(suffix)); return says(said.record ? 'satisfied' : 'failed')(); }});
+  await assert.rejects(ask(asks('.json'), {dir, record}), refused('2 files of its visit end with .json'));
+  assert.deepEqual((await ask(asks('.colour.json'), {dir, record})).map(o => o.result), ['satisfied']);
+  assert.deepEqual((await ask(asks('.census.json'), {dir, record})).map(o => o.result), ['failed']);
 });

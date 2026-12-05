@@ -39,6 +39,17 @@
 //   fixtures  for every part: one page on which the whole clause must be judged satisfied, and one on which it must be judged
 //             failed with words held by `says` (the words of that part's own failure).
 //
+// A FIXTURE'S OWN TOKENS (lead, 5 December 2026, 2:11 and 2:29 AM MT). Where the real config holds no value for a thing a
+// clause is measured against (a colour token that is null), a reading's fixture page may carry its own:
+//   tokens    on a fixture entry of the reading's: {name: value}, values strings or finite numbers, fixed in the reading's own
+//             file and named as the fixture's. They are never read from config/showcase.json and never written to it: the
+//             config the reading is given is the real one, unchanged, and the tokens come beside it as fixtureTokens.
+//   judge     receives fixtureTokens (a frozen copy) on that fixture page, and undefined everywhere else.
+//   They bind to a fixture view only: tokens offered for any other view stop the run (exit 2) with the reason printed.
+//   A fixture's result stands in the audit's selfTest rows, which name the tokens it carried; it never enters the product's
+//   table or its counts. A clause that a page with tokens must pass needs a page of the same reading without tokens, under
+//   the real config, that must read unproven: the fixture's token proves the reading, never the product.
+//
 // THE LIST. To register a reading, add one line here and nothing else in this file.
 export const readings = (await Promise.all([
 ])).map(m => m.reading);
@@ -52,10 +63,19 @@ import {reducedVisit, stillVisit, visit} from './visit.mjs';
 
 const RESULTS = ['satisfied', 'failed', 'unproven', 'not-applicable'], PART_RESULTS = ['satisfied', 'failed', 'unproven'], PART_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/, BANDS = ['wide', 'medium', 'sheets'], sha = b => createHash('sha256').update(b).digest('hex');
 const refuse = why => { throw Error('reading refused: ' + why); };
+const tokensOk = t => !!t && typeof t === 'object' && !Array.isArray(t) && Object.keys(t).length > 0 && Object.values(t).every(v => typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)));
+// A fixture view is one the self-test made of a fixture page: its id begins 'fixture/' and its screen is the fixtures' own.
+export function holdTokens(tuple, fixtureTokens) {
+  if (fixtureTokens === undefined) return;
+  if (!isFixtureView(tuple)) refuse('a fixture\'s own tokens (' + Object.keys(fixtureTokens ?? {}).join(', ') + ') were offered for ' + tuple?.id + ', which is not a fixture view: they bind to a fixture page only');
+  if (!tokensOk(fixtureTokens)) refuse('the tokens offered for ' + tuple.id + ' are not {name: value} with string or number values');
+}
+export const isFixtureView = tuple => typeof tuple?.id === 'string' && tuple.id.startsWith('fixture/') && tuple.screen === 'FX-1';
 
 // Held before a pass starts and by test. known: every 'limit/clause' of the inventory.
 export function checkReadings(list, known, own = fixtures) {
   const names = new Set(), owned = new Map(), parted = new Map(), pages = new Set(own.map(f => f.name));
+  for (const f of own) if (f.tokens !== undefined) refuse('the judge\'s own fixture ' + f.name + ' carries tokens: judge.mjs is given the config and nothing beside it');
   for (const r of list) {
     if (!r || typeof r.name !== 'string' || !READING_NAME.test(r.name)) refuse('a name of lower-case letters and digits is needed, got ' + JSON.stringify(r?.name));
     if (names.has(r.name)) refuse('two readings are named ' + r.name); names.add(r.name);
@@ -79,6 +99,12 @@ export function checkReadings(list, known, own = fixtures) {
     for (const f of fx) {
       if (!f || typeof f.name !== 'string' || typeof f.path !== 'string' || !f.path.startsWith('/') || !f.expect || typeof f.expect !== 'object') refuse(r.name + ': a fixture needs name, size, path and expect');
       if (pages.has(f.name)) refuse('two fixture pages are named ' + f.name); pages.add(f.name);
+      if (f.tokens !== undefined && !tokensOk(f.tokens)) refuse(r.name + ': the tokens of the fixture ' + f.name + ' are {name: value}, one at least, each value a string or a finite number');
+    }
+    // A fixture's own token proves the reading, never the product: what passes with it must read unproven without it.
+    for (const f of fx.filter(f => f.tokens)) for (const [id, want] of Object.entries(f.expect)) {
+      if (want !== 'satisfied' && want !== 'not-applicable') continue;
+      if (!fx.some(g => !g.tokens && g.expect[id] === 'unproven')) refuse(r.name + ': ' + id + ' must be judged ' + want + ' on ' + f.name + ' with the fixture\'s own tokens, and no page of its own without tokens must be judged unproven for it');
     }
     // A reading that cannot fail proves nothing, and one that cannot pass is no reading: each clause is bitten both ways.
     for (const c of r.clauses) { const id = c.split('/')[1], wants = fx.map(f => f.expect[id]);
@@ -113,24 +139,28 @@ export async function visitAll(browser, at, list = readings) {
 
 // What the readings say of one tuple, after judge.mjs has spoken (judged: its observations). Returns their observations only:
 // those of whole clauses as they stand, and those of parts (each with `part`), which foldParts then folds into judge.mjs's.
-export async function judgeReadings({dir, record, tuple, config, configText, basis, census, still, judged}, list = readings) {
+export async function judgeReadings({dir, record, tuple, config, configText, basis, census, still, judged, fixtureTokens}, list = readings) {
+  // A fixture's own tokens bind to a fixture view. Offered for any other view they stop the run, whether or not a reading is registered.
+  holdTokens(tuple, fixtureTokens);
   const out = [], spoken = new Set(judged.map(o => o.limit + '/' + o.clause)), theirWord = JSON.stringify(judged);
   for (const r of list) {
     if (r.bands && !r.bands.includes(tuple.band)) continue;
     const own = record.readings?.[r.name] ?? null, mine = new Set(r.clauses), myParts = new Set((r.parts ?? []).map(x => x.clause + ' part ' + x.part));
-    const read = suffix => { const f = own?.files.find(x => x.name.endsWith(suffix)); if (!f) return null;
+    const read = suffix => { const hits = own?.files.filter(x => x.name.endsWith(suffix)) ?? [], f = hits[0]; if (!f) return null;
+      if (hits.length > 1) refuse(r.name + ': ' + hits.length + ' files of its visit end with ' + suffix + ' (' + hits.map(x => x.name).join(', ') + '): ask by an ending one file has');
       const bytes = readFileSync(join(dir, f.name)); if (sha(bytes) !== f.sha256) throw Error('file changed after it was written: ' + f.name); return bytes; };
     const theirs = {plain: record, still: record.still, reduced: record.reduced}, stem = (record.id ?? tuple.id).replaceAll('/', '-');
     const saved = (which, suffix) => { if (!Object.hasOwn(theirs, which)) refuse(r.name + ': saved(which, suffix) takes plain, still or reduced, got ' + JSON.stringify(which));
       const f = theirs[which]?.files?.find(x => x.name === stem + suffix); if (!f) return null;
       const bytes = readFileSync(join(dir, f.name)); if (sha(bytes) !== f.sha256) throw Error('file changed after it was written: ' + f.name); return bytes; };
-    const unproven = why => [...r.clauses.map(c => ({limit: c.split('/')[0], clause: c.split('/')[1], result: 'unproven', reason: why, facts: {reading: r.name}})),
+    // The seam's own unproven speaks only where the reading is the one to speak: a clause judge.mjs (or an earlier reading) spoke for on this tuple is left to it.
+    const unproven = why => [...r.clauses.filter(c => !spoken.has(c)).map(c => ({limit: c.split('/')[0], clause: c.split('/')[1], result: 'unproven', reason: why, facts: {reading: r.name}})),
       ...(r.parts ?? []).map(x => ({limit: x.clause.split('/')[0], clause: x.clause.split('/')[1], part: x.part, result: 'unproven', reason: why, facts: {reading: r.name}}))];
     let got;
     if (!census) got = unproven('no census was saved, so the reading ' + r.name + ' was not made');
     else if (r.visit && !own) got = unproven('the visit of the reading ' + r.name + ' was not made');
     else if (own?.faults.length) got = unproven('the visit of the reading ' + r.name + ' had a fault: ' + own.faults.join('; '));
-    else try { got = await r.judge({tuple, config, configText, basis, census, still, saved, visit: own, read, judged: JSON.parse(theirWord)}); }
+    else try { got = await r.judge({tuple, config, configText, basis, census, still, saved, visit: own, read, judged: JSON.parse(theirWord), ...(fixtureTokens ? {fixtureTokens: Object.freeze({...fixtureTokens})} : {})}); }
       catch (e) { if (/^(file changed after it was written|reading refused): /.test(e?.message ?? '')) throw e; got = unproven('the reading ' + r.name + ' threw: ' + String(e?.message ?? e).split('\n')[0].slice(0, 200)); }
     if (!Array.isArray(got)) refuse(r.name + ': its judge did not return a list of observations');
     for (const o of got) {

@@ -32,7 +32,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
       const size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const record = await visitAll(browser, at);
-      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)});
+      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root), fixtureTokens: f.tokens});
       for (const [clause, want] of Object.entries(f.expect)) {
         const seen = got.observations.filter(o => o.clause === clause);
         if (seen.length !== 1 || seen[0].result !== want) wrong.push(f.name + ' ' + clause + ': wanted ' + want + ', got ' + (seen.map(o => o.result + ' (' + o.reason + ')').join(' | ') || 'nothing'));

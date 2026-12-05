@@ -60,7 +60,7 @@ async function main() {
         band: config.layout.sizes[f.size].width >= config.layout.breakpoints.wide ? 'wide' : config.layout.sizes[f.size].width >= config.layout.breakpoints.medium ? 'medium' : 'sheets'};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const record = await visitAll(browser, at);
-      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis});
+      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens: f.tokens}); // a fixture's own tokens reach its own view and no other
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
         .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
       selfTest.push(fixtureRow(f, record, wrong));
