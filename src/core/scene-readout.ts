@@ -3,6 +3,7 @@ import type {FallbackKind} from './rate-fallback';
 import {beatTimes,type NdcBox} from './heart-envelope';
 import {anchorsOf,anchorsUnknown,caseSites,sitesSeen,type AnchorSite,type ReadoutAnchor} from './anchor-sites';
 import type {LayerReason} from './tissue-reasons';
+import {pxPerMm,viewDepth} from './view-scale';
 import config from '../../config/showcase.json';
 
 /** The read-only scene readout, contract version 2 (lead, 3:37 AM MT, 5 December 2026).
@@ -304,6 +305,8 @@ export interface ReadoutV2 {
 export interface Asked {screen:string|undefined;section:string|undefined;heartState:string|undefined;caseId:string|undefined}
 
 type Deform=(p:Vector3,seconds:number,out:Vector3)=>Vector3;
+/** The view's two measures of length live in view-scale.ts; the readout gives them on under the names it always had. */
+export {pxPerMm,viewDepth};
 export interface HeartSource {organ:Object3D;pointAtTime:Deform;describe():{restBpm?:number}}
 export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[];planeCenter?:number[];widthMm?:number}}
 export interface CoreSource {
@@ -401,11 +404,6 @@ export function measureHeart(meshes:readonly Mesh<BufferGeometry>[],deform:Defor
     near:finite(near)?near:null,far:finite(far)?far:null,
     sizeMm:[restMax.x-restMin.x,restMax.y-restMin.y,restMax.z-restMin.z].every(finite)?[restMax.x-restMin.x,restMax.y-restMin.y,restMax.z-restMin.z]:null};
 }
-/** mm in front of the camera along its view axis. */
-export function viewDepth(point:Vector3,camera:PerspectiveCamera){
-  const e=camera.matrixWorldInverse.elements;
-  return -(e[2]*point.x+e[6]*point.y+e[10]*point.z+e[14]);
-}
 /** Depth of the point where the ray from the camera through `through` meets the level plane at height `planeY`;
  * null when the ray runs level, or meets the plane behind the camera. */
 export function planeDepthAlongRay(camera:PerspectiveCamera,through:Vector3,planeY:number){
@@ -439,11 +437,6 @@ export function levelSquareBox(camera:PerspectiveCamera,centre:readonly number[]
   for(const c of shape){if(!(c[3]>0))continue;const x=c[0]/c[3],y=c[1]/c[3];minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}
   const out:[number,number,number,number]=[l+(minX+1)/2*w,top+(1-maxY)/2*h,l+(maxX+1)/2*w,top+(1-minY)/2*h];
   return out.every(finite)?out:null;
-}
-/** CSS px to one mm, across the view, at `depth` mm in front of the eye. The picture's px are square, so one number serves both ways. */
-export function pxPerMm(camera:PerspectiveCamera,depth:number,cssHeight:number){
-  const across=2*Math.tan(camera.fov*Math.PI/360)*depth,out=cssHeight/across;
-  return depth>0&&across>0&&finite(out)?out:null;
 }
 export function cameraAngles(camera:PerspectiveCamera){
   const e=camera.matrixWorld.elements,fx=-e[8],fy=-e[9],fz=-e[10];

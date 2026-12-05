@@ -15,6 +15,7 @@ vi.mock('./SceneCore',async()=>{
     camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;lastWithin=0;scene=new Scene();fixture:unknown;coverage:unknown;
     constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=factory({},{},{},{heavy:false});}
     setTier(){} setBeat(){} dispose(){}
+    setView(){return {center:[0,0,0]};}
     size(w:number,h:number){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     draw(frame:number,within=0){
