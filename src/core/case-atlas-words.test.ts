@@ -91,6 +91,30 @@ describe('the cards\' words: what the store owes a card on the page',()=>{
     const img={};words.cardImgShown(img);store.watchCaseAtlas(()=>{});expect(words.cardsOwed()).toBe(true);
     words.cardImgAnswered({type:'load',currentTarget:img});expect(words.cardsOwed()).toBe(false);
   });
+  /** THE CLAIM TELLS (lead, 5:53 AM MT, 5 December 2026, the mend of the limit: a card that comes after the mark with nothing
+   * asked anew, the picture already made, "the mark then comes down with no press and goes up when the imgs are complete"). */
+  it('a claim that is owed its img\'s word tells whoever listens, in the claim\'s own call and after the claim counts',async()=>{
+    const p=await published(),told:boolean[]=[];p.store.whenCardClaims(()=>told.push(p.store.cardsOwed()));
+    const a={};p.claim(a);expect(told).toEqual([true]);
+    p.word(a,'load');expect(told).toEqual([true]);
+    p.claim({});p.claim({});expect(told).toEqual([true,true,true]);
+  });
+  it('a claim that owes nothing tells nobody: an img complete at its claim, an img that has claimed already, and no element',async()=>{
+    const p=await published();let told=0;p.store.whenCardClaims(()=>{told++;});
+    p.claim({complete:true,naturalWidth:192});p.claim({complete:true,naturalWidth:0});expect(told).toBe(0);
+    const a={};p.claim(a);p.claim(a);expect(told).toBe(1);
+    p.word(a,'load');p.claim(a);p.store.readCaseAtlas().shown!(null);expect(told).toBe(1);
+  });
+  it('whoever stops listening is told no more, twice over as well; every other listener still is',async()=>{
+    const p=await published();let first=0,second=0;
+    const leave=p.store.whenCardClaims(()=>{first++;});p.store.whenCardClaims(()=>{second++;});
+    p.claim({});leave();leave();p.claim({});expect([first,second]).toEqual([1,2]);
+  });
+  it('the handing out of a picture, a word and a leaving tell nobody',async()=>{
+    vi.resetModules();const words=await import('./case-atlas-words');let told=0;words.whenCardClaims(()=>{told++;});
+    const a={},leave=words.cardImgShown(a) as ()=>void;expect(told).toBe(1);
+    words.cardImgAnswered({type:'load',currentTarget:a});words.cardsPictureHandedOut();leave();expect(told).toBe(1);
+  });
   it('React\'s ref with no element (null) makes no claim',async()=>{
     const p=await published(),img={};p.claim(img);p.word(img,'load');
     expect(p.store.readCaseAtlas().shown!(null)).toBeUndefined();expect(p.store.cardsOwed()).toBe(false);

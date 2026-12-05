@@ -241,23 +241,28 @@ describe('the mark goes up once, and not before every watching card\'s word',()=
     never.gone();await p.during('the animation callback after the last word',()=>p.tick());
     expect(p.history.at(-1)).toBe(UP);
   });
-  it('what is asked changes: a visitor comes back to the cards, the picture already made: off in the call that hears the ask, up after every word',async()=>{
+  it('what is asked changes: a visitor comes back to the cards, the picture already made: off in the call that puts the imgs in, before the ask is heard; up after every word',async()=>{
     const p=await page({imgs:1});await later();await published(p);p.first!.load(0);
     await p.during('the animation callback after the last word',()=>p.tick());
     p.first!.gone();await p.during('the ask of a screen with no cards',()=>p.go());p.ticks(5);
     expect(p.history).toEqual([UP]);
     // The page builds the rail and its imgs, then says the screen (src/app/entry.tsx: the root's layout effect, after the imgs' refs).
-    const back=p.rail(2);expect(back.imgs.length).toBe(2);
+    // Both are in one commit of the page, with no picture between them: the mark is off from the first claim.
+    let back!:ReturnType<typeof p.rail>;
+    await p.during('the page putting the imgs in',()=>{back=p.rail(2);});expect(back.imgs.length).toBe(2);
+    expect(p.history).toEqual([UP,'off in the page putting the imgs in']);expect(p.waits()).toBe('cards');
     await p.during('the ask of the screen with cards',()=>p.go());
-    expect(p.history).toEqual([UP,'off in the ask of the screen with cards']);expect(p.waits()).toBe('cards');
+    expect(p.history).toEqual([UP,'off in the page putting the imgs in']);expect(p.waits()).toBe('cards');
     back.load(0);p.ticks(5);expect(p.ready()).toBeUndefined();
     back.load(1);await p.during('the animation callback after the last word',()=>p.tick());
-    expect(p.history).toEqual([UP,'off in the ask of the screen with cards',UP]);
+    expect(p.history).toEqual([UP,'off in the page putting the imgs in',UP]);
   });
-  /** KNOWN LIMIT, stated (lead, 4:32 AM MT: "What 1b does not mend, a card that begins to watch after the mark with nothing asked
-   * anew, is named in the README as a limit and held by a test that states what happens."). */
-  describe('KNOWN LIMIT: a card that begins to watch after the mark, with nothing asked anew',()=>{
-    it('the picture not yet made: the mark is withdrawn in the store\'s call for the picture, and comes back after every word',async()=>{
+  /** A CARD THAT COMES AFTER THE MARK, WITH NOTHING ASKED ANEW (lead, 4:32 AM MT: "What 1b does not mend, a card that begins to
+   * watch after the mark with nothing asked anew, is named in the README as a limit and held by a test that states what
+   * happens."; and 5:53 AM MT, the mend of the half where the picture is already made: "the mark then comes down with no press
+   * and goes up when the imgs are complete: ruled so, that is the truth of the mark."). */
+  describe('a card that comes after the mark, with nothing asked anew',()=>{
+    it('KNOWN LIMIT, the picture not yet made: the mark is withdrawn in the store\'s call for the picture, and comes back after every word',async()=>{
       const p=await page({cards:false});expect(p.history).toEqual(['up in the mount']);
       await later();p.ticks(5);
       let late!:ReturnType<typeof p.rail>;
@@ -267,12 +272,46 @@ describe('the mark goes up once, and not before every watching card\'s word',()=
       await p.during('the animation callback after the last word',()=>p.tick());
       expect(p.history).toEqual(['up in the mount','off in the late card\'s coming',UP]);
     });
-    it('the picture already made: the scene is told nothing, and the mark stands while the late imgs load',async()=>{
+    for(const search of ['','?studyFrame=19'])
+      it((search?'held':'plain')+': the picture already made: the mark comes down in the call that puts the late img in, and goes up at the animation callback after every word',async()=>{
+        const p=await page({search,imgs:1});await later();await published(p);p.first!.load(0);
+        await p.during('the animation callback after the last word',()=>p.tick());
+        p.first!.gone();p.ticks(5);expect(p.history).toEqual([UP]);
+        const OFF='off in the late imgs\' being put in';let late!:ReturnType<typeof p.rail>;
+        await p.during('the late imgs\' being put in',()=>{late=p.rail(2);});
+        // No ask is said and the store asks the scene for nothing: the claim itself tells the scene.
+        expect(late.imgs.length).toBe(2);expect(p.history).toEqual([UP,OFF]);expect(p.ready()).toBeUndefined();expect(p.waits()).toBe('cards');
+        await p.during('animation callbacks with neither img answered',async()=>{await later();p.ticks(30);});
+        late.load(0);await p.during('animation callbacks after the first word',()=>p.ticks(5));
+        expect(p.history).toEqual([UP,OFF]);expect(p.waits()).toBe('cards');
+        await p.during('the last word',async()=>{late.fail(1);await later();});expect(p.history).toEqual([UP,OFF]);
+        await p.during('the animation callback after the last word',()=>p.tick());
+        expect(p.history).toEqual([UP,OFF,UP]);expect(p.ready()).toBe('true');expect(p.waits()).toBeUndefined();expect(p.fault()).toBe('image-failed');
+        await p.during('later',async()=>{p.ticks(60);await later();});expect(p.history).toEqual([UP,OFF,UP]);
+      });
+    it('the picture already made, and the late imgs complete when they are put in: nothing is owed, and the mark is not touched',async()=>{
       const p=await page({imgs:1});await later();await published(p);p.first!.load(0);
       await p.during('the animation callback after the last word',()=>p.tick());
       p.first!.gone();
-      const late=p.rail(2);await later();p.ticks(30);
-      expect(late.imgs.length).toBe(2);expect(p.history).toEqual([UP]);expect(p.ready()).toBe('true');
+      await p.during('the late imgs\' being put in',async()=>{
+        const shown=p.store.readCaseAtlas(),unwatch=p.store.watchCaseAtlas(()=>{});
+        shown.shown!({complete:true,naturalWidth:192});shown.shown!({complete:true,naturalWidth:192});
+        await later();p.ticks(30);unwatch();
+      });
+      expect(p.history).toEqual([UP]);expect(p.ready()).toBe('true');
+    });
+    it('the readout\'s frame.settled is false from the late img\'s claim until the animation callback after its word',async()=>{
+      const read=()=>(p.host as unknown as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
+      const p=await page({imgs:1});await later();p.ticks(120);await published(p);p.first!.load(0);p.ticks(120);
+      expect(read().frame.settled).toBe(true);
+      p.first!.gone();const late=p.rail(1);expect(read().frame.settled).toBe(false);
+      p.ticks(5);expect(read().frame.settled).toBe(false);
+      late.load(0);expect(read().frame.settled).toBe(false);p.tick();expect(read().frame.settled).toBe(true);
+    });
+    it('a scene that has ended is told of no claim: its mark is not written again',async()=>{
+      const p=await page({imgs:1});await later();await published(p);p.first!.load(0);p.tick();expect(p.ready()).toBe('true');
+      p.first!.gone();p.dispose();const after=[...p.history];
+      p.rail(2);expect(p.history).toEqual(after);expect(p.waits()).toBeUndefined();
     });
   });
 });

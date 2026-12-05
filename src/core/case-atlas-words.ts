@@ -24,6 +24,13 @@
  *    15), and on React putting all the imgs of one commit in in one run of code, so that the first claim is not seen alone.
  *    KNOWN LIMIT: a watcher that is told of the picture and never puts an img in holds the mark off for as long as it watches.
  *
+ * THE CLAIM TELLS (lead, 5:53 AM MT, 5 December 2026: a card that comes after the mark with nothing asked anew, the picture
+ * already made: "the mark then comes down with no press and goes up when the imgs are complete: ruled so, that is the truth of
+ * the mark."): a claim that is owed its img's word tells whoever listens (`whenCardClaims`), in the claim's own call, after the
+ * claim counts. The scene listens, so its mark is down before the page's commit that put the img in has ended. A claim that
+ * owes nothing (an img complete already, an img that has claimed before) tells nobody; a word, a leaving and the handing out of
+ * a picture tell nobody: the scene learns of those at its next animation callback, as before.
+ *
  * The store of the picture says here, once, how to know that a card watches and that the picture is still waited for
  * (`cardsStore`); where no store has said so, no picture is owed and no claim is to come. This file imports nothing. */
 export type CardImgShown=(img:object|null)=>(()=>void)|void;
@@ -33,6 +40,8 @@ const NO_WORD=null,LOADED='loaded',FAILED='failed',FAILURE_EVENT='error';
 const claims=new Map<object,typeof NO_WORD|typeof LOADED|typeof FAILED>();
 // The counts of the claims that stand, kept as they change, so that the scene's reads cost nothing.
 let unanswered=0,failed=0,toCome=false,store:{watched():boolean,waiting():boolean}|null=null;
+// Whoever is told of a claim that is owed its img's word.
+const told=new Set<()=>void>();
 /** The word an img has given by being complete already (the browser's own `complete` and `naturalWidth`), or none. */
 const wordAtClaim=(img:object)=>{
   const {complete,naturalWidth}=img as {complete?:unknown,naturalWidth?:unknown};
@@ -41,7 +50,10 @@ const wordAtClaim=(img:object)=>{
 export const cardImgShown:CardImgShown=img=>{
   if(!img)return;
   toCome=false;
-  if(!claims.has(img)){const word=wordAtClaim(img);claims.set(img,word);if(word===NO_WORD)unanswered++;else if(word===FAILED)failed++;}
+  if(!claims.has(img)){
+    const word=wordAtClaim(img);claims.set(img,word);
+    if(word===NO_WORD){unanswered++;for(const tell of [...told])tell();}else if(word===FAILED)failed++;
+  }
   return()=>{
     const word=claims.get(img);if(word===undefined)return;
     claims.delete(img);if(word===NO_WORD)unanswered--;else if(word===FAILED)failed--;
@@ -51,6 +63,8 @@ export const cardImgAnswered:CardImgAnswered=event=>{
   const img=event.currentTarget;if(claims.get(img)!==NO_WORD)return;
   unanswered--;if(event.type===FAILURE_EVENT){claims.set(img,FAILED);failed++;}else claims.set(img,LOADED);
 };
+/** `tell` is called in the call of every claim that is owed its img's word, until the function this returns is called. */
+export const whenCardClaims=(tell:()=>void)=>{told.add(tell);return()=>{told.delete(tell);};};
 export const cardsStore=(says:{watched():boolean,waiting():boolean})=>{store=says;};
 /** The store hands out a picture: the claims that stand are unanswered for it; with none standing, claims are still to come. */
 export const cardsPictureHandedOut=()=>{
