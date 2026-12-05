@@ -33,6 +33,7 @@ export const GATE=[
   {file:'src/app/verify-phone-box.mjs',how:'new',why:'the heart\'s canvas box on whole pixels with the sheet at rest, every screen, eight windows; exit 1 on a failure it lists'},
   {file:'src/app/verify-phone-guide.mjs',how:'new',why:'the sheet in the guided case below the medium breakpoint; exit 1 on a failure it lists'},
   {file:'src/app/verify-phone-inset.mjs',how:'new',why:'the bottom safe inset and the top safe inset below the medium breakpoint; exit 1 on a failure it counts'},
+  {file:'src/app/verify-phone-lit-row.mjs',how:'new',why:'the resting sheet\'s body standing scrolled for its lit row at the phone sizes and not at the tablet size, plain and guided; exit 1 on a failure it lists'},
   {file:'src/app/verify-phone-lists.mjs',how:'new',why:'the two case lists below the medium breakpoint; exit 1 on a failure it counts'},
   {file:'src/app/verify-phone-modes.mjs',how:'new',why:'the three older phone modes still open and work at the phone and tablet sizes; exit 1 on a failure it lists'},
   {file:'src/app/verify-phone-sheets.mjs',how:'new',why:'the phone and tablet room and its sheet; exit 1 on a failure it counts'},
