@@ -10,17 +10,21 @@
 //   in the guided case the sheet arrives raised only where the resting body is lower than the row;
 //   the page is never longer than the window.
 // The rule acts where the list has brought its lit row to its own top (the phone widths). Where the
-// list keeps its order (the tablet size, where the lit row is the sixth) the body must stay at 0.
+// list keeps its order (the tablet size, where the lit row is the sixth) the body must stay at 0
+// and the sheet's title must be whole in view at rest.
+// The body stands again when the page's fonts arrive or its content changes its box, and the
+// visitor's hand wins: with the page's fonts held back, a body the visitor has scrolled by finger
+// is set by the product no more, not when the fonts arrive and not when its content changes its box.
 // The windows: the phone and tablet sizes (layout.sizes) and the two smaller windows that
 // verify-phone-wave.mjs opens. The insets: 34 px, as that script sets, and none.
-//   node src/app/verify-phone-lit-row.mjs <private directory>
+//   node src/app/verify-phone-lit-row.mjs <private directory> [sizes, comma separated: phone,375x667,320x568,tablet]
 import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {homedir} from 'node:os';
 import {execFileSync} from 'node:child_process';
-const out=process.argv[2];
+const out=process.argv[2],only=process.argv[3]?.split(',');
 if(!out)throw Error('Provide a private evidence directory');
 mkdirSync(out,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),wave=cfg.routes.app+cfg.screens.find(s=>s.code==='FI-4').address;
@@ -46,10 +50,10 @@ function look(){
     for(const c of range.getClientRects())if(c.height>0&&c.width>0)lines.push({text:n.nodeValue.trim().slice(0,30),top:c.top,bottom:c.bottom});
   }
   const hit=[...row.children].every(el=>{const q=el.getBoundingClientRect();return [q.left+2,(q.left+q.right)/2,q.right-2].every(x=>[q.top+1,(q.top+q.bottom)/2,q.bottom-1].every(y=>row.contains(document.elementFromPoint(x,y))))});
-  const active=document.activeElement;
+  const active=document.activeElement,title=body.querySelector('h1')?.getBoundingClientRect();
   // Whether the list has brought the lit row to its top: no other row of the list starts above it.
   const leads=![...row.parentElement.children].some(c=>c!==row&&c.getClientRects().length>0&&c.getBoundingClientRect().top<r.top-0.5);
-  return {leads,at:sheet.dataset.sheetAt,scrollTop:body.scrollTop,most:body.scrollHeight-body.clientHeight,bodyTop:b.top,bodyBottom:b.bottom,edge,safe,row:[r.top,r.bottom],text:row.innerText.replace(/\s+/g,' '),
+  return {leads,title:title?[title.top,title.bottom]:null,titleWhole:!!title&&title.height>0&&title.top>=b.top-0.5&&title.bottom<=edge+0.5,at:sheet.dataset.sheetAt,scrollTop:body.scrollTop,most:body.scrollHeight-body.clientHeight,bodyTop:b.top,bodyBottom:b.bottom,edge,safe,row:[r.top,r.bottom],text:row.innerText.replace(/\s+/g,' '),
     whole:r.top>=b.top-0.5&&r.bottom<=edge+0.5,hit,cut:lines.filter(l=>l.top<b.top-0.5&&l.bottom>b.top+0.5).map(l=>l.text+' '+l.top.toFixed(1)+'-'+l.bottom.toFixed(1)),
     first:lines.filter(l=>l.bottom>b.top+0.5).sort((x,y)=>x.top-y.top)[0]?.text??null,
     content:{lit:[r.top-from,r.bottom-from],lines:lines.map(l=>[l.top-from,l.bottom-from])},room:edge-b.top,
@@ -72,7 +76,10 @@ const judge=(what,m,height)=>{
   if(m.cut.length)fail(what+': cut at the body\'s top edge: '+m.cut.join(' | '));
 };
 const sizes=[['phone',cfg.layout.sizes.phone.width,cfg.layout.sizes.phone.height],['375x667',375,667],['320x568',320,568],['tablet',cfg.layout.sizes.tablet.width,cfg.layout.sizes.tablet.height]];
-try{for(const [size,width,height] of sizes)for(const inset of [34,0]){
+// Every time the page sets the body's scroll (the product's own doing; a finger's scroll sets nothing here).
+const countSets=()=>{window.__sets=[];const d=Object.getOwnPropertyDescriptor(Element.prototype,'scrollTop');
+  Object.defineProperty(Element.prototype,'scrollTop',{get(){return d.get.call(this)},set(v){if(this.matches?.('[data-sheet-body]'))window.__sets.push(v);d.set.call(this,v)}})};
+try{for(const [size,width,height] of sizes.filter(s=>!only||only.includes(s[0])))for(const inset of [34,0]){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce'}),page=await context.newPage(),cdp=await context.newCDPSession(page);
   page.setDefaultTimeout(20000);const errors=[];page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
   if(inset)await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{bottom:inset,bottomMax:inset}});
@@ -85,6 +92,8 @@ try{for(const [size,width,height] of sizes)for(const inset of [34,0]){
   judge('on arrival',a,height);
   if(a.at!=='rest')fail('on arrival the sheet is '+a.at);
   if(a.scrollTop!==least(a))fail('on arrival the body is scrolled '+a.scrollTop+'; the least that shows the row whole with no line cut is '+least(a));
+  // The tablet size: the list keeps its order there, the body rests at 0 and the title is whole in view.
+  if(size==='tablet'&&(a.leads||a.scrollTop!==0||!a.titleWhole))fail('at the tablet size the lit row '+(a.leads?'leads':'does not lead')+' its list, the resting body is scrolled '+a.scrollTop+' and the title stands at '+JSON.stringify(a.title)+' in a body from '+a.bodyTop+' to '+a.edge);
   // 2. Raised by the handle's key, and lowered.
   const handle=page.locator('[data-phone-sheet]>button');
   await handle.focus();await page.keyboard.press('Home');await settle();
@@ -133,11 +142,40 @@ try{for(const [size,width,height] of sizes)for(const inset of [34,0]){
     const x=row.afterGuide=await page.evaluate(look);judge('after the guide is left',x,height);
     if(x.at!=='rest')fail('after the guide is left the sheet is '+x.at);
   }
+  // 6. The visitor's hand wins. A new page with the page's fonts held back: the body stands by the early reading,
+  // the visitor scrolls it by finger, the fonts then arrive, and after that the body's content changes its box.
+  // From the finger on the product sets the body's scroll no more.
+  {
+    const late=await context.newPage(),lateCdp=await context.newCDPSession(late);late.setDefaultTimeout(20000);late.on('pageerror',e=>errors.push('late fonts: '+String(e).slice(0,300)));
+    if(inset)await lateCdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{bottom:inset,bottomMax:inset}});
+    let release;const held=new Promise(r=>{release=r});
+    await late.addInitScript(countSets);await late.route(/\.woff2?(\?|$)/,async route=>{await held;await route.continue()});
+    await late.goto(base+wave+'?studyFrame=19',{waitUntil:'commit'});await late.locator('main[data-screen="FI-4"]').waitFor();await late.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();
+    const rest=()=>late.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))),read=()=>late.evaluate(()=>({fonts:document.fonts.status,scrollTop:document.querySelector('[data-sheet-body]').scrollTop,sets:window.__sets.length,last:window.__sets.at(-1)??null}));
+    await rest();const early=await read();
+    if(early.fonts!=='loading')fail('the fonts were not held back: document.fonts is '+early.fonts);
+    const box=await late.evaluate(()=>{const b=document.querySelector('[data-sheet-body]').getBoundingClientRect();return [b.top,Math.min(b.bottom,innerHeight)]});
+    const lateTouch=(type,y)=>lateCdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:Math.round(width*.5),y}]});
+    const from=Math.round((box[0]+box[1]-inset)/2+10);await lateTouch('touchStart',from);for(let n=1;n<=4;n++)await lateTouch('touchMove',from-n*8);await lateTouch('touchEnd',0);
+    await late.waitForFunction(was=>document.querySelector('[data-sheet-body]').scrollTop!==was,early.scrollTop).catch(()=>{});await late.waitForTimeout(250);
+    const handed=await read();
+    if(handed.scrollTop===early.scrollTop)fail('with the fonts held back the finger did not move the resting body from '+early.scrollTop);
+    if(handed.sets!==early.sets)fail('the product set the body\'s scroll to '+handed.last+' while the finger was on it');
+    release();await late.evaluate(()=>document.fonts.ready);await rest();await late.waitForTimeout(300);
+    const fonts=await read();
+    if(fonts.fonts!=='loaded')fail('the fonts did not arrive: document.fonts is '+fonts.fonts);
+    if(fonts.sets!==handed.sets)fail('when the fonts arrived the product set the body\'s scroll to '+fonts.last+'; the visitor\'s finger had left it at '+handed.scrollTop);
+    await late.evaluate(()=>{document.querySelector('[data-sheet-body]').firstElementChild.style.paddingBottom='9px'});await rest();await late.waitForTimeout(300);
+    const boxed=await read();
+    if(boxed.sets!==fonts.sets)fail('when the body\'s content changed its box the product set the body\'s scroll to '+boxed.last+'; the visitor\'s finger had left it at '+handed.scrollTop);
+    row.hand={early,handed,fonts,boxed};await late.close();
+  }
   row.errors=errors;if(errors.length)fail('page errors: '+errors.join(' | '));
   receipt.cases.push(row);
   console.log([size,width+'x'+height,'inset '+inset,a.leads?'| the lit row leads its list':'| the lit row does not lead its list','| arrival: sheet',a.at,'body',a.bodyTop+'-'+a.edge,'scrolled',a.scrollTop,'(least '+least(a)+')','lit row',JSON.stringify(a.row.map(n=>+n.toFixed(1))),'first line in view',JSON.stringify(a.first),'cut',a.cut.length,
-    '| raised',up.scrollTop,'lowered',down.scrollTop,'| finger',fingered.scrollTop,'raised',kept.scrollTop,'lowered',again.scrollTop,'| by keyboard',row.keyboard?row.keyboard.scrollTop+' focus '+row.keyboard.focus:'-',
+    '| title whole in view',a.titleWhole,'| raised',up.scrollTop,'lowered',down.scrollTop,'| finger',fingered.scrollTop,'raised',kept.scrollTop,'lowered',again.scrollTop,'| by keyboard',row.keyboard?row.keyboard.scrollTop+' focus '+row.keyboard.focus:'-',
     row.guided?'| guided: sheet '+row.guided.at+' body '+row.guided.bodyTop+'-'+row.guided.edge+' scrolled '+row.guided.scrollTop+' (least '+least(row.guided)+') lit row '+JSON.stringify(row.guided.row.map(n=>+n.toFixed(1)))+' first line in view '+JSON.stringify(row.guided.first)+' cut '+row.guided.cut.length+' rest room '+row.guidedRestRoom.toFixed(1)+' | after the guide: sheet '+row.afterGuide.at+' scrolled '+row.afterGuide.scrollTop:''].join(' '));
+  console.log('   fonts held back: early',row.hand.early.scrollTop,'('+row.hand.early.sets+' sets) | after the finger',row.hand.handed.scrollTop,'('+row.hand.handed.sets+' sets) | fonts arrived',row.hand.fonts.scrollTop,'('+row.hand.fonts.sets+' sets) | content box changed',row.hand.boxed.scrollTop,'('+row.hand.boxed.sets+' sets)');
   await context.close();
 }}finally{
   writeFileSync(join(out,'lit-row-receipt.json'),JSON.stringify(receipt,null,1));
