@@ -63,7 +63,11 @@ export const cardImgAnswered:CardImgAnswered=event=>{
   const img=event.currentTarget;if(claims.get(img)!==NO_WORD)return;
   unanswered--;if(event.type===FAILURE_EVENT){claims.set(img,FAILED);failed++;}else claims.set(img,LOADED);
 };
-/** `tell` is called in the call of every claim that is owed its img's word, until the function this returns is called. */
+/** `tell` is called in the call of every claim that is owed its img's word, until the function this returns is called.
+ * A `tell` that threw would leave the claim standing with no cleanup handed back to React, until its img answered. The scene's
+ * (visitor-runtime.ts, at `whenCardClaims`) cannot throw: it reads the scene's own state, every name of it declared before the
+ * listener is added, through functions that only read closed lists, and it writes data attributes on the scene's own element;
+ * it is taken off in the scene's cleanup, which is one call: no claim comes in the middle of it. */
 export const whenCardClaims=(tell:()=>void)=>{told.add(tell);return()=>{told.delete(tell);};};
 export const cardsStore=(says:{watched():boolean,waiting():boolean})=>{store=says;};
 /** The store hands out a picture: the claims that stand are unanswered for it; with none standing, claims are still to come. */
