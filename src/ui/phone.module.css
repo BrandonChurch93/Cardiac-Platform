@@ -202,8 +202,10 @@
 
 /* A chart opened as its own workspace on a phone (WallSketch.tsx) takes the whole
    room under the head, as it did before: the heart, the marks, the bottom line
-   and the sheet's own handle, heading and foot stand aside until it is closed. */
-.room:has([data-wall-workspace=phone]) :is(.stage,.low,.handle,.sheetHead,.sheetFoot){display:none}
+   and the sheet's own handle, heading and foot stand aside until it is closed.
+   So does the head's row of stage words: the chart's last control needs its
+   height at 375 x 667. Aside is not drawn: no box, no focus, back at "Close wall chart". */
+.room:has([data-wall-workspace=phone]) :is(.headNavs,.stage,.low,.handle,.sheetHead,.sheetFoot){display:none}
 /* That workspace's page already keeps itself under the top inset (room.module.css),
    so the head does not keep it a second time. */
 .room:has([data-wall-workspace=phone]) .head{padding-top:0}

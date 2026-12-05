@@ -429,6 +429,11 @@ it('rests the sheet one bottom safe inset higher and leaves the heart and the ra
   expect(source).toContain("export const sheetSafeVar='--safe-inset';");
   expect(source).toMatch(/sheetBox\(el\.ownerDocument\.documentElement\.clientHeight,keys\.heartTopShare,keys\.sheetRestTopShare,Number\.isFinite\(safe\)\?safe:0\)/);
 });
+it('stands the head\'s stage row aside, not drawn, while a chart is open as its own workspace',()=>{
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  // One rule, display:none: what it names has no box, takes no focus and is not read out, and all of it is back when the chart closes.
+  expect(rules).toMatch(/\.room:has\(\[data-wall-workspace=phone\]\) :is\(\.headNavs,\.stage,\.low,\.handle,\.sheetHead,\.sheetFoot\)\{display:none\}/);
+});
 it('stands the head below a top safe inset, once, and gives nothing up when none is reported',()=>{
   const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
   // The head's own padding: the inset the browser reports, 0px where it reports none. The head's ground fills the inset.

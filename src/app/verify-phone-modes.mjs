@@ -23,7 +23,7 @@ const fail=(mode,what)=>{receipt.failures.push(size+' '+mode+': '+what);console.
 function boxes(){
   const box=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return {top:+r.top.toFixed(1),bottom:+r.bottom.toFixed(1),left:+r.left.toFixed(1),right:+r.right.toFixed(1),height:+r.height.toFixed(1)}};
   return {window:[innerWidth,innerHeight],documentHeight:document.documentElement.scrollHeight,scrollY,
-    room:box('[data-phone-room]'),head:box('[data-phone-head]'),sheet:box('[data-phone-sheet]'),beat:box('[data-beat-line]'),stage:box('[data-heart-stage]'),
+    room:box('[data-phone-room]'),head:box('[data-phone-head]'),stages:box('[data-phone-head] nav[aria-label="Case stages"]'),sheet:box('[data-phone-sheet]'),beat:box('[data-beat-line]'),stage:box('[data-heart-stage]'),
     chart:box('[data-wall-workspace="phone"]'),chartSvg:box('[data-wall-workspace="phone"] svg'),strip:box('section[data-phone-sheet]>[data-sheet-strip]'),oldStrip:box('aside[aria-label="Handoff working copy"]'),sheetAt:document.querySelector('section[data-phone-sheet]')?.dataset.sheetAt??null,guide:box('aside[aria-label="Guided case"]'),
     surfaceScroll:(()=>{const s=document.querySelector('[data-phone-room]')?.parentElement;return s?[s.scrollHeight,s.clientHeight]:null})()};
 }
@@ -50,6 +50,7 @@ try{for(size of ['phone','tablet']){
     const {page,errors}=await open('PL-2'),m={};
     await page.keyboard.press('Tab');
     const raise=page.locator('[data-phone-sheet]>button');await raise.focus();await page.keyboard.press('Home');
+    m.before=await page.evaluate(boxes);
     const opener=page.getByRole('button',{name:'Open wall chart'});await opener.scrollIntoViewIfNeeded();await opener.tap();
     await page.locator('[data-wall-workspace="phone"]').waitFor();await page.waitForTimeout(300);
     m.open=await page.evaluate(boxes);await page.screenshot({path:join(out,size+'-mode-chart-open.png')});
@@ -61,12 +62,27 @@ try{for(size of ['phone','tablet']){
       if(!m.open.chartSvg)fail('chart','no chart is drawn');
       if(m.open.stage||m.open.beat)fail('chart','the heart or the bottom line still stands beside the open chart');
     }
+    // While the chart is its own workspace the head's stage row stands aside: it is not drawn (no box), and no stage
+    // word takes the keyboard's focus. Tab is pressed until the focus has come round to where it started, and then
+    // Shift+Tab the same way; every stop is kept.
+    if(m.open.stages)fail('chart','the head\'s stage row is still drawn beside the open chart: '+JSON.stringify(m.open.stages));
+    const stopAt=()=>page.evaluate(()=>{const e=document.activeElement;if(!e||e===document.body)return null;return {what:(e.getAttribute('aria-label')||e.textContent||e.tagName).trim().replace(/\s+/g,' ').slice(0,40),stage:!!e.closest('nav[aria-label="Case stages"]'),drawn:e.getClientRects().length>0}});
+    m.stops={};
+    for(const key of ['Tab','Shift+Tab']){
+      const seen=m.stops[key]=[];
+      for(let n=0;n<80;n++){await page.keyboard.press(key);const s=await stopAt();if(s&&seen.length>1&&s.what===seen[0].what)break;if(s)seen.push(s)}
+      const words=seen.filter(s=>s.stage),gone=seen.filter(s=>!s.drawn);
+      if(seen.length<3)fail('chart','the keyboard pass by '+key+' made '+seen.length+' stops');
+      if(words.length)fail('chart','by '+key+' the focus reached the stage words that stand aside: '+words.map(s=>s.what).join(', '));
+      if(gone.length)fail('chart','by '+key+' the focus reached things that are not drawn: '+gone.map(s=>s.what).join(', '));
+    }
     await page.getByRole('button',{name:'Close wall chart'}).tap();await page.waitForTimeout(300);
     m.closed=await page.evaluate(boxes);
     if(m.closed.chart||!m.closed.stage||!m.closed.beat||!m.closed.sheet)fail('chart','closing did not bring the room back');
+    if(!m.closed.stages||!m.before.stages||m.closed.stages.top!==m.before.stages.top||m.closed.stages.bottom!==m.before.stages.bottom||m.closed.head?.bottom!==m.before.head?.bottom)fail('chart','after closing the stage row is '+JSON.stringify(m.closed.stages)+' and the head ends at '+m.closed.head?.bottom+'; before opening '+JSON.stringify(m.before.stages)+' and '+m.before.head?.bottom);
     if(m.closed.documentHeight>height)fail('chart','after closing the page is '+m.closed.documentHeight+' px long');
     m.errors=errors;if(errors.length)fail('chart','page errors: '+errors.join(' | '));
-    modes.chart=m;console.log(size,'chart: open',JSON.stringify(m.open.chart),'head',m.open.head?.bottom,'doc',m.open.documentHeight,'closed doc',m.closed.documentHeight);await page.close();
+    modes.chart=m;console.log(size,'chart: open',JSON.stringify(m.open.chart),'head',m.open.head?.bottom,'stage row',JSON.stringify(m.open.stages),'keyboard stops',m.stops.Tab.length+' by Tab, '+m.stops['Shift+Tab'].length+' by Shift+Tab, stage words among them '+[...m.stops.Tab,...m.stops['Shift+Tab']].filter(s=>s.stage).length,'| closed: stage row',JSON.stringify(m.closed.stages&&[m.closed.stages.top,m.closed.stages.bottom]),'head',m.closed.head?.bottom,'doc',m.open.documentHeight,'closed doc',m.closed.documentHeight);await page.close();
   }
   { // 2. The handoff strip, on HO-3.
     const {page,errors}=await open('HO-3'),m={};
