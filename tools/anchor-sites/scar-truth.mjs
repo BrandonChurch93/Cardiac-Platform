@@ -1,7 +1,7 @@
 // The truth instrument for the tissue layers (Scar, Channels), run against the BUILT product (dist/), in one headless Chromium.
 //
 //   npm run build
-//   node tools/anchor-sites/scar-truth.mjs [--path /app/case/c-0417/findings/rhythm/wave/] [--size 1920x1080|wide|medium|tablet|phone] [--frame 0] [--layer Scar|Channels] [--wait 30] [--dist dist] [--diagnosis] [--split]
+//   node tools/anchor-sites/scar-truth.mjs [--path /app/case/c-0417/findings/rhythm/wave/] [--size 1920x1080|wide|medium|tablet|phone] [--frame 0] [--layer Scar|Channels] [--wait 30] [--dist dist] [--diagnosis] [--split] [--rings]
 //
 // It opens the screen held at ?studyFrame=<frame> and waits, up to --wait seconds, for the page's own word that
 // the layer is in the picture (the heart element's data-tissue-layers; the place of the tissue comes from a
@@ -34,6 +34,10 @@
 // base and each band of strength it prints the mean of each factor the scene multiplies there, by the scene's own code
 // (scar-split.mjs), what the later coverings leave, the step those foretell and the step measured. It runs only in a
 // tree that holds the scene's term; in any other it says so and stops (exit code 2).
+// With --rings it gives no verdict either, every line headed the same way, exit code 4: for each part of base it prints
+// each band of strength, and the full band cut again in three rings by how far inside the layer's own edge the place
+// lies (under 2.5 mm, 2.5 to 4 mm, 4 mm and deeper; PROVISIONAL, this tool's own choice), each with its pixels, its mean
+// step and its mean lightness (CIE L*) with the layer on and off. It moves no cut and changes no verdict.
 // It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
 import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -46,18 +50,18 @@ import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
 import {SCENE_FILES,VESSEL,loadSceneTerm,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
-import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,edgeCurveOf,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,edgeCurveOf,edgeDepthOf,lightnessOf,ringLines,ringsOf,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
 const sizeArg=arg('size','1920x1080'),named=M.config.layout.sizes[sizeArg];
 const path=arg('path','/app/case/c-0417/findings/rhythm/wave/'),[vw,vh]=named?[named.width,named.height]:sizeArg.split('x').map(Number),frame=Number(arg('frame','0')),layer=arg('layer','Scar'),waitS=Number(arg('wait','30')),dist=resolve(root,arg('dist','dist'));
-const diagnosis=process.argv.includes('--diagnosis'),split=process.argv.includes('--split'),HEAD='diagnosis, not a verdict: ';
-const say=s=>console.log((diagnosis||split)&&!s.startsWith(HEAD)?HEAD+s:s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);};
+const diagnosis=process.argv.includes('--diagnosis'),split=process.argv.includes('--split'),rings=process.argv.includes('--rings'),HEAD='diagnosis, not a verdict: ';
+const say=s=>console.log((diagnosis||split||rings)&&!s.startsWith(HEAD)?HEAD+s:s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);};
 if(!existsSync(resolve(dist,'index.html')))stop('no built product at '+dist+' (run npm run build)');
 if(!(vw>0&&vh>0&&Number.isInteger(frame)&&frame>=0&&waitS>=0))stop('bad --size, --frame or --wait');
 if(!['Scar','Channels'].includes(layer))stop(`no rule says which cells the ${layer} layer paints (Scar or Channels)`);
-if(split&&diagnosis)stop('--split and --diagnosis are two diagnoses; ask for one');
+if(split+diagnosis+rings>1)stop('--split, --diagnosis and --rings are three diagnoses; ask for one');
 if(split&&layer!=='Scar')stop('the split is of the Scar layer\'s step only');
 // The split runs the scene's own term. It is on the scene's branch; a tree without it is not diagnosed, and no browser is started.
 if(split&&sceneFilesIn(root).missing.length)stop('the split cannot be made: the scene\'s term is not in this tree (not here: '+sceneFilesIn(root).missing.join(', ')+')');
@@ -204,6 +208,12 @@ try{
         'NOT READ, the missing factors: the connective film (tissue.ts lines 75 to 78), the grain in the fat weight (line 59) and the septa (line 79); by the program\'s own numbers the film leaves 0.575 of the muscle or more and the septa 0.72 or more',
         'the vessel picture is read at its full size (tissue.ts lines 56, 57, 67 to 69); the page reads a smaller copy where it is small on the screen']});
     for(const l of rimLines(rimOf(scene,{mesh:model.ext,reg:model.reg,cells})))say(l);
+    for(const l of d.slice(0,-1))say(l);verdict=d.at(-1);code=4;
+  }else if(rings){
+    // No verdict is worked out and none is printed.
+    if(edgeMm===null)throw Error('no edge is given for the layer, so there are no bands of strength and no rings to diagnose');
+    const strength=strengthField(cells,{edgeMm,fadeMm,fadeCurve:curve.name,edgeCurve:edgeCurve.name});
+    const d=ringLines(ringsOf(raster,carry,cells,strength,edgeDepthOf(cells),stepOf(on,off),{classOf:showPartOf(number),under,lightOn:lightnessOf(on),lightOff:lightnessOf(off)}),{own:`the ${layer} layer`,layer});
     for(const l of d.slice(0,-1))say(l);verdict=d.at(-1);code=4;
   }else if(diagnosis){
     // No verdict is worked out and none is printed.

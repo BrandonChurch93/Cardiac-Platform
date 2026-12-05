@@ -24,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {BAND_NAMES,EDGE_CURVES,FADE_CURVES,FLOOR,READOUT_PARTS,READOUT_VERSIONS,SHOW,STATED,bandIndexOf,boxLimit,carrier,coverage,diagnosisLines,differing,edgeCurveOf,exitCodeOf,fadeCurveOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rampsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {BAND_NAMES,EDGE_CURVES,FADE_CURVES,FLOOR,READOUT_PARTS,READOUT_VERSIONS,RINGS,SHOW,STATED,bandIndexOf,boxLimit,carrier,coverage,diagnosisLines,differing,edgeCurveOf,edgeDepthOf,lightnessOf,ringIndexOf,ringLines,ringNames,ringsOf,exitCodeOf,fadeCurveOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rampsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -724,7 +724,7 @@ describe('the fade\'s curve',()=>{
     expect(ask).toBeGreaterThan(tool.indexOf('say(version.words)'));
     // Every strength and every pair of ramps in the instrument is made with the name: none is left on the straight line by default.
     const made=tool.split(/(?:strengthField|rampsOf)\(cells,/).slice(1);
-    expect(made.length).toBe(3);
+    expect(made.length).toBe(4);
     for(const m of made)expect(m.startsWith('{edgeMm,fadeMm,fadeCurve:curve.name,'),m.slice(0,60)).toBe(true);
     // The split's note says the curve it measured by, and no longer that both ramps are straight.
     expect(tool.includes('both straight')).toBe(false);
@@ -791,7 +791,7 @@ describe('the edge\'s curve',()=>{
     expect(stopAt).toBeGreaterThan(ask);expect(first).toBeGreaterThan(stopAt);
     expect(tool.includes('say(edgeCurve.words)')).toBe(true);
     const made=tool.split(/(?:strengthField|rampsOf)\(cells,/).slice(1);
-    expect(made.length).toBe(3);
+    expect(made.length).toBe(4);
     for(const m of made)expect(m.startsWith('{edgeMm,fadeMm,fadeCurve:curve.name,edgeCurve:edgeCurve.name})'),m.slice(0,80)).toBe(true);
     // No line of the instrument says the edge ramp is straight any more: it says the curve it measured by.
     expect(/edge ramp over \$\{edgeMm\} mm, straight/.test(tool)).toBe(false);
@@ -801,5 +801,94 @@ describe('the edge\'s curve',()=>{
     expect(BAND_NAMES).toEqual(['0 to 0.25','0.25 to 0.5','0.5 to 0.75','0.75 to 1','full (1)']);
     expect([0,.2499,.25,.4999,.5,.7499,.75,.9999,1].map(bandIndexOf)).toEqual([0,0,1,1,2,2,3,3,4]);
     expect(SHOW.parts).toBe(5);
+  });
+});
+
+describe('the rings of the full band, and the lightness beside the change',()=>{
+  // Asked by the lead, 5 December 2026, 6:20 AM MT: a reading, nothing tuned, no verdict changed by it.
+  const HEAD='diagnosis, not a verdict: ';
+  let s,own,covered,classOf,depth;
+  beforeAll(()=>{
+    s=strengthField(cells,{edgeMm:STATED.scar.edgeMm});depth=edgeDepthOf(cells);own=[];covered=new Set();
+    for(let k=0;k<W*H;k++)if(raster.face[k]>=0&&kind(k)==='scar')own.push(k);
+    own.forEach((k,i)=>{if(i%2)covered.add(k);});classOf=k=>covered.has(k)?'covered':'bare';
+  });
+
+  it('measures how far inside the layer\'s own edge a place lies, by the same squares as the strength, and does not stop at the edge\'s width',()=>{
+    const ramps=rampsOf(cells,{edgeMm:3});let deepest=0;
+    for(const k of own){const uv=carry(k).uv,d=depth(uv);
+      expect(d).toBeGreaterThanOrEqual(0);expect(ramps(uv).edge).toBeCloseTo(Math.min(1,d/3),9);deepest=Math.max(deepest,d);}
+    // The scar is deeper than any edge width asked of it so far: the depth goes on where the ramp stands at 1.
+    expect(deepest).toBeGreaterThan(4);
+    // Off the layer's own cells there is no depth.
+    expect(depth(carry(healthyDeep).uv)).toBe(null);expect(depth([-3,-3])).toBe(null);
+  });
+
+  it('cuts the full band in three rings by that depth, the cuts PROVISIONAL and named in mm',()=>{
+    expect(RINGS.cutsMm).toEqual([2.5,4]);expect(RINGS.provisional).toBe(true);
+    expect([1.5,2.4999,2.5,3.9999,4,7.5].map(mm=>ringIndexOf(mm))).toEqual([0,0,1,1,2,2]);
+    expect(ringNames()).toEqual(['ring 1 (under 2.5 mm inside the edge)','ring 2 (2.5 to 4 mm inside the edge)','ring 3 (4 mm inside the edge and deeper)']);
+  });
+
+  it('reads the lightness of a pixel as CIE L*, from the picture\'s own red, green and blue',()=>{
+    const p=Uint8Array.of(0,0,0,255, 255,255,255,255, 119,119,119,255, 255,0,0,255, 0,0,255,255),L=lightnessOf(p);
+    expect(L(0)).toBe(0);expect(L(1)).toBeCloseTo(100,6);
+    // The middle grey of the screen's curve, and the two ends of the eye's weighting: red is lighter than blue.
+    expect(L(2)).toBeGreaterThan(49.5);expect(L(2)).toBeLessThan(50.5);
+    expect(L(3)).toBeCloseTo(53.24,1);expect(L(4)).toBeCloseTo(32.30,1);
+  });
+
+  it('gives each band and each ring of each part its pixels, its mean step and its mean lightness on and off',()=>{
+    // Off: a grey of 60 on bare pixels, 30 on covered ones. On: the grey lifted by 100 times the strength, and at full strength by less the deeper it lies.
+    const off=new Uint8Array(blank),on=new Uint8Array(blank);
+    for(const k of own){const base=covered.has(k)?30:60,v=s(carry(k).uv),d=depth(carry(k).uv),lift=v<1?Math.round(100*v):Math.round(100-10*ringIndexOf(d));
+      for(let j=0;j<3;j++){off[4*k+j]=base;on[4*k+j]=base+lift;}}
+    const step=stepOf(on,off),r=ringsOf(raster,carry,cells,s,depth,step,{classOf,lightOn:lightnessOf(on),lightOff:lightnessOf(off)});
+    const rise=riseOf(raster,carry,cells,s,step,{classOf});
+    expect(r.own).toBe(own.length);expect(r.parts.map(p=>p.name)).toEqual(['every part together','bare','covered']);
+    for(const part of r.parts){
+      expect(part.rows.map(x=>x.name)).toEqual([...BAND_NAMES,...ringNames().map(n=>'full (1), '+n)]);
+      // The five bands are the verdict's own: the same pixels and the same mean step as the rise counts.
+      const bands=part.name==='every part together'?rise.pooled.bands:rise.classes.find(c=>c.name===part.name).bands;
+      part.rows.slice(0,5).forEach((row,i)=>{expect(row.pixels,part.name+' '+row.name).toBe(bands[i].pixels);if(row.pixels)expect(row.step).toBeCloseTo(bands[i].mean,9);});
+      // The three rings are the full band and nothing else.
+      const full=part.rows[4],rings=part.rows.slice(5);
+      expect(rings.reduce((n,x)=>n+x.pixels,0)).toBe(full.pixels);
+      expect(rings.reduce((n,x)=>n+x.pixels*(x.step??0),0)/full.pixels).toBeCloseTo(full.step,9);
+      // The made-up paint: 100, 90, 80 from the first ring to the core.
+      rings.forEach((x,i)=>{expect(x.pixels,part.name+' '+x.name).toBeGreaterThan(0);expect(x.step).toBeCloseTo(100-10*i,9);});
+    }
+    // The lightness: off is the base's own, on is lighter, and the two parts are told apart.
+    const L=g=>lightnessOf(Uint8Array.of(g,g,g,255))(0),bare=r.parts[1].rows,cov=r.parts[2].rows;
+    expect(bare[5].off).toBeCloseTo(L(60),9);expect(bare[5].on).toBeCloseTo(L(160),9);expect(bare[7].on).toBeCloseTo(L(140),9);
+    expect(cov[5].off).toBeCloseTo(L(30),9);expect(cov[6].on).toBeCloseTo(L(120),9);
+    // A pixel under a box of the page is left out, as the rise leaves it out; a pixel with no class is in "every part together" only.
+    const hid=new Set(own.slice(0,50)),h=ringsOf(raster,carry,cells,s,depth,step,{classOf:k=>k===own[60]?null:classOf(k),under:k=>hid.has(k)?1:0,lightOn:lightnessOf(on),lightOff:lightnessOf(off)});
+    expect(h.own).toBe(own.length-50);expect(h.unclassed).toBe(1);
+    expect(h.parts.slice(1).reduce((n,p)=>n+p.rows.slice(0,5).reduce((m,x)=>m+x.pixels,0),0)).toBe(own.length-51);
+  });
+
+  it('prints them with every line headed as no verdict, the cuts and the lightness named',()=>{
+    const off=new Uint8Array(blank),on=new Uint8Array(blank);
+    for(const k of own)for(let j=0;j<3;j++){off[4*k+j]=60;on[4*k+j]=60+Math.round(100*s(carry(k).uv));}
+    const r=ringsOf(raster,carry,cells,s,depth,stepOf(on,off),{classOf,lightOn:lightnessOf(on),lightOff:lightnessOf(off)}),out=ringLines(r,{own:'the Scar layer',layer:'Scar'});
+    for(const l of out)expect(l.startsWith(HEAD),l.slice(0,60)).toBe(true);
+    expect(out.length).toBe(2+3*8+1);
+    expect(out[0]).toContain(`${own.length} own pixels of the Scar layer`);expect(out[0]).toContain('under 2.5 mm, 2.5 to 4 mm, 4 mm and deeper');expect(out[0]).toContain('PROVISIONAL');
+    expect(out[1]).toContain('CIE L*');expect(out[1]).toContain('with Scar on and with Scar off');
+    const x=r.parts[1].rows[6],sign=x.on-x.off>=0?'+':'';
+    expect(out).toContain(`${HEAD}part "bare", strength full (1), ring 2 (2.5 to 4 mm inside the edge): ${x.pixels} own pixels, mean step ${x.step.toFixed(2)} of 255, lightness off ${x.off.toFixed(2)}, on ${x.on.toFixed(2)} (${sign}${(x.on-x.off).toFixed(2)})`);
+    // A ring that holds no pixel says so and gives no mean.
+    const none=ringsOf(raster,carry,cells,s,depth,stepOf(on,off),{classOf:()=>'one',under:k=>{const c=carry(k);return c.ok&&cells.isOwn(...c.cell)&&s(c.uv)>=1&&ringIndexOf(depth(c.uv))===2?1:0;},lightOn:lightnessOf(on),lightOff:lightnessOf(off)});
+    expect(ringLines(none,{own:'the Scar layer',layer:'Scar'})).toContain(`${HEAD}part "one", strength full (1), ring 3 (4 mm inside the edge and deeper): 0 own pixels`);
+    expect(out.at(-1)).toBe(HEAD+'no cut is moved by these figures and no verdict is taken from them');
+  });
+
+  it('is asked of the instrument with --rings, which gives no verdict and moves nothing in the rise',()=>{
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    expect(tool.includes("rings=process.argv.includes('--rings')")).toBe(true);
+    expect(tool.includes('ringLines(ringsOf(raster,carry,cells,')).toBe(true);
+    // The rule's own numbers stay where they were.
+    expect(riseOf.toString().includes('least=20,slack=.15')).toBe(true);expect(riseOf.toString().includes('unjudgedMost=.25')).toBe(true);
   });
 });

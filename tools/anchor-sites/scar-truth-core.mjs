@@ -441,6 +441,74 @@ export function diagnosisLines(rise,own='the layer'){
 }
 
 /**
+ * How far inside the layer's own edge a point of the chart lies, in millimetres: the straight distance to the
+ * border of the layer's own cells, by the same squares as the strength's edge ramp (each cell is the 1 mm square
+ * about its whole-number point; a cell beyond the chart is not the layer's). It does not stop at the edge's width.
+ * null off the layer's own cells. A diagnosis reads it; the rise does not.
+ */
+export function edgeDepthOf(cells){
+  const {nx,ny,own}=cells,is=(u,v)=>u>=0&&v>=0&&u<nx&&v<ny&&own[u+nx*v]===1,border=[];
+  // The nearest cell that is not the layer's own always touches an own cell, by a side or a corner.
+  for(let v=-1;v<=ny;v++)for(let u=-1;u<=nx;u++){if(is(u,v))continue;
+    let near=false;for(let b=-1;b<=1&&!near;b++)for(let a=-1;a<=1;a++)if(is(u+a,v+b)){near=true;break;}
+    if(near)border.push(u,v);}
+  return ([x,y])=>{
+    if(!is(Math.round(x),Math.round(y)))return null;
+    let best=Infinity;
+    for(let i=0;i<border.length;i+=2){const d=Math.hypot(Math.max(Math.abs(x-border[i])-.5,0),Math.max(Math.abs(y-border[i+1])-.5,0));if(d<best)best=d;}
+    return best;
+  };
+}
+/**
+ * The rings the full band is cut in for a diagnosis, by that depth: under 2.5 mm, 2.5 to 4 mm, 4 mm and deeper.
+ * PROVISIONAL, and this tool's own choice (5 December 2026): taken from the count of the scar's cells by depth
+ * alone (its deepest cell lies 7.5 mm in; 247, 157 and 69 of its cells at full strength fall in the three),
+ * before any mean was read. No verdict reads them.
+ */
+export const RINGS={cutsMm:[2.5,4],provisional:true};
+export const ringIndexOf=(mm,cuts=RINGS.cutsMm)=>mm<cuts[0]?0:mm<cuts[1]?1:2;
+export const ringNames=(cuts=RINGS.cutsMm)=>[`ring 1 (under ${cuts[0]} mm inside the edge)`,`ring 2 (${cuts[0]} to ${cuts[1]} mm inside the edge)`,`ring 3 (${cuts[1]} mm inside the edge and deeper)`];
+/**
+ * The lightness of pixel k of a picture: CIE L*, 0 (black) to 100 (white), from the picture's own red, green and
+ * blue read as sRGB (each made linear, weighed 0.2126, 0.7152, 0.0722, then the L* curve).
+ */
+export const lightnessOf=picture=>{
+  const lin=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};
+  return k=>{const y=.2126*lin(picture[4*k])+.7152*lin(picture[4*k+1])+.0722*lin(picture[4*k+2]);return y<=216/24389?y*24389/27:116*Math.cbrt(y)-16;};
+};
+/**
+ * A diagnosis, not a verdict: the layer's own pixels by band of computed strength, the full band cut again in the
+ * three rings, in every part of base and in all together. Each row holds its pixels, its mean step, and the mean
+ * lightness with the layer on (`lightOn`) and off (`lightOff`), each k => a number. The pixels are the rise's own:
+ * a pixel under a box of the page (`under`) is left out; one with no class is in "every part together" only.
+ */
+export function ringsOf(raster,carry,cells,strength,depth,step,{classOf=null,under=null,lightOn,lightOff,cuts=RINGS.cutsMm}={}){
+  const names=[...BAND_NAMES,...ringNames(cuts).map(n=>'full (1), '+n)];
+  const fresh=()=>names.map(name=>({name,pixels:0,changed:0,sum:0,onSum:0,offSum:0})),all=fresh(),byClass=new Map();
+  let own=0,unclassed=0;
+  for(let k=0;k<raster.face.length;k++){
+    if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
+    const i=bandIndexOf(strength(c.uv)),d=step(k),on=lightOn(k),off=lightOff(k),rows=i===4?[4,5+ringIndexOf(depth(c.uv),cuts)]:[i];own++;
+    const add=R=>{for(const j of rows){const b=R[j];b.pixels++;b.sum+=d;if(d>0)b.changed++;b.onSum+=on;b.offSum+=off;}};add(all);
+    if(!classOf)continue;
+    const name=classOf(k);if(name===null||name===undefined){unclassed++;continue;}
+    if(!byClass.has(name))byClass.set(name,fresh());add(byClass.get(name));
+  }
+  const hold=R=>R.map(({name,pixels,changed,sum,onSum,offSum})=>({name,pixels,changed,step:pixels?sum/pixels:null,on:pixels?onSum/pixels:null,off:pixels?offSum/pixels:null}));
+  return {own,unclassed,cuts,parts:[{name:'every part together',rows:hold(all)},...[...byClass].sort((a,b)=>String(a[0])<String(b[0])?-1:1).map(([name,R])=>({name,rows:hold(R)}))]};
+}
+/** The lines of that diagnosis. Every line is headed "diagnosis, not a verdict". No cut is moved by it and no verdict is taken from it. */
+export function ringLines(rings,{own='the layer',layer='the layer'}={}){
+  const head='diagnosis, not a verdict: ',[a,b]=rings.cuts,signed=n=>(n>=0?'+':'')+n.toFixed(2);
+  const row=(part,x)=>`${head}${part==='every part together'?part:`part "${part}"`}, strength ${x.name}: ${x.pixels} own pixels`+
+    (x.pixels?`, mean step ${x.step.toFixed(2)} of 255, lightness off ${x.off.toFixed(2)}, on ${x.on.toFixed(2)} (${signed(x.on-x.off)})`:'');
+  return [`${head}${rings.own} own pixels of ${own}; the full band (computed strength 1) is cut in three rings by how far inside the layer's own edge the pixel's place lies on the chart, the straight distance: under ${a} mm, ${a} to ${b} mm, ${b} mm and deeper; these cuts are PROVISIONAL and this tool's own choice`,
+    `${head}the step is the largest change of red, green or blue between the two pictures, 0 to 255; the lightness is CIE L* (0 black to 100 white) from the picture's own red, green and blue read as sRGB, averaged over the pixels, with ${layer} on and with ${layer} off; in brackets, on less off`,
+    ...rings.parts.flatMap(p=>p.rows.map(x=>row(p.name,x))),
+    `${head}no cut is moved by these figures and no verdict is taken from them`];
+}
+
+/**
  * The versions of the scene's readout whose keys this instrument has read. A version is added only after its keys are read.
  * 1: src/core/scene-readout.ts as the subject carried it (2adb95e).
  * 2: the same file at the scene's 56343de (the readout is its commit 1a79755), read on 5 December 2026. Its header says

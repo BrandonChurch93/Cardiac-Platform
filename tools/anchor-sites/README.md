@@ -137,7 +137,7 @@ It writes no file of its own and removes none. The browser keeps a profile; the 
 stays (`--profile`, or `anchor-sites-scar-truth-profile` in the system's temporary folder) and prints its size in
 bytes. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge", 3 is UNPROVEN
 (no check failed, but too much of the layer was not judged for the rise; see "The rise on like base"), 4 is a
-diagnosis asked for with `--diagnosis` or `--split`, which is no verdict.
+diagnosis asked for with `--diagnosis`, `--split` or `--rings`, which is no verdict.
 
 What it does. It opens the screen held at `?studyFrame=0`. It waits for the page's own word that the scar is in the
 picture: the heart element's `data-tissue-layers` (`scar`, `scar channels`, or empty), written when the picture that
@@ -290,6 +290,18 @@ the fat weight (line 59) and the septa (line 79); they are made from a noise vol
 three ways. The step foretold takes the light, the tone curve and the screen's curve as straight, which they are
 not. The vessel picture is read at its full size. The scene's files are on the scene's branch: in a tree without
 them the run says so, starts no browser and stops with exit code 2. Nothing of it goes into the product.
+
+The rings diagnosis. `--rings` gives no verdict either: every line headed the same way, exit code 4. For every
+part of base, and for all together, it prints each band of strength (the verdict's own bands, the same pixels and
+the same mean step) and then the full band cut again in three rings, by how far inside the layer's own edge the
+pixel's place lies on the chart: the straight distance in mm to the border of the layer's own cells, by the same
+squares as the edge ramp, not stopped at the edge's width (`edgeDepthOf`). The rings are under 2.5 mm, 2.5 to
+4 mm, and 4 mm and deeper. They are PROVISIONAL and this tool's own choice, taken from the count of the scar's
+cells by depth alone (247, 157 and 69 of its cells at full strength; its deepest cell lies 7.5 mm in), before any
+mean was read. Each row holds its own pixels, its mean step, and the mean lightness with the layer off and on:
+CIE L* (0 black to 100 white), from the picture's own red, green and blue read as sRGB. The step is the largest
+change of red, green or blue; the lightness weighs the three as the eye does, so the two need not move alike.
+It moves no cut and no band, and no verdict is taken from it. Asked for by the lead, 5 December 2026.
 
 It FAILS when
 - the page's mark never holds the word `scar` inside the time limit: the scar is not drawn. It still takes the
