@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {PerspectiveCamera,Vector3} from 'three';
-import {dragTurnPerPx,eyeTurnPerPx,grabRadius,type GrabRadius} from './heart-drag';
+import {ARC_LIMIT_DEG,dragTurnPerPx,eyeTurnPerPx,grabRadius,takeHold,type GrabRadius} from './heart-drag';
 import {pxPerMm,viewDepth} from './view-scale';
 
 /** An eye the way SceneCore stands it: `away` mm from the centre, turned `azimuth` round the upright line through it, lifted `elevation`. */
@@ -40,11 +40,12 @@ describe('the radius found at the grab',()=>{
   it('is read level, whatever the eye\'s lift, and from the eye\'s own side, wherever the eye has turned to and the centre stands',()=>{
     for(const [azimuth,elevation,center] of [[0,.4,[0,0,0]],[1.1,0,[0,0,0]],[-2.3,.25,[12,-7,30]]] as const){
       const camera=eye(azimuth,elevation,400,center),level=new Vector3(Math.sin(azimuth),0,Math.cos(azimuth));
-      // 18 mm toward the eye, level; 9 mm to the side and 31 mm up change nothing of how far in front it is.
+      // 18 mm toward the eye, level; 31 mm up changes nothing of how far from the line it is. 9 mm to the side does: the point goes
+      // round the line on a circle of its own, and that circle's radius is its level distance from the line.
       const met=new Vector3(...center).addScaledVector(level,18).add(new Vector3(0,31,0)).addScaledVector(new Vector3(level.z,0,-level.x),9);
       const found=grabRadius({camera,center,met,canvas:CANVAS,envelope:none,kept:none,outline:thin});
       expect(found.by).toBe('tissue');
-      expect(found.px).toBeCloseTo(18*pxPerMm(camera,viewDepth(met,camera),CANVAS.height)!,9);
+      expect(found.px).toBeCloseTo(Math.hypot(18,9)*pxPerMm(camera,viewDepth(met,camera),CANVAS.height)!,9);
     }
   });
   it('makes the met point follow the hand, a px for a px',()=>{
@@ -157,5 +158,95 @@ describe('the radius found at the grab',()=>{
     expect(grabRadius({camera:eye(),center:[0,0,0],met:null,canvas:CANVAS,envelope:none,kept:none,outline:()=>({minX:.2,maxX:.2})})).toEqual<GrabRadius>({px:CANVAS.width/2,by:'canvas'});
     const flat=grabRadius({camera:eye(),center:[0,0,0],met:null,canvas:{width:0,height:0},envelope:none,kept:none,outline:none});
     expect(dragTurnPerPx(flat.px)).toBe(0);
+  });
+});
+
+// kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and settles."
+// Lead, 1:44 PM MT, 5 December 2026: "Whole or not at all: the arc, the hand's own place and the eye's depth together."; "At the
+// rim: (b). The number PROVISIONAL at 48 degrees".
+describe('a long drag',()=>{
+  /** `eye`, with the picture's middle moved `shiftPx` to the side, as SceneCore's view offset moves it. */
+  const shifted=(azimuth:number,elevation:number,shiftPx:number,center:readonly [number,number,number]=[0,0,0])=>{
+    const camera=eye(azimuth,elevation,400,center);
+    if(shiftPx!==0){camera.setViewOffset(CANVAS.width,CANVAS.height,shiftPx,0,CANVAS.width,CANVAS.height);camera.updateProjectionMatrix();}
+    return camera;
+  };
+  /** Where the hand is across the canvas, -1 at its left edge and 1 at its right, for a place in CSS px. */
+  const across=(px:number)=>px/CANVAS.width*2-1;
+  /** A point `ahead` mm in front of the turn's line toward the eye, `side` mm to the eye's right, `up` mm above the centre. */
+  const point=(azimuth:number,center:readonly [number,number,number],ahead:number,side:number,up:number)=>{
+    const level=new Vector3(Math.sin(azimuth),0,Math.cos(azimuth));
+    return new Vector3(...center).addScaledVector(level,ahead).addScaledVector(new Vector3(level.z,0,-level.x),side).add(new Vector3(0,up,0));
+  };
+  const CASES=[[0,0,0,[0,0,0],40,0,-25],[.7,.3,0,[0,0,0],34,12,10],[-1.9,.12,90,[12,-7,30],30,-14,40],[2.6,-.2,-60,[0,0,0],45,20,-8]] as const;
+  it('keeps the point met under the hand, wherever the hand took hold, to the thousandth of a px, all the way to the limit',()=>{
+    let tried=0;
+    for(const [azimuth,elevation,shiftPx,center,ahead,side,up] of CASES){
+      const camera=shifted(azimuth,elevation,shiftPx,center),met=point(azimuth,center,ahead,side,up);
+      const radius=grabRadius({camera,center,met,canvas:CANVAS,envelope:none,kept:none,outline:thin});
+      expect(radius.by).toBe('tissue');
+      const from=acrossPx(met,camera,CANVAS.width),hold=takeHold({camera,center,met,canvas:CANVAS,envelope:none,kept:none,outline:thin},radius,across(from));
+      expect(hold.turn(across(from))).toBeCloseTo(0,12);expect(hold.fromDeg).toBeCloseTo(Math.atan2(side,ahead)*180/Math.PI,9);
+      for(let px=-200;px<=200;px+=7){
+        if(hold.straight(across(from+px)))continue;
+        // The heart turns with the hand as the eye's angle falls: the eye that sees the turned heart.
+        const turned=shifted(azimuth-hold.turn(across(from+px)),elevation,shiftPx,center);
+        expect(Math.abs(acrossPx(met,turned,CANVAS.width)-(from+px)),JSON.stringify({azimuth,px})).toBeLessThan(1e-3);tried++;
+      }
+    }
+    expect(tried).toBeGreaterThan(40);
+  });
+  it('past the limit goes on straight, at the rate it had at the limit, and never stalls, jumps or turns back',()=>{
+    for(const [azimuth,elevation,shiftPx,center,ahead,side,up] of CASES){
+      const camera=shifted(azimuth,elevation,shiftPx,center),met=point(azimuth,center,ahead,side,up),grab={camera,center,met,canvas:CANVAS,envelope:none,kept:none,outline:thin};
+      const from=acrossPx(met,camera,CANVAS.width),hold=takeHold(grab,grabRadius(grab),across(from)),limit=ARC_LIMIT_DEG*Math.PI/180;
+      // Where the met point stands at the limit, to either side, as the eye sees it.
+      for(const way of [1,-1]){
+        const edge=acrossPx(point(azimuth,center,Math.hypot(ahead,side)*Math.cos(limit),way*Math.hypot(ahead,side)*Math.sin(limit),up),camera,CANVAS.width);
+        expect(hold.straight(across(edge-way*.5))).toBe(false);expect(hold.straight(across(edge+way*.5))).toBe(true);
+        const at=hold.turn(across(edge)),inside=(at-hold.turn(across(edge-way*.01)))/.01,beyond=(hold.turn(across(edge+way*300))-at)/300;
+        // The same radians for a px on both sides of the limit, and the same 300 px on as 3 px on.
+        expect(beyond/inside).toBeCloseTo(1,3);
+        expect((hold.turn(across(edge+way*3))-at)/3).toBeCloseTo(beyond,12);
+      }
+      let before=hold.turn(across(-3000));
+      for(let px=-2990;px<=3000;px+=10){const now=hold.turn(across(px));expect(Number.isFinite(now)).toBe(true);expect(now).toBeGreaterThan(before);before=now;}
+    }
+  });
+  it('a hand that takes hold past the limit turns straight from the start, and says the angle the tissue stood at',()=>{
+    const camera=eye(),met=point(0,[0,0,0],40*Math.cos(1.2),40*Math.sin(1.2),0),grab={camera,center:[0,0,0] as const,met,canvas:CANVAS,envelope:none,kept:none,outline:thin};
+    const from=acrossPx(met,camera,CANVAS.width),hold=takeHold(grab,grabRadius(grab),across(from));
+    expect(hold.fromDeg).toBeCloseTo(1.2*180/Math.PI,9);expect(hold.straight(across(from))).toBe(true);expect(hold.turn(across(from))).toBe(0);
+    expect(hold.turn(across(from+8))/8).toBeCloseTo(hold.turn(across(from+80))/80,12);expect(hold.turn(across(from+8))).toBeGreaterThan(0);
+  });
+  it('with no tissue under the hand turns by the stand-in\'s circle through the hand\'s place: a radian for each radius at the line',()=>{
+    for(const [azimuth,elevation,shiftPx] of [[0,0,0],[.9,.25,0],[-.4,.1,70]] as const){
+      const camera=shifted(azimuth,elevation,shiftPx),box={minX:-.3,maxX:.3},grab={camera,center:[0,0,0] as const,met:null,canvas:CANVAS,envelope:()=>box,kept:none,outline:none};
+      const radius=grabRadius(grab),line=acrossPx(new Vector3(0,0,0),camera,CANVAS.width);
+      expect(radius).toEqual<GrabRadius>({px:120,by:'envelope'});
+      const atLine=takeHold(grab,radius,across(line));
+      expect(atLine.fromDeg).toBeCloseTo(0,6);expect(atLine.straight(across(line))).toBe(false);
+      expect(atLine.turn(across(line+.01))/.01*radius.px).toBeCloseTo(1,3);
+      // Taken hold of to the side: the place on that circle that stands under the hand, as the eye sees it.
+      const side=takeHold(grab,radius,across(line+60));
+      expect(side.fromDeg).toBeGreaterThan(25);expect(side.fromDeg).toBeLessThan(35);expect(side.turn(across(line+60))).toBe(0);
+      expect(side.turn(across(line))).toBeCloseTo(0-side.fromDeg*Math.PI/180,9);
+      // Beside the heart altogether: straight from the start.
+      const beside=takeHold(grab,radius,across(line+300));
+      expect(beside.straight(across(line+300))).toBe(true);expect(beside.turn(across(line+310))).toBeGreaterThan(0);
+    }
+  });
+  it('where the bound serves, the stand-in\'s circle is the one turned by, not the tissue\'s own small one',()=>{
+    const camera=eye(),met=new Vector3(0,10,6),box={minX:-.3,maxX:.3},grab={camera,center:[0,0,0] as const,met,canvas:CANVAS,envelope:()=>box,kept:none,outline:none};
+    const radius=grabRadius(grab);expect(radius).toEqual<GrabRadius>({px:120,by:'envelope'});
+    const hold=takeHold(grab,radius,across(400));
+    expect(hold.turn(across(400.01))/.01*120).toBeCloseTo(1,3);
+  });
+  it('with no eye to work from falls back on the straight rule: hand px over the radius',()=>{
+    const above=new PerspectiveCamera(30,2,10,3000);above.position.set(0,400,0);above.lookAt(0,0,0);above.updateMatrixWorld(true);
+    const grab={camera:above,center:[0,0,0] as const,met:null,canvas:CANVAS,envelope:none,kept:none,outline:none};
+    const hold=takeHold(grab,{px:150,by:'canvas'},across(400));
+    expect(hold.turn(across(460))).toBeCloseTo(60*dragTurnPerPx(150),12);expect(hold.fromDeg).toBe(0);expect(hold.straight(across(460))).toBe(true);
+    const none0=takeHold(grab,{px:0,by:'canvas'},across(400));expect(none0.turn(across(460))).toBe(0);
   });
 });
