@@ -70,6 +70,10 @@
 .stamp{width:100%;text-align:center;display:grid;place-items:center;gap:1em;font-size:max(12px,var(--text-min));letter-spacing:.13em;text-transform:uppercase;color:#b0a998}
 .stamp:before{content:"";background:linear-gradient(90deg,transparent,rgba(206,184,147,.65) 49%,transparent 50%),linear-gradient(0deg,transparent,rgba(206,184,147,.5) 49%,transparent 50%);background-size:50% 1px,1px 50%;background-repeat:no-repeat;background-position:center;border:1px dashed rgba(216,193,154,.4);border-radius:50%;width:clamp(60px,7vw,110px);aspect-ratio:1}
 .stage figcaption{display:flex;align-items:center;justify-content:space-between;gap:5px;text-transform:uppercase;font-size:max(clamp(10px,.72vw,14px),var(--text-min));padding:9px 6px;border-top:1px solid var(--line)}
+/* Small headings and the figure's caption are text on glass: the glass weight,
+   and the caption in sentence case (the lead's ruling E, 6:42 PM). */
+.eyebrow{font-weight:var(--weight-glass)}
+.stage figcaption{font-weight:var(--weight-glass);text-transform:none}
 .workflow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:clamp(14px,2vh,35px)}
 .next,.primary,.heroCta,.quietLink,.chapterCta{display:inline-flex;align-items:center;justify-content:center;gap:12px;font-size:max(15px,var(--text-min))}
 .next,.primary,.heroCta{background:var(--accent)!important;color:#242017!important;border-radius:100px;padding:10px 21px;font-weight:600!important}.next:hover,.primary:hover,.heroCta:hover{filter:brightness(1.09)}
