@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox} from './sheetPosition';
+import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,stripToggled} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -57,4 +57,19 @@ it('names a position for each key, and leaves every other key alone',()=>{
     for(const k of ['Enter',' ','Tab','a','ArrowLeft'])expect(keyed(k,at)).toBeNull();
   }
   expect(other('rest')).toBe('raised');expect(other('raised')).toBe('rest');
+});
+// The lead's ruling of 11:49 PM MT, 4 December 2026: opening the sheet's last row (the
+// handoff's working copy on a phone) raises the sheet, and closing it lets the sheet
+// return to rest unless the visitor had raised it before.
+it('raises the sheet when its last row is opened at rest, and remembers that it did',()=>{
+  expect(stripToggled(true,'rest',false)).toEqual({to:'raised',lifted:true});
+});
+it('returns to rest when that row is closed, only if opening it raised the sheet',()=>{
+  expect(stripToggled(false,'raised',true)).toEqual({to:'rest',lifted:false});
+  // The visitor had raised the sheet before opening the row: it stays raised, open and closed.
+  expect(stripToggled(true,'raised',false)).toEqual({to:null,lifted:false});
+  expect(stripToggled(false,'raised',false)).toEqual({to:null,lifted:false});
+  // Closed while the sheet is at rest already (the visitor lowered it): nothing moves.
+  expect(stripToggled(false,'rest',true)).toEqual({to:null,lifted:false});
+  expect(stripToggled(false,'rest',false)).toEqual({to:null,lifted:false});
 });

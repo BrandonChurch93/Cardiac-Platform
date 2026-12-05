@@ -3,7 +3,8 @@ import {config,demo,screenPath,word,type Screen} from './routes';
 import {approvedPlan,attending,emptyBook,exportBlock,planLabel,prepareHandoff,receivedLabel,recordSig,signatureText,versions,workingPlan,type Action,type Book,type PlanSelection,type Session} from './caseSession';
 import css from '../ui/session.module.css';
 import room from '../ui/room.module.css';
-import {LocalStudy} from './LocalStudy';
+import {LocalStudy,studyResult} from './LocalStudy';
+import {resultFirst} from './paneOrder';
 import {WallSketch} from './WallSketch';
 import type {WallBook,WallAction} from './wallPoint';
 import {TwinIntake} from './TwinIntake';
@@ -100,13 +101,13 @@ export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?
       {s.signature==='sitting'&&<p>{signatureText(s)}</p>}{s.lastReceipt&&<p>{receivedLabel()} · local demo download · Plan {s.lastReceipt.plan}</p>}</>;
   }else{
     const names:Record<string,string>={'PL-1':'Pacing study','PL-2':'Treatment lines','PL-3':'Run study','PL-4':'Before and after','PL-5':'Safety distances','HO-1':'Team review','HO-2':'One-page plan','HO-3':'Export handoff','PO-1':'Room plan'};title=names[code];
-    content=<><div className={css.state}>{twinLabel(s)} <b>/</b> {planLabel(s.selected)}</div>
+    content=<>{resultFirst(code)&&<div className={css.study}>{studyResult(s,code)}</div>}<div className={css.state}>{twinLabel(s)} <b>/</b> {planLabel(s.selected)}</div>
       {code!=='HO-3'&&<Versions session={s} choose={choose}/>}
       {code==='HO-3'?<DownloadForm key={s.selected+String(s.signature)} session={s} dispatch={dispatch}/>:<>
         {code==='HO-2'||code==='PO-1'?<><Facts rows={[[ 'Demo patient',demo.patient],['Demo destination',w.handoff.room.value],...(s.selected===approvedPlan?[['Recorded approach',w.plans.approach.value] as const]:[])]}/>{s.sketch&&s.selected===approvedPlan&&<p>This sheet uses the recorded plan. The wall sketch is separate and cannot be signed or exported.</p>}</>:null}
         {code==='PO-1'&&s.lastReceipt&&<DockCard session={s}/>}
         {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'||code==='HO-2'}/>}
-        {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
+        {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details directly above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
         {code==='PL-2'&&<WallSketch book={book} session={s} dispatch={dispatch} phone={!!phoneChart}/>}
         {(code==='PL-2'||code==='PL-5')&&s.selected===approvedPlan?<p>{word('through-the-wall')}</p>:null}
         {['HO-1','HO-2','PO-1'].includes(code)&&<><p role="status">{signatureText(s)}</p>

@@ -42,3 +42,13 @@ export function keyed(key:string,at:SheetAt):SheetAt|null{
     default:return null;
   }
 }
+
+// The sheet's last row (the handoff's working copy on a phone) opened or closed.
+// Opened with the sheet at rest, it raises the sheet, so what it holds can be seen;
+// `lifted` remembers that the opening did it. Closed, it returns the sheet to rest
+// only then: a sheet the visitor had raised stays raised. `to` is where the sheet
+// goes, or null where it stays.
+export function stripToggled(open:boolean,at:SheetAt,lifted:boolean):{to:SheetAt|null,lifted:boolean}{
+  if(open)return at==='rest'?{to:'raised',lifted:true}:{to:null,lifted:false};
+  return {to:lifted&&at==='raised'?'rest':null,lifted:false};
+}
