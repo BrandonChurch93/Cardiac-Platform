@@ -91,8 +91,10 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
   const plane=new T.Mesh(geom,material);plane.name='FI-4 rough floor · heart only';plane.visible=false;plane.raycast=()=>{};scene.add(plane);
   const up=new T.Vector3(0,1,0),eye=new T.Vector3(),forward=new T.Vector3(),cameraUp=new T.Vector3(),at=new T.Vector3();
   const clear=new T.Color(),origin=new T.Vector3();
-  let enabled=false,disposed=false,samples=0;
+  let enabled=false,disposed=false,samples=0,resolution=RESOLUTION;
   const remove:T.Object3D[]=[];
+  // What the mirror's last draw put on its target: read from the renderer's own list for that draw, after culling.
+  const drawn:string[]=[];
   // An unrelated annotation may even be parented to the organ. Reflect
   // only identified atlas meshes and their original fixture lights, retaining
   // each ancestor's native visibility. Other painters must not enter this pass.
@@ -105,7 +107,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
     for(const kid of o.children)filter(kid);
   }
   function sample(r:T.WebGLRenderer,camera:T.PerspectiveCamera,fullIndex=false){
-    plane.visible=false;if(!enabled||disposed)return;
+    plane.visible=false;drawn.length=0;if(!enabled||disposed)return;
     scene.updateMatrixWorld(true);camera.updateWorldMatrix(true,false);
     const m=organ.matrixWorld.elements,scale=m[5],floorY=m[13]+(localTip-GAP)*scale;
     // Product uses an upright, uniformly scaled atlas. Do not silently use its
@@ -113,7 +115,7 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
     if(scale<=0||Math.abs(m[1])+Math.abs(m[9])>1e-6||shell!.geometry!==normalGeometry||shell!.parent!==organ||!shell!.matrix.equals(identity))return;
     eye.setFromMatrixPosition(camera.matrixWorld);if(eye.y<=floorY)return;
     origin.setFromMatrixPosition(organ.matrixWorld);plane.position.set(origin.x,floorY,origin.z);plane.scale.setScalar(scale);plane.updateMatrixWorld(true);
-    const h=Math.round(RESOLUTION/Math.max(1,camera.aspect)),w=Math.round(h*camera.aspect);
+    const h=Math.round(resolution/Math.max(1,camera.aspect)),w=Math.round(h*camera.aspect);
     target.setSize(Math.max(1,w),Math.max(1,h));texel.set(1/target.width,1/target.height);
     const M=material.uniforms;M.floorY.value=floorY;M.unit.value=scale;
     camera.getWorldDirection(forward).reflect(up);
@@ -135,6 +137,9 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
       remove.length=0;filter(scene);scene.background=null;r.xr.enabled=false;r.shadowMap.autoUpdate=false;
       r.autoClear=false;r.setRenderTarget(target);r.setClearColor(0,0);r.clear(true,true,false);
       r.render(scene,mirror);samples++;
+      const list=r.renderLists.get(scene,0),seen=new Set<T.Object3D>();
+      for(const item of [...list.opaque,...list.transmissive,...list.transparent])if(!seen.has(item.object)){
+        seen.add(item.object);drawn.push(item.object.name||item.object.type+'#'+item.object.id);}
     }finally{
       shell!.geometry=original;
       for(const o of remove)o.visible=true;remove.length=0;scene.background=bg;
@@ -143,11 +148,13 @@ export function createHeartFloor(scene:T.Scene,organ:T.Group){
     plane.visible=true;
   }
   const identity=new T.Matrix4();
-  return {get enabled(){return enabled},set enabled(on:boolean){enabled=on;if(!on)plane.visible=false},
+  return {get enabled(){return enabled},set enabled(on:boolean){enabled=on;if(!on){plane.visible=false;drawn.length=0;}},
+    /** Long side of the mirror's target in device px. The frame-rate fallback may lower it; nothing raises it. */
+    get resolution(){return resolution},set resolution(px:number){if(Number.isFinite(px)&&px>=1)resolution=Math.round(px);},
     sample:(r:T.WebGLRenderer,camera:T.PerspectiveCamera)=>sample(r,camera),
     sampleFullIndexForProof:(r:T.WebGLRenderer,camera:T.PerspectiveCamera)=>sample(r,camera,true),
     describe(){return {enabled,visible:plane.visible,normal:[0,1,0],planeY:plane.position.y,restMinY:localTip,
-      localGapMm:GAP,planeCenter:plane.position.toArray(),widthMm:EXTENT*plane.scale.x,target:[target.width,target.height],samples,
+      localGapMm:GAP,planeCenter:plane.position.toArray(),widthMm:EXTENT*plane.scale.x,target:[target.width,target.height],samples,drawn:[...drawn],
       capTriangles:kept.length/3,fullTriangles:index.count/3,bandCeiling:localTip-GAP+RISE,capCeiling:ceiling,lowestExcluded,
       virtualEye:mirror.position.toArray(),mirrorViewProjection:vp.toArray()};},
     dispose(){if(disposed)return;disposed=true;enabled=false;scene.remove(plane);geom.dispose();material.dispose();target.dispose();

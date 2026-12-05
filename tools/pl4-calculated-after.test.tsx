@@ -23,6 +23,24 @@ class ModuleWorker{
   }
   postMessage(x:unknown){this.t.postMessage(x)}terminate(){void this.t.terminate()}
 }
+// Where the calculation stands. On PL-4 it is the pane's first block since 5 December 2026
+// (the lead's orders of 12:13 and 12:36 AM MT: the answer stands first, the Before line
+// directly above it); on PL-1 and PL-3 it is the last part of the study section. So the
+// reader finds it by its own hooks wherever it stands: the Before line, then the result's
+// card or the line that says none is saved. The record is the pane without those.
+const calcParts=/<p data-guide-target="computed-before">[^<]*<\/p>|<div data-computed-study[^>]*>[\s\S]*?<\/p><\/div>|<p>No calculation saved for this selection\.[\s\S]*?<\/p>/g;
+function calculation(html:string){
+  const found=html.match(calcParts)??[],results=found.filter(part=>!part.startsWith('<p data-guide-target='));
+  // One result, the card or the line, never both; at most one Before line, and it stands directly above the result.
+  expect(results.length).toBe(1);expect(found.length-results.length).toBeLessThanOrEqual(1);
+  expect(html).toContain(found.join(''));
+  const record=html.replace(calcParts,'');
+  // The hooks took the calculation and nothing more: the record still holds the state line,
+  // the plan select and the study section's own heading.
+  expect(record).toMatch(/<div class="_state_[^"]*">[^<]+<b>\/<\/b>/);
+  expect(record).toContain('data-guide-target="plan-version"');expect(record).toContain('aria-label="Local wall study"><h3>Local wall study</h3>');
+  return {record,local:found.join('')};
+}
 function* nodes(n:React.ReactNode):Generator<React.ReactElement<Record<string,any>>>{
   for(const a of React.Children.toArray(n))if(React.isValidElement<Record<string,any>>(a)){
     yield a;yield* nodes(a.props.children);
@@ -42,7 +60,7 @@ function rig(){
   function read(code='PL-4'){
     dispatch({type:'enter',code});
     const html=renderToStaticMarkup(<CaseContext.Provider value={{book:b,dispatch}}><SessionPanel screen={byCode(code)}/></CaseContext.Provider>);
-    const [history,local]=html.split('aria-label="Local wall study"');
+    const {record:history,local}=calculation(html);
     const rows=(s:string)=>Object.fromEntries([...s.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(m=>[m[1],m[2]]));
     const out={selection:b.current!.selected,before:local.match(/Before · [^<]+/)?.[0]??null,record:rows(history),computed:rows(local),
       heading:local.match(/<div data-computed-study[^>]*><h3>([^<]+)<\/h3>/)?.[1]??null,

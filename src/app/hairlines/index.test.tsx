@@ -1,0 +1,152 @@
+import {readFileSync} from 'node:fs';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {expect, it} from 'vitest';
+import {TOUCH_ACTION} from '../../core/heart-zoom';
+import {config} from '../routes';
+import {HairlineLayer} from './index';
+
+const sheet = readFileSync('src/app/hairlines/hairlines.module.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const source = readFileSync('src/app/hairlines/index.tsx', 'utf8');
+const html = renderToStaticMarkup(<HairlineLayer code="FI-4" state="fused-channel"/>);
+
+it('renders one flat layer holding one svg in viewport pixels and one holder for the words', () => {
+  expect(html.match(/data-hairline-layer/g)).toHaveLength(1);
+  expect(html.match(/<svg\b/g)).toHaveLength(1);
+  expect(html).not.toMatch(/viewBox/i);
+  expect(html).toMatch(/^<div [^>]*data-hairline-layer=""[^>]*><svg [^>]*><\/svg><div [^>]*><\/div><\/div>$/);
+});
+
+it('puts no part in the page before the scene has drawn a frame', () => {
+  expect(html).not.toMatch(/data-hairline-part/);
+  expect(html).not.toMatch(/<line|<circle/);
+});
+
+it('takes the line width from config and nowhere else', () => {
+  expect(html).toContain('--hairline-width:' + config.layout.hairlines.widthPx + 'px');
+  expect(sheet).toMatch(/\.lines line\{[^}]*stroke-width:var\(--hairline-width\)/);
+  expect(sheet).toMatch(/\.lines line\{[^}]*vector-effect:non-scaling-stroke/);
+  expect(sheet.match(/stroke-width/g)).toHaveLength(1);
+});
+
+it('sets label text at the weight for glass, in tabular figures, never under the text floor', () => {
+  expect(sheet).toMatch(new RegExp('\\.layer\\{[^}]*font-weight:' + config.layout.text.weightOnGlass + '[;}]'));
+  expect(sheet).toMatch(/\.layer\{[^}]*font-variant-numeric:tabular-nums/);
+  expect(sheet).toMatch(/\.label,\.measure\{[^}]*font-variant-numeric:tabular-nums/);
+  expect(sheet).toMatch(/\.layer\{[^}]*font-size:max\(var\(--text-min,0px\),var\(--hairline-font,1rem\)\)/);
+  expect(sheet.match(/font-weight/g)).toHaveLength(1);
+  expect(sheet.match(/font-size/g)).toHaveLength(1);
+});
+
+it('uses the interface ink only: no red, and no colour of its own', () => {
+  const colours = sheet.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)|\b(?:red|crimson|tomato|firebrick|maroon|salmon|coral|orangered)\b/gi) ?? [];
+  expect(colours).toEqual(['#f3f0e9']);
+  expect(source).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+});
+
+it('never tilts, scales or boxes a part', () => {
+  expect(sheet).not.toMatch(/transform|rotate|perspective|filter|backdrop/);
+  expect(source).not.toMatch(/\.style\.transform|setAttribute\('transform'/);
+  expect(sheet).toMatch(/\.label,\.measure\{[^}]*background:none;border:0;box-shadow:none;text-shadow:none/);
+});
+
+it('lets every press through to the heart except on a spot that can be selected', () => {
+  expect(sheet).toMatch(/\.layer\{[^}]*pointer-events:none/);
+  expect(sheet.match(/pointer-events:auto/g)).toHaveLength(1);
+  expect(sheet).toMatch(/\.spot\{[^}]*width:var\(--touch\);height:var\(--touch\)[^}]*pointer-events:auto/);
+});
+
+it('leaves a finger that begins on a spot to the heart, as the canvas does in the application, and names it so that the room\'s rule for buttons does not win', () => {
+  // The layer stands only in the application, where the scene's canvas has touch-action none (src/core/heart-zoom.ts, TOUCH_ACTION).
+  expect(TOUCH_ACTION.application).toBe('none');
+  expect(sheet.match(/touch-action/g)).toHaveLength(1);
+  expect(sheet).toMatch(/\.layer \.spot\{touch-action:none\}/);
+  // A finger's tap paints no highlight of the browser's own over the heart.
+  expect(sheet).toMatch(/\.spot\{[^}]*-webkit-tap-highlight-color:transparent[^}]*\}/);
+});
+
+it('draws nothing from a frame that has no envelope and remembers no envelope', () => {
+  expect(source).toMatch(/const drawn = readDrawn\(\(event as CustomEvent\)\.detail\);\s*if \(!drawn\) \{ afterNoEnvelope = true; blank\(\); return; \}/);
+  expect(source).not.toMatch(/kept|Keeping|lastEnvelope/);
+});
+
+it('holds no timing or size of its own: they come from config and the measured still', () => {
+  // Numbers allowed in the layer: rounding to hundredths, the canvas probe's 100 px and its sanity bounds, array indices.
+  const numbers = (source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').match(/(?<![\w.'\[])\d+(?:\.\d+)?(?![\w'\]])/g) ?? []).filter(n => !['0', '1', '2', '3', '100', '0.3', '0.01', '23'].includes(n));
+  expect(numbers).toEqual([]);
+  expect(source).not.toMatch(/setTimeout|setInterval|requestAnimationFrame|transition|animation/);
+});
+
+it('judges whether a row is seen against its panel and every parent that cuts it off, not against the marked panel alone', () => {
+  expect(source).toMatch(/!rowSeen\(box, \[\.\.\.\(surface \? \[surface\] : \[\]\), \.\.\.clippers\(el\)\.map\(boxOf\)\]\)/);
+  // No test of the row's height is left that reads the marked panel's box by itself.
+  expect(source).not.toMatch(/middle < surface\[1\]|middle > surface\[3\]/);
+});
+
+// `data-hairline-press` ("down" on a spot from the scene's press to its end) is accepted by the lead for the first answer at the down.
+// `data-hairline-reach` is proposed to the judge's writer and not yet agreed: it tells a spot reached by keyboard alone from one a pointer can hit.
+it('marks only what the judge agreed to read, and the one mark proposed to it', () => {
+  const marks = [...new Set(source.match(/data-hairline-[a-z]+/g))].sort();
+  expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-press', 'data-hairline-reach', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
+});
+
+it('moves the labels by the picture\'s time on the page\'s clock and reads the wave\'s time nowhere', () => {
+  expect(source).toMatch(/const now = pageTime\(drawn\);/);
+  expect(source).not.toMatch(/timeMs/);
+  // A frame that is not held and has no picture time is not drawn.
+  expect(source).toMatch(/if \(now === null\) \{[^}]*blank\(\);\s*return;\s*\}/);
+});
+
+it('hears the scene\'s press and its end by the names the scene gives them, and reads no scene module but that one', () => {
+  expect(source).toMatch(/import \{[^}]*\bPRESS\b[^}]*\bPRESS_END\b[^}]*\baskForPicture\b[^}]*\} from '\.\.\/\.\.\/core\/drawn-time';/);
+  expect(source.match(/from '\.\.\/\.\.\/core\/[^']+'/g)).toEqual(["from '../../core/drawn-time'"]);
+  expect(source).toMatch(/document\.addEventListener\(PRESS, onPress, true\)/);
+  expect(source).toMatch(/document\.addEventListener\(PRESS_END, onPressEnd, true\)/);
+  expect(source).toMatch(/document\.removeEventListener\(PRESS, onPress, true\)/);
+  expect(source).toMatch(/document\.removeEventListener\(PRESS_END, onPressEnd, true\)/);
+});
+
+it('answers a press inside the event that reports it: the spot is marked down and a picture is asked for', () => {
+  expect(source).toMatch(/function onPress\(event: Event\) \{[\s\S]*?setAttribute\('data-hairline-press', 'down'\)[\s\S]*?askForPicture\([\s\S]*?\n  \}/);
+  expect(source).toMatch(/function onPressEnd\(event: Event\) \{[\s\S]*?askForPicture\([\s\S]*?\n  \}/);
+});
+
+it('hands a label that opens the dot the press left, however late the first picture after the lift comes', () => {
+  // Asked of the answer as it will be drawn for a spot that is selected, not as it would be for one that is not.
+  expect(source).toMatch(/const stands = \[\.\.\.answers\]\.filter\(\(\[id, answer\]\) => standsWhole\(answer, now, selected\.has\(id\)\)\)\.map\(\(\[id\]\) => id\);/);
+});
+
+it('opens on a click only by key or after a press that ended "lifted", and reads selected from the selection alone', () => {
+  expect(source).toMatch(/b\.addEventListener\('click', e => \{ if \(!selects\(e\.detail, lastEnd, label\.id\)\) return;/);
+  expect(source).not.toMatch(/addEventListener\('click', \(\) =>/);
+  expect(source.match(/aria-pressed/g)).toHaveLength(1);
+  expect(source).toMatch(/b\.setAttribute\('aria-pressed', String\(selected\.has\(spot\.id\)\)\)/);
+});
+
+it('asks for the next picture while anything of its own is still moving, so a held wave does not hold a label', () => {
+  expect(source).toMatch(/if \(moving\) askForPicture\(/);
+});
+
+it('asks nothing of a page that cannot name the heart: mounted where there is no scene, the layer still mounts', () => {
+  // tools/early-hero-hydrate.test.tsx mounts the stage on a document with no getElementById.
+  expect(source).toMatch(/const ask = \(\) => \{ const heart = document\.getElementById\?\.\(heartId\); if \(heart\) askForPicture\(heart\); \};/);
+});
+
+it('takes the window\'s box at mount, on a resize and at a change of screen, and never in the handler of a drawn frame', () => {
+  const handler = source.match(/function onDrawn\(event: Event\) \{[\s\S]*?\n  \}\n/)![0];
+  expect(handler).not.toMatch(/\balign\(|\bfit\(|root\.style\.(left|top|right|bottom|width|height)/);
+  // At mount: before the layer listens for anything.
+  expect(source).toMatch(/\n  fit\(\);\n[\s\S]*?document\.addEventListener\(drawnEvent, onDrawn, true\)/);
+  expect(source).toMatch(/window\.addEventListener\('resize', fit\)/);
+  expect(source).toMatch(/window\.removeEventListener\('resize', fit\)/);
+  expect(source).toMatch(/show\(nextCode: string, nextState: string\) \{[\s\S]*?\n      fit\(\);[\s\S]*?\n    \},/);
+});
+
+it('passes a wheel over anything of the layer that takes the pointer on to the heart\'s canvas, and stops when the layer does', () => {
+  // The layer is the figure's sibling, so a wheel over a spot never reaches the canvas by itself.
+  expect(source).toMatch(/const onWheel = \(e: WheelEvent\) => \{ passWheel\(e, document\.getElementById\?\.\(heartId\)\?\.querySelector\?\.\('canvas'\), init => new WheelEvent\('wheel', init\)\); \};/);
+  // Not passive: where the scene takes its copy the page must not scroll.
+  expect(source).toMatch(/root\.addEventListener\('wheel', onWheel, \{passive: false\}\)/);
+  expect(source).toMatch(/root\.removeEventListener\('wheel', onWheel\)/);
+  expect(source.match(/'wheel'/g)).toHaveLength(3);
+});

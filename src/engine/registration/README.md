@@ -18,30 +18,30 @@ The GLB SHA-256 is `923b5b90832dcd5384cbc1b065825c1869e57fdee1b482d86bc3a893395a
 
 ## Patch definition and measured limits
 
-The synthetic placement is a unit-scale, orthonormal tangent-plane chart over the lower viewer-right/posterior exterior. This is a geometric description of the showcase mesh coordinates, not an electrophysiological identification. Origin, basis construction, in-plane roll, projection depth, permitted XYZ bounds and minimum normal cosine are in `pin.json`. Several candidate frames were compared to place both authored plans on a continuous region while retaining a portion of the pacing origins; the chosen frame is not an authoritative anatomical fit. No chart axis is scaled.
+The synthetic placement is a unit-scale, orthonormal tangent-plane chart over the lower viewer-right front exterior, the side that faces the default camera (re-pinned on 5 December 2026; before that it lay on the lower viewer-right/posterior exterior). This is a geometric description of the showcase mesh coordinates, not an electrophysiological identification. Origin, basis construction, in-plane roll, projection depth, permitted XYZ bounds and minimum normal cosine are in `pin.json`. Several candidate frames were compared to place both authored plans on a continuous region while retaining a portion of the pacing origins; the chosen frame is not an authoritative anatomical fit. No chart axis is scaled.
 
 The chart is not drawn on a plane. Every projected query uses a 2 mm spatial bin of real indexed triangles, computes signed 2D barycentric coordinates and recovers the corresponding 3D point in those triangles. The nearest outward intersection must be inside the physical patch; a nearer disallowed surface cannot be skipped in favour of a deeper one. Distinct local sheets, a back-facing or grazing triangle, misses and off-patch points have no anchor. The distant opposite wall of the closed heart is outside the patch slab and is not an alternative fit. Coincident hits at an actual shared edge/vertex are the same surface point; the lowest incident index resolves ties deterministically. Reverse lookup projects a supplied rest point and requires reconstruction error at most 0.00001 mm, rather than snapping it onto a nearby face.
 
 | What the check measures | Result on pinned geometry |
 |---|---|
-| Integer chart centres with unique valid anchors | 2,703 / 5,120 (52.79%) |
-| Integer centres rejected | 2,106 outside physical patch; 260 ray misses; 45 ambiguous; 6 grazing |
-| Valid pacing-site IDs (zero based) | 14, 15, 18, 19, 22, 23. The remaining 20 are not on this patch |
+| Integer chart centres with unique valid anchors | 3,035 / 5,120 (59.28%) |
+| Integer centres rejected | 814 outside physical patch; 1,066 ray misses; 180 ambiguous; 25 grazing |
+| Valid pacing-site IDs (zero based) | 7, 11, 15, 19, 23. The remaining 21 are not on this patch |
 | Maximum chart → rest → chart error over accepted centres | 1.59 × 10⁻¹⁴ mm |
-| Maximum rest → chart → rest error | 4.24 × 10⁻¹⁴ mm |
+| Maximum rest → chart → rest error | 2.76 × 10⁻¹⁴ mm |
 | Original mesh topology | 74,734 exterior vertices, 149,500 triangles |
 
 Tiny inverse errors verify that the same triangle was recovered; they do not imply that chart and physical lengths agree. To measure a continuous lifted stroke, split the chart polyline at projected triangle boundaries, depth/patch boundaries and depth-order changes, then sum the 3D lengths of pieces on individual faces. This measures the specified projected track, not a shortest-path geodesic between its endpoints. A rejected interval or even a rejected boundary point prevents a complete length: `surfaceMm` is null, with explicit covered distances and reasons. Nothing bridges holes with a straight chord.
 
 | Stroke | Engine chart (mm) | Pinned surface (mm) | Difference (mm) |
 |---|---:|---:|---:|
-| V1 line 1 | 18 | 19.2454 | +1.2454 |
-| V1 line 2 | 19 | 19.1937 | +0.1937 |
-| V1 line 3 | 24 | 25.2306 | +1.2306 |
-| V1 total | 61 | 63.6698 | +2.6698 |
-| V2 entrance | 28 | 28.9458 | +0.9458 |
-| V2 exit | 18 | 18.2006 | +0.2006 |
-| V2 total | 46 | 47.1464 | +1.1464 |
+| V1 line 1 | 18 | 19.1058 | +1.1058 |
+| V1 line 2 | 19 | 21.1241 | +2.1241 |
+| V1 line 3 | 24 | 24.2148 | +0.2148 |
+| V1 total | 61 | 64.4447 | +3.4447 |
+| V2 entrance | 28 | 29.4548 | +1.4548 |
+| V2 exit | 18 | 18.2289 | +0.2289 |
+| V2 total | 46 | 47.6837 | +1.6837 |
 
 All five paths were continuous. Neither plan total meets the case's 0.5 mm physical-length tolerance. Do not label the engine's 61/46 mm as lengths measured on this heart. Likewise the exposed surface is not the inside surface where the fictional treatment originates. The three engine depth layers have no measured correspondence to three mesh surfaces. Do not mark the world-space measurement, pacing or on-heart picking gate passed.
 
@@ -65,6 +65,6 @@ if (hit.ok) {
 - `toSurface([u,v])`: returns an immutable anchor with the actual triangle index, vertex indices, barycentrics, UV and rest XYZ, or a typed rejection. `fromRest(localRestXYZ)` verifies the inverse. `fromFace(faceIndex,bary)` checks the exact indexed face and coverage; use it to restore a saved anchor after the pin is checked.
 - `fromDeformedFace(faceIndex,hitLocalXYZ,[currentA,currentB,currentC],incomingRayLocalDirection)`: for the actual nearest visible triangle from the current view, compute barycentrics in that deformed triangle, reject camera-backfacing, degenerate, outside or noncoplanar hits, then recover the rest anchor. The three supplied positions must be the deformed versions of that triangle's original indices, in the same order. No nearest-triangle search in a screenshot is performed.
 - `attached(anchor,deformVertex)` or `attached(anchor,[currentA,currentB,currentC])`: interpolate three deformed vertices with the anchor's weights. In the explicit-array form order vertices by the returned `anchor.indices`, including after canonicalizing a shared edge. Deforming an interpolated point instead is not equivalent to interpolation of the shader-deformed triangle. Only anchors issued by that registration instance are accepted; reconstruct saved ones from their face and barycentrics.
-- `measureStroke(path)`: returns chart and verified surface lengths separately. Supply unsmoothed picked local UV strokes; partial results have no total physical length. The two endpoints alone need not reveal an intervening fold. An example in tests is [31,18] → [33,18].
+- `measureStroke(path)`: returns chart and verified surface lengths separately. Supply unsmoothed picked local UV strokes; partial results have no total physical length. The two endpoints alone need not reveal an intervening fold. An example in tests is [71,20] → [73,20].
 
 The integration still owns camera occlusion, deformed ray hit acquisition, pose and matrix timing, pointer-to-case state, disallowing invalid edits, and device/view testing. A raycaster against static CPU vertices of a GPU-beating mesh is not evidence that a visitor picked the visible tissue.

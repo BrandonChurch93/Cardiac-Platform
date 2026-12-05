@@ -3,10 +3,13 @@ import {config,demo,screenPath,word,type Screen} from './routes';
 import {approvedPlan,attending,emptyBook,exportBlock,planLabel,prepareHandoff,receivedLabel,recordSig,signatureText,versions,workingPlan,type Action,type Book,type PlanSelection,type Session} from './caseSession';
 import css from '../ui/session.module.css';
 import room from '../ui/room.module.css';
-import {LocalStudy} from './LocalStudy';
+import {LocalStudy,studyResult} from './LocalStudy';
+import {resultFirst} from './paneOrder';
 import {WallSketch} from './WallSketch';
 import type {WallBook,WallAction} from './wallPoint';
 import {TwinIntake} from './TwinIntake';
+import {fixed,type Marker} from './panelLayout';
+import {usePictureFit} from './pictureFit';
 
 const w=config.cases.wren;
 export const CaseContext=createContext<{book:WallBook,dispatch:React.Dispatch<WallAction>,phoneChart?:boolean,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
@@ -59,9 +62,12 @@ function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispa
     {s.received&&<><DockCard session={s}/><a className={css.actionLink} href={screenPath('IN-4')}>Open notifications →</a></>}
   </>;
 }
-export function SessionTools({screen}:{screen:Screen}){
+// `inPanel`: the control stands in a panel's foot, on the panel's glass, or below the medium
+// breakpoint in the sheet's foot or strip. There it is that surface's content and carries no
+// mark of its own; anywhere else it is a chip.
+export function SessionTools({screen,inPanel=false}:{screen:Screen,inPanel?:boolean}){
   const {book,dispatch,restoreBeforeGuide}=useContext(CaseContext);if(!book.current)return null;const s=book.current;
-  return <details className={css.tools}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
+  return <details className={css.tools} {...(inPanel?{}:fixed('chip'))}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
     <p>This copy stays in this tab as you move between screens. Opening an address in a new tab or reloading it starts that screen’s recorded preset.</p>
     <div><button onClick={()=>dispatch({type:'restore',code:screen.code})}>Restore starting state: {screen.name}</button><button disabled={!book.past.length} onClick={()=>dispatch({type:'undo'})}>Undo change</button><button disabled={!book.future.length} onClick={()=>dispatch({type:'redo'})}>Redo change</button></div>
     <p>Restoring or undoing changes the working copy only. It cannot remove a file already downloaded.</p>
@@ -69,8 +75,15 @@ export function SessionTools({screen}:{screen:Screen}){
   </details>;
 }
 export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1','PL-2','PL-3','PL-4','PL-5','HO-1','HO-2','HO-3','PO-1','SY-2','IN-4'].includes(code);
-export function SessionPanel({screen}:{screen:Screen}){
+// `headed`: the place this panel stands in has a panel head, which carries the screen's
+// eyebrow and heading (the room from the medium breakpoint up). There, on the two
+// screens whose panel scrolls inside itself (PL-4 and TW-4), the card does not repeat
+// them (the lead's ruling C (i), 6:42 PM MT, 4 December 2026).
+export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout?:Marker,headed?:boolean}){
   const {book,dispatch,phoneChart}=useContext(CaseContext);const s=book.current,code=screen.code;
+  const bare=headed&&(code==='PL-4'||code==='TW-4');
+  // A figure is never taller than the window it scrolls in: in the room this panel is that window.
+  const pane=usePictureFit(headed);
   let title='',content:React.ReactNode=null;
   const choose=(v:PlanSelection)=>dispatch({type:'choose',version:v});
   if(code==='IN-4'){
@@ -88,13 +101,13 @@ export function SessionPanel({screen}:{screen:Screen}){
       {s.signature==='sitting'&&<p>{signatureText(s)}</p>}{s.lastReceipt&&<p>{receivedLabel()} · local demo download · Plan {s.lastReceipt.plan}</p>}</>;
   }else{
     const names:Record<string,string>={'PL-1':'Pacing study','PL-2':'Treatment lines','PL-3':'Run study','PL-4':'Before and after','PL-5':'Safety distances','HO-1':'Team review','HO-2':'One-page plan','HO-3':'Export handoff','PO-1':'Room plan'};title=names[code];
-    content=<><div className={css.state}>{twinLabel(s)} <b>/</b> {planLabel(s.selected)}</div>
+    content=<>{resultFirst(code)&&<div className={css.study}>{studyResult(s,code)}</div>}<div className={css.state}>{twinLabel(s)} <b>/</b> {planLabel(s.selected)}</div>
       {code!=='HO-3'&&<Versions session={s} choose={choose}/>}
       {code==='HO-3'?<DownloadForm key={s.selected+String(s.signature)} session={s} dispatch={dispatch}/>:<>
         {code==='HO-2'||code==='PO-1'?<><Facts rows={[[ 'Demo patient',demo.patient],['Demo destination',w.handoff.room.value],...(s.selected===approvedPlan?[['Recorded approach',w.plans.approach.value] as const]:[])]}/>{s.sketch&&s.selected===approvedPlan&&<p>This sheet uses the recorded plan. The wall sketch is separate and cannot be signed or exported.</p>}</>:null}
         {code==='PO-1'&&s.lastReceipt&&<DockCard session={s}/>}
         {code==='PL-5'?<>{s.selected===approvedPlan?<><h3>Recorded safety distances</h3><Facts rows={[[ 'Nearest artery',w.safety.nearestArtery.value+' '+w.safety.nearestArtery.unit],['Breathing nerve',w.safety.breathingNerve.value+' '+w.safety.breathingNerve.unit],['Clot',w.safety.clot.value]]}/><p>From the approved demo record, not a new measurement.</p></>:<p>No safety measurements are available for this selection.</p>}</>:<PlanFacts session={s} detail={code==='PL-2'||code==='HO-2'}/>}
-        {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
+        {code==='PL-1'||code==='PL-3'||code==='PL-4'?<>{workingPlan(s)&&<p>The plan details directly above are recorded values.</p>}<LocalStudy session={s} dispatch={dispatch} code={code}/></>:null}
         {code==='PL-2'&&<WallSketch book={book} session={s} dispatch={dispatch} phone={!!phoneChart}/>}
         {(code==='PL-2'||code==='PL-5')&&s.selected===approvedPlan?<p>{word('through-the-wall')}</p>:null}
         {['HO-1','HO-2','PO-1'].includes(code)&&<><p role="status">{signatureText(s)}</p>
@@ -104,5 +117,5 @@ export function SessionPanel({screen}:{screen:Screen}){
           {code==='HO-1'&&s.selected!==approvedPlan&&<p>Only the approved recorded version can be signed for handoff.</p>}</>}
       </>}{code==='HO-3'&&<details className={css.disclosure}><summary data-guide-target="recorded-delivery">Inspect recorded delivery</summary><p>{recordSig('plan-confirmed').what} · {recordSig('plan-confirmed').who} · {recordSig('plan-confirmed').when}</p><p>{recordSig('plan-signed').what} · {recordSig('plan-signed').who} · {recordSig('plan-signed').when}</p><p>{receivedLabel()} · {w.handoff.sent.value}</p><p>Historical demo record only. Playback does not fill the form, create a file or send anything.</p></details>}</>;
   }
-  return <section className={room.pane+' '+css.panel} aria-label={title}><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2>{content}</section>;
+  return <section ref={pane} className={room.pane+' '+css.panel} aria-label={title} {...layout}>{!bare&&<><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2></>}{content}</section>;
 }

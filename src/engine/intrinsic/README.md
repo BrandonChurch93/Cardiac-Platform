@@ -1,5 +1,7 @@
 # Intrinsic chart experiment: measured, not selected for the editor
 
+5 December 2026: this experiment measures the back-wall place the product used before 5 December 2026 (the box and outward direction in `construction.json`); the product's pin (`src/engine/registration/pin.json`) now stands on the front of the heart. Nothing here was run again.
+
 An unscaled tangent projection is not an intrinsic parameterization. This separate, offline candidate assigns UV coordinates to actual exterior vertices by minimizing a conformal energy constructed from intrinsic triangle edge lengths. It calibrates one axis with a straight 15 mm geodesic across the mesh. It does **not** make the 80×64 case chart isometric, cover every pacing site, or establish that a visitor picked the intended tissue.
 
 The construction and the 100 held-out probe definitions were committed first (`f297c69`). The case-blind solver and mesh helpers were frozen at `7348cffcb9b7ca03e8a25db1bee2bf387384141a`, before either plan was read into the experiment. No position, scale, pin, boundary or probe was changed after evaluation. The pre-existing engine, registration diagnostic, commercial credits, UI and case JSON are untouched.
