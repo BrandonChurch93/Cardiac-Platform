@@ -5,6 +5,7 @@ import {PLACE_ATTRIBUTE,carryTerm,chartUniform,edgeMm,linearColor,termUniforms} 
 import {shownNames,type Levels} from './tissue-levels';
 import type {TissueMap} from './tissue-fields';
 import type {PlaceAnswer,PlaceAsk} from './tissue-place.worker';
+import type {LayerReason} from './tissue-reasons';
 
 /** The layers in the tissue, joined to a heart: the term carried in the muscle's program from the making, and what it reads.
  *
@@ -47,7 +48,7 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
   organ.traverse(o=>{if((o as Three.Mesh).isMesh&&o.userData.layer==='muscle')muscle.push(o as Three.Mesh);});
   const carried=[...new Set(muscle.map(m=>m.material as Three.Material))].map(m=>carryTerm(m as never,uniforms));
   // `asked`: the case last prepared for. `mapFor`: the case the map in hand belongs to. A layer is drawn only when they agree.
-  let texture:Three.DataTexture|undefined,worker:Worker|undefined,placed=false,asked='',mapFor='',why='',live=true,accentFor:string|undefined,accent=accentOf(undefined);
+  let texture:Three.DataTexture|undefined,worker:Worker|undefined,placed=false,asked='',mapFor='',why='',failed:LayerReason|null=null,live=true,accentFor:string|undefined,accent=accentOf(undefined);
   const end=()=>{const w=worker;worker=undefined;if(w){w.onmessage=null;w.onerror=null;w.terminate();}};
   return {
     uniforms,
@@ -55,45 +56,49 @@ export function tissueLayers(T:T3,organ:Three.Object3D,from:Loads=loads){
     carried:()=>carried.length===0?false:carried.some(c=>c.carried()===false)?false:carried.every(c=>c.carried()===true)?true:null,
     /** True when the map and the places are in: a layer can be drawn. */
     ready:()=>!!texture&&placed&&mapFor===asked,
-    /** Loads what the layers read for the case the heart carries. Once for a case; `arrived` is called when a layer can first be drawn. */
-    prepare(caseName:string,arrived:()=>void){
-      if(!live||!caseName||asked===caseName)return;asked=caseName;
+    /** Loads what the layers read for the case the heart carries. Once for a case; `arrived` is called when a layer can first be
+     * drawn, `never` when it is known that none can be (`cannot` then says why). */
+    prepare(caseName:string,arrived:()=>void,never?:()=>void){
+      if(!live||!caseName||asked===caseName)return;asked=caseName;failed=null;why='';
+      const fail=(code:LayerReason,words:string)=>{failed=code;why=words;if(live&&asked===caseName)never?.();};
       // Another case's map is not this case's: nothing is drawn from it.
       if(mapFor!==caseName){mapFor='';uniforms.tissueMap.value=null;texture?.dispose();texture=undefined;}
       const done=()=>{if(live&&texture&&placed&&mapFor===asked)arrived();};
       void from.map(caseName).then(map=>{
         if(!live||asked!==caseName)return;
-        if(!map){why='the engine holds no wall for this case';return;}
+        if(!map){fail('no-wall','the engine holds no wall for this case');return;}
         texture?.dispose();texture=new T.DataTexture(map.data,map.width,map.height,T.RGBAFormat,T.UnsignedByteType);mapFor=caseName;
         texture.magFilter=texture.minFilter=T.LinearFilter;texture.needsUpdate=true;
         uniforms.tissueMap.value=texture;uniforms.tissueSize.value=[map.width,map.height];
         // The worker starts only now: the heart carries a case the engine knows.
         place();done();
-      },()=>{why='the map could not be loaded';});
+      },()=>{if(live&&asked===caseName)fail('map-failed','the map could not be loaded');});
       function place(){
         if(placed||worker)return;
         // The registration takes the pinned mesh and no other: a mesh of another kind is not asked, and no layer is drawn on it.
         const mesh=muscle.find(m=>m.geometry.getAttribute('position')?.array instanceof Float32Array&&m.geometry.index?.array instanceof Uint32Array);
-        if(!mesh){why='the heart has no mesh the registration can take';return;}
+        if(!mesh){fail('no-mesh','the heart has no mesh the registration can take');return;}
         const positions=mesh.geometry.getAttribute('position').array as Float32Array,indices=mesh.geometry.index!.array as Uint32Array;
         try{
           worker=from.worker();
           worker.onmessage=({data}:{data:PlaceAnswer})=>{
             end();if(!live)return;
-            if(!('inside' in data)){why='the registration does not answer for this mesh: '+data.failed;return;}
-            if(data.inside.length!==positions.length/VERTEX){why='the places do not fit this mesh';return;}
+            if(!('inside' in data)){fail('no-registration','the registration does not answer for this mesh: '+data.failed);return;}
+            if(data.inside.length!==positions.length/VERTEX){fail('no-registration','the places do not fit this mesh');return;}
             mesh.geometry.setAttribute(PLACE_ATTRIBUTE,new T.BufferAttribute(data.inside,1));
             placed=true;why='';done();
           };
-          worker.onerror=e=>{e.preventDefault();end();why='the worker failed';};
+          worker.onerror=e=>{e.preventDefault();end();if(live)fail('worker-failed','the worker failed');};
           // Copies: the heart's own arrays stay with the heart.
           const ask:PlaceAsk={positions:positions.slice(),indices:indices.slice(),reachMm:LOOK.patchFadeMm};
           worker.postMessage(ask,[ask.positions.buffer,ask.indices.buffer]);
-        }catch{end();why='the worker could not start';}
+        }catch{end();fail('worker-failed','the worker could not start');}
       }
     },
     /** Why no layer can be drawn, in words; empty when one can, or when nothing has gone wrong yet. */
     why:()=>why,
+    /** Why no layer can be drawn, as one of the list's codes; null when one can. */
+    cannot:():LayerReason|null=>failed??(carried.length===0||carried.some(c=>c.carried()===false)?'no-term':texture&&placed&&mapFor===asked?null:'loading'),
     /** Sets what the next picture's program reads. Answers the layers that picture carries: lower case, in the kit's order, one
      * space between, empty when none (or when nothing can be drawn yet). */
     show(levels:Levels,screen:string|undefined):string{

@@ -3,6 +3,7 @@ import * as T from 'three';
 import config from '../../config/showcase.json';
 import {accentOf,tissueLayers} from './tissue-layers';
 import {PLACE_ATTRIBUTE,linearColor} from './tissue-term';
+import {LAYER_REASONS,PASSING} from './tissue-reasons';
 import type {TissueMap} from './tissue-map';
 import type {PlaceAnswer,PlaceAsk} from './tissue-place.worker';
 
@@ -116,6 +117,53 @@ describe('the layers joined to a heart',()=>{
     layers.prepare('a',()=>arrived++);await settle();layers.dispose();
     expect(l.workers[0].ended).toBe(true);l.workers[0].answer({inside:new Float32Array(4)});
     expect(arrived).toBe(0);expect(layers.ready()).toBe(false);expect(layers.uniforms.tissueMap.value).toBeNull();
+  });
+});
+
+describe('why no layer can be drawn: one code of the closed list for each way (tissue-reasons.ts), and `never` is called once',()=>{
+  const made=(kind:'pinned'|'other'='pinned',known?:string[])=>{const h=heart(kind),l=loads(known),layers=tissueLayers(T,h.organ,l.from);return {h,l,layers,said:{arrived:0,never:0}};};
+  const prepare=async(m:ReturnType<typeof made>,name='a')=>{m.layers.prepare(name,()=>m.said.arrived++,()=>m.said.never++);await settle();};
+  it('every code of the glue is in the list, and the list holds no code twice',()=>{
+    expect(new Set(LAYER_REASONS).size).toBe(LAYER_REASONS.length);
+    for(const passing of PASSING)expect(LAYER_REASONS).toContain(passing);
+  });
+  it('loading: before anything is asked, while the map is on its way, and while the worker has not answered; null once both are in',async()=>{
+    const m=made();compile(m.h.material);expect(m.layers.cannot()).toBe('loading');
+    m.layers.prepare('a',()=>m.said.arrived++,()=>m.said.never++);expect(m.layers.cannot()).toBe('loading');
+    await settle();expect(m.layers.cannot()).toBe('loading');
+    m.l.workers[0].answer({inside:new Float32Array(4)});expect(m.layers.cannot()).toBeNull();expect(m.said).toEqual({arrived:1,never:0});
+  });
+  it('no-wall: the engine holds no wall for the case',async()=>{
+    const m=made();compile(m.h.material);await prepare(m,'z');expect(m.layers.cannot()).toBe('no-wall');expect(m.said).toEqual({arrived:0,never:1});
+  });
+  it('map-failed: the map\'s download fails',async()=>{
+    const h=heart(),layers=tissueLayers(T,h.organ,{map:()=>Promise.reject(Error('offline')),worker:()=>{throw Error('not reached');}});compile(h.material);let never=0;
+    layers.prepare('a',()=>{},()=>never++);await settle();expect(layers.cannot()).toBe('map-failed');expect(never).toBe(1);
+  });
+  it('no-mesh: the heart has no mesh of the kind the registration takes',async()=>{
+    const m=made('other');compile(m.h.material);await prepare(m);expect(m.layers.cannot()).toBe('no-mesh');expect(m.l.workers.length).toBe(0);expect(m.said.never).toBe(1);
+  });
+  it('no-registration: the registration refuses the mesh, or its places do not fit it',async()=>{
+    const refused=made();compile(refused.h.material);await prepare(refused);refused.l.workers[0].answer({failed:'Exterior geometry hash mismatch'});
+    expect(refused.layers.cannot()).toBe('no-registration');expect(refused.said).toEqual({arrived:0,never:1});
+    const misfit=made();compile(misfit.h.material);await prepare(misfit);misfit.l.workers[0].answer({inside:new Float32Array(3)});
+    expect(misfit.layers.cannot()).toBe('no-registration');expect(misfit.said.never).toBe(1);
+  });
+  it('worker-failed: the worker fails, or cannot be started',async()=>{
+    const failed=made();compile(failed.h.material);await prepare(failed);failed.l.workers[0].fail();
+    expect(failed.layers.cannot()).toBe('worker-failed');expect(failed.said.never).toBe(1);
+    const h=heart(),layers=tissueLayers(T,h.organ,{map:async()=>map(),worker:()=>{throw Error('no workers here');}});compile(h.material);let never=0;
+    layers.prepare('a',()=>{},()=>never++);await settle();expect(layers.cannot()).toBe('worker-failed');expect(never).toBe(1);
+  });
+  it('no-term: the muscle\'s program does not carry the term, whatever else is in',async()=>{
+    const m=made();m.h.material.onBeforeCompile({uniforms:{},vertexShader:'void main(){}',fragmentShader:'void main(){}'} as never,undefined as never);
+    await prepare(m);m.l.workers[0].answer({inside:new Float32Array(4)});expect(m.layers.cannot()).toBe('no-term');
+    // A heart with no muscle carries no term either.
+    expect(tissueLayers(T,new T.Group(),loads().from).cannot()).toBe('no-term');
+  });
+  it('a new case starts again from loading',async()=>{
+    const m=made();compile(m.h.material);await prepare(m,'z');expect(m.layers.cannot()).toBe('no-wall');
+    m.layers.prepare('a',()=>m.said.arrived++,()=>m.said.never++);expect(m.layers.cannot()).toBe('loading');
   });
 });
 
