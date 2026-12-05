@@ -1,6 +1,6 @@
 import config from '../../config/showcase.json';
 import {cubicBezier} from './heart-turn';
-import {CHANNELS} from './tissue-map';
+import {CHANNELS} from './tissue-fields';
 
 /** How strongly each layer in the tissue shows, now.
  *

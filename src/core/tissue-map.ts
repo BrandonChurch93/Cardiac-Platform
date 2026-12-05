@@ -19,31 +19,8 @@
  * where the cell is a scar cell). A cell of a channel is that channel's and never scar, whatever the base says.
  *
  * No runtime is imported here: the film's heart can take the same map. */
-export type Wall={dimensions:readonly number[];tissue:ArrayLike<number>;channel:ArrayLike<number>};
-/** How many channels the map keeps apart: the kit's three (kit/02-SUBJECT.md line 33, "Three channels run through it"). */
-export const CHANNELS=3;
-/** The fields of the map, in the order they are stored: the scar, then the channels by their number. */
-export const FIELDS=1+CHANNELS;
-/** The least a field holds, in mm: every cell that is not of the layer. Half a cell, so nought falls on the layer's own edge. */
-export const FIELD_MIN_MM=-.5;
-/** The most a field can say, in mm. A layer's edge (config look.layers.*.edgeMm) cannot be asked wider than this. */
-export const FIELD_MAX_MM=7.5;
-/** A field is stored in one byte a cell. */
-export const BYTE=255;
-/** The byte that stands for a depth in mm, and the depth a byte stands for. */
-export const toByte=(mm:number)=>Math.round((Math.min(FIELD_MAX_MM,Math.max(FIELD_MIN_MM,mm))-FIELD_MIN_MM)/(FIELD_MAX_MM-FIELD_MIN_MM)*BYTE);
-export const toMm=(byte:number)=>byte/BYTE*(FIELD_MAX_MM-FIELD_MIN_MM)+FIELD_MIN_MM;
-
-export type TissueMap={
-  /** Cells across and down. */
-  width:number;height:number;
-  /** `FIELDS` bytes a cell, row by row from the chart's first row: scar, channel 1, channel 2, channel 3. */
-  data:Uint8Array;
-  /** True where cell (u,v) is of field `f` (0 the scar, 1 to 3 the channels). */
-  member(f:number,u:number,v:number):boolean;
-  /** The field's depth at a cell, in mm, as stored. */
-  depthMm(f:number,u:number,v:number):number;
-};
+import {BYTE,CHANNELS,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,toMm,type TissueMap,type Wall} from './tissue-fields';
+export {BYTE,CHANNELS,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,toMm,type TissueMap,type Wall};
 
 /** The map of a wall. `base` holds one value a cell, row by row from the chart's first row: not 0 where the cell is a scar cell.
  * The wall's layers through its thickness are read at the outside one; the engine's showcase wall is the same through its

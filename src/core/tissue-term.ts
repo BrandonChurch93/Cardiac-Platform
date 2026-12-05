@@ -1,4 +1,4 @@
-import {BYTE,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,type TissueMap} from './tissue-map';
+import {BYTE,FIELDS,FIELD_MAX_MM,FIELD_MIN_MM,toByte,type TissueMap} from './tissue-fields';
 import {cellOf,HALF_CELL,type ChartFrame} from './tissue-chart';
 import {patchFade} from './tissue-place';
 

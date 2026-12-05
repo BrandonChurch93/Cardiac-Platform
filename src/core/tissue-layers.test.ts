@@ -118,3 +118,17 @@ describe('the layers joined to a heart',()=>{
     expect(arrived).toBe(0);expect(layers.ready()).toBe(false);expect(layers.uniforms.tissueMap.value).toBeNull();
   });
 });
+
+describe('what the first opening fetches',()=>{
+  it('reaches the making of the map, the engine and the worker only by dynamic import',async()=>{
+    const {readFileSync}=await import('node:fs');
+    // Every module the runtime takes for the layers at its own loading, read as written. A type is no fetch.
+    const LATE=/(tissue-map|tissue-wall|tissue-place\.worker|\/engine\/index)/,early:string[]=[];
+    for(const name of ['visitor-runtime.ts','tissue-layers.ts','tissue-term.ts','tissue-levels.ts','tissue-fields.ts','tissue-chart.ts']){
+      const text=readFileSync(new URL('./'+name,import.meta.url),'utf8');
+      for(const [line,,from] of text.matchAll(/^import\s+(?!type\b)([^;]*?)\s+from\s+'([^']+)';?$/gm))if(LATE.test(from))early.push(name+': '+line);
+    }
+    expect(early).toEqual([]);
+    expect(readFileSync(new URL('./tissue-layers.ts',import.meta.url),'utf8')).toMatch(/import\('\.\/tissue-wall'\)/);
+  });
+});

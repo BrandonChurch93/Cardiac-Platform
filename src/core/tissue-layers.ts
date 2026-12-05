@@ -3,7 +3,7 @@ import config from '../../config/showcase.json';
 import {chartFrame} from './tissue-chart';
 import {PLACE_ATTRIBUTE,carryTerm,chartUniform,edgeMm,linearColor,termUniforms} from './tissue-term';
 import {shownNames,type Levels} from './tissue-levels';
-import type {TissueMap} from './tissue-map';
+import type {TissueMap} from './tissue-fields';
 import type {PlaceAnswer,PlaceAsk} from './tissue-place.worker';
 
 /** The layers in the tissue, joined to a heart: the term carried in the muscle's program from the making, and what it reads.
