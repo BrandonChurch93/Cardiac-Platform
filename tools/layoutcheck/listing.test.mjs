@@ -4,7 +4,7 @@
 // and counted but not listed.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
-import {fixtureRow, listing} from './listing.mjs';
+import {fixtureRow, listing, verdictOf} from './listing.mjs';
 
 const file = name => ({name, bytes: 3, sha256: 'ab'.repeat(32)});
 const record = {files: [file('fixture-ok-wide.census.json'), file('fixture-ok-wide.png')],
@@ -36,4 +36,27 @@ test('the listing counts every file named in the audit and names any file in the
   assert.deepEqual(listing(old, all).inTheFolderAndNotListed, ['fixture-ok-wide.reduced.beat.json', 'fixture-ok-wide.scroll.0.0.a.png', 'fixture-ok-wide.still.census.json']);
   const twice = {selfTest: [], tuples: [tuple, tuple]};
   assert.deepEqual(listing(twice, ['IN-1-wide.png', 'IN-1-wide.still.a1.png', 'IN-1-wide.reduced.beat.json']).listedTwice, ['IN-1-wide.png', 'IN-1-wide.reduced.beat.json', 'IN-1-wide.still.a1.png']);
+});
+
+// Lead (4 December 2026, 10:41 PM MT): "A mismatch between the folder and the list makes the pass INCOMPLETE, never a verdict. Any
+// of the three kinds ... a verdict stands on its evidence, and there the evidence is not what the audit says it is."
+const green = {partial: false, bound: true, loadFaults: 0, counts: {passed: 1672, failed: 0, unproven: 0, notApplicable: 0}};
+const asListed = {filesListed: 8, bytesListed: 24, inTheFolderAndNotListed: [], listedAndNotInTheFolder: [], listedTwice: []};
+test('a pass with every cell passed and its folder as listed is complete', () => {
+  assert.deepEqual(verdictOf({...green, listed: asListed}), {complete: true, verdict: 'complete', asListed: true});
+});
+test('a file in the folder that the audit does not list makes the pass INCOMPLETE', () => {
+  assert.deepEqual(verdictOf({...green, listed: {...asListed, inTheFolderAndNotListed: ['stray.txt']}}), {complete: false, verdict: 'INCOMPLETE', asListed: false});
+});
+test('a file the audit lists that is not in the folder makes the pass INCOMPLETE', () => {
+  assert.deepEqual(verdictOf({...green, listed: {...asListed, listedAndNotInTheFolder: ['IN-1-wide.png']}}), {complete: false, verdict: 'INCOMPLETE', asListed: false});
+});
+test('a file the audit lists twice makes the pass INCOMPLETE', () => {
+  assert.deepEqual(verdictOf({...green, listed: {...asListed, listedTwice: ['IN-1-wide.png']}}), {complete: false, verdict: 'INCOMPLETE', asListed: false});
+});
+test('no listing at all is not a listing that agrees; a partial run stays partial; the other rules stand', () => {
+  assert.equal(verdictOf({...green}).verdict, 'INCOMPLETE'); assert.equal(verdictOf({...green, listed: {}}).verdict, 'INCOMPLETE');
+  assert.deepEqual(verdictOf({...green, partial: true, listed: {...asListed, listedTwice: ['x']}}), {complete: false, verdict: 'PARTIAL RUN, NOT A VERDICT', asListed: false});
+  assert.equal(verdictOf({...green, bound: false, listed: asListed}).verdict, 'INCOMPLETE'); assert.equal(verdictOf({...green, loadFaults: 1, listed: asListed}).verdict, 'INCOMPLETE');
+  assert.equal(verdictOf({...green, counts: {...green.counts, unproven: 1}, listed: asListed}).verdict, 'INCOMPLETE'); assert.equal(verdictOf({...green, counts: {...green.counts, failed: 1}, listed: asListed}).verdict, 'INCOMPLETE');
 });

@@ -21,3 +21,14 @@ export function listing(report, namesInFolder) {
   return {filesListed: seen.size, bytesListed: bytes, inTheFolderAndNotListed: [...folder].filter(n => !seen.has(n)).sort(),
     listedAndNotInTheFolder: [...seen.keys()].filter(n => !folder.has(n)).sort(), listedTwice: [...seen].filter(([, n]) => n > 1).map(([name]) => name).sort()};
 }
+
+// The word of a pass. Pure, so that it is tested with no browser.
+// Lead (4 December 2026, 10:41 PM MT): "A mismatch between the folder and the list makes the pass INCOMPLETE, never a verdict. Any
+// of the three kinds: in the folder and not listed, listed and not in the folder, listed twice. Reason: a verdict stands on its
+// evidence, and there the evidence is not what the audit says it is. The cells' counts are still printed in full."
+// A listing that was not made, or that lacks one of its three lists, is not a listing that agrees.
+export function verdictOf({partial, bound, loadFaults, counts, listed}) {
+  const asListed = ['inTheFolderAndNotListed', 'listedAndNotInTheFolder', 'listedTwice'].every(k => Array.isArray(listed?.[k]) && listed[k].length === 0);
+  const complete = !partial && bound && asListed && !loadFaults && counts.unproven === 0 && counts.failed === 0;
+  return {complete, verdict: partial ? 'PARTIAL RUN, NOT A VERDICT' : complete ? 'complete' : 'INCOMPLETE', asListed};
+}
