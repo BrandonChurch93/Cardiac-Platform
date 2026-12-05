@@ -1,0 +1,120 @@
+import {describe,expect,it} from 'vitest';
+import * as T from 'three';
+import config from '../../config/showcase.json';
+import {accentOf,tissueLayers} from './tissue-layers';
+import {PLACE_ATTRIBUTE,linearColor} from './tissue-term';
+import type {TissueMap} from './tissue-map';
+import type {PlaceAnswer,PlaceAsk} from './tissue-place.worker';
+
+/** The glue with a heart of the test's own, a map of the test's own and a worker that answers when the test says. */
+const SHADERS={vertexShader:'void main(){hFat=fatWeight;}',fragmentShader:'void main(){vec3 flesh=mix(muscle,lipid,fat);}'};
+function heart(kind:'pinned'|'other'='pinned'){
+  const organ=new T.Group(),g=new T.BufferGeometry();
+  g.setAttribute('position',new T.BufferAttribute(new Float32Array([0,0,0,1,0,0,0,1,0,1,1,0]),3));
+  g.setIndex(new T.BufferAttribute(kind==='pinned'?new Uint32Array([0,1,2,1,3,2]):new Uint16Array([0,1,2,1,3,2]),1));
+  const material=new T.MeshBasicMaterial(),muscle=new T.Mesh(g,material);muscle.userData.layer='muscle';
+  const other=new T.Mesh(new T.BufferGeometry(),new T.MeshBasicMaterial());other.userData.layer='cavity';
+  organ.add(muscle,other);
+  return {organ,muscle,material,other};
+}
+const map=():TissueMap=>({width:2,height:2,data:new Uint8Array(16),member:()=>false,depthMm:()=>0});
+function loads(known=['a','b']){
+  const workers:{asks:PlaceAsk[];answer(a:PlaceAnswer):void;ended:boolean;fail():void}[]=[],asked:string[]=[];
+  return {workers,asked,from:{
+    map:async(name:string)=>{asked.push(name);return known.includes(name)?map():null;},
+    worker:()=>{
+      const w={onmessage:null as null|((e:{data:PlaceAnswer})=>void),onerror:null as null|((e:{preventDefault():void})=>void),
+        postMessage(ask:PlaceAsk){record.asks.push(ask);},terminate(){record.ended=true;}};
+      const record={asks:[] as PlaceAsk[],ended:false,answer:(a:PlaceAnswer)=>w.onmessage?.({data:a}),fail:()=>w.onerror?.({preventDefault(){}})};
+      workers.push(record);return w as unknown as Worker;
+    }}};
+}
+const compile=(material:T.Material)=>{
+  const shader={uniforms:{} as Record<string,unknown>,...SHADERS};material.onBeforeCompile(shader as never,undefined as never);return shader;
+};
+const settle=()=>new Promise<void>(done=>setTimeout(done));
+const WHOLE={scar:1,channels:[.45,.45,.45] as [number,number,number]};
+
+describe('the layers joined to a heart',()=>{
+  it('puts the term in the muscle\'s program at the making, and in no other; nothing is loaded then',()=>{
+    const h=heart(),l=loads(),layers=tissueLayers(T,h.organ,l.from);
+    expect(layers.carried()).toBeNull();
+    const shader=compile(h.material);
+    expect(shader.fragmentShader).not.toBe(SHADERS.fragmentShader);expect(shader.uniforms.tissueOn).toBe(layers.uniforms.tissueOn);
+    expect(layers.carried()).toBe(true);
+    expect(compile(h.other.material as T.Material).fragmentShader).toBe(SHADERS.fragmentShader);
+    expect(l.asked).toEqual([]);expect(l.workers).toEqual([]);expect(layers.ready()).toBe(false);
+    // Nothing can be drawn: whatever is asked, the picture carries no layer and the term is off.
+    expect(layers.show(WHOLE,'FI-2')).toBe('');expect(layers.uniforms.tissueOn.value).toBe(0);
+    expect(layers.uniforms.tissueScar.value[3]).toBe(0);expect(layers.uniforms.tissueChannels.value).toEqual([0,0,0]);
+  });
+  it('loads the map, then starts the worker, once for a case; a layer can be drawn when both are in',async()=>{
+    const h=heart(),l=loads(),layers=tissueLayers(T,h.organ,l.from);compile(h.material);let arrived=0;
+    layers.prepare('a',()=>arrived++);layers.prepare('a',()=>arrived++);
+    expect(l.workers.length).toBe(0);await settle();
+    expect(l.asked).toEqual(['a']);expect(l.workers.length).toBe(1);expect(layers.ready()).toBe(false);expect(arrived).toBe(0);
+    // The worker is given copies: the heart's own arrays stay with the heart.
+    const ask=l.workers[0].asks[0],own=h.muscle.geometry.getAttribute('position').array;
+    expect(ask.positions).not.toBe(own);expect(Array.from(ask.positions)).toEqual(Array.from(own));expect(ask.reachMm).toBe(config.look.layers.patchFadeMm);
+    l.workers[0].answer({inside:new Float32Array([0,1,2,3])});
+    expect(arrived).toBe(1);expect(layers.ready()).toBe(true);expect(l.workers[0].ended).toBe(true);expect(layers.why()).toBe('');
+    expect(Array.from(h.muscle.geometry.getAttribute(PLACE_ATTRIBUTE).array)).toEqual([0,1,2,3]);
+    expect(layers.uniforms.tissueSize.value).toEqual([2,2]);expect(layers.uniforms.tissueMap.value).not.toBeNull();
+    expect(layers.show(WHOLE,'FI-2')).toBe('scar channels');expect(layers.uniforms.tissueOn.value).toBe(1);
+    expect(layers.uniforms.tissueScar.value[3]).toBeCloseTo(config.look.layers.scar.amount,12);
+    expect(layers.uniforms.tissueChannels.value[1]).toBeCloseTo(config.look.layers.channels.glow*.45,12);
+    expect(layers.show({scar:0,channels:[0,0,0]},'FI-2')).toBe('');expect(layers.uniforms.tissueOn.value).toBe(0);
+    expect(layers.show({scar:.2,channels:[0,0,0]},'FI-2')).toBe('scar');
+  });
+  it('draws no layer for a case the engine does not know, and starts no worker for it',async()=>{
+    const h=heart(),l=loads(),layers=tissueLayers(T,h.organ,l.from);compile(h.material);let arrived=0;
+    layers.prepare('z',()=>arrived++);await settle();
+    expect(l.workers.length).toBe(0);expect(layers.ready()).toBe(false);expect(arrived).toBe(0);expect(layers.why()).not.toBe('');
+    expect(layers.show(WHOLE,'FI-2')).toBe('');
+  });
+  it('draws no layer on a mesh the registration does not answer for, and says why',async()=>{
+    const refused=heart(),l=loads(),layers=tissueLayers(T,refused.organ,l.from);compile(refused.material);
+    layers.prepare('a',()=>{});await settle();l.workers[0].answer({failed:'Exterior geometry hash mismatch'});
+    expect(layers.ready()).toBe(false);expect(layers.why()).toContain('Exterior geometry hash mismatch');expect(layers.show(WHOLE,'FI-2')).toBe('');
+    expect(refused.muscle.geometry.getAttribute(PLACE_ATTRIBUTE)).toBeUndefined();
+    // A mesh of another kind is not asked at all.
+    const other=heart('other'),l2=loads(),layers2=tissueLayers(T,other.organ,l2.from);compile(other.material);
+    layers2.prepare('a',()=>{});await settle();
+    expect(l2.workers.length).toBe(0);expect(layers2.why()).not.toBe('');expect(layers2.show(WHOLE,'FI-2')).toBe('');
+    // A worker that fails, or an answer that does not fit the mesh, is no answer.
+    const h3=heart(),l3=loads(),layers3=tissueLayers(T,h3.organ,l3.from);layers3.prepare('a',()=>{});await settle();
+    l3.workers[0].answer({inside:new Float32Array(3)});expect(layers3.ready()).toBe(false);expect(layers3.why()).not.toBe('');
+    const h4=heart(),l4=loads(),layers4=tissueLayers(T,h4.organ,l4.from);layers4.prepare('a',()=>{});await settle();
+    l4.workers[0].fail();expect(layers4.ready()).toBe(false);expect(l4.workers[0].ended).toBe(true);
+  });
+  it('draws nothing from one case\'s map on another case: the map is asked again, the places are kept',async()=>{
+    const h=heart(),l=loads(),layers=tissueLayers(T,h.organ,l.from);compile(h.material);let arrived=0;
+    layers.prepare('a',()=>arrived++);await settle();l.workers[0].answer({inside:new Float32Array(4)});
+    layers.prepare('b',()=>arrived++);
+    expect(layers.ready()).toBe(false);expect(layers.show(WHOLE,'FI-2')).toBe('');expect(layers.uniforms.tissueMap.value).toBeNull();
+    await settle();
+    expect(l.asked).toEqual(['a','b']);expect(l.workers.length).toBe(1);expect(layers.ready()).toBe(true);expect(arrived).toBe(2);
+  });
+  it('draws no layer when the heart\'s program does not carry the term',async()=>{
+    const h=heart(),l=loads(),layers=tissueLayers(T,h.organ,l.from);
+    const shader={uniforms:{},vertexShader:'void main(){}',fragmentShader:'void main(){}'};h.material.onBeforeCompile(shader as never,undefined as never);
+    expect(layers.carried()).toBe(false);expect(shader.fragmentShader).toBe('void main(){}');
+    layers.prepare('a',()=>{});await settle();l.workers[0].answer({inside:new Float32Array(4)});
+    expect(layers.show(WHOLE,'FI-2')).toBe('');expect(layers.uniforms.tissueOn.value).toBe(0);
+  });
+  it('lights the channels in the accent of the screen\'s view; outside the views, the Rhythm view\'s',()=>{
+    const accents=config.look.accents as unknown as Record<string,{color:string}>;
+    const screens=config.screens as unknown as {code:string;view?:string}[];
+    for(const s of screens)expect(accentOf(s.code),s.code).toEqual(linearColor(accents[s.view??'rhythm'].color));
+    expect(accentOf(undefined)).toEqual(linearColor(accents.rhythm.color));expect(accentOf('no such screen')).toEqual(linearColor(accents.rhythm.color));
+    const h=heart(),layers=tissueLayers(T,h.organ,loads().from);
+    const flow=screens.find(s=>s.view==='flow')!;layers.show(WHOLE,flow.code);
+    expect(layers.uniforms.tissueAccent.value).toEqual(linearColor(accents.flow.color));
+  });
+  it('after dispose: the worker is ended, late answers change nothing',async()=>{
+    const h=heart(),l=loads(),layers=tissueLayers(T,h.organ,l.from);let arrived=0;
+    layers.prepare('a',()=>arrived++);await settle();layers.dispose();
+    expect(l.workers[0].ended).toBe(true);l.workers[0].answer({inside:new Float32Array(4)});
+    expect(arrived).toBe(0);expect(layers.ready()).toBe(false);expect(layers.uniforms.tissueMap.value).toBeNull();
+  });
+});
