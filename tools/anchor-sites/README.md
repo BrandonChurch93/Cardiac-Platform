@@ -531,7 +531,10 @@ it stands at rest. It presses nothing and moves no pointer.
   at rest" (with the box's name: its tag, id and first class); "outside the window". One line near the end counts them.
   - The row's own box is its words and its value together (the `dt` and its `dd`; for a marked element, itself).
     The word is that of the box's middle. Where an edge shows a part of the row and hides a part, the line says
-    "cut at an edge" and the count line counts it; the word is still that of the middle.
+    "cut at an edge" and the count line counts it; the word is still that of the middle. Beside it, edge by edge,
+    the line names the box that cuts (or the window), which edge, and the px of the row hidden there out of the
+    row's own height or width. Where more than one box hides the row at the same edge, the one that hides the
+    most is named; of equals, the nearest to the row. Ordered by the lead, 5 December 2026, 9:19 AM MT.
   - A box round the row counts when it holds the row's place (a row placed out of the flow is cut only by what
     holds its place) and one of its two overflows is not `visible`. It scrolls when one is `auto` or `scroll`.
     What it shows is its inner box as it stands at rest. The nearest box that does not show the row's middle

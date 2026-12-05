@@ -110,7 +110,9 @@ export const VIEW={window:'in the window',box:'in a scrolling box but outside wh
  * window:[w,h], clips:[{scrolls,box:[x,y,w,h],name}]}: the boxes round the row that cut what lies outside them, nearest first,
  * each as it stands at rest (nothing is moved). The nearest box that does not show the middle gives the word: a box that
  * scrolls, the second word; a box that does not, none of the three. Else the window gives it. cut: an edge shows a part
- * of the row and hides a part; the word is still that of the middle. What lies on top of the row is not asked.
+ * of the row and hides a part; the word is still that of the middle, and cuts lists, edge by edge (top, right, bottom,
+ * left), the box that cuts (or "the window"), the px of the row hidden there and the row's own height or width.
+ * What lies on top of the row is not asked.
  */
 export function viewOf(at){
   const ok=b=>Array.isArray(b)&&b.every(Number.isFinite);
@@ -121,11 +123,20 @@ export function viewOf(at){
   let left=x,top=y,right=x+w,bottom=y+h;
   for(const b of [...clips.map(c=>c.box),win]){left=Math.max(left,b[0]);top=Math.max(top,b[1]);right=Math.min(right,b[0]+b[2]);bottom=Math.min(bottom,b[1]+b[3]);}
   const part=Math.max(0,right-left)*Math.max(0,bottom-top),cut=part>0&&part<w*h;
-  const hider=clips.find(c=>!holds(c.box));
-  if(hider)return {word:hider.scrolls?VIEW.box:VIEW.none,cut,by:hider.name};
-  return {word:holds(win)?VIEW.window:VIEW.outside,cut};
+  // Where an edge cuts the row: for each of the row's four edges, how much of the row is hidden there and by what. Where
+  // more than one box hides it at the same edge, the one that hides the most is named; of equals, the nearest to the row.
+  const cuts=[];
+  if(cut)for(const [edge,of,hidden] of [['top',h,b=>b[1]-y],['right',w,b=>x+w-(b[0]+b[2])],['bottom',h,b=>y+h-(b[1]+b[3])],['left',w,b=>b[0]-x]]){
+    let most=0,by=null;
+    for(const c of [...clips,{box:win,name:'the window'}]){const px=Math.min(of,hidden(c.box));if(px>most){most=px;by=c.name;}}
+    if(by)cuts.push({edge,by,px:most,of});
+  }
+  const more=cut?{cuts}:{},hider=clips.find(c=>!holds(c.box));
+  if(hider)return {word:hider.scrolls?VIEW.box:VIEW.none,cut,by:hider.name,...more};
+  return {word:holds(win)?VIEW.window:VIEW.outside,cut,...more};
 }
-const viewWords=v=>v.word+(v.by?` (the box: ${v.by})`:'')+(v.cut?', cut at an edge':'');
+const viewWords=v=>v.word+(v.by?` (the box: ${v.by})`:'')
+  +(v.cut?`, cut at an edge (${v.cuts.map(c=>`the ${c.edge} edge of ${c.by} hides ${c.px.toFixed(1)} px of its ${c.of.toFixed(1)} px ${c.edge==='top'||c.edge==='bottom'?'height':'width'}`).join('; ')})`:'');
 
 /**
  * The survey of the pages read. pages: [{code,address,case,state,ready,anchors:[{id,screen}],marks:[{id,part,kind,state,x1,y1,x2,y2}],
