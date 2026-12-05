@@ -9,6 +9,7 @@ import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSources} from './scene-readout';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
+import {beatControls} from './beat-controls';
 
 /** On a moving page the envelope is worked out in slices: this many ms in an animation callback that drew a frame, this many in one that
  * did not, and none before this many callbacks have passed. Once the heart's shape has been worked through (once for a page), a new
@@ -41,6 +42,13 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // The frame-rate fallback. `ratioCap` only ever falls; `ratio` is what the last sizing applied.
     let ratioCap=Infinity,ratio:number|null=null;
     const frame=()=>fixed??Math.floor(t*config.film.fps);
+    // The time controls (play and pause, scrub, speed). kit/02-SUBJECT.md line 49: "The heart never disappears, never jumps in size and
+    // never stops beating, with three exceptions: it starts beating only when whole on the build screen, the time scrubber can hold it
+    // still, and reduced motion slows nothing but removes travel." So the heart beats at its own rate from load, and from the visitor's
+    // first transport, scrub or speed event (`followed`) it follows the control, under reduced motion too. From then on the scene's time
+    // is continuous: `within` is the part of a frame past the whole frame, so that a slowed beat changes shape on every drawn frame.
+    const controls=beatControls(Math.round(60000/config.heart.beat.restBpm));let followed=false;
+    const within=()=>{if(fixed!==null||!followed)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
     // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
     const envelope=heartEnvelope();
     const envelopeInput=():EnvelopeInput|null=>{
@@ -65,7 +73,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
         host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources)}));
     };
-    const step=visitorDrawStep(),draw=()=>step.draw(()=>{core.draw(frame());drawn();});
+    const step=visitorDrawStep(),draw=()=>step.draw(()=>{core.draw(frame(),within());drawn();});
     const reflection=()=>{const painter=floorPass?.painter;return painter?.enabled?painter.resolution:null;};
     const rateConfig={minFps:config.perf.minFps,probeFrames:config.perf.probeFrames,ladder:ladderFrom(config.perf)};
     const rate=fallbackRun(rateConfig,{
@@ -93,11 +101,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
     function tick(now:number){
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
-      // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame holds it still.
-      const moving=fixed===null;
+      // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
+      // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
+      const moving=fixed===null&&controls.playing();
       const drawing=onScreen&&!document.hidden&&(moving?now-last>=1000/config.film.fps-1:step.dirty());
       if(drawing){
-        if(moving&&last)t+=Math.min(.2,(now-last)/1000);
+        if(moving&&last)t+=controls.advance(Math.min(.2,(now-last)/1000));
         draw();if(moving)last=now;
       }
       // The envelope's slices are not the scene's load: while they run, the frame-rate window is not counted.
@@ -107,6 +116,21 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       rate.frame(now,moving&&onScreen&&!document.hidden&&ratio!==null&&!slicing&&!worked);worked=false;
       raf=requestAnimationFrame(tick);
     }
+    const control=(event:Event)=>{
+      // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not the element, not a pixel.
+      if(fixed!==null)return;
+      const change=controls.apply((event as CustomEvent<unknown>).detail);
+      // Layer switches are stated on the element and change no drawing: the scene has no wave, scar or channel, and no switch for fat or
+      // vessels. `data-layers-off` lists the layers asked off, in the kit's order, separated by spaces; empty when all are on.
+      if(change.layers)host.dataset.layersOff=controls.state().layersOff.join(' ');
+      if(!change.time)return;
+      followed=true;
+      if(change.seekSeconds!==undefined)t=change.seekSeconds;
+      // A held clock is not a frame rate: the window starts again, and the next running callback only sets the clock's mark.
+      if(change.transport){last=0;rate.restart();}
+      if(change.seekSeconds!==undefined&&host.dataset.heartReady==='true')draw();
+    };
+    host.addEventListener('priorbeat:controls',control);cleanup.push(()=>host.removeEventListener('priorbeat:controls',control));
     canvas.onpointerdown=e=>{drag=e.clientX;baseAz=core.azimuth;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
     canvas.onpointermove=e=>{if(drag!==null){core.azimuth=baseAz+(e.clientX-drag)*.008;draw();}};
     canvas.onpointercancel=canvas.onpointerup=()=>{drag=null;canvas.style.cursor='grab';};
@@ -117,12 +141,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Same renderer, atlas fixture, camera and material pipeline. Draw a
       // straight-on frame-zero study once, never from tick. Restore the stage
       // before the browser paints; toBlob snapshots at invocation.
-      const w=canvas.width,h=canvas.height,az=core.azimuth,f=core.lastFrame;
+      const w=canvas.width,h=canvas.height,az=core.azimuth,f=core.lastFrame,part=core.lastWithin;
       try{
         // The preview keeps its own opaque backdrop: coverage is off for this one draw.
         core.coverage=false;core.azimuth=0;core.size(192,192,'case-preview');core.draw(0);
         canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gallery preview unavailable')),'image/png');
-      }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor');core.draw(f)}
+      }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor');core.draw(f,part)}
     }));
     cleanup.push(removePreview);
     // Read-only. Contract version 1 is written out in scene-readout.ts. Nothing in the product calls it.

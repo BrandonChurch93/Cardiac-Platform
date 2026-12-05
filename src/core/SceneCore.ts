@@ -38,7 +38,7 @@ export class SceneCore {
    * page behind shows through without any blend mode. May be set false for one draw to get the opaque picture back. */
   coverage:boolean;
   private presentCover:THREE.ShaderMaterial|null=null;
-  lastFrame=0; tier:Level='draft'; visitorTier='balanced';format='custom';diagnostic='none'; azimuth=0;
+  lastFrame=0; lastWithin=0; tier:Level='draft'; visitorTier='balanced';format='custom';diagnostic='none'; azimuth=0;
   constructor(canvas:HTMLCanvasElement,factory:Factory,heavy=false,coverage=false){
     this.coverage=coverage;
     this.renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
@@ -81,8 +81,10 @@ export class SceneCore {
     this.visitorTier=level.id;this.visitorSamples=level.samples;
   }
   private sampleCount(){return this.visitorSamples??cfg.capture.tiers[this.tier].samples;}
-  draw(frame:number){
-    this.lastFrame=frame;
+  /** `within` is the part of a frame past the whole frame (0 to under 1), for a visitor's clock that runs between the film's frames while it
+   * follows the time controls. The film and every other caller leave it out: the frame's own time, unchanged. */
+  draw(frame:number,within=0){
+    this.lastFrame=frame;this.lastWithin=within;
     const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
     const r=this.renderer,cover=this.coverage===true&&!!this.presentCover,backdrop=cover?this.scene.background:null;
     if(cover){this.scene.background=null;r.setClearColor(0x000000,0);}
@@ -94,7 +96,7 @@ export class SceneCore {
     this.camera.position.set(ring*Math.sin(this.azimuth),z*Math.sin(this.viewElevation),ring*Math.cos(this.azimuth)).add(this.center);this.camera.lookAt(this.center);
     for (const s of records){
       this.camera.setViewOffset(this.w,this.h,s.x,s.y,this.w,this.h);
-      this.fixture.update(s.t);
+      this.fixture.update(within?s.t+within/cfg.film.fps:s.t);
       // The painter receives the actual sub-sample pose and off-axis camera.
       // It must restore its renderer state before the ordinary scene draw.
       this.fixture.beforeSample?.(r,this.camera,this.format);
