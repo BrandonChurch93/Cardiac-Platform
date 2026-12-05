@@ -76,6 +76,32 @@ describe('the heart\'s envelope',()=>{
     while(!e.work(i,1,()=>now+=10)){calls++;expect(e.read(i.key)).toBeNull();expect(e.done(i.key)).toBe(false);if(calls>100000)throw Error('no progress');}
     expect(calls).toBeGreaterThan(5);expect(e.done(i.key)).toBe(true);expect(e.read(i.key)).toEqual(whole(i));
   });
+  // THE BOUND HOLDS (lead, 10:56 AM MT, 5 December 2026: "A named bound must hold. A clock read at every cell").
+  it('looks at the clock at every cell: the smallest slice there can be is one cell, of the shape and of the view alike',()=>{
+    const i=input(),e=heartEnvelope();let now=0,slices=1;
+    while(!e.work(i,1,()=>now+=10))slices++;
+    // Each cell is worked once for the shape and once for the view; a slice that worked more than one cell would leave fewer slices.
+    expect(slices).toBeGreaterThanOrEqual(2*e.cost().cells);
+    expect(e.read(i.key)).toEqual(whole(i));
+  });
+  it('a slice runs past its budget by one cell\'s work at most, on a clock that only the work moves',()=>{
+    // The clock goes on by MS_A_VERTEX at every vertex moved and at nothing else.
+    const MS_A_VERTEX=.001,BUDGET_MS=8;let now=0;
+    const costly=(p:Vector3,seconds:number,out:Vector3)=>{now+=MS_A_VERTEX;return swell(p,seconds,out);};
+    const meshes=body(),camera=view();
+    // One cell's work at most: the longest of the smallest slices.
+    let cell=0;
+    {const i=input(camera,meshes,costly),e=heartEnvelope();
+      for(;;){const from=now,done=e.work(i,0,()=>now);cell=Math.max(cell,now-from);if(done)break;}}
+    expect(cell).toBeGreaterThan(0);expect(cell).toBeLessThan(BUDGET_MS);
+    const i=input(camera,meshes,costly),e=heartEnvelope();let slices=0;
+    for(;;){
+      const from=now,done=e.work(i,BUDGET_MS,()=>now);slices++;
+      expect(now-from).toBeLessThanOrEqual(BUDGET_MS+cell+1e-9);
+      if(done)break;
+    }
+    expect(slices).toBeGreaterThan(1);expect(e.read(i.key)).toEqual(whole(input(camera,meshes)));
+  });
   it('is not read for another view, and starts again when the view changes',()=>{
     const a=input(view({azimuth:.3})),b=input(view({azimuth:1.2}),a.meshes),e=heartEnvelope();
     expect(a.key).not.toBe(b.key);expect(e.read(a.key)).toBeNull();
