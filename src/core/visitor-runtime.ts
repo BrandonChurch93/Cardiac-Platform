@@ -44,6 +44,15 @@ import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-le
  * ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. Held pages (?studyFrame=N) do the
  * whole of it before their first event, as before; nothing here runs for them. The four numbers are named here and nowhere else. */
 const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIEW_MS=10;
+/** THE LEVEL, AND THE LEVEL BY ADDRESS (lead, 8:06 AM MT, 5 December 2026). `LEVEL` is the level a visitor's page runs: its name in
+ * `perf.tiers`, written here once. kit/05-ARCHITECTURE.md line 85 lists "the level" in what the screen is a function of and says
+ * "State enters by address". The address's word for it is `tier` (`LEVEL_WORD`; the capture page's word, src/main.ts), read once,
+ * where the study frame is read. "It is taken only where its value is the name of the level the page runs"; "Any other value is
+ * no word: the page behaves as with none." Where it is taken "the level is the address's, and the fallback takes NO step. … The
+ * page moves as ever": the frame-rate fallback is told at every callback that the run is not one it measures, so it gathers no
+ * window, decides nothing and logs nothing. The readout says so (quality.held). A page without the word is as it was.
+ * NAMED LIMIT: a visitor's page runs one level; the other names in `perf.tiers` are not yet taken by address here. */
+const LEVEL='balanced',LEVEL_WORD='tier';
 /** A moving page draws a picture at most this often. kit/02-SUBJECT.md line 90: "Quality levels: auto-probe `perf.probeFrames` frames,
  * step down below `perf.minFps`, aim for `perf.targetFps`." (60; lead, 6:42 PM MT, 4 December 2026.) The film's 30 frames a second stay
  * the scene's frame numbers; a picture between two of them is drawn at its own time (`within`), so each of the sixty differs. */
@@ -98,8 +107,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
   try{
     host.prepend(canvas);cleanup.push(()=>canvas.remove());
-    core.setTier('balanced');
-    const freeze=new URLSearchParams(location.search).get('studyFrame');
+    core.setTier(LEVEL);
+    const address=new URLSearchParams(location.search),freeze=address.get('studyFrame');
+    // The level is the address's where the address names the level this page runs: the fallback then takes no step (`LEVEL`, above).
+    const levelHeld=address.get(LEVEL_WORD)===LEVEL;
     const fixed=freeze!==null&&Number.isFinite(Number(freeze))?Number(freeze):null;
     let t=0,last=0,lastTurn=0,raf=0,onScreen=true,drag:number|null=null,dragId:number|null=null,baseAz=0;
     // Throw, coast and settle, and the way back to the front view (src/core/heart-turn.ts).
@@ -286,7 +297,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       return shown!==null&&envelope.read(shown.key)!==null;
     };
     const sources:ReadoutSources={canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
-      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
+      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut,held:levelHeld}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null,
       asked:()=>asked,renderedState:RENDERED_STATE,settled,atRest:()=>!turn.moving()&&!zoom.moving(),drawn:()=>picturesDrawn,
       // The drawn event's `atHome` (scene-readout.ts, `DrawnDetail`): the visitor's turn and size are the resting view's. Not in the readout.
@@ -412,7 +423,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         return frame();
       }});
     const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;
-      const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id==='balanced')!.pixelRatioMax,ratioCap);
+      const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id===LEVEL)!.pixelRatioMax,ratioCap);
       ratio=dpr;rate.restart();light?.stale();
       core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');boxW=r.width;boxH=r.height;
       // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
@@ -499,7 +510,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
       const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
       if(animating&&enveloping)leftOut++;
-      rate.frame(now,animating,envelopeBefore);worked=false;callback=null;
+      // Where the address named the level, no callback is one the fallback measures: no window, no decision, no step, no log.
+      rate.frame(now,animating&&!levelHeld,envelopeBefore);worked=false;callback=null;
       raf=requestAnimationFrame(tick);
     }
     // Back to the front view and the approved size, together. By the key, and under reduced motion, at once; by the page's reset
