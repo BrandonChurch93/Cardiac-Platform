@@ -14,6 +14,7 @@ import {BeatLine,BeatFacts} from './BeatLine';
 import {beatHeld,beatSetup,createBeat,speeds} from './beat';
 import {reducedMotion} from './phoneMotion';
 import {reducedMotion as sharedReducedMotion} from '../core/reduced-motion';
+import {BEAT_LENGTH_MS} from '../core/beat-length';
 import {layerNames,schematic} from './Wave';
 import {sheetMotion,springPath,settledWithin} from './phoneMotion';
 
@@ -68,12 +69,12 @@ it('draws the head: brand, the index as a named icon, the name and age over the 
   expect(h).toContain('data-head-name="true">'+demo.patient+', '+demo.age+'</span>');
   expect(h).toContain('data-head-case="true">'+config.cases.demoCase+'</span>');
   expect(h.indexOf('data-head-name')).toBeLessThan(h.indexOf('data-head-case'));
-  expect(h.indexOf('data-head-case')).toBeLessThan(h.indexOf('data-layout-role="chip"'));
+  expect(h.indexOf('data-head-case')).toBeLessThan(h.indexOf('data-layout-role="notice"'));
   expect([...h.matchAll(/<a href="\/(\w+)"( aria-current="(step|page)")?>/g)].map(m=>m[1]+(m[3]?':'+m[3]:''))).toEqual(['Cases','Twin','Findings:step','Plan','Handoff','Rhythm:page','Flow','Structure']);
   // Without a case there is no name and no case number on the page; without views, no third row.
   const bare=render(<PhoneHead stages={stages} views={[]} open={()=>{}}/>);
   expect(bare).not.toContain('data-head-name');expect(bare).not.toContain('data-head-case');expect(bare).not.toContain('Findings views');
-  expect(bare).toContain('data-layout-role="chip"');
+  expect(bare).toContain('data-layout-role="notice"');
 });
 it('draws one mark for each layer the Layers panel lists, in its order, as controls in the room',()=>{
   const h=render(<LayerMarks layers={layerNames.map(name=>({name,icon:<svg/>}))}/>);
@@ -94,7 +95,12 @@ it('draws the bottom line in one row on one axis, with the rate only where the r
   const other=config.cases.list.find(p=>p.data!=='wren')!,plain=createBeat(beatSetup(other));
   const bare=render(<BeatLine beat={plain} trace={schematic}/>);
   expect(bare).not.toContain('data-beat-rate');expect(bare).not.toContain('bpm');
-  expect(plain.setup.duration).toBe(Math.round(60000/config.heart.beat.restBpm));
+  // One beat length (the lead's order C, 6:14 PM): the scene's own, in both branches,
+  // unrounded; the page shows it in whole milliseconds.
+  expect(plain.setup.duration).toBe(BEAT_LENGTH_MS);expect(beatSetup(demo).duration).toBe(BEAT_LENGTH_MS);
+  expect(BEAT_LENGTH_MS).toBe(60000/config.heart.beat.restBpm);expect(Math.round(BEAT_LENGTH_MS)).toBe(w.patient.beatLength.value);
+  expect(bare).toContain('max="'+w.patient.beatLength.value+'"');
+  expect(readFileSync(new URL('./beat.ts',import.meta.url),'utf8')).toMatch(/import \{BEAT_LENGTH_MS\} from '\.\.\/core\/beat-length';/);
   expect(render(<BeatLine beat={createBeat(beatSetup())} trace={schematic}/>)).not.toContain('bpm');
   // What the wide transport says beside its trace stands in the sheet.
   const facts=render(<BeatFacts beat={beat}/>);

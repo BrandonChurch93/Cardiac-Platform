@@ -22,7 +22,7 @@ export function Dialog({title,close,children,describedBy,onShow}:{title:string,c
   </dialog>;
 }
 export function DemoChip({open}:{open:(invoker:HTMLButtonElement)=>void}) {
-  return <button className={css.demo} {...fixed('chip')} aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}><i aria-hidden="true"/>{word('demo-data')}</button>;
+  return <button className={css.demo} {...fixed('notice')} aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}><i aria-hidden="true"/>{word('demo-data')}</button>;
 }
 // React owns the slot, never the canvas subtree. Stable across Story updates.
 const imperativeChildren={__html:''};

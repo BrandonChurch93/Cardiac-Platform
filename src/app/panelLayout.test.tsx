@@ -116,7 +116,7 @@ it('marks every drawn panel on every screen in every band, within the caps',()=>
 it('marks the top line, the context row and the bottom line as chrome and each case card as a card',()=>{
   const wave=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='FI-4'&&r.patient?.data==='wren')![0]);
   for(const cls of ['_topline_','_context_','_bottomline_','_waveTransport_'])expect(wave).toMatch(new RegExp('class="[^"]*'+cls+'[^"]*"[^>]*data-layout-role="chrome"'));
-  expect(wave).toMatch(/<button class="[^"]*_demo_[^"]*" data-layout-role="chip"/);
+  expect(wave).toMatch(/<button class="[^"]*_demo_[^"]*" data-layout-role="notice"/);
   const cases=screen([...addresses].find(([,r])=>r.kind==='screen'&&r.screen.code==='IN-3')![0]);
   const cards=[...cases.matchAll(/<a\b[^>]*class="[^"]*_caseCard_[^"]*"[^>]*>/g)];
   expect(cards.length).toBeGreaterThan(0);for(const [tag] of cards)expect(tag).toContain('data-layout-role="card"');

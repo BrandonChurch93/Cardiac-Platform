@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useSyncExternalStore} from 'react';
 import {config,type Case} from './routes';
 import {control,heartHostId} from './sceneControls';
+import {BEAT_LENGTH_MS} from '../core/beat-length';
 // The bottom line's one time axis: where the beat is, how fast it plays, whether
 // it runs. The trace, the scrubber, the play control and the readout in the sheet
 // all read this one state, and every change goes to the scene as the same event
@@ -8,20 +9,23 @@ import {control,heartHostId} from './sceneControls';
 export type BeatState={position:number,speed:number,playing:boolean};
 export type BeatSetup={duration:number,start:number,speed:number,speeds:number[],rate?:{value:number,unit:string}};
 export type Beat=ReturnType<typeof createBeat>;
-const w=config.cases.wren,msPerMinute=60000;
+const w=config.cases.wren;
 
 // The demo case has a recorded beat length, resting rate and playhead: its line
 // starts from that playhead, at the playhead's speed. Any other case, and a screen
 // with no case, has no rate to show: the trace still runs, one beat at the heart's
 // resting rate (heart.beat.restBpm), from its start at full speed.
+// One beat is one length at every case and size: the scene's own, BEAT_LENGTH_MS
+// (60000 / heart.beat.restBpm, not a whole number). The line wraps on it unrounded;
+// what the page shows and what the scrubber steps in are whole milliseconds.
 // Playback speeds: the recorded one from config, then half and full speed. The two
 // have no config key yet (the lead is collecting keys); they are typed here once,
 // and the wave transport at wide and medium (Wave.tsx) imports this list.
 export const speeds:number[]=[w.playhead.speed.value,.5,1];
 export function beatSetup(patient?:Case):BeatSetup{
   return patient?.data==='wren'
-    ?{duration:w.patient.beatLength.value,start:w.playhead.position.value,speed:w.playhead.speed.value,speeds,rate:w.patient.restingRate}
-    :{duration:Math.round(msPerMinute/config.heart.beat.restBpm),start:0,speed:1,speeds};
+    ?{duration:BEAT_LENGTH_MS,start:w.playhead.position.value,speed:w.playhead.speed.value,speeds,rate:w.patient.restingRate}
+    :{duration:BEAT_LENGTH_MS,start:0,speed:1,speeds};
 }
 // Held: where the scene holds one frame (?studyFrame=N, read as the scene reads it)
 // and in the film (capture mode or a fixture, where no room is mounted at all). There
@@ -68,8 +72,9 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
     read:()=>state,
     listen:(tell:()=>void)=>{heard.add(tell);return()=>{heard.delete(tell)}},
     play,
-    // Scrubbing holds the beat where the hand puts it.
-    seek:(ms:number)=>{play(false);const position=Math.min(setup.duration,Math.max(0,ms));set({position});control({positionMs:position})},
+    // Scrubbing holds the beat where the hand puts it: a whole millisecond, as the
+    // scrubber steps, from 0 to the beat's length.
+    seek:(ms:number)=>{play(false);const position=Math.round(Math.min(setup.duration,Math.max(0,ms)));set({position});control({positionMs:position})},
     setSpeed:(speed:number)=>{set({speed});control({speed})},
     stop,
   };

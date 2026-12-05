@@ -30,7 +30,19 @@ function read(){
     line:line?.getAttribute('data-beat-line')??null,button:button?.getAttribute('aria-label')??null,buttonBox:r(button),lineBox:r(line),
     position:range?+range.value:null,duration:range?+range.max:null,speed:speed?+speed.value:null,
     heartMs:scene?.frame?.timeMs??null,frozen:scene?.frame?.frozen??null,outline:scene?.heart?.outline?.map(n=>+n.toFixed(1))??null,envelope:scene?.heart?.envelope?.map(n=>+n.toFixed(1))??null,
-    sent:window.__sent?window.__sent.slice():null};
+    sent:window.__sent?window.__sent.slice():null,drawn:window.__drawn?window.__drawn.slice(-600):[]};
+}
+// The lead's rule of 4 December, 6:51 PM: "While both play, the page's position and the
+// heart's time may differ by no more than the longest gap between two drawn events in
+// that look, times the speed, plus 1 ms." A look is a run of readings; its drawn events
+// are those from the last one before its first reading to its last reading.
+function look(readings,speed,beat){
+  const from=readings[0].now,to=readings.at(-1).now,all=readings.at(-1).drawn,before=all.filter(t=>t<=from).at(-1);
+  const times=[...(before===undefined?[]:[before]),...all.filter(t=>t>from&&t<=to)];
+  let gap=0;for(let i=1;i<times.length;i++)gap=Math.max(gap,times[i]-times[i-1]);
+  const limit=gap*speed+1,rows=readings.map(s=>({atMs:+(s.now-from).toFixed(0),position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,beat)}));
+  const most=Math.max(...rows.map(r=>r.apart));
+  return {speed,drawnEvents:times.length,longestGapMs:+gap.toFixed(1),limitMs:+limit.toFixed(1),mostApartMs:most,within:most<=limit,rows};
 }
 // The heart's time against the page's position, both taken as a place in one beat.
 const apart=(heartMs,position,beat)=>{const d=(((heartMs-position)%beat)+beat)%beat;return +Math.min(d,beat-d).toFixed(1)};
@@ -38,7 +50,8 @@ try{
   for(const size of ['phone','tablet']){
     const {width,height}=cfg.layout.sizes[size];
     const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-    await context.addInitScript(()=>{window.__sent=[];document.addEventListener('priorbeat:controls',e=>window.__sent.push(e.detail),true)});
+    await context.addInitScript(()=>{window.__sent=[];window.__drawn=[];document.addEventListener('priorbeat:controls',e=>window.__sent.push(e.detail),true);
+      document.addEventListener('priorbeat:drawn',()=>window.__drawn.push(performance.now()),true)});
     for(const code of codes){
       const page=await context.newPage();page.setDefaultTimeout(20000);const errors=[],fail=[];page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
       await page.goto(base+address(code));await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.waitForTimeout(1200);
@@ -54,12 +67,11 @@ try{
       const first=a.sent?.find(d=>d&&'transport' in d);
       if(!first||first.transport!=='play'||first.positionMs!==w.playhead.position.value||first.speed!==w.playhead.speed.value)fail.push('the first transport event is '+JSON.stringify(first));
       // 2. Playing: the heart's time beside the page's position, five readings.
-      // How far apart the two stand while both run is written down, not judged: no rule
-      // gives a limit for it. Each keeps its own clock between two events.
-      row.playing=[];for(let i=0;i<5;i++){const s=await page.evaluate(read);row.playing.push({atMs:+(s.now-a.now).toFixed(0),position:s.position,heartMs:+s.heartMs.toFixed(1),apart:apart(s.heartMs,s.position,sceneBeat),speed:s.speed});await page.waitForTimeout(260)}
-      const moved=row.playing.at(-1).heartMs-row.playing[0].heartMs;
-      row.apartWhilePlaying=Math.max(...row.playing.map(s=>s.apart));
+      const arrived=[];for(let i=0;i<5;i++){arrived.push(await page.evaluate(read));await page.waitForTimeout(260)}
+      row.playing=look(arrived,arrived[0].speed,sceneBeat);
+      const moved=arrived.at(-1).heartMs-arrived[0].heartMs;
       if(!(Math.abs(moved)>1))fail.push('the heart\'s time did not move while playing');
+      if(!row.playing.within)fail.push('after arrival, playing at '+row.playing.speed+'x: page and heart '+row.playing.mostApartMs+' ms apart, limit '+row.playing.limitMs+' ms (longest gap between drawn events '+row.playing.longestGapMs+' ms)');
       // 3. Pause: both stand still.
       await page.getByRole('button',{name:'Pause wave'}).tap();await page.waitForTimeout(200);
       const p1=await page.evaluate(read);await page.waitForTimeout(500);const p2=await page.evaluate(read);
@@ -74,21 +86,26 @@ try{
       // 5. Speed: at each speed, play for a while; how far each moved against the clock.
       row.speeds=[];
       for(const speed of [1,0.5,w.playhead.speed.value]){
-        await page.locator('[data-beat-line] select').selectOption(String(speed));await page.getByRole('button',{name:'Play wave'}).tap();await page.waitForTimeout(150);
+        await page.locator('[data-beat-line] select').selectOption(String(speed));await page.getByRole('button',{name:'Play wave'}).tap();
+        // A look starts once pictures are being drawn again after the tap: two more drawn events.
+        const drawnBefore=await page.evaluate(()=>window.__drawn.length);
+        await page.waitForFunction(n=>window.__drawn.length>=n+2,drawnBefore,{timeout:15000}).catch(()=>fail.push('at '+speed+'x no two pictures were drawn within 15 s of Play'));
         // A long enough look that a stalled second of software drawing does not read as stillness.
-        const s1=await page.evaluate(read);await page.waitForTimeout(1500);const s2=await page.evaluate(read);
+        const seen=[];for(let i=0;i<4;i++){seen.push(await page.evaluate(read));await page.waitForTimeout(500)}
+        const s1=seen[0],s2=seen.at(-1),both=look(seen,speed,sceneBeat);
         await page.getByRole('button',{name:'Pause wave'}).tap();await page.waitForTimeout(150);const held=await page.evaluate(read);
         const real=s2.now-s1.now,heartMoved=s2.heartMs-s1.heartMs;
-        const rec={speed,realMs:+real.toFixed(0),pageFrom:s1.position,pageTo:s2.position,heartMovedMs:+heartMoved.toFixed(1),heartRate:+(heartMoved/real).toFixed(3),apartAtStart:apart(s1.heartMs,s1.position,sceneBeat),apartAtEnd:apart(s2.heartMs,s2.position,sceneBeat),apartAfterPause:apart(held.heartMs,held.position,sceneBeat)};
+        const rec={speed,realMs:+real.toFixed(0),pageFrom:s1.position,pageTo:s2.position,heartMovedMs:+heartMoved.toFixed(1),heartRate:+(heartMoved/real).toFixed(3),look:both,apartAfterPause:apart(held.heartMs,held.position,sceneBeat)};
         row.speeds.push(rec);
         // Each speed must move the heart, and a lower speed must move it less. How near
         // the heart keeps to the wall clock is the scene's and this machine's (software
         // drawing): written down, not judged.
         if(!(rec.heartMovedMs>1))fail.push('at '+speed+'x Play did not move the heart');
         if(row.speeds.length>1&&!(rec.heartRate<row.speeds.at(-2).heartRate))fail.push('at '+speed+'x the heart moved no slower than at '+row.speeds.at(-2).speed+'x');
+        if(!both.within)fail.push('playing at '+speed+'x: page and heart '+both.mostApartMs+' ms apart, limit '+both.limitMs+' ms (longest gap between drawn events '+both.longestGapMs+' ms)');
         if(rec.apartAfterPause>2)fail.push('after playing at '+speed+'x and pausing the heart is '+rec.apartAfterPause+' ms from the page');
       }
-      const end=await page.evaluate(read);row.sent=end.sent;row.frozen=end.frozen;
+      const end=await page.evaluate(read);row.sent=end.sent;row.frozen=end.frozen;delete row.arrival.drawn;delete row.arrival.sent;
       // Only the four payloads of src/app/FLOW.md line 10.
       const shape=d=>Object.keys(d).sort().join(',');
       const strange=end.sent.filter(d=>!['enabled,layer','positionMs,speed,transport','positionMs','speed'].includes(shape(d)));
@@ -96,10 +113,11 @@ try{
       row.errors=errors;if(errors.length)fail.push('page errors: '+errors.join(' | '));
       row.failures=fail;receipt.rows.push(row);fail.forEach(f=>receipt.failures.push(size+' '+code+': '+f));
       console.log(size,code,'arrival: heart box',JSON.stringify(heartBox),'control',JSON.stringify(a.buttonBox),'doc',a.documentHeight+'/'+height,'line',a.line,'control reads',JSON.stringify(a.button),'first event',JSON.stringify(first));
-      console.log('  playing (ms since arrival reading: page position, heart ms, apart):',row.playing.map(s=>s.atMs+': '+s.position+' '+s.heartMs+' '+s.apart).join(' | '),'| most apart',row.apartWhilePlaying);
+      const say=l=>l.rows.map(s=>s.position+'/'+s.heartMs).join(' ')+' | most apart '+l.mostApartMs+' ms, limit '+l.limitMs+' ms (longest gap '+l.longestGapMs+' ms x '+l.speed+' + 1; '+l.drawnEvents+' drawn events) '+(l.within?'WITHIN':'OVER');
+      console.log('  playing after arrival at '+row.playing.speed+'x (page position/heart ms):',say(row.playing));
       console.log('  paused:',JSON.stringify(row.paused));
       console.log('  scrub:',row.scrub.map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart).join(' | '));
-      console.log('  speed:',row.speeds.map(s=>s.speed+'x over '+s.realMs+' ms: heart moved '+s.heartMovedMs+' ms (rate '+s.heartRate+'), apart at start '+s.apartAtStart+', at end '+s.apartAtEnd+', after pause '+s.apartAfterPause).join(' | '));
+      for(const s of row.speeds)console.log('  '+s.speed+'x over '+s.realMs+' ms: heart moved '+s.heartMovedMs+' ms (rate '+s.heartRate+' of the clock);',say(s.look),'| after pause apart',s.apartAfterPause);
       console.log('  events sent:',end.sent.length,fail.length?'':'ok');fail.forEach(f=>console.log('  FAIL '+f));
       await page.close();
     }
