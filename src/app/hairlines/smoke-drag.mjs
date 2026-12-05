@@ -28,14 +28,20 @@ const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).add
 const reader = await createServer({logLevel: 'error', configFile: false, appType: 'custom', server: {middlewareMode: true, hmr: false, ws: false, watch: null}, optimizeDeps: {noDiscovery: true}});
 const {PRESS_SLOP_PX: slopMouse, PRESS_SLOP_TOUCH_PX: slopFinger, CLICK_AFTER_TURN_MS: afterTurnMs} = await reader.ssrLoadModule('/src/core/spot-press.ts');
 const {coastWay, TURN} = await reader.ssrLoadModule('/src/core/heart-turn.ts');
+const {dragTurnPerPx} = await reader.ssrLoadModule('/src/core/heart-drag.ts');
 await reader.close();
 if (![slopMouse, slopFinger, afterTurnMs].every(Number.isFinite)) throw Error('src/core/spot-press.ts does not export the thresholds by name');
 if (typeof coastWay !== 'function' || !Number.isFinite(TURN?.coastMaxMs)) throw Error('src/core/heart-turn.ts does not export coastWay and TURN by name');
-// One number of the scene is not exported: the radians a pixel of travel turns the heart. It is read from the scene's text
-// for the forecast alone; the forecast is left out if it cannot be read.
-const perPx = Number(/TURN_RADIANS_PER_PX=([.\d]+)/.exec(readFileSync('src/core/visitor-runtime.ts', 'utf8'))?.[1] ?? NaN);
-/** Where the scene's own rule puts the heart after a one-move flick: the travel past the slop, and the coast from the speed it gives. */
-const forecast = (travelPx, slopPx, downToUpMs) => { if (!Number.isFinite(perPx) || !(downToUpMs > 0)) return null; const turned = (travelPx - slopPx) * perPx, turns = (turned + coastWay(turned / downToUpMs, TURN.coastMaxMs)) / (2 * Math.PI);
+// The radians a pixel of travel turns the heart are the scene's own function, dragTurnPerPx (src/core/heart-drag.ts): 1 over a
+// radius in CSS px that the scene finds once, at the grab. The page does not state which radius served (src/core/README.md,
+// "The hand's drag": "The page says nothing of which was used"). What this script can read is the stand-in, half the width of
+// the heart's outline as drawn, from the scene's readout (heart.outline) before the hand comes down: the rule's least radius
+// ("The radius is never less than the stand-in"). A forecast is worked with that one and says so. The turn is NOT JUDGED, and
+// the script ends as a named fault for it, never as a pass.
+if (typeof dragTurnPerPx !== 'function') throw Error('src/core/heart-drag.ts does not export dragTurnPerPx by name');
+const NOT_STATED = 'the page does not state the radius that served at the grab (src/core/README.md: "The page says nothing of which was used"): the turn is printed and NOT JUDGED';
+/** Where the scene's own rule would put the heart after a one-move flick if the radius were `radiusPx`: the travel past the slop, and the coast from the speed it gives. */
+const forecast = (travelPx, slopPx, downToUpMs, radiusPx) => { const perPx = radiusPx === null ? 0 : dragTurnPerPx(radiusPx); if (!(perPx > 0) || !(downToUpMs > 0)) return null; const turned = (travelPx - slopPx) * perPx, turns = (turned + coastWay(turned / downToUpMs, TURN.coastMaxMs)) / (2 * Math.PI);
   return {wholeTurns: Math.round(turns * 1000) / 1000, degreesFromWhereItBegan: Math.round(Math.abs(turns - Math.round(turns)) * 3600) / 10}; };
 
 const fixtureLabels = {'FI-4': [
@@ -202,8 +208,9 @@ try {
     // (seconds since 1970), so that the time from the down to the lift is the one named and a run can be made again. The
     // rule's forecast stands beside each: a heart that comes to rest near a whole turn shows few pixels changed at rest,
     // and that is not a lost turn (smoke-flick.mjs reads every picture of the coast).
-    { const flick = async (kind, downToUpMs) => {
-        const before = await shot(), seen0 = await seenNow(), mark = await page.evaluate(() => ({ups: window.__upAt.length, real: window.__realAt.length, hand: window.__hand.length}));
+    { const standIn = () => page.evaluate(() => { const o = document.getElementById('priorbeat-heart')?.priorbeatReadout?.()?.heart?.outline; return Array.isArray(o) && o[2] - o[0] > 0 ? (o[2] - o[0]) / 2 : null; });
+      const flick = async (kind, downToUpMs) => {
+        const radius = await standIn(), before = await shot(), seen0 = await seenNow(), mark = await page.evaluate(() => ({ups: window.__upAt.length, real: window.__realAt.length, hand: window.__hand.length}));
         if (kind === 'mouse') await page.mouse.move(x, y);
         const t0 = Date.now() / 1000, stamp = part => t0 + downToUpMs * part / 1000;
         const sent = [], mouse = (type, px, part) => sent.push(cdp.send('Input.dispatchMouseEvent', {type, x: px, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse', timestamp: stamp(part)}));
@@ -216,7 +223,8 @@ try {
         const seen = await page.evaluate(m => { const up = window.__upAt[m.ups] ?? null, after = up === null ? [] : window.__realAt.slice(m.real).filter(t => t > up), hand = window.__hand.slice(m.hand), down = hand.find(h => h[0] === 'pointerdown');
           return {hand: hand.map(h => h[0].replace('pointer', '') + '@' + (up === null ? h[1] : Math.round((h[1] - up) * 10) / 10) + ':' + h[2]).join(' '), movesHeard: hand.filter(h => h[0] === 'pointermove' && (!down || h[1] >= down[1])).length,
             downToUpMsHeard: up !== null && down ? Math.round((up - down[1]) * 10) / 10 : null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1) - up) : null}; }, mark);
-        const out = {downToUpMsAsked: downToUpMs, ...seen, heartPixelsChangedAtRest: differ(before, settled), theRuleForecasts: forecast(120, kind === 'mouse' ? slopMouse : slopFinger, seen.downToUpMsHeard), spotClicks: seen1.spotClicks - seen0.spotClicks, pressedAfter: state.pressed};
+        const out = {downToUpMsAsked: downToUpMs, ...seen, heartPixelsChangedAtRest: differ(before, settled), theTurn: 'NOT JUDGED', radiusThatServedAtTheGrab: 'NOT STATED BY THE PAGE', standInRadiusPxFromTheOutlineBeforeTheHand: radius === null ? 'NO OUTLINE TO READ' : Math.round(radius * 10) / 10,
+          withTheStandInAsTheRadiusTheRuleWouldGive: forecast(120, kind === 'mouse' ? slopMouse : slopFinger, seen.downToUpMsHeard, radius), spotClicks: seen1.spotClicks - seen0.spotClicks, pressedAfter: state.pressed};
         if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
         await page.mouse.move(3, 3); await wait(afterTurnMs + 300);
         return out; };
@@ -247,7 +255,7 @@ try {
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
 finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
-report.built = built;
+report.built = built; report.namedFault = NOT_STATED;
 writeFileSync(join(out, 'FIXTURE-drag-report.json'), JSON.stringify(report, null, 1));
 for (const [name, row] of Object.entries(report.sizes)) {
   console.log('==', name, JSON.stringify({spot: row.spot, waveHeld: row.waveHeld, heartPixels: row.heartPixels, changedWithNoHand: row.changedWithNoHand}));
@@ -259,3 +267,5 @@ for (const [name, row] of Object.entries(report.sizes)) {
 }
 console.log('errors', JSON.stringify(report.errors));
 console.log('FIXTURE drag smoke written to', out);
+console.log('NAMED FAULT:', NOT_STATED);
+process.exitCode = 1;
