@@ -101,24 +101,25 @@ export async function touchTravel(page,cdp,minTouch,wait={}){
     const after=i?'swipe '+i:'arrival',still=await settleBox(page,footer,wait);
     result.settles.push({after,settled:still.settled,box:still.box,pictures:still.pictures,waitedMs:still.waitedMs});
     if(!still.settled){result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,still));break;}
+    // Two pictures can agree for one instant while a thing turns round (seen in
+    // a real browser on a link moving to and fro). So the box is read once more
+    // with the panel, and must still be the settled one.
     const state=await page.evaluate(inset=>{
       const root=document.querySelector('section[aria-label="Wave findings"]'),view=visualViewport;
       function touchVisible(el){if(!el)return false;const b=el.getBoundingClientRect();
         return b.width>0&&b.height>0&&b.left>=0&&b.right<=view.width&&b.top>=0&&b.bottom<=view.height-inset&&el.contains(document.elementFromPoint((b.left+b.right)/2,(b.top+b.bottom)/2));}
       const pairs=[...root.querySelectorAll('dt')].filter(e=>touchVisible(e)&&touchVisible(e.nextElementSibling)).map(e=>e.textContent.trim());
       const el=root.querySelector('footer a'),b=el?.getBoundingClientRect();
-      return {pairs,link:touchVisible(el)?{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2,w:b.width,h:b.height}:null,y:scrollY,w:view.width,h:view.height};
+      return {pairs,link:touchVisible(el)?{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2,w:b.width,h:b.height}:null,box:b?[b.left,b.top,b.right,b.bottom]:null,y:scrollY,w:view.width,h:view.height};
     },safeBottom);
+    if(!state.box||state.box.some((v,k)=>Math.abs(v-still.box[k])>stillPx)){
+      result.settles.at(-1).settled=false;
+      result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,{...still,lastTwoBoxes:[still.box,state.box]}));break;
+    }
     for(const k of state.pairs)seen.add(k);
     if(state.link&&known.every(k=>seen.has(k.trim()))){
-      // Tap the settled centre: the centre of the box that held still. If the
-      // link is no longer there when read again, that too is unproven.
-      const [l,t,r,d]=still.box,settled={x:(l+r)/2,y:(t+d)/2,w:r-l,h:d-t};
-      if(Math.abs(settled.x-state.link.x)>stillPx||Math.abs(settled.y-state.link.y)>stillPx){
-        const w=state.link.w/2,h=state.link.h/2;
-        result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,{...still,lastTwoBoxes:[still.box,[state.link.x-w,state.link.y-h,state.link.x+w,state.link.y+h]]}));
-      }else action=settled;
-      break;
+      // Tap the settled centre: the centre of the box that held still.
+      const [l,t,r,d]=still.box;action={x:(l+r)/2,y:(t+d)/2,w:r-l,h:d-t};break;
     }
     if(i===12)break;
     const x=Math.floor(state.w*.53),from=Math.floor(state.h*.76),to=Math.floor(state.h*.52);
