@@ -81,7 +81,7 @@ it('writes no other height on a typed field in any sheet',()=>{
   expect(onTyped.sort()).toEqual([
     'src/ui/room.module.css | '+base+' | min-height:var(--touch)',
     'src/ui/session.module.css | .chartControls .coordinates input | height:var(--touch)',
-    'src/ui/session.module.css | .field input | min-height:var(--touch)',
+    'src/ui/session.module.css | .field.field input | min-height:var(--touch)',
   ]);
 });
 

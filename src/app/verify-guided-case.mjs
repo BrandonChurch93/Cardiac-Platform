@@ -1,22 +1,18 @@
 // Real-time case playback from the production bundle. No clock injection,
 // animation-speed override, screenshot, external call or automatic download.
-import {build,preview} from 'vite';
+import {preview} from 'vite';
 import {chromium} from 'playwright-core';
-import {existsSync,mkdtempSync,readFileSync,symlinkSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir,homedir} from 'node:os';
-import {resolve,join} from 'node:path';
+import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {fixturePaths} from '../engine/index.mjs';
+import {buildInto} from './smoke-build.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),w=cfg.cases.wren,paths=c=>cfg.routes.app+cfg.screens.find(s=>s.code===c).address;
 const pin=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty=execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim();
-const out=mkdtempSync(join(tmpdir(),'priorbeat-guide-')),dist=join(out,'dist');
-await build({logLevel:'warn',build:{outDir:dist}});
-// The steps `npm run build` runs after the bundle, in its order, run in this folder. The credits
-// step reads the packages' notices and two notices under src by paths relative to its folder.
-for(const name of ['config','node_modules','src'])symlinkSync(resolve(name),join(out,name),'dir');
-execFileSync(process.execPath,[resolve('tools/credits.mjs')],{cwd:out});
-execFileSync(process.execPath,[resolve('tools/route-files.mjs'),'--emit'],{cwd:out});
+// Every step `npm run build` runs, in its order, with the bundle in this smoke's own folder.
+const out=mkdtempSync(join(tmpdir(),'priorbeat-guide-')),dist=await buildInto(out,{logLevel:'warn'});
 const server=await preview({logLevel:'warn',build:{outDir:dist},preview:{host:'127.0.0.1',port:0}}),base='http://127.0.0.1:'+server.httpServer.address().port;
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});

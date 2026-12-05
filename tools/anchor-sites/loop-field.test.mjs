@@ -20,7 +20,7 @@ import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import config from '../../config/showcase.json';
 import spec from '../../src/engine/wall.json';
-import placed from './placed-cells.json';
+import placed from '../../src/core/placed-cells.json';
 import {makeGrid} from '../../src/engine/grid.mjs';
 import {caseId,engine,fixturePaths,space} from '../../src/engine/index.mjs';
 import {loopFields} from '../../src/engine/loop-field.mjs';
