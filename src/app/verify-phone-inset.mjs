@@ -33,6 +33,8 @@ const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
 const codes=(process.env.SCREENS??'FI-4,PL-2,PL-4,TW-3,HO-3,IN-1,PO-1,SY-3,IN-2,IN-3').split(',');
 const sizes=['phone','tablet'].filter(n=>!process.env.SIZES||process.env.SIZES.split(',').includes(n)).map(n=>[n,cfg.layout.sizes[n]]);
 const inset=Number(process.env.SAFE_INSET??34),topInset=36;
+// The screens whose head has no case row: the head's first row then starts at the head's first px.
+const noCase=['IN-1','SY-3','IN-2','IN-3'];
 const demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
 const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)+'?studyFrame=19'};
 const site=await serve();
@@ -120,6 +122,18 @@ try{
           at.end=await page.evaluate(measure);
           await page.screenshot({path:join(out,size+'-'+code+'-'+look+'-end.png')});
         }
+        // The no-case head at the phone size, plain and with the top inset: each keyboard stop of the head's first
+        // row, reached by the keyboard, and the box of its ring worked from its own box and its computed outline.
+        // The ring is drawn inside the control there (phone.module.css): a ring drawn outside would start above
+        // the window, or above the inset's line.
+        if(size==='phone'&&noCase.includes(code)&&look!=='inset'){
+          const ringed=()=>page.evaluate(()=>{const e=document.activeElement,top=document.querySelector('[data-phone-head] [class*=headTop]');if(!e||!top?.contains(e))return null;
+            const st=getComputedStyle(e),b=e.getBoundingClientRect(),by=st.outlineStyle==='none'?null:parseFloat(st.outlineOffset)+parseFloat(st.outlineWidth);
+            return{what:(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,40),visible:e.matches(':focus-visible'),ring:by===null?null:[b.left-by,b.top-by,b.right+by,b.bottom+by].map(n=>+n.toFixed(1))}});
+          await page.locator('[data-phone-head] a').first().focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+          at.headStops=[];
+          for(let n=0;n<12;n++){const stop=await ringed();if(!stop)break;at.headStops.push(stop);if(n===0)await page.screenshot({path:join(out,size+'-'+code+'-'+look+'-first-stop-ring.png')});await page.keyboard.press('Tab')}
+        }
         row[look]=at;await context.close();
       }
       const p=row.plain,i=row.inset,safeLine=height-inset;
@@ -173,6 +187,12 @@ try{
         if(!near(t.chart.chip[1],p.rest.chip[1]+topInset))fail.push('with the top inset and a chart open the Demo data mark starts at '+t.chart.chip[1]+'; plain '+p.rest.chip[1]+' and the inset is '+(p.rest.chip[1]+topInset));
         if(t.chart.doc>height)fail.push('with the top inset and a chart open the page is '+t.chart.doc+' px long');
       }
+      // The inside ring on the no-case head: whole inside the window and under the inset, with and without it.
+      if(size==='phone'&&noCase.includes(code))for(const [look,line] of [['plain',0],['top',topInset]]){
+        const stops=row[look].headStops;
+        if(!stops.length)fail.push(look+': the keyboard reached no stop in the head\'s first row');
+        for(const s of stops)if(!s.visible||!s.ring||!(s.ring[0]>=-0.5&&s.ring[1]>=line-0.5&&s.ring[2]<=width+0.5&&s.ring[3]<=height+0.5))fail.push(look+': the ring of the head\'s keyboard stop '+JSON.stringify(s)+' is not whole inside the window of '+width+'x'+height+' and under the line at '+line);
+      }
       if(row.errors.length)fail.push('page errors: '+row.errors.join(' | '));
       row.failures=fail;receipt.failures+=fail.length;receipt.rows.push(row);
       const line=(look,m)=>[size,code,look,'doc',m.rest.doc+'/'+height,'head ends',m.rest.headEnds,'outline',JSON.stringify(m.rest.outline),'marks',JSON.stringify(m.rest.marks&&[m.rest.marks[1],m.rest.marks[3]]),'control',JSON.stringify(m.rest.control),'bottom line',JSON.stringify(m.rest.beat&&[m.rest.beat[1],m.rest.beat[3]]),
@@ -181,6 +201,7 @@ try{
       console.log(line('plain',p));console.log(line('inset '+inset,i));
       console.log([size,code,'top inset '+topInset,'doc',t.rest.doc+'/'+height,'head',t.rest.headBox[1]+'-'+t.rest.headEnds,'(plain ends '+p.rest.headEnds+')','highest in the head',JSON.stringify(t.rest.headHighest),'Demo data mark',JSON.stringify([t.rest.chip[1],t.rest.chip[3]]),'its ring',t.ring.pixels,'pixels, rows',JSON.stringify(t.ring.rows),'rings of the stops before it start at',JSON.stringify(t.stops.map(s=>s&&[s.what,s.ringTop])),
         'outline',JSON.stringify(t.rest.outline),'share',t.rest.outline?((t.rest.outline[3]-t.rest.outline[1])/height).toFixed(4):'-','(plain '+(p.rest.outline?((p.rest.outline[3]-p.rest.outline[1])/height).toFixed(4):'-')+')','sheet rest',t.rest.sheet[1],t.chart?'| chart open: highest '+JSON.stringify(t.chart.headHighest)+' mark '+t.chart.chip[1]:''].join(' '));
+      if(p.headStops)console.log([size,code,'the head\'s first row by keyboard: plain',JSON.stringify(p.headStops.map(s=>[s.what,s.ring])),'| top inset '+topInset,JSON.stringify(t.headStops.map(s=>[s.what,s.ring]))].join(' '));
       for(const f of fail)console.log('  FAIL '+f);
     }
   }
