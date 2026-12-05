@@ -59,6 +59,7 @@
     'panel-through': {through: true},             // the panels let the pointer through: no point of one is on top, so no edge of glass can be read
     'panel-restless': {restless: true},           // a panel under the pointer never stands still: it sways for as long as the pointer rests in it
     'no-pause': {pause: false},                   // the page carries no "Pause wave" control
+    'hangs': {hang: true},                        // the page never answers again once the pointer has come into a panel (an endless loop): no question asked of it after that comes back
     'light-ring': {light: 20},                    // a light no wider than the ring round the pointer
     'light-stuck': {follow: false},               // a light that stands where it is wherever the pointer rests
     'deaf': {faceDeg: null, dim: 1, light: null, drag: false},       // the page answers no pointer at all
@@ -81,7 +82,7 @@
   if (!cases[q]) throw Error('unknown fixture case ' + q);
   const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
     supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, outline: 'heart', heldFrame: false, beside: false,
-    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, ...cases[q], readout: named.startsWith('readout-')};
+    glassIn: 'nearest', crawl: false, through: false, restless: false, pause: true, hang: false, ...cases[q], readout: named.startsWith('readout-')};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
   // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 940, medium 1024). The case
   // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
@@ -101,7 +102,7 @@
   const rest = p => band === 'wide' && o.turned ? 'perspective(900px) rotateY(' + (p.side === 'left' ? 12 : -12) + 'deg)' : 'none';
   const make = (role, title) => { const p = {role, title, side: null, e: el('section', {'data-layout-role': role, 'data-layout-opened': String(++made), class: 'panel', 'aria-label': title},
     '<h2 style="font:inherit;margin:0 0 8px">' + title + '</h2><p style="margin:0">Rate 72 a minute. Interval 418 ms. Cycle 369 ms. Count 1050.</p>')};
-    p.e.addEventListener('pointerenter', () => enter(p)); p.e.addEventListener('pointerleave', () => { leave(p); p.e.style.boxShadow = 'none'; });
+    p.e.addEventListener('pointerenter', () => { if (o.hang) for (;;) { /* deaf from here on */ } enter(p); }); p.e.addEventListener('pointerleave', () => { leave(p); p.e.style.boxShadow = 'none'; });
     p.e.addEventListener('pointermove', ev => edge(p, ev));
     if (o.through) p.e.style.pointerEvents = 'none';
     if (o.crawl) for (const side of ['top', 'bottom']) { const i = el('i', {'data-crawl': side}); i.style.cssText = 'position:absolute;left:0;' + side + ':0;width:40px;height:3px;background:rgba(255,255,255,.45)'; p.e.append(i); }

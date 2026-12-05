@@ -113,6 +113,30 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     pictures, and stops the walk at the first word that would move a pointer, press a key or go to another address (that
     guard is the builder's; the lead ruled the two functions and the count). Without a press handed in, or without a move,
     the walk does not begin.
+40. The reading of one page has a bound of its own. A reading that outlasts it is VOID, with the reason, and the pass goes on
+    to the next view: never a pass, never a fail. The reason says the bound, that it is provisional, and what the reading was
+    doing when the bound came. The page is closed, so that it stands in no later view's way. In `audit.json` every clause of
+    the reading then reads unproven for that view, with those words (the judge owner's seam says unproven of every clause of a
+    reading whose visit had a fault). The bound is 180,000 ms, PROVISIONAL until a full pass on the product has given the
+    largest reading of one page, and every reason that rests on it says so in those words. A page asked to close is given
+    5,000 ms to do so, provisional in the same words; a visit that has not ended by then is returned as void with the files
+    the reading had kept, and a second fault says so. Both figures are one constant (`ACTS.reading` in `acts.mjs`), handed in
+    by the registered visit; a test hands a short figure in through the same function (`visitWithin`). The bound is on the
+    reading's whole visit of one view, from the opening of its page to the kit's return, every load of the page inside it
+    counted in. Before it there was none: the kit bounds what it waits for from a page that is loading, but a question asked
+    of a page that never answers, a picture, or a move of the pointer has no bound of the browser's, and the only end was the
+    end of the whole run.
+    Where the figure comes from: the builder's own largest readings of one page on the built site, 58,051 ms for the walk of
+    the glass and 46,773 ms for the acts at the still address (both on FI-4 at 1920 by 1080, build ac070a5, on the builder's
+    4-core machine, December 5, 2026); it is about three times the larger. Those two were read before every input went
+    through the kit's `act` (ruling 43), which adds the kit's waits after each; no page of the product has been read since.
+    The page that proves it (`actsBoundPages` in `fixtures/acts.mjs`, case `hangs`) never answers again once the pointer has
+    come into a panel. It is judged by the reading's own suite and is not registered: under the bound a pass has it would
+    hold every self-test and the judge owner's live test for 180,000 ms and prove no more.
+    Named limits: where the bound comes before the kit has handed the page over, the visit returns void and that page, when
+    it comes, is not acted on, but it may still be loading while the next view begins (the kit's own waits end it); the bound
+    cannot end a browser that itself no longer answers; and a reading that ends inside the bound is not held to any shorter
+    time by it.
 43. Every input this reading makes is made through the judge owner's kit (`reading-kit.mjs`, `opened`): a move of the pointer,
     a press, a key, a drag, each inside his `act`, one act for one gesture (the pointer's coming together with its rest; a
     drag from down to up; a press together with the pointer's going back to its park), each named in words that reach the
@@ -154,7 +178,7 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     alone, as his reader reads such a page. What this reading reads at a time bound to a gesture it still reads inside the
     gesture's act, by its own bounds (ruling 43): the rest reader must not be what lets a slow page pass.
 
-Numbers 40 to 42, 44 and 45 are the lead's rulings on the page's bound, the points not on top, the Pause's name, the drag
+Numbers 41, 42, 44 and 45 are the lead's rulings on the points not on top, the Pause's name, the drag
 and the reset; each is written here with its build.
 
 ## What a pass's self-test shows of the acts, and what it does not
@@ -171,7 +195,7 @@ readout, unproven in those words. A pass stops at the self-test if one page of t
 What it does not show: the 12 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
 real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
-them. It costs time: the 45 pages took 348 to 361 s in the judge owner's live test on the builder's machine (December 5,
+them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone. It costs time: the 45 pages took 348 to 361 s in the judge owner's live test on the builder's machine (December 5,
 2026), and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame

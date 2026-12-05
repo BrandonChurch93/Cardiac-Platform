@@ -14,7 +14,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
 import * as actsPages from './fixtures/acts.mjs';
-import {actsFixtures, actsGlassPages, dim, fold, hover, light} from './fixtures/acts.mjs';
+import {actsBoundPages, actsFixtures, actsGlassPages, dim, fold, hover, light} from './fixtures/acts.mjs';
 import {decode} from './ink.mjs';
 import {opened} from './reading-kit.mjs';
 import {readoutRefusal} from './readout.mjs';
@@ -32,7 +32,8 @@ const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1' : have ? 
 // on disk to this list or to the registered one (ACTS.md, ruling 47).
 const liveHere = [
   {test: 'every page of the reading acts is judged as written, in a real browser', pages: actsFixtures},
-  {test: 'the glass half is read as written on every page of its own, at the live address after the page\'s own Pause, in a real browser', pages: actsGlassPages}];
+  {test: 'the glass half is read as written on every page of its own, at the live address after the page\'s own Pause, in a real browser', pages: actsGlassPages},
+  {test: 'with the real browser: a page of the reading\'s own that never answers again is void at the bound, its page is closed, and the next view is read as written', pages: actsBoundPages}];
 const only = process.env.LAYOUTCHECK_ACTS_ONLY ? process.env.LAYOUTCHECK_ACTS_ONLY.split(',') : null; // a builder's shortcut: names of pages, in part
 
 test('the reading acts is on the list, owns its four clauses, and each is bitten both ways by a page of its own', () => {
@@ -51,7 +52,7 @@ test('the reading acts is on the list, owns its four clauses, and each is bitten
   assert.equal(html.split("'data-hairlines'").length - 1, 1, 'one element of the page carries the layer\'s word');
   // The level: the page says quality.held as its address names the level, and no page of the reading's lists writes the word into its own address.
   assert.ok(html.includes("held: levelNamed, log: []") && html.includes("const levelNamed = new URLSearchParams(location.search).get('tier') === 'balanced';"), 'the page says quality.held where its address names the level');
-  for (const f of [...actsFixtures, ...actsGlassPages]) assert.ok(!/[?&]tier=/.test(f.path), f.name + ' adds no word to its address');
+  for (const f of [...actsFixtures, ...actsGlassPages, ...actsBoundPages]) assert.ok(!/[?&]tier=/.test(f.path), f.name + ' adds no word to its address');
   assert.equal(config.motion.interactions.find(x => x.n === 11).values.resetKey, 'R'); // the key fixtures/acts.html answers; a changed config changes the page
   // The glass half's pages: the same page at the live address, each a case the page knows; the half is bitten both ways.
   for (const f of actsGlassPages) { assert.match(f.path, /^\/acts\.html\?case=readout-[a-z0-9-]+$/); assert.ok(html.includes("'" + f.path.split('case=readout-')[1] + "': {"), 'fixtures/acts.html knows no case ' + f.path); }
@@ -97,7 +98,8 @@ test('the registered list is the reading\'s whole list, and a shorter one is red
   assert.deepEqual(judgedNowhere({...now, lists: [...lists, {name: 'actsStrayPages', pages: [stray]}]}), ['the page acts-stray-wide (list actsStrayPages of fixtures/acts.mjs) is judged in a real browser by no test of acts.test.mjs and is not registered']);
   assert.deepEqual(judgedNowhere({...now, cases: [...cases, 'stray']}), ['the case stray of fixtures/acts.html is named by no page that is judged in a real browser']);
   assert.deepEqual(judgedNowhere({...now, files: [...files, 'acts-other.html']}), ['the file fixtures/acts-other.html is the page of nothing that is judged in a real browser']);
-  assert.deepEqual(judgedNowhere({...now, live: liveHere.slice(0, 1)}).filter(x => x.startsWith('the page ')).length, actsGlassPages.length, 'with the glass test gone every page of its list is named');
+  assert.deepEqual(judgedNowhere({...now, live: liveHere.filter(l => l.pages !== actsGlassPages)}).filter(x => x.startsWith('the page ')).length, actsGlassPages.length, 'with the glass test gone every page of its list is named');
+  assert.deepEqual(judgedNowhere({...now, live: liveHere.filter(l => l.pages !== actsBoundPages)}), ['the page acts-hangs-wide (list actsBoundPages of fixtures/acts.mjs) is judged in a real browser by no test of acts.test.mjs and is not registered', 'the case hangs of fixtures/acts.html is named by no page that is judged in a real browser'], 'with the bound\'s test gone its page and its case are named');
   assert.deepEqual(judgedNowhere({...now, registered: [...mine.fixtures, stray]}), ['the registered page acts-stray-wide is an entry of no list of fixtures/acts.mjs', 'the case stray of the registered page acts-stray-wide is not one fixtures/acts.html knows']);
   // The registered page and the stray list together: registered, it is judged by the judge owner's live test and by every pass.
   assert.deepEqual(judgedNowhere({...now, cases: [...cases, 'stray'], lists: [...lists, {name: 'actsStrayPages', pages: [stray]}], registered: [...mine.fixtures, stray]}), []);
@@ -441,6 +443,81 @@ test('with the real browser: a page that never answers is ended by the time runn
     assert.equal(typeof got.title, 'string');
   } finally { await fx.close(); }
   assert.equal(up, 0, 'no browser is left standing');
+});
+
+// ONE PAGE'S READING HAS A BOUND OF ITS OWN (ACTS.md, ruling 40). A reading that outlasts it is void, with the reason; its page
+// is closed and the pass goes on to the next view. Never a pass, never a fail. First with a kit that is not the kit (held in
+// every run), then with the real browser on a page of the reading's own that never answers again (liveHere[2]).
+const BOUND_SAYS = 'provisional until a full pass on the product has given the largest reading of one page; ACTS.md, ruling 40';
+test('a reading that outlasts its bound on one page is void, with the reason and what it was doing; its page is closed; inside the bound nothing changes', async () => {
+  const {visitWithin} = await import('./acts.mjs');
+  assert.equal(typeof visitWithin, 'function', 'acts.mjs exports visitWithin');
+  assert.ok(Number.isInteger(ACTS.reading?.boundMs) && Number.isInteger(ACTS.reading?.closeMs), 'ACTS.reading holds the bound and the time a page is given to close');
+  const where = {origin: 'http://x', path: '/p', code: 'FX-1', viewport: {width: 1920, height: 1080, band: 'wide'}, id: 'fixture/x', dir: '/nowhere'}, never = new Promise(() => {});
+  const whole = {id: 'fixture/x', reading: 'acts', load: {address: 'http://x/p?studyFrame=0'}, files: [{name: 'fixture-x.acts.a.json', bytes: 1, sha256: 'a'}], faults: []}, short = {boundMs: 60, closeMs: 60};
+  const voided = 'VOID: the reading acts outlasted its bound of 60 ms on this page (' + BOUND_SAYS + ') while the pointer was on the panels; its page was closed, nothing of it is judged, and the pass goes on';
+  // Inside the bound: what the kit returned, untouched, whether the kit recorded a fault of its own or not.
+  assert.equal(await visitWithin(null, where, short, {open: async () => whole}), whole);
+  const faulty = {...whole, faults: ['the page threw']}; assert.equal(await visitWithin(null, where, short, {open: async () => faulty}), faulty);
+  // The work is handed what the kit hands (the page, the save, the kit's act and load) and the reading's own state.
+  const kit = {act: () => {}, load: () => {}}; let handed = null;
+  await visitWithin(null, where, short, {open: async (browser, at, name, work) => { await work('the page', 'the save', kit); return whole; }, act: async (...all) => { handed = all; }});
+  assert.equal(handed[0], 'the page'); assert.equal(handed[1], 'the save'); assert.equal(handed[2], where); assert.equal(handed[4], kit); assert.deepEqual(handed[5].kept, []);
+  // Outlasted, and the kit comes back once the page is closed: the kit's record, its files listed, the void said first.
+  let closed = 0;
+  const hung = (browser, at, name, work) => new Promise(resolve => { const page = {close: async () => { closed++; resolve({...whole, faults: ['page.evaluate: Target page, context or browser has been closed']}); }}; work(page, () => 'f', kit); });
+  const act = (page, save, at, config, k, state) => { state.during = 'the pointer was on the panels'; return never; };
+  const a = await visitWithin(null, where, short, {open: hung, act});
+  assert.equal(closed, 1, 'the page was closed, once'); assert.equal(a.faults[0], voided); assert.equal(a.faults.length, 2); assert.deepEqual(a.files, whole.files); assert.equal(a.load, whole.load);
+  // Outlasted, and the kit never comes back although the page was asked to close: a record of the reading's own, the files it kept listed.
+  const deaf = (browser, at, name, work) => { work({close: async () => { closed++; }}, () => 'f', kit); return never; };
+  const keeps = (page, save, at, config, k, state) => { state.during = 'the pointer was on the panels'; state.kept.push({name: 'fixture-x.acts.rest.census.json', bytes: 2, sha256: 'b'}); return never; };
+  const b = await visitWithin(null, where, short, {open: deaf, act: keeps});
+  assert.equal(closed, 2); assert.equal(b.faults[0], voided); assert.equal(b.faults[1], 'the visit did not end inside 60 ms of its page being closed (' + BOUND_SAYS + '): the files listed are those the reading had kept');
+  assert.deepEqual(b.files, [{name: 'fixture-x.acts.rest.census.json', bytes: 2, sha256: 'b'}]); assert.equal(b.load.address, 'http://x/p'); assert.equal(b.reading, 'acts'); assert.ok(b.started && b.ended);
+  // Outlasted before the kit had a page to hand over: nothing to close, and the reason says where it stood.
+  const c = await visitWithin(null, where, short, {open: () => never, act});
+  assert.equal(c.faults[0], 'VOID: the reading acts outlasted its bound of 60 ms on this page (' + BOUND_SAYS + ') while the page was being opened; it had no page to close, nothing of it is judged, and the pass goes on'); assert.deepEqual(c.files, []);
+  // A page handed over only after the bound is not acted on: the kit is told so (and closes it, as it does after any fault).
+  let acted = 0, told = null;
+  const slow = (browser, at, name, work) => { setTimeout(() => { try { work({close: async () => {}}, () => 'f', kit); } catch (e) { told = e.message; } }, 90); return never; };
+  await visitWithin(null, where, short, {open: slow, act: () => { acted++; return never; }}); await new Promise(r => setTimeout(r, 60));
+  assert.equal(acted, 0); assert.match(told ?? '', /^the reading acts was void before its page was handed over/);
+  // A kit that throws is the seam's to report, as before.
+  await assert.rejects(visitWithin(null, where, short, {open: async () => { throw Error('no browser'); }}), /no browser/);
+  // The bound of a pass: one constant, the one the registered visit hands in, and the figures as ruled.
+  assert.deepEqual(ACTS.reading, {boundMs: 180000, closeMs: 5000});
+  assert.ok(readFileSync(join(root, 'tools/layoutcheck/acts.mjs'), 'utf8').includes('export function visit(browser, where) { return visitWithin(browser, where, ACTS.reading); }'), 'the registered visit is the bounded one, under ACTS.reading');
+  // The hanging page stands in no list a pass or the judge owner's live test walks, and its twin is a page of the whole list.
+  for (const f of actsBoundPages) { assert.ok(!actsFixtures.includes(f) && !readings.find(r => r.name === 'acts').fixtures.includes(f), f.name + ' is not registered'); assert.ok(actsFixtures.some(w => w.name === f.twin), f.name + ' has its twin in the whole list'); }
+});
+test(liveHere[2].test, {skip, timeout: 240000}, async t => {
+  const {visitWithin} = await import('./acts.mjs');
+  assert.equal(typeof visitWithin, 'function', 'acts.mjs exports visitWithin');
+  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-bound-')), fx = await serve(fixtureDir), basis = quoteFinder(root);
+  await withBrowser(t, async browser => { try {
+    const pages = () => browser.contexts().flatMap(c => c.pages()).length;
+    const at = (name, path) => ({origin: fx.origin, path, code: 'FX-1', viewport: fixtureTuple({size: 'wide'}, config), id: 'fixture-' + name, dir, readyMs: 20000});
+    const [hangs] = liveHere[2].pages, well = actsFixtures.find(f => f.name === hangs.twin), tuple = fixtureTuple(well, config);
+    // (1) The page that is well, given a bound it cannot keep: void while it worked, and judged unproven for every clause, never passed or failed.
+    const one = at('acts-bound-short-wide', well.path), record = await visitAll(browser, one, []), t0 = Date.now(); record.readings = {acts: await visitWithin(browser, one, {boundMs: 2500, closeMs: 5000})};
+    const own = record.readings.acts, took = Date.now() - t0;
+    assert.ok(own.faults[0].startsWith('VOID: the reading acts outlasted its bound of 2500 ms on this page (' + BOUND_SAYS + ') while '), own.faults.join(' | ')); assert.ok(took < 2500 + 5000 + 2000, 'it came back at the bound, not at the reading\'s end: ' + took + ' ms');
+    assert.equal(pages(), 0, 'its page was closed');
+    const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, asked: readingsFor(well)});
+    for (const clause of Object.keys(well.expect)) { const seen = got.observations.filter(o => o.clause === clause);
+      assert.equal(seen.length, 1, clause); assert.equal(seen[0].result, 'unproven', clause + ' is ' + seen[0].result); assert.ok(seen[0].reason.includes('VOID: the reading acts outlasted its bound of 2500 ms'), clause + ': ' + seen[0].reason); }
+    // (2) The page that never answers again once the pointer rests in a panel (case hangs): void, its page closed although it was deaf.
+    const two = at(hangs.name, hangs.path), h0 = Date.now(), hung = await visitWithin(browser, two, {boundMs: 10000, closeMs: 5000}), hungMs = Date.now() - h0;
+    assert.ok(hung.faults[0]?.startsWith('VOID: the reading acts outlasted its bound of 10000 ms on this page (' + BOUND_SAYS + ') while '), hung.faults.join(' | ')); assert.ok(hung.faults[0].includes(hangs.void), hung.faults.join(' | '));
+    assert.ok(hungMs >= 10000 && hungMs < 10000 + 5000 + 2000, 'it came back ' + hungMs + ' ms after it began'); assert.equal(pages(), 0, 'the deaf page was closed');
+    if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log('the bound: the well page under 2500 ms came back in ' + took + ' ms; the hanging page under 10000 ms in ' + hungMs + ' ms: ' + hung.faults.join(' | '));
+    // (3) The pass goes on: the next view, in the same browser, under the bound a pass has, is read as written.
+    const next = at('acts-bound-next-wide', well.path), after = await visitAll(browser, next, readingsFor(well));
+    assert.deepEqual(after.readings.acts.faults, []);
+    const said = await judgeFromDisk({dir, record: after, tuple, config, configText, basis, asked: readingsFor(well)});
+    for (const [clause, want] of Object.entries(well.expect)) assert.equal(said.observations.find(o => o.clause === clause)?.result, want, clause);
+  } finally { await fx.close(); } });
 });
 
 test(liveHere[0].test, {skip, timeout: 900000}, async t => {

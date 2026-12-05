@@ -30,6 +30,7 @@
 //
 // Every number below that is not a key of the config is a ruling of the lead's and is provisional until the look sample; every
 // reason that uses one says so and cites the ruling by its number in ACTS.md, where the words stand in the tree ("ACTS.md, ruling N").
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {census} from './census.mjs';
 import {actsFixtures} from './fixtures/acts.mjs';
@@ -51,9 +52,11 @@ export const ACTS = {
   turn: {share: 1 / 8, steps: 8, againMs: 600},               // R11: one eighth of the width, in 8 steps; ruling 29: the outline is asked again 600 ms after the reset key
   chain: {openings: 5, chipPresses: 2},                       // R1: the chain as bound
   pointerRestMs: 300, afterActMs: 100, inkFloor: 2000,        // the builder's own waits, and the least ink (summed levels) a panel must show to be read
-  glass: {unmovedLeastMs: 1000, clipPx: 24}                   // ruling 33: the unmoved pair stands no less than 1,000 ms apart; clipPx: how far round a panel its pictures reach (no verdict rests on it)
+  glass: {unmovedLeastMs: 1000, clipPx: 24},                  // ruling 33: the unmoved pair stands no less than 1,000 ms apart; clipPx: how far round a panel its pictures reach (no verdict rests on it)
+  reading: {boundMs: 180000, closeMs: 5000}                   // ruling 40: the reading of one page is void when it outlasts 180,000 ms; its page is then given 5,000 ms to close. Both provisional
 };
 const prov = (...n) => 'provisional until the look sample; ' + cite(...n);
+const BOUND_PROVISIONAL = 'provisional until a full pass on the product has given the largest reading of one page; ' + cite(40);
 export const FINGER = 'a mouse at a finger size; the kit names no hover for a finger'; // R12
 const FINGER_CITED = FINGER + ' (' + cite(12) + ')';
 
@@ -376,8 +379,34 @@ function onCanvas(points) { return points.map(([x, y]) => { const hit = document
 function marked() { const all = [...document.body.querySelectorAll('*')]; return [...document.querySelectorAll('[data-layout-role]')].map(e => all.indexOf(e)); }
 
 const configAsBuilt = () => JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
-export function visit(browser, where) {
-  return opened(browser, where, NAME, (page, save, kit) => work(page, save, where, configAsBuilt(), kit), {still: 0});
+export function visit(browser, where) { return visitWithin(browser, where, ACTS.reading); }
+// THE READING OF ONE PAGE HAS A BOUND OF ITS OWN (ACTS.md, ruling 40). The kit bounds what it waits for from a page that is
+// loading; a question asked of a page that never answers, or a pointer moved over one, has no bound of the browser's. So the
+// whole reading of one page, from the opening of its page to the kit's return, is raced against boundMs. Where the reading
+// outlasts it, the reading is VOID: the visit's record carries the reason as a fault (the seam then says unproven of every
+// clause of this reading on the view, with these words: never a pass, never a fail), the page is closed so that it stands in
+// no later view's way, and the visit returns, so the pass goes on. The record is the kit's own where the kit ends once its page
+// is closed (its files stay listed); where it does not end inside closeMs, the record is this file's: the files the reading
+// had kept, with their digests, and a second fault that says so. A page the kit hands over only after the bound is not acted
+// on: the kit is told so and closes it.
+// The pass's figures are ACTS.reading, one constant, handed in by `visit` above; a test hands a short figure in here, through
+// the same function. open and act are the kit's `opened` and this file's `work`; a test without a browser hands in others.
+const wait = ms => new Promise(r => setTimeout(r, ms)), LATE = Symbol('late');
+export async function visitWithin(browser, where, {boundMs, closeMs}, {open = opened, act = work} = {}) {
+  const started = new Date().toISOString(), state = {page: null, during: null, kept: [], late: false};
+  const run = open(browser, where, NAME, (page, save, kit) => {
+    if (state.late) throw Error('the reading acts was void before its page was handed over: nothing was done on it'); // the kit records this and closes the page
+    state.page = page; return act(page, save, where, configAsBuilt(), kit, state); }, {still: 0});
+  let timer; const first = await Promise.race([run, new Promise(r => { timer = setTimeout(() => r(LATE), boundMs); })]).finally(() => clearTimeout(timer));
+  if (first !== LATE) return first;
+  state.late = true; run.catch(() => {}); // from here its end is waited for below, or not at all
+  const why = 'VOID: the reading acts outlasted its bound of ' + boundMs + ' ms on this page (' + BOUND_PROVISIONAL + ') while ' + (state.page ? state.during ?? 'the reading began' : 'the page was being opened') + '; ' +
+    (state.page ? 'its page was closed' : 'it had no page to close') + ', nothing of it is judged, and the pass goes on';
+  if (state.page) Promise.resolve().then(() => state.page.close()).catch(() => {});
+  const ended = await Promise.race([run.then(r => r, () => null), wait(closeMs).then(() => null)]);
+  if (ended && Array.isArray(ended.faults)) return {...ended, faults: [why, ...ended.faults]};
+  return {id: where.id, code: where.code, path: where.path, viewport: where.viewport, reading: NAME, started, ended: new Date().toISOString(), load: {address: where.origin + where.path}, files: state.kept,
+    faults: [why, 'the visit did not end inside ' + closeMs + ' ms of ' + (state.page ? 'its page being closed' : 'the bound') + ' (' + BOUND_PROVISIONAL + '): the files listed are those the reading had kept']};
 }
 // EVERY INPUT IS THE KIT'S (reading-kit.mjs, opened; ACTS.md, ruling 43). The page is watched round this work: whatever is done
 // to it, a move of the pointer, a press, a key, a drag, is done inside the kit's `act` (here `did`), one act for one gesture,
@@ -385,15 +414,17 @@ export function visit(browser, where) {
 // reading's clauses on the view. What is read at a time bound to a gesture (settled within the bound after the dwell; the
 // picture after the reset key) is read inside that gesture's act, before the kit's waits, as it was read before the kit
 // watched: the kit's quiet waits out a page that is slow, and a slow page must not pass by being waited for.
-async function work(page, save, where, config, {act: did, load: loadAgain}) {
+async function work(page, save, where, config, {act: did, load: loadAgain}, state = {kept: []}) {
   const t0 = Date.now(), vw = where.viewport.width, vh = where.viewport.height, band = where.viewport.band, ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle;
   if (!['wide', 'medium', 'sheets'].includes(band)) throw Error('the visit was given no band: the band is the judge\'s own, read from the tuple, and this reading makes none');
   const rec = {schema: 'cardiac-layout-acts/1', address: page.url(), viewport: [vw, vh], band, used: {dwellMs: ms.dwell, turnMs: ms.turn, backMs: ms.back, ...ACTS}, loads: 1, downloads: [], tookMs: {}};
-  const keep = (suffix, what) => save(suffix, Buffer.isBuffer(what) ? what : Buffer.from(JSON.stringify(what)));
+  // What is kept is the kit's to write and to list; the reading holds its own list beside it, for the record of a visit the kit never ends (ruling 40).
+  const keep = (suffix, what) => { const bytes = Buffer.isBuffer(what) ? what : Buffer.from(JSON.stringify(what)), file = save(suffix, bytes); state.kept.push({name: file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex')}); return file; };
   // Downloads are refused for the whole visit (R2). The command goes to this page's own DevTools session; it is no launch flag.
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Page.setDownloadBehavior', {behavior: 'deny'});
-  let during = 'rest'; const asked = [];
+  let during = 'rest'; const asked = [], doing = (short, words) => { during = short; state.during = words; }; // during: the short word kept in a download's row; state.during: the words a void is told with
+  state.during = 'the page was read at rest';
   page.on('download', d => { const row = {file: d.suggestedFilename(), during, ended: null}; rec.downloads.push(row); asked.push(d.failure().then(f => { row.ended = f ?? 'saved'; }, () => { row.ended = 'unknown'; })); });
   // The same still address again, in the same page, by the kit's load: it waits as the first load did.
   const stillAt = new URL(rec.address), load = async () => { await loadAgain(stillAt.pathname + stillAt.search, {code: where.code}); rec.loads++; };
@@ -447,14 +478,14 @@ async function work(page, save, where, config, {act: did, load: loadAgain}) {
   rec.panels = s0.panels.map(p => ({i: p.i, role: p.role, name: p.name, flat: p.flat, quad: q0.get(p.i)?.quad ?? null}));
 
   // 2. the pointer on the panels
-  during = 'hover'; let t = Date.now();
+  doing('hover', 'the pointer was on the panels'); let t = Date.now();
   const turned = band === 'sheets' ? [] : s0.panels.filter(p => !p.flat && q0.get(p.i)?.quad), first = turned[0] ?? s0.panels.find(p => q0.get(p.i)?.quad);
   rec.hovers = []; rec.dim = s0.panels.length >= 2 && first ? dimOf(s0, q0, first, '.dim') : null;
   for (const p of s0.panels.length >= 2 && first && !turned.length ? [first] : turned) rec.hovers.push(await hover(p, q0.get(p.i), p === first ? rec.dim : null));
   rec.tookMs.hover = Date.now() - t;
 
   // 3. the pointer on the tissue, and the turn
-  during = 'light'; t = Date.now();
+  doing('light', 'the pointer was on the tissue'); t = Date.now();
   const canvas = c0.elements.find(e => e.tag === 'canvas' && e.visible && c0.host && e.ancestors.includes(c0.host.i)) ?? c0.elements.find(e => e.tag === 'canvas' && e.visible);
   // The scene's own word of its frame and of the heart's box, asked of the page as the judge's still visit asks it (ruling 27).
   const readout = () => page.evaluate(ASK);
@@ -471,7 +502,7 @@ async function work(page, save, where, config, {act: did, load: loadAgain}) {
         await did('the pointer comes to rest on the tissue at ' + p2.join(','), async () => { await page.mouse.move(p2[0], p2[1], {steps: 3}); await page.waitForTimeout(ACTS.pointerRestMs); second = await shot(); keep('.light-2.png', second); });
         // The turn: pressed at the second point, moved by one eighth of the width in eight steps toward the roomier side, pictured while held.
         const by = vw * ACTS.turn.share * (p2[0] + vw * ACTS.turn.share < vw - 2 ? 1 : -1), clip = clipOf([[canvas.visible[0], canvas.visible[1], canvas.visible[0] + canvas.visible[2], canvas.visible[1] + canvas.visible[3]]]);
-        during = 'turn';
+        doing('turn', 'the heart was turned and put back');
         await did('a drag on the tissue from ' + p2.join(',') + ' by ' + Math.round(by) + ' px, pictured while held, let go, then the pointer to its park', async () => {
           await page.mouse.down();
           for (let k = 1; k <= ACTS.turn.steps; k++) { await page.mouse.move(p2[0] + by * k / ACTS.turn.steps, p2[1]); await page.waitForTimeout(16); }
@@ -501,13 +532,13 @@ async function work(page, save, where, config, {act: did, load: loadAgain}) {
   await did('the pointer goes to its park', () => toPark()); rec.tookMs.light = Date.now() - t;
 
   // 4. depth 1: every control of the resting view, once
-  during = 'press'; t = Date.now();
+  doing('press', 'the controls of the resting view were pressed'); t = Date.now();
   const why = x => x.tag === 'a' ? 'a link' : x.tag === 'canvas' ? 'a canvas' : x.disabled ? 'disabled' : !x.reached ? 'not reached' : null;
   const pressable = s0.controls.filter(x => !why(x));
   rec.controlsAtRest = s0.controls.length; rec.notPressed = s0.controls.filter(x => why(x)).map(x => ({name: x.name, tag: x.tag, why: why(x)})); rec.presses = [];
   if (pressable.length && turnedHeart) await load();
   for (const [k, x] of pressable.entries()) {
-    during = 'press ' + k; const p = {k, on: x.name, tag: x.tag, at: centre(x.box)}, before = page.url(), n0 = rec.downloads.length; rec.presses.push(p);
+    doing('press ' + k, 'the control "' + x.name + '" was pressed (press ' + k + ')'); const p = {k, on: x.name, tag: x.tag, at: centre(x.box)}, before = page.url(), n0 = rec.downloads.length; rec.presses.push(p);
     await did('a press on the control "' + x.name + '" at ' + p.at.join(',') + ', then the pointer to its park', async () => { await page.mouse.click(p.at[0], p.at[1]); await toPark(); }); await settled();
     p.askedDownload = rec.downloads.length - n0;
     if (page.url() !== before) { p.addressChanged = true; p.wentTo = page.url().slice(where.origin.length); await load(); continue; }
@@ -522,12 +553,12 @@ async function work(page, save, where, config, {act: did, load: loadAgain}) {
   rec.tookMs.press = Date.now() - t;
 
   // 5. the chain
-  during = 'chain'; t = Date.now();
+  doing('chain', 'the chain was pressed'); t = Date.now();
   const openers = rec.presses.filter(p => p.opened?.length);
   if (openers.length) {
     await load();
     const steps = [{kind: 'rest', ...lite(s0)}], chain = rec.chain = {steps, openings: 0, chipPresses: 0, stopped: null, dim: null}; let cur = s0;
-    const act = async (kind, point, on, extra = {}) => { const n = steps.length; during = 'chain ' + n;
+    const act = async (kind, point, on, extra = {}) => { const n = steps.length; doing('chain ' + n, 'the chain was pressed (step ' + n + ')');
       await did('a press on "' + on + '" at ' + point.join(',') + ' (' + (kind === 'chip' ? 'a chip' : 'an opening') + ' of the chain), then the pointer to its park', async () => { await page.mouse.click(point[0], point[1]); await toPark(); }); await settled();
       const c = await look(); cur = stateOf(c); keep('.chain-' + n + '.census.json', c); steps.push({kind, on, file: '.chain-' + n + '.census.json', ...lite(cur), ...extra});
       if (!chain.dim && s0.panels.length < 2 && cur.panels.length >= 2) { const q = await quads(), one = cur.panels.find(p => q.get(p.i)?.quad), dim = one && dimOf(cur, q, one, '.chain-dim');

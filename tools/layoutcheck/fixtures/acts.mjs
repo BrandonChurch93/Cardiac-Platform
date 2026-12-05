@@ -125,3 +125,12 @@ export const actsGlassPages = [
   gx('no-pause', 'wide', U, 'no "Pause wave" control'),
   gx('no-panel', 'wide', 'none', 'no panel is open at rest')
 ];
+
+// THE PAGE'S BOUND (ACTS.md, ruling 40). One page that never answers again once the pointer has come into a panel, and its twin,
+// the page that is well (acts-faces-wide above). They are read by the reading's own test (acts.test.mjs), each under a bound a
+// test can wait for. The hanging page is NOT in the list the reading registers: under the bound a pass has (180,000 ms,
+// provisional) it would hold every self-test and the judge owner's live test for that long and prove no more. void: words its
+// void must hold.
+export const actsBoundPages = [
+  {name: 'acts-hangs-wide', size: 'wide', path: at('hangs'), twin: 'acts-faces-wide', void: 'while the pointer was on the panels; its page was closed'}
+];
