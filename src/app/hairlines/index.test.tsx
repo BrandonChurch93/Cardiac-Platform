@@ -118,3 +118,8 @@ it('opens on a click only by key or after a press that ended "lifted", and reads
 it('asks for the next picture while anything of its own is still moving, so a held wave does not hold a label', () => {
   expect(source).toMatch(/if \(moving\) askForPicture\(/);
 });
+
+it('asks nothing of a page that cannot name the heart: mounted where there is no scene, the layer still mounts', () => {
+  // tools/early-hero-hydrate.test.tsx mounts the stage on a document with no getElementById.
+  expect(source).toMatch(/const ask = \(\) => \{ const heart = document\.getElementById\?\.\(heartId\); if \(heart\) askForPicture\(heart\); \};/);
+});

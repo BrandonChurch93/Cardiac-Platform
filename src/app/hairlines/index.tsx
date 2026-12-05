@@ -69,8 +69,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   /** How the last press that ended came to its end: a pointer's click opens a label only after "lifted". */
   let lastEnd: Parameters<typeof selects>[1] = null;
   const unanswered = {opens: false, own: 0};
-  /** One more picture, please: something of the layer's changed while the scene may be drawing nothing. */
-  const ask = () => { const heart = document.getElementById(heartId); if (heart) askForPicture(heart); };
+  /** One more picture, please: something of the layer's changed while the scene may be drawing nothing. A page that cannot name the heart has no scene to ask. */
+  const ask = () => { const heart = document.getElementById?.(heartId); if (heart) askForPicture(heart); };
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const measure = document.createElement('span');
   measure.className = css.measure;
