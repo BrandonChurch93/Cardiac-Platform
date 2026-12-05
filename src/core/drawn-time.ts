@@ -15,6 +15,20 @@ import {BEAT_LENGTH_MS} from './beat-length';
 /** The event a layer sends on the heart's element to ask for one more picture. No detail. */
 export const PICTURE_REQUEST='priorbeat:picture';
 export const DRAWN='priorbeat:drawn';
+/** A press on a dwell spot over the heart, reported by the scene on the heart's element (both events bubble). `PRESS` is sent inside
+ * the browser's pointerdown, before it returns, so a layer can answer the down inside `motion.feedbackMs`; `PRESS_END` when the press
+ * is let go, before what follows from it (the browser's click, the first picture of a turn). Every press has exactly one end, and
+ * no pointer has two presses open. The scene draws nothing for either: a layer that needs a picture asks for one. */
+export const PRESS='priorbeat:press';
+export const PRESS_END='priorbeat:press-end';
+/** `pointerId` pairs an end with its press. `spot` is the value of the spot's `data-hairline-spot`. `pageMs` is the time of the
+ * pointer event on the page's clock, the clock of `pictureMs`: the down's in a press, the end's in an end. */
+export interface PressDetail {version:1;pointerId:number;spot:string;pointer:'mouse'|'pen'|'touch';pageMs:number}
+/** How a press ended. `lifted`: let go on the spot (the browser's click follows). `turned`: the pointer went past the slop and has
+ * the heart from this instant. `left`: let go off the spot. `cancelled`: the browser took the gesture away, another pointer came
+ * down, the pointer or the page was lost, or the scene was taken down. */
+export type PressEndWhy='lifted'|'turned'|'left'|'cancelled';
+export interface PressEndDetail extends PressDetail {why:PressEndWhy}
 /** Pictures a layer asks for come no more often than this many a second: the rate of a moving page (`perf.targetFps`, 60), so a
  * layer whose motion is running gets a picture each sixtieth of a second and no more on a faster screen. PROVISIONAL (lead, 8:39 PM MT,
  * 4 December 2026): accepted until the look sample; change it here and nowhere else. */
