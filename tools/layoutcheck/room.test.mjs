@@ -52,6 +52,10 @@ test('a button, a link or any control but the stage\'s canvas in it leaves it un
 test('only an element whose nearest mark is the stage: none above it, or a nearer mark, is read as before', () => {
   assert.deepEqual(names(page([main, row(2, 'figure', {parent: 1, ancestors: [1]}), slot({stage: undefined}), canvas({stage: undefined})])), [], 'no stage above it');
   assert.deepEqual(names(page([main, stage, slot({markedBy: 3, role: 'card'}), canvas({stage: undefined, markedBy: 3})])), [], 'a mark of its own');
+  // each of the two alone, with nothing else to speak against it (two breaks read green before these lines: the control in it spoke first)
+  assert.deepEqual(names(page([main, row(2, 'figure', {parent: 1, ancestors: [1]}), slot({stage: undefined})])), [], 'no stage above it, and nothing in it');
+  assert.deepEqual(names(page([main, stage, slot({markedBy: 3, role: 'card'})])), [], 'a mark of its own, and nothing in it');
+  assert.deepEqual(names(page([main, stage, slot(), canvas({markedBy: 4, role: 'card'})])), [], 'the canvas in it has a mark of its own');
   // the canvas inside it must itself stand in the stage: one under a nearer mark is another thing's control
   assert.deepEqual(names(page([main, stage, slot(), row(5, 'div.card', {role: 'card', markedBy: 5, parent: 3, ancestors: [3, 2, 1]}), canvas({stage: undefined, markedBy: 5, parent: 5, ancestors: [5, 3, 2, 1]})])), []);
 });
