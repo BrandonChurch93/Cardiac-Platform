@@ -1359,7 +1359,7 @@ describe('gate with injectable live-command runner',()=>{
   for(const name of commands)it('a timeout of '+name+' is a HOLD, never a pass',()=>{
     const r=fakeRun({layout:[],change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'}),
       group:'process group 123 ended; no member of the group left'});}});
-    expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
+    expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n).sort(),'the checks started').toEqual([...commands].sort()); // The eight by name and in no order: the rule held here is that all eight are started, not in what order (the order of a good run is held by the first test of this block).
     // The lead's ruling of 7:57 PM, item 5: a HOLD that comes from the layout time limit says that the figure used was the provisional floor.
     const floorWords=name==='layoutcheck'?'. The limit used was the provisional floor; no finished full pass of the judge is recorded in tools/phase-two-check.mjs (layoutRecord)':'';
     expect(r.line(name)).toBe('HOLD: '+name+' — npm '+r.calls.find(c=>c.n===name).args.join(' ')+' — timed out after '+(name==='layoutcheck'?45:15)+' minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass'+floorWords);
