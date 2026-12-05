@@ -13,6 +13,7 @@
 //   - the field differs from the two walks done again here by a plain search with no heap
 //     (so the file is not held to the engine's search, nor to itself),
 //   - a shown time is outside one period, or does not add back up to the walk's time,
+//   - two lit neighbours are shown further apart, counted round the period, than one step of the walk,
 //   - a cell of another channel is lit, a dead or cut cell is lit, or an alive cell outside the channels is dark,
 //   - the worker, the client or the engine's entry file names this file.
 import {describe,expect,it} from 'vitest';
@@ -118,6 +119,32 @@ describe('each cell is shown at its time less whole periods',()=>{
   it('the cells of the loop\'s own channel are all within the first period',()=>{
     const g=makeGrid(config,spec,[]);
     for(const l of loopFields(caseId).loops)for(let i=0;i<n;i++)if(g.channel[i]===l.id&&l.ticks[i]>=0)expect(l.periods[i]).toBe(0);
+  });
+});
+
+describe('the shown times run round the period with no jump',()=>{
+  for(const [name,paths] of Object.entries(plans))it(name+': two lit neighbours are never further apart, counted round the period, than one step',()=>{
+    const g=makeGrid(config,spec,paths);
+    for(const l of loopFields(caseId,paths).loops){
+      const T=l.durationTicks;let pairs=0,wraps=0;
+      const pair=(a,b,axis)=>{
+        if(l.ticks[a]<0||l.ticks[b]<0)return;
+        const d=Math.abs(l.ticks[a]-l.ticks[b]),round=Math.min(d,T-d);pairs++;if(round!==d)wraps++;
+        expect(round,'cells '+a+' and '+b).toBeLessThanOrEqual(g.edgeTicks[axis][g.tissue[a]][g.tissue[b]]);
+      };
+      for(let i=0;i<n;i++){const x=i%nx,y=Math.floor(i/nx)%ny;
+        if(x+1<nx)pair(i,i+1,0);if(y+1<ny)pair(i,i+nx,0);if(i+plane<n)pair(i,i+plane,1);}
+      expect(pairs).toBeGreaterThan(10000);
+      // The turn's end falls on a few pairs only: there the shown time goes from the period's end to 0.
+      expect(wraps).toBeGreaterThan(0);expect(wraps).toBeLessThan(20);
+    }
+  });
+  it('baseline, as surveyed: most of the wall is lit after the turn has come round, a whole period taken off',()=>{
+    const off=l=>{const by=[];for(let i=0;i<n;i++)if(l.ticks[i]>=0)by[l.periods[i]]=(by[l.periods[i]]||0)+1;return by;};
+    const f=loopFields(caseId);
+    expect(f.loops.map(off)).toEqual([[1113,4959,15],[540,4971,36],[399,5025]]);
+    expect(f.loops.map(l=>l.reached)).toEqual([6087,5547,5424]);
+    expect(f.loops.map(l=>l.wholePeriodsMost)).toEqual([2,2,1]);
   });
 });
 
