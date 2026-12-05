@@ -20,7 +20,7 @@ type Atlas=(t:Parameters<typeof makeAtlasWith>[0],scene:Parameters<typeof makeAt
 export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(queue:(change:DrawChange)=>void)=>void) {
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-label','Atlas-derived beating heart. Drag to turn the study.');
-  canvas.style.cssText='display:block;width:100%;height:100%;min-height:0;touch-action:pan-y;mix-blend-mode:lighten;cursor:grab';
+  canvas.style.cssText='display:block;width:100%;height:100%;min-height:0;touch-action:pan-y;cursor:grab';
   const floorEligible=()=>isFloorRoute(host.dataset.screen,host.dataset.section);
   // Kept only so the read-only readout and the frame-rate fallback can reach the objects that draw.
   let heart:HeartSource|undefined,floorPass:ReturnType<typeof visitorFloorPass<ReturnType<typeof createHeartFloor>>>|undefined;
@@ -29,7 +29,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
     heart=atlas;floorPass=floor;
     return {...atlas,beforeSample:floor.beforeSample,dispose:()=>{floor.dispose();atlas.dispose();}};
-  },false);
+  },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
   try{
@@ -119,9 +119,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // before the browser paints; toBlob snapshots at invocation.
       const w=canvas.width,h=canvas.height,az=core.azimuth,f=core.lastFrame;
       try{
-        core.azimuth=0;core.size(192,192,'case-preview');core.draw(0);
+        // The preview keeps its own opaque backdrop: coverage is off for this one draw.
+        core.coverage=false;core.azimuth=0;core.size(192,192,'case-preview');core.draw(0);
         canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gallery preview unavailable')),'image/png');
-      }finally{core.azimuth=az;core.size(w,h,'visitor');core.draw(f)}
+      }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor');core.draw(f)}
     }));
     cleanup.push(removePreview);
     // Read-only. Contract version 1 is written out in scene-readout.ts. Nothing in the product calls it.

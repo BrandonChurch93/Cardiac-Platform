@@ -33,8 +33,14 @@ export class SceneCore {
   private center=new THREE.Vector3();
   private viewElevation=0;
   private visitorSamples:number|null=null;
+  /** Coverage alpha. Off unless the fourth constructor argument is true, and the film never passes it. When on, a frame is
+   * drawn with no backdrop and the canvas carries alpha: 1 where the scene covers a pixel, 0 where nothing was drawn, so the
+   * page behind shows through without any blend mode. May be set false for one draw to get the opaque picture back. */
+  coverage:boolean;
+  private presentCover:THREE.ShaderMaterial|null=null;
   lastFrame=0; tier:Level='draft'; visitorTier='balanced';format='custom';diagnostic='none'; azimuth=0;
-  constructor(canvas:HTMLCanvasElement,factory:Factory,heavy=false){
+  constructor(canvas:HTMLCanvasElement,factory:Factory,heavy=false,coverage=false){
+    this.coverage=coverage;
     this.renderer=new THREE.WebGLRenderer({canvas,alpha:false,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
     this.renderer.setPixelRatio(1); this.renderer.setClearColor(0x000000,1);
     this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.AgXToneMapping;
@@ -49,6 +55,8 @@ export class SceneCore {
     this.target=new THREE.WebGLRenderTarget(1,1,rt);this.sum=new THREE.WebGLRenderTarget(1,1,{...rt,depthBuffer:false});
     this.accumulate=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:copy,uniforms:{frameMap:{value:this.target.texture},weight:{value:1}},transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,depthTest:false,depthWrite:false,toneMapped:false});
     this.present=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output,uniforms:{frameMap:{value:this.sum.texture},texel:{value:new THREE.Vector2(1,1)}},depthTest:false,depthWrite:false,toneMapped:true});
+    if(coverage)this.presentCover=new THREE.ShaderMaterial({vertexShader:v,fragmentShader:output.replace('gl_FragColor=vec4(c+.035*b,1.);','gl_FragColor=vec4(c+.035*b,clamp(texture2D(frameMap,vUv).a,0.,1.));'),
+      uniforms:this.present.uniforms,depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
   }
   size(w:number,h:number,name='custom'){
@@ -76,7 +84,9 @@ export class SceneCore {
   draw(frame:number){
     this.lastFrame=frame;
     const records=samples(frame,this.sampleCount(),cfg.film.fps,cfg.capture.shutterDeg);
-    const r=this.renderer;r.info.reset();r.setRenderTarget(this.sum);r.clear(true,false,false);
+    const r=this.renderer,cover=this.coverage===true&&!!this.presentCover,backdrop=cover?this.scene.background:null;
+    if(cover){this.scene.background=null;r.setClearColor(0x000000,0);}
+    r.info.reset();r.setRenderTarget(this.sum);r.clear(true,false,false);
     this.quad.material=this.accumulate;this.accumulate.uniforms.weight.value=1/records.length;
     const tangent=Math.tan(this.camera.fov*Math.PI/360);
     const z=this.fieldWidthMm===null?290*Math.tan(35*Math.PI/360)/tangent:this.fieldWidthMm/(2*this.camera.aspect*tangent);
@@ -91,12 +101,13 @@ export class SceneCore {
       r.setRenderTarget(this.target);r.clear();r.render(this.scene,this.camera);
       r.setRenderTarget(this.sum);r.render(this.stage,this.screenCam);
     }
-    this.camera.clearViewOffset();this.quad.material=this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
+    this.camera.clearViewOffset();this.quad.material=cover?this.presentCover!:this.present;r.setRenderTarget(null);r.clear();r.render(this.stage,this.screenCam);
+    if(cover){this.scene.background=backdrop;r.setClearColor(0x000000,1);}
   }
   info(){const fixture=this.fixture.describe(),atlas=fixture.id==='phase-1-atlas-heart';return {phase:atlas?'heart-test':'ground-truth',stage:atlas?'atlas-derived study (not accepted)':'calibration (not product)',fps:cfg.film.fps,frame:this.lastFrame,format:this.format,width:this.w,height:this.h,tier:this.tier,visitorTier:this.visitorTier,samples:this.sampleCount(),seed:cfg.seed,three:THREE.REVISION,keys:Object.fromEntries(cfg.keys.map(k=>[k.id,k.sha256])),standins:[atlas?'first-atlas-study':'calibration-fixture'],gpuCalls:this.renderer.info.render.calls,gpuTriangles:this.renderer.info.render.triangles,gpuTextures:this.renderer.info.memory.textures,fixture};}
   caps(){
     const gl=this.renderer.getContext() as WebGL2RenderingContext,x=gl.getExtension('WEBGL_debug_renderer_info');
     return {webgl2:gl instanceof WebGL2RenderingContext,vendor:x?gl.getParameter(x.UNMASKED_VENDOR_WEBGL):gl.getParameter(gl.VENDOR),renderer:x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),version:gl.getParameter(gl.VERSION),maxTexture:gl.getParameter(gl.MAX_TEXTURE_SIZE),floatColor:!!gl.getExtension('EXT_color_buffer_float'),extensions:gl.getSupportedExtensions(),shaderPrecision:gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision};
   }
-  dispose(){this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
+  dispose(){this.fixture.dispose();this.quad.geometry.dispose();this.accumulate.dispose();this.present.dispose();this.presentCover?.dispose();this.target.dispose();this.sum.dispose();this.renderer.dispose();}
 }
