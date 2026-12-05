@@ -12,8 +12,10 @@ import {dragged,keyed,offsetAt,other,pressed,released,sheetBox,type SheetAt} fro
 // reduced motion travel becomes a fade of motion.reduced.fadeMs.
 export const sheetOffsetVar='--sheet-offset';
 type How='rise'|'lower'|'settle'|'key';
-type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,keys?:PhoneKeys};
-export function PhoneSheet({name,at,move,heading,children,foot,keys=phoneKeys()}:Props){
+type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
+  // A sheet that stays at the heart's line (the case lists): it has no handle, since it has nowhere to go.
+  held?:boolean,keys?:PhoneKeys};
+export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=false,keys=phoneKeys()}:Props){
   const sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),bodyId=useId();
   const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
   const box=()=>{
@@ -59,15 +61,24 @@ export function PhoneSheet({name,at,move,heading,children,foot,keys=phoneKeys()}
     const b=box();
     go(released(dragged(h.offset,e.clientY-h.y,b),e.timeStamp-h.lastNow>sheetMotion.coastHalfLifeMs?0:h.speed,sheetMotion.coastHalfLifeMs,b),'settle');
   };
+  // Keyboard focus inside the sheet: the focused thing is brought whole into view,
+  // across (a card in the case gallery) and down. If the sheet is at rest and the
+  // focus is below its heading, the sheet rises first, so the thing can be seen.
+  const focus=(e:React.FocusEvent<HTMLDivElement>)=>{
+    const el=e.target as HTMLElement;if(!el.matches(':focus-visible'))return;
+    // The browser itself leaves a half-seen thing where it is; this does not.
+    const show=()=>el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    if(!held&&at==='rest'&&!el.closest('header')){go('raised','key');requestAnimationFrame(show)}else show();
+  };
   // Enter and Space reach the button as a click with no pointer before it.
   const click=()=>{if(byHand.current){byHand.current=false;return}go(other(at),'key')};
   const key=(e:React.KeyboardEvent)=>{const to=keyed(e.key,at);if(to){e.preventDefault();if(to!==at)go(to,'key')}};
-  return <section ref={sheet} className={css.sheet} aria-label={name+' sheet'} data-phone-sheet="true" data-sheet-at={at}>
-    <button type="button" className={css.handle} aria-label={name+' sheet'} aria-expanded={at==='raised'} aria-controls={bodyId}
-      onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key}><i aria-hidden="true"/></button>
-    <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true">
+  return <section ref={sheet} className={css.sheet} aria-label={name+' sheet'} data-phone-sheet="true" data-sheet-at={at} data-sheet-held={held?'true':undefined}>
+    {!held&&<button type="button" className={css.handle} aria-label={name+' sheet'} aria-expanded={at==='raised'} aria-controls={bodyId}
+      onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key}><i aria-hidden="true"/></button>}
+    <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus}>
       <header className={css.sheetHead}>{heading}</header>
-      <div className={css.sheetPanel}>{children}</div>
+      <div id={panelId} className={css.sheetPanel}>{children}</div>
       <footer className={css.sheetFoot}>{foot}</footer>
     </div>
   </section>;

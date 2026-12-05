@@ -72,7 +72,16 @@
 /* The sheet. Its bottom is the room's bottom; only its height changes, never a transform. */
 .sheet{--sheet-offset:0px;position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(var(--box) - var(--room)*var(--heart-share) - var(--sheet-offset));display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);font-weight:var(--weight-glass)}
 .sheet[data-sheet-at=rest]{--sheet-offset:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)))}
-.handle{flex:none;display:grid;place-items:center;width:100%;height:var(--touch);padding:0;touch-action:none;cursor:grab}
+/* The case lists (IN-2, IN-3): the list is the screen's job, so the sheet stays at the
+   heart's line and has no handle. The bottom line stands above it, inside the heart's
+   share, so it is whole in view on arrival; the heart takes what the two leave. */
+.room[data-room-list] .main{padding-bottom:calc(var(--box) - var(--room)*var(--heart-share))}
+.room[data-room-list] .low{height:auto;padding-top:8px}
+.sheet[data-sheet-held] .sheetBody{padding-top:14px}
+.sheetPanel>[data-case-board]>section{width:auto;margin:0}
+/* touch-action none, said strongly enough to stand over the page's own rule for
+   buttons: otherwise the browser takes a finger's drag for a pan and cancels it. */
+.room .handle{flex:none;display:grid;place-items:center;width:100%;height:var(--touch);padding:0;touch-action:none;cursor:grab}
 /* Inside the handle's own box, so the ring never crosses the heading under it. */
 .room .handle:focus-visible{outline-offset:-4px}
 .handle i{width:calc(var(--touch)*1);height:4px;border-radius:2px;background:var(--faint)}
