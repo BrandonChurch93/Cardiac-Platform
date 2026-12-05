@@ -46,6 +46,13 @@ export function beatControls(beatMs:number,start:{playing:boolean;speed:number}=
   // The followed clock is at `atMs` at animation time `at`. `at` null: it starts at the next animation callback. `seen`: the last callback.
   let following=false,atMs=0,at:number|null=null,seen:number|null=null;
   const ms=(now:number|null)=>state.playing&&at!==null&&now!==null?atMs+(now-at)*state.speed:atMs;
+  /** Records a layer switched off or on again. True when the list of layers that are off changed. */
+  const switched=(d:Record<string,unknown>):boolean=>{
+    if(typeof d.layer!=='string'||typeof d.enabled!=='boolean'||!(LAYERS as readonly string[]).includes(d.layer))return false;
+    const layer=d.layer as Layer,enabled=d.enabled;
+    if(enabled!==state.layersOff.includes(layer))return false;
+    state.layersOff=LAYERS.filter(l=>l===layer?!enabled:state.layersOff.includes(l));return true;
+  };
   return {
     state:():ClockState=>({...state,layersOff:[...state.layersOff]}),
     playing:()=>state.playing,
@@ -72,12 +79,10 @@ export function beatControls(beatMs:number,start:{playing:boolean;speed:number}=
         if(change.seekSeconds!==undefined){atMs=change.seekSeconds*1000;at=null;}
         else if(change.transport&&at!==null){atMs=reached;at=state.playing?seen:null;}
       }
-      if(typeof d.layer==='string'&&typeof d.enabled==='boolean'&&(LAYERS as readonly string[]).includes(d.layer)){
-        const layer=d.layer as Layer,off=state.layersOff.includes(layer);
-        if(d.enabled===off){
-          state.layersOff=LAYERS.filter(l=>l===layer?!d.enabled:state.layersOff.includes(l));change.layers=true;
-        }
-      }
+      change.layers=switched(d);
       return change;
-    }};
+    },
+    /** Only the layer switch of an event's detail (`{layer,enabled}`): its transport, position and speed are not read, and the clock is
+     * left as it is. This is what a held study frame takes of a control. True when a switch was recorded. */
+    layer(detail:unknown):boolean{return !!detail&&typeof detail==='object'&&switched(detail as Record<string,unknown>);}};
 }

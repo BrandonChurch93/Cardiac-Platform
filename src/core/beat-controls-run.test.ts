@@ -174,14 +174,34 @@ describe('the time controls on the visitor\'s heart',()=>{
     expect(second.heart.outline).not.toEqual(first.heart.outline);expect(second.frame.beatPhase).not.toBe(first.frame.beatPhase);
     a.dispose();
   });
-  it('under ?studyFrame=N the held frame wins: the controls change nothing',()=>{
+  it('under ?studyFrame=N the held frame wins: with no layer switch sent, the controls change nothing',()=>{
     const a=setup('?studyFrame=19');
     const before=JSON.stringify(a.read()),draws=a.draws(),data=JSON.stringify(a.host.dataset);
-    for(const detail of [{transport:'pause',positionMs:212,speed:.25},{positionMs:400},{speed:.5},{transport:'play',positionMs:0,speed:1},{layer:'Fat',enabled:false}])a.send(detail);
+    // The last three are not layer switches: a layer the kit does not name, a switch with no on or off, and one already as asked.
+    for(const detail of [{transport:'pause',positionMs:212,speed:.25},{positionMs:400},{speed:.5},{transport:'play',positionMs:0,speed:1},
+      {layer:'muscle',enabled:false},{layer:'Scar'},{layer:'Scar',enabled:true},null,'Scar'])a.send(detail);
     expect(a.draws()).toBe(draws);expect(JSON.stringify(a.read())).toBe(before);expect(JSON.stringify(a.host.dataset)).toBe(data);
     a.ticks(90);
     expect(a.draws()).toBe(draws);expect(state.draws.every(([frame,within])=>frame===19&&within===0)).toBe(true);
     expect(a.read().frame).toMatchObject({index:19,frozen:true,timeMs:19*1000/30});expect(a.host.dataset.layersOff).toBeUndefined();
+    a.dispose();
+  });
+  it('under ?studyFrame=N a layer switch is taken, and nothing else of the event that carries it',()=>{
+    // The lead's ruling of 12:48 AM MT, 5 December 2026. The clock, the frame and the picture stay the held frame's.
+    const a=setup('?studyFrame=19'),before=JSON.stringify(a.read()),draws=a.draws(),data={...a.host.dataset};
+    a.send({layer:'Scar',enabled:false});
+    expect(a.host.dataset).toEqual({...data,layersOff:'Scar'});
+    // A switch that comes with a transport, a position and a speed: the switch is taken, the rest is dropped.
+    a.send({layer:'Channels',enabled:false,transport:'pause',positionMs:212,speed:.25});
+    expect(a.host.dataset).toEqual({...data,layersOff:'Scar Channels'});
+    a.send({positionMs:400});a.send({speed:.5});a.send({transport:'play',positionMs:0,speed:1});
+    a.ticks(90);
+    expect(state.draws.every(([frame,within])=>frame===19&&within===0)).toBe(true);
+    expect(a.read().frame).toMatchObject({index:19,frozen:true,timeMs:19*1000/30});expect(JSON.stringify(a.read())).toBe(before);
+    // Nothing is drawn for a switch today: no layer changes the drawing yet.
+    expect(a.draws()).toBe(draws);
+    a.send({layer:'Scar',enabled:true});expect(a.host.dataset.layersOff).toBe('Channels');
+    a.send({layer:'Channels',enabled:true});expect(a.host.dataset).toEqual({...data,layersOff:''});
     a.dispose();
   });
   it('still pauses, scrubs and slows under reduced motion: they are the visitor\'s own hand',()=>{

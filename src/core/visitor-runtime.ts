@@ -333,12 +333,15 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const control=(event:Event)=>{
       // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too.
       if(((event as CustomEvent<unknown>).detail as {view?:unknown}|null)?.view==='reset'){reset(false,event.timeStamp);return;}
-      // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not the element, not a pixel.
-      if(fixed!==null)return;
-      const change=controls.apply((event as CustomEvent<unknown>).detail,t);
       // Layer switches are stated on the element and change no drawing: the scene has no wave, scar or channel, and no switch for fat or
       // vessels. `data-layers-off` lists the layers asked off, in the kit's order, separated by spaces; empty when all are on.
-      if(change.layers)host.dataset.layersOff=controls.state().layersOff.join(' ');
+      const layersOff=()=>{host.dataset.layersOff=controls.state().layersOff.join(' ');};
+      // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not a pixel. One thing is taken of an event
+      // there, its layer switch ({layer,enabled}) and nothing else of it (lead, 12:48 AM MT, 5 December 2026: what reads a held frame
+      // must be able to ask a layer off). A held frame that is sent no switch is as it was: the element carries no data-layers-off.
+      if(fixed!==null){if(controls.layer((event as CustomEvent<unknown>).detail))layersOff();return;}
+      const change=controls.apply((event as CustomEvent<unknown>).detail,t);
+      if(change.layers)layersOff();
       if(!change.time)return;
       followed=true;t=controls.seconds();
       // A held clock is not a frame rate: the window starts again, and the next running callback only sets the clock's mark.
