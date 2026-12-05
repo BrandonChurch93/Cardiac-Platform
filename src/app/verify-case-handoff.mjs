@@ -1,21 +1,19 @@
 // A small, real local walkthrough, not the 184-view interface audit.
 // Uses the product bootstrap and atlas, native browser history and real download.
-import {build,preview} from 'vite';
+import {preview} from 'vite';
 import {chromium} from 'playwright-core';
-import {existsSync,readFileSync,mkdtempSync,writeFileSync,symlinkSync} from 'node:fs';
+import {existsSync,readFileSync,mkdtempSync,writeFileSync} from 'node:fs';
 import {homedir,tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {join} from 'node:path';
 import {strict as assert} from 'node:assert';
 import {execFileSync} from 'node:child_process';
+import {buildInto} from './smoke-build.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),p=cfg.cases.list.find(x=>x.id===cfg.cases.demoCase),w=cfg.cases.wren;
 const path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address;
 const out=mkdtempSync(join(tmpdir(),'priorbeat-session-'));
-// Build with the real production config, then run the repository's physical
-// route emitter outside the worktree. No SPA rewrite or dev-worker substitute.
-const dist=join(out,'dist');
-await build({logLevel:'warn',build:{outDir:dist,emptyOutDir:true}});
-symlinkSync(resolve('config'),join(out,'config'),'dir');
-execFileSync(process.execPath,[resolve('tools/route-files.mjs'),'--emit'],{cwd:out});
+// Build with the real production config and every step `npm run build` runs, in its
+// order, outside the worktree. No SPA rewrite or dev-worker substitute.
+const dist=await buildInto(out,{logLevel:'warn',build:{emptyOutDir:true}});
 const server=await preview({logLevel:'warn',build:{outDir:dist},preview:{host:'127.0.0.1',port:0}});const base='http://127.0.0.1:'+server.httpServer.address().port;
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -48,7 +46,7 @@ try{
   await version().selectOption('v2');assert.equal(await computed.count(),0);await page.goBack();await at('PL-3');await page.getByRole('button',{name:'Run local study'}).focus();await page.keyboard.press('Enter');await computed.waitFor();const v2=await snapshot();assert.equal(v2.counts['Loops found'],String(w.result.loops.value));assert.equal(v2.counts.Length,w.plans.v2.length.value+' mm');assert.equal(v2.counts.Points,String(w.plans.v2.points.value));assert.equal(v2.counts['Sites tested'],String(w.twinTest.pacingPoints.value));
   await page.goBack();await at('PL-2');assert.equal(await version().inputValue(),'v2');await version().selectOption('v1');
   await page.locator('details > summary').filter({hasText:'Working copy'}).click();
-  await page.getByRole('button',{name:'Restore PL-2 starting state'}).click();assert.equal(await version().inputValue(),'v2');await page.getByRole('button',{name:'Undo change'}).click();assert.equal(await version().inputValue(),'v1');
+  await page.getByRole('button',{name:'Restore starting state: '+cfg.screens.find(s=>s.code==='PL-2').name}).click();assert.equal(await version().inputValue(),'v2');await page.getByRole('button',{name:'Undo change'}).click();assert.equal(await version().inputValue(),'v1');
   await version().selectOption('v2');await open('HO-3');assert(await page.getByText(/The plan is not signed/).isVisible());assert.equal(await page.getByRole('button',{name:'Download demo handoff'}).count(),0);
   await page.getByRole('link',{name:'Review the plan'}).click();await at('HO-1');await page.getByRole('button',{name:'Sign this plan in this sitting'}).click();assert(await page.getByText(/Signed in this sitting/).isVisible());
   await open('HO-2');assert(await page.getByText(w.plans.v2.length.value+' '+w.plans.v2.length.unit,{exact:true}).isVisible());

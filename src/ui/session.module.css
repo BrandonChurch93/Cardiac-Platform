@@ -1,4 +1,4 @@
-.panel{min-width:0}.panel h3{margin:16px 0 7px;font-size:max(15px,var(--text-min));font-weight:580}
+.panel{min-width:0}.panel.panel h3{margin:16px 0 7px;font-size:max(15px,var(--text-min));font-weight:580}
 .panel dl+dl,.panel details+dl{margin-top:9px}
 /* Ordinary wide PL-4, when a calculation exists. Pair neighboring facts on
    the same baseline band; keep each term with its value in source order.
@@ -22,9 +22,9 @@
   [data-screen="PL-4"] .panel:has([data-computed-study]) [data-computed-study]>h3:is(h3){font-size:max(18px,var(--text-min))}
 }
 .field{display:grid;gap:6px;margin:12px 0;font-size:max(14px,var(--text-min));color:var(--muted)}
-.field input,.field select{min-height:var(--touch);min-width:0;width:100%;font-size:max(16px,var(--text-min));color:var(--ink);padding:8px 10px}
+.field.field input,.field.field select{min-height:var(--touch);min-width:0;width:100%;font-size:max(16px,var(--text-min));color:var(--ink);padding:8px 10px}
 .panel .state{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:max(14px,var(--text-min))}.state b{color:var(--faint)}
-.panel .action,.tools button{min-height:var(--touch);border:1px solid var(--line);border-radius:5px;padding:8px 12px;color:var(--ink);margin:8px 0}
+.panel .action,.tools.tools button{min-height:var(--touch);border:1px solid var(--line);border-radius:5px;padding:8px 12px;margin:8px 0}.panel .action,.tools.tools button:not(:hover){color:var(--ink)}
 .actionLink,.receipt a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent)!important}
 .receipt{display:grid;gap:4px;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}
 .receipt strong{font-size:max(16px,var(--text-min));font-weight:550;color:var(--accent)}.receipt span{color:var(--muted);font-size:max(14px,var(--text-min))}
@@ -38,7 +38,7 @@
      No fixed height or nowrap: enlarged text can still wrap and scroll. */
   main[data-screen="PL-5"]:not([data-guided] *)>.tools[open]>summary+p{max-width:none}
 }
-.study{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}.study progress{display:block;width:100%;height:4px;accent-color:var(--accent)}.study a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent)}.study ul{padding-left:20px;font-variant-numeric:tabular-nums}
+.study{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}.study progress{display:block;width:100%;height:4px;accent-color:var(--accent)}.study.study a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent)}.study ul{padding-left:20px;font-variant-numeric:tabular-nums}
 /* PL-4, the answer first (the lead's orders of 12:13 and 12:36 AM MT, 5 December 2026): the
    result's holder is the pane's first block. Nothing stands above it but the pane's own
    padding, so the holder's line and the space over and under it go from its head; the same
@@ -56,17 +56,17 @@
 .form .handoffDownload:is(:active,[data-contact]){box-shadow:inset 0 0 0 2px #6b512d,inset 0 0 0 100px rgba(55,38,12,.2)}
 .choiceDialog{margin-top:12px}
 .pointCoords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pointEditor .field{margin:8px 0}.pointEditor select{max-width:100%}.pointEditor button{margin-right:5px}
+.pointEditor .field{margin:8px 0}.pointEditor.pointEditor select{max-width:100%}.pointEditor button{margin-right:5px}
 /* The scope, stationary drawing and real route action own separate rows.
    Only the controls pane scrolls when the phone or text size needs it. */
 [data-wall-workspace="phone"]{display:grid;grid-template-rows:auto auto clamp(100px,19.5dvh,186px) minmax(0,1fr) auto;gap:4px;min-height:0;margin:0;padding:8px 0 0;border:0}
 [data-wall-workspace] [data-wall-scope]{margin:0}
 .chartTitle,.chartFooter{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.chartTitle h3,.panel .chartTitle button{margin:0}
+.chartTitle.chartTitle h3,.panel .chartTitle button{margin:0}
 [data-wall-workspace] .chart{width:100%;height:100%;margin:0}
 [data-wall-workspace] .pointEditor{display:contents}
 .chartControls{min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding:5px;padding:4px;scrollbar-width:thin}
-.chartControls p{margin:4px 0}.chartControls .coordinates{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chartControls.chartControls p{margin:4px 0}.chartControls .coordinates{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .chartControls .coordinates .field{margin:0;grid-template-rows:auto var(--touch)}
 .fieldUnit{display:block}.chartControls .coordinates input{height:var(--touch)}
 .chartControls .action{margin-block:4px}.chartControls .pointCoords{gap:8px}
@@ -91,7 +91,7 @@
   [data-screen="HO-3"] .receipt~.disclosure{margin-top:4px}
 }
 @media(max-width:650px){
-  .sliceButtons .phoneAlternative{display:block;min-width:var(--touch);padding-inline:6px}
+  .sliceButtons.sliceButtons .phoneAlternative{display:block;min-width:var(--touch);padding-inline:6px}
   .wideAlternative{display:none}
   .editor[data-wall-editor]{display:grid;gap:4px}
   .editor[data-wall-editor] .chart{margin:0;height:clamp(115px,24dvh,210px)}
@@ -130,4 +130,4 @@
   dialog:has(.choiceDialog) .choiceDialog{grid-column:1/-1;gap:6px;margin:0}
   dialog:has(.choiceDialog) .choiceDialog button{padding-inline:6px}
 }
-.sliceFrame{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:5px;background:#1a1916}.sliceFrame>div,.sliceButtons{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sliceFrame>div{color:var(--muted);font-size:max(12px,var(--text-min));margin-bottom:8px}.sliceFrame strong{font-size:max(10px,var(--text-min));letter-spacing:.13em;color:var(--ink)}.sliceFrame canvas{display:block;width:min(100%,250px,var(--picture-side,100%));aspect-ratio:1;margin:auto;image-rendering:pixelated}.sliceFrame figcaption{font-size:max(13px,var(--text-min));color:var(--muted);margin:7px 0}.sliceButtons{justify-content:flex-start}.sliceButtons button{border:1px solid var(--line);border-radius:4px;min-height:var(--touch);padding:6px 10px}.proposed{color:#e7a26e}.reference{color:#a9ead7}.flagLog{padding-left:21px;font-size:max(14px,var(--text-min))}.flagLog li{padding:4px 0}
+.sliceFrame{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:5px;background:#1a1916}.sliceFrame>div,.sliceButtons{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sliceFrame>div{color:var(--muted);font-size:max(12px,var(--text-min));margin-bottom:8px}.sliceFrame strong{font-size:max(10px,var(--text-min));letter-spacing:.13em;color:var(--ink)}.sliceFrame canvas{display:block;width:min(100%,250px,var(--picture-side,100%));aspect-ratio:1;margin:auto;image-rendering:pixelated}.sliceFrame figcaption{font-size:max(13px,var(--text-min));color:var(--muted);margin:7px 0}.sliceButtons{justify-content:flex-start}.sliceButtons.sliceButtons button{border:1px solid var(--line);border-radius:4px;min-height:var(--touch);padding:6px 10px}.proposed{color:#e7a26e}.reference{color:#a9ead7}.flagLog{padding-left:21px;font-size:max(14px,var(--text-min))}.flagLog li{padding:4px 0}

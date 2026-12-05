@@ -1,15 +1,17 @@
 // Loopback production build; two native sizes in sequence in a single Chromium.
 // No app internals and no file import: only actions available to a visitor.
-import {build,preview} from 'vite';
+import {preview} from 'vite';
 import {chromium} from 'playwright-core';
-import {mkdtempSync,readFileSync,symlinkSync,writeFileSync,existsSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {tmpdir,homedir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-const out=mkdtempSync(join(tmpdir(),'priorbeat-intake-')),dist=join(out,'dist'),cfg=JSON.parse(readFileSync('config/showcase.json')),path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address;
-console.log('Private intake evidence: '+out);await build({logLevel:'error',build:{outDir:dist}});symlinkSync(resolve('config'),join(out,'config'));execFileSync(process.execPath,[resolve('tools/route-files.mjs'),'--emit'],{cwd:out});
+import {buildInto} from './smoke-build.mjs';
+const out=mkdtempSync(join(tmpdir(),'priorbeat-intake-')),cfg=JSON.parse(readFileSync('config/showcase.json')),path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address;
+// Every step `npm run build` runs, in its order, with the bundle in this smoke's own folder.
+console.log('Private intake evidence: '+out);const dist=await buildInto(out,{logLevel:'error'});
 const server=await preview({logLevel:'error',build:{outDir:dist},preview:{host:'127.0.0.1',port:0}}),base='http://127.0.0.1:'+server.httpServer.address().port;
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});

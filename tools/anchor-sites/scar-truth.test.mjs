@@ -12,6 +12,9 @@
 //   - a changed pixel in the heart's mirror on the floor is counted apart and does not fail, with a floor; with no floor it FAILS;
 //   - a change in the mirror alone is not a scar on the heart, and FAILS;
 //   - a page that never marks the scar as drawn (data-tissue-layers) FAILS as "the scar is not drawn";
+//   - a changed pixel under a box of the page (a label, a line, a panel over the canvas) is counted apart and does
+//     not fail, whatever lies under it; a change under boxes alone FAILS; the rise and the cells in sight leave
+//     such pixels out; and how much of the layer lies under boxes is counted: the limit of what was judged;
 // and that its own drawing of the heart is right: the pixel where each label site is drawn carries back to that site's cell.
 import {beforeAll,describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
@@ -19,7 +22,8 @@ import {Vector3} from 'three';
 import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
-import {FLOOR,STATED,carrier,coverage,differing,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,outlineOf,rasterFaces,riseOf,sceneView,screenVertices,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {coverOf} from './page-boxes.mjs';
+import {FLOOR,STATED,boxLimit,carrier,coverage,differing,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,outlineOf,rasterFaces,riseOf,sceneView,screenVertices,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -27,7 +31,7 @@ const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals
 const W=960,H=540,box=[245,-46.5,470,529],camera={fovDeg:cfg.camera.fovDeg.max,azimuth:0,elevation:0};
 const sites=JSON.parse(readFileSync(new URL('./sites.json',import.meta.url),'utf8')).config['cases.wren.sites'].list;
 
-const placed=JSON.parse(readFileSync(new URL('./placed-cells.json',import.meta.url),'utf8'));
+const placed=JSON.parse(readFileSync(new URL('../../src/core/placed-cells.json',import.meta.url),'utf8'));
 
 let model,view,S,raster,carry,blank,scar,healthyDeep,noPlace,offHeart,edge,mirror,planeY,mirrorOwn,mirrorBlur,cells,channelCells,channels;
 // The first pixel, well inside its own kind, of each kind of placed cell that is not a scar cell.
@@ -280,5 +284,68 @@ describe('the scar truth instrument',()=>{
   it('fails when the page did not take the switch, and when the picture is not steady',()=>{
     const a=run(scar,{switched:false});expect(a.pass).toBe(false);expect(a.fails[0]).toMatch(/^the switch was not taken/);
     const b=run(scar,{again:picture([scar[0]])});expect(b.pass).toBe(false);expect(b.fails[0]).toBe('the picture is not steady: 1 pixels differ between two pictures of the same state');
+  });
+});
+
+describe('the page over the canvas',()=>{
+  // A box of the page laid over pixel k and its eight neighbours, as page-boxes.mjs gives it: no grace here, the box is exact.
+  const boxOver=(...ks)=>coverOf(ks.map((k,i)=>({name:'p.label "box '+i+'"',kind:'words',rect:[k%W-1,Math.floor(k/W)-1,k%W+2,Math.floor(k/W)+2]})),W,H,{grace:0});
+  it('counts a changed pixel under a box of the page apart, and does not fail on it',()=>{
+    expect(run([...scar,healthyDeep]).pass).toBe(false);
+    const under=boxOver(healthyDeep),r=run([...scar,healthyDeep],{under:under.at});
+    expect(r.fails).toEqual([]);expect(r.pass).toBe(true);
+    expect(r.count.other).toBe(0);expect(r.boxes.changed).toBe(1);expect(r.boxes.onHeart).toBe(1);
+    expect(lines(r)).toContain('  under the page\'s boxes, counted apart, not judged: 1 (on the heart: 1; off it: 0)');
+    expect(lines(r).at(-1)).toBe('PASS: every changed pixel that is not under a box of the page is on a scar cell (dead, with a place, over the main chamber); 1 under the page\'s boxes were counted apart');
+    // Off the heart too: a label beside the heart that changes with the switch is the page's, not the scene's.
+    const beside=run([...scar,offHeart],{under:boxOver(offHeart).at});
+    expect(beside.pass).toBe(true);expect(beside.boxes.changed).toBe(1);expect(beside.boxes.onHeart).toBe(0);expect(beside.count.offHeart).toBe(0);
+    // A pixel beside the box is judged as ever.
+    const two=run([...scar,healthyDeep,noPlace],{under:under.at});expect(two.pass).toBe(false);expect(two.count.noPlace).toBe(1);
+  });
+  it('says nothing of boxes when it was given none, and counts as before',()=>{
+    const r=run(scar);expect(r.boxes).toBe(null);expect(lines(r).some(l=>l.includes('box'))).toBe(false);
+    const none=run(scar,{under:()=>0});expect(none.boxes.changed).toBe(0);expect(none.pass).toBe(true);
+    expect(lines(none)).toContain('  under the page\'s boxes, counted apart, not judged: 0');
+    expect(lines(none).at(-1)).toBe('PASS: every changed pixel is on a scar cell (dead, with a place, over the main chamber)');
+  });
+  it('fails when the only change is under the page\'s boxes: that is not a scar seen on the heart',()=>{
+    const some=scar.slice(0,3),r=run(some,{under:boxOver(...some).at});
+    expect(r.pass).toBe(false);
+    expect(lines(r).at(-1)).toBe('FAIL: the scar is not seen on the heart: all 3 changed pixels are under the page\'s boxes or in the heart\'s mirror on the floor');
+    const withMirror=run([...some,mirrorOwn],{under:boxOver(...some).at});
+    expect(withMirror.pass).toBe(false);expect(withMirror.fails[0]).toMatch(/^the scar is not seen on the heart: all 4 changed pixels are under the page's boxes or in the heart's mirror/);
+  });
+  it('an unsteady pixel under a box is the page\'s and is counted apart; one beside it still fails',()=>{
+    const under=boxOver(healthyDeep).at;
+    const a=run(scar,{again:picture([healthyDeep]),under});expect(a.fails).toEqual([]);expect(a.unsteady).toBe(0);expect(a.boxes.unsteady).toBe(1);
+    expect(lines(a)).toContain('pixels that differ between two pictures of Scar on: 0 (and 1 under the page\'s boxes, counted apart)');
+    const b=run(scar,{again:picture([healthyDeep,scar[0]]),under});expect(b.pass).toBe(false);
+    expect(b.fails[0]).toBe('the picture is not steady: 1 pixels differ between two pictures of the same state');
+  });
+  it('leaves pixels under a box out of the rise and out of the cells in sight',()=>{
+    const s=strengthField(cells,{edgeMm:STATED.scar.edgeMm}),paint=new Uint8Array(blank);for(const k of scar)paint[4*k]=Math.round(200*s(carry(k).uv));
+    const all=riseOf(raster,carry,cells,s,stepOf(blank,paint)),hidden=new Set(scar.slice(0,500)),under=k=>hidden.has(k)?1:0;
+    const less=riseOf(raster,carry,cells,s,stepOf(blank,paint),{under});
+    const total=r=>r.bands.reduce((a,b)=>a+b.pixels,0);
+    expect(total(all)-total(less)).toBe(500);
+    const sum=o=>Object.values(o).reduce((a,v)=>a+v.pixels,0);
+    expect(sum(coverage(raster,carry,scar,cells))-sum(coverage(raster,carry,scar,cells,under))).toBe(500);
+  });
+  it('counts how much of the layer lies under the page\'s boxes: the limit of what it judged',()=>{
+    // No box: nothing is under one.
+    const allPixels=raster.face.reduce((n,f,k)=>n+(f>=0&&kind(k)==='scar'?1:0),0);
+    const free=boxLimit(raster,carry,cells,()=>0);
+    expect(free.pixels).toEqual({own:allPixels,under:0});expect(free.cells.wholly).toBe(0);expect(free.cells.partly).toBe(0);expect(free.cells.inSight).toBeGreaterThan(100);
+    expect(free.heart.under).toBe(0);expect(free.heart.pixels).toBe(raster.face.reduce((n,f)=>n+(f>=0?1:0),0));
+    // Every pixel of one scar cell under a box: that cell is wholly under; a single pixel of another: partly.
+    const cellOf=k=>carry(k).cell.join(','),first=cellOf(scar[0]),whole=new Set(scar.filter(k=>cellOf(k)===first));
+    const other=scar.find(k=>cellOf(k)!==first&&scar.filter(j=>cellOf(j)===cellOf(k)).length>1);
+    const under=k=>whole.has(k)||k===other?1:0,l=boxLimit(raster,carry,cells,under);
+    // scar holds the pixels inside the test's frame; every pixel of the first cell is among them only if none lies outside it.
+    const firstAll=raster.face.reduce((n,f,k)=>n+(f>=0&&kind(k)==='scar'&&cellOf(k)===first?1:0),0);
+    expect(l.cells).toEqual({inSight:free.cells.inSight,wholly:firstAll===whole.size?1:0,partly:firstAll===whole.size?1:2});
+    expect(l.pixels).toEqual({own:allPixels,under:whole.size+1});
+    expect(l.words).toBe(`the scar's own cells under the page's boxes: ${l.cells.wholly} wholly, ${l.cells.partly} partly, of ${l.cells.inSight} in sight; ${whole.size+1} of their ${allPixels} pixels. These are not judged.`);
   });
 });
