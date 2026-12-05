@@ -1,0 +1,96 @@
+// CPU controls for the phone probe's wait. A hand-built stand-in for the page:
+// no browser, no layout engine, no pixels. What only a real browser can prove
+// is listed at the foot of this file.
+const {test}=process.env.VITEST_WORKER_ID?await import('vitest'):await import('node:test');
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {settleBox,rowState,unprovenEntry,touchTravel,stillPx,stillLimitMs,safeBottom} from './phone-fold.mjs';
+
+// A link whose box is read once per picture; tops gives its top at each reading,
+// the last value repeating. A clock that moves only when a picture is taken.
+function stand(tops,{msPerPicture=100}={}){
+  let n=-1,clock=0,pictures=0;
+  const box=()=>{const top=tops[Math.min(n,tops.length-1)];return [303,top,374,top+44];};
+  return {page:{screenshot:async()=>{pictures++;n++;clock+=msPerPicture;return Buffer.alloc(0);}},
+    target:{evaluate:async()=>box()},now:()=>clock,box,get pictures(){return pictures;}};
+}
+
+test('the wait is 0.1 px over two pictures, bounded at 5 s',()=>{assert.equal(stillPx,.1);assert.equal(stillLimitMs,5000);});
+test('a still link settles on its second picture and gives the box it held',async()=>{
+  const s=stand([700]),r=await settleBox(s.page,s.target,{now:s.now});
+  assert.deepEqual(r,{settled:true,box:[303,700,374,744],lastTwoBoxes:[[303,700,374,744],[303,700,374,744]],pictures:2,waitedMs:200});
+});
+test('a moving link is waited for, and the box returned is where it stopped',async()=>{
+  const s=stand([900,820,760,731,731]),r=await settleBox(s.page,s.target,{now:s.now});
+  assert.equal(r.settled,true);assert.equal(r.pictures,5);assert.deepEqual(r.box,[303,731,374,775]);assert.deepEqual(r.lastTwoBoxes,[r.box,r.box]);
+});
+// Boxes come in 64ths of a px, so the stand-in uses values a float holds exactly.
+test('within 0.1 px between two pictures is still; more is not',async()=>{
+  const near=stand([700,700.09375]),a=await settleBox(near.page,near.target,{now:near.now});
+  assert.equal(a.settled,true);assert.equal(a.pictures,2);
+  const far=stand([700,700.125,700.125]),b=await settleBox(far.page,far.target,{now:far.now});
+  assert.equal(b.settled,true);assert.equal(b.pictures,3);
+  // Any one edge counts, not only the top.
+  let k=0;const wide={evaluate:async()=>[303,700,374+(k++),744]},page={screenshot:async()=>Buffer.alloc(0)};let t=0;
+  assert.equal((await settleBox(page,wide,{now:()=>t+=1000})).settled,false);
+});
+test('a link that never stops is given up at the limit with its last two boxes',async()=>{
+  const tops=Array.from({length:200},(_,i)=>700+i),s=stand(tops),r=await settleBox(s.page,s.target,{now:s.now});
+  assert.equal(r.settled,false);assert(r.waitedMs>=stillLimitMs);assert(r.waitedMs<stillLimitMs+200);
+  assert.equal(r.pictures,s.pictures);assert.equal(r.lastTwoBoxes[1][1]-r.lastTwoBoxes[0][1],1);assert.deepEqual(r.box,r.lastTwoBoxes[1]);
+  const e=unprovenEntry('FI-4 Model limits touch','swipe 2',r);
+  assert.deepEqual(Object.keys(e),['check','after','reason','lastTwoBoxes','pictures','waitedMs']);
+  assert.equal(e.reason,"The link's box did not hold within 0.1 px over two pictures in 5000 ms");
+  assert.deepEqual(e.lastTwoBoxes,r.lastTwoBoxes);
+});
+test('three states: a fault outranks unproven, unproven outranks clear',()=>{
+  assert.equal(rowState({faults:[],unproven:[]}),'clear');assert.equal(rowState({faults:[]}),'clear');
+  assert.equal(rowState({faults:[],unproven:[{}]}),'unproven');
+  assert.equal(rowState({faults:['x'],unproven:[{}]}),'fault');assert.equal(rowState({faults:['x'],unproven:[]}),'fault');
+});
+
+// The whole touch pass over a stand-in panel. The link's top comes from tops, one
+// value per picture; the findings are all in view; a tap is recorded, not made.
+function panel(tops,{linkInView=true,opens=true}={}){
+  const s=stand(tops),taps=[],sent=[];
+  const footer={evaluate:s.target.evaluate,innerText:async()=>'Model limits'};
+  const page={screenshot:s.page.screenshot,waitForTimeout:async()=>{},touchscreen:{tap:async(x,y)=>{taps.push([x,y]);}},goBack:async()=>{},
+    locator:q=>q.endsWith(' dt')?{allTextContents:async()=>['Channel 1','Scar']}:q.endsWith('footer a')?{first:()=>footer}:{isVisible:async()=>opens&&taps.length>0,waitFor:async()=>{}},
+    evaluate:async(fn,arg)=>{if(arg!==safeBottom)return undefined;const [l,t,r,b]=s.box();
+      return {pairs:['Channel 1','Scar'],link:linkInView?{x:(l+r)/2,y:(t+b)/2,w:r-l,h:b-t}:null,y:0,w:390,h:844};}};
+  return {page,cdp:{send:async(m,p)=>{sent.push(p.type);}},taps,sent,now:s.now};
+}
+test('a settled link is tapped at the centre of the box that held still',async()=>{
+  const p=panel([900,760,731,731]),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  assert.deepEqual(r.faults,[]);assert.deepEqual(r.unproven,[]);assert.equal(r.openedModelLimits,true);
+  assert.deepEqual(p.taps,[[338.5,753]]);assert.deepEqual(r.target,{x:338.5,y:753,w:71,h:44});
+  assert.deepEqual(r.settles,[{after:'arrival',settled:true,box:[303,731,374,775],pictures:4,waitedMs:400}]);
+});
+test('a link that never settles is unproven: no tap, no fault, the last two boxes kept',async()=>{
+  const p=panel(Array.from({length:200},(_,i)=>700+i)),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  assert.deepEqual(p.taps,[]);assert.deepEqual(r.faults,[]);assert.equal(r.openedModelLimits,false);assert.equal(r.unproven.length,1);
+  const u=r.unproven[0];assert.equal(u.check,'FI-4 Model limits touch');assert.equal(u.after,'arrival');assert.equal(u.lastTwoBoxes.length,2);
+  assert.equal(rowState({faults:r.faults,unproven:r.unproven}),'unproven');
+});
+test('unsettled after a swipe is unproven and names the swipe',async()=>{
+  // Still on arrival (two pictures), link out of view so the probe swipes, then it never stops.
+  const p=panel([700,700,...Array.from({length:200},(_,i)=>701+i)],{linkInView:false}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  assert.equal(r.swipes,1);assert.equal(p.sent[0],'touchStart');assert.equal(r.unproven.length,1);assert.equal(r.unproven[0].after,'swipe 1');
+  assert.deepEqual(r.faults,[]);assert.deepEqual(p.taps,[]);
+});
+test('a settled tap that opens nothing is still a fault, not unproven',async()=>{
+  const p=panel([731],{opens:false}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  assert.deepEqual(r.faults,['Real touch tap did not open Model limits']);assert.deepEqual(r.unproven,[]);assert.equal(p.taps.length,1);
+});
+test('the sweep counts unproven rows, keeps them out of clean, and cannot pass with one',()=>{
+  const audit=readFileSync('src/scenes/route-audit/screens.mjs','utf8');
+  assert(audit.includes("for(const r of rows)r.state=rowState(r);"));
+  assert(audit.includes("clean=rows.filter(r=>r.state==='clear'&&r.png).length,unproven=rows.filter(r=>r.unproven.length).length"));
+  assert(audit.includes("passed:n===meta.expected&&clean===meta.expected&&unproven===0&&errors.length===0"));
+  assert(audit.includes("row.unproven.push(...row.firstFold.unproven)"));
+  assert(audit.includes("faults:[...addresses[t.path.split('#')[0]].failures],unproven:[]}"));
+});
+// Not provable here, real browser only: that a real screenshot makes Chromium
+// draw between two readings; that a rising sheet or a coasting list is caught
+// by the link's box; that the tap at the settled centre lands on the link; how
+// long a real phone takes to settle.

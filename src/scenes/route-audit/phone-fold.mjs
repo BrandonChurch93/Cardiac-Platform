@@ -3,6 +3,26 @@
 import sharp from 'sharp';
 export const shortPhone={width:375,height:667};
 export const safeBottom=34;
+// Holding still: a box is settled when it is the same within stillPx in two
+// successive pictures. The wait for that is bounded at stillLimitMs.
+export const stillPx=.1,stillLimitMs=5000;
+// A picture is a real screenshot, so the browser has drawn between two readings.
+// Returns the last two boxes [left,top,right,bottom] whether or not they agree.
+export async function settleBox(page,target,{tolerance=stillPx,limitMs=stillLimitMs,now=Date.now}={}){
+  const read=async()=>{await page.screenshot({type:'png'});return target.evaluate(e=>{const b=e.getBoundingClientRect();return [b.left,b.top,b.right,b.bottom];});};
+  const began=now();let previous=null,last=await read(),pictures=1;
+  do{previous=last;last=await read();pictures++;
+    if(last.every((v,i)=>Math.abs(v-previous[i])<=tolerance))return {settled:true,box:last,lastTwoBoxes:[previous,last],pictures,waitedMs:now()-began};
+  }while(now()-began<limitMs);
+  return {settled:false,box:last,lastTwoBoxes:[previous,last],pictures,waitedMs:now()-began};
+}
+// The third state of a row. A fault is a thing seen wrong; unproven is a thing
+// the probe could not read. A row with either is not clean, and a sweep with
+// any unproven row does not pass.
+export const rowState=row=>row.faults.length?'fault':row.unproven?.length?'unproven':'clear';
+export function unprovenEntry(check,after,still,{tolerance=stillPx,limitMs=stillLimitMs}={}){
+  return {check,after,reason:'The link\'s box did not hold within '+tolerance+' px over two pictures in '+limitMs+' ms',lastTwoBoxes:still.lastTwoBoxes,pictures:still.pictures,waitedMs:still.waitedMs};
+}
 export async function startPhone(context,page){
   const cdp=await context.newCDPSession(page);
   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{bottom:safeBottom,bottomMax:safeBottom,top:0,left:0,right:0}});
@@ -69,12 +89,18 @@ async function nativeInk(png,member){
     result.push({complete:true,ink,background,pixels:width*height});
   }return result;
 }
-async function touchTravel(page,cdp,minTouch){
-  const result={faults:[],seen:[],swipes:0,openedModelLimits:false};
+export async function touchTravel(page,cdp,minTouch,wait={}){
+  const result={faults:[],unproven:[],settles:[],seen:[],swipes:0,openedModelLimits:false};
   const known=await page.locator('section[aria-label="Wave findings"] dt').allTextContents();
   const seen=new Set(), footer=page.locator('section[aria-label="Wave findings"] footer a').first();
   let action;
   for(let i=0;i<=12;i++){
+    // Before every reading, and so before the tap and after each swipe: the
+    // link's own box must hold still. A sheet that is still rising, or a list
+    // still coasting inside it, moves the link without moving the document.
+    const after=i?'swipe '+i:'arrival',still=await settleBox(page,footer,wait);
+    result.settles.push({after,settled:still.settled,box:still.box,pictures:still.pictures,waitedMs:still.waitedMs});
+    if(!still.settled){result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,still));break;}
     const state=await page.evaluate(inset=>{
       const root=document.querySelector('section[aria-label="Wave findings"]'),view=visualViewport;
       function touchVisible(el){if(!el)return false;const b=el.getBoundingClientRect();
@@ -84,7 +110,16 @@ async function touchTravel(page,cdp,minTouch){
       return {pairs,link:touchVisible(el)?{x:(b.left+b.right)/2,y:(b.top+b.bottom)/2,w:b.width,h:b.height}:null,y:scrollY,w:view.width,h:view.height};
     },safeBottom);
     for(const k of state.pairs)seen.add(k);
-    if(state.link&&known.every(k=>seen.has(k.trim()))){action=state.link;break;}
+    if(state.link&&known.every(k=>seen.has(k.trim()))){
+      // Tap the settled centre: the centre of the box that held still. If the
+      // link is no longer there when read again, that too is unproven.
+      const [l,t,r,d]=still.box,settled={x:(l+r)/2,y:(t+d)/2,w:r-l,h:d-t};
+      if(Math.abs(settled.x-state.link.x)>stillPx||Math.abs(settled.y-state.link.y)>stillPx){
+        const w=state.link.w/2,h=state.link.h/2;
+        result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,{...still,lastTwoBoxes:[still.box,[state.link.x-w,state.link.y-h,state.link.x+w,state.link.y+h]]}));
+      }else action=settled;
+      break;
+    }
     if(i===12)break;
     const x=Math.floor(state.w*.53),from=Math.floor(state.h*.76),to=Math.floor(state.h*.52);
     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:from}]});
@@ -94,11 +129,14 @@ async function touchTravel(page,cdp,minTouch){
     await page.evaluate(()=>new Promise(resolve=>{let old=scrollY,stable=0,n=0;function one(){const t=scrollY;stable=Math.abs(old-t)<.1?stable+1:0;old=t;if(stable>=4||++n>60)resolve();else requestAnimationFrame(one);}requestAnimationFrame(one);}));
   }
   result.seen=[...seen];result.expected=known;
+  // Nothing after an unsettled reading is known: no fault is written for it and no tap is made.
+  if(result.unproven.length)return result;
   const missed=known.filter(k=>!seen.has(k.trim()));if(missed.length)result.faults.push('Unreached findings after touch scroll: '+missed.join(', '));
   if(!action)result.faults.push('Model limits not reachable through normal touch scrolling');
   else{
     result.target=action;if(action.w<minTouch-.01||action.h<minTouch-.01)result.faults.push('Model limits touch target smaller than configured minimum');
     if((await footer.innerText()).trim()!=='Model limits')result.faults.push('Wrong last action');
+    // The settled centre: read from the box that held still in the last two pictures.
     await page.touchscreen.tap(action.x,action.y);
     result.openedModelLimits=await page.locator('main[data-screen="SY-1"]').isVisible();
     if(!result.openedModelLimits)result.faults.push('Real touch tap did not open Model limits');
@@ -126,6 +164,6 @@ export async function checkFold(page,cdp,png,viewport,cfg){
   }
   try {a.touch=await touchTravel(page,cdp,cfg.layout.minTouchPx);}
   catch(e){a.touch={faults:['Touch traversal: '+e.message.split('\n')[0]]};}
-  a.faults.push(...a.touch.faults);
+  a.faults.push(...a.touch.faults);a.unproven=a.touch.unproven??[];
   return a;
 }
