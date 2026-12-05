@@ -70,6 +70,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
   /** For the layer's word: whether the last picture was laid out, whether a row's line is owed, and that picture's time. */
   let laidOut = false, rowsOwed = false, pictureAt = 0;
+  /** For the layer's word: in the last picture a pointer rested on a spot, its time not yet run out, and that rest will bring its label. */
+  let resting = false;
   let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
@@ -203,7 +205,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
    */
   const say = (soon = false) => {
     const word: Word = soon ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: rowsOwed || selected.size > 0 || labels.some(l => l.show === 'load'),
-      phases: pieces.map(p => p.life.phase), answering: [...answers.values()].some(answer => !still(answer, pictureAt))});
+      phases: pieces.map(p => p.life.phase), answering: [...answers.values()].some(answer => !still(answer, pictureAt)), resting});
     if (root.getAttribute(wordAttribute) !== word) root.setAttribute(wordAttribute, word);
   };
   /** A scene that cannot start says so on the heart's element, in no event: the word is said again when that element's role changes. */
@@ -339,7 +341,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     answered.clear(); answerDots(() => null);
     reach();
     // Nothing is laid out. What is owed is read from the screen's labels and from the rows in the page.
-    laidOut = false; rowsOwed = rowsInPage();
+    laidOut = false; rowsOwed = rowsInPage(); resting = false;
     say();
   }
   const warn = () => { if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no pictureMs, so nothing is drawn.'); } };
@@ -423,6 +425,8 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     answerDots(id => { const label = labels.find(l => l.id === id), anchor = label && drawn.anchors.find(a => a.id === label.anchor); return anchor && seen(anchor) ? anchor.screen : null; });
     reach();
     laidOut = true; rowsOwed = wider && sources.length > 0; pictureAt = now;
+    // A rest brings its label when its time has run out; on a page held for study it counts at once (askedFor), and a label open by choice is there already.
+    resting = !frozen && hover.id !== null && !selected.has(hover.id) && now - hover.since < timings.dwell;
     say();
     // While anything of the layer's own is still moving, or waits to, the next picture is asked for: a held wave draws none by
     // itself. A piece that is out and still in the layer's list is wanted and held back for one that is drawing back (lives.ts: one move at a

@@ -219,7 +219,7 @@ it('writes the word and never takes it off: at each picture, at a picture withou
   // A picture with no envelope, or with no time: nothing is laid out.
   expect(source).toMatch(/function blank\(\) \{[\s\S]*?laidOut = false;[\s\S]*?say\(\);\s*\}/);
   // The last thing a picture does, after every part is painted and before the next picture is asked for.
-  expect(source).toMatch(/reach\(\);\s*laidOut = true; rowsOwed = wider && sources\.length > 0; pictureAt = now;\s*say\(\);\s*\/\/ While anything of the layer's own is still moving/);
+  expect(source).toMatch(/reach\(\);\s*laidOut = true; rowsOwed = wider && sources\.length > 0; pictureAt = now;\s*\/\/[^\n]*\n\s*resting = [^\n]*\n\s*say\(\);\s*\/\/ While anything of the layer's own is still moving/);
   // A change of screen: no picture has been laid out for the new one.
   expect(source).toMatch(/if \(changed \|\| first\) \{ laidOut = false; rowsOwed = rowsInPage\(\); \}/);
   expect(source).toMatch(/fit\(\);\s*say\(\);\s*ask\(\);/);
@@ -258,8 +258,12 @@ it('puts the word on the layer\'s own element and on nothing else', () => {
   expect(html.match(/data-hairlines/g)).toHaveLength(1);
 });
 
-it('does not count a pointer\'s rest toward the word: nothing of the layer moves while the rest is counted', () => {
+// The lead, 10:43 AM MT, 5 December 2026: "the word is `pending` from the start of a dwell that will bring a label; a label yet to
+// arrive is not at rest." What the layer does with it is held by its own code in layer.test.ts; here, that the word is handed the rest.
+it('counts a pointer\'s rest toward the word where that rest will bring a label: not on a page held for study, and not for a label open by choice', () => {
   const say = source.slice(source.indexOf('const say = '), source.indexOf('const say = ') + 700);
-  expect(say).toMatch(/wordFor\(/);
-  expect(say).not.toMatch(/hover|dwell/);
+  expect(say).toMatch(/wordFor\(\{[\s\S]*?, resting\}\)/);
+  expect(source).toMatch(/resting = !frozen && hover\.id !== null && !selected\.has\(hover\.id\) && now - hover\.since < timings\.dwell;\s*say\(\);/);
+  // A picture without an envelope lays nothing out: no rest is counted from it.
+  expect(source).toMatch(/laidOut = false; rowsOwed = rowsInPage\(\); resting = false;\s*say\(\);/);
 });

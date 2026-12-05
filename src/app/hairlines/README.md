@@ -85,14 +85,16 @@ to `pending` in between, that reading is void.
   start (WebGL refused).
 - `pending`: something is owed and does not all stand. No picture with an envelope has been laid out for the screen now
   shown (none has come yet, or the last picture came without one); or a part is drawing or returning, the fade
-  included; or the dot that answers a press is still changing.
+  included; or the dot that answers a press is still changing; or a pointer rests on a spot and that rest will bring
+  its label (lead, 5 December 2026: a label yet to arrive is not at rest).
 - `held`: a picture with an envelope has been laid out, every part that picture's layout gives is in the page, and
   nothing of the layer is drawing or returning. It stays `held` while the dots' ends follow the tissue on a playing
   page: following is not drawing.
 
 Owed at rest: a label the screen shows at load, a selected label, and, at medium and wider, a panel row's line. A label
-opened by a press or a rest makes the word `pending` from the press, or from the picture the rest is up, and `held`
-when it stands; let go, `pending` while it draws back.
+opened by a press or a rest makes the word `pending` from the press, or from the pointer's coming to the spot, and
+`held` when it stands; let go, `pending` while it draws back. A rest on the spot of a label that is open by choice
+brings nothing and is not counted; on a page held for study a rest counts at once, in the picture that finds it.
 
 The markup says `pending` before the layer has read anything, and React writes the word once only. The layer writes it
 as the last thing it does with each picture, at a change of screen, at a press and its end, and at a click that opens
@@ -114,8 +116,8 @@ What the word does NOT say:
 - That every label owed is shown. A label whose site is not seen, or that the solver gives no place, is not in the
   page, and the word is `held`: nothing more will come by itself.
 - That it will last. A later picture without an envelope takes every part out and the word goes back to `pending`.
-- That a pointer is not resting. While a rest on a spot is being counted nothing of the layer changes and the word
-  stays; it turns `pending` on the picture the label begins.
+- That a pointer is nowhere near. A pointer that stands on no spot, or on the spot of a label open by choice, changes
+  nothing and the word stays.
 - Anything of the scene. The scene's own mark (the heart ready, `frame.settled`) does not wait for the word: it comes
   with the first picture that carries the view's envelope, and the layer puts its parts in after that.
 

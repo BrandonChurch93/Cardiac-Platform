@@ -6,7 +6,8 @@
 //            heart on the page, or a heart that could not start) nothing is owed: no picture will come to draw it from.
 // `pending`  something is owed and does not all stand: no picture with an envelope has been laid out for the screen now
 //            shown (none has come yet, or the last picture came without one), or a part is drawing or returning (the
-//            fade is a drawing), or a piece is kept and not yet in, or the dot that answers a press is still changing.
+//            fade is a drawing), or a piece is kept and not yet in, or the dot that answers a press is still changing,
+//            or a pointer rests on a spot and that rest will bring its label: a label yet to arrive is not at rest.
 // `held`     a picture with an envelope has been laid out, every part that picture's layout gives is in the page, and
 //            nothing of the layer is drawing or returning. It stays `held` while the dots' ends follow the tissue
 //            on a playing page: following is not drawing.
@@ -31,14 +32,17 @@ export type Standing = {
   phases: readonly Phase[],
   /** A press is being answered and its dot will look different in the next picture. */
   answering: boolean,
+  /** In the picture last laid out a pointer rested on a spot, its time not yet run out, and its label is not open by choice: the rest will bring it. */
+  resting: boolean,
 };
 
-export function wordFor({scene, laidOut, owed, phases, answering}: Standing): Word {
-  // No scene: nothing is owed and no press can come. Only parts a picture once laid out are judged, as they stand.
-  if (!scene) { owed = false; answering = false; if (!laidOut) return 'none'; }
+export function wordFor({scene, laidOut, owed, phases, answering, resting}: Standing): Word {
+  // No scene: nothing is owed, and no press and no rest can come. Only parts a picture once laid out are judged, as they stand.
+  if (!scene) { owed = false; answering = false; resting = false; if (!laidOut) return 'none'; }
   // With no picture laid out, whatever the layer still keeps belongs to a screen that was left and has yet to leave.
   if (!laidOut) return owed || answering || phases.length > 0 ? 'pending' : 'none';
   // A piece that is kept and out is wanted and held back: it is owed and not in.
-  if (answering || phases.some(phase => phase !== 'held')) return 'pending';
+  // A rest that will bring a label: it is on its way from the first picture of the rest (ruling of the lead, 5 December 2026).
+  if (answering || resting || phases.some(phase => phase !== 'held')) return 'pending';
   return owed || phases.length > 0 ? 'held' : 'none';
 }

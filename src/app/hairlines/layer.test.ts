@@ -200,3 +200,40 @@ it('asks for nothing and says nothing new at Escape where there is no scene to d
   p.sendToWindow('keydown', {key: 'Escape'});
   expect(word(p)).toBe('none');
 });
+
+// The lead, 10:43 AM MT, 5 December 2026: "the word is `pending` from the start of a dwell that will bring a label; a label yet to arrive is not at rest."
+it('says pending through a pointer\'s rest that will bring a label: in every picture from the first of the rest until the label stands', () => {
+  oneWaits();
+  const p = mount('FI-4', fi4.heartState);
+  let now = 0;
+  for (let n = 0; n < 60; n++) { now += tick; rested(p, now); }
+  expect(word(p)).toBe('held');
+  p.sendToWindow('pointermove', over('wall-thinnest'));
+  const came = now;
+  // Every picture in which the layer says its labels stand while the one rested on is not yet in the page and held.
+  const early: [number, string | null][] = [];
+  for (let n = 0; n < 60; n++) {
+    now += tick; rested(p, now);
+    if (word(p) !== 'pending' && !labelsIn(p).some(([id, state]) => id === 'wall-thinnest' && state === 'held')) early.push([Math.round(now - came), word(p)]);
+  }
+  expect(early).toEqual([]);
+  expect(labelsIn(p)).toEqual([['speed-healthy', 'held'], ['wall-thinnest', 'held']]);
+  expect(word(p)).toBe('held');
+});
+
+it('does not say pending for a rest that brings nothing: on the spot of a label that is already open by choice', () => {
+  oneWaits();
+  const p = mount('FI-4', fi4.heartState);
+  let now = 0;
+  const pictures = (n: number) => { for (let k = 0; k < n; k++) { now += tick; rested(p, now); } };
+  pictures(60);
+  // Opened by key (a click the browser makes with no pointer), and stood.
+  p.words.querySelectorAll('[data-hairline-spot]')[0].hear('click', {detail: 0});
+  pictures(60);
+  expect([word(p), labelsIn(p)]).toEqual(['held', [['speed-healthy', 'held'], ['wall-thinnest', 'held']]]);
+  // A pointer comes to its spot: the asking says pending, and the picture that answers finds nothing to bring.
+  p.sendToWindow('pointermove', over('wall-thinnest'));
+  expect(word(p)).toBe('pending');
+  pictures(1);
+  expect(word(p)).toBe('held');
+});
