@@ -8,6 +8,7 @@ import {WallSketch} from './WallSketch';
 import type {WallBook,WallAction} from './wallPoint';
 import {TwinIntake} from './TwinIntake';
 import {fixed,type Marker} from './panelLayout';
+import {usePictureFit} from './pictureFit';
 
 const w=config.cases.wren;
 export const CaseContext=createContext<{book:WallBook,dispatch:React.Dispatch<WallAction>,phoneChart?:boolean,restoreBeforeGuide?:()=>void}>({book:emptyBook(),dispatch:()=>{}});
@@ -77,6 +78,8 @@ export const hasWorkingPanel=(code:string)=>['TW-1','TW-2','TW-3','TW-4','PL-1',
 export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout:Marker,headed?:boolean}){
   const {book,dispatch,phoneChart}=useContext(CaseContext);const s=book.current,code=screen.code;
   const bare=headed&&(code==='PL-4'||code==='TW-4');
+  // A figure is never taller than the window it scrolls in: in the room this panel is that window.
+  const pane=usePictureFit(headed);
   let title='',content:React.ReactNode=null;
   const choose=(v:PlanSelection)=>dispatch({type:'choose',version:v});
   if(code==='IN-4'){
@@ -110,5 +113,5 @@ export function SessionPanel({screen,layout,headed=false}:{screen:Screen,layout:
           {code==='HO-1'&&s.selected!==approvedPlan&&<p>Only the approved recorded version can be signed for handoff.</p>}</>}
       </>}{code==='HO-3'&&<details className={css.disclosure}><summary data-guide-target="recorded-delivery">Inspect recorded delivery</summary><p>{recordSig('plan-confirmed').what} · {recordSig('plan-confirmed').who} · {recordSig('plan-confirmed').when}</p><p>{recordSig('plan-signed').what} · {recordSig('plan-signed').who} · {recordSig('plan-signed').when}</p><p>{receivedLabel()} · {w.handoff.sent.value}</p><p>Historical demo record only. Playback does not fill the form, create a file or send anything.</p></details>}</>;
   }
-  return <section className={room.pane+' '+css.panel} aria-label={title} {...layout}>{!bare&&<><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2></>}{content}</section>;
+  return <section ref={pane} className={room.pane+' '+css.panel} aria-label={title} {...layout}>{!bare&&<><div className={room.instrument}><span className={room.light}/>Working copy / {screen.name}</div><h2>{title}</h2></>}{content}</section>;
 }
