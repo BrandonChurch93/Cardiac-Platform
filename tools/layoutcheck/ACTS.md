@@ -47,6 +47,38 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
 26. No panel open: unproven. On a view whose glass half is not read the light clause never reads satisfied, and a failure of the
     tissue half stays a failure. The observation's own reason says that the glass half was not read, and why. The list of such
     views is printed from the audit by a command of its own; the lead rules on "not applicable" only with that list before him.
+27. The heart's box is the readout's `heart.outline`, read from the file the judge already saves. The pixel test only picks the
+    two points, and a point is taken only where it lies inside that box and the pixel test says tissue. No readout, no outline of
+    four finite numbers, or no such point: the clause reads unproven with those words; no guess from pixels. The reason prints
+    the outline and both points.
+28. At the still address the light clause never reads failed on a page whose frame is held. It reads unproven, with the words
+    that a held study frame is never lit and the source: `src/core/visitor-runtime.ts` lines 183 to 185 and 209 at 2adb95e ("A
+    held study frame (?studyFrame=N) is never lit: its picture stays the same whatever the pointer does"). The light is then
+    proven by nobody, and the pass says so.
+29. After the reset key the heart's outline is read against the outline at rest, at once and again 600 ms later, and both are
+    printed. It decides nothing until the lead has seen the figures.
+
+## The heart's box, and a held frame
+
+Read on December 5, 2026 on a build of the subject at 2adb95ed86652b0f7800e39849e88e3c6445651f, six views (IN-1 and HO-1 and
+FI-4 at 1920, PL-2 at 1280, FI-4 at 390, FI-1 at 834):
+
+- What is brighter than the judge's body rule inside the heart's canvas is not only the heart. The box of it ran 77 to 237 px
+  beyond the scene's own `heart.outline` on the left and the right, on three views it was the whole canvas, and on two views
+  the pointer never rested on the heart. So the box is the scene's word and never the pixels' (ruling 27). The reading's visit
+  asks the page's readout for the outline and picks its two points on tissue inside it; the judge takes the box from
+  `.still.readout.json`, the file its own still visit saved at the same address, and counts a point only where it is tissue
+  inside that box.
+- The subject lights no held study frame: its source says so in the lines ruling 28 names, and on all six views the two
+  pictures with the pointer resting were the picture at rest. This reading is made at the still address (ruling 10), where the
+  product's frame is always held. So on the product the light clause reads UNPROVEN by this reading wherever no light is seen,
+  and is proven by nobody, until the lead rules where else it is read. A page whose readout says the frame is not held and
+  that shows no light fails, as before; a held page that does light is read as any other.
+
+Held is what the scene's readout says: `frame.frozen` true in the judge's saved file or in this reading's own visit.
+
+After the reset key (ruling 29) the reason prints the outline at once and again 600 ms after the key, beside the outline at rest
+and the outline while the drag was held. These decide nothing.
 
 ## The ink of a dimmed panel: the core decides
 

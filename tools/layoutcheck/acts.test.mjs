@@ -80,7 +80,7 @@ const picture = (w, h, paint) => { const data = new Uint8Array(w * h * 3); for (
 const heart = (x, y) => x >= 100 && x < 300 && y >= 50 && y < 150, ground = [7, 6, 5], tissue = [122, 44, 34];
 const rest = picture(400, 200, (x, y) => heart(x, y) ? tissue : ground), canvas = [80, 40, 240, 120];
 const lightRound = (cx, cy, radius, by = 40) => picture(400, 200, (x, y) => heart(x, y) ? (Math.hypot(x - cx, y - cy) <= radius ? tissue.map(v => v + by) : tissue) : ground);
-test('tissue: the box of what is brighter than the judge\'s body rule inside the canvas, and two points a quarter and three quarters along it', () => {
+test('tissue: what is brighter than the judge\'s body rule inside the area given, and two points a quarter and three quarters along it', () => {
   const t = tissueOf(rest, canvas);
   assert.deepEqual(t.box, [100, 50, 300, 150]); assert.equal(t.pixels, 200 * 100); assert.deepEqual(t.points, [[150, 100], [250, 100]]);
   assert.equal(tissueOf(picture(400, 200, () => ground), canvas), null);

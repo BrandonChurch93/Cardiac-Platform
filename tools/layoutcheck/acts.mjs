@@ -47,7 +47,7 @@ export const ACTS = {
   settle: {everyMs: 100, withinPx: 0.5, boundMs: 2000},       // R6: settled is two readings that agree within 0.5 px; the bound is 2,000 ms
   dimWithin: 0.05,                                            // R4: the ink stands at 1 - othersDim of rest, plus or minus 0.05 of rest
   light: {levels: 8, acrossPx: 16, bandPx: 4, ringPx: 24, cornerPx: 1}, // R8 and R9; cornerPx is the builder's own figure, printed provisional (ruling 25)
-  turn: {share: 1 / 8, steps: 8},                             // R11: one eighth of the width, in 8 steps
+  turn: {share: 1 / 8, steps: 8, againMs: 600},               // R11: one eighth of the width, in 8 steps; ruling 29: the outline is asked again 600 ms after the reset key
   chain: {openings: 5, chipPresses: 2},                       // R1: the chain as bound
   pointerRestMs: 300, afterActMs: 100, inkFloor: 2000         // the builder's own waits, and the least ink (summed levels) a panel must show to be read
 };
@@ -156,8 +156,24 @@ export function inkIn(shown, hidden, box) {
   }
   return s;
 }
-// Tissue: a pixel of the heart's canvas whose three channels add up to more than the judge's own bodySum (outline.mjs) in the
-// picture at rest. Two points for the pointer: on the middle line of the tissue's box, a quarter and three quarters along its longer side.
+// The heart's box is the scene's own word: heart.outline of its readout, left, top, right, bottom in px of the window (ruling 27).
+// It is never guessed from pixels: with no readout, or an outline that is not four finite numbers, there is no box, and `why` says which.
+export function heartBox(readout) {
+  if (!readout) return {box: null, why: 'the scene gave no readout'};
+  if (readout.error) return {box: null, why: 'the scene\'s readout threw (' + String(readout.error).slice(0, 120) + ')'};
+  const o = readout.heart?.outline ?? readout.outline;
+  if (!Array.isArray(o) || o.length !== 4 || !o.every(v => typeof v === 'number' && Number.isFinite(v))) return {box: null, why: 'the readout\'s heart.outline is not four finite numbers (' + JSON.stringify(o ?? null).slice(0, 80) + ')'};
+  return {box: [...o], why: null};
+}
+// The part of the canvas (x, y, width, height) that lies inside the heart's box (left, top, right, bottom): x, y, width, height, or null.
+export function areaOf(canvas, box) {
+  const l = Math.max(canvas[0], box[0]), t = Math.max(canvas[1], box[1]), r = Math.min(canvas[0] + canvas[2], box[2]), b = Math.min(canvas[1] + canvas[3], box[3]);
+  return r > l && b > t ? [l, t, r - l, b - t] : null;
+}
+const boxSays = b => b ? b.map(v => Math.round(v * 10) / 10).join(',') : 'none';
+// Tissue: a pixel whose three channels add up to more than the judge's own bodySum (outline.mjs) in the picture at rest, inside
+// the area given: the heart's canvas inside the heart's box (areaOf). The pixel test finds no box of its own; it only picks the two
+// points for the pointer, on the middle line of the tissue found there, a quarter and three quarters along its longer side.
 export function tissueOf(pic, canvas) {
   const l = Math.max(pic.x, Math.ceil(canvas[0])), t = Math.max(pic.y, Math.ceil(canvas[1])), r = Math.min(pic.x + pic.width, Math.floor(canvas[0] + canvas[2])), b = Math.min(pic.y + pic.height, Math.floor(canvas[1] + canvas[3]));
   const is = (x, y) => x >= l && x < r && y >= t && y < b && sum3(pic, at(pic, x, y)) > STAGE.bodySum;
@@ -173,6 +189,7 @@ export function tissueOf(pic, canvas) {
 // The light on the tissue with the pointer at one point: pixels of tissue that rose by `levels` or more in any channel against the
 // picture at rest, farther than `ringPx` from the pointer. The largest joined body of them must be `acrossPx` wide or tall; their
 // middle must lie nearer this point than the other one.
+// `canvas` here is the area tissue is looked for in: the heart's canvas inside the heart's box.
 export function lightAt({parked, shot, canvas, pointer, other, rule = ACTS.light}) {
   const tis = tissueOf(parked, canvas); if (!tis) return null;
   const [l, t, r, b] = tis.bounds, W = r - l, H = b - t, lit = new Uint8Array(W * H); let n = 0, sx = 0, sy = 0, ring = 0;
@@ -324,9 +341,13 @@ async function work(page, save, where, config) {
   // 3. the pointer on the tissue, and the turn
   during = 'light'; t = Date.now();
   const canvas = c0.elements.find(e => e.tag === 'canvas' && e.visible && c0.host && e.ancestors.includes(c0.host.i)) ?? c0.elements.find(e => e.tag === 'canvas' && e.visible);
-  rec.light = {canvas: canvas?.visible ?? null, tissue: null, points: null, reached: null}; let turnedHeart = false;
-  if (canvas) {
-    const parked = {...await decode(parkedBytes), x: 0, y: 0}, tis = tissueOf(parked, canvas.visible);
+  // The scene's own word of its frame and of the heart's box, asked of the page as the judge's still visit asks it (ruling 27).
+  const readout = () => page.evaluate(() => { const h = document.getElementById('priorbeat-heart'); if (!h || typeof h.priorbeatReadout !== 'function') return null;
+    try { const q = h.priorbeatReadout(); return {version: q?.version ?? null, frozen: q?.frame?.frozen ?? null, outline: q?.heart?.outline ?? null}; } catch (e) { return {error: String(e?.message ?? e).slice(0, 200)}; } });
+  const said = await readout(), heart = heartBox(said), area = canvas && heart.box ? areaOf(canvas.visible, heart.box) : null;
+  rec.light = {canvas: canvas?.visible ?? null, readout: said, outline: heart.box, noBox: heart.why, area, tissue: null, points: null, reached: null}; let turnedHeart = false;
+  if (canvas && area) {
+    const parked = {...await decode(parkedBytes), x: 0, y: 0}, tis = tissueOf(parked, area);
     if (tis?.points) {
       rec.light.tissue = tis.box; rec.light.points = tis.points; rec.light.reached = await page.evaluate(onCanvas, tis.points);
       if (rec.light.reached.every(r => r === true)) {
@@ -337,21 +358,24 @@ async function work(page, save, where, config) {
         const by = vw * ACTS.turn.share * (p2[0] + vw * ACTS.turn.share < vw - 2 ? 1 : -1), clip = clipOf([[canvas.visible[0], canvas.visible[1], canvas.visible[0] + canvas.visible[2], canvas.visible[1] + canvas.visible[3]]]);
         during = 'turn'; await page.mouse.down();
         for (let k = 1; k <= ACTS.turn.steps; k++) { await page.mouse.move(p2[0] + by * k / ACTS.turn.steps, p2[1]); await page.waitForTimeout(16); }
-        await page.waitForTimeout(ACTS.afterActMs); const heldBytes = await shot(clip); keep('.turn-held.png', heldBytes);
+        await page.waitForTimeout(ACTS.afterActMs); const heldBytes = await shot(clip); keep('.turn-held.png', heldBytes); const outlineHeld = heartBox(await readout()).box;
         if (c0.elements.some(e => e.role === 'hairline')) keep('.turn-held.census.json', await look());
         await page.mouse.up(); await toPark(); await page.waitForTimeout(ACTS.afterActMs);
-        rec.turn = {from: p2, byPx: by, steps: ACTS.turn.steps, clip, reset: null};
+        rec.turn = {from: p2, byPx: by, steps: ACTS.turn.steps, clip, outlineAtRest: heart.box, outlineHeld, reset: null};
         // The way back: the key the config names (motion.interactions[11].values.resetKey; "by key, instant"), pressed as a visitor
         // presses it, with no Shift. What is left of the turn is read on the canvas's own pixels against the picture at rest,
-        // inside the box the tissue held at rest.
-        const key = config.motion.interactions.find(x => x.n === 11)?.values?.resetKey ?? null, area = [clip.x, clip.y, clip.x + clip.width, clip.y + clip.height];
+        // inside the box the tissue held at rest, which lies inside the heart's outline.
+        const key = config.motion.interactions.find(x => x.n === 11)?.values?.resetKey ?? null, whole = [clip.x, clip.y, clip.x + clip.width, clip.y + clip.height];
         if (typeof key === 'string' && key) {
-          await page.keyboard.press(/^[A-Za-z]$/.test(key) ? 'Key' + key.toUpperCase() : key); await page.waitForTimeout(ACTS.afterActMs);
+          // The heart's outline is asked at once after the key and again againMs after it (ruling 29); both are printed and decide nothing.
+          await page.keyboard.press(/^[A-Za-z]$/.test(key) ? 'Key' + key.toUpperCase() : key); const pressed = Date.now(), outlineAtOnce = heartBox(await readout()).box, atOnceMs = Date.now() - pressed;
+          await page.waitForTimeout(ACTS.afterActMs);
           const backBytes = await shot(clip); keep('.turn-reset.png', backBytes);
           const back = {...await decode(backBytes), x: clip.x, y: clip.y};
-          rec.turn.reset = {key, remainderPx: changedPx(parked, back, tis.box), inTheWholeCanvasPx: changedPx(parked, back, area)}; // the whole canvas may carry a focus ring once a key is pressed
+          await page.waitForTimeout(Math.max(0, ACTS.turn.againMs - (Date.now() - pressed))); const laterMs = Date.now() - pressed, outlineLater = heartBox(await readout()).box;
+          rec.turn.reset = {key, remainderPx: changedPx(parked, back, tis.box), inTheWholeCanvasPx: changedPx(parked, back, whole), outlineAtOnce, atOnceMs, outlineLater, laterMs}; // the whole canvas may carry a focus ring once a key is pressed
         }
-        turnedHeart = rec.turn.reset ? rec.turn.reset.remainderPx > 0 : changedPx({...await decode(second), x: 0, y: 0}, {...await decode(heldBytes), x: clip.x, y: clip.y}, area) > 0;
+        turnedHeart = rec.turn.reset ? rec.turn.reset.remainderPx > 0 : changedPx({...await decode(second), x: 0, y: 0}, {...await decode(heldBytes), x: clip.x, y: clip.y}, whole) > 0;
       }
     }
   }
@@ -413,7 +437,7 @@ async function work(page, save, where, config) {
 // ---- the judge: from the visit's own files, each read back against its digest ----
 const obs = (id, result, reason, facts = {}, basis) => ({limit: id.split('/')[0], clause: id.split('/')[1], result, reason, facts, ...(basis ? {basis} : {})});
 const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
-export async function judge({tuple, config, basis, read}) {
+export async function judge({tuple, config, basis, read, still}) {
   const [HOVER, DIM, LIGHT, FOLD] = CLAUSES, sheets = tuple.band === 'sheets', mine = sheets ? [DIM, LIGHT, FOLD] : CLAUSES; // below 1024 px judge.mjs speaks for the facing itself
   const raw = read('.record.json'), rest = read('.rest.census.json');
   if (!raw || !rest) return mine.map(c => obs(c, 'unproven', 'the visit of the reading acts saved no record', {}));
@@ -482,35 +506,47 @@ export async function judge({tuple, config, basis, read}) {
   // light/pointer-light-on-tissue-and-nearest-glass
   {
     const li = rec.light ?? {}, eye = ' Light is counted farther than ' + L.ringPx + ' px from the pointer only, and an eye must tell light from the ring round a pointer or a focused control. (' + L.levels + ' levels, ' + L.acrossPx + ' px, a band of ' + L.bandPx + ' px, ' + L.ringPx + ' px: ' + prov(8, 9) + '. Where the nearest point of a panel is a corner, two edges meet there and neither is the nearer, so the better lit of the edges within ' + L.cornerPx + ' px of the nearest is read: ' + L.cornerPx + ' px, the builder\'s own figure, ' + prov(25) + '.)';
-    const facts = {canvas: li.canvas, tissue: li.tissue, points: li.points, rule: L};
+    // The heart's box: heart.outline of the readout in the file the judge's own still visit saved (.still.readout.json), at this
+    // same address. The pointer's points, picked by this reading's visit, count only where they lie inside that box on tissue.
+    const theirs = heartBox(still?.readout?.before ?? null), box = theirs.box, area = box && li.canvas ? areaOf(li.canvas, box) : null;
+    const heldFrame = still?.readout?.before?.frame?.frozen === true || li.readout?.frozen === true;
+    const boxWords = 'the heart\'s outline is ' + boxSays(box) + ' (left, top, right, bottom; heart.outline of the scene\'s readout, as the judge saved it at the still address; ' + cite(27) + ')';
+    const HELD = 'the scene\'s readout says the frame is held (frame.frozen true), and a held study frame is never lit, by the subject\'s own source (src/core/visitor-runtime.ts lines 183 to 185 and 209 at 2adb95e: "A held study frame (?studyFrame=N) is never lit: its picture stays the same whatever the pointer does"), so the lack of a light here proves nothing and the light is proven by nobody (' + cite(28) + ')';
+    const facts = {canvas: li.canvas, heartOutline: box, heldFrame, readoutOfTheVisit: li.readout ?? null, tissue: li.tissue, points: li.points, rule: L};
     const said = (result, words) => out.push(obs(LIGHT, result, (sheets && !words.startsWith(FINGER) ? FINGER_CITED + ': ' : '') + words + eye, facts));
     const finger = sheets ? FINGER_CITED + ': ' : '';
     if (!li.canvas) said('unproven', 'no canvas is in view at the still address, so the pointer had no tissue to rest on.');
-    else if (!li.points) said('unproven', 'no tissue was found in the picture at rest (no pixel of the heart\'s canvas brighter than the judge\'s body rule), so the pointer had nowhere to rest.');
+    else if (!box) said('unproven', theirs.why + ' in the file the judge saved at the still address, so the heart\'s box is not known and the pointer was given no place on it; the box is not guessed from pixels (' + cite(27) + ').');
+    else if (!li.points || !area) said('unproven', 'no point of tissue inside the heart\'s outline was found for the pointer: ' + boxWords + ', the heart\'s canvas stands at ' + boxSays(li.canvas) + ' (x, y, width, height)' + (li.noBox ? ', and in this reading\'s own visit ' + li.noBox : ', and no pixel of the canvas inside the outline is brighter than the judge\'s body rule') + '. No point is guessed.');
     else if (!li.reached.every(r => r === true)) said('unproven', 'the pointer could not rest on the tissue at ' + li.points.map((p, k) => p.join(',') + (li.reached[k] === true ? '' : ' (' + li.reached[k] + ' stands above it)')).join(' and ') + '.');
     else {
       const parked = await png('.parked.png'), shots = [await png('.light-1.png'), await png('.light-2.png')], held = rec.turn ? await png('.turn-held.png', rec.turn.clip) : null;
       const glassOf = rec.panels.filter(p => p.quad).map(p => ({name: p.name, quad: p.quad}));
-      const t = li.points.map((p, k) => lightAt({parked, shot: shots[k], canvas: li.canvas, pointer: p, other: li.points[1 - k]})), g = li.points.map((p, k) => glassAt({parked, shot: shots[k], panels: glassOf, pointer: p}));
+      const tis = tissueOf(parked, area), off = li.points.filter(p => !(tis && tis.is(p[0], p[1])));
+      if (off.length) { said('unproven', 'no point of tissue inside the heart\'s outline was found for the pointer: ' + boxWords + ', and the pointer rested at ' + li.points.map(p => p.join(',')).join(' and ') + ', of which ' + off.map(p => p.join(',')).join(' and ') + ' is not tissue inside that outline in the picture at rest. No point is guessed.'); }
+      else {
+      const t = li.points.map((p, k) => lightAt({parked, shot: shots[k], canvas: area, pointer: p, other: li.points[1 - k]})), g = li.points.map((p, k) => glassAt({parked, shot: shots[k], panels: glassOf, pointer: p}));
       const turnPx = held ? changedPx(shots[1], held, [rec.turn.clip.x, rec.turn.clip.y, rec.turn.clip.x + rec.turn.clip.width, rec.turn.clip.y + rec.turn.clip.height]) : 0;
       const faced = (rec.hovers ?? []).filter(h => h.on && quadOff(h.on.quad, h.rest) > S.withinPx).length, answers = faced > 0 || turnPx >= BEAT_MIN_PX;
       Object.assign(facts, {tissueLight: t, glassLight: g, turnChangedPx: turnPx, panelsThatTurnedUnderThePointer: faced, answersThePointer: answers});
       const lit = t.every(x => x.acrossPx >= L.acrossPx), follows = t.every(x => x.nearerItsOwnPoint), glass = g.every(x => x === null || x.litAlongPx >= L.acrossPx), wrong = [];
-      const tissueSays = 'with the pointer resting on the tissue at ' + li.points.map((p, k) => p.join(',') + ' the largest lit body was ' + t[k].acrossPx + ' px across (' + t[k].litPx + ' px lit, ' + t[k].litInsideRingPx + ' more inside the ring)').join(' and at ');
+      const tissueSays = boxWords + '; with the pointer resting on the tissue at ' + li.points.map((p, k) => p.join(',') + ' the largest lit body was ' + t[k].acrossPx + ' px across (' + t[k].litPx + ' px lit, ' + t[k].litInsideRingPx + ' more inside the ring)').join(' and at ');
       const noGlass = g.some(x => x === null); if (noGlass) facts.glassHalfNotRead = true;
       const glassSays = noGlass ? 'no panel is open, so there is no edge of glass to light, and the half of the clause that names the glass was not read (' + cite(26) + ')' : g.map((x, k) => 'at point ' + (k + 1) + ' the ' + x.edge + ' edge of ' + q(x.panel) + ', ' + x.fromPointerPx + ' px away, was lit along ' + x.litAlongPx + ' px').join(' and ');
       if (!lit) wrong.push('no light crossed the tissue');
       else if (!follows) wrong.push('the light on the tissue did not follow the pointer (its middle stood at ' + t.map(x => x.middle?.join(',')).join(' and ') + ')');
       if (!glass) wrong.push('the nearest edge of glass did not light');
-      const back = rec.turn?.reset, backSays = !rec.turn ? '' : back ? '; after the key ' + back.key + ' (the config\'s reset key) ' + back.remainderPx + ' px of the tissue\'s box still differed from rest' : '; the config names no reset key';
+      const back = rec.turn?.reset, backSays = !rec.turn ? '' : back ? '; after the key ' + back.key + ' (the config\'s reset key) ' + back.remainderPx + ' px of the tissue\'s box still differed from rest; the heart\'s outline was ' + boxSays(back.outlineAtOnce) + ' at once and ' + boxSays(back.outlineLater) + ' ' + back.laterMs + ' ms after the key (' + ACTS.turn.againMs + ' ms asked), against ' + boxSays(rec.turn.outlineAtRest) + ' at rest and ' + boxSays(rec.turn.outlineHeld) + ' while the drag was held (printed, deciding nothing; ' + cite(29) + ')' : '; the config names no reset key';
       const how = 'A drag of one eighth of the width changed ' + turnPx + ' px of the heart\'s picture and ' + plural(faced, 'panel') + ' turned under the pointer' + backSays;
       facts.turn = rec.turn ?? null;
       if (sheets) said('unproven', finger + tissueSays + '; ' + glassSays + (wrong.length ? '; ' + wrong.join(' and ') : '') + '. ' + how + '.');
       else if (!wrong.length && unaccounted && noGlass) said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + unaccounted + ', so the nearest edge of glass could not be found.');
       else if (!wrong.length && noGlass) said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + glassSays + '. ' + how + '.');
       else if (!wrong.length) said('satisfied', 'the pointer carried a light across the tissue, and it followed: ' + tissueSays + '; ' + glassSays + '. ' + how + '.');
+      else if (heldFrame) said('unproven', HELD + ': ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '. ' + how + '.');
       else if (answers) said('failed', wrong.join(' and ') + ': ' + tissueSays + '; ' + glassSays + '. The page answers the pointer at the still address: ' + how[0].toLowerCase() + how.slice(1) + '.');
       else said('unproven', 'the page does not answer the pointer at the still address (' + how[0].toLowerCase() + how.slice(1) + '), so the lack of a light proves nothing (' + cite(10) + '): ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '.');
+      }
     }
   }
 
