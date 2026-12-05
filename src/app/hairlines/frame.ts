@@ -86,6 +86,11 @@ export const sourceId = (anchor: string) => 'source:' + anchor;
  * Two points on a row's middle line, one near each end, found by asking which points lie on the row (`on`). The search
  * halves the gap nine times from the row's box, which is finer than a hundredth of the box's height. Null when the row
  * is too narrow to tell a slant or the middle of its box does not lie on it.
+ *
+ * Null too when the row fills its box at both ends, top to bottom: it is level and not turned, and the middle of its box
+ * is its middle. That is asked at whole pixels only. MEASURED in Chromium: for a row that is not turned, a point between
+ * two whole numbers is answered for the pixel row below it, so the search by halves would read both edges a pixel high;
+ * a point at a whole number is answered for the row it lies in. For a turned row the answer is exact at any point.
  */
 export function rowMiddle(box: Box, on: (x: number, y: number) => boolean): [Pt, Pt] | null {
   const inset = 2, steps = 9;
@@ -98,7 +103,11 @@ export function rowMiddle(box: Box, on: (x: number, y: number) => boolean): [Pt,
     for (let i = 0; i < steps; i++) { const m = (bottom + hi) / 2; if (on(x, m)) bottom = m; else hi = m; }
     return (top + bottom) / 2;
   };
-  const x1 = box[0] + inset, x2 = box[2] - inset, y1 = middleAt(x1), y2 = middleAt(x2);
+  const x1 = box[0] + inset, x2 = box[2] - inset;
+  const top = Math.round(box[1]), bottom = Math.round(box[3]);
+  const fills = (x: number) => !on(x, top - 1) && on(x, top) && on(x, bottom - 1) && !on(x, bottom);
+  if (bottom > top && fills(Math.ceil(x1)) && fills(Math.floor(x2))) return null;
+  const y1 = middleAt(x1), y2 = middleAt(x2);
   return y1 !== null && y2 !== null ? [[x1, y1], [x2, y2]] : null;
 }
 

@@ -133,6 +133,30 @@ describe('a panel row\'s line to its source', () => {
     // Two points on top of each other say nothing about the slant.
     expect(rowEnd([1400, 300, 1800, 336], [600, 0, 1200, 900], [1380, 100, 1820, 800], [[1400, 312], [1400.5, 318]])).toEqual([1380, 318]);
   });
+  it('takes a level row\'s middle from its box, not from a page that answers a pixel high between whole numbers', () => {
+    // MEASURED in Chromium for rows that are not turned: a point at a whole number is answered for the row it lies in, and a
+    // point between two whole numbers is answered for the row one pixel further down, so a search by halves reads both of a
+    // row's edges a pixel high. The box is where the browser reports the row; rows are painted from whole pixels.
+    const page = (top: number, bottom: number) => (x: number, y: number) => {
+      const t = Math.round(top), b = Math.round(bottom);
+      return x >= 1576 && x < 1896 && (Number.isInteger(y) ? y >= t && y < b : y > t - 1 && y <= b - 1);
+    };
+    const glass: [number, number, number, number] = [1576, 80, 1896, 640], heart: [number, number, number, number] = [400, 200, 1100, 900];
+    for (const [top, bottom] of [[320, 360], [320.390625, 360.390625], [100, 141]]) {
+      const row: [number, number, number, number] = [1576, top, 1896, bottom];
+      expect(rowMiddle(row, page(top, bottom)), top + ' to ' + bottom).toBeNull();
+      expect(rowEnd(row, heart, glass, rowMiddle(row, page(top, bottom))), top + ' to ' + bottom).toEqual([1576, (top + bottom) / 2]);
+    }
+    // A page that answers exactly gives the same for a level row.
+    expect(rowMiddle([1576, 320, 1896, 360], (x, y) => x >= 1576 && x < 1896 && y >= 320 && y < 360)).toBeNull();
+  });
+  it('still measures a row that is level but lies in a turned panel, where it does not fill its box', () => {
+    // Its far end is shorter than its near end: 40 px tall at the left, 30 px at the right, about the same middle height.
+    const half = (x: number) => 20 - 5 * (x - 1400) / 400, on = (x: number, y: number) => x >= 1400 && x <= 1800 && Math.abs(y - 340) <= half(x);
+    const [a, b] = rowMiddle([1400, 320, 1800, 360], on)!;
+    expect(a[1]).toBeCloseTo(340, 1);
+    expect(b[1]).toBeCloseTo(340, 1);
+  });
   it('finds a slanting row\'s middle line by asking which points lie on it', () => {
     // A row 30 px tall whose top falls from 300 to 306 across 400 px.
     const top = (x: number) => 300 + 6 * (x - 1400) / 400, on = (x: number, y: number) => x >= 1400 && x <= 1800 && y >= top(x) && y <= top(x) + 30;
