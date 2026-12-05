@@ -2,7 +2,7 @@
 // a chart opened as its own phone workspace, the handoff strip, and the guided case.
 // Each must still open and work, at the phone size and at the tablet size (both from
 // layout.sizes).  node src/app/verify-phone-modes.mjs <private directory>
-import {createServer} from 'vite';
+import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -13,11 +13,11 @@ if(!out)throw Error('Provide a private evidence directory');
 mkdirSync(out,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
 const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)};
-const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'warn'});await server.listen();
+const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base='http://127.0.0.1:'+server.httpServer.address().port;
-const receipt={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:browser.version(),sizes:{},failures:[]};
+const base=site.base;
+const receipt={served:site.kind,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:browser.version(),sizes:{},failures:[]};
 let size='';
 const fail=(mode,what)=>{receipt.failures.push(size+' '+mode+': '+what);console.log('  FAIL '+size+' '+mode+': '+what)};
 function boxes(){
@@ -135,7 +135,7 @@ try{for(size of ['phone','tablet']){
   await context.close();
 }}finally{
   writeFileSync(join(out,'modes-receipt.json'),JSON.stringify(receipt,null,1));
-  await browser.close();await server.close();
+  await browser.close();await site.close();
 }
 console.log(receipt.failures.length?receipt.failures.length+' failures':'no failures');
 if(receipt.failures.length)process.exitCode=1;

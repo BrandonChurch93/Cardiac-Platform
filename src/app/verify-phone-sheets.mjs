@@ -1,11 +1,12 @@
 // The smoke for the phone and tablet room. Real heart, frozen on one beat frame;
 // one local Chromium process, one page at a time.
 //   node src/app/verify-phone-sheets.mjs <a private directory for the pictures and the receipt>
-// It runs the application as it stands, in its own dev server, and writes nothing
+// It reads the built site (smoke-server.mjs; PRIORBEAT_SERVE=dev for the development server), and writes nothing
 // into the repository. (While the Workspace branch and the config keys were not
 // yet in the tree it previewed both in memory; the receipt's "preview" field says
 // whether it had to, and it no longer has to.)
 import {createServer} from 'vite';
+import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -53,13 +54,15 @@ const plugin={name:'phone-room-preview',enforce:'pre',transform(code,id){
   }
   return null;
 }};
-const server=await createServer({server:{host:'127.0.0.1',port:0},plugins:[plugin],logLevel:'warn'});await server.listen();
+const site=await serve(undefined,[plugin]);
+// heartFit.ts is loaded through a server of its own where the page is read from the build.
+const loader=site.vite??await createServer({server:{middlewareMode:true},appType:'custom',logLevel:'warn'});
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base='http://127.0.0.1:'+server.httpServer.address().port;
-const receipt={failures:0,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--short'],{encoding:'utf8'}).trim().split('\n').filter(Boolean),browser:browser.version(),preview,keys:{...cfg.layout.phone,...wanted,minTouchPx:cfg.layout.minTouchPx},rows:[]};
+const base=site.base;
+const receipt={served:site.kind,failures:0,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--short'],{encoding:'utf8'}).trim().split('\n').filter(Boolean),browser:browser.version(),preview,keys:{...cfg.layout.phone,...wanted,minTouchPx:cfg.layout.minTouchPx},rows:[]};
 
-const measure_=(await server.ssrLoadModule('/src/app/heartFit.ts')).heartMeasure;
+const measure_=(await loader.ssrLoadModule('/src/app/heartFit.ts')).heartMeasure;
 // Everything measured in the page, in CSS px in the window.
 const m_chipNotice=m=>m.notices.some(n=>m.chips.includes(n.words));
 function measure(){
@@ -207,7 +210,11 @@ try{
         const touch=(type,yy)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:Math.round(yy),id:1}]});
         await touch('touchStart',y);
         for(let i=1;i<=8;i++){await touch('touchMove',y-travel*0.8*i/8);await page.waitForTimeout(16)}
-        const mid=await state();await page.waitForTimeout(400);await touch('touchEnd');await page.waitForTimeout(900);
+        // The finger is still down. Read the sheet once it stands where the finger holds it: the same
+        // top in two readings two drawn frames apart. (A reading a fixed 16 ms after the last move
+        // caught the sheet one move behind when the machine was busy.)
+        let mid=await state();
+        for(let k=0;k<60;k++){await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const again=await state();if(again.top===mid.top)break;mid=again}await page.waitForTimeout(400);await touch('touchEnd');await page.waitForTimeout(900);
         const up=await state(),scrolled=await page.evaluate(()=>scrollY);
         const hb2=await handle.boundingBox(),y2=hb2.y+hb2.height/2;
         await touch('touchStart',y2);await page.waitForTimeout(50);await touch('touchEnd');await page.waitForTimeout(900);
@@ -237,7 +244,7 @@ try{
   }
 }finally{
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));
-  await browser.close();await server.close();
+  await browser.close();await site.close();if(!site.vite)await loader.close();
 }
 console.log(receipt.failures?receipt.failures+' failures':'no failures');
 if(receipt.failures)process.exitCode=1;

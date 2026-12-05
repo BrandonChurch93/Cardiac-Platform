@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, onPanel, rowEnd, rowMiddle, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -141,6 +141,24 @@ describe('a panel row\'s line to its source', () => {
     expect(b[1]).toBeCloseTo(top(b[0]) + 15, 1);
     expect(rowMiddle([1400, 300, 1800, 336], () => false)).toBeNull();
     expect(rowMiddle([1400, 300, 1406, 336], on)).toBeNull();
+  });
+  it('has no line for a row scrolled out of sight, whether the panel cuts it off or an unmarked pane inside the panel', () => {
+    // The page from 1024 px up: the mark is on the glass, and a pane without a mark scrolls inside it.
+    const glass: [number, number, number, number] = [1576, 80, 1896, 640], pane: [number, number, number, number] = [1576, 240, 1896, 440];
+    const below: [number, number, number, number] = [1576, 600, 1896, 640], inside: [number, number, number, number] = [1576, 320, 1896, 360], above: [number, number, number, number] = [1576, 100, 1896, 140];
+    // Against the glass alone all three rows read as seen, which is the fault this guards.
+    for (const row of [below, inside, above]) expect(rowSeen(row, [glass])).toBe(true);
+    expect(rowSeen(below, [glass, pane])).toBe(false);
+    expect(rowSeen(above, [glass, pane])).toBe(false);
+    expect(rowSeen(inside, [glass, pane])).toBe(true);
+    // A row whose middle is on the pane's own edge is still seen; one past the panel is not; with nothing around it, it is seen.
+    expect(rowSeen([1576, 420, 1896, 460], [glass, pane])).toBe(true);
+    expect(rowSeen([1576, 421, 1896, 461], [glass, pane])).toBe(false);
+    expect(rowSeen([1576, 630, 1896, 670], [glass])).toBe(false);
+    expect(rowSeen(inside, [])).toBe(true);
+    // A box that is no box hides the row rather than showing it.
+    expect(rowSeen(inside, [[0, 0, 0, 0]])).toBe(false);
+    expect(rowSeen([0, 0, 0, 0], [glass])).toBe(false);
   });
   it('has no end on a panel that is not beside the heart', () => {
     expect(rowEnd([300, 700, 1500, 730], [600, 0, 1200, 900], [200, 650, 1600, 900])).toBeNull();

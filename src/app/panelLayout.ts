@@ -10,8 +10,17 @@ export type Placed={id:string,role:Role,opened:number};
 export type Caps={main:number,supporting:number};
 export type Marker={'data-layout-role':Role,'data-layout-opened'?:number};
 
-export const bandOf=(width:number,breakpoints:{wide:number,medium:number}):Band=>
-  width>=breakpoints.wide?'wide':width>=breakpoints.medium?'medium':'sheet';
+export type Breakpoints={wide:number,medium:number,wideMinHeight:number};
+// A window at least breakpoints.wide across but shorter than breakpoints.wideMinHeight takes
+// the medium band (the lead's order of 10:20 PM MT, 4 December 2026). Where no height is
+// known, as in the first document, the width alone decides.
+export const bandOf=(width:number,breakpoints:Breakpoints,height=Infinity):Band=>
+  width>=breakpoints.wide&&height>=breakpoints.wideMinHeight?'wide':width>=breakpoints.medium?'medium':'sheet';
+// The same two questions as a browser is asked them. The style sheets write these conditions
+// out; src/ui/short-wide.test.ts holds them to config.
+export const bandQueries=(breakpoints:Breakpoints)=>({
+  wide:'(min-width:'+breakpoints.wide+'px) and (min-height:'+breakpoints.wideMinHeight+'px)',
+  medium:'(min-width:'+breakpoints.medium+'px)'});
 
 // The chip row holds layout.chips.max chips at most. Chips that are always there
 // (Demo data, the working-copy summary) take their places first and are never
@@ -48,7 +57,7 @@ export function focusOpened(page:{getElementById(id:string):{querySelector(selec
   return !!heading;
 }
 export const marker=(p:Placed):Marker=>({'data-layout-role':p.role,'data-layout-opened':p.opened});
-export const fixed=(role:'card'|'chip'|'chrome'|'popover'|'notice'):Marker=>({'data-layout-role':role});
+export const fixed=(role:'card'|'chip'|'chrome'|'sheet'|'popover'|'notice'):Marker=>({'data-layout-role':role});
 
 // Hooks other layers rely on.
 // A row that owns a line to the heart names the tissue anchor it points at, as

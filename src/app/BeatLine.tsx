@@ -8,19 +8,23 @@ import {useBeatState,type Beat} from './beat';
 // the keyboard and a screen reader all work the same axis. It takes no size from
 // the band it is in: it fills the row it is given.
 const figure=(n:number)=>String(Math.round(n));
-export function BeatLine({beat,trace}:{beat:Beat,trace:string}){
+// From the medium breakpoint the line is itself the bottom band and carries the
+// band's mark. Where it stands in a band that holds more than the line (the phone
+// room's, with the layer row above it), that band carries the one mark and the
+// line, told `inBand`, carries none.
+export function BeatLine({beat,trace,inBand=false}:{beat:Beat,trace:string,inBand?:boolean}){
   const {position,speed,playing}=useBeatState(beat),{duration,rate,speeds}=beat.setup;
   const share=position/duration;
   // The line runs from the moment it mounts, and tells the scene so; held under a study frame.
   useEffect(()=>{beat.start()},[beat]);
-  return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...fixed('chrome')}>
+  return <section className={css.beat} aria-label="Wave playback" data-beat-line={playing?'playing':'paused'} {...(inBand?undefined:fixed('chrome'))}>
     <button type="button" className={css.beatPlay} onClick={()=>beat.play(!playing)} aria-label={playing?'Pause wave':'Play wave'}>
       <svg viewBox="0 0 24 24" aria-hidden="true">{playing?<path d="M8 5v14M16 5v14"/>:<path d="M8 5l11 7-11 7z"/>}</svg>
     </button>
     <label className={css.beatAxis}>
       <span className={css.sr}>Scrub wave time in milliseconds</span>
       <svg className={css.beatTrace} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
-      <i className={css.beatHead} aria-hidden="true" style={{left:share*100+'%'}}/>
+      <i className={css.beatHead} aria-hidden="true" data-follows-time="place" style={{left:share*100+'%'}}/>
       <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
         onChange={e=>beat.seek(Number(e.target.value))}/>
     </label>

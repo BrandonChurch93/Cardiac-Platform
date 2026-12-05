@@ -105,7 +105,8 @@ describe.each(sizeNames)('labels on a heart that turns once round, at %s', (name
     for (let i = 1; i < shots.length; i++) for (const p of shots[i].pieces) {
       const k = shots[i - 1].pieces.findIndex(q => q.id === p.id);
       if (k < 0 || !p.shown?.box || !shots[i - 1].pieces[k].shown?.box) continue;
-      const before = shots[i - 1].pieces[k], look = shots[i - 1].looks[k];
+      // The frame on which the place is new: the label has finished drawing back, and nothing of it but its dot is painted.
+      const before = shots[i - 1].pieces[k], look = shots[i].looks[shots[i].pieces.indexOf(p)];
       if (before.shown!.box!.some((v, j) => Math.abs(v - p.shown!.box![j]) > 0.01)) { moves++; expect(look.line > 0 || look.number > 0 || look.unit > 0).toBe(false); }
     }
     // The turn really did send labels to new places.
@@ -298,5 +299,30 @@ describe('a pressed spot while another label is leaving', () => {
     const free = shots.find(s => !s.a || gone(s.a))!, first = shots.find(s => s.b!.line > 0)!;
     expect(first.t - free.t).toBeLessThanOrEqual(2 * frameMs);
     expect(shots.at(-1)!.phase('b')).toBe('held');
+  });
+});
+
+describe('a label that takes a new place', () => {
+  const at = (rail: 'left' | 'right'): DrawnLine => rail === 'right'
+    ? {id: 'a', kind: 'label', anchor: 'a', line: [[300, 300], [380, 200]], box: [380, 190, 440, 210], rail}
+    : {id: 'a', kind: 'label', anchor: 'a', line: [[300, 300], [220, 200]], box: [160, 190, 220, 210], rail};
+  const drawn = {anchors: [{id: 'a', screen: [300, 300]}]} as unknown as Drawn;
+  const labels = [{...label('a', 'a 1'), show: 'dwell' as const}];
+  /** `a` stands whole on the right, and from 1000 its place is on the left. */
+  const run = (pressed: string[]) => {
+    let pieces = advance([], [at('right')], labels, drawn, 0, {calm: 'instant'}).pieces;
+    return Array.from({length: 80}, (_, i) => 1000 + i * frameMs).map(t => {
+      const shot = advance(pieces, [at('left')], labels, drawn, t, {calm: 'draw', pressed});
+      pieces = shot.pieces;
+      return {t, look: shot.looks[0], piece: shot.pieces[0]};
+    });
+  };
+
+  it.each([['selected', ['a']], ['only shown', []]] as const)('keeps its dot on every frame while the line draws back and out again, when it is %s', (_, pressed) => {
+    const shots = run([...pressed]);
+    expect(shots.filter(s => !(s.look.dot > 0)).map(s => Math.round(s.t))).toEqual([]);
+    expect(shots.some(s => s.piece.life.phase === 'returning')).toBe(true);
+    expect(shots.at(-1)!.piece.life.phase).toBe('held');
+    expect(shots.at(-1)!.piece.shown!.rail).toBe('left');
   });
 });

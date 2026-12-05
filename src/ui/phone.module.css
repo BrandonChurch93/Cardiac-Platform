@@ -10,6 +10,13 @@
    as high as the window, or as high as the row it is given where the guide bar or
    the handoff strip takes a row of its own (--box): the heart, the bottom line and
    the sheet's top stand where they always do, and the sheet ends above that row. */
+/* No tie with the room's sheet. room.module.css opens with rules for a whole kind of
+   element (.product a, .product input, .product select, .product h1, .product dl):
+   one class and one element name. A rule here of the same weight for the same thing
+   would win or lose by which file the page reads last, and the development server and
+   the build do not read them in one order. So each rule here that ends on an element
+   name and sets what a room rule sets starts with .room: one class more, and no order
+   decides. phone-ties.test.ts holds it. */
 /* The bottom safe inset (a phone's home bar), --safe-inset. On every screen the sheet
    rests one inset higher, and the marks and the bottom line with it, so what the
    sheet shows at rest above the safe line is the share it has of a window with no
@@ -30,7 +37,11 @@
 .index{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;color:var(--muted)}
 .index svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
 .who{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-inline-start:auto;padding-top:2px}
-.whoName{font-size:max(14px,var(--text-min));line-height:1.2;white-space:nowrap}
+/* The name's line is a whole number of pixels where round() is known (the plain value stands
+   where it is not). It is the one line in the head that was not, so with it the head ends on a
+   whole pixel and the stage starts on one. --name-line is that line unrounded, for the stage. */
+.whoName{font-size:max(14px,var(--text-min));line-height:1.2;line-height:round(1.2em,1px);white-space:nowrap}
+.room{--name-line:calc(1.2*max(14px,var(--text-min)))}
 .whoCase{display:flex;align-items:center;gap:8px;margin-top:-6px;font-size:max(13px,var(--text-min));color:var(--muted);white-space:nowrap}
 /* Where no name stands above it (the screens with no case), the notice's whole touch
    box stays inside the window: nothing lifts it. */
@@ -39,8 +50,8 @@
 .headNavs{display:flex;flex-wrap:wrap;column-gap:20px;border-top:1px solid var(--line)}
 .headNavs nav{display:flex;flex:1 1 auto;justify-content:space-between;gap:4px}
 .headNavs nav+nav{flex:0 1 auto;gap:8px}
-.headNavs a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--touch);padding-inline:4px;font-size:max(14px,var(--text-min));color:var(--muted);white-space:nowrap}
-.headNavs a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.room .headNavs a{display:inline-flex;align-items:center;justify-content:center;min-width:var(--touch);padding-inline:4px;font-size:max(14px,var(--text-min));color:var(--muted);white-space:nowrap}
+.room .headNavs a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
 
 /* The main area: the heart, then the marks and the bottom line, then the room the
    sheet at rest stands in. The stage takes what the head leaves above the heart's line. */
@@ -50,21 +61,36 @@
    lowered by a chip's height where a chip stands in the corner, and no higher
    than the aim. The canvas is the slot's height over the outline's share of a
    canvas, with the outline's middle put on the slot's middle. */
-.stage{--slot-top:4px;--slot-bottom:4px;--slot-height:min(100% - var(--slot-top) - var(--slot-bottom),var(--room)*var(--heart-aim));--slot-middle:calc((100% + var(--slot-top) - var(--slot-bottom))/2)}
-.stage[data-heart-stage=chips]{--slot-top:calc(var(--touch) + 4px)}
+.stage{--head-moved:0px;--slot-top:calc(4px - var(--head-moved));--slot-bottom:4px;--slot-height:min(100% - var(--slot-top) - var(--slot-bottom),var(--room)*var(--heart-aim));--slot-middle:calc((100% + var(--slot-top) - var(--slot-bottom))/2)}
+.stage[data-heart-stage=chips]{--slot-top:calc(var(--touch) + 4px - var(--head-moved))}
 .slot{position:absolute;left:16px;right:16px;top:calc(var(--slot-middle) - var(--slot-height)/2);height:var(--slot-height);pointer-events:none}
 .heartBox{position:absolute;left:0;width:100%;top:var(--slot-middle);height:calc(var(--slot-height)/var(--heart-fill));translate:0 calc(-50% - 100%*var(--heart-middle));margin:0;
   /* The canvas's top and bottom edges, which lie under the head and behind the marks, fade into the room. */
   mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 88%,transparent)}
+/* Whole pixels (the lead's order, 8:23 PM MT, 4 December 2026): the box the canvas fills has a
+   whole left, top, width and height, so the scene draws on a canvas that sits on the pixel grid.
+   The stage starts on a whole pixel (the head above ends on one). --head-moved is how far the
+   whole line under the name moved the stage's start; the slot's inset takes it off again, so the
+   slot stands where it stood. The box's top edge and bottom edge are the sum above, each rounded
+   to the nearest pixel: neither is more than half a pixel from where the unrounded sum puts it.
+   The rule above stands for a browser that does not know round(). */
+@supports (width:round(1px,1px)){
+  .room:has(.whoName) .stage{--head-moved:calc(round(var(--name-line),1px) - var(--name-line))}
+  .main>.stage{--canvas-height:calc(var(--slot-height)/var(--heart-fill));--canvas-top:calc(var(--slot-middle) - var(--canvas-height)*(.5 + var(--heart-middle)))}
+  .stage>.heartBox{top:round(var(--canvas-top),1px);height:calc(round(var(--canvas-top) + var(--canvas-height),1px) - round(var(--canvas-top),1px));translate:none}
+}
 .heartSlot{position:absolute;inset:0}
 .folds{position:absolute;top:0;right:16px;display:flex;gap:8px}
 .fold{display:inline-flex;align-items:center;gap:6px;padding-inline:8px;font-size:max(14px,var(--text-min));color:var(--ink)}
 .low{position:relative;z-index:1;flex:none;height:calc(var(--room)*(var(--sheet-rest) - var(--heart-share)) - var(--safe-inset));display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 16px 12px}
 
+/* The band's painted rows, in one box at the band's foot: it carries the band's one mark. */
+.band{display:flex;flex-direction:column;gap:8px}
+
 /* The layer marks: controls standing in the room. */
 .marks{display:flex;justify-content:space-between;gap:4px}
-.marks button{flex:1 1 0;min-width:var(--touch);display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;color:var(--ink)}
-.marks button[aria-pressed=false]{color:var(--faint)}
+.room .marks button{flex:1 1 0;min-width:var(--touch);display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;color:var(--ink)}
+.room .marks button[aria-pressed=false]{color:var(--faint)}
 .marks svg{width:36px;height:28px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .markName{display:inline-flex;align-items:center;gap:5px;font-size:var(--text-min);line-height:1.2;white-space:nowrap}
 .markName i{width:6px;height:6px;border-radius:50%;border:1px solid var(--accent);background:var(--accent)}
@@ -78,11 +104,11 @@
 .beatTrace{position:absolute;inset:6px 0;width:100%;height:calc(100% - 12px);fill:none;stroke:var(--muted);stroke-width:1.4;vector-effect:non-scaling-stroke;overflow:visible}
 .beatTrace path{vector-effect:non-scaling-stroke}
 .beatHead{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:var(--accent);border-radius:1px;pointer-events:none}
-.beatAxis input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.room .beatAxis input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .beatAxis:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .beatRate{flex:none;font-size:max(14px,var(--text-min));white-space:nowrap}
 .beatSpeed{flex:none;display:block}
-.beatSpeed select{height:var(--touch);padding:0 8px;font-size:max(14px,var(--text-min));background:transparent;border:1px solid var(--line);border-radius:22px}
+.room .beatSpeed select{height:var(--touch);padding:0 8px;font-size:max(14px,var(--text-min));background:transparent;border:1px solid var(--line);border-radius:22px}
 
 /* The sheet. Its bottom is the room's bottom; only its height changes, never a transform. */
 .sheet{--sheet-offset:0px;position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(var(--box) - var(--room)*var(--heart-share) - var(--sheet-offset));display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);font-weight:var(--weight-glass)}
@@ -116,20 +142,26 @@
 .room .handle:focus-visible{outline-offset:-4px}
 .handle i{width:calc(var(--touch)*1);height:4px;border-radius:2px;background:var(--faint)}
 .sheetBody{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(16px + var(--sheet-under))}
+/* A last row that stays put under the box that scrolls: it keeps its own height,
+   never more than the sheet has left, and what does not fit scrolls inside it. */
+.sheetStrip{flex:0 1 auto;min-height:var(--touch);overflow-y:auto;overscroll-behavior:contain;padding:0 16px var(--sheet-under);border-top:1px solid var(--line)}
+.sheetStrip>details{margin:0}
+/* The strip stands over the safe inset then, so the box above it does not. */
+.sheetBody:has(+.sheetStrip){padding-bottom:16px}
 .sheetHead{padding-bottom:10px}
 .groupLine{font-size:var(--text-min);line-height:1.2;color:var(--muted)}
 .groupLine b,.signedLine b{color:var(--faint);margin:0 .45em}
-.sheetHead h1{scroll-margin-top:3em;font-size:max(22px,var(--text-min));line-height:1.15;font-weight:var(--weight-glass);letter-spacing:-.03em;margin-top:2px}
+.room .sheetHead h1{scroll-margin-top:3em;font-size:max(22px,var(--text-min));line-height:1.15;font-weight:var(--weight-glass);letter-spacing:-.03em;margin-top:2px}
 .place{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:4px;font-size:var(--text-min);line-height:1.3;color:var(--muted)}
 /* The one open panel lies flat in the sheet: no glass of its own. */
 .sheetPanel>:is(section,aside),.sheetPanel>div>:is(section,aside){background:none;border:0;border-radius:0;box-shadow:none;padding:0}
 .sheetFoot{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
 .steps{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.steps a{display:inline-flex;align-items:center;gap:10px;font-size:max(15px,var(--text-min))}
+.room .steps a{display:inline-flex;align-items:center;gap:10px;font-size:max(15px,var(--text-min))}
 .stepBack{color:var(--muted)}
 .stepOn{margin-inline-start:auto;padding:0 18px;border-radius:100px;background:var(--accent);color:#242017!important}
 .beatFacts h2{font-size:max(16px,var(--text-min));line-height:1.2;font-weight:var(--weight-glass)}
-.beatFacts dl{margin:6px 0 0}
+.room .beatFacts dl{margin:6px 0 0}
 .beatFacts dl>div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:max(14px,var(--text-min))}
 .beatFacts dt{color:var(--muted)}.beatFacts dd{margin:0;text-align:right}
 .footLine,.signedLine{font-size:var(--text-min);line-height:1.35;color:var(--muted)}
