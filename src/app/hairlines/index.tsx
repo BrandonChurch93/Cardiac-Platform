@@ -141,8 +141,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   };
   const panels = (): PanelBox[] => {
     const out: PanelBox[] = [];
-    // The marked surfaces in the labels' way: the listed glass roles and no other (./surfaces). The stage is marked too
-    // and is where the labels stand. The guided case's pointer is hidden from readers and is no surface.
+    // The marked surfaces in the labels' way: the listed walls and no other (./surfaces). The stage is marked too and is
+    // where the labels stand. The guided case's pointer is hidden from readers and is no surface.
     for (const el of document.querySelectorAll('[data-layout-role]')) {
       const role = el.getAttribute('data-layout-role');
       if (!inTheWay(role) || el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;

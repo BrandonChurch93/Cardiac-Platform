@@ -89,9 +89,9 @@ it('marks only what the judge agreed to read', () => {
   expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-press', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
 });
 
-it('takes only the listed glass roles for surfaces in the labels\' way: the stage, where they stand, is not one', () => {
-  // The list is read from one place (./surfaces, which reads the pointer light's GLASS_ROLES). Not "every marked thing but
-  // the stage": a role added later must not become a wall, or a hole, by default.
+it('takes only the listed walls for surfaces in the labels\' way: the stage, where they stand, is not one', () => {
+  // The lists are in one place (./surfaces: the walls and the not-walls). Not "every marked thing but the stage": a role
+  // added later must not become a wall, or a hole, by default.
   expect(source).toMatch(/import \{inTheWay\} from '\.\/surfaces';/);
   expect(source).toMatch(/const role = el\.getAttribute\('data-layout-role'\);\n      if \(!inTheWay\(role\) \|\| el\.getAttribute\('aria-hidden'\) === 'true' \|\| root\.contains\(el\)\) continue;/);
   expect(source).not.toMatch(/role === 'stage'|role !== 'stage'/);
