@@ -1,0 +1,44 @@
+import {describe,expect,it} from 'vitest';
+import {betweenCallbacks} from './between-callbacks';
+
+/** The real thing, on the real MessageChannel of the machine that runs the test. A task is waited for as a page would: by letting
+ * the loop turn. */
+const turn=()=>new Promise<void>(done=>setTimeout(done,0));
+const turns=async(n:number)=>{for(let i=0;i<n;i++)await turn();};
+
+describe('work between animation callbacks',()=>{
+  it('runs once for one asking, later, never inside the call that asked',async()=>{
+    let ran=0;const b=betweenCallbacks(()=>{ran++;});
+    b.ask();expect(ran).toBe(0);
+    await turns(3);expect(ran).toBe(1);
+    await turns(3);expect(ran).toBe(1);
+    b.close();
+  });
+  it('asking again before it has run changes nothing; asking after it has run is one more',async()=>{
+    let ran=0;const b=betweenCallbacks(()=>{ran++;});
+    b.ask();b.ask();b.ask();await turns(3);expect(ran).toBe(1);
+    b.ask();await turns(3);expect(ran).toBe(2);
+    b.close();
+  });
+  it('work that asks again from inside itself is called again later, never from inside itself',async()=>{
+    let left=3,depth=0,deepest=0,ran=0;
+    const b=betweenCallbacks(()=>{depth++;deepest=Math.max(deepest,depth);ran++;if(--left>0){b.ask();expect(ran).toBe(3-left);}depth--;});
+    b.ask();await turns(8);
+    expect(ran).toBe(3);expect(deepest).toBe(1);
+    b.close();
+    // That the page takes its turn between two of them (a callback that is due, a press) is the browser's doing and is measured there:
+    // this machine's MessageChannel hands over all waiting messages in one go.
+  });
+  it('closed: nothing asked for runs, before or after, and it can be closed twice',async()=>{
+    let ran=0;const b=betweenCallbacks(()=>{ran++;});
+    b.ask();b.close();await turns(3);expect(ran).toBe(0);
+    b.ask();await turns(3);expect(ran).toBe(0);
+    b.close();
+  });
+  it('never asked: nothing is opened, and closing is nothing',()=>{
+    const real=globalThis.MessageChannel;let opened=0;
+    globalThis.MessageChannel=class extends real{constructor(){super();opened++;}};
+    try{const b=betweenCallbacks(()=>{});b.close();expect(opened).toBe(0);const c=betweenCallbacks(()=>{});c.ask();expect(opened).toBe(1);c.ask();expect(opened).toBe(1);c.close();}
+    finally{globalThis.MessageChannel=real;}
+  });
+});

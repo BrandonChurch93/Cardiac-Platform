@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import {PRESS,PRESS_END,type PressDetail,type PressEndDetail} from './drawn-time';
 import {PRESS_SLOP_PX,PRESS_SLOP_TOUCH_PX} from './spot-press';
 
@@ -24,6 +25,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
@@ -64,7 +67,7 @@ function setup(search=''){
   host.addEventListener(PRESS_END,e=>{const d=(e as CustomEvent<PressEndDetail>).detail;reports.push(d);note(`end ${d.pointerId} ${d.why}`);});
   host.addEventListener('priorbeat:drawn',()=>note('picture'));
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   let stamp=5000;const spot=new Spot('sinus-node');doc.on=spot;doc.under=spot;
   /** An event on the document, 10 ms after the one before. Pointer events are the first mouse pointer unless said. */
   const send=(type:string,more:Record<string,unknown>={})=>{
@@ -77,7 +80,7 @@ function setup(search=''){
   tick();tick();heard.length=0;turnAt.length=0;
   return {doc,host,spot,tick,send,pointer,click,dispose,heard,reports,turnAt,turn:()=>state.core!.azimuth};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.core=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;});
 const finger={pointerType:'touch'};
 
 describe('a press on a spot is reported as it begins',()=>{

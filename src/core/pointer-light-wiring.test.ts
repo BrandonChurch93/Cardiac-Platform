@@ -2,6 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3,type PointLight} from 'three';
 import config from '../../config/showcase.json';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import {TISSUE_LIGHT} from './pointer-light-scene';
 
 /** The pointer's light, wired as the visitor's runtime wires it: a renderer that only remembers what the scene held when it was asked
@@ -26,6 +27,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;gone=false;
@@ -54,7 +57,7 @@ function setup({search='',reduced=false}={}){
   vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
   const host=new El(),dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   /** Animation callbacks, sixty a second, for this many ms. */
-  const run=(ms:number)=>{for(const end=now+ms;now<end;){now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);}};
+  const run=(ms:number)=>{for(const end=now+ms;now<end;){now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();}};
   const pointer=(type:string,clientX:number,clientY:number,more:Record<string,unknown>={})=>{
     const e=Object.assign(new Event(type,{cancelable:true}),{pointerId:1,pointerType:'mouse',isPrimary:true,button:0,clientX,clientY,relatedTarget:null,...more});
     Object.defineProperty(e,'timeStamp',{value:now});doc.dispatchEvent(e);return e;
@@ -62,7 +65,7 @@ function setup({search='',reduced=false}={}){
   const lamp=()=>state.core!.scene.children.find(o=>o.name==='Pointer light') as unknown as PointLight|undefined;
   return {doc,host,run,pointer,dispose,lamp,glow:()=>doc.body.children[0]};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.core=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;});
 
 const row=config.motion.interactions.find(r=>r.n===9)!,full=TISSUE_LIGHT.level*TISSUE_LIGHT.liftMm**2;
 // The canvas is 800 by 400 at 100, 50; the heart here is a box 60 by 100 by 40 mm at its middle, seen from 400 mm in front.

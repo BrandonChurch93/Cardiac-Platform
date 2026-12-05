@@ -1,6 +1,6 @@
 // Real atlas, frozen on one beat frame; one sequential local Chromium process.
 // node src/app/verify-phone-wave.mjs /tmp/local-evidence before|after
-import {createServer} from 'vite';
+import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -11,11 +11,11 @@ const out=process.argv[2],phase=process.argv[3]??'after';
 if(!out)throw Error('Provide a private evidence directory');
 mkdirSync(out,{recursive:true});
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),wave=cfg.routes.app+cfg.screens.find(s=>s.code==='FI-4').address;
-const server=await createServer({server:{host:'127.0.0.1',port:0}});await server.listen();
+const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base='http://127.0.0.1:'+server.httpServer.address().port;
-const receipt={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),phase,browser:browser.version(),sizes:[]};
+const base=site.base;
+const receipt={served:site.kind,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),phase,browser:browser.version(),sizes:[]};
 function inspect(){
   const row=document.querySelector('[aria-label="Wave findings"] [data-highlight="true"]');
   const box=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height}};
@@ -61,4 +61,4 @@ try{
     if(phase==='after'){assert(measurement.direct.visibleClearancePx>=0);assert(measurement.direct.labelAndValueHit);assert.equal(measurement.direct.dockOverlapPx2,0);assert.equal(measurement.direct.horizontalOverflowPx,0);assert.equal(measurement.direct.rows.length,10);for(const target of Object.values(measurement.hits))assert(target.hit&&target.height>=cfg.layout.minTouchPx)}
     await context.close();
   }
-}finally{writeFileSync(join(out,phase+'.json'),JSON.stringify(receipt,null,2));await browser.close();await server.close()}
+}finally{writeFileSync(join(out,phase+'.json'),JSON.stringify(receipt,null,2));await browser.close();await site.close()}

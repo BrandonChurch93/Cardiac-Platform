@@ -2,6 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import config from '../../config/showcase.json';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import {BEAT_LENGTH_MS} from './beat-length';
 import {PICTURE_REQUEST,REQUESTED_PICTURES_PER_SECOND,REQUESTED_PICTURE_MS,askForPicture,drawnBeatMs,drawnPictureMs,followDrawn} from './drawn-time';
 
@@ -23,6 +24,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
@@ -57,14 +60,14 @@ function setup(search=''){
   });
   mountVisitor(host as unknown as HTMLElement,heart as never);host.dataset.heartReady='true';
   /** One animation callback, `ms` after the one before (a sixtieth of a second unless said). */
-  const tick=(ms=1000/60)=>{now+=ms;const [id,f]=[...raf][0];raf.delete(id);lag=2.5;try{f(now);}finally{lag=0;}};
+  const tick=(ms=1000/60)=>{now+=ms;const [id,f]=[...raf][0];raf.delete(id);lag=2.5;try{f(now);}finally{lag=0;}pump();};
   const control=(detail:Record<string,unknown>)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
   const pointer=(type:string,clientX:number)=>doc.canvas[('on'+type) as 'onpointerdown']?.({type,pointerId:1,clientX,clientY:300,timeStamp:now} as never);
   /** Time passes on the page's clock with no animation callback. */
   const pass=(ms:number)=>{now+=ms;};
   return {doc,host,tick,control,pointer,heard,pass,now:()=>now,ask:()=>askForPicture(host)};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;});
 
 /** Every event carries the time of the draw made just before it, and there is one event for each draw. */
 function oneTime(heard:ReturnType<typeof setup>['heard']){

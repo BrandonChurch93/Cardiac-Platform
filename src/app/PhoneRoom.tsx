@@ -4,7 +4,7 @@ import {signed} from '../copy/record';
 import {Arrow} from '../ui/chrome';
 import {HairlineLayer} from './hairlines';
 import css from '../ui/phone.module.css';
-import {type Marker} from './panelLayout';
+import {fixed,type Marker} from './panelLayout';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {PhoneHead,type HeadLink} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
@@ -39,6 +39,9 @@ export type PhoneRoomProps={
   trace:string,
   // The sheet's foot.
   previous?:Step,next?:Step,limits?:string,tools:React.ReactNode,beat:Beat,
+  // The sheet's one mark, made by the room that draws this one (panelLayout.ts), and
+  // a last row that stays put under what scrolls. Handed neither, nothing is drawn for them.
+  sheetMark?:Marker,strip?:React.ReactNode,
   // A case list: the sheet stays at the heart's line and the bottom line stands above it.
   // Its heading carries what the list's own head row carries at the wider sizes: the
   // day beside the facility and, where the list has it, "Play the case" beside the h1.
@@ -46,7 +49,7 @@ export type PhoneRoomProps={
   slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,
   keys?:PhoneKeys,
 };
-export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,beat,list=false,play,slot,open,keys=phoneKeys()}:PhoneRoomProps){
+export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName,panel,chips,layers,trace,previous,next,limits,tools,beat,sheetMark,strip,list=false,play,slot,open,keys=phoneKeys()}:PhoneRoomProps){
   const [moved,setAt]=useState<SheetAt>('rest'),at:SheetAt=list?'raised':moved;
   const raised=at==='raised'&&!list;
   // A folded panel's chip opens its panel in the sheet's panel box: the chip names that box and says its own panel is not open.
@@ -64,10 +67,13 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
         {chips.length>0&&<div className={css.folds}>{chips.map(c=><button key={c.id} type="button" className={css.fold} {...c.marker} aria-controls={panelId} aria-expanded={false} onClick={c.open}>{c.name} <span aria-hidden="true">+</span></button>)}</div>}
       </div>
       <div className={css.low} inert={raised}>
-        {layers.length>0&&<LayerMarks layers={layers}/>}
-        <BeatLine beat={beat} trace={trace}/>
+        {/* The band's painted rows in one box, which carries the band's one mark; the line inside carries none. */}
+        <div className={css.band} data-band-rows="true" {...fixed('chrome')}>
+          {layers.length>0&&<LayerMarks layers={layers}/>}
+          <BeatLine beat={beat} trace={trace} inBand/>
+        </div>
       </div>
-      <PhoneSheet name={panelName} at={at} move={setAt} keys={keys} panelId={panelId} held={list}
+      <PhoneSheet name={panelName} at={at} move={setAt} keys={keys} panelId={panelId} held={list} mark={sheetMark} strip={strip}
         heading={<>
           <div className={css.groupLine}>{group} <b>/</b> {s.view??'Overview'}</div>
           <h1 tabIndex={-1}>{title[0].toUpperCase()+title.slice(1)}</h1>

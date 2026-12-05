@@ -2,10 +2,10 @@
 // CSS pixels, with the sheet at rest in each of its resting positions, on every
 // screen, in every window below? (The lead's order, 8:23 PM MT, 4 December 2026.)
 //   node src/app/verify-phone-box.mjs <a private directory for the receipt> [an earlier receipt to compare with]
-// It runs the application as it stands in its own dev server, one local Chromium,
+// It reads the built site (smoke-server.mjs; PRIORBEAT_SERVE=dev for the development server), one local Chromium,
 // one page per screen, and writes nothing into the repository. With an earlier
 // receipt it also says how far each edge of each box moved.
-import {createServer} from 'vite';
+import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -18,8 +18,8 @@ const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
 const sizes=[cfg.layout.sizes.tablet,cfg.layout.sizes.phone,...(process.env.WINDOWS??'768x1024,820x1180,360x800,375x667,414x896,430x932').split(',').map(s=>{const [width,height]=s.split('x').map(Number);return {width,height}})];
 const screens=cfg.screens.filter(s=>!process.env.SCREENS||process.env.SCREENS.split(',').includes(s.code));
 const before=earlier?JSON.parse(readFileSync(earlier,'utf8')).rows:null;
-const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'warn'});await server.listen();
-const base='http://127.0.0.1:'+server.httpServer.address().port;
+const site=await serve();
+const base=site.base;
 const browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME??'/opt/pplx-chromium/chrome',args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const rows=[],failures=[];let notWhole=0,most=0,mostAt='',compared=0;
 const read=()=>{
@@ -63,11 +63,11 @@ try{
   }
   await context.close();
 }catch(e){failures.push('the smoke stopped: '+String(e).split('\n')[0])}
-finally{await browser.close();await server.close()}
+finally{await browser.close();await site.close()}
 // One line for each window and screen: the box at rest, and raised where the sheet rises.
 const f=v=>Number.isInteger(+v.toFixed(3))?String(Math.round(v)):v.toFixed(3);
 for(const r of rows)console.log(r.window,r.screen,r.mode,'sheet',r.sheet,'box left',f(r.box[0]),'top',f(r.box[1]),'width',f(r.box[2]),'height',f(r.box[3]),'head ends',f(r.headEnds),r.whole?'WHOLE':'NOT WHOLE',r.moved?'moved '+JSON.stringify(r.moved)+' most '+r.movedMost:'');
 const figures={rows:rows.length,windows:sizes.length,screens:new Set(rows.map(r=>r.screen)).size,whole:rows.length-notWhole,notWhole,compared,movedMostPx:before?+most.toFixed(3):null,movedMostAt:before?mostAt:null,failures};
-writeFileSync(join(out,'box.json'),JSON.stringify({figures,rows},null,1));
+writeFileSync(join(out,'box.json'),JSON.stringify({served:site.kind,figures,rows},null,1));
 console.log(JSON.stringify(figures));
 if(failures.length)process.exitCode=1;
