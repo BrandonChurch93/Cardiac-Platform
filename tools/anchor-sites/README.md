@@ -136,7 +136,8 @@ The test is stricter than a site needs: a changed normal, or a changed hidden me
 It writes no file of its own and removes none. The browser keeps a profile; the instrument gives it one folder that
 stays (`--profile`, or `anchor-sites-scar-truth-profile` in the system's temporary folder) and prints its size in
 bytes. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge", 3 is UNPROVEN
-(no check failed, but too much of the layer was not judged for the rise; see "The rise on like base").
+(no check failed, but too much of the layer was not judged for the rise; see "The rise on like base"), 4 is a
+diagnosis asked for with `--diagnosis`, which is no verdict.
 
 What it does. It opens the screen held at `?studyFrame=0`. It waits for the page's own word that the scar is in the
 picture: the heart element's `data-tissue-layers` (`scar`, `scar channels`, or empty), written when the picture that
@@ -167,9 +168,11 @@ over `edgeMm`, 1 at most; then, when `look.layers.patchFadeMm` is in the config,
 cells end (the distance to the nearest cell with no place, or to the chart's edge, over `patchFadeMm`, 1 at most).
 The look's amount is one number for the whole layer and is left out. The pixels are put in five bands of strength
 (0 to 0.25, 0.25 to 0.5, 0.5 to 0.75, 0.75 to 1, full) and the mean step between the two pictures is printed for
-each. The rise fails when a judged band steps less than the judged band next below it in strength by more than 15%
-of the largest mean, or when the strongest band does not step more than the weakest. Each band is held to the one
-before it, not to every weaker band: a fall spread over two steps, each under the line, does not fail. A band with fewer than 20 pixels is not judged; with fewer
+each. The rise fails when a stronger band steps less than a weaker one by more than 15% of the largest mean, or when
+the strongest band does not step more than the weakest. Each judged band is held to every weaker judged band, that
+is, to the largest of them: a fall spread over two steps, each under the line, fails when the two together are over
+it. (Ruled by the lead, 5 December 2026, 3:18 AM MT. The pushes up to 7fa6f4b held a band only to the one next
+below it and were weaker than this rule; a test with such a picture holds the mend.) A band with fewer than 20 pixels is not judged; with fewer
 than two judged bands, or with no changed pixel on the layer's cells, the rise is not judged, and the print says so. Until the config holds `look.layers.scar.edgeMm`
 the instrument takes the lead's stated 1.5 mm and prints that it is stated. With no edge for a layer
 the rise is not judged.
@@ -226,9 +229,13 @@ lead's word, and no part is joined to another and no cut is moved to mend a verd
 
 The judgment, for the Scar.
 - Inside each part the pixels are put in the same five bands of strength, and the same rule is held with the same
-  numbers: a band is judged with 20 pixels or more (PROVISIONAL); the rise fails when a judged band steps less
-  than the judged band next below it in strength by more than 15% (PROVISIONAL) of the part's largest band mean,
-  or when the part's strongest judged band does not step more than its weakest.
+  numbers: a band is judged with 20 pixels or more (PROVISIONAL); the rise fails when a stronger band steps less
+  than a weaker one (the largest of the weaker judged bands) by more than 15% (PROVISIONAL) of the part's largest
+  band mean, or when the part's strongest judged band does not step more than its weakest.
+- The rule is by share and has no floor in levels of 255: a fall of one level in a part that steps five fails as
+  a fall of 40 in a part that steps 200 does. Whether there is to be a floor is the lead's to rule at the look
+  sample. So that a reader sees which falls are under what an eye can see, the print gives beside every part its
+  largest step and its largest fall under a weaker band, in levels of 255, and its share of the own pixels.
 - A part is judged when a pixel of it changed and two of its bands or more are judged.
 - A fall inside any judged part FAILS, whatever else holds. The part is named. Nothing is averaged across parts.
 - No pixel is excused by its part. A pixel is judged when it lies in a judged band of a judged part. The print
@@ -239,6 +246,10 @@ The judgment, for the Scar.
 
 For the Channels the pooled measure is the verdict still. The parts are printed beside it, marked "a figure,
 not the verdict", and a fall inside a part is printed as a FINDING.
+
+A diagnosis. `--diagnosis` gives no verdict. Every line is headed "diagnosis, not a verdict". It prints, for each
+part and each band of strength, the count of own pixels, the mean of the number and the mean step. Exit code 4.
+No cut is moved by it and no verdict is taken from it.
 
 It FAILS when
 - the page's mark never holds the word `scar` inside the time limit: the scar is not drawn. It still takes the

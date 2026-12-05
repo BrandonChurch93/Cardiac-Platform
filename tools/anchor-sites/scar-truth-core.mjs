@@ -315,9 +315,10 @@ const BANDS=[[0,.25],[.25,.5],[.5,.75],[.75,1],[1,Infinity]],bandName=i=>i===4?'
  * put in a band by its computed strength (`strength`, of the pixel's own place on the chart), and the
  * pixel's step between the two pictures (`step`, 0 to 255; 0 where nothing changed) is averaged in each band.
  * A band is judged when it holds `least` pixels or more. The rise fails when the mean step of a judged band
- * is lower than that of the judged band next below it in strength by more than `slack` of the largest mean
- * (each band is held to the one before it, not to every weaker band), or when the
- * strongest judged band does not step more than the weakest. With fewer than two judged bands, or with no
+ * is lower than that of a weaker judged band by more than `slack` of the largest mean (each judged band is
+ * held to every weaker judged band, that is, to the largest of them), or when the
+ * strongest judged band does not step more than the weakest. `top` is the largest judged mean and `fall` the
+ * largest amount by which a judged band lies under a weaker judged band, both in levels of 255. With fewer than two judged bands, or with no
  * changed pixel on the layer's cells, it is not judged.
  * `under` (k => a number, 0 for none) names the pixels under a box of the page; they are left out.
  *
@@ -334,31 +335,38 @@ const BANDS=[[0,.25],[.25,.5],[.5,.75],[.75,1],[1,Infinity]],bandName=i=>i===4?'
  * With no `classOf` the old measure is the verdict, as before, and `classes` is null.
  * With `classesDecide` false the classes are worked out and kept as figures, and the old measure is the verdict
  * still (`classesDecide` is false in the answer; nothing is unproven by them).
+ * Every class carries its `share` of the own pixels beside its `top` and `fall`: the rule is by share of the
+ * largest mean and has no floor in levels, so a reader must see how large a fall is.
+ * `numberOf` (k => a number, or null) is for a diagnosis only: its mean is kept in every band as `number`.
+ * It changes nothing in the judgment.
  */
-export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,under=null,classOf=null,classesDecide=true,unjudgedMost=.25}={}){
-  const fresh=()=>BANDS.map((_,i)=>({name:bandName(i),pixels:0,changed:0,sum:0})),bands=fresh(),byClass=new Map();
+export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,under=null,classOf=null,classesDecide=true,unjudgedMost=.25,numberOf=null}={}){
+  const fresh=()=>BANDS.map((_,i)=>({name:bandName(i),pixels:0,changed:0,sum:0,...(numberOf?{numberSum:0,numbered:0}:{})})),bands=fresh(),byClass=new Map();
   let own=0,unclassed=0;
   for(let k=0;k<raster.face.length;k++){
     if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
     const s=strength(c.uv),i=s>=1?4:Math.min(3,Math.floor(s*4)),d=step(k);own++;
-    const add=b=>{b.pixels++;b.sum+=d;if(d>0)b.changed++;};add(bands[i]);
+    const x=numberOf?numberOf(k):null;
+    const add=b=>{b.pixels++;b.sum+=d;if(d>0)b.changed++;if(x!==null&&x!==undefined){b.numberSum+=x;b.numbered++;}};add(bands[i]);
     if(!classOf)continue;
     const name=classOf(k);if(name===null||name===undefined){unclassed++;continue;}
     if(!byClass.has(name))byClass.set(name,fresh());add(byClass.get(name)[i]);
   }
   const hold=B=>{
-    for(const b of B)b.mean=b.pixels?b.sum/b.pixels:null;
+    for(const b of B){b.mean=b.pixels?b.sum/b.pixels:null;if(numberOf){b.number=b.numbered?b.numberSum/b.numbered:null;delete b.numberSum;delete b.numbered;}}
     // Nothing changed on these pixels: there is nothing to rise, and "not drawn" is the judge's to say.
-    if(!B.some(b=>b.changed))return {judged:false,ok:true,bands:B,judgedPixels:0,why:'no pixel on the layer\'s own cells changed'};
+    const held=B.filter(b=>b.pixels),most=held.length?Math.max(...held.map(b=>b.mean)):null;
+    if(!B.some(b=>b.changed))return {judged:false,ok:true,bands:B,top:most,fall:null,judgedPixels:0,why:'no pixel on the layer\'s own cells changed'};
     const judged=B.filter(b=>b.pixels>=least);
-    if(judged.length<2)return {judged:false,ok:true,bands:B,judgedPixels:0,why:`fewer than two bands of strength hold ${least} pixels`};
-    const top=Math.max(...judged.map(b=>b.mean));let ok=judged.at(-1).mean>judged[0].mean;
-    for(let i=1;i<judged.length;i++)if(judged[i].mean<judged[i-1].mean-slack*top)ok=false;
-    return {judged:true,ok,bands:B,judgedPixels:judged.reduce((n,b)=>n+b.pixels,0),why:null};
+    if(judged.length<2)return {judged:false,ok:true,bands:B,top:most,fall:null,judgedPixels:0,why:`fewer than two bands of strength hold ${least} pixels`};
+    const top=Math.max(...judged.map(b=>b.mean));let ok=judged.at(-1).mean>judged[0].mean,fall=0,before=judged[0].mean;
+    // Each judged band against the largest of the weaker judged bands.
+    for(let i=1;i<judged.length;i++){const m=judged[i].mean;if(before-m>fall)fall=before-m;if(m<before-slack*top)ok=false;if(m>before)before=m;}
+    return {judged:true,ok,bands:B,top,fall,judgedPixels:judged.reduce((n,b)=>n+b.pixels,0),why:null};
   };
   const {judgedPixels:_,...pooled}=hold(bands);
   if(!classOf)return {...pooled,classes:null};
-  const classes=[...byClass].sort((a,b)=>String(a[0])<String(b[0])?-1:1).map(([name,B])=>({name,pixels:B.reduce((n,b)=>n+b.pixels,0),...hold(B)}));
+  const classes=[...byClass].sort((a,b)=>String(a[0])<String(b[0])?-1:1).map(([name,B])=>{const pixels=B.reduce((n,b)=>n+b.pixels,0);return {name,pixels,share:own?pixels/own:0,...hold(B)};});
   const judgedPixels=classes.reduce((n,c)=>n+c.judgedPixels,0),left=own-judgedPixels,share=own?left/own:0;
   const unjudged={pixels:left,of:own,share,most:unjudgedMost};
   if(!classesDecide)return {...pooled,pooled,classes,classesDecide:false,unjudged,proven:true};
@@ -367,6 +375,21 @@ export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,unde
   const judged=classes.some(c=>c.judged),ok=classes.every(c=>!c.judged||c.ok);
   return {judged,ok,bands,pooled,classes,classesDecide:true,unjudged,proven:share<=unjudgedMost,
     why:judged?null:'no class of base holds two bands of '+least+' pixels with a changed pixel'};
+}
+
+/**
+ * A diagnosis, not a verdict: for each part of base and each band of strength, how many own pixels it holds,
+ * the mean of the number there and the mean step. `rise` is `riseOf`'s answer, made with `classOf` and `numberOf`.
+ * Every line is headed "diagnosis, not a verdict". No cut is moved by it and no verdict is taken from it.
+ */
+export function diagnosisLines(rise,own='the layer'){
+  const head='diagnosis, not a verdict: ',all=rise?.pooled?.bands;
+  if(!rise?.classes||!all||all.every(b=>b.number===undefined))throw Error('a diagnosis needs the classes and the number (riseOf with classOf and numberOf)');
+  const row=(what,b)=>`${head}${what}, strength ${b.name}: ${b.pixels} own pixels`+(b.pixels?`, mean of the number ${b.number===null?'none':b.number.toFixed(3)}, mean step ${b.mean.toFixed(2)} of 255`:'');
+  return [`${head}${rise.unjudged.of} own pixels of ${own}; the number is how much of the muscle shows by weight; the step is the change between the two pictures, 0 to 255`,
+    ...all.map(b=>row('every part together',b)),
+    ...rise.classes.flatMap(c=>c.bands.map(b=>row(`part "${c.name}"`,b))),
+    `${head}no cut is moved by these figures and no verdict is taken from them`];
 }
 
 /** The instrument's exit code for a verdict: 0 PASS, 1 FAIL, 3 UNPROVEN (no check failed, but too much was not judged). 2 is "cannot judge", given by the instrument itself. */
@@ -492,6 +515,8 @@ export function lines(result,cover=null){
         :`rise, all bases together (the verdict): ${riseWords(p)||'no pixels'}`);
       for(const c of r.classes){
         out.push(`rise, class "${c.name}"${figure}: ${c.pixels} pixels; `+c.bands.map(b=>`${b.name}: ${b.pixels} px`+(b.pixels?`, ${b.mean.toFixed(2)}`:'')).join('; '));
+        out.push(`rise, class "${c.name}"${figure}: largest step ${c.top===null?'none':c.top.toFixed(2)+' of 255'+(c.judged?'':' (over bands of any size: the class is not judged)')}; largest fall under a weaker band `+
+          (c.judged?`${c.fall.toFixed(2)} of 255 (${c.top>0?(100*c.fall/c.top).toFixed(1):'0.0'}% of the largest)`:'not judged')+`; ${(100*c.share).toFixed(1)}% of the ${r.unjudged.of} own pixels`);
         out.push(`rise, class "${c.name}"${figure}: `+(c.judged?`rises inward: ${c.ok?'yes':'no'}`:`not judged: ${c.why}`));
         if(!decide&&c.judged&&!c.ok)out.push(`FINDING, not the verdict: the change does not rise inward inside the class "${c.name}"`);
       }

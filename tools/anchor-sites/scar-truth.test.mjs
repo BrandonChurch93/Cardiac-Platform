@@ -24,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {FLOOR,SHOW,STATED,boxLimit,carrier,coverage,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {FLOOR,SHOW,STATED,boxLimit,carrier,coverage,diagnosisLines,differing,exitCodeOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,lines,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rasterFaces,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -464,6 +464,81 @@ describe('the page over the canvas',()=>{
       const g=rise(good,{classesDecide:false,classOf:k=>third.has(k)?null:classOf(k)});
       expect(g.proven).toBe(true);expect(verdict(good,g).pass).toBe(true);expect(exitCodeOf(verdict(good,g))).toBe(0);
       expect(lines(verdict(good,g)).some(l=>l.startsWith('FINDING'))).toBe(false);
+    });
+  });
+
+  describe('the rise rule: a band is held to every weaker judged band',()=>{
+    // Ruled by the lead, 5 December 2026, 3:18 AM MT: each judged band is held to the largest of the weaker judged bands,
+    // not only to the one next below it.
+    let s,own,covered,classOf;
+    const paint=shade=>{const p=new Uint8Array(blank);for(const k of own)p[4*k]=shade(s(carry(k).uv),covered.has(k));return p;};
+    const steps=(a,b,c,d,e)=>v=>v<.25?a:v<.5?b:v<.75?c:v<1?d:e;
+    const verdict=(p,r)=>judge({changed:differing(blank,p,W,H,box),unsteady:[],switched:true,carry,raster,cells,mirror,rise:r});
+    beforeAll(()=>{
+      s=strengthField(cells,{edgeMm:STATED.scar.edgeMm});own=[];covered=new Set();
+      for(let k=0;k<W*H;k++)if(raster.face[k]>=0&&kind(k)==='scar')own.push(k);
+      own.forEach((k,i)=>{if(i%2)covered.add(k);});classOf=k=>covered.has(k)?'covered':'bare';
+    });
+
+    it('fails a picture whose bands fall under the line band to band and over it in sum',()=>{
+      // 40, 100, 200, then 180 and 160: each step down is 10% of the largest, the two together 20%. The line is 15%.
+      const p=paint(steps(40,100,200,180,160)),r=riseOf(raster,carry,cells,s,stepOf(blank,p));
+      expect(r.bands.map(b=>b.mean)).toEqual([40,100,200,180,160]);expect(r.bands.every(b=>b.pixels>=20)).toBe(true);
+      expect(r.judged).toBe(true);expect(r.ok).toBe(false);
+      expect(r.top).toBe(200);expect(r.fall).toBe(40);
+      const v=verdict(p,r);expect(v.pass).toBe(false);expect(exitCodeOf(v)).toBe(1);
+      expect(v.fails).toEqual(['the scar does not rise inward from its own edge: mean step by computed strength, 0 to 0.25: 40.00; 0.25 to 0.5: 100.00; 0.5 to 0.75: 200.00; 0.75 to 1: 180.00; full (1): 160.00']);
+      // Inside the classes the same: both fall so, both fail, both are named.
+      const c=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf});
+      expect(c.ok).toBe(false);expect(c.classes.map(x=>[x.name,x.ok,x.top,x.fall])).toEqual([['bare',false,200,40],['covered',false,200,40]]);
+      expect(verdict(p,c).fails).toHaveLength(2);
+      // Its twins that stay inside the line pass: 12.5% in sum; and exactly 15% in sum, which is not over the line.
+      for(const [d,e] of [[185,175],[190,170]]){const q=paint(steps(40,100,200,d,e)),g=riseOf(raster,carry,cells,s,stepOf(blank,q));
+        expect(g.judged).toBe(true);expect(g.ok,`${d}, ${e}`).toBe(true);expect(g.fall).toBe(200-e);expect(verdict(q,g).pass).toBe(true);}
+      // A band between that is not judged (too few pixels) does not hide the fall: the full band is held to the largest judged band below it.
+      const few=new Set(own.filter(k=>{const v=s(carry(k).uv);return v>=.75&&v<1;}).slice(10));
+      const h=riseOf(raster,carry,cells,s,stepOf(blank,paint(steps(40,100,200,180,160))),{under:k=>few.has(k)?1:0});
+      expect(h.bands[3].pixels).toBe(10);expect(h.ok).toBe(false);expect(h.fall).toBe(40);
+      // A rise all the way has no fall.
+      const up=riseOf(raster,carry,cells,s,stepOf(blank,paint(steps(40,100,150,180,200))));expect(up.ok).toBe(true);expect(up.fall).toBe(0);expect(up.top).toBe(200);
+    });
+
+    it('prints beside every class its largest step, its largest fall and its share of the own pixels',()=>{
+      // Bare falls 40 of 200 (fails). Covered is the same paint at a fiftieth: it falls 0.8 of 4, the same share, far under what an eye sees. It fails too: there is no floor.
+      const p=paint((v,cover)=>{const x=steps(40,100,200,180,160)(v);return cover?x/40:x;});
+      const r=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf}),out=lines(verdict(p,r));
+      const bare=r.classes.find(c=>c.name==='bare'),cov=r.classes.find(c=>c.name==='covered');
+      expect([bare.top,bare.fall,cov.top,cov.fall]).toEqual([200,40,5,1]);expect(cov.ok).toBe(false);
+      expect(bare.share+cov.share).toBeCloseTo(1,9);expect(bare.share).toBeCloseTo(bare.pixels/own.length,9);
+      expect(out).toContain(`rise, class "bare": largest step 200.00 of 255; largest fall under a weaker band 40.00 of 255 (20.0% of the largest); ${(100*bare.share).toFixed(1)}% of the ${own.length} own pixels`);
+      expect(out).toContain(`rise, class "covered": largest step 5.00 of 255; largest fall under a weaker band 1.00 of 255 (20.0% of the largest); ${(100*cov.share).toFixed(1)}% of the ${own.length} own pixels`);
+      // A part that is not judged: its largest step is over bands of any size, and the print says so.
+      const thin=new Set(own.filter(k=>!covered.has(k)).slice(0,30));
+      const t=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf:k=>thin.has(k)?'thin':classOf(k)}),tc=t.classes.find(c=>c.name==='thin');
+      expect(tc.judged).toBe(false);
+      expect(lines(verdict(p,t))).toContain(`rise, class "thin": largest step ${tc.top.toFixed(2)} of 255 (over bands of any size: the class is not judged); largest fall under a weaker band not judged; ${(100*tc.share).toFixed(1)}% of the ${own.length} own pixels`);
+      // As figures only (the channels today) the same lines are printed, marked.
+      const f=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf,classesDecide:false});
+      expect(lines(verdict(p,f))).toContain(`rise, class "bare" (a figure, not the verdict): largest step 200.00 of 255; largest fall under a weaker band 40.00 of 255 (20.0% of the largest); ${(100*bare.share).toFixed(1)}% of the ${own.length} own pixels`);
+    });
+
+    it('gives a diagnosis, part by part and band by band, with every line headed as no verdict',()=>{
+      // The number handed in: 0.3 on covered pixels, 0.9 on bare ones.
+      const p=paint((v,cover)=>Math.round((cover?60:200)*v)),numberOf=k=>covered.has(k)?.3:.9;
+      const r=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf,numberOf});
+      for(const c of r.classes)for(const b of c.bands)expect(b.number).toBeCloseTo(c.name==='bare'?.9:.3,9);
+      for(const b of r.pooled.bands)expect(b.number).toBeCloseTo((.9*r.classes[0].bands[r.pooled.bands.indexOf(b)].pixels+.3*r.classes[1].bands[r.pooled.bands.indexOf(b)].pixels)/b.pixels,9);
+      const out=diagnosisLines(r,'the scar');
+      expect(out.length).toBe(1+5+2*5+1);
+      for(const l of out)expect(l.startsWith('diagnosis, not a verdict: ')).toBe(true);
+      const b0=r.classes[0].bands[4];
+      expect(out).toContain(`diagnosis, not a verdict: part "bare", strength full (1): ${b0.pixels} own pixels, mean of the number 0.900, mean step ${b0.mean.toFixed(2)} of 255`);
+      expect(out.at(-1)).toBe('diagnosis, not a verdict: no cut is moved by these figures and no verdict is taken from them');
+      // Without the number there is nothing to diagnose, and that is said by a throw.
+      expect(()=>diagnosisLines(riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf}),'the scar')).toThrow(/the number/);
+      // The number changes nothing in the judgment.
+      const plain=riseOf(raster,carry,cells,s,stepOf(blank,p),{classOf});
+      expect([r.ok,r.judged,r.proven,r.classes.map(c=>c.ok)]).toEqual([plain.ok,plain.judged,plain.proven,plain.classes.map(c=>c.ok)]);
     });
   });
 
