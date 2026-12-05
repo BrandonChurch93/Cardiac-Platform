@@ -111,7 +111,7 @@ async function main() {
     dist: {before: distBefore, after: distAfter, unchanged: distAfter === distBefore, note: 'this command does not build; it shows the dist was the same before and after the pass'},
     window: {started: started.toISOString(), ended: ended.toISOString(), seconds: (ended - started) / 1000},
     browser: {path: browserPath(), version, flags: browserFlags, deviceScaleFactor: 1, jobs}, machine: {cores: availableParallelism(), platform: process.platform, node: process.version},
-    ...(readings.length ? {readings: readings.map(r => ({name: r.name, clauses: r.clauses, bands: r.bands ?? ['wide', 'medium', 'sheets'], visit: !!r.visit, fixtures: r.fixtures.length}))} : {}),
+    ...(readings.length ? {readings: readings.map(r => ({name: r.name, clauses: r.clauses, ...(r.parts ? {parts: r.parts} : {}), bands: r.bands ?? ['wide', 'medium', 'sheets'], visit: !!r.visit, fixtures: r.fixtures.length}))} : {}),
     output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
     limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
   // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
