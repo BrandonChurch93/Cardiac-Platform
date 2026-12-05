@@ -27,7 +27,7 @@ import {chromium} from 'playwright-core';
 import {census, figureProbe} from './census.mjs';
 import {decode} from './ink.mjs';
 import {changedIn} from './outline.mjs';
-import {readoutSaid} from './readout.mjs';
+import {readoutSaid, READOUT_TAKES, takeHeld, takeBeat, inPage} from './readout.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 // A picture must not change the page. By default the picture-taker adds a style to the page to hide the text caret and
@@ -45,10 +45,12 @@ const listenForDrawn = () => {
   document.addEventListener('priorbeat:drawn', e => { const f = (e.detail && e.detail.frame) || {};
     log.push({at: Math.round(performance.now() * 10) / 10, index: f.index ?? null, timeMs: f.timeMs ?? null, frozen: f.frozen ?? null}); }, true);
 };
-const readBeat = () => { const h = document.getElementById('priorbeat-heart'), log = window.__layoutcheckDrawn || []; let q = null;
+// take: readout.mjs's takeBeat, sent in with this function's text (readout.mjs, inPage).
+const readBeatWith = take => { const h = document.getElementById('priorbeat-heart'), log = window.__layoutcheckDrawn || []; let q = null;
   try { q = h && typeof h.priorbeatReadout === 'function' ? h.priorbeatReadout() : null; } catch (e) { q = {error: String(e).slice(0, 200)}; }
   return {at: Math.round(performance.now() * 10) / 10, events: log.length, last: log.length ? log[log.length - 1] : null,
-    readout: q ? (q.error ? {error: q.error} : {version: q.version ?? null, frame: q.frame ?? null, outline: (q.heart && q.heart.outline) || null}) : null}; };
+    readout: q ? (q.error ? {error: q.error} : take(q)) : null}; };
+const readBeat = inPage(readBeatWith, takeBeat);
 // Pictures of the untouched page, each cut to the heart's host (#priorbeat-heart) inside the window, or closer (see clip below).
 // Picture a lies between two readings of the event list. Picture b1 is taken only after at least two more events have come
 // and the last of them carries a later frame.timeMs than any seen up to picture a, so a and b1 cannot be of one frame.
@@ -264,9 +266,10 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     const seen = await page.evaluate(census, {chars: true}); seen.rest = rest;
     save('.still.census.json', Buffer.from(JSON.stringify(seen)));
     // What the scene says of itself, read before the first picture and again after the last. A claim: the judge checks it against its pictures.
-    const readout = () => page.evaluate(() => { const h = document.getElementById('priorbeat-heart');
+    // The parts taken are readout.mjs's list (READOUT_TAKES.held) and no other.
+    const readout = () => page.evaluate(inPage((take, keys) => { const h = document.getElementById('priorbeat-heart');
       if (!h || typeof h.priorbeatReadout !== 'function') return null;
-      try { const q = h.priorbeatReadout(); return {version: q.version ?? null, frame: q.frame ?? null, heart: q.heart ?? null, camera: q.camera ?? null, floor: q.floor ?? null, canvas: q.canvas ?? null}; } catch (e) { return {error: String(e).slice(0, 200)}; } });
+      try { return take(h.priorbeatReadout(), keys); } catch (e) { return {error: String(e).slice(0, 200)}; } }, takeHeld, READOUT_TAKES.held));
     const said = {before: await readout(), after: null};
     save('.still.a1.png', await page.screenshot(SHOT));
     await page.waitForTimeout(300);
