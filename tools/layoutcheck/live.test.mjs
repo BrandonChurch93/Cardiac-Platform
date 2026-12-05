@@ -1,7 +1,7 @@
 // Runs under `npm test` (Vitest) and under `node --test`.
 // The browser tests need the checker's Chromium; without it they are skipped and say so.
 // Neither test runs with the suite: both stay registered and are reported there as skipped (lead, 4 December 2026, 9:11 and
-// 9:19 PM MT). The fixture test takes about eight and a half minutes on four cores, and every pass of the judge begins with the
+// 9:19 PM MT). The fixture test took 1,152 s as one test on four cores (5 December 2026) and now runs in parts, and every pass of the judge begins with the
 // same pages, stops if one is not judged as written, and records them in audit.json under selfTest (one entry for each fixture
 // page, with ok: true and wrong empty) and on the line "Judge self-test: N fixture pages judged as written." The gate requires
 // that record on the layout line. To run the two here: LAYOUTCHECK_LIVE_FIXTURES=1.
@@ -16,7 +16,7 @@ import {judgeFromDisk} from './disk.mjs';
 import {fixtureTuple} from './inventory.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {opened} from './reading-kit.mjs';
-import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
+import {fixtureParts, judgeReadings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
 import {readingVoid, treeLine, treeLists, unlisted} from './tree.mjs';
 import {own} from './one-browser.mjs';
@@ -24,16 +24,19 @@ import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
-const have = existsSync(browserPath()), fixtures = allFixtures(); // the judge's own pages, then each registered reading's
+const have = existsSync(browserPath()), fixtures = fixtureParts().flatMap(p => p.pages); // the judge's own pages, then each registered reading's
 const asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
 // ONE BROWSER AT A TIME (lead, 5 December 2026, 9:17 AM MT; one-browser.mjs). Each test opens its browser through `own` with
 // its own signal: a test that times out has its browser closed then, and the next test opens none before that close has ended.
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1; every pass of the judge begins with the fixture pages and records them in audit.json' : have ? false : 'no browser at ' + browserPath();
 
-test('every fixture page is judged as written, in a real browser', {skip, timeout: 1200000}, async t => {
+// IN PARTS (lead, 5 December 2026, 9:36 AM MT: "SPLIT it; the limit is not raised"; readings.mjs, fixtureParts; parts.test.mjs).
+// One test for each part of the table, each under the limit the single test had. The parts are cut from the table and from the
+// list of registered readings; no page is named here.
+for (const part of fixtureParts()) test('every fixture page is judged as written, in a real browser: ' + part.name, {skip, timeout: 1200000}, async t => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-fixtures-')), {browser, close} = await own(t.signal, launch), fx = await serve(fixtureDir), wrong = [];
   try {
-    for (const f of fixtures) {
+    for (const f of part.pages) {
       const tuple = fixtureTuple(f, config);
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const asked = readingsFor(f), record = await visitAll(browser, at, asked); // as the command line's self-test does

@@ -163,7 +163,7 @@ test('the three pages of the level are cases the fixture page knows, and are on 
 // THE LOOK ITSELF, in the visit (lead, 5 December 2026, 9:36 AM MT: "Which test, by file and title, fails when the level's look is
 // taken out of the judge? If none does, that test is owed"). No browser: a page that answers what the visit asks of it and
 // keeps the order of the askings. With either look taken out of visit.mjs this test fails; before it, only live.test.mjs's
-// first test could, through the fixture pages whose names begin readout-version-2-level-.
+// fixture test could, through the fixture pages whose names begin readout-version-2-level-.
 test('the visit looks at the level once when the reading begins and once when it ends, and both answers stand in its record', async () => {
   const asked = []; let looks = 0;
   const page = {evaluate: async what => {

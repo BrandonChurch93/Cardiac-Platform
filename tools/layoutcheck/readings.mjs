@@ -123,6 +123,20 @@ export function checkReadings(list, known, own = fixtures) {
 
 // Every fixture page of a pass: the judge's own, then each reading's.
 export const allFixtures = (list = readings) => [...fixtures, ...list.flatMap(r => r.fixtures)];
+// THE PARTS OF THE LIVE FIXTURE TEST (lead, 5 December 2026, 9:36 AM MT: "SPLIT it; the limit is not raised ... The seam is one
+// the table already has ... The parts take their pages from the table, never from a list typed a second time"). live.test.mjs
+// judges every fixture page in a real browser, one test for each part, each under the one limit the single test had. The seams
+// are the table's own: its `size` key (the judge's pages at the wide size, and at every other size: a filter and its
+// complement, so a page of the judge's is in one of the two whatever its size is), and the seam allFixtures has had from the
+// start, between the judge's pages and each registered reading's (a part for each reading, which is that reading's own list).
+// Pages a reading registers so arrive here through the list of readings and nowhere else. parts.test.mjs holds, without a
+// browser, that the parts together are exactly allFixtures(): none missing, none twice, each the table's own row.
+// A pass's self-test (cli.mjs) is not split: it walks allFixtures() in one browser and has no such limit.
+const atWide = f => f.size === 'wide';
+export const fixtureParts = (list = readings) => [
+  {name: 'the judge\'s own pages at the wide size', pages: fixtures.filter(atWide)},
+  {name: 'the judge\'s own pages at every other size', pages: fixtures.filter(f => !atWide(f))},
+  ...list.map(r => ({name: 'the pages of the registered reading ' + r.name, pages: r.fixtures}))];
 // WHICH READINGS A FIXTURE PAGE NAMES (lead, 5 December 2026, 2:29 AM MT). In the self-test a reading is asked (its visit made
 // and its judge called) only on the fixture pages that name it: its own pages, and any page whose `expect` or `says` names a
 // clause it owns or holds a part of. Every other fixture page goes by without it, and the clauses it owns have no observation
