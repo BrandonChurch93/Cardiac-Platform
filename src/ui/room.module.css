@@ -1,4 +1,5 @@
-.product{--bg:#141311;--ink:#f3f0e9;--muted:#bcb8ae;--faint:#a29d91;--line:rgba(225,213,193,.22);--accent:#e7bc77;--glow:rgba(220,172,99,.13);--glass:rgba(35,33,30,.82);width:100%;min-height:100svh;background:radial-gradient(ellipse at 48% 58%,#24221e 0%,#181715 36%,#121210 77%);color:var(--ink);font-weight:500;font-size:max(16px,var(--text-min));line-height:1.45;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.015em;color-scheme:dark;isolation:isolate;overflow:clip}
+@font-face{font-family:"Cardiac Platform UI";src:url("/fonts/CardiacPlatformUI-Variable.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:block}
+.product{--bg:#141311;--ink:#f3f0e9;--muted:#bcb8ae;--faint:#a29d91;--line:rgba(225,213,193,.22);--accent:#e7bc77;--glow:rgba(220,172,99,.13);--glass:rgba(35,33,30,.82);width:100%;min-height:100svh;background:radial-gradient(ellipse at 48% 58%,#24221e 0%,#181715 36%,#121210 77%);color:var(--ink);font-weight:500;font-size:max(16px,var(--text-min));line-height:1.45;font-family:"Cardiac Platform UI",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none;font-variant-numeric:tabular-nums;letter-spacing:-.015em;color-scheme:dark;isolation:isolate;overflow:clip}
 .product[data-view=flow]{--accent:#c0d0d5;--glow:rgba(187,207,212,.12)}
 .product[data-view=structure]{--accent:#e2ded1;--glow:rgba(222,221,210,.12)}
 :global(body):has(.product),:global(html):has(.product){margin:0;background:#141311}
@@ -170,6 +171,16 @@
 @media(max-width:650px){.caseRail .caseCard{flex-basis:76%;min-height:195px}.cardEmblem{height:52px}.directoryStage:has(+.caseBoard .caseRail){height:150px;top:auto}}
 .topline nav a,.siteTop nav a,.guide button{min-width:var(--touch);justify-content:center}
 .context{position:sticky;top:0;z-index:3;background:#141311;isolation:isolate}
+/* The frame of the application (the lead's rule 18 of 4 December: "the page is never
+   longer than the window"). The surface is one column: the top line, the context
+   row, the main area, the foot line. The main area takes whatever height the rows
+   around it leave, so the box a panel, a sheet or the stage stands in is the main
+   area, and inside it the row of panels (.wings). The column is at least as high
+   as the window here. Where a size's contents can all shrink or scroll inside
+   themselves, that size holds the column to the window with height:100svh and
+   gives the main area min-height:0; frame.test.ts lists the sizes that do. */
+.surface:has(>.workmain){display:flex;flex-direction:column;min-height:100svh}
+.surface>.workmain{flex:1 1 auto;width:100%;margin-block:0}
 /* A chart opened by a visitor gets its own phone workspace, not a floating
    layer over the page. Keep the real case context and its live disclosure.
    The ordinary navigation and history return on Close; guided stays inline. */
@@ -180,6 +191,8 @@
   .workmain:has([data-wall-workspace="phone"])>:not(.wings),.wings:has([data-wall-workspace="phone"])>:not(.rightWing),.pane:has([data-wall-workspace="phone"])>:not([data-wall-workspace]){display:none}
   .wings:has([data-wall-workspace="phone"]),.rightWing:has([data-wall-workspace="phone"]){display:contents}
   .pane:has([data-wall-workspace="phone"]){display:grid;min-height:0;padding:0 12px;border-radius:8px}
+  /* The room below the medium breakpoint (PhoneRoom.tsx) is one box: it takes both rows. */
+  .surface:has([data-wall-workspace="phone"])>[data-phone-room]{grid-row:1/-1;height:auto;min-height:0}
 }
 @media(max-width:650px){
   /* The ordinary PL-2 row sticks inside the safe area. The separate
@@ -200,7 +213,7 @@
 @media(min-width:1440px){.product:has(.workmain[data-wave]) .topline{min-height:54px}.product:has(.workmain[data-wave]) .context{min-height:44px}.workmain[data-wave] .screenHead{height:48px}.workmain[data-wave] .wings{min-height:clamp(580px,70svh,1150px)!important}}
 @media(max-width:650px){.stickyStage .stage{align-self:flex-end}.story:not([data-active-section="S-1"]) .stickyStage .stage{height:calc(100% - 14px)}.story:not([data-active-section="S-1"]) .storyBadge{top:8px}.topline nav a,.siteTop nav a{justify-content:flex-start}}
 @media(min-width:1440px){.workmain[data-wave]{padding-top:0}.workmain[data-wave] .screenHead h1{font-size:clamp(25px,2vw,40px);margin-top:3px}.workmain[data-wave] .viewBar{position:absolute;top:25px;left:36%;margin:0}.workmain[data-wave] .wings{min-height:58svh;margin-top:8px;grid-template-columns:minmax(220px,.8fr) minmax(0,2.1fr) minmax(280px,1fr)}.layerWing{transform:perspective(620px) rotateY(15deg);transform-origin:left center}.workmain[data-wave] .rightWing{transform:perspective(600px) rotateY(-12deg);transform-origin:right center}.layerWing,.workmain[data-wave] .rightWing{transition:transform var(--snap) var(--ease)}.layerWing:hover,.layerWing:focus-within,.workmain[data-wave] .rightWing:hover,.workmain[data-wave] .rightWing:focus-within{transform:none}}
-@media(max-width:1439px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
+@media(max-width:1023px){.workmain[data-wave] .layerWing{grid-column:1/-1;align-self:start;order:3}.workmain[data-wave] .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 12px;margin-top:10px}.workmain[data-wave] .layers h2{font-size:max(16px,var(--text-min));margin:0 7px 0 0}.workmain[data-wave] .layers .instrument{display:none}.workmain[data-wave] .layers button{display:inline-flex;gap:5px;flex:0 1 auto;width:auto;min-height:var(--touch);padding:0 3px;border-top:0;font-size:max(14px,var(--text-min))}.workmain[data-wave] .layerIcon{width:24px;height:22px}.workmain[data-wave] .layers button i{width:5px;height:5px}.workmain[data-wave] .wings>.stage{order:1}.workmain[data-wave] .rightWing{order:2}}
 @media(max-width:650px){.viewBar{margin-top:0}.workmain[data-wave] .layerWing{width:100%}.workmain[data-wave] .layers{margin:0}.findings{padding:16px;border-radius:7px}.findings dl>div{padding:7px 0}.findings dt,.findings dd{font-size:max(15px,var(--text-min))}.waveTransport{grid-template-columns:1fr auto;gap:6px 15px;margin-top:15px}.rate{font-size:22px}.rate small{display:inline-block;margin-left:6px}.signal{grid-column:1/-1;grid-row:2}.transportTools{grid-column:2;grid-row:1}}
 
 /* Preserve the wide K1 composition. On a phone the selected channel is the
@@ -238,6 +251,9 @@
   .product[data-handoff-tools][data-guided]{grid-template-rows:minmax(0,1fr) auto auto}
   .product[data-handoff-tools]>.surface{display:block;min-height:0;overflow:auto;overscroll-behavior-y:contain;scroll-padding-block:50px 8px}
   .product[data-handoff-tools] .bottomline{padding-bottom:0}
+  /* The room below the medium breakpoint (PhoneRoom.tsx) is as high as the row the
+     guide bar or the handoff strip leaves it, so nothing of it scrolls under them. */
+  .product[data-guided]>.surface>[data-phone-room],.product[data-handoff-tools]>.surface>[data-phone-room]{height:100%}
   .handoffTools{padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));max-height:40dvh;overflow:auto;background:var(--bg)}
   .handoffTools>details{margin:0}
 }
@@ -265,7 +281,7 @@
   .workmain[data-screen^="FI-"][data-wave] .viewBar{left:clamp(20px,3.8vw,82px);top:160px;width:max-content}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{
     position:absolute;inset:5.35svh 0 auto;margin:0 auto;width:min(49vw,1080px);height:79.6svh;min-height:0;
-    mix-blend-mode:lighten;pointer-events:none;overflow:clip
+    pointer-events:none;overflow:clip
   }
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stage figcaption{
     position:absolute;inset:auto 0 0;pointer-events:none;border:0
@@ -274,9 +290,57 @@
      The outer aperture extends past it, leaving the room below the tip. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
+  /* The drawing surface is 98svh high and hangs 14svh above the stage, as on the
+     approved key screen K1: its middle is at 5.35 - 14 + 49 = 40.35svh. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
     top:-14svh;bottom:auto;height:98svh;pointer-events:auto
   }
+  /* On the other screens the stage keeps the height of the row's own minimum and
+     stands at the top of the row, so a long panel beside it cannot pull the heart
+     down the page. */
+  .workmain:not([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{align-self:start;height:min(56vh,820px)}
+}
+
+/* Between the medium and wide breakpoints one panel is open at a time. The stage is
+   a square taken out of the page's flow, with its middle on the middle of the
+   screen, and the open panel stands in the right-hand column beside it. Its caption
+   hangs under the square, in the middle, clear of the panel. The row keeps room for
+   both (the page above the row is 220px high; the caption is 44px), so that nothing
+   below the panels rises into the heart. */
+@media(min-width:1024px) and (max-width:1439px){
+  .workmain:has(>.wings),.workmain>.wings{position:static;perspective:none}
+  .workmain>.wings{--stage:min(56svh,44vw);min-height:calc(50svh + var(--stage)/2 - 176px)}
+  .workmain>.wings>.stage{
+    position:absolute;inset:calc(50svh - var(--stage)/2) 0 auto;margin:0 auto;
+    width:var(--stage);height:var(--stage);min-height:0;
+    pointer-events:none
+  }
+  .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
+  .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
+  .workmain>.wings>:not(.stage){grid-column:2;position:relative;z-index:1}
+  /* The label layer stands beside the stage figure in this row and is not a panel:
+     it keeps the place and the level its own sheet gives it. */
+  .workmain>.wings>[data-hairline-layer]{grid-column:auto;position:fixed;z-index:0}
+}
+/* Limit "smallerScreens", below the medium breakpoint. The heart keeps the top
+   --heart-share of the screen (config layout.phone.heartTopShare, written on the
+   product root): the stage runs from where the page above it ends to that line.
+   The one open panel is a flat sheet in the rest of the screen, edge to edge,
+   resting on the bottom edge and scrolling inside itself. useSheetFit writes
+   --stage-top and, when the page scrolls inside its own box, --screen, and marks
+   the row; until it has, the heights above stand. A chart opened as its own phone
+   workspace is not a sheet. 110px is the smallest stage already set for a phone. */
+@media(max-width:1023px){
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"])){--room:var(--screen,100svh);gap:0;min-height:0}
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"]))>.stage{height:max(110px,calc(var(--room)*var(--heart-share) - var(--stage-top)))}
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"])) [data-layout-role=sheet]{
+    height:calc(var(--room)*(1 - var(--heart-share)));min-height:0;max-height:none;
+    margin:0 -20px;padding-inline:20px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;
+    transform:none;border-radius:0;border-width:1px 0 0;align-self:stretch;align-content:start
+  }
+}
+@media(max-width:650px){
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"])) [data-layout-role=sheet]{margin-inline:-16px;padding-inline:16px}
 }
 
 @media(min-width:1440px) and (min-height:1080px){
@@ -298,12 +362,6 @@
   .workmain[data-screen="FI-4"][data-wave]>.workflow>a{translate:0 -14px}
 }
 
-/* Completed unguided comparison only. Keep the tall result in document flow. */
-@media(min-width:1024px) and (max-width:1439px) and (max-height:840px){
-  .workmain[data-screen="PL-4"]:not([data-guided] *):has([data-guide-target="computed-before"]):has([data-computed-study])>.wings>.stage{
-    align-self:start;height:70svh;min-height:0
-  }
-}
 @media(min-width:1440px) and (max-width:1799px){
   .workmain[data-screen="PL-4"]:not([data-guided] *) .rightWing>.pane:has([data-guide-target="computed-before"]):has([data-computed-study]){
     /* Auto width resolves against the right track; borrow only from its start.
@@ -328,3 +386,72 @@
 }
 .product:has(main[data-screen="FI-1"]) .context .demo{-webkit-tap-highlight-color:transparent}
 .product:has(main[data-screen="FI-1"]) .context .demo:active::before{background:#554329;box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* The room at the medium breakpoint and wider (config layout.breakpoints.medium).
+   The window is the room: the frame is as high as the window and the page does not
+   scroll. The fixed rows are the top line and the bottom line. The top line carries
+   the view, the patient, the case number and the Demo data chip; folded panels hang
+   under its right end and take no row. The open main panel's place is one sheet of
+   glass: the title is its heading, the panel's own section scrolls inside it when it
+   is longer than the place, and the previous and next links, the model limits link
+   and the working copy strip stand in its foot. Below medium none of this applies. */
+.dialog p b{color:#77746c;margin:0 .45em}
+.topline[data-room]{gap:clamp(16px,2.4vw,52px)}
+.topline[data-room] nav{gap:clamp(14px,1.7vw,34px)}
+.topline[data-room] .viewBar{margin:0;font-size:max(clamp(14px,1vw,18px),var(--text-min))}
+.topline[data-room] .viewBar a{align-self:stretch;position:relative;border:0}
+.topline[data-room] .viewBar a[aria-current]:after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent)}
+.topline[data-room] .indexButton{margin-left:0}
+.topline>.context{position:static;margin-left:auto;padding:0;min-height:0!important;gap:clamp(12px,1.4vw,28px);background:none!important;pointer-events:auto!important;white-space:nowrap;justify-content:flex-end}
+.topline>.context>span:first-child{color:var(--ink)}
+.folds{position:absolute;top:100%;right:clamp(20px,3.8vw,82px);display:flex;gap:8px;z-index:1}
+.folds .fold{display:inline-flex;align-items:center;gap:6px;min-height:var(--touch);padding-inline:8px;color:var(--ink);font-size:max(clamp(13px,.9vw,16px),var(--text-min))}
+.panelHead,.panelHead *,.panelFoot,.panelFoot *{font-weight:var(--weight-glass)!important;text-transform:none!important}
+.panelHead{flex:none;margin-bottom:clamp(10px,1.4vh,18px)}
+.panelHead h1{font-size:clamp(25px,2vw,40px);letter-spacing:-.065em;line-height:1.04;margin-top:3px;text-wrap:balance}
+.panelHead small{display:block;color:var(--muted);font-size:max(14px,var(--text-min));margin-top:4px}
+.panelFoot{flex:none;display:grid;margin-top:clamp(10px,1.4vh,18px);border-top:1px solid var(--line)}
+.panelFoot .workflow{flex-wrap:wrap;padding-top:10px}
+.panelFoot .limitsLink{display:inline-flex;align-items:center;justify-self:end;min-height:var(--touch);color:var(--muted);font-size:max(14px,var(--text-min));text-decoration:underline;text-underline-offset:.2em}
+.panelFoot>details{margin-top:8px}
+/* The bottom line's row, kept on every screen. Until the one-row bottom line is
+   mounted here it stands empty, as high as the wave screen's trace and scrubber
+   row measures today at 1920x1080 and at 1280x800 (115px). */
+.beatRow{flex:none;height:115px}
+@media(min-width:1024px){
+  .surface:has(>.workmain[data-room]){height:100svh}
+  .surface:has(>.workmain[data-room])>.bottomline{display:none}
+  .surface>.workmain[data-room]{display:flex;flex-direction:column;min-height:0;padding-block:0}
+  .workmain[data-room]>.wings{flex:1 1 0;min-height:0!important;margin-top:0;grid-template-rows:minmax(0,1fr)}
+  .workmain[data-room]>.wings>:not(.stage,[data-hairline-layer]){max-height:100%;min-height:0}
+  /* The place is the glass; the section inside it is bare and scrolls. */
+  .workmain[data-room] [data-panel-place]:not(.leftWing){
+    display:flex;flex-direction:column;
+    background:linear-gradient(112deg,rgba(170,151,117,.06),rgba(22,21,19,.65) 36%,rgba(28,27,24,.6) 76%,rgba(171,149,111,.09));
+    border:1px solid rgba(217,200,170,.39);border-radius:9px;
+    box-shadow:inset 0 1px 0 rgba(248,240,221,.15),inset 1px 0 1px rgba(248,240,221,.08),0 10px 24px rgba(0,0,0,.13);
+    padding:clamp(15px,1.6vw,30px)
+  }
+  .workmain[data-room] [data-panel-place]:not(.leftWing)>[data-layout-role]{
+    flex:0 1 auto;min-height:0;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none;
+    overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin
+  }
+  .workmain[data-room] .leftWing[data-panel-place]{display:flex;flex-direction:column}
+  .workmain[data-room] .leftWing[data-panel-place]>.navList{flex:0 1 auto;min-height:0;overflow:hidden auto;scrollbar-width:thin}
+  .workmain[data-room]>.caseBoard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;margin-block:clamp(12px,2vh,32px) 0}
+  .workmain[data-room]>.caseBoard>*{flex:none}
+  .workmain[data-room]>.caseBoard>.caseList{flex:1 1 0;min-height:0;grid-auto-rows:max-content;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}
+  /* A folded panel's chip hangs under the top line's right end. The open panel
+     starts under it; the stage is not moved. */
+  .surface:has(>.topline>.folds)>.workmain[data-room]>.wings{padding-top:var(--touch)}
+}
+/* Outside Findings and Plan no heart is moved yet. At wide the stage keeps the place
+   it had under the two rows that stood above it (the context row, 59px, and the
+   title, 96px) and the two gaps between them; the case lists' heart, which hangs
+   from the main area's top, comes down by the context row's height at both sizes. */
+@media(min-width:1440px){
+  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px))}
+}
+@media(min-width:1024px){
+  .workmain[data-room]>.directoryStage{margin-top:59px}
+}

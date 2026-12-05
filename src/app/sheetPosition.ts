@@ -1,0 +1,42 @@
+// The sheet below the medium breakpoint has two positions. At rest its top is at
+// layout.phone.sheetRestTopShare of the screen's height, with the bottom line in
+// view above it. Raised, its top is on the layout.phone.heartTopShare line and
+// never above it, so the heart keeps its share. The sheet's bottom is always the
+// screen's bottom. Everything here is a sum from those two shares and the screen's
+// height; "offset" is how far the sheet's top stands below the raised line, in px.
+export type SheetAt='rest'|'raised';
+export type SheetBox={raisedTop:number,restTop:number,travel:number};
+export const other=(at:SheetAt):SheetAt=>at==='rest'?'raised':'rest';
+
+export function sheetBox(screen:number,heartTopShare:number,restTopShare:number):SheetBox{
+  if(!(restTopShare>=heartTopShare))throw Error('the sheet rests below the heart line');
+  const raisedTop=screen*heartTopShare,restTop=screen*restTopShare;
+  return {raisedTop,restTop,travel:restTop-raisedTop};
+}
+export const offsetAt=(at:SheetAt,box:SheetBox)=>at==='rest'?box.travel:0;
+export const heightAt=(offset:number,screen:number,box:SheetBox)=>screen-box.raisedTop-offset;
+
+// A drag follows the hand one to one, and stops at either position.
+export const dragged=(startOffset:number,handMovedDown:number,box:SheetBox)=>
+  Math.min(box.travel,Math.max(0,startOffset+handMovedDown));
+
+// Let go, the sheet keeps its speed (px per ms, down is positive) and the speed
+// halves every halfLifeMs: it would coast a further speed*halfLife/ln 2. It
+// settles on the position nearer to where that coast ends.
+export const coast=(speed:number,halfLifeMs:number)=>speed*halfLifeMs/Math.LN2;
+export function released(offset:number,speed:number,halfLifeMs:number,box:SheetBox):SheetAt{
+  return offset+coast(speed,halfLifeMs)>box.travel/2?'rest':'raised';
+}
+// A finger that moved less than slop from where it came down has pressed the
+// handle, not dragged it.
+export const pressed=(handMoved:number,slop:number)=>Math.abs(handMoved)<slop;
+
+// The keyboard. Enter and Space press the handle like any button and switch
+// position. The arrows and Home, End name a position outright. Escape lowers.
+export function keyed(key:string,at:SheetAt):SheetAt|null{
+  switch(key){
+    case 'ArrowUp':case 'Home':case 'PageUp':return 'raised';
+    case 'ArrowDown':case 'End':case 'PageDown':case 'Escape':return 'rest';
+    default:return null;
+  }
+}

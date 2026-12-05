@@ -1,0 +1,484 @@
+{
+ "about": "Written by pipeline/fonts/measure-caps.mjs. Painted heights are Chromium pixels, black text on white, in CSS px. Coverage is 1 minus a pixel's brightness. inkRows counts rows with any ink darker than 2%. halfRows counts rows whose darkest pixel is at least half covered. heightPx adds the darkest coverage of every row, measured against the letter's usual row (its median), so a part-covered top or bottom row counts as a part of a row.",
+ "browser": "156.0.8078.48",
+ "font": {
+  "file": "public/fonts/CardiacPlatformUI-Variable.woff2",
+  "sha256": "82aea4277f6ed3f0c045008316d23cbb6fa65235168a20b03ff7753c7bafeac9",
+  "family": "Cardiac Platform UI",
+  "weight": 500
+ },
+ "fromTables": {
+  "unitsPerEm": 2048,
+  "capHeight": 1490,
+  "capRatio": 0.7275390625
+ },
+ "paintedWith": {
+  "familyName": "Cardiac Platform UI",
+  "postScriptName": "CardiacPlatformUI",
+  "isCustomFont": true,
+  "glyphCount": 4
+ },
+ "painted": {
+  "asThisMachinePaints": {
+   "devicePixelRatio1": {
+    "opticalSizeAuto": {
+     "0": {
+      "inkRows": 76,
+      "halfRows": 75,
+      "heightPx": 75.235,
+      "ratio": 0.752
+     },
+     "8": {
+      "inkRows": 75,
+      "halfRows": 75,
+      "heightPx": 75,
+      "ratio": 0.75
+     },
+     "H": {
+      "inkRows": 74,
+      "halfRows": 73,
+      "heightPx": 73.251,
+      "ratio": 0.733
+     },
+     "E": {
+      "inkRows": 73,
+      "halfRows": 73,
+      "heightPx": 73,
+      "ratio": 0.73
+     }
+    },
+    "opticalSize14": {
+     "0": {
+      "inkRows": 76,
+      "halfRows": 75,
+      "heightPx": 75.235,
+      "ratio": 0.752
+     },
+     "8": {
+      "inkRows": 75,
+      "halfRows": 75,
+      "heightPx": 75,
+      "ratio": 0.75
+     },
+     "H": {
+      "inkRows": 74,
+      "halfRows": 73,
+      "heightPx": 73.251,
+      "ratio": 0.733
+     },
+     "E": {
+      "inkRows": 73,
+      "halfRows": 73,
+      "heightPx": 73,
+      "ratio": 0.73
+     }
+    }
+   },
+   "devicePixelRatio8": {
+    "opticalSizeAuto": {
+     "0": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.123,
+      "ratio": 0.751
+     },
+     "8": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.125,
+      "ratio": 0.751
+     },
+     "H": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     },
+     "E": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     }
+    },
+    "opticalSize14": {
+     "0": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.123,
+      "ratio": 0.751
+     },
+     "8": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.125,
+      "ratio": 0.751
+     },
+     "H": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     },
+     "E": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     }
+    }
+   }
+  },
+  "hintingOff": {
+   "devicePixelRatio1": {
+    "opticalSizeAuto": {
+     "0": {
+      "inkRows": 76,
+      "halfRows": 75,
+      "heightPx": 75.216,
+      "ratio": 0.752
+     },
+     "8": {
+      "inkRows": 76,
+      "halfRows": 75,
+      "heightPx": 75.173,
+      "ratio": 0.752
+     },
+     "H": {
+      "inkRows": 73,
+      "halfRows": 73,
+      "heightPx": 72.733,
+      "ratio": 0.727
+     },
+     "E": {
+      "inkRows": 73,
+      "halfRows": 73,
+      "heightPx": 72.733,
+      "ratio": 0.727
+     }
+    },
+    "opticalSize14": {
+     "0": {
+      "inkRows": 76,
+      "halfRows": 75,
+      "heightPx": 75.216,
+      "ratio": 0.752
+     },
+     "8": {
+      "inkRows": 76,
+      "halfRows": 75,
+      "heightPx": 75.173,
+      "ratio": 0.752
+     },
+     "H": {
+      "inkRows": 73,
+      "halfRows": 73,
+      "heightPx": 72.733,
+      "ratio": 0.727
+     },
+     "E": {
+      "inkRows": 73,
+      "halfRows": 73,
+      "heightPx": 72.733,
+      "ratio": 0.727
+     }
+    }
+   },
+   "devicePixelRatio8": {
+    "opticalSizeAuto": {
+     "0": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.123,
+      "ratio": 0.751
+     },
+     "8": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.125,
+      "ratio": 0.751
+     },
+     "H": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     },
+     "E": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     }
+    },
+    "opticalSize14": {
+     "0": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.123,
+      "ratio": 0.751
+     },
+     "8": {
+      "inkRows": 75.25,
+      "halfRows": 75,
+      "heightPx": 75.125,
+      "ratio": 0.751
+     },
+     "H": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     },
+     "E": {
+      "inkRows": 72.75,
+      "halfRows": 72.75,
+      "heightPx": 72.75,
+      "ratio": 0.728
+     }
+    }
+   }
+  }
+ },
+ "floor": {
+  "asThisMachinePaints": {
+   "wide": {
+    "screen": "1920x1080",
+    "capitalPx": 10.8,
+    "smallestFontPx": 14.8446,
+    "smallestFontPxTo2Places": 14.85,
+    "smallestWholeFontPx": 15,
+    "wholeRowsOfInkWanted": 11,
+    "fontPxForThoseRowsByTables": 15.12,
+    "paintedH": {
+     "14.85px": {
+      "capitalByTablesPx": 10.804,
+      "inkRows": 11,
+      "halfRows": 11,
+      "heightPx": 11
+     },
+     "15px": {
+      "capitalByTablesPx": 10.913,
+      "inkRows": 11,
+      "halfRows": 11,
+      "heightPx": 11
+     },
+     "15.12px": {
+      "capitalByTablesPx": 11,
+      "inkRows": 11,
+      "halfRows": 11,
+      "heightPx": 11
+     }
+    }
+   },
+   "medium": {
+    "screen": "1280x800",
+    "capitalPx": 8,
+    "smallestFontPx": 10.996,
+    "smallestFontPxTo2Places": 11,
+    "smallestWholeFontPx": 11,
+    "wholeRowsOfInkWanted": 8,
+    "fontPxForThoseRowsByTables": 11,
+    "paintedH": {
+     "11px": {
+      "capitalByTablesPx": 8.003,
+      "inkRows": 8,
+      "halfRows": 8,
+      "heightPx": 8
+     }
+    }
+   },
+   "tablet": {
+    "screen": "834x1194",
+    "capitalPx": 11.94,
+    "smallestFontPx": 16.4115,
+    "smallestFontPxTo2Places": 16.42,
+    "smallestWholeFontPx": 17,
+    "wholeRowsOfInkWanted": 12,
+    "fontPxForThoseRowsByTables": 16.5,
+    "paintedH": {
+     "16.42px": {
+      "capitalByTablesPx": 11.946,
+      "inkRows": 12,
+      "halfRows": 12,
+      "heightPx": 12
+     },
+     "16.5px": {
+      "capitalByTablesPx": 12.004,
+      "inkRows": 12,
+      "halfRows": 12,
+      "heightPx": 12
+     },
+     "17px": {
+      "capitalByTablesPx": 12.368,
+      "inkRows": 12,
+      "halfRows": 12,
+      "heightPx": 12
+     }
+    }
+   },
+   "phone": {
+    "screen": "390x844",
+    "capitalPx": 8.44,
+    "smallestFontPx": 11.6008,
+    "smallestFontPxTo2Places": 11.61,
+    "smallestWholeFontPx": 12,
+    "wholeRowsOfInkWanted": 9,
+    "fontPxForThoseRowsByTables": 12.38,
+    "paintedH": {
+     "11.61px": {
+      "capitalByTablesPx": 8.447,
+      "inkRows": 9,
+      "halfRows": 9,
+      "heightPx": 9
+     },
+     "12px": {
+      "capitalByTablesPx": 8.73,
+      "inkRows": 9,
+      "halfRows": 9,
+      "heightPx": 9
+     },
+     "12.38px": {
+      "capitalByTablesPx": 9.007,
+      "inkRows": 9,
+      "halfRows": 9,
+      "heightPx": 9
+     }
+    }
+   }
+  },
+  "hintingOff": {
+   "wide": {
+    "screen": "1920x1080",
+    "capitalPx": 10.8,
+    "smallestFontPx": 14.8446,
+    "smallestFontPxTo2Places": 14.85,
+    "smallestWholeFontPx": 15,
+    "wholeRowsOfInkWanted": 11,
+    "fontPxForThoseRowsByTables": 15.12,
+    "paintedH": {
+     "14.85px": {
+      "capitalByTablesPx": 10.804,
+      "inkRows": 11,
+      "halfRows": 11,
+      "heightPx": 10.783
+     },
+     "15px": {
+      "capitalByTablesPx": 10.913,
+      "inkRows": 11,
+      "halfRows": 11,
+      "heightPx": 11
+     },
+     "15.12px": {
+      "capitalByTablesPx": 11,
+      "inkRows": 11,
+      "halfRows": 11,
+      "heightPx": 11
+     }
+    }
+   },
+   "medium": {
+    "screen": "1280x800",
+    "capitalPx": 8,
+    "smallestFontPx": 10.996,
+    "smallestFontPxTo2Places": 11,
+    "smallestWholeFontPx": 11,
+    "wholeRowsOfInkWanted": 8,
+    "fontPxForThoseRowsByTables": 11,
+    "paintedH": {
+     "11px": {
+      "capitalByTablesPx": 8.003,
+      "inkRows": 8,
+      "halfRows": 8,
+      "heightPx": 8
+     }
+    }
+   },
+   "tablet": {
+    "screen": "834x1194",
+    "capitalPx": 11.94,
+    "smallestFontPx": 16.4115,
+    "smallestFontPxTo2Places": 16.42,
+    "smallestWholeFontPx": 17,
+    "wholeRowsOfInkWanted": 12,
+    "fontPxForThoseRowsByTables": 16.5,
+    "paintedH": {
+     "16.42px": {
+      "capitalByTablesPx": 11.946,
+      "inkRows": 12,
+      "halfRows": 12,
+      "heightPx": 12
+     },
+     "16.5px": {
+      "capitalByTablesPx": 12.004,
+      "inkRows": 12,
+      "halfRows": 12,
+      "heightPx": 12
+     },
+     "17px": {
+      "capitalByTablesPx": 12.368,
+      "inkRows": 13,
+      "halfRows": 12,
+      "heightPx": 12.25
+     }
+    }
+   },
+   "phone": {
+    "screen": "390x844",
+    "capitalPx": 8.44,
+    "smallestFontPx": 11.6008,
+    "smallestFontPxTo2Places": 11.61,
+    "smallestWholeFontPx": 12,
+    "wholeRowsOfInkWanted": 9,
+    "fontPxForThoseRowsByTables": 12.38,
+    "paintedH": {
+     "11.61px": {
+      "capitalByTablesPx": 8.447,
+      "inkRows": 9,
+      "halfRows": 8,
+      "heightPx": 8.486
+     },
+     "12px": {
+      "capitalByTablesPx": 8.73,
+      "inkRows": 9,
+      "halfRows": 9,
+      "heightPx": 8.761
+     },
+     "12.38px": {
+      "capitalByTablesPx": 9.007,
+      "inkRows": 9,
+      "halfRows": 9,
+      "heightPx": 9
+     }
+    }
+   }
+  }
+ },
+ "tabularFigures": {
+  "tabularWidthsPx": [
+   64.453,
+   64.453,
+   64.453,
+   64.453,
+   64.453,
+   64.453,
+   64.453,
+   64.453,
+   64.453,
+   64.453
+  ],
+  "plainWidthsPx": [
+   62.563,
+   37.172,
+   57.328,
+   60.609,
+   63.094,
+   58.453,
+   59.531,
+   52.688,
+   59.281,
+   59.531
+  ],
+  "equal": true
+ }
+}

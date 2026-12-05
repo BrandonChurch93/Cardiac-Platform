@@ -5,9 +5,9 @@ import css from '../ui/room.module.css';
 import {fixed,hairlineSource,type Marker} from './panelLayout';
 
 const w=config.cases.wren;
-const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
+export const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
 function control(detail:Record<string,unknown>){document.getElementById('priorbeat-heart')?.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}))}
-function LayerIcon({n}:{n:number}) {
+export function LayerIcon({n}:{n:number}) {
   const paths=[
     'M3 19 C10 19 13 24 20 24 S32 12 41 16 M4 17 C12 17 14 21 21 21 S32 10 40 14',
     'M6 22 C9 15 13 14 17 15 S23 11 28 13 S33 20 39 22 M8 25 Q15 18 21 21 T36 25 M12 14 L18 11 L22 13 M26 17 L32 18',
@@ -32,7 +32,7 @@ export function Findings({patient,layout}:{patient:Case,layout:Marker}) {
   return <section className={css.findings} aria-label="Wave findings" {...layout}><div className={css.instrument}>Twin record / Rhythm</div><h2>Findings</h2><dl>{items.map(([a,b])=><div key={a} data-highlight={a===channel.name} data-hairline-source={a===channel.name?hairlineSource(channel):undefined}><dt>{a}</dt><dd>{b}</dd></div>)}</dl><footer><span>{sig.what} · {sig.who}</span><a href={screenPath('SY-1',patient)}>Model limits</a></footer></section>;
 }
 // A deliberately schematic signal, not a medical trace or a simulated case result.
-const schematic='M0 33 C32 32 41 36 66 33 S107 33 132 32 C148 31 150 24 160 26 S172 36 182 32 L202 32 210 37 217 25 223 42 233 4 240 51 245 37 255 33 C283 34 301 36 320 32 S348 19 365 23 S389 33 411 33 S462 35 493 32 S550 34 585 32 S637 33 669 33 S731 32 766 33 S880 33 1000 32';
+export const schematic='M0 33 C32 32 41 36 66 33 S107 33 132 32 C148 31 150 24 160 26 S172 36 182 32 L202 32 210 37 217 25 223 42 233 4 240 51 245 37 255 33 C283 34 301 36 320 32 S348 19 365 23 S389 33 411 33 S462 35 493 32 S550 34 585 32 S637 33 669 33 S731 32 766 33 S880 33 1000 32';
 export function WaveTransport() {
   const duration=w.patient.beatLength.value;const [position,setPosition]=useState(Number(w.playhead.position.value)),[speed,setSpeed]=useState(Number(w.playhead.speed.value)),[playing,setPlaying]=useState(false);
   const time=useRef(position);time.current=position;
