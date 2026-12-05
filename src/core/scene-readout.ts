@@ -180,6 +180,17 @@ import config from '../../config/showcase.json';
  *   PM MT.
  * - quality.tier is the level from `perf.tiers` the scene runs at. The
  *   fallback does not change it.
+ * - quality.held: true where the page's address named the level the scene
+ *   runs (`?tier=` and that level's name, quality.tier), false otherwise:
+ *   with no such word, with any other value, and where the scene says
+ *   nothing of it. Where it is true the level is the address's and the
+ *   frame-rate fallback takes no step on that page: quality.log stays empty,
+ *   quality.fallbackStep stays 0 and canvas.pixelRatio is not lowered, however
+ *   slow the page; the page moves as ever, and quality.callbacksLeftOut
+ *   counts as on any page. It does not change while the page lives. Added
+ *   on the lead's word of 8:06 AM MT, 5 December 2026 ("YES to ONE new key
+ *   under quality, `held`, true where the address named the level, false
+ *   otherwise").
  * - floor.enabled: the floor's mirror pass ran for the frame last drawn, and
  *   its plane was drawn with that frame. floor.drawn: every object that pass
  *   drew onto the reflection's target, read from the renderer's own list for
@@ -288,7 +299,7 @@ export interface ReadoutV2 {
   version:2;
   frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean;timeMs:number|null;settled:boolean;atRest:boolean};
   canvas:{backing:[number,number]|null;cssBox:[number,number,number,number]|null;pixelRatio:number|null};
-  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut:number};
+  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut:number;held:boolean};
   heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null;envelope:[number,number,number,number]|null;
     depthNear:number|null;depthFar:number|null;sizeMm:[number,number,number]|null};
   camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null;depthOfField:null};
@@ -321,7 +332,7 @@ export interface ReadoutSources {
   core:CoreSource;
   heart():HeartSource|undefined;
   floor():FloorSource|undefined;
-  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut?:number};
+  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut?:number;held?:boolean};
   frozen():boolean;
   fps:number;
   /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
@@ -497,7 +508,7 @@ export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:
   const out:ReadoutV2={version:2,
     frame:{index,beatPhase:null,beatScale:null,frozen:facts.frozen,timeMs:facts.timeMs,settled:source.settled?.()===true,atRest:source.atRest?.()===true},
     canvas:{backing:finite(canvas.width)&&finite(canvas.height)?[canvas.width,canvas.height]:null,cssBox:box,pixelRatio:quality.pixelRatio},
-    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0},
+    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0,held:quality.held===true},
     heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box),depthNear:null,depthFar:null,sizeMm:null},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},
     floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},depthOrder:{room:null,floor:null,heart:null},
