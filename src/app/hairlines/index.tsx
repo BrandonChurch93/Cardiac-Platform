@@ -32,6 +32,7 @@ import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import type {Size} from './solver';
+import {inTheWay} from './surfaces';
 import {clipOf, ownShare} from './target';
 import {passWheel} from './wheel';
 
@@ -140,14 +141,14 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   };
   const panels = (): PanelBox[] => {
     const out: PanelBox[] = [];
-    // Every marked surface. The guided case's pointer is marked too but is hidden from readers and is no surface.
-    // The stage is marked as well, and is no surface in the labels' way: it is where they stand.
+    // The marked surfaces in the labels' way: the listed glass roles and no other (./surfaces). The stage is marked too
+    // and is where the labels stand. The guided case's pointer is hidden from readers and is no surface.
     for (const el of document.querySelectorAll('[data-layout-role]')) {
-      const role = el.getAttribute('data-layout-role')!;
-      if (role === 'stage' || el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;
+      const role = el.getAttribute('data-layout-role');
+      if (!inTheWay(role) || el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;
       // What a visitor can see of it: a surface that has scrolled inside a sheet is cut off by the sheet, and the part cut off is in nobody's way.
       const box = clippers(el).reduce<Box>((b, by) => { const c = boxOf(by); return [Math.max(b[0], c[0]), Math.max(b[1], c[1]), Math.min(b[2], c[2]), Math.min(b[3], c[3])]; }, boxOf(el));
-      if (box[2] > box[0] && box[3] > box[1]) out.push({role, box});
+      if (box[2] > box[0] && box[3] > box[1]) out.push({role: role!, box});
     }
     return out;
   };

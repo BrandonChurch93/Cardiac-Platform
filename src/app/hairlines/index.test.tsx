@@ -89,11 +89,13 @@ it('marks only what the judge agreed to read', () => {
   expect(marks).toEqual(['data-hairline-id', 'data-hairline-kind', 'data-hairline-layer', 'data-hairline-part', 'data-hairline-press', 'data-hairline-source', 'data-hairline-spot', 'data-hairline-state']);
 });
 
-it('does not take the stage for a surface in the labels\' way: the stage is where they stand', () => {
-  // The stage carries the judge's mark for a stage (data-layout-role="stage"). Every other marked element is a surface
-  // that no label, line or spot may stand under; the stage is the one the labels are drawn on.
-  expect(source).toMatch(/const role = el\.getAttribute\('data-layout-role'\)!;\n      if \(role === 'stage' \|\| el\.getAttribute\('aria-hidden'\) === 'true' \|\| root\.contains\(el\)\) continue;/);
-  expect(source).toMatch(/out\.push\(\{role, box\}\);/);
+it('takes only the listed glass roles for surfaces in the labels\' way: the stage, where they stand, is not one', () => {
+  // The list is read from one place (./surfaces, which reads the pointer light's GLASS_ROLES). Not "every marked thing but
+  // the stage": a role added later must not become a wall, or a hole, by default.
+  expect(source).toMatch(/import \{inTheWay\} from '\.\/surfaces';/);
+  expect(source).toMatch(/const role = el\.getAttribute\('data-layout-role'\);\n      if \(!inTheWay\(role\) \|\| el\.getAttribute\('aria-hidden'\) === 'true' \|\| root\.contains\(el\)\) continue;/);
+  expect(source).not.toMatch(/role === 'stage'|role !== 'stage'/);
+  expect(source).toMatch(/out\.push\(\{role: role!, box\}\);/);
 });
 
 it('cuts each crowded spot\'s target to the share nearest its own centre, and takes the pointer from no spot', () => {
