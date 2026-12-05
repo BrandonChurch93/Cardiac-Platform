@@ -118,21 +118,25 @@ test('the wait on frame.settled takes four keys: the version, the word, frame.at
   assert.equal(new Function('return (' + R.takeSettled.toString() + ')({version: 2, frame: {settled: true}, tissue: {reason: "not-asked"}})')().reason, 'not-asked');
 });
 
-test('the readout is asked once more when the reading begins, through the same wait with a bound of nothing', () => {
-  const visit = readFileSync(new URL('visit.mjs', new URL('./', import.meta.url)), 'utf8');
-  assert.ok(visit.includes('inPage(settledWait, takeSettled, 0, SETTLED_EVERY_MS)'), 'the asking at the reading is the wait with no bound: one asking, and no new call of the readout');
+// Since 5 December 2026, 9:51 AM MT the asking at the reading is the rest reader's one look (rest.mjs, restLook), which brings the
+// layer's word with the readout's two; the wait before it is the reader's too. Both go through the same taker.
+test('the readout is asked once more when the reading begins, through the rest reader\'s one look', () => {
+  const visit = readFileSync(new URL('visit.mjs', new URL('./', import.meta.url)), 'utf8'), rest = readFileSync(new URL('rest.mjs', new URL('./', import.meta.url)), 'utf8');
+  assert.ok(visit.includes('atReading: hadTheWord(rest.look) ? rest.look : null'), 'the asking at the reading is the reader\'s look, where the readout has the word');
+  assert.ok(rest.includes('export const restAsk = inPage(restLook, takeSettled);'), 'the look is sent into the page with the wait\'s taker, and makes no new call of the readout beside its own');
 });
 
 // WHO CALLS THE READOUT, AND HOW. texts: [[file, text]] of the judge's folder, tests left out, in name order. What comes back is
-// every fault, in words; none means the calls are as ruled. The judge's own four: three in the visits, and the wait on
-// frame.settled (tree.mjs, settledWait). The fifth is ruled for one file that is not the judge's (lead, 5 December 2026, 6:06 AM
+// every fault, in words; none means the calls are as ruled. The judge's own: three in the visits, the rest reader's look
+// (rest.mjs, restLook; until 9:51 AM MT the wait on frame.settled in tree.mjs) and the look at the level (tree.mjs, levelSeen). The fifth is ruled for one file that is not the judge's (lead, 5 December 2026, 6:06 AM
 // MT: "The test's list of calls gains ['acts.mjs','']. Nothing else widens: any other caller, and any key outside the entry,
 // still fails"): the reading that acts, where that file is in the folder, calls once, with no argument, and hands the answer
 // whole to takeActs, which it has from readout.mjs and sends into the page with inPage.
 // The judge's own are five from 8:11 AM MT on the same day: the look at the level (tree.mjs, levelSeen) is the second in tree.mjs
 // (lead: "It saves canvas.pixelRatio and the length of quality.log at the start and end of every reading").
-// And six from 9:01 AM MT: the rest reader's one look (rest.mjs, restLook; lead: "one reader of that rest under tools").
-const OWN_CALLS = [['rest.mjs', ''], ['tree.mjs', ''], ['tree.mjs', ''], ['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']], ACTS = 'acts.mjs';
+// Since 9:51 AM MT the wait on frame.settled is the rest reader's (rest.mjs, restLook; lead: "one reader of that rest under tools"):
+// its one look holds the call tree.mjs's wait had, and the judge's own are five as they were.
+const OWN_CALLS = [['rest.mjs', ''], ['tree.mjs', ''], ['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']], ACTS = 'acts.mjs';
 function readoutCallFaults(texts) {
   const faults = [], calls = [], acts = texts.find(([f]) => f === ACTS);
   for (const [f, text] of texts) for (const m of text.matchAll(/priorbeatReadout\s*\(([^)]*)\)/g)) calls.push([f, m[1]]);
@@ -146,12 +150,12 @@ function readoutCallFaults(texts) {
   return faults;
 }
 
-test('the readout is called in six places, with no argument, and its parts leave the page through the list alone', () => {
+test('the readout is called in five places, with no argument, and its parts leave the page through the list alone', () => {
   const dir = new URL('./', import.meta.url), files = readdirSync(dir).filter(f => f.endsWith('.mjs') && !f.endsWith('.test.mjs') && !f.endsWith('.node-test.mjs')).sort();
   // Version 2 throws a TypeError for an argument that is not an object, or an object with a key but `visible`. The judge passes none.
-  // Three in the visits; the fourth is the wait on frame.settled (tree.mjs, settledWait); the fifth is the look at the level (tree.mjs, levelSeen).
+  // Three in the visits; the fourth is the rest reader's look, which its wait asks too (rest.mjs, restLook); the fifth is the look at the level (tree.mjs, levelSeen).
   assert.deepEqual(readoutCallFaults(files.map(f => [f, readFileSync(new URL(f, dir), 'utf8')])), []);
-  assert.ok(readFileSync(new URL('visit.mjs', dir), 'utf8').includes('inPage(settledWait, takeSettled, SETTLED_BOUND_MS, SETTLED_EVERY_MS)'), 'the wait is sent into the page with its taker and its two numbers');
+  assert.ok(readFileSync(new URL('rest.mjs', dir), 'utf8').includes('inPage(restWait, restLook, takeSettled, restOf, boundMs, everyMs)'), 'the wait is sent into the page with its look, its taker and its two numbers');
   const visit = readFileSync(new URL('visit.mjs', dir), 'utf8');
   assert.equal(visit.split('takeHeld').length - 1 >= 2 && visit.split('takeBeat').length - 1 >= 2, true, 'both takers are passed into the page');
   // Inside the judge's own files no part of the readout is read by name but those that decide.
@@ -163,7 +167,7 @@ test('the readout is called in six places, with no argument, and its parts leave
 });
 
 test('the reading that acts is the one caller beside the judge, through takeActs; any other caller and any other key is a fault', () => {
-  const own = [['rest.mjs', 'h.priorbeatReadout()'], ['tree.mjs', 'h.priorbeatReadout() h.priorbeatReadout()'], ['visit.mjs', 'h.priorbeatReadout() h.priorbeatReadout() h.priorbeatReadout()']];
+  const own = [['rest.mjs', 'h.priorbeatReadout()'], ['tree.mjs', 'h.priorbeatReadout()'], ['visit.mjs', 'h.priorbeatReadout() h.priorbeatReadout() h.priorbeatReadout()']];
   const good = "import {inPage, takeActs} from './readout.mjs';\nconst ask = inPage(take => { const h = document.getElementById('priorbeat-heart');\n"
     + "  try { return take(h.priorbeatReadout()); } catch (e) { return {error: String(e)}; } }, takeActs);\nconst held = still?.readout?.before?.frame?.frozen === true || said.atRest;";
   assert.deepEqual(readoutCallFaults(own), []); // this branch: the file is not in the folder

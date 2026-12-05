@@ -19,6 +19,8 @@
 // Provisional, no kit source (lead, 5 December 2026, 3:48 AM MT: "The quiet count before the reading stays short; propose the
 // number from your figures"; 4:09 AM MT: "200 ms and 5 s: yes, provisional, printed with the word"). Every burst measured on
 // the built product was whole inside 1 ms and its imgs loaded 2 to 11 ms later.
+import {REST_BOUND_MS, REST_EVERY_MS, restOf, restLost, notAtRestSentence, lostRestSentence, unstatedSentence, layerWord} from './rest.mjs';
+
 export const QUIET_MS = 200, QUIET_BOUND_MS = 5000, OWN_MARK = 'data-layoutcheck';
 export const quietSays = 'provisional: quiet ' + QUIET_MS + ' ms, bound ' + QUIET_BOUND_MS + ' ms';
 // THE WAIT ON frame.settled (lead, 5 December 2026, 4:38 AM MT: "the judge waits for the mark, then for frame.settled true, then
@@ -26,7 +28,9 @@ export const quietSays = 'provisional: quiet ' + QUIET_MS + ' ms, bound ' + QUIE
 // Provisional, no kit source. The measure (README): on a build of the scene of 56343de, twelve visits, the readout said
 // frame.settled true at most 6,053 ms after the ready mark (FI-4 at 1920 by 1080, moving); the bound is about two and a half
 // times that. One asking cost 18 to 45 ms there, so the judge asks four times a second and not more.
-export const SETTLED_BOUND_MS = 15000, SETTLED_EVERY_MS = 250;
+// Since 5 December 2026, 9:51 AM MT the wait is the rest reader's (rest.mjs), which asks for frame.settled, frame.atRest and the
+// label layer's word together under this same bound: the two figures are the reader's, and are not lengthened.
+export const SETTLED_BOUND_MS = REST_BOUND_MS, SETTLED_EVERY_MS = REST_EVERY_MS;
 export const settledSays = 'provisional: frame.settled waited for at most ' + SETTLED_BOUND_MS + ' ms, asked every ' + SETTLED_EVERY_MS + ' ms';
 
 // Set before any script of the page runs. styles: the exact text of each style tag the judge itself puts in.
@@ -124,30 +128,9 @@ export function settle([quietMs, boundMs, from = null]) {
   });
 }
 
-// Runs in the page, after the ready mark and before the quiet: asks the scene's readout until it says frame.settled true, for
-// boundMs at most. take: readout.mjs's takeSettled, sent in with this function's text (readout.mjs, inPage). It ends at once
-// where the heart's element has no readout, where the readout throws, or where it has no frame.settled, and says which; and it
-// ends where the ready mark is down, since a reading begins only while the mark stands (the visit waits for the mark again).
-// With a bound of 0 it asks once and ends: that is the asking at the reading (visit.mjs, beforeReading), which brings
-// frame.atRest beside frame.settled as they stood when the reading began. frame.atRest decides nothing.
-export function settledWait(take, boundMs, everyMs) {
-  return new Promise(done => {
-    const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10; let asked = 0;
-    const end = (readout, got, up, error) => { const now = performance.now();
-      done({asked, boundMs, everyMs, waitedMs: r(now - began), beganAtMs: r(began), endedAtMs: r(now), endedAfterReadyMs: t && t.ready !== null ? r(now - t.ready) : null,
-        readout, version: got ? got.version : null, settled: got ? got.settled : null, atRest: got ? got.atRest : null, reason: got ? got.reason : null, markStands: up, ...(error ? {error} : {})}); };
-    const look = () => {
-      const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
-      if (!h || typeof h.priorbeatReadout !== 'function') return end('no readout', null, up);
-      let got; asked++;
-      try { got = take(h.priorbeatReadout()); } catch (e) { return end('the readout threw', null, up, String(e).slice(0, 200)); }
-      if (got.settled === null) return end('no frame.settled', got, up);
-      if (got.settled === true || !up || performance.now() - began >= boundMs) return end('frame.settled', got, up);
-      setTimeout(look, everyMs);
-    };
-    look();
-  });
-}
+// THE WAIT BEFORE THE QUIET is the rest reader's (rest.mjs, restWait): the three asked together under one bound, where this file
+// had a wait on frame.settled alone until 5 December 2026, 9:51 AM MT. What it returns stands in a visit's record under `settled`,
+// with the keys that wait had and the reader's own beside them.
 
 // Runs in the page, when a reading begins and when it ends: the level and the frame-rate fallback as the readout says them then
 // (lead, 5 December 2026, 8:11 AM MT: "It saves canvas.pixelRatio and the length of quality.log at the start and end of every
@@ -191,12 +174,17 @@ const change = c => c.kind + ' (' + c.what + (c.where ? ' in ' + c.where : '') +
 // its bound is void the same way (Q1: "its clauses read unproven with the sentence, the pass goes on, the view is listed").
 // What the waits before a reading came to, where one of them ran out: the sentences, in the order the waits are taken.
 // where: whose visit it was, in words. Used for the judge's own visits here and for a reading's own visit (readingVoid).
-function waitVoids(where, s, q) {
-  const out = [];
+// rest: the visit's two looks of the rest reader (rest.mjs), where the record holds them: the look taken as the last thing
+// before the reading decides, and a record made before the reader existed is decided by its wait, as it was.
+function waitVoids(where, s, q, rest = null) {
+  const out = [], at = rest?.atStart ?? s;
   // The readout did not say frame.settled true inside the bound (lead, 4:38 AM MT: "A view whose bound runs out is UNPROVEN
   // with the readout's tissue.reason in the sentence, and listed"): the reading was begun on a page that still owed its picture.
-  if (s && s.readout === 'frame.settled' && s.settled === false) out.push('the scene\'s readout did not say frame.settled true inside the ' + s.boundMs
-    + ' ms the judge waits for it after the ready mark (provisional figure; ' + where + '): its tissue.reason was ' + (s.reason === null ? 'null' : '"' + s.reason + '"'));
+  if (at && at.readout === 'frame.settled' && at.settled === false) out.push('the scene\'s readout did not say frame.settled true inside the ' + (rest?.boundMs ?? s.boundMs)
+    + ' ms the judge waits for it after the ready mark (provisional figure; ' + where + '): its tissue.reason was ' + (at.reason === null ? 'null' : '"' + at.reason + '"'));
+  // The other two of the three (lead, 9:16 AM MT: "the bound running out voids and names which of the three was missing"):
+  // frame.atRest not true, or the label layer's word still pending, at the look before the reading.
+  const notAtRest = rest?.atStart ? notAtRestSentence(where, rest.atStart, rest.boundMs, ['frame.settled']) : null; if (notAtRest) out.push(notAtRest);
   // The quiet not reached inside its bound (Q1): the reading was begun on a page that had not stopped changing.
   if (q?.watching && q.quiet === false) out.push('the page was not quiet for ' + q.quietMs + ' ms inside the ' + q.boundMs
     + ' ms the judge waits before a reading (provisional figures; ' + where + '): its last counted change came ' + ms(q.sinceLastChangeMs) + ' before the wait ended');
@@ -240,25 +228,51 @@ export function levelWord(fallback) {
 export function voidOf(record) {
   const voids = [];
   for (const {visit, tree} of treesOf(record)) {
-    const end = tree?.end, began = tree?.reading?.beganAtMs, ended = tree?.reading?.endedAtMs, q = tree?.quiet, s = tree?.settled;
+    const q = tree?.quiet, s = tree?.settled;
     // A step of the fallback inside the reading speaks before anything else this visit shows.
     const step = stepOf(visit + ' visit', tree?.fallback); if (step) voids.push({visit, changes: null, first: null, sentence: step});
-    for (const sentence of waitVoids(visit + ' visit', s, q)) voids.push({visit, changes: null, first: null, sentence});
-    if (!end?.watching || began === null || began === undefined) continue;
-    // The document the watch speaks of at the end is not the one the reading began on: the page went elsewhere meanwhile.
-    const known = typeof q?.origin === 'number' && typeof end.origin === 'number';
-    if (known && end.origin !== q.origin) { voids.push({visit, changes: null, first: null, sentence: 'the document was replaced after the reading began (' + visit + ' visit): the watch at the end is another document\'s'}); continue; }
-    // Counted by the watch's own count where the record holds it: the rows it keeps are bounded, and a change that came after
-    // they were full is in the count and not among them.
-    const byCount = known && typeof q.changes === 'number' ? end.changes - q.changes : 0, n = Math.max(end.changesSince ?? 0, byCount);
-    if (!(n > 0)) continue;
-    const first = end.since[0] ?? null;
-    if (!first) { voids.push({visit, changes: n, first: null, sentence: 'the page changed after the reading began (' + visit + ' visit): ' + n + ' counted change(s), none of them among the ' + end.rowsKept + ' rows the watch kept (' + end.rowsDropped + ' not kept)'}); continue; }
-    const after = ended !== null && ended !== undefined && first.atMs > ended;
-    voids.push({visit, changes: n, first, sentence: 'the page changed ' + (after ? 'after the reading ended' : 'during the reading') + ' (' + visit + ' visit): '
-      + change(first) + (n > 1 ? ', and ' + (n - 1) + ' more change(s), the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : '') + stepBeside(tree.fallback, first)});
+    for (const sentence of waitVoids(visit + ' visit', s, q, tree?.rest)) voids.push({visit, changes: null, first: null, sentence});
+    voids.push(...changedOf(visit, tree));
+    // Last: one of the three that was true at the look before the reading and is not at the look after it (lead, 9:16 AM MT:
+    // "If any of the three is no longer true there, the reading is void and says which").
+    const lost = lostRestSentence(visit + ' visit', tree?.rest?.atStart, tree?.rest?.atEnd); if (lost) voids.push({visit, changes: null, first: null, sentence: lost});
   }
   return voids.length ? {sentence: voids[0].sentence, voids} : null;
+}
+// The counted changes of one visit after its reading began, or the document replaced: at most one void.
+function changedOf(visit, tree) {
+  const end = tree?.end, began = tree?.reading?.beganAtMs, ended = tree?.reading?.endedAtMs, q = tree?.quiet;
+  if (!end?.watching || began === null || began === undefined) return [];
+  // The document the watch speaks of at the end is not the one the reading began on: the page went elsewhere meanwhile.
+  const known = typeof q?.origin === 'number' && typeof end.origin === 'number';
+  if (known && end.origin !== q.origin) return [{visit, changes: null, first: null, sentence: 'the document was replaced after the reading began (' + visit + ' visit): the watch at the end is another document\'s'}];
+  // Counted by the watch's own count where the record holds it: the rows it keeps are bounded, and a change that came after
+  // they were full is in the count and not among them.
+  const byCount = known && typeof q.changes === 'number' ? end.changes - q.changes : 0, n = Math.max(end.changesSince ?? 0, byCount);
+  if (!(n > 0)) return [];
+  const first = end.since[0] ?? null;
+  if (!first) return [{visit, changes: n, first: null, sentence: 'the page changed after the reading began (' + visit + ' visit): ' + n + ' counted change(s), none of them among the ' + end.rowsKept + ' rows the watch kept (' + end.rowsDropped + ' not kept)'}];
+  const after = ended !== null && ended !== undefined && first.atMs > ended;
+  return [{visit, changes: n, first, sentence: 'the page changed ' + (after ? 'after the reading ended' : 'during the reading') + ' (' + visit + ' visit): '
+    + change(first) + (n > 1 ? ', and ' + (n - 1) + ' more change(s), the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : '') + stepBeside(tree.fallback, first)}];
+}
+
+// UNSTATED (lead, 5 December 2026, 9:16 AM MT: "the view's line says it, the view is listed, every clause on that view is unproven
+// with that sentence, the pass is incomplete and exits 1, not refused"). The label layer had no word at the look before a
+// reading: no element with data-hairlines, more than one, or a word that is none of none, pending, held (rest.mjs, restOf).
+// It is not a void: the reading was not taken on a page seen to move. It is not a pass either: rest is not known there.
+// The first visit of the three that is unstated speaks; the others are beside it.
+export function unstatedOf(record) {
+  const unstated = treesOf(record).map(({visit, tree}) => ({visit, sentence: unstatedSentence(visit + ' visit', tree?.rest?.atStart ?? null)})).filter(x => x.sentence);
+  return unstated.length ? {sentence: unstated[0].sentence, unstated} : null;
+}
+// What it does to a view's observations: every clause read from the page is unproven with the sentence, and what the reading
+// said is kept beside it. A clause a void has spoken for keeps the void's sentence, and holds this in its facts.
+export function applyUnstated(observations, u) {
+  if (!u) return observations;
+  const by = u.unstated.map(x => x.sentence);
+  return observations.map(o => o.result === 'not-applicable' ? o : o.facts?.voided ? {...o, facts: {...o.facts, unstated: {by, said: o.facts.voided.said}}}
+    : {...o, result: 'unproven', reason: u.sentence + '. A reading begins only at rest, and rest is not known where the layer does not say its word, so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), unstated: {by, said: o.result}}});
 }
 
 // THE WATCH ROUND A READING'S OWN WORK (lead, 5 December 2026, 6:34 AM MT: "each press through the kit's act, each second load
@@ -280,10 +294,15 @@ export function voidOf(record) {
 // that of a document a press brought on that act's step. level: async () => one look (levelSeen in the page). The end is
 // looked at when the document is left: before a second load, at the end of the work, and just before every press, since a
 // press may take the document away (a later look at a document that stayed takes the earlier one's place).
-export function workWatch(first, see, wait, level = null) {
+// REST, WAIT BY WAIT (lead, 5 December 2026, 9:16 AM MT; rest.mjs). Each wait the reading takes holds the reader's two looks,
+// `rest: {atStart, atEnd}`: the first load's in load.tree.rest, and each act's and each second load's on its step. rest: async
+// () => one look (restLook in the page). The look after is the first thing asked where the level's second look is asked:
+// just before every press, before a second load, and at the end of the work. What the reading read between a wait and the
+// next press, or the end, was read at rest only if both looks say so (readingVoid).
+export function workWatch(first, see, wait, level = null, rest = null) {
   const work = {steps: []}, edgeOf = (q, what) => ({atMs: q.endedAtMs, changes: q.changes, origin: q.origin, what});
-  let edge = edgeOf(first.quiet, 'the quiet before the reading'), doc = first, left = false;
-  const look = async () => { if (level && doc?.fallback) doc.fallback.atEnd = await level(); };
+  let edge = edgeOf(first.quiet, 'the quiet before the reading'), doc = first, cur = first, left = false;
+  const look = async () => { if (rest && cur?.rest) cur.rest.atEnd = await rest(); if (level && doc?.fallback) doc.fallback.atEnd = await level(); };
   const leave = async () => { if (left) return; await look(); left = true; };
   // What the page did since the last edge, outside every act: counted changes, or another document in its place.
   const close = async before => {
@@ -305,14 +324,15 @@ export function workWatch(first, see, wait, level = null) {
     const after = await see(null);
     const tree = await wait({atMs: after.nowMs, origin: after.origin}), replaced = tree.quiet.origin !== before.origin, rows = (await see(replaced ? null : before.nowMs)).since ?? [];
     const step = {kind: 'act', name, beganAtMs: before.nowMs, endedAtMs: tree.quiet.endedAtMs, changes: replaced ? tree.quiet.changes : tree.quiet.changes - before.changes,
-      first: rows.slice(0, 3), replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading};
-    if (replaced) { step.fallback = tree.fallback ?? null; doc = step; left = false; }
+      first: rows.slice(0, 3), replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading, ...(tree.rest ? {rest: tree.rest} : {})};
+    if (replaced) { step.fallback = tree.fallback ?? null; doc = step; }
+    cur = step; left = false;
     work.steps.push(step); edge = edgeOf(tree.quiet, 'the act ' + name);
-    return {changes: step.changes, replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading};
+    return {changes: step.changes, replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading, ...(tree.rest ? {rest: tree.rest} : {})};
   };
   // After a second load made through the kit (which closed what went before): the books begin again on the new document.
-  const reopen = (tree, what, facts = {}) => { const step = {kind: 'load', what, ...facts, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading, fallback: tree.fallback ?? null};
-    work.steps.push(step); edge = edgeOf(tree.quiet, what); doc = step; left = false; };
+  const reopen = (tree, what, facts = {}) => { const step = {kind: 'load', what, ...facts, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading, ...(tree.rest ? {rest: tree.rest} : {}), fallback: tree.fallback ?? null};
+    work.steps.push(step); edge = edgeOf(tree.quiet, what); doc = step; cur = step; left = false; };
   return {work, act, close, reopen, leave};
 }
 
@@ -327,22 +347,33 @@ export function readingVoid(x) {
   const who = 'the visit of the reading ' + x.reading, voids = [];
   // A step of the fallback inside the reading, on any document it read on, speaks first (stepOf).
   for (const [what, fallback] of documentsOf(x)) { const sentence = stepOf(who + ', ' + what, fallback); if (sentence) voids.push({step: what, sentence}); }
-  for (const sentence of waitVoids(who + ', before the reading', tree.settled, tree.quiet)) voids.push({step: 'before the reading', sentence});
+  const lost = (step, where, r) => { const sentence = lostRestSentence(who + ', ' + where, r?.atStart, r?.atEnd); if (sentence) voids.push({step, sentence}); };
+  for (const sentence of waitVoids(who + ', before the reading', tree.settled, tree.quiet, tree.rest)) voids.push({step: 'before the reading', sentence});
+  lost('before the reading', 'the first load', tree.rest);
   for (const s of tree.work?.steps ?? []) {
     if (s.kind === 'act' || s.kind === 'load') { const when = s.kind === 'act' ? 'the act ' + s.name : s.what;
-      for (const sentence of waitVoids(who + ', after ' + when, s.settled, s.quiet)) voids.push({step: when, sentence}); }
+      for (const sentence of waitVoids(who + ', after ' + when, s.settled, s.quiet, s.rest)) voids.push({step: when, sentence});
+      lost(when, 'after ' + when, s.rest); }
     else if (s.kind === 'stray') voids.push({step: s.before, changes: s.changes, first: s.first[0] ?? null, sentence: 'the page changed outside the acts of the reading ' + x.reading + ': ' + s.changes + ' counted change(s) after ' + s.after + ' and before ' + s.before
       + (s.first[0] ? ', the first ' + change(s.first[0]) : ', none of them among the rows the watch kept')});
     else if (s.kind === 'replaced') voids.push({step: s.before, sentence: 'the document was replaced outside the acts and loads of the reading ' + x.reading + ', after ' + s.after + ' and before ' + s.before});
   }
   return voids.length ? {sentence: voids[0].sentence, voids} : null;
 }
+// Whether the label layer had no word at a look before the reading read: before the reading, or after one of its acts or
+// loads (rest.mjs, restOf). Not a void: the reading's own clauses are unproven with the sentence (readings.mjs).
+export function readingUnstated(x) {
+  const tree = x?.load?.tree; if (!tree?.quiet) return null;
+  const who = 'the visit of the reading ' + x.reading, looks = [['before the reading', tree.rest?.atStart ?? null], ...(tree.work?.steps ?? []).filter(s => s.kind === 'act' || s.kind === 'load').map(s => ['after ' + (s.kind === 'act' ? 'the act ' + s.name : s.what), s.rest?.atStart ?? null])];
+  const unstated = looks.map(([step, look]) => ({step, sentence: unstatedSentence(who + ', ' + step, look)})).filter(u => u.sentence);
+  return unstated.length ? {sentence: unstated[0].sentence, unstated} : null;
+}
 // One part of a view's line for a reading's own visit: its acts with what each changed, and what changed outside them.
 export function readingPart(name, x) {
   const steps = x?.load?.tree?.work?.steps; if (!steps) return 'reading ' + name + ': not watched';
-  const acts = steps.filter(s => s.kind === 'act'), loads = steps.filter(s => s.kind === 'load'), v = readingVoid(x);
+  const acts = steps.filter(s => s.kind === 'act'), loads = steps.filter(s => s.kind === 'load'), v = readingVoid(x), u = readingUnstated(x);
   return 'reading ' + name + ': ' + (acts.length ? acts.length + ' act(s) (' + acts.map(a => a.name + ': ' + (a.replacedTheDocument ? 'another document, ' : '') + a.changes + ' counted change(s)').join('; ') + ')' : 'no act')
-    + (loads.length ? ', ' + loads.length + ' more load(s)' : '') + '; ' + (v ? 'VOID: ' + v.sentence : 'no counted change outside them')
+    + (loads.length ? ', ' + loads.length + ' more load(s)' : '') + '; ' + (v ? 'VOID: ' + v.sentence : 'no counted change outside them') + (u ? '; UNSTATED: ' + u.sentence : '')
     + documentsOf(x).filter(([, fallback]) => fallback).map(([what, fallback]) => '; ' + what + ': ' + levelWord(fallback)).join('');
 }
 
@@ -361,6 +392,8 @@ export function settledWord(s) {
   if (s.readout === 'no frame.settled') return 'the readout (' + (s.version === null ? 'no version' : 'version ' + s.version) + ') has no such key, the quiet alone';
   if (s.readout === 'the readout threw') return 'the readout threw (' + s.error + '), the quiet alone';
   const asked = 'asked ' + s.asked + ' time(s)';
+  // The reader's wait asks for the three together: frame.settled was true and the bound ran out on another of them.
+  if (s.settled && s.missing?.length) return 'true, and the page not at rest in ' + s.boundMs + ' ms (' + asked + '; missing ' + s.missing.join(', ') + ')';
   return s.settled ? 'true after ' + ms(s.waitedMs) + ' of waiting, ' + ms(s.endedAfterReadyMs) + ' after the mark (' + asked + ')'
     : 'not true in ' + s.boundMs + ' ms (' + asked + '; tissue.reason ' + (s.reason === null ? 'null' : '"' + s.reason + '"') + ')';
 }
@@ -390,7 +423,10 @@ export function treeLine(id, record) {
     return visit + ': ' + moved + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
       + '; not counted after the mark: ' + n.attributes + ' attribute(s), ' + n.characters + ' character change(s), ' + n.hiddenText + ' hidden text node(s)'
       + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading' + (tree.settled ? '; frame.settled: ' + settledWord(tree.settled) : '')
-      + (tree.atReading ? '; at the reading: ' + atReadingWord(tree.atReading) : '') + (tree.fallback ? '; ' + levelWord(tree.fallback) : '');
+      + (tree.atReading ? '; at the reading: ' + atReadingWord(tree.atReading) : '')
+      // The label layer's word at the reader's two looks, and what its wait took (rest.mjs). Before the level's words, which stay last.
+      + (tree.rest ? '; label layer: ' + layerWord(tree.rest.atStart) + ' to ' + layerWord(tree.rest.atEnd) + (tree.settled ? ' (rest asked ' + tree.settled.asked + ' time(s) in ' + ms(tree.settled.waitedMs) + ')' : '') : '')
+      + (tree.fallback ? '; ' + levelWord(tree.fallback) : '');
   });
   // Each reading's own visit after the judge's three (the watch round a reading's work).
   for (const [name, x] of Object.entries(record.readings ?? {})) parts.push(readingPart(name, x));
@@ -400,10 +436,17 @@ export function treeLine(id, record) {
 // The end-of-pass lists: views whose tree changed after their own ready mark, views whose mark did anything but rise once,
 // views with a void reading, and imgs that were not complete with a natural size when a reading began.
 export function treeLists(rows) { // rows: [{id, record}]
-  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [], settledNotAtRest = [], notSettledAtReading = [], animationsOutlastedTheQuiet = [], readingsVoided = [];
+  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [], settledNotAtRest = [], notSettledAtReading = [], animationsOutlastedTheQuiet = [], readingsVoided = [], notAtRest = [], lostRest = [], unstated = [], readingsUnstated = [];
   for (const {id, record} of rows) {
     // A reading's own visit that is void: that reading's own clauses are unproven on the view, and the view's others stand.
-    for (const [reading, x] of Object.entries(record.readings ?? {})) { const v = readingVoid(x); if (v) readingsVoided.push({id, reading, sentence: v.sentence}); }
+    for (const [reading, x] of Object.entries(record.readings ?? {})) { const v = readingVoid(x); if (v) readingsVoided.push({id, reading, sentence: v.sentence});
+      const u = readingUnstated(x); if (u) readingsUnstated.push({id, reading, sentence: u.sentence}); }
+    // The rest reader (rest.mjs). Each visit whose look before the reading was not at rest, with what was missing, and each
+    // that was at rest then and not at the look after: both voided above. The views whose label layer had no word: unproven, not void.
+    for (const {visit, tree} of treesOf(record)) { const r = tree?.rest; if (!r?.atStart) continue;
+      const missing = restOf(r.atStart).missing; if (missing.length) notAtRest.push({id, visit, missing});
+      const lost = restLost(r.atStart, r.atEnd); if (lost.length) lostRest.push({id, visit, lost}); }
+    const u = unstatedOf(record); if (u) unstated.push({id, sentence: u.sentence});
     const trees = treesOf(record).filter(x => x.tree?.end?.watching);
     if (trees.some(x => x.tree.end.changesAfterReady > 0)) changed.push(id);
     if (trees.some(x => x.tree.end.mark.length !== 1 || x.tree.end.mark[0].to !== 'up')) marks.push(id);
@@ -411,11 +454,11 @@ export function treeLists(rows) { // rows: [{id, record}]
     // Each visit whose quiet ran out with an animation with an end still running: voided above, and named here with the count and the names.
     for (const {visit, tree} of treesOf(record)) { const an = tree?.quiet?.animations?.withAnEnd; if (an && an.stillRunning > 0) animationsOutlastedTheQuiet.push({id, visit, count: an.stillRunning, names: an.stillRunningNames}); }
     const waits = treesOf(record).filter(x => x.tree?.settled);
-    for (const {visit, tree} of waits) if (tree.settled.readout === 'frame.settled' && tree.settled.settled === false) unsettled.push({id, visit, reason: tree.settled.reason});
+    for (const {visit, tree} of waits) { const at = tree.rest?.atStart ?? tree.settled; if (at.readout === 'frame.settled' && at.settled === false) unsettled.push({id, visit, reason: at.reason}); }
     if (waits.some(x => ALONE.includes(x.tree.settled.readout))) quietAlone.push(id);
-    // The asking at the reading. Neither list decides anything: frame.atRest by the lead's word (6:04 AM MT: "it decides nothing; I
-    // rule if any view reads settled true and atRest false"), and a frame.settled that was true in the wait and is not at the
-    // reading because nothing is ruled on it.
+    // The asking at the reading: since the rest reader it is the reader's look before the reading (rest.mjs), and it decides.
+    // A view listed in either list is voided above where its record holds that look (lead, 9:51 AM MT: "the 6:04 ruling on
+    // that page is superseded"); a record made before the reader existed is listed and no more, as it was.
     for (const {visit, tree} of treesOf(record)) { const a = tree?.atReading; if (!a || a.readout !== 'frame.settled') continue;
       if (a.settled === true && a.atRest === false) settledNotAtRest.push({id, visit});
       if (a.settled === false && tree.settled?.settled === true) notSettledAtReading.push({id, visit, reason: a.reason}); }
@@ -423,7 +466,7 @@ export function treeLists(rows) { // rows: [{id, record}]
       for (const a of q.notComplete) imgs.push({id, visit, address: a, state: 'not loaded when the wait ended'});
       for (const a of q.completeWithNoNaturalSize) imgs.push({id, visit, address: a, state: 'complete with no natural size'}); }
   }
-  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone, settledNotAtRest, notSettledAtReading, animationsOutlastedTheQuiet, readingsVoided};
+  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone, settledNotAtRest, notSettledAtReading, animationsOutlastedTheQuiet, readingsVoided, notAtRest, lostRest, unstated, readingsUnstated};
 }
 
 // A fixture page may name words (or patterns) that its own line and lists must hold: `listed`. What is missing comes back.

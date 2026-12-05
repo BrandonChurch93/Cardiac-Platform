@@ -22,9 +22,9 @@ export const READOUT_VERSIONS = [1, 2];
 //   beat    - the beating check reads these beside each of its pictures (frame whole, as a kept fact).
 //   decides - the only keys a clause reads by name: the guard here (version), the beating check and the stage clause
 //             (frame.frozen, frame.timeMs, heart.outline).
-//   settles - the wait on frame.settled before a reading asks these (tree.mjs, settledWait), and they are asked once more when
-//             the reading begins. frame.atRest is printed beside frame.settled in the view's line and decides nothing (lead,
-//             5 December 2026, 6:04 AM MT).
+//   settles - the rest reader asks these (rest.mjs): in its wait before a reading, in its one look when the reading begins and
+//             in the same look when it has ended. frame.settled and frame.atRest both decide there (lead, 5 December 2026,
+//             9:51 AM MT, which supersedes the 6:04 AM word that frame.atRest decides nothing).
 //   acts    - what a reading that acts on the page may ask inside its own visit, after a key or a press (lead, 5 December
 //             2026, 6:06 AM MT: "READOUT_TAKES gets the entry "acts" naming exactly these keys: version, frame.frozen,
 //             frame.atRest, heart.outline"). That reading's file (acts.mjs, the action author's) is the one caller of the
@@ -34,7 +34,7 @@ export const READOUT_TAKES = Object.freeze({
   held: Object.freeze(['version', 'frame', 'heart', 'camera', 'floor', 'canvas']),
   beat: Object.freeze(['version', 'frame', 'heart.outline']),
   decides: Object.freeze(['version', 'frame.frozen', 'frame.timeMs', 'heart.outline']),
-  // The wait on frame.settled before a reading (tree.mjs, settledWait; lead, 5 December 2026, 4:38 AM MT). Version 2's words.
+  // The wait before a reading (rest.mjs, restWait; lead, 5 December 2026, 4:38 and 9:51 AM MT). Version 2's words.
   settles: Object.freeze(['version', 'frame.settled', 'frame.atRest', 'tissue.reason']),
   acts: Object.freeze(['version', 'frame.frozen', 'frame.atRest', 'heart.outline']),
   // The level and the frame-rate fallback (below, THE LEVEL): of quality.log its length alone leaves the page.
