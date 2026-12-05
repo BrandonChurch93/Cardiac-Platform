@@ -33,6 +33,24 @@ No label, line or spot stands under a wall, and a pointer over a wall rests on n
 No role is a wall or a hole by default: `surfaces.test.ts` fails when a role the layout marks is in neither list or in
 both. `smoke-surface.mjs` runs the layer in a page with the marked stage present.
 
+### Words and lines around a spot
+
+Rulings of the lead, 5 December 2026. The solver (`solver.ts`) holds them; `audit` in the same file names each one
+that an answer breaks, and the tests judge the search by the audit.
+
+- (i) A spot's own words stand no nearer to it than half the least touch size: the reach of a finger whose middle is
+  on the spot. The spot's whole travel through the beat counts (the nearest of its places). The size is config's
+  `layout.minTouchPx`; `frame.ts` gives the solver half of it by name and the solver holds no number of its own.
+- (ii) Every label's words and line keep the same distance from every OTHER spot, asked for or not. A line starts on
+  its own dot, so where two spots stand nearer to each other than that distance the line keeps as far from the other
+  spot as its own dot is: it leaves its dot away from the other spot. PROVISIONAL; `smoke-sites.mjs` prints every such
+  pair by screen and size with its distance.
+- (iii) At a touch size no words stand below the heart while a slot on another rail is free: below is the rail of last
+  resort. A touch size is a coarse first pointer, or a window narrower than `layout.breakpoints.medium`; either one
+  (`touchSize` in `frame.ts`; the layer asks the device for the first).
+- A label shown from the load has no spot, so (i) asks nothing of it; (ii) and (iii) hold for it as for any label.
+- A panel row's line to its source is not a label's line and these rules do not move it.
+
 ## Smokes
 
 `node src/app/hairlines/<smoke>.mjs <new folder outside the repo>`. Each says at its head what it reads and what in it

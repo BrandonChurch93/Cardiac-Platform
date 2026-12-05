@@ -23,7 +23,7 @@
 //    and is no more than `stickiness` worse than the best free one. `replay`
 //    reproduces any frame from the first frame of its run.
 
-import {boxesOverlap, boxInside, distance, inflate, isBox, isPoint, pointInBox, segmentDistance, segmentHitsBox, type Box, type Pt, type Seg} from './geometry';
+import {boxesOverlap, boxInside, distance, inflate, isBox, isPoint, pointBoxDistance, pointInBox, pointSegmentDistance, segmentDistance, segmentHitsBox, type Box, type Pt, type Seg} from './geometry';
 
 export type Rail = 'left' | 'right' | 'above' | 'below';
 export type Anchor = {
@@ -35,6 +35,8 @@ export type Anchor = {
   travel?: number,
 };
 export type Obstacle = {role: string, box: Box};
+/** A spot a visitor can press, by the id of its label: where it rests, and how far the beat can carry it from there. */
+export type SpotAt = {id: string, screen: Pt, travel?: number};
 export type Size = {width: number, height: number};
 
 /** Distances in CSS pixels. Each default but `outlineClear` is a share of the label's own height, so nothing else here is a fixed pixel count. */
@@ -79,6 +81,27 @@ export type SolveInput = {
   /** Where labels may stand. Side rails only unless told otherwise. */
   rails?: readonly Rail[],
   spacing?: Partial<Spacing>,
+  /**
+   * Every spot a visitor can press on this frame, the spots of labels that are not asked for among them. A label
+   * whose id is a spot's id is that spot's own label.
+   */
+  spots?: readonly SpotAt[],
+  /**
+   * The least distance, in CSS pixels, from a spot to words and to a line (rulings of the lead, 5 December 2026):
+   * (i) a spot's own words stand no nearer to it than this, its whole travel through the beat counted;
+   * (ii) every label's words and line keep the same distance from every OTHER spot. A line starts on its own dot, so
+   *      where two spots stand nearer to each other than this, the line keeps as far from the other spot as its own
+   *      dot is (PROVISIONAL).
+   * The solver holds no number for it: the caller gives half the least touch size, from the key that holds that size.
+   * With none given, or no spots, these rules ask nothing.
+   */
+  spotClear?: number,
+  /**
+   * A touch size (ruling of the lead: the device reports a coarse first pointer, or the window is narrower than the
+   * medium breakpoint; the caller decides). (iii) No words stand below the heart there while a slot on another rail
+   * is free: below is the rail of last resort.
+   */
+  touch?: boolean,
 };
 
 export type Placement = {
@@ -140,9 +163,27 @@ function slotCost(rail: Rail, anchor: Pt, attach: Pt, slope: number): number {
   return Math.abs(attach[1] - anchor[1]) + Math.abs(attach[0] - anchor[0]);
 }
 
+/**
+ * The spots' rules, (i) and (ii) of `spotClear`. They are not looser for a kept slot: a finger covers the same ground
+ * whether the label came now or stood before.
+ */
+function clearOfSpots(id: string, c: {box: Box, line: Seg, travel: number}, input: SolveInput): boolean {
+  const least = input.spotClear;
+  if (least === undefined || !(least > 0) || !input.spots) return true;
+  for (const s of input.spots) {
+    const far = reach(s);
+    // Words: from every spot, the label's own among them.
+    if (pointBoxDistance(s.screen, c.box) < least + far) return false;
+    // The line: from every other spot. It starts on its own dot, so it can be asked to keep no farther than that.
+    if (s.id !== id && pointSegmentDistance(s.screen, c.line) < Math.min(least + far + c.travel, distance(s.screen, c.line[0])) - 1e-9) return false;
+  }
+  return true;
+}
+
 /** Rules one label must meet by itself. `slack` 1 is a fresh slot; 0 is a slot being kept, which only has to stay clear. */
-function allowedAlone(c: {box: Box, line: Seg, travel: number}, input: SolveInput, sp: Spacing, slack: 0 | 1): boolean {
+function allowedAlone(id: string, c: {box: Box, line: Seg, travel: number}, input: SolveInput, sp: Spacing, slack: 0 | 1): boolean {
   const screen: Box = [0, 0, input.viewport.width, input.viewport.height];
+  if (!clearOfSpots(id, c, input)) return false;
   if (!boxInside(c.box, inflate(screen, -sp.clearance * slack))) return false;
   if (boxesOverlap(c.box, inflate(input.heart.outline, (slack ? Math.max(sp.gap, sp.outlineClear) : sp.outlineClear) - 1e-6))) return false;
   if (segmentHitsBox(c.line, c.box)) return false;
@@ -169,12 +210,16 @@ function allowedTogether(a: Candidate, b: Candidate, input: SolveInput, sp: Spac
   return true;
 }
 
-function freshCandidates(anchor: Anchor, size: Size, input: SolveInput, sp: Spacing, rails: readonly Rail[]): Candidate[] {
+/** Below is the rail of last resort at a touch size. */
+const lastResort = (rail: Rail, input: Pick<SolveInput, 'touch'>) => !!input.touch && rail === 'below';
+
+/** Every allowed slot of a label on the given rails, cheapest first. */
+function freeSlots(anchor: Anchor, size: Size, input: SolveInput, sp: Spacing, rails: readonly Rail[]): Candidate[] {
   const {outline} = input.heart, {width: W, height: H} = input.viewport, {width: w, height: h} = size;
   const found: Candidate[] = [], travel = reach(anchor);
   const add = (rail: Rail, box: Box) => {
     const line: Seg = [anchor.screen, attachPoint(rail, box, sp.pad)];
-    if (allowedAlone({box, line, travel}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false, travel});
+    if (allowedAlone(anchor.id, {box, line, travel}, input, sp, 1)) found.push({rail, box, line, cost: slotCost(rail, anchor.screen, line[1], sp.slope), kept: false, travel});
   };
   for (const rail of RAIL_ORDER) {
     if (!rails.includes(rail)) continue;
@@ -188,7 +233,17 @@ function freshCandidates(anchor: Anchor, size: Size, input: SolveInput, sp: Spac
   }
   // Cheapest first. Ties fall to the rail order, then to the higher slot, then to the left, so the order never depends on the engine's sort.
   found.sort((a, b) => a.cost - b.cost || RAIL_ORDER.indexOf(a.rail) - RAIL_ORDER.indexOf(b.rail) || a.box[1] - b.box[1] || a.box[0] - b.box[0]);
-  return found.slice(0, CANDIDATES);
+  return found;
+}
+
+/**
+ * The slots a label looks at: its nearest. At a touch size its nearest on the other rails first, then its nearest on
+ * the rail of last resort, so that rail is there to fall back on and never crowds the others out of the list.
+ */
+function freshCandidates(anchor: Anchor, size: Size, input: SolveInput, sp: Spacing, rails: readonly Rail[]): Candidate[] {
+  const found = freeSlots(anchor, size, input, sp, rails);
+  if (!input.touch) return found.slice(0, CANDIDATES);
+  return [...found.filter(c => !lastResort(c.rail, input)).slice(0, CANDIDATES), ...found.filter(c => lastResort(c.rail, input)).slice(0, CANDIDATES)];
 }
 
 /** The cheapest set of slots, one per label, in which every pair is allowed. Null when there is none. */
@@ -250,7 +305,7 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     const before = previous?.shown.find(p => p.id === anchor.id);
     if (!before || !rails.includes(before.rail) || Math.abs(before.box[2] - before.box[0] - size.width) >= 0.5 || Math.abs(before.box[3] - before.box[1] - size.height) >= 0.5) return null;
     const line: Seg = [anchor.screen, attachPoint(before.rail, before.box, sp.pad)];
-    if (!allowedAlone({box: before.box, line, travel: reach(anchor)}, input, sp, 0)) return null;
+    if (!allowedAlone(anchor.id, {box: before.box, line, travel: reach(anchor)}, input, sp, 0)) return null;
     return {rail: before.rail, box: before.box, line, cost: slotCost(before.rail, anchor.screen, line[1], sp.slope), kept: true, travel: reach(anchor)};
   };
   const keptSlots = eligible.map(keptSlot);
@@ -262,21 +317,42 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
       : rail === 'below' ? o[3] + sp.gap - sp.pad - anchor.screen[1] : anchor.screen[1] - (o[1] - sp.gap + sp.pad);
     return rail === 'left' || rail === 'right' ? Math.hypot(run, sp.slope * run) : Math.abs(run);
   }));
-  if (keptSlots.every((k, i) => k && k.cost <= nearest(eligible[i].anchor) + sp.stickiness && keptSlots.slice(0, i).every(d => allowedTogether(d!, k, input, sp)))) {
+  // Not so for a label kept on the rail of last resort: whether another rail has come free is the search's to say.
+  if (keptSlots.every((k, i) => k && !lastResort(k.rail, input) && k.cost <= nearest(eligible[i].anchor) + sp.stickiness && keptSlots.slice(0, i).every(d => allowedTogether(d!, k, input, sp)))) {
     return {shown: keptSlots.map((c, i): Placement => ({id: eligible[i].anchor.id, rail: c!.rail, box: c!.box, line: c!.line})), hidden, kept: keptSlots.length};
   }
 
-  const lists = eligible.map(({anchor, size}, i) => {
+  const last = (c: Candidate) => lastResort(c.rail, input);
+  const priced = eligible.map(({anchor, size}, i) => {
     const fresh = freshCandidates(anchor, size, input, sp, rails), kept = keptSlots[i];
-    const bestFree = fresh.length ? fresh[0].cost : Infinity;
-    if (!kept || kept.cost > bestFree + sp.stickiness) return fresh;
-    // A kept slot is priced below every free one, so it is left only when a rule forces it out.
-    return [{...kept, cost: Math.min(kept.cost, bestFree) - sp.stickiness}, ...fresh.filter(f => !(f.rail === kept.rail && f.box[0] === kept.box[0] && f.box[1] === kept.box[1]))];
+    if (!kept) return fresh;
+    // A kept slot is weighed against the free slots of its own kind: the rail of last resort, or the others.
+    const rival = fresh.find(f => last(f) === last(kept)), bestFree = rival ? rival.cost : Infinity;
+    if (kept.cost > bestFree + sp.stickiness) return fresh;
+    // A kept slot is priced below every free one of its kind, so it is left only when a rule forces it out.
+    const held = {...kept, cost: Math.min(kept.cost, bestFree) - sp.stickiness};
+    const rest = fresh.filter(f => !(f.rail === kept.rail && f.box[0] === kept.box[0] && f.box[1] === kept.box[1]));
+    return last(kept) ? [...rest.filter(f => !last(f)), held, ...rest.filter(last)] : [held, ...rest];
   });
+  // A slot on the rail of last resort costs more than every difference the other slots can make together, so the
+  // search takes one only when it must, and as few as it can. Where touch is not said nothing is added.
+  const most = 1 + priced.reduce((sum, l) => sum + (l.length ? Math.max(...l.map(c => c.cost)) - Math.min(...l.map(c => c.cost)) : 0), 0);
+  const lists = priced.map(l => l.map(c => last(c) ? {...c, cost: c.cost + most} : c));
 
   // 3. The cheapest allowed set. When there is none, leave out the least important label and try again.
   let count = eligible.length, picked: Candidate[] | null = null;
   while (count > 0 && !(picked = lists.slice(0, count).every(l => l.length) ? search(lists.slice(0, count), input, sp) : null)) count--;
+  // A label left on the rail of last resort moves to its cheapest slot on another rail that is free beside the labels
+  // as they now stand, looked for on the whole ladder and not only among its nearest. One that moves may free a slot
+  // for another, so this runs until none moves; each move takes one label off the rail, so it ends.
+  for (let moved = !!picked && picked.some(last); moved;) {
+    moved = false;
+    for (let i = 0; i < picked!.length && !moved; i++) {
+      if (!last(picked![i])) continue;
+      const free = freeSlots(eligible[i].anchor, eligible[i].size, input, sp, rails).find(c => !last(c) && picked!.every((d, j) => j === i || allowedTogether(c, d, input, sp)));
+      if (free) { picked![i] = free; moved = true; }
+    }
+  }
   for (let i = count; i < eligible.length; i++) hidden.push({id: eligible[i].anchor.id, reason: 'no-room'});
   const shown = (picked ?? []).map((c, i): Placement => ({id: eligible[i].anchor.id, rail: c.rail, box: c.box, line: c.line}));
   return {shown, hidden, kept: (picked ?? []).filter(c => c.kept).length};
@@ -313,6 +389,8 @@ export function audit(input: SolveInput, solution: Solution): string[] {
   const {shown} = solution;
   if (shown.length + reserved.length > input.limits.max) out.push('more lines than the limit: ' + (shown.length + reserved.length) + ' of ' + input.limits.max);
   const ids = new Set<string>();
+  const least = input.spotClear !== undefined && input.spotClear > 0 ? input.spotClear : null, spots = input.spots ?? [];
+  const sp = resolveSpacing(input);
   shown.forEach((p, i) => {
     const anchor = input.anchors.find(a => a.id === p.id);
     if (ids.has(p.id)) out.push('label shown twice: ' + p.id);
@@ -331,6 +409,23 @@ export function audit(input: SolveInput, solution: Solution): string[] {
     for (const r of reserved) {
       if (segmentDistance(p.line, r) <= input.limits.widthPx) out.push('line crosses a reserved line: ' + p.id);
       if (segmentHitsBox(r, p.box)) out.push('reserved line through a label: ' + p.id);
+    }
+    // The spots' rules. The dot of the line as it is drawn stands for the label's own; the spots are given at rest.
+    if (least !== null) for (const s of spots) {
+      const far = s.travel !== undefined && s.travel > 0 && Number.isFinite(s.travel) ? s.travel : 0;
+      const gap = Math.hypot(Math.max(p.box[0] - s.screen[0], 0, s.screen[0] - p.box[2]), Math.max(p.box[1] - s.screen[1], 0, s.screen[1] - p.box[3]));
+      if (gap < least + far) out.push('words nearer than ' + (least + far) + ' px to ' + (s.id === p.id ? 'their own spot: ' + p.id : 'another spot: ' + p.id + ' to ' + s.id));
+      if (s.id === p.id) continue;
+      const own = anchor.travel !== undefined && anchor.travel > 0 && Number.isFinite(anchor.travel) ? anchor.travel : 0;
+      const apart = distance(s.screen, anchor.screen), off = pointSegmentDistance(s.screen, [anchor.screen, p.line[1]]);
+      if (apart >= least + far + own) { if (off < least + far + own) out.push('line nearer than ' + (least + far + own) + ' px to another spot: ' + p.id + ' to ' + s.id); }
+      else if (off < apart - 1e-6) out.push('line nearer than its own dot to another spot: ' + p.id + ' to ' + s.id + ', ' + apart.toFixed(1) + ' px apart');
+    }
+    // Words below the heart at a touch size while a slot on another rail is free beside the other labels as they stand.
+    if (input.touch && p.rail === 'below') {
+      const others = shown.filter(q => q !== p).map((q): Candidate => ({rail: q.rail, box: q.box, line: q.line, cost: 0, kept: false, travel: reach(input.anchors.find(a => a.id === q.id) ?? {})}));
+      const size = {width: p.box[2] - p.box[0], height: p.box[3] - p.box[1]};
+      if (freeSlots(anchor, size, input, sp, (input.rails ?? DEFAULT_RAILS).filter(rail => rail !== 'below')).some(c => others.every(d => allowedTogether(c, d, input, sp)))) out.push('words below the heart at a touch size while another rail is free: ' + p.id);
     }
     for (let j = 0; j < i; j++) {
       const q = shown[j];

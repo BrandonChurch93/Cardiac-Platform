@@ -11,7 +11,7 @@
 import {config} from '../routes';
 import {isBox, isPoint, pointInBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
-import {dotCovered, dotsShare, follow, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput} from './solver';
+import {dotCovered, dotsShare, follow, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput, type SpotAt} from './solver';
 
 /** The name of the scene's event, dispatched on the heart's element after each frame it draws. */
 export const drawnEvent = 'priorbeat:drawn';
@@ -191,6 +191,10 @@ export type Scene = {
   panels: readonly PanelBox[],
   rows: readonly SourceRow[],
   rails?: readonly Rail[],
+  /** Every spot a visitor can press on this frame, at rest (`spotsAtRest`), whether its label is asked for or not. */
+  spots?: readonly SpotAt[],
+  /** Whether this is a touch size (`touchSize`). */
+  touch?: boolean,
 };
 export type Layout = {
   input: SolveInput,
@@ -212,6 +216,7 @@ export function layoutKey(scene: Scene): string {
     scene.panels.map(p => [p.role, ...p.box.map(round)]),
     scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null]; }),
     scene.rails ?? rails,
+    (scene.spots ?? []).map(s => [s.id, round(s.screen[0]), round(s.screen[1]), round(s.travel ?? 0)]), !!scene.touch,
   ]);
 }
 
@@ -227,6 +232,9 @@ export function layOut(scene: Scene, previous: Solution | null = null): Layout {
     viewport, heart: {outline: drawn.envelope, centre: [(l + r) / 2, (t + b) / 2]}, anchors, sizes: scene.sizes,
     obstacles: scene.panels.filter(p => isBox(p.box)), reserved: sources.map(s => s.line), reservedTravel: sources.map(s => s.travel),
     limits: {max: config.layout.hairlines.max, widthPx: config.layout.hairlines.widthPx}, rails: scene.rails ?? rails,
+    // The least distance from a spot to words and to a line is half the least touch size (ruling of the lead): the
+    // reach of a finger whose middle is on the spot. One key holds that size; there is no second number.
+    spots: scene.spots ?? [], spotClear: config.layout.minTouchPx / 2, touch: !!scene.touch,
   };
   return {input, solution: solve(input, previous), sources};
 }
@@ -254,6 +262,20 @@ export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], 
 }
 
 export type Spot = {id: string, screen: Pt};
+
+/**
+ * A touch size (ruling of the lead): the device reports a coarse first pointer, or the window is narrower than the
+ * medium breakpoint. Either one. The caller asks the device; the breakpoint is config's.
+ */
+export const touchSize = (viewport: Size, coarsePointer: boolean) => coarsePointer || viewport.width < config.layout.breakpoints.medium;
+
+/** The spots as the solver takes them: each where its dot rests, with how far the beat carries it. One with no resting place given stands where it is drawn. */
+export function spotsAtRest(spots: readonly Spot[], labels: readonly Label[], anchors: readonly {id: string, rest?: Pt, travel?: number}[]): SpotAt[] {
+  return spots.map(s => {
+    const a = anchors.find(x => x.id === labels.find(l => l.id === s.id)?.anchor);
+    return {id: s.id, screen: a?.rest ?? s.screen, travel: a?.travel ?? 0};
+  });
+}
 type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean};
 /** What already holds places on the tissue: how close two dots may come, and the dots of the panel rows' lines. */
 export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number}[]};

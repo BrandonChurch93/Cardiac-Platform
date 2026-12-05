@@ -184,3 +184,13 @@ it('passes a wheel over anything of the layer that takes the pointer on to the h
   expect(source).toMatch(/root\.removeEventListener\('wheel', onWheel\)/);
   expect(source.match(/'wheel'/g)).toHaveLength(3);
 });
+
+it('tells the layout every spot of the frame and whether this is a touch size, by the frame\'s own two tests', () => {
+  // Ruling of the lead, 5 December 2026: a touch size is a coarse first pointer, or a window narrower than the medium
+  // breakpoint. The layer asks the device for the first and gives the window to frame.ts for the second.
+  expect(source).toMatch(/matchMedia\('\(pointer: coarse\)'\)/);
+  expect(source).toMatch(/touch: touchSize\(viewport, !!coarse\?\.matches\)/);
+  expect(source).toMatch(/spots: spotsAtRest\(reachable, labels, drawn\.anchors\)/);
+  // The breakpoint is frame.ts's to read from config; the layer writes no width of its own.
+  expect(source).not.toMatch(/breakpoints|\b1024\b/);
+});

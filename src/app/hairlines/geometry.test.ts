@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {boxInside, boxesOverlap, inflate, pointInBox, pointSegmentDistance, segmentDistance, segmentHitsBox, segmentsMeet, type Box, type Seg} from './geometry';
+import {boxInside, boxesOverlap, inflate, pointBoxDistance, pointInBox, pointSegmentDistance, segmentDistance, segmentHitsBox, segmentsMeet, type Box, type Seg} from './geometry';
 
 const box: Box = [10, 10, 30, 20];
 
@@ -53,5 +53,14 @@ describe('hairline geometry', () => {
     expect(segmentDistance([[0, 0], [10, 0]], [[13, 4], [20, 9]])).toBe(5);
     expect(segmentDistance([[0, 0], [10, 10]], [[0, 10], [10, 0]])).toBe(0);
     expect(segmentDistance([[0, 0], [10, 0]], [[0, 3], [10, 3]])).toBe(segmentDistance([[0, 3], [10, 3]], [[0, 0], [10, 0]]));
+  });
+
+  it('measures from a point to the nearest edge of a box: nought inside it and on its edge', () => {
+    expect(pointBoxDistance([20, 15], box)).toBe(0);
+    expect(pointBoxDistance([10, 20], box)).toBe(0);
+    expect(pointBoxDistance([4, 15], box)).toBe(6);
+    expect(pointBoxDistance([20, 27], box)).toBe(7);
+    expect(pointBoxDistance([33, 24], box)).toBe(5);
+    expect(pointBoxDistance([7, 6], box)).toBe(5);
   });
 });
