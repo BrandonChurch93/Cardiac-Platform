@@ -15,8 +15,8 @@
 //       page; and, marked WHAT-IF and not a product reading, what the layer's own code gives on the same BUILT inputs
 //       if the Channel 1 row named a site (HAIRLINE_SMOKE_ROW_ANCHOR, default speed-channel-entrance);
 //   also: every line and circle of the layer with the marks it carries (and any without one); the keys of a site in
-//   the drawn event (whether the scene's `visible` is among them); what the scene's readout says of each site when
-//   asked for `visible`, and how long that read takes beside an ordinary one.
+//   the drawn event (whether the scene's `visibleThroughBeat` is among them, the word the layer goes by); what the
+//   scene's readout says of each site when asked for `visible` (the readout's own name), and how long that read takes beside an ordinary one.
 //
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-why.mjs <new folder outside the repo>
@@ -116,8 +116,8 @@ try {
         console.log(where + ' | labels of the screen ' + JSON.stringify(labels.map(l => l.id + ' "' + l.text + '"')) + ' | pictures so far ' + read.n + ', with an envelope ' + read.e);
         if (!drawn) { fault(where, 'no drawn event with an envelope to read'); continue; }
         const site = read.last.detail.anchors?.[0];
-        console.log('   the drawn event: keys ' + JSON.stringify(Object.keys(read.last.detail)) + ' | a site\'s keys ' + JSON.stringify(site ? Object.keys(site) : []) + ' | carries the scene\'s visible: ' + (site ? 'visible' in site : 'no site'));
-        console.log('   sites in the event: ' + read.last.detail.anchors.map(a => a.id + ' at ' + (a.screen ? a.screen.map(r1).join(',') : 'none') + ' facing ' + a.facing + ('visible' in a ? ' visible ' + a.visible : '')).join(' | '));
+        console.log('   the drawn event: keys ' + JSON.stringify(Object.keys(read.last.detail)) + ' | a site\'s keys ' + JSON.stringify(site ? Object.keys(site) : []) + ' | carries the scene\'s visibleThroughBeat: ' + (site ? 'visibleThroughBeat' in site : 'no site'));
+        console.log('   sites in the event: ' + read.last.detail.anchors.map(a => a.id + ' at ' + (a.screen ? a.screen.map(r1).join(',') : 'none') + ' facing ' + a.facing + ('visibleThroughBeat' in a ? ' visibleThroughBeat ' + a.visibleThroughBeat : '')).join(' | '));
         console.log('   the readout asked for visible (version ' + read.readout.version + '): ' + read.readout.anchors.map(a => a.id + ' facing ' + a.facing + ' visible ' + a.visible).join(' | '));
         console.log('   the readout\'s time, 5 reads each: ordinary ' + read.readout.plainMs.map(r1).join(', ') + ' ms | asked for visible ' + read.readout.visibleMs.map(r1).join(', ') + ' ms');
 
@@ -151,7 +151,7 @@ try {
           const shares = a && reason === 'shared-dot' ? solved.solution.shown.map(s => { const b = drawn.anchors.find(x => x.id === labels.find(l => l.id === s.id)?.anchor); const d = Math.hypot(a.rest[0] - b.rest[0], a.rest[1] - b.rest[1]), limit = separation + travelOf(a) + travelOf(b), now = Math.hypot(a.screen[0] - b.screen[0], a.screen[1] - b.screen[1]);
             return s.id + ': ' + r1(d) + ' px apart at rest (' + r1(now) + ' px in this picture), limit ' + r1(limit) + ' px = ' + r1(separation) + ' + travel ' + r1(travelOf(a)) + ' + travel ' + r1(travelOf(b)) + (d < limit ? ' -> SHARES' : ' -> clear'); }) : [];
           if (shares.length) console.log('       ' + label.id + ' against each label that stands: ' + shares.join(' | '));
-          console.log('       ' + label.id + ' is not in the page. The solver\'s reason: ' + reason + (a ? ' | its site rests at ' + a.rest.map(r1).join(',') + ', travel ' + r1(a.travel) + ' px, facing ' + a.facing + ', visible ' + a.visible + ', words ' + JSON.stringify(read.measured[label.id]) + ' | surfaces over its resting place: ' + JSON.stringify(under) : ''));
+          console.log('       ' + label.id + ' is not in the page. The solver\'s reason: ' + reason + (a ? ' | its site rests at ' + a.rest.map(r1).join(',') + ', travel ' + r1(a.travel) + ' px, facing ' + a.facing + ', visibleThroughBeat ' + a.visibleThroughBeat + ', words ' + JSON.stringify(read.measured[label.id]) + ' | surfaces over its resting place: ' + JSON.stringify(under) : ''));
         }
         console.log('       the surfaces in the labels\' way: ' + panels.map(s => s.role + ' ' + JSON.stringify(s.box.map(r1))).join(' | ') + ' | envelope ' + JSON.stringify(drawn.envelope.map(r1)) + ' | window ' + read.viewport.width + 'x' + read.viewport.height + ' | medium or wider ' + read.wider + ' | coarse pointer ' + read.coarse);
 

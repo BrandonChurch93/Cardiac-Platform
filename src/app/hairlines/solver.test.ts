@@ -91,6 +91,18 @@ describe('the rules, one at a time', () => {
     expect(solve(many(5, false)).shown).toEqual([]);
   });
 
+  it('shows no anchor that faces the visitor behind nearer tissue, and says behind-tissue, not turned-away', () => {
+    const input = many(5);
+    const behind = {...input, anchors: input.anchors.map((a, i) => i === 1 ? {...a, seen: false} : i === 3 ? {...a, facing: false, seen: false} : i === 4 ? {...a, seen: true} : a)};
+    const answer = solve(behind);
+    expect(ids(answer)).toEqual(['n0', 'n2', 'n4']);
+    expect(answer.hidden).toEqual([{id: 'n1', reason: 'behind-tissue'}, {id: 'n3', reason: 'turned-away'}]);
+    expect(audit(behind, answer)).toEqual([]);
+    // A label on a site behind tissue is a fault of the answer, as one on a site turned away is.
+    const forged = {...answer, shown: [...answer.shown, {...answer.shown[0], id: 'n1'}]};
+    expect(audit(behind, forged)).toContain('label on an anchor behind nearer tissue: n1');
+  });
+
   it('leaves out an anchor that is off the screen, under a panel, unmeasured or on another\'s dot', () => {
     const input = many(5);
     const anchors = input.anchors.map(a => ({...a}));

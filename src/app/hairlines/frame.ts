@@ -6,7 +6,8 @@
 // outline at every phase of the beat), and for each anchor where its dot is now
 // (`screen`), where it rests (`rest`), how far the beat carries it (`travel`) and
 // whether its tissue faces the visitor; it may also say whether the site is seen
-// (`visible`: facing, with no nearer tissue before it). Labels are placed from the resting values,
+// (`visibleThroughBeat`: true when the site faces the eye and is unhidden at every frame time of the
+// beat for the present view, false when not, null while that is not worked out). Labels are placed from the resting values,
 // so the layout depends on the pose alone; only a line's dot end follows the beat.
 
 import {bandQueries} from '../panelLayout';
@@ -20,16 +21,19 @@ export const drawnEvent = 'priorbeat:drawn';
 export const heartId = 'priorbeat-heart';
 
 export type DrawnAnchor = {id: string, screen: Pt, rest: Pt, travel: number, facing: boolean,
-  /** The scene's word on whether the site is seen: facing, with no nearer tissue before it. Null where the scene gave no word. */
-  visible: boolean | null};
+  /** The scene's word on whether the site is seen: it faces the eye and no nearer tissue stands before it at any frame time of
+   *  the beat, for the present view. Null while the scene has not worked that out, and where it gave no word. */
+  visibleThroughBeat: boolean | null};
 
 /**
- * Whether a site is seen on this frame. A label goes by the scene's `visible` and not by `facing` (ruling of the lead,
- * 5:46 AM MT, 5 December 2026): tissue that faces the visitor behind nearer tissue is not seen, and nothing points at
- * it: no label, no line of a row, no spot. Only where the scene gave no word does `facing` stand in. It is asked of the
- * frame alone: nothing is remembered from a frame before.
+ * Whether a site is seen on this frame. A label goes by the scene's `visibleThroughBeat` and not by `facing` (rulings of
+ * the lead, 5:46 and 6:25 AM MT, 5 December 2026): tissue that faces the visitor behind nearer tissue is not seen, and
+ * nothing points at it: no label, no line of a row, no spot. The word is read when it is true or false; where it is null
+ * or absent `facing` stands in. It is asked of the frame alone: nothing is remembered from a frame before.
  */
-export const seen = (a: {facing?: boolean, visible?: boolean | null}): boolean => typeof a.visible === 'boolean' ? a.visible : a.facing !== false;
+export const seen = (a: {facing?: boolean, visibleThroughBeat?: boolean | null}): boolean => typeof a.visibleThroughBeat === 'boolean' ? a.visibleThroughBeat : a.facing !== false;
+/** Whether a site faces the visitor and is not seen: nearer tissue stands before it. Its label leaves as behind-tissue, not as turned-away. */
+export const behindTissue = (a: {facing?: boolean, visibleThroughBeat?: boolean | null}): boolean => !seen(a) && a.facing !== false;
 export type Drawn = {
   /** `timeMs` is the wave's time: what a label says may follow it. No label moves by it. */
   frame: {index: number, frozen: boolean, timeMs: number | null},
@@ -56,11 +60,11 @@ export function readDrawn(detail: unknown): Drawn | null {
   const envelope = d.envelope;
   const anchors: DrawnAnchor[] = [];
   let steady = true;
-  for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown, visible?: unknown}[]) {
+  for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown, visibleThroughBeat?: unknown}[]) {
     if (!raw || typeof raw.id !== 'string' || !raw.id || !point(raw.screen) || anchors.some(a => a.id === raw.id)) continue;
     const given = point(raw.rest) && number(raw.travel) && raw.travel >= 0;
     if (!given) steady = false;
-    anchors.push({id: raw.id, screen: raw.screen, rest: given ? raw.rest as Pt : raw.screen, travel: given ? raw.travel as number : 0, facing: raw.facing === true, visible: typeof raw.visible === 'boolean' ? raw.visible : null});
+    anchors.push({id: raw.id, screen: raw.screen, rest: given ? raw.rest as Pt : raw.screen, travel: given ? raw.travel as number : 0, facing: raw.facing === true, visibleThroughBeat: typeof raw.visibleThroughBeat === 'boolean' ? raw.visibleThroughBeat : null});
   }
   return {
     frame: {index: number(d.frame?.index) ? d.frame.index : 0, frozen: d.frame?.frozen === true, timeMs: number(d.frame?.timeMs) ? d.frame.timeMs : null},
@@ -246,8 +250,9 @@ export function layOut(scene: Scene, previous: Solution | null = null): Layout {
   const sources = sourceLines(drawn, scene.rows, viewport, undefined, scene.mediumOrWider);
   const anchors = scene.labels.flatMap(label => {
     const a = drawn.anchors.find(x => x.id === label.anchor);
-    // The solver's word for a site nothing may point at is `facing`; what it is told is whether the site is seen.
-    return a ? [{id: label.id, screen: a.rest, facing: seen(a), travel: a.travel}] : [];
+    // The solver is told two things of a site: whether anything may point at it at all (`facing`: it is seen, or at least
+    // faces the eye) and whether it is seen. One that faces and is not seen leaves with a reason of its own, behind-tissue.
+    return a ? [{id: label.id, screen: a.rest, facing: seen(a) || behindTissue(a), seen: seen(a), travel: a.travel}] : [];
   });
   const input: SolveInput = {
     viewport, heart: {outline: drawn.envelope, centre: [(l + r) / 2, (t + b) / 2]}, anchors, sizes: scene.sizes,
@@ -302,7 +307,7 @@ export function spotsAtRest(spots: readonly Spot[], labels: readonly Label[], an
     return {id: s.id, screen: a?.rest ?? s.screen, travel: a?.travel ?? 0};
   });
 }
-type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean, visible?: boolean | null};
+type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean, visibleThroughBeat?: boolean | null};
 /** What already holds places on the tissue: how close two dots may come, and the dots of the panel rows' lines. */
 export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number}[]};
 
@@ -364,12 +369,12 @@ export function crowdedOut(solution: Solution, selected: readonly string[]): str
 }
 
 /**
- * The selected labels that cannot be pointed at on this frame: their tissue has turned away, or their dot lies off the
- * screen or under a panel. Such a label leaves in the unpin time and its selection is kept, so it comes back when the
+ * The selected labels that cannot be pointed at on this frame: their tissue has turned away or stands behind nearer
+ * tissue, or their dot lies off the screen or under a panel. Such a label leaves in the unpin time and its selection is kept, so it comes back when the
  * tissue faces again (ruling of the lead). While away it is no line and it blocks no new line.
  */
 export function away(solution: Solution, selected: readonly string[]): string[] {
-  return selected.filter(id => solution.hidden.some(h => h.id === id && (h.reason === 'turned-away' || h.reason === 'off-screen' || h.reason === 'covered')));
+  return selected.filter(id => solution.hidden.some(h => h.id === id && (h.reason === 'turned-away' || h.reason === 'behind-tissue' || h.reason === 'off-screen' || h.reason === 'covered')));
 }
 
 /**
