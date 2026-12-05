@@ -77,19 +77,35 @@ const toSegment = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = 
 const withinQuad = (p, q, slack = 0.5) => { const v = pts(q); let area = 0; for (let k = 0; k < 4; k++) area += v[k][0] * v[(k + 1) % 4][1] - v[(k + 1) % 4][0] * v[k][1];
   const turn = area >= 0 ? 1 : -1; for (let k = 0; k < 4; k++) { const a = v[k], b = v[(k + 1) % 4], l = dist(a, b); if (l && turn * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / l < -slack) return false; } return true; };
 
-// ---- the state of the page, from the judge's own census: open panels, chips and controls, each with a name ----
+// ---- the state of the page, from the judge's own census: open panels, chips and controls ----
 const flat = e => e.transforms.every(t => flatTransform(t.transform) && (!t.rotate || t.rotate === 'none'));
+// The words a panel is spoken of by in the three clauses that read one moment (the facing, the dimming, the light): its first
+// run of text. They are NOT the page's statement of which panel it is and decide no sameness across a press (ruling 49).
 const nameOf = (c, e) => (c.runs.find(r => r.markedBy === e.i)?.text ?? e.desc).slice(0, 60);
-export function stateOf(c) {
-  const seen = c.elements.filter(e => e.visible);
-  const panels = seen.filter(e => PANEL.includes(e.role)).map(e => ({i: e.i, role: e.role, name: nameOf(c, e), desc: e.desc, box: e.visible, flat: flat(e)}));
+// WHICH PANEL A PANEL IS, ACROSS A PRESS (ruling 49): the one the page still STATES to be that panel. At wide and medium the
+// statement is the element's own id (the product writes id="panel-<id>" on an open place) and a chip names the place it folds by
+// its aria-controls; below medium it is the element's own aria-label (the product's sheet), and a chip is told from another chip
+// by its own words, as the census copies a control's name. Each is a claim, as the two marks are, and is taken whole, as it
+// stands: no ending is cut and no two strings are matched in part. An empty string, or none, is no statement (says: null).
+// The claims are the reading's own: read inside the page in the same call as the census they stand beside (claimsIn, below),
+// since the owner's census copies an element's id only inside a description and copies neither of the other two.
+const stated = v => typeof v === 'string' && v !== '' ? v : null;
+export function stateOf(c, band = null, claims = null) {
+  const seen = c.elements.filter(e => e.visible), by = new Map((claims ?? []).map(x => [x.i, x])), sheets = band === 'sheets';
+  const panels = seen.filter(e => PANEL.includes(e.role)).map(e => ({i: e.i, role: e.role, name: nameOf(c, e), says: stated(sheets ? by.get(e.i)?.label : by.get(e.i)?.id), desc: e.desc, box: e.visible, flat: flat(e)}));
   const controls = seen.filter(e => e.target).map(e => ({i: e.i, tag: e.tag, name: e.target.name, disabled: e.target.disabled, reached: e.target.reached, box: e.visible, rect: e.rect}));
   const chips = seen.filter(e => e.role === 'chip').map(e => { const t = controls.find(x => x.i === e.i) ?? controls.find(x => c.elements.find(y => y.i === x.i).ancestors.includes(e.i));
-    return {i: e.i, name: nameOf(c, e), control: t ? {name: t.name, box: t.box, pressable: !t.disabled && t.reached} : null}; });
+    return {i: e.i, name: nameOf(c, e), says: stated(sheets ? t?.name : by.get(e.i)?.controls), desc: e.desc, control: t ? {i: t.i, name: t.name, box: t.box, disabled: t.disabled, pressable: !t.disabled && t.reached} : null}; });
   return {panels, chips, controls};
 }
-const sig = s => JSON.stringify([s.panels.map(p => [p.role, p.name]), s.chips.map(p => p.name), s.controls.map(x => [x.tag, x.name, x.box.map(Math.round)])]);
-const lite = s => ({panels: s.panels.map(p => ({role: p.role, name: p.name})), chips: s.chips.map(p => ({name: p.name}))});
+// Whether a press changed the page, which decides only whether the page is put back (by Escape, or by a load) and never which
+// panel is which: what it compared before ruling 49, and the statements with it.
+const sig = s => JSON.stringify([s.panels.map(p => [p.role, p.name, p.says]), s.chips.map(p => [p.name, p.says]), s.controls.map(x => [x.tag, x.name, x.box.map(Math.round)])]);
+// A step of the chain: every open panel and every chip by its statement (name: null where it states nothing, with the element).
+const lite = s => ({panels: s.panels.map(p => ({role: p.role, name: p.says, ...(p.says === null ? {element: p.desc} : {})})), chips: s.chips.map(p => ({name: p.says, ...(p.says === null ? {element: p.desc} : {})}))});
+// The panels of a state that state nothing, in words (ruling 49): never passed and never failed, so the fold clause is unproven.
+export const UNSTATED = {wide: 'states no id', medium: 'states no id', sheets: 'states no aria-label'};
+export const unstatedOf = (s, band, when) => s.panels.filter(p => p.says === null).map(p => ({element: p.desc, role: p.role, when, why: UNSTATED[band]}));
 const centre = b => [Math.round(b[0] + b[2] / 2), Math.round(b[1] + b[3] / 2)];
 
 // ---- the caps and the chain ----
@@ -112,25 +128,44 @@ export function capsOf(config, band) {
 // panels of the resting view the judge saw no order, so any of them may be "the oldest" there (ties: true says this happened).
 export function chainVerdict(steps, band, config) {
   const caps = capsOf(config, band), age = new Map(steps[0].panels.map(p => [p.name, 0])), out = {reached: false, faults: [], unclear: [], folds: 0, reopened: 0, ties: false, pending: null, events: []};
-  const names = s => s.panels.map(p => p.name);
+  const names = s => s.panels.map(p => p.name), sheets = band === 'sheets';
+  // A panel that states nothing cannot be told across a press: nothing is said of the chain (ruling 49).
+  for (const [k, s] of steps.entries()) for (const p of s.panels) if (p.name === null || p.name === undefined) out.unclear.push('the panel ' + (p.element ?? 'of role ' + p.role) + ' ' + UNSTATED[band] + (k ? ' after press ' + k : ' at rest') + ', so the judge cannot tell which panel it is across a press (' + cite(49) + ')');
+  if (out.unclear.length) return out;
+  // The chips that came with this press: a chip that states something, by its statement; chips that state nothing, by their count.
+  const mute = s => s.chips.filter(c => c.name === null || c.name === undefined);
+  const freshOf = (prev, cur) => [...cur.chips.filter(c => c.name !== null && c.name !== undefined && !prev.chips.some(x => x.name === c.name)), ...mute(cur).slice(mute(prev).length)];
   for (const [k, s] of steps.entries()) if (new Set(names(s)).size !== s.panels.length) out.unclear.push('two open panels carry one name after press ' + k + ' (' + names(s).join(', ') + '); the judge cannot tell which is the oldest');
+  if (out.unclear.length) return out;
+  // Two chips of one view that state the same thing (below medium the same words; at wide and medium the same place by
+  // their aria-controls): the reading does not choose between them, and says nothing of the chain (ruling 49).
+  for (const [k, s] of steps.entries()) { const said = s.chips.map(c => c.name).filter(n => n !== null && n !== undefined), twice = said.find((n, j) => said.indexOf(n) !== j);
+    if (twice !== undefined) out.unclear.push('two chips ' + (sheets ? 'carry the same words' : 'name the same place by their aria-controls') + ' "' + twice + '" ' + (k ? 'after press ' + k : 'at rest') + ': the judge does not choose between them (' + cite(49) + ')'); }
   if (out.unclear.length) return out;
   // The oldest of those that count toward the cap that was full, as the judge saw them open.
   const check = (prev, cur, k, role, what) => {
-    const gone = names(prev).filter(n => !names(cur).includes(n)), fresh = cur.chips.map(c => c.name).filter(n => !prev.chips.some(c => c.name === n));
+    const gone = names(prev).filter(n => !names(cur).includes(n)), fresh = freshOf(prev, cur);
     if (caps.over(cur) || !gone.length) { out.faults.push(what + ' and nothing folded: ' + caps.say(cur) + ' (' + caps.words + ')'); return; }
     const counted = caps.counted(prev, role).map(p => p.name), least = Math.min(...counted.map(n => age.get(n))), oldest = counted.filter(n => age.get(n) === least);
     if (gone.length !== 1 || !oldest.includes(gone[0])) { out.faults.push(what + ' and ' + gone.map(n => '"' + n + '"').join(' and ') + ' left the view, not the oldest (' + oldest.map(n => '"' + n + '"').join(' or ') + ')'); return; }
     if (oldest.length > 1) out.ties = true;
     for (const n of gone) age.delete(n);
     if (!fresh.length) { out.faults.push(what + ' and "' + gone[0] + '" left the view, but no chip stands for it'); return; }
-    out.folds++; out.pending = {panel: gone[0], chip: fresh[0]}; out.events.push('press ' + k + ': ' + what + ', "' + gone[0] + '" folded into a chip');
+    // Which chip stands for it (ruling 49). At wide and medium the page states it: the chip whose aria-controls is the place's
+    // id, word for word. Below medium nothing states it: the chip that came with the fold is pressed next, and stands for the
+    // panel only if that press brings up a sheet whose own aria-label is, word for word, the one that left.
+    let chip = fresh[0];
+    if (!sheets) { chip = fresh.find(c => c.name === gone[0]);
+      if (!chip && fresh.some(c => c.name === null || c.name === undefined)) { out.unclear.push(what + ' and "' + gone[0] + '" left the view; a chip came (' + (fresh.find(c => c.name === null || c.name === undefined).element ?? 'a chip') + ') that names no place (it has no aria-controls), so the page does not state that it stands for "' + gone[0] + '" (' + cite(49) + ')'); return; }
+      if (!chip) { out.faults.push(what + ' and "' + gone[0] + '" left the view, but no chip stands for it: the chip that came names ' + fresh.map(c => '"' + c.name + '"').join(' and ') + ' by its aria-controls (' + cite(49) + ')'); return; } }
+    if (sheets && (chip.name === null || chip.name === undefined)) { out.unclear.push(what + ' and "' + gone[0] + '" left the view; a chip came (' + (chip.element ?? 'a chip') + ') that holds no control with a name, so it cannot be pressed to show which panel it stands for (' + cite(49) + ')'); return; }
+    out.folds++; out.pending = {panel: gone[0], chip: chip.name}; out.events.push('press ' + k + ': ' + what + ', "' + gone[0] + '" folded into a chip');
   };
   for (let k = 1; k < steps.length; k++) {
-    const prev = steps[k - 1], cur = steps[k], added = cur.panels.filter(p => !names(prev).includes(p.name)), freshChips = cur.chips.filter(c => !prev.chips.some(x => x.name === c.name));
+    const prev = steps[k - 1], cur = steps[k], added = cur.panels.filter(p => !names(prev).includes(p.name)), freshChips = freshOf(prev, cur);
     if (cur.kind === 'open') {
       if (!added.length && !freshChips.length) { out.events.push('press ' + k + ': nothing opened'); continue; }
-      if (!added.length) { out.reached = true; out.faults.push('press ' + k + ' asked for a further panel; none opened and a chip "' + freshChips[0].name + '" appeared: what was folded is the panel asked for, not the oldest'); break; }
+      if (!added.length) { out.reached = true; out.faults.push('press ' + k + ' asked for a further panel; none opened and a chip ' + (freshChips[0].name === null || freshChips[0].name === undefined ? '(' + (freshChips[0].element ?? 'one that names no place') + ')' : '"' + freshChips[0].name + '"') + ' appeared: what was folded is the panel asked for, not the oldest'); break; }
       const role = added[0].role, wasFull = caps.full(prev, role);
       for (const p of added) age.set(p.name, k);
       if (!wasFull && !caps.over(cur)) { out.events.push('press ' + k + ': "' + added[0].name + '" opened within the caps'); continue; }
@@ -138,7 +173,10 @@ export function chainVerdict(steps, band, config) {
     } else {
       out.pending = null;
       const back = cur.panels.find(p => p.name === cur.reopens);
-      if (!back) { out.faults.push('press ' + k + ': the chip of "' + cur.reopens + '" was pressed and did not open it again'); break; }
+      // Failed only where the press is shown to have landed on that chip (the page's own hit test at the point pressed named
+      // it, step.landed) and the view was read after the kit's wait for rest (ruling 49). A step that says the press did not land is never failed.
+      if (cur.landed === false) { out.unclear.push('press ' + k + ': the press on the chip of "' + cur.reopens + '" is not shown to have landed on it (' + cite(49) + ')'); break; }
+      if (!back) { out.faults.push('press ' + k + ': the chip of "' + cur.reopens + '" was pressed' + (cur.landed && cur.at ? ' at ' + cur.at.join(',') + ', where the page\'s own hit test named it,' : '') + ' and did not open it again' + (cur.landed ? ' (' + cite(49) + ')' : '')); break; }
       age.set(back.name, k); out.reopened++;
       const others = {...prev, panels: prev.panels};
       if (caps.full(others, back.role)) check(prev, cur, k, back.role, 'the chip opened "' + back.name + '" again');
@@ -421,6 +459,16 @@ function reach({i, points}) { const e = document.body.querySelectorAll('*')[i]; 
   for (const [x, y] of points) { const hit = document.elementFromPoint(x, y); if (hit && (hit === e || e.contains(hit))) return [x, y]; } return null; }
 function onCanvas(points) { return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); return hit ? hit.tagName === 'CANVAS' ? true : (hit.tagName.toLowerCase() + (hit.className && typeof hit.className === 'string' ? '.' + hit.className.split(' ')[0] : '')) : 'nothing'; }); }
 function marked() { const all = [...document.body.querySelectorAll('*')]; return [...document.querySelectorAll('[data-layout-role]')].map(e => all.indexOf(e)); }
+// Inside the page: what each marked element states of itself (ruling 49): its id, its aria-label and its aria-controls, each as
+// the attribute stands (null where it has none), by census index. Copied as claims; nothing is cut or changed.
+export function claimsIn() { const all = [...document.body.querySelectorAll('*')];
+  return [...document.querySelectorAll('[data-layout-role]')].map(e => ({i: all.indexOf(e), role: e.getAttribute('data-layout-role'), id: e.getAttribute('id'), label: e.getAttribute('aria-label'), controls: e.getAttribute('aria-controls')})); }
+// ONE function for the page, made here of the judge owner's census (census.mjs, untouched: a function with nothing awaited in
+// it) and the reading's claims: the page is asked once and answers both from the same moment, with nothing awaited between
+// them (the lead's condition, ruling 49). The owner's census is called exactly as page.evaluate(census, {}) calls it.
+export const censusWithClaims = new Function('opts', 'return {census: (' + census + ')(opts), claims: (' + claimsIn + ')()};');
+// The claims of the panels and the chips alone, as the record keeps them beside the name of the census file they were read with.
+const kept = claims => (claims ?? []).filter(x => [...PANEL, 'chip'].includes(x.role));
 // Inside the page: what is on top at each point, as the page names it: its tag, its id, its first class, its role and its
 // accessible name where it has them (ACTS.md, ruling 41: a place not reached says what covers the point).
 function coverAt(points) { return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); if (!hit) return 'nothing of the page';
@@ -479,7 +527,11 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
   const stillAt = new URL(rec.address), load = async () => { await loadAgain(stillAt.pathname + stillAt.search, {code: where.code}); rec.loads++; };
   // After an act: a short wait, then the judge's own rest. An act that took the page to another address is waited out.
   const settled = async () => { await page.waitForTimeout(ACTS.afterActMs); try { await page.evaluate(atRest, REST_MS); } catch { await page.waitForLoadState('domcontentloaded'); await page.waitForTimeout(ACTS.afterActMs); } };
-  const look = () => page.evaluate(census, {});
+  // A look: the census and, from the same call inside the page, the claims that stand beside it (ruling 49).
+  const claimed = new WeakMap(), look = async () => { const both = await page.evaluate(censusWithClaims, {}); claimed.set(both.census, both.claims); return both.census; };
+  const seen = c => stateOf(c, band, claimed.get(c));
+  rec.claims = {}; rec.unstated = [];
+  const keepLook = (suffix, c) => { rec.claims[suffix] = kept(claimed.get(c)); return keep(suffix, c); };
   const shot = clip => page.screenshot({type: 'png', caret: 'initial', ...(clip ? {clip} : {})});
   const clipOf = boxes => { const l = Math.max(0, Math.floor(Math.min(...boxes.map(b => b[0])))), t = Math.max(0, Math.floor(Math.min(...boxes.map(b => b[1])))), r = Math.min(vw, Math.ceil(Math.max(...boxes.map(b => b[2])))), b = Math.min(vh, Math.ceil(Math.max(...boxes.map(b => b[3]))));
     return r - l >= 1 && b - t >= 1 ? {x: l, y: t, width: r - l, height: b - t} : null; };
@@ -521,7 +573,8 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
 
   // 1. at rest
   await did('the pointer goes to its park at ' + park.join(','), async () => { await page.mouse.move(park[0], park[1]); await page.waitForTimeout(ACTS.afterActMs); });
-  const c0 = await look(), s0 = stateOf(c0), restSig = sig(s0); keep('.rest.census.json', c0);
+  const c0 = await look(), s0 = seen(c0), restSig = sig(s0); keepLook('.rest.census.json', c0);
+  rec.unstated.push(...unstatedOf(s0, band, 'at rest'));
   const parkedBytes = await shot(); keep('.parked.png', parkedBytes);
   const q0 = await quads();
   rec.panels = s0.panels.map(p => ({i: p.i, role: p.role, name: p.name, flat: p.flat, quad: q0.get(p.i)?.quad ?? null}));
@@ -594,35 +647,50 @@ async function work(page, save, where, config, {act: did, load: loadAgain}, stat
     await did('a press on the control "' + x.name + '" at ' + p.at.join(',') + ', then the pointer to its park', async () => { await page.mouse.click(p.at[0], p.at[1]); await toPark(); }); await settled();
     p.askedDownload = rec.downloads.length - n0;
     if (page.url() !== before) { p.addressChanged = true; p.wentTo = page.url().slice(where.origin.length); await load(); continue; }
-    const c = await look(), s = stateOf(c);
+    const c = await look(), s = seen(c);
     if (sig(s) === restSig) { p.changed = false; continue; }
-    p.changed = true; p.file = '.press-' + k + '.census.json'; keep(p.file, c);
-    p.opened = s.panels.filter(n => !s0.panels.some(o => o.name === n.name)).map(n => n.name);
+    p.changed = true; p.file = '.press-' + k + '.census.json'; keepLook(p.file, c);
+    // What the press opened: the panels the page now states that it did not state at rest (ruling 49). The first text of a
+    // panel is not its statement: a panel whose words changed and whose statement holds is the same panel, and opened nothing.
+    rec.unstated.push(...unstatedOf(s, band, 'after press ' + k + ' (the control "' + x.name + '")'));
+    p.opened = s.panels.filter(n => n.says !== null && !s0.panels.some(o => o.says === n.says)).map(n => n.says);
     p.newControls = s.controls.filter(n => !s0.controls.some(o => o.tag === n.tag && o.name === n.name && o.box.every((v, i) => Math.abs(v - n.box[i]) < 0.5))).map(n => ({tag: n.tag, name: n.name, rect: n.rect, disabled: n.disabled}));
     await did('the key Escape', () => page.keyboard.press('Escape')); await settled();
-    p.backByEscape = sig(stateOf(await look())) === restSig; if (!p.backByEscape) await load();
+    p.backByEscape = sig(seen(await look())) === restSig; if (!p.backByEscape) await load();
   }
   rec.tookMs.press = Date.now() - t;
 
   // 5. the chain
   doing('chain', 'the chain was pressed'); t = Date.now();
-  const openers = rec.presses.filter(p => p.opened?.length);
+  // No chain where a panel states nothing: which panel opened, and which left, could not be told (ruling 49).
+  const openers = rec.unstated.length ? [] : rec.presses.filter(p => p.opened?.length);
   if (openers.length) {
     await load();
     const steps = [{kind: 'rest', ...lite(s0)}], chain = rec.chain = {steps, openings: 0, chipPresses: 0, stopped: null, dim: null}; let cur = s0;
-    const act = async (kind, point, on, extra = {}) => { const n = steps.length; doing('chain ' + n, 'the chain was pressed (step ' + n + ')');
-      await did('a press on "' + on + '" at ' + point.join(',') + ' (' + (kind === 'chip' ? 'a chip' : 'an opening') + ' of the chain), then the pointer to its park', async () => { await page.mouse.click(point[0], point[1]); await toPark(); }); await settled();
-      const c = await look(); cur = stateOf(c); keep('.chain-' + n + '.census.json', c); steps.push({kind, on, file: '.chain-' + n + '.census.json', ...lite(cur), ...extra});
+    // A press of the chain. On a chip (i: the census index of its control) the page's own hit test is asked at the very point,
+    // inside the act and last before the press: where it names the chip's control, or something that control holds, the press
+    // is made; where it names anything else no press is made, the chain ends and the clause is unproven (ruling 49).
+    const act = async (kind, point, on, extra = {}, i = null) => { const n = steps.length; let landed = null, cover = null; doing('chain ' + n, 'the chain was pressed (step ' + n + ')');
+      await did('a press on "' + on + '" at ' + point.join(',') + ' (' + (kind === 'chip' ? 'a chip' : 'an opening') + ' of the chain), then the pointer to its park', async () => {
+        if (i !== null) { landed = !!(await page.evaluate(reach, {i, points: [point]})); if (!landed) { cover = (await page.evaluate(coverAt, [point]))[0]; return; } }
+        await page.mouse.click(point[0], point[1]); await toPark(); });
+      if (i !== null && !landed) { chain.notLanded = {chip: on, at: point, cover}; return false; }
+      await settled();
+      const c = await look(); cur = seen(c); keepLook('.chain-' + n + '.census.json', c); steps.push({kind, on, at: point, ...(i !== null ? {landed: true} : {}), file: '.chain-' + n + '.census.json', ...lite(cur), ...extra});
       if (!chain.dim && s0.panels.length < 2 && cur.panels.length >= 2) { const q = await quads(), one = cur.panels.find(p => q.get(p.i)?.quad), dim = one && dimOf(cur, q, one, '.chain-dim');
-        if (dim) chain.dim = {...dim, afterPress: n, hover: await hover(one, q.get(one.i), dim)}; } };
+        if (dim) chain.dim = {...dim, afterPress: n, hover: await hover(one, q.get(one.i), dim)}; }
+      return true; };
     for (;;) {
       const v = chainVerdict(steps, band, config);
       if (v.faults.length || v.unclear.length) break;
       if (v.pending) {
         if (chain.chipPresses >= ACTS.chain.chipPresses) break;
-        const chip = cur.chips.find(x => x.name === v.pending.chip);
-        if (!chip?.control?.pressable) { chain.stopped = 'the chip "' + v.pending.chip + '" holds no control that can be pressed'; break; }
-        chain.chipPresses++; await act('chip', centre(chip.control.box), chip.control.name, {reopens: v.pending.panel});
+        const chip = cur.chips.find(x => x.says === v.pending.chip);
+        // No control, or a disabled one: no press can be made, as before. A control that is there and not disabled is tried at
+        // its middle, and whether the press lands is the page's own word at that point, asked inside the act.
+        if (!chip?.control || chip.control.disabled) { chain.stopped = 'the chip "' + v.pending.chip + '" holds no control that can be pressed'; break; }
+        if (!await act('chip', centre(chip.control.box), chip.control.name, {reopens: v.pending.panel}, chip.control.i)) break;
+        chain.chipPresses++;
       } else {
         if (v.reached || chain.openings >= ACTS.chain.openings) break;
         const want = openers[chain.openings % openers.length], x = cur.controls.find(n => n.tag === want.tag && n.name === want.on && !n.disabled && n.reached);
@@ -760,7 +828,7 @@ export async function judge({tuple, config, basis, read, still}) {
   const [HOVER, DIM, LIGHT, FOLD] = CLAUSES, sheets = tuple.band === 'sheets', mine = sheets ? [DIM, LIGHT, FOLD] : CLAUSES; // below 1024 px judge.mjs speaks for the facing itself
   const raw = read('.record.json'), rest = read('.rest.census.json');
   if (!raw || !rest) return mine.map(c => obs(c, 'unproven', 'the visit of the reading acts saved no record', {}));
-  const rec = JSON.parse(raw), c0 = JSON.parse(rest), m = measure(c0, tuple), s0 = stateOf(c0), it = config.motion.interactions.find(x => x.n === 3), S = ACTS.settle, L = ACTS.light;
+  const rec = JSON.parse(raw), c0 = JSON.parse(rest), m = measure(c0, tuple), s0 = stateOf(c0, tuple.band, rec.claims?.['.rest.census.json']), it = config.motion.interactions.find(x => x.n === 3), S = ACTS.settle, L = ACTS.light;
   const png = async (suffix, clip) => { const b = read(suffix); return b ? {...await decode(b), x: clip?.x ?? 0, y: clip?.y ?? 0} : null; };
   if (rec.used.dwellMs !== it.ms.dwell || rec.used.turnMs !== it.ms.turn || rec.used.backMs !== it.ms.back) return mine.map(c => obs(c, 'unproven', 'the visit waited by a config that is not the one being judged', {used: rec.used}));
   // The page's marks are claims. They are trusted for telling panels apart only where the judge's own measure accounts for every surface.
@@ -887,8 +955,11 @@ export async function judge({tuple, config, basis, read, still}) {
     const guards = (dl.length ? ' ' + plural(refused, 'press', 'presses') + ' asked for a download, which was refused' + (dl.length > refused ? '; ' + (dl.length - refused) + ' more asked and the browser did not report it refused' : '') + '.' : '')
       + (moved ? ' ' + plural(moved, 'press', 'presses') + ' changed the address and the page was loaded again.' : '') + ' The page was loaded ' + plural(rec.loads, 'time') + ' in this visit (' + cite(2) + ').';
     const v = rec.chain ? chainVerdict(rec.chain.steps, tuple.band, config) : null;
-    const facts = {covered, caps: caps.cap, onePanelInAll: caps.all !== null, presses: presses.map(p => ({on: p.on, changed: !!p.changed, opened: p.opened ?? [], addressChanged: !!p.addressChanged, askedDownload: p.askedDownload})), notPressed: rec.notPressed, downloads: dl, loads: rec.loads,
-      chain: rec.chain ? {steps: rec.chain.steps, openings: rec.chain.openings, chipPresses: rec.chain.chipPresses, stopped: rec.chain.stopped, verdict: v} : null};
+    // A panel that states nothing (ruling 49): never passed and never failed. A record with no claims at all (one made before
+    // the ruling) says so of every panel of its resting view.
+    const mute = rec.unstated ?? unstatedOf(s0, tuple.band, 'at rest'), muteThen = mute.filter(x => x.when === mute[0].when).length; // those of the same moment as the first named
+    const facts = {covered, caps: caps.cap, onePanelInAll: caps.all !== null, statements: {form: sheets ? 'aria-label' : 'id', atRest: s0.panels.map(p => ({element: p.desc, role: p.role, says: p.says})), unstated: mute}, presses: presses.map(p => ({on: p.on, changed: !!p.changed, opened: p.opened ?? [], addressChanged: !!p.addressChanged, askedDownload: p.askedDownload})), notPressed: rec.notPressed, downloads: dl, loads: rec.loads,
+      chain: rec.chain ? {steps: rec.chain.steps, openings: rec.chain.openings, chipPresses: rec.chain.chipPresses, stopped: rec.chain.stopped, notLanded: rec.chain.notLanded ?? null, verdict: v} : null};
     const find = () => basis('config/showcase.json', 'A further panel folds the oldest into a chip.');
     const limit = ' An overflow reached only through a control inside an opened panel is not looked for (' + cite(3) + ').';
     // Every control of the resting view that was not reached bears on this clause: what a press of it would open is not known,
@@ -897,11 +968,13 @@ export async function judge({tuple, config, basis, read, still}) {
     const foldSays = (result, reason, find) => { const word = underNotReached(result, cov.count);
       out.push(word === result ? obs(FOLD, result, reason, facts, find) : obs(FOLD, word, Unreached + (cov.count === 1 ? ' is' : ' are') + ' not reached, and what a press of ' + (cov.count === 1 ? 'it' : 'them') + ' would open is not known: a panel may open beyond the caps where the judge did not press, so the clause is unproven here (' + cite(41) + '). What was read: ' + reason, facts)); };
     if (unaccounted) foldSays('unproven', unaccounted + '; ' + depth + '.' + guards);
+    else if (mute.length) foldSays('unproven', 'the panel ' + mute[0].element + ' (marked ' + mute[0].role + ') ' + mute[0].why + ' ' + mute[0].when + (muteThen > 1 ? ', and ' + plural(muteThen - 1, 'other') + ' likewise' : '') + ': the page does not state which panel it is, so the judge cannot tell it across a press, and the clause is neither passed nor failed (' + cite(49) + '); ' + depth + '.' + guards);
     else if (dl.length > refused) foldSays('unproven', Depth + ', and a download was asked for that the browser did not report refused.' + guards);
     else if (!rec.chain) foldSays('not-applicable', Depth + ' and none opened a panel, so no panel opened beyond the caps (' + caps.say(s0) + ' at rest; ' + caps.words + ').' + guards + limit, find());
     else if (v.unclear.length) foldSays('unproven', v.unclear[0] + '; ' + depth + '.' + guards);
     else if (v.faults.length) foldSays('failed', v.faults[0][0].toUpperCase() + v.faults[0].slice(1) + '. In the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ', ' + depth + '.' + guards);
     else if (!v.reached) foldSays('not-applicable', Depth + '; in the chain of ' + plural(rec.chain.openings, 'opening') + (rec.chain.stopped ? ' (' + rec.chain.stopped + ')' : '') + ' no panel opened beyond the caps (' + caps.words + ').' + guards + limit, find());
+    else if (rec.chain.notLanded) foldSays('unproven', 'the oldest panel folded into a chip, and the press on the chip ' + q(rec.chain.notLanded.chip) + ' is not shown to land on it: at ' + rec.chain.notLanded.at.join(',') + ', its middle and the one point the judge would press, the page\'s own hit test names ' + rec.chain.notLanded.cover + ' and not the chip, so no press was made there and the clause is neither passed nor failed (' + cite(49) + '); ' + depth + '.' + guards);
     else if (rec.chain.stopped) foldSays('failed', 'The oldest panel folded into a chip, but ' + rec.chain.stopped + ': pressing the chip did not open it again. ' + Depth + '.' + guards);
     else if (!v.reopened) foldSays('unproven', 'the oldest panel folded into a chip and the chip was not pressed; ' + depth + '.' + guards);
     else foldSays('satisfied', v.events.filter(e => /folded|again/.test(e)).join('; ') + (v.ties ? ' (the judge saw no order among the panels of the resting view: any of them counts as the oldest there)' : '') + '. ' + caps.words[0].toUpperCase() + caps.words.slice(1) + '. ' + Depth + ', then the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + '.' + guards + limit);

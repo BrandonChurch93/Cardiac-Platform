@@ -11,7 +11,7 @@ import {quoteFinder} from './basis.mjs';
 import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
-import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
+import {ACTS, capsOf, chainVerdict, censusWithClaims, claimsIn, stateOf, unstatedOf, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
 import * as actsPages from './fixtures/acts.mjs';
 import {actsBoundPages, actsFixtures, actsGlassPages, dim, fold, hover, light} from './fixtures/acts.mjs';
@@ -137,6 +137,59 @@ test('the chain: among the panels of the resting view the judge saw no order, an
   const v = chainVerdict([step('rest', [M, R, P('supporting', 'Scar')]), step('open', [M, R, N(1)], ['Scar'])], 'wide', config);
   assert.deepEqual(v.faults, []); assert.equal(v.ties, true);
   assert.match(chainVerdict([step('rest', [M, R]), step('open', [M, R, R])], 'wide', config).unclear[0], /two open panels carry one name/);
+});
+// WHICH PANEL A PANEL IS, ACROSS A PRESS (ACTS.md, ruling 49).
+test('which panel a panel is: what the page states of it, whole, by the band; its first text decides nothing; one that states nothing is named', () => {
+  const el = (i, role, extra = {}) => ({i, role, desc: 'section.p' + i, visible: [0, 0, 10, 10], rect: [0, 0, 10, 10], transforms: [], ancestors: [], ...extra});
+  const c = {elements: [el(0, 'main'), el(1, 'supporting'), el(2, 'chip'), el(3, null, {tag: 'button', ancestors: [2], target: {name: 'Findings +', disabled: false, reached: true}})],
+    runs: [{markedBy: 0, text: 'Working copy'}, {markedBy: 1, text: 'Views'}, {markedBy: 2, text: 'Findings +'}]};
+  const claims = [{i: 0, role: 'main', id: 'panel-copy', label: 'Working copy sheet', controls: null}, {i: 1, role: 'supporting', id: '', label: null, controls: null}, {i: 2, role: 'chip', id: null, label: null, controls: 'panel-findings'}];
+  const wide = stateOf(c, 'wide', claims), sheets = stateOf(c, 'sheets', claims);
+  // at wide and medium the id of the place, and a chip's aria-controls; below medium the element's own aria-label, and a chip's words
+  assert.deepEqual(wide.panels.map(p => p.says), ['panel-copy', null]); assert.deepEqual(stateOf(c, 'medium', claims).panels.map(p => p.says), ['panel-copy', null]);
+  assert.deepEqual(sheets.panels.map(p => p.says), ['Working copy sheet', null]);
+  assert.equal(wide.chips[0].says, 'panel-findings'); assert.equal(sheets.chips[0].says, 'Findings +');
+  // the first run of text is kept for the words of a reason and is no statement: with no claims every panel states nothing
+  assert.deepEqual(wide.panels.map(p => p.name), ['Working copy', 'Views']); assert.deepEqual(stateOf(c, 'wide', null).panels.map(p => p.says), [null, null]); assert.deepEqual(stateOf(c).panels.map(p => p.says), [null, null]);
+  // an empty id is no statement; the one that states nothing is named, with what it does not state
+  assert.deepEqual(unstatedOf(wide, 'wide', 'at rest'), [{element: 'section.p1', role: 'supporting', when: 'at rest', why: 'states no id'}]);
+  assert.deepEqual(unstatedOf(sheets, 'sheets', 'at rest'), [{element: 'section.p1', role: 'supporting', when: 'at rest', why: 'states no aria-label'}]);
+  // the claims are read in the same call as the judge owner's census: one function for the page, made of both, with nothing awaited in it
+  const src = String(censusWithClaims);
+  assert.ok(src.includes('function census(opts)') && src.includes(String(claimsIn)), 'the one function holds the census and the claims'); assert.ok(!/\bawait\b|\basync\b|\.then\(/.test(src), 'nothing is awaited inside it');
+  assert.match(src, /return \{census: \(function census\(opts\)/);
+});
+test('the chain by what the page states: at wide the chip whose aria-controls is the place; below medium the chip is tied to a panel only by the press', () => {
+  const S = (role, name) => ({role, name}), U = role => ({role, name: null, element: 'section.x'}), st = (kind, panels, chips = [], extra = {}) => ({kind, panels, chips: chips.map(c => typeof c === 'string' ? {name: c} : c), ...extra});
+  const m = S('main', 'panel-findings'), r = S('supporting', 'panel-rhythm'), n = k => S('supporting', 'panel-notes-' + k), rest = st('rest', [m, r]), one = st('open', [m, r, n(1)]);
+  // wide: the chip that came names the place that left, word for word
+  const ok = chainVerdict([rest, one, st('open', [m, n(1), n(2)], ['panel-rhythm'])], 'wide', config);
+  assert.deepEqual(ok.faults, []); assert.deepEqual(ok.unclear, []); assert.deepEqual(ok.pending, {panel: 'panel-rhythm', chip: 'panel-rhythm'});
+  // twins: it names another place (failed); it names none (unproven); never a likeness: a statement that only begins alike is another
+  assert.match(chainVerdict([rest, one, st('open', [m, n(1), n(2)], ['panel-other'])], 'wide', config).faults[0], /no chip stands for it: the chip that came names "panel-other" by its aria-controls \(ACTS\.md, ruling 49\)/);
+  assert.match(chainVerdict([rest, one, st('open', [m, n(1), n(2)], ['panel-rhythm-2'])], 'wide', config).faults[0], /no chip stands for it/);
+  const mute = chainVerdict([rest, one, st('open', [m, n(1), n(2)], [{name: null, element: 'div.chip'}])], 'wide', config);
+  assert.deepEqual(mute.faults, []); assert.match(mute.unclear[0], /a chip came \(div\.chip\) that names no place \(it has no aria-controls\)/); assert.equal(mute.pending, null);
+  // a panel that states nothing: nothing is said of the chain
+  const none = chainVerdict([st('rest', [m, U('supporting')]), one], 'wide', config);
+  assert.deepEqual(none.faults, []); assert.match(none.unclear[0], /the panel section\.x states no id at rest, so the judge cannot tell which panel it is across a press \(ACTS\.md, ruling 49\)/);
+  assert.match(chainVerdict([st('rest', [U('main')]), st('open', [U('main')])], 'sheets', config).unclear[0], /states no aria-label at rest/);
+  // below medium: the sheet by its aria-label, the chip by its words; the chip that came is pressed, and stands for the panel only if the sheet of that very label comes back
+  const a = S('main', 'Working copy sheet'), b = S('main', 'Workspace views sheet'), down = [st('rest', [a], ['Workspace views +']), st('open', [b], ['Working copy +'])];
+  const fold = chainVerdict(down, 'sheets', config);
+  assert.deepEqual(fold.faults, []); assert.deepEqual(fold.unclear, []); assert.deepEqual(fold.pending, {panel: 'Working copy sheet', chip: 'Working copy +'});
+  const back = chainVerdict([...down, st('chip', [a], ['Workspace views +'], {reopens: 'Working copy sheet', at: [10, 20], landed: true})], 'sheets', config);
+  assert.deepEqual(back.faults, []); assert.equal(back.reopened, 1); assert.deepEqual(back.pending, {panel: 'Workspace views sheet', chip: 'Workspace views +'});
+  // twins: the press landed and another sheet came, or none: failed, saying where it landed; a press not shown to land: unproven, never failed
+  assert.match(chainVerdict([...down, st('chip', [S('main', 'Working copy')], ['Workspace views +'], {reopens: 'Working copy sheet', at: [10, 20], landed: true})], 'sheets', config).faults[0], /the chip of "Working copy sheet" was pressed at 10,20, where the page's own hit test named it, and did not open it again/);
+  const off = chainVerdict([...down, st('chip', [b], ['Working copy +'], {reopens: 'Working copy sheet', at: [10, 20], landed: false})], 'sheets', config);
+  assert.deepEqual(off.faults, []); assert.match(off.unclear[0], /is not shown to have landed on it \(ACTS\.md, ruling 49\)/);
+  // two chips of one view that state the same thing: the reading does not choose between them
+  const alike = chainVerdict([st('rest', [a], ['Working copy +']), st('open', [b], ['Working copy +', 'Working copy +'])], 'sheets', config);
+  assert.deepEqual(alike.faults, []); assert.match(alike.unclear[0], /two chips carry the same words "Working copy \+" after press 1: the judge does not choose between them \(ACTS\.md, ruling 49\)/);
+  assert.match(chainVerdict([rest, one, st('open', [m, n(1), n(2)], ['panel-rhythm', 'panel-rhythm'])], 'wide', config).unclear[0], /two chips name the same place by their aria-controls "panel-rhythm" after press 2/);
+  // no chip came at all: failed, below medium as above it
+  assert.match(chainVerdict([st('rest', [a]), st('open', [b])], 'sheets', config).faults[0], /"Working copy sheet" left the view, but no chip stands for it/);
 });
 test('the caps: layout.panels at every width, and one panel in all between the medium and the wide breakpoint only', () => {
   assert.deepEqual(capsOf(config, 'wide').cap, {main: config.layout.panels.main, supporting: config.layout.panels.supporting});

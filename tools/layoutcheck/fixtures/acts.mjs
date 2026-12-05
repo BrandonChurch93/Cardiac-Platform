@@ -85,7 +85,34 @@ export const actsFixtures = [
   // What was read and failed stays failed, whatever was not reached (the third).
   fx('control-covered', 'wide', {[dim]: U, [fold]: U}, {[dim]: notOnTop(1, 'the control "Open notes"'), [fold]: notOnTop(1, 'the control "Open notes"')}),
   fx('fold-covered', 'wide', {[dim]: U, [fold]: U}, {[dim]: notOnTop(1, 'the control "More"'), [fold]: 'under i.cover'}),
-  fx('covered-fails', 'wide', {[dim]: F, [fold]: F}, {[dim]: notOnTop(1, 'the control "More"'), [fold]: notOnTop(1, 'the control "More"')})
+  fx('covered-fails', 'wide', {[dim]: F, [fold]: F}, {[dim]: notOnTop(1, 'the control "More"'), [fold]: notOnTop(1, 'the control "More"')}),
+  // WHICH PANEL A PANEL IS, ACROSS A PRESS (ACTS.md, ruling 49): the one the page still states to be that panel, by its id at
+  // wide and medium and by its aria-label below. The first run of its text is not the page's statement. The pair, where the cap
+  // is full (one panel at medium, one sheet below): a press changes the first words of the panel and its statement holds, so it
+  // is one panel and nothing opened; its twin changes the statement and leaves the words, so by the page's own word another
+  // panel stands there, the first left the view and no chip stands for it.
+  fx('retitled', 'medium', {[fold]: N}, {[fold]: 'none opened a panel'}),
+  fx('retitled', 'phone', {[fold]: N}, {[fold]: 'none opened a panel'}),
+  fx('restated', 'medium', {[fold]: F}, {[fold]: '"panel-findings" left the view, but no chip stands for it'}),
+  fx('restated', 'phone', {[fold]: F}, {[fold]: '"Findings sheet" left the view, but no chip stands for it'}),
+  // A panel that states nothing is never passed and never failed: unproven, naming the element. Twins: faces above, the same
+  // page stating its panels, let off at both sizes.
+  fx('unstated', 'wide', {[fold]: U}, {[fold]: 'the panel section.panel (marked main) states no id at rest'}),
+  fx('unstated', 'phone', {[fold]: U}, {[fold]: 'the panel section.panel (marked main) states no aria-label at rest'}),
+  // The chip of a folded panel, at wide and medium, is the one whose aria-controls is the place's id. A chip that names no
+  // place leaves it unproven; a chip that names another place does not stand for the panel that left. Twin of both: fold above.
+  fx('chip-unstated', 'wide', {[fold]: U}, {[fold]: 'that names no place (it has no aria-controls)'}),
+  fx('chip-misnamed', 'wide', {[fold]: F}, {[fold]: 'the chip that came names "panel-other" by its aria-controls'}),
+  // Two chips of one view that state the same thing: the reading does not choose between them, and the clause is unproven.
+  // Twin: fold above, where each chip states its own.
+  fx('chips-alike', 'wide', {[fold]: U}, {[fold]: 'two chips name the same place by their aria-controls "panel-rhythm" after press 2: the judge does not choose between them'}),
+  fx('chips-alike', 'phone', {[fold]: U}, {[fold]: 'two chips carry the same words "Findings +" after press 1: the judge does not choose between them'}),
+  // A chip that did not open its panel again fails only where the press is shown to have landed on it: the page's own hit test,
+  // at the point pressed, names it. Where something else is on top there, no press is made and the clause is unproven.
+  // Twin: chip-dead above, whose press lands and opens nothing, failed, and fold, whose press lands and opens it.
+  fx('chip-covered', 'wide', {[fold]: U}, {[fold]: 'is not shown to land on it'}),
+  fx('chip-covered', 'phone', {[fold]: U}, {[fold]: 'the page\'s own hit test names i.cover and not the chip'}),
+  fx('chip-dead', 'phone', {[fold]: F}, {[fold]: 'where the page\'s own hit test named it, and did not open it again'})
 ];
 
 // THE PAGES THE READING REGISTERS (ACTS.md, ruling 47): the whole list above, every page of it, and no shorter one. They are

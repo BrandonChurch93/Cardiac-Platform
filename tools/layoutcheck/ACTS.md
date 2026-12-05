@@ -216,24 +216,70 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     `data-hairlines="none"` on its main, one element, and its readout (version 1, no `frame.settled`) is read by the quiet
     alone, as his reader reads such a page. What this reading reads at a time bound to a gesture it still reads inside the
     gesture's act, by its own bounds (ruling 43): the rest reader must not be what lets a slow page pass.
+49. Which panel a panel is, across a press. The same panel is the one the page still STATES to be that panel. At wide and
+    medium the statement is the id of the place: an open panel's own `id` (the product writes `id="panel-<id>"`), and a
+    folded panel's chip names the place by its `aria-controls`. Below medium it is the sheet element's own `aria-label`,
+    and a chip's words for a folded panel. These are claims, like the two marks, and are copied as claims. The first run of
+    a panel's text is not the page's statement and is not used: it is printed where a reason names an edge or a panel of the
+    resting view, and decides no sameness. Which form is read goes by the band of the tuple, the judge owner's.
+    - Sameness is never made by cutting words. No ending is stripped and no two strings are matched in part: a statement is
+      taken whole, as the attribute stands, and two are the same only where they are equal.
+    - At wide and medium the chip that stands for a folded panel is the one whose `aria-controls` is, word for word, the
+      place's `id`. A chip that came and names no place (no `aria-controls`) leaves the clause unproven; a chip that came
+      and names another place does not stand for the panel that left, and the clause fails.
+    - Below medium nothing the page states ties a chip to a panel. A chip is shown to stand for a panel by what the page
+      does: that chip, pressed, brings up a sheet whose own `aria-label` is, word for word, the label the sheet carried
+      before the fold. The chip pressed is the one that came with the fold, told from the other chips by its own words (the
+      name of its control, as the census copies it). Where the reading makes no such press the clause is unproven at that
+      view, with that reason. It is never passed and never failed on a likeness of words.
+    - Two chips of one view that state the same thing (the same words below medium; the same place at wide and medium):
+      the reading does not choose between them, and the clause is unproven with that reason.
+    - A panel that states nothing (no `id` at wide and medium, no `aria-label` below; an empty one is none) is unproven,
+      naming the element and saying what it does not state. Never passed, never failed. Only the fold clause rests on which
+      panel is which; the other three clauses read as before. No chain is pressed on such a view.
+    - A chip, pressed, that does not bring its panel back fails, on two conditions. The press is shown to have landed on
+      that chip: the page's own hit test (`elementFromPoint`) at the point pressed, asked inside the act and last before
+      the press, names the chip's control or something that control holds. And the label is read only once the page is at
+      rest by the judge owner's rule: the look is taken after his kit's wait for rest that follows every act (ruling 48), and
+      a wait that runs out voids the reading there, which reads unproven by his seam. Where the hit test names anything
+      else, no press is made and the clause is unproven with the reason, never failed. A chip that holds no control, or a
+      disabled one, cannot be pressed at all and fails as it did before this ruling.
+    - THE CLAIMS ARE THE READING'S OWN. The judge owner's census copies an element's `id` only inside its description and
+      copies neither `aria-label` nor `aria-controls` of a marked element. So this reading reads the three itself
+      (`claimsIn` in `acts.mjs`), for every marked element, in the SAME call inside the page as the census they stand
+      beside: one function for the page is made of his `census`, untouched and called as he calls it, and of the claims,
+      and the page answers both at once with nothing awaited between them (`censusWithClaims`). The claims of the panels
+      and chips are kept in the reading's record beside the name of each census file (`claims`), and the judge reads them
+      back from there. A record that holds none reads every panel as stating nothing. If the judge owner's census ever
+      copies these claims, they move into the census and this reader goes (not ordered).
+    - What decides whether a press changed the page at all, so that the page is put back before the next press, still
+      compares the first text of the panels as well as their statements. It decides nothing of which panel is which.
+    - Named limit: below medium a chip that comes with the very words of a chip that left with the same press is not seen
+      to have come (by what the page states, the same chip still stands), and the fold then reads failed, "no chip stands
+      for it". The product's chips carry the folded panel's own name, so two that follow each other differ.
+    - Pages: `retitled` (a press changes the first words and the statement holds: not applicable) and its twin
+      `restated` (the statement changes, no chip comes: failed), at medium and phone; `unstated` (unproven) at wide and
+      phone; `chip-unstated` (unproven) and `chip-misnamed` (failed) at wide; `chips-alike` and `chip-covered`
+      (unproven) at wide and phone; `chip-dead` at phone (failed, the press shown to land). Every other page states its
+      panels and its chips in the product's own form.
 
 ## What a pass's self-test shows of the acts, and what it does not
 
-A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 48 pages
-(ruling 47). The judge owner's live fixture test judges the same 48 in a part of its own.
+A pass's self-test judges the judge's own pages and every page this reading registers, which is its whole list, 61 pages
+(ruling 47). The judge owner's live fixture test judges the same 61 in a part of its own.
 
 What it shows of the acts, on every pass: each of the four clauses satisfied and failed (the facing, the dimming, the
 pointer's light, the fold), and unproven or not applicable where a page is written so; the ink of a dimmed panel at the six
 known opacities (0.5, 0.8 and 1, on flat panels and on turned ones), each held to its own figure; a press that asks for a
 download, refused and counted; a press that moves the address, counted and the page loaded again; and the page that gives no
-readout, unproven in those words. A pass stops at the self-test if one page of the 48 is judged otherwise than written.
+readout, unproven in those words. A pass stops at the self-test if one page of the 61 is judged otherwise than written.
 
 What it does not show: the 16 pages of the glass half (`actsGlassPages`). Until the light's verdict is joined to the live
 address the reading's own visit does not walk the glass, so those pages are judged by the acts' own suite alone, run with a
 real browser: `LAYOUTCHECK_LIVE_FIXTURES=1 node --test tools/layoutcheck/acts.test.mjs`. A pass that is green says nothing of
 them. Nor does it show the page that never answers (ruling 40): that one too is judged by the acts' own suite alone.
 It costs time: the 45 pages the list held before ruling 41 took 348 to 361 s in the judge owner's live test on the builder's
-machine (December 5, 2026); the 48 it holds now have not been timed there; and a pass's self-test carries them every time.
+machine (December 5, 2026); the 61 it holds now have not been timed there; and a pass's self-test carries them every time.
 
 ## The heart's box, and a held frame
 
