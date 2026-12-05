@@ -9,6 +9,7 @@ import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSources} from './scene-readout';
 import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
+import {pointerKind,pressReport} from './spot-report';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
 import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
@@ -280,9 +281,30 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // ends that wait, so the next tap on another control is heard.
     if(typeof document.addEventListener==='function'){
       let spotTime=0;
-      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
-      const onSpot=(e:Event)=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'&&!!target.closest(SPOT_SELECTOR);};
-      const down=(e:PointerEvent)=>{spots.pressed();if(e.isPrimary!==false&&!(e.pointerType==='mouse'&&e.button!==0)&&host.dataset.heartReady==='true'&&onSpot(e))spots.down(e);};
+      // The press is reported on the heart's element as it begins and as it is let go (spot-report.ts; the names are in
+      // drawn-time.ts). The end is sent before what follows from it: here, before the first picture of the turn.
+      const report=pressReport((name,detail)=>{if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')host.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));});
+      let pressed:{contains?(other:unknown):boolean}|null=null;
+      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{const id=report.open();if(id!==null)report.end(id,'turned',spotTime);turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
+      type Spot={getAttribute?(name:string):string|null;contains?(other:unknown):boolean};
+      const spotOf=(e:Event):Spot|null=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'?(target.closest(SPOT_SELECTOR) as Spot|null)??null:null;};
+      const onSpot=(e:Event)=>spotOf(e)!==null;
+      // Whether the pointer was let go over the spot it pressed, worked out from the point: a finger's lift is sent to the element it
+      // came down on wherever it has got to. Where the page cannot be asked what lies at a point, the lift is taken as on the spot.
+      const liftedOn=(e:PointerEvent)=>{
+        if(typeof document.elementFromPoint!=='function'||!pressed)return true;
+        const under=document.elementFromPoint(e.clientX,e.clientY);
+        return under!==null&&(under===pressed||pressed.contains?.(under)===true);
+      };
+      // Any pointer coming down while a press is open ends that press as cancelled, and the scene gives it up: it turns nothing.
+      const giveUp=(pageMs:number)=>{if(report.cancel(pageMs)){spots.drop();pressed=null;}};
+      const down=(e:PointerEvent)=>{
+        spots.pressed();giveUp(e.timeStamp);
+        if(e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)||host.dataset.heartReady!=='true')return;
+        const spot=spotOf(e);if(!spot)return;
+        spots.down(e);pressed=spot;
+        report.begin({pointerId:e.pointerId,spot:(typeof spot.getAttribute==='function'?spot.getAttribute('data-hairline-spot'):null)??'',pointer:pointerKind(e.pointerType),pageMs:e.timeStamp});
+      };
       const move=(e:PointerEvent)=>{
         light?.move(e.clientX,e.clientY,e.pointerType,e.target===canvas||onSpot(e));
         spotTime=e.timeStamp;
@@ -291,6 +313,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         canvas.style.cursor='grabbing';try{canvas.setPointerCapture(e.pointerId);}catch{/* the pointer is already gone */}
       };
       const up=(e:PointerEvent)=>{
+        // Let go without a turn: the end is sent here, inside the lift, before the browser's click.
+        if(report.open()===e.pointerId){report.end(e.pointerId,e.type==='pointercancel'?'cancelled':liftedOn(e)?'lifted':'left',e.timeStamp);pressed=null;}
         if(!spots.up(e,e.type==='pointercancel'))return;
         canvas.style.cursor='grab';
         if(e.type==='pointerup'){turn.release(core.azimuth,e.timeStamp,reducedMotion());lastTurn=0;}else turn.grab();
@@ -304,12 +328,18 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         if(target?.isContentEditable||(typeof target?.closest==='function'&&target.closest('input,textarea,select,[contenteditable]')))return;
         reset(true,e.timeStamp);
       };
+      // The pointer is lost (its capture went while the press was open) or the page is hidden: the press ends as cancelled.
+      const lost=(e:PointerEvent)=>{if(report.open()===e.pointerId)giveUp(e.timeStamp);};
+      const hidden=(e:Event)=>{if(document.hidden)giveUp(e.timeStamp);};
+      cleanup.push(()=>giveUp(clock()));
       const heard:[string,EventListener,boolean][]=[['keydown',key as EventListener,false],['pointerdown',down as EventListener,true],['pointermove',move as EventListener,false],['pointerup',up as EventListener,false],
-        ['pointercancel',up as EventListener,false],['click',click as EventListener,true]];
+        ['pointercancel',up as EventListener,false],['click',click as EventListener,true],['lostpointercapture',lost as EventListener,true],['visibilitychange',hidden,false]];
       // The pointer's light goes out when the pointer leaves the window, and is looked for again when the page scrolls under it.
       if(light)heard.push(['pointerout',(e=>{if(!(e as PointerEvent).relatedTarget)light.leave();}) as EventListener,false],['scroll',(()=>light.stale()) as EventListener,true]);
-      for(const [type,listener,capture] of heard)document.addEventListener(type,listener,capture);
-      cleanup.push(()=>{for(const [type,listener,capture] of heard)document.removeEventListener(type,listener,capture);});
+      // The capture is written as an option on both sides: a browser reads `true` and `{capture:true}` alike; the CPU tests' event
+      // target (Node 20) takes a listener off only when it is written this way.
+      for(const [type,listener,capture] of heard)document.addEventListener(type,listener,{capture});
+      cleanup.push(()=>{for(const [type,listener,capture] of heard)document.removeEventListener(type,listener,{capture});});
     }
     canvas.tabIndex=0;
     canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();turn.grab();core.azimuth=e.key==='Home'?0:core.azimuth+(e.key==='ArrowRight'?.09:-.09);draw();};
