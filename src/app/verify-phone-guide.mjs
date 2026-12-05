@@ -12,6 +12,7 @@
 // "double": no guide runs; the event is sent by hand on two screens, and the guide's mark is put on
 //   and taken off by hand. Every state is reached on purpose.
 // "played": the guided case is played from the cases screen to its end, in its own time.
+// "wide": the same at 1920x1080 and 1280x800, read only (see wide below).
 // Real heart, frame 19 held. One local Chromium process, one page at a time.
 import {chromium} from 'playwright-core';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -33,8 +34,7 @@ const riseMs=cfg.motion.interactions.find(r=>r.n===1).ms.open,fadeMs=cfg.motion.
 const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const named=[];
-const receipt={served:site.kind,named,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),frame:held,rows:[],failures:[]};
+const receipt={served:site.kind,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),frame:held,rows:[],failures:[]};
 const fail=(where,what)=>{receipt.failures.push(where+': '+what);console.log('  FAIL '+where+': '+what)};
 const near=(a,b)=>Math.abs(a-b)<=0.6;
 // In the page: watch the guide's aim, and stand in for the page's line where the page has none.
@@ -43,14 +43,17 @@ function watchAims(){
   const state=()=>{const sheet=document.querySelector('section[data-phone-sheet]'),body=sheet?.querySelector('[data-sheet-body]');
     return sheet?{at:sheet.dataset.sheetAt,top:+sheet.getBoundingClientRect().top.toFixed(2),room:body.clientHeight,held:sheet.hasAttribute('data-sheet-held')}:null};
   window.__aims=[];window.__sent={page:0,double:0};let seen=null;
-  // On its way down, before the sheet hears it: what the sheet was when the guide aimed.
-  window.addEventListener(name,e=>{seen={target:e.target,before:state()};queueMicrotask(()=>{seen=null})},true);
+  // The box that scrolls an element: its nearest ancestor that can scroll.
+  const scroller=el=>{for(let p=el.parentElement;p;p=p.parentElement){const c=getComputedStyle(p);if(/auto|scroll/.test(c.overflowY)&&p.scrollHeight>p.clientHeight)return p}return null};
+  // On its way down, before the sheet hears it: what the sheet was when the guide aimed, and where the scrolling box stood.
+  window.addEventListener(name,e=>{seen={target:e.target,before:state(),scrolled:scroller(e.target)?.scrollTop??null};queueMicrotask(()=>{seen=null})},true);
   Element.prototype.scrollIntoView=function(...args){
     const marked=this.matches('[data-guide-active]')||!!this.querySelector('[data-guide-active]');
     if(!marked)return scroll.apply(this,args);
     if(seen?.target===this)window.__sent.page++;else{window.__sent.double++;this.dispatchEvent(new CustomEvent(name,{bubbles:true}))}
-    const before=seen?.before??null,height=this.getBoundingClientRect().height;
+    const before=seen?.before??null,scrolled=seen?.scrolled??null,height=this.getBoundingClientRect().height;
     scroll.apply(this,args);
+    const pane=scroller(this),framed=pane?.scrollTop??null;
     // What the guide reads on its next statement.
     const sheet=document.querySelector('section[data-phone-sheet]'),body=sheet?.querySelector('[data-sheet-body]'),r=this.getBoundingClientRect(),b=body?.getBoundingClientRect();
     const inBody=!!body&&body.contains(this);
@@ -64,7 +67,8 @@ function watchAims(){
     // box and the box of the target's first child (a block's heading). The sheet is laid out at its
     // final top at this moment, whatever is still being drawn.
     const active=document.querySelector('[data-guide-active]'),lead=this.firstElementChild,lr=lead?.getBoundingClientRect(),mr=active?.getBoundingClientRect();
-    const view=inBody?[b.left,Math.max(b.top,0),b.right,Math.min(b.bottom,innerHeight)]:[0,0,innerWidth,innerHeight];
+    const pb=pane?.getBoundingClientRect(),view=inBody?[b.left,Math.max(b.top,0),b.right,Math.min(b.bottom,innerHeight)]:pb?[Math.max(pb.left,0),Math.max(pb.top,0),Math.min(pb.right,innerWidth),Math.min(pb.bottom,innerHeight)]:[0,0,innerWidth,innerHeight];
+    record.chart=!!active&&active.matches('[data-guide-target="wall-chart"]');
     record.view=view.map(v=>+v.toFixed(2));record.marked=mr?[mr.left,mr.top,mr.right,mr.bottom].map(v=>+v.toFixed(2)):null;
     record.lead=lead?{name:lead.tagName.toLowerCase()+' "'+(lead.textContent||'').trim().replace(/\s+/g,' ').slice(0,28)+'"',box:[lr.top,lr.bottom].map(v=>+v.toFixed(2)),whole:lr.top>=view[1]-0.5&&lr.bottom<=view[3]+0.5}:null;
     // When the guide's step has run: where the guide's pointer was sent (the middle of its ring).
@@ -72,8 +76,12 @@ function watchAims(){
     queueMicrotask(()=>{
       const ring=dot(),sent=ring?.style?.transform??'',m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(sent);
       if(!m)return;
-      const x=+m[1],y=+m[2],half=ring.offsetWidth/2;
-      record.pointer={x,y,ring:ring.offsetWidth,whole:x-half>=view[0]-0.5&&x+half<=view[2]+0.5&&y-half>=view[1]-0.5&&y+half<=view[3]+0.5,inView:x>=view[0]&&x<=view[2]&&y>=view[1]&&y<=view[3],onTop:null,onTarget:null};
+      // The ring's own box when it stands at that place: its size and its margins, as the page styles them.
+      const x=+m[1],y=+m[2],rs=getComputedStyle(ring),left=x+parseFloat(rs.marginLeft),top=y+parseFloat(rs.marginTop),box=[left,top,left+ring.offsetWidth,top+ring.offsetHeight];
+      // How far the scrolling box moved: for the frame (the guide's scrollIntoView, with the sheet's own doing), and after it for the point.
+      record.moved={pane:pane?(pane.getAttribute('data-sheet-body')!==null?'the sheet\'s body':pane.tagName.toLowerCase()+(pane.getAttribute('aria-label')?'['+pane.getAttribute('aria-label')+']':'')):null,
+        forTheFrame:scrolled===null||framed===null?null:+(framed-scrolled).toFixed(2),forThePoint:framed===null?null:+(pane.scrollTop-framed).toFixed(2)};
+      record.pointer={x,y,ring:ring.offsetWidth,box:box.map(v=>+v.toFixed(2)),whole:box[0]>=view[0]-0.01&&box[2]<=view[2]+0.01&&box[1]>=view[1]-0.01&&box[3]<=view[3]+0.01,inView:x>=view[0]&&x<=view[2]&&y>=view[1]&&y<=view[3],onTop:null,onTarget:null};
       // What is drawn on top at that place, once nothing of the sheet is still being drawn, if the pointer has not been sent on meanwhile.
       const began=performance.now(),look=()=>{
         const sheet=document.querySelector('section[data-phone-sheet]');
@@ -93,11 +101,14 @@ function watchAims(){
 const sheetNow=page=>page.evaluate(()=>{const s=document.querySelector('section[data-phone-sheet]');
   return s?{at:s.dataset.sheetAt,top:+s.getBoundingClientRect().top.toFixed(2),expanded:s.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,
     animations:s.getAnimations().map(a=>({state:a.playState,duration:a.effect.getTiming().duration,properties:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k).filter(n=>!['offset','easing','composite','computedOffset'].includes(n))))]})),
-    documentHeight:document.documentElement.scrollHeight,screen:document.querySelector('main[data-screen]')?.getAttribute('data-screen')??null}:null});
+    documentHeight:document.documentElement.scrollHeight,screen:document.querySelector('main[data-screen]')?.getAttribute('data-screen')??null,
+    // How long ago the double last aimed: says whether a reading "two frames later" was still inside the rise.
+    msSinceAim:window.__aimedAt===undefined?null:Math.round(performance.now()-window.__aimedAt)}:null});
 // The double by hand: the event on a target, and in the same script what the guide would read next.
 const aimAt=(page,selector)=>page.evaluate(sel=>{
   const el=document.querySelector(sel),sheet=document.querySelector('section[data-phone-sheet]'),body=sheet.querySelector('[data-sheet-body]');
   const before={at:sheet.dataset.sheetAt,top:+sheet.getBoundingClientRect().top.toFixed(2),room:body.clientHeight},height=+el.getBoundingClientRect().height.toFixed(2);
+  window.__aimedAt=performance.now();
   el.dispatchEvent(new CustomEvent('priorbeat:guide-aim',{bubbles:true}));
   el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   const r=el.getBoundingClientRect(),b=body.getBoundingClientRect();
@@ -107,7 +118,31 @@ const aimAt=(page,selector)=>page.evaluate(sel=>{
 const frames=(page,n=2)=>page.evaluate(n=>new Promise(done=>{const step=k=>k?requestAnimationFrame(()=>step(k-1)):done();step(n)}),n);
 const mark=(page,on)=>page.evaluate(on=>{if(on)document.body.setAttribute('data-guided','true');else document.body.removeAttribute('data-guided')},on);
 const tall='[data-sheet-body]>header+div',short='[data-sheet-body]>header h1';
-try{for(const [size,{width,height}] of sizes){
+// "wide": the guided case played at the two sizes from the medium breakpoint up (layout.sizes wide and
+// medium), where there is no sheet. Only read and printed: where each chart point's pointer lands against
+// the box that scrolls the chart, and how far that box moved for the frame and for the point.
+async function wide(){
+  for(const name of ['wide','medium']){
+    const {width,height}=cfg.layout.sizes[name],size=width+'x'+height,where=size+' played';
+    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:1});
+    await context.addInitScript(watchAims);
+    const page=await context.newPage(),errors=[];page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
+    await page.goto(site.base+cfg.routes.app+'cases/'+held);await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();
+    await page.getByRole('button',{name:/Play the case/}).click();await page.locator('aside[aria-label="Guided case"]').waitFor();
+    const began=Date.now();
+    while(Date.now()-began<guidedMs&&await page.locator('aside[aria-label="Guided case"]').count().catch(()=>1))await page.waitForTimeout(200);
+    const ms=Date.now()-began,aims=await page.evaluate(()=>window.__aims),sent=await page.evaluate(()=>window.__sent),sheet=await page.locator('section[data-phone-sheet]').count();
+    const points=aims.filter(a=>a.chart&&a.pointer),moved=aims.filter(a=>a.chart&&a.moved?.forThePoint);
+    console.log(size,'played: a sheet on the page',sheet>0,'| aims',aims.length,'| events sent by the page',sent.page,', by the test double',sent.double,'| the guide ended after',ms,'ms | chart points aimed',points.length,'| chart aims at which the box moved for the point',moved.length);
+    for(const a of points)console.log('  '+size,a.screen,'chart point: the pointer lands at '+a.pointer.x+','+a.pointer.y+', its ring '+JSON.stringify(a.pointer.box)+' '+(a.pointer.whole?'whole in':a.pointer.inView?'CUT by':'OUTSIDE')+' the box in view '+JSON.stringify(a.view)+' ('+(a.moved.pane??'the window; nothing scrolls the chart')+'); the box moved '+a.moved.forTheFrame+' px for the frame, then '+a.moved.forThePoint+' px for the point; on top there once drawn: '+(a.pointer.onTop??'not read, the pointer had moved on')+(a.pointer.onTarget===null?'':a.pointer.onTarget?', the target':', NOT the target')+'; chart box '+JSON.stringify(a.marked));
+    if(!points.length)fail(where,'no chart point was aimed');
+    if(sent.double)fail(where,'the page did not send its own event '+sent.double+' times');
+    if(errors.length)fail(where,'page errors: '+errors.join(' | '));
+    receipt.rows.push({size,mode:'wide',sent,aims,ms,errors});
+    await context.close();
+  }
+}
+try{if(part==='wide')await wide();else for(const [size,{width,height}] of sizes){
   const tops={raised:height*cfg.layout.phone.heartTopShare,rest:height*cfg.layout.phone.sheetRestTopShare};
   if(part!=='played')for(const reduced of [false,true])for(const code of ['PL-4','FI-4']){
     const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:reduced?'reduce':'no-preference'});
@@ -135,7 +170,7 @@ try{for(const [size,{width,height}] of sizes){
       if(!near(drawn.top,tops.raised))fail(where,'reduced motion: the top is not taken at once: '+drawn.top);
       if(drawn.animations.some(a=>a.properties.some(p=>p!=='opacity'))||!drawn.animations.every(a=>a.duration===fadeMs))fail(where,'reduced motion: something other than the fade moves: '+JSON.stringify(drawn.animations));
     }else{
-      if(!drawn.animations.some(a=>a.properties.includes('height')&&a.duration===riseMs))fail(where,'no rise of '+riseMs+' ms is drawn: '+JSON.stringify(drawn.animations));
+      if(!drawn.animations.some(a=>a.properties.includes('height')&&a.duration===riseMs))fail(where,'no rise of '+riseMs+' ms is drawn '+drawn.msSinceAim+' ms after the aim: '+JSON.stringify(drawn.animations));
       // The rise is a spring: it may pass the raised line by a hair before it settles. A hundredth of the travel is allowed and the top is printed.
       if(!(drawn.top>=tops.raised-(tops.rest-tops.raised)/100&&drawn.top<tops.rest+0.6))fail(where,'the drawn rise is not between the two tops two frames in: '+drawn.top);
       if(drawn.documentHeight>height)fail(where,'the page is '+drawn.documentHeight+' px long while the sheet rises');
@@ -192,7 +227,7 @@ try{for(const [size,{width,height}] of sizes){
     row.errors=errors;receipt.rows.push(row);
     if(paths)console.log(size,code,'the rise against the raised line',+tops.raised.toFixed(2)+': by the handle, highest top',paths.byHandle.highest,'('+paths.byHandle.past+' px past), settles at',paths.byHandle.settled,'in',paths.byHandle.frames,'frames | for an aim, highest top',paths.byAim.highest,'('+paths.byAim.past+' px past), settles at',paths.byAim.settled,'in',paths.byAim.frames,'frames');
     console.log(size,code,reduced?'reduced motion':'motion','double: rest',arrival.top,'| fits ('+small.height+' in '+small.before.room+'): stays',small.after.top,'| does not fit ('+big.height+' in '+big.before.room+'): top at the read',big.after.top,'target',big.box.join(' to '),'body',big.body.join(' to '),
-      '| two frames later top',drawn.top,'animations',JSON.stringify(drawn.animations.map(a=>a.duration+' ms '+a.properties.join('+'))),'| next small target: stays',next.after.top,'| guide ended:',ended.at,ended.top,'| moved by the visitor, then the guide ended:',kept.at,kept.top,'| lowered by the visitor, then the guide ended:',low.at,low.top,'| doc',low.documentHeight+'/'+height);
+      '| two frames later ('+drawn.msSinceAim+' ms after the aim) top',drawn.top,'animations',JSON.stringify(drawn.animations.map(a=>a.duration+' ms '+a.properties.join('+'))),'| next small target: stays',next.after.top,'| guide ended:',ended.at,ended.top,'| moved by the visitor, then the guide ended:',kept.at,kept.top,'| lowered by the visitor, then the guide ended:',low.at,low.top,'| doc',low.documentHeight+'/'+height);
     await context.close();
   }
   { // The guide's own Exit, on the page as it is: the guide is started and paused on its first screen, the
@@ -263,14 +298,12 @@ try{for(const [size,{width,height}] of sizes){
       // What the cue points at must be whole in view at the guide's read (the lead, 4:40 AM MT, 5 December
       // 2026): the place where the pointer lands; for a cue that names a whole block, the block's top with its heading.
       if(a.inBody&&a.pointer){
-        const tallTarget=a.height>a.body[1]-a.body[0]+0.5,chart=/wall-chart|Start u/.test(a.target),place=a.pointer.whole?'whole in':a.pointer.inView?'CUT by':'OUTSIDE';
-        if(tallTarget||!a.pointer.whole)console.log('  ('+(tallTarget?'taller than the body: ':'')+'the pointer lands at '+a.pointer.x+','+a.pointer.y+' (ring '+a.pointer.ring+' px), '+place+' the body in view '+JSON.stringify(a.view)+'; on top there once drawn: '+(a.pointer.onTop??'not read, the pointer had moved on')+(a.pointer.onTarget===null?'':a.pointer.onTarget?', the target':', NOT the target')+'; marked box '+JSON.stringify(a.marked)+'; first child '+(a.lead?a.lead.name+' '+a.lead.box.join(' to ')+(a.lead.whole?' whole':' CUT'):'none')+')');
-        if(!a.pointer.whole||a.pointer.onTarget===false){
-          const what='the pointer lands '+place+' the body in view at '+a.pointer.x+','+a.pointer.y+', view '+JSON.stringify(a.view)+(a.pointer.onTarget===false?', and '+a.pointer.onTop+' is drawn on top there':'');
-          // A chart point's place is the guide's own (entry.tsx, guideActions.ts): named here, proposed to the lead, not the sheet's to mend.
-          if(chart){named.push(w+': '+what);console.log('  NAMED FAULT '+w+': '+what)}else fail(w,what);
-        }
-        if(!chart&&tallTarget&&a.lead&&!a.lead.whole)fail(w,'the block\'s heading is not whole in view at the read: '+a.lead.name+' '+a.lead.box.join(' to ')+' in '+JSON.stringify(a.view));
+        const tallTarget=a.height>a.body[1]-a.body[0]+0.5,place=a.pointer.whole?'whole in':a.pointer.inView?'CUT by':'OUTSIDE';
+        if(tallTarget||a.chart||!a.pointer.whole)console.log('  ('+(a.chart?'chart point: ':tallTarget?'taller than the body: ':'')+'the pointer lands at '+a.pointer.x+','+a.pointer.y+', its ring '+JSON.stringify(a.pointer.box)+' '+place+' the body in view '+JSON.stringify(a.view)+
+          (a.chart?'; the body moved '+a.moved.forTheFrame+' px for the frame, then '+a.moved.forThePoint+' px for the point':'')+'; on top there once drawn: '+(a.pointer.onTop??'not read, the pointer had moved on')+(a.pointer.onTarget===null?'':a.pointer.onTarget?', the target':', NOT the target')+'; marked box '+JSON.stringify(a.marked)+'; first child '+(a.lead?a.lead.name+' '+a.lead.box.join(' to ')+(a.lead.whole?' whole':' CUT'):'none')+')');
+        // A chart point is held like any other place (the lead, 5:03 AM MT, 5 December 2026): its ring whole in the body, or the smoke fails.
+        if(!a.pointer.whole||a.pointer.onTarget===false)fail(w,'the pointer lands '+place+' the body in view at '+a.pointer.x+','+a.pointer.y+', ring '+JSON.stringify(a.pointer.box)+', view '+JSON.stringify(a.view)+(a.pointer.onTarget===false?', and '+a.pointer.onTop+' is drawn on top there':''));
+        if(!a.chart&&tallTarget&&a.lead&&!a.lead.whole)fail(w,'the block\'s heading is not whole in view at the read: '+a.lead.name+' '+a.lead.box.join(' to ')+' in '+JSON.stringify(a.view));
       }
       console.log('  '+size,a.screen,a.target,a.inBody?'in the sheet':a.inSheet?'in the sheet\'s last row':'not in the sheet','height',a.height,a.before?'| before '+a.before.at+' '+a.before.top+' room '+a.before.room:'','| at the read '+(a.after?a.after.at+' '+a.after.top:'no sheet'),'target',a.box.join(' to '),a.body?'body '+a.body.join(' to '):'','whole',a.whole);
     }
@@ -289,6 +322,5 @@ try{for(const [size,{width,height}] of sizes){
   writeFileSync(join(out,'guide-receipt.json'),JSON.stringify(receipt,null,1));
   await browser.close();await site.close();
 }
-console.log(named.length?named.length+' named faults that are not the sheet\'s (the guide\'s chart points)':'no named faults');
 console.log(receipt.failures.length?receipt.failures.length+' failures':'no failures');
 process.exitCode=receipt.failures.length?1:0;
