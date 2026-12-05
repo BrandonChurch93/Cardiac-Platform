@@ -1531,6 +1531,30 @@ describe('the five changes that used to go uncaught',()=>{
     const scripts=json('package.json').scripts;for(const n of commands)expect(typeof scripts[n]).toBe('string');
     expect(fakeRun().ok).toBe(true);
   });
+  it('the eight named scripts of package.json as HEAD holds it are the eight reviewed texts, written out here, and the gate\'s table holds the same eight',()=>{
+    // Test 3 above changes the script the stand-in hands to the gate, and takes the reviewed texts from the working file of this checkout.
+    // This test reads the bytes of HEAD and writes each text out, so that a changed script is red here, under a name that says so.
+    const reviewed={
+      build:'node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit',
+      test:'vitest run',
+      determinism:'node tools/capture.mjs determinism',
+      enginecheck:'node --test src/engine/*.node-test.mjs && node src/engine/cli.mjs check',
+      routes:'node tools/route-files.mjs',
+      screens:'node src/scenes/route-audit/screens.mjs',
+      layoutcheck:'node tools/layoutcheck/cli.mjs',
+      guided:'node src/scenes/route-audit/guide-visitor.mjs'};
+    expect(Object.keys(reviewed)).toEqual(commands);
+    const atHead=JSON.parse(committedBytes('package.json')).scripts;
+    expect(Object.fromEntries(commands.map(n=>[n,atHead[n]]))).toEqual(reviewed);
+    // The gate's table of the eight is not exported. It is tied to these texts twice. First by what the gate makes of each:
+    // the processes it requires of a script are those the text written here gives.
+    const tests=['src/engine/a.node-test.mjs','src/engine/b.node-test.mjs'];
+    const processesOf=text=>text.split(' && ').flatMap(c=>{const w=c.split(' ');return w[0]!=='node'?['node_modules/.bin/'+c]:w[1]==='--test'?tests:[w.slice(1).join(' ')];});
+    expect(Object.fromEntries(commands.map(n=>[n,expectedProcesses(n,[],tests)]))).toEqual(Object.fromEntries(commands.map(n=>[n,processesOf(reviewed[n])])));
+    // Then by the gate's own comparison, text against text: handed these eight in place of the checkout's, it refuses none and starts all eight.
+    const r=fakeRun({changeIO:io=>{const c=io.context;io.context=()=>{const x=c();x.pkg.scripts={...x.pkg.scripts,...reviewed};return x;};}});
+    expect(r.ok).toBe(true);expect(r.calls.map(c=>c.n)).toEqual(commands);
+  });
   it('4. the judged list is compared as written: a line that only matches after trimming is a HOLD',()=>{
     const l=list();
     for(const alter of [b=>b.replace(l.rows[0],l.rows[0]+' '),b=>b.replace(l.rows[5],l.rows[5]+'\t'),b=>b.replace(l.rows[7],' '+l.rows[7]),
