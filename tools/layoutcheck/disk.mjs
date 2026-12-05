@@ -8,6 +8,7 @@ import {outlineOf, changedIn} from './outline.mjs';
 import {judgeTuple} from './judge.mjs';
 import {foldParts, holdAsked, holdTokens, judgeReadings} from './readings.mjs';
 import {mergeStops} from './scroll.mjs';
+import {applyUnstated, applyVoid, unstatedOf, voidOf} from './tree.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 export async function judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens, asked}) {
@@ -60,19 +61,24 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const beatOf = async (rec, suffix) => {
     if (!rec) return null;
     const r = reader(rec), j = r(suffix + '.json'), a = r(suffix + '.a.png');
-    const l = rec.load, loadFaults = suffix === '.beat' ? [] : [...(rec.faults ?? []), ...(l.http !== 200 ? ['HTTP status ' + l.http] : []), ...(l.finalPath !== null && l.finalPath !== tuple.path ? ['address changed to ' + l.finalPath] : []),
+    const l = rec.load, loadFaults = suffix === '.beat' ? [] : [...(rec.faults ?? []), ...(l.http !== 200 ? ['HTTP status ' + l.http] : []), ...(l.finalPath !== null && l.finalPath !== (l.askedPath ?? tuple.path) ? ['address changed to ' + l.finalPath] : []),
       ...l.pageErrors.map(e => 'page error: ' + e), ...l.consoleErrors.map(e => 'console error: ' + e), ...l.failedRequests.map(e => 'failed request: ' + e), ...l.badResponses.map(e => 'response ' + e.join(' ')), ...l.outsideRequests.map(e => 'request to an outside address: ' + e)];
     if (!j) return {probe: null, faults: rec.faults ?? [], loadFaults};
     const probe = JSON.parse(j), reads = [probe.a.before, probe.a.after, ...probe.later.flatMap(b => [b.before, b.after])];
     const boxes = reads.map(x => x?.readout?.outline).filter(o => Array.isArray(o) && o.length === 4 && o.every(Number.isFinite));
     const measured = still?.outline?.heart?.box ?? null; // with no readout, the heart is the largest bright body in the still pictures
     const box = boxes.length ? [Math.min(...boxes.map(o => o[0])), Math.min(...boxes.map(o => o[1])), Math.max(...boxes.map(o => o[2])), Math.max(...boxes.map(o => o[3]))] : measured;
-    const out = {probe, box, boxFrom: boxes.length ? 'the scene readout\'s heart.outline at the pictures' : measured ? 'the heart measured in the still pictures' : null, changed: [], error: null, loadFaults};
+    const out = {probe, box, boxFrom: boxes.length ? 'the scene readout\'s heart.outline at the pictures' : measured ? 'the heart measured in the still pictures' : null, changed: [], pairs: null, error: null, loadFaults};
     try {
       if (!a) throw Error('the first picture is missing');
-      if (a && box) { const first = await decode(a), [dx, dy] = probe.clip ? [probe.clip.x, probe.clip.y] : [0, 0];
-        for (const b of probe.later) { const bytes = r(b.file); if (!bytes) throw Error('picture ' + b.file + ' is missing');
-          out.changed.push({file: b.file, sceneMs: b.before?.last?.timeMs ?? null, ...changedIn({a: first, b: await decode(bytes), box: [box[0] - dx, box[1] - dy, box[2] - dx, box[3] - dy]})}); } }
+      if (a && box) { const [dx, dy] = probe.clip ? [probe.clip.x, probe.clip.y] : [0, 0], inside = [box[0] - dx, box[1] - dy, box[2] - dx, box[3] - dy], pics = [await decode(a)];
+        for (const b of probe.later) { const bytes = r(b.file); if (!bytes) throw Error('picture ' + b.file + ' is missing'); pics.push(await decode(bytes)); }
+        // Every picture against every later one, inside the heart's box: `changed` is each later picture against the first (as it
+        // always was), `pairs` is all of them by their place in the order taken (0 is the first picture).
+        const pairs = [];
+        for (let i = 0; i < pics.length; i++) for (let j = i + 1; j < pics.length; j++) pairs.push({from: i, to: j, ...changedIn({a: pics[i], b: pics[j], box: inside})});
+        out.changed = probe.later.map((b, k) => { const q = pairs.find(q => q.from === 0 && q.to === k + 1); return {file: b.file, sceneMs: b.before?.last?.timeMs ?? null, pixels: q.pixels, box: q.box, area: q.area}; });
+        out.pairs = pairs.map(q => ({from: q.from, to: q.to, pixels: q.pixels})); }
     } catch (e) { out.error = String(e.message ?? e).slice(0, 200); }
     return out;
   };
@@ -80,5 +86,11 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const judged = judgeTuple({tuple, config, configText, visit: record, census, probe: p && JSON.parse(p), picture, basis, still, beat});
   // The readings registered in readings.mjs speak after judge.mjs, each for the clauses it owns and no other.
   const more = await judgeReadings({dir, record, tuple, config, configText, basis, census, still, judged: judged.observations, fixtureTokens}, asked);
-  return more.length ? {...judged, observations: foldParts(judged.observations, more)} : judged;
+  const whole = more.length ? {...judged, observations: foldParts(judged.observations, more)} : judged;
+  // Last of all: a reading taken on a page that changed under it, or after it and before the page was closed, is void (tree.mjs).
+  // Every clause of the view then reads unproven with what changed and when; nothing is read again yet.
+  // And a view whose label layer had no word at the look before a reading is unstated (tree.mjs, unstatedOf): not void, and
+  // every clause read from the page unproven with that sentence.
+  const v = voidOf(record), u = unstatedOf(record);
+  return v || u ? {...whole, observations: applyUnstated(applyVoid(whole.observations, v), u), ...(v ? {voided: v} : {}), ...(u ? {unstated: u} : {})} : whole;
 }

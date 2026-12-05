@@ -21,7 +21,8 @@ export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter((
   .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
 
 export const fixtures = [
-  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
+  {...fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, {...zero, [runs]: 'changed twice: '}),
+    listed: ['frame.settled: no readout, the quiet alone', '"quietAlone":["ok-wide"]', /plain: [^|]*; level named, no readout \|/, /held: [^|]*; level not named, no readout \|/]}, // the wait on frame.settled (tree.mjs): a page with no readout says so
   fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets, [hover]: flatSheets, [square]: flatSheets}),
   fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets}),
@@ -128,13 +129,97 @@ export const fixtures = [
   fx('line-wider-than-window-clipped', 'phone', {[runs]: F, [cap]: F}),
   fx('fill-keeps-changing', 'wide', {[cap]: U}),
   fx('fill-changes-under-judge', 'wide', {[cap]: U}),
-  fx('readout-agrees', 'wide', {[stage]: U}),
+  {...fx('readout-agrees', 'wide', {[stage]: U}), listed: ['frame.settled: the readout (version 1) has no such key, the quiet alone', '"quietAlone":["readout-agrees-wide"]']},
   fx('readout-agrees', 'phone', {[stage]: U}),
   // The version guard (readout.mjs). The first page's readout says version 2 and carries the keys version 2 adds; it is judged
   // as the page of version 1 above is. The second says version 3, which the judge has not read the keys of: the judge must
   // refuse that page with these words, and judges nothing on it. A pass in which either goes otherwise stops at the self-test.
-  fx('readout-version-2', 'wide', {[stage]: U}),
+  {...fx('readout-version-2', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after \d+ ms of waiting, \d+ ms after the mark \(asked 1 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true/,
+    /held: [^|]*at the reading: frame\.settled true, frame\.atRest true/, /reduced: [^|]*at the reading: frame\.settled true, frame\.atRest true/, '"quietAlone":[]', '"unsettled":[]', '"settledNotAtRest":[]', '"notSettledAtReading":[]']},
+  // FRAME.ATREST (lead, 5 December 2026, 9:01 AM MT: "A page is AT REST for a reader when one reading finds frame.settled true,
+  // frame.atRest true, and the layer's word `held` or `none`. A reading begins only then"). This page's readout says settled true
+  // and atRest false for good: the wait for rest runs out in each visit, the view is void and the sentence names frame.atRest;
+  // the line says both words in each visit, and the view is listed. WHAT CHANGED HERE AND WHY: until 9:51 AM MT this page was
+  // judged as the page above and its `voided` list was empty, by the 6:04 AM ruling ("it decides nothing"), which the lead
+  // superseded for this page at 9:51 AM MT. A tightening: the page asks more of the judge than it did, and nothing less.
+  {...fx('readout-version-2-not-at-rest', 'wide', {[stage]: U, [runs]: U}, {[runs]: 'the page was not at rest inside the 15000 ms it is waited for after the ready mark (provisional figure; plain visit): frame.atRest was false'}), listed: [/plain: [^|]*at the reading: frame\.settled true, frame\.atRest false/, /held: [^|]*at the reading: frame\.settled true, frame\.atRest false/,
+    /reduced: [^|]*at the reading: frame\.settled true, frame\.atRest false/, '"settledNotAtRest":[{"id":"readout-version-2-not-at-rest-wide","visit":"plain"},{"id":"readout-version-2-not-at-rest-wide","visit":"held"},{"id":"readout-version-2-not-at-rest-wide","visit":"reduced"}]', '"voided":[{"id":"readout-version-2-not-at-rest-wide","sentence":"the page was not at rest inside the 15000 ms', '"unsettled":[]',
+    '"notAtRest":[{"id":"readout-version-2-not-at-rest-wide","visit":"plain","missing":["frame.atRest"]},{"id":"readout-version-2-not-at-rest-wide","visit":"held","missing":["frame.atRest"]},{"id":"readout-version-2-not-at-rest-wide","visit":"reduced","missing":["frame.atRest"]}]',
+    /plain: [^|]*frame\.settled: true, and the page not at rest in 15000 ms \(asked \d+ time\(s\); missing frame\.atRest\)/]},
+  // THE REST READER (rest.mjs; lead, 5 December 2026, 9:16 AM MT, point 4, and 9:51 AM MT). Every other page of this table says
+  // the label layer's word `none` (fixtures/page.html). Seven pages, all at the medium size, so in the second part of the live
+  // fixture test (readings.mjs, fixtureParts):
+  //   pending then held: the wait is seen to ask four times in each visit, and the page is then judged;
+  //   pending for ever, on a page with no readout: void when the bound runs out, naming data-hairlines;
+  //   no word, ever: waited for the whole bound in each visit (lead, 10:30 AM MT: "an absent element waits under the same bound and
+  //   is `unstated` only when the bound ends with none"), then unstated, every clause read from the page unproven with the
+  //   sentence, listed, not void. Its wanted line changed with that ruling: it wanted one asking, it wants the bound;
+  //   no word until the third asking of the readout, then held: the wait is seen to ask four times, and the page is then judged;
+  //   held when the reading begins and pending before it ends: void, by the look after the reading;
+  //   held at both looks and pending for a moment between them: void, by the change of the word alone;
+  //   two elements with the word: unstated, with the count said.
+  // A word that is none of the three ("unstated, with the word it said") has no page: rest.test.mjs and rest-judge.test.mjs hold it, with no browser.
+  {...fx('readout-version-2-layer-pending-then-held', 'medium', {[runs]: S}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held \(rest asked 4 time\(s\) in \d+ ms\); level named/,
+    /held: [^|]*\(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held /, /reduced: [^|]*\(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held /, '"voided":[]', '"notAtRest":[]', '"lostRest":[]', '"unstated":[]']},
+  {...fx('rest-layer-pending-for-ever', 'medium', {[runs]: U}, {[runs]: 'the page was not at rest inside the 15000 ms it is waited for after the ready mark (provisional figure; plain visit): data-hairlines was "pending"'}),
+    listed: [/plain: [^|]*; frame\.settled: no readout, the quiet alone; label layer: pending to pending \(rest asked \d\d+ time\(s\) in 15\d{3} ms\); level named, no readout \|/, '"quietAlone":["rest-layer-pending-for-ever-medium"]', '"unstated":[]',
+      '"notAtRest":[{"id":"rest-layer-pending-for-ever-medium","visit":"plain","missing":["data-hairlines"]},{"id":"rest-layer-pending-for-ever-medium","visit":"held","missing":["data-hairlines"]},{"id":"rest-layer-pending-for-ever-medium","visit":"reduced","missing":["data-hairlines"]}]']},
+  {...fx('rest-layer-no-word', 'medium', {[runs]: U}, {[runs]: 'the label layer\'s word is unstated (plain visit): the page has no data-hairlines'}),
+    listed: [/plain: [^|]*; label layer: unstated \(the page has no data-hairlines\) to unstated \(the page has no data-hairlines\) \(rest asked \d\d+ time\(s\) in 15\d{3} ms\); level named, no readout \|/,
+      '"unstated":[{"id":"rest-layer-no-word-medium","sentence":"the label layer\'s word is unstated (plain visit): the page has no data-hairlines"}]', '"voided":[]', '"notAtRest":[]']},
+  {...fx('readout-version-2-layer-word-comes-late', 'medium', {[runs]: S}), listed: [/plain: [^|]*\(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held \(rest asked 4 time\(s\) in \d+ ms\); level named/,
+    /held: [^|]*; label layer: held to held \(rest asked 4 time\(s\)/, /reduced: [^|]*; label layer: held to held \(rest asked 4 time\(s\)/, '"voided":[]', '"notAtRest":[]', '"lostRest":[]', '"unstated":[]']},
+  {...fx('readout-version-2-layer-held-then-pending', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the page was at rest when the reading began and not when it ended (plain visit): data-hairlines was "pending"'}),
+    listed: [/plain: [^|]*; label layer: held to pending \(rest asked 1 time\(s\) in \d+ ms\), its word changed 1 time\(s\) after the reading began; level named/, /held: [^|]*; label layer: held to pending /, /reduced: [^|]*; label layer: held to pending /, '"notAtRest":[]', '"unstated":[]', '"noLookAfter":[]',
+      '"wordChanged":[{"id":"readout-version-2-layer-held-then-pending-medium","visit":"plain","changes":1},{"id":"readout-version-2-layer-held-then-pending-medium","visit":"held","changes":1},{"id":"readout-version-2-layer-held-then-pending-medium","visit":"reduced","changes":1}]',
+      '"lostRest":[{"id":"readout-version-2-layer-held-then-pending-medium","visit":"plain","lost":["data-hairlines"]},{"id":"readout-version-2-layer-held-then-pending-medium","visit":"held","lost":["data-hairlines"]},{"id":"readout-version-2-layer-held-then-pending-medium","visit":"reduced","lost":["data-hairlines"]}]',
+      '"voided":[{"id":"readout-version-2-layer-held-then-pending-medium","sentence":"the page was at rest when the reading began and not when it ended (plain visit): data-hairlines was \\"pending\\""}]']},
+  // held at both looks, and pending for a moment between them (lead, 11:05 AM MT: a change of the word after a reading began
+  // voids it): void by the change alone, on each of the three visits; the looks lose nothing, and nothing is unstated.
+  {...fx('readout-version-2-layer-held-pending-held', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the label layer\'s word changed after the reading began (plain visit): 2 change(s) of data-hairlines, the first from "held" to "pending" on '}),
+    listed: [/plain: [^|]*; label layer: held to held \(rest asked 1 time\(s\) in \d+ ms\), its word changed 2 time\(s\) after the reading began; level named/, /held: [^|]*; label layer: held to held \(rest asked 1 time\(s\) in \d+ ms\), its word changed 2 time\(s\) after the reading began; /,
+      /reduced: [^|]*; label layer: held to held \(rest asked 1 time\(s\) in \d+ ms\), its word changed 2 time\(s\) after the reading began; /, '"notAtRest":[]', '"lostRest":[]', '"noLookAfter":[]', '"unstated":[]',
+      '"wordChanged":[{"id":"readout-version-2-layer-held-pending-held-medium","visit":"plain","changes":2},{"id":"readout-version-2-layer-held-pending-held-medium","visit":"held","changes":2},{"id":"readout-version-2-layer-held-pending-held-medium","visit":"reduced","changes":2}]',
+      /"voided":\[\{"id":"readout-version-2-layer-held-pending-held-medium","sentence":"the label layer's word changed after the reading began \(plain visit\): 2 change\(s\) of data-hairlines, the first from \\"held\\" to \\"pending\\" on [^"]+ \d+ ms after the ready mark"\}\]/]},
+  {...fx('rest-layer-two-elements', 'medium', {[runs]: U}, {[runs]: 'the label layer\'s word is unstated (plain visit): 2 elements of the page have data-hairlines'}),
+    listed: ['label layer: unstated (2 elements of the page have data-hairlines) to unstated (2 elements of the page have data-hairlines)', '"unstated":[{"id":"rest-layer-two-elements-medium","sentence":"the label layer\'s word is unstated (plain visit): 2 elements of the page have data-hairlines"}]', '"voided":[]']},
   {...fx('readout-version-3', 'wide', {}), refuses: 'says version 3; this judge knows 1, 2'},
+  // THE LEVEL NAMED IN THE ADDRESS (readout.mjs, THE LEVEL; lead, 5 December 2026, 8:11 AM MT: "The plain and reduced addresses
+  // carry tier=balanced. The judge refuses a visit whose readout does not state quality.held true, as the version guard
+  // refuses ... a reading with a step inside it is void and named so ... Two fixture pages (stated, not stated)"). The first
+  // page states it: judged as the page of version 2 is, and each visit's part of the line says whether the level was named,
+  // what quality.held said and what quality.log and canvas.pixelRatio did between the reading's two looks. The second does not
+  // state it at an address that names the level: refused with these words, and nothing judged on it. The third (one page more
+  // than the order's two) states it and lets quality.log grow all the same: the reading is void and the sentence names the step.
+  {...fx('readout-version-2-level-held', 'wide', {[stage]: U}), listed: [/plain: [^|]*; level named, quality\.held true; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/,
+    /held: [^|]*; level not named, quality\.held false; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/, /reduced: [^|]*; level named, quality\.held true; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1$/m, '"voided":[]']},
+  {...fx('readout-version-2-level-not-held', 'wide', {}), refuses: 'does not say quality.held true at an address that names the level (tier=balanced), plain visit at /page.html?case=readout-version-2-level-not-held&tier=balanced, when the reading began: it says false'},
+  {...fx('readout-version-2-level-steps', 'wide', {[stage]: U, [runs]: U}, {[runs]: 'the scene\'s frame-rate fallback took a step during the reading (plain visit): quality.log grew from '}),
+    listed: [/plain: [^|]*; level named, quality\.held true; quality\.log \d+ to \d+, canvas\.pixelRatio 1 to 1 \|/, /held: [^|]*; level not named, quality\.held false; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/,
+      /"voided":\[\{"id":"readout-version-2-level-steps-wide","sentence":"the scene's frame-rate fallback took a step during the reading \(plain visit\): quality\.log grew from \d+ to \d+ entries, canvas\.pixelRatio stayed 1"\}\]/]},
+  // THE WAIT ON frame.settled (now the rest reader's wait, rest.mjs; lead, 5 December 2026, 4:38 AM MT: "the judge waits for the mark, then for
+  // frame.settled true, then for the quiet"). The first page's readout says false until 2,500 ms after its script ran: the
+  // judge must be seen to have asked more than once and waited, in each of its three visits, and then judges the page as the
+  // page of version 2 above. The second never says true, with tissue.reason "worker-failed": every clause the reading spoke for
+  // is unproven with that word in the sentence, and the view is listed. A page with no readout (ok-wide) says so.
+  {...fx('readout-version-2-settles-late', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked ([2-9]|\d\d) time\(s\)\)/,
+    /held: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, /reduced: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, '"unsettled":[]', '"quietAlone":[]', '"voided":[]', /plain: [^|]*at the reading: frame\.settled true, frame\.atRest true/]},
+  // ANIMATIONS WITH AN END, IN THE QUIET (lead, 5 December 2026, 6:34 AM MT). Both pages begin an animation with an end, by script,
+  // at the judge's first asking of the readout: after the older rest wait, which found nothing running, and so in the wait on
+  // frame.settled, on any machine. It changes nothing in the tree. On the first it lasts 1,200 ms: the quiet must be seen to wait
+  // for it in all three visits, and the page is judged as it stands afterwards. On the second it lasts 60 s: the quiet's bound
+  // runs out, the view is voided with the count and the name, and it is listed.
+  // (On the judge before this wait the first page's painted cap height read unproven, "1 moving ... inside a running animation": the reading was begun in it.)
+  {...fx('readout-version-2-animation-after-the-rest-wait', 'wide', {[stage]: U, [runs]: S, [cap]: S}), listed: [/plain: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/,
+    /held: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/, /reduced: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/, '"voided":[]', '"animationsOutlastedTheQuiet":[]']},
+  {...fx('readout-version-2-animation-outlasts-the-quiet', 'medium', {[runs]: U, [stage]: U}, {[runs]: '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; plain visit): fx-too-long on p'}),
+    listed: [/plain: 1 animation\(s\) with an end still ran at the quiet's bound of 5000 ms \(fx-too-long on p\); mark up/,
+      '"animationsOutlastedTheQuiet":[{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"plain","count":1,"names":["fx-too-long on p"]},{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"held","count":1,"names":["fx-too-long on p"]},{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"reduced","count":1,"names":["fx-too-long on p"]}]',
+      '"voided":[{"id":"readout-version-2-animation-outlasts-the-quiet-medium","sentence":"1 animation(s) with an end still ran when']},
+  {...fx('readout-version-2-never-settles', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; plain visit): its tissue.reason was "worker-failed"',
+    [stage]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
+    listed: [/plain: [^|]*frame\.settled: not true in 15000 ms \(asked \d+ time\(s\); tissue\.reason "worker-failed"\)/, '"unsettled":[{"id":"readout-version-2-never-settles-medium","visit":"plain","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"held","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"reduced","reason":"worker-failed"}]',
+      '"voided":[{"id":"readout-version-2-never-settles-medium","sentence":"the scene\'s readout did not say frame.settled true']},
   fx('readout-off-by-ten', 'wide', {[stage]: F}, {[stage]: 'disagree by more than 2 px (provisional)'}),
   fx('readout-on-dark-canvas', 'wide', {[stage]: F}),
   fx('readout-heart-joined-to-reflection', 'wide', {[stage]: F}),
@@ -157,7 +242,8 @@ export const fixtures = [
   fx('no-capitals-small', 'wide', {[cap]: F}),
   fx('slow-opening', 'wide', {[cap]: S, [runs]: S}),
   fx('never-rests', 'medium', {[cap]: U, [runs]: S}),
-  fx('opening-too-long', 'medium', {[cap]: U, [runs]: U}),
+  // An animation with an end that runs from load for 60 s outlasts the older rest wait and the quiet's bound alike: the view is voided, and what the voided reading said is kept.
+  {...fx('opening-too-long', 'medium', {[cap]: U, [runs]: U}, {[runs]: 'The voided reading said unproven: the page did not come to rest within 5000 ms'}), listed: ['"voided":[{"id":"opening-too-long-medium","sentence":"1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; plain visit): fx-in on p']},
   fx('cut-by-window', 'medium', {[cap]: F}),
   fx('span-rule', 'wide', {[cap]: S, [text]: S}),
   fx('closed-details', 'medium', {[cap]: S}),
@@ -178,9 +264,38 @@ export const fixtures = [
   fx('beat-held-at-plain', 'medium', {[runs]: F}),
   fx('beat-stops-under-reduced-motion', 'wide', {[runs]: F}),
   fx('beat-stops-under-reduced-motion', 'tablet', {[runs]: F}),
+  // The change is to be seen twice (lead, 5 December 2026, 3:37 AM MT). One arrival inside the heart after the first picture, then
+  // nothing: read as a beat before that ruling. The beating page is `ok`, whose reason must name two pairs.
+  fx('readout-one-arrival', 'wide', {[runs]: F}, {[runs]: 'changed once (a to b1 by '}),
+  fx('readout-one-arrival', 'phone', {[runs]: F}, {[runs]: 'and then stood for '}),
   fx('page-error-under-reduced-motion', 'medium', {[runs]: F}),
   fx('page-error', 'wide', {[runs]: F}),
   fx('console-error', 'medium', {[runs]: F}),
+  // THE TREE WATCH, the quiet wait and the img rule (tree.mjs). `listed`: words or patterns that the view's own line and lists
+  // at the end of a pass must hold (tree.mjs, unlisted).
+  // A page that changes while it is read: the reading is void and every clause of the view is unproven, with what changed.
+  fx('tree-changes-during', 'wide', {[runs]: U, [count]: U, [chips]: U, [text]: U, [cap]: U}, {[runs]: 'the page changed during the reading', [count]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
+  {...fx('tree-changes-during', 'phone', {[runs]: U, ...angles(N)}, {[runs]: 'element put in (span in body)'}), listed: ['"voided":[{"id":"tree-changes-during-phone","sentence":"the page changed during the reading']},
+  // The watch keeps 400 rows. A change that comes after they are full is in its count and not among them: the view is voided by the count.
+  {...fx('tree-rows-full-then-changes', 'medium', {[runs]: U}, {[runs]: 'none of them among the 400 rows the watch kept'}), listed: ['"voided":[{"id":"tree-rows-full-then-changes-medium","sentence":"the page changed after the reading began (plain visit): ', '"changedAfterReady":["tree-rows-full-then-changes-medium"]', /plain: mark up \d+; \d+ counted change\(s\) after the mark, the last /]},
+  // A page that never stays still for the quiet count: the wait is bounded, says that it was not reached, and the reading is void.
+  {...fx('tree-never-still', 'medium', {[runs]: U}, {[runs]: 'the page was not quiet for 200 ms inside the 5000 ms the judge waits before a reading (provisional figures; plain visit)'}), listed: ['quiet not reached in 5000 ms', '"voided":[{"id":"tree-never-still-medium","sentence":"the page was not quiet for 200 ms']},
+  // The ready mark taken down under the reading: a change by name, with what the page said it waited for.
+  {...fx('tree-mark-withdrawn', 'wide', {[runs]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}), listed: [/mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+/, '"markNotOnceUp":["tree-mark-withdrawn-wide"]']},
+  // The mark taken down before the reading and standing again later: the judge waits for it again, reads then, and nothing is
+  // void. The fall is still a counted change after the mark, and the view is listed for it.
+  {...fx('tree-mark-down-before-reading', 'medium', {[runs]: S, [count]: S}), listed: [/waited for the mark again 1 time\(s\); mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+; 1 counted change\(s\) after the mark/, '"voided":[]', '"changedAfterReady":["tree-mark-down-before-reading-medium"]']},
+  // A canvas given another width under the reading.
+  fx('tree-canvas-resized', 'wide', {[runs]: U}, {[runs]: 'canvas width changed (canvas from '}),
+  // Attributes, characters and hidden text nodes change all the time, as on a beating page of the product: nothing is counted,
+  // nothing is void, and the totals are in the record.
+  {...fx('tree-not-counted', 'wide', {[runs]: S, [count]: S}), listed: [/plain: mark up \d+; no counted change after the mark; not counted after the mark: [1-9]\d* attribute\(s\), [1-9]\d* character change\(s\), [1-9]\d* hidden text node\(s\)/, '"changedAfterReady":[]', '"voided":[]']},
+  {...fx('tree-not-counted', 'phone', {[runs]: S}), listed: [/held: mark up \d+; no counted change after the mark; not counted after the mark: [1-9]\d* attribute\(s\)/]},
+  // An img not complete at the mark is waited for: the reading is of the page with the img in it.
+  {...fx('tree-img-late', 'wide', {[runs]: F}), listed: ['"imgs":[]', '"voided":[]']},
+  {...fx('tree-img-late', 'phone', {[runs]: F}), listed: ['"imgs":[]', '"voided":[]']},
+  // An img that never loads: the wait ends at its bound, the reading is taken, and the img is printed by its address.
+  {...fx('tree-img-never', 'medium', {[runs]: S}), listed: [/"visit":"plain","address":"http:\/\/127\.0\.0\.1:\d+\/tall\.svg","state":"not loaded when the wait ended"/, /"visit":"held","address":"http:\/\/127\.0\.0\.1:\d+\/tall\.svg","state":"not loaded when the wait ended"/]},
   fx('missing-file', 'phone', {[runs]: F}),
   fx('outside-request', 'tablet', {[runs]: F}),
   // Elements that follow time (data-follows-time), measured at the plain address and the still one. Each screen says how many were let off.

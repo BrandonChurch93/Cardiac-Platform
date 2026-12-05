@@ -69,3 +69,24 @@ export function changedIn({a, b, box, differ = STAGE.differ}) {
     if (Math.abs(a.data[p] - b.data[p]) >= differ || Math.abs(a.data[p + 1] - b.data[p + 1]) >= differ || Math.abs(a.data[p + 2] - b.data[p + 2]) >= differ) n++;
   return {pixels: n, box: [l, t, r, bo], area: Math.max(0, r - l) * Math.max(0, bo - t)};
 }
+
+// Provisional, no kit source: how many pixels must change inside the heart's box for the judge to say the drawn heart changed, and
+// how long the scene's time must have run with no such change before the judge says the heart stands (a heart rests between beats).
+export const BEAT_MIN_PX = 16, BEAT_STILL_MS = 1500;
+// The beating check's two pure parts (lead, 5 December 2026, 3:37 AM MT: "the change seen twice, first to a later picture and
+// again between two later ones"). pairs: [{from, to, pixels}] over the pictures in the order they were taken, 0 the first; pixels
+// is how many changed inside the heart's box between the two. A pair shows a change when its pixels reach min.
+// seenTwice: two such pairs whose stretches of time do not overlap (the second begins at or after the picture the first ends
+// on), the earliest there are, or null. One arrival between two pictures can show in several pairs; it never shows in two that
+// do not overlap.
+export function seenTwice(pairs, min) {
+  const big = pairs.filter(p => p.pixels >= min).sort((p, q) => p.to - q.to || p.from - q.from);
+  for (const p of big) { const q = big.find(q => q.from >= p.to); if (q) return [p, q]; }
+  return null;
+}
+// stoodFrom: the earliest picture from which on no pair shows a change (0 when none does at all).
+export function stoodFrom(pairs, count, min) {
+  let from = 0; for (const p of pairs) if (p.pixels >= min) from = Math.max(from, p.from + 1);
+  return Math.min(from, Math.max(0, count - 1));
+}
+

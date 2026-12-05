@@ -136,7 +136,8 @@ export function census(opts) {
       const cx = c ? c[0] + c[2] / 2 : -1, cy = c ? c[1] + c[3] / 2 : -1, hit = c ? document.elementFromPoint(cx, cy) : null;
       row.target = {disabled: e.matches(':disabled') || e.getAttribute('aria-disabled') === 'true', pointerEvents: s.pointerEvents,
         name: (e.getAttribute('aria-label') || e.textContent || e.getAttribute('title') || '').trim().replace(/\s+/g, ' ').slice(0, 60),
-        inline: s.display === 'inline', reached: !!hit && (hit === e || e.contains(hit) || hit.contains(e))};
+        // reached, in the narrow sense: the control, or something inside it, is on top at the point. A control that lies under an ancestor's own drawing there is not reached, and the ancestor is named in a fact of its own (lead, 5 December 2026, 12:37 PM MT).
+        inline: s.display === 'inline', reached: !!hit && (hit === e || e.contains(hit)), ...(hit && hit !== e && hit.contains(e) ? {coveredByAncestor: desc(hit)} : {})};
     }
     // A notice must not be covered: what stands on top at its centre and at four points 2 px inside its corners.
     if (role === 'notice' && c) row.reachedAt = [[c[0] + c[2] / 2, c[1] + c[3] / 2], [c[0] + 2, c[1] + 2], [c[0] + c[2] - 2, c[1] + 2], [c[0] + 2, c[1] + c[3] - 2], [c[0] + c[2] - 2, c[1] + c[3] - 2]].map(([x, y]) => {
@@ -224,6 +225,7 @@ export function figureProbe(parents) {
     const parent = all[i]; if (!parent) { out.push({parent: i, error: 'gone'}); continue; }
     const span = document.createElement('span');
     span.setAttribute('aria-hidden', 'true');
+    span.setAttribute('data-layoutcheck', 'figure-probe'); // the judge's own node: the watch on the tree (tree.mjs, OWN_MARK) does not count it
     span.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;text-transform:none';
     parent.appendChild(span);
     const a = getComputedStyle(parent), b = getComputedStyle(span), widths = [];
