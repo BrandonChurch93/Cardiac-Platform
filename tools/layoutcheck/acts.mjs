@@ -1,12 +1,498 @@
-// The reading "acts": the judge acts on the page (pointer, keys, a press) and reads what the page does.
-// NOT BUILT YET: this first commit holds the fixture pages and their list only, so that they are seen to fail first.
-import {opened} from './reading-kit.mjs';
+// The reading "acts": the judge acts on the page and reads what the page does. One visit of its own, at the still address
+// (?studyFrame=0, so that nothing moves but what the judge moves), with the real pointer and the real keys of the browser.
+// It owns four whole clauses:
+//   angles/hover-panel-facing                         a panel under the pointer turns to face the visitor, and turns back
+//   light/other-panels-dim                            panels dim when another has the pointer
+//   light/pointer-light-on-tissue-and-nearest-glass   the pointer carries a soft light across the tissue and the nearest edge of glass
+//   count/oldest-fold-on-overflow                     a further panel folds the oldest into a chip, and the chip opens it again
+//
+// THE VISIT, in this order, and nothing else:
+//   1. The pointer is parked on a point that is on no panel, chip, control or canvas. The census and a picture are taken at rest.
+//   2. Every panel that stands turned at rest (1024 px and wider) is given the pointer, at a point inside it that reaches it. Its
+//      four corners as drawn (the browser's own box model, with every transform) are read after the dwell and the turn, then every
+//      100 ms until two readings agree; then the pointer is parked again and the corners are read the same way. Where two panels or
+//      more are open, the others are pictured with their text and without it, at rest and while the first one has the pointer.
+//   3. The pointer rests on the tissue at two points, and a picture is taken at each. Then the heart is dragged by one eighth of
+//      the window's width in eight steps and pictured while held.
+//   4. DEPTH 1: every control of the resting view that is enabled, reached, not a link and not a canvas is pressed once. After each
+//      press the census is taken; Escape is pressed; where the page is not as it was at rest, or the address changed, it is loaded
+//      again. Downloads are refused for the whole visit; a press that asks for one is recorded.
+//   5. THE CHAIN, only where a press at depth 1 opened a panel: from a fresh load, that control is pressed until a panel opens
+//      beyond the caps (five openings at most); then the chip of the folded panel is pressed, twice at most. Where the resting view
+//      held fewer than two panels and the chain holds two, the dimming is read there once.
+//
+// WHAT IS NOT LOOKED FOR (the lead's ruling of December 5, 2026, 2:11 AM MT, R1 to R3): a control first shown by a press is not
+// pressed, so an overflow reached only through a control inside an opened panel is not looked for; a panel first shown by a press
+// is not given the pointer for the facing; a link is not followed (its address is another tuple of the judge's). Text sharp while
+// a panel turns (kit/03-METHOD.md) is owned by no clause and is not read here.
+//
+// Every number below that is not a key of the config is the lead's ruling of that hour and is provisional until the look sample;
+// every reason that uses one says so.
+import {readFileSync} from 'node:fs';
+import {census} from './census.mjs';
 import {actsFixtures} from './fixtures/acts.mjs';
+import {decode} from './ink.mjs';
+import {BEAT_MIN_PX, flatTransform, measure} from './judge.mjs';
+import {STAGE} from './outline.mjs';
+import {opened} from './reading-kit.mjs';
+import {atRest, hideText, REST_MS} from './visit.mjs';
 
+const NAME = 'acts', PANEL = ['main', 'supporting', 'sheet'];
 const CLAUSES = ['angles/hover-panel-facing', 'light/other-panels-dim', 'light/pointer-light-on-tissue-and-nearest-glass', 'count/oldest-fold-on-overflow'];
-export const reading = {
-  name: 'acts', clauses: CLAUSES, fixtures: actsFixtures,
-  visit: (browser, at) => opened(browser, at, 'acts', async () => {}, {still: 0}),
-  // Below the medium breakpoint judge.mjs speaks for angles/hover-panel-facing itself; a clause has one owner on a tuple.
-  judge: ({tuple}) => CLAUSES.filter(c => !(tuple.band === 'sheets' && c === 'angles/hover-panel-facing')).map(c => ({limit: c.split('/')[0], clause: c.split('/')[1], result: 'unproven', reason: 'the reading acts is not built yet', facts: {}}))
+export const RULED = "the lead's ruling of December 5, 2026, 2:11 AM MT";
+export const ACTS = {
+  depth: 1,                                                   // R1: controls of the resting view only
+  settle: {everyMs: 100, withinPx: 0.5, boundMs: 2000},       // R6: settled is two readings that agree within 0.5 px; the bound is 2,000 ms
+  dimWithin: 0.05,                                            // R4: the ink stands at 1 - othersDim of rest, plus or minus 0.05 of rest
+  light: {levels: 8, acrossPx: 16, bandPx: 4, ringPx: 24},    // R8 and R9
+  turn: {share: 1 / 8, steps: 8},                             // R11: one eighth of the width, in 8 steps
+  chain: {openings: 5, chipPresses: 2},                       // R1: the chain as bound
+  pointerRestMs: 300, afterActMs: 100, inkFloor: 2000         // the builder's own waits, and the least ink (summed levels) a panel must show to be read
 };
+const provisional = 'provisional until the look sample, ' + RULED;
+export const FINGER = 'a mouse at a finger size; the kit names no hover for a finger'; // R12
+
+// ---- geometry: a quad is the eight numbers of a border box as drawn, top left, top right, bottom right, bottom left ----
+const pts = q => [[q[0], q[1]], [q[2], q[3]], [q[4], q[5]], [q[6], q[7]]];
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const r3 = n => Math.round(n * 1000) / 1000;
+// The shorter of two facing edges over the longer, for the upright pair and for the level pair; the smaller of the two.
+// A panel that faces the visitor has both at 1.
+export function edgeRatio(q) {
+  const p = pts(q), pair = (a, b) => Math.max(a, b) > 0 ? Math.min(a, b) / Math.max(a, b) : 0;
+  return Math.min(pair(dist(p[0], p[3]), dist(p[1], p[2])), pair(dist(p[0], p[1]), dist(p[3], p[2])));
+}
+export const quadOff = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+const boxOf = q => { const p = pts(q), xs = p.map(v => v[0]), ys = p.map(v => v[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+const insidePoints = q => { const p = pts(q), c = [(p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4]; return [c, ...p.map(v => [(v[0] + c[0]) / 2, (v[1] + c[1]) / 2])].map(v => v.map(Math.round)); };
+const toSegment = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0; return {d: Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy), along: t * Math.sqrt(l2)}; };
+const withinQuad = (p, q, slack = 0.5) => { const v = pts(q); let area = 0; for (let k = 0; k < 4; k++) area += v[k][0] * v[(k + 1) % 4][1] - v[(k + 1) % 4][0] * v[k][1];
+  const turn = area >= 0 ? 1 : -1; for (let k = 0; k < 4; k++) { const a = v[k], b = v[(k + 1) % 4], l = dist(a, b); if (l && turn * ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / l < -slack) return false; } return true; };
+
+// ---- the state of the page, from the judge's own census: open panels, chips and controls, each with a name ----
+const flat = e => e.transforms.every(t => flatTransform(t.transform) && (!t.rotate || t.rotate === 'none'));
+const nameOf = (c, e) => (c.runs.find(r => r.markedBy === e.i)?.text ?? e.desc).slice(0, 60);
+export function stateOf(c) {
+  const seen = c.elements.filter(e => e.visible);
+  const panels = seen.filter(e => PANEL.includes(e.role)).map(e => ({i: e.i, role: e.role, name: nameOf(c, e), desc: e.desc, box: e.visible, flat: flat(e)}));
+  const controls = seen.filter(e => e.target).map(e => ({i: e.i, tag: e.tag, name: e.target.name, disabled: e.target.disabled, reached: e.target.reached, box: e.visible, rect: e.rect}));
+  const chips = seen.filter(e => e.role === 'chip').map(e => { const t = controls.find(x => x.i === e.i) ?? controls.find(x => c.elements.find(y => y.i === x.i).ancestors.includes(e.i));
+    return {i: e.i, name: nameOf(c, e), control: t ? {name: t.name, box: t.box, pressable: !t.disabled && t.reached} : null}; });
+  return {panels, chips, controls};
+}
+const sig = s => JSON.stringify([s.panels.map(p => [p.role, p.name]), s.chips.map(p => p.name), s.controls.map(x => [x.tag, x.name, x.box.map(Math.round)])]);
+const lite = s => ({panels: s.panels.map(p => ({role: p.role, name: p.name})), chips: s.chips.map(p => ({name: p.name}))});
+const centre = b => [Math.round(b[0] + b[2] / 2), Math.round(b[1] + b[3] / 2)];
+const bandOf = (config, w) => w >= config.layout.breakpoints.wide ? 'wide' : w >= config.layout.breakpoints.medium ? 'medium' : 'sheets';
+
+// ---- the caps and the chain ----
+// The caps are the judge's own: layout.panels (main, supporting; below the medium breakpoint a "sheet" is the main panel), and
+// at medium one panel in all (smallerScreens/one-panel-at-a-time).
+const group = role => role === 'supporting' ? 'supporting' : 'main';
+export function capsOf(config, band) {
+  const cap = {main: config.layout.panels.main, supporting: config.layout.panels.supporting}, all = band === 'medium' ? 1 : null;
+  const count = s => ({main: s.panels.filter(p => group(p.role) === 'main').length, supporting: s.panels.filter(p => p.role === 'supporting').length, all: s.panels.length});
+  return {cap, all, count,
+    full: (s, role) => all !== null ? count(s).all >= all : count(s)[group(role)] >= cap[group(role)],
+    over: s => { const n = count(s); return n.main > cap.main || n.supporting > cap.supporting || (all !== null && n.all > all); },
+    counted: (s, role) => all !== null ? s.panels : s.panels.filter(p => group(p.role) === group(role)),
+    words: 'caps: ' + cap.main + ' main and ' + cap.supporting + ' supporting' + (all !== null ? ', and at this width ' + all + ' panel in all' : ''),
+    say: s => { const n = count(s); return n.main + ' main and ' + n.supporting + ' supporting open'; }};
+}
+// steps: the resting view first, then one for each press of the chain: {kind: 'rest' | 'open' | 'chip', panels: [{role, name}],
+// chips: [{name}], reopens?}. Age is what the judge saw: every panel of the resting view is older than any it saw open; among the
+// panels of the resting view the judge saw no order, so any of them may be "the oldest" there (ties: true says this happened).
+export function chainVerdict(steps, band, config) {
+  const caps = capsOf(config, band), age = new Map(steps[0].panels.map(p => [p.name, 0])), out = {reached: false, faults: [], unclear: [], folds: 0, reopened: 0, ties: false, pending: null, events: []};
+  const names = s => s.panels.map(p => p.name);
+  for (const [k, s] of steps.entries()) if (new Set(names(s)).size !== s.panels.length) out.unclear.push('two open panels carry one name after press ' + k + ' (' + names(s).join(', ') + '); the judge cannot tell which is the oldest');
+  if (out.unclear.length) return out;
+  // The oldest of those that count toward the cap that was full, as the judge saw them open.
+  const check = (prev, cur, k, role, what) => {
+    const gone = names(prev).filter(n => !names(cur).includes(n)), fresh = cur.chips.map(c => c.name).filter(n => !prev.chips.some(c => c.name === n));
+    if (caps.over(cur) || !gone.length) { out.faults.push(what + ' and nothing folded: ' + caps.say(cur) + ' (' + caps.words + ')'); return; }
+    const counted = caps.counted(prev, role).map(p => p.name), least = Math.min(...counted.map(n => age.get(n))), oldest = counted.filter(n => age.get(n) === least);
+    if (gone.length !== 1 || !oldest.includes(gone[0])) { out.faults.push(what + ' and ' + gone.map(n => '"' + n + '"').join(' and ') + ' left the view, not the oldest (' + oldest.map(n => '"' + n + '"').join(' or ') + ')'); return; }
+    if (oldest.length > 1) out.ties = true;
+    for (const n of gone) age.delete(n);
+    if (!fresh.length) { out.faults.push(what + ' and "' + gone[0] + '" left the view, but no chip stands for it'); return; }
+    out.folds++; out.pending = {panel: gone[0], chip: fresh[0]}; out.events.push('press ' + k + ': ' + what + ', "' + gone[0] + '" folded into a chip');
+  };
+  for (let k = 1; k < steps.length; k++) {
+    const prev = steps[k - 1], cur = steps[k], added = cur.panels.filter(p => !names(prev).includes(p.name)), freshChips = cur.chips.filter(c => !prev.chips.some(x => x.name === c.name));
+    if (cur.kind === 'open') {
+      if (!added.length && !freshChips.length) { out.events.push('press ' + k + ': nothing opened'); continue; }
+      if (!added.length) { out.reached = true; out.faults.push('press ' + k + ' asked for a further panel; none opened and a chip "' + freshChips[0].name + '" appeared: what was folded is the panel asked for, not the oldest'); break; }
+      const role = added[0].role, wasFull = caps.full(prev, role);
+      for (const p of added) age.set(p.name, k);
+      if (!wasFull && !caps.over(cur)) { out.events.push('press ' + k + ': "' + added[0].name + '" opened within the caps'); continue; }
+      out.reached = true; check(prev, cur, k, role, 'a further panel "' + added[0].name + '" opened');
+    } else {
+      out.pending = null;
+      const back = cur.panels.find(p => p.name === cur.reopens);
+      if (!back) { out.faults.push('press ' + k + ': the chip of "' + cur.reopens + '" was pressed and did not open it again'); break; }
+      age.set(back.name, k); out.reopened++;
+      const others = {...prev, panels: prev.panels};
+      if (caps.full(others, back.role)) check(prev, cur, k, back.role, 'the chip opened "' + back.name + '" again');
+      else out.events.push('press ' + k + ': the chip opened "' + back.name + '" again');
+    }
+    if (out.faults.length) break;
+  }
+  return out;
+}
+
+// ---- pictures: {data, width, height} of three channels, with x and y the window's point at which the picture begins ----
+const sum3 = (p, i) => p.data[i] + p.data[i + 1] + p.data[i + 2];
+const at = (p, x, y) => x < p.x || y < p.y || x >= p.x + p.width || y >= p.y + p.height ? -1 : ((y - p.y) * p.width + (x - p.x)) * 3;
+// The ink of a box: how far the picture with its text differs from the picture without it, summed over the box.
+export function inkIn(shown, hidden, box) {
+  let s = 0;
+  for (let y = Math.floor(box[1]); y < Math.ceil(box[3]); y++) for (let x = Math.floor(box[0]); x < Math.ceil(box[2]); x++) {
+    const a = at(shown, x, y), b = at(hidden, x, y); if (a < 0 || b < 0) continue;
+    s += Math.abs(shown.data[a] - hidden.data[b]) + Math.abs(shown.data[a + 1] - hidden.data[b + 1]) + Math.abs(shown.data[a + 2] - hidden.data[b + 2]);
+  }
+  return s;
+}
+// Tissue: a pixel of the heart's canvas whose three channels add up to more than the judge's own bodySum (outline.mjs) in the
+// picture at rest. Two points for the pointer: on the middle line of the tissue's box, a quarter and three quarters along its longer side.
+export function tissueOf(pic, canvas) {
+  const l = Math.max(pic.x, Math.ceil(canvas[0])), t = Math.max(pic.y, Math.ceil(canvas[1])), r = Math.min(pic.x + pic.width, Math.floor(canvas[0] + canvas[2])), b = Math.min(pic.y + pic.height, Math.floor(canvas[1] + canvas[3]));
+  const is = (x, y) => x >= l && x < r && y >= t && y < b && sum3(pic, at(pic, x, y)) > STAGE.bodySum;
+  let x0 = r, y0 = b, x1 = -1, y1 = -1, n = 0;
+  for (let y = t; y < b; y++) for (let x = l; x < r; x++) if (is(x, y)) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (!n) return null;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, level = w >= h, mid = level ? Math.round((y0 + y1) / 2) : Math.round((x0 + x1) / 2);
+  const pick = f => { const want = Math.round(level ? x0 + w * f : y0 + h * f);
+    for (let d = 0; d < Math.max(w, h); d++) for (const s of [want - d, want + d]) { const p = level ? [s, mid] : [mid, s]; if (is(p[0], p[1])) return p; } return null; };
+  const p1 = pick(0.25), p2 = pick(0.75);
+  return {box: [x0, y0, x1 + 1, y1 + 1], pixels: n, points: p1 && p2 ? [p1, p2] : null, bounds: [l, t, r, b], is};
+}
+// The light on the tissue with the pointer at one point: pixels of tissue that rose by `levels` or more in any channel against the
+// picture at rest, farther than `ringPx` from the pointer. The largest joined body of them must be `acrossPx` wide or tall; their
+// middle must lie nearer this point than the other one.
+export function lightAt({parked, shot, canvas, pointer, other, rule = ACTS.light}) {
+  const tis = tissueOf(parked, canvas); if (!tis) return null;
+  const [l, t, r, b] = tis.bounds, W = r - l, H = b - t, lit = new Uint8Array(W * H); let n = 0, sx = 0, sy = 0, ring = 0;
+  for (let y = t; y < b; y++) for (let x = l; x < r; x++) {
+    if (!tis.is(x, y)) continue;
+    const i = at(parked, x, y), j = at(shot, x, y); if (j < 0) continue;
+    if (Math.max(shot.data[j] - parked.data[i], shot.data[j + 1] - parked.data[i + 1], shot.data[j + 2] - parked.data[i + 2]) < rule.levels) continue;
+    if (Math.hypot(x + 0.5 - pointer[0], y + 0.5 - pointer[1]) <= rule.ringPx) { ring++; continue; }
+    lit[(y - t) * W + (x - l)] = 1; n++; sx += x + 0.5; sy += y + 0.5;
+  }
+  let across = 0; const stack = new Int32Array(W * H);
+  for (let i = 0; i < W * H; i++) { if (lit[i] !== 1) continue;
+    let top = 0, x0 = W, y0 = H, x1 = -1, y1 = -1; stack[top++] = i; lit[i] = 2;
+    while (top) { const k = stack[--top], x = k % W, y = (k - x) / W; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if ((dx || dy) && X >= 0 && Y >= 0 && X < W && Y < H && lit[Y * W + X] === 1) { lit[Y * W + X] = 2; stack[top++] = Y * W + X; } } }
+    across = Math.max(across, x1 - x0 + 1, y1 - y0 + 1); }
+  const mid = n ? [sx / n, sy / n] : null;
+  return {litPx: n, litInsideRingPx: ring, acrossPx: across, middle: mid ? mid.map(v => Math.round(v * 10) / 10) : null, nearerItsOwnPoint: !!mid && dist(mid, pointer) < dist(mid, other)};
+}
+// The light on the nearest edge of glass: of the open panels the one whose drawn edge is nearest the pointer, and that edge. Inside
+// the panel, within `bandPx` of the edge, the pixels that rose by `levels` or more are laid along the edge; `acrossPx` places of it must be lit.
+export function glassAt({parked, shot, panels, pointer, rule = ACTS.light}) {
+  let best = null; const sides = ['top', 'right', 'bottom', 'left'];
+  for (const p of panels) { const v = pts(p.quad); for (let k = 0; k < 4; k++) { const d = toSegment(pointer, v[k], v[(k + 1) % 4]).d; if (!best || d < best.d) best = {d, p, k}; } }
+  if (!best) return null;
+  const v = pts(best.p.quad), a = v[best.k], b = v[(best.k + 1) % 4], along = new Set(), m = rule.bandPx + 1;
+  for (let y = Math.floor(Math.min(a[1], b[1]) - m); y <= Math.ceil(Math.max(a[1], b[1]) + m); y++) for (let x = Math.floor(Math.min(a[0], b[0]) - m); x <= Math.ceil(Math.max(a[0], b[0]) + m); x++) {
+    const i = at(parked, x, y), j = at(shot, x, y); if (i < 0 || j < 0) continue;
+    const c = [x + 0.5, y + 0.5], s = toSegment(c, a, b); if (s.d > rule.bandPx || !withinQuad(c, best.p.quad)) continue;
+    if (Math.max(shot.data[j] - parked.data[i], shot.data[j + 1] - parked.data[i + 1], shot.data[j + 2] - parked.data[i + 2]) >= rule.levels) along.add(Math.round(s.along));
+  }
+  return {panel: best.p.name, edge: sides[best.k], edgePx: Math.round(dist(a, b)), fromPointerPx: Math.round(best.d), litAlongPx: along.size};
+}
+// How many pixels of a box differ by the judge's own `differ` levels or more between two pictures.
+export function changedPx(a, b, box) {
+  let n = 0;
+  for (let y = Math.floor(box[1]); y < Math.ceil(box[3]); y++) for (let x = Math.floor(box[0]); x < Math.ceil(box[2]); x++) { const i = at(a, x, y), j = at(b, x, y); if (i < 0 || j < 0) continue;
+    if (Math.abs(a.data[i] - b.data[j]) >= STAGE.differ || Math.abs(a.data[i + 1] - b.data[j + 1]) >= STAGE.differ || Math.abs(a.data[i + 2] - b.data[j + 2]) >= STAGE.differ) n++; }
+  return n;
+}
+
+// ---- the visit ----
+// Inside the page: a point of the window that is on no panel, chip, control or canvas, for the pointer to rest on between acts.
+function parkPoint() {
+  const not = '[data-layout-role="main"],[data-layout-role="supporting"],[data-layout-role="sheet"],[data-layout-role="chip"],[data-layout-role="popover"],[data-layout-role="card"],canvas,a[href],button,input,select,textarea,summary,[role=button],[role=tab],[tabindex]';
+  for (const [x, y] of [[1, 1], [innerWidth - 2, 1], [1, innerHeight - 2], [innerWidth - 2, innerHeight - 2], [Math.round(innerWidth / 2), 1], [1, Math.round(innerHeight / 2)], [innerWidth - 2, Math.round(innerHeight / 2)]]) {
+    const e = document.elementFromPoint(x, y); if (e && !e.closest(not)) return [x, y]; }
+  return null;
+}
+// Inside the page: the first of the points at which the element of that census index, or something it holds, is on top.
+function reach({i, points}) { const e = document.body.querySelectorAll('*')[i]; if (!e) return null;
+  for (const [x, y] of points) { const hit = document.elementFromPoint(x, y); if (hit && (hit === e || e.contains(hit))) return [x, y]; } return null; }
+function onCanvas(points) { return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); return hit ? hit.tagName === 'CANVAS' ? true : (hit.tagName.toLowerCase() + (hit.className && typeof hit.className === 'string' ? '.' + hit.className.split(' ')[0] : '')) : 'nothing'; }); }
+function marked() { const all = [...document.body.querySelectorAll('*')]; return [...document.querySelectorAll('[data-layout-role]')].map(e => all.indexOf(e)); }
+
+const configAsBuilt = () => JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
+export function visit(browser, where) {
+  return opened(browser, where, NAME, (page, save) => work(page, save, where, configAsBuilt()), {still: 0});
+}
+async function work(page, save, where, config) {
+  const t0 = Date.now(), vw = where.viewport.width, vh = where.viewport.height, band = bandOf(config, vw), ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle;
+  const rec = {schema: 'cardiac-layout-acts/1', address: page.url(), viewport: [vw, vh], band, used: {dwellMs: ms.dwell, turnMs: ms.turn, backMs: ms.back, ...ACTS}, loads: 1, downloads: [], tookMs: {}};
+  const keep = (suffix, what) => save(suffix, Buffer.isBuffer(what) ? what : Buffer.from(JSON.stringify(what)));
+  // Downloads are refused for the whole visit (R2). The command goes to this page's own DevTools session; it is no launch flag.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Page.setDownloadBehavior', {behavior: 'deny'});
+  let during = 'rest'; const asked = [];
+  page.on('download', d => { const row = {file: d.suggestedFilename(), during, ended: null}; rec.downloads.push(row); asked.push(d.failure().then(f => { row.ended = f ?? 'saved'; }, () => { row.ended = 'unknown'; })); });
+  const load = async () => {
+    await page.goto(rec.address, {waitUntil: 'domcontentloaded'});
+    await page.locator('main[data-screen="' + where.code + '"]').first().waitFor({state: 'attached'});
+    await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({state: 'attached'});
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    await page.waitForTimeout(400); await page.evaluate(atRest, REST_MS); rec.loads++;
+  };
+  // After an act: a short wait, then the judge's own rest. An act that took the page to another address is waited out.
+  const settled = async () => { await page.waitForTimeout(ACTS.afterActMs); try { await page.evaluate(atRest, REST_MS); } catch { await page.waitForLoadState('domcontentloaded'); await page.waitForTimeout(ACTS.afterActMs); } };
+  const look = () => page.evaluate(census, {});
+  const shot = clip => page.screenshot({type: 'png', caret: 'initial', ...(clip ? {clip} : {})});
+  const clipOf = boxes => { const l = Math.max(0, Math.floor(Math.min(...boxes.map(b => b[0])))), t = Math.max(0, Math.floor(Math.min(...boxes.map(b => b[1])))), r = Math.min(vw, Math.ceil(Math.max(...boxes.map(b => b[2])))), b = Math.min(vh, Math.ceil(Math.max(...boxes.map(b => b[3]))));
+    return r - l >= 1 && b - t >= 1 ? {x: l, y: t, width: r - l, height: b - t} : null; };
+  // The corners of every marked element as drawn, by census index. The browser's box model carries every transform.
+  const quads = async () => { const idx = await page.evaluate(marked), {root} = await cdp.send('DOM.getDocument', {depth: 0}), {nodeIds} = await cdp.send('DOM.querySelectorAll', {nodeId: root.nodeId, selector: '[data-layout-role]'});
+    if (nodeIds.length !== idx.length) throw Error('the page changed while its marked elements were being read');
+    const out = new Map(); for (let k = 0; k < idx.length; k++) { let quad = null; try { quad = (await cdp.send('DOM.getBoxModel', {nodeId: nodeIds[k]})).model.border.map(r3); } catch { /* not drawn */ } out.set(idx[k], {nodeId: nodeIds[k], quad}); } return out; };
+  const quadOf = async nodeId => (await cdp.send('DOM.getBoxModel', {nodeId})).model.border.map(r3);
+  // Read every 100 ms until two readings agree within 0.5 px, for 2,000 ms at most. frames: each reading's time and edge ratio.
+  const settle = async nodeId => { const from = Date.now(); let prev = await quadOf(nodeId); const frames = [{ms: 0, ratio: r3(edgeRatio(prev))}];
+    for (;;) { await page.waitForTimeout(S.everyMs); const q = await quadOf(nodeId), at = Date.now() - from; frames.push({ms: at, ratio: r3(edgeRatio(q))});
+      if (quadOff(q, prev) <= S.withinPx) return {settled: true, quad: q, frames}; prev = q; if (at >= S.boundMs) return {settled: false, quad: q, frames}; } };
+  // The others, pictured with their text and without it (the judge's own way of hiding text, visit.mjs).
+  const pair = async (suffix, clip) => { keep(suffix + '.png', await shot(clip)); const style = await page.addStyleTag({content: hideText}); try { keep(suffix + '-hidden.png', await shot(clip)); } finally { await style.evaluate(e => e.remove()); } };
+  const park = await page.evaluate(parkPoint);
+  if (!park) throw Error('no point of the window is clear of every panel, chip, control and canvas: the pointer cannot be parked');
+  rec.park = park; const toPark = () => page.mouse.move(park[0], park[1], {steps: 2});
+  // One panel given the pointer. dim: {suffix, others} pictures the others at rest (before) and while this one has the pointer.
+  const hover = async (p, node, dim) => {
+    const h = {i: p.i, name: p.name, role: p.role, rest: node.quad, restRatio: r3(edgeRatio(node.quad))};
+    const point = await page.evaluate(reach, {i: p.i, points: insidePoints(node.quad)});
+    if (!point) { h.unreached = true; return h; }
+    if (dim) await pair(dim.suffix + '-rest', dim.clip);
+    h.at = point; await page.mouse.move(point[0], point[1], {steps: 2}); await page.waitForTimeout(ms.dwell + ms.turn);
+    h.on = await settle(node.nodeId);
+    if (dim) await pair(dim.suffix + '-hover', dim.clip);
+    await toPark();
+    if (dim || quadOff(h.on.quad, node.quad) > S.withinPx) { await page.waitForTimeout(ms.back); h.off = await settle(node.nodeId); await page.evaluate(atRest, REST_MS); }
+    else { await page.waitForTimeout(ACTS.afterActMs); h.off = {settled: true, quad: await quadOf(node.nodeId), frames: []}; }
+    return h;
+  };
+  const dimOf = (s, q, first, suffix) => { const others = s.panels.filter(p => p !== first && q.get(p.i)?.quad).map(p => ({i: p.i, name: p.name, box: boxOf(q.get(p.i).quad)})), clip = others.length ? clipOf(others.map(o => o.box)) : null;
+    return clip ? {suffix, clip, others, hovered: first.name} : null; };
+
+  // 1. at rest
+  await page.mouse.move(park[0], park[1]); await page.waitForTimeout(ACTS.afterActMs);
+  const c0 = await look(), s0 = stateOf(c0), restSig = sig(s0); keep('.rest.census.json', c0);
+  const parkedBytes = await shot(); keep('.parked.png', parkedBytes);
+  const q0 = await quads();
+  rec.panels = s0.panels.map(p => ({i: p.i, role: p.role, name: p.name, flat: p.flat, quad: q0.get(p.i)?.quad ?? null}));
+
+  // 2. the pointer on the panels
+  during = 'hover'; let t = Date.now();
+  const turned = band === 'sheets' ? [] : s0.panels.filter(p => !p.flat && q0.get(p.i)?.quad), first = turned[0] ?? s0.panels.find(p => q0.get(p.i)?.quad);
+  rec.hovers = []; rec.dim = s0.panels.length >= 2 && first ? dimOf(s0, q0, first, '.dim') : null;
+  for (const p of s0.panels.length >= 2 && first && !turned.length ? [first] : turned) rec.hovers.push(await hover(p, q0.get(p.i), p === first ? rec.dim : null));
+  rec.tookMs.hover = Date.now() - t;
+
+  // 3. the pointer on the tissue, and the turn
+  during = 'light'; t = Date.now();
+  const canvas = c0.elements.find(e => e.tag === 'canvas' && e.visible && c0.host && e.ancestors.includes(c0.host.i)) ?? c0.elements.find(e => e.tag === 'canvas' && e.visible);
+  rec.light = {canvas: canvas?.visible ?? null, tissue: null, points: null, reached: null}; let turnedHeart = false;
+  if (canvas) {
+    const parked = {...await decode(parkedBytes), x: 0, y: 0}, tis = tissueOf(parked, canvas.visible);
+    if (tis?.points) {
+      rec.light.tissue = tis.box; rec.light.points = tis.points; rec.light.reached = await page.evaluate(onCanvas, tis.points);
+      if (rec.light.reached.every(r => r === true)) {
+        const [p1, p2] = tis.points;
+        await page.mouse.move(p1[0], p1[1], {steps: 3}); await page.waitForTimeout(ACTS.pointerRestMs); keep('.light-1.png', await shot());
+        await page.mouse.move(p2[0], p2[1], {steps: 3}); await page.waitForTimeout(ACTS.pointerRestMs); const second = await shot(); keep('.light-2.png', second);
+        // The turn: pressed at the second point, moved by one eighth of the width in eight steps toward the roomier side, pictured while held.
+        const by = vw * ACTS.turn.share * (p2[0] + vw * ACTS.turn.share < vw - 2 ? 1 : -1), clip = clipOf([[canvas.visible[0], canvas.visible[1], canvas.visible[0] + canvas.visible[2], canvas.visible[1] + canvas.visible[3]]]);
+        during = 'turn'; await page.mouse.down();
+        for (let k = 1; k <= ACTS.turn.steps; k++) { await page.mouse.move(p2[0] + by * k / ACTS.turn.steps, p2[1]); await page.waitForTimeout(16); }
+        await page.waitForTimeout(ACTS.afterActMs); const heldBytes = await shot(clip); keep('.turn-held.png', heldBytes);
+        if (c0.elements.some(e => e.role === 'hairline')) keep('.turn-held.census.json', await look());
+        await page.mouse.up(); await toPark(); await page.waitForTimeout(ACTS.afterActMs);
+        rec.turn = {from: p2, byPx: by, steps: ACTS.turn.steps, clip};
+        turnedHeart = changedPx({...await decode(second), x: 0, y: 0}, {...await decode(heldBytes), x: clip.x, y: clip.y}, [clip.x, clip.y, clip.x + clip.width, clip.y + clip.height]) > 0;
+      }
+    }
+  }
+  await toPark(); rec.tookMs.light = Date.now() - t;
+
+  // 4. depth 1: every control of the resting view, once
+  during = 'press'; t = Date.now();
+  const why = x => x.tag === 'a' ? 'a link' : x.tag === 'canvas' ? 'a canvas' : x.disabled ? 'disabled' : !x.reached ? 'not reached' : null;
+  const pressable = s0.controls.filter(x => !why(x));
+  rec.controlsAtRest = s0.controls.length; rec.notPressed = s0.controls.filter(x => why(x)).map(x => ({name: x.name, tag: x.tag, why: why(x)})); rec.presses = [];
+  if (pressable.length && turnedHeart) await load();
+  for (const [k, x] of pressable.entries()) {
+    during = 'press ' + k; const p = {k, on: x.name, tag: x.tag, at: centre(x.box)}, before = page.url(), n0 = rec.downloads.length; rec.presses.push(p);
+    await page.mouse.click(p.at[0], p.at[1]); await toPark(); await settled();
+    p.askedDownload = rec.downloads.length - n0;
+    if (page.url() !== before) { p.addressChanged = true; p.wentTo = page.url().slice(where.origin.length); await load(); continue; }
+    const c = await look(), s = stateOf(c);
+    if (sig(s) === restSig) { p.changed = false; continue; }
+    p.changed = true; p.file = '.press-' + k + '.census.json'; keep(p.file, c);
+    p.opened = s.panels.filter(n => !s0.panels.some(o => o.name === n.name)).map(n => n.name);
+    p.newControls = s.controls.filter(n => !s0.controls.some(o => o.tag === n.tag && o.name === n.name && o.box.every((v, i) => Math.abs(v - n.box[i]) < 0.5))).map(n => ({tag: n.tag, name: n.name, rect: n.rect, disabled: n.disabled}));
+    await page.keyboard.press('Escape'); await settled();
+    p.backByEscape = sig(stateOf(await look())) === restSig; if (!p.backByEscape) await load();
+  }
+  rec.tookMs.press = Date.now() - t;
+
+  // 5. the chain
+  during = 'chain'; t = Date.now();
+  const openers = rec.presses.filter(p => p.opened?.length);
+  if (openers.length) {
+    await load();
+    const steps = [{kind: 'rest', ...lite(s0)}], chain = rec.chain = {steps, openings: 0, chipPresses: 0, stopped: null, dim: null}; let cur = s0;
+    const act = async (kind, point, on, extra = {}) => { const n = steps.length; during = 'chain ' + n;
+      await page.mouse.click(point[0], point[1]); await toPark(); await settled();
+      const c = await look(); cur = stateOf(c); keep('.chain-' + n + '.census.json', c); steps.push({kind, on, file: '.chain-' + n + '.census.json', ...lite(cur), ...extra});
+      if (!chain.dim && s0.panels.length < 2 && cur.panels.length >= 2) { const q = await quads(), one = cur.panels.find(p => q.get(p.i)?.quad), dim = one && dimOf(cur, q, one, '.chain-dim');
+        if (dim) chain.dim = {...dim, afterPress: n, hover: await hover(one, q.get(one.i), dim)}; } };
+    for (;;) {
+      const v = chainVerdict(steps, band, config);
+      if (v.faults.length || v.unclear.length) break;
+      if (v.pending) {
+        if (chain.chipPresses >= ACTS.chain.chipPresses) break;
+        const chip = cur.chips.find(x => x.name === v.pending.chip);
+        if (!chip?.control?.pressable) { chain.stopped = 'the chip "' + v.pending.chip + '" holds no control that can be pressed'; break; }
+        chain.chipPresses++; await act('chip', centre(chip.control.box), chip.control.name, {reopens: v.pending.panel});
+      } else {
+        if (v.reached || chain.openings >= ACTS.chain.openings) break;
+        const want = openers[chain.openings % openers.length], x = cur.controls.find(n => n.tag === want.tag && n.name === want.on && !n.disabled && n.reached);
+        if (!x) { chain.stopped = 'the control "' + want.on + '" was no longer there to press'; break; }
+        chain.openings++; await act('open', centre(x.box), x.name);
+      }
+    }
+  }
+  rec.tookMs.chain = Date.now() - t; rec.tookMs.all = Date.now() - t0;
+  await Promise.race([Promise.all(asked), new Promise(r => setTimeout(r, 2000))]);
+  keep('.json', rec);
+}
+
+// ---- the judge: from the visit's own files, each read back against its digest ----
+const obs = (id, result, reason, facts = {}, basis) => ({limit: id.split('/')[0], clause: id.split('/')[1], result, reason, facts, ...(basis ? {basis} : {})});
+const plural = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
+export async function judge({tuple, config, basis, read}) {
+  const [HOVER, DIM, LIGHT, FOLD] = CLAUSES, sheets = tuple.band === 'sheets', mine = sheets ? [DIM, LIGHT, FOLD] : CLAUSES; // below 1024 px judge.mjs speaks for the facing itself
+  const raw = read('.json'), rest = read('.rest.census.json');
+  if (!raw || !rest) return mine.map(c => obs(c, 'unproven', 'the visit of the reading acts saved no record', {}));
+  const rec = JSON.parse(raw), c0 = JSON.parse(rest), m = measure(c0, tuple), s0 = stateOf(c0), it = config.motion.interactions.find(x => x.n === 3), S = ACTS.settle, L = ACTS.light;
+  const png = async (suffix, clip) => { const b = read(suffix); return b ? {...await decode(b), x: clip?.x ?? 0, y: clip?.y ?? 0} : null; };
+  if (rec.used.dwellMs !== it.ms.dwell || rec.used.turnMs !== it.ms.turn || rec.used.backMs !== it.ms.back) return mine.map(c => obs(c, 'unproven', 'the visit waited by a config that is not the one being judged', {used: rec.used}));
+  // The page's marks are claims. They are trusted for telling panels apart only where the judge's own measure accounts for every surface.
+  const faults = m.roleFaults.filter(f => ['panel', 'unknown'].includes(f.kind));
+  const unaccounted = !m.complete ? 'not every surface and text node of the resting view is inside a marked element (' + m.brief.unmarkedSurfaceCount + ' surfaces and ' + m.brief.unmarkedTextCount + ' text nodes are not), so the panels cannot be told from the page\'s marks'
+    : faults.length ? 'a marked element of the resting view does not measure as its role (' + faults[0].element + ': ' + faults[0].why + '), so the panels cannot be told from the page\'s marks' : null;
+  const presses = rec.presses ?? [], pressed = plural(presses.length, 'control'), q = n => '"' + n + '"';
+  const depth = 'at depth 1 the judge pressed ' + pressed + ' of the resting view' + (rec.notPressed?.length ? ' (not pressed: ' + plural(rec.notPressed.length, 'other') + ', links, canvases, disabled or not reached)' : '');
+  const settledSays = 'settled is two readings ' + S.everyMs + ' ms apart within ' + S.withinPx + ' px, for ' + S.boundMs + ' ms at most (' + provisional + ')';
+  const frames = f => f.length + ' readings, the last at ' + f.at(-1).ms + ' ms with the shorter edge at ' + f.at(-1).ratio + ' of the longer';
+  const out = [];
+
+  // angles/hover-panel-facing
+  if (!sheets) {
+    const least = it.values.facingFarEdgeRatioMin, facts = {panels: rec.panels, hovers: rec.hovers, leastRatio: least, settle: S, presses: presses.length};
+    const tail = ' Read on the panels of the resting view only: ' + depth + ' and gave the pointer to no panel first shown by a press.';
+    const turnedNow = rec.panels.filter(p => !p.flat), flatNow = rec.panels.filter(p => p.flat);
+    const flatSays = flatNow.length ? ' ' + flatNow.map(p => q(p.name)).join(' and ') + ' was flat at rest: nothing turned there, so nothing could face.' : '';
+    const find = () => basis('config/showcase.json', 'a panel under the pointer turns to face the visitor');
+    if (unaccounted) out.push(obs(HOVER, 'unproven', unaccounted + '.' + tail, facts));
+    else if (!rec.panels.length) out.push(obs(HOVER, 'not-applicable', 'no panel stands in the resting view, by the census.' + tail, facts, find()));
+    else if (!turnedNow.length) out.push(obs(HOVER, 'not-applicable', 'every panel was flat at rest, by the census (' + flatNow.map(p => q(p.name)).join(', ') + '): nothing turned, so nothing could face.' + tail, facts, find()));
+    else {
+      const bad = [], open = [], good = [];
+      for (const p of turnedNow) { const h = rec.hovers.find(x => x.i === p.i);
+        if (!h) open.push(q(p.name) + ' was not given the pointer');
+        else if (h.unreached) open.push('the pointer could not rest on ' + q(p.name) + ': something stands above it at its middle and at four points toward its corners');
+        else if (!h.on.settled) open.push(q(p.name) + ' was not settled under the pointer (' + frames(h.on.frames) + ')');
+        else if (edgeRatio(h.on.quad) < least) bad.push(q(p.name) + ' did not face the visitor: its shorter edge stood at ' + h.restRatio + ' of the longer at rest and at ' + r3(edgeRatio(h.on.quad)) + ' under the pointer; ' + least + ' is the least (config motion.interactions[3].values.facingFarEdgeRatioMin)');
+        else if (!h.off.settled) open.push(q(p.name) + ' was not settled after the pointer left (' + frames(h.off.frames) + ')');
+        else if (quadOff(h.off.quad, h.rest) > S.withinPx) bad.push(q(p.name) + ' faced the visitor (' + r3(edgeRatio(h.on.quad)) + ') and did not go back when the pointer left: a corner stands ' + r3(quadOff(h.off.quad, h.rest)) + ' px from where it was at rest');
+        else good.push(q(p.name) + ' ' + h.restRatio + ' at rest, ' + r3(edgeRatio(h.on.quad)) + ' under the pointer'); }
+      const result = bad.length ? 'failed' : open.length ? 'unproven' : 'satisfied';
+      out.push(obs(HOVER, result, (result === 'satisfied' ? plural(good.length, 'turned panel') + ' faced the visitor under the pointer and went back when it left (shorter edge over longer: ' + good.join('; ') + '; least ' + least + ').'
+        : [...bad, ...open].join('; ') + '.') + flatSays + ' ' + settledSays[0].toUpperCase() + settledSays.slice(1) + '.' + tail, facts));
+    }
+  }
+
+  // light/other-panels-dim
+  {
+    const want = 1 - it.values.othersDim, d = rec.dim ?? rec.chain?.dim ?? null, inChain = !rec.dim && !!rec.chain?.dim, h = inChain ? rec.chain.dim.hover : rec.hovers?.find(x => x.name === d?.hovered);
+    const whereSays = inChain ? 'Read once where the chain first held two panels, after press ' + rec.chain.dim.afterPress + ': ' + depth + '.' : 'Read once, in the resting view: ' + depth + '.';
+    const rows = [];
+    if (d && h && !h.unreached) { const a = await png(d.suffix + '-rest.png', d.clip), b = await png(d.suffix + '-rest-hidden.png', d.clip), c = await png(d.suffix + '-hover.png', d.clip), e = await png(d.suffix + '-hover-hidden.png', d.clip);
+      if (a && b && c && e) for (const o of d.others) { const inkRest = inkIn(a, b, o.box), inkHover = inkIn(c, e, o.box); rows.push({name: o.name, inkRest, inkHover, share: inkRest > 0 ? r3(inkHover / inkRest) : null}); } }
+    const facts = {wanted: want, within: ACTS.dimWithin, hovered: d?.hovered ?? null, others: rows, inChain, presses: presses.length};
+    const figures = rows.length ? 'while ' + q(d.hovered) + ' had the pointer ' + rows.map(r => q(r.name) + ' kept ' + (r.share ?? 'no readable share') + ' of its ink').join(' and ') + '; ' + want + ' plus or minus ' + ACTS.dimWithin + ' is ruled (' + provisional + ')' : 'no dimming was read';
+    if (sheets) out.push(obs(DIM, 'unproven', FINGER + ': ' + figures + '. ' + whereSays, facts));
+    else if (unaccounted) out.push(obs(DIM, 'unproven', unaccounted + '. ' + whereSays, facts));
+    else if (!d) out.push(obs(DIM, 'not-applicable', 'the view never held two panels at once in anything the judge opened: ' + plural(s0.panels.length, 'panel') + ' at rest, by the census; ' + depth
+      + (rec.chain ? ', and the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ' never held two' : ' and none opened a further panel') + '.', facts, basis('config/showcase.json', 'Panels dim when another has the pointer.')));
+    else if (!h || h.unreached) out.push(obs(DIM, 'unproven', 'the pointer could not rest on ' + q(d.hovered) + ', so the others were not read. ' + whereSays, facts));
+    else if (!h.on.settled) out.push(obs(DIM, 'unproven', q(d.hovered) + ' was not settled under the pointer (' + frames(h.on.frames) + '; ' + settledSays + '), so the others were not read. ' + whereSays, facts));
+    else if (!rows.length) out.push(obs(DIM, 'unproven', 'the pictures of the other panels were not saved. ' + whereSays, facts));
+    else if (rows.some(r => r.inkRest < ACTS.inkFloor)) out.push(obs(DIM, 'unproven', rows.filter(r => r.inkRest < ACTS.inkFloor).map(r => q(r.name)).join(' and ') + ' shows too little text at rest to read a dimming from (' + figures + '). ' + whereSays, facts));
+    else out.push(obs(DIM, rows.every(r => Math.abs(r.share - want) <= ACTS.dimWithin + 1e-9) ? 'satisfied' : 'failed', figures[0].toUpperCase() + figures.slice(1) + '. ' + whereSays, facts));
+  }
+
+  // light/pointer-light-on-tissue-and-nearest-glass
+  {
+    const li = rec.light ?? {}, eye = ' Light is counted farther than ' + L.ringPx + ' px from the pointer only, and an eye must tell light from the ring round a pointer or a focused control. (' + L.levels + ' levels, ' + L.acrossPx + ' px, a band of ' + L.bandPx + ' px, ' + L.ringPx + ' px: ' + provisional + '.)';
+    const facts = {canvas: li.canvas, tissue: li.tissue, points: li.points, rule: L};
+    const said = (result, words) => out.push(obs(LIGHT, result, (sheets && !words.startsWith(FINGER) ? FINGER + ': ' : '') + words + eye, facts));
+    const finger = sheets ? FINGER + ': ' : '';
+    if (!li.canvas) said('unproven', 'no canvas is in view at the still address, so the pointer had no tissue to rest on.');
+    else if (!li.points) said('unproven', 'no tissue was found in the picture at rest (no pixel of the heart\'s canvas brighter than the judge\'s body rule), so the pointer had nowhere to rest.');
+    else if (!li.reached.every(r => r === true)) said('unproven', 'the pointer could not rest on the tissue at ' + li.points.map((p, k) => p.join(',') + (li.reached[k] === true ? '' : ' (' + li.reached[k] + ' stands above it)')).join(' and ') + '.');
+    else {
+      const parked = await png('.parked.png'), shots = [await png('.light-1.png'), await png('.light-2.png')], held = rec.turn ? await png('.turn-held.png', rec.turn.clip) : null;
+      const glassOf = rec.panels.filter(p => p.quad).map(p => ({name: p.name, quad: p.quad}));
+      const t = li.points.map((p, k) => lightAt({parked, shot: shots[k], canvas: li.canvas, pointer: p, other: li.points[1 - k]})), g = li.points.map((p, k) => glassAt({parked, shot: shots[k], panels: glassOf, pointer: p}));
+      const turnPx = held ? changedPx(shots[1], held, [rec.turn.clip.x, rec.turn.clip.y, rec.turn.clip.x + rec.turn.clip.width, rec.turn.clip.y + rec.turn.clip.height]) : 0;
+      const faced = (rec.hovers ?? []).filter(h => h.on && quadOff(h.on.quad, h.rest) > S.withinPx).length, answers = faced > 0 || turnPx >= BEAT_MIN_PX;
+      Object.assign(facts, {tissueLight: t, glassLight: g, turnChangedPx: turnPx, panelsThatTurnedUnderThePointer: faced, answersThePointer: answers});
+      const lit = t.every(x => x.acrossPx >= L.acrossPx), follows = t.every(x => x.nearerItsOwnPoint), glass = g.every(x => x === null || x.litAlongPx >= L.acrossPx), wrong = [];
+      const tissueSays = 'with the pointer resting on the tissue at ' + li.points.map((p, k) => p.join(',') + ' the largest lit body was ' + t[k].acrossPx + ' px across (' + t[k].litPx + ' px lit, ' + t[k].litInsideRingPx + ' more inside the ring)').join(' and at ');
+      const glassSays = g[0] === null ? 'no panel is open, so there is no edge of glass to light' : g.map((x, k) => 'at point ' + (k + 1) + ' the ' + x.edge + ' edge of ' + q(x.panel) + ', ' + x.fromPointerPx + ' px away, was lit along ' + x.litAlongPx + ' px').join(' and ');
+      if (!lit) wrong.push('no light crossed the tissue');
+      else if (!follows) wrong.push('the light on the tissue did not follow the pointer (its middle stood at ' + t.map(x => x.middle?.join(',')).join(' and ') + ')');
+      if (!glass) wrong.push('the nearest edge of glass did not light');
+      const how = 'A drag of one eighth of the width changed ' + turnPx + ' px of the heart\'s picture and ' + plural(faced, 'panel') + ' turned under the pointer';
+      if (sheets) said('unproven', finger + tissueSays + '; ' + glassSays + (wrong.length ? '; ' + wrong.join(' and ') : '') + '. ' + how + '.');
+      else if (!wrong.length && unaccounted && g[0] === null) said('unproven', 'the tissue lit and followed (' + tissueSays + '), but ' + unaccounted + ', so the nearest edge of glass could not be found.');
+      else if (!wrong.length) said('satisfied', 'the pointer carried a light across the tissue, and it followed: ' + tissueSays + '; ' + glassSays + '.');
+      else if (answers) said('failed', wrong.join(' and ') + ': ' + tissueSays + '; ' + glassSays + '. The page answers the pointer at the still address: ' + how[0].toLowerCase() + how.slice(1) + '.');
+      else said('unproven', 'the page does not answer the pointer at the still address (' + how[0].toLowerCase() + how.slice(1) + '), so the lack of a light proves nothing: ' + wrong.join(' and ') + '; ' + tissueSays + '; ' + glassSays + '.');
+    }
+  }
+
+  // count/oldest-fold-on-overflow
+  {
+    const caps = capsOf(config, tuple.band), dl = (rec.downloads ?? []), refused = dl.filter(d => d.ended === 'canceled').length, moved = presses.filter(p => p.addressChanged).length;
+    const guards = (dl.length ? ' ' + plural(refused, 'press', 'presses') + ' asked for a download, which was refused' + (dl.length > refused ? '; ' + (dl.length - refused) + ' more asked and the browser did not report it refused' : '') + '.' : '')
+      + (moved ? ' ' + plural(moved, 'press', 'presses') + ' changed the address and the page was loaded again.' : '') + ' The page was loaded ' + plural(rec.loads, 'time') + ' in this visit.';
+    const v = rec.chain ? chainVerdict(rec.chain.steps, tuple.band, config) : null;
+    const facts = {caps: caps.cap, onePanelInAll: caps.all !== null, presses: presses.map(p => ({on: p.on, changed: !!p.changed, opened: p.opened ?? [], addressChanged: !!p.addressChanged, askedDownload: p.askedDownload})), notPressed: rec.notPressed, downloads: dl, loads: rec.loads,
+      chain: rec.chain ? {steps: rec.chain.steps, openings: rec.chain.openings, chipPresses: rec.chain.chipPresses, stopped: rec.chain.stopped, verdict: v} : null};
+    const find = () => basis('config/showcase.json', 'A further panel folds the oldest into a chip.');
+    const limit = ' An overflow reached only through a control inside an opened panel is not looked for.';
+    if (unaccounted) out.push(obs(FOLD, 'unproven', unaccounted + '; ' + depth + '.' + guards, facts));
+    else if (dl.length > refused) out.push(obs(FOLD, 'unproven', depth[0].toUpperCase() + depth.slice(1) + ', and a download was asked for that the browser did not report refused.' + guards, facts));
+    else if (!rec.chain) out.push(obs(FOLD, 'not-applicable', depth[0].toUpperCase() + depth.slice(1) + ' and none opened a panel, so no panel opened beyond the caps (' + caps.say(s0) + ' at rest; ' + caps.words + ').' + guards + limit, facts, find()));
+    else if (v.unclear.length) out.push(obs(FOLD, 'unproven', v.unclear[0] + '; ' + depth + '.' + guards, facts));
+    else if (v.faults.length) out.push(obs(FOLD, 'failed', v.faults[0][0].toUpperCase() + v.faults[0].slice(1) + '. In the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + ', ' + depth + '.' + guards, facts));
+    else if (!v.reached) out.push(obs(FOLD, 'not-applicable', depth[0].toUpperCase() + depth.slice(1) + '; in the chain of ' + plural(rec.chain.openings, 'opening') + (rec.chain.stopped ? ' (' + rec.chain.stopped + ')' : '') + ' no panel opened beyond the caps (' + caps.words + ').' + guards + limit, facts, find()));
+    else if (rec.chain.stopped) out.push(obs(FOLD, 'failed', 'The oldest panel folded into a chip, but ' + rec.chain.stopped + ': pressing the chip did not open it again. ' + depth[0].toUpperCase() + depth.slice(1) + '.' + guards, facts));
+    else if (!v.reopened) out.push(obs(FOLD, 'unproven', 'the oldest panel folded into a chip and the chip was not pressed; ' + depth + '.' + guards, facts));
+    else out.push(obs(FOLD, 'satisfied', v.events.filter(e => /folded|again/.test(e)).join('; ') + (v.ties ? ' (the judge saw no order among the panels of the resting view: any of them counts as the oldest there)' : '') + '. ' + caps.words[0].toUpperCase() + caps.words.slice(1) + '. ' + depth[0].toUpperCase() + depth.slice(1) + ', then the chain of ' + plural(rec.chain.steps.length - 1, 'press', 'presses') + '.' + guards + limit, facts));
+  }
+  return out;
+}
+
+export const reading = {name: NAME, clauses: CLAUSES, fixtures: actsFixtures, visit, judge};
