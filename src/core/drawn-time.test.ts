@@ -3,7 +3,7 @@ import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import config from '../../config/showcase.json';
 import {mountVisitor} from './visitor-runtime';
 import {BEAT_LENGTH_MS} from './beat-length';
-import {PICTURE_REQUEST,askForPicture,drawnBeatMs,drawnPictureMs,followDrawn} from './drawn-time';
+import {PICTURE_REQUEST,REQUESTED_PICTURES_PER_SECOND,REQUESTED_PICTURE_MS,askForPicture,drawnBeatMs,drawnPictureMs,followDrawn} from './drawn-time';
 
 /** One time per drawn event (lead, 8:05 PM MT, 4 December 2026): the time the scene publishes in `priorbeat:drawn` is the time the
  * heart was drawn with in that same event. The renderer here only remembers the frame and the part of a frame it was asked to draw. */
@@ -156,6 +156,35 @@ describe('the picture\'s own time, and one more picture on request',()=>{
     s.host.addEventListener('priorbeat:drawn',()=>s.ask());
     s.ask();for(let i=0;i<120;i++)s.tick(1000/120);
     expect(s.heard.length-held).toBe(60);
+    // The rate has one name and one place (provisional): sixty a second, the rate of a moving page.
+    expect(REQUESTED_PICTURES_PER_SECOND).toBe(60);expect(REQUESTED_PICTURES_PER_SECOND).toBe(config.perf.targetFps);
+    expect(REQUESTED_PICTURE_MS).toBeCloseTo(1000/60,12);
+  });
+  it('on a page that is drawing anyway a request adds no picture and moves none: the wave running, then the heart coasting',()=>{
+    // 120 callbacks a second, so that a callback at which no picture is due comes between every two pictures.
+    const run=(asking:boolean)=>{
+      state.draws.length=0;const s=setup(),step=1000/120;
+      // A layer that never stops: it asks from every drawn event, and again before every callback, where no picture is due.
+      const each=()=>{if(asking)s.ask();s.tick(step);};
+      if(asking)s.host.addEventListener('priorbeat:drawn',()=>s.ask());
+      for(let i=0;i<10;i++)each();
+      const started=s.heard.length;for(let i=0;i<120;i++)each();const running=s.heard.length-started;
+      const whileRunning=JSON.stringify({draws:state.draws.slice(),heard:s.heard.slice()});
+      // The wave held: here the page draws nothing by itself, so the layer's requests are answered, sixty a second.
+      s.control({transport:'pause',positionMs:300,speed:1});const paused=s.heard.length;for(let i=0;i<4;i++)each();const held=s.heard.length-paused;
+      // The heart turned by hand, thrown, and coasting: the page draws by itself again.
+      const grabbed=s.heard.length;
+      s.pointer('pointerdown',400);s.pass(8);s.pointer('pointermove',460);s.pass(8);s.pointer('pointermove',520);s.pointer('pointerup',520);
+      const thrown=s.heard.length;for(let i=0;i<24;i++)each();const coasting=s.heard.length-thrown;
+      // From the grab on, each picture without its count: the held page's pictures before it are counted in `held`.
+      const byHand=JSON.stringify({draws:state.draws.slice(grabbed),heard:s.heard.slice(grabbed).map(({draws:_count,...rest})=>rest)});
+      vi.unstubAllGlobals();return {running,held,coasting,whileRunning,byHand};
+    };
+    const without=run(false),withAsking=run(true);
+    expect(without.running).toBe(60);expect(withAsking.running).toBe(60);expect(withAsking.whileRunning).toBe(without.whileRunning);
+    expect(without.coasting).toBe(12);expect(withAsking.coasting).toBe(12);expect(withAsking.byHand).toBe(without.byHand);
+    // Between the two, on the held page, the requests are what draws: four callbacks at 120 a second, two pictures; none without.
+    expect(without.held).toBe(0);expect(withAsking.held).toBe(2);
   });
   it('gives every reader of one picture the same two times, whenever in the event it reads them',()=>{
     const s=setup(),seen:{event:number;frame:number|null;picture:number|null}[][]=[];let event=-1;

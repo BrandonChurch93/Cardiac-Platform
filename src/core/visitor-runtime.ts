@@ -8,7 +8,7 @@ import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSources} from './scene-readout';
-import {PICTURE_REQUEST} from './drawn-time';
+import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
 import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
@@ -216,7 +216,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(light?.frame(now))lampDirty=true;
       // One more picture a layer asked for is drawn here, on a held page too, when one is due after the picture before. A page that
       // is drawing anyway (the wave running, the heart coasting) draws no more for it: the request is answered by the next picture.
-      const asked=wanted&&now-(pictureMs??-Infinity)>=PICTURE_MS-1;
+      const asked=wanted&&now-(pictureMs??-Infinity)>=REQUESTED_PICTURE_MS-1;
       const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:turning?now-lastTurn>=PICTURE_MS-1:step.dirty()||asked||(lampDirty&&clock()-lampDrawn>=PICTURE_MS-1));
       if(drawing){
         if(turning){core.azimuth=turn.at(now)??core.azimuth;lastTurn=now;}

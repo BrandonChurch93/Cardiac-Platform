@@ -1,3 +1,4 @@
+import config from '../../config/showcase.json';
 import {BEAT_LENGTH_MS} from './beat-length';
 
 /** One time per drawn event (lead, 8:05 PM and 8:28 PM MT, 4 December 2026).
@@ -14,6 +15,12 @@ import {BEAT_LENGTH_MS} from './beat-length';
 /** The event a layer sends on the heart's element to ask for one more picture. No detail. */
 export const PICTURE_REQUEST='priorbeat:picture';
 export const DRAWN='priorbeat:drawn';
+/** Pictures a layer asks for come no more often than this many a second: the rate of a moving page (`perf.targetFps`, 60), so a
+ * layer whose motion is running gets a picture each sixtieth of a second and no more on a faster screen. PROVISIONAL (lead, 8:39 PM MT,
+ * 4 December 2026): accepted until the look sample; change it here and nowhere else. */
+export const REQUESTED_PICTURES_PER_SECOND=config.perf.targetFps;
+/** The least time between two pictures drawn for a request, in ms on the page's clock. PROVISIONAL, as the rate above. */
+export const REQUESTED_PICTURE_MS=1000/REQUESTED_PICTURES_PER_SECOND;
 type Heard=Pick<EventTarget,'addEventListener'|'removeEventListener'>;
 
 /** Asks the scene for one more picture: the next animation callback at which one is due draws it and sends `priorbeat:drawn`. Many
