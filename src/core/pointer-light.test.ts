@@ -87,6 +87,26 @@ describe('the pointer\'s light, run',()=>{
     for(let t=0;t<500;t+=16)expect(run.frame(t)).toBe(false);
     expect(seen).toEqual({tissue:[],glass:[],dim:[],reads:0,rays:0});
   });
+  it('says where the pointer is for the ring: on the bare canvas only when told so, never on glass, and nothing once it has left',()=>{
+    const {run,miss}=stage();
+    expect(run.where()).toEqual({at:null,bare:false,hit:null});
+    // Over the heart, on an element of the page: lit as built, not bare.
+    run.move(600,400,'mouse',true);run.frame(1000);
+    expect(run.where()).toEqual({at:[600,400],bare:false,hit:[1,2,3]});
+    // On the canvas itself. The place is the same array until the pointer moves again.
+    run.move(601,400,'mouse',true,true);run.frame(1016);
+    const there=run.where();expect(there).toEqual({at:[601,400],bare:true,hit:[1,2,3]});
+    run.frame(1032);expect(run.where().at).toBe(there.at);
+    run.move(601,400,'mouse',true,true);run.frame(1048);expect(run.where().at).not.toBe(there.at);
+    // Bare canvas beside the heart.
+    miss();run.move(620,400,'pen',true,true);run.frame(1064);expect(run.where()).toEqual({at:[620,400],bare:true,hit:null});
+    // Bare is never said of a pointer that is not over the canvas, nor of one inside a glass panel.
+    run.move(620,400,'mouse',false,true);run.frame(1080);expect(run.where().bare).toBe(false);
+    run.move(100,400,'mouse',true,true);run.frame(1096);expect(run.where().bare).toBe(false);
+    // A finger, or the pointer gone: nothing.
+    run.move(620,400,'mouse',true,true);run.frame(1112);run.move(620,400,'touch',true,true);run.frame(1128);
+    expect(run.where()).toEqual({at:null,bare:false,hit:null});
+  });
   it('over tissue: comes in ms.in, follows the surface, goes in ms.out when the pointer leaves, then asks for nothing more',()=>{
     const {run,seen}=stage();
     run.move(600,400,'mouse',true);
