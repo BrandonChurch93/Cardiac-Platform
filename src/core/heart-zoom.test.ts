@@ -21,8 +21,8 @@ describe('where the heart is',()=>{
   it('fingers have the heart in the application and the live section, never on the rest of the site',()=>{
     expect(fingersHoldHeart('application')).toBe(true);expect(fingersHoldHeart('live-section')).toBe(true);expect(fingersHoldHeart('site')).toBe(false);
   });
-  it('the browser keeps nothing of a finger in the application or the live section, and only the page\'s up and down on the rest of the site',()=>{
-    expect(TOUCH_ACTION).toEqual({application:'none','live-section':'none',site:'pan-y'});
+  it('the browser keeps nothing of a finger in the application, the page\'s up and down in the live section, and that with its own pinch on the rest of the site',()=>{
+    expect(TOUCH_ACTION).toEqual({application:'none','live-section':'pan-y',site:'pan-y pinch-zoom'});
   });
   it('the wheel zooms in the application; in the live section only with Ctrl or Command; nowhere else',()=>{
     const plain={},ctrl={ctrlKey:true},cmd={metaKey:true};

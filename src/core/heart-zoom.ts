@@ -15,8 +15,7 @@ import {TURN,cubicBezier} from './heart-turn';
  * - The live section of the site: one finger turns, two fingers zoom. A plain wheel scrolls the page, always: the page is never
  *   held. The wheel with Ctrl or the Command key held, which is also how a trackpad's pinch arrives, zooms the heart, and the page
  *   does not scale.
- * - The rest of the site: a finger is the page's and never grabs the heart; nothing zooms the heart, not two fingers, not a wheel.
- *   From the heart's canvas the browser moves the page up and down and nothing else (`TOUCH_ACTION`, below).
+ * - The rest of the site: a finger is the page's and never grabs the heart; two fingers are the browser's own; no wheel zooms.
  * A mouse or a pen drags the heart everywhere, as before.
  *
  * The zoom is a number: how many times larger than the approved view the heart is drawn, about the heart's centre for fingers and
@@ -60,11 +59,13 @@ export function heartPlace(screen:string|undefined,section:string|undefined):Hea
 /** Whether a finger on the heart is the heart's there (one turns, two zoom) or the page's. */
 export const fingersHoldHeart=(place:HeartPlace)=>place!=='site';
 /** What the browser may do with a finger that comes down on the heart's canvas, as the canvas's `touch-action`
- * (kit/02-SUBJECT.md line 62; lead, 11:56 PM MT, 4 December 2026).
+ * (kit/02-SUBJECT.md line 62; lead, 12:02 AM MT, 5 December 2026).
  * - The application: nothing. One finger turns the heart, two fingers zoom; no page movement starts on the heart.
- * - The live section of the site: the same as the application.
- * - The rest of the site: the page goes up and down from the heart, and the heart never has the finger. */
-export const TOUCH_ACTION:Readonly<Record<HeartPlace,string>>={application:'none','live-section':'none',site:'pan-y'};
+ * - The live section of the site: the page goes up and down from the heart, so a phone's visitor can always scroll past the
+ *   section; a finger moved across turns the heart, two fingers zoom it.
+ * - The rest of the site: the page goes up and down from the heart and the browser's own pinch is left to it; the heart never
+ *   has the finger. */
+export const TOUCH_ACTION:Readonly<Record<HeartPlace,string>>={application:'none','live-section':'pan-y',site:'pan-y pinch-zoom'};
 /** Whether this wheel over the heart zooms it there. Where it does not, the wheel is left to the page untouched. */
 export const wheelZoomsHeart=(place:HeartPlace,keys:{ctrlKey?:boolean;metaKey?:boolean})=>
   place==='application'||(place==='live-section'&&(keys.ctrlKey===true||keys.metaKey===true));
