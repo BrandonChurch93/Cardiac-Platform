@@ -248,8 +248,9 @@ try {
       turn.labelsEverShown = [...turn.labelsEverShown];
       // 5. No envelope while the view changes (the scene reports null until it has worked the new one out). The made-up
       // heart box slides and widens for two seconds with a null envelope on every frame, then the new envelope arrives.
-      // Counted on every frame: does a label's text box meet the made-up heart's live box of that frame? FIXTURE: the
-      // number depends on the made-up slide (driftPx, widen) and says nothing of the real heart's.
+      // Ruling of the lead: with no envelope no part is in the page, and the labels come in over the fade time when it
+      // arrives. Counted on every frame: the parts in the page, and whether a label's text box meets the made-up
+      // heart's live box of that frame. FIXTURE: the slide (driftPx, widen) is made up.
       const drifter = await context.newPage();
       drifter.on('pageerror', e => report.errors.push(name + ' ' + mode + ' drift: ' + e.message));
       await drifter.goto(base + path('FI-4') + '?studyFrame=19');
@@ -261,14 +262,22 @@ try {
         f.liveBox = f.envelope; if (i >= settle && i < settle + nulls) f.envelope = null;
         return f;
       });
-      const drifted = await drifter.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart');
+      const driftedAll = await drifter.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart');
         return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
-          return [...document.querySelectorAll('[data-hairline-part="label"]')].map(el => { const r = el.getBoundingClientRect(); return {id: el.getAttribute('data-hairline-id'), state: el.getAttribute('data-hairline-state'), box: [r.left, r.top, r.right, r.bottom]}; }); });
+          return {parts: document.querySelectorAll('[data-hairline-part]').length, spots: document.querySelectorAll('[data-hairline-spot]').length, labels: [...document.querySelectorAll('[data-hairline-part="label"]')].map(el => { const r = el.getBoundingClientRect(); return {id: el.getAttribute('data-hairline-id'), state: el.getAttribute('data-hairline-state'), box: [r.left, r.top, r.right, r.bottom], opacity: [...el.children].map(c => +c.style.opacity)}; })}; });
       }, {frames: driftFrames});
-      const meets = (from, to) => { let frames = 0, withLabels = 0, deepest = 0; for (let i = from; i < to; i++) { const live = driftFrames[i].liveBox, on = drifted[i].filter(l => hit(l.box, live)); if (drifted[i].length) withLabels++;
-        if (on.length) { frames++; for (const l of on) deepest = Math.max(deepest, Math.min(l.box[2] - live[0], live[2] - l.box[0], l.box[3] - live[1], live[3] - l.box[1])); } } return {frames: to - from, framesWithLabels: withLabels, framesALabelMeetsTheLiveBox: frames, deepestPx: round(deepest)}; };
+      const drifted = driftedAll.map(f => f.labels);
+      const meets = (from, to) => { let frames = 0, withLabels = 0, withParts = 0, deepest = 0; for (let i = from; i < to; i++) { const live = driftFrames[i].liveBox, on = drifted[i].filter(l => hit(l.box, live)); if (drifted[i].length) withLabels++; if (driftedAll[i].parts || driftedAll[i].spots) withParts++;
+        if (on.length) { frames++; for (const l of on) deepest = Math.max(deepest, Math.min(l.box[2] - live[0], live[2] - l.box[0], l.box[3] - live[1], live[3] - l.box[1])); } } return {frames: to - from, framesWithAnyPart: withParts, framesWithLabels: withLabels, framesALabelMeetsTheLiveBox: frames, deepestPx: round(deepest)}; };
       const textMoved = (from, to) => { let n = 0; for (let i = Math.max(1, from); i < to; i++) for (const l of drifted[i]) { const b = drifted[i - 1].find(x => x.id === l.id); if (b && Math.hypot(l.box[0] - b.box[0], l.box[1] - b.box[1]) > 0.02) n++; } return n; };
-      row[mode + 'NullEnvelope'] = {FIXTURE: true, driftPx: round(driftPx), widen, settled: meets(0, settle), whileNull: {...meets(settle, settle + nulls), labelMovesWhileNull: textMoved(settle + 1, settle + nulls)}, afterNewEnvelope: {...meets(settle + nulls, settle + nulls + tail), framesUntilClear: (() => { const k = drifted.slice(settle + nulls).findIndex((ls, j) => ls.length && !ls.some(l => hit(l.box, driftFrames[settle + nulls + j].liveBox))); return k; })()}, lastFrame: meets(settle + nulls + tail - 1, settle + nulls + tail)};
+      // How the labels come in when the envelope is back: the first frame with a label, the first on which every label is whole, and what was seen between.
+      const back = settle + nulls, arrived = drifted.slice(back), firstLabel = arrived.findIndex(ls => ls.length > 0), allHeld = arrived.findIndex(ls => ls.length > 0 && ls.every(l => l.state === 'held'));
+      const between = arrived.slice(Math.max(0, firstLabel), Math.max(0, allHeld));
+      row[mode + 'NullEnvelope'] = {FIXTURE: true, driftPx: round(driftPx), widen, settled: meets(0, settle), lastFrameBeforeNull: {parts: driftedAll[settle - 1].parts, labels: drifted[settle - 1].length}, firstNullFrame: {parts: driftedAll[settle].parts, labels: drifted[settle].length},
+        whileNull: {...meets(settle, back), labelMovesWhileNull: textMoved(settle + 1, back)},
+        arrival: {firstLabelFrame: firstLabel, labelsOnThatFrame: arrived[Math.max(0, firstLabel)]?.length, allHeldFrame: allHeld, allHeldAfterMs: round(allHeld * 1000 / 60), fadeMs: cfg.motion.reduced.fadeMs, statesBetween: [...new Set(between.flatMap(ls => ls.map(l => l.state)))],
+          numberOpacityNeverFalls: between.every((ls, k) => !k || ls.every(l => { const b = between[k - 1].find(x => x.id === l.id); return !b || l.opacity[0] >= b.opacity[0]; })), firstOpacities: arrived[Math.max(0, firstLabel)]?.map(l => l.opacity[0])},
+        afterNewEnvelope: {...meets(back, back + tail), framesUntilClear: (() => { const k = drifted.slice(back).findIndex((ls, j) => ls.length && !ls.some(l => hit(l.box, driftFrames[back + j].liveBox))); return k; })()}, lastFrame: meets(back + tail - 1, back + tail)};
       await drifter.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-null-envelope-end.png')});
       // 6. Paint order. A small opaque block is put into the layer (the smoke's own, taken out again) over the heart and
       // over each thing with a layout role, at a point where that thing is the topmost. Two readings:
