@@ -40,6 +40,9 @@ On the surface means within 0.001 mm of the outside mesh: the sites are written 
   rule or a label's number changed).
 - A label is neither placed nor listed as unplaced with a reason that still holds.
 - The survey's camera is not where the product scene stands its own.
+- A site does not face the default camera at one of the 25 frames of a beat (30 frames a second, 72 beats a
+  minute), has no clear line of sight to it at one of them, or is nearer the right chamber's shell than the
+  main chamber's. The test prints each site's least facing cosine over the 25 frames.
 
 It reads the sites from `cases.wren.sites` in config once they are there, and from `sites.json` until then.
 
@@ -51,7 +54,18 @@ Not covered: a label listed in `layout.hairlines.labels` whose anchor has no sit
 
 ## The canvas boxes
 
-`measuredCanvas` in `survey.mjs` was read from the running page on this branch, after merging the subject tip 55cc904 (Vite dev server,
-Chromium with SwiftShader, `?studyFrame=0`, scroll at the top) at 1920x1080 and 390x844, on
-`/app/case/c-0417/findings/rhythm/wave/` and `/app/case/c-0417/plan/safety/`. They set only where a site
+`measuredCanvas` in `survey.mjs` was read from the BUILT page on this branch (`npm run build`, the served `dist`, Chromium with
+SwiftShader, `?studyFrame=0`, scroll at the top), on the local merge of the subject tip ed1d764, at 1920x1080 and 390x844, on
+`/app/case/c-0417/findings/rhythm/wave/` (FI-4), `/app/case/c-0417/plan/result/` (PL-4) and `/app/case/c-0417/plan/safety/` (PL-5),
+off the scene's own readout (`document.getElementById('priorbeat-heart').priorbeatReadout().canvas.cssBox`). All three screens gave
+the same box at each size. They set only where a site
 lands in pixels. Facing does not depend on them.
+
+## The pin
+
+The sites stand on the pin in `src/engine/registration/pin.json`. On 5 December 2026 the lead chose the front pin
+("try 13"): origin [37.88280104784036,-22.53202569330144,31.714773862594967] mm, normal [0.7366,-0.0436,0.6749],
+roll 82 degrees, box [[0,46],[-54,6],[4,49]] mm. `measured.view.places` gives, for each measured canvas, where the
+tissue that is not healthy and the ends of the recorded plan lines (v1, v2) fall at rest, and `measured.sites.<id>.onScreen`
+where each site falls, in page px and as a share of the heart's box. These are computed from the model and the measured
+canvas box. The scene draws no wave, scar, channel or plan line on the heart, and reads no site until config holds them.

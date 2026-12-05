@@ -30,10 +30,12 @@ export function toleranceFor(metric){
   return metric.unit==='mm'?Math.min(half,config.checks.measureToleranceMm):half;
 }
 
-/** The canvas boxes measured on this branch in the product's own page (see README.md), CSS px [left,top,width,height]. */
+/** The canvas boxes read on this branch from the BUILT page (npm run build, served dist, `priorbeatReadout().canvas.cssBox`
+ * under ?studyFrame=0; see README.md), CSS px [left,top,width,height]. Local merge of subject ed1d764, 5 December 2026. */
 export const measuredCanvas={
-  'FI-4':{'1920x1080':[489.59375,-93.421875,940.796875,1058.390625],'390x844':[16,264.84375,358,161.8125]},
-  'PL-5':{'1920x1080':[489.59375,-93.421875,940.796875,1058.390625],'390x844':[16,249.96875,358,176.6875]},
+  'FI-4':{'1920x1080':[490,-93,940,1058],'390x844':[0,72,390,455]},
+  'PL-4':{'1920x1080':[490,-93,940,1058],'390x844':[0,72,390,455]},
+  'PL-5':{'1920x1080':[490,-93,940,1058],'390x844':[0,72,390,455]},
 };
 
 const beatSamples=240;
@@ -83,6 +85,36 @@ export async function survey(beat){
       nearestChamberMm:Object.fromEntries(model.atlas.meshes.filter(x=>x.layer==='cavity').map(x=>[x.name,round(M.surface(x,4).nearest(a.rest).distance,2)])),
       ...m,screens};
   }
+  // Every frame of one beat at the film's rate: does each site face the default camera, and is the straight
+  // line from the site to the camera clear of the moved outside mesh?
+  const frames=Math.round(seconds*config.film.fps),per=Object.fromEntries(sites.map(x=>[x.id,{cos:[],clear:0}]));
+  for(let i=0;i<frames;i++){const moved=M.surface(model.ext,4,p=>beat(p,i/config.film.fps));
+    for(const x of sites){const p=moved.at(x.face,x.bary);per[x.id].cos.push(M.dot(moved.faceNormal(x.face),M.unit(M.sub(cam.position,p))));
+      if(moved.blocked(p,cam.position,x.face)===null)per[x.id].clear++;}}
+  for(const x of sites){const q=per[x.id];measured[x.id].frames={count:frames,fps:config.film.fps,leastFacingCos:round(Math.min(...q.cos),4),mostFacingCos:round(Math.max(...q.cos),4),
+    facesCameraAtEveryFrame:q.cos.every(c=>c>0),clearLineOfSightFrames:q.clear};}
+  // Where the whole outside mesh falls in each measured canvas, so a site can be given as a share of the heart's box.
+  const heartBox={};
+  for(const [screen,boxes] of Object.entries(measuredCanvas)){heartBox[screen]={};
+    for(const [size,box] of Object.entries(boxes)){const P=model.ext.positions;let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+      for(let i=0;i<P.length;i+=3){const q=M.project([P[i],P[i+1],P[i+2]],box).screen;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1]);}
+      heartBox[screen][size]=[round(x0,1),round(y0,1),round(x1,1),round(y1,1)];
+      for(const x of sites){const q=M.project(x.restMm,box).screen;(measured[x.id].onScreen??={})[screen+' '+size]={restScreenPx:q.map(v=>round(v,1)),shareOfHeartBox:[round((q[0]-x0)/(x1-x0),3),round((q[1]-y0)/(y1-y0),3)]};}}}
+
+  // Where the tissue that is not healthy and the ends of the recorded plan lines fall in each measured canvas, at rest.
+  // Not-healthy: every accepted cell of the outer layer whose tissue code is not 1. Middle: the mean of the cells' places on screen.
+  const sick=[];for(let v=0;v<model.ny;v++)for(let u=0;u<model.nx;u++){if(model.tissueAt(u,v)===1)continue;const h=model.reg.toSurface([u,v]);if(h.ok)sick.push(h.rest);}
+  const planEnds={};for(const plan of ['v1','v2'])planEnds[plan]=model.fixturePaths(plan).map(path=>[path[0],path[path.length-1]].map(uv=>({chart:uv,hit:model.reg.toSurface(uv)})));
+  const places={};
+  for(const [screen,boxes] of Object.entries(measuredCanvas)){places[screen]={};
+    for(const [size,box] of Object.entries(boxes)){const [x0,y0,x1,y1]=heartBox[screen][size],share=q=>[round((q[0]-x0)/(x1-x0),3),round((q[1]-y0)/(y1-y0),3)];
+      const px=sick.map(p=>M.project(p,box).screen),mid=[px.reduce((a,q)=>a+q[0],0)/px.length,px.reduce((a,q)=>a+q[1],0)/px.length];
+      const lo=[Math.min(...px.map(q=>q[0])),Math.min(...px.map(q=>q[1]))],hi=[Math.max(...px.map(q=>q[0])),Math.max(...px.map(q=>q[1]))];
+      places[screen][size]={notHealthy:{cells:sick.length,middlePx:mid.map(v=>round(v,1)),middleShareOfHeartBox:share(mid),boxPx:[...lo,...hi].map(v=>round(v,1)),boxShareOfHeartBox:[...share(lo),...share(hi)]},
+        planLineEnds:Object.fromEntries(Object.entries(planEnds).map(([plan,lines])=>[plan,lines.map(ends=>ends.map(e=>{
+          if(!e.hit.ok)return {chart:e.chart,placed:false,reason:e.hit.reason};
+          const q=M.project(e.hit.rest,box).screen;return {chart:e.chart,placed:true,restPx:q.map(v=>round(v,1)),shareOfHeartBox:share(q)};}))]))};}}
+
   // How many cells of each labelled tissue face the default camera at rest: can any site of that tissue face it?
   const facingCells={};
   for(const l of labels){if(l.tissue===undefined)continue;let n=0,f=0;
@@ -142,7 +174,7 @@ export async function survey(beat){
     note:'Rest pose. Not a product view: no screen has its own camera pose in config today.'};
   const hidden=Object.fromEntries(sites.map(x=>[x.id,ext.blocked(x.restMm,cam.position,x.face)!==null]));
   return {model,ext,sites,measured,unplaced,facingCells,arteries,
-    view:{bestTurn,hiddenBehindTheHeartAtDefaultView:hidden,camera:{fovDeg:cam.fovDeg,positionMm:r4(cam.position),targetMm:cam.target,azimuthDeg:0,elevationDeg:0},canvas:measuredCanvas,
+    view:{bestTurn,hiddenBehindTheHeartAtDefaultView:hidden,camera:{fovDeg:cam.fovDeg,positionMm:r4(cam.position),targetMm:cam.target,azimuthDeg:0,elevationDeg:0},canvas:measuredCanvas,heartBoxPx:heartBox,places,
       beat:{bpm:config.heart.beat.restBpm,strength:config.heart.beat.referencePumpingStrength,samples:beatSamples}}};
 }
 

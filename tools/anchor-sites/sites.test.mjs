@@ -107,6 +107,19 @@ describe('hairline label sites against the conduction model and the drawn heart'
     expect(un['nerve-breathing'].nerveMeshes).toEqual([]);
   });
 
+  it('shows every site to the default camera at every frame of one beat, with a clear line of sight, over the main chamber',()=>{
+    expect(s.sites.map(x=>x.id)).toEqual(labels.filter(l=>l.tissue!==undefined).map(l=>l.id));
+    for(const x of s.sites){
+      const m=s.measured[x.id],f=m.frames;
+      console.log(`${x.id}: least facing cosine over ${f.count} frames ${f.leastFacingCos}; clear line of sight at ${f.clearLineOfSightFrames} of ${f.count}`);
+      expect(f.count).toBe(Math.round(60/cfg.heart.beat.restBpm*cfg.film.fps));
+      expect(f.facesCameraAtEveryFrame,`${x.id}: faces the default camera at every frame (least cosine ${f.leastFacingCos})`).toBe(true);
+      expect(f.clearLineOfSightFrames,`${x.id}: clear line of sight at every frame`).toBe(f.count);
+      // Nearer the main pumping chamber's shell than the right chamber's: the label speaks of the main chamber's wall.
+      expect(m.nearestChamberMm.LV,`${x.id}: over the main chamber (LV ${m.nearestChamberMm.LV} mm, RV ${m.nearestChamberMm.RV} mm)`).toBeLessThan(m.nearestChamberMm.RV);
+    }
+  });
+
   it('stands the survey camera where the product scene stands its own',()=>{
     // The real scene and heart, with only the graphics device replaced (as tools/portfolio-path.test.ts does).
     const core=new SceneCore({},makeAtlasHeart),cam=M.defaultCamera();
