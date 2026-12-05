@@ -544,4 +544,4 @@
    its words on one line, and disabled it looks as the room's other controls do (.railControls above); it says so with
    aria-disabled and stays in the tab order, so the look hangs on that attribute. */
 .transportTools .resetView{white-space:nowrap}
-.transportTools .resetView[aria-disabled="true"]{opacity:.35;cursor:default}
+.transportTools .resetView[aria-disabled="true"]{opacity:.35}

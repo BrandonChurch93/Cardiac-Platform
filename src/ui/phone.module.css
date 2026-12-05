@@ -123,7 +123,7 @@
    Its border must beat `.product button{border:0}` (room.module.css): the line's own class before its own does that. */
 .beat .beatReset{flex:none;display:grid;place-items:center;min-width:var(--touch);height:var(--touch);padding:0 12px;border:1px solid var(--line);border-radius:22px;font-size:max(14px,var(--text-min));white-space:nowrap}
 .beatReset svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.beatReset[aria-disabled="true"]{opacity:.35;cursor:default}
+.beatReset[aria-disabled="true"]{opacity:.35}
 
 /* The sheet. Its bottom is the room's bottom; only its height changes, never a transform. */
 .sheet{--sheet-offset:0px;position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(var(--box) - var(--room)*var(--heart-share) - var(--sheet-offset));display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);font-weight:var(--weight-glass)}

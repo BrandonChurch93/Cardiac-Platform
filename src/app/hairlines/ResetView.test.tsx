@@ -172,9 +172,19 @@ it('is drawn in the stroke of the row\'s other glyphs, on a target of the touch 
 });
 
 it('hangs the disabled look on aria-disabled="true" in both stylesheets, and on nothing native', () => {
-  expect(phone).toMatch(/\.beatReset\[aria-disabled="true"\]\{opacity:\.35;cursor:default\}/);
-  expect(strip(room)).toMatch(/\.transportTools \.resetView\[aria-disabled="true"\]\{opacity:\.35;cursor:default\}/);
+  expect(phone).toMatch(/\.beatReset\[aria-disabled="true"\]\{opacity:\.35\}/);
+  expect(strip(room)).toMatch(/\.transportTools \.resetView\[aria-disabled="true"\]\{opacity:\.35\}/);
   for (const sheet of [phone, strip(room)]) expect(sheet).not.toMatch(/\.(?:beatReset|resetView)[^{,]*:disabled/);
+});
+
+it('declares no cursor in any rule of the control: disabled or not, it shows the product\'s dot like everything else', () => {
+  // The lead's ruling, 5 December 2026. The dot is index.html's; a `cursor` here would be a second word on it.
+  for (const sheet of [phone, strip(room)]) {
+    const rules = [...sheet.matchAll(/([^{}]*(?:beatReset|resetView)[^{}]*)\{([^}]*)\}/g)].map(([, selector, body]) => ({selector: selector.trim(), body}));
+    expect(rules.length).toBeGreaterThan(0);
+    expect(rules.some(rule => rule.selector.includes('[aria-disabled="true"]'))).toBe(true);
+    expect(rules.filter(rule => /(?:^|;)\s*cursor\s*:/.test(rule.body)).map(rule => rule.selector)).toEqual([]);
+  }
 });
 
 it('takes its border from a selector of the stylesheet\'s own kind, not from !important', () => {
