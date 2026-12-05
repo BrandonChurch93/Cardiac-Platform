@@ -25,6 +25,22 @@ const clauses = {
 };
 
 function check(ok, reason) { if (!ok) throw Error(reason); }
+// The band of a window. Lead, 5 December 2026, 3:13 AM MT: "The judge reads it from the config by name, the width and
+// layout.breakpoints.wideMinHeight together. A window 1440 wide and under 940 high is medium." The product reads the same
+// numbers the same way (src/app/panelLayout.ts). The number is not guessed: breakpoints without it stop the caller.
+export function bandOf(breakpoints, width, height) {
+  check(Number.isFinite(breakpoints?.wide) && Number.isFinite(breakpoints?.medium), 'layout.breakpoints must give wide and medium as numbers');
+  check(Number.isFinite(breakpoints.wideMinHeight) && breakpoints.wideMinHeight > 0, 'layout.breakpoints.wideMinHeight is not a number: the wide band is read from the width and that height together, and it is not guessed');
+  check(Number.isFinite(width) && Number.isFinite(height), 'a window needs a width and a height to have a band');
+  return width >= breakpoints.wide && height >= breakpoints.wideMinHeight ? 'wide' : width >= breakpoints.medium ? 'medium' : 'sheets';
+}
+// The view of one of the judge's own pages: one of the config's sizes by name, or a window of the page's own (fixtures/index.mjs, fxAt),
+// and the band of that window. cli.mjs, live.test.mjs and every reading's own test take a fixture's view from here.
+export function fixtureTuple(f, config) {
+  const size = {...config.layout.sizes[f.size], ...(f.window ?? {})};
+  check(Number.isInteger(size.width) && Number.isInteger(size.height), 'fixture ' + f.name + ' names no size of the config and no window of its own');
+  return {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, width: size.width, height: size.height, band: bandOf(config.layout.breakpoints, size.width, size.height)};
+}
 export function inventory(config) {
   const {screens, layout: {sizes, limits, breakpoints}} = config;
   check(screens.length === 38 && new Set(screens.map(s => s.code)).size === 38 &&
@@ -35,7 +51,9 @@ export function inventory(config) {
     0 < breakpoints.medium && breakpoints.medium < breakpoints.wide, 'unexpected viewport inventory');
   check(limits.map(l => l.id).sort().join() === Object.keys(clauses).sort().join(), 'unknown, missing or duplicate limit');
   return screens.flatMap(screen => Object.entries(sizes).flatMap(([size, {width, height}]) => {
-    const band = width >= breakpoints.wide ? 'wide' : width >= breakpoints.medium ? 'medium' : 'sheets';
+    // A config written before the number existed (before 212163d) has no such rule: the records command, which replays stored
+    // evidence of older sources, reads it by the width alone, as it always did. The live judge does not: cli.mjs refuses such a config.
+    const band = breakpoints.wideMinHeight === undefined ? (width >= breakpoints.wide ? 'wide' : width >= breakpoints.medium ? 'medium' : 'sheets') : bandOf(breakpoints, width, height);
     return limits.map(limit => ({
       id: [screen.code, size, limit.id].join('/'), screen: screen.code, path: config.routes.app + screen.address,
       size, width, height, limit: limit.id, band, status: 'unproven',

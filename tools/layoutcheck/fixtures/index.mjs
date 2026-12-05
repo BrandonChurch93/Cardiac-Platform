@@ -9,6 +9,8 @@ const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = '
   chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
 // A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
 const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
+// A page in a window of its own, not one of the config's four sizes: the name and the size say the window.
+const fxAt = (name, width, height, expect, says) => ({name: name + '-' + width + 'x' + height, size: width + 'x' + height, window: {width, height}, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
 // The three clauses of the angles limit, which are not applicable below the medium breakpoint (lead's ruling 2, 5 December 2026, 1:16 AM MT:
 // "APPROVED as you state it (every text node and painted surface inside a marked element, every panel measures flat, then not applicable)").
 const edge = 'inward-edge-ratio-and-text-slant', hover = 'hover-panel-facing', square = 'square-list-or-document', angles = r => ({[edge]: r, [hover]: r, [square]: r});
@@ -200,5 +202,11 @@ export const fixtures = [
   fx('stage-cut-by-window', 'medium', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -128,64,1536,368 px, visible box 0,64,1280,368 px'}),
   fx('stage-cut-by-fixed-box', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box 526,14,868,622 px, visible box 576,64,768,522 px'}),
   fx('stage-out-of-view', 'wide', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'}),
-  fx('stage-out-of-view', 'phone', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'})
+  fx('stage-out-of-view', 'phone', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'}),
+  // The wide band (lead, 5 December 2026, 3:13 AM MT): "The judge reads it from the config by name, the width and
+  // layout.breakpoints.wideMinHeight together. A window 1440 wide and under 940 high is medium." The same page in three windows:
+  // 1440 x 900 is judged as medium (one panel at a time is asked, the wide wings are not); 1440 x 940 and 1440 x 939 stand either side of the line.
+  fxAt('ok', 1440, 900, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
+  fxAt('ok', 1440, 939, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
+  fxAt('ok', 1440, 940, {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero)
 ];
