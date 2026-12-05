@@ -155,8 +155,11 @@ it('says where it is once more when the heart is first drawn, if the scene was n
   const beat=createBeat(beatSetup(demo),false);beat.start();
   const play={transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value};
   expect(sent).toEqual([play]);expect(Object.keys(heard)).toEqual(['priorbeat:drawn']);
+  // The second goes through play, which starts the line's own mark afresh (agreed with
+  // the scene builder, 6:35 PM): its animation callback is asked for again.
+  const asked=vi.fn(()=>2);vi.stubGlobal('requestAnimationFrame',asked);
   heard['priorbeat:drawn']();
-  expect(sent).toEqual([play,play]);
+  expect(sent).toEqual([play,play]);expect(asked).toHaveBeenCalledTimes(1);expect(beat.read().playing).toBe(true);
   // Leaving the screen stops listening.
   beat.stop();expect(Object.keys(heard)).toEqual([]);
   // A scene that is ready at mount is told once.

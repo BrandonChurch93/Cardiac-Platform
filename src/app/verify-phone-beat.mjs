@@ -75,10 +75,11 @@ try{
       row.speeds=[];
       for(const speed of [1,0.5,w.playhead.speed.value]){
         await page.locator('[data-beat-line] select').selectOption(String(speed));await page.getByRole('button',{name:'Play wave'}).tap();await page.waitForTimeout(150);
-        const s1=await page.evaluate(read);await page.waitForTimeout(600);const s2=await page.evaluate(read);
+        // A long enough look that a stalled second of software drawing does not read as stillness.
+        const s1=await page.evaluate(read);await page.waitForTimeout(1500);const s2=await page.evaluate(read);
         await page.getByRole('button',{name:'Pause wave'}).tap();await page.waitForTimeout(150);const held=await page.evaluate(read);
-        const real=s2.now-s1.now,beatP=s2.duration,pageMoved=(((s2.position-s1.position)%beatP)+beatP)%beatP,heartMoved=s2.heartMs-s1.heartMs;
-        const rec={speed,realMs:+real.toFixed(0),pageMoved,pageRate:+(pageMoved/real).toFixed(3),heartMovedMs:+heartMoved.toFixed(1),heartRate:+(heartMoved/real).toFixed(3),apartAfterPause:apart(held.heartMs,held.position,sceneBeat)};
+        const real=s2.now-s1.now,heartMoved=s2.heartMs-s1.heartMs;
+        const rec={speed,realMs:+real.toFixed(0),pageFrom:s1.position,pageTo:s2.position,heartMovedMs:+heartMoved.toFixed(1),heartRate:+(heartMoved/real).toFixed(3),apartAtStart:apart(s1.heartMs,s1.position,sceneBeat),apartAtEnd:apart(s2.heartMs,s2.position,sceneBeat),apartAfterPause:apart(held.heartMs,held.position,sceneBeat)};
         row.speeds.push(rec);
         // Each speed must move the heart, and a lower speed must move it less. How near
         // the heart keeps to the wall clock is the scene's and this machine's (software
@@ -98,7 +99,7 @@ try{
       console.log('  playing (ms since arrival reading: page position, heart ms, apart):',row.playing.map(s=>s.atMs+': '+s.position+' '+s.heartMs+' '+s.apart).join(' | '),'| most apart',row.apartWhilePlaying);
       console.log('  paused:',JSON.stringify(row.paused));
       console.log('  scrub:',row.scrub.map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart).join(' | '));
-      console.log('  speed:',row.speeds.map(s=>s.speed+'x over '+s.realMs+' ms: page rate '+s.pageRate+' heart rate '+s.heartRate+' apart after pause '+s.apartAfterPause).join(' | '));
+      console.log('  speed:',row.speeds.map(s=>s.speed+'x over '+s.realMs+' ms: heart moved '+s.heartMovedMs+' ms (rate '+s.heartRate+'), apart at start '+s.apartAtStart+', at end '+s.apartAtEnd+', after pause '+s.apartAfterPause).join(' | '));
       console.log('  events sent:',end.sent.length,fail.length?'':'ok');fail.forEach(f=>console.log('  FAIL '+f));
       await page.close();
     }

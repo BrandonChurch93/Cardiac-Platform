@@ -57,7 +57,10 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
     if(started||held)return;started=true;play(true);
     const host=typeof document==='undefined'?null:document.getElementById(heartHostId);
     if(host&&host.dataset?.heartReady!=='true'&&typeof host.addEventListener==='function'){
-      host.addEventListener('priorbeat:drawn',tell,{once:true});unhear=()=>host.removeEventListener('priorbeat:drawn',tell);
+      // Sent through `play`, which starts the line's own mark afresh: the scene starts
+      // its clock at the next animation callback after a transport event, and so does this.
+      const again=()=>play(state.playing);
+      host.addEventListener('priorbeat:drawn',again,{once:true});unhear=()=>host.removeEventListener('priorbeat:drawn',again);
     }
   };
   return {
