@@ -6,6 +6,7 @@ import css from '../ui/room.module.css';
 import {fixed,hairlineSource,type Marker} from './panelLayout';
 import {beatHeld,speeds} from './beat';
 import {followDrawn} from '../core/drawn-time';
+import {ResetView} from './hairlines/ResetView';
 
 const w=config.cases.wren;
 export const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
@@ -70,6 +71,6 @@ export function WaveTransport() {
     <div className={css.signal}><div className={css.signalTitle}><span>Lead II <b>/</b> schematic trace</span>{/* The time's words change as it plays; its box does not: the longest time stands under it, unseen, in the same cell. */}<span className={css.readout} data-follows-time="words"><span aria-hidden="true">{duration} ms</span><span>{Math.round(position)} ms</span></span></div>
     <div className={css.plot}><svg viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={schematic}/></svg>{/* The playhead: no words, one size, and a place that follows the time. */}<i data-follows-time="place" style={{left:percent+'%'}}/></div>
     <label className={css.scrub}><span className={css.sr}>Scrub wave time in milliseconds</span><input type="range" min="0" max={duration} value={Math.round(position)} onChange={e=>{const value=Number(e.target.value);setPlaying(false);setPosition(value);control({transport:'pause',positionMs:value,speed})}}/></label><div className={css.edges}><span>0</span><span>{duration} ms</span></div></div>
-    <div className={css.transportTools}><button onClick={()=>setPlay(!playing)} aria-label={playing?'Pause wave':'Play wave'}>{/* The word follows time: "Pause" while the wave plays, "Play" on a held frame. One element holds it, and that element fills a cell in which both words also stand unseen, so its box and the button's are those of the longer word whichever shows, and the trace beside it does not move when it is pressed. */}<span data-follows-time="words">{playing?'Pause':'Play'}</span><span aria-hidden="true">Pause</span><span aria-hidden="true">Play</span></button><label><span className={css.sr}>Playback speed</span><select value={speed} onChange={e=>{setSpeed(+e.target.value);control({speed:+e.target.value})}}>{speeds.map(n=><option key={n} value={n}>{n}×</option>)}</select></label></div>
+    <div className={css.transportTools}><button onClick={()=>setPlay(!playing)} aria-label={playing?'Pause wave':'Play wave'}>{/* The word follows time: "Pause" while the wave plays, "Play" on a held frame. One element holds it, and that element fills a cell in which both words also stand unseen, so its box and the button's are those of the longer word whichever shows, and the trace beside it does not move when it is pressed. */}<span data-follows-time="words">{playing?'Pause':'Play'}</span><span aria-hidden="true">Pause</span><span aria-hidden="true">Play</span></button><label><span className={css.sr}>Playback speed</span><select value={speed} onChange={e=>{setSpeed(+e.target.value);control({speed:+e.target.value})}}>{speeds.map(n=><option key={n} value={n}>{n}×</option>)}</select></label><ResetView className={css.resetView}/></div>
   </section>;
 }

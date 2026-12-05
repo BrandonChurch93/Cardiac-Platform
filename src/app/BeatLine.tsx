@@ -2,6 +2,7 @@ import React,{useEffect} from 'react';
 import css from '../ui/phone.module.css';
 import {fixed} from './panelLayout';
 import {useBeatState,type Beat} from './beat';
+import {ResetView} from './hairlines/ResetView';
 // The bottom line in one row: the heartbeat trace and the time scrubber on one
 // time axis, with play, pause and speed, and the resting rate where the record
 // has one. The scrubber is a native range input laid over the trace, so the hand,
@@ -32,6 +33,7 @@ export function BeatLine({beat,trace,inBand=false}:{beat:Beat,trace:string,inBan
     <label className={css.beatSpeed}><span className={css.sr}>Playback speed</span>
       <select value={speed} onChange={e=>beat.setSpeed(+e.target.value)}>{speeds.map(n=><option key={n} value={n}>{n}×</option>)}</select>
     </label>
+    <ResetView className={css.beatReset}/>
   </section>;
 }
 // What the wide transport says beside its trace and the one row has no place for.

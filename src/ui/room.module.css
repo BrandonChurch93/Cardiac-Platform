@@ -540,3 +540,7 @@
   /* The case lists' board is a panel like the others: in front of the labels. */
   .workmain[data-room]>.caseBoard{position:relative;z-index:1}
 }
+/* The reset control on the wave screen's transport, the last of its tools, right of the speed control: the tools' own button,
+   its words on one line, and disabled as the room's other controls are (.railControls above). */
+.transportTools .resetView{white-space:nowrap}
+.transportTools .resetView:disabled{opacity:.35;cursor:default}
