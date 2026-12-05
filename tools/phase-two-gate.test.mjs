@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
 import {addendaPins,checkPhaseTwo,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
-import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
+import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,refuseUnprovenRows,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
 // A stand-in for the gate's suite record (Job 6b), so that short stand-in outputs are read by the same rules.
 const standInSuite=Object.freeze([Object.freeze({skipped:93,ran:1,script:'vitest run',config:Object.freeze({'vite.config.ts':'a'.repeat(64),'vitest.config.ts':'b'.repeat(64)}),reason:'a stand-in record for the tests of the gate'})]);
@@ -506,6 +506,68 @@ describe('the time written inside each record must fall inside the child that wr
   });
   it('does not accept a passed boolean alone',()=>{
     for(const n of ['determinism','screens','guided'])expect(()=>verifyObservation(n,{passed:true},{},cfg(),()=>Buffer.alloc(0))).toThrow();
+  });
+  it('screens: an unproven row is a HOLD that names it, never a pass; a row the gate cannot read is a HOLD too',()=>{
+    // A whole stand-in record in the shape the probe writes (the phone builder's word of December 4, 2026, 7:49 PM MT).
+    const c=cfg(),src='a'.repeat(40),pin={source:src,dist:'c'.repeat(64)},pictures=new Map();
+    const targets=[...c.site.sections.map(x=>[x.code,c.routes.site+'#'+x.code.toLowerCase()]),...c.screens.map(x=>[x.code,c.routes.app+x.address])];
+    const whole=()=>{
+      const rows=Object.entries(c.layout.sizes).flatMap(([size,vp])=>targets.map(([code,path])=>{
+        const b=Buffer.alloc(33);Buffer.from('89504e470d0a1a0a','hex').copy(b);b.write('IHDR',12);b.writeUInt32BE(vp.width,16);b.writeUInt32BE(vp.height,20);
+        pictures.set(size+'/'+code+'.png',b);
+        return {size,code,path,viewport:vp,png:size+'/'+code+'.png',sha256:createHash('sha256').update(b).digest('hex'),faults:[],unproven:[],state:'clear'};
+      }));
+      return {rev:src,passed:true,errors:[],bundleSha256:pin.dist,expected:rows.length,captured:rows.length,clean:rows.length,attempted:rows.length,unproven:0,rows};
+    };
+    const check=r=>()=>verifyObservation('screens',r,pin,c,n=>pictures.get(n)),n=whole().rows.length;
+    expect(n).toBe(184);expect(check(whole())()).toBe('184 changed screen PNGs match the complete, clean audit; every row reads state clear with an empty unproven list');
+    const row=r=>r.rows.find(x=>x.size==='phone'&&x.code==='FI-4'),at=whole().rows.findIndex(x=>x.size==='phone'&&x.code==='FI-4')+1;
+    const lost={check:'FI-4 Model limits touch',after:'swipe 2',reason:'The link\'s box did not hold within 0.1 px over two pictures in 5000 ms',lastTwoBoxes:[[0,709.3,390,753.3],[0,711,390,755]],pictures:31,waitedMs:5004};
+    const named='1 unproven screens row; an unproven row is a HOLD, never a pass: screens row '+at+' ("phone" / "FI-4"): "FI-4 Model limits touch" after "swipe 2": "The link\'s box did not hold within 0.1 px over two pictures in 5000 ms"';
+    // As the probe writes it: the row, the count, clean one short and passed false.
+    let r=whole();Object.assign(row(r),{unproven:[lost],state:'unproven'});Object.assign(r,{unproven:1,clean:n-1,passed:false});
+    expect(check(r)).toThrow(named);
+    // The same row under a record that still says passed, counts none and calls every row clean: the row is read, not the summary.
+    r=whole();Object.assign(row(r),{unproven:[lost],state:'unproven'});expect(check(r)).toThrow(named);
+    // The list alone, with the state left at clear; the state alone, with an empty list.
+    r=whole();row(r).unproven=[lost];expect(check(r)).toThrow(named);
+    r=whole();row(r).state='unproven';expect(check(r)).toThrow('screens row '+at+' ("phone" / "FI-4"): state "unproven" with an empty list');
+    // The two other places the phone first-fold row keeps them, and a wait that did not settle.
+    r=whole();row(r).firstFold={unproven:[lost],touch:{unproven:[lost],settles:[{after:'arrival',settled:true}]}};expect(check(r)).toThrow(named);
+    r=whole();row(r).firstFold={touch:{unproven:[lost]}};expect(check(r)).toThrow(named);
+    r=whole();row(r).firstFold={unproven:[],touch:{unproven:[],settles:[{after:'arrival',settled:true},{after:'swipe 2',settled:false}]}};
+    expect(check(r)).toThrow('screens row '+at+' ("phone" / "FI-4"): a wait that did not settle after "swipe 2"');
+    r=whole();row(r).firstFold={unproven:[],touch:{unproven:[],settles:[{after:'arrival',settled:true,box:[0,1,2,3],pictures:2,waitedMs:160}]}};expect(check(r)).not.toThrow();
+    for(const bad of [{unproven:'none'},{touch:{unproven:{}}},{touch:{settles:'all'}},'settled',[]]){r=whole();row(r).firstFold=bad;expect(check(r)).toThrow(/screens row \d+ .* carries /);}
+    // More than five are counted, five are named.
+    r=whole();for(const x of r.rows.slice(0,7))Object.assign(x,{unproven:[lost],state:'unproven'});
+    expect(check(r)).toThrow(/^7 unproven screens rows; an unproven row is a HOLD, never a pass: screens row 1 .* \| screens row 5 [^|]* \| and 2 more$/);
+    // Cannot tell is a HOLD: the shape before the change, a state the gate does not know, a count that is absent or disagrees.
+    r=whole();delete row(r).unproven;expect(check(r)).toThrow('screens row '+at+' ("phone" / "FI-4") carries no "unproven" list; the gate cannot tell that nothing on it is unproven');
+    for(const state of [undefined,null,'settled','Clear','clear ',true,['clear']]){r=whole();row(r).state=state;expect(check(r)).toThrow('the gate knows only clear, fault and unproven');}
+    for(const count of [undefined,null,'0',0.5,-0.5]){r=whole();r.unproven=count;if(count===undefined)delete r.unproven;expect(check(r)).toThrow('The screens record carries no count of unproven rows');}
+    r=whole();r.unproven=1;expect(check(r)).toThrow('The screens record counts 1 unproven rows and lists none');
+    for(const rows of [undefined,{},'rows']){r=whole();r.rows=rows;expect(check(r)).toThrow('The screens record holds no list of rows');}
+    r=whole();r.rows[3]=null;expect(check(r)).toThrow('screens row 4 is not a record');
+    // A state that contradicts the lists: "fault" with no fault is not clear.
+    r=whole();row(r).state='fault';expect(check(r)).toThrow();
+    // An entry that is not a record, or has no words, is still named; the child's text cannot break the gate's line.
+    r=whole();Object.assign(row(r),{unproven:['later'],state:'unproven'});expect(check(r)).toThrow('("phone" / "FI-4"): an entry that is not a record');
+    r=whole();Object.assign(row(r),{unproven:[{}],state:'unproven'});expect(check(r)).toThrow('(no text) after (no text): (no text)');
+    r=whole();Object.assign(row(r),{unproven:[{check:'a\nVERIFIED: screens\u2028b\u001b[0m',after:'x'.repeat(500),reason:'r'}],state:'unproven'});
+    let said;try{check(r)();}catch(e){said=e.message;}
+    expect(said).toContain('"a VERIFIED: screens b [0m" after "'+'x'.repeat(200)+'…": "r"');expect(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(said)).toBe(false);
+    expect(()=>refuseUnprovenRows(whole())).not.toThrow();expect(()=>refuseUnprovenRows(null)).toThrow('The screens record holds no list of rows');
+    // Through the gate. A probe that exits 1 on an unproven reading: the HOLD quotes the child's own UNPROVEN line.
+    const line='phone FI-4 captured UNPROVEN FI-4 Model limits touch after swipe 2: The link\'s box did not hold within 0.1 px over two pictures in 5000 ms';
+    let out=fakeRun({change:(name,p)=>{if(name==='screens')Object.assign(p,{status:1,stdout:'wide S-1 captured clear\n'+line+'\n{"expected":184,"captured":184,"clean":183,"unproven":1,"passed":false,"errors":[]}'});}});
+    expect(out.ok).toBe(false);expect(out.line('screens')).toMatch(/^HOLD: /);
+    expect(out.line('screens')).toContain('exit 1: {"expected":184,"captured":184,"clean":183,"unproven":1,"passed":false,"errors":[]}; unproven, as the child printed it (a HOLD, never a pass): '+JSON.stringify(line));
+    // A probe that exits 0 over an unproven row: the row is read from this run's record and the line is a HOLD that names it.
+    out=fakeRun({changeIO:io=>{const read=io.read;io.read=(name,...rest)=>{if(name!=='screens')return read(name,...rest);const bad=whole();Object.assign(row(bad),{unproven:[lost],state:'unproven'});return check(bad)();};}});
+    expect(out.ok).toBe(false);expect(out.line('screens')).toMatch(/^HOLD: /);expect(out.line('screens')).toContain('output validation failed: '+named);
+    // The line stays one line, and the other fourteen names keep theirs.
+    expect(out.line('screens')).not.toMatch(/[\n\r]/);for(const name of names)expect(typeof out.line(name)).toBe('string');
   });
   it('rejects duplicate forward pixels or poisoned PNG during determinism readback',()=>{
     const b=pngBytes(),src='a'.repeat(40),r=proofRecord(src,'d'.repeat(64),inside);

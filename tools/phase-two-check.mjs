@@ -125,7 +125,10 @@ function completed(cmd,args,runner,minutes,receipt,home){
     const unavailable=lines.find(s=>/Error: Below minimum free disk|executable (doesn.t exist|was not found)|Executable doesn't exist|Failed to launch chromium because executable/i.test(s));
     if(unavailable)throw new NotRun(command+' — producer exit '+r.status+': '+unavailable);
     const first=lines.find(s=>/Error:|INCOMPLETE|^FAIL\s|^❯ .*failed|^not ok\s|^× /.test(s));
-    throw Error(command+' — '+(r.signal?'signal '+r.signal:'exit '+r.status)+': '+(first??lines.at(-1)??'no output'));
+    // A child that stopped on an unproven reading says so in capitals; the HOLD names those lines, as the child printed them.
+    const unproven=lines.filter(s=>/\bUNPROVEN\b/.test(s)&&s!==first).map(s=>JSON.stringify(s.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,' ').slice(0,300)));
+    throw Error(command+' — '+(r.signal?'signal '+r.signal:'exit '+r.status)+': '+(first??lines.at(-1)??'no output')+
+      (unproven.length?'; unproven, as the child printed it (a HOLD, never a pass): '+unproven.slice(0,3).join(' | ')+(unproven.length>3?' | and '+(unproven.length-3)+' more':''):''));
   }
   return output;
 }

@@ -17,6 +17,50 @@ function png(bytes,sha,width,height){
   assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a');assert.equal(bytes.toString('ascii',12,16),'IHDR');
   assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],[width,height]);
 }
+// ---- Screens rows: nothing unproven ----
+// The screens probe waits for a moving panel to come to rest before it reads
+// or taps it. A reading that never came to rest is neither a pass nor a fault:
+// the probe writes it into the row's "unproven" list, sets the row's "state"
+// to "unproven" and leaves "faults" as it was. A reader of "faults" alone
+// would take such a row for clear, so the gate reads the two fields on every
+// row and holds on any unproven row, naming it. It also holds when it cannot
+// tell: a row without the two fields, a state it does not know, a state that
+// contradicts the lists, a count that is not a number. The text it quotes is
+// the child's own; it is cut to length and stripped of control characters.
+const quote=(v,n=200)=>typeof v==='string'&&v.length>0?JSON.stringify(v.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g,' ').slice(0,n)+(v.length>n?'…':'')):'(no text)';
+const entry=e=>e&&typeof e==='object'&&!Array.isArray(e)?quote(e.check)+' after '+quote(e.after)+': '+quote(e.reason):'an entry that is not a record';
+export const rowStates=Object.freeze(['clear','fault','unproven']);
+export function refuseUnprovenRows(r){
+  assert(r&&typeof r==='object'&&Array.isArray(r.rows),'The screens record holds no list of rows');
+  const named=[];
+  for(const [i,x] of r.rows.entries()){
+    const at='screens row '+(i+1)+(x&&typeof x==='object'?' ('+quote(x.size,40)+' / '+quote(x.code,40)+')':'');
+    assert(x&&typeof x==='object'&&!Array.isArray(x),at+' is not a record');
+    assert(Array.isArray(x.unproven),at+' carries no "unproven" list; the gate cannot tell that nothing on it is unproven');
+    assert(rowStates.includes(x.state),at+' carries the state '+quote(x.state,40)+'; the gate knows only clear, fault and unproven, and cannot tell that the row is not unproven');
+    const found=x.unproven.map(entry);
+    // On the phone first-fold row the same entries are kept in two more places, with every wait listed.
+    const fold=x.firstFold;
+    if(fold!==undefined&&fold!==null){
+      assert(typeof fold==='object'&&!Array.isArray(fold),at+' carries a first-fold reading that is not a record');
+      for(const [where,list] of [['firstFold.unproven',fold.unproven],['firstFold.touch.unproven',fold.touch?.unproven]]){
+        if(list===undefined)continue;
+        assert(Array.isArray(list),at+' carries '+where+' that is not a list');
+        for(const e of list.map(entry))if(!found.includes(e))found.push(e);
+      }
+      const settles=fold.touch?.settles;
+      if(settles!==undefined){
+        assert(Array.isArray(settles),at+' carries firstFold.touch.settles that is not a list');
+        for(const s of settles)if(!(s&&typeof s==='object'&&s.settled===true))found.push('a wait that did not settle after '+quote(s?.after));
+      }
+    }
+    if(x.state==='unproven'&&!found.length)found.push('state "unproven" with an empty list');
+    if(found.length)named.push(at+': '+found.join('; '));
+  }
+  if(named.length)throw Error(named.length+' unproven screens row'+(named.length===1?'':'s')+'; an unproven row is a HOLD, never a pass: '+named.slice(0,5).join(' | ')+(named.length>5?' | and '+(named.length-5)+' more':''));
+  assert(Number.isSafeInteger(r.unproven),'The screens record carries no count of unproven rows');
+  assert.equal(r.unproven,0,'The screens record counts '+r.unproven+' unproven rows and lists none');
+}
 export function verifyObservation(name,r,pin,cfg,read){
   if(name==='determinism'){
     assert.deepEqual([r.commit,r.command,r.format,r.tier,r.fixture,r.load,r.ok,r.wallTimeHeld],
@@ -32,6 +76,8 @@ export function verifyObservation(name,r,pin,cfg,read){
     assert.equal(file.length,d.bytes);png(file,d.pngSha256,d.width,d.height);
     return 'proof fixture only (not film shots or blockout): receipt records fixed/forward/reverse/fresh and held clock; changed PNG matches receipt';
   }
+  // Before the record's own word "passed" is read, so that the HOLD names the row.
+  if(name==='screens')refuseUnprovenRows(r);
   assert.equal(r.rev,pin.source);assert.equal(r.passed,true);assert.deepEqual(r.errors,[]);
   if(name==='screens'){
     assert(!r.provenance,'Derived or partial run is not the named standard check');assert.equal(r.bundleSha256,pin.dist);
@@ -40,10 +86,10 @@ export function verifyObservation(name,r,pin,cfg,read){
     for(const n of [r.expected,r.captured,r.clean,r.attempted,r.rows.length])assert.equal(n,expected.length);
     for(const [i,t] of expected.entries()){
       const x=r.rows[i],name=t.size+'/'+t.code+'.png';
-      assert.deepEqual([x.size,x.code,x.path,x.viewport,x.png,x.faults],[t.size,t.code,t.path,t.vp,name,[]]);
+      assert.deepEqual([x.size,x.code,x.path,x.viewport,x.png,x.faults,x.unproven,x.state],[t.size,t.code,t.path,t.vp,name,[],[],'clear']);
       png(read(name,48<<20),x.sha256,t.vp.width,t.vp.height);
     }
-    return expected.length+' changed screen PNGs match the complete, clean audit';
+    return expected.length+' changed screen PNGs match the complete, clean audit; every row reads state clear with an empty unproven list';
   }
   assert.equal(name,'guided');assert(!r.failure);
   const g=cfg.guidedCase,route=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address;

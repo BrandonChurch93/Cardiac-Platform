@@ -134,6 +134,20 @@ The time-window check is kept beside this rule. Each browser record carries its 
 
 The rule proves a file was made during the run. It does not prove which process made it, or that the bytes were computed rather than copied; the process receipts and the comparison of the source with HEAD cover the first as far as they go.
 
+## Screens rows: nothing unproven
+
+The screens probe waits for a moving panel to come to rest before it reads or taps it. A reading that never came to rest is neither a pass nor a fault. The probe writes it into the row's `unproven` list, sets the row's `state` to `unproven` and leaves `faults` as it was, so a reader of `faults` alone would take the row for clear. Shape as the phone builder gave it on December 4, 2026: every row carries `unproven` (a list, empty when nothing is unproven) and `state` (`clear`, `fault` or `unproven`); the record carries `unproven`, the count of such rows.
+
+The gate reads both fields on every row of this run's `audit.json`, before it reads the record's own `passed`:
+
+- Any row with an entry in `unproven`, or with state `unproven`, is a HOLD that names the row and each entry: its check, which reading did not settle, and the reason. On a row with a `firstFold` reading the same holds for `firstFold.unproven`, `firstFold.touch.unproven` and any wait in `firstFold.touch.settles` whose `settled` is not `true`. Up to five rows are named and the rest counted.
+- Cannot tell is a HOLD: a row without an `unproven` list, a state other than the three words, a record without a whole-number count, a count above zero with no row to show for it.
+- For VERIFIED every row must read `faults` empty, `unproven` empty and state `clear`.
+
+When the probe itself exits non-zero the record is not read; the HOLD then quotes, as the child's own words, up to three printed lines that hold the word `UNPROVEN` in capitals. Text taken from the child is cut to length and stripped of control characters, so it cannot add a line to the gate's output.
+
+Limit: a source tree whose probe does not yet write the two fields is a HOLD on the screens line, by the second rule.
+
 ## Time limits
 
 The limit of each child is a table in `tools/phase-two-check.mjs` (`limitMinutes`), printed at the start of every run. Seven are 15 minutes. layoutcheck is 45 minutes, read from the one named constant `layoutLimitMinutes` in the same file: twice the layout judge's measured full pass of 1,347.8 s (2,695.6 s), rounded up to a whole minute (`work.overrunFactor` is 2). The judge is not complete, so that figure is expected to change, and the constant is the only place to change it. A timeout is a HOLD, never a pass.
