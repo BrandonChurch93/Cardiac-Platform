@@ -24,7 +24,7 @@ function boxes(){
   const box=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const r=e.getBoundingClientRect();return {top:+r.top.toFixed(1),bottom:+r.bottom.toFixed(1),left:+r.left.toFixed(1),right:+r.right.toFixed(1),height:+r.height.toFixed(1)}};
   return {window:[innerWidth,innerHeight],documentHeight:document.documentElement.scrollHeight,scrollY,
     room:box('[data-phone-room]'),head:box('[data-phone-head]'),sheet:box('[data-phone-sheet]'),beat:box('[data-beat-line]'),stage:box('[data-heart-stage]'),
-    chart:box('[data-wall-workspace="phone"]'),chartSvg:box('[data-wall-workspace="phone"] svg'),strip:box('aside[aria-label="Handoff working copy"]'),guide:box('aside[aria-label="Guided case"]'),
+    chart:box('[data-wall-workspace="phone"]'),chartSvg:box('[data-wall-workspace="phone"] svg'),strip:box('section[data-phone-sheet]>[data-sheet-strip]'),oldStrip:box('aside[aria-label="Handoff working copy"]'),sheetAt:document.querySelector('section[data-phone-sheet]')?.dataset.sheetAt??null,guide:box('aside[aria-label="Guided case"]'),
     surfaceScroll:(()=>{const s=document.querySelector('[data-phone-room]')?.parentElement;return s?[s.scrollHeight,s.clientHeight]:null})()};
 }
 try{for(size of ['phone','tablet']){
@@ -72,8 +72,8 @@ try{for(size of ['phone','tablet']){
     const {page,errors}=await open('HO-3'),m={};
     m.rest=await page.evaluate(boxes);await page.screenshot({path:join(out,size+'-mode-handoff-strip.png')});
     const r=m.rest;
-    if(size==='tablet'){ // The strip is docked only at phone width (entry.tsx, max-width 650 px). Here the working copy stands in the sheet.
-      if(r.strip)fail('handoff','the docked strip is on the page at tablet width');
+    if(size==='tablet'){ // The working copy is the sheet's last row only at phone width (entry.tsx, max-width 650 px). Here it stands in the sheet's foot.
+      if(r.strip||r.oldStrip)fail('handoff','the strip row is on the page at tablet width');
       if(r.documentHeight>height)fail('handoff','the page is '+r.documentHeight+' px long');
       if(Math.abs(r.room.bottom-height)>0.5)fail('handoff','the room ends at '+r.room.bottom);
       const raise=page.locator('[data-phone-sheet]>button');await raise.focus();await page.keyboard.press('Home');await page.waitForTimeout(500);
@@ -88,17 +88,23 @@ try{for(size of ['phone','tablet']){
       m.errors=errors;if(errors.length)fail('handoff','page errors: '+errors.join(' | '));
       modes.handoff=m;console.log(size,'handoff: no docked strip; room',r.room?.bottom,'doc',r.documentHeight,'working copy in the sheet',JSON.stringify(m.opened));await page.close();
     }else{
-    if(!r.strip)fail('handoff','the strip is not on the page');
+    // The working copy is the sheet's last row (the lead, 10:20 PM MT, 4 December 2026): no docked row under the room.
+    if(r.oldStrip)fail('handoff','the old docked strip is still on the page');
+    if(!r.strip)fail('handoff','the strip is not a row of the sheet');
     else{
       if(r.strip.bottom>height+0.5)fail('handoff','the strip ends below the window: '+r.strip.bottom);
-      if(Math.abs(r.room.bottom-r.strip.top)>1)fail('handoff','the room ends at '+r.room.bottom+', the strip starts at '+r.strip.top);
-      if(r.surfaceScroll[0]>r.surfaceScroll[1]+1)fail('handoff','the room scrolls under the strip: '+r.surfaceScroll);
+      if(Math.abs(r.room.bottom-height)>0.5)fail('handoff','the room ends at '+r.room.bottom+', the window at '+height);
+      if(Math.abs(r.sheet.bottom-height)>0.5)fail('handoff','the sheet ends at '+r.sheet.bottom+', the window at '+height);
+      if(r.strip.top<r.sheet.top-0.5||Math.abs(r.strip.bottom-r.sheet.bottom)>0.5)fail('handoff','the strip is not the sheet\'s last row: strip '+r.strip.top+' to '+r.strip.bottom+', sheet '+r.sheet.top+' to '+r.sheet.bottom);
+      if(r.surfaceScroll[0]>r.surfaceScroll[1]+1)fail('handoff','the room scrolls: '+r.surfaceScroll);
       if(r.documentHeight>height)fail('handoff','the page is '+r.documentHeight+' px long');
-      if(r.sheet.bottom>r.strip.top+0.5||r.beat.bottom>r.sheet.top+0.5)fail('handoff','the sheet or the bottom line is under the strip');
+      if(r.beat.bottom>r.sheet.top+0.5)fail('handoff','the bottom line is under the sheet');
     }
-    await page.locator('aside[aria-label="Handoff working copy"] summary').tap();await page.waitForTimeout(300);
+    // Opening it raises the sheet, so the open strip stands whole in the window.
+    await page.locator('section[data-phone-sheet]>[data-sheet-strip] summary').tap();await page.waitForTimeout(900);
     m.stripOpen=await page.evaluate(boxes);
     if(!(m.stripOpen.strip.height>r.strip.height))fail('handoff','the strip did not open');
+    if(m.stripOpen.sheetAt!=='raised')fail('handoff','opening the strip left the sheet at '+m.stripOpen.sheetAt);
     if(m.stripOpen.strip.bottom>height+0.5||m.stripOpen.documentHeight>height)fail('handoff','the open strip leaves the window');
     m.errors=errors;if(errors.length)fail('handoff','page errors: '+errors.join(' | '));
     modes.handoff=m;console.log(size,'handoff: room',r.room?.bottom,'strip',JSON.stringify(r.strip),'sheet top',r.sheet?.top,'doc',r.documentHeight,'strip open',m.stripOpen.strip.height);await page.close();

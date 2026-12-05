@@ -1,8 +1,8 @@
-import React,{useId,useRef} from 'react';
+import React,{useEffect,useId,useRef} from 'react';
 import css from '../ui/phone.module.css';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {sheetMotion,reducedMotion} from './phoneMotion';
-import {dragged,keyed,offsetAt,other,pressed,released,sheetBox,type SheetAt} from './sheetPosition';
+import {dragged,keyed,offsetAt,other,pressed,released,sheetBox,stripToggled,type SheetAt} from './sheetPosition';
 import type {Marker} from './panelLayout';
 // The sheet below the medium breakpoint: flat, risen from the bottom, with a
 // handle. It has two positions (sheetPosition.ts) and its height is all that
@@ -10,7 +10,9 @@ import type {Marker} from './panelLayout';
 // not fit scrolls inside it. The handle is a button: pressed, it switches
 // position; dragged, the sheet follows the hand one to one and, let go, keeps its
 // speed and settles on the nearer position; by key it moves with no motion. With
-// reduced motion travel becomes a fade of motion.reduced.fadeMs.
+// reduced motion travel becomes a fade of motion.reduced.fadeMs. Opening its last
+// row raises it, and closing that row returns it to rest unless the visitor had
+// raised it (sheetPosition.ts stripToggled); lowered by the visitor, it closes that row.
 export const sheetOffsetVar='--sheet-offset';
 // The window's bottom safe inset, a length the style sheet registers (phone.module.css).
 export const sheetSafeVar='--safe-inset';
@@ -25,14 +27,19 @@ type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNo
   strip?:React.ReactNode};
 export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=false,keys=phoneKeys(),mark,strip}:Props){
   const sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),bodyId=useId();
+  // The last row, and whether opening it is what raised the sheet.
+  const row=useRef<HTMLDivElement>(null),lifted=useRef(false);
   const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
   const box=()=>{
     // The shares are of the window's height, as in the style sheet, also where a guide bar or strip shortens the room.
     const el=sheet.current!,safe=parseFloat(getComputedStyle(el).getPropertyValue(sheetSafeVar));
     return sheetBox(el.ownerDocument.documentElement.clientHeight,keys.heartTopShare,keys.sheetRestTopShare,Number.isFinite(safe)?safe:0);
   };
-  function go(to:SheetAt,how:How){
+  function go(to:SheetAt,how:How,byRow=false){
     const el=sheet.current!;
+    // Moved by the visitor, the sheet is the visitor's: closing the last row moves it no more. Lowered
+    // by the visitor, it closes that row: at rest an open row would stand cut by the window's bottom.
+    if(!byRow){lifted.current=false;if(to==='rest')row.current?.querySelectorAll('details[open]').forEach(d=>{(d as HTMLDetailsElement).open=false})}
     el.getAnimations().forEach(a=>a.cancel());
     if(how==='key'){el.style.transition='none'}
     else if(reducedMotion()){
@@ -70,6 +77,16 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     const b=box();
     go(released(dragged(h.offset,e.clientY-h.y,b),e.timeStamp-h.lastNow>sheetMotion.coastHalfLifeMs?0:h.speed,sheetMotion.coastHalfLifeMs,b),'settle');
   };
+  // The last row opened or closed. A details' toggle event does not bubble, so it is caught on its way down.
+  useEffect(()=>{
+    const el=row.current;if(!el)return;
+    const toggled=(e:Event)=>{
+      if(!(e.target instanceof HTMLDetailsElement))return;
+      const now=sheet.current!.dataset.sheetAt==='raised'?'raised':'rest',{to,lifted:did}=stripToggled(e.target.open,now,lifted.current);
+      lifted.current=did;if(to)go(to,to==='raised'?'rise':'lower',true);
+    };
+    el.addEventListener('toggle',toggled,true);return ()=>el.removeEventListener('toggle',toggled,true);
+  });
   // Keyboard focus inside the sheet: the focused thing is brought whole into view,
   // across (a card in the case gallery) and down. If the sheet is at rest and the
   // focus is below its heading, the sheet rises first, so the thing can be seen.
@@ -90,6 +107,6 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
       <div id={panelId} className={css.sheetPanel}>{children}</div>
       <footer className={css.sheetFoot}>{foot}</footer>
     </div>
-    {strip&&<div className={css.sheetStrip} data-sheet-strip="true">{strip}</div>}
+    {strip&&<div ref={row} className={css.sheetStrip} data-sheet-strip="true">{strip}</div>}
   </section>;
 }
