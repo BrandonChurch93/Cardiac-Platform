@@ -10,11 +10,14 @@ import {PhoneHead} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
 import {LayerMarks} from './LayerMarks';
 import {BeatLine,BeatFacts} from './BeatLine';
-import {beatSetup,createBeat} from './beat';
+import {beatSetup,createBeat,speeds} from './beat';
 import {layerNames,schematic} from './Wave';
 import {sheetMotion,springPath,settledWithin} from './phoneMotion';
 
 vi.mock('./useBand',()=>({useBand:()=>'sheet'}));
+// The case gallery reads a store that has no server snapshot; its own smoke
+// (verify-phone-lists.mjs) covers it in a browser. Here a stand-in marks its place.
+vi.mock('./CaseRail',async load=>({...await load<typeof import('./CaseRail')>(),CaseRail:({list}:{list:unknown[]})=><div role="region" aria-label="Case gallery" data-cards={list.length}/>}));
 const {Workspace}=await import('./Workspace');
 afterEach(()=>{vi.unstubAllGlobals()});
 
@@ -84,7 +87,7 @@ it('draws the bottom line in one row on one axis, with the rate only where the r
   // The trace and the scrubber share one label box: one time axis.
   expect(h).toMatch(/<label[^>]*>(?:(?!<\/label>).)*<svg(?:(?!<\/label>).)*<input type="range"(?:(?!<\/label>).)*<\/label>/);
   expect(h).toContain('data-beat-rate="true">'+w.patient.restingRate.value+' '+w.patient.restingRate.unit+'</span>');
-  expect([...h.matchAll(/<option value="([\d.]+)"/g)].map(m=>+m[1])).toEqual([w.playhead.speed.value,.5,1]);
+  expect([...h.matchAll(/<option value="([\d.]+)"/g)].map(m=>+m[1])).toEqual(speeds);expect(speeds[0]).toBe(w.playhead.speed.value);
   const other=config.cases.list.find(p=>p.data!=='wren')!,plain=createBeat(beatSetup(other));
   const bare=render(<BeatLine beat={plain} trace={schematic}/>);
   expect(bare).not.toContain('data-beat-rate');expect(bare).not.toContain('bpm');
@@ -149,6 +152,36 @@ it('hands every smoke screen below the medium breakpoint to the phone room',()=>
     const stage=h.slice(h.indexOf('data-heart-stage'),h.indexOf('data-phone-sheet'));
     expect(count(stage,/<button\b[^>]*data-layout-role="chip"[^>]*data-layout-opened=/g),code).toBe(code==='FI-4'?0:1);
     expect(h,code).toContain('data-heart-stage="'+(code==='FI-4'?'clear':'chips')+'"');
+    // Every control that opens a panel names the box it opens in and says whether it is open; the box has that id.
+    const handle=sheet.match(/<button type="button"[^>]*aria-expanded="false" aria-controls="([^"]+)"/)!;
+    expect(sheet,code).toContain('<div id="'+handle[1]+'"');
+    for(const chip of stage.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*>/g)){
+      const id=chip[0].match(/aria-controls="([^"]+)"/)?.[1];
+      expect(id,code).toBeTruthy();expect(chip[0],code).toContain('aria-expanded="false"');
+      expect(sheet,code).toContain('<div id="'+id+'"');expect(id,code).not.toBe(handle[1]);
+    }
+  }
+});
+it('puts each case list in a sheet that stays at the heart\'s line, with the bottom line above it',()=>{
+  for(const code of ['IN-2','IN-3']){
+    const h=screen(code),sheet=h.slice(h.indexOf('data-phone-sheet'));
+    expect(h,code).toContain('data-phone-room="raised" data-room-list="true"');
+    expect(count(h,/<h1\b/g),code).toBe(1);
+    expect(count(h,/data-phone-head=/g),code).toBe(1);expect(count(h,/data-beat-line=/g),code).toBe(1);
+    for(const gone of ['_topline_','_context_','_screenHead_','_bottomline_','_directoryStage_'])expect(h,code+' '+gone).not.toContain(gone);
+    // No handle: the sheet has nowhere to go. The bottom line is not shut off under it.
+    expect(sheet,code).toMatch(/^data-phone-sheet="true" data-sheet-at="raised" data-sheet-held="true"><div id=/);
+    expect(h,code).not.toMatch(/<div class="[^"]*_low_[^"]*" inert/);
+    expect(h,code).not.toContain('bpm');
+    // The list is the sheet's content, the same component as at the other sizes.
+    expect(sheet,code).toContain('data-case-board="'+code+'"');
+    if(code==='IN-3')expect(count(sheet,/<a\b[^>]*class="[^"]*_caseCard_/g),code).toBe(config.cases.list.length);
+    else expect(sheet,code).toContain('aria-label="Case gallery" data-cards="'+config.cases.list.filter(p=>p.group==='upcoming').length+'"');
+    expect(sheet.includes('Search cases<input'),code).toBe(code==='IN-3');
+    // A list has no previous and next step, no working copy strip and no folded panel.
+    expect(sheet,code).not.toContain('aria-label="Workflow steps"');
+    expect(h,code).toContain('data-heart-stage="clear"');
+    expect(sheet,code).toContain('data-foot-line="true">'+config.brand.footLine);
   }
 });
 it('keeps the name, age and case number in the head and the group line and title in the sheet on the key screen',()=>{

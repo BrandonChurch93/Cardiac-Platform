@@ -87,19 +87,19 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const head=s.name.includes(':')?s.name.split(': ')[1]:s.name;
   const groupTitles:Record<string,string>={IN:'Workspace',TW:'Twin',FI:'Findings',PL:'Plan',HO:'Handoff',PO:'Outcome',SY:'System'};
   // Below the medium breakpoint the room is PhoneRoom's: its own head, the heart, the
-  // layer marks, the one-row bottom line and the sheet. The case lists keep the page below.
-  if(band==='sheet'&&!isList){
+  // layer marks, the one-row bottom line and the sheet. On the two case lists the list is the sheet's content.
+  if(band==='sheet'){
     const views=p&&s.group==='FI'?[['Rhythm','FI-4'],['Flow','FI-7'],['Structure','FI-9']].filter(([,code])=>p.screens.includes(code)).map(([label,code])=>({label,href:screenPath(code,p),current:label.toLowerCase()===s.view})):[];
     const stages=navStage.flatMap(([label,group])=>{const link=group==='IN'?byCode('IN-2'):screens.find(x=>chosen.screens.includes(x.code)&&(x.group===group||(group==='HO'&&x.group==='PO')));return link?[{label,href:screenPath(link.code,link.case?chosen:undefined),current:label===lit}]:[]});
-    const panel=leftShown?(wave?<Layers layout={leftShown}/>:<aside className={css.leftWing} {...leftShown}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div><div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div></aside>):
+    const panel=isList?<div data-case-board={s.code}><Cases key={s.code} find={s.code==='IN-3'} play={play}/></div>:leftShown?(wave?<Layers layout={leftShown}/>:<aside className={css.leftWing} {...leftShown}><div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div><div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div></aside>):
       rightShown?(wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>):null;
     // The Layers panel's switches stand in the room as the layer marks, so it has no chip there.
     const folded=chips.filter(c=>!(wave&&c.id===left.id)).map(c=>({id:c.id,name:(c.id===left.id?left:right).name,marker:marker(c),open:()=>setStack(raise(stack,c.id))}));
     return <PhoneRoom screen={s} patient={p} stages={stages} views={views} group={groupTitles[s.group]} title={head}
-      panelName={(leftShown?left:right).name} panel={panel} chips={folded}
+      panelName={isList?head:(leftShown?left:right).name} panel={panel} chips={folded} list={isList}
       layers={wave?layerNames.map((name,i)=>({name,icon:<LayerIcon n={i}/>})):[]} trace={schematic}
-      previous={{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
-      next={{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}
+      previous={isList?undefined:{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
+      next={isList?undefined:{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}
       limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} slot={slot} open={open}/>;
   }
   return <>

@@ -13,9 +13,11 @@ const w=config.cases.wren,msPerMinute=60000;
 // The demo case has a recorded beat length, resting rate and playhead. Any other
 // case, and a screen with no case, has no rate to show: the trace still runs, one
 // beat at the heart's resting rate (heart.beat.restBpm), from its start.
+// Playback speeds: the recorded one from config, then half and full speed. The two
+// have no config key yet (the lead is collecting keys); they are typed here once,
+// and the wave transport at wide and medium (Wave.tsx) imports this list.
+export const speeds:number[]=[w.playhead.speed.value,.5,1];
 export function beatSetup(patient?:Case):BeatSetup{
-  // Playback speeds: the recorded one, then half and full speed, as the wave transport lists them.
-  const speeds=[w.playhead.speed.value,.5,1];
   return patient?.data==='wren'
     ?{duration:w.patient.beatLength.value,start:w.playhead.position.value,speed:w.playhead.speed.value,speeds,rate:w.patient.restingRate}
     :{duration:Math.round(msPerMinute/config.heart.beat.restBpm),start:0,speed:w.playhead.speed.value,speeds};

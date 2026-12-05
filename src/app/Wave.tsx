@@ -3,6 +3,7 @@ import {config,screenPath,type Case} from './routes';
 import {display} from '../copy/record';
 import css from '../ui/room.module.css';
 import {fixed,hairlineSource,type Marker} from './panelLayout';
+import {speeds} from './beat';
 
 const w=config.cases.wren;
 export const layerNames=['Wave','Scar','Channels','Vessels','Fat'];
@@ -47,6 +48,6 @@ export function WaveTransport() {
     <div className={css.signal}><div className={css.signalTitle}><span>Lead II <b>/</b> schematic trace</span><span>{Math.round(position)} ms</span></div>
     <div className={css.plot}><svg viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={schematic}/></svg><i style={{left:percent+'%'}}/></div>
     <label className={css.scrub}><span className={css.sr}>Scrub wave time in milliseconds</span><input type="range" min="0" max={duration} value={Math.round(position)} onChange={e=>{setPlay(false);const value=Number(e.target.value);setPosition(value);control({positionMs:value})}}/></label><div className={css.edges}><span>0</span><span>{duration} ms</span></div></div>
-    <div className={css.transportTools}><button onClick={()=>setPlay(!playing)} aria-label={playing?'Pause wave':'Play wave'}>{playing?'Pause':'Play'}</button><label><span className={css.sr}>Playback speed</span><select value={speed} onChange={e=>{setSpeed(+e.target.value);control({speed:+e.target.value})}}>{[w.playhead.speed.value,.5,1].map(n=><option key={n} value={n}>{n}×</option>)}</select></label></div>
+    <div className={css.transportTools}><button onClick={()=>setPlay(!playing)} aria-label={playing?'Pause wave':'Play wave'}>{playing?'Pause':'Play'}</button><label><span className={css.sr}>Playback speed</span><select value={speed} onChange={e=>{setSpeed(+e.target.value);control({speed:+e.target.value})}}>{speeds.map(n=><option key={n} value={n}>{n}×</option>)}</select></label></div>
   </section>;
 }

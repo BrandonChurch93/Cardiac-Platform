@@ -180,6 +180,50 @@ try{
       await page.close();
     }
     await context.close();
+    // Two more passes on the first screen of the list at this size: the handle
+    // dragged by a finger, and the sheet worked with reduced motion asked for.
+    const extra={size,code:codes[0],touch:null,reduced:null,failures:[]};
+    for(const reduce of [false,true]){
+      const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:reduce?'reduce':'no-preference'});
+      const page=await ctx.newPage();
+      await page.goto(base+address(codes[0])+'?studyFrame=19');
+      await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.waitForTimeout(600);
+      const sheet=page.locator('[data-phone-sheet]'),handle=page.locator('[data-phone-sheet]>button');
+      const state=async()=>({at:await sheet.getAttribute('data-sheet-at'),top:await sheet.evaluate(e=>+e.getBoundingClientRect().top.toFixed(1))});
+      const rest=await state(),travel=height*(cfg.layout.phone.sheetRestTopShare-cfg.layout.phone.heartTopShare);
+      if(!reduce){
+        // A finger: touch points sent through the browser's own input, not a mouse.
+        const cdp=await ctx.newCDPSession(page),hb=await handle.boundingBox(),x=Math.round(hb.x+hb.width/2),y=hb.y+hb.height/2;
+        const touch=(type,yy)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:Math.round(yy),id:1}]});
+        await touch('touchStart',y);
+        for(let i=1;i<=8;i++){await touch('touchMove',y-travel*0.8*i/8);await page.waitForTimeout(16)}
+        const mid=await state();await page.waitForTimeout(400);await touch('touchEnd');await page.waitForTimeout(900);
+        const up=await state(),scrolled=await page.evaluate(()=>scrollY);
+        const hb2=await handle.boundingBox(),y2=hb2.y+hb2.height/2;
+        await touch('touchStart',y2);await page.waitForTimeout(50);await touch('touchEnd');await page.waitForTimeout(900);
+        const tapped=await state();
+        extra.touch={rest,travel:+travel.toFixed(1),midTop:mid.top,followsFinger:Math.abs(mid.top-(rest.top-Math.round(travel*0.8)))<=2,afterLongDragUp:up,afterTap:tapped,pageScrolled:scrolled};
+        if(!extra.touch.followsFinger)extra.failures.push('the sheet does not follow the finger: top '+mid.top);
+        if(up.at!=='raised'||tapped.at!=='rest')extra.failures.push('the finger drag or tap ended in the wrong position');
+        if(scrolled)extra.failures.push('the page scrolled by '+scrolled+' px under the finger');
+      }else{
+        // Reduced motion: the sheet is at its new place at once and only fades.
+        const hb=await handle.boundingBox();
+        await page.mouse.click(hb.x+hb.width/2,hb.y+hb.height/2);
+        const now=await sheet.evaluate(e=>({top:+e.getBoundingClientRect().top.toFixed(1),transition:e.style.transition,
+          animations:e.getAnimations().map(a=>({duration:a.effect.getTiming().duration,properties:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k).filter(n=>!['offset','easing','composite','computedOffset'].includes(n))))]}))}));
+        await page.waitForTimeout(400);const after=await state();
+        extra.reduced={asked:await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches),rest,atOnce:now,after,fadeMs:cfg.motion.reduced.fadeMs};
+        if(!extra.reduced.asked)extra.failures.push('reduced motion was not in force in the page');
+        if(Math.abs(now.top-height*cfg.layout.phone.heartTopShare)>1)extra.failures.push('with reduced motion the sheet travels: top '+now.top+' right after the press');
+        if(now.animations.length!==1||now.animations[0].duration!==cfg.motion.reduced.fadeMs||now.animations[0].properties.join()!=='opacity')extra.failures.push('with reduced motion the sheet does not fade for motion.reduced.fadeMs: '+JSON.stringify(now.animations));
+        if(after.at!=='raised')extra.failures.push('with reduced motion the press did not raise the sheet');
+      }
+      await ctx.close();
+    }
+    (receipt.extra??=[]).push(extra);receipt.failures+=extra.failures.length;
+    console.log([size,extra.code,'finger: mid top',extra.touch.midTop,'follows',extra.touch.followsFinger,'ends',extra.touch.afterLongDragUp.at,'tap',extra.touch.afterTap.at,'| reduced motion: top at once',extra.reduced.atOnce.top,'animations',JSON.stringify(extra.reduced.atOnce.animations)].join(' '));
+    for(const f of extra.failures)console.log('  FAIL '+f);
   }
 }finally{
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,1));
