@@ -180,13 +180,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // - in the call that hears a new ask (`priorbeat:scene`): the page builds a screen's cards before it says the screen;
     // - when the store asks this scene for the picture (the maker below).
     // It is dropped at the first animation callback at which nothing is owed any more, never in the call that brings the last
-    // word: the store publishes and the page puts the imgs in in microtasks, and their claims must be in before the scene looks.
+    // word. The gap between the store's handing out the picture and the imgs' claims is the words' own to know (`toCome` there):
+    // the scene does not lean on the page having built its imgs by the callback.
     // AN IMG THAT FAILS is its card's word, and the mark goes up. The scene says it on the element as `data-cards-fault`
     // (ready-waits.ts) at the next animation callback, while a card whose img failed stands on the page. No words on the screen.
     // KNOWN LIMIT (lead, 4:32 AM MT: "a card that begins to watch after the mark with nothing asked anew, is named ... as a
     // limit"): a card that comes after the mark with no new ask. Where the picture is not made yet, the store's call to the
     // maker takes the mark off, with no act of the visitor's. Where it is made, the scene is told nothing and the mark stands
-    // while that card's img loads.
+    // while that card's img loads. The paths of the product that do so are listed in the README.
     // WHAT THE PAGE WAITS FOR (lead, 3:06 AM MT: "while the mark is off the host says what it waits for ... so that a reader
     // that times out prints the cause"): `data-heart-waits`, the words of ready-waits.ts; there only while the mark is off.
     // Written from this scene's own state. The scene never reads it, or its own mark, back.

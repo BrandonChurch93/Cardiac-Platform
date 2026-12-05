@@ -69,14 +69,19 @@ async function page({search='',cards=true,imgs=0,afterDraw=undefined as undefine
   const during=async(name:string,work:()=>unknown)=>{const before=call;call=name;try{await work();}finally{call=before;}};
   // What a card shows, each time the store tells it; and what the heart's mark read at that moment.
   const card:string[]=[],markThen:(string|undefined)[]=[];
-  const watch=()=>store.watchCaseAtlas(()=>{card.push(store.readCaseAtlas().state);markThen.push(host.dataset.heartReady);});
-  const rail=(count:number)=>{
+  // The plain card of the older tests: told of the picture, it puts its img in and the img has loaded, all in that call.
+  const watch=()=>store.watchCaseAtlas(()=>{
+    const shown=store.readCaseAtlas();card.push(shown.state);markThen.push(host.dataset.heartReady);
+    if(shown.state==='ready'){const img={};shown.shown!(img);shown.answered!({type:'load',currentTarget:img});}
+  });
+  // `late`: the page has been told of the picture and has not built its imgs yet; `putIn` builds them when the test says.
+  const rail=(count:number,late=false)=>{
     const put:object[]=[],leave:(()=>void)[]=[];
     const putIn=()=>{const shown=store.readCaseAtlas();if(shown.state!=='ready'||put.length)return;
       for(let i=0;i<count;i++){const img={};put.push(img);leave.push(shown.shown!(img) as ()=>void);}};
-    const unwatch=store.watchCaseAtlas(putIn);putIn();
+    const unwatch=store.watchCaseAtlas(late?()=>{}:putIn);if(!late)putIn();
     const word=(i:number,type:'load'|'error')=>store.readCaseAtlas().answered!({type,currentTarget:put[i]});
-    return {imgs:put,load:(i:number)=>word(i,'load'),fail:(i:number)=>word(i,'error'),leave:(i:number)=>leave[i](),gone:()=>{leave.forEach(go=>go());unwatch();}};
+    return {imgs:put,putIn,load:(i:number)=>word(i,'load'),fail:(i:number)=>word(i,'error'),leave:(i:number)=>leave[i](),gone:()=>{leave.forEach(go=>go());unwatch();}};
   };
   const first=imgs?rail(imgs):undefined;
   if(cards&&!imgs)watch();
@@ -218,6 +223,23 @@ describe('the mark goes up once, and not before every watching card\'s word',()=
     state.blobs[0](null);await later();expect(p.shows()).toBe('unavailable');expect(p.first!.imgs.length).toBe(0);
     await p.during('the animation callback after the last word',()=>p.tick());
     expect(p.history).toEqual([UP]);expect(p.fault()).toBeUndefined();
+  });
+  it('d. the picture is handed out and the cards have not built their imgs yet: the mark does not go up in that gap',async()=>{
+    const p=await page({cards:false});const late=p.rail(CARDS,true);
+    // The heart is mounted after the rail, as on a page opened by its address; here the rail was made after the mount's first
+    // picture, so this is the limit's order. The gap is the same: told of the picture, no img yet.
+    await later();await published(p);
+    await p.during('animation callbacks after the handing out, with no img built',()=>p.ticks(30));
+    expect(p.ready()).toBeUndefined();expect(p.waits()).toBe('cards');
+    late.putIn();p.ticks(5);expect(p.ready()).toBeUndefined();
+    late.load(0);late.load(1);late.load(2);await p.during('the animation callback after the last word',()=>p.tick());
+    expect(p.history.at(-1)).toBe(UP);expect(p.history.filter(entry=>entry===UP).length).toBe(1);
+  });
+  it('d. a watcher that is told of the picture and never builds an img: the mark waits and says "cards"; it goes up when that watcher leaves',async()=>{
+    const p=await page({cards:false});const never=p.rail(CARDS,true);await later();await published(p);
+    p.ticks(120);expect(p.ready()).toBeUndefined();expect(p.waits()).toBe('cards');
+    never.gone();await p.during('the animation callback after the last word',()=>p.tick());
+    expect(p.history.at(-1)).toBe(UP);
   });
   it('what is asked changes: a visitor comes back to the cards, the picture already made: off in the call that hears the ask, up after every word',async()=>{
     const p=await page({imgs:1});await later();await published(p);p.first!.load(0);

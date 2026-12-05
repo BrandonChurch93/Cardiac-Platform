@@ -19,6 +19,12 @@ it will owe.
   in each card), published or given up; and then every card's word that its own `img` has loaded or failed. It waits for as
   many words as imgs are put in. A card that leaves takes its claim with it. It is written at the first animation callback at
   which nothing is owed, never in the call that brings the last word.
+- An `img` that is complete already when it is put in has answered at once: loaded if it has a natural width, failed if not.
+- Between the picture's handing out and the imgs' being put in, the mark does not go up: a card that watches and has been
+  handed the picture owes its imgs' claims until the first one comes. KNOWN LIMIT: a watcher that is handed the picture and
+  never puts an img in holds the mark off, with `data-heart-waits="cards"`, for as long as it watches. The rail as written
+  cannot do so: a rail that watches has at least one card, and every card with a picture puts an img in
+  (`src/app/CaseRail.tsx` lines 22, 23, 44 and 15).
 - An `img` that fails is its card's word: the mark goes up, and the element says `data-cards-fault` (below).
 - A card that stood on the page before the heart is owed from the heart's first picture: the mark is not written there and
   taken off again, as it was before.
@@ -30,7 +36,17 @@ it will owe.
 - KNOWN LIMIT: a card that begins to watch after the mark, with nothing asked anew. Where the cards' picture is not made yet,
   the store's ask for it takes the mark off, with no act of the visitor's, until the picture is published and every img has
   answered. Where the picture is already made, the scene is told nothing: the mark stands while that card's img loads. Both are
-  held by tests that state them (`ready-cards-run.test.ts`).
+  held by tests that state them (`ready-cards-run.test.ts`). The paths of the product that put a card in with no new ask, by
+  source at 56343de (the lead rules on them):
+  1. The Upcoming and Finished buttons of the cases page (`src/app/Workspace.tsx` lines 61 and 62): Finished takes the rail
+     with the pictures away, Upcoming builds it again. No `priorbeat:scene` is said. The picture is made by then unless the
+     visitor presses both within the first seconds of the page.
+  2. A window made narrower or wider across the phone's width: the cases are built again in the other room
+     (`src/app/Workspace.tsx` lines 111 and 158). No `priorbeat:scene` is said.
+  3. The first coming to the cases page from another screen, the picture not yet made: the ask is said first, in the root's
+     layout effect (`src/app/entry.tsx` line 105), and the rail begins to watch after it, in React's own effect of
+     `useSyncExternalStore`. So the mark is not taken off in the call that hears the ask but in the store's ask for the picture
+     that follows it.
 
 ## `data-cards-fault`
 
