@@ -61,8 +61,9 @@ function DownloadForm({session:s,dispatch}:{session:Session,dispatch:React.Dispa
     {s.received&&<><DockCard session={s}/><a className={css.actionLink} href={screenPath('IN-4')}>Open notifications →</a></>}
   </>;
 }
-// `inPanel`: the control stands in a panel's foot, on the panel's glass. There it is the
-// panel's content and carries no mark of its own; anywhere else it is a chip.
+// `inPanel`: the control stands in a panel's foot, on the panel's glass, or below the medium
+// breakpoint in the sheet's foot or strip. There it is that surface's content and carries no
+// mark of its own; anywhere else it is a chip.
 export function SessionTools({screen,inPanel=false}:{screen:Screen,inPanel?:boolean}){
   const {book,dispatch,restoreBeforeGuide}=useContext(CaseContext);if(!book.current)return null;const s=book.current;
   return <details className={css.tools} {...(inPanel?{}:fixed('chip'))}><summary>Working copy <span>{twinLabel(s)} · {planLabel(s.selected)}</span></summary>
