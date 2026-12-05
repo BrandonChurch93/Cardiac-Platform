@@ -166,10 +166,15 @@ export function rowEnd(row: Box, envelope: Box, panel?: Box | null, middle?: rea
 /**
  * The lines from panel rows to their sources that can be drawn on this frame: facing, on screen, no two crossing, within
  * the limit. Below `layout.breakpoints.medium`, where panels are flat sheets, there is none (ruling of the lead).
+ * `mediumOrWider` is the browser's answer to `mediumQuery`, the same question a touch size asks (ruling of the lead,
+ * 5 December 2026).
  */
-export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: Size, max = config.layout.hairlines.max): SourceLine[] {
+export function sourceLines(drawn: Drawn, rows: readonly SourceRow[], viewport: Size, max = config.layout.hairlines.max, mediumOrWider?: boolean): SourceLine[] {
   const screen: Box = [0, 0, viewport.width, viewport.height], out: SourceLine[] = [];
-  if (viewport.width < config.layout.breakpoints.medium) return out;
+  // The layout's own answer where the caller has asked the browser (`mediumQuery`): a scrollbar makes the layer narrower
+  // than its window, and the panels stand where the layout puts them, not where the layer's width would. Only a caller
+  // with no browser to ask (a fixture) is judged by the width it gives.
+  if (!(mediumOrWider ?? viewport.width >= config.layout.breakpoints.medium)) return out;
   for (const row of rows) {
     const anchor = drawn.anchors.find(a => a.id === row.anchor);
     if (!anchor || !anchor.facing || !isBox(row.box) || !pointInBox(anchor.rest, screen) || out.length >= max || out.some(o => o.anchor === row.anchor)) continue;
@@ -196,6 +201,8 @@ export type Scene = {
   spots?: readonly SpotAt[],
   /** Whether this is a touch size (`touchSize`). */
   touch?: boolean,
+  /** The browser's answer to `mediumQuery`: whether the layout stands in its medium band or a wider one. Without it the layer's width is compared (`sourceLines`). */
+  mediumOrWider?: boolean,
 };
 export type Layout = {
   input: SolveInput,
@@ -218,13 +225,14 @@ export function layoutKey(scene: Scene): string {
     scene.rows.map(r => { const a = drawn.anchors.find(x => x.id === r.anchor); return [r.anchor, ...r.box.map(round), r.panel ? r.panel.map(round) : null, r.middle ? r.middle.flat().map(round) : null, a ? [round(a.rest[0]), round(a.rest[1]), round(a.travel), a.facing] : null]; }),
     scene.rails ?? rails,
     (scene.spots ?? []).map(s => [s.id, round(s.screen[0]), round(s.screen[1]), round(s.travel ?? 0)]), !!scene.touch,
+    scene.mediumOrWider ?? scene.viewport.width >= config.layout.breakpoints.medium,
   ]);
 }
 
 /** The layout for a frame. With no `previous` it depends on the frame alone. */
 export function layOut(scene: Scene, previous: Solution | null = null): Layout {
   const {drawn, viewport} = scene, [l, t, r, b] = drawn.envelope;
-  const sources = sourceLines(drawn, scene.rows, viewport);
+  const sources = sourceLines(drawn, scene.rows, viewport, undefined, scene.mediumOrWider);
   const anchors = scene.labels.flatMap(label => {
     const a = drawn.anchors.find(x => x.id === label.anchor);
     return a ? [{id: label.id, screen: a.rest, facing: a.facing, travel: a.travel}] : [];

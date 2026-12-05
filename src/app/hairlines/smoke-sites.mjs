@@ -29,6 +29,14 @@
 //      solver's own test (solver.test.ts); a page cannot say it, so this part is a reading and fails nothing.
 // The sites have no travel here, so nothing in this reading is about the beat.
 //
+// Every size is read with a finger as its first pointer; 1920x1080 once more with a mouse (a fine first pointer), where
+// the size is no touch size.
+//
+// A list for the lead, not a rule fault (the rules do not move a panel row's line): each place where a panel row's
+// line passes nearer than the limit to another spot. FIXTURE as to the row's source: no row in config names one, so
+// the script names it on the panel row the page highlights, each of the five sites in turn. Read only where the
+// layout has panels beside the heart (1920x1080; the surveyor's figures hold no other such size).
+//
 // Run from the repo root:
 //   node src/app/hairlines/smoke-sites.mjs <new folder outside the repo>
 // Sizes: both, or those named in HAIRLINE_SMOKE_SIZES (wide,phone).
@@ -172,13 +180,16 @@ try {
       if (!wanted.includes(name) || !(name in sites[0])) continue;
       const [width, height] = Array.isArray(size) ? size : [size.width, size.height];
       const at = Object.fromEntries(sites.map(s => [s.id, s[name]]));
-      const row = {set: set.name, shown: mode, size: name, viewport: [width, height]};
+      // Every size with a finger as its first pointer; the wide size once more with a mouse (a fine first pointer), where
+      // the size is no touch size and rule (iii) asks nothing.
+      for (const pointer of name === 'wide' ? ['coarse', 'fine'] : ['coarse']) {
+      const row = {set: set.name, shown: mode, size: name, viewport: [width, height], firstPointer: pointer};
       report.readings.push(row);
-      const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: width < 1000});
+      const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: pointer === 'coarse', isMobile: width < 1000});
       try {
         await context.addInitScript(inPage);
         const page = await context.newPage();
-        page.on('pageerror', e => report.errors.push([set.name, mode, name].join(', ') + ': ' + e.message));
+        page.on('pageerror', e => report.errors.push([set.name, mode, name, pointer + ' pointer'].join(', ') + ': ' + e.message));
         await page.goto(base + path(screen));
         await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 60000});
         await page.locator('[data-hairline-layer]').waitFor({state: 'attached'});
@@ -224,12 +235,37 @@ try {
           row.touchSize = {coarseFirstPointer: after.coarseFirstPointer, narrowerThanTheMediumBreakpoint: after.window[0] < cfg.layout.breakpoints.medium};
           row.spotPairsNearerThanTheLeast = nearPairs(at, set.ids).map(p => ({screen, size: name + ' ' + width + 'x' + height, ...p}));
           row.spotRuleFaults = faults(after, at, set.ids);
-          for (const x of row.spotRuleFaults) report.failed.push([set.name, mode, name].join(', ') + ': ' + x);
+          for (const x of row.spotRuleFaults) report.failed.push([set.name, mode, name, pointer + ' pointer'].join(', ') + ': ' + x);
           row.wordsBelowTheHeart = row.afterAllAreOpened.labels.filter(x => x.belowTheHeart).map(x => x.site);
+          // A panel row's line against the other spots. A list for the lead, not a rule fault: the rules do not move a row's line.
+          // FIXTURE as to the row's source: no row in config names one, so the script names it, each site of the set in turn,
+          // on the panel row the page highlights. Only where the layout has panels beside the heart, and once per size.
+          if (pointer === 'coarse' && set.ids.length === sites.length && await page.evaluate(q => matchMedia(q).matches, '(min-width:' + cfg.layout.breakpoints.medium + 'px)')) {
+            row.rowLinesNearASpot = [];
+            for (const id of set.ids) {
+              const named = await page.evaluate(id => { const el = document.querySelector('[data-layout-role] [data-highlight="true"]'); if (!el) return null; el.setAttribute('data-hairline-source', id);
+                return {row: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 60), panel: el.closest('[data-layout-role]').getAttribute('data-layout-role')}; }, id);
+              const source = sites.find(s => s.id === id).name;
+              if (!named) { row.rowLinesNearASpot.push({rowsSource: source, note: 'no highlighted panel row in the page'}); break; }
+              await settle();
+              const seen = await page.evaluate(read), l = seen.parts.find(p => p.part === 'line' && p.kind === 'source');
+              const entry = {FIXTURE: 'the row\'s source', rowsSource: source, row: named.row, panel: named.panel, line: l ? l.line.map(v => round(v)) : null, passes: []};
+              if (l) for (const o of sites) { if (o.id === id) continue;
+                const off = toSegment(at[o.id], [l.line[0], l.line[1]], [l.line[2], l.line[3]]), apart = Math.hypot(at[o.id][0] - at[id][0], at[o.id][1] - at[id][1]), limit = Math.min(radius, apart);
+                if (!entry.nearest || off < entry.nearest.px) entry.nearest = {spotOf: o.name, px: round(off)};
+                if (off < limit - 0.05) entry.passes.push({nearTheSpotOf: o.name, px: round(off), limitPx: round(limit)}); }
+              else entry.note = 'the layer drew no line for this row';
+              row.rowLinesNearASpot.push(entry);
+              await page.evaluate(() => document.querySelector('[data-hairline-source]')?.removeAttribute('data-hairline-source'));
+              await settle();
+            }
+          }
         }
-        await page.screenshot({path: join(out, name + '-SURVEY-COPY-' + (set.ids.length === 2 ? 'two' : 'five') + '-' + mode + '.png')});
-      } catch (e) { report.errors.push([set.name, mode, name].join(', ') + ': ' + e.message); }
+        await page.screenshot({path: join(out, name + '-SURVEY-COPY-' + (set.ids.length === 2 ? 'two' : 'five') + '-' + mode + (pointer === 'fine' ? '-fine-pointer' : '') + '.png')});
+      } catch (e) { report.errors.push([set.name, mode, name, pointer + ' pointer'].join(', ') + ': ' + e.message); }
       finally { await context.close(); }
+      if (report.stopped) break;
+      }
       if (report.stopped) break;
     }
     if (report.stopped) break;
@@ -245,7 +281,14 @@ for (const r of report.readings) console.log('  ', JSON.stringify(r));
 for (const r of report.readings) if (r.spotPairsNearerThanTheLeast) {
   for (const p of r.spotPairsNearerThanTheLeast) console.log('spots nearer than', radius, 'px |', p.screen, '|', p.size, '|', p.sites, '|', p.betweenPx, 'px | set:', r.set);
   if (!r.spotPairsNearerThanTheLeast.length) console.log('spots nearer than', radius, 'px |', screen, '|', r.size, '| none | set:', r.set);
-  console.log('touch size |', screen, '|', r.size, '|', JSON.stringify(r.touchSize), '| words below the heart:', JSON.stringify(r.wordsBelowTheHeart), '| set:', r.set);
+  console.log('touch size |', screen, '|', r.size, '| first pointer asked for:', r.firstPointer, '|', JSON.stringify(r.touchSize), '| words below the heart:', JSON.stringify(r.wordsBelowTheHeart), '| set:', r.set);
+}
+// The list for the lead: each place where a panel row's line passes nearer than the limit to another spot. Not a rule fault.
+for (const r of report.readings) for (const e of r.rowLinesNearASpot ?? []) {
+  const head = ['row line near a spot (a list, not a fault; FIXTURE as to the row\'s source)', screen, r.size + ' ' + r.viewport.join('x'), 'the row\'s source: ' + e.rowsSource].join(' | ');
+  if (!e.line) console.log(head, '|', e.note);
+  else if (!e.passes.length) console.log(head, '| none | nearest: the spot of', e.nearest?.spotOf, 'at', e.nearest?.px, 'px | line', JSON.stringify(e.line));
+  else for (const p of e.passes) console.log(head, '| passes', p.px, 'px from the spot of', p.nearTheSpotOf, '| limit', p.limitPx, '| line', JSON.stringify(e.line));
 }
 console.log('failed', JSON.stringify(report.failed));
 console.log('errors', JSON.stringify(report.errors));

@@ -51,6 +51,8 @@ that an answer breaks, and the tests judge the search by the audit.
   question for that breakpoint (`mediumQuery`), never by its own width, which a scrollbar makes narrower than the window.
 - A label shown from the load has no spot, so (i) asks nothing of it; (ii) and (iii) hold for it as for any label.
 - A panel row's line to its source is not a label's line and these rules do not move it.
+  Whether row lines are drawn at all (none below the medium breakpoint) is asked by the same `mediumQuery`, not by the
+  layer's width (`sourceLines`, `Scene.mediumOrWider`).
 
 ## Smokes
 
@@ -63,7 +65,7 @@ folder. A step the helper does not know, or a step that fails, stops the smoke b
 the smoke prints the build line with exit 0. `src/app/smoke-build.test.ts` holds every smoke under `src` to that.
 `smoke.mjs`, `smoke-real.mjs` and `smoke-box.mjs` read the `dist` that `npm run build` wrote.
 
-`smoke-mark.mjs` reads, on a held page, how long after the judge's mark (the heart ready) the first label is placed.
+`smoke-mark.mjs` reads, on a held page and on a moving one, how long after the judge's mark (the heart ready) the first label is placed.
 The layer places nothing before a drawn event carries an envelope, so a page read at the mark may hold no label. Its
 places are stand-ins; only its times are a reading.
 No smoke removes anything.

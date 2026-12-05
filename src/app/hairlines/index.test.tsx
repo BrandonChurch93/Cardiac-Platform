@@ -192,8 +192,13 @@ it('tells the layout every spot of the frame and whether this is a touch size, b
   // The window, by the layout's own question (frame.ts, mediumQuery), never the layer's width; with no browser to ask, the
   // band is the wide one, as in src/app/useBand.ts.
   expect(source).toMatch(/matchMedia\(mediumQuery\)/);
-  expect(source).toMatch(/touch: touchSize\(medium \? medium\.matches : true, !!coarse\?\.matches\)/);
   expect(source).not.toMatch(/touchSize\(viewport/);
+  // A row's line asks the same question (ruling of the lead, 5 December 2026): the layer hands frame.ts the browser's
+  // answer both where it draws the lines and where it lays the frame out.
+  expect(source).toMatch(/const wider = medium \? medium\.matches : true/);
+  expect(source).toMatch(/sourceLines\(drawn, sources, viewport, undefined, wider\)/);
+  expect(source).toMatch(/mediumOrWider: wider/);
+  expect(source).toMatch(/touch: touchSize\(wider, !!coarse\?\.matches\)/);
   expect(source).toMatch(/spots: spotsAtRest\(reachable, labels, drawn\.anchors\)/);
   // The breakpoint is frame.ts's to read from config; the layer writes no width of its own.
   expect(source).not.toMatch(/breakpoints|\b1024\b/);

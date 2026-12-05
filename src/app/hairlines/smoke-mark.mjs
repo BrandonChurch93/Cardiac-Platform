@@ -1,4 +1,4 @@
-// SURVEY COPY smoke: on a held page, how long after the mark the first label is placed in the page.
+// SURVEY COPY smoke: on a held page and on a moving one, how long after the mark the first label is placed in the page.
 //
 // Asked by the lead (3:54 AM MT, 5 December 2026): "BUILT, FI-4 held (?studyFrame=19), four sizes, two loads each: the
 // time from the mark to the first label placed in the page. The judge reads pages after the mark and must know it."
@@ -10,6 +10,11 @@
 // words were in the page with a box, and when every label read held. It asks the scene for nothing: no picture is
 // requested and nothing is pressed, so the times are the page's own.
 //
+// And the moving page (the lead, 4:17 AM MT, 5 December 2026: "add the moving page (no studyFrame) at the four sizes,
+// two loads each, the same reading ... The judge reads moving pages too."): the same address without ?studyFrame, the
+// wave running as the page loads it. There the scene works the envelope out between its pictures, so the first drawn
+// events carry none.
+//
 // Not a product reading. The product has no label and its drawn events carry no site, so nothing would ever be placed.
 // Five labels shown at the load are added to config in memory, in the build this script makes in the folder it is
 // given, and five places are written into each drawn event that has an envelope. THE PLACES ARE STAND-INS: each is a
@@ -18,8 +23,9 @@
 //
 // Run from the repo root:
 //   node src/app/hairlines/smoke-mark.mjs <new folder outside the repo>
-// Sizes: all four, or those named in HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone). Loads per size: two, the first
-// in a browser context that has never seen the page, the second a reload in the same context.
+// Sizes: all four, or those named in HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone). Pages: both, or the one named in
+// HAIRLINE_SMOKE_CASE (held, moving). Loads per size and page: two, the first in a browser context that has never seen
+// the page, the second a reload in the same context.
 // Ends with exit 1 on an error or where the mark or a label never came in the time waited.
 
 import {preview} from 'vite';
@@ -35,7 +41,8 @@ mkdirSync(out, {recursive: true});
 const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
 const screen = 'FI-4', frame = 19, loads = 2, waitedMs = 60000;
 const path = cfg.routes.app + cfg.screens.find(s => s.code === screen).address;
-const address = path + (path.includes('?') ? '&' : '?') + 'studyFrame=' + frame;
+const pages = [{name: 'held', address: path + (path.includes('?') ? '&' : '?') + 'studyFrame=' + frame}, {name: 'moving', address: path}]
+  .filter(p => !process.env.HAIRLINE_SMOKE_CASE || process.env.HAIRLINE_SMOKE_CASE.split(',').includes(p.name));
 const wanted = (process.env.HAIRLINE_SMOKE_SIZES ?? 'wide,medium,tablet,phone').split(',');
 const round = n => n === null || n === undefined ? null : Math.round(n * 10) / 10;
 
@@ -49,15 +56,20 @@ const places = [
 ];
 
 const report = {SURVEY_COPY: 'five labels shown at the load, added to config in memory; their places are stand-ins, shares of the envelope', BUILT: true, NOT_A_PRODUCT_READING: true,
-  commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), screen, address, theMark: '#priorbeat-heart[data-heart-ready="true"]', loads: [], failed: [], errors: []};
+  commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), screen, pages, theMark: '#priorbeat-heart[data-heart-ready="true"]', loads: [], failed: [], errors: []};
 
 /** What the page is made to note, before any of its own code runs. Times are the page's own clock (performance.now()). */
 const inPage = shares => {
-  const t = window.__mark = {mark: null, firstDrawn: null, firstEnvelope: null, firstLabel: null, allHeld: null, drawn: 0, withEnvelope: 0, drawnBeforeTheMark: 0, envelopesBeforeTheMark: 0, labelsAtTheMark: null, notWritten: false};
+  const t = window.__mark = {mark: null, firstDrawn: null, firstEnvelope: null, firstPart: null, partsAtTheMark: null, firstLabel: null, allHeld: null, drawn: 0, withEnvelope: 0, drawnBeforeTheMark: 0, envelopesBeforeTheMark: 0, labelsAtTheMark: null, markDown: 0, notWritten: false};
   const labels = () => [...document.querySelectorAll('[data-hairline-part="label"][data-hairline-kind="label"]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
   const look = () => {
     const now = performance.now();
-    if (t.mark === null && document.querySelector('#priorbeat-heart[data-heart-ready="true"]')) { t.mark = now; t.drawnBeforeTheMark = t.drawn; t.envelopesBeforeTheMark = t.withEnvelope; t.labelsAtTheMark = labels().length; }
+    const up = !!document.querySelector('#priorbeat-heart[data-heart-ready="true"]');
+    if (t.mark !== null && t.up && !up) t.markDown++;
+    t.up = up;
+    if (t.mark === null && up) { t.mark = now; t.drawnBeforeTheMark = t.drawn; t.envelopesBeforeTheMark = t.withEnvelope; t.labelsAtTheMark = labels().length; t.partsAtTheMark = document.querySelectorAll('[data-hairline-part]').length; }
+    // Any part of a label (its dot, its line, its words): on a moving page a label is drawn in, the line first.
+    if (t.firstPart === null && document.querySelector('[data-hairline-part]')) t.firstPart = now;
     if (t.firstLabel === null || t.allHeld === null) {
       const seen = labels();
       if (t.firstLabel === null && seen.length) t.firstLabel = now;
@@ -92,15 +104,16 @@ try {
   for (const [name, size] of Object.entries(cfg.layout.sizes)) {
     if (!wanted.includes(name)) continue;
     const [width, height] = Array.isArray(size) ? size : [size.width, size.height];
+    for (const {name: kind, address} of pages) {
     const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: width < 1000});
     try {
       await context.addInitScript(inPage, places.map(([id, , x, y]) => [id, x, y]));
       const page = await context.newPage();
       for (let n = 1; n <= loads; n++) {
-        const row = {size: name, viewport: [width, height], load: n, how: n === 1 ? 'a context that has never seen the page' : 'a reload in the same context'};
+        const row = {page: kind, size: name, viewport: [width, height], load: n, how: n === 1 ? 'a context that has never seen the page' : 'a reload in the same context'};
         report.loads.push(row);
         page.removeAllListeners('pageerror');
-        page.on('pageerror', e => report.errors.push([name, 'load ' + n].join(', ') + ': ' + e.message));
+        page.on('pageerror', e => report.errors.push([kind, name, 'load ' + n].join(', ') + ': ' + e.message));
         if (n === 1) await page.goto(base + address); else await page.reload();
         const came = await page.waitForFunction(() => window.__mark && window.__mark.mark !== null && window.__mark.allHeld !== null, null, {timeout: waitedMs, polling: 100}).then(() => true, () => false);
         const t = await page.evaluate(() => window.__mark);
@@ -108,19 +121,22 @@ try {
         const after = v => v === null || t.mark === null ? null : round(v - t.mark);
         Object.assign(row, {
           rendered: await page.evaluate(() => { const h = document.getElementById('priorbeat-heart'); return {frame: h?.dataset.frame ?? null, heartReady: h?.dataset.heartReady ?? null}; }),
+          // Whether the mark stood the whole time once it was up (it is read again at every change of it in the page).
+          theMarkCameDown: t.markDown,
           theMarkMsAfterThePageBegan: round(t.mark),
           // Each in ms after the mark; a figure below nought stood before the mark.
-          afterTheMarkMs: {firstDrawnEvent: after(t.firstDrawn), firstDrawnEventWithAnEnvelope: after(t.firstEnvelope), firstLabelInThePage: after(t.firstLabel), everyLabelHeld: after(t.allHeld)},
-          atTheMark: {labelsInThePage: t.labelsAtTheMark, drawnEventsBefore: t.drawnBeforeTheMark, withAnEnvelopeBefore: t.envelopesBeforeTheMark},
+          afterTheMarkMs: {firstDrawnEvent: after(t.firstDrawn), firstDrawnEventWithAnEnvelope: after(t.firstEnvelope), firstPartOfALabelInThePage: after(t.firstPart), firstLabelsWordsInThePage: after(t.firstLabel), everyLabelHeld: after(t.allHeld)},
+          atTheMark: {labelsWithWordsInThePage: t.labelsAtTheMark, partsOfLabelsInThePage: t.partsAtTheMark, drawnEventsBefore: t.drawnBeforeTheMark, withAnEnvelopeBefore: t.envelopesBeforeTheMark},
           drawnEventsInAll: t.drawn, withAnEnvelopeInAll: t.withEnvelope,
         });
-        if (t.mark === null) report.failed.push(name + ', load ' + n + ': the mark did not come in ' + waitedMs + ' ms');
-        else if (t.firstLabel === null) report.failed.push(name + ', load ' + n + ': no label was placed in ' + waitedMs + ' ms');
-        else if (!came) report.failed.push(name + ', load ' + n + ': not every label read held in ' + waitedMs + ' ms');
+        if (t.mark === null) report.failed.push(kind + ', ' + name + ', load ' + n + ': the mark did not come in ' + waitedMs + ' ms');
+        else if (t.firstLabel === null) report.failed.push(kind + ', ' + name + ', load ' + n + ': no label was placed in ' + waitedMs + ' ms');
+        else if (!came) report.failed.push(kind + ', ' + name + ', load ' + n + ': not every label read held in ' + waitedMs + ' ms');
       }
     } catch (e) {
-      report.errors.push(name + ': ' + e.message);
+      report.errors.push(kind + ', ' + name + ': ' + e.message);
     } finally { await context.close(); }
+    }
   }
 } finally {
   await browser.close();
@@ -128,8 +144,8 @@ try {
 }
 writeFileSync(join(out, 'SURVEY-COPY-mark-report.json'), JSON.stringify(report, null, 1));
 console.log('SURVEY COPY, BUILT at', report.commit.slice(0, 7), '(not a product reading; the places are stand-ins, the times are the reading)');
-console.log(screen, report.address, '| the mark:', report.theMark);
-for (const r of report.loads) console.log('mark to label |', screen, '|', r.size, r.viewport.join('x'), '| load', r.load, '(' + r.how + ') | the mark', r.theMarkMsAfterThePageBegan, 'ms after the page began | after the mark, ms:', JSON.stringify(r.afterTheMarkMs), '| at the mark:', JSON.stringify(r.atTheMark), '| drawn events in all', r.drawnEventsInAll, 'with an envelope', r.withAnEnvelopeInAll, '| rendered', JSON.stringify(r.rendered));
+console.log(screen, JSON.stringify(report.pages), '| the mark:', report.theMark);
+for (const r of report.loads) console.log('mark to label |', screen, r.page, '|', r.size, r.viewport.join('x'), '| load', r.load, '(' + r.how + ') | the mark', r.theMarkMsAfterThePageBegan, 'ms after the page began | after the mark, ms:', JSON.stringify(r.afterTheMarkMs), '| at the mark:', JSON.stringify(r.atTheMark), '| drawn events in all', r.drawnEventsInAll, 'with an envelope', r.withAnEnvelopeInAll, '| the mark came down', r.theMarkCameDown, 'times after it was up | rendered', JSON.stringify(r.rendered));
 console.log('failed', JSON.stringify(report.failed));
 console.log('errors', JSON.stringify(report.errors));
 console.log('Mark smoke written to', out);

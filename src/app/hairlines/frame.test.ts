@@ -202,6 +202,29 @@ describe('a panel row\'s line to its source', () => {
     const wide = sceneFor('wide');
     expect(sourceLines(wide.drawn, wide.rows, {...wide.viewport, width: config.layout.breakpoints.medium - 1})).toEqual([]);
   });
+  it('asks the layout\'s own question for the breakpoint when the caller has asked the browser, never the layer\'s width', () => {
+    // Ruling of the lead, 5 December 2026: the same question as for a touch size. A window exactly at the medium
+    // breakpoint with a classic scrollbar: the layer is narrower than the breakpoint by the bar, the layout still
+    // stands in its medium band with its panels beside the heart, and the row's line is drawn.
+    const medium = config.layout.breakpoints.medium, bar = 15, layer = {width: medium - bar, height: 800};
+    const id = scene.rows[0].anchor, anchor = scene.drawn.anchors.find(a => a.id === id)!;
+    const drawn = {...scene.drawn, envelope: [300, 200, 600, 600] as [number, number, number, number], anchors: [{...anchor, screen: [450, 400] as [number, number], rest: [450, 400] as [number, number], facing: true}]};
+    const rows: SourceRow[] = [{anchor: id, box: [760, 380, 960, 410], panel: [740, 300, 1000, 700]}];
+    expect(layer.width).toBeLessThan(medium);
+    expect(sourceLines(drawn, rows, layer)).toEqual([]);
+    expect(sourceLines(drawn, rows, layer, undefined, true)).toHaveLength(1);
+    expect(sourceLines(drawn, rows, layer, undefined, true)[0].line).toEqual([[450, 400], [740, 395]]);
+    // And the other way: a layer as wide as the breakpoint or wider in a window the layout calls narrower has none.
+    expect(sourceLines(scene.drawn, scene.rows, scene.viewport)).toHaveLength(1);
+    expect(sourceLines(scene.drawn, scene.rows, scene.viewport, undefined, false)).toEqual([]);
+    // The layout carries the answer through, and solves again when it changes.
+    const narrow = {...scene, viewport: layer, drawn, rows, labels: [], sizes: {}, panels: [], spots: []};
+    expect(layOut(narrow).sources).toEqual([]);
+    expect(layOut({...narrow, mediumOrWider: true}).sources).toHaveLength(1);
+    expect(layOut({...scene, mediumOrWider: false}).sources).toEqual([]);
+    expect(layoutKey({...narrow, mediumOrWider: true})).not.toBe(layoutKey({...narrow, mediumOrWider: false}));
+    expect(layoutKey({...scene, mediumOrWider: true})).toBe(layoutKey(scene));
+  });
   it('is not drawn to tissue that faces away, to an unknown anchor, or twice to one dot', () => {
     const away = {...scene.drawn, anchors: scene.drawn.anchors.map(a => ({...a, facing: false}))};
     expect(sourceLines(away, scene.rows, scene.viewport)).toEqual([]);

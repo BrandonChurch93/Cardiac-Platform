@@ -73,6 +73,11 @@ const report = {FIXTURE: 'the spot (two made-up sites written into the scene\'s 
   sizes: {}, errors: [], failed: [], notShownOnThisMachine: [], picturesWithOneTime: []};
 const round = (n, to = 10) => n === null || n === undefined ? null : Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
 const holdMs = 400, half = Math.ceil(fingertip / 2) + 10;
+// On a moving page this machine gives the page about one picture a second, so a fixed wait can end before there is anything
+// to read. There the smoke waits for the evidence itself, up to this long (the smoke's own patience, not a product value):
+// while down, for two captured pictures stamped after the dot was written; after the lift, for the label's line and text.
+const patienceMs = 8000;
+const until = async (ready, capMs) => { const end = Date.now() + capMs; while (Date.now() < end && !(await ready())) await wait(50); };
 
 /** What the page is made to note, before any of its own code runs. */
 const inPage = spot => {
@@ -85,14 +90,21 @@ const inPage = spot => {
       const made = window.__sites.map(([id, u, v]) => { const p = [l + (r - l) * u, t + (b - t) * v]; return {id, screen: p, rest: p, travel: 0, depth: 0, facing: true}; });
       try { d.anchors = made; d.FIXTURE = 'the sites'; } catch { /* read below */ }
       if (d.anchors !== made) window.__notWritten = true; }
-    window.__drawn.push({at, pictureMs: d?.pictureMs ?? null, waveMs: d?.frame?.timeMs ?? null, envelope: Array.isArray(d?.envelope)});
+    window.__drawn.push({at, pictureMs: d?.pictureMs ?? null, waveMs: d?.frame?.timeMs ?? null, envelope: Array.isArray(d?.envelope), sites: d?.FIXTURE === 'the sites' && !window.__notWritten});
   }, true);
   // After the layer has taken the picture (a bubbling event reaches the window last): what the page then holds.
   const lengthOf = l => l ? Math.hypot(Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')), Number(l.getAttribute('y2')) - Number(l.getAttribute('y1'))) : null;
   const numberOf = t => t?.firstElementChild ? Number(t.firstElementChild.style.opacity) : null;
   window.addEventListener('priorbeat:drawn', () => { const entry = window.__drawn.at(-1), b = document.querySelector('button[data-hairline-spot="' + spot + '"]'), dot = part(spot, 'dot');
     Object.assign(entry, {done: performance.now(), mark: b?.getAttribute('data-hairline-press') ?? null, selected: b?.getAttribute('aria-pressed') === 'true',
+      // While a press is open: whether the spot's button in the page is still the element that was pressed (the scene judges the lift against that element).
+      button: !window.__pressed ? null : !b ? 'none in the page' : b === window.__pressed ? 'the one pressed' : 'ANOTHER',
       dot: dot ? {r: Number(dot.getAttribute('r')), strength: Number(dot.getAttribute('fill-opacity')), state: dot.getAttribute('data-hairline-state')} : null, line: !!part(spot, 'line'), label: !!part(spot, 'label'), lineLength: lengthOf(part(spot, 'line')), number: numberOf(part(spot, 'label'))}); });
+  // The element a pointer came down on, kept until it is let go; and at the lift, what lies under the point, as the scene asks it.
+  window.addEventListener('pointerdown', e => { window.__pressed = e.target?.closest?.('button[data-hairline-spot]') ?? null; }, true);
+  for (const type of ['pointerup', 'pointercancel']) window.addEventListener(type, e => { const under = document.elementFromPoint(e.clientX, e.clientY), was = window.__pressed;
+    window.__lift = {pressedStillInThePage: !!was && was.isConnected, underThePoint: !under ? 'nothing' : under === was ? 'the element pressed' : under.getAttribute?.('data-hairline-spot') ? 'another button of the spot ' + under.getAttribute('data-hairline-spot') : under.tagName.toLowerCase()};
+    window.__pressed = null; }, true);
   for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push({type, stamp: e.timeStamp, handed: performance.now(), kind: e.pointerType ?? '', made: e.detail, onSpot: !!e.target?.closest?.('button[data-hairline-spot]')}); }, true);
   for (const type of ['priorbeat:press', 'priorbeat:press-end']) {
     window.addEventListener(type, e => { window.__press.push({type: type.replace('priorbeat:', ''), heard: performance.now(), why: e.detail?.why ?? null, spot: e.detail?.spot ?? null, pageMs: e.detail?.pageMs ?? null}); }, true);
@@ -159,12 +171,15 @@ try {
         await wait(500);
         const mark = await page.evaluate(() => ({hand: window.__hand.length, press: window.__press.length, drawn: window.__drawn.length}));
 
+        const hold = async () => { await wait(holdMs); if (kind.held) return;
+          await until(async () => { const written = await page.evaluate(m => window.__drawn.slice(m.drawn).find(d => d.dot)?.done ?? null, mark); return written !== null && pictures.filter(p => p.t > written).length >= 2; }, patienceMs); };
         if (kind.by === 'touch') {
           const touch = (type, px, py) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}]});
-          await touch('touchStart', x, y); await wait(holdMs); await touch('touchEnd', 0, 0);
+          await touch('touchStart', x, y); await hold(); await touch('touchEnd', 0, 0);
         } else { if (!kind.hover) { await page.mouse.move(x - 60, y - 60); await wait(100); await page.mouse.move(x, y); }
-          await page.mouse.down(); await wait(holdMs); await page.mouse.up(); }
+          await page.mouse.down(); await hold(); await page.mouse.up(); }
         await wait(1500);
+        if (!kind.held) await until(() => page.evaluate(() => { const up = window.__hand.findLast(h => h.type === 'pointerup'); return !!up && window.__drawn.some(d => d.at >= up.handed && d.label && d.line); }), patienceMs);
         await cdp.send('Page.stopScreencast');
 
         const seen = await page.evaluate(m => ({hand: window.__hand.slice(m.hand), press: window.__press.slice(m.press), drawn: window.__drawn.slice(m.drawn), drawnBefore: window.__drawn.slice(Math.max(0, m.drawn - 3), m.drawn)}), mark);
@@ -202,6 +217,7 @@ try {
         // From the scene's pictures: the first drawn event after the down, and the first that has the dot in the page.
         const drawnAfter = seen.drawn.filter(d => d.at >= handed), withDot = drawnAfter.findIndex(d => d.dot), firstDot = withDot < 0 ? null : drawnAfter[withDot];
         const downDots = drawnAfter.filter(d => d.dot && d.at < lifted), lastDown = downDots.at(-1), afterLift = seen.drawn.filter(d => d.at >= lifted);
+        const capturedAfterTheDot = firstDot ? after.filter(p => p.t > firstDot.done && p.t < lifted).length : 0;
         const far = (a, b) => kind.judge === 'any' ? Math.max(a.farthest, b?.farthest ?? 0) : Math.max(a.farthestClear, b?.farthestClear ?? 0);
         const sinceLift = is => { const d = afterLift.find(is); return d ? round(d.done - lifted) : null; };
         Object.assign(line, {
@@ -215,14 +231,16 @@ try {
             radiusWhileDownPx: lastDown ? {first: downDots[0].dot.r, last: lastDown.dot.r, lastOverFirst: round(lastDown.dot.r / downDots[0].dot.r, 1000)} : null,
             strengthWhileDown: downDots.length ? {first: downDots[0].dot.strength, last: lastDown.dot.strength} : null,
             waveTimeStoodStill: kind.held ? new Set(seen.drawn.map(d => d.waveMs)).size <= 1 : null},
-          // Each of the scene's pictures while the pointer was down: [ms after the down was handed, its own time in ms after the browser's stamp, the dot's radius, its strength]; and when each captured picture came, in ms after the handing.
-          trace: {scene: drawnAfter.filter(d => d.at < lifted).slice(0, 12).map(d => [round(d.at - handed), round(d.pictureMs - down.stamp), d.dot?.r ?? null, d.dot?.strength ?? null]), captured: after.slice(0, 12).map(p => round(p.t - handed)), liftedAfterMs: round(lifted - handed)},
+          // Each of the scene's pictures while the pointer was down: [ms after the down was handed, its own time in ms after the browser's stamp, the dot's radius, its strength, whether it carried an envelope, whether the made-up sites were in it, whether the spot's button is still the one pressed]; and when each captured picture came, in ms after the handing.
+          trace: {scene: drawnAfter.filter(d => d.at < lifted).slice(0, 12).map(d => [round(d.at - handed), round(d.pictureMs - down.stamp), d.dot?.r ?? null, d.dot?.strength ?? null, d.envelope ? 'envelope' : 'NO ENVELOPE', d.sites ? 'the made-up sites' : 'NOT THE MADE-UP SITES', d.button ?? null]), captured: after.slice(0, 12).map(p => round(p.t - handed)), capturedBetweenTheDotAndTheLift: capturedAfterTheDot, liftedAfterMs: round(lifted - handed)},
           // Printed, and nothing passes on it.
           theMark: {afterThePressWasReported: press.markAfter, afterItsEnd: end?.markAfter ?? null},
           // After the lift, from the scene's pictures: when the spot first read selected, and when the label's line and its text were first in the page.
           afterTheLiftMs: {selected: sinceLift(d => d.selected), line: sinceLift(d => d.line), label: sinceLift(d => d.label), clickHandedAfterTheLift: click ? round(click.handed - lifted) : null, picturesInTheFirst700Ms: afterLift.filter(d => d.at - lifted < 700).length},
           // Each of the scene's pictures after the lift: ms after the lift when the layer had drawn it, its own time on the page's clock after the lift, the line's length in px, the number's strength, the dot's state.
           afterTheLiftTrace: afterLift.slice(0, 16).map(d => [round(d.done - lifted), d.pictureMs === null ? null : round(d.pictureMs - lifted), d.lineLength === null ? null : round(d.lineLength), d.number, d.dot?.state ?? null]),
+          // At the lift, as the scene asks it: is the element that was pressed still in the page, and what lies under the point.
+          atTheLift: await page.evaluate(() => window.__lift ?? null),
           selection: {readsSelectedWhileDown: seen.drawn.some(d => d.at < lifted && d.selected) || press.selectedAfter === true, endedAs: end?.why ?? null, clickOnTheSpot: !!click, readsSelectedAfterTheLift: afterLift.some(d => d.selected), labelOpenedAfterTheLift: afterLift.some(d => d.label && d.line)},
           // The named limits of the stand-in look.
           // On a page that is otherwise still every differing pixel is the answer's; elsewhere only the clear ones are counted, and the wave's own are among them.
@@ -233,7 +251,9 @@ try {
         });
         const where = name + ', ' + kind.name + ': ';
         if (!before) report.failed.push(where + 'no picture was captured before the down');
-        else if (!first) report.failed.push(where + 'no painted difference at the place after the down');
+        // No picture shows the dot, and the machine captured fewer than two between the dot being written and the lift: the smoke has nothing to judge by. Not shown here, and not a pass.
+        else if (!first && !kind.held && firstDot && capturedAfterTheDot < 2) report.notShownOnThisMachine.push(where + 'no captured picture shows the dot: this machine captured ' + capturedAfterTheDot + ' between the dot being written and the lift (' + round(lifted - firstDot.done) + ' ms)');
+        else if (!first) report.failed.push(where + 'no painted difference at the place after the down' + (firstDot ? ', in ' + capturedAfterTheDot + ' captured pictures stamped after the dot was written' : ''));
         // Over the time, where the dot was in the scene's very first picture after the down and the machine gave the page that picture only after the time: not shown here, and not a pass.
         else if (first.t - handed > feedbackMs && withDot === 0 && drawnAfter[0].at - handed > feedbackMs) report.notShownOnThisMachine.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs + '; the dot was in the scene\'s first picture after the down, and this machine gave the page that picture ' + round(drawnAfter[0].at - handed) + ' ms after the down');
         else if (first.t - handed > feedbackMs) report.failed.push(where + 'the first painted difference came ' + round(first.t - handed) + ' ms after the down was handed, over ' + feedbackMs);
