@@ -457,8 +457,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     //   - THE MARK: `data-pointer-ring` on the heart's element while the last picture carries the ring; the page's image is then
     //     the dot alone (pointer-light.css). Off, and the image carries its own ring, whenever the scene draws none.
     //   - THE RATE: the gaps between this scene's pictures against 1000/perf.minFps (`ringRate`). On a page stopped by the time
-    //     controls a picture is drawn as the pointer moves, and the gap is taken from the move to the end of its picture. Under the
-    //     rate, and until RING_RATE.pictures gaps have been taken: mark off, no ring from the scene, the tissue's light as built.
+    //     controls the gap is taken from the pointer's move to the end of the picture drawn for it, whatever that picture is for; so
+    //     a stopped page measured under the rate is measured again by the pictures it draws anyway. Under the rate, and until
+    //     RING_RATE.pictures gaps have been taken: mark off, no ring from the scene, the tissue's light as built.
     //   - NEVER: on a held study frame (?studyFrame=N), under forced colours, on a hidden page, off the screen, with the context
     //     lost. The measure starts again after each of the last three.
     //   - `light.ring` in the readout: null when the last picture carried none, else where its middle is on the page and what it lies on.
@@ -470,7 +471,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     let ringAt:readonly [number,number]|null=null,ringBox:[number,number,number,number]|null=null,ringView:[number,number]|null=null;
     let ringHit:readonly [number,number,number]|null=null,ringRead:{at:[number,number];on:'tissue'|'canvas'}|null=null;
     // The time the next gap is counted from; `run`: the page is drawing picture after picture, so the gap is between two pictures.
-    let ringSince:{at:number;run:boolean}|null=null,ringPictureAt=0,ringMovedAt=0,ringRunning=false,contextLost=false;
+    let ringSince:{at:number;run:boolean}|null=null,ringPictureAt=0,ringMovedAt=0,ringMoveSeen=0,ringRunning=false,contextLost=false;
     ringNow=()=>ringRead;
     if(typeof canvas.addEventListener==='function'){
       const lost=()=>{contextLost=true;},restored=()=>{contextLost=false;};
@@ -491,9 +492,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
           if(r.width>0&&r.height>0){ringBox=[r.left,r.top,r.width,r.height];ringView=[(where.at[0]-r.left)/r.width*2-1,1-(where.at[1]-r.top)/r.height*2];}}
       }
       ringHit=where.hit;ringRunning=running;
-      // A gap counted from a picture is for the picture after it: once the page no longer draws by itself there is none.
-      if(!running&&ringSince?.run)ringSince=null;
       const may=fixed===null&&heart!==null&&pictured&&!forcedColours?.matches&&!document.hidden&&onScreen&&!contextLost;
+      // A STOPPED PAGE IS MEASURED FROM THE PICTURES IT DRAWS ANYWAY (lead, 12:20 PM MT, 5 December 2026: "a stopped page is measured
+      // again from the pictures it draws anyway. No picture is drawn for the measure's sake."). A gap counted from a picture is for
+      // the picture after it: once the page no longer draws by itself there is none. There a gap is taken for a picture drawn at the
+      // callback that sees the pointer's move, whatever the picture is for (the ring, the tissue's light, a turn under the hand):
+      // from the move, or from the end of the picture before if that is later. A picture long after the pointer last moved gives none.
+      const stirred=ringMovedAt!==ringMoveSeen;ringMoveSeen=ringMovedAt;
+      if(!running)ringSince=stirred?{at:Math.max(ringMovedAt,ringPictureAt),run:false}:null;
       if(!may){ringMeasure=noRingRate();ringSince=null;}
       const allowed=may&&ringMeasure.on;
       // A hand that holds the heart has the canvas wherever it goes: the ring is drawn only inside the picture.
@@ -506,7 +512,6 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       let owed=key!==ringKey;ringKey=key;
       // A stopped page that has not yet taken its gaps draws a picture as the pointer moves over the canvas, to take them.
       if(may&&!running&&moved&&over&&ringMeasure.gaps.length<RING_RATE.pictures)owed=true;
-      if(owed&&!running&&moved&&ringSince===null)ringSince={at:Math.max(ringMovedAt,ringPictureAt),run:false};
       return owed;
     };
     const step=visitorDrawStep(),draw=()=>step.draw(()=>{
@@ -524,7 +529,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         if(host.dataset[RING_MARK]===undefined)host.dataset[RING_MARK]='';
       }else if(light)unmark();
       if(light&&fixed===null){
-        if(ringSince)ringMeasure=ringRate(ringMeasure,lampDrawn-ringSince.at,RING_LIMIT_MS);
+        // A stopped page's gap is for a picture of the callback that saw the move: a picture drawn outside a callback takes none.
+        if(ringSince&&(ringSince.run||callback!==null))ringMeasure=ringRate(ringMeasure,lampDrawn-ringSince.at,RING_LIMIT_MS);
         ringPictureAt=lampDrawn;ringSince=ringRunning?{at:lampDrawn,run:true}:null;
       }
       layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;

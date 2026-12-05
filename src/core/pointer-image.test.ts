@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {describe,expect,it} from 'vitest';
-import {POINTER_IMAGE,POINTER_RING_MARK,pointerImages,pointerRules} from './pointer-image';
+import {POINTER_IMAGE,POINTER_RING_MARK,pointerImages,pointerRules,pointerSelectors} from './pointer-image';
 
 /** THE PAGE'S POINTER (lead, 8:54 and 10:32 AM MT, 5 December 2026). kit/02-SUBJECT.md line 41: "A small bright dot in a thin
  * ring. Never a mouse arrow, never a pen, never a hand". The images and the rules are made in pointer-image.ts from named sizes;
@@ -19,6 +19,31 @@ const shellStyle=(html:string)=>{const from=html.indexOf(SHELL_STYLE),to=html.in
 const svgOf=(uri:string)=>{expect(uri.startsWith('data:image/svg+xml,')).toBe(true);return decodeURIComponent(uri.slice('data:image/svg+xml,'.length));};
 const circles=(svg:string)=>[...svg.matchAll(/<circle ([^>]*)\/>/g)].map(m=>Object.fromEntries([...m[1].matchAll(/([\w-]+)='([^']*)'/g)].map(a=>[a[1],a[2]])));
 const count=(text:string,part:string)=>text.split(part).length-1;
+
+/** What a selector with no comma in it weighs, as CSS counts it: [ids; classes, attributes and pseudo-classes; types and
+ * pseudo-elements]. `*` and the combinators weigh nothing; `:not(x)` weighs what x weighs. It reads the forms these rules are
+ * written in and throws at any other, so that a new form is weighed here before it is trusted. */
+type Weight=[number,number,number];
+function weight(selector:string):Weight{
+  const total:Weight=[0,0,0];let rest=selector.trim();
+  const forms:[RegExp,number|null][]=[[/^(\s*[>+~]\s*|\s+)/,null],[/^\*/,null],[/^#[\w-]+/,0],[/^\.[\w-]+/,1],[/^\[[^\]()]*\]/,1],[/^::[\w-]+(?![\w(-])/,2],
+    [/^:(?!not\b)[\w-]+(?![\w(-])/,1],[/^[a-zA-Z][\w-]*/,2]];
+  while(rest){
+    if(rest.startsWith(':not(')){
+      let depth=0,end=-1;
+      for(let i=':not'.length;i<rest.length;i++){if(rest[i]==='(')depth++;else if(rest[i]===')'&&--depth===0){end=i;break;}}
+      if(end<0)throw new Error('a :not that does not close: '+rest);
+      const inner=weight(rest.slice(':not('.length,end));for(let k=0;k<total.length;k++)total[k]+=inner[k];
+      rest=rest.slice(end+1);continue;
+    }
+    const form=forms.find(([shape])=>shape.test(rest));
+    if(!form)throw new Error('a selector this test does not weigh: '+rest);
+    if(form[1]!==null)total[form[1]]++;
+    rest=rest.slice(rest.match(form[0])![0].length);
+  }
+  return total;
+}
+const heavier=(a:Weight,b:Weight)=>a[0]!==b[0]?a[0]>b[0]:a[1]!==b[1]?a[1]>b[1]:a[2]>b[2];
 
 describe('the page\'s pointer: two images',()=>{
   const {sizePx,hotPx,dotRadiusPx,rimPx,ringRadiusPx,ringPx}=POINTER_IMAGE;
@@ -82,7 +107,33 @@ describe('the page\'s pointer: two rules',()=>{
   });
   it('the mark\'s rule, for the canvas: the dot alone, ending in the hand the canvas has, with !important',()=>{
     expect(POINTER_RING_MARK).toBe('data-pointer-ring');
-    expect(mark).toBe(`[${POINTER_RING_MARK}] canvas{cursor:url("${pointerImages.dotAlone}") ${hot},grab!important}`);
+    expect(mark).toBe(`${pointerSelectors.mark}{cursor:url("${pointerImages.dotAlone}") ${hot},grab!important}`);
+    expect(pointerSelectors.mark.startsWith(`[${POINTER_RING_MARK}] canvas`)).toBe(true);
+  });
+  // THE TWO RINGS (found on the built page of 20be5f9; lead, 12:44 PM MT, 5 December 2026: "The mark's selector built in code
+  // from the product's own exclusions, so it outweighs by construction."). Both rules say `!important` and both are on the canvas
+  // while the mark stands; the heavier selector wins, whatever the order of the sheets. When the product's rule took its
+  // exclusions it grew heavier than the mark's, and the canvas kept the dot in its ring under the scene's ring.
+  it('the weigher reads the forms these rules are written in, and throws at any other',()=>{
+    expect(weight('*')).toEqual([0,0,0]);expect(weight('canvas')).toEqual([0,0,1]);expect(weight('[a] canvas')).toEqual([0,1,1]);
+    expect(weight('a.b#c')).toEqual([1,1,1]);expect(weight(':not(.a)')).toEqual([0,1,0]);expect(weight('a > b + c ~ d')).toEqual([0,0,4]);
+    expect(weight('*:not(:read-write):not([readonly])')).toEqual([0,2,0]);expect(weight('[readonly]:disabled')).toEqual([0,2,0]);
+    expect(weight('input:not(:read-write)::placeholder')).toEqual([0,1,2]);
+    for(const other of [':is(a)',':where(a)',':nth-child(2)','a,b','a{','a||b'])expect(()=>weight(other),other).toThrow();
+  });
+  it('the two rules are laid on the selectors the code names, each with !important',()=>{
+    expect(product.startsWith(pointerSelectors.product+'{')).toBe(true);expect(mark.startsWith(pointerSelectors.mark+'{')).toBe(true);
+    for(const rule of [product,mark])expect(rule.endsWith('!important}')).toBe(true);
+    expect(pointerSelectors.mark).not.toContain(',');
+  });
+  it('the mark\'s rule outweighs every part of the product\'s: with the mark standing the canvas has the dot alone',()=>{
+    const marked=weight(pointerSelectors.mark);
+    for(const part of pointerSelectors.product.split(','))expect(heavier(marked,weight(part)),`${pointerSelectors.mark} against ${part}`).toBe(true);
+  });
+  it('by construction: the mark\'s selector is the canvas in the marked element with the product\'s own exclusions after it',()=>{
+    const [most]=pointerSelectors.product.split(',');
+    expect(most.startsWith('*:not(')).toBe(true);
+    expect(pointerSelectors.mark).toBe(`[${POINTER_RING_MARK}] canvas${most.slice('*'.length)}`);
   });
   it('they hide no pointer and name no arrow, pen or hand of their own',()=>{
     for(const rules of [pointerRules.product,pointerRules.mark]){
