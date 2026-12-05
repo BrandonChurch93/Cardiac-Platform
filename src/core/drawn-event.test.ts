@@ -1,6 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
+import {forget,pump} from './between-callbacks.double';
 import type {DrawnDetail,ReadoutV1} from './scene-readout';
 
 /** The scene's renderer is replaced by a camera that turns and a draw that only remembers its frame: what the
@@ -22,6 +23,8 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:(source:()=>Promise<unknown>)=>{state.preview=source;return ()=>{};}}));
+// The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
+vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
@@ -60,10 +63,10 @@ function setup(search=''){
     const now=read();if(now)matches.push(JSON.stringify(e.detail)===JSON.stringify(fromReadout(now,e.detail.pictureMs)));
   });
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const tick=(now:number)=>{clock=now;const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  const tick=(now:number)=>{clock=now;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   return {host,canvas:()=>canvas,events,matches,read,fromReadout,tick,resize,dispose,bubbled:()=>bubbled,ready};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.made.length=0;state.covered.length=0;state.preview=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.made.length=0;state.covered.length=0;state.preview=null;});
 
 describe('the drawn-frame event',()=>{
   it('fires once on the heart\'s element after each drawn frame, bubbling and not cancelable',()=>{
