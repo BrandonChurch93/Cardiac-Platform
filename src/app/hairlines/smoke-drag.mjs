@@ -102,6 +102,14 @@ try {
     const shot = async () => { const style = await page.addStyleTag({content: '[data-hairline-layer]{visibility:hidden!important}'}); const png = await page.screenshot({clip}); await style.evaluate(el => el.remove());
       return (await sharp(png).ensureAlpha().raw().toBuffer({resolveWithObject: true})).data; };
     const differ = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 8 || Math.abs(a[i + 1] - b[i + 1]) > 8 || Math.abs(a[i + 2] - b[i + 2]) > 8) n++; return n; };
+    /** The same count, with the box that holds every changed pixel, in the page's own coordinates. */
+    const differBox = (a, b) => { let n = 0, l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity, sx = 0, sy = 0;
+      for (let i = 0, k = 0; i < a.length; i += 4, k++) if (Math.abs(a[i] - b[i]) > 8 || Math.abs(a[i + 1] - b[i + 1]) > 8 || Math.abs(a[i + 2] - b[i + 2]) > 8) {
+        const px = clip.x + k % clip.width, py = clip.y + Math.floor(k / clip.width); n++; sx += px; sy += py; if (px < l) l = px; if (px > r) r = px; if (py < t) t = py; if (py > bt) bt = py; }
+      return n ? {changed: n, box: [l, t, r + 1, bt + 1], middle: [Math.round(sx / n), Math.round(sy / n)]} : {changed: 0, box: null, middle: null}; };
+    // How long this smoke waits, after the mouse has left the heart, before it reads a picture. A wait of the instrument,
+    // not a number of the product.
+    const lightLeavesMs = 400;
     const still0 = await shot(); await wait(500);
     row.heartPixels = clip.width * clip.height; row.changedWithNoHand = differ(still0, await shot());
     const seenNow = () => page.evaluate(() => ({...window.__seen})), scrollNow = () => page.evaluate(() => Math.round(window.scrollY));
@@ -110,7 +118,10 @@ try {
     const act = async (doIt, during) => {
       const before = await shot(), seen0 = await seenNow();
       const mid = await doIt();
-      const state = await run(40), seen1 = await seenNow(); await wait(coastMs + 200); const after = await shot();
+      const state = await run(40), seen1 = await seenNow(); await wait(coastMs + 200);
+      // The mouse is taken off the heart before the second picture is read: the scene lights the tissue under a mouse, and
+      // that light is not a turn. (The row 'press, mouse left where it is' below shows where that light lies.)
+      await page.mouse.move(3, 3); await wait(lightLeavesMs); const after = await shot();
       const result = {...(mid ?? {}), pressed: state.pressed, label: state.label, heartPixelsChanged: differ(before, after), spotClicks: seen1.spotClicks - seen0.spotClicks, pointerClicksOnPage: seen1.clicks - seen0.clicks,
         canvasPresses: seen1.canvasDowns - seen0.canvasDowns, pointerCancels: seen1.cancels - seen0.cancels, cursorAfter: await cursorNow(), pageScrolledPx: await scrollNow()};
       if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
@@ -131,6 +142,17 @@ try {
       'dragged 80 px across': await act(mouseDrag(80, 0, 10)),
       'dragged 80 px down': await act(mouseDrag(0, 80, 10)),
     };
+    // Where the pixels a mouse changes without turning the heart lie: one press with the mouse left where it is, the box of
+    // the changed pixels beside the pointer's place, and the same heart read again once the mouse has left it.
+    { const before = await shot(); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.up(); const state = await run(40); await wait(coastMs + 200);
+      const lit = differBox(before, await shot()), box = lit.box, sceneSaysLit = await page.evaluate(() => document.getElementById('priorbeat-heart').dataset.pointerLit ?? null);
+      await page.mouse.move(3, 3); await wait(lightLeavesMs); const left = differ(before, await shot());
+      row.mouse['press, mouse left where it is'] = {pointerAt: [Math.round(x), Math.round(y)], heartPixelsChanged: lit.changed, boxOfTheChangedPixels: box, middleOfTheChangedPixels: lit.middle,
+        pointerInsideTheBox: box ? x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3] : null,
+        farthestChangedPixelFromThePointerPx: box ? Math.round(Math.max(...[[box[0], box[1]], [box[2], box[1]], [box[0], box[3]], [box[2], box[3]]].map(([cx, cy]) => Math.hypot(cx - x, cy - y)))) : null,
+        heartPixelsChangedOnceTheMouseLeft: left, pressed: state.pressed, sceneSaysLitWhileTheMouseWasThere: sceneSaysLit, sceneSaysLitOnceItLeft: await page.evaluate(() => document.getElementById('priorbeat-heart').dataset.pointerLit ?? null)};
+      if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
+      await wait(afterTurnMs + 200); }
     // A plain click soon after a turn: is it the spot's, or is it lost?
     { const turn = mouseDrag(80, 0, 10); row.mouse['click 200 ms after a turn'] = await act(async () => { await turn(); await wait(200); await page.mouse.click(x, y); return {}; }); }
     row.finger = {
