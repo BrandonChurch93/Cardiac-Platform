@@ -170,6 +170,16 @@
 @media(max-width:650px){.caseRail .caseCard{flex-basis:76%;min-height:195px}.cardEmblem{height:52px}.directoryStage:has(+.caseBoard .caseRail){height:150px;top:auto}}
 .topline nav a,.siteTop nav a,.guide button{min-width:var(--touch);justify-content:center}
 .context{position:sticky;top:0;z-index:3;background:#141311;isolation:isolate}
+/* The frame of the application (the lead's rule 18 of 4 December: "the page is never
+   longer than the window"). The surface is one column: the top line, the context
+   row, the main area, the foot line. The main area takes whatever height the rows
+   around it leave, so the box a panel, a sheet or the stage stands in is the main
+   area, and inside it the row of panels (.wings). The column is at least as high
+   as the window here. Where a size's contents can all shrink or scroll inside
+   themselves, that size holds the column to the window with height:100svh and
+   gives the main area min-height:0; frame.test.ts lists the sizes that do. */
+.surface:has(>.workmain){display:flex;flex-direction:column;min-height:100svh}
+.surface>.workmain{flex:1 1 auto;width:100%;margin-block:0}
 /* A chart opened by a visitor gets its own phone workspace, not a floating
    layer over the page. Keep the real case context and its live disclosure.
    The ordinary navigation and history return on Close; guided stays inline. */
