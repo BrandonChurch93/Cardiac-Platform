@@ -150,7 +150,7 @@ export function deepestCell(model,code){
  * Which chamber each chart cell lies over. A cell with a place on the heart lies over the main pumping chamber
  * when its place, at rest, is nearer the main chamber's shell (the GLB's cavity mesh "LV") than the right
  * chamber's (cavity mesh "RV"); otherwise over the right chamber. One value a cell, beside "has a place":
- * 0 no place, 1 main, 2 right. Published as placed-cells.json; sites.test.mjs pins it.
+ * 0 no place, 1 main, 2 right. Published as src/core/placed-cells.json; sites.test.mjs pins it.
  */
 export const NO_PLACE=0,MAIN=1,RIGHT=2;
 export function chambers(model){

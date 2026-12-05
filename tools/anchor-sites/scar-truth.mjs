@@ -8,10 +8,13 @@
 // worker, so the first picture does not hold it). It takes the picture twice with the layer on, asks the
 // layer off the way the page's own controls do (the `priorbeat:controls` event, {layer,enabled:false}),
 // takes the picture again, and carries every changed pixel back to its cell (scar-truth-core.mjs).
-// What a cell is to the layer is worked out here: the engine's tissue byte and placed-cells.json (has a place;
+// What a cell is to the layer is worked out here: the engine's tissue byte and src/core/placed-cells.json (has a place;
 // over which chamber). Every layer paints its own cells only; inside them the change must rise inward from
 // the layer's own edge over look.layers.<layer>.edgeMm, by this instrument's own computation.
 // If the word does not come in time it still takes the pictures and prints the counts, and the verdict is FAIL.
+// The picture is the page's, so a box of the page laid over the canvas (a label, a line, a panel) is in it.
+// The instrument reads which boxes paint there (page-boxes.mjs), before the first picture and after the last,
+// counts the changed pixels under them apart, and prints how much of the layer lay under them: its limit.
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
 // The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge.
 // It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
@@ -24,7 +27,8 @@ import sharp from 'sharp';
 import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
-import {sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,lines,FLOOR,STATED,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf} from './scar-truth-core.mjs';
+import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,lines,FLOOR,STATED,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -73,12 +77,16 @@ try{
   const before=await facts();
   if(!before.readout?.heart?.outline||!before.readout.canvas?.cssBox)stop('the page gives no readout of the heart (priorbeatReadout)');
   if(before.layersOff.split(' ').includes(layer))stop(`the page starts with ${layer} already off`);
+  // The page's boxes over the canvas, read before the first picture and again after the last: a box may come or go with the switch.
+  const cb=before.readout.canvas.cssBox,within=[Math.max(0,cb[0]),Math.max(0,cb[1]),Math.min(vw,cb[0]+cb[2]),Math.min(vh,cb[1]+cb[3])];
+  const boxesNow=async()=>paintedShapes(await page.evaluate(readPage,{within}));
+  const boxesBefore=await boxesNow();
   const on=await picture();await settle();const again=await picture();
   await ask(false);await settle();
   // The mark is written with the picture that carries it, so a page that drew the layer must drop the word. Only asked of a page that had it.
   const gone=drawn.ok?await waitForMark(mark,word,{want:false,limitMs:waitS*1000}):null;
   if(gone?.ok)await settle();
-  const after=await facts(),off=await picture();
+  const after=await facts(),off=await picture(),boxesAfter=await boxesNow();
   const switched=after.layersOff.split(' ').includes(layer);
 
   const r=before.readout,box=r.canvas.cssBox,view=sceneView(r.camera,box),beat=await productBeat(),seconds=(r.frame.timeMs??0)/1000;
@@ -104,8 +112,8 @@ try{
     mirror.carry=carrier(mirror.raster,model.reg,model.wall);
     say(`the heart's mirror on the floor: ${mirror.pixels} pixels of mirrored tissue (the lowest ${FLOOR.riseMm} mm), let through with a reach of ${mirror.reachPx} px for the floor's blur`);
   }else say('floor: the page draws none on this frame');
-  // What each cell is to this layer: the registration's own data (placed-cells.json) and the engine's tissue.
-  const placed=JSON.parse(readFileSync(new URL('./placed-cells.json',import.meta.url),'utf8'));
+  // What each cell is to this layer: the registration's own data (src/core/placed-cells.json) and the engine's tissue.
+  const placed=JSON.parse(readFileSync(new URL('../../src/core/placed-cells.json',import.meta.url),'utf8'));
   if(placed.glbSha256!==model.atlas.sha||placed.chart!==M.pin.space)stop('placed-cells.json is not of this heart and chart');
   const cells=layerCells(model.wall,placed,layer);
   say(`${layer} cells (${cells.ruleWords}): ${cells.count} on the chart (${Object.entries(cells.parts).map(([k,v])=>k+' '+v).join(', ')})`+
@@ -115,10 +123,22 @@ try{
   say(edgeMm===null?`rise: no edge is given for ${layer} (look.layers.${word}.edgeMm is not in the config), so the rise is not judged`
     :`rise: from the ${word.endsWith('s')?word+"'":word+"'s"} own edge over ${edgeMm} mm (look.layers.${word}.edgeMm: ${given===undefined?'not in the config yet; the figure is the lead\'s, stated':'from the config'}); fade where the placed cells end: ${fadeMm===null?'look.layers.patchFadeMm is not in the config yet, so it is left out of the computed strength':'over '+fadeMm+' mm, from the config'}`);
   const raster=rasterFaces(model.ext,S,vw,vh),carry=carrier(raster,model.reg,model.wall);
+  // The page over the canvas: every shape of either reading, once.
+  const key=s=>JSON.stringify(s),keysBefore=new Set(boxesBefore.map(key)),shapes=[...boxesBefore,...boxesAfter.filter(s=>!keysBefore.has(key(s)))];
+  const same=boxesBefore.length===boxesAfter.length&&boxesAfter.every(s=>keysBefore.has(key(s)));
+  const cover=coverOf(shapes,vw,vh),under=cover.at,limit=boxLimit(raster,carry,cells,under);
+  const kinds={},overHeart=new Map();
+  for(const s of shapes)kinds[s.kind]=(kinds[s.kind]??0)+1;
+  for(let k=0;k<raster.face.length;k++){const i=raster.face[k]<0?0:under(k);if(i){const n=shapes[i-1].name+', '+shapes[i-1].kind;overHeart.set(n,(overHeart.get(n)??0)+1);}}
+  say(`the page over the canvas: ${shapes.length} shapes that paint lie in or near the canvas box`+(shapes.length?` (${Object.entries(kinds).map(([k,v])=>k+' '+v).join(', ')})`:'')+
+    `; under them: ${limit.heart.under} of the heart's ${limit.heart.pixels} pixels`+(same?'':'; the page\'s boxes were not the same before the first picture and after the last, and both readings are counted'));
+  for(const [n,v] of [...overHeart].sort((a,b)=>b[1]-a[1]).slice(0,12))say(`  over the heart: ${n}: ${v} pixels`);
+  if(overHeart.size>12)say(`  over the heart: and ${overHeart.size-12} more`);
+  say(limit.words+' Whether a box is in front of the canvas or behind it is not worked out: every box that paints is counted as over it.');
   const changed=differing(on,off,vw,vh,box),unsteady=differing(on,again,vw,vh,box);
-  const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm}),stepOf(on,off));
-  const result=judge({changed,unsteady,switched,carry,raster,cells,mirror,marked:drawn.ok,stillMarked:gone?!gone.ok:false,markLimitMs:waitS*1000,rise});
-  const out=lines(result,changed.length?coverage(raster,carry,changed,cells):null);
+  const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm}),stepOf(on,off),{under});
+  const result=judge({changed,unsteady,switched,carry,raster,cells,mirror,marked:drawn.ok,stillMarked:gone?!gone.ok:false,markLimitMs:waitS*1000,rise,under});
+  const out=lines(result,changed.length?coverage(raster,carry,changed,cells,under):null);
   for(const l of out.slice(0,-1))say(l);
   verdict=out.at(-1);code=result.pass?0:1;
 }catch(e){verdict='CANNOT JUDGE: '+String(e.message??e).split('\n')[0];code=2;}

@@ -10,7 +10,7 @@
 // It reads no file at run time and uses nothing of the browser or of node, so the product can import it.
 import config from '../../config/showcase.json' with {type:'json'};
 import spec from '../../src/engine/wall.json' with {type:'json'};
-import placed from './placed-cells.json' with {type:'json'};
+import placed from '../../src/core/placed-cells.json' with {type:'json'};
 import {checkedPaths} from '../../src/engine/geometry.mjs';
 import {makeGrid,arrival} from '../../src/engine/grid.mjs';
 import {caseId,space} from '../../src/engine/index.mjs';

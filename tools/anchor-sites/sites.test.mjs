@@ -7,22 +7,24 @@
 //     (this includes the labels the model has no place for: when one gains a place, the file must say so).
 //
 // The sites are read from config (cases.wren.sites) once they are there; until then from sites.json here.
-// Write sites.json again from the model:  ANCHOR_SITES_WRITE=1 npx vitest run tools/anchor-sites/
+// Write sites.json and src/core/placed-cells.json again from the model:  ANCHOR_SITES_WRITE=1 npx vitest run tools/anchor-sites/
 import {beforeAll,describe,expect,it,vi} from 'vitest';
-import {existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {existsSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {relative,resolve,sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {Vector3} from 'three';
 import {SceneCore} from '../../src/core/SceneCore';
 import {makeAtlasHeart} from '../../src/world/heart';
 import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
-import {labels,metricAt,placedCellsFile,sitesFile,survey,toleranceFor} from './survey.mjs';
+import {labels,metricAt,placedCellsFile,placedCellsUrl,sitesFile,survey,toleranceFor} from './survey.mjs';
 
 vi.mock('three',async original=>({...await original(),WebGLRenderer:class {
   info={reset(){},render:{calls:0,triangles:0},memory:{textures:0}};
   setPixelRatio(){} setClearColor(){} setSize(){} setRenderTarget(){} clear(){} render(){} dispose(){}
 }}));
-const file=new URL('./sites.json',import.meta.url),cellsFile=new URL('./placed-cells.json',import.meta.url),write=process.env.ANCHOR_SITES_WRITE==='1';
+const file=new URL('./sites.json',import.meta.url),cellsFile=placedCellsUrl,write=process.env.ANCHOR_SITES_WRITE==='1';
 // The product's own beat (src/world/heart/atlas-scene.ts, pointAtTime) at the resting rate and reference strength.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
 
@@ -135,6 +137,20 @@ describe('hairline label sites against the conduction model and the drawn heart'
     // No cell stands on the line between the two: the nearest call is not a rounding matter.
     console.log(`placed cells: the closest call between the two shells is ${nearest.toFixed(4)} mm`);
     expect(nearest).toBeGreaterThan(1e-6);
+  });
+
+  it('keeps the placed cells in the product tree, one file, equal to what the tool writes',()=>{
+    // A product input stands where the product's pins look; the product may not import from tools/**.
+    const here=fileURLToPath(new URL('.',import.meta.url)),name='placed-cells'+'.json';
+    expect(relative(resolve(here,'../..'),fileURLToPath(cellsFile)).split(sep).join('/')).toBe('src/core/'+name);
+    // The file, byte for byte, is what the tool writes from the model today.
+    expect(readFileSync(cellsFile,'utf8')).toBe(JSON.stringify(placedCellsFile(s),null,2)+'\n');
+    // One source: no copy in this folder, and no file of this folder reads one here.
+    expect(existsSync(resolve(here,name)),'a second copy at tools/anchor-sites/'+name).toBe(false);
+    const old=[];
+    for(const f of readdirSync(here).filter(f=>/\.(mjs|ts|js|json)$/.test(f)))
+      readFileSync(resolve(here,f),'utf8').split('\n').forEach((line,i)=>{if(line.includes("'./"+name)||line.includes('"./'+name))old.push(`${f}:${i+1}`);});
+    expect(old,'readers of the old path').toEqual([]);
   });
 
   it('puts the thinnest wall in the scar by the rule: dead, over the main chamber, in sight, farthest from the scar\'s bounds',()=>{
