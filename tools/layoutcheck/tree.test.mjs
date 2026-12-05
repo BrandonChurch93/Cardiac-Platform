@@ -4,11 +4,21 @@
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {QUIET_MS, QUIET_BOUND_MS, OWN_MARK, quietSays, SETTLED_BOUND_MS, SETTLED_EVERY_MS, settledSays, voidOf, applyVoid, treeLine, treeLists, unlisted} from './tree.mjs';
+import {QUIET_MS, QUIET_BOUND_MS, OWN_MARK, quietSays, SETTLED_BOUND_MS, SETTLED_EVERY_MS, settledSays, voidOf, applyVoid, treeLine, treeLists, unlisted, unstatedOf} from './tree.mjs';
+// A view's line as this file wrote its words: the label layer's part of it (the reader's two looks, which every record now
+// holds) is taken out here, and is held word for word in rest-judge.test.mjs.
+const lineOf = (id, rec) => treeLine(id, rec).replaceAll(/; label layer: [^;|]*?(?= \||;|$)/g, '');
 
 const end = (over = {}) => ({watching: true, nowMs: 5000, readyAtMs: 1000, markStands: true, mark: [{atMs: 1000, to: 'up', waits: null}], changes: 40, changesAfterReady: 0,
   firstChangeAfterReadyMs: null, lastChangeAfterReadyMs: null, afterReady: [], sinceMs: 1500, changesSince: 0, since: [], notCounted: {attributes: 12, characters: 3, hiddenText: 6}, rowsKept: 40, rowsDropped: 0, ...over});
-const tree = (over = {}, more = {}) => ({quiet: {watching: true, quiet: true, markStands: true, waitedMs: 200, imgs: {inTheDocument: 0, notComplete: [], completeWithNoNaturalSize: []}}, reading: {beganAtMs: 1500, endedAtMs: 4990}, openAfterReadingMs: 10, end: end(over), ...more});
+// The rest reader's two looks (rest.mjs), which every visit's record holds since the reader: a visit with no look after its
+// reading, and a record with no look of the reader, is void (lead, 5 December 2026, 11:05 and 11:17 AM MT). Built from the
+// asking at the reading or the wait a test gives, so each page reads as its test says; `rest: undefined` is a record made
+// before the reader.
+const looks = more => { const s = more.atReading ?? more.settled ?? null;
+  const look = {atMs: 1490, markStands: true, layer: {word: 'none', elements: 1}, readout: s?.readout ?? 'no readout', version: s?.version ?? null, settled: s?.settled ?? null, atRest: s && 'atRest' in s ? s.atRest : s?.readout === 'frame.settled' ? true : null, reason: s?.reason ?? null, ...(s?.error ? {error: s.error} : {})};
+  return {atStart: look, atEnd: {...look, atMs: 4991}, boundMs: 15000, backToTheWait: 0}; };
+const tree = (over = {}, more = {}) => ({quiet: {watching: true, quiet: true, markStands: true, waitedMs: 200, imgs: {inTheDocument: 0, notComplete: [], completeWithNoNaturalSize: []}}, reading: {beganAtMs: 1500, endedAtMs: 4990}, openAfterReadingMs: 10, end: end(over), rest: looks(more), ...more});
 const record = (plain = tree(), held = tree(), reduced = tree()) => ({load: {tree: plain}, still: {load: {tree: held}}, reduced: {load: {tree: reduced}}});
 const swap = {atMs: 3545, afterReadyMs: 2545, kind: 'element put in', what: 'img', where: 'span.slot'};
 
@@ -17,12 +27,15 @@ test('the quiet numbers are provisional and are printed with the word', () => {
   assert.equal(quietSays, 'provisional: quiet 200 ms, bound 5000 ms');
 });
 
-test('a reading on a page that stayed as it was is not void', () => {
+test('a reading on a page that stayed as it was is not void; a visit that never came to its reading holds no look of the rest reader and is void by that', () => {
   assert.equal(voidOf(record()), null);
   // A change before the reading began voids nothing, however long after the ready mark it came.
   assert.equal(voidOf(record(tree({changesAfterReady: 16, lastChangeAfterReadyMs: 300, afterReady: [swap]}))), null);
-  // A visit that was not watched, or that never came to its reading, has nothing to void.
-  assert.equal(voidOf({load: {}, still: {load: {tree: {quiet: null, reading: null, end: {watching: false}}}}, reduced: null}), null);
+  // A visit that was not watched, or that never came to its reading, holds no look of the rest reader: void, visit by visit
+  // (lead, 5 December 2026, 11:05 and 11:17 AM MT: "no look after voids the view", "the record with no rest key too").
+  // Until then this line read: nothing to void.
+  assert.deepEqual(voidOf({load: {}, still: {load: {tree: {quiet: null, reading: null, end: {watching: false}}}}, reduced: null})?.voids.map(x => [x.visit, x.sentence.slice(0, 43)]),
+    [['plain', 'the record holds no look of the rest reader'], ['held', 'the record holds no look of the rest reader'], ['reduced', 'the record holds no look of the rest reader']]);
 });
 
 test('a counted change seen while the reading was taken voids it, with what changed and when', () => {
@@ -69,13 +82,13 @@ test('a void makes every clause the reading spoke for unproven and keeps what th
 
 test('the line of a view: the mark, the last counted change, what was not counted, how long the page stayed open', () => {
   const twice = tree({mark: [{atMs: 884.2, to: 'up', waits: null}, {atMs: 2600, to: 'down', waits: 'cards'}, {atMs: 4919, to: 'up', waits: null}], changesAfterReady: 17, lastChangeAfterReadyMs: 2550});
-  const line = treeLine('IN-2/wide', record(twice, tree(), tree({}, {quiet: null, reading: null, openAfterReadingMs: null})));
+  const line = lineOf('IN-2/wide', record(twice, tree(), tree({}, {quiet: null, reading: null, openAfterReadingMs: null})));
   assert.equal(line, 'IN-2/wide | plain: mark up 884, down 2600 (data-heart-waits: "cards"), up 4919; 17 counted change(s) after the mark, the last 2550 ms after it; not counted after the mark: 12 attribute(s), 3 character change(s), 6 hidden text node(s); open 10 ms after the reading'
     + ' | held: mark up 1000; no counted change after the mark; not counted after the mark: 12 attribute(s), 3 character change(s), 6 hidden text node(s); open 10 ms after the reading'
     + ' | reduced: mark up 1000; no counted change after the mark; not counted after the mark: 12 attribute(s), 3 character change(s), 6 hidden text node(s); open unknown after the reading');
-  assert.ok(treeLine('X/wide', {load: {}, still: null, reduced: {load: {tree: tree({mark: []})}}}).startsWith('X/wide | plain: not watched | held: not watched | reduced: mark never up;'));
+  assert.ok(lineOf('X/wide', {load: {}, still: null, reduced: {load: {tree: tree({mark: []})}}}).startsWith('X/wide | plain: not watched | held: not watched | reduced: mark never up;'));
   const restless = tree(); restless.quiet.quiet = false; restless.quiet.boundMs = 5000;
-  assert.ok(treeLine('X/wide', record(restless)).includes('plain: quiet not reached in 5000 ms; mark up 1000'));
+  assert.ok(lineOf('X/wide', record(restless)).includes('plain: quiet not reached in 5000 ms; mark up 1000'));
 });
 
 test('the lists at the end of a pass name the views, and nothing is listed for a view that stood still', () => {
@@ -131,24 +144,27 @@ test('a view whose readout does not say frame.settled true inside the bound is u
   assert.equal(voidOf(record(tree({}, {settled: settled({asked: 20, waitedMs: 4800})}))), null);
 });
 
-test('a page with no readout, or a readout with no frame.settled, is not refused: it says so and has the quiet alone', () => {
+test('a page with no readout, or a readout of version 1, is not refused: it says so and has the quiet alone; a readout that threw is unstated', () => {
   const none = tree({}, {settled: settled({readout: 'no readout', version: null, settled: null, asked: 0})}), one = tree({}, {settled: settled({readout: 'no frame.settled', version: 1, settled: null})});
   const threw = tree({}, {settled: settled({readout: 'the readout threw', version: null, settled: null, error: 'TypeError: x'})});
   assert.equal(voidOf(record(none, one, threw)), null);
-  const line = treeLine('FX/wide', record(none, one, threw));
+  // A readout that threw had the quiet alone until 11:05 AM MT ("the quiet alone is for no readout at all and for version 1 ... and nothing else"): it is unstated now.
+  assert.equal(unstatedOf(record(none, one, threw))?.sentence, 'the readout\'s word is unstated (reduced visit): the readout threw (TypeError: x)'); assert.equal(unstatedOf(record(none, one, none)), null);
+  const line = lineOf('FX/wide', record(none, one, threw));
   assert.ok(line.includes('open 10 ms after the reading; frame.settled: no readout, the quiet alone |'), line);
   assert.ok(line.includes('frame.settled: the readout (version 1) has no such key, the quiet alone |'), line);
-  assert.ok(line.endsWith('frame.settled: the readout threw (TypeError: x), the quiet alone'), line);
+  assert.ok(line.endsWith('frame.settled: unstated (the readout threw (TypeError: x))'), line);
+  assert.deepEqual(treeLists([{id: 'TH/wide', record: record(threw, threw, threw)}]).quietAlone, []);
   assert.deepEqual(treeLists([{id: 'FX/wide', record: record(none, one, threw)}, {id: 'OK/wide', record: record(tree({}, {settled: settled()}), tree({}, {settled: settled()}), tree({}, {settled: settled()}))}]).quietAlone, ['FX/wide']);
 });
 
 test('the line of a view says how long the wait on frame.settled took, or that it ran out', () => {
-  const line = treeLine('FI-4/wide', record(tree({}, {settled: settled({asked: 13, waitedMs: 3120.4, endedAfterReadyMs: 3620})}), tree({}, {settled: settled()}), tree({}, {settled: settled({asked: 61, waitedMs: 15030, settled: false, reason: 'loading'})})));
+  const line = lineOf('FI-4/wide', record(tree({}, {settled: settled({asked: 13, waitedMs: 3120.4, endedAfterReadyMs: 3620})}), tree({}, {settled: settled()}), tree({}, {settled: settled({asked: 61, waitedMs: 15030, settled: false, reason: 'loading'})})));
   assert.ok(line.includes('frame.settled: true after 3120 ms of waiting, 3620 ms after the mark (asked 13 time(s)) |'), line);
   assert.ok(line.includes('frame.settled: true after 20 ms of waiting, 420 ms after the mark (asked 1 time(s)) |'), line);
   assert.ok(line.endsWith('frame.settled: not true in 15000 ms (asked 61 time(s); tissue.reason "loading")'), line);
   // A visit recorded before this wait existed says nothing of it.
-  assert.equal(treeLine('X', record()).includes('frame.settled'), false);
+  assert.equal(lineOf('X', record()).includes('frame.settled'), false);
 });
 
 // ---- frame.atRest beside frame.settled, as read at the reading (lead, 5 December 2026, 6:04 AM MT) ----
@@ -159,7 +175,7 @@ const atReading = (over = {}) => settled({asked: 1, waitedMs: 19, beganAtMs: 170
 test('the line of a view says frame.settled and frame.atRest as the readout gave them when the reading began', () => {
   const both = tree({}, {settled: settled({atRest: false}), atReading: atReading()}), moving = tree({}, {settled: settled(), atReading: atReading({atRest: false})});
   const none = tree({}, {settled: settled(), atReading: atReading({atRest: null})});
-  const line = treeLine('FI-4/wide', record(both, moving, none));
+  const line = lineOf('FI-4/wide', record(both, moving, none));
   assert.ok(line.includes('(asked 1 time(s)); at the reading: frame.settled true, frame.atRest true |'), line);
   assert.ok(line.includes('(asked 1 time(s)); at the reading: frame.settled true, frame.atRest false |'), line);
   assert.ok(line.endsWith('(asked 1 time(s)); at the reading: frame.settled true, frame.atRest not given'), line);
@@ -167,33 +183,36 @@ test('the line of a view says frame.settled and frame.atRest as the readout gave
   assert.equal(line.split('frame.atRest false').length - 1, 1);
   // A page read with the quiet alone was not asked again, and says nothing of it; nor does a visit recorded before this.
   const alone = tree({}, {settled: settled({readout: 'no readout', version: null, settled: null, asked: 0}), atReading: null});
-  assert.equal(treeLine('X', record(alone, tree({}, {settled: settled()}), tree())).includes('at the reading'), false);
+  assert.equal(lineOf('X', record(alone, tree({}, {settled: settled()}), tree())).includes('at the reading'), false);
   // An asking that threw, or found the readout gone, says so.
-  assert.ok(treeLine('X', record(tree({}, {settled: settled(), atReading: atReading({readout: 'the readout threw', settled: null, atRest: null, error: 'TypeError: x'})}))).includes('at the reading: the readout threw (TypeError: x) |'));
-  assert.ok(treeLine('X', record(tree({}, {settled: settled(), atReading: atReading({readout: 'no readout', settled: null, atRest: null})}))).includes('at the reading: no readout |'));
+  assert.ok(lineOf('X', record(tree({}, {settled: settled(), atReading: atReading({readout: 'the readout threw', settled: null, atRest: null, error: 'TypeError: x'})}))).includes('at the reading: the readout threw (TypeError: x) |'));
+  assert.ok(lineOf('X', record(tree({}, {settled: settled(), atReading: atReading({readout: 'no readout', settled: null, atRest: null})}))).includes('at the reading: no readout |'));
 });
 
 // Superseded for every record the judge now makes (lead, 5 December 2026, 9:51 AM MT): the rest reader's look decides, and a view
 // that reads frame.atRest false there is void (rest-judge.test.mjs). What is held here is a record made before the reader, with
-// no `rest` in it: it is read as it was.
-test('a record made before the rest reader: a view that reads settled true and atRest false is listed and not voided', () => {
-  const moving = tree({}, {settled: settled(), atReading: atReading({atRest: false})}), still = tree({}, {settled: settled(), atReading: atReading()});
+// no `rest` in it. Until 11:17 AM MT it was read as it was, and not voided; since then ("the record with no rest key too") it
+// is void for holding no look of the reader, and its lists read as they did.
+test('a record made before the rest reader is void for holding no look of it; a view that reads settled true and atRest false is listed as it was', () => {
+  const moving = tree({}, {settled: settled(), atReading: atReading({atRest: false}), rest: undefined}), still = tree({}, {settled: settled(), atReading: atReading(), rest: undefined});
   const rec = record(still, moving, still), lists = treeLists([{id: 'FI-4/wide', record: rec}, {id: 'IN-1/wide', record: record(still, still, still)}]);
-  assert.equal(voidOf(rec), null);
+  assert.equal(voidOf(rec)?.sentence, 'the record holds no look of the rest reader (plain visit): whether the page was at rest when the reading began and when it ended is not known');
   assert.deepEqual(lists.settledNotAtRest, [{id: 'FI-4/wide', visit: 'held'}]);
-  assert.deepEqual(lists.voided, []);
+  assert.deepEqual(lists.voided.map(x => x.id), ['FI-4/wide', 'IN-1/wide']);
+  assert.deepEqual(lists.noLookAfter.map(x => [x.id, x.visit, x.holds]).slice(0, 3), [['FI-4/wide', 'plain', 'no look'], ['FI-4/wide', 'held', 'no look'], ['FI-4/wide', 'reduced', 'no look']]);
   assert.deepEqual(lists.notSettledAtReading, []);
   // frame.atRest not given (version 1 has no such key) is not "false".
-  assert.deepEqual(treeLists([{id: 'A', record: record(tree({}, {settled: settled(), atReading: atReading({atRest: null})}))}]).settledNotAtRest, []);
+  assert.deepEqual(treeLists([{id: 'A', record: record(tree({}, {settled: settled(), atReading: atReading({atRest: null}), rest: undefined}))}]).settledNotAtRest, []);
 });
 
-test('a record made before the rest reader: a readout that said frame.settled true in the wait and not at the reading is listed, with its word, and nothing is voided', () => {
-  const fell = tree({}, {settled: settled(), atReading: atReading({settled: false, atRest: false, reason: 'loading'})});
+test('a record made before the rest reader: a readout that said frame.settled true in the wait and not at the reading is listed, with its word, and the record is void for holding no look', () => {
+  const fell = tree({}, {settled: settled(), atReading: atReading({settled: false, atRest: false, reason: 'loading'}), rest: undefined});
   const rec = record(fell), lists = treeLists([{id: 'TW-1/wide', record: rec}]);
-  assert.ok(treeLine('TW-1/wide', rec).includes('at the reading: frame.settled false (tissue.reason "loading"), frame.atRest false |'));
+  assert.ok(lineOf('TW-1/wide', rec).includes('at the reading: frame.settled false (tissue.reason "loading"), frame.atRest false |'));
   assert.deepEqual(lists.notSettledAtReading, [{id: 'TW-1/wide', visit: 'plain', reason: 'loading'}]);
   assert.deepEqual(lists.settledNotAtRest, []);
-  assert.equal(voidOf(rec), null);
+  assert.equal(voidOf(rec)?.voids.filter(x => x.visit === 'plain').length, 1); // the wait said true, so no sentence of the wait's: only the one for no look (until 11:17 AM MT: nothing void)
+  assert.equal(voidOf(rec)?.sentence, 'the record holds no look of the rest reader (plain visit): whether the page was at rest when the reading began and when it ended is not known');
 });
 
 // ---- animations with an end, in the quiet before a reading (lead, 5 December 2026, 6:34 AM MT) ----
@@ -226,12 +245,12 @@ test('an animation that ended inside the bound voids nothing; the line says what
   assert.equal(voidOf(record(waited)), null);
   const lists = treeLists([{id: 'IN-2/wide', record: record(waited)}]);
   assert.deepEqual([lists.voided, lists.animationsOutlastedTheQuiet], [[], []]);
-  const line = treeLine('IN-2/wide', record(waited, tree({}, {quiet: quietWith(runsOn(1, ['fx-too-long on p']))}), tree({}, {quiet: quietWith(ran(0, []))})));
+  const line = lineOf('IN-2/wide', record(waited, tree({}, {quiet: quietWith(runsOn(1, ['fx-too-long on p']))}), tree({}, {quiet: quietWith(ran(0, []))})));
   assert.ok(line.includes('plain: the quiet waited for 1 animation(s) with an end (fx-late on p); mark up 1000'), line);
   assert.ok(line.includes('held: 1 animation(s) with an end still ran at the quiet\'s bound of 5000 ms (fx-too-long on p); mark up 1000'), line);
   assert.ok(line.includes('reduced: mark up 1000'), line);
   // A record made before this was asked (no animations in its quiet) reads as it did.
-  assert.equal(voidOf(record()), null); assert.ok(treeLine('IN-1/wide', record()).includes('plain: mark up 1000'));
+  assert.equal(voidOf(record()), null); assert.ok(lineOf('IN-1/wide', record()).includes('plain: mark up 1000'));
 });
 
 test('the quiet asks the page for its animations with an end, and the README names what it cannot see', () => {

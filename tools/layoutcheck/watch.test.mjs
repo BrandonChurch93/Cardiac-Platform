@@ -17,11 +17,20 @@ const see = p => async sinceMs => ({watching: true, origin: p.origin, nowMs: p.n
 const waits = p => ({settled: {readout: 'frame.settled', settled: p.settled, boundMs: 15000, reason: p.settled ? null : 'tissue is being made', asked: 1, waitedMs: 1, endedAfterReadyMs: 500},
   quiet: {watching: true, quiet: p.quiet, markStands: true, quietMs: 200, boundMs: 5000, waitedMs: 200, sinceLastChangeMs: p.quiet ? 250 : 40, beganAtMs: p.now, endedAtMs: p.now + 200, changes: p.n, origin: p.origin, waitedForTheMarkAgain: 0,
     animations: {withAnEnd: {waitedFor: p.running.length, names: p.running, stillRunning: p.running.length, stillRunningNames: p.running}}, imgs: {inTheDocument: 0, notComplete: [], completeWithNoNaturalSize: []}},
-  atReading: {readout: 'frame.settled', settled: p.settled, atRest: true, reason: null}});
+  atReading: {readout: 'frame.settled', settled: p.settled, atRest: true, reason: null},
+  // The rest reader's look before the reading (rest.mjs): every wait holds one, and its look after is taken when the wait's
+  // reading is left. A wait with no look after it voids the reading (lead, 5 December 2026, 11:05 AM MT), so the records here hold both.
+  rest: {atStart: lookAt(p), atEnd: null, boundMs: 15000, backToTheWait: 0}});
+const lookAt = p => ({atMs: p.now, markStands: true, layer: {word: 'none', elements: 1}, readout: 'frame.settled', version: 2, settled: p.settled, atRest: true, reason: p.settled ? null : 'tissue is being made'});
 const wait = p => async from => { p.from = from; const w = waits(p); p.now += 200; return w; };
 const begin = p => { const first = waits(p); p.now += 200; return {first, watch: workWatch(first, see(p), wait(p))}; };
 // The record a reading's visit returns (reading-kit.mjs, opened), as far as the watch reads it.
-const visited = (first, work, reading = 'probe') => ({reading, load: {tree: {...first, reading: {beganAtMs: first.quiet.endedAtMs, endedAtMs: null}, end: null, work}}, files: [], faults: []});
+// One of the judge's own visits with nothing in it but the reader's two looks, at rest: a visit that holds no look is void
+// (lead, 5 December 2026, 11:05 and 11:17 AM MT), so the records here hold all three visits where they held one.
+const rested = {atStart: lookAt({now: 1490, settled: true}), atEnd: lookAt({now: 4991, settled: true}), boundMs: 15000, backToTheWait: 0}, calm = {load: {tree: {rest: rested}}};
+// Each wait's look after is given here as the kit leaves it (reading-kit.mjs; held by what it does in rest-judge.test.mjs): the same look once more.
+const after = r => r && r.atEnd === null ? {...r, atEnd: {...r.atStart, settled: true, reason: null}} : r;
+const visited = (first, work, reading = 'probe') => ({reading, load: {tree: {...first, rest: after(first.rest), reading: {beganAtMs: first.quiet.endedAtMs, endedAtMs: null}, end: null, work: {...work, steps: work.steps.map(s => s.rest ? {...s, rest: after(s.rest)} : s)}}}, files: [], faults: []});
 
 test('what changes between a press and the quiet after it is the press\'s own, and voids nothing', async () => {
   const p = played(), {first, watch} = begin(p);
@@ -164,19 +173,19 @@ test('changes are counted by the watch\'s own count, so one that the kept rows n
   const p = played(), {first, watch} = begin(p); p.n += 3; p.now += 50; await watch.close('the end of the reading');
   assert.equal(readingVoid(visited(first, watch.work)).sentence, 'the page changed outside the acts of the reading probe: 3 counted change(s) after the quiet before the reading and before the end of the reading, none of them among the rows the watch kept');
   // On the judge's own visits: the rows were full before the reading began, so changesSince is 0 while the count moved.
-  const tree = {quiet: {watching: true, quiet: true, markStands: true, changes: 450, origin: 5.5}, reading: {beganAtMs: 1500, endedAtMs: 4990},
+  const tree = {quiet: {watching: true, quiet: true, markStands: true, changes: 450, origin: 5.5}, reading: {beganAtMs: 1500, endedAtMs: 4990}, rest: rested,
     end: {watching: true, origin: 5.5, changes: 452, changesSince: 0, since: [], lastChangeAfterReadyMs: 2000, mark: [{atMs: 1000, to: 'up', waits: null}], notCounted: {attributes: 0, characters: 0, hiddenText: 0}, rowsKept: 400, rowsDropped: 52}};
-  const v = voidOf({load: {tree}, still: null, reduced: null});
+  const v = voidOf({load: {tree}, still: calm, reduced: calm});
   assert.equal(v.sentence, 'the page changed after the reading began (plain visit): 2 counted change(s), none of them among the 400 rows the watch kept (52 not kept)');
-  assert.equal(voidOf({load: {tree: {...tree, end: {...tree.end, changes: 450}}}, still: null, reduced: null}), null);
+  assert.equal(voidOf({load: {tree: {...tree, end: {...tree.end, changes: 450}}}, still: calm, reduced: calm}), null);
   // A record made before the count was brought along (no quiet.changes) is read as before.
-  assert.equal(voidOf({load: {tree: {...tree, quiet: {watching: true, quiet: true, markStands: true}}}, still: null, reduced: null}), null);
+  assert.equal(voidOf({load: {tree: {...tree, quiet: {watching: true, quiet: true, markStands: true}}}, still: calm, reduced: calm}), null);
 });
 
 test('a document replaced after one of the judge\'s own readings began voids the view', () => {
-  const tree = {quiet: {watching: true, quiet: true, markStands: true, changes: 40, origin: 5.5}, reading: {beganAtMs: 1500, endedAtMs: 4990},
+  const tree = {quiet: {watching: true, quiet: true, markStands: true, changes: 40, origin: 5.5}, reading: {beganAtMs: 1500, endedAtMs: 4990}, rest: rested,
     end: {watching: true, origin: 77.25, changes: 3, changesSince: 0, since: [], mark: [], notCounted: {attributes: 0, characters: 0, hiddenText: 0}, rowsKept: 3, rowsDropped: 0}};
-  assert.equal(voidOf({load: {}, still: {load: {tree}}, reduced: null}).sentence, 'the document was replaced after the reading began (held visit): the watch at the end is another document\'s');
+  assert.equal(voidOf({...calm, still: {load: {tree}}, reduced: calm})?.sentence, 'the document was replaced after the reading began (held visit): the watch at the end is another document\'s');
 });
 
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8')), cells = inventory(config), known = knownClauses(cells);
@@ -209,7 +218,7 @@ test('the line of a view names each reading\'s acts and what changed outside the
   await watch.act('open', async () => { p.now += 5; row(p); row(p); p.now += 300; });
   await watch.act('close', async () => { p.now += 5; row(p); p.now += 300; });
   await watch.close('the end of the reading');
-  const base = {load: {}, still: null, reduced: null}, fine = {...base, readings: {probe: visited(first, watch.work)}};
+  const base = {...calm, still: calm, reduced: calm}, fine = {...base, readings: {probe: visited(first, watch.work)}};
   assert.equal(treeLine('IN-1/wide', fine).endsWith(' | reading probe: 2 act(s) (open: 2 counted change(s); close: 1 counted change(s)); no counted change outside them'), true, treeLine('IN-1/wide', fine));
   assert.deepEqual(treeLists([{id: 'IN-1/wide', record: fine}]).readingsVoided, []);
   const q = played(), b = begin(q); q.now += 30; row(q); await b.watch.close('the end of the reading');

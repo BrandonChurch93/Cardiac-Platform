@@ -16,7 +16,9 @@ const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
 const at = (over = {}) => ({atMs: 905, path: '/app/sign-in/?tier=balanced', named: true, readout: 'said', pixelRatio: 1, logLength: 0, held: true, ...over});
 const fb = (start = {}, end = {}) => ({atStart: at(start), atEnd: at({atMs: 1901, ...end})});
 // One visit's tree with nothing in it that voids, and the level's two looks.
-const tree = (fallback, end = {}) => ({settled: null, quiet: {watching: true, quiet: true, quietMs: 200, boundMs: 5000, changes: 5, origin: 7, endedAtMs: 900}, atReading: null,
+// rest: the rest reader's two looks (rest.mjs), which every visit holds: one with none is void (lead, 5 December 2026, 11:05 and 11:17 AM MT).
+const rested = {atMs: 904, markStands: true, layer: {word: 'none', elements: 1}, readout: 'no readout', version: null, settled: null, atRest: null, reason: null};
+const tree = (fallback, end = {}) => ({settled: null, quiet: {watching: true, quiet: true, quietMs: 200, boundMs: 5000, changes: 5, origin: 7, endedAtMs: 900}, atReading: null, rest: {atStart: rested, atEnd: {...rested, atMs: 1901}, boundMs: 15000, backToTheWait: 0},
   reading: {beganAtMs: 900, endedAtMs: 1900}, openAfterReadingMs: 1, fallback,
   end: {watching: true, origin: 7, changes: 5, changesSince: 0, since: [], changesAfterReady: 0, lastChangeAfterReadyMs: null, mark: [{atMs: 100, to: 'up', waits: null}], notCounted: {attributes: 0, characters: 0, hiddenText: 0}, rowsKept: 5, rowsDropped: 0, ...end}});
 const record = (plain = tree(fb()), held = tree(fb({named: false}, {named: false})), reduced = tree(fb())) => ({load: {tree: plain}, still: {load: {tree: held}}, reduced: {load: {tree: reduced}}});

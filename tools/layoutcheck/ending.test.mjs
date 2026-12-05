@@ -13,7 +13,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {BEHAVIOURS, behaviours, inventory} from './inventory.mjs';
 import {endOfPass} from './ending.mjs';
-import {REST_BOUND_MS, REST_EVERY_MS} from './rest.mjs';
+import {REST_BOUND_MS, REST_EVERY_MS, restSays} from './rest.mjs';
 
 const configText = readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'), config = JSON.parse(configText);
 const look = (over = {}) => ({atMs: 905, markStands: true, layer: {word: 'none', elements: 1}, readout: 'frame.settled', version: 2, settled: true, atRest: true, reason: null, ...over});
@@ -91,6 +91,30 @@ test('a reading\'s own visit, unstated or void, makes the pass INCOMPLETE with c
   assert.deepEqual(voided.audit.treeWatch.readingsVoided.map(u => u.id + ' ' + u.reading), ['TW-1/wide acts']);
   assert.deepEqual([voided.audit.treeWatch.unstated.length, voided.audit.treeWatch.voided.length, voided.audit.treeWatch.readingsUnstated.length], [0, 0, 0]);
   assert.deepEqual([voided.audit.verdict, voided.audit.complete, voided.code], ['INCOMPLETE', false, 1]);
+});
+
+test('what the pass prints of rest names each view by its list: the quiet alone, the look after judged on its own, no look after, the word changed, and the unstated', async () => {
+  const no = look({layer: {word: null, elements: 0}}), pending = look({atMs: 1901, layer: {word: 'pending', elements: 1}}), one = look({readout: 'no frame.settled', version: 1, settled: null, atRest: null});
+  const three = look({version: 3}), cut = tree(); cut.rest.atEnd = null;
+  const moved = tree(look({layer: {word: 'held', elements: 1}}), look({atMs: 1901, layer: {word: 'held', elements: 1}})); moved.quiet.layerChanges = 1;
+  moved.end.layerWord = {changes: 3, changesSince: 2, since: [{atMs: 1200, afterReadyMs: 1100, on: 'div#labels', from: 'held', to: 'pending'}], lastAtMs: 1230, rowsKept: 3, rowsDropped: 0};
+  const {lines, code, audit} = await end({only: 6, records: {'IN-1/wide': record(tree(no, no)), 'IN-1/medium': record(tree(), tree(look(), pending)), 'IN-1/tablet': record(cut), 'IN-1/phone': record(tree(), tree(), moved), 'IN-2/wide': record(tree(one, one)), 'IN-2/medium': record(tree(), tree(three, three))}});
+  assert.deepEqual(audit.tuples.map(t => t.id), ['IN-1/wide', 'IN-1/medium', 'IN-1/tablet', 'IN-1/phone', 'IN-2/wide', 'IN-2/medium'], 'the six views this test names are the six the pass read');
+  assert.equal(code, 1);
+  const line = starts => { const hit = lines.filter(l => l.startsWith(starts)); assert.equal(hit.length, 1, starts + ': ' + hit.length + ' line(s)'); return hit[0]; };
+  assert.equal(line('Views read with the quiet alone'), 'Views read with the quiet alone (no readout, or a readout of version 1): 1: IN-2/wide');
+  const rest = line('Rest (');
+  assert.ok(rest.startsWith('Rest (' + restSays + '). Visits not at rest when the wait\'s bound of 15000 ms ran out (provisional; voided): none. '), 'the reader\'s own words are printed whole, before the lists');
+  assert.ok(rest.includes('. Visits not at rest at the look after the reading, which is judged on its own (voided): 1: IN-1/medium held (data-hairlines)'), rest);
+  assert.ok(rest.includes('. Visits with no look after the reading (voided): 1: IN-1/tablet plain (the record holds the look before)'), rest);
+  assert.ok(rest.endsWith('. Visits where the label layer\'s word changed after the reading began (voided): 1: IN-1/phone reduced (2 change(s))'), rest);
+  assert.equal(line('Views where the label layer\'s word or the readout\'s is unstated'), 'Views where the label layer\'s word or the readout\'s is unstated, their clauses unproven (not void, not refused; the pass is incomplete): 2');
+  assert.ok(lines.includes('  IN-1/wide: the label layer\'s word is unstated (plain visit): the page has no data-hairlines'), 'the view with no word is named under the line with its sentence');
+  assert.ok(lines.includes('  IN-2/medium: the readout\'s word is unstated (held visit): the readout says version 3, and the judge reads a readout at version 1 and version 2 only'), 'and the view whose readout the judge does not read');
+  assert.deepEqual(audit.treeWatch.voided.map(v => v.id), ['IN-1/medium', 'IN-1/tablet', 'IN-1/phone']);
+  // A pass with none of them prints each list as none.
+  const calm = await end({only: 1}), calmRest = calm.lines.find(l => l.startsWith('Rest ('));
+  for (const words of ['judged on its own (voided): none', 'no look after the reading (voided): none', 'changed after the reading began (voided): none']) assert.ok(calmRest.includes(words), words + ' in: ' + calmRest);
 });
 
 test('the two lines the gate parses are the last two printed, in their order, with the audit\'s own digest and the bytes written', async () => {
