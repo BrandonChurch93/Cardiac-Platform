@@ -98,8 +98,9 @@ or lets go.
 
 The page has no word of its own for a scene that could not start. `failed` of `src/bootstrap.ts` makes the heart's
 element a status (`role="status"`) with the words that say so; the layer reads that role and watches it, and
-`index.test.tsx` fails if that file stops writing it. A named mark on the heart's element would be the better thing to
-read; it is not this folder's to add.
+`index.test.tsx` fails if that file stops writing it. PROVISIONAL (lead, 5 December 2026): the reading of `role="status"`
+stands only until the heart's element carries a named mark for a scene that could not start; that mark is owed by the
+lead, is not this folder's to add, and the layer reads it instead from the day it exists.
 
 What the word does NOT say:
 
