@@ -188,7 +188,9 @@ const holdMs = 400, half = Math.ceil(fingertip / 2) + 10;
 // The controls (the smoke's own measures, not product values): how long pictures are read at rest, and the fewest read (waited for past that time, up to
 // the smoke's patience); how long the last of them is then waited for in a captured picture; the rest after it, so that a held page has drawn nothing
 // for a second before the down; and how long past the capture control's time a press is still held, so that it is held longer than that.
-const controlMs = 3000, controlLeast = 8, controlWaitMs = 3000, restMs = 1100, holdPastMs = 20;
+// The window and the fewest are long (lead, 4:50 PM MT, 5 December 2026): each control is the greatest of what was read, a press's own wait can pass the
+// greatest of few by chance, and a FAIL by C stands. More read makes that rarer, not impossible.
+const controlMs = 12000, controlLeast = 32, controlWaitMs = 3000, restMs = 1100, holdPastMs = 20;
 // The smoke's own square in the page's corner: its side in px, and how a picture's number is written in its colour
 // (red and green in `step`s of 255, `levels` of each; blue fixed, read to within `slack`).
 const corner = {px: 10, levels: 64, step: 4, blue: 200, slack: 3};
@@ -320,6 +322,8 @@ try {
         line.control = {state: kind.held ? 'wave held, pictures asked back to back' : 'wave running', pictures: atRest.length, overMs: round(atRest.length ? atRest.at(-1).at - atRest[0].at : 0), capturedPictures: captured,
           picture: {figureMs: round(pictureControl), gaps: pictureGaps.length, msFromOnePictureToTheNext: pictureGaps.length ? {least: round(pictureGaps[0]), middle: round(pictureGaps[pictureGaps.length >> 1]), greatest: round(pictureGaps.at(-1))} : null, notMeasuredBecause: enough ? null : few},
           capture: {figureMs: round(control), pictures: sorted.length, neverCapturedInTheWait: neverCaptured, msFromThePageDoneToCaptured: sorted.length ? {least: round(sorted[0]), middle: round(sorted[sorted.length >> 1]), greatest: round(sorted.at(-1))} : null,
+            // Every wait, in the order read (null: in no captured picture in the wait). Nothing is decided on them: kept so that the tail can be read from a run.
+            waitsMsInTheOrderRead: waits.map(w => round(w)),
             notMeasuredBecause: control !== null ? null : !enough ? few : neverCaptured + ' of the pictures were in no captured picture ' + controlWaitMs + ' ms on'}};
         await wait(restMs);
         line.control.addedToTheRunMs = Date.now() - controlBegan;
