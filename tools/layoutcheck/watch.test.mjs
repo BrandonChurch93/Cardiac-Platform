@@ -200,3 +200,12 @@ test('the README names the three limits of the watch round a reading\'s work, an
     assert.equal(readme.includes(words), true, words);
   assert.equal(readme.includes('voids nothing yet'), false);
 });
+
+test('a pass with a reading\'s own visit voided is not complete, and the command line hands the verdict that count beside the views voided', async () => {
+  const {verdictOf} = await import('./listing.mjs');
+  const green = {partial: false, bound: true, loadFaults: 0, counts: {unproven: 0, failed: 0}, listed: {inTheFolderAndNotListed: [], listedAndNotInTheFolder: [], listedTwice: []}};
+  assert.deepEqual(verdictOf({...green, readingsVoided: 0}), {complete: true, verdict: 'complete', asListed: true});
+  assert.deepEqual(verdictOf({...green, readingsVoided: 1}), {complete: false, verdict: 'INCOMPLETE', asListed: true});
+  const cli = readFileSync(new URL('./cli.mjs', import.meta.url), 'utf8');
+  assert.ok(cli.includes('readingsVoided: treeWatch.readingsVoided.length, voided: treeWatch.voided.length, behaviours: behaved})'));
+});

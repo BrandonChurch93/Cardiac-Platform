@@ -122,7 +122,7 @@ async function main() {
   // The watch on the tree, for the record: the numbers are provisional and say so. A void reading makes the pass INCOMPLETE.
   const watched = chosen.map((t, n) => ({id: t.id, record: records[n]}));
   const treeWatch = {provisional: true, quietMs: QUIET_MS, boundMs: QUIET_BOUND_MS, says: quietSays, settledBoundMs: SETTLED_BOUND_MS, settledEveryMs: SETTLED_EVERY_MS, settledSays, lines: watched.map(w => treeLine(w.id, w.record)), ...treeLists(watched)};
-  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, voided: treeWatch.voided.length + treeWatch.readingsVoided.length, behaviours: behaved});
+  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, readingsVoided: treeWatch.readingsVoided.length, voided: treeWatch.voided.length, behaviours: behaved});
   const clauseCounts = {};
   for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
   const report = {schema: 'cardiac-layout-live/1', scope: 'live layout judgement of committed source; not overall Phase 2 acceptance',
