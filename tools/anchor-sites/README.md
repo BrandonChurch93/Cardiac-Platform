@@ -12,6 +12,8 @@ Nothing here is placed by eye.
   has no place for.
 - `sites.json` is the survey's output. `config` holds the exact lines proposed for `config/showcase.json`.
   `measured` and `unplaced` hold the measurements.
+- `placed-cells.json` is the registration's cells as data: for every cell of the chart, whether it has a place
+  on the drawn heart and which chamber it lies over. See "The placed cells" below.
 - `sites.test.mjs` is the test. `npm test` picks it up.
 - `scar-truth.mjs` is the truth instrument for the scar layer, run by hand against the built product.
   `scar-truth-core.mjs` is its judgment, with no browser in it. `scar-truth.test.mjs` tests that judgment;
@@ -23,6 +25,25 @@ For a speed label: among the chart cells of that tissue that the registration pu
 farthest (in whole cells, any direction) from a cell of another tissue or a cell with no place on the heart.
 Ties go to the cell nearest that tissue's centre, then the lowest v, then the lowest u.
 `holdsWithinMm` is that distance: the label's number holds for every cell that near the site.
+
+For the thinnest wall (`wall-thinnest`) the place is the lead's rule of 5 December 2026, not a measurement. Among the
+cells that are dead, have a place, lie over the main chamber, and are in sight of the product's camera at its first
+stand at every one of the 25 frames of a beat with a facing cosine of 0.3 or more: the cell farthest from the nearest
+of a cell that is not dead, a cell with no place, a cell over the right chamber, and the chart's edge. Distance is a
+straight line on the chart, 1 mm a cell; the edge lies one cell beyond the last row or column. Ties go to the cell
+nearest the middle of the dead cells that have a place. Today that is cell [27,41], 4 mm from the nearest bound.
+Its number is recorded, not measured: the engine has one thickness (2.1 mm) for the whole chart. The drawn heart's
+own wall at the site is in `measured.sites.wall-thinnest.drawnWallAtTheSiteMm`.
+
+## The placed cells
+
+`placed-cells.json` holds one letter for each cell of the chart, `rows[v][u]`: `.` no place, `M` a place over the
+main pumping chamber, `R` a place over the right chamber. "Has a place" is the registration's own answer
+(`toSurface(...).ok`). A placed cell lies over the main chamber when its place, at rest, is nearer the main
+chamber's shell (the GLB's cavity mesh `LV`) than the right chamber's (`RV`). Today 3,035 cells have a place:
+2,494 over the main chamber, 541 over the right. The test works the file out again from the model, cell by cell,
+and pins the counts. A reader that needs "over the main chamber" takes it from this file and writes no chamber
+test of its own.
 
 ## The tolerance
 
@@ -46,6 +67,10 @@ On the surface means within 0.001 mm of the outside mesh: the sites are written 
 - A site does not face the default camera at one of the 25 frames of a beat (30 frames a second, 72 beats a
   minute), has no clear line of sight to it at one of them, or is nearer the right chamber's shell than the
   main chamber's. The test prints each site's least facing cosine over the 25 frames.
+- `placed-cells.json` is not what the model gives, cell by cell, or its counts are not 2,494 and 541.
+- The thinnest wall's site is not the rule's cell: not dead, not over the main chamber, not in sight, or a scar cell
+  in sight lies farther from the bounds. Or it is not in sight at all 25 frames with a least facing cosine of 0.3 or
+  more at one of the product camera's turns 0, 8, 16, 24, 32, 40, 48 degrees.
 
 It reads the sites from `cases.wren.sites` in config once they are there, and from `sites.json` until then.
 
