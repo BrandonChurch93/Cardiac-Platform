@@ -13,6 +13,9 @@ Nothing here is placed by eye.
 - `sites.json` is the survey's output. `config` holds the exact lines proposed for `config/showcase.json`.
   `measured` and `unplaced` hold the measurements.
 - `sites.test.mjs` is the test. `npm test` picks it up.
+- `scar-truth.mjs` is the truth instrument for the scar layer, run by hand against the built product.
+  `scar-truth-core.mjs` is its judgment, with no browser in it. `scar-truth.test.mjs` tests that judgment;
+  `npm test` picks it up. See "The scar's truth instrument" below.
 
 ## The rule for a site
 
@@ -69,3 +72,36 @@ roll 82 degrees, box [[0,46],[-54,6],[4,49]] mm. `measured.view.places` gives, f
 tissue that is not healthy and the ends of the recorded plan lines (v1, v2) fall at rest, and `measured.sites.<id>.onScreen`
 where each site falls, in page px and as a share of the heart's box. These are computed from the model and the measured
 canvas box. The scene draws no wave, scar, channel or plan line on the heart, and reads no site until config holds them.
+
+## The scar's truth instrument
+
+`scar-truth.mjs` judges the built product, not the source: `npm run build`, then
+`node tools/anchor-sites/scar-truth.mjs`. Options: `--path` (the screen; the key screen FI-4 when left out),
+`--size 1920x1080`, `--frame 0`, `--layer Scar`, `--dist dist`. The browser is `CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`.
+It writes no file. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge".
+
+What it does. It opens the screen held at `?studyFrame=0` and takes the picture twice with the layer on. It asks the
+layer off the way the page's own controls do (`priorbeat:controls`, `{layer:'Scar',enabled:false}`) and takes the
+picture again. Every pixel of the canvas that changed is carried back: pixel, to the triangle of the heart's outside
+drawn there, to its place on the chart (the registration's `fromFace`), to the engine's tissue byte of that cell.
+
+It FAILS when
+- no pixel changed: the scar is not drawn. No change is never a pass;
+- a changed pixel is on a healthy cell, on tissue with no place on the chart, or off the heart;
+- the page does not say the layer is off after it was asked (`data-layers-off`);
+- two pictures of the same state differ.
+
+It CANNOT JUDGE (and says why) when there is no built product, no readout, or when it does not see the heart where
+the page draws it: it works out the box of the moved vertices itself and holds it against the page's `heart.outline`,
+to half a pixel, before it trusts a single pixel.
+
+How a pixel finds its triangle. The page is not asked. `scar-truth-core.mjs` moves the outside mesh by the product's own
+beat to the frame's time and draws it into a depth buffer with the camera the readout reports. A pixel is judged by its
+centre. A pixel that fails by its centre is given to the best of its eight neighbours, because the page's picture is an
+average of sub-samples about a pixel wide; the count of such pixels is printed. A soft edge wider than that fails, and the
+print says how many cells from the scar the failing pixels lie.
+
+Also printed, not part of the verdict: of the cells that are not healthy and in sight, how many have a changed pixel.
+
+Limits. One browser (software GL). Pixel ratio 1 only. A scar seen again in the floor's mirror is "off the heart" and
+fails. `scar-truth.test.mjs` proves, with pictures made in the test, that the judgment passes and fails each way listed above.
