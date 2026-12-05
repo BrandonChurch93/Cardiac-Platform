@@ -64,6 +64,9 @@ test('what is said of a behaviour is kept in a list of its own, a row for each b
   assert.deepEqual(out.counts, {[DRAG]: {passed: 0, failed: 0, unproven: 5, notApplicable: 0, unspoken: 5}, [RESET]: {passed: 1, failed: 1, unproven: 2, notApplicable: 1, unspoken: 1}});
   assert.deepEqual([out.failed, out.unproven], [1, 7]);
   assert.deepEqual(out.list, behaviours);
+  // The audit carries the standing of the two rules in the lead's words: the first ruled, the second provisional and his.
+  assert.ok(out.note.includes('(ruled, the lead, 6:37 AM MT 5 December 2026)') && out.note.includes('(provisional, the lead\'s, 6:40 AM MT 5 December)') && !/not ruled/i.test(out.note), out.note);
+  assert.ok(!/not ruled, the judge's own choice/i.test(readFileSync(new URL('./README.md', import.meta.url), 'utf8')));
   // What is left for the cells is everything else, in its order.
   assert.deepEqual(out.forCells.map(j => j.observations.map(o => o.limit + '/' + o.clause)), [['stage/center-and-focal-plane'], [], [], [], []]);
   assert.equal(out.forCells[0].tuple, judged[0].tuple);
@@ -78,7 +81,7 @@ test('what is said of a behaviour is kept in a list of its own, a row for each b
 
 const green = {partial: false, bound: true, loadFaults: 0, counts: {passed: 1672, failed: 0, unproven: 0, notApplicable: 0}, listed: {filesListed: 8, bytesListed: 24, inTheFolderAndNotListed: [], listedAndNotInTheFolder: [], listedTwice: []}};
 
-// Not ruled by the lead; the judge's own choice until he rules, and said in the README: a behaviour on the list that is failed
+// Ruled (lead, 5 December 2026, 6:37 AM MT), and said in the README and the audit: a behaviour on the list that is failed
 // or unproven on a view visited keeps the pass from reading complete, as a cell does. It changes no cell and no count of the cells.
 test('a behaviour read failed or left unproven makes the pass INCOMPLETE; it never turns a partial run into a verdict', () => {
   assert.equal(verdictOf({...green, behaviours: {failed: 0, unproven: 0}}).verdict, 'complete');
