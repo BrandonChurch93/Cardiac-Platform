@@ -33,7 +33,14 @@ const picture = (p: StandIn, now: number, frozen = false) => {
   const raw = drawnFor(f, (now / 1000) % 1, frozen);
   p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}});
 };
+/** One picture of the heart as it rests, at `now` on the page's clock: a wave that is held, or (`frozen`) a page held for study. */
+const rested = (p: StandIn, now: number, frozen = false) => { const raw = drawnFor(f, 0, frozen); p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}}); };
 const word = (p: StandIn) => p.root.getAttribute(wordAttribute);
+/** A screen with one label at rest and one that waits to be asked for, whose spot a pointer can come to. Only the test's own config is changed. */
+const oneWaits = () => { hairlines.labels = {'FI-4': [{id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'}, {id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest', show: 'dwell'}]}; };
+/** A mouse's pointer where a site rests. */
+const over = (id: string) => { const [clientX, clientY] = f.readout.anchors.find(a => a.id === id)!.screen; return {clientX, clientY, pointerType: 'mouse'}; };
+const labelsIn = (p: StandIn) => p.parts().filter(part => part.part === 'label').map(l => [l.id, l.state]);
 /** Pictures a sixtieth of a second apart from `from` until `until`; the word after each. */
 const play = (p: StandIn, from: number, until: number) => { const said: [number, string | null][] = []; for (let now = from; now <= until; now += tick) { picture(p, now); said.push([now, word(p)]); } return said; };
 
@@ -79,4 +86,43 @@ it('hands its word a press that is being answered: pending from the press itself
   // Its end: the dot will look different in the next picture.
   p.send(PRESS_END, {version: 1, pointerId: 1, spot: 'wall-thinnest', pointer: 'mouse', pageMs: whileDown.at(-1)![0] + 1, why: 'left'});
   expect(word(p)).toBe('pending');
+});
+
+it('asks for a picture for as long as it says pending on a scene that draws nothing by itself: a label that had to wait for another to draw back comes in', () => {
+  // Two labels that wait to be asked for, and a pointer that rests on one and then on the other. Only this test's config is changed.
+  hairlines.labels = {'FI-4': [{id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle', show: 'dwell'}, {id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest', show: 'dwell'}]};
+  const p = mount('FI-4', fi4.heartState);
+  // A wave that is held and not frozen: the scene draws one picture for each that is asked for and none besides. Each is a
+  // sixtieth of a second after the last, with the heart as it rests.
+  let now = 0, served = 0;
+  const unasked: [number, string | null][] = [];
+  const still = () => rested(p, now);
+  const serve = () => {
+    let drawn = 0;
+    for (; p.asked() > served && drawn < 600; drawn++) {
+      served = p.asked(); now += tick; still();
+      // A layer that says pending and asks for no picture waits for ever on this scene.
+      if (word(p) === 'pending' && p.asked() === served) unasked.push([Math.round(now * 10) / 10, word(p)]);
+    }
+    // The asking ends (lead, 11:33 AM MT, 5 December 2026): after the last picture nothing more is asked for, and by then every part
+    // in the page is held and the word is `held`: nothing owed is still out (a piece that waits has no part in the page; the word tells of it).
+    if (unasked.length) return;
+    expect({picturesDrawn: drawn < 600 ? 'fewer than 600' : drawn, askedAndNotDrawn: p.asked() - served, partsNotHeld: p.parts().filter(part => part.state !== 'held'), word: word(p)})
+      .toEqual({picturesDrawn: 'fewer than 600', askedAndNotDrawn: 0, partsNotHeld: [], word: 'held'});
+  };
+  const labels = () => labelsIn(p);
+  still(); served = p.asked();
+  p.sendToWindow('pointermove', over('speed-healthy')); serve();
+  expect(labels()).toEqual([['speed-healthy', 'held']]);
+  expect(word(p)).toBe('held');
+  // To the other spot. The first label draws back (timings.out) while the pointer's rest on the second runs out
+  // (timings.dwell, the shorter): the second is wanted before the first has gone, and has to wait for it.
+  p.sendToWindow('pointermove', over('wall-thinnest'));
+  const before = p.asked(); serve();
+  expect(unasked).toEqual([]);
+  // And no picture is asked for that nothing needs: the count of pictures asked for is that of the pictures drawn.
+  expect(p.asked() - before).toBeGreaterThan(0);
+  expect(p.asked()).toBe(served);
+  expect(labels()).toEqual([['wall-thinnest', 'held']]);
+  expect(word(p)).toBe('held');
 });

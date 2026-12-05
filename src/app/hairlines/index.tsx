@@ -424,8 +424,10 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
     reach();
     laidOut = true; rowsOwed = wider && sources.length > 0; pictureAt = now;
     say();
-    // While anything of the layer's own is still moving, the next picture is asked for: a held wave draws none by itself.
-    const moving = !frozen && (pieces.some(p => p.life.phase === 'drawing' || p.life.phase === 'returning') || [...answers.values()].some(answer => !still(answer, now))
+    // While anything of the layer's own is still moving, or waits to, the next picture is asked for: a held wave draws none by
+    // itself. A piece that is out and still in the layer's list is wanted and held back for one that is drawing back (lives.ts: one move at a
+    // time); it comes in on a later picture, so that picture is asked for too.
+    const moving = !frozen && (pieces.some(p => p.life.phase !== 'held') || [...answers.values()].some(answer => !still(answer, now))
       || (hover.id !== null && now - hover.since < timings.dwell));
     if (moving) askForPicture(event.target as EventTarget);
   }
