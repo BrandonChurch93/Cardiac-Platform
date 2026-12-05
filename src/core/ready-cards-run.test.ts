@@ -41,7 +41,7 @@ function heart(){
 }
 /** A fresh store and a fresh runtime for each page; `cards` true: the rail is on the page before the heart is mounted, as it is
  * on a page opened by its address (src/bootstrap.ts: the app first, the heart after it). */
-async function page({search='',cards=true}={}){
+async function page({search='',cards=true,afterDraw=undefined as undefined|(()=>void)}={}){
   vi.resetModules();
   const raf=new Map<number,FrameRequestCallback>();let seq=0,canvas!:El,now=100000;
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('matchMedia',()=>({matches:false}));
@@ -56,9 +56,9 @@ async function page({search='',cards=true}={}){
   const watch=()=>store.watchCaseAtlas(()=>{card.push(store.readCaseAtlas().state);markThen.push(host.dataset.heartReady);});
   if(cards)watch();
   let resized=()=>{};vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});
-  const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
+  const dispose=mountVisitor(host as unknown as HTMLElement,heart as never,afterDraw);
   const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
-  return {host,store,card,markThen,watch,dispose,tick,resized:()=>resized(),waits:()=>host.dataset.heartWaits,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},ready:()=>host.dataset.heartReady,shows:()=>store.readCaseAtlas().state};
+  return {host,store,card,markThen,watch,dispose,tick,resized:()=>resized(),waits:()=>host.dataset.heartWaits,detail:()=>host.dataset.surfaceDetail,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},ready:()=>host.dataset.heartReady,shows:()=>store.readCaseAtlas().state};
 }
 /** Every microtask and one timer: what a page has done before its next animation callback or the next look from outside. */
 const later=()=>new Promise<void>(done=>setTimeout(done));
@@ -130,5 +130,26 @@ describe('the ready mark on a page that shows the case cards: not before the car
   it('the stage is put back after the cards\' picture: the picture after it is the visitor\'s',async()=>{
     await page();await later();
     const at=state.draws.indexOf('case-preview');expect(at).toBeGreaterThan(0);expect(state.draws[at+1]).toBe('visitor');
+  });
+});
+
+/** `data-surface-detail` (lead, 3:06 AM MT, 5 December 2026: "YES, failing test first; one source for the value"). A page opened
+ * by its address is given the whole heart at once and nobody comes after with more: its surface is full at its first picture,
+ * and the element must say so. Before, only the site's opening wrote the attribute (first-heart.ts), so such a page never did. */
+describe('data-surface-detail on a heart that is made whole (a page opened by its address)',()=>{
+  it('says "full" from the first picture, moving and held, and not before it',async()=>{
+    const moving=await page({cards:false});expect(moving.ready()).toBe('true');expect(moving.detail()).toBe('full');
+    const held=await page({search:'?studyFrame=19',cards:false});expect(held.detail()).toBe('full');
+    const before=state.draws.length;state.box={width:0,height:0};const unsized=await page({cards:false});
+    expect(state.draws.length).toBe(before);expect(unsized.detail()).toBeUndefined();
+    state.box={width:800,height:400};unsized.resized();expect(unsized.detail()).toBe('full');
+    unsized.dispose();expect(unsized.detail()).toBeUndefined();
+  });
+  it('a heart that is made light, with a caller that brings the detail after the first picture, is not called full by the scene',async()=>{
+    let told=0;const p=await page({cards:false,afterDraw:()=>{told++;}});
+    expect(told).toBe(1);expect(p.ready()).toBe('true');expect(p.detail()).toBeUndefined();
+    // The caller's word stands through a later picture of a new size and through the scene's end: the scene does not touch it.
+    p.host.dataset.surfaceDetail='light';state.box={width:640,height:400};p.resized();expect(p.detail()).toBe('light');
+    p.dispose();expect(p.detail()).toBe('light');
   });
 });

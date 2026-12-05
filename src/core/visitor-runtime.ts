@@ -4,6 +4,7 @@ import type {makeAtlasWith} from '../world/heart/atlas-scene';
 import {createHeartFloor} from '../world/room/heart-floor';
 import {installCaseAtlasSource} from './caseAtlasPreview';
 import {isFloorRoute, visitorFloorPass} from './visitorFloor';
+import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
@@ -177,6 +178,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       else{delete host.dataset.heartWaits;host.dataset.heartReady='true';}
     };
     cleanup.push(()=>{delete host.dataset.heartWaits;});
+    // `data-surface-detail` (surface-detail.ts). A heart that is made whole, with no caller to come after its first picture with
+    // more, carries its full surface in that picture, and the scene says so then; it takes the word off when it ends. Where a
+    // caller does come after (the site's opening, first-heart.ts), the word is the caller's and the scene writes nothing.
+    const madeWhole=!afterDraw;
+    if(madeWhole)cleanup.push(()=>unsaySurfaceDetail(host));
     const askLayers=()=>{
       // A move starts at this moment on the pictures' own clock: never before the picture last drawn (`draw`).
       const now=Math.max(pictureMs??-Infinity,callback??clock());
@@ -348,7 +354,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
       // so depends on that shape.
       bound();applyZoom();
-      draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}const info=core.info();pictured=true;sayReady();
+      draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}
+      else if(madeWhole&&!pictured)saySurfaceDetail(host,SURFACE_DETAIL.full);
+      const info=core.info();pictured=true;sayReady();
       host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);prepareLayers();};
     let priorFloorRoute=floorEligible();
     const refreshFloor=()=>{

@@ -55,3 +55,14 @@ the mark.
 ## `data-tissue-layers`
 
 The layers the last picture carried, written when that picture is drawn; empty when it carried none.
+
+## `data-surface-detail`
+
+How much of the surface's detail the picture carries; not there before the first picture. Three words, whose one source is
+`surface-detail.ts`: `light`, `full`, `detail-unconfirmed`.
+
+- The scene writes `full` at the first picture of a heart that was made whole, which is every page opened by its address, and
+  takes the attribute off when it ends.
+- On the site's opening the heart is made light and the opening (`first-heart.ts`) writes the three words itself; the scene
+  writes nothing there.
+- A held page is settled when this reads `full` and a drawn event has carried an envelope for the present view.
