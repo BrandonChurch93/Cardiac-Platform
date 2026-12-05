@@ -1,9 +1,10 @@
 // Runs under `npm test` (Vitest) and under `node --test`.
 // The browser tests need the checker's Chromium; without it they are skipped and say so.
-// The fixture test (every fixture page in a real browser, about eight and a half minutes on four cores) does not run with the
-// suite: every pass of the judge begins with the same pages, stops if one is not judged as written, and records them in
-// audit.json under selfTest (one entry for each fixture page, with ok: true) and on the line "Judge self-test: N fixture pages
-// judged as written." (lead, 4 December 2026, 9:11 PM MT). To run it here: LAYOUTCHECK_LIVE_FIXTURES=1.
+// Neither test runs with the suite: both stay registered and are reported there as skipped (lead, 4 December 2026, 9:11 and
+// 9:19 PM MT). The fixture test takes about eight and a half minutes on four cores, and every pass of the judge begins with the
+// same pages, stops if one is not judged as written, and records them in audit.json under selfTest (one entry for each fixture
+// page, with ok: true and wrong empty) and on the line "Judge self-test: N fixture pages judged as written." The gate requires
+// that record on the layout line. To run the two here: LAYOUTCHECK_LIVE_FIXTURES=1.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {existsSync, mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
@@ -20,8 +21,9 @@ const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), con
 const bandOf = w => w >= config.layout.breakpoints.wide ? 'wide' : w >= config.layout.breakpoints.medium ? 'medium' : 'sheets';
 const have = existsSync(browserPath());
 const asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
+const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1; every pass of the judge begins with the fixture pages and records them in audit.json' : have ? false : 'no browser at ' + browserPath();
 
-test('every fixture page is judged as written, in a real browser', {skip: !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1; every pass of the judge begins with these pages' : have ? false : 'no browser at ' + browserPath(), timeout: 600000}, async () => {
+test('every fixture page is judged as written, in a real browser', {skip, timeout: 600000}, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-fixtures-')), browser = await launch(), fx = await serve(fixtureDir), wrong = [];
   try {
     for (const f of fixtures) {
@@ -38,7 +40,7 @@ test('every fixture page is judged as written, in a real browser', {skip: !asked
   assert.deepEqual(wrong, []);
 });
 
-test('a saved file that is altered after the visit is refused', {skip: have ? false : 'no browser at ' + browserPath(), timeout: 120000}, async () => {
+test('a saved file that is altered after the visit is refused', {skip, timeout: 120000}, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-tamper-')), browser = await launch(), fx = await serve(fixtureDir);
   try {
     const f = fixtures[0], size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
