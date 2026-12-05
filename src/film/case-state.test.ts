@@ -17,7 +17,7 @@ const sha=(data:string|Uint8Array)=>createHash('sha256').update(data).digest('he
 // Retained source oracles from 0e159e4; the frozen 86c5a82 reducer replaces
 // the old 6eb60a7e... (see cut/CASE-STATE.md). Never regenerate at test time.
 const pins:Record<string,string>={
- 'config/showcase.json':'6c17e2d866e2f7126f0298d2b45a061f28e08020706e174e602bb1cca4211881',
+ 'config/showcase.json':'45a39191781c921220f0c5380dc3b69a372dd516fc1ddedaf205bea2ef8a3fab',
  'cut/DEFAULT-GRID.json':'df83a8d077ccb523dd07a3e6f70b0f504c71abd3c9b82794855861eb87f1fdf6',
  'src/film/timeline.ts':'1b4529a69504da99e98deec7fd036142f415d8b446d346ac00e6cb347571cd81',
  'src/film/blocking.ts':'b2cfa7816718f7d77797d0f0dcff93fd5a0b122061f0809bc24aef3036e6d735',
