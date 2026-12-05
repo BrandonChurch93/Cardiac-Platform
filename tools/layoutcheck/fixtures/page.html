@@ -329,10 +329,10 @@
     // (tier=balanced) and false elsewhere, as the scene does (STATED, the scene builder's), with an empty quality.log and
     // canvas.pixelRatio 1. Three pages, all of version 2: 'readout-version-2-level-held' is that and no more;
     // 'readout-version-2-level-not-held' says false at every address, so the view must be refused; 'readout-version-2-level-steps'
-    // says true and, at the live addresses, makes quality.log one entry longer every 300 ms from the moment this script ran, so a
+    // says true and, at the live addresses, makes quality.log one entry longer every 150 ms from the moment this script ran, so a
     // reading has a step inside it and is void.
     const levels = q.startsWith('readout-version-2-level-'), named = new URLSearchParams(location.search).get('tier') === 'balanced';
-    const logged = () => q === 'readout-version-2-level-steps' && !held ? Math.floor((performance.now() - bornAt) / 300) : 0;
+    const logged = () => q === 'readout-version-2-level-steps' && !held ? Math.floor((performance.now() - bornAt) / 150) : 0;
     const quality = () => { const n = logged(); return {tier: 'balanced', samples: 0, fallbackStep: Math.min(n, 2), log: Array.from({length: n}, (_, k) => ({step: k + 1, kind: 'fixture'})), minFps: 30, stepBelowFps: 24, callbacksLeftOut: 0,
       held: q === 'readout-version-2-level-not-held' ? false : named}; };
     const version = q === 'readout-version-3' ? 3 : q === 'readout-version-2' ? 2 : 1;

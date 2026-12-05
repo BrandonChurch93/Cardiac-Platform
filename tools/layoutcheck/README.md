@@ -165,7 +165,7 @@ Limits, which travel with every id that holds this:
 - In a reading's own visit the document a press replaces is looked at for the last time just before the press: a step between that look and the press's replacing the document is not seen.
 - Each look costs one asking of the readout (measured at 18 to 45 ms an asking on the scene of 56343de): two on each of the judge's visits, and in a reading's visit one more before each press and one after it.
 
-Three fixture pages (`fixtures/index.mjs`): `readout-version-2-level-held` (stated: judged, and the line says it), `readout-version-2-level-not-held` (not stated at an address that names the level: refused), `readout-version-2-level-steps` (stated, and `quality.log` grows every 300 ms all the same: void, the step named). Every other fixture page with a readout says `quality.held` true where its address names the level, as the scene does. `level.test.mjs` holds the pure parts.
+Three fixture pages (`fixtures/index.mjs`): `readout-version-2-level-held` (stated: judged, and the line says it), `readout-version-2-level-not-held` (not stated at an address that names the level: refused), `readout-version-2-level-steps` (stated, and `quality.log` grows every 150 ms all the same: void, the step named). Every other fixture page with a readout says `quality.held` true where its address names the level, as the scene does. `level.test.mjs` holds the pure parts.
 
 ## Tests
 
