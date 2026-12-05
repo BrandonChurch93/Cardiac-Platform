@@ -406,6 +406,20 @@ export function runsWithBeats(arrival, beats, facts) {
   return fault ? {...o, facts: {...o.facts, byLoadFault: fault.why}} : o;
 }
 
+// THE MARK FOUND DOWN UNDER THE READING. The visit reads its census only after the wait before the reading has ended with the
+// mark standing (visit.mjs, beforeReading; the record keeps it as load.tree.quiet.markStands). A census that then finds the
+// mark down was read on a page that changed under the reading: no load fault, and never a pass. The fall is a counted change
+// after the reading began, so the view is void and every clause unproven (tree.mjs, voidOf); should a record ever show no void,
+// application-runs still reads unproven here, by this sentence. The judge does not look again, so a mark that never comes back
+// reads the same as one that was down for a moment; the rule that would tell them apart is not built (README, the room's list).
+export const MARK_FELL = 'the ready mark stood when the reading began and was found down when the page was read; whether it came back was not looked at';
+const markDown = census => !census.host || census.host.data.heartReady !== 'true';
+const markStood = visit => visit?.load?.tree?.quiet?.markStands === true;
+export const markFell = (visit, census) => !!census && markDown(census) && markStood(visit);
+// What application-runs says on such a page: unproven by the sentence, whatever the census of that moment made of it. A clause
+// that failed by a load fault of another kind (a page error, a bad response) stays failed, as under any void.
+export const underAFall = observations => observations.map(o => o.clause !== 'application-runs' || (o.result === 'failed' && o.facts?.byLoadFault) ? o
+  : {...o, result: 'unproven', reason: MARK_FELL + '. Read from the page as it was then, the clause said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), markFell: {said: o.result}}});
 const loadFaults = (visit, tuple, census) => {
   const l = visit.load, f = [...visit.faults];
   if (l.http !== 200) f.push('HTTP status ' + l.http);
@@ -420,7 +434,10 @@ const loadFaults = (visit, tuple, census) => {
     if (mains.length !== 1 || mains[0].screen !== tuple.screen) f.push('the page does not show exactly one screen ' + tuple.screen);
     if (census.viewport[0] !== tuple.width || census.viewport[1] !== tuple.height) f.push('viewport is ' + census.viewport.join('x'));
     if (census.devicePixelRatio !== 1) f.push('device pixel ratio ' + census.devicePixelRatio);
-    if (!census.host || census.host.data.heartReady !== 'true') f.push('heart not ready');
+    // The ready mark at the census (lead, 5 December 2026, 4:28 and 4:40 PM MT: "the same page gets the same word whenever the
+    // census lands ... A mark that was seen up and is later found down is the changed-page case"). A mark found down is a load
+    // fault only where the record does not say that it stood when the reading began; where it does, see markFell.
+    if (markDown(census) && !markStood(visit)) f.push('heart not ready');
     const canvas = census.host && census.elements.find(e => e.tag === 'canvas' && e.ancestors.includes(census.host.i));
     if (!canvas || !(canvas.canvas.backing[0] > 0 && canvas.canvas.backing[1] > 0) || !canvas.visible) f.push('no visible heart canvas');
   }
@@ -744,5 +761,6 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     out.push(small.length ? obs('smallerScreens', 'minimum-touch-targets', 'failed', small.length + ' of ' + targets.length + ' controls are smaller than ' + min + ' px', facts)
       : obs('smallerScreens', 'minimum-touch-targets', 'unproven', 'all ' + targets.length + ' controls in the resting view are at least ' + min + ' px; controls that appear only after an action are judged with the event clauses (slice 2)', facts));
   }
+  if (markFell(visit, census)) return {observations: underAFall(out), faults, brief: m.brief};
   return {observations: out, faults, brief: m.brief};
 }

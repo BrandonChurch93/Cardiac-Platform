@@ -282,6 +282,11 @@ export const fixtures = [
   {...fx('tree-never-still', 'medium', {[runs]: U}, {[runs]: 'the page was not quiet for 200 ms inside the 5000 ms the judge waits before a reading (provisional figures; plain visit)'}), listed: ['quiet not reached in 5000 ms', '"voided":[{"id":"tree-never-still-medium","sentence":"the page was not quiet for 200 ms']},
   // The ready mark taken down under the reading: a change by name, with what the page said it waited for.
   {...fx('tree-mark-withdrawn', 'wide', {[runs]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}), listed: [/mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+/, '"markNotOnceUp":["tree-mark-withdrawn-wide"]']},
+  // The same fall, timed by the judge's own asking of the readout and by no clock (lead, 5 December 2026, 4:28 PM MT: "the same
+  // page gets the same word whenever the census lands ... A mark that was seen up and is later found down is the changed-page
+  // case"): the first page's census is read inside the fall, the second's before it. One word for both, and the same sentence.
+  fx('readout-mark-down-under-the-census', 'wide', {[runs]: U, [stage]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}),
+  fx('readout-mark-down-after-the-census', 'wide', {[runs]: U, [stage]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}),
   // The mark taken down before the reading and standing again later: the judge waits for it again, reads then, and nothing is
   // void. The fall is still a counted change after the mark, and the view is listed for it.
   {...fx('tree-mark-down-before-reading', 'medium', {[runs]: S, [count]: S}), listed: [/waited for the mark again 1 time\(s\); mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+; 1 counted change\(s\) after the mark/, '"voided":[]', '"changedAfterReady":["tree-mark-down-before-reading-medium"]']},
