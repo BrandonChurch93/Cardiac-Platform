@@ -119,10 +119,12 @@ describe('the drawn-frame event',()=>{
     // It does not move with the beat: every later frame of this view carries the same box.
     const ready=a.events.filter(e=>e.envelope!==null);
     expect(ready.length).toBeGreaterThan(3);for(const e of ready)expect(e.envelope).toEqual(ready[0].envelope);
-    // A turn: null again until the new view has been worked out, then another box.
-    a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});expect(a.events.at(-1)!.envelope).toBeNull();
+    // A turn, once the heart's shape has been worked through: the turned frame carries its own view's box at once.
+    a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});
+    const turned=a.events.at(-1)!.envelope;expect(turned).not.toBeNull();expect(turned).not.toEqual(ready[0].envelope);
     for(let i=41;i<=50;i++)a.tick(i*40);
-    expect(a.events.at(-1)!.envelope).not.toBeNull();expect(a.events.at(-1)!.envelope).not.toEqual(ready[0].envelope);
+    expect(a.events.at(-1)!.envelope).toEqual(turned);
+    a.canvas().onkeydown!({key:'Home',preventDefault(){}});expect(a.events.at(-1)!.envelope).toEqual(ready[0].envelope);
     a.dispose();
   });
   it('is left out, and the scene still mounts and draws, where there is no event to make',()=>{

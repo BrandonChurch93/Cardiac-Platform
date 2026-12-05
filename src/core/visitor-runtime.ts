@@ -11,8 +11,9 @@ import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSour
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
 
 /** On a moving page the envelope is worked out in slices: this many ms in an animation callback that drew a frame, this many in one that
- * did not, and none before this many callbacks have passed. */
-const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_AFTER_CALLBACKS=30;
+ * did not, and none before this many callbacks have passed. Once the heart's shape has been worked through (once for a page), a new
+ * view is small work, and up to ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. */
+const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_VIEW_MS=10,ENVELOPE_AFTER_CALLBACKS=30;
 
 type Atlas=(t:Parameters<typeof makeAtlasWith>[0],scene:Parameters<typeof makeAtlasWith>[1],cfg:typeof config,options:{heavy:boolean})=>ReturnType<typeof makeAtlasWith>;
 /** The element is physically reparented by the UI. Do not mount a scene per route. */
@@ -45,19 +46,22 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const envelopeInput=():EnvelopeInput|null=>{
       const camera=(core as {camera?:SceneCore['camera']}).camera;
       if(!heart||!camera)return null;
-      const meshes=drawnHeartMeshes(heart.organ),bpm=heart.describe().restBpm??config.heart.beat.restBpm;
-      return {key:envelopeKey(meshes,camera,String(bpm)),meshes,deform:heart.pointAtTime,times:beatTimes(config.film.fps,bpm).times,camera};
+      const meshes=drawnHeartMeshes(heart.organ),{times}=beatTimes(config.film.fps,heart.describe().restBpm??config.heart.beat.restBpm);
+      return {key:envelopeKey(meshes,camera,heart.pointAtTime,times),meshes,deform:heart.pointAtTime,times,camera};
     };
     // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
-    let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,callbacks=0;
+    let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,callbacks=0,worked=false;
     const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig)}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null};
     /** After every drawn frame: one event on the heart's element for the label layer. The product reads the event, never the readout. */
     const drawn=()=>{
       shown=envelopeInput();
-      // A held study frame is whole at once: its envelope is worked out before the frame is reported. A moving page does it in slices, in `tick`.
-      unfinished=shown&&!(fixed!==null?envelope.work(shown,Infinity):envelope.done(shown.key))?shown:null;
+      // A held study frame is whole at once: its envelope is worked out before the frame is reported. A moving page does it in slices, in
+      // `tick`; only a new view of a shape already worked through is tried here, briefly.
+      if(shown&&fixed!==null)envelope.work(shown,Infinity);
+      else if(shown&&!envelope.done(shown.key)&&envelope.shaped(shown.key)){envelope.work(shown,ENVELOPE_VIEW_MS);worked=true;}
+      unfinished=shown&&!envelope.done(shown.key)?shown:null;
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
         host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources)}));
     };
@@ -100,7 +104,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const slicing=unfinished!==null&&++callbacks>ENVELOPE_AFTER_CALLBACKS;
       if(slicing&&unfinished&&envelope.work(unfinished,drawing?ENVELOPE_SLICE_MS:ENVELOPE_IDLE_SLICE_MS))unfinished=null;
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
-      rate.frame(now,moving&&onScreen&&!document.hidden&&ratio!==null&&!slicing);
+      rate.frame(now,moving&&onScreen&&!document.hidden&&ratio!==null&&!slicing&&!worked);worked=false;
       raf=requestAnimationFrame(tick);
     }
     canvas.onpointerdown=e=>{drag=e.clientX;baseAz=core.azimuth;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
