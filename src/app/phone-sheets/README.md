@@ -42,3 +42,34 @@ for an aim. The spring's own peak is worked from its mass, stiffness and damping
 is 0.0051 of the travel between the two tops. The smoke fails a rise that passes the line it settles on by more than
 that peak; the only allowance is the rounding of the two printed tops. No clamp and no other curve (the lead,
 5:03 AM MT, 5 December 2026). It is on the look-sample list.
+
+### The pointer's ring is brought into view up and down only
+
+`aimIntoView.ts` moves the box that scrolls the chart up or down, never sideways. Below the medium breakpoint the
+layout leaves no room for a ring to stand left or right of the body's visible part: the body is as wide as the window,
+the chart stands 16 px inside each of its sides, and the ring reaches 5 px left and 6 px right of the point. At
+1920x1080 and 1280x800 the chart is as wide as the box that scrolls it (1475.19 to 1816.05 both, and 864.13 to 1209.91
+both), so a point within 5 px of the chart's left edge or 6 px of its right edge would have its ring partly outside
+that box. The guide's four points stand at least 61 px inside it. `verify-phone-guide.mjs` reads all four edges of the
+ring and fails a ring that is not whole.
+
+### Only the nearest scrolling box is moved
+
+`scrollBoxOf` takes the chart's nearest ancestor that scrolls up and down. A box that scrolls inside another box that
+also hides the point is not handled: the outer box is not moved.
+
+### The movement is made at once
+
+The box is moved in one step, with no curve and no clearance beyond the ring's own edge; the product has no key for
+either. It is on the look-sample list, together with the ring standing on the body's top edge under the handle.
+
+### The smoke's "two frames later" reading is taken by frames, not by the clock
+
+`verify-phone-guide.mjs` reads the rise two animation frames after the aim and expects the rise to be drawn then.
+How long two frames take hangs on the machine: in runs made between 6:25 and 6:32 AM MT on 5 December 2026 they came
+499 to 1,609 ms after the aim (32 readings), in the evidence run made alone straight after 23 to 105 ms after it
+(48 readings). In all 16 of the slow readings taken with motion the rise of 450 ms was still drawn, and in 15 of
+them the top had moved less than 12 px from rest: the rise had begun late as well. So slow frames alone do not explain the one
+"no rise is drawn" line seen at about 6:19 AM that day, before the smoke printed the milliseconds; its cause is not
+known. The smoke now prints the milliseconds beside the reading and in the failure line. The reading is not held to
+the clock.
