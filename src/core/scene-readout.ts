@@ -32,7 +32,13 @@ import type {NdcBox} from './heart-envelope';
  *   whole frame number, and that frame is computed for the time
  *   index / fps seconds, where fps is `film.fps` in config/showcase.json
  *   (30). So timeMs is index * 1000 / fps. Under ?studyFrame=N it is
- *   N * 1000 / fps and does not change.
+ *   N * 1000 / fps and does not change. ONE EXCEPTION, on the lead's ruling
+ *   of 5:44 PM MT, 4 December 2026: from the visitor's first play, pause,
+ *   scrub or speed choice on the page's time controls, the scene draws at the
+ *   controls' continuous time, between whole frames too. timeMs is then that
+ *   time, and frame.index is the whole frame at or before it
+ *   (floor(timeMs * fps / 1000)). heart.outline, frame.beatPhase and
+ *   frame.beatScale are worked at timeMs in both cases.
  * - frame.beatScale: RECOMPUTED BY THE PRODUCT FROM ITS BEAT FORMULA. It is
  *   not a read of the drawn frame. It is recomputed on the CPU from a copy of
  *   the beat formula; the copy and the shader text are compared by test; what
@@ -45,7 +51,9 @@ import type {NdcBox} from './heart-envelope';
  *   canvas box and the meshes are the live ones; the beat is the copy.
  * - frame.frozen: true while the scene's clock does not advance: a fixed
  *   study frame (?studyFrame=N). It is false under reduced motion, where the
- *   beat and the wave run on the same clock as in moving mode.
+ *   beat and the wave run on the same clock as in moving mode. It is also
+ *   false while the visitor's own Pause or scrub holds the heart still: that
+ *   is the visitor's hand on the time controls, not a study frame.
  * - heart.outline [l,t,r,b]: the box around every drawn heart vertex at ONE
  *   time, that of the frame last drawn to the canvas. It is not clipped to
  *   the canvas or the viewport. It is null when that frame was blended from
@@ -135,7 +143,7 @@ type Deform=(p:Vector3,seconds:number,out:Vector3)=>Vector3;
 export interface HeartSource {organ:Object3D;pointAtTime:Deform;describe():{restBpm?:number}}
 export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[]}}
 export interface CoreSource {
-  camera?:PerspectiveCamera;lastFrame?:number;
+  camera?:PerspectiveCamera;lastFrame?:number;lastWithin?:number;
   info?():{samples?:number;visitorTier?:string;fps?:number};
   setView?():{center:number[]};
 }
@@ -230,8 +238,8 @@ const toCss=(n:NdcBox,[l,top,w,h]:CssBox):[number,number,number,number]=>[l+(n.m
 
 /** The three parts the drawn-frame event and the readout share. Each is one function, used by both. */
 export function frameFacts(source:ReadoutSources){
-  const index=finite(source.core.lastFrame)?source.core.lastFrame:null;
-  return {index,frozen:source.frozen(),timeMs:index!==null&&source.fps>0?index*1000/source.fps:null};
+  const index=finite(source.core.lastFrame)?source.core.lastFrame:null,within=finite(source.core.lastWithin)?source.core.lastWithin:0;
+  return {index,frozen:source.frozen(),timeMs:index!==null&&source.fps>0?(index+within)*1000/source.fps:null};
 }
 export function envelopeFact(source:ReadoutSources,box?:CssBox|null){
   const ndc=source.envelope?.()??null;
@@ -262,7 +270,7 @@ export function readScene(source:ReadoutSources):ReadoutV1{
     route:{screen:text(host.dataset.screen),section:text(host.dataset.section),heartState:text(host.dataset.heartState),renderedState:text(host.dataset.renderedState)}};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){
-    const bpm=heart.describe().restBpm,count=info?.samples??1,t=index/source.fps;
+    const bpm=heart.describe().restBpm,count=info?.samples??1,t=(facts.timeMs??0)/1000;
     if(finite(bpm)){const cycles=t*bpm/60;out.frame.beatPhase=cycles-Math.floor(cycles);}
     if(camera&&count===1){
       const measured=measureHeart(drawnHeartMeshes(heart.organ),heart.pointAtTime,t,camera);lowest=measured.lowest;
