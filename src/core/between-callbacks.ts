@@ -19,3 +19,20 @@ export function betweenCallbacks(run:()=>void):Between{
     close(){closed=true;asked=false;if(channel){channel.port1.onmessage=null;channel.port1.close();channel.port2.close();channel=null;}},
   };
 }
+
+/** A wait, for work between callbacks that is held back until a callback has had its time to come (lead, 10:30 AM MT,
+ * 5 December 2026: "The envelope works on in tasks when no callback comes").
+ *
+ * `wait(ms)` has `run` called once, in a task of its own, when `ms` have passed: never inside the call that asked. A wait asked for
+ * while one stands takes its place. `cancel()` drops the one that stands; `close()` ends it for good. The task is a timer's, and
+ * no timer is held where no wait stands. */
+export interface Wait {wait(ms:number):void;cancel():void;close():void}
+export function waitThen(run:()=>void):Wait{
+  let timer:ReturnType<typeof setTimeout>|null=null,closed=false;
+  const cancel=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
+  return {
+    wait(ms){if(closed)return;cancel();timer=setTimeout(()=>{timer=null;if(!closed)run();},Math.max(0,ms));},
+    cancel,
+    close(){closed=true;cancel();},
+  };
+}

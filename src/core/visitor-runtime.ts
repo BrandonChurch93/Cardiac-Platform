@@ -20,7 +20,7 @@ import {TURN,atFront,heartTurn} from './heart-turn';
 import {eyeTurnPerPx,grabRadius,inScene,type GrabRadius} from './heart-drag';
 import {TOUCH_ACTION,ballsAbout,fieldWidthMm,fingersHoldHeart,fingersOnHeart,heartPlace,heartZoom,nearestWhole,turnReach,wheelZoomsHeart,type TurnReach} from './heart-zoom';
 import {reducedMotion} from './reduced-motion';
-import {betweenCallbacks} from './between-callbacks';
+import {betweenCallbacks,waitThen} from './between-callbacks';
 import {GLASS_ROLES} from './pointer-light';
 import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './pointer-light-run';
 import {pointerLightScene} from './pointer-light-scene';
@@ -38,8 +38,14 @@ import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-le
  *   before it (a picture's length, PICTURE_MS, when there is none before);
  * - when less than ENVELOPE_SLICE_MS would be left for it, nothing more is worked until the next callback has asked again;
  * - but the first slice after a callback is never shorter than ENVELOPE_SLICE_MS, however slow the draw, so the envelope always goes
- *   on. Such a forced slice is the only one that can hold a callback back; its time is taken off the interval the frame-rate
- *   fallback measures. A slice that fits takes nothing off: it lengthens no interval.
+ *   on. Such a forced slice can hold a callback back; its time is taken off the interval the frame-rate fallback measures. A slice
+ *   that fits takes nothing off: it lengthens no interval;
+ * - WHEN NO CALLBACK COMES (lead, 10:30 AM MT, 5 December 2026: "The envelope works on in tasks when no callback comes ... Only
+ *   while the page is visible; each task short enough that a press is not kept waiting (name the bound)."): the next callback is
+ *   waited for, from when it was due or from the end of this callback's own work if that is later, for as long again as it was
+ *   expected in. If none has come by then the work goes on, one task after another, each at most ENVELOPE_BETWEEN_MS (the bound a
+ *   press can be kept waiting by: one task), until the envelope is done or a callback comes and takes the work back. Those tasks
+ *   did not make the callback late. Only the last of them can have held it back: its time, and no more, is taken off the interval.
  * A hidden page works nothing. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to
  * ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. Held pages (?studyFrame=N) do the
  * whole of it before their first event, as before; nothing here runs for them. The four numbers are named here and nowhere else. */
@@ -282,16 +288,26 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     let leftOut=0,owed=false,envelopeMs=0,due=0,sliced=false,workedBetween=false,sortedBetween=false,callbackBefore=0;
     const clock=()=>performance.now();
     const envelopeWork=(input:EnvelopeInput,budgetMs:number)=>{const from=clock(),done=envelope.work(input,budgetMs);envelopeMs+=clock()-from;return done;};
-    // One slice of the envelope, in a task between two animation callbacks. It asks for the next one itself while one fits.
+    // One slice of the envelope, in a task between two animation callbacks. It asks for the next one itself while one fits. When
+    // none fits any more it waits (`late`) until the next callback is given up (`givenUpAt`); from then each task works and asks
+    // for the next, until a callback comes. `expected`: the time the next callback was expected in, from the last one.
+    // `lateMs`: the time of the last task worked after the callback was given up.
+    let expected=PICTURE_MS,givenUpAt:number|null=null,lateMs=0;
     const between=betweenCallbacks(()=>{
       if(!unfinished||fixed!==null||document.hidden)return;
-      const fits=Math.min(ENVELOPE_BETWEEN_MS,due-clock()-ENVELOPE_SPARE_MS),forced=!sliced&&fits<ENVELOPE_SLICE_MS;
-      if(fits<ENVELOPE_SLICE_MS&&!forced)return;
+      // The first task after a callback: the page is free again. Never at once, so the first slice is the forced one or one that fits.
+      if(givenUpAt===null)givenUpAt=Math.max(due,clock())+expected;
+      const fits=Math.min(ENVELOPE_BETWEEN_MS,due-clock()-ENVELOPE_SPARE_MS),forced=!sliced&&fits<ENVELOPE_SLICE_MS,givenUp=clock()>=givenUpAt;
+      if(fits<ENVELOPE_SLICE_MS&&!forced&&!givenUp){late.wait(givenUpAt-clock());return;}
       sliced=workedBetween=true;
-      if(forced?envelopeWork(unfinished,ENVELOPE_SLICE_MS):envelope.work(unfinished,fits)){unfinished=null;owed=!controls.playing();}
+      let done:boolean;
+      if(givenUp){const from=clock();done=envelope.work(unfinished,ENVELOPE_BETWEEN_MS);lateMs=clock()-from;}
+      else done=forced?envelopeWork(unfinished,ENVELOPE_SLICE_MS):envelope.work(unfinished,fits);
+      if(done){unfinished=null;owed=!controls.playing();}
       else between.ask();
     });
-    cleanup.push(()=>between.close());
+    const late=waitThen(()=>between.ask());
+    cleanup.push(()=>{between.close();late.close();});
     // THE READOUT'S frame.settled (lead, 3:37 AM MT, 5 December 2026): true only while the page owes its picture nothing more, on a
     // moving page and a held one alike: the first picture is drawn; the cards' picture is not owed; the surface carries its full
     // detail (`wholeSurface`); the layers are where they are going and no layer is waited for or at fault (a state that asks none,
@@ -484,7 +500,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
     function tick(now:number){
       // The envelope's work since the callback before this one began: it fell in the interval that ends at this callback.
-      const envelopeBefore=envelopeMs;envelopeMs=0;callback=now;controls.frame(now);
+      const envelopeBefore=envelopeMs+lateMs;envelopeMs=lateMs=0;callback=now;controls.frame(now);late.cancel();
       // Nothing is owed to the cards any more: the picture is published, or given up, and every img put in has loaded or failed.
       if(cardsOwed&&!cardsAreOwed()){cardsOwed=false;sayReady();}
       sayCardsFault();
@@ -529,7 +545,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The envelope is not worked here. While one is unfinished this callback asks for it, to be worked in tasks of its own before the
       // next callback is due. A callback with envelope work before it, or still to do, is counted for the readout.
       const slicing=unfinished!==null||workedBetween;workedBetween=false;
-      if(unfinished){due=now+(callbackBefore?now-callbackBefore:PICTURE_MS);sliced=false;between.ask();}
+      if(unfinished){expected=callbackBefore?now-callbackBefore:PICTURE_MS;due=now+expected;givenUpAt=null;sliced=false;between.ask();}
       callbackBefore=now;
       // A visitor's Pause before the envelope existed: the held frame is drawn once more, the same picture, so that one event carries
       // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.

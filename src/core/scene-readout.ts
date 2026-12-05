@@ -199,7 +199,9 @@ import config from '../../config/showcase.json';
  *   did not rise: read it before and after, and refuse the stretch if it
  *   rose. The fallback's own window does count them. A slice that ended
  *   before the next callback was due takes nothing off; the ms of a slice
- *   worked although none fitted are taken off the interval it fell in. Only the
+ *   worked although none fitted are taken off the interval it fell in; of the
+ *   tasks worked while a callback that was due did not come, the last one's
+ *   ms are. Only the
  *   work's own time is taken off: on a screen with a fixed refresh the work
  *   can also push a callback past a refresh, so in one interval the scene can
  *   look to the fallback faster than it is by up to the work's ms, or slower

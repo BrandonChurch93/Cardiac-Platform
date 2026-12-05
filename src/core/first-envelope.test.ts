@@ -1,7 +1,7 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
-import {forget,pump,waiting} from './between-callbacks.double';
+import {elapse,forget,pump,waiting,waits} from './between-callbacks.double';
 import type {DrawnDetail,ReadoutV2} from './scene-readout';
 
 /** How the envelope of a moving page is worked between its animation callbacks (lead, 10:20 PM MT, 4 December 2026), and how a held
@@ -79,7 +79,9 @@ function setup(search=''){
   /** A callback and the tasks after it. Returns the budgets given in those tasks. */
   const tick=(ms?:number)=>{callback(ms);return between();};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
-  return {host,canvas:()=>canvas,events,read,tick,callback,between,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}]),resized:()=>resized()};
+  /** The wait that stands ends, as it would on a page whose next callback has not come: the clock is moved to its end. */
+  const late=()=>{expect(waits()).toHaveLength(1);state.clock+=waits()[0];return elapse();};
+  return {host,canvas:()=>canvas,events,read,tick,callback,between,late,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}]),resized:()=>resized()};
 }
 afterEach(()=>{vi.unstubAllGlobals();forget();state.clock=0;state.drawMs=0;state.workMs=0;state.wholeBudget=false;state.hidden=false;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;
   state.box={...BOX};state.sizes.length=0;state.camera=null;state.preview=null;state.kept=null;state.keptAsked.length=0;state.worked.length=0;});
@@ -393,5 +395,88 @@ describe('the hand\'s grab while the present view has no box',()=>{
     const a=setup();a.tick();press(a);
     expect(a.read().grab!.by).toBe('outline');expect(state.keptAsked).toHaveLength(1);
     a.dispose();
+  });
+});
+
+/** THE ENVELOPE WHEN NO CALLBACK COMES (lead, 10:30 AM MT, 5 December 2026): "The envelope works on in tasks when no callback comes:
+ * build it. Only while the page is visible; each task short enough that a press is not kept waiting (name the bound)."
+ * Measured in the built page (12cf548, software GPU): for 2.1 to 3.1 s after the ready mark the browser sent no animation callback,
+ * and the envelope, asked for at each callback, stood still with them. */
+describe('the envelope works on when the callback that was due does not come',()=>{
+  const SCREEN_MS=1000/60;
+  it('a wait is kept for as long again as the callback was expected in; when it ends with no callback, the work goes on in tasks of 8 ms, each a task of its own, until it is done',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;const a=setup();
+    a.tick(SCREEN_MS);expect(a.tick(SCREEN_MS)).toEqual([8]);
+    // The callback was at the clock's 0 of this interval; the draw took 5.5 and the slice 8. The next was due at 16.67; it is not
+    // coming once 33.33 has passed: 19.83 from here.
+    expect(waiting()).toBe(0);expect(waits()).toHaveLength(1);expect(waits()[0]).toBeCloseTo(2*SCREEN_MS-5.5-8,6);
+    expect(a.late()).toBe(1);expect(waiting()).toBe(1);
+    expect(a.between(1)).toEqual([8]);expect(waiting()).toBe(1);expect(a.between(1)).toEqual([8]);expect(waiting()).toBe(1);
+    const before=a.read().quality.callbacksLeftOut,pictures=a.events.length;
+    state.finishAfter=state.budgets.length+3;
+    expect(a.between()).toEqual([8,8,8]);expect(waiting()).toBe(0);expect(waits()).toEqual([]);
+    // No picture was drawn for it: the next callback's picture carries it, and that callback is counted as one with envelope work before it.
+    expect(a.events.length).toBe(pictures);
+    expect(a.callback(400)).toEqual([]);expect(a.events.at(-1)!.envelope).not.toBeNull();expect(a.read().quality.callbacksLeftOut).toBe(before+1);
+    expect(a.tick(SCREEN_MS)).toEqual([]);expect(waits()).toEqual([]);
+    a.dispose();
+  });
+  it('a callback that does come takes the work back: from there the slices are fitted before the next one, as on any page',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;const a=setup();
+    a.tick(SCREEN_MS);a.tick(SCREEN_MS);a.late();expect(a.between(4)).toEqual([8,8,8,8]);expect(waiting()).toBe(1);
+    // It comes after all, 70 ms after the one before. The task that was asked for is the first slice after it; 70 less the draw and
+    // the 2 kept spare is room for 62.5: seven slices of 8 and one of 6.5. Then a wait again, to 140 ms after this callback.
+    a.callback(70);
+    const given=a.between();
+    expect(given.slice(0,7)).toEqual([8,8,8,8,8,8,8]);expect(given).toHaveLength(8);expect(given[7]).toBeCloseTo(70-5.5-56-2,6);
+    expect(waiting()).toBe(0);expect(waits()).toHaveLength(1);expect(waits()[0]).toBeCloseTo(140-5.5-62.5,6);
+    a.dispose();
+  });
+  it('a slow draw is not a missing callback: the wait is counted from the end of the draw, and one forced slice is all that is worked',()=>{
+    state.wholeBudget=true;
+    for(const drawMs of [20,150]){
+      state.drawMs=drawMs;const a=setup();
+      expect(a.tick(SCREEN_MS),`draw ${drawMs}`).toEqual([3]);
+      expect(waits(),`draw ${drawMs}`).toHaveLength(1);expect(waits()[0],`draw ${drawMs}`).toBeCloseTo(SCREEN_MS-3,6);
+      a.dispose();again();
+    }
+  });
+  it('a hidden page works nothing when the wait ends; seen again, the next callback asks and the work goes on',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;const a=setup();a.tick(SCREEN_MS);a.tick(SCREEN_MS);
+    state.hidden=true;expect(a.late()).toBe(1);expect(a.between()).toEqual([]);expect(waiting()).toBe(0);expect(waits()).toEqual([]);
+    state.hidden=false;expect(a.between()).toEqual([]);expect(waits()).toEqual([]);
+    expect(a.tick(60).length).toBeGreaterThan(0);
+    a.dispose();
+  });
+  it('no wait stands where there is nothing to wait for: a held page, an envelope that is done, a scene taken down',()=>{
+    const held=setup('?studyFrame=19');expect(waits()).toEqual([]);held.callback();held.between();expect(waits()).toEqual([]);held.dispose();again();
+    state.wholeBudget=true;state.drawMs=5.5;state.finishAfter=1;const done=setup();done.tick(SCREEN_MS);done.tick(SCREEN_MS);expect(waits()).toEqual([]);done.dispose();again();
+    state.finishAfter=Infinity;const a=setup();a.tick(SCREEN_MS);expect(waits()).toHaveLength(1);
+    a.dispose();expect(waits()).toEqual([]);expect(elapse()).toBe(0);expect(a.between()).toEqual([]);
+  });
+  const steps=(a:ReturnType<typeof setup>)=>a.read().quality.log.length;
+  /** A page whose callbacks come 10 ms and then `longMs` apart, turn about. After each short one a slice of 8 ms fits; the next
+   * callback is given up 20 ms after the short one, and `tasks` tasks are worked before it comes. */
+  const unevenly=(longMs:number,tasks:number,times:number)=>{
+    const a=setup();a.callback(longMs);
+    for(let i=0;i<times;i++){a.callback(10);a.between();a.late();a.between(tasks);a.callback(longMs);}
+    return a;
+  };
+  it('the tasks worked meanwhile are not what made the callback late: a slow scene still steps, however many were worked',()=>{
+    // 10 and 200 ms apart is 9.5 pictures a second. Twenty tasks of 8 ms are worked in each long wait: taken off whole they would
+    // leave 10 and 40, 40 a second, and nothing would ever be given up.
+    state.workMs=8;const a=unevenly(200,20,60);
+    expect(steps(a)).toBeGreaterThan(0);
+    a.dispose();
+  });
+  it('but the last of them may have held the callback back: its time, and no more, is taken off the interval it fell in',()=>{
+    // 10 and 59.5 ms apart is 28.8 a second, under the rate a step is taken at (29.1). With the last task's 8 ms off it is 32.5.
+    state.workMs=8;const a=unevenly(59.5,4,400);
+    expect(steps(a)).toBe(0);
+    a.dispose();again();
+    // The same callbacks with no task worked in the long wait: the scene itself is at 28.8 a second, and it steps.
+    state.workMs=8;const b=unevenly(59.5,0,400);
+    expect(steps(b)).toBeGreaterThan(0);
+    b.dispose();
   });
 });
