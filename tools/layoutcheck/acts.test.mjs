@@ -85,6 +85,21 @@ test('tissue: the box of what is brighter than the judge\'s body rule inside the
   assert.deepEqual(t.box, [100, 50, 300, 150]); assert.equal(t.pixels, 200 * 100); assert.deepEqual(t.points, [[150, 100], [250, 100]]);
   assert.equal(tissueOf(picture(400, 200, () => ground), canvas), null);
 });
+test('the heart\'s box: the readout\'s heart.outline, four finite numbers, or the words why there is none; tissue is looked for inside it only', async () => {
+  const {heartBox, areaOf} = await import('./acts.mjs');
+  assert.equal(typeof heartBox, 'function', 'acts.mjs exports heartBox'); assert.equal(typeof areaOf, 'function', 'acts.mjs exports areaOf');
+  assert.deepEqual(heartBox({version: 1, heart: {outline: [10.4, 20, 110, 220.6]}}), {box: [10.4, 20, 110, 220.6], why: null});
+  assert.equal(heartBox(null).box, null); assert.match(heartBox(null).why, /gave no readout/); assert.match(heartBox({error: 'x'}).why, /readout threw/);
+  for (const bad of [undefined, null, 'box', [1, 2, 3], [1, 2, 3, NaN], [1, 2, 3, '4'], [1, 2, 3, 4, 5], [1, 2, 3, Infinity]]) { const h = heartBox({heart: {outline: bad}}); assert.equal(h.box, null); assert.match(h.why, /not four finite numbers/); }
+  assert.deepEqual(areaOf([100, 50, 400, 300], [150, 0, 300, 200]), [150, 50, 150, 150]); // x, y, width, height: the outline inside the canvas
+  assert.equal(areaOf([100, 50, 400, 300], [600, 0, 700, 40]), null); // an outline that lies outside the canvas holds no point
+  // Something as bright as tissue beside the heart: with the whole canvas the box runs out to it; inside the outline it does not.
+  const beside = picture(400, 200, (x, y) => (x >= 150 && x < 250 && y >= 50 && y < 150) || (x >= 20 && x < 120 && y >= 90 && y < 110) || (x >= 280 && x < 380 && y >= 90 && y < 110) ? tissue : ground);
+  assert.deepEqual(tissueOf(beside, [0, 0, 400, 200]).box, [20, 50, 380, 150]);
+  const inside = tissueOf(beside, areaOf([0, 0, 400, 200], [150, 50, 250, 150]));
+  assert.deepEqual(inside.box, [150, 50, 250, 150]); assert.deepEqual(inside.points, [[175, 100], [225, 100]]);
+  assert.equal(tissueOf(beside, areaOf([0, 0, 400, 200], [0, 0, 10, 10])), null); // an outline with no tissue in it: no point, and none is guessed
+});
 test('light on the tissue: counted beyond the ring only, across enough pixels, and nearer its own point than the other', () => {
   const [p1, p2] = tissueOf(rest, canvas).points, rule = ACTS.light;
   const soft = lightAt({parked: rest, shot: lightRound(150, 100, 60), canvas, pointer: p1, other: p2});

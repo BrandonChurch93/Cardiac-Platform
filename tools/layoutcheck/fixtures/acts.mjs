@@ -33,11 +33,23 @@ export const actsFixtures = [
   fx('one-then-two-no-dim', 'wide', {[dim]: F}, {[dim]: 'at depth 1'}),
   // The pointer carries a soft light across the tissue and the nearest edge of glass.
   fx('no-light', 'wide', {[light]: F}, {[light]: 'an eye must tell light from the ring'}),
-  fx('no-light', 'medium', {[light]: F}),
+  fx('no-light', 'medium', {[light]: F}, {[light]: 'ms after the key (600 ms asked), against'}), // the outline after the reset key, at once and later, printed (ACTS.md, ruling 29)
   fx('light-tissue-only', 'wide', {[dim]: S, [light]: F}, {[dim]: ink(0.8), [light]: 'nearest edge of glass'}), // and the ink of a turned panel at 0.8
   fx('light-ring', 'wide', {[light]: F}, {[light]: 'an eye must tell light from the ring'}),
   fx('light-stuck', 'medium', {[light]: F}, {[light]: 'did not follow'}),
   fx('deaf', 'wide', {[hover]: F, [light]: U}, {[light]: 'does not answer the pointer'}),
+  // The heart's box is the scene's readout, heart.outline, never a guess from pixels (ACTS.md, ruling 27). Something as bright as
+  // tissue beside the heart, as on the product, must not draw the pointer off the heart. No readout, an outline that is not four
+  // finite numbers, or no tissue inside it: unproven, in those words.
+  fx('beside', 'wide', {[light]: S}, {[light]: 'the heart\'s outline is '}),
+  fx('no-readout', 'wide', {[light]: U}, {[light]: 'gave no readout'}),
+  fx('outline-three', 'wide', {[light]: U}, {[light]: 'not four finite numbers'}),
+  fx('outline-dark', 'wide', {[light]: U}, {[light]: 'no point of tissue inside the heart\'s outline'}),
+  // A held study frame is never lit, by the subject's own source: where the readout says the frame is held the lack of a light
+  // proves nothing and the clause never reads failed (ACTS.md, ruling 28). A held page that lights is read as any other.
+  fx('held-no-light', 'wide', {[light]: U}, {[light]: 'a held study frame is never lit'}),
+  fx('held-no-light', 'medium', {[light]: U}, {[light]: 'src/core/visitor-runtime.ts lines 183 to 185 and 209 at 2adb95e'}),
+  fx('held-faces', 'wide', {[light]: S}),
   // No panel is open, so the half of the clause that names the glass cannot be read: never satisfied there, and a tissue that
   // does not light fails all the same (ACTS.md, ruling 26). Every reason of such a view says the half was not read, and why.
   fx('no-panel', 'wide', {[hover]: N, [dim]: N, [light]: U, [fold]: N}, {[hover]: 'no panel stands in the resting view', [light]: unread}),

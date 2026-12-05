@@ -51,6 +51,12 @@
     'deaf': {faceDeg: null, dim: 1, light: null, drag: false},       // the page answers no pointer at all
     'no-panel': {panels: false},                  // no panel is open: the tissue lights, and there is no glass to light
     'no-panel-no-light': {panels: false, light: null}, // no panel is open and nothing lights: the tissue half fails all the same
+    'beside': {beside: true},                     // something as bright as tissue lies in the canvas beside the heart, as on the product; the page lights only with the pointer on the heart
+    'no-readout': {readout: false},               // the scene gives no readout, so the heart's box is not known
+    'outline-three': {outline: 'three'},          // its heart.outline is not four finite numbers
+    'outline-dark': {outline: 'dark'},            // its heart.outline lies where no tissue is drawn
+    'held-no-light': {heldFrame: true, light: null}, // the readout says the frame is held, and nothing lights: as the product's still address
+    'held-faces': {heldFrame: true},              // the readout says the frame is held, and the page lights all the same
     'fold': {opener: true},
     'fold-width-alone': {opener: true, widthAlone: true}, // the page takes a window 1440 wide and under 940 high for a wide one
     'no-fold': {opener: true, fold: 'none'},      // a panel beyond the caps opens and nothing folds
@@ -61,7 +67,7 @@
   };
   if (!cases[q]) throw Error('unknown fixture case ' + q);
   const o = {turned: true, faceDeg: 0, back: true, turnMs: 320, backMs: 240, dwellMs: 120, dim: .8, light: 140, glass: true, follow: true, drag: true,
-    supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, ...cases[q]};
+    supportingAtRest: 1, opener: false, fold: 'oldest', chip: true, download: false, moves: false, panels: true, widthAlone: false, readout: true, outline: 'heart', heldFrame: false, beside: false, ...cases[q]};
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
   // The band as config/showcase.json gives it (layout.breakpoints: wide 1440 with wideMinHeight 940, medium 1024). The case
   // fold-width-alone lays itself out by the width alone, as a page would that never heard of the height.
@@ -134,12 +140,15 @@
     g.fillStyle = '#7a2c22'; g.fillRect(0, 0, canvas.width, canvas.height);
     g.fillStyle = '#8c3a2e'; g.fillRect(e.cx + e.rx * Math.sin(turn) * .8 - 6, 0, 12, canvas.height); // the band moves across as the heart turns
     if (t !== null) { g.fillStyle = '#b8493a'; g.fillRect(e.cx - e.rx * .5 + (t / 12000 % 1) * e.rx, e.cy - Math.min(30, e.ry * .5), 6, Math.min(60, e.ry)); } // the beat, as in page.html
-    if (pointer && o.light !== null && dragFrom === null) { // the pointer's light, on the tissue only
+    if (pointer && o.light !== null && dragFrom === null && (!o.beside || inHeart(pointer))) { // the pointer's light, on the tissue only
       const at = o.follow ? pointer : [e.cx, e.cy], light = g.createRadialGradient(at[0], at[1], 0, at[0], at[1], o.light);
       light.addColorStop(0, 'rgba(255,225,205,.5)'); light.addColorStop(1, 'rgba(255,225,205,0)'); g.fillStyle = light; g.fillRect(0, 0, canvas.width, canvas.height);
     }
     g.restore();
+    // Beside the heart, in the same canvas and as bright as tissue: two bars that are no part of the heart (case beside).
+    if (o.beside) { g.fillStyle = '#8c3a2e'; g.fillRect(canvas.width * .02, e.cy - 20, canvas.width * .25, 40); g.fillRect(canvas.width * .73, e.cy - 20, canvas.width * .25, 40); }
   };
+  const inHeart = p => ((p[0] - e.cx) / e.rx) ** 2 + ((p[1] - e.cy) / e.ry) ** 2 <= 1;
   const glass = at => { // the nearest edge of the nearest panel lights: a 3 px band inside that edge
     for (const p of open) p.e.style.boxShadow = 'none';
     if (!at || !o.glass || o.light === null) return;
@@ -157,9 +166,15 @@
     addEventListener('keydown', ev => { if (ev.code === 'KeyR' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { turn = 0; redraw(); } });
   }
   if (o.drag || o.light !== null) {
-    canvas.addEventListener('pointermove', ev => { if (dragFrom !== null) turn = turnFrom + (ev.clientX - dragFrom) * .008; else { pointer = where(ev); glass([ev.clientX, ev.clientY]); } redraw(); });
+    canvas.addEventListener('pointermove', ev => { if (dragFrom !== null) turn = turnFrom + (ev.clientX - dragFrom) * .008; else { pointer = where(ev); glass(!o.beside || inHeart(pointer) ? [ev.clientX, ev.clientY] : null); } redraw(); });
     canvas.addEventListener('pointerleave', () => { pointer = null; glass(null); redraw(); });
   }
+  // The scene's readout, as the product's heart gives it (version 1): the frame and the heart's outline, left, top, right, bottom
+  // in px of the window. This page says its frame is NOT held, as a live page of the product stopped by the visitor's own Pause
+  // would; the cases held-* say it is held, as the product does at ?studyFrame, where its source says nothing is ever lit.
+  { const at = host.getBoundingClientRect(), outline = o.outline === 'three' ? [at.left, at.top, at.right] : o.outline === 'dark' ? [at.left + 2, at.top + 2, at.left + 12, at.top + 12]
+      : [at.left + e.cx - e.rx, at.top + e.cy - e.ry, at.left + e.cx + e.rx, at.top + e.cy + e.ry];
+    if (o.readout) host.priorbeatReadout = () => ({version: 1, frame: held ? {index: 0, frozen: o.heldFrame, timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}, heart: {outline}}); }
   paint(held ? null : 0);
   // Under ?studyFrame the page is held: two events of one time, marked frozen, and nothing moves but what the visitor moves.
   // At the plain address the heart beats from load, as in fixtures/page.html, and each drawn frame sends the scene's own event.
