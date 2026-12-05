@@ -147,9 +147,16 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // (`PASSING`) and none is owed a picture. A reason that does not pass by itself (no case, a body the registration does not
     // answer for, a failed worker) does not hold the mark back: the picture is whole as it will ever be, and the readout says why.
     // When a later screen or a switch asks for a picture not yet drawn, the mark is taken off until that picture is.
+    // THE READY MARK AND THE CARDS' PICTURE (lead, 2:57 AM MT, 5 December 2026: "On a screen that shows the case cards, the page
+    // does not call itself ready before the cards' picture is published (\"ready\" or \"unavailable\")."). The store asks this scene
+    // for that picture only when a card on the page is watching for it (caseAtlasPreview.ts), so its call to the maker below is the
+    // news that a card stands on the page with the word in it: `cardsOwed`, on any page, moving or held; no screen is named here.
+    // `cardsAnswered`: the browser has given the picture, or none. The store publishes that and the page puts the picture in the
+    // card in microtasks, so the mark is written at the first animation callback after the answer (`tick`), never before them.
+    let cardsOwed=false,cardsAnswered=false;
     const sayReady=()=>{
       if(!pictured)return;
-      const reason=fixed===null?null:layerReason(),whole=fixed===null||(layersSettled&&!(reason!==null&&PASSING.includes(reason)));
+      const reason=fixed===null?null:layerReason(),whole=!cardsOwed&&(fixed===null||(layersSettled&&!(reason!==null&&PASSING.includes(reason))));
       if(whole){if(host.dataset.heartReady!=='true')host.dataset.heartReady='true';}
       else if(host.dataset.heartReady!==undefined)delete host.dataset.heartReady;
     };
@@ -347,6 +354,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     function tick(now:number){
       // The envelope's work since the callback before this one began: it fell in the interval that ends at this callback.
       const envelopeBefore=envelopeMs;envelopeMs=0;callback=now;controls.frame(now);
+      // The cards' picture was answered since the callback before: it is published and in its card by now, so the page may say it is ready.
+      if(cardsOwed&&cardsAnswered){cardsOwed=false;sayReady();}
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
@@ -564,8 +573,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     }
     canvas.tabIndex=0;
     canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();turn.grab();core.azimuth=e.key==='Home'?0:core.azimuth+(e.key==='ArrowRight'?.09:-.09);draw();};
-    fit();raf=requestAnimationFrame(tick);cleanup.push(()=>cancelAnimationFrame(raf));
-    const removePreview=installCaseAtlasSource(()=>new Promise<Blob>((resolve,reject)=>{
+    // The maker of the cards' picture is installed before the first picture is drawn, so that when a card is already watching, the
+    // store's call (a microtask) is queued before the first picture's mark is written, and takes the mark off again in the same task:
+    // no animation callback, timer or paint comes between. The picture itself is drawn after the first picture, as it was.
+    const removePreview=installCaseAtlasSource(()=>{
+      cardsOwed=true;cardsAnswered=false;sayReady();
+      const made=new Promise<Blob>((resolve,reject)=>{
       // Same renderer, atlas fixture, camera and material pipeline. Draw a
       // straight-on frame-zero study once, never from tick. Restore the stage
       // before the browser paints; toBlob snapshots at invocation.
@@ -576,8 +589,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         core.coverage=false;core.azimuth=0;askWidth(null);core.size(192,192,'case-preview');core.draw(0);
         canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gallery preview unavailable')),'image/png');
       }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor');applyZoom();core.draw(f,part)}
-    }));
+      });
+      const answered=()=>{cardsAnswered=true;};made.then(answered,answered);
+      return made;
+    });
     cleanup.push(removePreview);
+    fit();raf=requestAnimationFrame(tick);cleanup.push(()=>cancelAnimationFrame(raf));
     // Read-only. Contract version 1 is written out in scene-readout.ts. Nothing in the product calls it.
     const readout=()=>readScene(sources);
     Object.defineProperty(host,'priorbeatReadout',{value:readout,configurable:true});
