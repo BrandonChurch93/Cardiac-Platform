@@ -30,6 +30,12 @@ test('the reading acts is on the list, owns its four clauses, and each is bitten
   assert.equal(mine.fixtures, actsFixtures);
   assert.equal(checkReadings([mine], new Set(inventory(config).flatMap(c => c.clauses.map(k => c.limit + '/' + k.id)))), true);
   for (const f of actsFixtures) assert.match(f.path, /^\/acts\.html\?case=[a-z0-9-]+$/);
+  // The judge owner's rule for every fixture page (live.test.mjs: "the pages named readout- have one, the others none"): this
+  // reading's page gives the scene's readout exactly where its address says case=readout-, and one page, no-readout, gives none.
+  assert.deepEqual(actsFixtures.filter(f => !f.path.includes('case=readout-')).map(f => [f.name, f.path]), [['acts-no-readout-wide', '/acts.html?case=no-readout']]);
+  const html = readFileSync(join(fixtureDir, 'acts.html'), 'utf8');
+  assert.ok(html.includes("readout: named.startsWith('readout-')"), 'the page gives a readout where its address says case=readout-, and nowhere else');
+  assert.ok(!/\breadout: (true|false)\b/.test(html), 'no case of the page sets the readout by itself');
   assert.equal(config.motion.interactions.find(x => x.n === 11).values.resetKey, 'R'); // the key fixtures/acts.html answers; a changed config changes the page
 });
 
@@ -140,7 +146,7 @@ test('the ink is read at every known opacity, flat and turned: pages of 0.5, 0.8
   // The fixture page's own cases (fixtures/acts.html): `turned: false` is flat, `dim` is the opacity the other panels take; 0.8 where unsaid.
   const page = readFileSync(join(fixtureDir, 'acts.html'), 'utf8'), known = [];
   for (const f of actsFixtures.filter(f => f.size === 'wide' && /^\(\d\.\d to one decimal place$/.test(f.says?.[dim] ?? ''))) {
-    const name = f.path.split('case=')[1], line = page.split('\n').find(l => l.trimStart().startsWith("'" + name + "': {"));
+    const name = f.path.split('case=')[1].replace(/^readout-/, ''), line = page.split('\n').find(l => l.trimStart().startsWith("'" + name + "': {"));
     assert.ok(line, 'no case ' + name + ' in fixtures/acts.html');
     const opacity = Number(/\bdim: ([\d.]+)/.exec(line)?.[1] ?? 0.8), flat = /turned: false/.test(line);
     assert.equal(f.says[dim], '(' + opacity.toFixed(1) + ' to one decimal place', name + ' is held to the opacity its page takes');
