@@ -114,11 +114,11 @@ export async function endOfPass({dir, chosen, records, config, configText, basis
       + '. Visits with no look after the reading (voided): ' + (tw.noLookAfter.length ? tw.noLookAfter.length + ': ' + tw.noLookAfter.map(u => u.id + ' ' + u.visit + ' (the record holds ' + u.holds + ')').join('; ') : 'none')
       + '. Visits where the label layer\'s word changed after the reading began (voided): ' + (tw.wordChanged.length ? tw.wordChanged.length + ': ' + tw.wordChanged.map(u => u.id + ' ' + u.visit + ' (' + u.changes + ' change(s))').join('; ') : 'none'));
     // Unstated: not void and not refused. Every clause read on the view is unproven with the sentence, and the pass is incomplete.
-    print('Views where the label layer\'s word or the readout\'s is unstated, their clauses unproven (not void, not refused; the pass is incomplete): ' + (tw.unstated.length ? tw.unstated.length : 'none'));
+    print('Views where the label layer\'s word or the readout\'s is unstated, their clauses unproven (not void, not refused; the pass is incomplete; a clause that failed by a load fault stays failed): ' + (tw.unstated.length ? tw.unstated.length : 'none'));
     for (const x of tw.unstated) print('  ' + x.id + ': ' + x.sentence);
     print('Readings\' own visits where the label layer\'s word or the readout\'s is unstated, that reading\'s clauses unproven on the view: ' + (tw.readingsUnstated.length ? tw.readingsUnstated.length : 'none'));
     for (const x of tw.readingsUnstated) print('  ' + x.id + ', reading ' + x.reading + ': ' + x.sentence);
-    print('Readings voided, their views unproven: ' + (tw.voided.length ? tw.voided.length : 'none'));
+    print('Readings voided, their views unproven (a clause that failed by a load fault stays failed): ' + (tw.voided.length ? tw.voided.length : 'none'));
     for (const x of tw.voided) print('  ' + x.id + ': ' + x.sentence);
     // The watch round a reading's own work (tree.mjs, readingVoid): a reading's visit that is void leaves that reading's own clauses unproven on the view.
     print('Readings\' own visits voided, that reading\'s clauses unproven on the view: ' + (tw.readingsVoided.length ? tw.readingsVoided.length : 'none'));

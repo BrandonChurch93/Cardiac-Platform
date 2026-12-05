@@ -248,8 +248,7 @@ export function voidOf(record) {
     // reading is void and says which"; 11:05 AM MT: "any of the three stated and not at rest there voids"; "no look after voids
     // the view"; 11:17 AM MT: "the record with no rest key too"). A visit that broke off before its waits holds no tree, and
     // one that was not made holds nothing: neither holds a look, and each is void by that.
-    // A void for want of a look (D) is marked `noLook`: it alone does not turn a load fault unproven (applyVoid).
-    const lost = lookAfterSentence(visit + ' visit', tree?.rest); if (lost) voids.push({visit, changes: null, first: null, sentence: lost, ...(!tree?.rest?.atStart || !tree.rest.atEnd ? {noLook: true} : {})});
+    const lost = lookAfterSentence(visit + ' visit', tree?.rest); if (lost) voids.push({visit, changes: null, first: null, sentence: lost});
     // Last: the label layer's word changed after the reading began, whatever the two looks say (11:05 AM MT).
     voids.push(...wordChangedOf(visit, tree));
   }
@@ -302,7 +301,8 @@ export function unstatedOf(record) {
 export function applyUnstated(observations, u) {
   if (!u) return observations;
   const by = u.unstated.map(x => x.sentence);
-  return observations.map(o => o.result === 'not-applicable' ? o : o.facts?.voided ? {...o, facts: {...o.facts, unstated: {by, said: o.facts.voided.said}}}
+  return observations.map(o => o.result === 'not-applicable' ? o : failedByLoadFault(o) ? keptFailed(o, u.sentence, by) // a load fault needs no rest to be a fault (applyVoid)
+    : o.facts?.voided ? {...o, facts: {...o.facts, unstated: {by, said: o.facts.voided.said}}}
     : {...o, result: 'unproven', reason: u.sentence + '. A reading begins only at rest, and rest is not known ' + unstatedWhere(by) + ', so the clause is unproven. The reading said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), unstated: {by, said: o.result}}});
 }
 // Where rest is not known, for the sentence a clause is unproven with: by what the unstated sentences say (rest.mjs, unstatedSentence).
@@ -423,16 +423,23 @@ export function readingPart(name, x) {
 // What a void does to a view's observations: every clause the reading spoke for reads unproven with the sentence, and what the
 // voided reading said is kept beside it. A clause that is not applicable by the config's own words was never read from the page.
 // A LOAD FAULT NEEDS NO REST TO BE A FAULT (lead, 5 December 2026, 11:58 AM MT: "A view whose record holds a load fault reads
-// FAILED, as it did before this round; D's sentence is added to the reason. D alone, with no load fault, reads unproven. Why:
-// the rest rules guard a judgement of layout; a load fault needs no rest to be a fault"). Where every void of the view is for
-// want of a look (D), a clause that failed by a load fault (judge.mjs marks it with the fault's words, facts.byLoadFault) stays
-// failed, with D's sentence added; every other clause is unproven as below. A void of another kind beside it reads as it did
-// before D was ruled: unproven, that clause too. The view stays void in the pass's lists either way.
+// FAILED, as it did before this round; D's sentence is added to the reason ... the rest rules guard a judgement of layout; a
+// load fault needs no rest to be a fault"; 12:30 PM MT: "A load fault is a fault whatever else the record lacks. Beside a void
+// of another kind (the page changed, not at rest) and beside an unstated word, application-runs reads failed with the fault's
+// words, and the sentence says what was not known ... What was read and failed stays failed; nothing unread becomes failed by
+// it"). A clause that failed by a load fault (judge.mjs marks it with the fault's words, facts.byLoadFault) stays failed
+// under a void and under an unstated word, with the sentence added to its reason and every sentence in facts.besideLoadFault.
+// Every other clause is unproven as it was, a clause that carries the mark and did not fail among them. The view stays in
+// the pass's lists of voided and of unstated views.
+const STAYS = '; the clause stays failed, since a load fault needs no rest to be a fault';
+const failedByLoadFault = o => o.result === 'failed' && !!o.facts?.byLoadFault;
+function keptFailed(o, first, sentences) {
+  const had = o.facts.besideLoadFault?.by ?? [], reason = had.length ? o.reason.slice(0, o.reason.length - STAYS.length) : o.reason;
+  return {...o, reason: reason + '. ' + first + STAYS, facts: {...o.facts, besideLoadFault: {by: [...had, ...sentences], said: o.result}}};
+}
 export function applyVoid(observations, v) {
   if (!v) return observations;
-  const wantOfALookAlone = v.voids.every(x => x.noLook);
-  return observations.map(o => o.result === 'not-applicable' ? o
-    : wantOfALookAlone && o.result === 'failed' && o.facts?.byLoadFault ? {...o, reason: o.reason + '. ' + v.sentence + '; the clause stays failed, since a load fault needs no rest to be a fault', facts: {...o.facts, noLook: {by: v.voids.map(x => x.sentence), said: o.result}}}
+  return observations.map(o => o.result === 'not-applicable' ? o : failedByLoadFault(o) ? keptFailed(o, v.sentence, v.voids.map(x => x.sentence))
     : {...o, result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), voided: {by: v.voids.map(x => x.sentence), said: o.result}}});
 }
 

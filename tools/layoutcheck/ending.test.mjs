@@ -109,13 +109,17 @@ test('what the pass prints of rest names each view by its list: the quiet alone,
   assert.ok(rest.includes('. Visits not at rest at the look after the reading, which is judged on its own (voided): 1: IN-1/medium held (data-hairlines)'), rest);
   assert.ok(rest.includes('. Visits with no look after the reading (voided): 1: IN-1/tablet plain (the record holds the look before)'), rest);
   assert.ok(rest.endsWith('. Visits where the label layer\'s word changed after the reading began (voided): 1: IN-1/phone reduced (2 change(s))'), rest);
-  assert.equal(line('Views where the label layer\'s word or the readout\'s is unstated'), 'Views where the label layer\'s word or the readout\'s is unstated, their clauses unproven (not void, not refused; the pass is incomplete): 2');
+  // Both lists say that a clause that failed by a load fault stays failed (lead, 12:30 PM MT: such a view stays in the list
+  // while its application-runs reads failed, so the list's words say so).
+  assert.equal(line('Views where the label layer\'s word or the readout\'s is unstated'), 'Views where the label layer\'s word or the readout\'s is unstated, their clauses unproven (not void, not refused; the pass is incomplete; a clause that failed by a load fault stays failed): 2');
+  assert.equal(line('Readings voided'), 'Readings voided, their views unproven (a clause that failed by a load fault stays failed): 3');
   assert.ok(lines.includes('  IN-1/wide: the label layer\'s word is unstated (plain visit): the page has no data-hairlines'), 'the view with no word is named under the line with its sentence');
   assert.ok(lines.includes('  IN-2/medium: the readout\'s word is unstated (held visit): the readout says version 3, and the judge reads a readout at version 1 and version 2 only'), 'and the view whose readout the judge does not read');
   assert.deepEqual(audit.treeWatch.voided.map(v => v.id), ['IN-1/medium', 'IN-1/tablet', 'IN-1/phone']);
   // A pass with none of them prints each list as none.
   const calm = await end({only: 1}), calmRest = calm.lines.find(l => l.startsWith('Rest ('));
   for (const words of ['judged on its own (voided): none', 'no look after the reading (voided): none', 'changed after the reading began (voided): none']) assert.ok(calmRest.includes(words), words + ' in: ' + calmRest);
+  assert.ok(calm.lines.includes('Readings voided, their views unproven (a clause that failed by a load fault stays failed): none'), 'the list of voided views, with none');
 });
 
 test('the two lines the gate parses are the last two printed, in their order, with the audit\'s own digest and the bytes written', async () => {
