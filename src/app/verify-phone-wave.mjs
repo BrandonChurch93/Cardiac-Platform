@@ -35,9 +35,16 @@ try{
     await page.goto(base+wave+'?studyFrame=19');await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.screenshot({path:join(out,phase+'-'+w+'x'+h+'.png')});
     const measurement={direct:await page.evaluate(inspect),hits:{}};
     await page.getByRole('button',{name:'Demo data',exact:true}).tap();await page.getByRole('dialog',{name:'Demo data'}).waitFor();await page.getByRole('button',{name:'Close dialog'}).tap();
+    assert.equal(measurement.direct.pageHeight,h);assert.equal(measurement.direct.viewport[1],h);assert.equal(measurement.direct.scrollY,0);
     const touch=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:Math.round(w*.5),y}]});
     const start=Math.round(h*.88);await touch('touchStart',start);for(let n=1;n<=6;n++)await touch('touchMove',start-n*22);await touch('touchEnd',0);
-    await page.waitForFunction(()=>window.scrollY>0);measurement.touchScrolledPx=await page.evaluate(()=>scrollY);
+    // The window does not scroll below the medium breakpoint: the document is as tall as the window (claimed here, at
+    // every size, before the finger moves), so the finger's six moves on the sheet's body move the body and the window
+    // stays where it is. The wait that stood here, for window.scrollY to rise, could only time out.
+    await page.waitForFunction(()=>document.querySelector('[data-sheet-body]').scrollTop>0);
+    measurement.touchScrolledPx=await page.evaluate(()=>document.querySelector('[data-sheet-body]').scrollTop);
+    measurement.windowAfterTouch=await page.evaluate(()=>({documentHeight:document.documentElement.scrollHeight,windowHeight:innerHeight,scrollY}));
+    assert.equal(measurement.windowAfterTouch.documentHeight,h);assert.equal(measurement.windowAfterTouch.windowHeight,h);assert.equal(measurement.windowAfterTouch.scrollY,0);
     for(const [id,el] of [['chip',page.getByRole('button',{name:'Demo data',exact:true})],['limits',page.getByRole('link',{name:'Model limits',exact:true})],['wavePlay',page.getByRole('button',{name:'Play wave',exact:true})],['next',page.getByRole('link',{name:'Rhythm: wall',exact:true}).last()]]){
       await el.evaluate(e=>e.scrollIntoView({block:'center'}));measurement.hits[id]=await hit(el);
     }
