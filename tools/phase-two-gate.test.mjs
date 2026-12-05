@@ -1691,7 +1691,7 @@ describe('the live layout judge: the line is read from this run\'s audit.json, n
     expect(fixtureNames(list([row,row.replace('wide','phone').slice(0,-1)]))).toEqual(['ok-wide','ok-phone']);
     const phone=row.replace('wide','phone');
     for(const [bad,why] of [
-      [list([row,'  ...more,']),oldRowAt(17)],[list([row,'']),oldRowAt(17)],[list([row,row]),duplicateOrEmpty],
+      [list([row,'  ...more,']),oldRowAt(17)],[list([row,'']),oldRowAt(17)],[list([]),oldRowAt(16)],[list([row,row]),duplicateOrEmpty],
       // No intervening line; a blank line is a separate row error. A comment-only body parses but has no names.
       [gFixturePrelude+'export const fixtures = [\n];\n',endOfList],[list(['  // '+row.trim()]),duplicateOrEmpty],
       [list([row])+'fixtures.length = 0;\n',endOfList],[list([row]).replace('export const fixtures = [','export const fixtures = [ '),endOfList],
