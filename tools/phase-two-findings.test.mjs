@@ -23,7 +23,7 @@ describe('finding 1: a child that prints the success phrases and exits 0 without
     const words={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
       test:' Test Files  2 passed (2)\n      Tests  12 passed (12)',enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
       routes:'Verified 51 physical static entry files',
-      layoutcheck:'Layout evidence: complete | source '+head+'\n1672 passed; 0 failed; 0 unproven; 0 whole-cell N/A. 0 unproven with partial observations; 0 without observations.'};
+      layoutcheck:'Layout, measured live: complete | source '+head+'\n1672 passed; 0 failed; 0 unproven; 0 not applicable.'};
     // What the fake shell did: every script handed over, none run, the phrases printed, exit 0.
     const runner=(cmd,args)=>({pid:4242,status:0,signal:null,stdout:words[args[0]==='test'?'test':args[1]]??'',stderr:''});
     const io={programs:()=>['stand-in programs'],freeBytes:()=>Number.MAX_SAFE_INTEGER,testConfig:()=>standInSuite[0].config,context:()=>({pkg:json('package.json'),cfg:cfg(),source:head,dir:run}),recheck:()=>'stand-in',

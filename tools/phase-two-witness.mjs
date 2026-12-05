@@ -277,7 +277,8 @@ export function prepareReceipts(runDir,name,nonce){
 }
 // expected: one string per command, the script path relative to the checkout
 // followed by its arguments, exactly as the process itself reported them.
-export function readReceipts(q,root,expected){
+export function readReceipts(q,root,expected,code=0){
+  assert(code===0||code===1,'No receipt is read for exit '+code);
   let bytes;
   try{bytes=newOutputReader(q)(q.file,receiptCap);}
   catch(e){if(e.code==='ENOENT')throw Error('No process receipt: no node process of this check reported its exit in this run');throw e;}
@@ -290,9 +291,32 @@ export function readReceipts(q,root,expected){
   for(const want of expected){
     const hits=told.filter(t=>t.line===want);
     assert(hits.length>0,'No process receipt for: node '+want);
-    assert(hits.every(h=>h.code===0),'A process reported a non-zero exit: node '+want);
+    assert(hits.every(h=>h.code===code),(code===0?'A process reported a non-zero exit: node ':'A process did not report exit '+code+' itself: node ')+want);
   }
-  return expected.length+' of '+expected.length+' commands left their own exit-0 receipt in this run ('+rows.length+' node processes reported)';
+  return expected.length+' of '+expected.length+' commands left their own exit-'+code+' receipt in this run ('+rows.length+' node processes reported)';
+}
+// ---- The layout judge's output folder ----
+// The judge writes into a folder that must not exist before it is started; the
+// gate looks for itself, before the child. Afterwards the gate reads every
+// entry of that folder through the same no-follow descriptors as any other
+// producer file: the name, length and SHA-256 of each, and the bytes of
+// audit.json. Anything that is not a regular file there is a fault.
+const judgeCap=256<<20;
+export function prepareJudgeOutput(dir){
+  const root=resolve(dir);plainDirs(dirname(root));
+  assert(lstatSync(root,{throwIfNoEntry:false})===undefined,'The layout judge\'s output folder is there before the judge is started: '+dir);
+  return {root};
+}
+export function readJudgeOutput(q){
+  plainDirs(q.root);
+  assert(lstatSync(q.root,{throwIfNoEntry:false}),'The layout judge left no output folder');
+  const files=[];let audit=null;
+  for(const e of readdirSync(q.root,{withFileTypes:true}).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)){
+    assert(e.isFile(),'Not a regular file in the layout judge\'s output folder: '+e.name);
+    const c=capture(q.root,e.name,judgeCap,false);closeSync(c.fd);
+    if(e.name==='audit.json')audit=c.bytes;else files.push({name:e.name,bytes:c.bytes.length,sha256:c.digest});
+  }
+  return {audit,files};
 }
 {
   const target=process.env[receiptVariable],mark=Symbol.for('cardiac.gate.receipt');

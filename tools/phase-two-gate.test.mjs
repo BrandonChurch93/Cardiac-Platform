@@ -2,13 +2,14 @@ import {describe,it,expect,vi} from 'vitest';
 import {execFileSync} from 'node:child_process';
 import {chmodSync,linkSync,lstatSync,mkdirSync,readFileSync,readdirSync,mkdtempSync,renameSync,symlinkSync,utimesSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {begin,committedBytes,end,judgedList,matchJudgedList} from './judged-list.mjs';
-import {addendaPins,checkPhaseTwo,importClosure,layoutNeeds,layoutRecord,refuseCarriedCounts,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
+import {addendaPins,checkPhaseTwo,fixtureNames,importClosure,judgeFiles,judgePin,judgeTestNames,layoutCells,layoutNeeds,layoutRecord,readLayoutPass,refuseCarriedCounts,disposition,expectedProcesses,freeDiskBytes,layoutDiskBytes,layoutLimitMinutes,layoutPassBytes,limitMinutes,publication,refuseCallerNodeSettings,refuseChangedSuite,refuseShortDisk,skippedLimit,skippedRecord,suiteFiles,suiteRecord,validatePartRoster,verifyCpuOutput} from './phase-two-check.mjs';
 import {films,checkFilmIdentities,checkFilmProbe,checkPrivateFilm,readFilmPayloads,Unavailable} from './phase-two-blockout.mjs';
-import {captureOutputs,distFingerprint,notProven,prepareBuild,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
+import {captureOutputs,distFingerprint,notProven,prepareBuild,prepareJudgeOutput,readJudgeOutput,producerFiles,readBuild,prepareObservation,prepareReceipts,readObservation,readReceipts,newOutputReader,verifyObservation,timeWindow,writtenInRun} from './phase-two-witness.mjs';
 import {staticFingerprint} from './static-fingerprint.mjs';
+import {fixtures as judgeFixtures} from './layoutcheck/fixtures/index.mjs';
 // A stand-in for the gate's suite record (Job 6b), so that short stand-in outputs are read by the same rules.
 const standInSuite=Object.freeze([Object.freeze({skipped:93,ran:1,script:'vitest run',config:Object.freeze({'vite.config.ts':'a'.repeat(64),'vitest.config.ts':'b'.repeat(64)}),reason:'a stand-in record for the tests of the gate'})]);
 
@@ -657,8 +658,51 @@ describe('the time written inside each record must fall inside the child that wr
 });
 const head='5'.repeat(40);
 const testLog=' Test Files  1 passed (1)\n      Tests  12 passed | 3 skipped (15)\n   Start at  15:00:00\n   Duration  1.00s';
-const layoutResult='1672 passed; 0 failed; 0 unproven; 0 whole-cell N/A. 0 unproven with partial observations; 0 without observations.';
-const layoutLog=(result=layoutResult,source=head,state='complete')=>'Layout evidence: '+state+' | source '+source+'\n44 screens × 4 sizes × 10 limits = 1672 cells\n'+result;
+// The words of the earlier stored-evidence reader. They verify nothing any more; kept here only to show that.
+const oldLayoutResult='1672 passed; 0 failed; 0 unproven; 0 whole-cell N/A. 0 unproven with partial observations; 0 without observations.';
+const oldLayoutLog='Layout evidence: complete | source '+head+'\n44 screens × 4 sizes × 10 limits = 1672 cells\n'+oldLayoutResult;
+// A stand-in for one live pass of the layout judge: what it prints and what it leaves under --out, shaped as tools/layoutcheck/cli.mjs
+// writes them. No file is written: the gate's reading of the folder is handed over as the list it would have made.
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const layoutOut=resolve('out/work/test-unique/layoutcheck'),standInDist='c'.repeat(64),standInPin='7'.repeat(64),standInFixtures=Object.freeze(['ok-wide','ok-phone','two-main-wide']);
+// The judge's files as HEAD holds them, in the stand-in: two that the judge names in audit.json (one of them a test file) and one fixture file that it does not.
+const standInJudgeFiles=Object.freeze([{path:'tools/layoutcheck/cli.mjs',sha256:'1'.repeat(64)},{path:'tools/layoutcheck/fixtures/index.mjs',sha256:'2'.repeat(64)},{path:'tools/layoutcheck/ink.test.mjs',sha256:'3'.repeat(64)}].map(Object.freeze));
+const fourOf=n=>n.passed+' passed; '+n.failed+' failed; '+n.unproven+' unproven; '+n.notApplicable+' not applicable';
+function layoutPass({counts={},word,status,source=head,dist=standInDist,out=layoutOut,change=()=>{},reword=s=>s}={}){
+  const c=cfg(),sizes=Object.keys(c.layout.sizes),n={failed:0,unproven:0,notApplicable:172,...counts};
+  const ids=c.screens.flatMap(s=>sizes.flatMap(z=>c.layout.limits.map(l=>s.code+'/'+z+'/'+l.id)));
+  n.passed??=ids.length-n.failed-n.unproven-n.notApplicable;
+  const order=[...Array(n.failed).fill('failed'),...Array(n.unproven).fill('unproven'),...Array(n.notApplicable).fill('notApplicable'),...Array(n.passed).fill('passed')];
+  const clauses={failed:['failed','passed','unproven'],unproven:['passed','unproven','notApplicable'],passed:['notApplicable','passed'],notApplicable:['notApplicable']};
+  const cells=order.map((s,i)=>({id:ids[i],status:s,clauses:clauses[s].map((status,k)=>({id:'clause-'+k,status})),observations:[]}));
+  const file=name=>({name,bytes:name.length,sha256:sha(name)});
+  const tuples=c.screens.flatMap(s=>sizes.map(z=>{const id=s.code+'/'+z,stem=s.code+'-'+z;
+    return {id,screen:s.code,size:z,faults:[],files:[file(stem+'.png'),file(stem+'.json')],still:{faults:[],files:[file(stem+'.still.png')]},reduced:{faults:[],files:[file(stem+'.reduced.png')]}};}));
+  const selfTest=standInFixtures.map(f=>({fixture:f,size:f.split('-').at(-1),expected:{},ok:true,wrong:[],files:[file('fixture-'+f+'.png')]}));
+  // As the real judge does today, some fixture files are written and counted in the totals without being listed one by one.
+  const files=[...selfTest.flatMap(t=>t.files),...tuples.flatMap(t=>[...t.files,...t.still.files,...t.reduced.files]),...standInFixtures.map(f=>file('fixture-'+f+'.still.png'))];
+  const said=word??(n.failed===0&&n.unproven===0?'complete':'INCOMPLETE');
+  const report={schema:'cardiac-layout-live/1',verdict:said,partial:false,complete:said==='complete',subject:{commit:source},dist:{before:dist,after:dist,unchanged:true},
+    window:{seconds:12.5},output:out,judge:standInJudgeFiles.filter(f=>!f.path.includes('/fixtures/')).map(f=>({...f})),selfTest,tuplesExpected:tuples.length,tuplesVisited:tuples.length,tuplesWithFaults:[],counts:{total:cells.length,...n},tuples,cells,
+    written:{filesBeforeTheAudit:files.length,bytesBeforeTheAudit:files.reduce((t,f)=>t+f.bytes,0)}};
+  const pass={files};change(report,pass);
+  if(pass.audit===undefined)pass.audit=Buffer.from(JSON.stringify(report));
+  const log=reword(['Judge self-test: '+selfTest.length+' fixture pages judged as written.','visited '+tuples.length+' of '+tuples.length,
+    'Layout, measured live: '+said+' | source '+source,'dist '+dist+' (unchanged during the pass)',
+    c.screens.length+' screens × '+sizes.length+' sizes × '+c.layout.limits.length+' limits = '+cells.length+' cells.',
+    fourOf(n)+'.','  count/open-main: '+n.passed+' passed, '+n.failed+' failed, '+n.unproven+' unproven, 0 outside this size by the inventory or not applicable',
+    ...(pass.audit?['Audit: '+out+'/audit.json sha256 '+sha(pass.audit)]:[]),'Written: '+(files.length+1)+' files, 1 bytes, in 12.5 s.'].join('\n'));
+  return {log,pass,status:status??(said==='complete'?0:1),numbers:n,report};
+}
+let cleanPass;const standInPass=()=>cleanPass??=layoutPass();
+// A stand-in for the layout record, small enough that the floors stay the figures in force.
+const standInLayout=Object.freeze([Object.freeze({judge:'24dbdff',head:'b'.repeat(40),auditSha256:'e'.repeat(64),auditBytes:100,fileBytes:1000,windowSeconds:10,wallSeconds:11,cores:4,platform:'linux',node:'v20.20.2',
+  judgePin:standInPin,passed:1500,failed:0,unproven:0,notApplicable:172,reason:'a stand-in record for the tests of the gate'})]);
+const standInJudge=()=>({pin:standInPin,fixtures:[...standInFixtures],naming:[],files:standInJudgeFiles.map(f=>({...f}))});
+const readPass=(p=standInPass(),o={})=>readLayoutPass({status:p.status,log:p.log,source:head,dist:standInDist,cfg:cfg(),out:layoutOut,pass:p.pass,line:standInLayout[0],judge:standInJudge(),...o});
+const verifiedLayout='source equals HEAD; 1500 passed; 0 failed; 0 unproven; 172 not applicable (the same four by the gate\'s own recount of the 1672 cells in this run\'s audit.json); '+
+  '1500 cells judged, not below the recorded least of 1500; 172 not applicable, not above the recorded most of 172; the judge\'s self-test in this run: 3 of 3 fixture pages judged as written, '+
+  'the pages counted by the gate at HEAD; the judge\'s own files are those of the recorded pass ('+standInPin+'); the 2 files audit.json names as the judge that ran are those of HEAD, each by its SHA-256; 611 listed files read back with their lengths and SHA-256; no load fault';
 describe('all named lines are enforced',()=>{
   it('refuses duplicate/missing/reassigned parts, including shrinking config and register together',()=>{
     const orig=cfg(),register=()=>json('parts/PARTS.json');validatePartRoster(register(),orig,orig);
@@ -717,7 +761,7 @@ describe('all named lines are enforced',()=>{
   // Reviewer's recheck of 5db70e9 (6:27 PM): a broken test put under it.skip, or a name filter in the vitest config,
   // still exits 0 with a clean summary; only the skipped count moves. Ruling 5b: above the recorded number is a HOLD.
   it('test line: more skipped or todo tests than the one recorded number is a HOLD; the number changes only with a reason line',()=>{
-    const limit=skippedLimit(skippedRecord),least=suiteRecord(skippedRecord).ran,real={record:skippedRecord,changeIO:io=>{io.testConfig=()=>skippedRecord.at(-1).config;}};
+    const limit=skippedLimit(skippedRecord),least=suiteRecord(skippedRecord).ran,real={record:skippedRecord,changeIO:io=>{io.testConfig=()=>skippedRecord.at(-1).config;io.holds=()=>true;}};
     const log=(skipped,todo=0)=>' Test Files  97 passed (97)\n      Tests  '+least+' passed | '+skipped+' skipped'+(todo?' | '+todo+' todo':'')+' ('+(least+skipped+todo)+')';
     expect(limit).toBe(skippedRecord.at(-1).skipped);expect(Object.isFrozen(skippedRecord)).toBe(true);
     for(const line of skippedRecord){expect(Number.isInteger(line.skipped)).toBe(true);expect(line.reason.trim().length).toBeGreaterThanOrEqual(20);expect(Object.isFrozen(line)).toBe(true);}
@@ -753,7 +797,7 @@ describe('all named lines are enforced',()=>{
   // Job 6b, from the reviewer's findings on 6caaa58 (7:24 PM). An exclude line in the vitest config leaves a broken test out:
   // vitest exits 0, the summary is clean and the skipped count does not move. So the record also holds the least that must run.
   it('test line: fewer tests run than the recorded least is a HOLD',()=>{
-    const line=suiteRecord(skippedRecord),least=line.ran,real={record:skippedRecord,changeIO:io=>{io.testConfig=()=>skippedRecord.at(-1).config;}};
+    const line=suiteRecord(skippedRecord),least=line.ran,real={record:skippedRecord,changeIO:io=>{io.testConfig=()=>skippedRecord.at(-1).config;io.holds=()=>true;}};
     expect(Number.isInteger(least)&&least>0).toBe(true);
     const log=(passed,skipped=line.skipped)=>' Test Files  73 passed (73)\n      Tests  '+passed+' passed | '+skipped+' skipped ('+(passed+skipped)+')';
     const below=n=>'tests run: '+n+', below the '+least+' recorded in tools/phase-two-check.mjs (skippedRecord) as the least that must run; tests may have been left out without being skipped. The number changes only with a new record line that gives the reason';
@@ -771,7 +815,7 @@ describe('all named lines are enforced',()=>{
     const good=fakeRun({...real,change:(n,p)=>{if(n==='test')p.stdout=log(least);}});
     expect(good.ok).toBe(true);expect(good.line('test')).toMatch(new RegExp('^VERIFIED: test — .*; '+least+' run, not below the recorded '+least+'$'));
     // Another record: the last line is the one in force.
-    const why='a reason of more than twenty letters',full=ran=>({skipped:93,ran,script:'vitest run',config:standInSuite[0].config,reason:why});
+    const why='a reason of more than twenty letters',full=ran=>({skipped:line.skipped,ran,script:'vitest run',config:standInSuite[0].config,reason:why});
     expect(verifyCpuOutput('test',log(12),head,[full(40),full(12)])).toContain('12 run, not below the recorded 12');
     expect(()=>verifyCpuOutput('test',log(12),head,[full(12),full(13)])).toThrow('tests run: 12, below the 13 recorded');
   });
@@ -841,9 +885,11 @@ describe('all named lines are enforced',()=>{
     for(const answer of [()=>undefined,()=>1,()=>'true',()=>there]){r=fakeRun({record:line(),changeIO:io=>{io.holds=answer;}});expect(r.line('test')).toBe(held+carried(head));expect(r.calls.map(c=>c.n)).not.toContain('test');}
     r=fakeRun({record:line(),changeIO:io=>{io.holds=()=>{throw Error('git failed');};}});expect(r.line('test')).toBe(held+'git failed');expect(r.calls.map(c=>c.n)).not.toContain('test');
     r=fakeRun({record:line(),changeIO:io=>{delete io.holds;}});expect(r.line('test')).toMatch(/^HOLD: test — npm test -- --allowOnly=false — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('test');
-    // A line without a commit is read as before, and nothing is asked. Today's record is such a line.
+    // A line without a commit is read as before, and nothing is asked.
     r=fakeRun({changeIO:io=>{io.holds=()=>{throw Error('not asked');};}});expect(r.line('test')).toMatch(/^VERIFIED: test — /);
-    expect(suiteRecord(skippedRecord).commit).toBe(undefined);
+    // The record as it stands: no commit, or one of 40 characters that this checkout's HEAD holds (asked of git, as the gate asks).
+    const recorded=suiteRecord(skippedRecord).commit;
+    if(recorded!==undefined){expect(recorded).toMatch(/^[a-f0-9]{40}$/);expect(()=>execFileSync('git',['merge-base','--is-ancestor',recorded,'HEAD'],{stdio:'pipe'})).not.toThrow();}
     // The commit is 40 characters, and cannot be dropped again by a later line.
     const named='Skipped-tests record line 1 (the one in force) does not name the 40-character commit its counts belong to';
     for(const commit of ['bfc082a','B'.repeat(40),'7'.repeat(41),'',null,7])expect(()=>suiteRecord(line({commit})),String(commit)).toThrow(named);
@@ -927,21 +973,18 @@ describe('all named lines are enforced',()=>{
     r=fakeRun({record:standing,changeIO:io=>{io.testConfig=()=>{throw Error('vite.config.ts imports "./missing.mjs", which is no file of HEAD');};}});
     expect(r.line('test')).toBe(held+'vite.config.ts imports "./missing.mjs", which is no file of HEAD');expect(r.calls.map(c=>c.n)).not.toContain('test');
   });
-  it('layout line: whole anchored lines only, zero failed and zero unproven, and the printed source is HEAD',()=>{
-    expect(verifyCpuOutput('layoutcheck',layoutLog(),head)).toBe('source equals HEAD; '+layoutResult);
-    expect(()=>verifyCpuOutput('layoutcheck',layoutLog().replaceAll('\n','\r\n'),head)).not.toThrow();
-    const ten=layoutResult.replace('0 failed','10 failed');expect(ten).toContain('10 failed; 0 unproven;');
-    for(const result of [ten,layoutResult.replace('0 unproven;','20 unproven;'),layoutResult.replace('0 failed','1 failed'),
-      layoutResult.replace('1672 passed','0 passed'),layoutResult.replace('0 unproven with','3 unproven with'),
-      '1672 passed; 0 failed; 0 unproven;',layoutResult+' and more',' '+layoutResult,'note '+layoutResult,
-      layoutResult+'\n'+layoutResult,layoutResult+'\n'+ten,'1662 passed; 10 failed; 0 unproven; 0 failed; 0 unproven; 0 whole-cell N/A.'])
-      expect(()=>verifyCpuOutput('layoutcheck',layoutLog(result),head)).toThrow();
-    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(layoutResult,'6'.repeat(40)),head)).toThrow(/is not HEAD/);
-    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(layoutResult,head.slice(0,7)),head)).toThrow();
-    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(),undefined)).toThrow();
-    expect(()=>verifyCpuOutput('layoutcheck',layoutLog(layoutResult,head,'INCOMPLETE'),head)).toThrow(/not complete/);
-    expect(()=>verifyCpuOutput('layoutcheck',layoutLog()+'\nLayout evidence: complete | source '+head,head)).toThrow(/No single layout evidence line/);
-    expect(()=>verifyCpuOutput('layoutcheck','quoted Layout evidence: complete | source '+head+'\n'+layoutResult,head)).toThrow();
+  it('the old words verify nothing: "Layout evidence: complete" is no longer read by any check',()=>{
+    expect(()=>verifyCpuOutput('layoutcheck',oldLayoutLog,head)).toThrow('Not an approved CPU check: layoutcheck');
+    const old=readPass({...standInPass(),log:oldLayoutLog});
+    expect(old.verified).toBe(false);
+    expect(old.text).toContain('0 lines read as the judge\'s verdict line ("Layout, measured live: ..."); exactly one is needed. The words "Layout evidence:" are those of the earlier stored-evidence reader and verify nothing');
+    // Through the gate, with a child that exits 0 and prints them: a HOLD.
+    const r=fakeRun({change:(n,p)=>{if(n==='layoutcheck')p.stdout=oldLayoutLog;}});
+    expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — /);expect(r.line('layoutcheck')).toContain('verify nothing');
+    // Beside the judge's real lines the old verdict line changes nothing; the old result line reads as a second result line, and two is a HOLD.
+    expect(readPass({...standInPass(),log:'Layout evidence: complete | source '+head+'\n'+standInPass().log}).verified).toBe(true);
+    const both=readPass({...standInPass(),log:oldLayoutLog+'\n'+standInPass().log});
+    expect(both.verified).toBe(false);expect(both.text).toContain('2 lines read as the judge\'s result line');
   });
   it('no stored layout audit can be named: the environment input is gone and the gate sources hold no reader for it',()=>{
     const gone=['CARDIAC','PHASE2','LAYOUT','AUDIT'].join('_');
@@ -990,27 +1033,28 @@ describe('all named lines are enforced',()=>{
 // These stub children are reachable only via module injection, never gate.mjs.
 // No Chromium, recorder, subprocess, network or product modification in this matrix.
 const commands=names.slice(0,8),usesBuild=['determinism','routes','screens','layoutcheck','guided'];
-function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=[]}={}){
+function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=standInLayout,judged=standInPass()}={}){
   const calls=[],prints=[],reads=[],told=[],l=list(),source=head;
   const logs={build:'Config and 2 approved hashes verified. Wrote and verified 51 physical static entry files',
     test:testLog,enginecheck:'# tests 13\n# fail 0\n"fixture": "baseline"\n"fixture": "v2"',
-    routes:'Verified 51 physical static entry files',layoutcheck:layoutLog()};
-  const dist='c'.repeat(64),index='d'.repeat(64);
+    routes:'Verified 51 physical static entry files',layoutcheck:judged.log};
+  const dist=standInDist,index='d'.repeat(64),folders=[];
   const io={programs:()=>['Programs: stand-ins for this test'],freeBytes:()=>layoutDiskBytes,machine:()=>({cores:4,platform:'linux',node:'v20.20.2'}),testConfig:()=>standInSuite[0].config,
     context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),recheck:()=>'stand-in comparison with HEAD',
+    prepareLayout:dir=>{folders.push(dir);return {dir};},readLayout:q=>{expect(q).toEqual({dir:'out/work/test-unique/layoutcheck'});return judged.pass;},judge:standInJudge,
     prepare:(n,dir)=>({name:n,dir}),prepareReceipts:(dir,n)=>({path:dir+'/receipts/'+n+'.jsonl'}),
-    readReceipts:(n,q,extra)=>{told.push({n,path:q.path,extra});return 'stand-in process receipts';},prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
+    readReceipts:(n,q,extra,code)=>{told.push({n,path:q.path,extra,code});return 'stand-in process receipts';},prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
     read:(n,q,c,pin,start,finish)=>{reads.push({n,pin,start,finish,now:Date.now()});return 'same-invocation test readback '+q.dir;},ledger:()=>ledger(l.block),
     list:()=>l,parts:()=>'checked source register',film:()=>'checked original bytes',publication:()=>'Publication withheld under 002'};
   changeIO(io);
   const runner=(cmd,args,options)=>{
     expect(cmd).toBe('npm');const n=args[0]==='test'?'test':args[1];calls.push({n,args,timeout:options.timeout,receipt:options.receipt,at:Date.now()});
-    const result={pid:123,status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
+    const result={pid:123,status:n==='layoutcheck'?judged.status:0,signal:null,stdout:logs[n]??'',stderr:''};change(n,result);
     return result;
   };
   const ok=checkPhaseTwo({runner,io,print:s=>prints.push(s),record,layout});
   const line=n=>prints.find(s=>s.includes(': '+n+' — '))??'';
-  return {ok,calls,prints,reads,told,line,dist,index};
+  return {ok,calls,prints,reads,told,line,dist,index,folders};
 }
 describe('gate with injectable live-command runner',()=>{
   it('requires 8 actual invocations in kit order; exact proof fixture/output; WITHHELD stays non-green and nonblocking',()=>{
@@ -1028,7 +1072,9 @@ describe('gate with injectable live-command runner',()=>{
     expect(r.prints.filter(s=>s.startsWith('VERIFIED: '))).toHaveLength(12);
     expect(r.prints[0]).toBe('Programs: stand-ins for this test');
     expect(r.line('test')).toContain('tests 12 passed, 3 skipped, 0 todo (15)');
-    expect(r.line('layoutcheck')).toContain('source equals HEAD; '+layoutResult);
+    expect(r.calls[6].args).toEqual(['run','layoutcheck','--','--out=out/work/test-unique/layoutcheck']);expect(r.folders).toEqual(['out/work/test-unique/layoutcheck']);
+    expect(r.line('layoutcheck')).toMatch(/^VERIFIED: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck exit 0; \d+\.\d{3} s; stand-in process receipts; source equals HEAD; /);
+    expect(r.line('layoutcheck')).toContain('; '+verifiedLayout+'; measured by the gate for the next record line: 615 files, ');
     expect(r.line('tracked files equal HEAD before and after')).toMatch(/^VERIFIED: /);
   });
   it('prints one time limit per check and passes it to the child: 45 minutes for layoutcheck from one named constant, 15 for the other seven',()=>{
@@ -1053,21 +1099,23 @@ describe('gate with injectable live-command runner',()=>{
     const timed=(n,r)=>{r.error={code:'ETIMEDOUT'};r.status=null;r.signal='SIGKILL';r.group='process group 123 ended; no member of the group left';};
     const late=o=>fakeRun({...o,change:(n,r)=>{if(n==='layoutcheck')timed(n,r);}});
     // Today the record is empty: no pass of the present judge has been reported.
-    expect(layoutRecord).toEqual([]);expect(Object.isFrozen(layoutRecord)).toBe(true);
+    // Whatever the record holds today, it is frozen and every line of it can be read.
+    expect(Object.isFrozen(layoutRecord)).toBe(true);expect(()=>layoutNeeds(layoutRecord,here)).not.toThrow();
     const none=layoutNeeds([]);
     expect(none.minutes).toBe(45);expect(none.bytes).toBe(783117274);
     expect(none.line).toBe('Layout judge figures: a time limit of 45 minutes and 783117274 bytes of free disk are the provisional floors; no finished full pass of the judge is recorded in '+where);
-    let r=fakeRun();expect(r.prints).toContain(none.line);expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2700000);
-    // With no record the machine is not asked for.
-    r=fakeRun({changeIO:io=>{io.machine=()=>{throw Error('not asked');};}});expect(r.line('layoutcheck')).toMatch(/^VERIFIED: /);
+    let r=fakeRun({layout:[]});expect(r.prints).toContain(none.line);expect(r.calls.find(c=>c.n==='layoutcheck').timeout).toBe(2700000);
+    // With no record the machine is not asked for; the judge is started under the floors and its line cannot be VERIFIED.
+    r=fakeRun({layout:[],changeIO:io=>{io.machine=()=>{throw Error('not asked');};}});expect(r.calls.map(c=>c.n)).toContain('layoutcheck');
+    expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck exit 0; /);
     // Both HOLDs that come from the figures say the figure used was the provisional floor.
-    r=fakeRun({changeIO:io=>{io.freeBytes=()=>783117273;}});
-    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: 783117273 bytes free under out/work/test-unique, 783117274 needed (the provisional floor: twice the 391558637 bytes one measured full pass of an earlier layout judge wrote; no finished full pass of the judge is recorded in '+where+'); short disk is a HOLD');
-    r=late({});
-    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — timed out after 45 minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass. The limit used was the provisional floor; no finished full pass of the judge is recorded in '+where);
+    r=fakeRun({layout:[],changeIO:io=>{io.freeBytes=()=>783117273;}});
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: 783117273 bytes free under out/work/test-unique, 783117274 needed (the provisional floor: twice the 391558637 bytes one measured full pass of an earlier layout judge wrote; no finished full pass of the judge is recorded in '+where+'); short disk is a HOLD');
+    r=late({layout:[]});
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — timed out after 45 minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass. The limit used was the provisional floor; no finished full pass of the judge is recorded in '+where);
     // A record line from this machine, larger than the floors: twice the record, and not provisional.
     const pass=(o={})=>({judge:'24dbdff',head:'b'.repeat(40),auditSha256:'a'.repeat(64),auditBytes:1000000,fileBytes:599000000,windowSeconds:1790.5,wallSeconds:1800.25,cores:4,platform:'linux',node:'v20.20.2',
-      reason:'STATED by the judge\'s author, a stand-in line for this test',...o});
+      judgePin:standInPin,passed:1500,failed:0,unproven:0,notApplicable:172,reason:'STATED by the judge\'s author, a stand-in line for this test',...o});
     const named='the full pass of judge 24dbdff on bbbbbbb recorded in '+where+' (1800.25 s, 600000000 bytes, 4 cores, linux)';
     let n=layoutNeeds([pass()],here);
     expect(n.minutes).toBe(61);expect(n.bytes).toBe(1200000000);expect(n.timeWords).toBe('twice '+named);expect(n.diskWords).toBe('twice '+named);
@@ -1079,10 +1127,10 @@ describe('gate with injectable live-command runner',()=>{
     for(const c of r.calls)if(c.n!=='layoutcheck')expect(c.timeout).toBe(900000);
     // The floor's bytes are no longer enough.
     r=fakeRun({layout:[pass()],changeIO:io=>{io.freeBytes=()=>1199999999;}});
-    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: 1199999999 bytes free under out/work/test-unique, 1200000000 needed (twice '+named+'); short disk is a HOLD');
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: 1199999999 bytes free under out/work/test-unique, 1200000000 needed (twice '+named+'); short disk is a HOLD');
     expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
     r=late({layout:[pass()],changeIO:io=>{io.freeBytes=()=>1200000000;}});
-    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — timed out after 61 minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass. The limit used was twice '+named);
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — timed out after 61 minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass. The limit used was twice '+named);
     // The longer of the two times is the one doubled; the last line is the one in force.
     expect(layoutNeeds([pass({windowSeconds:2000,wallSeconds:1900})],here).minutes).toBe(67);
     expect(layoutNeeds([pass({fileBytes:1}),pass()],here).bytes).toBe(1200000000);expect(layoutNeeds([pass(),pass({fileBytes:699000000})],here).bytes).toBe(1400000000);
@@ -1100,7 +1148,7 @@ describe('gate with injectable live-command runner',()=>{
       expect(n.line).toBe('Layout judge figures: a time limit of 61 minutes ('+words+') and 1200000000 bytes of free disk ('+words+')');
       r=fakeRun({layout:[pass(o)],changeIO:io=>{io.freeBytes=()=>783117274;}});
       expect(r.prints).toContain(n.line);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
-      expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: 783117274 bytes free under out/work/test-unique, 1200000000 needed ('+words+'); short disk is a HOLD');
+      expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: 783117274 bytes free under out/work/test-unique, 1200000000 needed ('+words+'); short disk is a HOLD');
       // A small record from another machine: the floor, with the same words.
       n=layoutNeeds([pass({...o,fileBytes:99000000,windowSeconds:590,wallSeconds:600})],here);
       expect(n.minutes).toBe(45);expect(n.bytes).toBe(783117274);expect(n.timeWords).toContain('provisional, record from another machine (this machine: '+its+'): the larger of the floor and twice ');
@@ -1113,7 +1161,12 @@ describe('gate with injectable live-command runner',()=>{
       [{reason:''},at+' gives no reason; a figure without one is a HOLD'],[{reason:'too short'},at+' gives no reason'],[{reason:undefined},at+' gives no reason'],
       [{judge:'24dbdf'},at+' does not name the judge commit and the 40-character head it judged'],[{judge:undefined},at+' does not name the judge commit'],[{head:'bfc082a'},at+' does not name the judge commit'],
       [{auditSha256:'a'.repeat(63)},at+' does not give the SHA-256 and the length of audit.json'],[{auditBytes:0},at+' does not give the SHA-256 and the length of audit.json'],[{auditBytes:'1000000'},at+' does not give the SHA-256'],
-      [{fileBytes:0},at+' does not give the sum of the per-file byte counts'],[{fileBytes:1.5},at+' does not give the sum'],[{fileBytes:Number.MAX_SAFE_INTEGER},at+' does not give the sum'],[{fileBytes:undefined},at+' does not give the sum'],
+      [{fileBytes:0},at+' does not give the bytes of the files the pass wrote'],[{fileBytes:1.5},at+' does not give the bytes of the files'],[{fileBytes:Number.MAX_SAFE_INTEGER},at+' does not give the bytes of the files'],[{fileBytes:undefined},at+' does not give the bytes of the files'],
+      // The adapting commit: the judge's own files and the four numbers of the recorded pass.
+      [{judgePin:undefined},at+' does not give the SHA-256 of the judge\'s own files at the recorded pass (tools/layoutcheck without its test files)'],[{judgePin:'b0e9347f6b9f182819681796c8278b9b2446d5f6'},at+' does not give the SHA-256 of the judge\'s own files'],
+      [{judgePin:'7'.repeat(63)},at+' does not give the SHA-256 of the judge\'s own files'],
+      [{passed:undefined},at+' does not give the four numbers of the recorded pass (passed, failed, unproven, notApplicable)'],[{failed:-1},at+' does not give the four numbers'],[{unproven:1.5},at+' does not give the four numbers'],
+      [{notApplicable:'172'},at+' does not give the four numbers'],[{notApplicable:undefined},at+' does not give the four numbers'],[{passed:0,failed:0,unproven:0,notApplicable:1672},at+' does not give the four numbers'],
       [{windowSeconds:0},at+' does not give window.seconds and the seconds of the whole command'],[{wallSeconds:NaN},at+' does not give window.seconds'],[{wallSeconds:'1800'},at+' does not give window.seconds'],[{wallSeconds:Infinity},at+' does not give window.seconds'],[{wallSeconds:undefined},at+' does not give window.seconds'],
       [{cores:0},at+' does not give the cores, platform and node of the machine that ran the pass'],[{platform:''},at+' does not give the cores'],[{node:'20.20.2'},at+' does not give the cores'],[{node:undefined},at+' does not give the cores'],
     ]){
@@ -1125,12 +1178,12 @@ describe('gate with injectable live-command runner',()=>{
     for(const m of [undefined,null,{},{cores:0,platform:'linux'},{cores:4},{cores:4,platform:''},{cores:'4',platform:'linux'}])expect(()=>layoutNeeds([pass()],m)).toThrow('No reading of this machine\'s cores and platform');
     r=fakeRun({layout:[pass({reason:''})]});
     expect(r.ok).toBe(false);expect(r.prints).toContain('Layout judge figures: none; '+at+' gives no reason; a figure without one is a HOLD. layoutcheck will not be started');
-    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: '+at+' gives no reason; a figure without one is a HOLD');
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: '+at+' gives no reason; a figure without one is a HOLD');
     expect(r.calls.map(c=>c.n)).toEqual(commands.filter(c=>c!=='layoutcheck'));
     r=fakeRun({layout:[pass()],changeIO:io=>{io.machine=()=>{throw Error('no reading');};}});
-    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck — not started: no reading');expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: no reading');expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
     r=fakeRun({layout:[pass()],changeIO:io=>{delete io.machine;}});
-    expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
     // The live reading is the machine's own, read the way the judge writes it in audit.json.
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
     expect(text).toContain("machine:()=>({cores:availableParallelism(),platform:process.platform,node:process.version}),");
@@ -1142,9 +1195,9 @@ describe('gate with injectable live-command runner',()=>{
     // The two figures are written once each: the measured pass, and twice that.
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
     expect(text.match(/391558637|783117274/g)).toEqual(['391558637']);expect(text).toContain('export const layoutDiskBytes=2*layoutPassBytes;');
-    const short=free=>'HOLD: layoutcheck — npm run layoutcheck — not started: '+free+' bytes free under out/work/test-unique, 783117274 needed (the provisional floor: twice the 391558637 bytes one measured full pass of an earlier layout judge wrote; no finished full pass of the judge is recorded in tools/phase-two-check.mjs (layoutRecord)); short disk is a HOLD';
+    const short=free=>'HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: '+free+' bytes free under out/work/test-unique, 783117274 needed (the provisional floor: twice the 391558637 bytes one measured full pass of an earlier layout judge wrote; no finished full pass of the judge is recorded in tools/phase-two-check.mjs (layoutRecord)); short disk is a HOLD';
     for(const free of [0,1,358400,783117273]){
-      const asked=[],r=fakeRun({changeIO:io=>{io.freeBytes=dir=>{asked.push(dir);return free;};}});
+      const asked=[],r=fakeRun({layout:[],changeIO:io=>{io.freeBytes=dir=>{asked.push(dir);return free;};}});
       expect(r.ok,String(free)).toBe(false);expect(r.line('layoutcheck')).toBe(short(free));
       // Read once, for this run's directory, and the judge was never started; the other seven were.
       expect(asked).toEqual(['out/work/test-unique']);expect(r.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!=='layoutcheck'));
@@ -1159,10 +1212,10 @@ describe('gate with injectable live-command runner',()=>{
     // No reading is not a pass: a reader that fails, or gives something that is not a whole number of bytes, holds the line unstarted.
     for(const reading of [()=>{throw Error('statfs failed');},()=>undefined,()=>NaN,()=>-1,()=>1e300,()=>'783117274',()=>783117274.5]){
       const r=fakeRun({changeIO:io=>{io.freeBytes=reading;}});
-      expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+      expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck — not started: /);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
     }
     const none=fakeRun({changeIO:io=>{delete io.freeBytes;}});
-    expect(none.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck — not started: /);expect(none.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    expect(none.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck — not started: /);expect(none.calls.map(c=>c.n)).not.toContain('layoutcheck');
     expect(refuseShortDisk(783117274,'x')).toBe(783117274);expect(()=>refuseShortDisk(10,'x',11)).toThrow('10 bytes free under x, 11 needed');
     expect(()=>refuseShortDisk(10,'x',0)).toThrow();expect(()=>refuseShortDisk(10,'x',NaN)).toThrow();
     // The live reader is the file system's own count for the run directory, read with statfs and nothing else.
@@ -1173,14 +1226,14 @@ describe('gate with injectable live-command runner',()=>{
     expect(()=>freeDiskBytes(join(temp('disk'),'absent'))).toThrow();
   });
   for(const name of commands)it('a timeout of '+name+' is a HOLD, never a pass',()=>{
-    const r=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'}),
+    const r=fakeRun({layout:[],change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'}),
       group:'process group 123 ended; no member of the group left'});}});
     expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
     // The lead's ruling of 7:57 PM, item 5: a HOLD that comes from the layout time limit says that the figure used was the provisional floor.
     const floorWords=name==='layoutcheck'?'. The limit used was the provisional floor; no finished full pass of the judge is recorded in tools/phase-two-check.mjs (layoutRecord)':'';
     expect(r.line(name)).toBe('HOLD: '+name+' — npm '+r.calls.find(c=>c.n===name).args.join(' ')+' — timed out after '+(name==='layoutcheck'?45:15)+' minutes; process group 123 ended; no member of the group left; a timeout is a HOLD, never a pass'+floorWords);
     // A runner that does not say what became of the group is reported as such, never as ended.
-    const silent=fakeRun({change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
+    const silent=fakeRun({layout:[],change:(n,p)=>{if(n===name)Object.assign(p,{status:null,signal:'SIGTERM',error:Object.assign(Error('spawnSync node ETIMEDOUT'),{code:'ETIMEDOUT'})});}});
     expect(silent.line(name).endsWith(' minutes; its process group was not ended by the gate; a timeout is a HOLD, never a pass'+floorWords)).toBe(true);
     expect(r.prints.at(-1)).toMatch(/^HOLD: Phase 2 did not pass\./);
   });
@@ -1269,7 +1322,9 @@ describe('each of the eight checks needs its own process receipts',()=>{
     const r=fakeRun();expect(r.ok).toBe(true);
     expect(r.calls.map(c=>c.receipt)).toEqual(commands.map(n=>'out/work/test-unique/receipts/'+n+'.jsonl'));
     expect(r.told.map(t=>[t.n,t.path,t.extra])).toEqual(commands.map(n=>[n,'out/work/test-unique/receipts/'+n+'.jsonl',
-      n==='determinism'?['--fixture=proof','--out=out/work/test-unique/determinism']:n==='screens'?['--out=out/work/test-unique/screens']:n==='test'?['--allowOnly=false']:[]]));
+      n==='determinism'?['--fixture=proof','--out=out/work/test-unique/determinism']:n==='screens'||n==='layoutcheck'?['--out=out/work/test-unique/'+n]:n==='test'?['--allowOnly=false']:[]]));
+    // Each receipt is asked for with the exit code the gate saw.
+    expect(r.told.map(t=>t.code)).toEqual(commands.map(()=>0));
     for(const n of commands)expect(r.line(n)).toContain(' s; stand-in process receipts');
   });
   for(const name of commands)it(name+': exit 0 and every expected printed line is a HOLD when its processes left no receipt',()=>{
@@ -1315,15 +1370,22 @@ describe('the five changes that used to go uncaught',()=>{
     }
   });
   it('2. exit 0 is not enough: the completed-work marks are checked inside the gate for every CPU check',()=>{
-    for(const name of ['build','test','enginecheck','routes','layoutcheck'])for(const out of ['','PASS','ok\n']){
+    for(const name of ['build','test','enginecheck','routes'])for(const out of ['','PASS','ok\n']){
       const r=fakeRun({change:(n,p)=>{if(n===name){p.stdout=out;p.stderr='';}}});
       expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
       expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — npm .* — output validation failed: '));
     }
-    const ten=fakeRun({change:(n,p)=>{if(n==='layoutcheck')p.stdout=layoutLog(layoutResult.replace('0 failed','10 failed'));}});
-    expect(ten.ok).toBe(false);expect(ten.line('layoutcheck')).toContain('output validation failed: Layout result is not zero failed and zero unproven');
-    const other=fakeRun({change:(n,p)=>{if(n==='layoutcheck')p.stdout=layoutLog(layoutResult,'6'.repeat(40));}});
-    expect(other.ok).toBe(false);expect(other.line('layoutcheck')).toContain('is not HEAD');
+    // The layout judge: exit 0 with none of its lines is a HOLD that says no number could be read, though audit.json is there.
+    for(const out of ['','PASS','ok\n']){
+      const r=fakeRun({change:(n,p)=>{if(n==='layoutcheck'){p.stdout=out;p.stderr='';}}});
+      expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);
+      expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck exit 0; \d+\.\d{3} s; stand-in process receipts; /);
+      expect(r.line('layoutcheck')).toContain('0 lines read as the judge\'s verdict line');expect(r.line('layoutcheck')).toContain('0 lines read as the judge\'s result line');
+    }
+    const ten=fakeRun({judged:layoutPass({counts:{failed:10},word:'complete',status:0})});
+    expect(ten.ok).toBe(false);expect(ten.line('layoutcheck')).toContain('; 1490 passed; 10 failed; 0 unproven; 172 not applicable (the same four by the gate\'s own recount of the 1672 cells in this run\'s audit.json); not verified: 10 failed and 0 unproven cells; a passing word beside 10 failed and 0 unproven cells: the verdict and the numbers disagree');
+    const other=fakeRun({judged:layoutPass({source:'6'.repeat(40)})});
+    expect(other.ok).toBe(false);expect(other.line('layoutcheck')).toContain('The judge\'s source 6666666666666666666666666666666666666666 is not HEAD');
   });
   it('3. a package.json script that differs from the reviewed text is refused and its child is not started',()=>{
     for(const name of commands)for(const text of [s=>s+' ','true',undefined]){
@@ -1356,5 +1418,349 @@ describe('the five changes that used to go uncaught',()=>{
     // The window itself is exercised on real files in the record tests above.
     const out=fakeRun({changeIO:io=>{io.read=(n,q,c,pin,start,finish)=>{timeWindow(new Date(finish+1).toISOString(),start,finish);return 'unreachable';};}});
     expect(out.ok).toBe(false);for(const n of ['determinism','screens','guided'])expect(out.line(n)).toContain('output validation failed: Receipt timestamp outside this invocation');
+  });
+});
+
+// The adapting commit (the lead's rulings of December 4, 2026, 8:55, 9:06 and 9:11 PM MT): the gate runs the live layout judge
+// and recounts this run's audit.json. One test for each rule. The stand-in pass is shaped as tools/layoutcheck/cli.mjs writes it.
+describe('the live layout judge: the line is read from this run\'s audit.json, never from words or an exit code alone',()=>{
+  const where='tools/phase-two-check.mjs (layoutRecord)';
+  const held=(r,...words)=>{expect(r.verified,words[0]).toBe(false);for(const w of words)expect(r.text,w).toContain(w);};
+  it('a full, bound, recounted pass with nothing failed or unproven is VERIFIED, and says what it stood on',()=>{
+    const r=readPass();expect(r.verified).toBe(true);expect(r.text.startsWith(verifiedLayout+'; measured by the gate for the next record line: 615 files, ')).toBe(true);
+    expect(r.numbers).toEqual({passed:1500,failed:0,unproven:0,notApplicable:172});
+    expect(readPass({...standInPass(),log:standInPass().log.replaceAll('\n','\r\n')}).verified).toBe(true);
+    expect(layoutCells(standInPass().report,cfg())).toEqual({passed:1500,failed:0,unproven:0,notApplicable:172,total:1672});
+  });
+  it('the two lines: exactly one of each, whole lines, a known word, and the source is HEAD in 40 characters',()=>{
+    const p=standInPass(),verdict='Layout, measured live: complete | source '+head,result='1500 passed; 0 failed; 0 unproven; 172 not applicable.';
+    expect(p.log).toContain('\n'+verdict+'\n');expect(p.log).toContain('\n'+result+'\n');
+    const log=f=>({...p,log:f(p.log)});
+    held(readPass(log(s=>s.replace(verdict+'\n',''))),'0 lines read as the judge\'s verdict line ("Layout, measured live: ..."); exactly one is needed');
+    held(readPass(log(s=>s+'\n'+verdict)),'2 lines read as the judge\'s verdict line');
+    held(readPass(log(s=>s+'\nnote: "'+verdict+'"')),'2 lines read as the judge\'s verdict line');
+    held(readPass(log(s=>s+'\n  Layout, measured live: INCOMPLETE | source '+head)),'2 lines read as the judge\'s verdict line');
+    for(const bad of [' '+verdict,verdict+' ','note '+verdict,verdict.replace('complete','COMPLETE'),verdict.replace('complete','complete.'),verdict.replace('complete','ok'),verdict.replace(' | source','  | source'),
+      verdict.slice(0,-1),verdict+'5','Layout, measured live: complete'])
+      held(readPass(log(s=>s.replace(verdict,bad))),'The judge\'s verdict line is not one the gate can read: ');
+    held(readPass(log(s=>s.replace(result+'\n',''))),'0 lines read as the judge\'s result line ("N passed; N failed; N unproven; N not applicable."); exactly one is needed');
+    held(readPass(log(s=>s+'\n'+result)),'2 lines read as the judge\'s result line');
+    held(readPass(log(s=>s+'\nearlier: 1 passed; 0 failed; 0 unproven; 0 not applicable.')),'2 lines read as the judge\'s result line');
+    for(const bad of [' '+result,result.slice(0,-1),result+' and more','01500 passed; 0 failed; 0 unproven; 172 not applicable.','1500 passed; 0 failed; 0 unproven; 172 whole-cell N/A.','1500 passed; 0 failed; 0 unproven;'])
+      held(readPass(log(s=>s.replace(result,bad))),'The judge\'s result line is not one the gate can read: ');
+    // The source: another commit printed and written, or HEAD not known to the gate.
+    held(readPass(layoutPass({source:'6'.repeat(40)})),'The judge\'s source '+'6'.repeat(40)+' is not HEAD','audit.json is of commit '+'6'.repeat(40)+', not HEAD');
+    held(readPass(standInPass(),{source:undefined}),'is not HEAD');
+    held(readPass(log(s=>s.replace(verdict,verdict.slice(0,-33)))),'The judge\'s verdict line is not one the gate can read');
+  });
+  it('audit.json is this run\'s: the hash on the judge\'s line, the schema, the commit, the folder and the distribution',()=>{
+    const p=standInPass(),named='Audit: '+layoutOut+'/audit.json sha256 '+sha(p.pass.audit);expect(p.log).toContain('\n'+named+'\n');
+    const log=f=>({...p,log:f(p.log)}),not='is not the one named on a single "Audit:" line of the judge';
+    held(readPass(log(s=>s.replace(sha(p.pass.audit),'0'.repeat(64)))),not);
+    held(readPass(log(s=>s.replace(named+'\n',''))),not);held(readPass(log(s=>s+'\n'+named)),not);
+    held(readPass(log(s=>s.replace(named,'Audit: /elsewhere/audit.json sha256 '+sha(p.pass.audit)))),not);
+    // The bytes the gate read are not those the judge named, though the printed line is untouched.
+    held(readPass({...p,pass:{...p.pass,audit:Buffer.concat([p.pass.audit,Buffer.from(' ')])}}),not);
+    held(readPass({...p,pass:{...p.pass,audit:null}}),'No audit.json was written under '+layoutOut+' in this run');
+    held(readPass({...p,pass:null}),'No audit.json was written under');
+    held(readPass({...p,pass:null},{passFault:'Not a regular file in the layout judge\'s output folder: x'}),'The judge\'s output folder '+layoutOut+' could not be read: Not a regular file');
+    held(readPass(layoutPass({change:(r,q)=>{q.audit=Buffer.from('not JSON');}})),'audit.json: ');
+    held(readPass(layoutPass({change:(r,q)=>{q.audit=Buffer.from('[]');}})),'audit.json is not a record');
+    held(readPass(layoutPass({change:r=>{r.schema='cardiac-layout-live/2';}})),'audit.json is not of the schema cardiac-layout-live/1');
+    held(readPass(layoutPass({change:r=>{r.subject.commit='6'.repeat(40);}})),'audit.json is of commit '+'6'.repeat(40)+', not HEAD');
+    held(readPass(layoutPass({change:r=>{delete r.subject;}})),'audit.json is of commit undefined, not HEAD');
+    held(readPass(layoutPass({change:r=>{r.output='/another/run/layoutcheck';}})),'audit.json was written for another output folder than this run\'s');
+    for(const edit of [r=>{r.dist.before='e'.repeat(64);},r=>{r.dist.after='e'.repeat(64);},r=>{delete r.dist;}])
+      held(readPass(layoutPass({change:edit})),'audit.json is of another distribution than this run\'s build ('+standInDist+')');
+    held(readPass(layoutPass({dist:'e'.repeat(64)})),'audit.json is of another distribution');
+    // Every number is still printed beside such a fault.
+    expect(readPass(layoutPass({change:r=>{r.subject.commit='6'.repeat(40);}})).text.startsWith('1500 passed; 0 failed; 0 unproven; 172 not applicable (')).toBe(true);
+  });
+  it('only a full pass is read: a partial run, a missing visit or a visit that is not of the configuration is a HOLD',()=>{
+    held(readPass(layoutPass({word:'PARTIAL RUN, NOT A VERDICT',change:r=>{r.partial=true;}})),'audit.json is of a partial run; only a full pass is read','the judge\'s word is "PARTIAL RUN, NOT A VERDICT", not "complete"');
+    held(readPass(layoutPass({change:r=>{r.partial=true;}})),'audit.json is of a partial run');
+    const each='audit.json does not hold one visit for each of the 152 screen and size pairs of the configuration at HEAD';
+    for(const edit of [r=>{r.tuples.pop();},r=>{r.tuplesVisited=151;},r=>{r.tuplesExpected=151;r.tuplesVisited=151;},r=>{r.tuples[1].id=r.tuples[0].id;},r=>{r.tuples[0].id='ZZ-9/wide';},r=>{r.tuples=undefined;}])
+      held(readPass(layoutPass({change:edit})),each);
+  });
+  it('every file audit.json lists is in the folder with its length and SHA-256, and the folder holds what audit.json says was written',()=>{
+    const listed='A file listed in audit.json is not under '+layoutOut+' with its listed length and SHA-256: ';
+    held(readPass(layoutPass({change:(r,q)=>{q.files=q.files.filter(f=>f.name!=='FI-1-wide.png');r.written.filesBeforeTheAudit--;r.written.bytesBeforeTheAudit-='FI-1-wide.png'.length;}})),listed+'FI-1-wide.png');
+    held(readPass(layoutPass({change:(r,q)=>{q.files=q.files.map(f=>f.name==='FI-1-wide.png'?{...f,sha256:'0'.repeat(64)}:f);}})),listed+'FI-1-wide.png');
+    held(readPass(layoutPass({change:(r,q)=>{q.files=q.files.map(f=>f.name==='FI-1-wide.still.png'?{...f,bytes:f.bytes+1}:f);r.written.bytesBeforeTheAudit++;}})),listed+'FI-1-wide.still.png');
+    held(readPass(layoutPass({change:(r,q)=>{q.files=q.files.map(f=>f.name==='fixture-ok-wide.png'?{...f,sha256:'0'.repeat(64)}:f);}})),listed+'fixture-ok-wide.png');
+    // The folder's own totals, by the gate's sum: a file more, a file less or other bytes than audit.json says.
+    held(readPass(layoutPass({change:(r,q)=>{q.files=[...q.files,{name:'left-over.png',bytes:5,sha256:'0'.repeat(64)}];}})),'audit.json says the pass wrote 614 files, ',' bytes before the audit; the gate finds 615 files, ');
+    held(readPass(layoutPass({change:r=>{r.written.bytesBeforeTheAudit++;}})),'before the audit; the gate finds 614 files, ');
+    held(readPass(layoutPass({change:r=>{delete r.written;}})),'audit.json says the pass wrote undefined files');
+    held(readPass(layoutPass({change:r=>{for(const x of r.tuples){x.files=[];x.still.files=[];x.reduced.files=[];}for(const x of r.selfTest)x.files=[];}})),'audit.json lists no file');
+    held(readPass(layoutPass({change:r=>{delete r.tuples[0].still;}})),'The files listed in audit.json: ');
+  });
+  it('the judge\'s self-test is in this run\'s audit.json: every fixture row of HEAD, counted by the gate, judged as written',()=>{
+    held(readPass(layoutPass({change:r=>{delete r.selfTest;}})),'audit.json holds no self-test of the judge');
+    held(readPass(layoutPass({change:r=>{r.selfTest=[];}})),'The judge\'s self-test in audit.json covers 0 fixture pages; tools/layoutcheck/fixtures/index.mjs at HEAD has 3 by the gate\'s count, and the names must be the same');
+    held(readPass(layoutPass({change:r=>{r.selfTest.pop();}})),'covers 2 fixture pages; tools/layoutcheck/fixtures/index.mjs at HEAD has 3');
+    held(readPass(layoutPass({change:r=>{r.selfTest[2].fixture='ok-wide';}})),'covers 3 fixture pages; tools/layoutcheck/fixtures/index.mjs at HEAD has 3 by the gate\'s count, and the names must be the same');
+    held(readPass(layoutPass({change:r=>{r.selfTest[1].ok=false;r.selfTest[1].wrong=[{clause:'x'}];}})),'1 of 3 fixture pages were not judged as written in this run: ok-phone');
+    for(const edit of [x=>{x.ok='true';},x=>{delete x.ok;},x=>{x.wrong=[{}];},x=>{delete x.wrong;}])held(readPass(layoutPass({change:r=>{edit(r.selfTest[0]);}})),'1 of 3 fixture pages were not judged as written in this run: ok-wide');
+    // The gate's own count is of HEAD: one row more there than the judge ran is a HOLD; no count is a HOLD.
+    held(readPass(standInPass(),{judge:{...standInJudge(),fixtures:[...standInFixtures,'small-target-phone']}}),'covers 3 fixture pages; tools/layoutcheck/fixtures/index.mjs at HEAD has 4');
+    held(readPass(standInPass(),{judge:{...standInJudge(),fixtures:[]}}),'No count of the judge\'s fixture pages at HEAD');
+    held(readPass(standInPass(),{judge:null,judgeFault:'git failed'}),'No count of the judge\'s fixture pages at HEAD: git failed','(tools/layoutcheck without its test files: not read, git failed) are not those of the recorded pass');
+    // The rows of the real file at HEAD, three ways: the gate's reading of the text, the list the judge itself loads, and the plain count of rows.
+    const text=readFileSync('tools/layoutcheck/fixtures/index.mjs','utf8'),names=fixtureNames(text);
+    expect(names).toEqual(judgeFixtures.map(f=>f.name));expect(names.length).toBe(text.split('\n').filter(l=>/^\s*fx\(/.test(l)).length);expect(names.length).toBeGreaterThan(100);
+    // What the gate cannot read as a plain row is a fault, not a smaller count.
+    const row="  fx('ok', 'wide', {[cap]: S}),",list=rows=>'const S = 1;\nexport const fixtures = [\n'+rows.join('\n')+'\n];\n';
+    expect(fixtureNames(list([row,row.replace('wide','phone')]))).toEqual(['ok-wide','ok-phone']);
+    // A whole-line comment between rows is no row to the judge and none to the gate: a row commented out is not counted.
+    expect(fixtureNames(list([row,'  // The beating check (lead\'s ruling 14).','  // fx(\'gone\', \'wide\', {[cap]: S}),',row.replace('wide','phone')]))).toEqual(['ok-wide','ok-phone']);
+    // The last row may stand without its comma, as it does in the judge's file.
+    expect(fixtureNames(list([row,row.replace('wide','phone').slice(0,-1)]))).toEqual(['ok-wide','ok-phone']);
+    for(const bad of [list([row,'  ...more,']),list([row,'']),list([row,row]),list([]),list(['  // fx(\'gone\', \'wide\', {[cap]: S}),']),list([row])+'fixtures.length = 0;\n',list([row]).replace('export const fixtures = [','export const fixtures = [ '),
+      list([row])+list([row]),'',undefined,
+      // A row hidden behind a comment's end, a row that opens a string or a comment, a row with a call in it, a row with no comma, a comment not on its own line.
+      list([row,'  // note\u2028  fx(\'hidden\', \'wide\', {[cap]: S}),']),list([row,'  // note\r  fx(\'hidden\', \'wide\', {[cap]: S}),']),list([row,'  /* fx(\'gone\', \'wide\', {[cap]: S}), */']),
+      list([row,"  fx('open', 'wide', {[cap]: `}),",row.replace('wide','phone'),'  // `}),']),list([row,"  fx('call', 'wide', {[cap]: more()}),"]),list([row,row.replace('wide','phone').slice(0,-1)+';']),
+      list([row,row.replace('wide','phone')+' // fx(\'x\', \'wide\', {}),']),list([row,"  fx('spread', 'wide', {...S}),"])])expect(()=>fixtureNames(bad),String(bad)).toThrow();
+  });
+  it('the recount: every cell of the configuration once, settled from its own clauses, and three counts equal',()=>{
+    const cell=k=>r=>r.cells[k];
+    // A failed clause under a cell written as passed: the cell is named.
+    let p=layoutPass({change:r=>{r.cells[200].clauses[1].status='failed';}});
+    held(readPass(p),'Cell '+p.report.cells[200].id+' is written as "passed" where its own clauses give failed');
+    p=layoutPass({change:r=>{r.cells[200].clauses[0].status='unproven';}});
+    held(readPass(p),'Cell '+p.report.cells[200].id+' is written as "passed" where its own clauses give unproven');
+    p=layoutPass({change:r=>{r.cells[0].status='passed';}});
+    held(readPass(p),'Cell '+p.report.cells[0].id+' is written as "notApplicable" where its own clauses give notApplicable'.replace('"notApplicable" where','"passed" where'));
+    for(const edit of [c=>{c.clauses=[];},c=>{delete c.clauses;},c=>{c.clauses[0].status='ok';},c=>{c.clauses[0].status='__proto__';},c=>{delete c.clauses[0].status;}]){
+      p=layoutPass({change:r=>{edit(r.cells[300]);}});held(readPass(p),'Cell '+p.report.cells[300].id+' has a clause without one of the four results');
+    }
+    // Cells left out, doubled or not of the configuration.
+    held(readPass(layoutPass({change:r=>{r.cells.pop();}})),'audit.json holds 1671 cells; the configuration at HEAD has 1672 (screens × sizes × limits)');
+    for(const edit of [r=>{r.cells.push(r.cells[5]);},r=>{r.cells[6].id=r.cells[5].id;},r=>{r.cells[6].id='ZZ-9/wide/text';},r=>{r.cells[6]=null;}])
+      held(readPass(layoutPass({change:edit})),'audit.json holds a cell that is no cell of the configuration at HEAD, or holds one twice: ');
+    held(readPass(layoutPass({change:r=>{delete r.cells;}})),'audit.json has no list of cells');
+    // The cells say one thing and audit.json's own counts another; or both agree and the printed line says a third.
+    for(const edit of [r=>{r.counts.passed++;},r=>{r.counts.failed=1;},r=>{r.counts.total=1671;},r=>{delete r.counts;}])
+      held(readPass(layoutPass({change:edit})),'The gate\'s recount of the cells in this run\'s audit.json (1500 passed; 0 failed; 0 unproven; 172 not applicable) is not the count audit.json gives');
+    const lied=readPass(layoutPass({counts:{failed:3},word:'complete',status:0,reword:s=>s.replace('1497 passed; 3 failed;','1500 passed; 0 failed;')}));
+    held(lied,'The gate\'s recount of the cells in this run\'s audit.json (1497 passed; 3 failed; 0 unproven; 172 not applicable) is not what the judge printed');
+    expect(lied.text.startsWith('1500 passed; 0 failed; 0 unproven; 172 not applicable (as the judge printed them); not verified: ')).toBe(true);
+    // With no readable line the recount is what is printed.
+    const quiet=readPass(layoutPass({reword:s=>s.replace('1500 passed; 0 failed; 0 unproven; 172 not applicable.\n','')}));
+    expect(quiet.verified).toBe(false);expect(quiet.text.startsWith('1500 passed; 0 failed; 0 unproven; 172 not applicable (the gate\'s recount of this run\'s audit.json; the judge\'s own line could not be read); not verified: ')).toBe(true);
+    expect(readPass({...standInPass(),log:'',pass:null}).text.startsWith('the four numbers could not be read; not verified: ')).toBe(true);
+  });
+  it('the word, the exit code and the numbers must agree; exit 1 is read for its numbers and can never verify',()=>{
+    // The pass the judge's author reported on December 4, 2026: exit 1, INCOMPLETE, 0 / 452 / 1220 / 0. A HOLD that carries the four numbers.
+    const line={...standInLayout[0],passed:0,failed:452,unproven:1220,notApplicable:0};
+    const real=readPass(layoutPass({counts:{failed:452,unproven:1220,notApplicable:0}}),{line});
+    expect(real.verified).toBe(false);expect(real.numbers).toEqual({passed:0,failed:452,unproven:1220,notApplicable:0});
+    expect(real.text.startsWith('0 passed; 452 failed; 1220 unproven; 0 not applicable (the same four by the gate\'s own recount of the 1672 cells in this run\'s audit.json); not verified: '+
+      'the judge exited 1; that exit is read for its numbers and can never verify; the judge\'s word is "INCOMPLETE", not "complete"; 452 failed and 1220 unproven cells; no cell passed; measured by the gate for the next record line: 615 files, ')).toBe(true);
+    // A passing word beside a failed or an unproven cell.
+    held(readPass(layoutPass({counts:{failed:1},word:'complete',status:0})),'1 failed and 0 unproven cells; a passing word beside 1 failed and 0 unproven cells: the verdict and the numbers disagree');
+    held(readPass(layoutPass({counts:{unproven:2},word:'complete',status:0})),'0 failed and 2 unproven cells; a passing word beside 0 failed and 2 unproven cells: the verdict and the numbers disagree');
+    // A passing exit code beside them, or beside another word; a failing one beside "complete".
+    held(readPass(layoutPass({counts:{failed:1},status:0})),'exit 0 beside the word "INCOMPLETE": the two disagree','a passing exit code beside 1 failed and 0 unproven cells: the verdict and the numbers disagree');
+    held(readPass(layoutPass({word:'INCOMPLETE',status:0})),'the judge\'s word is "INCOMPLETE", not "complete"','exit 0 beside the word "INCOMPLETE": the two disagree');
+    held(readPass(layoutPass({status:1})),'the judge exited 1; that exit is read for its numbers and can never verify','exit 1 beside the word "complete": the two disagree');
+    // audit.json's own word against the printed one.
+    held(readPass(layoutPass({change:r=>{r.verdict='INCOMPLETE';}})),'audit.json says "INCOMPLETE" (complete: true) where the judge printed "complete"');
+    held(readPass(layoutPass({change:r=>{r.complete=false;}})),'audit.json says "complete" (complete: false) where the judge printed "complete"');
+    // Nothing failed, nothing unproven and nothing passed is not a pass.
+    held(readPass(layoutPass({counts:{notApplicable:1672}}),{line:{...standInLayout[0],notApplicable:1672}}),'no cell passed');
+    // A visit with a load fault, told or untold.
+    let p=layoutPass({word:'INCOMPLETE',change:r=>{r.tuples[3].faults=['page error'];r.tuplesWithFaults=[r.tuples[3].id];}});
+    held(readPass(p),'1 screen and size pairs had load faults: '+p.report.tuples[3].id);
+    held(readPass(layoutPass({change:r=>{r.tuples[3].faults=['page error'];}})),'audit.json names 0 visits with load faults; the gate counts 1');
+    held(readPass(layoutPass({change:r=>{delete r.tuples[3].faults;}})),'the gate counts 1');
+    held(readPass(layoutPass({change:r=>{delete r.tuplesWithFaults;}})),'audit.json names no list of visits with load faults; the gate counts 0');
+  });
+  it('a pass cannot be had by judging less: fewer cells judged or more not applicable than the recorded pass is a HOLD that says so',()=>{
+    const fewer=n=>'cells judged (passed, failed and unproven together): '+n+', below the 1500 recorded in '+where+' as the least; a pass cannot be had by judging less. The number changes only with a new record line that gives the reason';
+    const more=n=>'cells not applicable: '+n+', above the 172 recorded in '+where+' as the most; a pass cannot be had by judging less. The number changes only with a new record line that gives the reason';
+    // One cell moved from judged to not applicable: both floors say so, and the four numbers are printed.
+    const one=readPass(layoutPass({counts:{notApplicable:173}}));
+    expect(one.text).toBe('1499 passed; 0 failed; 0 unproven; 173 not applicable (the same four by the gate\'s own recount of the 1672 cells in this run\'s audit.json); not verified: '+fewer(1499)+'; '+more(173)+one.text.slice(one.text.indexOf('; measured by the gate')));
+    // Each floor alone.
+    held(readPass(layoutPass({counts:{notApplicable:173}}),{line:{...standInLayout[0],notApplicable:500}}),fewer(1499));
+    expect(readPass(layoutPass({counts:{notApplicable:173}}),{line:{...standInLayout[0],notApplicable:500}}).text).not.toContain('above the');
+    held(readPass(layoutPass({counts:{notApplicable:173}}),{line:{...standInLayout[0],passed:1000}}),more(173));
+    expect(readPass(layoutPass({counts:{notApplicable:173}}),{line:{...standInLayout[0],passed:1000}}).text).not.toContain('below the');
+    // Failed and unproven cells count as judged: the floor is on what was judged, not on what passed.
+    const mixed=readPass(layoutPass({counts:{failed:2,unproven:3}}));expect(mixed.verified).toBe(false);expect(mixed.text).not.toContain('below the');expect(mixed.text).not.toContain('above the');
+    // Exactly the record, and more judged with fewer not applicable, both pass.
+    expect(readPass().verified).toBe(true);expect(readPass(layoutPass({counts:{notApplicable:100}})).verified).toBe(true);
+    // With no record line the layout line cannot be VERIFIED; the numbers are still printed.
+    const none=readPass(standInPass(),{line:null});
+    expect(none.text.startsWith('1500 passed; 0 failed; 0 unproven; 172 not applicable (the same four by the gate\'s own recount of the 1672 cells in this run\'s audit.json); not verified: no finished full pass of the judge is recorded in '+where+
+      '; without the recorded least of cells judged and most not applicable the layout line cannot be VERIFIED; measured by the gate')).toBe(true);
+    const r=fakeRun({layout:[]});expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).toEqual(commands);
+    expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck exit 0; \d+\.\d{3} s; stand-in process receipts; 1500 passed; 0 failed; 0 unproven; 172 not applicable \(/);
+    expect(r.line('layoutcheck')).toContain('the layout line cannot be VERIFIED');
+    // The line in force is the last one.
+    expect(fakeRun({layout:[{...standInLayout[0],passed:1672,notApplicable:0},standInLayout[0]]}).ok).toBe(true);
+    const last=fakeRun({layout:[standInLayout[0],{...standInLayout[0],passed:1672,notApplicable:0}]});
+    expect(last.ok).toBe(false);expect(last.line('layoutcheck')).toContain('cells judged (passed, failed and unproven together): 1500, below the 1672 recorded');expect(last.line('layoutcheck')).toContain('cells not applicable: 172, above the 0 recorded');
+  });
+  it('the judge is pinned by its own files without its test files: other files at HEAD are a HOLD until a new record line',()=>{
+    const other='8'.repeat(64);
+    held(readPass(standInPass(),{judge:{...standInJudge(),pin:other}}),'the judge\'s own files at HEAD (tools/layoutcheck without its test files: SHA-256 '+other+') are not those of the recorded pass ('+standInPin+
+      '); a changed judge needs a fresh recorded pass. It is a HOLD until a new line in '+where+' gives the new value and the reason');
+    const r=fakeRun({changeIO:io=>{io.judge=()=>({...standInJudge(),pin:other});}});
+    expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).toEqual(commands);expect(r.line('layoutcheck')).toContain('; 1500 passed; 0 failed; 0 unproven; 172 not applicable (');expect(r.line('layoutcheck')).toContain('a changed judge needs a fresh recorded pass');
+    const failed=fakeRun({changeIO:io=>{io.judge=()=>{throw Error('git failed');};}});
+    expect(failed.ok).toBe(false);expect(failed.line('layoutcheck')).toContain('not read, git failed');
+    const absent=fakeRun({changeIO:io=>{delete io.judge;}});expect(absent.ok).toBe(false);expect(absent.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — /);
+    // A record line may name two values (the lead, 9:31 PM): the files HEAD must have, and the other files the recorded pass ran on. HEAD is held to the first.
+    const ran='c'.repeat(64),two={...standInLayout[0],passPin:ran};expect(ran).not.toBe(standInPin);
+    const let2=readPass(standInPass(),{line:two});expect(let2.verified).toBe(true);
+    expect(let2.text).toContain('the judge\'s own files are those the record requires ('+standInPin+'), which are not the files the recorded pass ran on ('+ran+'); the record line gives the reason; the 2 files audit.json names');
+    held(readPass(standInPass(),{line:two,judge:{...standInJudge(),pin:ran}}),'the judge\'s own files at HEAD (tools/layoutcheck without its test files: SHA-256 '+ran+') are not those the record requires ('+standInPin+'); a changed judge needs a fresh recorded pass');
+    const here={cores:4,platform:'linux',node:'v20.20.2'};
+    expect(layoutNeeds([two],here).line).toBe(layoutNeeds([standInLayout[0]],here).line+'. By the record line in force the recorded pass ran on other judge files ('+ran+') than those required at HEAD ('+standInPin+'); the record gives the reason in words, which the gate cannot check');
+    const printed=fakeRun({layout:[two]});expect(printed.ok).toBe(true);expect(printed.prints).toContain(layoutNeeds([two],here).line);
+    for(const bad of [standInPin,'',null,7,ran.slice(1),ran.toUpperCase()])expect(()=>layoutNeeds([{...standInLayout[0],passPin:bad}],here),String(bad)).toThrow('Line 1 of '+where+' gives a passPin that is not another SHA-256 than its judgePin');
+    const refused=fakeRun({layout:[{...standInLayout[0],passPin:standInPin}]});expect(refused.ok).toBe(false);expect(refused.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    // What ran, by the judge's own account: audit.json names every tracked judge file outside fixtures with its SHA-256, and the gate holds that list against HEAD's bytes.
+    const names=n=>'audit.json names '+n+' files as the judge that ran; they are not the 2 tracked files under tools/layoutcheck outside fixtures as HEAD holds them, each by its SHA-256';
+    held(readPass(layoutPass({change:r=>{r.judge[0].sha256='9'.repeat(64);}})),names(2)+': tools/layoutcheck/cli.mjs');
+    held(readPass(layoutPass({change:r=>{r.judge[1].sha256='9'.repeat(64);}})),names(2)+': tools/layoutcheck/ink.test.mjs');
+    held(readPass(layoutPass({change:r=>{r.judge.pop();}})),names(1)+': tools/layoutcheck/ink.test.mjs');
+    held(readPass(layoutPass({change:r=>{r.judge.push({path:'tools/layoutcheck/extra.mjs',sha256:'9'.repeat(64)});}})),names(3)+': tools/layoutcheck/extra.mjs');
+    held(readPass(layoutPass({change:r=>{r.judge.push({...r.judge[0]});}})),names(3));
+    held(readPass(layoutPass({change:r=>{r.judge[1]={...r.judge[0]};}})),names(2)+': tools/layoutcheck/ink.test.mjs');
+    for(const edit of [r=>{delete r.judge;},r=>{r.judge={};},r=>{r.judge[0]=null;},r=>{r.judge[0]={path:'tools/layoutcheck/cli.mjs'};}])held(readPass(layoutPass({change:edit})),'audit.json does not name the files of the judge that ran');
+    // HEAD's side: a file changed at HEAD since the judge ran, a file more at HEAD, no reading.
+    held(readPass(standInPass(),{judge:{...standInJudge(),files:standInJudgeFiles.map(f=>f.path.endsWith('cli.mjs')?{...f,sha256:'9'.repeat(64)}:f)}}),names(2)+': tools/layoutcheck/cli.mjs');
+    held(readPass(standInPass(),{judge:{...standInJudge(),files:[...standInJudgeFiles,{path:'tools/layoutcheck/new.mjs',sha256:'9'.repeat(64)}]}}),'they are not the 3 tracked files under tools/layoutcheck outside fixtures as HEAD holds them, each by its SHA-256: tools/layoutcheck/new.mjs');
+    // A fixture file is not on the judge's list; it is inside the pin instead.
+    expect(readPass(standInPass(),{judge:{...standInJudge(),files:standInJudgeFiles.map(f=>f.path.includes('/fixtures/')?{...f,sha256:'9'.repeat(64)}:f)}}).verified).toBe(true);
+    for(const files of [undefined,[],null])held(readPass(standInPass(),{judge:{...standInJudge(),files}}),'The judge\'s files at HEAD were not read');
+    held(readPass(standInPass(),{judge:null,judgeFault:'git failed'}),'The judge\'s files at HEAD were not read: git failed');
+    const tree=execFileSync('git',['ls-tree','-r','HEAD','--','tools/layoutcheck'],{encoding:'utf8'}),atHead=judgeFiles(tree,p=>execFileSync('git',['show','HEAD:'+p]));
+    expect(atHead.length).toBe(tree.split('\n').length-1);expect(atHead.every(f=>f.sha256===sha(readFileSync(f.path)))).toBe(true);
+    expect(()=>judgeFiles('120000 blob '+'a'.repeat(40)+'\ttools/layoutcheck/link.mjs\n',()=>Buffer.from('x'))).toThrow('Not a plain file under tools/layoutcheck at HEAD: tools/layoutcheck/link.mjs');
+    // The value is the lead's command, word for word: git ls-tree -r <commit> -- tools/layoutcheck | grep -v '\.test\.mjs$' | sha256sum.
+    const row=(id,path)=>'100644 blob '+id.repeat(40)+'\t'+path+'\n',a=row('a','tools/layoutcheck/cli.mjs'),b=row('b','tools/layoutcheck/fixtures/page.html'),test=row('c','tools/layoutcheck/ink.test.mjs');
+    expect(judgePin(a+b)).toBe(sha(a+b));expect(judgePin(a+test+b)).toBe(sha(a+b));expect(judgePin(a+b)).not.toBe(judgePin(a+row('d','tools/layoutcheck/fixtures/page.html')));
+    expect(judgePin(a+b)).not.toBe(judgePin(a+b+row('e','tools/layoutcheck/extra.mjs')));
+    // A file that only looks like a test file by part of its name is hashed.
+    expect(judgePin(a+row('c','tools/layoutcheck/ink.test.mjs.txt'))).not.toBe(judgePin(a));expect(judgePin(a+row('c','tools/layoutcheck/test.mjs'))).not.toBe(judgePin(a));
+    for(const bad of ['',undefined,a.slice(0,-1),test,'not a listing\n',a+'\n'])expect(()=>judgePin(bad),String(bad)).toThrow();
+    const listing=execFileSync('git',['ls-tree','-r','HEAD','--','tools/layoutcheck'],{encoding:'utf8'});
+    expect(judgePin(listing)).toBe(execFileSync('/bin/sh',['-c',"git ls-tree -r HEAD -- tools/layoutcheck | grep -v '\\.test\\.mjs$' | sha256sum"],{encoding:'utf8'}).slice(0,64));
+    // The named limit of that pin (the lead, 9:19 PM): a hashed file that holds the text ".test." is a HOLD, by a plain search of the files as HEAD holds them.
+    const text={'tools/layoutcheck/cli.mjs':'import "./judge.mjs";','tools/layoutcheck/fixtures/page.html':'<p>page</p>','tools/layoutcheck/README.md':'`ink.test.mjs` checks the ink reading.','tools/layoutcheck/extra.mjs':'await import("./ink"+".te"+"st.mjs");'};
+    const read=p=>{expect(Object.hasOwn(text,p),p).toBe(true);return Buffer.from(text[p]);},readme=row('f','tools/layoutcheck/README.md');
+    expect(judgeTestNames(a+b+test+readme,read)).toEqual([]);
+    // Left out by its one name: the same sentence in any other file, prose or not, is found.
+    for(const other of ['tools/layoutcheck/NOTES.md','tools/layoutcheck/fixtures/README.md','tools/layoutcheck/README.md.mjs','tools/layoutcheck/readme.md']){
+      text[other]=text['tools/layoutcheck/README.md'];expect(judgeTestNames(a+row('f',other),read),other).toEqual([other]);
+    }
+    for(const [words,file] of [['import "./ink.test.mjs";','cli.mjs'],['// see ink.test.mjs','cli.mjs'],['<script type="module" src="./ink.test.mjs"></script>','fixtures/page.html'],['x=".test."','cli.mjs']]){
+      text['tools/layoutcheck/'+file]+='\n'+words;expect(judgeTestNames(a+b+test+readme,read),words).toEqual(['tools/layoutcheck/'+file]);text['tools/layoutcheck/'+file]=text['tools/layoutcheck/'+file].slice(0,-words.length-1);
+    }
+    // Named, not hidden: a name put together at run time is not found by a plain search; that file is still inside the pin.
+    expect(judgeTestNames(a+row('e','tools/layoutcheck/extra.mjs'),read)).toEqual([]);
+    for(const odd of ['120000 blob '+'a'.repeat(40)+'\ttools/layoutcheck/link.mjs\n','160000 commit '+'a'.repeat(40)+'\ttools/layoutcheck/module\n'])expect(()=>judgeTestNames(a+odd,read)).toThrow('Not a plain file under tools/layoutcheck at HEAD: ');
+    expect(()=>judgeTestNames('',read)).toThrow();expect(()=>judgeTestNames(a,()=>{throw Error('git failed');})).toThrow('git failed');
+    held(readPass(standInPass(),{judge:{...standInJudge(),naming:['tools/layoutcheck/cli.mjs','tools/layoutcheck/visit.mjs']}}),'a judge file at HEAD holds the text ".test." (tools/layoutcheck/cli.mjs, tools/layoutcheck/visit.mjs): the judge\'s test files are outside the recorded files');
+    for(const naming of [undefined,null,'',0])held(readPass(standInPass(),{judge:{...standInJudge(),naming}}),'the judge\'s own files at HEAD were not searched for the name of a test file');
+    held(readPass(standInPass(),{judge:null,judgeFault:'git failed'}),'were not searched for the name of a test file: git failed');
+    // At HEAD, through git as the gate reads it: no hashed file but the prose of README.md holds the text.
+    expect(judgeTestNames(listing,p=>execFileSync('git',['show','HEAD:'+p]))).toEqual([]);
+    expect(listing.split('\n').filter(l=>l&&!l.endsWith('.test.mjs')&&execFileSync('git',['show','HEAD:'+l.split('\t')[1]]).includes('.test.')).map(l=>l.split('\t')[1])).toEqual(['tools/layoutcheck/README.md']);
+  });
+  it('through the gate: exit 1 is a HOLD that carries the four numbers; exit 2, a timeout or no receipt stop before anything is read',()=>{
+    const line={...standInLayout[0],passed:0,failed:452,unproven:1220,notApplicable:0};
+    let r=fakeRun({layout:[line],judged:layoutPass({counts:{failed:452,unproven:1220,notApplicable:0}})});
+    expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).toEqual(commands);
+    expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck exit 1; \d+\.\d{3} s; stand-in process receipts; 0 passed; 452 failed; 1220 unproven; 0 not applicable \(the same four by the gate's own recount of the 1672 cells in this run's audit\.json\); not verified: the judge exited 1; /);
+    // The judge's receipt was asked for with the exit code the gate saw, and the other seven are untouched.
+    expect(r.told.find(t=>t.n==='layoutcheck').code).toBe(1);
+    for(const n of commands.filter(n=>n!=='layoutcheck'))expect(r.line(n),n).toMatch(/^VERIFIED: /);
+    // Exit 1 with a clean-looking pass: still a HOLD.
+    r=fakeRun({judged:layoutPass({status:1})});expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toContain('can never verify');
+    // Exit 2, any other exit, a signal: not read, no receipt asked for, no number printed.
+    for(const end of [{status:2},{status:3},{status:127},{status:null,signal:'SIGKILL'}]){
+      let read=0;
+      r=fakeRun({change:(n,p)=>{if(n==='layoutcheck'){Object.assign(p,end);p.stderr='layoutcheck: working copy differs from HEAD; a live run judges committed source only:\n M x\nnpm run layoutcheck -- [--only SCREEN/size]';}},
+        changeIO:io=>{io.readLayout=()=>{read++;return standInPass().pass;};}});
+      expect(r.ok).toBe(false);expect(read).toBe(0);expect(r.told.map(t=>t.n)).not.toContain('layoutcheck');
+      expect(r.line('layoutcheck')).toMatch(end.signal?/^HOLD: layoutcheck — npm run layoutcheck -- --out=out\/work\/test-unique\/layoutcheck — signal SIGKILL: /:new RegExp('^HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — exit '+end.status+': layoutcheck: working copy differs from HEAD'));
+      expect(r.line('layoutcheck')).not.toMatch(/\d+ passed/);
+    }
+    // Exit 1 is read for the judge only: any other child that exits 1 is refused as before.
+    r=fakeRun({change:(n,p)=>{if(n==='routes')p.status=1;}});expect(r.line('routes')).toMatch(/^HOLD: routes — npm run routes — exit 1: /);
+    // No receipt: nothing of the judge is read, whatever it printed and wrote, for exit 0 and for exit 1.
+    for(const judged of [standInPass(),layoutPass({counts:{failed:452,unproven:1220,notApplicable:0}})]){
+      let read=0;
+      r=fakeRun({judged,changeIO:io=>{const told=io.readReceipts;io.readReceipts=(n,...rest)=>{if(n==='layoutcheck')throw Error('No process receipt: no node process of this check reported its exit in this run');return told(n,...rest);};
+        io.readLayout=()=>{read++;return judged.pass;};}});
+      expect(r.ok).toBe(false);expect(read).toBe(0);
+      expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — exit '+judged.status+' and its printed lines are not credited: No process receipt: no node process of this check reported its exit in this run');
+    }
+    // The real receipt reader: a judge that reported exit 1 itself is read as exit 1 and as nothing else.
+    const run=temp('judge-receipt'),root=temp('judge-root');mkdirSync(join(run,'receipts'));
+    const q=prepareReceipts(run,'layoutcheck','9'.repeat(32));
+    try{
+      writeFileSync(q.path,JSON.stringify({nonce:'9'.repeat(32),pid:77,ppid:76,cwd:root,argv:['tools/layoutcheck/cli.mjs','--out=x'],code:1})+'\n');
+      expect(readReceipts(q,root,['tools/layoutcheck/cli.mjs --out=x'],1)).toBe('1 of 1 commands left their own exit-1 receipt in this run (1 node processes reported)');
+      expect(()=>readReceipts(q,root,['tools/layoutcheck/cli.mjs --out=x'])).toThrow('A process reported a non-zero exit: node tools/layoutcheck/cli.mjs --out=x');
+      expect(()=>readReceipts(q,root,['tools/layoutcheck/cli.mjs --out=x'],0)).toThrow('A process reported a non-zero exit');
+      for(const code of [2,-1,'1',null])expect(()=>readReceipts(q,root,['tools/layoutcheck/cli.mjs --out=x'],code)).toThrow('No receipt is read for exit '+code);
+    }finally{q.close();}
+    const zero=prepareReceipts(run,'layoutcheck','8'.repeat(32));
+    try{
+      writeFileSync(zero.path,JSON.stringify({nonce:'8'.repeat(32),pid:77,ppid:76,cwd:root,argv:['tools/layoutcheck/cli.mjs','--out=x'],code:0})+'\n');
+      // npm said 1 and the judge itself said 0: the two disagree, and nothing is read.
+      expect(()=>readReceipts(zero,root,['tools/layoutcheck/cli.mjs --out=x'],1)).toThrow('A process did not report exit 1 itself: node tools/layoutcheck/cli.mjs --out=x');
+      expect(readReceipts(zero,root,['tools/layoutcheck/cli.mjs --out=x'])).toBe('1 of 1 commands left their own exit-0 receipt in this run (1 node processes reported)');
+    }finally{zero.close();}
+  });
+  it('the judge writes into a folder the gate has seen to be absent, and the gate reads that folder itself',()=>{
+    // Through the gate: the folder is looked for before the child and read after it; a folder already there, or no reading, holds the line unstarted.
+    const order=[];let r=fakeRun({change:n=>{if(n==='layoutcheck')order.push('child');},changeIO:io=>{const p=io.prepareLayout,q=io.readLayout;io.prepareLayout=d=>{order.push('look '+d);return p(d);};io.readLayout=x=>{order.push('read');return q(x);};}});
+    expect(r.ok).toBe(true);expect(order).toEqual(['look out/work/test-unique/layoutcheck','child','read']);
+    r=fakeRun({changeIO:io=>{io.prepareLayout=()=>{throw Error('The layout judge\'s output folder is there before the judge is started: out/work/test-unique/layoutcheck');};}});
+    expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: The layout judge\'s output folder is there before the judge is started: out/work/test-unique/layoutcheck');
+    r=fakeRun({changeIO:io=>{delete io.prepareLayout;}});expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');
+    // The folder cannot be read afterwards: a HOLD that still carries the printed numbers.
+    r=fakeRun({changeIO:io=>{io.readLayout=()=>{throw Error('Not a regular file in the layout judge\'s output folder: link');};}});
+    expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toContain('; 1500 passed; 0 failed; 0 unproven; 172 not applicable (as the judge printed them); not verified: ');
+    expect(r.line('layoutcheck')).toContain('could not be read: Not a regular file in the layout judge\'s output folder: link');
+    r=fakeRun({changeIO:io=>{delete io.readLayout;}});expect(r.ok).toBe(false);expect(r.line('layoutcheck')).toMatch(/^HOLD: layoutcheck — /);
+    // A distribution that is not this run's build is refused before anything of the judge is read.
+    let read=0;r=fakeRun({changeIO:io=>{let k=0;const f=io.fingerprint;io.fingerprint=()=>++k>6?'e'.repeat(64):f();io.readLayout=()=>{read++;return standInPass().pass;};}});
+    if(r.line('layoutcheck').includes('distribution differs from this build'))expect(read).toBe(0);
+    // The real reader on real files.
+    const run=temp('judge-out'),dir=join(run,'layoutcheck'),q=prepareJudgeOutput(dir);
+    expect(q).toEqual({root:dir});expect(()=>readJudgeOutput(q)).toThrow('The layout judge left no output folder');
+    mkdirSync(dir);expect(()=>prepareJudgeOutput(dir)).toThrow('The layout judge\'s output folder is there before the judge is started: '+dir);
+    writeFileSync(join(dir,'audit.json'),'{"a":1}');writeFileSync(join(dir,'FI-1-wide.png'),'picture');writeFileSync(join(dir,'B.json'),'{}');
+    const got=readJudgeOutput(q);
+    expect(got.audit.toString()).toBe('{"a":1}');expect(got.files).toEqual([{name:'B.json',bytes:2,sha256:sha('{}')},{name:'FI-1-wide.png',bytes:7,sha256:sha('picture')}]);
+    // Anything there that is not a regular file is a fault: a folder, a link to a file, a link to nothing.
+    const withFolder=join(temp('judge-out'),'layoutcheck');mkdirSync(withFolder);writeFileSync(join(withFolder,'audit.json'),'{}');mkdirSync(join(withFolder,'more'));
+    expect(()=>readJudgeOutput({root:withFolder})).toThrow('Not a regular file in the layout judge\'s output folder: more');
+    const withLink=join(temp('judge-out'),'layoutcheck');mkdirSync(withLink);symlinkSync(join(dir,'audit.json'),join(withLink,'audit.json'));
+    expect(()=>readJudgeOutput({root:withLink})).toThrow('Not a regular file in the layout judge\'s output folder: audit.json');
+    // The folder itself reached through a link is refused.
+    const via=join(temp('judge-out'),'layoutcheck');symlinkSync(dir,via);expect(()=>readJudgeOutput({root:via})).toThrow();expect(()=>prepareJudgeOutput(via)).toThrow();
+    // No audit.json among the files: the gate is told so, and the line holds.
+    const bare=join(temp('judge-out'),'layoutcheck');mkdirSync(bare);writeFileSync(join(bare,'x.png'),'x');
+    expect(readJudgeOutput({root:bare})).toEqual({audit:null,files:[{name:'x.png',bytes:1,sha256:sha('x')}]});
+  });
+  it('the gate\'s sources: the judge is started with --out, read by one reader, and the stored-evidence words are read nowhere',()=>{
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text).toContain("if(name==='screens'||name==='layoutcheck')args.push('--','--out='+dir);");
+    for(const call of [/io\.prepareLayout\(/g,/io\.readLayout\(/g,/io\.judge\(/g,/readLayoutPass\(/g])expect(text.match(call),String(call)).toHaveLength(call.source.startsWith('readLayoutPass')?2:1);
+    // Exit 1 is named as readable in one place, for the judge.
+    expect(text.match(/judging\?\[1\]:\[\]/g)).toHaveLength(1);expect(text.match(/\bended\(/g)).toHaveLength(3);
+    expect(text).not.toMatch(/startsWith\('Layout evidence:'\)|whole-cell N/);
   });
 });
