@@ -8,6 +8,7 @@ import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
 import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSources} from './scene-readout';
+import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
 import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
@@ -93,6 +94,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null};
+    // The picture's own time on the page's clock (lead, 8:28 PM MT, 4 December 2026), read once for each picture and sent with it:
+    // the time of the animation callback the picture is drawn in (`callback`), or performance.now() outside one, never earlier than
+    // the picture before. Under a study frame (?studyFrame=N) the page's clock is not read: the picture's own time is the held
+    // frame's time, so the same frame drawn again says the same, whenever it is drawn.
+    // `wanted`: a layer has asked for one more picture (the event in drawn-time.ts) since the last one began.
+    let pictureMs:number|null=null,callback:number|null=null,wanted=false;
     /** After every drawn frame: one event on the heart's element for the label layer. The product reads the event, never the readout. */
     const drawn=()=>{
       shown=envelopeInput();
@@ -103,7 +110,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       unfinished=shown&&!envelope.done(shown.key)?shown:null;
       if(shown&&!unfinished){firstEnvelope=true;owed=false;}
       if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
-        host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources)}));
+        host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources,pictureMs)}));
     };
     // The pointer's light (kit/04-LOOK.md line 44: "The pointer carries a small light that touches tissue and the nearest glass edge.";
     // config limit `light`: "Panels dim when another has the pointer."). A mouse and a pen carry it, a finger does not. Its decisions are
@@ -163,6 +170,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     })()):null;
     if(light)cleanup.push(()=>light.dispose());
     const step=visitorDrawStep(),draw=()=>step.draw(()=>{
+      // This picture answers every request made before it; one made while it is reported is for the next.
+      wanted=false;pictureMs=fixed!==null?fixed*1000/config.film.fps:Math.max(pictureMs??-Infinity,callback??clock());
       if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
       core.draw(frame(),within());lampDirty=false;lampDrawn=clock();
       // The heart turned under a pointer that stood still: the point under it is looked for again at the next callback.
@@ -196,7 +205,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
     function tick(now:number){
       // The envelope's work since the callback before this one began: it fell in the interval that ends at this callback.
-      const began=clock(),envelopeBefore=envelopeMs;envelopeMs=0;controls.frame(now);
+      const began=clock(),envelopeBefore=envelopeMs;envelopeMs=0;callback=now;controls.frame(now);
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
@@ -205,7 +214,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const turning=turn.moving();
       // The pointer's light is worked out here, once a callback. On a held page a change in it is drawn as it comes, a picture each time one is due.
       if(light?.frame(now))lampDirty=true;
-      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:turning?now-lastTurn>=PICTURE_MS-1:step.dirty()||(lampDirty&&clock()-lampDrawn>=PICTURE_MS-1));
+      // One more picture a layer asked for is drawn here, on a held page too, when one is due after the picture before. A page that
+      // is drawing anyway (the wave running, the heart coasting) draws no more for it: the request is answered by the next picture.
+      const asked=wanted&&now-(pictureMs??-Infinity)>=REQUESTED_PICTURE_MS-1;
+      const drawing=onScreen&&!document.hidden&&(moving?now-last>=PICTURE_MS-1:turning?now-lastTurn>=PICTURE_MS-1:step.dirty()||asked||(lampDirty&&clock()-lampDrawn>=PICTURE_MS-1));
       if(drawing){
         if(turning){core.azimuth=turn.at(now)??core.azimuth;lastTurn=now;}
         // The heart's own clock, before any control: a sum of steps, none longer than a fifth of a second. A followed clock: real time.
@@ -224,7 +236,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
       const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
       if(animating&&enveloping)leftOut++;
-      rate.frame(now,animating,envelopeBefore);worked=false;
+      rate.frame(now,animating,envelopeBefore);worked=false;callback=null;
       raf=requestAnimationFrame(tick);
     }
     // Back to the front view. By the key, and under reduced motion, at once; by the page's reset control in TURN.resetMs.
@@ -250,6 +262,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(change.seekSeconds!==undefined&&host.dataset.heartReady==='true')draw();
     };
     host.addEventListener('priorbeat:controls',control);cleanup.push(()=>host.removeEventListener('priorbeat:controls',control));
+    // Any layer on the page can ask for one more picture (drawn-time.ts): a held page then draws the picture it holds once more, at
+    // the next animation callback at which one is due, so that the layer hears a drawn event with a new time of its own. Nothing is
+    // drawn while nothing asks. Under a study frame (?studyFrame=N) a request changes nothing: what records the page decides its pictures.
+    const want=()=>{if(fixed===null)wanted=true;};
+    host.addEventListener(PICTURE_REQUEST,want);cleanup.push(()=>host.removeEventListener(PICTURE_REQUEST,want));
     canvas.onpointerdown=e=>{turn.grab();drag=e.clientX;baseAz=core.azimuth;turn.track(baseAz,e.timeStamp);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
     canvas.onpointermove=e=>{if(drag!==null){core.azimuth=baseAz+(e.clientX-drag)*TURN_RADIANS_PER_PX;turn.track(core.azimuth,e.timeStamp);draw();}};
     // Let go: the heart keeps the hand's speed and coasts. A gesture the browser took away throws nothing.
