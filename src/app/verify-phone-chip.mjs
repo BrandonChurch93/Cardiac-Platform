@@ -15,7 +15,7 @@
 // touch box. The row may be shared if the painted part keeps the limit at every
 // frame and no heart pixel is inside the touch box at any.
 //   node src/app/verify-phone-chip.mjs <private directory> [screen codes]
-import {createServer} from 'vite';
+import {serve} from './smoke-server.mjs';
 import {chromium} from 'playwright-core';
 import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
@@ -28,11 +28,11 @@ const codes=(process.argv[3]??'PL-2,FI-4').split(',');
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
 const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)};
 const frames=Array.from({length:25},(_,i)=>i),limit=8,levels=[2,16,48];
-const server=await createServer({server:{host:'127.0.0.1',port:0},logLevel:'warn'});await server.listen();
+const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const base='http://127.0.0.1:'+server.httpServer.address().port,{width,height}=cfg.layout.sizes.phone;
-const receipt={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),window:[width,height],limitPx:limit,differenceLevels:levels,screens:{}};
+const base=site.base,{width,height}=cfg.layout.sizes.phone;
+const receipt={served:site.kind,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),window:[width,height],limitPx:limit,differenceLevels:levels,screens:{}};
 // Runs in a blank page: the pixels that differ between two pictures, and their
 // nearest distance to a box. Lengths in CSS px of the pictured strip.
 async function gap([shown,hidden,box,levels]){
@@ -98,5 +98,5 @@ try{
   }
 }finally{
   writeFileSync(join(out,'chip-receipt.json'),JSON.stringify(receipt,null,1));
-  await browser.close();await server.close();
+  await browser.close();await site.close();
 }
