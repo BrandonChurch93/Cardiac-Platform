@@ -108,8 +108,11 @@ export async function touchTravel(page,cdp,minTouch,wait={}){
     result.settles.push({after,settled:still.settled,box:still.box,pictures:still.pictures,waitedMs:still.waitedMs});
     if(!still.settled){result.unproven.push(unprovenEntry('FI-4 Model limits touch',after,still));break;}
     // Two pictures can agree for one instant while a thing turns round (seen in
-    // a real browser on a link moving to and fro). So the box is read once more
-    // with the panel, and must still be the settled one.
+    // a real browser on a link moving to and fro, whose turn fell between the two).
+    // So one more picture is taken, the box is read again with the panel, and it
+    // must still be the settled one. Without the picture the browser may not have
+    // drawn again, and the second reading would repeat the first.
+    await page.screenshot({type:'png'});
     const state=await page.evaluate(inset=>{
       const root=document.querySelector('section[aria-label="Wave findings"]'),view=visualViewport;
       function touchVisible(el){if(!el)return false;const b=el.getBoundingClientRect();

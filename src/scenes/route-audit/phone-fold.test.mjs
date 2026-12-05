@@ -57,7 +57,7 @@ function panel(tops,{linkInView=true,opens=true,turnsAfter=-1,turn=0}={}){
   const page={screenshot:s.page.screenshot,waitForTimeout:async()=>{},touchscreen:{tap:async(x,y)=>{taps.push([x,y]);}},goBack:async()=>{},
     locator:q=>q.endsWith(' dt')?{allTextContents:async()=>['Channel 1','Scar']}:q.endsWith('footer a')?{first:()=>footer}:{isVisible:async()=>opens&&taps.length>0,waitFor:async()=>{}},
     evaluate:async(fn,arg)=>{if(arg!==safeBottom)return undefined;const [l,t,r,b]=s.box();
-      const turned=s.pictures===turnsAfter?turn:0;
+      const turned=s.pictures>=turnsAfter&&turnsAfter>0?turn:0;
       return {pairs:['Channel 1','Scar'],link:linkInView?{x:(l+r)/2,y:(t+b)/2+turned,w:r-l,h:b-t}:null,box:[l,t+turned,r,b+turned],y:0,w:390,h:844};}};
   return {page,cdp:{send:async(m,p)=>{sent.push(p.type);}},taps,sent,now:s.now};
 }
@@ -75,18 +75,23 @@ test('a link that never settles is unproven: no tap, no fault, the last two boxe
 });
 test('unsettled after a swipe is unproven and names the swipe',async()=>{
   // Still on arrival (two pictures), link out of view so the probe swipes, then it never stops.
-  const p=panel([700,700,...Array.from({length:200},(_,i)=>701+i)],{linkInView:false}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  const p=panel([700,700,700,...Array.from({length:200},(_,i)=>701+i)],{linkInView:false}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
   assert.equal(r.swipes,1);assert.equal(p.sent[0],'touchStart');assert.equal(r.unproven.length,1);assert.equal(r.unproven[0].after,'swipe 1');
   assert.deepEqual(r.faults,[]);assert.deepEqual(p.taps,[]);
 });
 test('two pictures that agree while the link turns round are unproven: the box read with the panel must be the settled one',async()=>{
-  // Still over two pictures, then 0.125 px away when the panel is read: no tap.
-  const p=panel([731],{turnsAfter:2,turn:.125}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  // Still over two pictures, then 0.125 px away in the next picture, when the panel is read: no tap.
+  const p=panel([731],{turnsAfter:3,turn:.125}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
   assert.deepEqual(p.taps,[]);assert.deepEqual(r.faults,[]);assert.equal(r.unproven.length,1);assert.equal(r.unproven[0].after,'arrival');
   assert.deepEqual(r.unproven[0].lastTwoBoxes,[[303,731,374,775],[303,731.125,374,775.125]]);assert.equal(r.settles[0].settled,false);
   // 0.09375 px away is within the 0.1 px: tapped.
-  const q=panel([731],{turnsAfter:2,turn:.09375}),ok=await touchTravel(q.page,q.cdp,44,{now:q.now});
+  const q=panel([731],{turnsAfter:3,turn:.09375}),ok=await touchTravel(q.page,q.cdp,44,{now:q.now});
   assert.deepEqual(ok.unproven,[]);assert.deepEqual(q.taps,[[338.5,753]]);
+});
+test('the box is read again only after one more picture',async()=>{
+  // Two agreeing pictures, a jump in the third: caught, because the third is taken before the panel is read.
+  const p=panel([731,731,745]),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
+  assert.deepEqual(p.taps,[]);assert.equal(r.unproven.length,1);assert.deepEqual(r.unproven[0].lastTwoBoxes,[[303,731,374,775],[303,745,374,789]]);
 });
 test('a settled tap that opens nothing is still a fault, not unproven',async()=>{
   const p=panel([731],{opens:false}),r=await touchTravel(p.page,p.cdp,44,{now:p.now});
