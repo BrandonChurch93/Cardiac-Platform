@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import config from '../../config/showcase.json';
-import {THROW_SAMPLE_MS,TURN,coastSpeed,coastWay,cubicBezier,heartTurn,shortWay} from './heart-turn';
+import {FRONT,THROW_SAMPLE_MS,TURN,atFront,coastSpeed,coastWay,cubicBezier,heartTurn,shortWay} from './heart-turn';
 
 /** A hand that turns the heart at a steady speed (radians a ms), a position every `every` ms, from time 1000 for `forMs`. */
 function drag(turn:ReturnType<typeof heartTurn>,speed:number,forMs=200,every=10){
@@ -145,5 +145,17 @@ describe('the way back to the front view',()=>{
     for(let p=.01,last=0;p<1;p+=.01){const v=ease(p);expect(v).toBeGreaterThanOrEqual(last);last=v;}
     expect(ease(.25)).toBeGreaterThan(.5);
     const linear=cubicBezier([.25,.25,.75,.75]);for(const p of [.1,.37,.5,.9])expect(linear(p)).toBeCloseTo(p,9);
+  });
+});
+
+describe('the front view',()=>{
+  it('is where every way back ends, and whole rounds from it are the same view',()=>{
+    const turn=heartTurn();
+    // At once: the key, or reduced motion.
+    expect(turn.reset(1.2,1000,true)).toBe(FRONT);expect(atFront(FRONT)).toBe(true);
+    // In time: the control. Its last answer is the front.
+    turn.reset(1.2,1000,false);expect(turn.at(1000+TURN.resetMs)).toBe(FRONT);
+    for(const rounds of [-3,-1,1,2,40])expect(atFront(rounds*2*Math.PI),String(rounds)).toBe(true);
+    for(const angle of [.001,-.001,Math.PI,-Math.PI,2*Math.PI+.01,1e-9])expect(atFront(angle),String(angle)).toBe(false);
   });
 });

@@ -1,18 +1,34 @@
-import {chartFrame,inBox,type ChartFrame} from './tissue-chart';
+import {HALF_CELL,chartFrame,chartPlace,inBox,type ChartFrame} from './tissue-chart';
 
-/** Which of the heart's outside has a place on the wall's chart, and how far inside that patch each vertex is.
+/** Which of the heart's outside has a place on the wall's chart, and how far inside the patch each vertex is.
  *
- * THE REGISTRATION IS THE ONLY JUDGE of whether a place on the heart has a place on the chart
- * (src/engine/registration/surface.mjs, `fromRest`): the front sheet and not a wall behind it, not a face seen at a graze, not a
- * second sheet in the patch's slab, inside the patch. Nothing here, and nothing in the shader, forms a second opinion: each vertex
- * is asked of the registration once (`placedVertices`), and the shader is given the answer as a number on each vertex.
+ * THE RULE (lead, 4:54 AM MT, 5 December 2026): "A layer of the patch (scar, channels) is drawn only where the tissue has a
+ * place. Its strength at a place is what the chart holds there, risen from the layer's own edge over edgeMm as now, times the
+ * patch's fade. The fade is nought at a cell with no place and full at patchFadeMm or more of straight distance on the chart
+ * from the nearest cell with no place, whether that cell lies at the patch's edge or inside the patch."
  *
- * THE NUMBER (`insideMm`) is how far inside the patch a vertex is, in millimetres along the mesh's edges:
- * - 0 on a vertex with no place, and on every vertex that shares a face with one (the patch's RIM). A face that touches tissue
- *   with no place is therefore 0 at all three corners, and 0 across its whole area: no layer is drawn on it;
- * - on every other vertex, the shortest way along edges to the rim, and no more than `reachMm`.
- * A layer's strength rises from 0 over this number (config look.layers.patchFadeMm), so where the chart runs off its patch a
- * layer fades and never ends on a hard edge. The rim is a rule of the mesh, not a typed width.
+ * TWO THINGS ARE ASKED OF EACH VERTEX, each of its one judge:
+ * - THE REGISTRATION (src/engine/registration/surface.mjs, `fromRest`) says whether the vertex is on the chart's sheet at all:
+ *   the front sheet and not a wall behind it, not a face seen at a graze, not a second sheet in the patch's slab
+ *   (`placedVertices`). A vertex it refuses is at nought. Nothing here, and nothing in the shader, forms a second opinion.
+ * - THE SURVEY'S CELLS (src/core/placed-cells.json, read in tissue-cells.ts alone: one list for the scene and the surveyor's
+ *   instrument) say which cells of the chart have no place. The vertex's place on the chart is the pin's flat chart
+ *   (tissue-chart.ts, `chartPlace`), as the program's own.
+ *
+ * THE NUMBER (`insideMm`), in millimetres, one a vertex:
+ * - 0 on a vertex the registration refuses, and on a vertex whose place lies on a cell with no place;
+ * - on every other vertex, the straight distance on the chart from the vertex's place to the nearest cell with no place, and
+ *   no more than `reachMm`. A cell is the millimetre square about its whole numbers; beyond the chart no cell has a place, so
+ *   the chart's own edge is an edge of the patch. This is the instrument's own measure (tools/anchor-sites/
+ *   scar-truth-core.mjs, `strengthField`), worked here again from the same cells: nothing is imported from tools/**.
+ * The program reads the number between a face's corners and takes the fade's curve of it (`patchFade`; the curve is named in
+ * config, look.layers.patchFadeCurve).
+ *
+ * NAMED LIMIT of this way (lead, 4:54 AM MT: "Where a point of the mesh is refused nothing is drawn at it, pockets included; on
+ * a face with a refused corner the paint falls toward nought at that corner."): where the registration refuses vertices inside
+ * the patch (a pocket of grazing faces, a second sheet), the cells under them may have a place, and the layer is still not
+ * drawn there; across a face with a refused corner the number runs straight from that corner's nought to the other corners'
+ * own, which is a fall over the face's width and not over patchFadeMm. Not mended here.
  *
  * No runtime is imported here, and no browser: the film's heart can take the same number. */
 export type Registration={fromRest(p:number[]):{ok:boolean}};
@@ -28,44 +44,45 @@ export function placedVertices(reg:Registration,positions:Float32Array,frame:Cha
   return placed;
 }
 
-/** How far inside the patch each vertex is, in mm along the mesh's edges, 0 on the rim and outside, at most `reachMm`. */
-export function insideMm(positions:Float32Array,indices:Uint32Array,placed:Uint8Array,reachMm:number):Float32Array{
-  const n=positions.length/3,rim=new Uint8Array(n),inside=new Float32Array(n);
-  // The rim: every vertex of a face that has a vertex with no place. Only faces with a placed vertex matter.
-  for(let f=0;f<indices.length;f+=3){
-    const a=indices[f],b=indices[f+1],c=indices[f+2],count=placed[a]+placed[b]+placed[c];
-    if(count>0&&count<3){rim[a]=1;rim[b]=1;rim[c]=1;}
+/** The cells of the chart: 1 where a cell has a place, row by row from the chart's first row. */
+export type PlaceCells={width:number;height:number;has:Uint8Array};
+
+/** How far inside the patch each vertex is, in mm: 0 where `placed` is 0 or the vertex lies on a cell with no place, elsewhere
+ * the straight distance on the chart to the nearest cell with no place (beyond the chart none has one), at most `reachMm`. */
+export function insideMm(positions:Float32Array,placed:Uint8Array,cells:PlaceCells,reachMm:number,frame:ChartFrame=chartFrame()):Float32Array{
+  const n=positions.length/3,inside=new Float32Array(n),{width,height,has}=cells;
+  if(!(reachMm>0))return inside;
+  // A cell farther than this many cells from the vertex's own cannot be nearer than the reach.
+  const around=Math.ceil(reachMm+HALF_CELL);
+  for(let i=0;i<n;i++){
+    if(!placed[i])continue;
+    const [x,y]=chartPlace(frame,[positions[3*i],positions[3*i+1],positions[3*i+2]]),u0=Math.round(x),v0=Math.round(y);
+    let best=reachMm;
+    for(let v=v0-around;v<=v0+around&&best>0;v++)for(let u=u0-around;u<=u0+around;u++){
+      if(u>=0&&v>=0&&u<width&&v<height&&has[u+width*v])continue;
+      // The cell's square reaches half a cell each way from its whole numbers: the distance to the square, 0 inside it.
+      const d=Math.hypot(Math.max(Math.abs(x-u)-HALF_CELL,0),Math.max(Math.abs(y-v)-HALF_CELL,0));
+      if(d<best)best=d;
+    }
+    inside[i]=best;
   }
-  // The neighbours of each placed vertex, along the edges of faces whose three vertices are all placed.
-  const degree=new Uint32Array(n+1);
-  const whole=(f:number)=>placed[indices[f]]&&placed[indices[f+1]]&&placed[indices[f+2]];
-  for(let f=0;f<indices.length;f+=3)if(whole(f))for(let k=0;k<3;k++)degree[indices[f+k]+1]+=2;
-  for(let i=0;i<n;i++)degree[i+1]+=degree[i];
-  const next=new Uint32Array(degree[n]),fill=degree.slice(0,n);
-  for(let f=0;f<indices.length;f+=3)if(whole(f))for(let k=0;k<3;k++){const v=indices[f+k];next[fill[v]++]=indices[f+(k+1)%3];next[fill[v]++]=indices[f+(k+2)%3];}
-  const length=(a:number,b:number)=>Math.hypot(positions[3*a]-positions[3*b],positions[3*a+1]-positions[3*b+1],positions[3*a+2]-positions[3*b+2]);
-  // Shortest ways from the rim, nearest first (a heap of [distance, vertex]). A placed vertex the rim does not reach by edges of
-  // whole faces stays at the reach: it is an island with no edge to fade from.
-  const far=new Float64Array(n).fill(Infinity),heapD:number[]=[],heapV:number[]=[];
-  const push=(d:number,v:number)=>{let i=heapD.length;heapD.push(d);heapV.push(v);
-    while(i>0){const up=(i-1)>>1;if(heapD[up]<=heapD[i])break;[heapD[up],heapD[i]]=[heapD[i],heapD[up]];[heapV[up],heapV[i]]=[heapV[i],heapV[up]];i=up;}};
-  const pop=()=>{const d=heapD[0],v=heapV[0],lastD=heapD.pop()!,lastV=heapV.pop()!;
-    if(heapD.length){heapD[0]=lastD;heapV[0]=lastV;let i=0;
-      for(;;){const l=2*i+1,r=l+1;let least=i;if(l<heapD.length&&heapD[l]<heapD[least])least=l;if(r<heapD.length&&heapD[r]<heapD[least])least=r;if(least===i)break;
-        [heapD[least],heapD[i]]=[heapD[i],heapD[least]];[heapV[least],heapV[i]]=[heapV[i],heapV[least]];i=least;}}
-    return [d,v] as const;};
-  for(let i=0;i<n;i++)if(placed[i]&&rim[i]){far[i]=0;push(0,i);}
-  while(heapD.length){
-    const [d,v]=pop();if(d>far[v]||d>=reachMm)continue;
-    for(let e=degree[v];e<degree[v+1];e++){const w=next[e],to=d+length(v,w);if(to<far[w]){far[w]=to;push(to,w);}}
-  }
-  for(let i=0;i<n;i++)inside[i]=placed[i]&&!rim[i]?Math.min(reachMm,far[i]):0;
   return inside;
 }
 
-/** The strength a layer is allowed at a depth inside the patch: 0 on the rim, 1 from `fadeMm` in, smooth between. The shader
- * works the same curve (src/core/tissue-term.ts). */
-export function patchFade(insideMm:number,fadeMm:number){
+/** THE CURVES the patch's fade may take between nought and full, by the names config may give (look.layers.patchFadeCurve):
+ * `t` is the distance inside over the fade's width, 0 to 1. "smoothstep" is the smooth step's own polynomial, t*t*(3-2t);
+ * "linear" is the straight line. The program's text for each is beside the term (tissue-term.ts, `PATCH_PROGRAM`). */
+export const PATCH_CURVES={
+  smoothstep:(t:number)=>t*t*(3-2*t),
+  linear:(t:number)=>t,
+} as const;
+export type PatchCurve=keyof typeof PATCH_CURVES;
+/** The curve of a name, or null for a name that is not known (or for no name): then no layer is drawn. */
+export const patchCurve=(name:unknown):PatchCurve|null=>typeof name==='string'&&Object.hasOwn(PATCH_CURVES,name)?name as PatchCurve:null;
+
+/** The strength a layer is allowed at a depth inside the patch: 0 at nought, 1 from `fadeMm` in, by the named curve between.
+ * The shader works the same curve (src/core/tissue-term.ts). */
+export function patchFade(insideMm:number,fadeMm:number,curve:PatchCurve){
   if(!(fadeMm>0))return insideMm>0?1:0;
-  const t=Math.min(1,Math.max(0,insideMm/fadeMm));return t*t*(3-2*t);
+  return PATCH_CURVES[curve](Math.min(1,Math.max(0,insideMm/fadeMm)));
 }

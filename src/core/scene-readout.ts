@@ -218,6 +218,8 @@ export interface ReadoutLogEntry {step:number;kind:FallbackKind;from:number;to:n
 // What is said of an anchor site is written where it is worked out (anchor-sites.ts), so that file takes nothing from this one:
 // only the file that installs the readout imports this module.
 export type {ReadoutAnchor};
+/** The version the drawn event says. Raise it by THE VERSION'S RULE in the event's header below, and only by it. */
+export const DRAWN_VERSION=1;
 /** The drawn-frame event: what the scene says after each drawn frame, for the label layer.
  *
  * Event `priorbeat:drawn` on the heart's element (`#priorbeat-heart`); it bubbles and cannot be cancelled. It is sent
@@ -237,13 +239,30 @@ export type {ReadoutAnchor};
  *   runs on this one. Under a study frame (?studyFrame=N) the page's clock is not read: pictureMs is the held frame's time, equal
  *   to frame.timeMs. It is not in the readout. null only where no picture has been drawn.
  * A study frame drawn again sends the same payload again, byte for byte. A frame held by the visitor's Pause, drawn again, sends
- * the same but for pictureMs. */
+ * the same but for pictureMs.
+ *
+ * atHome (boolean, never left out; lead, 4:09 AM MT, 5 December 2026). HOME is the screen's own resting view: the view the screen
+ * shows a visitor who has touched nothing. The key speaks only of the visitor's turn and size: it is true when the heart is
+ * turned as that view has it (the front; the same view after whole rounds counts, the angle is taken the short way) and is as
+ * large as that view draws it (the farthest zoom); false otherwise. It says nothing of the screen, the case, the layers or the
+ * beat. It is of the picture the event reports: false on every picture of a coast and of a way back, true on the picture that
+ * arrives. Whatever turns or sizes the heart draws a picture, so the last event heard is the heart as it stands. It is not in
+ * the readout.
+ * The guide's aim (src/app/guideAim.ts) turns nothing: it is a word said on a frame of the interface before a scroll, and the scene
+ * does not listen for it. Under a guide the key reads the same as without one, and a reset (the control, or the key) returns to
+ * the same home (heart-turn-run.test.ts).
+ *
+ * THE VERSION'S RULE (lead, 4:09 AM MT, 5 December 2026): the version rises when a key is taken away, renamed, or changes its
+ * type, its meaning or its moment; a key added that changes no other key leaves it. atHome was added so: the version STAYS 1.
+ * scene-readout.test.ts pins the list of version 1's keys and their kinds, so a removal or a rename fails until the number
+ * rises. */
 export interface DrawnDetail {
-  version:1;
+  version:typeof DRAWN_VERSION;
   frame:{index:number|null;frozen:boolean;timeMs:number|null};
   pictureMs:number|null;
   envelope:[number,number,number,number]|null;
   anchors:Omit<ReadoutAnchor,'scenePoint'>[];
+  atHome:boolean;
 }
 /** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried). */
 export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}
@@ -313,6 +332,8 @@ export interface ReadoutSources {
   /** frame.settled and frame.atRest, from the scene's own variables. */
   settled?():boolean;
   atRest?():boolean;
+  /** The drawn event's atHome, from the scene's own turn and zoom. The readout does not carry it. */
+  atHome?():boolean;
   /** Pictures drawn since the scene began. */
   drawn?():number;
   /** The layers the last picture carried (names in the kit's order, one space between; '' for none), and why none is drawn. */
@@ -461,8 +482,8 @@ export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box
 }
 /** Cheap: it reads no vertex. With sites, a few points of each are moved through one beat. */
 export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
-  return {version:1,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
-    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))};
+  return {version:DRAWN_VERSION,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
+    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel})),atHome:source.atHome?.()===true};
 }
 
 /** The sites as version 2 says them. `visible` is null unless the read asks for it; then it is true for a site that faces the eye

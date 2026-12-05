@@ -28,25 +28,59 @@ it will owe.
 - An `img` that fails is its card's word: the mark goes up, and the element says `data-cards-fault` (below).
 - A card that stood on the page before the heart is owed from the heart's first picture: the mark is not written there and
   taken off again, as it was before.
-- A visitor who comes back to the cards, the picture already made: the page builds the cards and then says the screen, and the
-  mark is off from that call until every img has answered.
+- A visitor who comes back to the cards, the picture already made: the page builds the cards and then says the screen. An
+  img that has not answered by then takes the mark off from that call until it has. In the built page every img is complete
+  already at that call (measured at d91fe98, software GL, the four sizes: 8 of 8 complete, each with a natural width), so each
+  has answered at its claim and the mark stands through the coming back. Coming back need not take the mark down when nothing
+  is owed (lead, 5:23 AM MT).
+- WHAT THE MARK DOES NOT SAY: that the scene has drawn a new picture since a change of screen. By source
+  (`visitor-runtime.ts`, `sayReady`, lines 206 to 215): it waits for the picture only until the heart's first one (`pictured`,
+  never set back), for the cards while they are owed, and for the layers on a held page alone. The call that hears an ask
+  (`beat`, lines 431 to 439) places the heart and the floor for the new screen and asks the layers; on a moving page with no
+  card owed it takes nothing off, and the mark stands over a picture drawn for the screen before. Measured at d91fe98: the mark
+  stood through 36 comings back.
+- ASSUMPTION, React's refs: the mark leans on React attaching all the refs of one commit in one synchronous run. Every card's
+  `img` makes its claim in its ref (`src/app/CaseRail.tsx` line 15), and after the picture is handed out the words stop
+  waiting for claims still to come at the first claim (`case-atlas-words.ts`, `toCome`). Were React to attach the refs of one
+  commit over more than one task, an animation callback could fall between two cards' claims and the mark go up with a card's
+  img not yet counted. Held by construction and STATED for React's half; no test of this repo shows it.
 - On a held page (`?studyFrame=N`) it waits for the tissue's layers as well.
 - On a moving page it does not wait for the layers. KNOWN LIMIT: an instrument on a moving page reads a heart whose layers may
   not be drawn yet (measured 2.6 to 3.9 s after the mark, software GL).
-- KNOWN LIMIT: a card that begins to watch after the mark, with nothing asked anew. Where the cards' picture is not made yet,
-  the store's ask for it takes the mark off, with no act of the visitor's, until the picture is published and every img has
-  answered. Where the picture is already made, the scene is told nothing: the mark stands while that card's img loads. Both are
-  held by tests that state them (`ready-cards-run.test.ts`). The paths of the product that put a card in with no new ask, by
-  source at 56343de (the lead rules on them):
+- A CARD THAT COMES AFTER THE MARK, WITH NOTHING ASKED ANEW. The paths of the product that put a card in with no new ask, by
+  source at 56343de:
   1. The Upcoming and Finished buttons of the cases page (`src/app/Workspace.tsx` lines 61 and 62): Finished takes the rail
-     with the pictures away, Upcoming builds it again. No `priorbeat:scene` is said. The picture is made by then unless the
-     visitor presses both within the first seconds of the page.
+     with the pictures away, Upcoming builds it again. No `priorbeat:scene` is said.
   2. A window made narrower or wider across the phone's width: the cases are built again in the other room
      (`src/app/Workspace.tsx` lines 111 and 158). No `priorbeat:scene` is said.
   3. The first coming to the cases page from another screen, the picture not yet made: the ask is said first, in the root's
      layout effect (`src/app/entry.tsx` line 105), and the rail begins to watch after it, in React's own effect of
-     `useSyncExternalStore`. So the mark is not taken off in the call that hears the ask but in the store's ask for the picture
-     that follows it.
+     `useSyncExternalStore`.
+
+  What the mark does (lead, 5:53 AM MT, 5 December 2026: "the mark then comes down with no press and goes up when the imgs are
+  complete: ruled so, that is the truth of the mark"). Each is held by a test that states it (`ready-cards-run.test.ts`).
+  - THE PICTURE ALREADY MADE (paths 1 and 2). Every img that is put in makes its claim, and a claim that is owed its img's
+    word tells the scene in its own call (`case-atlas-words.ts`, `whenCardClaims`): the mark comes down inside the page's
+    commit and goes up at the animation callback after every word. An img that is complete at its claim owes nothing and
+    tells nobody, and the mark is not touched.
+    AS MEASURED in the built page at 0c9990c (Chromium, software GL, the four sizes, moving and held). On both paths every
+    late img read complete with its natural width at its claim: the browser holds the picture already. The mark stood, and it
+    was true. The img's load event still came 4.8 to 742 ms after the img was put in: that event is not the img's being
+    complete, and the limit named here before (measured at d91fe98) took the one for the other. With an instrument handing
+    the page an address that no img can load, the late imgs were not complete at their claims: the mark came down 1.6 to 3.0
+    ms after the click on path 1, before the click's last listener had run, and 2.7 to 12.6 ms after the window's resize
+    event on path 2; it went up once, after the imgs' words. No message went to the scene's controls, and the wave's time
+    kept its lead on the page's clock to 0.00 ms.
+    THE RESIDUE (lead, 6:20 AM MT: "named, not a stop"). A beat line that mounts while the mark is down says its place once
+    more at the first picture after (`src/app/beat.ts` line 63, `src/app/Wave.tsx` line 57), and the scene's clock starts at
+    the animation callback after a place is said: the beat stands at that place for one callback more. So a visitor who
+    leaves the cases page while the mark is down for a late img sees one more callback at the same place on the next screen,
+    as a visitor does who leaves while the first imgs load.
+  - KNOWN LIMIT, THE PICTURE NOT YET MADE (path 3; paths 1 and 2 in the first seconds of the page). The store's ask for the
+    picture takes the mark off, with no act of the visitor's, until the picture is published and every img has answered. As
+    measured in the built page at d91fe98 on path 3: 3.8 to 5.8 ms after the call that says the screen had ended, inside one
+    animation frame; the mark went up once after the imgs' loads.
+  THE RULE FOR A READER: after a change of screen or a press, wait two animation frames before trusting the mark.
 
 ## `data-cards-fault`
 
@@ -100,6 +134,19 @@ the only word of the fault is this attribute and the readout; the words on the s
 
 The layers the last picture carried, written when that picture is drawn; empty when it carried none.
 
+WHERE A LAYER IS DRAWN (lead, 4:54 AM MT, 5 December 2026; `tissue-place.ts`). A layer of the patch (scar, channels) is drawn
+only where the tissue has a place. Its strength at a place is what the chart holds there, risen from the layer's own edge over
+`edgeMm` by the curve its `edgeCurve` names (lead, 5:23 AM MT), times the patch's fade. The fade is nought at a cell with no place and full at `patchFadeMm` or more of straight
+distance on the chart from the nearest cell with no place, whether that cell lies at the patch's edge or inside the patch;
+beyond the chart no cell has a place. The curve between is the one config names (`look.layers.patchFadeCurve`). The names
+known for each of the three curves are `"smoothstep"` and `"linear"`; with a name that is not known, or none, for any of them,
+no layer is drawn and the reason is `no-term`. All three are PROVISIONAL until the look sample. The cells with no place
+are one list for the scene and the surveyor's instrument: `src/core/placed-cells.json`, read in `tissue-cells.ts` alone.
+
+KNOWN LIMIT of this way. The fade is worked at the mesh's points and read between them. Where the registration refuses a point
+nothing is drawn at it, pockets inside the patch included, though the cells under it may have a place; on a face with a
+refused corner the paint falls toward nought at that corner, over the face's own width and not over `patchFadeMm`. Not mended.
+
 ## `data-surface-detail`
 
 How much of the surface's detail the picture carries; not there before the first picture. Three words, whose one source is
@@ -127,6 +174,23 @@ Version 2 adds to version 1: `frame.settled`, `frame.atRest`, `heart.depthNear`,
 `camera.depthOfField` (null: the scene has no such pass), `scene.pxPerMmAtHeart`, `scene.drawn`, `floor.screenBox`,
 `anchors[].visible`, `tissue.layers`, `tissue.reason`; `light` is filled where the page has a pointer light; `route` is the
 scene's own record of what it was asked, taken at its start and at each `priorbeat:scene` event.
+
+## The drawn event: `priorbeat:drawn`, version 1
+
+Sent on the heart's element after every picture, in the call that drew it. The contract, key by key, is the header of
+`DrawnDetail` in `scene-readout.ts`. Its keys: `version`, `frame` (`index`, `frozen`, `timeMs`), `pictureMs`, `envelope`,
+`anchors`, `atHome`.
+
+- `atHome` (true or false, never left out): home is the screen's own resting view, the view a visitor who has touched nothing
+  is shown. The key speaks only of the visitor's turn and size: true when the heart is turned as that view has it (the front;
+  whole rounds from it are the same view) and is as large as that view draws it; false otherwise. It is of the picture the
+  event reports: false on every picture of a coast and of a way back, true on the picture that arrives. It is not in the
+  readout.
+- The guide's aim (`src/app/guideAim.ts`) turns nothing and the scene does not listen for it: under a guide the key reads the
+  same, and a reset returns to the same home.
+- THE VERSION'S RULE: the version rises when a key is taken away, renamed, or changes its type, its meaning or its moment. A
+  key added that changes no other key leaves it. `atHome` was added so, and the version stays 1. `scene-readout.test.ts` pins
+  the list of version 1's keys.
 
 ## The quality levels: what is not built
 
