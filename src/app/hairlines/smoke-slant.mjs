@@ -19,6 +19,7 @@ import {chromium} from 'playwright-core';
 import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {realBuild} from './smoke-build.mjs';
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -28,10 +29,7 @@ const code = 'FI-4', path = cfg.routes.app + cfg.screens.find(s => s.code === co
 const frameAt = process.env.HAIRLINE_SLANT_FRAME_AT ?? '';
 const olderFiles = ['frame.ts', 'index.tsx'], older = frameAt ? Object.fromEntries(olderFiles.map(f => [f, execFileSync('git', ['show', frameAt + ':src/app/hairlines/' + f], {encoding: 'utf8'})])) : null;
 const dist = join(out, 'dist');
-await build({logLevel: 'error', build: {outDir: dist}, plugins: older === null ? [] : [{name: 'fixture-older-frame', enforce: 'pre', load(id) { const f = olderFiles.find(f => id.split('?')[0].endsWith('/src/app/hairlines/' + f)); return f ? older[f] : null; }}]});
-mkdirSync(join(dist, 'credits'));
-symlinkSync(resolve('config'), join(out, 'config'));
-execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: out});
+const built = await realBuild(out, () => build({logLevel: 'error', build: {outDir: dist}, plugins: older === null ? [] : [{name: 'fixture-older-frame', enforce: 'pre', load(id) { const f = olderFiles.find(f => id.split('?')[0].endsWith('/src/app/hairlines/' + f)); return f ? older[f] : null; }}]}), 'vite\'s build() into the run folder\'s dist, with the older layer files when one is asked for');
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), frameAndIndexFrom: frameAt || 'the checkout', sizes: {}, errors: []};
@@ -99,6 +97,7 @@ try {
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
 finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
+report.built = built;
 writeFileSync(join(out, 'FIXTURE-slant-report.json'), JSON.stringify(report, null, 1));
 console.log('frame.ts and index.tsx from', report.frameAndIndexFrom, '| commit', report.commit);
 for (const [name, row] of Object.entries(report.sizes)) console.log('==', name, JSON.stringify(row));

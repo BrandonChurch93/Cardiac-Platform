@@ -12,7 +12,8 @@
 //   with a width and a height inside the window);
 // - every element that carries the stage mark, and its box;
 // - the heart's drawn box, and the distance of its middle from the middle of the marked element's box in the window,
-//   as a share of the window's width and height.
+//   as a share of the window's width and height;
+// - what the labels' layer has drawn (its marks, counted), and which marked roles lie over the figure.
 //
 // Run from the repo root:
 //   node src/app/hairlines/smoke-stage.mjs <new folder outside the repo>
@@ -25,6 +26,7 @@ import {chromium} from 'playwright-core';
 import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {realBuild} from './smoke-build.mjs';
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -51,15 +53,21 @@ const read = mark => {
         paints: st.display !== 'none' && st.visibility === 'visible' && Number(st.opacity) > 0 && cb[2] > cb[0] && cb[3] > cb[1] && !!inWindow(cb)} : null}; });
   const marked = [...document.querySelectorAll(mark)].map(el => ({tag: el.tagName.toLowerCase(), name: el.getAttribute('aria-label'), box: box(el), inWindow: inWindow(box(el))}));
   const canvas = document.querySelector('#priorbeat-heart canvas');
+  // What the labels' layer has drawn: every element that carries one of its marks, counted by mark and by value.
+  const count = attr => { const n = {}; for (const el of document.querySelectorAll('[' + attr + ']')) { const v = el.getAttribute(attr) || '(no value)'; n[v] = (n[v] ?? 0) + 1; } return n; };
+  const hairlines = {layers: document.querySelectorAll('[data-hairline-layer]').length, spots: document.querySelectorAll('button[data-hairline-spot]').length,
+    parts: count('data-hairline-part'), kinds: count('data-hairline-kind'), anyMark: document.querySelectorAll('[data-hairline-layer],[data-hairline-spot],[data-hairline-part],[data-hairline-kind],[data-hairline-id],[data-hairline-source]').length};
+  // The marked elements whose box in the window lies over the shown figure's box, by role (the labels' ground is that figure).
+  const ground = figures.find(f => f.shown && f.inWindow)?.inWindow ?? null, over = {};
+  if (ground) for (const el of document.querySelectorAll('[data-layout-role]')) { if (el.getAttribute('aria-hidden') === 'true' || el.matches('figure[aria-label^="Heart workspace"]')) continue;
+    const b = inWindow(box(el)); if (b && b[0] < ground[2] && b[2] > ground[0] && b[1] < ground[3] && b[3] > ground[1]) { const r = el.getAttribute('data-layout-role'); over[r] = (over[r] ?? 0) + 1; } }
   return {window: [innerWidth, innerHeight], figures, marked, captionsAnywhereOnAStage: document.querySelectorAll('figure[aria-label^="Heart workspace"] figcaption').length,
-    heartCanvas: canvas ? box(canvas) : null, envelope: window.__envelope};
+    heartCanvas: canvas ? box(canvas) : null, envelope: window.__envelope, hairlines, rolesOverTheFigure: over};
 };
 
 const dist = join(out, 'dist');
-await build({logLevel: 'error', build: {outDir: dist}});
-mkdirSync(join(dist, 'credits'));
-symlinkSync(resolve('config'), join(out, 'config'));
-execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: out});
+const built = await realBuild(out, () => build({logLevel: 'error', build: {outDir: dist}}));
+report.built = built;
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 try {
@@ -88,6 +96,7 @@ try {
             caption: f.caption ? {words: f.caption.words, paints: f.caption.paints, box: f.caption.box.map(v => round(v)), display: f.caption.display, visibility: f.caption.visibility, opacity: f.caption.opacity} : 'none in the page',
             heartFromItsMiddle: f.shown ? off(f.inWindow, 'the part of the figure\'s box inside the window') : null})),
           marked: seen.marked.map(m => ({tag: m.tag, name: m.name, box: m.box.map(v => round(v)), boxInWindow: m.inWindow?.map(v => round(v)) ?? null, heartFromItsMiddle: off(m.inWindow, 'the part of the marked box inside the window')})),
+          hairlines: seen.hairlines, rolesOverTheFigure: seen.rolesOverTheFigure,
           heartsDrawnBox: seen.envelope?.map(v => round(v)) ?? null, heartCanvas: seen.heartCanvas?.map(v => round(v)) ?? null,
         });
         await page.screenshot({path: join(out, name + '-' + code + '.png')});
@@ -99,7 +108,12 @@ try {
 writeFileSync(join(out, 'stage-report.json'), JSON.stringify(report, null, 1));
 console.log('BUILT at', report.commit.slice(0, 7), report.changedInTheTree.length ? '+ changed in the tree: ' + report.changedInTheTree.join(', ') : '(tree clean)');
 for (const row of report.rows) { console.log('==', row.size, row.viewport.join('x'), row.screen, '| heart ready', row.heartReady, '| heart\'s drawn box', JSON.stringify(row.heartsDrawnBox), row.error ?? '');
-  for (const f of row.figures ?? []) console.log('   figure', JSON.stringify(f)); for (const m of row.marked ?? []) console.log('   marked', JSON.stringify(m)); if (!(row.marked ?? []).length) console.log('   marked: none'); }
+  for (const f of row.figures ?? []) console.log('   figure', JSON.stringify(f)); for (const m of row.marked ?? []) console.log('   marked', JSON.stringify(m)); if (!(row.marked ?? []).length) console.log('   marked: none');
+  console.log('   labels\' layer', JSON.stringify(row.hairlines ?? null), '| roles over the figure', JSON.stringify(row.rolesOverTheFigure ?? null)); }
+report.drawASpotOrAHairline = report.rows.filter(r => r.hairlines && (r.hairlines.spots > 0 || Object.keys(r.hairlines.parts).length > 0 || Object.keys(r.hairlines.kinds).length > 0)).map(r => r.size + ' ' + r.screen + ' ' + JSON.stringify(r.hairlines));
+report.read = report.rows.filter(r => r.hairlines).length; report.notRead = report.rows.filter(r => !r.hairlines).map(r => r.size + ' ' + r.screen);
+console.log('screens and sizes read', report.read, '| not read', JSON.stringify(report.notRead));
+console.log('pages with the labels\' layer in them', report.rows.filter(r => r.hairlines?.layers > 0).length, '| draw a spot or a hairline (a spot, or any part the layer marks: line, dot, words)', report.drawASpotOrAHairline.length, JSON.stringify(report.drawASpotOrAHairline));
 console.log('errors', JSON.stringify(report.errors));
 console.log('Stage smoke written to', out);
 if (report.errors.length) process.exitCode = 1;

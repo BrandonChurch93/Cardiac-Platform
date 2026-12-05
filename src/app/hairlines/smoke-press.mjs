@@ -32,6 +32,7 @@ import sharp from 'sharp';
 import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {realBuild} from './smoke-build.mjs';
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -47,13 +48,10 @@ const fixtureLabels = {'FI-4': [
   {id: 'speed-channel-2', anchor: 'speed-channel-2', value: 'cases.wren.speeds.channel2', show: 'dwell'},
 ]};
 const dist = join(out, 'dist');
-await build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
+const built = await realBuild(out, () => build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
   if (!id.split('?')[0].endsWith('/config/showcase.json')) return null;
   const c = JSON.parse(code); c.layout.hairlines.labels = fixtureLabels; return JSON.stringify(c);
-}}]});
-mkdirSync(join(dist, 'credits'));
-symlinkSync(resolve('config'), join(out, 'config'));
-execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: out});
+}}]}), 'vite\'s build() into the run folder\'s dist, with this smoke\'s labels added to config in memory');
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromConfig: {dotMs: row16.dot, lineMs: row16.line, outMs: row16.out, unpinMs}, sizes: {}, errors: []};
@@ -172,6 +170,7 @@ try {
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
 finally { await browser.close(); await server.close(); }
 
+report.built = built;
 writeFileSync(join(out, 'FIXTURE-press-report.json'), JSON.stringify(report, null, 1));
 for (const [name, row] of Object.entries(report.sizes)) {
   console.log('==', name, JSON.stringify({viewport: row.viewport, waveHeld: row.waveHeld, callbacksASecond: row.callbacksASecond, picturesCaptured: row.picturesCaptured}));

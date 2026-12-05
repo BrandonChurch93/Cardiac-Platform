@@ -28,6 +28,7 @@ import {chromium} from 'playwright-core';
 import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {realBuild} from './smoke-build.mjs';
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -124,13 +125,11 @@ try {
     const folder = join(out, (set.ids.length === 2 ? 'two' : 'five') + '-' + mode), dist = join(folder, 'dist');
     mkdirSync(folder);
     const labels = {[screen]: sites.filter(s => set.ids.includes(s.id)).map(s => ({id: s.id, anchor: s.id, value: s.value, ...(mode === 'dwell' ? {show: 'dwell'} : {})}))};
-    await build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'survey-copy-labels', enforce: 'pre', transform(code, id) {
+    const built = await realBuild(folder, () => build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'survey-copy-labels', enforce: 'pre', transform(code, id) {
       if (!id.split('?')[0].endsWith('/config/showcase.json')) return null;
       const c = JSON.parse(code); c.layout.hairlines.labels = labels; return JSON.stringify(c);
-    }}]});
-    mkdirSync(join(dist, 'credits'));
-    symlinkSync(resolve('config'), join(folder, 'config'));
-    execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: folder});
+    }}]}), 'vite\'s build() into the run folder\'s dist, with this smoke\'s labels added to config in memory');
+    (report.built ??= []).push({folder: (set.ids.length === 2 ? 'two' : 'five') + '-' + mode, ...built});
     const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
     servers.push(server);
     for (const [name, size] of Object.entries(cfg.layout.sizes)) {

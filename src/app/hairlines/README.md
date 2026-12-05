@@ -25,7 +25,20 @@ The outline of a focused spot is the room's own rule for every button (`src/ui/r
 stylesheet gives a spot none. A cut target cuts its outline with it, so a cut spot focused by key draws its outline
 whole on a piece of its own, which copies the spot's computed outline and takes no pointer.
 
+### Walls
+
+No label, line or spot stands under a wall, and a pointer over a wall rests on no spot. Which marked elements
+(`data-layout-role`) are walls is in `surfaces.ts`, in two lists: the walls (the glass roles, read from
+`src/core/pointer-light.ts`, and chrome, chip, card and notice) and the not-walls (the stage, where the labels stand).
+No role is a wall or a hole by default: `surfaces.test.ts` fails when a role the layout marks is in neither list or in
+both. `smoke-surface.mjs` runs the layer in a page with the marked stage present.
+
 ## Smokes
 
 `node src/app/hairlines/<smoke>.mjs <new folder outside the repo>`. Each says at its head what it reads and what in it
 is FIXTURE or SURVEY COPY. None is the judge (`tools/layoutcheck`), and none is product evidence where it says so.
+
+A smoke that builds for itself runs the build's real steps, read by name from the `build` line of `package.json`
+(`smoke-build.mjs`), into its run folder, and prints each step with its exit code. A step it does not know, or a step
+that fails, stops the smoke. `smoke.mjs`, `smoke-real.mjs` and `smoke-box.mjs` read the `dist` that `npm run build` wrote.
+No smoke removes anything.
