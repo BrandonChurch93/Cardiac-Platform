@@ -56,7 +56,10 @@ try{
       await page.goto(base+cfg.routes.app+'cases/?studyFrame=19');await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.clock.install();
       await page.getByRole('button',{name:'Play the case'}).click();await page.locator('main[data-screen="TW-3"]').waitFor();
       const steps=cfg.guidedCase.steps.flatMap(s=>s.screens.map(code=>({code,ms:Math.ceil(s.seconds*1000/s.screens.length)})));
-      for(let i=0;steps[i].code!=='FI-4';i++){await page.clock.fastForward(steps[i].ms+10);await page.locator('main[data-screen="'+steps[i+1].code+'"]').waitFor()}
+      // The clock is run, not jumped: a jump fires each due timer once and out of the order the guide's cues need, and the
+      // guide then stops itself on TW-4 ("This step changed or its calculation did not finish."). src/app/verify-flow.mjs
+      // walks the same case by running the clock.
+      for(let i=0;steps[i].code!=='FI-4';i++){await page.clock.runFor(steps[i].ms+10);await page.locator('main[data-screen="'+steps[i+1].code+'"]').waitFor()}
       await page.getByRole('button',{name:'Pause',exact:true}).click();
       measurement.guided=await page.evaluate(inspect);await page.screenshot({path:join(out,phase+'-guided-'+w+'x'+h+'.png')});
       const after=measurement.guided;assert(after.labelAndValueHit);assert(after.visibleClearancePx>=0);assert.equal(after.dockOverlapPx2,0);
