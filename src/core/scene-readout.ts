@@ -24,30 +24,32 @@ import type {NdcBox} from './heart-envelope';
  *   (the first envelope of a page in larger slices than later ones) and
  *   starts again when the view, the window or the drawn meshes change; under
  *   ?studyFrame=N it is done whole before the frame is reported.
- *   On a page whose time controls have been used the heart is also drawn
- *   between whole frames, and there heart.outline can pass this box. Stated
+ *   A moving page draws the heart at the time of each picture, so between
+ *   whole frames too, and there heart.outline can pass this box. Stated
  *   margin for that case: 0.25 CSS px on any side. Measured, not proved: a
  *   sweep of one beat on FI-4, front view, every 2 ms at 1920x1080 gave at
  *   most 0.093 CSS px and every 1 ms at 390x844 at most 0.025 CSS px, both on
  *   the left side only and both 0.00016 of the box's width. Turned views
- *   were not swept. On a page whose time controls were not used, and under
- *   ?studyFrame=N, the outline is never outside the box (margin 0).
+ *   were not swept. Where frame.timeMs is a whole frame's time, as it always
+ *   is under ?studyFrame=N, the outline is never outside the box (margin 0).
  * - camera.azimuth: 0 is the front view; positive moves the camera to the
  *   viewer's right (+x). camera.elevation: positive is above the heart.
  *   camera.focusDepth: depth of the point the camera is aimed at.
  * - frame.beatPhase: fraction of the beat cycle at the drawn frame's time.
- * - frame.timeMs: the scene time the drawn frame was computed for, in ms. A
- *   fact about this scene: it never draws from wall time. Every draw is of a
- *   whole frame number, and that frame is computed for the time
- *   index / fps seconds, where fps is `film.fps` in config/showcase.json
- *   (30). So timeMs is index * 1000 / fps. Under ?studyFrame=N it is
- *   N * 1000 / fps and does not change. ONE EXCEPTION, on the lead's ruling
- *   of 5:44 PM MT, 4 December 2026: from the visitor's first play, pause,
- *   scrub or speed choice on the page's time controls, the scene draws at the
- *   controls' continuous time, between whole frames too. timeMs is then that
- *   time, and frame.index is the whole frame at or before it
- *   (floor(timeMs * fps / 1000)). heart.outline, frame.beatPhase and
- *   frame.beatScale are worked at timeMs in both cases.
+ * - frame.timeMs: the scene time the drawn frame was computed for, in ms.
+ *   frame.index is the whole frame at or before it
+ *   (floor(timeMs * fps / 1000)), where fps is `film.fps` in
+ *   config/showcase.json (30). Under ?studyFrame=N timeMs is N * 1000 / fps
+ *   and does not change. A moving page draws at most `perf.targetFps`
+ *   pictures a second (60; kit/02-SUBJECT.md line 90, lead's order of
+ *   6:42 PM MT, 4 December 2026), each at its own time, so there timeMs is
+ *   a whole frame's time only by chance. Until the visitor's first play,
+ *   pause, scrub or speed choice on the page's time controls timeMs is the
+ *   heart's own clock: the sum of the times between its drawn pictures, none
+ *   counted as more than 200 ms. From that first choice on (lead's ruling of
+ *   5:44 PM MT, 4 December 2026) it is the controls' time, worked from real
+ *   time since the last control event. heart.outline, frame.beatPhase and
+ *   frame.beatScale are worked at timeMs in every case.
  * - frame.beatScale: RECOMPUTED BY THE PRODUCT FROM ITS BEAT FORMULA. It is
  *   not a read of the drawn frame. It is recomputed on the CPU from a copy of
  *   the beat formula; the copy and the shader text are compared by test; what
