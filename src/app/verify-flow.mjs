@@ -21,6 +21,19 @@ try{
   const cached=homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
   browser=await chromium.launch({executablePath:process.env.CHROMIUM??(existsSync(cached)?cached:undefined),args:['--no-sandbox','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:cfg.layout.sizes.wide});const errors=[];const outside=[];let creditsRequests=0;
+  // In the page, by an init script of this test and nothing in the product: it tells, by console.debug headed "[flow-reading]", of any
+  // call of window.stop or document.open (with its stack), any navigate event of the page, any error event on a script element, and
+  // the times of DOMContentLoaded and load. The two functions are called on as they were.
+  await page.addInitScript(()=>{
+    const tell=(what,more)=>console.debug('[flow-reading] '+what+', at '+Math.round(performance.now())+' ms of the document'+(more?': '+more:''));
+    const stack=()=>String(new Error().stack).split('\n').slice(2,8).map(l=>l.trim()).join(' < ');
+    const stop=window.stop;window.stop=function(){tell('window.stop was called',stack());return stop.apply(this,arguments)};
+    const open=Document.prototype.open;Document.prototype.open=function(){tell('document.open was called',stack());return open.apply(this,arguments)};
+    if(window.navigation)window.navigation.addEventListener('navigate',e=>tell('a navigate event','type "'+e.navigationType+'", to '+e.destination.url+(e.hashChange?', a hash change':'')+', begun by the user: '+e.userInitiated));
+    else tell('the page has no navigation object, so its own navigations are not heard here','');
+    window.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='SCRIPT')tell('an error event on a script element','type "'+t.type+'", src '+(t.getAttribute('src')??'none (inline, '+t.textContent.length+' characters)'))},true);
+    document.addEventListener('DOMContentLoaded',()=>tell('DOMContentLoaded',''));window.addEventListener('load',()=>tell('load',''));
+  });
   page.on('pageerror',e=>errors.push(String(e)));page.on('request',req=>{if(req.url()===base+'/credits/')creditsRequests++;if(!req.url().startsWith(base)&&!req.url().startsWith('data:'))outside.push(req.url())});
   // What the page did since the loop's last goto, in the order it came, each with its ms since that goto.
   const seen=[];let t0=Date.now(),where={tier:null,size:null,code:null,address:null};
@@ -32,12 +45,12 @@ try{
   page.on('framenavigated',f=>{if(f===page.mainFrame())note('navigated',f.url())});
   page.on('domcontentloaded',()=>note('DOM content loaded',page.url()));page.on('load',()=>note('load',page.url()));page.on('crash',()=>note('page crashed',page.url()));
   page.on('pageerror',e=>note('page error',String(e)));
-  page.on('console',m=>{if(m.type()==='error'||m.type()==='warning'||m.text().startsWith('[vite]'))note('console '+m.type(),m.text())});
+  page.on('console',m=>{if(m.text().startsWith('[flow-reading] '))note('in the page',m.text().slice(15));else if(m.type()==='error'||m.type()==='warning'||m.text().startsWith('[vite]'))note('console '+m.type(),m.text())});
   page.on('requestfailed',req=>{const a=asked.get(req);if(a)a.end='failed';
     note('request failed',req.url()+' ('+(req.failure()?.errorText??'no reason given')+'); '+(a?'begun '+against(a.at)+'; kind '+a.kind+'; its answer: '+(a.status===null?'none came':'status '+a.status):'its beginning was not heard'))});
   page.on('response',res=>{const a=asked.get(res.request());if(a)a.status=res.status();if(res.status()>=400)note('response '+res.status(),res.url())});
   // A session to the browser, if one is at hand: its own words on the frames' loading. It listens only; it sends the page nothing.
-  let session='not at hand';
+  let session='not at hand';const sent=new Map();
   try{
     const cdp=await page.context().newCDPSession(page);await cdp.send('Page.enable');const main=(await cdp.send('Page.getFrameTree')).frameTree.frame.id;
     const frame=id=>id===main?'the main frame':'frame '+id;
@@ -45,10 +58,37 @@ try{
     cdp.on('Page.frameStartedLoading',e=>note('browser session: started loading',frame(e.frameId)));
     cdp.on('Page.frameStoppedLoading',e=>note('browser session: stopped loading',frame(e.frameId)));
     cdp.on('Page.frameNavigated',e=>note('browser session: navigated',frame(e.frame.id)+', type "'+e.type+'", to '+e.frame.url));
+    // Who asked for each request (the parser, or which script or module), and whether a failure says canceled.
+    await cdp.send('Network.enable');
+    const by=i=>!i?'not said':i.type==='parser'?'the parser'+(i.url?' ('+i.url+(i.lineNumber===undefined?'':', line '+(i.lineNumber+1))+')':'')
+      :'type "'+i.type+'"'+(i.url?', '+i.url+(i.lineNumber===undefined?'':', line '+(i.lineNumber+1)):'')+(i.stack?.callFrames?.length?', stack top '+(i.stack.callFrames[0].functionName||'(no name)')+' '+i.stack.callFrames[0].url+':'+(i.stack.callFrames[0].lineNumber+1):'');
+    cdp.on('Network.requestWillBeSent',e=>sent.set(e.requestId,{at:Date.now(),url:e.request.url,by:by(e.initiator)}));
+    cdp.on('Network.loadingFailed',e=>{const r=sent.get(e.requestId);note('browser session: loading failed',(r?.url??'request '+e.requestId+', its beginning not heard')+'; canceled: '+(e.canceled===true?'yes':e.canceled===false?'no':'not said')
+      +'; "'+e.errorText+'"'+(e.blockedReason?'; blocked: '+e.blockedReason:'')+'; asked for by: '+(r?.by??'not heard'))});
     session='at hand; its words are in the list in order, each headed "browser session"';
   }catch(e){session='not at hand: '+String(e).split('\n')[0]}
   const within=(work,ms)=>{let timer;return Promise.race([work.then(v=>({ok:true,v}),e=>({ok:false,why:'it threw: '+String(e).split('\n')[0]})),
     new Promise(done=>{timer=setTimeout(()=>done({ok:false,why:'no answer within '+ms/1000+' s'}),ms)})]).finally(()=>clearTimeout(timer))};
+  // The lines that a visit that passed and the visit that fell both give, in the same words, so that one can be read against the other.
+  const kindsOf=items=>Object.entries(items.reduce((sum,a)=>({...sum,[a.kind]:(sum[a.kind]??0)+1}),{})).map(([k,n])=>n+' '+k).join(', ')||'none';
+  const visitLines=async()=>{
+    const out=[],mine=[...asked.values()].filter(a=>a.at>=t0),first=kind=>seen.find(x=>x.kind===kind)?.line.match(/^(\+\d+ ms)/)[1]??'not heard';
+    out.push('asked for after the goto: '+mine.length+' requests: '+mine.filter(a=>a.end==='finished').length+' finished ('+kindsOf(mine.filter(a=>a.end==='finished'))+'), '+mine.filter(a=>a.end==='failed').length+' failed ('+kindsOf(mine.filter(a=>a.end==='failed'))+'), '
+      +mine.filter(a=>a.end===null).length+' unanswered when this was read ('+kindsOf(mine.filter(a=>a.end===null))+')');
+    out.push('as this script heard them: navigated '+first('navigated')+', DOM content loaded '+first('DOM content loaded')+', load '+first('load'));
+    const doc=await within(page.evaluate(()=>({came:performance.getEntriesByType('navigation').map(e=>({type:e.type,status:e.responseStatus??null,dcl:Math.round(e.domContentLoadedEventStart),load:Math.round(e.loadEventStart)})),resources:performance.getEntriesByType('resource').length,
+      scripts:[...document.scripts].map(x=>({type:x.type,src:x.getAttribute('src'),inline:x.textContent.length})),ready:document.readyState,rootChildren:document.getElementById('root')?.childElementCount??null,title:document.title})),5000);
+    if(!doc.ok)out.push('the document was NOT read: '+doc.why);
+    else{
+      out.push('the document: readyState "'+doc.v.ready+'", elements under #root '+doc.v.rootChildren+', title "'+doc.v.title+'", '+doc.v.resources+' resources in its own performance record');
+      for(const e of doc.v.came)out.push('how it came, by its own performance record: type "'+e.type+'", status '+(e.status===null?'not given':e.status)+', DOMContentLoaded at '+e.dcl+' ms, load at '+e.load+' ms of the document');
+      out.push('script tags the document holds: '+doc.v.scripts.length+(doc.v.scripts.length?': '+doc.v.scripts.map(x=>'type "'+x.type+'", src '+(x.src===null?'none (inline, '+x.inline+' characters)':x.src)).join('; '):''));
+    }
+    out.push('all that was noted in this visit, in order: '+seen.length+(seen.length>80?', the last 80 given':''));
+    for(const x of seen.slice(-80))out.push('  '+x.line);
+    return out;
+  };
+  let control=null;
   const reading=async waited=>{
     const say=line=>console.log('timeout reading: '+line),list=(head,items)=>{say(head+': '+items.length);for(const item of items)say('  '+item)};
     say('the wait for '+waited+' timed out. Size: '+where.tier+' ('+where.size?.width+'x'+where.size?.height+'). Code being loaded: '+where.code+'. Address asked: '+where.address+'. The page\'s address now: '+page.url());
@@ -89,6 +129,9 @@ try{
     for(const [kind,words] of [['page error','page errors'],['console error','console errors'],['request failed','failed requests']])list(words+' since the last navigation',after.filter(x=>x.kind===kind).map(x=>x.line));
     list('all that was noted since the loop\'s last goto, in order (navigations, loads, page errors, console errors and warnings and the server client\'s own words, failed requests, answers of 400 and over)'+(seen.length>120?', the last 120 of '+seen.length:''),seen.slice(-120).map(x=>x.line));
     list('the server\'s last lines'+(serverLines.length>40?', the last 40 of '+serverLines.length:''),serverLines.slice(-40).flatMap(l=>l.split('\n')));
+    if(!control)say('THE CONTROL: none; no visit had passed before this one');
+    else{say('THE CONTROL, the visit before, which passed: size '+control.where.tier+', code '+control.where.code+', address '+control.where.address+'; read '+control.at+' ms after its goto, when its checks had passed');for(const line of control.lines)say('  control: '+line)}
+    say('THE SAME LINES FOR THIS VISIT, which fell:');for(const line of await visitLines())say('  this visit: '+line);
   };
   const wait=async(waited,work)=>{try{await work()}catch(e){if(e?.name==='TimeoutError')await reading(waited).catch(x=>console.log('timeout reading: the reading itself failed: '+String(x).split('\n')[0]));throw e}};
   const at=async code=>{await wait('main[data-screen="'+code+'"] to be visible',()=>page.locator('main[data-screen="'+code+'"]').waitFor());await wait('#priorbeat-heart[data-screen="'+code+'"] to be attached',()=>page.locator('#priorbeat-heart[data-screen="'+code+'"]').waitFor({state:'attached'}))};
@@ -97,7 +140,7 @@ try{
   for(const [tier,size] of Object.entries(cfg.layout.sizes)){
     await page.setViewportSize(size);
     for(const {s,path,p} of all){
-      where={tier,size,code:s.code,address:base+path};seen.length=0;for(const [req,a] of asked)if(a.at<t0)asked.delete(req);lastGoto=t0;t0=Date.now();
+      where={tier,size,code:s.code,address:base+path};seen.length=0;for(const [req,a] of asked)if(a.at<t0)asked.delete(req);for(const [id,r] of sent)if(r.at<t0)sent.delete(id);lastGoto=t0;t0=Date.now();
       await page.goto(base+path);await at(s.code);
       assert.equal(await page.locator('#priorbeat-heart').getAttribute('data-heart-state'),s.heartState);
       assert.equal(await page.locator('#priorbeat-heart').getAttribute('data-case'),p?.slug??'');
@@ -106,6 +149,8 @@ try{
       const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
       assert(!overflow,tier+' overflow '+path);
       if(looks&&((s.code==='FI-4'&&p.id===cfg.cases.demoCase)||s.code==='IN-2'))await page.screenshot({path:looks+'/'+tier+'-'+s.code+'-interface.png'});
+      // The control for a later fall: this visit passed; its lines are kept. It reads the page once more and asks nothing of it.
+      control={where,at:Date.now()-t0,lines:await visitLines().catch(e=>['the control was NOT read: '+String(e).split('\n')[0]])};
     }
     console.log(tier+': '+all.length+' permitted addresses, titles, states, chips; no page overflow.');
     for(const s of cfg.site.sections){
