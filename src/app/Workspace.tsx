@@ -16,6 +16,7 @@ import {arrange,chipRoom,fixed,focusOpened,marker,placeId,raise,settle,type Mark
 import {sentence} from '../ui/glass-text';
 import {useBand} from './useBand';
 import {useSheetFit} from './useSheetFit';
+import {useWingFit} from './wingFit';
 import followUp from './FollowUpChecks.module.css';
 
 type Props={screen:Screen,patient?:Case,dockedTools:boolean,slot:(el:HTMLElement|null)=>void,open:(type:'index'|'demo',invoker:HTMLButtonElement)=>void,play:()=>void,previousStage:string};
@@ -83,6 +84,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   const tools=p?.slug===demo.slug&&!dockedTools;
   const band=useBand(),[wings,setWings]=useState<HTMLDivElement|null>(null);
   useSheetFit(wings,band==='sheet');
+  useWingFit(wings,wave);
   const {panels,chips,closed}=arrange(isList?[]:stack,band,config.layout.panels,chipRoom(config.layout.chips.max,tools?2:1));
   useEffect(()=>{if(closed.length)setStack(open=>settle(open,closed))},[closed.map(c=>c.id).join()]);
   // The chip a visitor pressed is gone once its panel is open; focus follows the panel.
