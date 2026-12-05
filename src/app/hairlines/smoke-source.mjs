@@ -13,11 +13,12 @@
 //
 // Run from the repo root:
 //   node src/app/hairlines/smoke-source.mjs <new folder outside the repo>
-import {build, preview} from 'vite';
+import {preview} from 'vite';
 import {chromium} from 'playwright-core';
-import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {buildInto, buildSteps} from '../smoke-build.mjs';
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -25,10 +26,10 @@ mkdirSync(out, {recursive: true});
 const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
 const code = 'FI-4', path = cfg.routes.app + cfg.screens.find(s => s.code === code).address, anchorId = 'channel-1';
 const dist = join(out, 'dist');
-await build({logLevel: 'error', build: {outDir: dist}});
-mkdirSync(join(dist, 'credits'));
-symlinkSync(resolve('config'), join(out, 'config'));
-execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: out});
+await buildInto(out, {logLevel: 'error'});
+// buildInto runs the build line of package.json step by step and stops at the first step that fails: past this line every step has exited 0.
+const built = {command: buildSteps().map(s => s.step).join(' && '), by: 'buildInto of src/app/smoke-build.mjs', bundle: 'the bundle into the run folder\'s dist', exit: 0};
+console.log('build |', built.command, '| by', built.by, '|', built.bundle, '| exit', built.exit);
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), sizes: {}, errors: [], failed: []};
@@ -91,6 +92,7 @@ try {
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
 finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
+report.built = built;
 writeFileSync(join(out, 'FIXTURE-source-report.json'), JSON.stringify(report, null, 1));
 for (const [name, row] of Object.entries(report.sizes)) {
   console.log('==', name, JSON.stringify(row.viewport), 'heart', row.heart, 'glass', JSON.stringify(row.page?.glass.map(round)), 'pane', JSON.stringify(row.page?.pane.map(round)), 'marks inside glass', row.page?.marksInsideGlass, row.error ?? '');

@@ -29,7 +29,8 @@
 <script>
   const q = new URLSearchParams(location.search).get('case') || 'ok', held = new URLSearchParams(location.search).has('studyFrame');
   const loaded = performance.now(), sceneMs = () => (performance.now() - loaded) * 4;
-  const band = innerWidth >= 1440 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
+  // The wide band needs the width and the height together (config layout.breakpoints.wide and .wideMinHeight): a window 1440 wide and under 940 high is medium.
+  const band = innerWidth >= 1440 && innerHeight >= 940 ? 'wide' : innerWidth >= 1024 ? 'medium' : 'sheets';
   const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); e.innerHTML = html; return e; };
   const main = el('main', {'data-screen': 'FX-1', class: band});
   const words = 'Rate 72 a minute. Interval 418 ms. Cycle 369 ms. Count 1050.';

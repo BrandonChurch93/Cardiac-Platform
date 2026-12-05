@@ -64,10 +64,6 @@ const buildsForItself=(file:string):string|null=>{
   if(/\/(verify-[^/]+|smoke[^/]*)\.mjs$/.test(file)&&/import\s*\{[^}]*\bbuild\b[^}]*\}\s*from\s*'vite'/.test(text))return file+' calls the bundler';
   return null;
 };
-// The label layer's smokes are their builder's files and move onto one helper in his push
-// (lead, 2:45 AM MT, 5 December 2026: one helper in the end, not two; which stays is the
-// lead's ruling). Until that merge they are counted here, not passed over in silence.
-const owed=(file:string)=>file.startsWith('src/app/hairlines/');
 
 describe('every smoke under src',()=>{
   it('finds the smokes',()=>{
@@ -76,10 +72,7 @@ describe('every smoke under src',()=>{
     for(const name of ['verify-guided-case','verify-case-handoff','verify-twin-intake'])expect(scripts).toContain('src/app/'+name+'.mjs');
   });
   it('copies no step of the build by hand: a smoke that builds for itself calls the one helper',()=>{
-    expect(scripts.filter(f=>!owed(f)).map(buildsForItself).filter(Boolean)).toEqual([]);
-  });
-  it('still owes the label layer\'s smokes; when none of them builds by hand, this allowance comes out',()=>{
-    expect(scripts.filter(owed).map(buildsForItself).filter(Boolean).length,'no smoke under src/app/hairlines builds by hand any more: take `owed` out of this test').toBeGreaterThan(0);
+    expect(scripts.map(buildsForItself).filter(Boolean)).toEqual([]);
   });
   it.each(['verify-guided-case','verify-case-handoff','verify-twin-intake'])('%s builds through the helper, into a folder of its own',name=>{
     const smoke=readFileSync('src/app/'+name+'.mjs','utf8');

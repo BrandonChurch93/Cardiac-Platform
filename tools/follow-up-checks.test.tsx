@@ -46,8 +46,7 @@ it('confines the list to the record panel and leaves the existing demo chip and 
   expect(h.replace(section,'')).not.toContain('data-follow-up-checks');expect(h).toMatch(/<button[^>]*aria-haspopup="dialog"[^>]*>[\s\S]*?Demo data<\/button>/);
   const figure=h.match(/<figure\b[\s\S]*?<\/figure>/)?.[0]??'';
   expect(figure).toContain(`aria-label="Heart workspace, ${po.heartState}"`);
-  const caption=figure.match(/<figcaption>([\s\S]*?)<\/figcaption>/)?.[1]??'';
-  expect(caption.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()).toBe(`Heart model ${po.heartState} / stand-in`);
+  expect(figure).not.toContain('<figcaption');
   expect(figure).not.toContain(po.code);
   expect(render(<RecordPane screen={byCode('PO-2')} patient={marta}/>)).not.toContain('data-follow-up-checks');
 });

@@ -20,12 +20,13 @@
 //   its own time written on it, so the time is the one named and a run can be made again: 18.6 brings the heart to rest
 //   0.2 degrees from where it began. The word `timers` in place of a time leaves the times to this script's own timers,
 //   HAIRLINE_FLICK_GAP_MS (8) apart, as the first runs were made.
-import {build, createServer, preview} from 'vite';
+import {createServer, preview} from 'vite';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
-import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {buildInto, buildSteps} from '../smoke-build.mjs';
 
 const out = resolve(process.argv[2] ?? '');
 if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
@@ -46,13 +47,13 @@ const fixtureLabels = {'FI-4': [
   {id: 'speed-channel-entrance', anchor: 'speed-channel-entrance', value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
 ]};
 const dist = join(out, 'dist');
-await build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
+await buildInto(out, {logLevel: 'error', plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
   if (!id.split('?')[0].endsWith('/config/showcase.json')) return null;
   const c = JSON.parse(code); c.layout.hairlines.labels = fixtureLabels; return JSON.stringify(c);
 }}]});
-mkdirSync(join(dist, 'credits'));
-symlinkSync(resolve('config'), join(out, 'config'));
-execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: out});
+// buildInto runs the build line of package.json step by step and stops at the first step that fails: past this line every step has exited 0.
+const built = {command: buildSteps().map(s => s.step).join(' && '), by: 'buildInto of src/app/smoke-build.mjs', bundle: 'the bundle into the run folder\'s dist, with this smoke\'s labels added to config in memory', exit: 0};
+console.log('build |', built.command, '| by', built.by, '|', built.bundle, '| exit', built.exit);
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const runs = Number(process.env.HAIRLINE_FLICK_RUNS ?? 20), sizeName = process.env.HAIRLINE_FLICK_SIZE ?? 'tablet', travel = 120, gap = Number(process.env.HAIRLINE_FLICK_GAP_MS ?? 8),
@@ -159,6 +160,7 @@ try {
   await context.close();
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
 finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
+report.built = built;
 writeFileSync(join(out, 'FIXTURE-flick-report.json'), JSON.stringify(report, null, 1));
 console.log('==', sizeName, JSON.stringify({viewport: report.viewport, gapMs: gap, downToUpMsAsked: asked, waveHeld: report.waveHeld, heartPixels: report.heartPixels, changedWithNoHand: report.changedWithNoHand, fromTheScene: report.fromTheScene}));
 for (const r of report.runs) { const {cellsChangedInEachPicture, hand, coastPictureMsAfterRelease, coastCellsChanged, ...line} = r; console.log('   run', JSON.stringify(line)); console.log('      hand', hand, '| cells changed in each picture', JSON.stringify(cellsChangedInEachPicture));

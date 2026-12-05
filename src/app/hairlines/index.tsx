@@ -26,12 +26,13 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, mediumQuery, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsAtRest, spotsFor, touchSize, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import type {Size} from './solver';
+import {inTheWay} from './surfaces';
 import {clipOf, ownShare} from './target';
 import {passWheel} from './wheel';
 
@@ -75,6 +76,10 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   /** One more picture, please: something of the layer's changed while the scene may be drawing nothing. A page that cannot name the heart has no scene to ask. */
   const ask = () => { const heart = document.getElementById?.(heartId); if (heart) askForPicture(heart); };
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  /** Whether the device's first pointer is a finger: one of the two tests of a touch size (frame.ts, touchSize). */
+  const coarse = typeof matchMedia === 'function' ? matchMedia('(pointer: coarse)') : null;
+  /** The other test: the window against the medium breakpoint, by the layout's own question. With no browser to ask, the wide band, as in useBand. */
+  const medium = typeof matchMedia === 'function' ? matchMedia(mediumQuery) : null;
   const measure = document.createElement('span');
   measure.className = css.measure;
   words.appendChild(measure);
@@ -140,12 +145,14 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   };
   const panels = (): PanelBox[] => {
     const out: PanelBox[] = [];
-    // Every marked surface. The guided case's pointer is marked too but is hidden from readers and is no surface.
+    // The marked surfaces in the labels' way: the listed walls and no other (./surfaces). The stage is marked too and is
+    // where the labels stand. The guided case's pointer is hidden from readers and is no surface.
     for (const el of document.querySelectorAll('[data-layout-role]')) {
-      if (el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;
+      const role = el.getAttribute('data-layout-role');
+      if (!inTheWay(role) || el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;
       // What a visitor can see of it: a surface that has scrolled inside a sheet is cut off by the sheet, and the part cut off is in nobody's way.
       const box = clippers(el).reduce<Box>((b, by) => { const c = boxOf(by); return [Math.max(b[0], c[0]), Math.max(b[1], c[1]), Math.min(b[2], c[2]), Math.min(b[3], c[3])]; }, boxOf(el));
-      if (box[2] > box[0] && box[3] > box[1]) out.push({role: el.getAttribute('data-layout-role')!, box});
+      if (box[2] > box[0] && box[3] > box[1]) out.push({role: role!, box});
     }
     return out;
   };
@@ -328,7 +335,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
     // Which labels are asked for: those the screen shows at load, the selected, and the one the pointer has rested on.
     const surfaces = panels();
-    const sources = rows(), sourced = sourceLines(drawn, sources, viewport);
+    // The layout's band, by its own question; with no browser to ask, the wide one (as in src/app/useBand.ts).
+    const wider = medium ? medium.matches : true;
+    const sources = rows(), sourced = sourceLines(drawn, sources, viewport, undefined, wider);
     // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
     const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
     reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
@@ -340,7 +349,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     };
     let asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
 
-    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources});
+    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected], wasAway), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources,
+      // Every spot of the frame, asked for or not: words and lines keep a finger's reach from each. And whether a finger is the pointer here.
+      spots: spotsAtRest(reachable, labels, drawn.anchors), touch: touchSize(wider, !!coarse?.matches), mediumOrWider: wider});
     let scene = sceneOf(asked), nextKey = layoutKey(scene);
     if (nextKey !== key || !layout) {
       // A frame held for study is laid out from itself alone. A live heart that is turning keeps a label in its slot while it can.
