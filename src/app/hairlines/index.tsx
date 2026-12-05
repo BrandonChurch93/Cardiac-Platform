@@ -32,6 +32,7 @@ import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
 import {answerLook, began, ended, mixed, seenAt, selects, standsWhole, still, type Answer, type DotLook} from './press';
 import type {Size} from './solver';
+import {passWheel} from './wheel';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const viewKeys: readonly string[] = (config.motion.interactions.find(i => i.n === 23)!.values as {keys: string[]}).keys;
@@ -400,6 +401,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
   const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; ask(); } };
+  // A wheel over a spot goes to the heart's canvas, where the scene listens: the layer is the figure's sibling, so it would not get there (wheel.ts).
+  const onWheel = (e: WheelEvent) => { passWheel(e, document.getElementById?.(heartId)?.querySelector?.('canvas'), init => new WheelEvent('wheel', init)); };
 
   fit();
   // The capture phase on the document reaches the event whenever the heart's element is made and whether or not the event bubbles.
@@ -413,6 +416,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', fit);
+  root.addEventListener('wheel', onWheel, {passive: false});
 
   return {
     /** The screen and heart state changed. Labels of the old view leave and those of the new arrive as the view switch says. */
@@ -446,6 +450,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', fit);
+      root.removeEventListener('wheel', onWheel);
       const mine: Carried = {code, state, labels, byKey: lastInputWasKey, pieces};
       carried = mine;
       queueMicrotask(() => { if (carried === mine) carried = null; });

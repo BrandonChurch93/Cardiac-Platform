@@ -138,3 +138,12 @@ it('takes the window\'s box at mount, on a resize and at a change of screen, and
   expect(source).toMatch(/window\.removeEventListener\('resize', fit\)/);
   expect(source).toMatch(/show\(nextCode: string, nextState: string\) \{[\s\S]*?\n      fit\(\);[\s\S]*?\n    \},/);
 });
+
+it('passes a wheel over anything of the layer that takes the pointer on to the heart\'s canvas, and stops when the layer does', () => {
+  // The layer is the figure's sibling, so a wheel over a spot never reaches the canvas by itself.
+  expect(source).toMatch(/const onWheel = \(e: WheelEvent\) => \{ passWheel\(e, document\.getElementById\?\.\(heartId\)\?\.querySelector\?\.\('canvas'\), init => new WheelEvent\('wheel', init\)\); \};/);
+  // Not passive: where the scene takes its copy the page must not scroll.
+  expect(source).toMatch(/root\.addEventListener\('wheel', onWheel, \{passive: false\}\)/);
+  expect(source).toMatch(/root\.removeEventListener\('wheel', onWheel\)/);
+  expect(source.match(/'wheel'/g)).toHaveLength(3);
+});
