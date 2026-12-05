@@ -28,7 +28,7 @@ const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
   {id: 'speed-channel', anchor: 'speed-channel', value: 'cases.wren.speeds.channel1'},
   {id: 'wall-thinnest', anchor: 'wall-thinnest', value: 'cases.wren.wall.thinnest'},
-  {id: 'speed-entrance', anchor: 'speed-entrance', value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
+  {id: 'speed-channel-entrance', anchor: 'speed-channel-entrance', value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
   {id: 'speed-channel-2', anchor: 'speed-channel-2', value: 'cases.wren.speeds.channel2', show: 'dwell'},
   {id: 'speed-channel-3', anchor: 'speed-channel-3', value: 'cases.wren.speeds.channel3', show: 'dwell'},
 ]};
@@ -53,7 +53,7 @@ const frameFor = (slot, index) => {
   const at = (rest, k) => ({rest, screen: [rest[0] + travel * Math.sin(2 * Math.PI * phase + k), rest[1] + travel * Math.cos(2 * Math.PI * phase + k) * 0.6]});
   const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v], second = on(0.5, 0.2);
   const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel', on(0.56, 0.60)], ['wall-thinnest', on(0.64, 0.34)], ['channel-1', on(0.48, 0.72)],
-    ['speed-entrance', on(0.3, 0.8)], ['speed-channel-2', second], ['speed-channel-3', [second[0] + 10, second[1]]]]
+    ['speed-channel-entrance', on(0.3, 0.8)], ['speed-channel-2', second], ['speed-channel-3', [second[0] + 10, second[1]]]]
     .map(([id, rest], k) => ({id, ...at(rest, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
   return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
 };
@@ -108,7 +108,7 @@ try {
     await style.evaluate(el => el.remove());
     row.spotsPaint = {bytesDifferFromHidden: !shown.equals(hidden), pageItselfFlickers: !hidden.equals(again)};
 
-    const first = 'speed-entrance', second = 'speed-channel-2', away = [3, 3];
+    const first = 'speed-channel-entrance', second = 'speed-channel-2', away = [3, 3];
     if (!touch) {
       // 3. Rest the pointer on a spot: its label comes after the dwell and not before; move away and it goes.
       const a = anchorNow(first).rest; await page.mouse.move(a[0], a[1]);
@@ -172,6 +172,22 @@ try {
     await page.keyboard.press('Escape'); await unmark(); const closedByKey = await run(30);
     row.source = {rowMarked: marked, drawn: opened.some(sourceOf), firstFrame: opened.findIndex(sourceOf), mostLines: Math.max(...opened.map(f => f.lines), ...reopened.map(f => f.lines)),
       goneAfterMsWithoutKey: round(closedByPointer.findIndex(f => !sourceOf(f)) * 1000 / 60), goneAfterMsWithEsc: round(closedByKey.findIndex(f => !sourceOf(f)) * 1000 / 60), screenAfterEsc: await page.locator('main[data-screen]').getAttribute('data-screen')};
+    // 9. The Tab key alone, from the top of the page: every spot is reached, in config's order, the keyboard-only one too;
+    // Enter and Space each toggle it.
+    await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+    const reached = [];
+    for (let i = 0; i < 300 && !reached.includes(third); i++) {
+      await page.keyboard.press('Tab');
+      const id = await page.evaluate(() => document.activeElement?.getAttribute?.('data-hairline-spot') ?? null);
+      if (id && !reached.includes(id)) reached.push(id);
+    }
+    const inPage = await page.evaluate(() => [...document.querySelectorAll('button[data-hairline-spot]')].map(b => b.getAttribute('data-hairline-spot')));
+    const stateOf = async () => { const trace = await run(40); return {pressed: await pressedOf(third), label: trace.at(-1).labels[third] ?? 'absent', dot: trace.at(-1).dots.includes(third)}; };
+    const onThird = await page.evaluate(() => ({id: document.activeElement?.getAttribute?.('data-hairline-spot') ?? null, reach: document.activeElement?.getAttribute?.('data-hairline-reach') ?? null, pointerEvents: getComputedStyle(document.activeElement).pointerEvents, tabIndex: document.activeElement.tabIndex}));
+    const before = await stateOf();
+    await page.keyboard.press('Enter'); const afterEnter = await stateOf();
+    await page.keyboard.press('Space'); const afterSpace = await stateOf();
+    row.tabOnly = {reachedInOrder: reached, spotsInPageOrder: inPage, focused: onThird, before, afterEnter, afterSpace};
     await context.close();
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }

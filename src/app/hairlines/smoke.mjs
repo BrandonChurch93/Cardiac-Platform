@@ -40,7 +40,7 @@ const differ = (a, b) => { const hits = []; for (let i = 0; i < a.data.length; i
   if (!d) continue;
   const c = [0, 1, 2].sort((p, q) => Math.abs(ink[q] - under[q]) - Math.abs(ink[p] - under[p]))[0], cover = (shown[c] - under[c]) / (ink[c] - under[c] || 1);
   const off = Math.max(...shown.map((v, k) => Math.abs(v - (under[k] + cover * (ink[k] - under[k])))));
-  hits.push({x: (i / 4) % a.w, y: Math.floor(i / 4 / a.w), d, cover, off});
+  hits.push({x: (i / 4) % a.w, y: Math.floor(i / 4 / a.w), d, cover, off, shown, under});
 } return hits; };
 
 /** The made-up frame: a heart box in the stage and four anchors on it, moved a little by `phase` (0..1). */
@@ -93,7 +93,7 @@ try {
         row.sameAgain = JSON.stringify(before) === JSON.stringify(await parts());
         const shown = await page.screenshot({path: join(out, name + '-FIXTURE-still.png')});
         await page.addStyleTag({content: '[data-hairline-part]{visibility:hidden!important}'});
-        const hidden = await page.screenshot();
+        const hidden = await page.screenshot({path: join(out, name + '-FIXTURE-still-parts-hidden.png')});
         // The page's own flicker with nothing changed: two pictures of the same hidden state.
         row.pageNoisePixels = differ(await pixels(hidden), await pixels(await page.screenshot())).length;
         const afterHide = await parts();
@@ -133,7 +133,9 @@ try {
         // Red is the heart's. Every changed pixel must be what lay under it moved toward the ink, and no other colour.
         row.pixelsNotInk = hits.filter(h => h.d > 3 && (h.off > 8 || h.cover < -0.05 || h.cover > 1.05)).length;
         row.faintPixels = hits.filter(h => h.d <= 3).length;
-        row.notInkSample = hits.filter(h => h.d > 3 && (h.off > 8 || h.cover < -0.05 || h.cover > 1.05)).slice(0, 12).map(h => ({at: [h.x, h.y], change: h.d, cover: round(h.cover), off: round(h.off), part: before.filter(p => near(h, p.box, 1.5)).map(p => p.id + ':' + p.part).join(' ')}));
+        // The farthest any changed pixel lies from the straight path between what was under it and the ink, in levels of 255.
+        row.worstOffLevels = round(Math.max(0, ...hits.filter(h => h.d > 3).map(h => h.off)));
+        row.notInkSample = hits.filter(h => h.d > 3 && (h.off > 8 || h.cover < -0.05 || h.cover > 1.05)).slice(0, 12).map(h => ({at: [h.x, h.y], change: h.d, cover: round(h.cover), off: round(h.off), shown: h.shown, under: h.under, part: before.filter(p => near(h, p.box, 1.5)).map(p => p.id + ':' + p.part).join(' ')}));
         row.changedPixels = hits.length;
         row.outside = hits.filter(h => !claimed.includes(h)).slice(0, 8).map(h => [h.x, h.y, h.d]);
         row.layerBox = await page.evaluate(() => { const r = document.querySelector('[data-hairline-layer]').getBoundingClientRect(), s = document.querySelector('[data-hairline-layer] svg').getBoundingClientRect(); return [r.left, r.top, r.width, r.height, s.left, s.top, s.width, s.height]; });
@@ -243,6 +245,30 @@ try {
         last.clear(); for (const [k, v] of now) last.set(k, v);
       });
       turn.labelsEverShown = [...turn.labelsEverShown];
+      // 5. No envelope while the view changes (the scene reports null until it has worked the new one out). The made-up
+      // heart box slides and widens for two seconds with a null envelope on every frame, then the new envelope arrives.
+      // Counted on every frame: does a label's text box meet the made-up heart's live box of that frame? FIXTURE: the
+      // number depends on the made-up slide (driftPx, widen) and says nothing of the real heart's.
+      const drifter = await context.newPage();
+      drifter.on('pageerror', e => report.errors.push(name + ' ' + mode + ' drift: ' + e.message));
+      await drifter.goto(base + path('FI-4') + '?studyFrame=19');
+      await drifter.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+      const driftPx = slot.width * 0.04, widen = 0.08, settle = 90, nulls = 120, tail = 120;
+      const driftFrames = Array.from({length: settle + nulls + tail}, (_, i) => {
+        const k = Math.max(0, Math.min(1, (i - settle) / nulls)), moved = {left: slot.left + driftPx * k - slot.width * widen * k / 2, top: slot.top - slot.height * widen * k / 2, width: slot.width * (1 + widen * k), height: slot.height * (1 + widen * k)};
+        const f = frameFor(moved, i, (i / 60) % 1, {timeMs: i * 1000 / 60});
+        f.liveBox = f.envelope; if (i >= settle && i < settle + nulls) f.envelope = null;
+        return f;
+      });
+      const drifted = await drifter.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart');
+        return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
+          return [...document.querySelectorAll('[data-hairline-part="label"]')].map(el => { const r = el.getBoundingClientRect(); return {id: el.getAttribute('data-hairline-id'), state: el.getAttribute('data-hairline-state'), box: [r.left, r.top, r.right, r.bottom]}; }); });
+      }, {frames: driftFrames});
+      const meets = (from, to) => { let frames = 0, withLabels = 0, deepest = 0; for (let i = from; i < to; i++) { const live = driftFrames[i].liveBox, on = drifted[i].filter(l => hit(l.box, live)); if (drifted[i].length) withLabels++;
+        if (on.length) { frames++; for (const l of on) deepest = Math.max(deepest, Math.min(l.box[2] - live[0], live[2] - l.box[0], l.box[3] - live[1], live[3] - l.box[1])); } } return {frames: to - from, framesWithLabels: withLabels, framesALabelMeetsTheLiveBox: frames, deepestPx: round(deepest)}; };
+      const textMoved = (from, to) => { let n = 0; for (let i = Math.max(1, from); i < to; i++) for (const l of drifted[i]) { const b = drifted[i - 1].find(x => x.id === l.id); if (b && Math.hypot(l.box[0] - b.box[0], l.box[1] - b.box[1]) > 0.02) n++; } return n; };
+      row[mode + 'NullEnvelope'] = {FIXTURE: true, driftPx: round(driftPx), widen, settled: meets(0, settle), whileNull: {...meets(settle, settle + nulls), labelMovesWhileNull: textMoved(settle + 1, settle + nulls)}, afterNewEnvelope: {...meets(settle + nulls, settle + nulls + tail), framesUntilClear: (() => { const k = drifted.slice(settle + nulls).findIndex((ls, j) => ls.length && !ls.some(l => hit(l.box, driftFrames[settle + nulls + j].liveBox))); return k; })()}, lastFrame: meets(settle + nulls + tail - 1, settle + nulls + tail)};
+      await drifter.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-null-envelope-end.png')});
       await turner.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-turn-end.png')});
       await fresh.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-live-end.png')});
       await context.close();

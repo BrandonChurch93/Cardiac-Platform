@@ -3,6 +3,12 @@
 // Until config names anchor sites the scene reports no anchors, so the layer has nothing to draw: this script only
 // shows that the event arrives, what it carries, and that the layer takes it without a fault and leaves no part behind.
 //
+// A moving page draws no label until the scene's first envelope arrives (the layer has no heart box to keep text off
+// before then), so a capture of a moving page must wait for the first event that carries an envelope. While the
+// envelope is null the layer keeps the last one reported at the same page size. So this script counts, on every drawn
+// frame, whether a label's text box meets the heart's live outline box of that frame. The live box is read from the
+// scene's readout (`priorbeatReadout().heart.outline`): that read is the smoke's alone; the product never makes it.
+//
 // Run after `npm run build`, from the repo root:
 //   node src/app/hairlines/smoke-real.mjs <new folder outside the repo>
 import {preview} from 'vite';
@@ -27,7 +33,15 @@ try {
     const row = report.sizes[name] = {viewport: [width, height]};
     for (const [mode, query] of [['held', '?studyFrame=19'], ['moving', '']]) {
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1});
-      await context.addInitScript(() => { window.__drawn = []; window.addEventListener('priorbeat:drawn', e => window.__drawn.push({at: performance.now(), target: e.target?.id, bubbles: e.bubbles, detail: e.detail, parts: document.querySelectorAll('[data-hairline-part]').length}), true); });
+      await context.addInitScript(() => { window.__drawn = []; window.addEventListener('priorbeat:drawn', e => window.__drawn.push({at: performance.now(), target: e.target?.id, bubbles: e.bubbles, detail: e.detail, parts: document.querySelectorAll('[data-hairline-part]').length}), true);
+        // After the layer has taken the frame (the window hears a bubbling event last): label text against the live outline.
+        window.__meets = {frames: 0, framesWithLabels: 0, framesWithLabelsAndNoEnvelope: 0, framesALabelMeetsTheLiveOutline: 0, framesWithLabelsAndNoOutlineToRead: 0, deepestPx: 0};
+        window.addEventListener('priorbeat:drawn', e => { const m = window.__meets, labels = [...document.querySelectorAll('[data-hairline-part="label"]')]; m.frames++; if (!labels.length) return;
+          m.framesWithLabels++; if (!Array.isArray(e.detail?.envelope)) m.framesWithLabelsAndNoEnvelope++;
+          const live = e.target?.priorbeatReadout?.()?.heart?.outline; if (!Array.isArray(live)) { m.framesWithLabelsAndNoOutlineToRead++; return; }
+          let deepest = 0; for (const el of labels) { const r = el.getBoundingClientRect(); if (r.left < live[2] && live[0] < r.right && r.top < live[3] && live[1] < r.bottom) deepest = Math.max(deepest, Math.min(r.right - live[0], live[2] - r.left, r.bottom - live[1], live[3] - r.top)); }
+          if (deepest > 0) { m.framesALabelMeetsTheLiveOutline++; m.deepestPx = Math.max(m.deepestPx, deepest); } });
+      });
       const page = await context.newPage(), consoleLines = [];
       page.on('pageerror', e => report.errors.push(name + ' ' + mode + ': ' + e.message));
       page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') consoleLines.push(m.type() + ': ' + m.text().slice(0, 200)); });
@@ -45,6 +59,7 @@ try {
           layer: !!layer, partsAtEnd: document.querySelectorAll('[data-hairline-part]').length, spotsAtEnd: document.querySelectorAll('[data-hairline-spot]').length,
         };
       });
+      row[mode].labelAgainstLiveOutline = await page.evaluate(() => window.__meets);
       row[mode].console = consoleLines;
       await context.close();
     }
