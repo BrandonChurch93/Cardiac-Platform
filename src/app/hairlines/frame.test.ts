@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, readDrawn, readDrawnKeeping, onPanel, rowEnd, rowMiddle, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import {askedFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, ranked, readDrawn, readDrawnKeeping, onPanel, rowEnd, rowMiddle, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -207,6 +207,102 @@ describe('the spots a visitor can reach', () => {
     expect(letGo([...atLoad, ...picked], ['p1', 'p2', 'p3'], 0, max)).toEqual(['p1']);
     // Nothing selected to let go: the solver's own limit is what holds then.
     expect(letGo([...atLoad, ...atLoad, ...atLoad], [], 1, max)).toEqual([]);
+  });
+  describe('where a place on the tissue is already held', () => {
+    const size = {width: 90, height: 24}, labels = [label('load', '0.65 m/s'), dwell('near'), dwell('far')];
+    const sizes = {load: size, near: size, far: size}, separation = separationOf(labels, sizes);
+    const beating = (id: string, x: number, y: number, travel: number, facing = true) => ({id, screen: [x + travel, y] as [number, number], rest: [x, y] as [number, number], travel, facing});
+
+    it('takes the smallest distance between two dots from the solver, for the labels\' measured sizes', () => {
+      expect(separation).toBeGreaterThan(0);
+      expect(separationOf(labels, {load: size, near: {width: 90, height: 48}, far: size})).toBe(2 * separation);
+    });
+    it('offers no spot whose dot would share a place with a label the screen shows at load, and offers it again when they part', () => {
+      const close = [beating('load', 400, 400, 3), beating('near', 400 + separation + 5, 400, 3), beating('far', 700, 400, 3)];
+      expect(ids(spotsFor(labels, close, [], viewport, radius, {separation}))).toEqual(['far']);
+      const apart = [beating('load', 400, 400, 3), beating('near', 400 + separation + 6, 400, 3), beating('far', 700, 400, 3)];
+      expect(ids(spotsFor(labels, apart, [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+    });
+    it('offers the spot when the label at load does not stand: turned away, off screen, missing or under a panel', () => {
+      const near = beating('near', 405, 400, 3), far = beating('far', 700, 400, 3);
+      expect(ids(spotsFor(labels, [beating('load', 400, 400, 3, false), near, far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [near, far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      expect(ids(spotsFor(labels, [beating('load', -4, 400, 3), beating('near', 5, 400, 3), far], [], viewport, radius, {separation}))).toEqual(['near', 'far']);
+      const panel = [{role: 'supporting', box: [900, 100, 1260, 700] as [number, number, number, number]}];
+      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], panel, viewport, radius, {separation}))).toEqual(['near', 'far']);
+      // The same two with no panel there: the label at load stands and the spot beside it is not offered.
+      expect(ids(spotsFor(labels, [beating('load', 898, 400, 3), beating('near', 890, 400, 3), far], [], viewport, radius, {separation}))).toEqual(['far']);
+    });
+    it('offers no spot beside the dot of a panel row\'s line', () => {
+      const anchors = [beating('near', 400, 400, 3), beating('far', 700, 400, 3)];
+      expect(ids(spotsFor(labels, anchors, [], viewport, radius, {separation, sources: [{at: [404, 400], travel: 3}]}))).toEqual(['far']);
+      expect(ids(spotsFor(labels, anchors, [], viewport, radius, {separation, sources: []}))).toEqual(['near', 'far']);
+    });
+    it('judges by where the dots rest, so a spot does not come and go with the beat', () => {
+      const through = [0, 0.25, 0.5, 0.75].map(phase => { const d = 3 * Math.sin(2 * Math.PI * phase);
+        return ids(spotsFor(labels, [{...beating('load', 400, 400, 3), screen: [400 - d, 400]}, {...beating('near', 400 + separation + 5, 400, 3), screen: [400 + separation + 5 + d, 400]}], [], viewport, radius, {separation})); });
+      expect(new Set(through.map(String)).size).toBe(1);
+    });
+    it('agrees with the solver: a spot that is offered has its label shown when it alone is asked for, and one that is not offered would have been hidden', () => {
+      const anchors = [beating('load', 640, 400, 3), beating('near', 640 + separation + 5, 400, 3), beating('far', 700, 330, 3)];
+      const offered = ids(spotsFor(labels, anchors, [], viewport, radius, {separation}));
+      for (const l of labels.filter(x => x.show === 'dwell')) {
+        const scene: Scene = {viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors})!, labels: [labels[0], l], sizes, panels: [], rows: []};
+        expect(layOut(scene).solution.shown.some(p => p.id === l.id)).toBe(offered.includes(l.id));
+      }
+      expect(offered).toEqual(['far']);
+    });
+  });
+  describe('two selected spots whose dots would share a place', () => {
+    const size = {width: 90, height: 24}, labels = [label('load', '0.65 m/s'), dwell('p1'), dwell('p2')], sizes = {load: size, p1: size, p2: size};
+    const anchors = [{id: 'load', screen: [600, 330], rest: [600, 330], travel: 3, facing: true}, {id: 'p1', screen: [640, 450], rest: [640, 450], travel: 3, facing: true}, {id: 'p2', screen: [650, 450], rest: [650, 450], travel: 3, facing: true}];
+    const sceneOf = (selected: string[], rested: string | null = null): Scene => ({viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors})!,
+      labels: ranked(labels.filter(l => l.show === 'load' || selected.includes(l.id) || l.id === rested), selected), sizes, panels: [], rows: []});
+
+    it('puts the labels at load first, then the selected with the newest first, then the one rested on', () => {
+      const all = [label('a', '1'), dwell('b'), dwell('c'), dwell('d'), label('e', '2')];
+      expect(ids(ranked(all, ['c', 'b']))).toEqual(['a', 'e', 'b', 'c', 'd']);
+      expect(ids(ranked(all, ['b', 'c']))).toEqual(['a', 'e', 'c', 'b', 'd']);
+      expect(ids(ranked(all, []))).toEqual(['a', 'e', 'b', 'c', 'd']);
+    });
+    it('shows the newest and lets the older go, whichever stands first in config', () => {
+      const later = layOut(sceneOf(['p1', 'p2'])).solution;
+      expect(ids(later.shown)).toEqual(['load', 'p2']);
+      expect(crowdedOut(later, ['p1', 'p2'])).toEqual(['p1']);
+      const earlier = layOut(sceneOf(['p2', 'p1'])).solution;
+      expect(ids(earlier.shown)).toEqual(['load', 'p1']);
+      expect(crowdedOut(earlier, ['p2', 'p1'])).toEqual(['p2']);
+    });
+    it('leaves every selected label shown once the crowded ones have let go', () => {
+      const after = layOut(sceneOf(['p2'])).solution;
+      expect(crowdedOut(after, ['p2'])).toEqual([]);
+      expect(ids(after.shown)).toEqual(['load', 'p2']);
+    });
+    it('never lets a selected label go for a label the pointer only rests on', () => {
+      const rested = layOut(sceneOf(['p2'], 'p1')).solution;
+      expect(ids(rested.shown)).toEqual(['load', 'p2']);
+      expect(crowdedOut(rested, ['p2'])).toEqual([]);
+    });
+    it('settles a shared place before the limit, so a label that gives way beside a newer one costs no older selection its place', () => {
+      // Two at load, one row's line, an older selection far off, and the two that share a place: six asked, five lines needed.
+      const far = {id: 'p0', screen: [560, 520], rest: [560, 520], travel: 3, facing: true}, second = {id: 'load2', screen: [700, 300], rest: [700, 300], travel: 3, facing: true};
+      const all = [label('load', '0.65 m/s'), label('load2', '0.29 m/s'), dwell('p0'), dwell('p1'), dwell('p2')], selected = ['p0', 'p1', 'p2'];
+      const scene: Scene = {viewport, drawn: readDrawn({frame: {index: 0, frozen: true}, envelope: [540, 250, 740, 550], anchors: [...anchors, far, second]})!,
+        labels: ranked(all, selected), sizes: {...sizes, p0: size, load2: size}, panels: [], rows: []};
+      const solution = layOut(scene).solution;
+      expect(givingWay(solution, all, selected, 0, 4)).toEqual(['p1']);
+      // With one line fewer allowed, the oldest selection lets go as well: the limit is counted on the labels that could stand.
+      const tight = layOut({...scene, labels: ranked(all, selected)}).solution;
+      expect(givingWay(tight, all, selected, 1, 4)).toEqual(['p1', 'p0']);
+      // A label the pointer rests on, past the limit, takes the oldest selection's place (ruling: a new line lets the oldest pinned go).
+      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'over-limit'}], kept: 0}, all, ['p0', 'p1'], 0, 4)).toEqual(['p0']);
+      // Nothing lets go for a label that is turned away: it is no line.
+      expect(givingWay({shown: [], hidden: [{id: 'p2', reason: 'turned-away'}], kept: 0}, all, ['p0', 'p1'], 0, 4)).toEqual([]);
+    });
+    it('lets nothing go that is hidden for another reason, and nothing that is not selected', () => {
+      expect(crowdedOut({shown: [], hidden: [{id: 'p1', reason: 'turned-away'}, {id: 'p2', reason: 'off-screen'}, {id: 'load', reason: 'shared-dot'}], kept: 0}, ['p1', 'p2'])).toEqual([]);
+      expect(crowdedOut({shown: [], hidden: [{id: 'p1', reason: 'no-room'}, {id: 'p2', reason: 'shared-dot'}], kept: 0}, ['p1', 'p2'])).toEqual(['p1', 'p2']);
+    });
   });
   it('is the same for the same frame', () => {
     const labels = [dwell('a'), dwell('b')], anchors = [at('a', 100, 100), at('b', 300, 100)];

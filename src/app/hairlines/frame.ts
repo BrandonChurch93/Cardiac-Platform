@@ -11,7 +11,7 @@
 import {config} from '../routes';
 import {isBox, isPoint, pointInBox, segmentsMeet, type Box, type Pt, type Seg} from './geometry';
 import type {Label} from './labels';
-import {follow, solve, type Rail, type Size, type Solution, type SolveInput} from './solver';
+import {dotCovered, dotsShare, follow, resolveSpacing, solve, type Rail, type Size, type Solution, type SolveInput} from './solver';
 
 /** The name of the scene's event, dispatched on the heart's element after each frame it draws. */
 export const drawnEvent = 'priorbeat:drawn';
@@ -213,21 +213,76 @@ export function spotAt(point: Pt, anchors: readonly {id: string, screen: Pt}[], 
 }
 
 export type Spot = {id: string, screen: Pt, /** Reached by keyboard alone: an earlier spot closer than a fingertip keeps the pointer and the finger. */ keysOnly: boolean};
+type SpotAnchor = {id: string, screen: Pt, rest?: Pt, travel?: number, facing?: boolean};
+/** What already holds places on the tissue: how close two dots may come, and the dots of the panel rows' lines. */
+export type Held = {separation: number, sources?: readonly {at: Pt, travel?: number}[]};
+
+/** The smallest distance between two dots for these labels at their measured sizes: the solver's own. */
+export function separationOf(labels: readonly Label[], sizes: Readonly<Record<string, Size>>): number {
+  return resolveSpacing({anchors: labels.map(l => ({id: l.id, screen: [0, 0] as Pt, facing: true})), sizes}).dotSeparation;
+}
 
 /**
  * The spots a visitor can reach on this frame, in config's order: one for each label that waits to be asked for, where
- * its tissue faces the visitor, lies on screen and is not under a panel. Of two closer than `radius`, the earlier keeps
- * the pointer and the finger; the later is still reached by keyboard (ruling of the lead).
+ * its label could stand if asked. So none where the tissue is turned away, off screen or under a panel, and none where
+ * a label the screen shows at load, or a panel row's line, already holds the dot's place: a spot is never offered that
+ * would have to refuse (ruling of the lead). The test is the solver's, made on resting points, so a spot does not come
+ * and go with the beat. Of two closer than `radius`, the earlier keeps the pointer and the finger; the later is still
+ * reached by keyboard (ruling of the lead).
  */
-export function spotsFor(labels: readonly Label[], anchors: readonly {id: string, screen: Pt, facing?: boolean}[], panels: readonly PanelBox[], viewport: Size, radius: number): Spot[] {
+export function spotsFor(labels: readonly Label[], anchors: readonly SpotAnchor[], panels: readonly PanelBox[], viewport: Size, radius: number, held: Held = {separation: 0}): Spot[] {
   const screen: Box = [0, 0, viewport.width, viewport.height], out: Spot[] = [];
+  const obstacles = panels.filter(p => isBox(p.box));
+  const resting = (a: SpotAnchor) => ({screen: a.rest ?? a.screen, travel: a.travel});
+  const stands = (a: SpotAnchor | undefined): a is SpotAnchor => !!a && a.facing !== false && isPoint(a.screen) && isPoint(resting(a).screen) && pointInBox(resting(a).screen, screen) && !dotCovered(resting(a), obstacles);
+  // The dots whose place is taken before any spot is asked for, in the solver's order: labels at load, then rows' lines.
+  const taken: {screen: Pt, travel?: number}[] = [];
+  const seen = new Set<string>();
+  for (const label of labels) {
+    if (label.show !== 'load' || seen.has(label.id)) continue;
+    seen.add(label.id);
+    const a = anchors.find(x => x.id === label.anchor);
+    if (stands(a) && !taken.some(t => dotsShare(t, resting(a), held.separation))) taken.push(resting(a));
+  }
+  for (const s of held.sources ?? []) taken.push({screen: s.at, travel: s.travel});
   for (const label of labels) {
     if (label.show !== 'dwell' || out.some(o => o.id === label.id)) continue;
     const a = anchors.find(x => x.id === label.anchor);
-    if (!a || a.facing === false || !isPoint(a.screen) || !pointInBox(a.screen, screen) || panels.some(p => isBox(p.box) && pointInBox(a.screen, p.box))) continue;
+    if (!stands(a) || taken.some(t => dotsShare(t, resting(a), held.separation))) continue;
     out.push({id: label.id, screen: a.screen, keysOnly: out.some(o => !o.keysOnly && Math.hypot(o.screen[0] - a.screen[0], o.screen[1] - a.screen[1]) < radius)});
   }
   return out;
+}
+
+/**
+ * The labels asked for, in the order the solver gives way: those the screen shows at load first, in config's order; then
+ * the selected, newest first; then the one the pointer rests on. So when two dots would share a place or there is no
+ * room, a newly pressed spot's label stands and an older one gives way, and a rest never displaces a selection.
+ * `selected` is in the order the visitor selected them.
+ */
+export function ranked(asked: readonly Label[], selected: readonly string[]): Label[] {
+  const rank = (l: Label) => l.show === 'load' ? 0 : selected.includes(l.id) ? selected.length - selected.indexOf(l.id) : selected.length + 1;
+  return asked.map((label, i) => ({label, i})).sort((a, b) => rank(a.label) - rank(b.label) || a.i - b.i).map(x => x.label);
+}
+
+/**
+ * The selected labels the layout could not show because another dot holds their place or no slot is free. They let go,
+ * so that a pressed spot always has its label drawn (ruling of the lead: "pressed must always mean shown").
+ */
+export function crowdedOut(solution: Solution, selected: readonly string[]): string[] {
+  return selected.filter(id => solution.hidden.some(h => h.id === id && (h.reason === 'shared-dot' || h.reason === 'no-room')));
+}
+
+/**
+ * The selected labels that let go after a layout, so that pressed always means shown and the limit holds. First those
+ * whose place another dot holds or that have no slot; then, of the labels that could otherwise stand, the oldest
+ * selected for each line past the limit. In that order: a label that gives its place to a newer one beside it is not a
+ * line, so it does not cost an older selection its place.
+ */
+export function givingWay(solution: Solution, asked: readonly Label[], selected: readonly string[], sources: number, max = config.layout.hairlines.max): string[] {
+  const crowded = crowdedOut(solution, selected);
+  const standing = asked.filter(l => !crowded.includes(l.id) && !solution.hidden.some(h => h.id === l.id && h.reason !== 'over-limit'));
+  return [...crowded, ...letGo(standing, selected.filter(id => !crowded.includes(id)), sources, max)];
 }
 
 /**

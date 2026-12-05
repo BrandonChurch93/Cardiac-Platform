@@ -121,6 +121,11 @@ type Candidate = {rail: Rail, box: Box, line: Seg, cost: number, kept: boolean, 
 /** A line whose dot end moves by at most `travel` stays within `travel` of where it was drawn, its label end being fixed. */
 const reach = (a: Pick<Anchor, 'travel'>) => a.travel !== undefined && a.travel > 0 && Number.isFinite(a.travel) ? a.travel : 0;
 
+/** Two dots the beat could bring closer than `separation`: they would read as one dot. */
+export const dotsShare = (a: Pick<Anchor, 'screen' | 'travel'>, b: Pick<Anchor, 'screen' | 'travel'>, separation: number) => distance(a.screen, b.screen) < separation + reach(a) + reach(b);
+/** A dot the beat could carry under something that may not be crossed. */
+export const dotCovered = (a: Pick<Anchor, 'screen' | 'travel'>, obstacles: readonly Obstacle[]) => obstacles.some(o => pointInBox(a.screen, inflate(o.box, reach(a))));
+
 /** The price of a slot: the path from the dot to the slot it would like best on that rail, then along the rail. */
 function slotCost(rail: Rail, anchor: Pt, attach: Pt, slope: number): number {
   if (rail === 'left' || rail === 'right') {
@@ -225,8 +230,8 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     if (!anchor.facing) hide('turned-away');
     else if (!size || !(size.width > 0) || !(size.height > 0)) hide('no-size');
     else if (!isPoint(anchor.screen) || !pointInBox(anchor.screen, screen)) hide('off-screen');
-    else if (input.obstacles.some(o => pointInBox(anchor.screen, inflate(o.box, reach(anchor))))) hide('covered');
-    else if (eligible.some(e => distance(e.anchor.screen, anchor.screen) < sp.dotSeparation + reach(e.anchor) + reach(anchor)) || reserved.some((r, k) => distance(r[0], anchor.screen) < sp.dotSeparation + reach(anchor) + reach({travel: input.reservedTravel?.[k]}))) hide('shared-dot');
+    else if (dotCovered(anchor, input.obstacles)) hide('covered');
+    else if (eligible.some(e => dotsShare(e.anchor, anchor, sp.dotSeparation)) || reserved.some((r, k) => dotsShare({screen: r[0], travel: input.reservedTravel?.[k]}, anchor, sp.dotSeparation))) hide('shared-dot');
     else if (eligible.length >= room) hide('over-limit');
     else eligible.push({anchor, size});
   }

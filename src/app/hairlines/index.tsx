@@ -18,7 +18,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, capHeight, dotRadius, drawnEvent, heartId, hoverAt, layOut, layoutKey, linesOn, letGo, onPanel, readDrawnKeeping, rowMiddle, sourceLines, spotsFor, type Hover, type Kept, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, ranked, readDrawnKeeping, rowMiddle, separationOf, sourceLines, spotsFor, type Hover, type Kept, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
@@ -66,7 +66,10 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   let shift: Pt = [0, 0], fitted = '';
   const align = (viewport: Size) => {
     const box = root.getBoundingClientRect();
-    const next: Pt = [shift[0] - box.left, shift[1] - box.top], fit = px(next[0]) + ',' + px(next[1]) + ',' + viewport.width + ',' + viewport.height;
+    // A browser places a box in steps finer than a hundredth of a pixel, but not endlessly fine. A box that close is in
+    // place: moving it again would only step it to and fro, frame after frame.
+    const placed = Math.abs(box.left) < 0.01 && Math.abs(box.top) < 0.01;
+    const next: Pt = placed ? shift : [shift[0] - box.left, shift[1] - box.top], fit = px(next[0]) + ',' + px(next[1]) + ',' + viewport.width + ',' + viewport.height;
     if (fit === fitted) return;
     shift = next; fitted = fit;
     root.style.left = next[0] + 'px'; root.style.top = next[1] + 'px';
@@ -96,12 +99,29 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   };
 
   const boxOf = (el: Element): Box => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+  /** The elements around a surface that cut off what lies outside them. Read once for each surface and each window size. */
+  let clips = new WeakMap<Element, Element[]>(), clipsAt = '';
+  const clippers = (el: Element): Element[] => {
+    const at = window.innerWidth + ',' + window.innerHeight;
+    if (at !== clipsAt) { clips = new WeakMap(); clipsAt = at; }
+    let list = clips.get(el);
+    if (!list) {
+      list = [];
+      for (let p = el.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const style = getComputedStyle(p);
+        if (style.overflowX !== 'visible' || style.overflowY !== 'visible') list.push(p);
+      }
+      clips.set(el, list);
+    }
+    return list;
+  };
   const panels = (): PanelBox[] => {
     const out: PanelBox[] = [];
     // Every marked surface. The guided case's pointer is marked too but is hidden from readers and is no surface.
     for (const el of document.querySelectorAll('[data-layout-role]')) {
       if (el.getAttribute('aria-hidden') === 'true' || root.contains(el)) continue;
-      const box = boxOf(el);
+      // What a visitor can see of it: a surface that has scrolled inside a sheet is cut off by the sheet, and the part cut off is in nobody's way.
+      const box = clippers(el).reduce<Box>((b, by) => { const c = boxOf(by); return [Math.max(b[0], c[0]), Math.max(b[1], c[1]), Math.min(b[2], c[2]), Math.min(b[3], c[3])]; }, boxOf(el));
       if (box[2] > box[0] && box[3] > box[1]) out.push({role: el.getAttribute('data-layout-role')!, box});
     }
     return out;
@@ -199,7 +219,10 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       b.style.left = px(spot.screen[0]) + 'px'; b.style.top = px(spot.screen[1]) + 'px';
       const by = spot.keysOnly ? 'keyboard' : 'pointer';
       if (b.getAttribute('data-hairline-reach') !== by) { b.setAttribute('data-hairline-reach', by); b.style.pointerEvents = spot.keysOnly ? 'none' : ''; }
-      b.setAttribute('aria-pressed', String(selected.has(spot.id)));
+      // Pressed means shown, on every frame: a spot reads pressed from the frame a part of its label is in the page. A
+      // new label may wait a moment for one that is leaving.
+      const parts = page.get(spot.id);
+      b.setAttribute('aria-pressed', String(selected.has(spot.id) && !!parts && !!(parts.line || parts.dot || parts.text)));
     }
     for (const [id, b] of spots) if (!reachable.some(s => s.id === id)) { b.remove(); spots.delete(id); }
     // The spots stand in the page in config's order, so that "the earlier one keeps the target" can be read from the page.
@@ -245,23 +268,34 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
 
     // Which labels are asked for: those the screen shows at load, the selected, and the one the pointer has rested on.
     const surfaces = panels();
-    reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, touchRadius);
+    const sources = rows(), sourced = sourceLines(drawn, sources, viewport);
+    // A spot is offered only where its label could stand: not where a label shown at load or a row's line holds the dot's place.
+    const all = Object.fromEntries(labels.map(l => [l.id, sizeOf(l)]));
+    reachable = spotsFor(labels, drawn.anchors, surfaces, viewport, touchRadius, {separation: separationOf(labels, all), sources: sourced.map(s => ({at: s.line[0], travel: s.travel}))});
     hover = hoverAt(hover, pointer && !onPanel(pointer.at, surfaces) ? pointer : null, reachable.filter(s => !s.keysOnly), touchRadius, now);
-    const sources = rows();
+    /** A selected label lets go, in the unpin time. */
+    const release = (ids: readonly string[]) => {
+      for (const id of ids) selected.delete(id);
+      pieces = pieces.map(p => ids.includes(p.id) ? {...p, by: 'unpin' as Manner} : p);
+    };
     let asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
-    // The limit holds at every moment: when a new line would pass it, the oldest selected label lets go, in the unpin time.
-    const dropped = letGo(asked, [...selected], sourceLines(drawn, sources, viewport).length);
-    if (dropped.length) {
-      for (const id of dropped) selected.delete(id);
-      pieces = pieces.map(p => dropped.includes(p.id) ? {...p, by: 'unpin' as Manner} : p);
-      asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
-    }
 
-    const scene: Scene = {viewport, drawn, labels: asked, sizes: Object.fromEntries(asked.map(l => [l.id, sizeOf(l)])), panels: surfaces, rows: sources};
-    const nextKey = layoutKey(scene);
+    const sceneOf = (wanted: Label[]): Scene => ({viewport, drawn, labels: ranked(wanted, [...selected]), sizes: Object.fromEntries(wanted.map(l => [l.id, all[l.id]])), panels: surfaces, rows: sources});
+    let scene = sceneOf(asked), nextKey = layoutKey(scene);
     if (nextKey !== key || !layout) {
       // A frame held for study is laid out from itself alone. A live heart that is turning keeps a label in its slot while it can.
-      layout = layOut(scene, frozen ? null : layout?.solution ?? null);
+      const before = frozen ? null : layout?.solution ?? null;
+      layout = layOut(scene, before);
+      // Pressed always means shown: a selected label whose dot another now shares, or that has no slot, lets go. The
+      // newest selection stands, so pressing a spot beside a selected one takes its place. And the limit holds at
+      // every moment: when a new line would pass it, the oldest selected label lets go.
+      const out = givingWay(layout.solution, asked, [...selected], sourced.length);
+      if (out.length) {
+        release(out);
+        asked = askedFor(labels, selected, hover, now, frozen, timings.dwell);
+        scene = sceneOf(asked); nextKey = layoutKey(scene);
+        layout = layOut(scene, before);
+      }
       key = nextKey;
     }
     const calm: Manner = frozen ? 'instant' : reduced?.matches ? 'reduced' : 'draw';
