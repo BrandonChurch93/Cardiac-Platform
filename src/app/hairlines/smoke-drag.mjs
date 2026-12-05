@@ -10,7 +10,7 @@
 //
 // Run from the repo root:
 //   node src/app/hairlines/smoke-drag.mjs <new folder outside the repo>
-import {build, preview} from 'vite';
+import {build, createServer, preview} from 'vite';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
 import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
@@ -22,8 +22,12 @@ if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) t
 mkdirSync(out, {recursive: true});
 const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
 const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
-const source = readFileSync('src/core/spot-press.ts', 'utf8');
-const slopMouse = Number(/PRESS_SLOP_PX=(\d+)/.exec(source)[1]), slopFinger = Number(/PRESS_SLOP_TOUCH_PX=(\d+)/.exec(source)[1]), afterTurnMs = Number(/CLICK_AFTER_TURN_MS=(\d+)/.exec(source)[1]);
+// The scene's own thresholds, imported by name from its module (a plain node script cannot import a .ts file, so the
+// repo's build tool loads it).
+const reader = await createServer({logLevel: 'error', configFile: false, appType: 'custom', server: {middlewareMode: true, hmr: false, ws: false, watch: null}, optimizeDeps: {noDiscovery: true}});
+const {PRESS_SLOP_PX: slopMouse, PRESS_SLOP_TOUCH_PX: slopFinger, CLICK_AFTER_TURN_MS: afterTurnMs} = await reader.ssrLoadModule('/src/core/spot-press.ts');
+await reader.close();
+if (![slopMouse, slopFinger, afterTurnMs].every(Number.isFinite)) throw Error('src/core/spot-press.ts does not export the thresholds by name');
 
 const fixtureLabels = {'FI-4': [
   {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
@@ -160,18 +164,38 @@ try {
         await page.mouse.move(3, 3); await wait(300);
         return out; };
       row.throwFromASpot = {coastMsInConfig: coastMs, pageCanScrollPx: canScroll, mouse: await thrown('mouse'), finger: await thrown('finger')}; }
+    // A flick the page hears as one move: down on the spot, one move of 120 px, up. Does the heart turn, and does the scene
+    // draw after the hand has gone? The wave is held, so every picture after the release is the heart's own turn or coast.
+    { const flick = async kind => {
+        const before = await shot(), seen0 = await seenNow(), mark = await page.evaluate(() => ({ups: window.__upAt.length, real: window.__realAt.length, hand: window.__hand.length}));
+        const sent = [], mouse = (type, px) => sent.push(cdp.send('Input.dispatchMouseEvent', {type, x: px, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'mouse'}));
+        if (kind === 'mouse') { await page.mouse.move(x, y); mouse('mousePressed', x); await wait(8); mouse('mouseMoved', x + 120); await wait(8); mouse('mouseReleased', x + 120); }
+        else { sent.push(touch('touchStart', x, y)); await wait(8); sent.push(touch('touchMove', x + 120, y)); await wait(8); sent.push(touch('touchEnd')); }
+        await Promise.all(sent);
+        await wait(coastMs + 500);
+        const state = await run(40), settled = await shot(), seen1 = await seenNow();
+        const seen = await page.evaluate(m => { const up = window.__upAt[m.ups] ?? null, after = up === null ? [] : window.__realAt.slice(m.real).filter(t => t > up), hand = window.__hand.slice(m.hand);
+          return {hand: hand.map(h => h[0].replace('pointer', '') + '@' + (up === null ? h[1] : Math.round((h[1] - up) * 10) / 10) + ':' + h[2]).join(' '), movesHeard: hand.filter(h => h[0] === 'pointermove').length,
+            picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1) - up) : null}; }, mark);
+        const out = {...seen, heartPixelsChanged: differ(before, settled), spotClicks: seen1.spotClicks - seen0.spotClicks, pressedAfter: state.pressed};
+        if (state.pressed === 'true') { await page.locator('button[data-hairline-spot="' + spot + '"]').focus(); await page.keyboard.press('Enter'); await run(40); }
+        await page.mouse.move(3, 3); await wait(afterTurnMs + 300);
+        return out; };
+      row.oneMoveFlickFromASpot = {mouse: await flick('mouse'), finger: await flick('finger')}; }
     // A finger's turn from a spot sends no click of its own. Is a tap on another control soon after it lost? The times are the page's own.
-    { const other = await page.evaluate(() => { const hits = b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]; return r.width > 0 && document.elementFromPoint(c[0], c[1]) === b ? c : null; };
-        const b = [document.querySelector('button[aria-label="Play wave"],button[aria-label="Pause wave"]'), ...document.querySelectorAll('button:not([data-hairline-spot])')].find(x => x && hits(x)); if (!b) return null;
+    { const other = await page.evaluate(() => { const hits = b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2]; return r.width > 0 && b.contains(document.elementFromPoint(c[0], c[1])) ? c : null; };
+        const b = [...document.querySelectorAll('button[aria-label="Play wave"],button[aria-label="Pause wave"]'), ...document.querySelectorAll('button:not([data-hairline-spot])')].find(x => x && hits(x)); if (!b) return null;
         window.__other = {ups: [], downs: [], clicks: []};
         document.addEventListener('pointerup', e => { if (e.pointerType === 'touch') window.__other.ups.push(e.timeStamp); }, true);
         document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') window.__other.downs.push(e.timeStamp); }, true);
-        b.addEventListener('click', e => { window.__other.clicks.push(e.timeStamp); });
+        // Heard on the document for whatever control stands at that point: the page may make the button anew when it is pressed.
+        const at = hits(b); document.addEventListener('click', e => { if (e.detail > 0 && Math.abs(e.clientX - at[0]) < 2 && Math.abs(e.clientY - at[1]) < 2 && e.target.closest('button')) window.__other.clicks.push(e.timeStamp); }, true);
         return {at: hits(b), name: b.getAttribute('aria-label') ?? b.textContent.trim().slice(0, 30)}; });
-      if (other) { const tapOther = async () => { await touch('touchStart', other.at[0], other.at[1]); await wait(30); await touch('touchEnd'); await wait(150); };
+      if (other) { const tapOther = async () => { const sent = [touch('touchStart', other.at[0], other.at[1])]; await wait(30); sent.push(touch('touchEnd')); await Promise.all(sent); await wait(150); };
         const read = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__other)));
-        await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= 5; i++) { await touch('touchMove', x + 16 * i, y); await wait(16); } await touch('touchEnd');
-        await tapOther(); const soon = await read();
+        await touch('touchStart', x, y); await wait(30); for (let i = 1; i <= 5; i++) { await touch('touchMove', x + 16 * i, y); await wait(16); }
+        // The tap is sent 100 ms after the release, by this script's own clock; the page's own times are what is reported.
+        const let_ = touch('touchEnd'); await wait(100); await tapOther(); await let_; const soon = await read();
         await wait(afterTurnMs + 300);
         await tapOther(); const later = await read();
         row.otherControlAfterFingerTurn = {control: other.name, tapBeganMsAfterTheTurnWasLetGo: round(soon.downs.at(-1) - soon.ups[0]), clicksTheControlHeard: soon.clicks.length,
@@ -189,6 +213,7 @@ for (const [name, row] of Object.entries(report.sizes)) {
   console.log('   pictures in 500 ms with no hand', row.picturesIn500msWithNoHand, '| most anchors in the scene\'s own frames', row.realAnchorsMost);
   console.log('   throw from a spot |', JSON.stringify(row.throwFromASpot));
   console.log('   other control after a finger turn |', JSON.stringify(row.otherControlAfterFingerTurn));
+  console.log('   one-move flick from a spot |', JSON.stringify(row.oneMoveFlickFromASpot));
   for (const kind of ['mouse', 'finger']) for (const [what, r] of Object.entries(row[kind] ?? {})) console.log('  ', kind, '|', what, '|', JSON.stringify(r));
 }
 console.log('errors', JSON.stringify(report.errors));
