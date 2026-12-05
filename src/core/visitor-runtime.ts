@@ -504,7 +504,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       raf=requestAnimationFrame(tick);
     }
     // Back to the front view and the approved size, together. By the key, and under reduced motion, at once; by the page's reset
-    // control in TURN.resetMs (config: motion.interactions, n 11, ms.reset; config has no time of the zoom's own).
+    // control in TURN.resetMs (config: motion.interactions, n 11, ms.reset; config has no time of the zoom's own), or at once when
+    // its message says so (`atOnce:true`, below).
     const reset=(atOnce:boolean,timeMs:number)=>{
       const now=atOnce||reducedMotion(),from=core.azimuth,next=turn.reset(from,timeMs,now),size=zoom.value(),sized=zoom.reset(timeMs,now);
       core.azimuth=next;lastTurn=0;applyZoom();
@@ -512,8 +513,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(((!turn.moving()&&next!==from)||(!zoom.moving()&&sized!==size))&&pictured)draw();
     };
     const control=(event:Event)=>{
-      // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too.
-      if(((event as CustomEvent<unknown>).detail as {view?:unknown}|null)?.view==='reset'){reset(false,event.timeStamp);return;}
+      // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too. With
+      // `atOnce:true` (a press made by a key) it is at once, as the R key is; a word that is not exactly true counts as absent, and
+      // the way back keeps the row's time (lead, 6:20 AM MT, 5 December 2026; kit/02B-SITE-AND-MOTION.md line 84).
+      const detail=(event as CustomEvent<unknown>).detail as {view?:unknown;atOnce?:unknown}|null;
+      if(detail?.view==='reset'){reset(detail.atOnce===true,event.timeStamp);return;}
       // Layer switches are stated on the element: `data-layers-off` lists the layers asked off, in the kit's order, separated by
       // spaces; empty when all are on. The Scar and Channels switches change the drawing (`askLayers`); the scene has no wave yet
       // and no switch for fat or vessels.

@@ -246,6 +246,13 @@ describe('the way back',()=>{
     s.ticks(4);expect(s.zoom()).toBe(1);expect(s.turn()).toBe(0);expect(state.core!.fieldWidthMm).toBeNull();
     s.ticks(10);expect(s.zoom()).toBe(1);expect(s.turn()).toBe(0);
   });
+  it('the reset message with atOnce true brings the turn and the zoom back at once, in one picture that says home; a word not exactly true keeps the row\'s time',()=>{
+    const s=zoomedAndTurned(),pictures=s.draws(),from=s.homes.length;
+    s.send({view:'reset',atOnce:true});
+    expect(s.draws()).toBe(pictures+1);expect(s.turn()).toBe(0);expect(s.zoom()).toBe(1);expect(state.core!.fieldWidthMm).toBeNull();expect(s.homes.slice(from)).toEqual([true]);
+    const t=zoomedAndTurned(),drawn=t.draws();t.send({view:'reset',atOnce:'true'});
+    expect(t.draws()).toBe(drawn);expect(t.zoom()).toBeGreaterThan(1);expect(t.turn()).not.toBe(0);t.ticks(6);expect(t.zoom()).toBeGreaterThan(1);
+  });
   it('a zoom alone comes back by the control too, and under reduced motion at once',()=>{
     const s=setup();s.send({transport:'pause',positionMs:0});s.wheel(-WHEEL_PX_PER_DOUBLING/2);s.send({view:'reset'});s.ticks(40);expect(s.zoom()).toBe(1);
     const r=setup();r.doc.reduced=true;r.wheel(-WHEEL_PX_PER_DOUBLING/2);const pictures=r.draws();r.send({view:'reset'});expect(r.zoom()).toBe(1);expect(r.draws()).toBe(pictures+1);
