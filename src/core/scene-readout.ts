@@ -77,11 +77,18 @@ import config from '../../config/showcase.json';
  * - grab: null until a hand has taken hold of the heart on this page; then,
  *   for the LAST taking of hold, `radiusPx` (the radius that served that
  *   drag, CSS px: the heart turns the hand's px over it, the face going with
- *   the hand), `by` (where that radius was read from: `tissue`, the tissue
- *   the hand met; `outline`, the stand-in, half the heart's outline as
- *   drawn, also where the tissue was met but the stand-in is the larger and
- *   serves as the bound; `canvas`, half the canvas, with no heart to
- *   measure) and `count` (which grab of this page it was, counted from 1,
+ *   the hand), `by` (where that radius was read from, a closed list of
+ *   five: `tissue`, the tissue the hand met; else the stand-in, half the
+ *   width of a box about the heart as drawn, also where the tissue was met
+ *   but the stand-in is the larger and serves as the bound: `envelope`, the
+ *   box the scene held for the present view (heart.envelope's); `envelope-
+ *   kept`, the last box it held, of the same layers, where the present view
+ *   had none yet; `outline`, one measure of the heart's outline made at the
+ *   press, where the scene held neither; `canvas`, half the canvas, with no
+ *   heart to measure; lead, 8:54 AM MT, 5 December 2026: "`envelope` where
+ *   the present view's box served, `envelope-kept` where the last held one
+ *   did, `outline` only for the one measure") and `count` (which grab of
+ *   this page it was, counted from 1,
  *   so a reader can tell that its own gesture made the grab it reads). The
  *   pair is the one heart-drag.ts `grabRadius` returned for that grab,
  *   unaltered. Written as the hand takes hold: a mouse or a pen that comes
@@ -297,9 +304,9 @@ export interface DrawnDetail {
   atHome:boolean;
 }
 /** The last taking of hold as the readout says it: the radius that served, where it was read from, and which grab of the page it was. */
-export interface ReadoutGrab {radiusPx:number;by:'tissue'|'outline'|'canvas';count:number}
+export interface ReadoutGrab {radiusPx:number;by:'tissue'|'envelope'|'envelope-kept'|'outline'|'canvas';count:number}
 /** The words a grab's radius can be read from (heart-drag.ts, `GrabRadius`). */
-const GRAB_WORDS:readonly string[]=['tissue','outline','canvas'];
+const GRAB_WORDS:readonly string[]=['tissue','envelope','envelope-kept','outline','canvas'];
 /** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried). */
 export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}
 /** A site as version 2 says it: version 1's entry, and whether it is seen (null unless the read asks for it). */
@@ -380,7 +387,7 @@ export interface ReadoutSources {
   /** The pointer's light as it is applied now; null where the page has none. */
   light?():ReadoutLight|null;
   /** The last taking of hold: the pair heart-drag.ts `grabRadius` returned for it, and which grab of the page it was (from 1); null for none. */
-  grab?():{px:number;by:'tissue'|'outline'|'canvas';count:number}|null;
+  grab?():{px:number;by:ReadoutGrab['by'];count:number}|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);

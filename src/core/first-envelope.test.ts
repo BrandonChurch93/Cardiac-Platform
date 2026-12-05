@@ -11,6 +11,8 @@ import type {DrawnDetail,ReadoutV2} from './scene-readout';
 const BOX={width:800,height:400};
 const state=vi.hoisted(()=>({clock:0,drawMs:0,workMs:0,wholeBudget:false,hidden:false,budgets:[] as number[],finishAfter:Infinity,ready:new Set<string>(),order:[] as string[],
   // The host's box in CSS px; every sizing asked of the stand-in SceneCore, as asked; that stand-in's camera; the maker of the cards' picture.
+  // The last box the stand-in envelope says the scene held, and every key it was asked for.
+  kept:null as null|{minX:number;minY:number;maxX:number;maxY:number},keptAsked:[] as string[],worked:[] as string[],
   box:{width:800,height:400},sizes:[] as [number,number,string|undefined,number|undefined][],camera:null as {aspect:number}|null,preview:null as (()=>Promise<unknown>)|null}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
@@ -19,6 +21,7 @@ vi.mock('./SceneCore',async()=>{
     canvas:{width:number;height:number};coverage=true;
     constructor(canvas:{width:number;height:number},factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.canvas=canvas;this.fixture=factory({},{},{},{heavy:false});state.camera=this.camera;}
     setTier(){} setBeat(){} dispose(){}
+    setView(){return {center:[0,0,0]};}
     // As SceneCore.size: the picture's px are w by h; the camera's proportion is the one asked, else w over h (scene-proportion.test.ts
     // holds SceneCore itself to that).
     size(w:number,h:number,name?:string,proportion?:number){
@@ -35,13 +38,14 @@ vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:(source:()=>Promise<un
 vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 vi.mock('./heart-envelope',async original=>({...await original<typeof import('./heart-envelope')>(),
   heartEnvelope:()=>({
-    work(input:{key:string},budgetMs:number){state.budgets.push(budgetMs);state.order.push('work');state.clock+=state.wholeBudget&&Number.isFinite(budgetMs)?budgetMs:state.workMs;if(budgetMs===Infinity||state.budgets.length>=state.finishAfter)state.ready.add(input.key);return state.ready.has(input.key);},
-    read:(key:string)=>state.ready.has(key)?{l:-.5,t:.5,r:.5,b:-.5}:null,done:(key:string)=>state.ready.has(key),shaped:()=>false,whole:()=>null,cost:()=>({cells:0,times:0,exact:0}),
+    work(input:{key:string},budgetMs:number){state.worked.push(input.key);state.budgets.push(budgetMs);state.order.push('work');state.clock+=state.wholeBudget&&Number.isFinite(budgetMs)?budgetMs:state.workMs;if(budgetMs===Infinity||state.budgets.length>=state.finishAfter)state.ready.add(input.key);return state.ready.has(input.key);},
+    read:(key:string)=>state.ready.has(key)?{l:-.5,t:.5,r:.5,b:-.5}:null,done:(key:string)=>state.ready.has(key),kept:(key:string)=>{state.keptAsked.push(key);return state.kept;},shaped:()=>false,whole:()=>null,cost:()=>({cells:0,times:0,exact:0}),
   })}));
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
   onkeydown:((e:{key:string;preventDefault():void})=>void)|null=null;
+  onpointerdown:((e:unknown)=>void)|null=null;
   setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){}
   toBlob(given:(blob:unknown)=>void){given({});}
   getBoundingClientRect(){return {left:100,top:50,width:state.box.width,height:state.box.height};}
@@ -75,7 +79,7 @@ function setup(search=''){
   return {host,canvas:()=>canvas,events,read,tick,callback,between,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}]),resized:()=>resized()};
 }
 afterEach(()=>{vi.unstubAllGlobals();forget();state.clock=0;state.drawMs=0;state.workMs=0;state.wholeBudget=false;state.hidden=false;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;
-  state.box={...BOX};state.sizes.length=0;state.camera=null;state.preview=null;});
+  state.box={...BOX};state.sizes.length=0;state.camera=null;state.preview=null;state.kept=null;state.keptAsked.length=0;state.worked.length=0;});
 
 const again=()=>{state.budgets.length=0;state.ready.clear();forget();};
 describe('the envelope of a moving page is worked between animation callbacks',()=>{
@@ -364,6 +368,27 @@ describe('the camera\'s proportion across a step of the fallback',()=>{
     expect(during[1].slice(0,2)).toEqual(px);expect(state.camera!.aspect).toBe(box);
     for(let i=0;i<10;i++)a.tick();
     expect(state.budgets.length).toBe(worked);expect(a.read().frame.settled).toBe(true);
+    a.dispose();
+  });
+});
+
+/** Lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box; else the last box the scene held, if the
+ * layers are the same; else one measure, as today."; "`envelope-kept` where the last held one did". Which box is the last one held, and
+ * for which layers, is the envelope's own (heart-envelope.test.ts, with the envelope itself); here the scene asks it and uses it. */
+describe('the hand\'s grab while the present view has no box',()=>{
+  /** A hand that comes down at the canvas's upper edge, above the heart: no tissue is met, so the stand-in is the answer. */
+  const press=(a:ReturnType<typeof setup>)=>a.canvas().onpointerdown!({type:'pointerdown',pointerId:1,clientX:300,clientY:55,timeStamp:state.clock});
+  it('takes the last box the scene held, asked of the envelope for the present view, and says envelope-kept',()=>{
+    const a=setup();a.tick();expect(a.read().heart.envelope).toBeNull();expect(state.worked.length).toBeGreaterThan(0);
+    state.kept={minX:-.4,minY:-.5,maxX:.3,maxY:.5};press(a);
+    expect(a.read().grab).toEqual({radiusPx:(.3+.4)/2*state.box.width/2,by:'envelope-kept',count:1});
+    // Asked once, with the key of the view on the page: the one the envelope is being worked for.
+    expect(state.keptAsked).toEqual([state.worked[state.worked.length-1]]);
+    a.dispose();
+  });
+  it('with no box held for these layers the press makes the one measure, and says outline',()=>{
+    const a=setup();a.tick();press(a);
+    expect(a.read().grab!.by).toBe('outline');expect(state.keptAsked).toHaveLength(1);
     a.dispose();
   });
 });

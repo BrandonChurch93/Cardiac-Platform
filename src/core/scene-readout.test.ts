@@ -62,15 +62,15 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
   it('grab is null until the scene says a hand has taken hold, then the radius that served, its word and which grab it was, unaltered',()=>{
     const {source}=world();
     expect(readScene(source).grab).toBe(null);expect(readScene({...source,grab:()=>null}).grab).toBe(null);
-    for(const by of ['tissue','outline','canvas'] as const){
+    for(const by of ['tissue','envelope','envelope-kept','outline','canvas'] as const){
       const said={px:116.21484375,by,count:3},read=readScene({...source,grab:()=>said}).grab;
       expect(read).toEqual({radiusPx:116.21484375,by,count:3});expect(Object.keys(read!)).toEqual(['radiusPx','by','count']);
     }
     // The readout hands out its own copy: a reader that writes into it changes nothing in the scene.
     const kept={px:40,by:'outline' as const,count:1},first=readScene({...source,grab:()=>kept}).grab!;first.radiusPx=1;
     expect(kept).toEqual({px:40,by:'outline',count:1});
-    // A pair that is no pair reads as no grab: no radius that is no length, no word but the three, no count but a whole number from 1.
-    const bad=[{px:0,by:'tissue',count:1},{px:-4,by:'tissue',count:1},{px:Number.NaN,by:'tissue',count:1},{px:Infinity,by:'outline',count:1},{px:40,by:'hand',count:1},
+    // A pair that is no pair reads as no grab: no radius that is no length, no word but the five, no count but a whole number from 1.
+    const bad=[{px:0,by:'tissue',count:1},{px:-4,by:'tissue',count:1},{px:Number.NaN,by:'tissue',count:1},{px:Infinity,by:'outline',count:1},{px:40,by:'hand',count:1},{px:40,by:'envelope kept',count:1},{px:40,by:'kept',count:1},
       {px:40,by:'tissue',count:0},{px:40,by:'tissue',count:1.5},{px:40,by:'tissue'},{by:'tissue',count:1}];
     for(const said of bad)expect(readScene({...source,grab:()=>said as never}).grab).toBe(null);
   });

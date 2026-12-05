@@ -574,7 +574,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const turnPerPx=(clientY:number)=>{
       const r=canvas.getBoundingClientRect(),camera=core.camera,meshes=heart?drawnHeartMeshes(heart.organ):[],seconds=(frame()+within())/config.film.fps;
       const beating=heart,met=beating&&r.width>0&&r.height>0?inScene(lamp.hit(beating.organ,meshes,camera,0,1-(clientY-r.top)/r.height*2),beating,seconds):null;
-      const found=grabRadius({camera,center:core.setView().center,met,canvas:r,outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null});
+      // The stand-in's box (lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box; else the last box
+      // the scene held, if the layers are the same; else one measure, as today."). The view is read as it stands at the press, so
+      // a box is the present one only if nothing has changed since it was worked.
+      const view=envelopeInput();
+      const found=grabRadius({camera,center:core.setView().center,met,canvas:r,envelope:()=>view?envelope.read(view.key):null,kept:()=>view?envelope.kept(view.key):null,
+        outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null});
       lastGrab={...found,count:(lastGrab?.count??0)+1};
       return eyeTurnPerPx(found.px);
     };
