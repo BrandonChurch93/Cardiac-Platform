@@ -149,3 +149,25 @@ describe('the heart\'s envelope',()=>{
     expect(JSON.stringify([i.camera.matrixWorld.elements,i.camera.projectionMatrix.elements,i.meshes.map(m=>[m.matrixWorld.elements,Array.from(m.geometry.getAttribute('position').array as Float32Array)])])).toBe(before);
   });
 });
+
+describe('the balls that hold the heart through the whole beat',()=>{
+  it('are not given before the shape is worked out, nor for another shape; then every vertex at every time is inside one of its mesh\'s',()=>{
+    const i=input(),e=heartEnvelope();let now=0;
+    expect(e.whole(i.key)).toBeNull();expect(e.work(i,1,()=>now+=10)).toBe(false);expect(e.whole(i.key)).toBeNull();
+    expect(e.work(i,Infinity)).toBe(true);
+    const balls=e.whole(i.key)!;expect(balls).toHaveLength(i.meshes.length);
+    const p=new Vector3();let worst=-Infinity;
+    i.meshes.forEach((mesh,m)=>{
+      const position=mesh.geometry.getAttribute('position'),b=balls[m];expect(b.length%4).toBe(0);expect(b.length).toBeGreaterThan(0);
+      for(let v=0;v<position.count;v+=7)for(const seconds of i.times){
+        swell(p.fromBufferAttribute(position,v),seconds,p);let near=Infinity;
+        for(let k=0;k<b.length;k+=4)near=Math.min(near,Math.hypot(p.x-b[k],p.y-b[k+1],p.z-b[k+2])-b[k+3]);
+        worst=Math.max(worst,near);
+      }
+    });
+    expect(worst).toBeLessThanOrEqual(0);
+    const other=input(view(),body(),beat);expect(e.whole(other.key)).toBeNull();
+    // Another view of the same shape: the same balls.
+    expect(e.whole(input(view({azimuth:1.2}),i.meshes).key)).toEqual(balls);
+  });
+});

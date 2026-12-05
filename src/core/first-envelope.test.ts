@@ -28,7 +28,7 @@ vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double
 vi.mock('./heart-envelope',async original=>({...await original<typeof import('./heart-envelope')>(),
   heartEnvelope:()=>({
     work(input:{key:string},budgetMs:number){state.budgets.push(budgetMs);state.order.push('work');state.clock+=state.wholeBudget&&Number.isFinite(budgetMs)?budgetMs:state.workMs;if(budgetMs===Infinity||state.budgets.length>=state.finishAfter)state.ready.add(input.key);return state.ready.has(input.key);},
-    read:(key:string)=>state.ready.has(key)?{l:-.5,t:.5,r:.5,b:-.5}:null,done:(key:string)=>state.ready.has(key),shaped:()=>false,cost:()=>({cells:0,times:0,exact:0}),
+    read:(key:string)=>state.ready.has(key)?{l:-.5,t:.5,r:.5,b:-.5}:null,done:(key:string)=>state.ready.has(key),shaped:()=>false,whole:()=>null,cost:()=>({cells:0,times:0,exact:0}),
   })}));
 
 class El extends EventTarget{
