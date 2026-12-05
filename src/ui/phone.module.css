@@ -20,9 +20,8 @@
    already stands on the safe line), and that much is space inside the sheet.
    --safe-inset is registered as a length so the sheet's handle can read it in px. */
 @property --safe-inset{syntax:'<length>';inherits:true;initial-value:0px}
-.room{--safe-inset:env(safe-area-inset-bottom,0px)}
+.room{--room:100svh;--box:100cqh;--safe-inset:env(safe-area-inset-bottom,0px);container-type:size;position:relative;display:flex;flex-direction:column;height:100svh;overflow:clip;font-variant-numeric:tabular-nums}
 .main,.sheet{--sheet-under:max(0px,var(--safe-inset) - (var(--room) - var(--box)))}
-.room{--room:100svh;--box:100cqh;container-type:size;position:relative;display:flex;flex-direction:column;height:100svh;overflow:clip;font-variant-numeric:tabular-nums}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%);border:0}
 
 /* The head. */

@@ -302,7 +302,7 @@ it('gives the list\'s head row to the sheet\'s heading: the day, Play the case a
 it('rests the sheet one bottom safe inset higher and leaves the heart and the raised line alone',()=>{
   const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
   expect(rules).toMatch(/@property --safe-inset\{syntax:'<length>';inherits:true;initial-value:0px\}/);
-  expect(rules).toMatch(/\.room\{--safe-inset:env\(safe-area-inset-bottom,0px\)\}/);
+  expect(rules).toMatch(/\.room\{--room:100svh;--box:100cqh;--safe-inset:env\(safe-area-inset-bottom,0px\);/);
   // The room under the sheet at rest, the marks and bottom line, and the sheet's rest all give up one inset.
   expect(rules).toMatch(/\.main\{[^}]*padding-bottom:calc\(var\(--box\) - var\(--room\)\*var\(--sheet-rest\) \+ var\(--safe-inset\)\)\}/);
   expect(rules).toMatch(/\.low\{[^}]*height:calc\(var\(--room\)\*\(var\(--sheet-rest\) - var\(--heart-share\)\) - var\(--safe-inset\)\);/);

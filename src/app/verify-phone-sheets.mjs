@@ -61,6 +61,7 @@ const receipt={failures:0,revision:execFileSync('git',['rev-parse','HEAD'],{enco
 
 const measure_=(await server.ssrLoadModule('/src/app/heartFit.ts')).heartMeasure;
 // Everything measured in the page, in CSS px in the window.
+const m_chipNotice=m=>m.notices.some(n=>m.chips.includes(n.words));
 function measure(){
   const box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return {left:+r.left.toFixed(1),top:+r.top.toFixed(1),right:+r.right.toFixed(1),bottom:+r.bottom.toFixed(1),width:+r.width.toFixed(1),height:+r.height.toFixed(1)}};
   const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
@@ -95,6 +96,9 @@ function measure(){
     outlineClearOfHead:outline&&hb?outline[1]>=hb.bottom-0.5:null,outlineClearOfSheet:outline&&sb?outline[3]<=sb.top+0.5:null,
     outlineClearOfChips:outline?all('[data-phone-room] [data-layout-role=chip][data-layout-opened]').every(c=>{const r=c.getBoundingClientRect();return r.bottom<=outline[1]||r.left>=outline[2]||r.right<=outline[0]||r.top>=outline[3]}):null,
     chips:all('[data-phone-room] [data-layout-role=chip]').map(c=>c.textContent.trim()),
+    // The notice ("Demo data") is read by its own marker; it is no chip. Whole in the first view, never under the sheet, nothing over it.
+    notices:all('[data-phone-room] [data-layout-role=notice]').map(n=>{const r=n.getBoundingClientRect(),t=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);
+      return {words:n.textContent.trim(),box:[r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(1)),wholeInView:r.width>0&&r.height>0&&r.left>=-0.5&&r.top>=-0.5&&r.right<=W+0.5&&r.bottom<=H+0.5,clearOfSheet:!sb||r.bottom<=sb.top+0.5,onTop:!!t&&(t===n||n.contains(t))}}),
     sheetAt:sheet?.getAttribute('data-sheet-at'),sheetTop:sb?.top??null,sheetTopShare:sb?+(sb.top/H).toFixed(4):null,sheetBottom:sb?.bottom??null,
     beat:bb,beatWholeInView:inView(bb)&&(!sb||sheet.getAttribute('data-sheet-at')==='raised'||bb.bottom<=sb.top+0.5),beatRate:q('[data-beat-rate]')?.textContent??null,
     marks:box(marks),markCount:marks?marks.children.length:0,markNames:marks?[...marks.children].map(b=>b.textContent.trim()):[],
@@ -171,11 +175,17 @@ try{
       const want=['raised','rest','raised','rest','raised','rest','raised','rest'];
       if(!row.keyboard[0][1].focused||!row.keyboard[0][1].ring)fail.push('the handle shows no keyboard focus');
       if(row.keyboard.slice(1).some(([,v],i)=>v.at!==want[i]))fail.push('the keyboard pass ended in the wrong position');
+      if(!r0.notices.length)fail.push('no notice in the room');
+      for(const [at,m] of [['at rest',r0],['raised',row.raised],['after the sheet was worked',row.afterAll]])for(const n of m.notices??[]){
+        if(!n.wholeInView)fail.push('the notice "'+n.words+'" is not whole in view '+at+': '+JSON.stringify(n.box));
+        if(!n.clearOfSheet||!n.onTop)fail.push('the notice "'+n.words+'" is under the sheet or under another thing '+at+': '+JSON.stringify(n.box));
+      }
+      if(m_chipNotice(r0))fail.push('a notice is counted among the chips: '+JSON.stringify(r0.chips));
       if(row.errors.length)fail.push('page errors: '+row.errors.join(' | '));
       row.failures=fail;receipt.failures+=fail.length;
       receipt.rows.push(row);
       const r=row.rest;
-      console.log([size,code,'head ends',r.headEnds,'outline',JSON.stringify(r.outline?.map(n=>+n.toFixed(1))),'share',r.outlineShare,'doc',r.documentHeight+'/'+r.window[1],'sheet rest',r.sheetTop,'raised',row.raised.sheetTop,'beat whole',r.beatWholeInView,'outline/canvas',r.outlineOverCanvas,'middle',r.middleBelowCanvasMiddle,'in slot',JSON.stringify(r.outlineInSlot),'errors',row.errors.length].join(' '));
+      console.log([size,code,'head ends',r.headEnds,'outline',JSON.stringify(r.outline?.map(n=>+n.toFixed(1))),'share',r.outlineShare,'doc',r.documentHeight+'/'+r.window[1],'sheet rest',r.sheetTop,'raised',row.raised.sheetTop,'beat whole',r.beatWholeInView,'outline/canvas',r.outlineOverCanvas,'middle',r.middleBelowCanvasMiddle,'in slot',JSON.stringify(r.outlineInSlot),'notice',JSON.stringify(r.notices.map(n=>[n.words,...n.box])),'notice whole, clear of the sheet, on top: at rest',r.notices.map(n=>n.wholeInView&&n.clearOfSheet&&n.onTop).join(),'raised',row.raised.notices.map(n=>n.wholeInView&&n.clearOfSheet&&n.onTop).join(),'errors',row.errors.length].join(' '));
       for(const f of row.failures)console.log('  FAIL '+f);
       await page.close();
     }
