@@ -3,9 +3,12 @@
 // A clause not named for a page is not asserted there. `says`: words the reason of that clause must hold.
 const S = 'satisfied', F = 'failed', U = 'unproven', N = 'not-applicable';
 export const hover = 'hover-panel-facing', dim = 'other-panels-dim', light = 'pointer-light-on-tissue-and-nearest-glass', fold = 'oldest-fold-on-overflow';
-const fx = (name, size, expect, says) => ({name: 'acts-' + name + '-' + size, size, path: '/acts.html?case=' + name, expect, ...(says ? {says} : {})});
+// The address says whether the page gives the scene's readout (the judge owner's rule for every fixture page, live.test.mjs: "the
+// pages named readout- have one, the others none"): every page here does, as case=readout-<name>, but no-readout, which gives none.
+const at = name => '/acts.html?case=' + (name === 'no-readout' ? '' : 'readout-') + name;
+const fx = (name, size, expect, says) => ({name: 'acts-' + name + '-' + size, size, path: at(name), expect, ...(says ? {says} : {})});
 // A page in a window of its own, as the judge owner's fxAt (fixtures/index.mjs): the name and the size say the window.
-const fxAt = (name, width, height, expect, says) => ({name: 'acts-' + name + '-' + width + 'x' + height, size: width + 'x' + height, window: {width, height}, path: '/acts.html?case=' + name, expect, ...(says ? {says} : {})});
+const fxAt = (name, width, height, expect, says) => ({name: 'acts-' + name + '-' + width + 'x' + height, size: width + 'x' + height, window: {width, height}, path: at(name), expect, ...(says ? {says} : {})});
 const finger = 'a mouse at a finger size; the kit names no hover for a finger';
 const unread = 'no panel is open, so there is no edge of glass to light, and the half of the clause that names the glass was not read (ACTS.md, ruling 26)';
 // The ink of a dimmed panel at a known opacity, as the reason prints it to one decimal place: the judge's own measure is read on
