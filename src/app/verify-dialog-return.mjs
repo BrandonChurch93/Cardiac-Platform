@@ -10,7 +10,7 @@ try{for(const [width,height]of [[375,667],[390,844],[1440,900]]){
  const mobile=width<650,dest=join(out,String(width));mkdirSync(dest);const c=await br.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'}),p=await c.newPage(),d=await c.newCDPSession(p);
  p.setDefaultTimeout(7500);p.on('pageerror',e=>r.errors.push(e.message));await c.route('**/*',q=>{if(!q.request().url().startsWith(base)&&!/^data:|^blob:/.test(q.request().url())){r.external.push(q.request().url());return q.abort()}return q.continue()});
  if(mobile)await d.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:20,topMax:20,bottom:34,bottomMax:34,left:0,right:0}});
- const b=name=>p.getByRole('button',{name,exact:true}),chip=b('Demo data'),index=b('Screen index'),dia=name=>p.getByRole('dialog',{name,exact:true}),snap=async n=>{const bytes=await p.screenshot({path:join(dest,n+'.png')});return createHash('sha256').update(bytes).digest('hex')};
+ const b=name=>p.getByRole('button',{name,exact:true}),chip=b('Demo data'),index=b('Screen index'),notice=p.locator('details[data-native-demo] > summary'),noticeOpen=p.locator('details[data-native-demo][open]'),dia=name=>p.getByRole('dialog',{name,exact:true}),snap=async n=>{const bytes=await p.screenshot({path:join(dest,n+'.png')});return createHash('sha256').update(bytes).digest('hex')};
  const settle=async()=>{await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await p.waitForTimeout(140)};
  const tab=async el=>{for(let i=0;i<120;i++){if(await el.evaluate(e=>document.activeElement===e))return;await p.keyboard.press('Tab')}throw Error('Not reachable by Tab: '+el)};
  const operate=async(el,keyboard=false)=>{if(keyboard){await tab(el);await p.keyboard.press('Enter')}else if(mobile)await el.tap();else await el.click()};
@@ -22,8 +22,8 @@ try{for(const [width,height]of [[375,667],[390,844],[1440,900]]){
  });
  const read=()=>p.evaluate(()=>{const s=window.__dialogVisit;return{trusted:s.trusted,before:s.before,after:s.state(s.opener),events:s.events}});
  const close=async(pose,how,el=chip)=>{
-   const label=el===index?'Screen index':'Demo data';await arm(el);await operate(el,how!=='touch'&&how!=='backdrop');const dlg=dia(label);await dlg.waitFor();await settle();
-   const initialFocus=await p.evaluate(()=>document.activeElement.getAttribute('aria-label')),text=await dlg.innerText();if(el===chip)assert(text.includes(cfg.brand.footLine));assert.equal(initialFocus,'Close dialog');const openImage=await snap(pose+'-open');
+   const native=el===notice,label=el===index?'Screen index':'Demo data';await arm(el);await operate(el,how!=='touch'&&how!=='backdrop');const dlg=native?noticeOpen:dia(label);await dlg.waitFor();await settle();
+   const initialFocus=native?await el.evaluate(e=>document.activeElement===e?'the summary itself':'not the summary'):await p.evaluate(()=>document.activeElement.getAttribute('aria-label')),text=await dlg.innerText();if(el===chip||native)assert(text.includes(cfg.brand.footLine));assert.equal(initialFocus,native?'the summary itself':'Close dialog');const openImage=await snap(pose+'-open');
    if(how==='esc')await p.keyboard.press('Escape');
    else if(how==='backdrop'){const q=await el.boundingBox(),db=await dlg.boundingBox(),x=q.x+q.width/2,y=q.y+q.height/2;assert(x<db.x||x>db.x+db.width||y<db.y||y>db.y+db.height);await p.touchscreen.tap(x,y)}
    else await operate(b('Close dialog'),how==='enter');
@@ -42,7 +42,9 @@ try{for(const [width,height]of [[375,667],[390,844],[1440,900]]){
    await arm(index);await operate(index,true);const target=dia('Screen index').locator('a[href="'+path('PL-3')+'"]');await operate(target,true);await p.locator('main[data-screen="PL-3"] h1').waitFor();await settle();
    const indexNav=await read();assert.equal(indexNav.after.tag,'H1');assert(!indexNav.after.sameNode&&!indexNav.after.connected);assert.equal(indexNav.after.url,path('PL-3'));assert(!indexNav.events.slice(indexNav.events.findIndex(e=>e.name==='Close dialog')+1).some(e=>e.isOpener));
    await arm(chip);await operate(chip,true);await dia('Demo data').waitFor();await p.goBack();await p.locator('main[data-screen="PL-2"] h1').waitFor();await settle();const pop=await read();assert.equal(pop.after.tag,'H1');assert(!pop.after.sameNode&&!pop.after.connected);r.navigation.push({width,indexNav,pop});
-   if(!mobile){await p.goto(base+'/');await close('story-reopen-escape','esc')}
+   // At '/' the notice is a disclosure, not a dialog, so focus stays on its summary. Its name is the browser's own, and must hold the words "Demo data".
+   if(!mobile){await p.goto(base+'/');await notice.waitFor();await settle();const {root}=await d.send('DOM.getDocument',{depth:0}),{nodeId}=await d.send('DOM.querySelector',{nodeId:root.nodeId,selector:'details[data-native-demo] > summary'}),ax=await d.send('Accessibility.getPartialAXTree',{nodeId,fetchRelatives:false}),noticeName=ax.nodes[0]?.name?.value??'';
+     r.openingNotice={width,role:ax.nodes[0]?.role?.value,name:noticeName};console.log(width,'opening notice',r.openingNotice.role,JSON.stringify(noticeName));assert(noticeName.includes('Demo data'),'the opening notice is named: '+noticeName);await close('story-reopen-escape','esc',notice)}
  }finally{await c.close()}
 }assert.deepEqual(r.external,[]);assert.deepEqual(r.errors,[]);r.complete=true;
 }finally{writeFileSync(join(out,'audit.json'),JSON.stringify(r,null,2));await br.close();await srv.close()}
