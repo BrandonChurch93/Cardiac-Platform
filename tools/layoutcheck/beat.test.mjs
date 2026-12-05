@@ -1,5 +1,6 @@
 // The beating check's two pure parts: how many pixels changed inside a box, and what the judge says of a beating record.
-import test from 'node:test';
+// Runs under `npm test` (Vitest) and under `node --test`. No browser: the pictures are made here.
+const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
 import assert from 'node:assert/strict';
 import {changedIn} from './outline.mjs';
 import {beatVerdict, BEAT_MIN_PX, BEAT_STILL_MS} from './judge.mjs';
