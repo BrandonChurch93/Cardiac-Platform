@@ -48,8 +48,9 @@ test('a test ended while its browser opened has it closed at once, one ended bef
 
 test('every browser of live.test.mjs is opened through it with the test\'s own signal, and closed through it', () => {
   const text = readFileSync(new URL('./live.test.mjs', import.meta.url), 'utf8');
-  const tests = text.split(/^test\(/m).slice(1);
-  assert.equal(tests.length >= 4, true);
+  // The fixture test is written once for all its parts, after a `for` on the same line (readings.mjs, fixtureParts).
+  const tests = text.split(/^(?:for \(const part of fixtureParts\(\)\) )?test\(/m).slice(1);
+  assert.equal(tests.length >= 4, true); assert.equal(text.split(/\btest\('/).length - 1, tests.length, 'every test of the file is read here');
   for (const t of tests) { const name = t.slice(0, 60);
     assert.equal(/^'[^\n]*, async t => \{$/m.test(t.split('\n')[0]), true, 'the test takes its context: ' + name);
     assert.equal(t.split('await own(t.signal, launch)').length - 1, 1, 'one browser, opened through own: ' + name);
