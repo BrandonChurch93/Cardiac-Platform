@@ -82,6 +82,9 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   // lines of text are the boxes of the body's own text, line by line; text that is not drawn has none.
   // `theirs`: the visitor or the guide has moved the body, or has a hand on it, since it last came to stand.
   const stood=useRef(0),theirs=useRef(false);
+  // `last`: where the body stood when it last told of a move. The browser tells of a move only when it next draws, so
+  // while a focus arrives this is still the place before the browser brought the focused thing into view.
+  const last=useRef(0);
   const stand=(to:SheetAt):number|null=>{
     const el=sheet.current,inner=body.current,row=inner?.querySelector(litRow);if(!el||!inner||!row||held)return 0;
     // The list has brought the row to its top: no other row of the list starts above it.
@@ -284,7 +287,15 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     // An open last row leaves the sheet's box only its heading. The focus has gone below the heading: the
     // row closes and the sheet stays where it is, the visitor's now, so the focused thing can be seen.
     if(!el.closest('header')&&row.current?.querySelector('details[open]')){lifted.current=false;shut(false)}
-    if(!held&&at==='rest'&&!el.closest('header')){go('raised','key');requestAnimationFrame(show)}else show();
+    // A thing that already stood whole in the resting body's view is seen: the sheet stays at rest. So closing a
+    // dialog with Escape, which hands the focus back to the control that opened it, leaves the visitor where he was.
+    // The browser moves the body for a thing out of view before this runs: a body that has just moved did not hold
+    // the thing in view, and the sheet rises as before. A thing with no box is not seen.
+    const seen=()=>{const inner=body.current;if(!inner||inner.scrollTop!==last.current)return false;const b=inner.getBoundingClientRect(),r=el.getBoundingClientRect(),edge=Math.min(b.bottom,el.ownerDocument.documentElement.clientHeight-safeInset());
+      return r.height>0&&r.top>=b.top-0.5&&r.bottom<=edge+0.5&&r.left>=b.left-0.5&&r.right<=b.right+0.5};
+    // The risen sheet is drawn first and the thing is shown then, if the focus is still on it: Tab pressed again
+    // before that drawing has gone on, and a late showing of the thing left behind would carry the focused one away.
+    if(!held&&at==='rest'&&!el.closest('header')&&!seen()){go('raised','key');requestAnimationFrame(()=>{if(el.ownerDocument.activeElement===el)show()})}else show();
   };
   // A focus on the last row while it is not shown at rest: the sheet rises, with no motion, so the focused thing is drawn.
   const rowFocus=()=>{if(!held&&at==='rest'&&sheet.current?.getAttribute(sheetRowAttr)==='away')go('raised','key')};
@@ -294,7 +305,7 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   return <section ref={sheet} className={css.sheet} data-pointer-glass="true" aria-label={name+' sheet'} data-phone-sheet="true" data-sheet-at={at} data-sheet-held={held?'true':undefined} {...mark}>
     {!held&&<button type="button" className={css.handle} aria-label={name+' sheet'} aria-expanded={at==='raised'} aria-controls={bodyId}
       onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} onClick={click} onKeyDown={key}><i aria-hidden="true"/></button>}
-    <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus}>
+    <div ref={body} id={bodyId} className={css.sheetBody} data-sheet-body="true" onFocus={focus} onScroll={e=>{last.current=e.currentTarget.scrollTop}}>
       <header ref={head} className={css.sheetHead}>{heading}</header>
       <div id={panelId} className={css.sheetPanel}>{children}</div>
       <footer className={css.sheetFoot}>{foot}</footer>
