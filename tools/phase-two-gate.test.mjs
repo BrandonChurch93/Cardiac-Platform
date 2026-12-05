@@ -745,8 +745,8 @@ describe('all named lines are enforced',()=>{
     }
   });
   it('does not interpret missing workload or config-only stdout as an executed CPU check',()=>{
-    for(const cmd of ['build','test','enginecheck','routes','layoutcheck','screens'])for(const out of ['PASS (configured)',''])
-      expect(()=>verifyCpuOutput(cmd,out,head)).toThrow();
+    for(const cmd of ['build','test','enginecheck','routes','layoutcheck','screens'])for(const out of ['PASS (configured)','',standInPass().log])
+      expect(()=>verifyCpuOutput(cmd,out,head),cmd).toThrow(cmd==='layoutcheck'?'Not an approved CPU check: layoutcheck':/./); // the layout line: refused by its name, in these words, the judge's own good lines too
   });
   it('test line: skipped and todo counts are printed beside passed and never added to it',()=>{
     const limit=skippedLimit(standInSuite);
