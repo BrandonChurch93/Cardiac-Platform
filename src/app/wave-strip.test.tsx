@@ -27,9 +27,10 @@ const button=(html:string)=>/<button\b[^>]*aria-label="(?:Pause|Play) wave"[^>]*
 
 it('draws the Play and Pause button with both words in either state, so its width does not change when it is pressed',()=>{
   const playing=button(strip('playing')),stopped=button(strip('held'));
-  // Both words are there in both states; only the one that shows differs.
-  expect(playing).toBe('<button aria-label="Pause wave"><span>Pause</span><span aria-hidden="true">Play</span></button>');
-  expect(stopped).toBe('<button aria-label="Play wave"><span aria-hidden="true">Pause</span><span>Play</span></button>');
+  // Both words are there in both states, unseen and not read out, to keep the room of the
+  // longer; the word that shows stands in one element of its own, the same one in both states.
+  expect(playing).toBe('<button aria-label="Pause wave"><span data-follows-time="words">Pause</span><span aria-hidden="true">Pause</span><span aria-hidden="true">Play</span></button>');
+  expect(stopped).toBe('<button aria-label="Play wave"><span data-follows-time="words">Play</span><span aria-hidden="true">Pause</span><span aria-hidden="true">Play</span></button>');
   // The name a screen reader says is the label, which names the one action offered.
   // The strip's three columns: the two at the ends are as wide as what they hold, and
   // the trace takes the rest. That is why a button that changed width moved the trace.
@@ -39,6 +40,9 @@ it('draws the Play and Pause button with both words in either state, so its widt
   expect(plain('.transportTools button')).toMatchObject({display:'inline-grid','align-items':'center','justify-items':'center'});
   expect(plain('.transportTools button>span')).toEqual({'grid-area':'1/1'});
   expect(plain('.transportTools button>span[aria-hidden="true"]')).toEqual({visibility:'hidden'});
+  // The element that holds the word fills that cell, so its box is the cell's whichever word
+  // it holds, and the word stands in the middle of it as before.
+  expect(plain('.transportTools button>span[data-follows-time]')).toEqual({'justify-self':'stretch','text-align':'center'});
   // No width is written for the button anywhere: the words set it.
   for(const r of rules)if(/\.transportTools button(?![\w-])/.test(r.selector))for(const n of r.nodes)if(n.type==='decl')
     expect(n.prop,r.selector).not.toMatch(/^(?:min-|max-)?(?:width|inline-size)$|^flex(?:-basis)?$/);
@@ -47,12 +51,17 @@ it('draws the Play and Pause button with both words in either state, so its widt
 // The lead's ruling of 8:39 PM MT, 4 December 2026. Two marks, each narrow:
 // data-follows-time="place" for a thing with no words and one size whose place follows
 // the time; data-follows-time="words" for a thing whose words follow the time and whose
-// box does not.
-it('marks the playhead "place" and the time "words", and nothing else in the strip',()=>{
+// box does not. The third mark, by the lead's order of 1:16 AM MT, 5 December 2026, and the
+// judge's rule (tools/layoutcheck/README.md, "elements that follow time"): the transport
+// control reads "Pause" while the wave plays and "Play" on a held frame, so the element that
+// holds the word itself is marked "words", and its box may not differ between the two.
+it('marks the playhead "place", the time and the transport\'s word "words", and nothing else in the strip',()=>{
   const longest=config.cases.wren.patient.beatLength.value+' ms';
   for(const state of ['playing','held'] as const){
     const html=strip(state),marks=[...html.matchAll(/<(\w+)\b[^>]*data-follows-time="([^"]*)"[^>]*>/g)].map(m=>m[1]+' '+m[2]);
-    expect(marks,state).toEqual(['span words','i place']);
+    expect(marks,state).toEqual(['span words','i place','span words']);
+    // The transport's word: the marked element holds the word and nothing else, no child.
+    expect(button(html),state).toMatch(new RegExp('^<button aria-label="[^"]*"><span data-follows-time="words">'+(state==='playing'?'Pause':'Play')+'</span>'));
     // The playhead holds nothing: no words, no child.
     expect(html,state).toMatch(/<i data-follows-time="place" style="left:[\d.]+%"><\/i>/);
     // The time: the longest time the beat can show, unseen and not read out, then the time now.
