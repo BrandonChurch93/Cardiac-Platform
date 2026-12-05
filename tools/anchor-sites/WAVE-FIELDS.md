@@ -13,7 +13,7 @@ layer 2 the outside face.
 
 The wave of an ordinary beat comes up from the patch's low edge. Its starts are every cell that
 - is alive with no line drawn,
-- has a place on the drawn heart (`placed-cells.json`),
+- has a place on the drawn heart (`src/core/placed-cells.json`),
 - is on the border of the placed cells (one of its four neighbours has no place, or is off the chart),
 - lies in the chart's columns up to 18 (`lowEdge.lastColumn`).
 
@@ -35,7 +35,7 @@ wave.startsAlive  // how many fired; a start under a line does not fire
 ```
 
 The helper reads no file at run time and uses nothing of node or of the browser. It imports the engine's
-`grid.mjs`, `geometry.mjs`, `index.mjs`, `wall.json`, the config and `placed-cells.json`.
+`grid.mjs`, `geometry.mjs`, `index.mjs`, `wall.json`, the config and `src/core/placed-cells.json`.
 
 Measured on today's model (5 December 2026), no lines drawn:
 - it takes 54 to 85 ms to compute here (39 walks of the wall);

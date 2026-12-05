@@ -31,7 +31,7 @@ const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals
 const W=960,H=540,box=[245,-46.5,470,529],camera={fovDeg:cfg.camera.fovDeg.max,azimuth:0,elevation:0};
 const sites=JSON.parse(readFileSync(new URL('./sites.json',import.meta.url),'utf8')).config['cases.wren.sites'].list;
 
-const placed=JSON.parse(readFileSync(new URL('./placed-cells.json',import.meta.url),'utf8'));
+const placed=JSON.parse(readFileSync(new URL('../../src/core/placed-cells.json',import.meta.url),'utf8'));
 
 let model,view,S,raster,carry,blank,scar,healthyDeep,noPlace,offHeart,edge,mirror,planeY,mirrorOwn,mirrorBlur,cells,channelCells,channels;
 // The first pixel, well inside its own kind, of each kind of placed cell that is not a scar cell.

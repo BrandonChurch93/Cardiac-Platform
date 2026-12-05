@@ -6,7 +6,7 @@
 // Every layer paints its own cells only (`layerCells`):
 //   - Scar: a cell that is dead, has a place and lies over the main chamber;
 //   - Channels: a cell of channel 1, 2 or 3 that has a place. The entrance is channel 1's own (the engine's channel field).
-// What a cell is comes from the engine's tissue byte and from placed-cells.json (has a place; over which
+// What a cell is comes from the engine's tissue byte and from src/core/placed-cells.json (has a place; over which
 // chamber), never from the scene's code. The verdict is FAIL when
 //   - no pixel changed (the layer is not drawn: never a pass),
 //   - a changed pixel lands on a placed cell that is not the layer's own (healthy, weak, an alive path, a dead
@@ -185,7 +185,7 @@ export const STATED={scar:{edgeMm:1.5}};
 
 /**
  * What every cell of the chart is to one layer.
- * `placed` is tools/anchor-sites/placed-cells.json: rows[v][u] is "." (no place), "M" (has a place, over the
+ * `placed` is src/core/placed-cells.json: rows[v][u] is "." (no place), "M" (has a place, over the
  * main chamber) or "R" (has a place, over the right chamber).
  *   Scar: its own cells are dead, have a place and lie over the main chamber.
  *   Channels: its own cells are of channel 1, 2 or 3 and have a place. Which channel a cell is of comes from

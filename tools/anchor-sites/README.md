@@ -12,8 +12,10 @@ Nothing here is placed by eye.
   has no place for.
 - `sites.json` is the survey's output. `config` holds the exact lines proposed for `config/showcase.json`.
   `measured` and `unplaced` hold the measurements.
-- `placed-cells.json` is the registration's cells as data: for every cell of the chart, whether it has a place
-  on the drawn heart and which chamber it lies over. See "The placed cells" below.
+- `src/core/placed-cells.json` is the registration's cells as data. It stands in the product tree because the
+  product reads it, and the product may not import from `tools/**`. It is the one file under `src/` that is
+  this tool's: written there and read there by this tool, with no copy in this folder. It says, for every cell
+  of the chart, whether it has a place on the drawn heart and which chamber it lies over. See "The placed cells" below.
 - `sites.test.mjs` is the test. `npm test` picks it up.
 - `scar-truth.mjs` is the truth instrument for the tissue layers (Scar, Channels), run by hand against the built product.
   `scar-truth-core.mjs` is its judgment, with no browser in it. `scar-truth.test.mjs` tests that judgment;
@@ -41,7 +43,7 @@ own wall at the site is in `measured.sites.wall-thinnest.drawnWallAtTheSiteMm`.
 
 ## The placed cells
 
-`placed-cells.json` holds one letter for each cell of the chart, `rows[v][u]`: `.` no place, `M` a place over the
+`src/core/placed-cells.json` holds one letter for each cell of the chart, `rows[v][u]`: `.` no place, `M` a place over the
 main pumping chamber, `R` a place over the right chamber. "Has a place" is the registration's own answer
 (`toSurface(...).ok`). A placed cell lies over the main chamber when its place, at rest, is nearer the main
 chamber's shell (the GLB's cavity mesh `LV`) than the right chamber's (`RV`). Today 3,035 cells have a place:
@@ -71,7 +73,9 @@ On the surface means within 0.001 mm of the outside mesh: the sites are written 
 - A site does not face the default camera at one of the 25 frames of a beat (30 frames a second, 72 beats a
   minute), has no clear line of sight to it at one of them, or is nearer the right chamber's shell than the
   main chamber's. The test prints each site's least facing cosine over the 25 frames.
-- `placed-cells.json` is not what the model gives, cell by cell, or its counts are not 2,494 and 541.
+- `src/core/placed-cells.json` is not what the model gives, cell by cell, or its counts are not 2,494 and 541.
+- `src/core/placed-cells.json` is not, byte for byte, what this tool writes from the model today; or it is not at
+  that path; or a copy stands in this folder; or a file of this folder reads one here.
 - The thinnest wall's site is not the rule's cell: not dead, not over the main chamber, not in sight, or a scar cell
   in sight lies farther from the bounds. Or it is not in sight at all 25 frames with a least facing cosine of 0.3 or
   more at one of the product camera's turns 0, 8, 16, 24, 32, 40, 48 degrees.
@@ -80,9 +84,11 @@ It reads the sites from `cases.wren.sites` in config once they are there, and fr
 
 Not covered: a label listed in `layout.hairlines.labels` whose anchor has no site.
 
-## Write the file again
+## Write the files again
 
     ANCHOR_SITES_WRITE=1 npx vitest run tools/anchor-sites/
+
+This writes `tools/anchor-sites/sites.json` and `src/core/placed-cells.json` from the model.
 
 ## The canvas boxes
 
@@ -138,7 +144,7 @@ picture again. Every pixel of the canvas that changed is carried back: pixel, to
 drawn there, to its place on the chart (the registration's `fromFace`), to its cell, to what that cell is.
 
 Every layer paints its own cells only (PROVISIONAL, for the look sample). What a cell is comes from the engine's
-tissue byte and from `placed-cells.json`, never from the scene's code:
+tissue byte and from `src/core/placed-cells.json`, never from the scene's code:
 - Scar: its own cells are dead, have a place and lie over the main chamber (1,533 today);
 - Channels: its own cells are of channel 1, 2 or 3 and have a place (517 today: channel 1 306, channel 2 126,
   channel 3 85). Which channel a cell is of comes from the engine's own channel field. The entrance is channel 1's
@@ -234,8 +240,21 @@ scene's and fails.
 
 `page-boxes.test.mjs` tests the rules on made-up records, and the reading in a real browser on a page made in the
 test: every pixel the boxes change is found, a box that paints nothing is not, a slanted line is found along its
-stroke. The browser part runs only where a browser is found (`CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`);
-elsewhere it is skipped. Its browser profile stays in `anchor-sites-page-boxes-test-profile` in the system's
-temporary folder; nothing is removed.
+stroke. Its browser profile stays in `anchor-sites-page-boxes-test-profile` in the system's temporary folder;
+nothing is removed.
+
+### The real-browser run, and which run is the merge's
+
+The browser part runs only when this tool's own word is set: `ANCHOR_SITES_BROWSER=1`.
+
+- Without the word (plain `npm test`, `npx vitest run`) the browser part is skipped, and the test says so in
+  its output. That run is not the merge's.
+- With the word, the browser part runs. If no browser is found (`CARDIAC_CHROME`, or
+  `/opt/pplx-chromium/chrome`) it fails; it is never passed over in silence.
+
+The merge's run is this one, made before every push that touches `tools/anchor-sites`, and its exit code is
+given with the push:
+
+    ANCHOR_SITES_BROWSER=1 npx vitest run tools/anchor-sites/page-boxes.test.mjs
 
 Limits. One browser (software GL). Pixel ratio 1 only. `scar-truth.test.mjs` proves, with pictures made in the test, that the judgment passes and fails each way listed above.

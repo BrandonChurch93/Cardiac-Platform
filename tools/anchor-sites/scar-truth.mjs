@@ -8,7 +8,7 @@
 // worker, so the first picture does not hold it). It takes the picture twice with the layer on, asks the
 // layer off the way the page's own controls do (the `priorbeat:controls` event, {layer,enabled:false}),
 // takes the picture again, and carries every changed pixel back to its cell (scar-truth-core.mjs).
-// What a cell is to the layer is worked out here: the engine's tissue byte and placed-cells.json (has a place;
+// What a cell is to the layer is worked out here: the engine's tissue byte and src/core/placed-cells.json (has a place;
 // over which chamber). Every layer paints its own cells only; inside them the change must rise inward from
 // the layer's own edge over look.layers.<layer>.edgeMm, by this instrument's own computation.
 // If the word does not come in time it still takes the pictures and prints the counts, and the verdict is FAIL.
@@ -112,8 +112,8 @@ try{
     mirror.carry=carrier(mirror.raster,model.reg,model.wall);
     say(`the heart's mirror on the floor: ${mirror.pixels} pixels of mirrored tissue (the lowest ${FLOOR.riseMm} mm), let through with a reach of ${mirror.reachPx} px for the floor's blur`);
   }else say('floor: the page draws none on this frame');
-  // What each cell is to this layer: the registration's own data (placed-cells.json) and the engine's tissue.
-  const placed=JSON.parse(readFileSync(new URL('./placed-cells.json',import.meta.url),'utf8'));
+  // What each cell is to this layer: the registration's own data (src/core/placed-cells.json) and the engine's tissue.
+  const placed=JSON.parse(readFileSync(new URL('../../src/core/placed-cells.json',import.meta.url),'utf8'));
   if(placed.glbSha256!==model.atlas.sha||placed.chart!==M.pin.space)stop('placed-cells.json is not of this heart and chart');
   const cells=layerCells(model.wall,placed,layer);
   say(`${layer} cells (${cells.ruleWords}): ${cells.count} on the chart (${Object.entries(cells.parts).map(([k,v])=>k+' '+v).join(', ')})`+

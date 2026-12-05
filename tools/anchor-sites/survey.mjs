@@ -1,6 +1,6 @@
 // Measures the label sites from the model. `beat` is the product's own beat formula, handed in by the
 // caller: beat(restXYZ, seconds) -> XYZ in heart-local millimetres (src/world/heart/beat.ts).
-// Run through the test with ANCHOR_SITES_WRITE=1 to write sites.json again.
+// Run through the test with ANCHOR_SITES_WRITE=1 to write sites.json and src/core/placed-cells.json again.
 import * as M from './model.mjs';
 
 const {config}=M,w=config.cases.wren;
@@ -221,8 +221,14 @@ export function sitesFile(s){
 }
 
 /**
+ * Where the placed cells stand: in the product tree, because the product reads them and may not import from
+ * tools/**. This tool writes the file there and reads it there. It is the one file under src/ that is this tool's.
+ */
+export const placedCellsUrl=new URL('../../src/core/placed-cells.json',import.meta.url);
+
+/**
  * The registration's cells as data: one letter a cell, beside "has a place". Row v of `rows` is chart row v, and
- * its u-th letter is chart column u. sites.test.mjs holds this file to the model.
+ * its u-th letter is chart column u. sites.test.mjs holds this file to the model, byte for byte.
  */
 export function placedCellsFile(s){
   const {model,chamberOf}=s,letter=['.','M','R'],rows=[];

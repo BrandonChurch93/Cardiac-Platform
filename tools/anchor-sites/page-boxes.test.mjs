@@ -9,8 +9,11 @@
 //   - that a pixel is under a box by its own centre, with one pixel of grace;
 //   - in a real browser, on a page made here: every pixel that the page's boxes change is found, a box that
 //     paints nothing is not, and a slanted line is found along its stroke, not over its whole frame.
-// The browser part runs only where a browser is found (CARDIAC_CHROME, or /opt/pplx-chromium/chrome); where
-// none is, it is skipped and says so.
+// The browser part runs only when it is asked for by this tool's own word, ANCHOR_SITES_BROWSER=1. Without the
+// word it is skipped and says so. With the word and no browser (CARDIAC_CHROME, or /opt/pplx-chromium/chrome)
+// it fails: a run that was asked for is never passed over in silence.
+// The merge's run, made before every push that touches tools/anchor-sites:
+//   ANCHOR_SITES_BROWSER=1 npx vitest run tools/anchor-sites/page-boxes.test.mjs
 import {describe,expect,it} from 'vitest';
 import {existsSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -105,7 +108,7 @@ describe('which pixels are under a box',()=>{
   });
 });
 
-const chrome=process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome';
+const chrome=process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',asked=process.env.ANCHOR_SITES_BROWSER==='1';
 const html=`<!doctype html><meta charset="utf-8"><style>
  html,body{margin:0;background:#101418;font:16px/1 monospace;color:#f3f0e9}
  #priorbeat-heart{position:absolute;left:0;top:0;width:400px;height:300px;background:#203040}
@@ -129,8 +132,17 @@ const html=`<!doctype html><meta charset="utf-8"><style>
 <button id="spot" type="button" aria-label="spot"></button><div id="clear"></div><p id="unseen">not seen</p><div id="empty"></div>
 <svg><line id="slant" x1="120" y1="110" x2="330" y2="260"></line><circle id="dot" cx="120" cy="110" r="3"></circle></svg></div>`;
 
-describe.skipIf(!existsSync(chrome))('in a real browser, on a page made here',()=>{
+describe('the real-browser run and its word',()=>{
+  it('says whether the real-browser run was asked for',()=>{
+    console.log(asked?`ANCHOR_SITES_BROWSER=1: the real-browser test runs, with the browser at ${chrome}`
+      :'ANCHOR_SITES_BROWSER is not 1: the real-browser test is SKIPPED. This is not the merge\'s run.');
+    expect(typeof asked).toBe('boolean');
+  });
+});
+
+describe.skipIf(!asked)('in a real browser, on a page made here (ANCHOR_SITES_BROWSER=1)',()=>{
   it('finds every pixel the page\'s boxes change, and no box that paints nothing',async()=>{
+    expect(existsSync(chrome),`ANCHOR_SITES_BROWSER=1 asks for a real browser and none is at ${chrome}`).toBe(true);
     const {chromium}=await import('playwright-core'),{default:sharp}=await import('sharp');
     // The browser keeps a profile; it is given one folder that stays, so nothing is removed when the browser closes.
     const profile=join(tmpdir(),'anchor-sites-page-boxes-test-profile');mkdirSync(profile,{recursive:true});
