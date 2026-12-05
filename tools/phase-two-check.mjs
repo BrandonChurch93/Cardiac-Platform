@@ -365,6 +365,69 @@ export function refuseCarriedCounts(head,holds,record=skippedRecord){
   assert(line.commit===head||(typeof holds==='function'&&holds(line.commit)===true),'the counts in force ('+line.ran+' run at least, '+line.skipped+' skipped at most) are recorded in tools/phase-two-check.mjs (skippedRecord) for commit '+line.commit+
     ', which is not HEAD ('+head+') and not an ancestor of it; a count is not carried to another commit. It is a HOLD until a new record line there gives the counts of this commit and the reason');
 }
+// THE REFUSAL (the lead's order of December 4, 2026, 11:12 PM MT, on the reviewer's
+// finding). The head named by the layout line in force and HEAD may not differ
+// in any file the build reads. If they do, the judge is not started and the
+// layout line is a HOLD that names both commits and the files: the figures of
+// a pass are not carried to a product the pass did not read.
+// WHAT THE BUILD READS, as found on December 4, 2026, 11:14 PM MT, on the tree
+// of e27321b (from which HEAD differed then only under tools/):
+//  - by reading package.json: the build script is the four commands of
+//    buildScript below, and they run tools/validate.mjs, tools/credits.mjs and
+//    tools/route-files.mjs;
+//  - by reading vite.config.ts: it loads tools/hosted-heart.mjs,
+//    tools/first-heart-assets.mjs and tools/first-site-document.mjs, and two
+//    of those load tools/pack-heart-fields.mjs;
+//  - by one build with a plug-in that wrote down every module the bundler took
+//    in: 131 modules, of which 106 lie under src and 13 under node_modules,
+//    the rest being index.html, config/showcase.json, cut/DEFAULT-GRID.json
+//    and modules the bundler makes itself; the first-document step loaded 63
+//    more times, 62 under src and config/showcase.json; the style sheets name
+//    one font under src and the fonts under public/fonts;
+//  - by reading the seven tools files: they read config/showcase.json,
+//    references/approved/MANIFEST.sha256 and the key files config names (both
+//    under references/approved today), the *.field files under
+//    src/world/heart, two licence files under src, dist, and node_modules.
+// No tsconfig, postcss, browserslist or .env file is tracked, and
+// vitest.config.ts is not read by the build. node_modules is not tracked: the
+// two package files stand for it. None of the gate's own files and nothing of
+// the judge (tools/layoutcheck, held by the judge pin) lies under the list, so
+// no exception by name is needed. kit, parts, planning, pipeline, review,
+// audio, the rest of tools, of cut and of references may differ.
+// LIMITS OF THE LIST. It was made from one build's module lists and by
+// reading. Two things are checked on every run before it is trusted: that
+// package.json at HEAD still holds buildScript, and that every local file
+// vite.config.ts loads at HEAD lies under the list; either failing is a HOLD.
+// Not checked: a later import, by a file under src or by one of the seven
+// tools files, of a file outside the list (as cut/DEFAULT-GRID.json is
+// imported today), and a key file that config would name outside
+// references/approved. Such a file can differ unseen until the closure of the
+// build is read on every run (the first mend after G7).
+export const buildScript='node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit';
+export const buildReads=Object.freeze(['src','config','public','index.html','package.json','package-lock.json','vite.config.ts','cut/DEFAULT-GRID.json','references/approved',
+  'tools/validate.mjs','tools/credits.mjs','tools/route-files.mjs','tools/hosted-heart.mjs','tools/first-heart-assets.mjs','tools/first-site-document.mjs','tools/pack-heart-fields.mjs']);
+// The files under buildReads that differ between two commits, by git's comparison of the two trees. A rename gives both names.
+// A commit this checkout does not hold makes git fail, and that is a refusal: it is never "nothing differs".
+export function productDiffers(from,to){
+  for(const c of [from,to])assert(typeof c==='string'&&/^[a-f0-9]{40}$/.test(c),'Not a commit id');
+  return gitBytes(['diff','--name-only','--no-renames','--no-ext-diff','-z',from,to,'--',...buildReads]).toString('utf8').split('\0').filter(Boolean);
+}
+// Before the judge is started. product(head named by the line, HEAD) gives {differs, closure}: the files of the list that differ,
+// and the local files vite.config.ts loads at HEAD. The script and the list are looked at first: a stale list is not trusted to say "nothing differs".
+export function refuseOtherProduct(line,product,script,head){
+  if(!line)return;
+  const where='tools/phase-two-check.mjs (layoutRecord)',list='the list of what the build reads in tools/phase-two-check.mjs (buildReads)',none='No reading of what differs between the head named in '+where+' and HEAD';
+  assert(typeof line.head==='string'&&/^[a-f0-9]{40}$/.test(line.head),'The layout line in force in '+where+' does not name the 40-character head it judged');
+  assert(typeof head==='string'&&/^[a-f0-9]{40}$/.test(head),'No reading of HEAD');
+  assert(script===buildScript,'package.json at HEAD builds with '+JSON.stringify(script)+'; '+list+' was made for '+JSON.stringify(buildScript)+'. It is a HOLD until the list is made again for the new script');
+  assert(typeof product==='function',none);
+  const got=product(line.head,head),names=a=>Array.isArray(a)&&a.every(f=>typeof f==='string'&&f.length>0);
+  assert(got&&names(got.differs)&&names(got.closure)&&got.closure.includes('vite.config.ts'),none);
+  for(const f of got.closure)assert(buildReads.some(x=>f===x||f.startsWith(x+'/')),f+' is loaded by vite.config.ts at HEAD and is not in '+list+'. It is a HOLD until the list holds it');
+  const d=got.differs,shown=8;
+  assert(d.length===0,'the layout line in force in '+where+' names head '+line.head+'; HEAD ('+head+') differs from it in '+d.length+(d.length===1?' file':' files')+' that the build reads: '+
+    d.slice(0,shown).join(', ')+(d.length>shown?' and '+(d.length-shown)+' more':'')+'. The figures of a pass are not carried to a product the pass did not read. It is a HOLD until a record line there holds a full pass of the judge on this product');
+}
 // Before the suite is started: the script and the two configuration files are the recorded ones.
 export function refuseChangedSuite(script,config,record=skippedRecord){
   const line=suiteRecord(record),where='tools/phase-two-check.mjs (skippedRecord)',next='. It is a HOLD until a new record line there gives the new value and the reason';
@@ -671,6 +734,11 @@ const liveIO={
   },
   // Whether a commit is an ancestor of HEAD: git's best common ancestor of the two is then the commit itself.
   holds(commit){assert(/^[a-f0-9]{40}$/.test(commit),'Not a commit id');return git('merge-base',commit,'HEAD')===commit;},
+  // For the refusal above: what differs between a commit and HEAD in the files the build reads, and the local files vite.config.ts loads as HEAD holds them.
+  product(commit,head){
+    const tracked=new Set(gitBytes(['ls-tree','-r','-z','--name-only','HEAD']).toString('utf8').split('\0').filter(Boolean));
+    return {differs:productDiffers(commit,head),closure:importClosure(['vite.config.ts'],f=>tracked.has(f),committed)};
+  },
   context(){
     assert(liveDir,'No run directory');
     const root=process.cwd(),before=checkoutEqualsHead(root);refuseLocalOverrides(root);
@@ -724,7 +792,11 @@ export function checkPhaseTwo({runner=liveRunner,io=liveIO,print=console.log,rec
       // Its output folder must be absent: the gate looks itself, so what it reads afterwards was written in this run.
       let judgeOut=null;
       if(name==='layoutcheck'){
-        let free;try{if(needsFault)throw needsFault;judgeOut=io.prepareLayout(dir);free=io.freeBytes(ctx.dir);refuseShortDisk(free,ctx.dir,needs.bytes,needs.diskWords);}catch(e){throw Error(command+' — not started: '+e.message);}
+        let free;try{
+          if(needsFault)throw needsFault;
+          // The line in force is not carried to another product: asked before anything of the judge is prepared.
+          refuseOtherProduct(layout.length?layout[layout.length-1]:null,typeof io.product==='function'?(c,h)=>io.product(c,h):undefined,ctx.pkg.scripts.build,ctx.source);
+          judgeOut=io.prepareLayout(dir);free=io.freeBytes(ctx.dir);refuseShortDisk(free,ctx.dir,needs.bytes,needs.diskWords);}catch(e){throw Error(command+' — not started: '+e.message);}
       }
       const observation=browser?io.prepare(name,dir,ctx.cfg):name==='build'?io.prepareBuild():null;
       let receipts=null;

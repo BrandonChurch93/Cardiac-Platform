@@ -1041,7 +1041,7 @@ function fakeRun({change=()=>{},changeIO=()=>{},record=standInSuite,layout=stand
   const dist=standInDist,index='d'.repeat(64),folders=[];
   const io={programs:()=>['Programs: stand-ins for this test'],freeBytes:()=>layoutDiskBytes,machine:()=>({cores:4,platform:'linux',node:'v20.20.2'}),testConfig:()=>standInSuite[0].config,
     context:()=>({pkg:json('package.json'),cfg:cfg(),source,dir:'out/work/test-unique'}),recheck:()=>'stand-in comparison with HEAD',
-    prepareLayout:dir=>{folders.push(dir);return {dir};},readLayout:q=>{expect(q).toEqual({dir:'out/work/test-unique/layoutcheck'});return judged.pass;},judge:standInJudge,
+    product:()=>({differs:[],closure:['vite.config.ts']}),prepareLayout:dir=>{folders.push(dir);return {dir};},readLayout:q=>{expect(q).toEqual({dir:'out/work/test-unique/layoutcheck'});return judged.pass;},judge:standInJudge,
     prepare:(n,dir)=>({name:n,dir}),prepareReceipts:(dir,n)=>({path:dir+'/receipts/'+n+'.jsonl'}),
     readReceipts:(n,q,extra,code)=>{told.push({n,path:q.path,extra,code});return 'stand-in process receipts';},prepareBuild:()=>({}),readBuild:()=>({fingerprint:dist,index,files:1,how:'1 created'}),fingerprint:()=>dist,
     read:(n,q,c,pin,start,finish)=>{reads.push({n,pin,start,finish,now:Date.now()});return 'same-invocation test readback '+q.dir;},ledger:()=>ledger(l.block),
@@ -1390,8 +1390,11 @@ describe('the five changes that used to go uncaught',()=>{
   it('3. a package.json script that differs from the reviewed text is refused and its child is not started',()=>{
     for(const name of commands)for(const text of [s=>s+' ','true',undefined]){
       const r=fakeRun({changeIO:io=>{const c=io.context;io.context=()=>{const x=c();x.pkg.scripts[name]=typeof text==='function'?text(x.pkg.scripts[name]):text;return x;};}});
-      expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!==name));
+      // Since the refusal of December 4, 2026, 11:12 PM MT, a changed build script also keeps the judge from starting: the list of what the build reads was made for the reviewed script.
+      // Before it the judge was started and its line was a HOLD afterwards, the build not having passed.
+      expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).toEqual(commands.filter(n=>n!==name&&!(name==='build'&&n==='layoutcheck')));
       expect(r.line(name)).toMatch(new RegExp('^HOLD: '+name+' — Named command changed; review its implementation before running'));
+      if(name==='build')expect(r.line('layoutcheck')).toContain(' — not started: package.json at HEAD builds with '+JSON.stringify(typeof text==='function'?text(json('package.json').scripts.build):text)+'; the list of what the build reads');
     }
     // The reviewed texts are the ones in this checkout's package.json.
     const scripts=json('package.json').scripts;for(const n of commands)expect(typeof scripts[n]).toBe('string');
@@ -1762,5 +1765,87 @@ describe('the live layout judge: the line is read from this run\'s audit.json, n
     // Exit 1 is named as readable in one place, for the judge.
     expect(text.match(/judging\?\[1\]:\[\]/g)).toHaveLength(1);expect(text.match(/\bended\(/g)).toHaveLength(3);
     expect(text).not.toMatch(/startsWith\('Layout evidence:'\)|whole-cell N/);
+  });
+});
+
+// The lead's order of December 4, 2026, 11:12 PM MT, on the reviewer's finding: R's layout line names head bfc082a, and
+// R's product differs from it in four files under src. The figures of a pass are not carried to a product the pass did not read.
+import * as gateCheck from './phase-two-check.mjs';
+describe('the layout line in force is not carried to another product',()=>{
+  const line=standInLayout[0],where='tools/phase-two-check.mjs (layoutRecord)',same=()=>({differs:[],closure:['vite.config.ts','tools/hosted-heart.mjs']});
+  const refuse=(...a)=>gateCheck.refuseOtherProduct(...a);
+  it('names what the build reads, and the build script the list was made for is the one HEAD holds',()=>{
+    expect(gateCheck.buildReads).toEqual(['src','config','public','index.html','package.json','package-lock.json','vite.config.ts','cut/DEFAULT-GRID.json','references/approved',
+      'tools/validate.mjs','tools/credits.mjs','tools/route-files.mjs','tools/hosted-heart.mjs','tools/first-heart-assets.mjs','tools/first-site-document.mjs','tools/pack-heart-fields.mjs']);
+    expect(Object.isFrozen(gateCheck.buildReads)).toBe(true);
+    expect(gateCheck.buildScript).toBe('node tools/validate.mjs && vite build && node tools/credits.mjs && node tools/route-files.mjs --emit');
+    expect(json('package.json').scripts.build).toBe(gateCheck.buildScript);
+    // None of the gate's own files and nothing of the judge lies under the list.
+    for(const f of ['tools/gate.mjs','tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs','tools/layoutcheck/cli.mjs','kit/PROGRESS.md','references/README.md','cut/OTHER.json'])
+      expect(gateCheck.buildReads.some(x=>f===x||f.startsWith(x+'/')),f).toBe(false);
+  });
+  it('lets a line stand when no file the build reads differs between its head and HEAD, and asks about that head only',()=>{
+    const asked=[];
+    expect(refuse(line,c=>{asked.push(c);return same();},gateCheck.buildScript,head)).toBeUndefined();
+    expect(asked).toEqual([line.head]);
+    // With no record line there is nothing to carry: the layout line cannot be VERIFIED at all then.
+    expect(refuse(null,()=>{throw Error('not asked');},'anything',head)).toBeUndefined();
+  });
+  it('refuses a line whose head differs from HEAD in a file the build reads, naming both commits, the number and the files',()=>{
+    const two=()=>({...same(),differs:['src/app/a.ts','config/showcase.json']});
+    expect(()=>refuse(line,two,gateCheck.buildScript,head)).toThrow('the layout line in force in '+where+' names head '+line.head+'; HEAD ('+head+') differs from it in 2 files that the build reads: src/app/a.ts, config/showcase.json. '+
+      'The figures of a pass are not carried to a product the pass did not read. It is a HOLD until a record line there holds a full pass of the judge on this product');
+    const many=()=>({...same(),differs:Array.from({length:11},(_,i)=>'src/f'+i+'.ts')});
+    expect(()=>refuse(line,many,gateCheck.buildScript,head)).toThrow('in 11 files that the build reads: src/f0.ts, src/f1.ts, src/f2.ts, src/f3.ts, src/f4.ts, src/f5.ts, src/f6.ts, src/f7.ts and 3 more. ');
+    expect(()=>refuse(line,()=>({...same(),differs:['index.html']}),gateCheck.buildScript,head)).toThrow('in 1 file that the build reads: index.html. ');
+  });
+  it('refuses when it cannot tell',()=>{
+    expect(()=>refuse(line,()=>{throw Error('fatal: bad object');},gateCheck.buildScript,head)).toThrow('fatal: bad object');
+    for(const bad of [undefined,null,{},{differs:[]},{closure:['vite.config.ts']},{differs:'src',closure:['vite.config.ts']},{differs:[7],closure:['vite.config.ts']},{differs:[''],closure:['vite.config.ts']},{differs:[],closure:[]},{differs:[],closure:[null]}])
+      expect(()=>refuse(line,()=>bad,gateCheck.buildScript,head),JSON.stringify(bad)).toThrow('No reading of what differs between the head named in '+where+' and HEAD');
+    expect(()=>refuse(line,undefined,gateCheck.buildScript,head)).toThrow('No reading of what differs');
+    for(const bad of [{...line,head:'bfc082a'},{...line,head:undefined}])expect(()=>refuse(bad,same,gateCheck.buildScript,head)).toThrow('does not name the 40-character head it judged');
+    expect(()=>refuse(line,same,gateCheck.buildScript,'HEAD')).toThrow('No reading of HEAD');
+  });
+  it('refuses when the list may be out of date: another build script, or a file vite.config.ts loads that the list does not hold',()=>{
+    expect(()=>refuse(line,same,'vite build',head)).toThrow('package.json at HEAD builds with "vite build"; the list of what the build reads in tools/phase-two-check.mjs (buildReads) was made for "'+gateCheck.buildScript+'". It is a HOLD until the list is made again for the new script');
+    expect(()=>refuse(line,same,undefined,head)).toThrow('package.json at HEAD builds with undefined');
+    expect(()=>refuse(line,()=>({differs:[],closure:['vite.config.ts','tools/new-plugin.mjs']}),gateCheck.buildScript,head)).toThrow('tools/new-plugin.mjs is loaded by vite.config.ts at HEAD and is not in the list of what the build reads in tools/phase-two-check.mjs (buildReads). It is a HOLD until the list holds it');
+    // The script and the list are looked at before the difference: a stale list is not trusted to say "nothing differs".
+    expect(()=>refuse(line,()=>({differs:['src/a.ts'],closure:['vite.config.ts','tools/new-plugin.mjs']}),gateCheck.buildScript,head)).toThrow('tools/new-plugin.mjs is loaded');
+  });
+  it('R\'s own line: bfc082a against R differs in four files under src and is refused',()=>{
+    const was='bfc082adcd4e76f67b378ab036f76461e7aea675',R='e0a4ff37a0711fb0193668a0c9b5b39ee9de8d49';
+    const four=['src/app/verify-phone-chip.mjs','src/scenes/route-audit/phone-fold.mjs','src/scenes/route-audit/phone-fold.test.mjs','src/scenes/route-audit/screens.mjs'];
+    expect(gateCheck.productDiffers(was,R)).toEqual(four);
+    const rLine={...line,judge:'24dbdffd8884b6d2aaceddb62a6e4a3a826440b1',head:was};
+    expect(()=>refuse(rLine,c=>({differs:gateCheck.productDiffers(c,R),closure:['vite.config.ts']}),gateCheck.buildScript,R)).toThrow('names head '+was+'; HEAD ('+R+') differs from it in 4 files that the build reads: '+four.join(', ')+'. ');
+    // The same commit twice differs in nothing; kit and tools/layoutcheck differ between the two and are not asked about.
+    expect(gateCheck.productDiffers(R,R)).toEqual([]);
+    // A commit this checkout does not hold, or a name that is no commit id, is a refusal and not "nothing differs".
+    expect(()=>gateCheck.productDiffers('0'.repeat(40),R)).toThrow();
+    for(const bad of ['HEAD','bfc082a','--output=x',undefined])expect(()=>gateCheck.productDiffers(bad,R),String(bad)).toThrow('Not a commit id');
+    expect(()=>gateCheck.productDiffers(was,'main')).toThrow('Not a commit id');
+  });
+  it('the gate does not start the judge on a line from another product, and says why on the layout line',()=>{
+    const asked=[],ok=fakeRun({changeIO:io=>{io.product=c=>{asked.push(c);return {differs:[],closure:['vite.config.ts']};};}});
+    expect(ok.ok).toBe(true);expect(asked).toEqual([line.head]);expect(ok.calls.map(c=>c.n)).toContain('layoutcheck');
+    const r=fakeRun({changeIO:io=>{io.product=()=>({differs:['src/app/a.ts'],closure:['vite.config.ts']});}});
+    expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n)).not.toContain('layoutcheck');expect(r.folders).toEqual([]);
+    expect(r.line('layoutcheck')).toBe('HOLD: layoutcheck — npm run layoutcheck -- --out=out/work/test-unique/layoutcheck — not started: the layout line in force in '+where+' names head '+line.head+'; HEAD ('+head+
+      ') differs from it in 1 file that the build reads: src/app/a.ts. The figures of a pass are not carried to a product the pass did not read. It is a HOLD until a record line there holds a full pass of the judge on this product');
+    // The other seven checks are still started.
+    expect(r.calls.map(c=>c.n)).toEqual(commands.filter(c=>c!=='layoutcheck'));
+    const none=fakeRun({changeIO:io=>{delete io.product;}});
+    expect(none.ok).toBe(false);expect(none.calls.map(c=>c.n)).not.toContain('layoutcheck');expect(none.line('layoutcheck')).toContain('not started: ');
+    // With no record line the question is not asked.
+    const empty=fakeRun({layout:[],changeIO:io=>{io.product=()=>{throw Error('not asked');};}});
+    expect(empty.calls.map(c=>c.n)).toContain('layoutcheck');
+    // The live reading, which the stand-in above replaces, is pinned by its text: git's comparison of the two trees over the list, and what vite.config.ts loads as HEAD holds it.
+    const text=readFileSync('tools/phase-two-check.mjs','utf8');
+    expect(text).toContain("return gitBytes(['diff','--name-only','--no-renames','--no-ext-diff','-z',from,to,'--',...buildReads]).toString('utf8').split('\\0').filter(Boolean);");
+    expect(text).toContain("return {differs:productDiffers(commit,head),closure:importClosure(['vite.config.ts'],f=>tracked.has(f),committed)};");
+    expect(text).toContain("refuseOtherProduct(layout.length?layout[layout.length-1]:null,typeof io.product==='function'?(c,h)=>io.product(c,h):undefined,ctx.pkg.scripts.build,ctx.source);\n          judgeOut=io.prepareLayout(dir);");
+    expect(text.match(/refuseOtherProduct\(/g)).toHaveLength(2);expect(text.match(/productDiffers\(/g)).toHaveLength(2);
   });
 });
