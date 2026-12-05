@@ -1,0 +1,77 @@
+/* The pointer's light on glass, and the dimming of the other panels.
+ *
+ * kit/02-SUBJECT.md, "The pointer": "Over glass it lights the nearest edge".
+ * config/showcase.json, limit `light`: "Panels dim when another has the
+ * pointer."
+ *
+ * The scene's runtime (src/core/visitor-runtime.ts) states the facts on the
+ * page: `data-pointer-lit` (the edge's name) on the panel whose edge is lit,
+ * `data-pointer-dim` on the panels that are dimmed, and one element of its
+ * own, `[data-pointer-glow]`, that draws the light. No panel's own rule is
+ * overridden but `filter`, and only while it is dimmed. */
+
+[data-pointer-glow] {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  /* The lit panel's box, written by the runtime; nothing is drawn farther than 14 px outside it. */
+  width: var(--pointer-glow-w, 0);
+  height: var(--pointer-glow-h, 0);
+  transform: translate(var(--pointer-glow-left, 0), var(--pointer-glow-top, 0));
+  clip-path: inset(-14px);
+  opacity: var(--pointer-glow-level, 0);
+  contain: layout style;
+}
+
+[data-pointer-glow]:not([data-edge]) {
+  display: none;
+}
+
+/* A bright core on the edge itself and a soft spill around it, both centred on the lit point. */
+[data-pointer-glow]::before,
+[data-pointer-glow]::after {
+  content: "";
+  position: absolute;
+  left: var(--pointer-glow-x, 0);
+  top: var(--pointer-glow-y, 0);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+[data-pointer-glow]::before {
+  background: radial-gradient(closest-side, rgb(255 248 242 / 0.95), rgb(255 248 242 / 0.45) 45%, rgb(255 248 242 / 0));
+}
+
+[data-pointer-glow]::after {
+  background: radial-gradient(closest-side, rgb(255 248 242 / 0.22), rgb(255 248 242 / 0));
+}
+
+[data-pointer-glow][data-edge="top"]::before,
+[data-pointer-glow][data-edge="bottom"]::before {
+  width: 168px;
+  height: 2px;
+}
+
+[data-pointer-glow][data-edge="left"]::before,
+[data-pointer-glow][data-edge="right"]::before {
+  width: 2px;
+  height: 168px;
+}
+
+[data-pointer-glow][data-edge="top"]::after,
+[data-pointer-glow][data-edge="bottom"]::after {
+  width: 220px;
+  height: 22px;
+}
+
+[data-pointer-glow][data-edge="left"]::after,
+[data-pointer-glow][data-edge="right"]::after {
+  width: 22px;
+  height: 220px;
+}
+
+[data-pointer-dim] {
+  filter: brightness(calc(1 - var(--pointer-dim, 0)));
+}
