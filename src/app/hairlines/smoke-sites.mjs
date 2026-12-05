@@ -18,6 +18,17 @@
 // - waiting for a press (dwell): each spot's touch target, how it is reached, which targets overlap, which target is
 //   on top at each spot's middle; then every spot opened by key in config's order, and the same reading of the words.
 //
+// The solver's rules for spots (rulings of the lead, 5 December 2026), judged where the sites are spots (waiting for a
+// press), after every spot is opened: a fault fails the smoke.
+// (i) a spot's own words no nearer to it than half the least touch size (config, layout.minTouchPx);
+// (ii) every label's words and line as far from every OTHER spot; where two spots stand nearer to each other than
+//      that, the line no nearer to the other spot than its own dot is (PROVISIONAL). Every such pair is printed by
+//      screen and size with its distance, as that ruling asks.
+// (iii) at a touch size (a coarse first pointer, or a window narrower than the medium breakpoint; both are read in the
+//      page and printed) the words that stand below the heart are named. Whether another rail was free is the
+//      solver's own test (solver.test.ts); a page cannot say it, so this part is a reading and fails nothing.
+// The sites have no travel here, so nothing in this reading is about the beat.
+//
 // Run from the repo root:
 //   node src/app/hairlines/smoke-sites.mjs <new folder outside the repo>
 // Sizes: both, or those named in HAIRLINE_SMOKE_SIZES (wide,phone).
@@ -57,7 +68,7 @@ const side = (p, b) => (b[2] < p[0] ? 'left of the spot by ' + round(p[0] - b[2]
   + ', ' + (b[3] < p[1] ? 'above it by ' + round(p[1] - b[3]) : b[1] > p[1] ? 'below it by ' + round(b[1] - p[1]) : 'level with it');
 
 const report = {SURVEY_COPY: 'the five sites as stated by the lead from the surveyor\'s figures, written into the scene\'s drawn events; labels added to config in memory', BUILT: true, NOT_A_PRODUCT_READING: true,
-  commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), screen, fromConfig: {max: cfg.layout.hairlines.max, minTouchPx: fingertip}, fit: {}, readings: [], errors: [], stopped: null};
+  commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), screen, fromConfig: {max: cfg.layout.hairlines.max, minTouchPx: fingertip, leastFromASpotPx: radius, mediumBreakpoint: cfg.layout.breakpoints.medium}, fit: {}, readings: [], failed: [], errors: [], stopped: null};
 
 /** What the page is made to note, before any of its own code runs: the sites go into each drawn event that has an envelope. */
 const inPage = () => {
@@ -83,6 +94,7 @@ const read = () => ({
       onTopAtItsMiddle: top === b ? 'itself' : top?.getAttribute?.('data-hairline-spot') ?? top?.tagName?.toLowerCase() ?? null}; }),
   panels: [...document.querySelectorAll('[data-layout-role]')].filter(e => e.getAttribute('aria-hidden') !== 'true').map(e => { const r = e.getBoundingClientRect(); return {role: e.getAttribute('data-layout-role'), box: [r.left, r.top, r.right, r.bottom]}; }).filter(p => p.box[2] > p.box[0] && p.box[3] > p.box[1]),
   window: [innerWidth, innerHeight], envelope: window.__envelope, notWritten: !!window.__notWritten,
+  coarseFirstPointer: matchMedia('(pointer: coarse)').matches,
 });
 
 /** The words, the lines and the spots of one reading, against the sites of its set. */
@@ -95,6 +107,7 @@ function judge(page, at, ids) {
     if (!w) return {site: s.name, words: null, note: 'no words in the page', dotInPage: !!dot};
     return {site: s.name, words: w.text, state: w.state, box: w.box.map(v => round(v)), stands: side(p, w.box), spotToWordsPx: round(toBox(p, w.box)), linePx: l ? round(Math.hypot(l.line[2] - l.line[0], l.line[3] - l.line[1])) : null,
       dotToSitePx: dot ? round(Math.hypot((dot.box[0] + dot.box[2]) / 2 - p[0], (dot.box[1] + dot.box[3]) / 2 - p[1]), 100) : null,
+      belowTheHeart: !!page.envelope && w.box[1] >= page.envelope[3],
       offScreen: w.box[0] < 0 || w.box[1] < 0 || w.box[2] > page.window[0] || w.box[3] > page.window[1], onAPanel: page.panels.filter(q => hit(w.box, q.box)).map(q => q.role)};
   });
   const near = [];
@@ -108,6 +121,26 @@ function judge(page, at, ids) {
   words.forEach((a, i) => words.forEach((b, j) => { if (j > i && hit(a.box, b.box)) wordsOverWords.push([a.id, b.id]); }));
   return {labels, withinAFingertipOfAnotherSpot: near, wordsOverWords, linesInThePage: page.parts.filter(p => p.part === 'line').map(p => p.id)};
 }
+/** The spots' rules (i) and (ii) on a reading in which every site of the set is a spot. One line of words per fault. */
+function faults(page, at, ids) {
+  const mine = sites.filter(s => ids.includes(s.id)), out = [];
+  const words = page.parts.filter(p => p.part === 'label' && p.kind === 'label'), lines = page.parts.filter(p => p.part === 'line' && p.kind === 'label');
+  for (const s of mine) {
+    const w = words.find(p => p.id === s.id), l = lines.find(p => p.id === s.id);
+    for (const o of mine) {
+      const p = at[o.id], own = o.id === s.id;
+      if (w && toBox(p, w.box) < radius) out.push('(' + (own ? 'i' : 'ii') + ') the words of ' + s.name + ' are ' + round(toBox(p, w.box)) + ' px from ' + (own ? 'their own spot' : 'the spot of ' + o.name) + ', under ' + radius);
+      if (!l || own) continue;
+      const apart = Math.hypot(p[0] - at[s.id][0], p[1] - at[s.id][1]), off = toSegment(p, [l.line[0], l.line[1]], [l.line[2], l.line[3]]);
+      if (off < Math.min(radius, apart) - 0.05) out.push('(ii) the line of ' + s.name + ' is ' + round(off) + ' px from the spot of ' + o.name + ', under ' + round(Math.min(radius, apart)) + (apart < radius ? ' (the two spots are ' + round(apart) + ' px apart)' : ''));
+    }
+  }
+  return out;
+}
+/** Every pair of the set's spots nearer to each other than the least distance, with its distance. */
+const nearPairs = (at, ids) => { const mine = sites.filter(s => ids.includes(s.id)), out = [];
+  mine.forEach((a, i) => mine.forEach((b, j) => { const d = Math.hypot(at[a.id][0] - at[b.id][0], at[a.id][1] - at[b.id][1]); if (j > i && d < radius) out.push({sites: a.name + ' and ' + b.name, betweenPx: round(d)}); }));
+  return out; };
 function targets(page, at, ids) {
   const mine = sites.filter(s => ids.includes(s.id));
   const spots = mine.map(s => { const b = page.spots.find(x => x.id === s.id); return b ? {site: s.name, box: b.box.map(v => round(v)), widthPx: round(b.box[2] - b.box[0]), heightPx: round(b.box[3] - b.box[1]), target: b.target, onTopAtItsMiddle: b.onTopAtItsMiddle === 'itself' ? 'itself' : sites.find(x => x.id === b.onTopAtItsMiddle)?.name ?? b.onTopAtItsMiddle, middleToSitePx: round(Math.hypot(b.middle[0] - at[s.id][0], b.middle[1] - at[s.id][1]), 100)} : {site: s.name, spot: null, note: 'no spot in the page'}; });
@@ -187,6 +220,12 @@ try {
           }
           const after = await page.evaluate(read);
           row.afterAllAreOpened = {...judge(after, at, set.ids), targets: targets(after, at, set.ids)};
+          // The solver's rules for spots, where every site of the set is a spot.
+          row.touchSize = {coarseFirstPointer: after.coarseFirstPointer, narrowerThanTheMediumBreakpoint: after.window[0] < cfg.layout.breakpoints.medium};
+          row.spotPairsNearerThanTheLeast = nearPairs(at, set.ids).map(p => ({screen, size: name + ' ' + width + 'x' + height, ...p}));
+          row.spotRuleFaults = faults(after, at, set.ids);
+          for (const x of row.spotRuleFaults) report.failed.push([set.name, mode, name].join(', ') + ': ' + x);
+          row.wordsBelowTheHeart = row.afterAllAreOpened.labels.filter(x => x.belowTheHeart).map(x => x.site);
         }
         await page.screenshot({path: join(out, name + '-SURVEY-COPY-' + (set.ids.length === 2 ? 'two' : 'five') + '-' + mode + '.png')});
       } catch (e) { report.errors.push([set.name, mode, name].join(', ') + ': ' + e.message); }
@@ -203,7 +242,13 @@ writeFileSync(join(out, 'SURVEY-COPY-sites-report.json'), JSON.stringify(report,
 console.log('SURVEY COPY, BUILT at', report.commit.slice(0, 7), '(not a product reading)');
 console.log('fit', JSON.stringify(report.fit));
 for (const r of report.readings) console.log('  ', JSON.stringify(r));
+for (const r of report.readings) if (r.spotPairsNearerThanTheLeast) {
+  for (const p of r.spotPairsNearerThanTheLeast) console.log('spots nearer than', radius, 'px |', p.screen, '|', p.size, '|', p.sites, '|', p.betweenPx, 'px | set:', r.set);
+  if (!r.spotPairsNearerThanTheLeast.length) console.log('spots nearer than', radius, 'px |', screen, '|', r.size, '| none | set:', r.set);
+  console.log('touch size |', screen, '|', r.size, '|', JSON.stringify(r.touchSize), '| words below the heart:', JSON.stringify(r.wordsBelowTheHeart), '| set:', r.set);
+}
+console.log('failed', JSON.stringify(report.failed));
 console.log('errors', JSON.stringify(report.errors));
 console.log('stopped', JSON.stringify(report.stopped));
 console.log('Sites smoke written to', out);
-process.exitCode = report.stopped ? 3 : report.errors.length ? 1 : 0;
+process.exitCode = report.stopped ? 3 : report.errors.length || report.failed.length ? 1 : 0;
