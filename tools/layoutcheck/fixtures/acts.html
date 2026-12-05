@@ -28,7 +28,7 @@
   //   a turned panel under the pointer faces the visitor after the dwell and goes back when the pointer leaves;
   //   the other panels dim to 0.8 while one has the pointer;
   //   a pointer resting on the heart carries a soft light across the tissue and lights the nearest edge of the nearest panel;
-  //   a drag turns the heart, and Home puts it back;
+  //   a drag turns the heart, and the R key (config: motion.interactions[11].values.resetKey) puts it back at once;
   //   "Open notes" opens a further panel, and a panel beyond the caps folds the oldest into a chip that opens it again.
   const q = new URLSearchParams(location.search).get('case') || 'faces', held = new URLSearchParams(location.search).has('studyFrame');
   const cases = {
@@ -147,7 +147,7 @@
     canvas.tabIndex = 0;
     canvas.addEventListener('pointerdown', ev => { dragFrom = ev.clientX; turnFrom = turn; canvas.setPointerCapture(ev.pointerId); glass(null); redraw(); });
     canvas.addEventListener('pointerup', () => { dragFrom = null; redraw(); });
-    canvas.addEventListener('keydown', ev => { if (ev.key === 'Home') { turn = 0; redraw(); } });
+    addEventListener('keydown', ev => { if (ev.code === 'KeyR' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { turn = 0; redraw(); } });
   }
   if (o.drag || o.light !== null) {
     canvas.addEventListener('pointermove', ev => { if (dragFrom !== null) turn = turnFrom + (ev.clientX - dragFrom) * .008; else { pointer = where(ev); glass([ev.clientX, ev.clientY]); } redraw(); });
