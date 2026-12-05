@@ -20,4 +20,3 @@
    the keyboard's outline of a cut spot is this piece, whole, at the spot, in the outline the spot itself has (the room's, where the room gives one).
    It takes no pointer and is in the page only then. */
 .focus{position:absolute;left:0;top:0;width:var(--touch);height:var(--touch);margin:calc(var(--touch)/-2) 0 0 calc(var(--touch)/-2);border-radius:50%;pointer-events:none;display:none}
-.spot:focus-visible{outline:1px solid currentColor;outline-offset:0}

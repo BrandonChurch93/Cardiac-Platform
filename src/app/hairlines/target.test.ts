@@ -69,6 +69,17 @@ describe('the share of a spot\'s round target that is its own', () => {
     });
   });
 
+  it('gives the line exactly midway between two centres to both shares: there the later spot in the page takes the press', () => {
+    // Accepted by the lead (2:10 AM MT, 5 December 2026). Each share is closed on the midway line, so a point on it is in
+    // both targets; the browser hands it to the one painted above, and the spots stand in the page in config's order.
+    const a = phone.channel, b = phone.channel3, mid: Pt = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const along: Pt = [-(b[1] - a[1]) / far(a, b), (b[0] - a[0]) / far(a, b)];
+    for (const step of [-8, -3, 0, 3, 8]) expect(takers([mid[0] + along[0] * step, mid[1] + along[1] * step], [a, b])).toEqual([0, 1]);
+    // A hundredth of a pixel to either side of the line there is one taker, the nearer.
+    const toB: Pt = [(b[0] - a[0]) / far(a, b), (b[1] - a[1]) / far(a, b)];
+    expect(takers([mid[0] - toB[0] * 0.01, mid[1] - toB[1] * 0.01], [a, b])).toEqual([0]);
+    expect(takers([mid[0] + toB[0] * 0.01, mid[1] + toB[1] * 0.01], [a, b])).toEqual([1]);
+  });
   it('leaves a spot whole against one that stands on the same point: a shared dot is the solver\'s to settle', () => {
     expect(ownShare([100, 100], [[100, 100]], radius)).toBeNull();
   });

@@ -1,0 +1,31 @@
+# The heart's hairline labels
+
+One flat layer over the heart's stage: at most `layout.hairlines.max` labels, each a dot on the tissue, a hairline
+`layout.hairlines.widthPx` wide and its words. `solver.ts` places them; `index.tsx` draws them from the scene's own
+drawn event. Every number is read from `config/showcase.json` by name.
+
+## Spots
+
+A label that shows only when asked for has a spot: a round target `layout.minTouchPx` wide on its dot. A click, a tap,
+Enter or Space selects it. A press opens nothing; the label opens at the release, after a press the scene says ended
+"lifted".
+
+### Crowded spots
+
+Where two spots stand nearer than a fingertip is wide, a press or a pointer goes to the spot whose centre is nearest
+(`target.ts`). Each target is cut to the share nearer its own centre than any other spot's. No spot is left to the
+keyboard alone, and the order in config decides nothing, with one exception:
+
+- On the line exactly midway between two centres the point is in both targets, and the later spot in the page (the
+  later in config) takes the press. `target.test.ts` holds this.
+
+### The keyboard's outline
+
+The outline of a focused spot is the room's own rule for every button (`src/ui/room.module.css`); this folder's
+stylesheet gives a spot none. A cut target cuts its outline with it, so a cut spot focused by key draws its outline
+whole on a piece of its own, which copies the spot's computed outline and takes no pointer.
+
+## Smokes
+
+`node src/app/hairlines/<smoke>.mjs <new folder outside the repo>`. Each says at its head what it reads and what in it
+is FIXTURE or SURVEY COPY. None is the judge (`tools/layoutcheck`), and none is product evidence where it says so.

@@ -101,6 +101,8 @@ it('cuts each crowded spot\'s target to the share nearest its own centre, and ta
 it('draws the keyboard\'s outline of a cut spot whole, on a piece of its own that takes no pointer', () => {
   // A cut target cuts its own outline with it.
   // The piece has no outline of its own in the sheet: it takes the spot's, as the page computes it (the room's rule for every button, where it holds).
+  // The spot has no outline of its own in the sheet either: the one that paints in the application is the room's (src/ui/room.module.css, every button).
+  expect(sheet).not.toMatch(/outline/);
   expect(sheet).not.toMatch(/\.focus\{[^}]*outline/);
   expect(sheet).not.toMatch(/\.focus[,{][^}]*\{?[^}]*outline:/);
   expect(source).toMatch(/const own = getComputedStyle\(b\);\n    ring\.style\.outline = own\.outlineWidth \+ ' ' \+ own\.outlineStyle \+ ' ' \+ own\.outlineColor; ring\.style\.outlineOffset = own\.outlineOffset;/);
