@@ -6,19 +6,53 @@ from the scene's own state.
 
 ## `data-heart-ready`
 
-`"true"` while nothing that the page owes is still to come; not there otherwise. It is taken off in the same call in which the
-scene receives an ask that puts something on the way (a new screen, a switch, a card's picture), and comes back when that has
-arrived.
+`"true"` while nothing that the page owes is still to come; not there otherwise.
 
-- On every page it waits for the heart's first picture and for the cards' picture (the small hearts in the case cards), where
-  cards are on the page.
+THE RULE (lead, 4:32 AM MT, 5 December 2026): the mark speaks for what is asked. It comes down only when what is asked changes
+(the screen, the state, a switch, the case), by whoever's hand: the visitor's, a step of the guide's, the film's. While what is
+asked stands, it goes up once. It is taken off in the same call in which the scene receives the ask, and comes back when what
+that ask put on the way has arrived. On a first load it goes up once: it does not stand while the page owes a thing it can know
+it will owe.
+
+- On every page it waits for the heart's first picture.
+- Where case cards are on the page it waits for what they are owed (`case-atlas-words.ts`): the cards' picture (the small heart
+  in each card), published or given up; and then every card's word that its own `img` has loaded or failed. It waits for as
+  many words as imgs are put in. A card that leaves takes its claim with it. It is written at the first animation callback at
+  which nothing is owed, never in the call that brings the last word.
+- An `img` that is complete already when it is put in has answered at once: loaded if it has a natural width, failed if not.
+- Between the picture's handing out and the imgs' being put in, the mark does not go up: a card that watches and has been
+  handed the picture owes its imgs' claims until the first one comes. KNOWN LIMIT: a watcher that is handed the picture and
+  never puts an img in holds the mark off, with `data-heart-waits="cards"`, for as long as it watches. The rail as written
+  cannot do so: a rail that watches has at least one card, and every card with a picture puts an img in
+  (`src/app/CaseRail.tsx` lines 22, 23, 44 and 15).
+- An `img` that fails is its card's word: the mark goes up, and the element says `data-cards-fault` (below).
+- A card that stood on the page before the heart is owed from the heart's first picture: the mark is not written there and
+  taken off again, as it was before.
+- A visitor who comes back to the cards, the picture already made: the page builds the cards and then says the screen, and the
+  mark is off from that call until every img has answered.
 - On a held page (`?studyFrame=N`) it waits for the tissue's layers as well.
 - On a moving page it does not wait for the layers. KNOWN LIMIT: an instrument on a moving page reads a heart whose layers may
   not be drawn yet (measured 2.6 to 3.9 s after the mark, software GL).
-- It speaks for the publication of the cards' picture, not for the loading of the card's own `img`.
-- KNOWN LIMIT: where a card is on the page before the heart, the first picture writes the mark and the cards' ask takes it off
-  in a microtask of the same task. No task, animation callback, paint or reader from outside the page comes between; a
-  MutationObserver inside the page can read `"true"` there.
+- KNOWN LIMIT: a card that begins to watch after the mark, with nothing asked anew. Where the cards' picture is not made yet,
+  the store's ask for it takes the mark off, with no act of the visitor's, until the picture is published and every img has
+  answered. Where the picture is already made, the scene is told nothing: the mark stands while that card's img loads. Both are
+  held by tests that state them (`ready-cards-run.test.ts`). The paths of the product that put a card in with no new ask, by
+  source at 56343de (the lead rules on them):
+  1. The Upcoming and Finished buttons of the cases page (`src/app/Workspace.tsx` lines 61 and 62): Finished takes the rail
+     with the pictures away, Upcoming builds it again. No `priorbeat:scene` is said. The picture is made by then unless the
+     visitor presses both within the first seconds of the page.
+  2. A window made narrower or wider across the phone's width: the cases are built again in the other room
+     (`src/app/Workspace.tsx` lines 111 and 158). No `priorbeat:scene` is said.
+  3. The first coming to the cases page from another screen, the picture not yet made: the ask is said first, in the root's
+     layout effect (`src/app/entry.tsx` line 105), and the rail begins to watch after it, in React's own effect of
+     `useSyncExternalStore`. So the mark is not taken off in the call that hears the ask but in the store's ask for the picture
+     that follows it.
+
+## `data-cards-fault`
+
+`"image-failed"` while a card that stands on the page has an `img` that failed to load; not there otherwise. Written by the
+scene at an animation callback, from the count in `case-atlas-words.ts`; it does not hold the mark, and nothing is said on the
+screen. The name is provisional.
 
 ## `data-heart-waits`
 
@@ -26,7 +60,8 @@ What the element waits for while `data-heart-ready` is off, so that a reader tha
 only while the mark is off. Words of a closed list, one space between, in this order (`ready-waits.ts`):
 
 1. `picture`: the heart's first picture is not drawn yet.
-2. `cards`: the cards' picture is owed: it has been asked for and its answer has not been seen at an animation callback.
+2. `cards`: the cards are owed something: their picture, not yet published, or the word of an `img` that is put in and has
+   neither loaded nor failed.
 3. at most one code of the layers' list below, on a held page only: a WAITING code, which passes by itself, or a FAULT code,
    which stays for good.
 
