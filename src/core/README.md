@@ -1,0 +1,136 @@
+# The scene: what it says on the heart's element
+
+The scene (`visitor-runtime.ts`) draws the heart into `#priorbeat-heart` and writes a few attributes on that element for
+instruments. Nothing in the product's interface is meant to read them, and the scene never reads its own back: each is written
+from the scene's own state.
+
+## `data-heart-ready`
+
+`"true"` while nothing that the page owes is still to come; not there otherwise.
+
+THE RULE (lead, 4:32 AM MT, 5 December 2026): the mark speaks for what is asked. It comes down only when what is asked changes
+(the screen, the state, a switch, the case), by whoever's hand: the visitor's, a step of the guide's, the film's. While what is
+asked stands, it goes up once. It is taken off in the same call in which the scene receives the ask, and comes back when what
+that ask put on the way has arrived. On a first load it goes up once: it does not stand while the page owes a thing it can know
+it will owe.
+
+- On every page it waits for the heart's first picture.
+- Where case cards are on the page it waits for what they are owed (`case-atlas-words.ts`): the cards' picture (the small heart
+  in each card), published or given up; and then every card's word that its own `img` has loaded or failed. It waits for as
+  many words as imgs are put in. A card that leaves takes its claim with it. It is written at the first animation callback at
+  which nothing is owed, never in the call that brings the last word.
+- An `img` that is complete already when it is put in has answered at once: loaded if it has a natural width, failed if not.
+- Between the picture's handing out and the imgs' being put in, the mark does not go up: a card that watches and has been
+  handed the picture owes its imgs' claims until the first one comes. KNOWN LIMIT: a watcher that is handed the picture and
+  never puts an img in holds the mark off, with `data-heart-waits="cards"`, for as long as it watches. The rail as written
+  cannot do so: a rail that watches has at least one card, and every card with a picture puts an img in
+  (`src/app/CaseRail.tsx` lines 22, 23, 44 and 15).
+- An `img` that fails is its card's word: the mark goes up, and the element says `data-cards-fault` (below).
+- A card that stood on the page before the heart is owed from the heart's first picture: the mark is not written there and
+  taken off again, as it was before.
+- A visitor who comes back to the cards, the picture already made: the page builds the cards and then says the screen, and the
+  mark is off from that call until every img has answered.
+- On a held page (`?studyFrame=N`) it waits for the tissue's layers as well.
+- On a moving page it does not wait for the layers. KNOWN LIMIT: an instrument on a moving page reads a heart whose layers may
+  not be drawn yet (measured 2.6 to 3.9 s after the mark, software GL).
+- KNOWN LIMIT: a card that begins to watch after the mark, with nothing asked anew. Where the cards' picture is not made yet,
+  the store's ask for it takes the mark off, with no act of the visitor's, until the picture is published and every img has
+  answered. Where the picture is already made, the scene is told nothing: the mark stands while that card's img loads. Both are
+  held by tests that state them (`ready-cards-run.test.ts`). The paths of the product that put a card in with no new ask, by
+  source at 56343de (the lead rules on them):
+  1. The Upcoming and Finished buttons of the cases page (`src/app/Workspace.tsx` lines 61 and 62): Finished takes the rail
+     with the pictures away, Upcoming builds it again. No `priorbeat:scene` is said. The picture is made by then unless the
+     visitor presses both within the first seconds of the page.
+  2. A window made narrower or wider across the phone's width: the cases are built again in the other room
+     (`src/app/Workspace.tsx` lines 111 and 158). No `priorbeat:scene` is said.
+  3. The first coming to the cases page from another screen, the picture not yet made: the ask is said first, in the root's
+     layout effect (`src/app/entry.tsx` line 105), and the rail begins to watch after it, in React's own effect of
+     `useSyncExternalStore`. So the mark is not taken off in the call that hears the ask but in the store's ask for the picture
+     that follows it.
+
+## `data-cards-fault`
+
+`"image-failed"` while a card that stands on the page has an `img` that failed to load; not there otherwise. Written by the
+scene at an animation callback, from the count in `case-atlas-words.ts`; it does not hold the mark, and nothing is said on the
+screen. The name is provisional.
+
+## `data-heart-waits`
+
+What the element waits for while `data-heart-ready` is off, so that a reader that times out can print the cause. It is there
+only while the mark is off. Words of a closed list, one space between, in this order (`ready-waits.ts`):
+
+1. `picture`: the heart's first picture is not drawn yet.
+2. `cards`: the cards are owed something: their picture, not yet published, or the word of an `img` that is put in and has
+   neither loaded nor failed.
+3. at most one code of the layers' list below, on a held page only: a WAITING code, which passes by itself, or a FAULT code,
+   which stays for good.
+
+## Why no layer is drawn: the closed list and its three classes
+
+`tissue-reasons.ts`. Every code is of exactly one class.
+
+| Class | Code | Meaning |
+| --- | --- | --- |
+| WAITING | `loading` | The map or the places are on their way. |
+| WAITING | `not-drawn-yet` | A layer can be drawn and its picture is owed. |
+| ABSENT | `not-asked` | The state on the screen asks no layer, or its switch is off. |
+| ABSENT | `no-wall` | The engine holds no wall for the case the heart carries. Provisional (lead, 3:18 AM MT, 5 December 2026). |
+| FAULT | `map-failed` | The map's download failed. |
+| FAULT | `worker-failed` | The worker could not start, or failed. |
+| FAULT | `no-mesh` | The heart has no mesh of the kind the registration takes. |
+| FAULT | `no-registration` | The registration does not answer for this mesh. |
+| FAULT | `no-term` | The term is not in the muscle's program. |
+| FAULT | `no-heart` | A layer is asked and no heart has been made. |
+| FAULT | `no-case` | The state asks a layer and the page gave the heart no case. |
+
+On a held page WAITING holds the mark, ABSENT owes nothing and the mark comes, and a FAULT never says ready: the element carries
+the code in `data-heart-waits`. A capture stops on a fault; it does not take a bare heart. On a moving page a fault does not hold
+the mark.
+
+## `data-tissue-fault`
+
+The FAULT code, while a layer is asked and cannot be drawn; not there otherwise. On a moving page and a held one alike
+(`data-heart-waits` is as it was). The name is provisional (lead, 3:37 AM MT, 5 December 2026). The readout says the same code in
+`tissue.reason`.
+
+KNOWN LIMIT: on a moving page a fault tells the visitor nothing. The heart is drawn plain, `data-heart-ready` stays `"true"`, and
+the only word of the fault is this attribute and the readout; the words on the screen are the interface's and are not built.
+
+## `data-tissue-layers`
+
+The layers the last picture carried, written when that picture is drawn; empty when it carried none.
+
+## `data-surface-detail`
+
+How much of the surface's detail the picture carries; not there before the first picture. Three words, whose one source is
+`surface-detail.ts`: `light`, `full`, `detail-unconfirmed`.
+
+- The scene writes `full` at the first picture of a heart that was made whole, which is every page opened by its address, and
+  takes the attribute off when it ends.
+- On the site's opening the heart is made light and the opening (`first-heart.ts`) writes the three words itself; the scene
+  writes nothing there.
+- A held page is settled when this reads `full` and a drawn event has carried an envelope for the present view.
+
+## The readout: `priorbeatReadout()`, version 2
+
+`document.getElementById('priorbeat-heart').priorbeatReadout()` returns a fresh plain object that describes the picture drawn
+last. The contract, key by key, is the header of `scene-readout.ts`. Nothing in the product reads it. Nothing in it is made from
+a mark on the page: the heart's element is not among its sources, and an attribute written by hand changes nothing it says.
+
+Its argument is one object whose keys are a closed list. A key that is not on the list throws a `TypeError`.
+
+| Key | Value | What it asks |
+| --- | --- | --- |
+| `visible` | `true` | `anchors[].visible` is worked out for this read: every drawn triangle of the heart is moved with the beat and tried against the line from the eye to each site. Without it `visible` is `null`. |
+
+Version 2 adds to version 1: `frame.settled`, `frame.atRest`, `heart.depthNear`, `heart.depthFar`, `heart.sizeMm`,
+`camera.depthOfField` (null: the scene has no such pass), `scene.pxPerMmAtHeart`, `scene.drawn`, `floor.screenBox`,
+`anchors[].visible`, `tissue.layers`, `tissue.reason`; `light` is filled where the page has a pointer light; `route` is the
+scene's own record of what it was asked, taken at its start and at each `priorbeat:scene` event.
+
+## The quality levels: what is not built
+
+kit/02-SUBJECT.md line 90 names the quality levels of `perf.tiers`. Today's fallback is not the kit's levels. The scene sets one
+level, `balanced`, once when it starts (`visitor-runtime.ts`, `core.setTier`), and never changes it. When the frame rate falls the
+fallback (`rate-fallback.ts`) lowers the pixel ratio and then the size of the floor's reflection, step by step; it does not step
+through the levels. The readout says so: `quality.tier` does not change, and `quality.log` lists the steps taken.

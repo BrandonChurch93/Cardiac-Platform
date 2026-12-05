@@ -2,7 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import {forget,pump,waiting} from './between-callbacks.double';
-import type {DrawnDetail,ReadoutV1} from './scene-readout';
+import type {DrawnDetail,ReadoutV2} from './scene-readout';
 
 /** How the envelope of a moving page is worked between its animation callbacks (lead, 10:20 PM MT, 4 December 2026), and how a held
  * page's is not. The envelope's worker is replaced by one that only records the time it was given and is done when told; the
@@ -53,7 +53,7 @@ function setup(search=''){
   const host=new El(),events:DrawnDetail[]=[];
   host.addEventListener('priorbeat:drawn',e=>{events.push((e as CustomEvent<DrawnDetail>).detail);state.order.push('event');});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const read=()=>(host as unknown as {priorbeatReadout():ReadoutV1}).priorbeatReadout();
+  const read=()=>(host as unknown as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
   /** One animation callback of a 120 Hz screen, or one `ms` after the last, and nothing after it. The scene draws sixty pictures a
    * second, so in every second one of a 120 Hz screen. Returns the envelope budgets given INSIDE the callback. */
   const callback=(ms=1000/120)=>{now+=ms;state.clock=now;const from=state.budgets.length,[id,f]=[...raf][0];raf.delete(id);f(now);return state.budgets.slice(from);};

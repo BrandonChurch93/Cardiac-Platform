@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,stripToggled} from './sheetPosition';
+import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -72,4 +72,63 @@ it('returns to rest when that row is closed, only if opening it raised the sheet
   // Closed while the sheet is at rest already (the visitor lowered it): nothing moves.
   expect(stripToggled(false,'rest',true)).toEqual({to:null,lifted:false});
   expect(stripToggled(false,'rest',false)).toEqual({to:null,lifted:false});
+});
+
+// The open last row and the sheet's heading (the lead, 1:06 AM MT, 5 December 2026): the row
+// takes what the raised sheet has left below the heading, and where its foot would cut a
+// control in two it ends above that control. The figures here are made up for the sums.
+it('gives the open row what the raised sheet has left under its own top and its heading',()=>{
+  expect(stripRoom(300,45,40)).toBe(215);
+  // Never less than nothing.
+  expect(stripRoom(60,45,40)).toBe(0);
+});
+it('ends the open row above the first control its foot would cut, and leaves it alone where none is cut',()=>{
+  const controls=[{top:2,bottom:46},{top:110,bottom:154},{top:180,bottom:224},{top:280,bottom:324}];
+  // The foot at 215 would cut the control from 180 to 224: the row ends at 180.
+  expect(wholeRows(215,controls)).toBe(180);
+  // The foot at 260 stands between two controls: nothing is cut.
+  expect(wholeRows(260,controls)).toBe(260);
+  // A control that ends exactly on the foot is whole.
+  expect(wholeRows(224,controls)).toBe(224);
+  // Two controls side by side are both cut: the row ends above the higher of the two tops.
+  expect(wholeRows(200,[{top:182,bottom:226},{top:180,bottom:224}])).toBe(180);
+});
+
+// The lead's ruling of 1:28 AM MT, 5 December 2026: the heading stays whole in view wherever
+// the room under it holds the row's summary and one whole control; where it does not, the
+// heading gives way and the summary and one whole control show. Made-up figures again.
+it('keeps the heading where the room under it holds the summary and one whole control',()=>{
+  const controls=[{top:2,bottom:46,summary:true},{top:110,bottom:154},{top:180,bottom:224}];
+  // 300 high, 45 of handle, 40 of heading: 215 left, cut back to 180; the control to 154 is whole.
+  expect(openRow(300,45,40,controls)).toEqual({heading:true,height:180});
+  // The control ends exactly on the foot: whole, the heading stays.
+  expect(openRow(239,45,40,controls)).toEqual({heading:true,height:154});
+});
+it('lets the heading give way where the room under it would show the summary alone',()=>{
+  const controls=[{top:2,bottom:46,summary:true},{top:110,bottom:154},{top:180,bottom:224}];
+  // 214 high: 129 under the heading, cut back to 110, the summary alone. Without the heading 169: one control whole.
+  expect(openRow(214,45,40,controls)).toEqual({heading:false,height:169});
+  // Without the heading the foot would cut the next control: the row ends above it.
+  expect(openRow(245,45,60,controls)).toEqual({heading:false,height:180});
+});
+it('keeps the heading where the row holds no control but its summary, and gives way to no purpose nowhere',()=>{
+  expect(openRow(214,45,40,[{top:2,bottom:46,summary:true}])).toEqual({heading:true,height:129});
+  // Too short even without the heading: the heading gives way all the same, and the caller can tell (no control whole).
+  const got=openRow(150,45,40,[{top:2,bottom:46,summary:true},{top:110,bottom:154}]);
+  expect(got).toEqual({heading:false,height:105});
+});
+
+// The lead's ruling of 1:28 AM MT, 5 December 2026, item 3: at rest nothing is cut. Where the
+// resting sheet cannot hold its closed last row whole under its handle and its heading, the
+// row is not shown at rest. Made-up figures, and the two measured ones that began it.
+it('shows the closed last row at rest only where the resting sheet holds it whole under the heading',()=>{
+  // 140 high at rest, 45 of handle, 40 of heading: 55 left for a row of 46.
+  expect(restHolds(140,45,40,46)).toBe(true);
+  // 131 high: exactly 46 left. Whole.
+  expect(restHolds(131,45,40,46)).toBe(true);
+  // 120 high: 35 left. The row is not shown at rest.
+  expect(restHolds(120,45,40,46)).toBe(false);
+  // MEASURED on HO-3 in the guided case: 390x844 holds it, 375x667 does not.
+  expect(restHolds(137.8,45,42.63,46)).toBe(true);
+  expect(restHolds(93.41,45,39.42,46)).toBe(false);
 });

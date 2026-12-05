@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three';
-import {anchorFacts,cameraAngles,drawnDetail,drawnHeartMeshes,envelopeFact,frameFacts,measureHeart,planeDepthAlongRay,readScene,viewDepth,type ReadoutSources} from './scene-readout';
+import {READOUT_ARGUMENT_KEYS,anchorFacts,cameraAngles,drawnDetail,drawnHeartMeshes,envelopeFact,frameFacts,levelSquareBox,measureHeart,planeDepthAlongRay,pxPerMm,readScene,readoutOptions,viewDepth,type ReadoutSources} from './scene-readout';
 
 /** A heart-shaped stand-in is not needed: a box with known corners gives an outline that can be worked out by hand. */
 function world({azimuth=0,elevation=0,distance=400,fov=30,aspect=2,samples=1,frame=45,squeeze=.9}={}){
@@ -18,7 +18,7 @@ function world({azimuth=0,elevation=0,distance=400,fov=30,aspect=2,samples=1,fra
   const pointAtTime=(p:Vector3,seconds:number,out:Vector3)=>out.set(p.x,p.y*(Math.round(seconds*30)%2?squeeze:1),p.z);
   const dataset:Record<string,string|undefined>={screen:'FI-4',section:'',heartState:'H-rest',renderedState:'study'};
   const log=[{step:1,kind:'pixel-ratio' as const,from:1.5,to:1,atFrame:12}];
-  const source:ReadoutSources={host:{dataset},canvas:{width:1600,height:800,getBoundingClientRect:()=>({left:100,top:50,width:800,height:400})},
+  const source:ReadoutSources={asked:()=>({screen:dataset.screen,section:dataset.section,heartState:dataset.heartState,caseId:dataset.case}),renderedState:'study',canvas:{width:1600,height:800,getBoundingClientRect:()=>({left:100,top:50,width:800,height:400})},
     core:{camera,lastFrame:frame,info:()=>({samples,visitorTier:'balanced'}),setView:()=>({center:centre.toArray()})},
     heart:()=>({organ,pointAtTime,describe:()=>({restBpm:72})}),floor:()=>undefined,
     quality:()=>({pixelRatio:2,log,minFps:30,stepBelowFps:29.126}),frozen:()=>false,fps:30};
@@ -26,18 +26,18 @@ function world({azimuth=0,elevation=0,distance=400,fov=30,aspect=2,samples=1,fra
 }
 const near=(a:readonly number[]|null,b:readonly number[],digits=6)=>{expect(a).not.toBeNull();a!.forEach((v,i)=>expect(v).toBeCloseTo(b[i],digits));};
 
-describe('the read-only scene readout, version 1',()=>{
+describe('the read-only scene readout, version 2: the keys it has had since version 1',()=>{
   it('has exactly the contract\'s keys, as a fresh plain object each time',()=>{
     const {source}=world(),a=readScene(source),b=readScene(source);
-    expect(Object.keys(a)).toEqual(['version','frame','canvas','quality','heart','camera','floor','depthOrder','light','anchors','route']);
-    expect(a.version).toBe(1);expect(a).toEqual(b);expect(a).not.toBe(b);expect(a.quality.log).not.toBe(b.quality.log);
-    expect(Object.keys(a.frame)).toEqual(['index','beatPhase','beatScale','frozen','timeMs']);
+    expect(Object.keys(a)).toEqual(['version','frame','canvas','quality','heart','camera','floor','depthOrder','light','anchors','route','scene','tissue']);
+    expect(a.version).toBe(2);expect(a).toEqual(b);expect(a).not.toBe(b);expect(a.quality.log).not.toBe(b.quality.log);
+    expect(Object.keys(a.frame)).toEqual(['index','beatPhase','beatScale','frozen','timeMs','settled','atRest']);
     expect(Object.keys(a.canvas)).toEqual(['backing','cssBox','pixelRatio']);
     expect(Object.keys(a.quality)).toEqual(['tier','samples','fallbackStep','log','minFps','stepBelowFps','callbacksLeftOut']);
-    expect(Object.keys(a.heart)).toEqual(['outline','centre','depth','envelope']);expect(a.anchors).toEqual([]);
-    expect(Object.keys(a.camera)).toEqual(['fovDeg','azimuth','elevation','focusDepth']);
+    expect(Object.keys(a.heart)).toEqual(['outline','centre','depth','envelope','depthNear','depthFar','sizeMm']);expect(a.anchors).toEqual([]);
+    expect(Object.keys(a.camera)).toEqual(['fovDeg','azimuth','elevation','focusDepth','depthOfField']);
     expect(Object.keys(a.route)).toEqual(['screen','section','heartState','renderedState']);
-    expect(Object.keys(a.floor)).toEqual(['enabled','planeDepthAtHeart','targetSize','drawn']);expect(Object.keys(a.depthOrder)).toEqual(['room','floor','heart']);
+    expect(Object.keys(a.floor)).toEqual(['enabled','planeDepthAtHeart','targetSize','drawn','screenBox']);expect(Object.keys(a.scene)).toEqual(['pxPerMmAtHeart','drawn']);expect(Object.keys(a.tissue)).toEqual(['layers','reason']);expect(Object.keys(a.depthOrder)).toEqual(['room','floor','heart']);
     expect(JSON.parse(JSON.stringify(a))).toEqual(a);
   });
   it('reports the canvas, the route and the fallback log as they are',()=>{
@@ -102,23 +102,23 @@ describe('the read-only scene readout, version 1',()=>{
   it('tells the truth of a broken scene with nulls, not with numbers',()=>{
     const {source}=world();
     const noHeart=readScene({...source,heart:()=>undefined});
-    expect(noHeart.heart).toEqual({outline:null,centre:null,depth:null,envelope:null});expect(noHeart.frame).toMatchObject({index:45,beatPhase:null,beatScale:null});
+    expect(noHeart.heart).toEqual({outline:null,centre:null,depth:null,envelope:null,depthNear:null,depthFar:null,sizeMm:null});expect(noHeart.frame).toMatchObject({index:45,beatPhase:null,beatScale:null});
     expect(noHeart.camera.fovDeg).toBe(30);
     const hidden=world();hidden.tissue.visible=false;
-    expect(readScene(hidden.source).heart).toEqual({outline:null,centre:null,depth:null,envelope:null});
+    expect(readScene(hidden.source).heart).toEqual({outline:null,centre:null,depth:null,envelope:null,depthNear:null,depthFar:null,sizeMm:null});
     const bare=readScene({...source,core:{},canvas:{width:Number.NaN,height:0,getBoundingClientRect:()=>({left:Number.NaN,top:0,width:0,height:0})},
-      host:{dataset:{}},quality:()=>({pixelRatio:null,log:[],minFps:null,stepBelowFps:null}),frozen:()=>true});
-    expect(bare).toEqual({version:1,frame:{index:null,beatPhase:null,beatScale:null,frozen:true,timeMs:null},canvas:{backing:null,cssBox:null,pixelRatio:null},
-      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null,callbacksLeftOut:0},heart:{outline:null,centre:null,depth:null,envelope:null},
-      camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},
+      asked:undefined,renderedState:undefined,quality:()=>({pixelRatio:null,log:[],minFps:null,stepBelowFps:null}),frozen:()=>true});
+    expect(bare).toEqual({version:2,frame:{index:null,beatPhase:null,beatScale:null,frozen:true,timeMs:null,settled:false,atRest:false},canvas:{backing:null,cssBox:null,pixelRatio:null},
+      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null,callbacksLeftOut:0},heart:{outline:null,centre:null,depth:null,envelope:null,depthNear:null,depthFar:null,sizeMm:null},
+      camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},
       depthOrder:{room:null,floor:null,heart:null},light:null,anchors:[],
-      route:{screen:null,section:null,heartState:null,renderedState:null}});
+      route:{screen:null,section:null,heartState:null,renderedState:null},scene:{pxPerMmAtHeart:null,drawn:0},tissue:{layers:[],reason:null}});
     const behind=world();behind.camera.position.set(0,0,-5000);behind.camera.lookAt(0,0,-9000);behind.camera.updateMatrixWorld(true);
     const r=readScene(behind.source);expect(r.heart.outline).toBeNull();expect(r.heart.depth).toBeLessThan(0);
   });
   it('gives no outline for a frame blended from more than one shutter sample',()=>{
     const r=readScene(world({samples:2}).source);
-    expect(r.quality.samples).toBe(2);expect(r.heart).toEqual({outline:null,centre:null,depth:null,envelope:null});expect(r.frame.beatScale).toBeNull();
+    expect(r.quality.samples).toBe(2);expect(r.heart).toEqual({outline:null,centre:null,depth:null,envelope:null,depthNear:null,depthFar:null,sizeMm:null});expect(r.frame.beatScale).toBeNull();
   });
   const floorOf=(over:Partial<{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[]}>={})=>
     ()=>({describe:()=>({enabled:true,visible:true,planeY:-30,target:[384,192],drawn:['Tissue'],...over})});
@@ -126,7 +126,7 @@ describe('the read-only scene readout, version 1',()=>{
     const w=world(),r=readScene({...w.source,floor:floorOf()});
     // Eye (0,5,400), level. Lowest drawn vertex on screen: the near bottom corner (±15,-22.5,10), 27.5 under the eye and 390 away.
     // The plane is 35 under the eye, so the ray meets it at 390*35/27.5.
-    expect(r.floor).toEqual({enabled:true,planeDepthAtHeart:expect.closeTo(390*35/27.5,9),targetSize:[384,192],drawn:['Tissue']});
+    expect(r.floor).toEqual({enabled:true,planeDepthAtHeart:expect.closeTo(390*35/27.5,9),targetSize:[384,192],drawn:['Tissue'],screenBox:null});
     // Heart and floor are compared on that one ray: the corner itself is 390 away, nearer than the centre (400).
     expect(r.depthOrder).toEqual({room:null,floor:r.floor.planeDepthAtHeart,heart:expect.closeTo(390,9)});expect(r.heart.depth).toBeCloseTo(400,9);
     expect(r.depthOrder.floor!).toBeGreaterThan(r.depthOrder.heart!);
@@ -141,7 +141,7 @@ describe('the read-only scene readout, version 1',()=>{
     expect(cut.floor.planeDepthAtHeart).toBeCloseTo(390*15/27.5,9);expect(cut.depthOrder.floor!).toBeLessThan(cut.depthOrder.heart!);
     // A plane above the eye: a ray that runs down never meets it in front of the camera.
     const over=readScene({...world().source,floor:floorOf({planeY:50})});
-    expect(over.floor).toEqual({enabled:true,planeDepthAtHeart:null,targetSize:[384,192],drawn:['Tissue']});expect(over.depthOrder.floor).toBeNull();
+    expect(over.floor).toEqual({enabled:true,planeDepthAtHeart:null,targetSize:[384,192],drawn:['Tissue'],screenBox:null});expect(over.depthOrder.floor).toBeNull();
     // A camera under the floor sees the plane between itself and the heart.
     const below=readScene({...world({elevation:-.3}).source,floor:floorOf()});
     expect(below.depthOrder.floor!).toBeGreaterThan(0);expect(below.depthOrder.floor!).toBeLessThan(below.depthOrder.heart!);
@@ -158,20 +158,94 @@ describe('the read-only scene readout, version 1',()=>{
     expect(r.floor.drawn).toEqual(drawn);r.floor.drawn.push('x');expect(drawn).toHaveLength(3);
   });
   it('reports a floor that did not run for this frame as off, with no depth, no size and nothing drawn',()=>{
-    const off={enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]};
+    const off={enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null};
     expect(readScene({...world().source,floor:()=>undefined}).floor).toEqual(off);
     expect(readScene({...world().source,floor:floorOf({enabled:false,visible:false})}).floor).toEqual(off);
     // Enabled for the route, but its pass was skipped for this frame (its plane was not drawn).
     const skipped=readScene({...world().source,floor:floorOf({visible:false,drawn:[]})});
     expect(skipped.floor).toEqual(off);expect(skipped.depthOrder).toEqual({room:null,floor:null,heart:expect.closeTo(390,9)});
     const noHeart=readScene({...world().source,heart:()=>undefined,floor:floorOf()});
-    expect(noHeart.floor).toEqual({enabled:true,planeDepthAtHeart:null,targetSize:[384,192],drawn:['Tissue']});
+    expect(noHeart.floor).toEqual({enabled:true,planeDepthAtHeart:null,targetSize:[384,192],drawn:['Tissue'],screenBox:null});
     expect(noHeart.depthOrder).toEqual({room:null,floor:null,heart:null});
   });
   it('measures depth along the view axis, not as distance',()=>{
     const {camera}=world();
     expect(viewDepth(new Vector3(300,5,0),camera)).toBeCloseTo(400,9);
-    const m=measureHeart([],(p,_s,out)=>out.copy(p),0,camera);expect(m).toEqual({ndc:null,centre:null,depth:null,lowest:null,scale:null,vertices:0});
+    const m=measureHeart([],(p,_s,out)=>out.copy(p),0,camera);expect(m).toEqual({ndc:null,centre:null,depth:null,lowest:null,scale:null,vertices:0,near:null,far:null,sizeMm:null});
+  });
+});
+
+describe('the read-only scene readout, version 2: what it adds',()=>{
+  const T15=Math.tan(Math.PI/12);
+  it('heart.depthNear and depthFar are the nearest and farthest drawn vertex along the view axis; heart.sizeMm is the box of the heart at rest in its own axes',()=>{
+    // The box is 60 x 100 x 40 in its own mm, drawn at half size about the room's origin; the eye is 400 in front of it, level.
+    const r=readScene(world().source);
+    expect(r.heart.depthNear).toBeCloseTo(390,9);expect(r.heart.depthFar).toBeCloseTo(410,9);expect(r.heart.depth).toBeCloseTo(400,9);
+    expect(r.heart.sizeMm).toEqual([60,100,40]);
+    // The size is the heart's at rest: the same at a frame the beat squeezes and at one it does not. The depths follow the picture.
+    expect(readScene(world({frame:44}).source).heart.sizeMm).toEqual([60,100,40]);
+    const round=readScene(world({azimuth:Math.PI/2}).source);
+    expect(round.heart.depthNear).toBeCloseTo(385,9);expect(round.heart.depthFar).toBeCloseTo(415,9);expect(round.heart.sizeMm).toEqual([60,100,40]);
+    // Null where heart.depth is null.
+    const blended=readScene(world({samples:2}).source);
+    expect([blended.heart.depth,blended.heart.depthNear,blended.heart.depthFar,blended.heart.sizeMm,blended.scene.pxPerMmAtHeart]).toEqual([null,null,null,null,null]);
+  });
+  it('scene.pxPerMmAtHeart is CSS px to one mm across the view at heart.depth',()=>{
+    // A lens 30 degrees high shows 2 * tan(15 deg) * 400 mm at 400 mm, on a canvas 400 CSS px high.
+    expect(readScene(world().source).scene.pxPerMmAtHeart).toBeCloseTo(400/(2*T15*400),9);
+    expect(readScene(world({distance:800}).source).scene.pxPerMmAtHeart).toBeCloseTo(400/(2*T15*800),9);
+    const {camera}=world();expect(pxPerMm(camera,0,400)).toBeNull();expect(pxPerMm(camera,-5,400)).toBeNull();expect(pxPerMm(camera,400,Number.NaN)).toBeNull();
+    expect(readScene({...world().source,canvas:{width:0,height:0,getBoundingClientRect:()=>({left:Number.NaN,top:0,width:0,height:0})}}).scene.pxPerMmAtHeart).toBeNull();
+  });
+  it('camera.depthOfField is null: the scene has no pass that blurs by depth',()=>{
+    expect(readScene(world().source).camera.depthOfField).toBeNull();expect(readScene({...world().source,core:{}}).camera.depthOfField).toBeNull();
+  });
+  const plane=(over:Record<string,unknown>={})=>()=>({describe:()=>({enabled:true,visible:true,planeY:-30,target:[384,192],drawn:['Tissue'],planeCenter:[0,-30,0],widthMm:100,...over})});
+  it('floor.screenBox is the floor\'s square as the eye sees it, in CSS px of the page',()=>{
+    // A square 100 mm wide, 35 under the eye: its near side is 350 away, its far side 450. The canvas is 800 x 400 at (100, 50).
+    const r=readScene({...world().source,floor:plane()});
+    const x=(mm:number,depth:number)=>100+(mm/(2*T15*depth)+1)/2*800,y=(depth:number)=>50+(1+35/(T15*depth))/2*400;
+    near(r.floor.screenBox,[x(-50,350),y(450),x(50,350),y(350)]);
+  });
+  it('floor.screenBox is cut to the canvas, and null where none of the square is in the view or the pass did not draw',()=>{
+    // 3000 mm wide: it runs out of the view to the left, the right and under the eye; its far side is 1900 away.
+    const wide=readScene({...world().source,floor:plane({widthMm:3000})});
+    near(wide.floor.screenBox,[100,50+(1+35/(T15*1900))/2*400,900,450]);
+    // Behind the eye and in front of it at once: only what is in front is counted.
+    expect(wide.floor.screenBox!.every(Number.isFinite)).toBe(true);
+    expect(readScene({...world().source,floor:plane({planeCenter:[0,500,0],planeY:500})}).floor.screenBox).toBeNull();
+    expect(readScene({...world().source,floor:plane({visible:false})}).floor.screenBox).toBeNull();
+    // A pass that does not say where its square is: null, not a guess.
+    expect(readScene({...world().source,floor:plane({planeCenter:undefined})}).floor.screenBox).toBeNull();
+    const {camera}=world();expect(levelSquareBox(camera,[0,-30,0],0,[100,50,800,400])).toBeNull();expect(levelSquareBox(camera,[0,Number.NaN,0],100,[100,50,800,400])).toBeNull();
+  });
+  it('frame.settled, frame.atRest, scene.drawn and tissue are the scene\'s own words, passed on; with no scene to say them they are false, 0 and empty',()=>{
+    const {source}=world(),bare=readScene(source);
+    expect([bare.frame.settled,bare.frame.atRest,bare.scene.drawn,bare.tissue]).toEqual([false,false,0,{layers:[],reason:null}]);
+    const r=readScene({...source,settled:()=>true,atRest:()=>true,drawn:()=>41,tissue:()=>({layers:'scar channels',reason:null})});
+    expect([r.frame.settled,r.frame.atRest,r.scene.drawn,r.tissue]).toEqual([true,true,41,{layers:['scar','channels'],reason:null}]);
+    expect(readScene({...source,tissue:()=>({layers:'',reason:'no-wall'})}).tissue).toEqual({layers:[],reason:'no-wall'});
+    // settled and atRest are booleans whatever the source says; drawn is a whole number.
+    expect(readScene({...source,drawn:()=>2.5}).scene.drawn).toBe(0);expect(readScene({...source,drawn:()=>-1}).scene.drawn).toBe(0);
+  });
+  it('light is the pointer\'s light as it is applied, without its panel\'s box; null on a page that has none',()=>{
+    expect(readScene(world().source).light).toBeNull();expect(readScene({...world().source,light:()=>null}).light).toBeNull();
+    const applied={active:true,screen:[412,300] as [number,number],onTissue:false,nearestPanel:'reading',nearestPanelBox:[1,2,3,4],othersDim:.35};
+    const r=readScene({...world().source,light:()=>applied});
+    expect(r.light).toEqual({active:true,screen:[412,300],onTissue:false,nearestPanel:'reading',othersDim:.35});expect(r.light!.screen).not.toBe(applied.screen);
+  });
+  it('route is what the scene was asked and the scene\'s own word for what it draws: never the element',()=>{
+    const {source}=world();
+    expect(readScene({...source,asked:()=>({screen:'a',section:'b',heartState:'c',caseId:'d'}),renderedState:'e'}).route).toEqual({screen:'a',section:'b',heartState:'c',renderedState:'e'});
+    expect('host' in source).toBe(false);
+  });
+  it('the read\'s argument is a closed list of keys: a key that is not on it throws',()=>{
+    expect([...READOUT_ARGUMENT_KEYS]).toEqual(['visible']);
+    expect(readoutOptions(undefined)).toEqual({visible:false});expect(readoutOptions(null)).toEqual({visible:false});expect(readoutOptions({})).toEqual({visible:false});
+    expect(readoutOptions({visible:true})).toEqual({visible:true});expect(readoutOptions({visible:false})).toEqual({visible:false});expect(readoutOptions({visible:1})).toEqual({visible:false});
+    expect(()=>readoutOptions({visible:true,nearestPanelBox:true})).toThrow(/"nearestPanelBox" is not a key/);
+    expect(()=>readoutOptions({Visible:true})).toThrow(TypeError);
+    for(const wrong of [true,7,'visible',[],['visible']])expect(()=>readoutOptions(wrong),String(wrong)).toThrow(TypeError);
   });
 });
 
@@ -197,7 +271,7 @@ describe('the parts the readout shares with the drawn-frame event',()=>{
     // The picture's own time is handed in by what drew the picture; it is no part of the readout.
     expect(drawnDetail(source,1234.5).pictureMs).toBe(1234.5);expect(drawnDetail(source,Number.NaN).pictureMs).toBeNull();expect(JSON.stringify(r)).not.toContain('pictureMs');
     expect(frameFacts(source)).toEqual({index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs});
-    expect(envelopeFact(source)).toEqual(r.heart.envelope);expect(anchorFacts(source)).toEqual(r.anchors);
+    expect(envelopeFact(source)).toEqual(r.heart.envelope);expect(anchorFacts(source).map(a=>({...a,visible:null}))).toEqual(r.anchors);
   });
   it('reads no vertex to make the payload',()=>{
     const {source,tissue}=world(),spy=vi.spyOn(tissue.geometry,'getAttribute');

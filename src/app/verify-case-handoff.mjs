@@ -8,6 +8,7 @@ import {join} from 'node:path';
 import {strict as assert} from 'node:assert';
 import {execFileSync} from 'node:child_process';
 import {buildInto} from './smoke-build.mjs';
+import {tissueRule,tissueWatch,workerFaults} from './smoke-workers.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),p=cfg.cases.list.find(x=>x.id===cfg.cases.demoCase),w=cfg.cases.wren;
 const path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address;
 const out=mkdtempSync(join(tmpdir(),'priorbeat-session-'));
@@ -21,6 +22,7 @@ try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1,reducedMotion:'reduce',acceptDownloads:true});
   const page=await context.newPage(),errors=[],outside=[],steps=[],downloads=[],workers=[];
   page.on('worker',worker=>workers.push(new URL(worker.url()).pathname));
+  const tissue=tissueWatch(page,{boundMs:30000});
   page.on('pageerror',e=>errors.push(String(e)));context.on('request',req=>{if(!req.url().startsWith(base)&&!req.url().startsWith('blob:')&&!req.url().startsWith('data:'))outside.push(req.url())});
   page.on('download',d=>downloads.push(d.suggestedFilename()));
   const at=async code=>{await page.locator('main[data-screen="'+code+'"]').waitFor();steps.push(code)};
@@ -61,12 +63,13 @@ try{
   const dock=page.getByRole('complementary',{name:'Local room dock'});assert(await dock.getByText(data.plan.lengthMm+' mm',{exact:true}).isVisible());assert(await dock.getByText(String(data.plan.points),{exact:true}).isVisible());
   await page.getByRole('link',{name:'Open notifications'}).click();await at('IN-4');assert(await page.getByText('Received by '+w.handoff.room.value,{exact:true}).isVisible());
   assert(await mount.evaluate(el=>el===document.getElementById('priorbeat-heart')));assert.equal(downloads.length,1);
+  console.log(await tissue.asked(1,'the first document (PL-2), before the smoke loads HO-3'));
   await page.goto(base+path('HO-3')+'?studyFrame=19');await at('HO-3');assert.equal(await page.getByText('Received by '+w.handoff.room.value,{exact:true}).count(),0);
   const signed=w.signoffs.find(s=>s.id==='plan-signed');assert(await page.getByText([signed.what,signed.who,signed.when].join('. '),{exact:true}).isVisible());
   await fill(p.patient,p.id);const saveRecorded=page.waitForEvent('download');await submit.focus();await page.keyboard.press('Enter');const recorded=await saveRecorded;
   const recordedPath=join(out,'direct-'+recorded.suggestedFilename());await recorded.saveAs(recordedPath);const cold=JSON.parse(readFileSync(recordedPath,'utf8'));
   assert.equal(cold.approval.source,'recorded');assert.equal(cold.approval.who,signed.who);assert.equal(cold.transfer.recordedTime,w.handoff.sent.value);assert.deepEqual(cold.plan,data.plan);
-  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);assert(workers.length>=3&&workers.every(path=>/^\/assets\/worker-[^/]+\.js$/.test(path)));
+  assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);console.log(await tissue.asked(2,'the second document (HO-3), before the smoke ends'));console.log(tissueRule);assert.deepEqual(workerFaults(workers,{calculations:{atLeast:3},pageLoads:2}),[]);
   const receipt={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),browser:browser.version(),viewport:page.viewportSize(),steps,refusals:2,downloads,workerModule:[...new Set(workers)],workerCount:workers.length,calculations:{v1,v2},chart:{input:[[42,42],[42,47]],loops:fullCut},verified:{production:true,cancel:true,sketchNotExportable:true,versions:true,computedV1:true,computedV2:true,supersededStudyCleared:true,undo:true,back:true,directPreset:true,recordedSignature:true,tabSignature:true,identity:true,destination:true,configValues:true,dock:true,notification:true,sameHeart:true},errors,outside};
   writeFileSync(join(out,'receipt.json'),JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt));console.log('Private demo file and receipt: '+out);
 }finally{await browser.close();await server.close()}

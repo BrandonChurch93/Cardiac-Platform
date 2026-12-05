@@ -113,6 +113,16 @@ describe('the time controls of the heart\'s clock',()=>{
     expect(c.apply({layer:'Fat',enabled:true})).toEqual({transport:false,layers:true,time:false});expect(c.apply({layer:'Scar',enabled:true})).toEqual(none);
     expect(c.state()).toEqual({playing:true,speed:1,layersOff:['Wave']});
   });
+  it('takes the layer switch alone of an event, and leaves the clock as it is',()=>{
+    const c=beatControls(BEAT);c.frame(1000);c.frame(1016);
+    expect(c.layer({layer:'Scar',enabled:false,transport:'pause',positionMs:300,speed:.25})).toBe(true);
+    expect(c.state()).toEqual({playing:true,speed:1,layersOff:['Scar']});expect(c.following()).toBe(false);
+    expect(c.layer({layer:'Scar',enabled:false})).toBe(false);
+    for(const detail of [undefined,null,7,'Scar',{},{layer:'Scar'},{layer:'Scar',enabled:'no'},{layer:'muscle',enabled:false},{transport:'pause',positionMs:300,speed:.25}])
+      expect(c.layer(detail),JSON.stringify(detail)).toBe(false);
+    expect(c.state()).toEqual({playing:true,speed:1,layersOff:['Scar']});expect(c.following()).toBe(false);
+    expect(c.layer({layer:'Scar',enabled:true})).toBe(true);expect(c.state().layersOff).toEqual([]);
+  });
   it('gives out a copy of its state, not the state',()=>{
     const c=beatControls(BEAT),s=c.state();s.playing=false;s.layersOff.push('Fat');expect(c.state()).toEqual({playing:true,speed:1,layersOff:[]});
   });

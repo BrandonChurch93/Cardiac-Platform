@@ -31,7 +31,9 @@ vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
   setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){}
-  getBoundingClientRect(){return {left:100,top:50,width:800,height:400};}
+  /** The element's box on the page. A host with no size is given no picture (`fit`). */
+  box={left:100,top:50,width:800,height:400};
+  getBoundingClientRect(){return this.box;}
 }
 /** A dwell spot: a button of the label layer with a part inside it. */
 class Spot{
@@ -53,13 +55,14 @@ function heart(){
   tissue.userData.restSpace='heart-local millimetres';tissue.userData.layer='muscle';organ.add(tissue);organ.updateMatrixWorld(true);
   return {organ,pointAtTime:(p:Vector3,_seconds:number,out:Vector3)=>out.copy(p),describe:()=>({restBpm:72}),dispose(){}};
 }
-function setup(search=''){
+/** `sized` false: the heart's element has no size when the scene is mounted, so its first picture is not made. */
+function setup(search='',sized=true){
   const raf=new Map<number,FrameRequestCallback>();let seq=0,now=100000;const doc=new Doc();
   vi.stubGlobal('performance',{now:()=>now});
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('document',doc);
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
-  const host=new El();
+  const host=new El();if(!sized)host.box={left:100,top:50,width:0,height:0};
   // Everything the page hears, in the order it hears it; with the heart's turn at that instant.
   const heard:string[]=[],reports:(PressDetail|PressEndDetail)[]=[],turnAt:number[]=[];
   const note=(text:string)=>{heard.push(text);turnAt.push(state.core?.azimuth??0);};
@@ -111,8 +114,15 @@ describe('a press on a spot is reported as it begins',()=>{
     s.doc.on=s.spot;
     s.pointer('pointerdown',400,{button:2});s.pointer('pointerup',400,{button:2});
     s.pointer('pointerdown',400,{pointerId:3,pointerType:'touch',isPrimary:false});s.pointer('pointerup',400,{pointerId:3,pointerType:'touch',isPrimary:false});
-    s.host.dataset.heartReady='false';s.pointer('pointerdown',400);s.pointer('pointermove',500);s.pointer('pointerup',500);
     expect(s.heard).toEqual([]);expect(s.reports).toEqual([]);
+    // A heart not yet drawn: its element had no size at the mount, so its picture was never sized and its first picture is not
+    // made. The scene knows that of itself, not from the page's mark, which is written only after that picture.
+    const undrawn=setup('',false);expect(undrawn.host.dataset.heartReady).toBeUndefined();
+    undrawn.pointer('pointerdown',400);undrawn.pointer('pointermove',500);undrawn.pointer('pointerup',500);
+    expect(undrawn.heard).toEqual([]);expect(undrawn.reports).toEqual([]);
+    // And the mark is not what the scene goes by: a drawn heart whose mark another hand has changed still reports its press.
+    const marked=setup();marked.host.dataset.heartReady='false';marked.pointer('pointerdown',400);
+    expect(marked.heard).toEqual(['press 1 sinus-node mouse']);
   });
 });
 

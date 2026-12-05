@@ -48,7 +48,29 @@ test('exclusions apply to clauses, not whole screens or empty conditional invent
 });
 test('numeric breakpoint governs the clause, not the size label', () => {
   const cfg = structuredClone(config); cfg.layout.sizes.medium.width = cfg.layout.breakpoints.wide;
+  // Lead, 5 December 2026, 3:13 AM MT: the wide band is the width and layout.breakpoints.wideMinHeight together; "A window 1440 wide
+  // and under 940 high is medium." The size named medium, made 1440 wide and left 800 high, is therefore still medium.
+  assert.ok(cfg.layout.sizes.medium.height < cfg.layout.breakpoints.wideMinHeight);
+  assert.equal(cell('FI-4/medium/stage',cfg).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
+  cfg.layout.sizes.medium.height = cfg.layout.breakpoints.wideMinHeight - 1;
+  assert.equal(cell('FI-4/medium/stage',cfg).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
+  cfg.layout.sizes.medium.height = cfg.layout.breakpoints.wideMinHeight;
   assert.equal(cell('FI-4/medium/stage',cfg).clauses.at(-1).when,'required');
+  // and the label wide does not make a narrow window wide
+  const narrow = structuredClone(config); narrow.layout.sizes.wide.width = narrow.layout.breakpoints.wide - 1;
+  assert.equal(cell('FI-4/wide/stage',narrow).clauses.at(-1).when,'excluded: not a wide Findings/Plan view');
+});
+test('a replay of a source whose config holds no least height for the wide band says it kept the width alone', () => {
+  // Lead, 5 December 2026, 3:37 AM MT: "where the records command keeps the width alone, it PRINTS that it did, on that replay."
+  const before = JSON.parse(spawnSync('git',['show',source+':config/showcase.json'],{encoding:'utf8',maxBuffer:8*1024*1024}).stdout);
+  assert.equal(before.layout.breakpoints.wideMinHeight, undefined);
+  const said = 'Wide band read by the width alone on this replay: config/showcase.json of source ' + source + ' holds no layout.breakpoints.wideMinHeight.';
+  const old = spawnSync(process.execPath,[cli,'--source',source],{encoding:'utf8',maxBuffer:8*1024*1024});
+  assert.ok(old.stdout.split('\n').includes(said), old.stdout);
+  assert.deepEqual(run(['--source',source]).report.band, {readBy:'the width alone', wideMinHeight:null, widthAlone:true});
+  const now = spawnSync(process.execPath,[cli],{encoding:'utf8',maxBuffer:8*1024*1024});
+  assert.ok(!/width alone/.test(now.stdout), now.stdout);
+  assert.deepEqual(run([]).report.band, {readBy:'the width and layout.breakpoints.wideMinHeight together', wideMinHeight:config.layout.breakpoints.wideMinHeight, widthAlone:false});
 });
 test('upper bound can disprove the share, never prove silhouette or other clauses', () => {
   for (const [height,outcome] of [[565.75,'failed'],[716.953125,'unproven'],[1080,'unproven']]) {
