@@ -146,6 +146,37 @@ try{
       {const s=row.scrubWhilePlaying;
         if(s.apart>2||s.line!=='paused')fail.push('after a scrub to '+s.to+' the heart is '+s.apart+' ms from the page: '+JSON.stringify(s));
         if(!oneEach(s))fail.push('a scrub to '+s.to+' sent '+s.messages.length+' messages: '+JSON.stringify(s.messages))}
+      // 6. The press and the playhead (the lead's order of 5 December, 10:08 AM MT, and ruling of 10:13 AM). The thumb's
+      // width is read from the page, the property --beat-thumb on the line. The input must stand one thumb wider than
+      // the scale, half at each end; a press at each end, each quarter and the middle of the scale must bring the
+      // playhead to within 1 px of the press; and the thumb must be that width in fact, within 1 px, worked from how
+      // far the value moves for each px across seven presses inside the scale (the three above and four between them:
+      // the value is whole milliseconds, and two presses alone read the width no nearer than a pixel or two).
+      // The line stands paused at the start here, so no press lands on the thumb.
+      const scale=await page.evaluate(()=>{
+        const line=document.querySelector('[data-beat-line]'),input=line.querySelector('input[type=range]'),axis=input.parentElement,b=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]};
+        return {thumb:getComputedStyle(line).getPropertyValue('--beat-thumb').trim(),axis:b(axis),input:b(input),max:+input.max,pageWidth:document.documentElement.scrollWidth,window:innerWidth};
+      });
+      const thumbPx=/^\d+(\.\d+)?px$/.test(scale.thumb)?parseFloat(scale.thumb):null,[axisLeft,axisTop,axisRight,axisBottom]=scale.axis,scaleWidth=axisRight-axisLeft;
+      const presses=[];
+      for(const share of [1,0.25,0.75,0.5,0,0.9,0.1,0.6,0.4]){
+        const x=axisLeft+scaleWidth*share;await page.touchscreen.tap(x,(axisTop+axisBottom)/2);await page.waitForTimeout(120);
+        presses.push({share,pressX:+x.toFixed(2),...await page.evaluate(()=>{const line=document.querySelector('[data-beat-line]'),h=line.querySelector('[data-follows-time=place]').getBoundingClientRect();return {value:+line.querySelector('input[type=range]').value,headX:+((h.left+h.right)/2).toFixed(2),line:line.getAttribute('data-beat-line')}})});
+      }
+      for(const q of presses)q.apartPx=+Math.abs(q.headX-q.pressX).toFixed(2);
+      // The value moves (max / the thumb's run) for each px, and the run is the input less the thumb. The slope is the
+      // least-squares line through the presses inside the scale.
+      const inside=presses.filter(q=>q.share>0&&q.share<1),mx=inside.reduce((n,q)=>n+q.pressX,0)/inside.length,mv=inside.reduce((n,q)=>n+q.value,0)/inside.length;
+      const slope=inside.reduce((n,q)=>n+(q.pressX-mx)*(q.value-mv),0)/inside.reduce((n,q)=>n+(q.pressX-mx)**2,0);
+      const thumbInFact=slope>0?+((scale.input[2]-scale.input[0])-scale.max/slope).toFixed(2):null;
+      row.press={property:scale.thumb,thumbPx,thumbInFactPx:thumbInFact,axis:scale.axis.map(n=>+n.toFixed(2)),input:scale.input.map(n=>+n.toFixed(2)),presses,pageWidth:scale.pageWidth,window:scale.window};
+      if(thumbPx===null)fail.push('the line carries no --beat-thumb in px: '+JSON.stringify(scale.thumb));
+      else{
+        if(Math.abs(scale.input[0]-(axisLeft-thumbPx/2))>0.5||Math.abs(scale.input[2]-(axisRight+thumbPx/2))>0.5)fail.push('the input is not one thumb ('+thumbPx+' px) wider than the scale, half at each end: scale '+JSON.stringify(row.press.axis)+' input '+JSON.stringify(row.press.input));
+        if(thumbInFact===null||Math.abs(thumbInFact-thumbPx)>1)fail.push('the thumb is '+thumbInFact+' px wide in fact, the property says '+thumbPx);
+      }
+      for(const q of presses)if(!(q.apartPx<=1)||q.line!=='paused')fail.push('a press at '+q.share+' of the scale (x '+q.pressX+') left the playhead at x '+q.headX+', '+q.apartPx+' px away, the line '+q.line);
+      if(scale.pageWidth>scale.window)fail.push('the page is '+scale.pageWidth+' px wide in a window of '+scale.window);
       const end=await page.evaluate(read);row.sent=end.sent;row.frozen=end.frozen;delete row.arrival.drawn;delete row.arrival.sent;delete row.arrival.seen;
       // Every picture drawn while the line played, from the load to here.
       row.pictures=pictures(end.seen,sceneBeat);
@@ -164,6 +195,7 @@ try{
       console.log('  paused:',JSON.stringify(row.paused));
       console.log('  scrub:',[...row.scrub,row.scrubWhilePlaying].map(s=>s.to+': page '+s.position+' heart '+s.heartMs+' apart '+s.apart+', '+s.moves+' moves '+s.messages.length+' messages').join(' | '));
       for(const s of row.speeds)console.log('  '+s.speed+'x over '+s.realMs+' ms: heart moved '+s.heartMovedMs+' ms (rate '+s.heartRate+' of the clock);',say(s.look),'| after pause apart',s.apartAfterPause);
+      console.log('  press: --beat-thumb '+row.press.property+', in fact '+row.press.thumbInFactPx+' px; scale '+JSON.stringify(row.press.axis.filter((_,i)=>i%2===0))+' input '+JSON.stringify(row.press.input.filter((_,i)=>i%2===0))+'; share of the scale -> press x, value, playhead x, apart: '+row.press.presses.slice().sort((a,b)=>a.share-b.share).map(q=>q.share+' -> '+q.pressX+', '+q.value+', '+q.headX+', '+q.apartPx).join(' | ')+'; page '+row.press.pageWidth+' wide in '+row.press.window);
       console.log('  every picture: '+row.pictures.drawn+' drawn, '+row.pictures.whilePlaying+' while the line played, '+row.pictures.notEqual+' not at the line\'s place; '+row.pictures.older+' drawn before the line\'s last word and not taken '+JSON.stringify(row.pictures.olderRows.map(s=>[s.ms,s.value])));
       console.log('  events sent:',end.sent.length,fail.length?'':'ok');fail.forEach(f=>console.log('  FAIL '+f));
       await page.close();
