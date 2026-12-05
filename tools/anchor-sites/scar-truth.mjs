@@ -12,10 +12,12 @@
 // over which chamber). Every layer paints its own cells only; inside them the change must rise inward from
 // the layer's own edge over look.layers.<layer>.edgeMm, by this instrument's own computation.
 // If the word does not come in time it still takes the pictures and prints the counts, and the verdict is FAIL.
-// It writes no file. The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge.
+// It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
+// The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge.
 // It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
-import {existsSync,readFileSync} from 'node:fs';
-import {resolve,dirname} from 'node:path';
+import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
@@ -42,11 +44,18 @@ async function productBeat(){
 }
 
 const server=await serve(dist);
-const browser=await chromium.launch({executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',headless:true,
-  args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-let code=2;
+// The browser keeps a profile. It is given one folder that stays, so that nothing is removed when the browser
+// closes (a browser started without one makes a folder of its own and removes it). Its size is printed at the end.
+const profile=resolve(arg('profile',join(tmpdir(),'anchor-sites-scar-truth-profile')));
+mkdirSync(profile,{recursive:true});
+const bytesIn=dir=>readdirSync(dir,{withFileTypes:true}).reduce((n,e)=>{
+  try{return n+(e.isDirectory()?bytesIn(join(dir,e.name)):e.isFile()?statSync(join(dir,e.name)).size:0);}catch{return n;}},0);
+const browser=await chromium.launchPersistentContext(profile,{executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',headless:true,
+  args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],
+  viewport:{width:vw,height:vh},deviceScaleFactor:1});
+let code=2,verdict='CANNOT JUDGE';
 try{
-  const page=await browser.newPage({viewport:{width:vw,height:vh},deviceScaleFactor:1});
+  const page=await browser.newPage();
   await page.goto(server.origin+path+'?studyFrame='+frame,{waitUntil:'load',timeout:60000});
   await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({timeout:90000});
   const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,700)))));
@@ -108,8 +117,11 @@ try{
   const changed=differing(on,off,vw,vh,box),unsteady=differing(on,again,vw,vh,box);
   const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm}),stepOf(on,off));
   const result=judge({changed,unsteady,switched,carry,raster,cells,mirror,marked:drawn.ok,stillMarked:gone?!gone.ok:false,markLimitMs:waitS*1000,rise});
-  for(const l of lines(result,changed.length?coverage(raster,carry,changed,cells):null))say(l);
-  code=result.pass?0:1;
-}catch(e){say('CANNOT JUDGE: '+String(e.message??e).split('\n')[0]);code=2;}
+  const out=lines(result,changed.length?coverage(raster,carry,changed,cells):null);
+  for(const l of out.slice(0,-1))say(l);
+  verdict=out.at(-1);code=result.pass?0:1;
+}catch(e){verdict='CANNOT JUDGE: '+String(e.message??e).split('\n')[0];code=2;}
 finally{await browser.close();await server.close();}
+say('left in place, not removed: the browser\'s profile at '+profile+', '+bytesIn(profile)+' bytes');
+say(verdict);
 process.exit(code);
