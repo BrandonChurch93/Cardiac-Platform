@@ -7,7 +7,12 @@ import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
-import {readScene,type HeartSource} from './scene-readout';
+import {drawnDetail,drawnHeartMeshes,readScene,type HeartSource,type ReadoutSources} from './scene-readout';
+import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
+
+/** On a moving page the envelope is worked out in slices: this many ms in an animation callback that drew a frame, this many in one that
+ * did not, and none before this many callbacks have passed. */
+const ENVELOPE_SLICE_MS=3,ENVELOPE_IDLE_SLICE_MS=8,ENVELOPE_AFTER_CALLBACKS=30;
 
 type Atlas=(t:Parameters<typeof makeAtlasWith>[0],scene:Parameters<typeof makeAtlasWith>[1],cfg:typeof config,options:{heavy:boolean})=>ReturnType<typeof makeAtlasWith>;
 /** The element is physically reparented by the UI. Do not mount a scene per route. */
@@ -35,7 +40,28 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // The frame-rate fallback. `ratioCap` only ever falls; `ratio` is what the last sizing applied.
     let ratioCap=Infinity,ratio:number|null=null;
     const frame=()=>fixed??Math.floor(t*config.film.fps);
-    const step=visitorDrawStep(),draw=()=>step.draw(()=>core.draw(frame()));
+    // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
+    const envelope=heartEnvelope();
+    const envelopeInput=():EnvelopeInput|null=>{
+      const camera=(core as {camera?:SceneCore['camera']}).camera;
+      if(!heart||!camera)return null;
+      const meshes=drawnHeartMeshes(heart.organ),bpm=heart.describe().restBpm??config.heart.beat.restBpm;
+      return {key:envelopeKey(meshes,camera,String(bpm)),meshes,deform:heart.pointAtTime,times:beatTimes(config.film.fps,bpm).times,camera};
+    };
+    // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
+    let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,callbacks=0;
+    const sources:ReadoutSources={host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
+      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig)}),frozen:()=>fixed!==null,
+      envelope:()=>shown?envelope.read(shown.key):null};
+    /** After every drawn frame: one event on the heart's element for the label layer. The product reads the event, never the readout. */
+    const drawn=()=>{
+      shown=envelopeInput();
+      // A held study frame is whole at once: its envelope is worked out before the frame is reported. A moving page does it in slices, in `tick`.
+      unfinished=shown&&!(fixed!==null?envelope.work(shown,Infinity):envelope.done(shown.key))?shown:null;
+      if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')
+        host.dispatchEvent(new CustomEvent('priorbeat:drawn',{bubbles:true,detail:drawnDetail(sources)}));
+    };
+    const step=visitorDrawStep(),draw=()=>step.draw(()=>{core.draw(frame());drawn();});
     const reflection=()=>{const painter=floorPass?.painter;return painter?.enabled?painter.resolution:null;};
     const rateConfig={minFps:config.perf.minFps,probeFrames:config.perf.probeFrames,ladder:ladderFrom(config.perf)};
     const rate=fallbackRun(rateConfig,{
@@ -65,12 +91,16 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame holds it still.
       const moving=fixed===null;
-      if(onScreen&&!document.hidden&&(moving?now-last>=1000/config.film.fps-1:step.dirty())){
+      const drawing=onScreen&&!document.hidden&&(moving?now-last>=1000/config.film.fps-1:step.dirty());
+      if(drawing){
         if(moving&&last)t+=Math.min(.2,(now-last)/1000);
         draw();if(moving)last=now;
       }
+      // The envelope's slices are not the scene's load: while they run, the frame-rate window is not counted.
+      const slicing=unfinished!==null&&++callbacks>ENVELOPE_AFTER_CALLBACKS;
+      if(slicing&&unfinished&&envelope.work(unfinished,drawing?ENVELOPE_SLICE_MS:ENVELOPE_IDLE_SLICE_MS))unfinished=null;
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
-      rate.frame(now,moving&&onScreen&&!document.hidden&&ratio!==null);
+      rate.frame(now,moving&&onScreen&&!document.hidden&&ratio!==null&&!slicing);
       raf=requestAnimationFrame(tick);
     }
     canvas.onpointerdown=e=>{drag=e.clientX;baseAz=core.azimuth;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
@@ -91,8 +121,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     }));
     cleanup.push(removePreview);
     // Read-only. Contract version 1 is written out in scene-readout.ts. Nothing in the product calls it.
-    const readout=()=>readScene({host,canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
-      quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig)}),frozen:()=>fixed!==null});
+    const readout=()=>readScene(sources);
     Object.defineProperty(host,'priorbeatReadout',{value:readout,configurable:true});
     cleanup.push(()=>{Reflect.deleteProperty(host,'priorbeatReadout');});
     return dispose;
