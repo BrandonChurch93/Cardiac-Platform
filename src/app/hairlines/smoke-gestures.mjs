@@ -40,10 +40,19 @@ const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).add
 // repo's build tool loads them).
 const reader = await createServer({logLevel: 'error', configFile: false, appType: 'custom', server: {middlewareMode: true, hmr: false, ws: false, watch: null}, optimizeDeps: {noDiscovery: true}});
 const press = await reader.ssrLoadModule('/src/core/spot-press.ts'), {TURN} = await reader.ssrLoadModule('/src/core/heart-turn.ts');
-const {TURN_RADIANS_PER_PX: perPx} = await reader.ssrLoadModule('/src/core/visitor-runtime.ts');
+const {eyeTurnPerPx} = await reader.ssrLoadModule('/src/core/heart-drag.ts');
 await reader.close();
 const slop = {touch: press.PRESS_SLOP_TOUCH_PX, mouse: press.PRESS_SLOP_MOUSE_PX ?? press.PRESS_SLOP_PX};
-if (![perPx, slop.touch, TURN?.coastMaxMs].every(Number.isFinite)) throw Error('the scene does not export the names this smoke reads: ' + JSON.stringify({perPx, slop, exported: Object.keys(press)}));
+if (typeof eyeTurnPerPx !== 'function' || ![slop.touch, TURN?.coastMaxMs].every(Number.isFinite)) throw Error('the scene does not export the names this smoke reads: ' + JSON.stringify({eyeTurnPerPx: typeof eyeTurnPerPx, slop, exported: Object.keys(press)}));
+// The radians a pixel of travel turns the heart are the scene's own function, dragTurnPerPx (src/core/heart-drag.ts): 1 over a
+// radius in CSS px that the scene finds once, at the grab. The page does not state which radius served (src/core/README.md,
+// "The hand's drag": "The page says nothing of which was used"). What this script can read is the stand-in, half the width of
+// the heart's outline as drawn, from the scene's readout (heart.outline) before the hand comes down: the rule's least radius
+// ("The radius is never less than the stand-in"). A forecast is worked with that one and says so. The turn is NOT JUDGED, and
+// the script ends as a named fault for it, never as a pass.
+// The turn is read from the readout's camera.azimuth, the eye's angle, which FALLS for a hand going right: the figure beside it is
+// worked with eyeTurnPerPx, the same rule in the eye's sense.
+const NOT_STATED = 'the page does not state the radius that served at the grab (src/core/README.md: "The page says nothing of which was used"): the turn is printed and NOT JUDGED';
 const wanted = (process.env.HAIRLINE_SMOKE_SIZES ?? 'wide,phone').split(',');
 
 const spot = 'speed-channel-entrance';
@@ -62,7 +71,7 @@ console.log('build |', built.command, '| by', built.by, '|', built.bundle, '| ex
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const report = {FIXTURE: 'the spot (made-up frame, made-up anchors, a dwell label added to config in memory)', REAL: 'the press, its end and the turn (the scene\'s code)', BUILT: true,
-  commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScene: {radiansPerPx: perPx, slopPx: slop, coastMaxMs: TURN.coastMaxMs}, sizes: {}, errors: []};
+  commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), fromTheScene: {radiansPerPx: 'eyeTurnPerPx(radius) of src/core/heart-drag.ts: 1 over the radius found at the grab, in the eye\'s sense', radiusThatServedAtTheGrab: 'NOT STATED BY THE PAGE', slopPx: slop, coastMaxMs: TURN.coastMaxMs}, theTurn: 'NOT JUDGED', namedFault: NOT_STATED, sizes: {}, errors: []};
 const round = (n, to = 100) => Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms)), deg = rad => rad * 180 / Math.PI;
 
 /** Each gesture: who makes it, and the way it goes from the spot's middle, as points in px (x across to the right, y down). */
@@ -119,13 +128,13 @@ try {
         await wait(1200);
         const at = await page.evaluate(spot => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); if (!b) return null; const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2];
           return {c, box: [r.left, r.top, r.right, r.bottom], target: b.style.clipPath !== '' ? 'cut' : 'whole', onTop: document.elementFromPoint(c[0], c[1]) === b}; }, spot);
-        if (!at || !at.onTop) { line.error = 'the spot is not in the page or is covered: ' + JSON.stringify(at); continue; }
+        if (!at || !at.onTop) { line.error = 'the spot is not in the page or is covered: ' + JSON.stringify(at); report.errors.push(name + ', ' + gesture.name + ': ' + line.error + ' (the gesture was not made)'); continue; }
         const [x, y] = [at.c[0] + (gesture.from?.[0] ?? 0), at.c[1] + (gesture.from?.[1] ?? 0)], pts = pointsOf(gesture.way), last = pts.at(-1);
         line.beganOn = await page.evaluate(([px, py]) => { const t = document.elementFromPoint(px, py); return t?.closest?.('button[data-hairline-spot]') ? 'the spot' : t?.tagName === 'CANVAS' && t.closest('#priorbeat-heart') ? 'the heart\'s canvas' : (t?.tagName ?? 'nothing').toLowerCase(); }, [x, y]);
         line.beganAt = [round(x, 10), round(y, 10)];
         line.spot = {middle: at.c.map(v => round(v, 10)), box: at.box.map(v => round(v, 10)), target: at.target};
         line.endsOffTheSpot = !(x + last[0] >= at.box[0] && x + last[0] <= at.box[2] && y + last[1] >= at.box[1] && y + last[1] <= at.box[3]);
-        const readTurn = () => page.evaluate(() => { const r = document.getElementById('priorbeat-heart')?.priorbeatReadout?.(); return {azimuth: r?.camera?.azimuth ?? null, scroll: [window.scrollX, window.scrollY, ...[...document.querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => e.scrollTop)]}; });
+        const readTurn = () => page.evaluate(() => { const r = document.getElementById('priorbeat-heart')?.priorbeatReadout?.(); const o = r?.heart?.outline; return {azimuth: r?.camera?.azimuth ?? null, standInPx: Array.isArray(o) && o[2] - o[0] > 0 ? (o[2] - o[0]) / 2 : null, scroll: [window.scrollX, window.scrollY, ...[...document.querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => e.scrollTop)]}; });
         // Only what the page is handed from here on belongs to the gesture (the click that held the wave does not).
         const before = await readTurn(), mark = await page.evaluate(() => ({hand: window.__hand.length, press: window.__press.length}));
         if (gesture.by === 'touch') {
@@ -152,9 +161,12 @@ try {
           handed: {down: count('pointerdown'), move: count('pointermove'), up: count('pointerup'), cancel: count('pointercancel'), click: count('click'), clickOnTheSpot: seen.hand.some(h => h.type === 'click' && h.onSpot), kinds: [...new Set(seen.hand.map(h => h.kind).filter(Boolean))].join(',')},
           spotSelectedAfter: after?.selected ?? null, labelInPageAfter: after?.labelInPage ?? null,
           heartTurnedDeg: {atTheLift: turned(atLift), afterTheCoast: turned(settled), stillMovingAfterThat: turned(later) !== turned(settled)},
-          // What the scene's own numbers give for a drag: the travel across, less the slop, by the radians a pixel turns. No coast in it.
-          acrossPx: across, slopPxForThisPointer: slop[kind] ?? null, turnForTheTravelPastTheSlopDeg: Number.isFinite(slop[kind]) ? round(deg(Math.max(0, Math.abs(across) - slop[kind]) * perPx) * Math.sign(across || 1)) : null,
-          turnForTheWholeTravelAcrossDeg: round(deg(across * perPx)),
+          // What the rule would give for a drag if the stand-in were the radius: the travel across, less the slop, by the eye's radians a
+          // pixel. No coast in it. The radius that served is not stated by the page, so this is beside the turn and judges nothing.
+          acrossPx: across, slopPxForThisPointer: slop[kind] ?? null, theTurn: 'NOT JUDGED', radiusThatServedAtTheGrab: 'NOT STATED BY THE PAGE',
+          standInRadiusPxFromTheOutlineBeforeTheHand: before.standInPx === null ? 'NO OUTLINE TO READ' : round(before.standInPx, 10),
+          withTheStandInAsTheRadius: before.standInPx === null ? null : {turnForTheTravelPastTheSlopDeg: Number.isFinite(slop[kind]) ? round(deg(Math.max(0, Math.abs(across) - slop[kind]) * eyeTurnPerPx(before.standInPx)) * Math.sign(across || 1)) : null,
+            turnForTheWholeTravelAcrossDeg: round(deg(across * eyeTurnPerPx(before.standInPx)))},
           pageScrolledBy: settled.scroll.map((v, i) => round(v - (before.scroll[i] ?? 0), 10)).filter(v => v !== 0),
         });
         await page.screenshot({path: join(out, name + '-FIXTURE-gesture-' + gesture.name[0] + '.png')});
@@ -170,4 +182,5 @@ console.log('FIXTURE as to the spot; the press, its end and the turn are the sce
 for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x')); for (const g of row.gestures) console.log('  ', JSON.stringify(g)); }
 console.log('errors', JSON.stringify(report.errors));
 console.log('FIXTURE gestures smoke written to', out);
-if (report.errors.length) process.exitCode = 1;
+console.log('NAMED FAULT:', NOT_STATED);
+process.exitCode = 1;

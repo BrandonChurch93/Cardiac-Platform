@@ -203,3 +203,60 @@ it('tells the layout every spot of the frame and whether this is a touch size, b
   // The breakpoint is frame.ts's to read from config; the layer writes no width of its own.
   expect(source).not.toMatch(/breakpoints|\b1024\b/);
 });
+
+// The layer's word (ordered by the lead, 5 December 2026): `data-hairlines` on the layer's own element; the words are word.ts's.
+it('carries the layer\'s word from the first markup, as pending, and React never writes it again', () => {
+  expect(html.match(/data-hairlines=/g)).toHaveLength(1);
+  expect(html).toMatch(/^<div [^>]*data-hairlines="pending"/);
+  // One constant in the markup: a prop that never changes is never written again, so the word in the page is the layer's.
+  expect(source.match(/data-hairlines/g)).toHaveLength(1);
+  expect(source).toMatch(/data-hairline-layer="" data-hairlines=\{firstWord\}/);
+});
+
+it('writes the word and never takes it off: at each picture, at a picture without an envelope, at a change of screen and at a press', () => {
+  expect(source).not.toMatch(/removeAttribute\(wordAttribute/);
+  expect(source.match(/root\.setAttribute\(wordAttribute/g)).toHaveLength(1);
+  // A picture with no envelope, or with no time: nothing is laid out.
+  expect(source).toMatch(/function blank\(\) \{[\s\S]*?laidOut = false;[\s\S]*?say\(\);\s*\}/);
+  // The last thing a picture does, after every part is painted and before the next picture is asked for.
+  expect(source).toMatch(/reach\(\);\s*laidOut = true; rowsOwed = wider && sources\.length > 0; pictureAt = now;\s*say\(\);\s*\/\/ While anything of the layer's own is still moving/);
+  // A change of screen: no picture has been laid out for the new one.
+  expect(source).toMatch(/if \(changed \|\| first\) \{ laidOut = false; rowsOwed = rowsInPage\(\); \}/);
+  expect(source).toMatch(/fit\(\);\s*say\(\);\s*ask\(\);/);
+  // A press and its end, and a click that opens or lets go: the next picture will differ.
+  expect(source.match(/say\(\);\s*askForPicture\(event\.target as EventTarget\);\s*\}/g)).toHaveLength(2);
+  expect(source).toMatch(/toggle\(label\.id\); say\(true\); ask\(\);/);
+});
+
+it('says its word on a page that cannot be asked for its rows: mounted where there is no scene, the layer still mounts', () => {
+  // tools/early-hero-hydrate.test.tsx mounts the stage on a document with no querySelectorAll.
+  expect(source).toMatch(/const rowsInPage = \(\) => typeof document\.querySelectorAll === 'function' && /);
+});
+
+// The lead, 9:10 AM MT, 5 December 2026: "Where there is no scene (WebGL refused, or no heart on the page), nothing is owed: none, not pending."
+it('reads no scene where the heart\'s element is not in the page or has said it could not start, and hears it say so', () => {
+  expect(source).toMatch(/const sceneThere = \(\) => \{ const heart = document\.getElementById\?\.\(heartId\); return !!heart && heart\.getAttribute\('role'\) !== 'status'; \};/);
+  expect(source).toMatch(/wordFor\(\{scene: sceneThere\(\), laidOut, /);
+  // The page has no named word for a scene that could not start. This is the one place that makes the heart's element
+  // say so, and it is not this folder's: if it stops writing the role, this test fails and the layer's reading is void.
+  const bootstrap = readFileSync('src/bootstrap.ts', 'utf8');
+  expect(bootstrap).toMatch(/function failed\(element:HTMLElement\)\{[^}]*element\.setAttribute\('role','status'\);[^}]*could not start/);
+  expect(bootstrap.match(/failed\(element\)/g)!.length).toBeGreaterThanOrEqual(2);
+  // No event reports it, so the layer watches that one attribute, and stops watching when it stops.
+  expect(source).toMatch(/failure\?\.observe\(document\.documentElement, \{attributes: true, attributeFilter: \['role'\], subtree: true\}\);/);
+  expect(source).toMatch(/new MutationObserver\(records => \{ if \(records\.some\(r => \(r\.target as Element\)\.id === heartId\)\) say\(\); \}\)/);
+  expect(source).toMatch(/stop\(\) \{\s*failure\?\.disconnect\(\);/);
+});
+
+// The lead, 9:10 AM MT: "Exactly one element in the document carries `data-hairlines`."
+it('puts the word on the layer\'s own element and on nothing else', () => {
+  expect(source.match(/setAttribute\(wordAttribute/g)).toHaveLength(1);
+  expect(source).toMatch(/root\.setAttribute\(wordAttribute, word\)/);
+  expect(html.match(/data-hairlines/g)).toHaveLength(1);
+});
+
+it('does not count a pointer\'s rest toward the word: nothing of the layer moves while the rest is counted', () => {
+  const say = source.slice(source.indexOf('const say = '), source.indexOf('const say = ') + 700);
+  expect(say).toMatch(/wordFor\(/);
+  expect(say).not.toMatch(/hover|dwell/);
+});

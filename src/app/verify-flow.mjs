@@ -1,18 +1,33 @@
 // Local, disposable integration fixture. No external URL, image or clinical data.
 // Run from the repository root: node src/app/verify-flow.mjs
-import {createServer} from 'vite';
+// SERVED BUILT (the lead, 5 December 2026, 11:17 and 11:33 AM MT): it judges what a visitor is served, as its siblings do.
+// Each run builds the fixture page below (the product's entry, mounted with a test hook) through smoke-build.mjs, the one
+// build line every smoke that builds goes through, into a new folder of its own under the temporary folder; smoke-server.mjs
+// serves that folder's dist. The page takes the place of index.html in that build, so the build's own steps write it at
+// every address.
+// No longer exercised here: the development server's serving of this page. That is: its serving of each module by itself
+// (81 script requests a page), the vite client and its socket, the optimized-dependencies cache, and styles brought in as
+// modules. STATED, not measured: development-mode React.
+// Why: no visitor is served the development server. On it this flow timed out in some runs and passed in others, on two
+// machines; what canceled the page's module requests was NOT READ and the cause is UNKNOWN. That stays on the lead's
+// open list; it is not closed by this change.
+// Each run leaves its folder (about 4.4 MB). Nothing is taken away.
 import {chromium} from 'playwright-core';
 import {readFileSync,existsSync,mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {homedir} from 'node:os';
+import {join} from 'node:path';
 import {strict as assert} from 'node:assert';
+import {buildInto} from './smoke-build.mjs';
+import {serveBuilt} from './smoke-server.mjs';
 const cfg=JSON.parse(readFileSync('config/showcase.json','utf8'));
 const looks=process.argv.includes('--local-looks')?mkdtempSync(tmpdir()+'/priorbeat-interface-'):null;
 const entry='<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Interface test</title></head><body><div id=root></div><script type=module>import {mountProduct} from "/src/app/entry.tsx";window.mountCount=0;window.roomEvents=[];mountProduct(document.getElementById("root"),{onHeartMount(el){window.mountCount++;window.originalHeart=el;el.addEventListener("priorbeat:scene",e=>window.roomEvents.push(e.detail));}})</script></body></html>';
-const server=await createServer({server:{host:'127.0.0.1',port:0},plugins:[{name:'fixture',configureServer(s){s.middlewares.use((req,res,next)=>{if(req.headers.accept?.includes('text/html')){res.setHeader('content-type','text/html');res.end(entry)}else next()})}}]});
+const out=mkdtempSync(join(tmpdir(),'priorbeat-flow-')),dist=await buildInto(out,{logLevel:'warn',build:{emptyOutDir:false},plugins:[{name:'fixture',enforce:'pre',transformIndexHtml:{order:'pre',handler:()=>entry}}]});
+const site=await serveBuilt(dist,true);console.log('READ FROM: BUILT (the fixture page, built by this run through smoke-build.mjs into '+dist+')');
 let browser;
 try{
-  await server.listen();const port=server.httpServer.address().port,base='http://127.0.0.1:'+port;
+  const base=site.base;
   const cached=homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome';
   browser=await chromium.launch({executablePath:process.env.CHROMIUM??(existsSync(cached)?cached:undefined),args:['--no-sandbox','--disable-dev-shm-usage']});
   const page=await browser.newPage({viewport:cfg.layout.sizes.wide});const errors=[];const outside=[];let creditsRequests=0;
@@ -78,4 +93,4 @@ try{
   assert.deepEqual(errors,[]);assert.deepEqual(outside,[]);
   if(looks)console.log('Disposable interface-only captures (renderer absent): '+looks);
   console.log('Site deep link, eight sections, disclaimer, browser Back/Forward, screen index, filters, guided play/takeover/resume/end and persistent model: PASS.');
-}finally{await browser?.close();await server.close()}
+}finally{await browser?.close();await site.close()}
