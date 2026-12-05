@@ -82,6 +82,9 @@ const until = async (ready, capMs) => { const end = Date.now() + capMs; while (D
 /** What the page is made to note, before any of its own code runs. */
 const inPage = spot => {
   window.__hand = []; window.__press = []; window.__drawn = []; window.__sites = null;
+  // The browser's own report of its long tasks (the main thread held for 50 ms or more), from the load on. Printed only.
+  window.__long = [];
+  try { new PerformanceObserver(list => { for (const e of list.getEntries()) window.__long.push({start: e.startTime, ms: e.duration}); }).observe({type: 'longtask', buffered: true}); } catch { window.__long = null; }
   const part = (id, p) => document.querySelector('[data-hairline-part="' + p + '"][data-hairline-id="' + id + '"]');
   // FIXTURE: the made-up sites, placed on the picture's own envelope, written into the scene's own event before the layer hears it.
   window.addEventListener('priorbeat:drawn', e => {
@@ -182,7 +185,7 @@ try {
         if (!kind.held) await until(() => page.evaluate(() => { const up = window.__hand.findLast(h => h.type === 'pointerup'); return !!up && window.__drawn.some(d => d.at >= up.handed && d.label && d.line); }), patienceMs);
         await cdp.send('Page.stopScreencast');
 
-        const seen = await page.evaluate(m => ({hand: window.__hand.slice(m.hand), press: window.__press.slice(m.press), drawn: window.__drawn.slice(m.drawn), drawnBefore: window.__drawn.slice(Math.max(0, m.drawn - 3), m.drawn)}), mark);
+        const seen = await page.evaluate(m => ({hand: window.__hand.slice(m.hand), press: window.__press.slice(m.press), drawn: window.__drawn.slice(m.drawn), drawnBefore: window.__drawn.slice(Math.max(0, m.drawn - 3), m.drawn), long: window.__long}), mark);
         const down = seen.hand.find(h => h.type === 'pointerdown'), up = seen.hand.find(h => h.type === 'pointerup'), click = seen.hand.find(h => h.type === 'click' && h.onSpot);
         const press = seen.press.find(p => p.type === 'press'), end = seen.press.find(p => p.type === 'press-end');
         if (!down || !press) throw Error('the down was not handed to the page or the scene reported no press: ' + JSON.stringify({hand: seen.hand, press: seen.press}));
@@ -233,6 +236,12 @@ try {
             waveTimeStoodStill: kind.held ? new Set(seen.drawn.map(d => d.waveMs)).size <= 1 : null},
           // Each of the scene's pictures while the pointer was down: [ms after the down was handed, its own time in ms after the browser's stamp, the dot's radius, its strength, whether it carried an envelope, whether the made-up sites were in it, whether the spot's button is still the one pressed]; and when each captured picture came, in ms after the handing.
           trace: {scene: drawnAfter.filter(d => d.at < lifted).slice(0, 12).map(d => [round(d.at - handed), round(d.pictureMs - down.stamp), d.dot?.r ?? null, d.dot?.strength ?? null, d.envelope ? 'envelope' : 'NO ENVELOPE', d.sites ? 'the made-up sites' : 'NOT THE MADE-UP SITES', d.button ?? null]), captured: after.slice(0, 12).map(p => round(p.t - handed)), capturedBetweenTheDotAndTheLift: capturedAfterTheDot, liftedAfterMs: round(lifted - handed)},
+          // Printed, and nothing passes on it (the lead, 1:23 PM MT, 5 December 2026): from the down's handing to the lift, when each of the scene's
+          // pictures came, and every long task the browser reports that ran in that time (one that began before the down and ended after it is among them).
+          // A long task in the gap before the first painted difference says the page's own work held the picture; none says the machine gave no picture.
+          afterTheDown: {untilTheLiftMs: Number.isFinite(lifted) ? round(lifted - handed) : null, scenePicturesMsAfterHanded: drawnAfter.filter(d => d.at < lifted).map(d => round(d.at - handed)), capturedPicturesMsAfterHanded: after.filter(p => p.t < lifted).map(p => round(p.t - handed)),
+            longTasks: seen.long === null ? 'this browser gave no longtask observer' : seen.long.filter(t => t.start + t.ms >= handed && t.start < lifted).map(t => ({beganMsAfterHanded: round(t.start - handed), lengthMs: round(t.ms)})),
+            longTasksSinceTheLoad: seen.long === null ? null : seen.long.length},
           // Printed, and nothing passes on it.
           theMark: {afterThePressWasReported: press.markAfter, afterItsEnd: end?.markAfter ?? null},
           // After the lift, from the scene's pictures: when the spot first read selected, and when the label's line and its text were first in the page.
@@ -276,6 +285,9 @@ report.built = built;
 writeFileSync(join(out, 'FIXTURE-answer-report.json'), JSON.stringify(report, null, 1));
 console.log('FIXTURE as to the spot; the pictures, their times, the press and its end are the scene\'s. BUILT. commit', report.commit, '| from config', JSON.stringify(report.fromConfig));
 for (const [name, row] of Object.entries(report.sizes)) { console.log('==', name, row.viewport.join('x')); for (const c of row.cases) console.log('  ', JSON.stringify(c)); }
+// The same again by itself, printed only: nothing passes on it.
+for (const [name, row] of Object.entries(report.sizes)) for (const c of row.cases) if (c.afterTheDown) console.log('after the down |', name + ', ' + c.case, '| the lift', c.afterTheDown.untilTheLiftMs, 'ms after | the scene\'s pictures at ms', JSON.stringify(c.afterTheDown.scenePicturesMsAfterHanded),
+  '| captured pictures at ms', JSON.stringify(c.afterTheDown.capturedPicturesMsAfterHanded), '| first painted difference at ms', c.firstPaintedDifference?.msAfterTheDownWasHanded ?? null, '| long tasks in that time', JSON.stringify(c.afterTheDown.longTasks), '| long tasks since the load', c.afterTheDown.longTasksSinceTheLoad);
 console.log('errors', JSON.stringify(report.errors));
 console.log('failed', JSON.stringify(report.failed));
 console.log('NOT SHOWN on this machine (not a pass)', JSON.stringify(report.notShownOnThisMachine));
