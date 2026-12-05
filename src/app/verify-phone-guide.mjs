@@ -1,0 +1,221 @@
+// The smoke for the sheet in the guided case, below the medium breakpoint (the lead, 1:28 AM MT,
+// 5 December 2026, item 4). A step is one pointed target. The sheet rises before the aim for a
+// target that does not fit whole in the resting sheet's body; it does not lower between targets
+// of the same screen; it lowers when the guide leaves that screen or ends, unless the visitor
+// moved it meanwhile; under reduced motion the two tops are taken at once.
+//   node src/app/verify-phone-guide.mjs <new private directory> [double|played|both] [sizes, e.g. 375x667,360x640]
+// The guide says where it is about to aim with one event on the target, sent before it scrolls to
+// the target and reads its box (entry.tsx aim; that line is the integrator's). Until the line is in
+// the page, this smoke sends the same event itself, a TEST DOUBLE, at the same moment: right before
+// the guide's own scrollIntoView on a target the guide has just marked. It counts the events the
+// page sent and the events the double sent, and prints both, so a reading says which it was.
+// "double": no guide runs; the event is sent by hand on two screens, and the guide's mark is put on
+//   and taken off by hand. Every state is reached on purpose.
+// "played": the guided case is played from the cases screen to its end, in its own time.
+// Real heart, frame 19 held. One local Chromium process, one page at a time.
+import {chromium} from 'playwright-core';
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {homedir} from 'node:os';
+import {execFileSync} from 'node:child_process';
+import {serve} from './smoke-server.mjs';
+const out=process.argv[2];
+if(!out)throw Error('Provide a private evidence directory');
+if(existsSync(join(out,'guide-receipt.json')))throw Error('That directory holds a receipt already; give a new one');
+mkdirSync(out,{recursive:true});
+const cfg=JSON.parse(readFileSync('config/showcase.json','utf8')),demo=cfg.cases.list.find(p=>p.id===cfg.cases.demoCase);
+const part=process.argv[3]??'both';
+const sizes=process.argv[4]?process.argv[4].split(',').map(s=>{const m=/^(\d+)x(\d+)$/.exec(s);if(!m)throw Error('sizes as 375x667,360x640');return [s,{width:+m[1],height:+m[2]}]}):['phone','tablet'].map(s=>[s,cfg.layout.sizes[s]]);
+const held='?studyFrame=19';
+const address=code=>{const s=cfg.screens.find(x=>x.code===code);return cfg.routes.app+(s.case?s.address.replace('{case}',demo.slug):s.address)+held};
+const guidedMs=(cfg.guidedCase.seconds+cfg.guidedCase.toleranceSeconds)*1000,guidedScreens=cfg.guidedCase.steps.flatMap(s=>s.screens);
+const riseMs=cfg.motion.interactions.find(r=>r.n===1).ms.open,fadeMs=cfg.motion.reduced.fadeMs;
+const site=await serve();
+const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
+const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const receipt={served:site.kind,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),frame:held,rows:[],failures:[]};
+const fail=(where,what)=>{receipt.failures.push(where+': '+what);console.log('  FAIL '+where+': '+what)};
+const near=(a,b)=>Math.abs(a-b)<=0.6;
+// In the page: watch the guide's aim, and stand in for the page's line where the page has none.
+function watchAims(){
+  const name='priorbeat:guide-aim',scroll=Element.prototype.scrollIntoView;
+  const state=()=>{const sheet=document.querySelector('section[data-phone-sheet]'),body=sheet?.querySelector('[data-sheet-body]');
+    return sheet?{at:sheet.dataset.sheetAt,top:+sheet.getBoundingClientRect().top.toFixed(2),room:body.clientHeight,held:sheet.hasAttribute('data-sheet-held')}:null};
+  window.__aims=[];window.__sent={page:0,double:0};let seen=null;
+  // On its way down, before the sheet hears it: what the sheet was when the guide aimed.
+  window.addEventListener(name,e=>{seen={target:e.target,before:state()};queueMicrotask(()=>{seen=null})},true);
+  Element.prototype.scrollIntoView=function(...args){
+    const marked=this.matches('[data-guide-active]')||!!this.querySelector('[data-guide-active]');
+    if(!marked)return scroll.apply(this,args);
+    if(seen?.target===this)window.__sent.page++;else{window.__sent.double++;this.dispatchEvent(new CustomEvent(name,{bubbles:true}))}
+    const before=seen?.before??null,height=this.getBoundingClientRect().height;
+    scroll.apply(this,args);
+    // What the guide reads on its next statement.
+    const sheet=document.querySelector('section[data-phone-sheet]'),body=sheet?.querySelector('[data-sheet-body]'),r=this.getBoundingClientRect(),b=body?.getBoundingClientRect();
+    const inBody=!!body&&body.contains(this);
+    window.__aims.push({screen:document.querySelector('main[data-screen]')?.getAttribute('data-screen')??null,
+      target:(this.getAttribute('data-guide-target')??this.tagName.toLowerCase()+(this.getAttribute('aria-label')?'['+this.getAttribute('aria-label')+']':''))+' "'+(this.textContent||'').trim().replace(/\s+/g,' ').slice(0,28)+'"',
+      inBody,inSheet:!!sheet&&sheet.contains(this),height:+height.toFixed(2),before,after:state(),box:[r.top,r.bottom].map(v=>+v.toFixed(2)),body:b?[b.top,b.bottom].map(v=>+v.toFixed(2)):null,
+      whole:inBody?r.top>=b.top-0.5&&r.bottom<=Math.min(b.bottom,innerHeight)+0.5:r.top>=-0.5&&r.bottom<=innerHeight+0.5,
+      documentHeight:document.documentElement.scrollHeight,at:Math.round(performance.now())});
+  };
+}
+const sheetNow=page=>page.evaluate(()=>{const s=document.querySelector('section[data-phone-sheet]');
+  return s?{at:s.dataset.sheetAt,top:+s.getBoundingClientRect().top.toFixed(2),expanded:s.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,
+    animations:s.getAnimations().map(a=>({state:a.playState,duration:a.effect.getTiming().duration,properties:[...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k).filter(n=>!['offset','easing','composite','computedOffset'].includes(n))))]})),
+    documentHeight:document.documentElement.scrollHeight,screen:document.querySelector('main[data-screen]')?.getAttribute('data-screen')??null}:null});
+// The double by hand: the event on a target, and in the same script what the guide would read next.
+const aimAt=(page,selector)=>page.evaluate(sel=>{
+  const el=document.querySelector(sel),sheet=document.querySelector('section[data-phone-sheet]'),body=sheet.querySelector('[data-sheet-body]');
+  const before={at:sheet.dataset.sheetAt,top:+sheet.getBoundingClientRect().top.toFixed(2),room:body.clientHeight},height=+el.getBoundingClientRect().height.toFixed(2);
+  el.dispatchEvent(new CustomEvent('priorbeat:guide-aim',{bubbles:true}));
+  el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  const r=el.getBoundingClientRect(),b=body.getBoundingClientRect();
+  return {height,before,after:{at:sheet.dataset.sheetAt,top:+sheet.getBoundingClientRect().top.toFixed(2),running:sheet.getAnimations().filter(a=>a.playState==='running').length},box:[r.top,r.bottom].map(v=>+v.toFixed(2)),body:[b.top,b.bottom].map(v=>+v.toFixed(2)),
+    topInView:r.top>=b.top-0.5&&r.top<Math.min(b.bottom,innerHeight),whole:r.top>=b.top-0.5&&r.bottom<=Math.min(b.bottom,innerHeight)+0.5,documentHeight:document.documentElement.scrollHeight};
+},selector);
+const frames=(page,n=2)=>page.evaluate(n=>new Promise(done=>{const step=k=>k?requestAnimationFrame(()=>step(k-1)):done();step(n)}),n);
+const mark=(page,on)=>page.evaluate(on=>{if(on)document.body.setAttribute('data-guided','true');else document.body.removeAttribute('data-guided')},on);
+const tall='[data-sheet-body]>header+div',short='[data-sheet-body]>header h1';
+try{for(const [size,{width,height}] of sizes){
+  const tops={raised:height*cfg.layout.phone.heartTopShare,rest:height*cfg.layout.phone.sheetRestTopShare};
+  if(part!=='played')for(const reduced of [false,true])for(const code of ['PL-4','FI-4']){
+    const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1,reducedMotion:reduced?'reduce':'no-preference'});
+    const page=await context.newPage(),errors=[],where=size+' '+code+(reduced?' reduced motion':'')+' double';page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
+    await page.goto(site.base+address(code),{waitUntil:'domcontentloaded'});await page.locator('main[data-screen="'+code+'"]').waitFor();
+    await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.waitForTimeout(500);
+    const row={size,code,mode:'double',reduced,steps:[]},say=(name,v)=>{row.steps.push([name,v]);return v};
+    const arrival=say('arrival',await sheetNow(page));
+    if(arrival.at!=='rest'||!near(arrival.top,tops.rest))fail(where,'the sheet does not arrive at rest: '+JSON.stringify(arrival));
+    await mark(page,true);
+    // 1. A target that fits whole in the resting body: nothing moves.
+    const small=say('aim at the heading (fits)',await aimAt(page,short));
+    if(small.height>small.before.room+0.5)fail(where,'the heading does not fit the resting body; the smoke has no small target here: '+JSON.stringify(small));
+    if(small.after.at!=='rest'||!near(small.after.top,tops.rest))fail(where,'the sheet moved for a target that fits: '+JSON.stringify(small));
+    // 2. A target that does not fit: the sheet is at its raised top before the guide reads.
+    const big=say('aim at the panel (does not fit)',await aimAt(page,tall));
+    if(!(big.height>big.before.room+0.5))fail(where,'the panel fits the resting body; the smoke has no tall target here: '+JSON.stringify(big));
+    if(big.after.at!=='raised'||!near(big.after.top,tops.raised))fail(where,'the sheet is not at its raised top when the guide reads: '+JSON.stringify(big));
+    if(!big.topInView)fail(where,'the target\'s top is not in view when the guide reads: '+JSON.stringify(big));
+    if(big.documentHeight>height)fail(where,'the page is '+big.documentHeight+' px long at the aim');
+    await frames(page);
+    const drawn=say('two frames later',await sheetNow(page));
+    if(drawn.expanded!=='true')fail(where,'the handle does not say the sheet is raised: '+drawn.expanded);
+    if(reduced){
+      if(!near(drawn.top,tops.raised))fail(where,'reduced motion: the top is not taken at once: '+drawn.top);
+      if(drawn.animations.some(a=>a.properties.some(p=>p!=='opacity'))||!drawn.animations.every(a=>a.duration===fadeMs))fail(where,'reduced motion: something other than the fade moves: '+JSON.stringify(drawn.animations));
+    }else{
+      if(!drawn.animations.some(a=>a.properties.includes('height')&&a.duration===riseMs))fail(where,'no rise of '+riseMs+' ms is drawn: '+JSON.stringify(drawn.animations));
+      // The rise is a spring: it may pass the raised line by a hair before it settles. A hundredth of the travel is allowed and the top is printed.
+      if(!(drawn.top>=tops.raised-(tops.rest-tops.raised)/100&&drawn.top<tops.rest+0.6))fail(where,'the drawn rise is not between the two tops two frames in: '+drawn.top);
+      if(drawn.documentHeight>height)fail(where,'the page is '+drawn.documentHeight+' px long while the sheet rises');
+      // 3. The guide's second aim (it aims twice a cue) while the rise is drawn: the drawing ends, the box is where it stays.
+      const again=say('second aim while rising',await aimAt(page,tall));
+      if(again.after.running||!near(again.after.top,tops.raised))fail(where,'the second aim does not read the sheet at its raised top: '+JSON.stringify(again.after));
+    }
+    await page.waitForTimeout(riseMs+100);
+    // 4. It does not lower between targets of the same screen.
+    const next=say('aim at the heading again',await aimAt(page,short));
+    if(next.after.at!=='raised'||!near(next.after.top,tops.raised))fail(where,'the sheet lowered between two targets of one screen: '+JSON.stringify(next));
+    await page.screenshot({path:join(out,size+'-'+code+(reduced?'-reduced':'')+'-raised-by-guide.png')});
+    // 5. The guide ends: the sheet the guide raised goes back to rest.
+    await mark(page,false);await frames(page);await page.waitForTimeout(riseMs+100);
+    const ended=say('the guide ended',await sheetNow(page));
+    if(ended.at!=='rest'||!near(ended.top,tops.rest)||ended.expanded!=='false')fail(where,'the sheet the guide raised did not return to rest when the guide ended: '+JSON.stringify(ended));
+    // 6. Raised by the guide, then moved by the visitor (lowered and raised by key): the guide's end moves nothing.
+    await mark(page,true);await aimAt(page,tall);await page.waitForTimeout(riseMs+100);
+    await page.locator('section[data-phone-sheet]>button').focus();await page.keyboard.press('End');await page.keyboard.press('Home');await frames(page);
+    const mine=say('raised by the guide, then lowered and raised by the visitor',await sheetNow(page));
+    if(mine.at!=='raised')fail(where,'the keys did not leave the sheet raised: '+JSON.stringify(mine));
+    await mark(page,false);await frames(page);await page.waitForTimeout(riseMs+100);
+    const kept=say('the guide ended after the visitor moved it',await sheetNow(page));
+    if(kept.at!=='raised'||!near(kept.top,tops.raised))fail(where,'the guide\'s end moved a sheet the visitor had moved: '+JSON.stringify(kept));
+    // 7. Raised by the guide, lowered by the visitor: the guide's end moves nothing, and a later aim raises it again.
+    await page.keyboard.press('End');await mark(page,true);await aimAt(page,tall);await page.waitForTimeout(riseMs+100);await page.keyboard.press('End');await frames(page);await mark(page,false);await frames(page);await page.waitForTimeout(riseMs+100);
+    const low=say('raised by the guide, lowered by the visitor, the guide ended',await sheetNow(page));
+    if(low.at!=='rest'||!near(low.top,tops.rest))fail(where,'a sheet the visitor lowered is not at rest after the guide ended: '+JSON.stringify(low));
+    if(low.documentHeight>height)fail(where,'the page is '+low.documentHeight+' px long');
+    if(errors.length)fail(where,'page errors: '+errors.join(' | '));
+    row.errors=errors;receipt.rows.push(row);
+    console.log(size,code,reduced?'reduced motion':'motion','double: rest',arrival.top,'| fits ('+small.height+' in '+small.before.room+'): stays',small.after.top,'| does not fit ('+big.height+' in '+big.before.room+'): top at the read',big.after.top,'target',big.box.join(' to '),'body',big.body.join(' to '),
+      '| two frames later top',drawn.top,'animations',JSON.stringify(drawn.animations.map(a=>a.duration+' ms '+a.properties.join('+'))),'| next small target: stays',next.after.top,'| guide ended:',ended.at,ended.top,'| moved by the visitor, then the guide ended:',kept.at,kept.top,'| lowered by the visitor, then the guide ended:',low.at,low.top,'| doc',low.documentHeight+'/'+height);
+    await context.close();
+  }
+  { // The guide's own Exit, on the page as it is: the guide is started and paused on its first screen, the
+    // sheet is raised by an aim (sent by hand), and the guide's Exit button is pressed. Then the same with
+    // the sheet moved by the visitor before Exit.
+    for(const moved of [false,true]){
+      const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+      const page=await context.newPage(),errors=[],where=size+' exit'+(moved?' after the visitor moved the sheet':'');page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
+      await page.goto(site.base+cfg.routes.app+'cases/'+held);await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();
+      await page.getByRole('button',{name:/Play the case/}).tap();await page.locator('aside[aria-label="Guided case"]').waitFor();await page.locator('section[data-phone-sheet]:not([data-sheet-held])').waitFor();
+      await page.getByRole('button',{name:'Pause',exact:true}).tap();await page.getByRole('button',{name:'Resume',exact:true}).waitFor();await page.waitForTimeout(400);
+      const big=await aimAt(page,tall);await page.waitForTimeout(riseMs+100);
+      if(big.after.at!=='raised'||!near(big.after.top,tops.raised))fail(where,'the sheet is not at its raised top when the guide reads: '+JSON.stringify(big));
+      if(moved){await page.locator('section[data-phone-sheet]>button').focus();await page.keyboard.press('End');await page.keyboard.press('Home');await frames(page)}
+      const before=await sheetNow(page);
+      await page.getByRole('button',{name:'Exit guided case'}).tap();await page.locator('aside[aria-label="Guided case"]').waitFor({state:'detached'});await frames(page);await page.waitForTimeout(riseMs+100);
+      const after=await sheetNow(page);
+      if(before.screen!==after.screen)fail(where,'Exit left the screen: '+before.screen+' then '+after.screen);
+      if(!moved&&(after.at!=='rest'||!near(after.top,tops.rest)||after.expanded!=='false'))fail(where,'the sheet the guide raised did not return to rest at Exit: '+JSON.stringify(after));
+      if(moved&&(after.at!=='raised'||!near(after.top,tops.raised)))fail(where,'Exit moved a sheet the visitor had moved: '+JSON.stringify(after));
+      if(after.documentHeight>height)fail(where,'the page is '+after.documentHeight+' px long after Exit');
+      if(errors.length)fail(where,'page errors: '+errors.join(' | '));
+      receipt.rows.push({size,mode:'exit',moved,screen:after.screen,big,before,after,errors});
+      console.log(size,after.screen,'exit'+(moved?', the visitor moved the sheet first':'')+': raised by an aim at',big.after.top,'| before Exit',before.at,before.top,'| after Exit',after.at,after.top,'handle says expanded',after.expanded,'| doc',after.documentHeight+'/'+height);
+      await context.close();
+    }
+  }
+  if(part!=='double'){ // The guided case as the page plays it, from the cases screen to its end.
+    const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+    await context.addInitScript(watchAims);
+    const page=await context.newPage(),errors=[],where=size+' played';page.setDefaultTimeout(20000);page.on('pageerror',e=>errors.push(String(e).slice(0,300)));
+    await page.goto(site.base+cfg.routes.app+'cases/'+held);await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();
+    await page.getByRole('button',{name:/Play the case/}).tap();await page.locator('aside[aria-label="Guided case"]').waitFor();
+    const began=Date.now(),samples=[];
+    while(Date.now()-began<guidedMs){
+      const s=await sheetNow(page).catch(()=>null),on=await page.locator('aside[aria-label="Guided case"]').count().catch(()=>1);
+      if(s)samples.push({...s,ms:Date.now()-began,guided:on>0});
+      if(!on)break;
+      await page.waitForTimeout(120);
+    }
+    await page.waitForTimeout(riseMs+200);
+    const end=await sheetNow(page),aims=await page.evaluate(()=>window.__aims),sent=await page.evaluate(()=>window.__sent);
+    const seen=[...new Set(samples.map(s=>s.screen))],missed=guidedScreens.filter(c=>!seen.includes(c));
+    if(missed.length)fail(where,'screens not seen: '+missed.join(' '));
+    console.log(size,'played: screens',seen.join(' '),'| aims',aims.length,'| events sent by the page',sent.page,', by the test double',sent.double,'| the guide ended after',samples.at(-1)?.ms,'ms');
+    let raisedOn=null;
+    for(const a of aims){
+      const w=where+' '+a.screen+' '+a.target;
+      if(a.inBody&&a.before&&!a.before.held){
+        const first=aims.find(x=>x.screen===a.screen)===a;
+        if(first&&a.before.at!=='rest')fail(w,'the sheet was not at rest before the first aim on this screen: '+JSON.stringify(a.before));
+        if(a.before.at==='rest'&&a.height>a.before.room+0.5&&(a.after.at!=='raised'||!near(a.after.top,tops.raised)))fail(w,'the sheet is not at its raised top when the guide reads a target of '+a.height+' px (the resting body holds '+a.before.room+'): '+JSON.stringify(a.after));
+        if(a.before.at==='rest'&&a.height<=a.before.room+0.5&&a.after.at!=='rest')fail(w,'the sheet rose for a target that fits');
+        if(a.before.at==='raised'&&a.after.at!=='raised')fail(w,'the sheet lowered at an aim');
+        if(raisedOn===a.screen&&a.before.at==='rest')fail(w,'the sheet lowered between two targets of this screen');
+        if(a.after.at==='raised')raisedOn=a.screen;
+        const bodyRoom=a.body[1]-a.body[0];
+        if(a.height<=bodyRoom+0.5&&!a.whole)fail(w,'the target is not whole in view when the guide reads: '+a.box.join(' to ')+' in '+a.body.join(' to '));
+      }
+      if(a.documentHeight>height)fail(w,'the page is '+a.documentHeight+' px long at the aim');
+      if(a.before?.at==='raised'&&a.after&&Math.abs(a.before.top-a.after.top)>0.05)console.log('  (the rise was still drawn at this aim: its top stood at '+a.before.top+'; the aim ended the drawing, '+(a.before.top-a.after.top).toFixed(2)+' px early)');
+      console.log('  '+size,a.screen,a.target,a.inBody?'in the sheet':a.inSheet?'in the sheet\'s last row':'not in the sheet','height',a.height,a.before?'| before '+a.before.at+' '+a.before.top+' room '+a.before.room:'','| at the read '+(a.after?a.after.at+' '+a.after.top:'no sheet'),'target',a.box.join(' to '),a.body?'body '+a.body.join(' to '):'','whole',a.whole);
+    }
+    // Between the aims: on one screen a sheet that is up stays up while the guide plays.
+    for(const code of seen){
+      const on=samples.filter(s=>s.screen===code&&s.guided),up=on.findIndex(s=>s.at==='raised');
+      if(up>=0&&on.slice(up).some(s=>s.at!=='raised'))fail(where+' '+code,'the sheet lowered while the guide was on this screen');
+      if(on.some(s=>s.documentHeight>height))fail(where+' '+code,'the page grew longer than the window');
+    }
+    console.log('  '+size,'at the end: screen',end?.screen,'sheet',end?.at,end?.top,'| by screen (first, last):',seen.map(c=>{const on=samples.filter(s=>s.screen===c);return c+' '+on[0].at+'>'+on.at(-1).at}).join(', '));
+    if(errors.length)fail(where,'page errors: '+errors.join(' | '));
+    receipt.rows.push({size,mode:'played',seen,missed,sent,aims,end,errors,samples:samples.map(s=>[s.ms,s.screen,s.at,s.top])});
+    await context.close();
+  }
+}}finally{
+  writeFileSync(join(out,'guide-receipt.json'),JSON.stringify(receipt,null,1));
+  await browser.close();await site.close();
+}
+console.log(receipt.failures.length?receipt.failures.length+' failures':'no failures');
+process.exitCode=receipt.failures.length?1:0;

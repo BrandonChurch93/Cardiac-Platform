@@ -2,8 +2,11 @@ import React,{useEffect,useId,useLayoutEffect,useRef} from 'react';
 import css from '../ui/phone.module.css';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {sheetMotion,reducedMotion} from './phoneMotion';
-import {dragged,keyed,offsetAt,openRow,other,pressed,released,restHolds,sheetBox,stripToggled,type SheetAt} from './sheetPosition';
+import {dragged,guideAimed,guideLeft,keyed,offsetAt,openRow,other,pressed,released,restHolds,sheetBox,stripToggled,type SheetAt} from './sheetPosition';
 import type {Marker} from './panelLayout';
+// The guide says where it is about to aim: an event on the target, sent before the guide scrolls
+// to it and reads its box (entry.tsx aim; the word is guideAim.ts's). The sheet answers before the event returns.
+import {guideAim} from './guideAim';
 // The sheet below the medium breakpoint: flat, risen from the bottom, with a
 // handle. It has two positions (sheetPosition.ts) and its height is all that
 // changes between them, so no part of it ever lies below the window; what does
@@ -20,6 +23,10 @@ import type {Marker} from './panelLayout';
 // At rest nothing is cut: where the resting sheet cannot hold the closed row whole under its
 // heading, the row is not shown at rest; the sheet rises when the focus reaches the row, and
 // the row is whole when the sheet is raised (sheetPosition.ts restHolds).
+// In the guided case the sheet rises before the guide aims at a target its resting body cannot
+// hold whole, stays up between the targets of one screen, and lowers when the guide ends unless
+// the visitor moved it meanwhile (sheetPosition.ts guideAimed, guideLeft). A new screen draws a
+// new sheet, at rest.
 export const sheetOffsetVar='--sheet-offset';
 // The window's bottom safe inset, a length the style sheet registers (phone.module.css).
 export const sheetSafeVar='--safe-inset';
@@ -32,7 +39,10 @@ export const sheetRowVar='--sheet-row';
 export const sheetHeadingAttr='data-sheet-heading';
 // Set to "away" on the sheet where its closed last row is not shown at rest (phone.module.css reads it).
 export const sheetRowAttr='data-sheet-row';
-type How='rise'|'lower'|'settle'|'key';
+// The guided case is on while a box above the sheet carries this (entry.tsx).
+export const guidedAttr='data-guided';
+type How='rise'|'lower'|'settle'|'key'|'aim';
+type By='visitor'|'row'|'guide';
 type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
   // A sheet that stays at the heart's line (the case lists): it has no handle, since it has nowhere to go.
   held?:boolean,keys?:PhoneKeys,
@@ -45,6 +55,8 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   const sheet=useRef<HTMLElement>(null),body=useRef<HTMLDivElement>(null),head=useRef<HTMLElement>(null),bodyId=useId();
   // The last row, and whether opening it is what raised the sheet.
   const row=useRef<HTMLDivElement>(null),lifted=useRef(false);
+  // Whether the guide is what raised the sheet, and the rise it is still drawing.
+  const guided=useRef(false),rising=useRef<Animation|null>(null);
   const hand=useRef<{id:number,y:number,offset:number,now:number,lastY:number,lastNow:number,speed:number,moved:number}|null>(null),byHand=useRef(false);
   const box=()=>{
     // The shares are of the window's height, as in the style sheet, also where a guide bar or strip shortens the room.
@@ -57,17 +69,28 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     const had=mind&&d.contains(d.ownerDocument.activeElement);d.open=false;
     if(had)(sheet.current?.getAttribute(sheetRowAttr)==='away'?sheet.current.querySelector<HTMLElement>(':scope>button'):d.querySelector<HTMLElement>(':scope>summary'))?.focus({preventScroll:true});
   });
-  function go(to:SheetAt,how:How,byRow=false){
-    const el=sheet.current!;
+  function go(to:SheetAt,how:How,by:By='visitor'){
+    const el=sheet.current!,from=el.getBoundingClientRect().height;let after:(()=>void)|null=null;
     // Moved by the visitor, the sheet is the visitor's: closing the last row moves it no more. Lowered
     // by the visitor, it closes that row: at rest an open row would stand cut by the window's bottom.
     // A focus that was inside the row goes to the row's summary: it is never left on a control that is not drawn.
-    if(!byRow){lifted.current=false;if(to==='rest')shut(true)}
-    el.getAnimations().forEach(a=>a.cancel());
+    // Lowered by the guide's ending, it closes that row for the same reason.
+    if(by!=='row'){lifted.current=false;if(to==='rest')shut(true)}
+    if(by==='visitor')guided.current=false;
+    el.getAnimations().forEach(a=>a.cancel());rising.current=null;
     if(how==='key'){el.style.transition='none'}
     else if(reducedMotion()){
       el.style.transition='none';
       if(to!==at||el.style.getPropertyValue(sheetOffsetVar))el.animate([{opacity:0},{opacity:1}],{duration:sheetMotion.fadeMs,easing:'linear'});
+    }else if(how==='aim'){
+      // The guide reads the target's box as soon as this returns, so the sheet takes its new top in
+      // layout at once; the rise is drawn from the old height to the new one after the guide has read.
+      el.style.transition='none';
+      after=()=>{
+        const height=el.getBoundingClientRect().height;
+        if(el.dataset.sheetAt!==to||el.style.getPropertyValue(sheetOffsetVar)||height===from||typeof el.animate!=='function')return;
+        try{rising.current=el.animate([{height:from+'px'},{height:height+'px'}],{duration:sheetMotion.rise.ms,easing:sheetMotion.rise.easing})}catch{rising.current=null}
+      };
     }else{
       const {ms,easing}=sheetMotion[how];
       el.style.transition='height '+ms+'ms '+easing;
@@ -76,6 +99,7 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     el.dataset.sheetAt=to;
     if(to==='rest'&&body.current)body.current.scrollTop=0;
     move(to);
+    if(after)queueMicrotask(after);
   }
   const down=(e:React.PointerEvent<HTMLButtonElement>)=>{
     if(e.button!==0&&e.pointerType==='mouse')return;
@@ -109,10 +133,37 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
       // Open, the row stands right under the heading: the box above it is at its top, and so is the row
       // (a row squeezed while closed can have scrolled a px under the tap that opens it).
       if(e.target.open){if(body.current)body.current.scrollTop=0;el.scrollTop=0}
-      lifted.current=did;if(to)go(to,to==='raised'?'rise':'lower',true);
+      lifted.current=did;if(to)go(to,to==='raised'?'rise':'lower','row');
     };
     el.addEventListener('toggle',toggled,true);return ()=>el.removeEventListener('toggle',toggled,true);
   });
+  // The guided case. The guide's aim: for a target inside the sheet's scrolling box that the resting
+  // box cannot hold whole, the sheet is at its raised top before the event returns. A second aim while
+  // that rise is still drawn ends the drawing, so the guide reads the box where it stays. The guide
+  // ended (its mark left the page above the sheet): a sheet the guide raised goes back to rest.
+  // One watcher for the sheet's whole life: a watcher made again at every drawing would drop the
+  // very change it waits for when the page redraws the sheet as the guide ends.
+  const moveNow=useRef(go);moveNow.current=go;
+  useEffect(()=>{
+    const el=sheet.current,inner=body.current;if(!el||!inner||held)return;
+    const now=():SheetAt=>el.dataset.sheetAt==='raised'?'raised':'rest';
+    const aimed=(e:Event)=>{
+      const target=e.target;if(!(target instanceof Element)||!inner.contains(target))return;
+      rising.current?.finish();rising.current=null;
+      const {to,byGuide}=guideAimed(now(),target.getBoundingClientRect().height,inner.clientHeight,guided.current);
+      if(to)moveNow.current(to,'aim','guide');
+      guided.current=byGuide;
+    };
+    el.addEventListener(guideAim,aimed);
+    const left=()=>{
+      if(el.closest('['+guidedAttr+']'))return;
+      const to=guideLeft(now(),guided.current);guided.current=false;
+      if(to)moveNow.current(to,'lower','guide');
+    };
+    const watch=typeof MutationObserver==='function'?new MutationObserver(left):null;
+    watch?.observe(el.ownerDocument.body,{attributes:true,attributeFilter:[guidedAttr],subtree:true});
+    return ()=>{el.removeEventListener(guideAim,aimed);watch?.disconnect()};
+  },[held]);
   // What the sheet keeps above an open last row: from the top of its own box to the foot of its heading,
   // read from the two boxes as they stand. And the room that leaves the open row when the sheet is raised:
   // where the row's foot would cut a control in two, the row ends above that control instead, so a control
