@@ -26,10 +26,12 @@ export function DemoChip({open}:{open:(invoker:HTMLButtonElement)=>void}) {
 }
 // React owns the slot, never the canvas subtree. Stable across Story updates.
 const imperativeChildren={__html:''};
-export function Stage({useSlot,code,state,nativeHero=false}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string,nativeHero?:boolean}) {
-  return <><figure className={css.stage} aria-label={'Heart workspace, '+state}>
+// The stage paints no caption in the application: its state is in its accessible name. The site's story keeps its own.
+// The Stage claims nothing by itself: a call that passes `mark` claims that this figure's box is the stage.
+export function Stage({useSlot,code,state,nativeHero=false,mark=false}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string,nativeHero?:boolean,mark?:boolean}) {
+  return <><figure className={css.stage} aria-label={'Heart workspace, '+state} {...(mark?fixed('stage'):{})}>
     {nativeHero?<div className={css.stageSlot} data-first-heart-slot={css.heart} ref={useSlot} suppressHydrationWarning dangerouslySetInnerHTML={imperativeChildren}/>:<div className={css.stageSlot} ref={useSlot}/>}
-    <figcaption><span>{nativeHero?<>Scene {code}</>:'Heart model'}</span><span>{state} <b> / </b> stand-in</span></figcaption>
+    {nativeHero&&<figcaption><span>Scene {code}</span><span>{state} <b> / </b> stand-in</span></figcaption>}
   </figure>
   <HairlineLayer code={code} state={state}/></>;
 }

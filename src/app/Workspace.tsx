@@ -160,7 +160,7 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
         {leftShown&&(wave?<div className={css.layerWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...(onLeft?leftShown:{})}>{leftHead}<Layers layout={onLeft?undefined:leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} id={placeId(left.id)} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         {leftFoot}</aside>)}
-        <Stage useSlot={slot} code={s.code} state={s.heartState}/>
+        <Stage mark useSlot={slot} code={s.code} state={s.heartState}/>
         {rightShown&&<div className={css.rightWing} id={placeId(right.id)} data-panel-place="true" data-pointer-glass="true" {...rightShown}>{panelHead}{wave?<Findings patient={p!}/>:working?<SessionPanel screen={s} headed/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p}/>}{panelFoot}</div>}
       </div>}
       {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}

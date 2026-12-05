@@ -13,6 +13,7 @@ import {join} from 'node:path';
 import {quoteFinder} from './basis.mjs';
 import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
+import {fixtureTuple} from './inventory.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {opened} from './reading-kit.mjs';
 import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
@@ -20,7 +21,6 @@ import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
-const bandOf = w => w >= config.layout.breakpoints.wide ? 'wide' : w >= config.layout.breakpoints.medium ? 'medium' : 'sheets';
 const have = existsSync(browserPath()), fixtures = allFixtures(); // the judge's own pages, then each registered reading's
 const asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1; every pass of the judge begins with the fixture pages and records them in audit.json' : have ? false : 'no browser at ' + browserPath();
@@ -29,7 +29,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
   const dir = mkdtempSync(join(tmpdir(), 'layout-fixtures-')), browser = await launch(), fx = await serve(fixtureDir), wrong = [];
   try {
     for (const f of fixtures) {
-      const size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
+      const tuple = fixtureTuple(f, config);
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
       const asked = readingsFor(f), record = await visitAll(browser, at, asked); // as the command line's self-test does
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root), fixtureTokens: f.tokens, asked});
@@ -46,7 +46,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
 test('a saved file that is altered after the visit is refused', {skip, timeout: 120000}, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-tamper-')), browser = await launch(), fx = await serve(fixtureDir);
   try {
-    const f = fixtures[0], size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
+    const f = fixtures[0], tuple = fixtureTuple(f, config);
     const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
     const record = await visitAll(browser, at);
     const file = join(dir, record.files.find(x => x.name.endsWith('.census.json')).name);
@@ -64,7 +64,7 @@ test('a saved file that is altered after the visit is refused', {skip, timeout: 
 test('a reading\'s own visit runs after the judge\'s three, under the same guards, and its files are named, listed and read back', {skip, timeout: 120000}, async () => {
   const dir = mkdtempSync(join(tmpdir(), 'layout-reading-')), browser = await launch(), fx = await serve(fixtureDir);
   try {
-    const f = fixtures[0], size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
+    const f = fixtures[0], tuple = fixtureTuple(f, config);
     const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
     const reading = {name: 'probe', clauses: ['accentColor/red-confined-to-heart'], fixtures: [],
       visit: (b, where) => opened(b, where, 'probe', async (page, save, {rest}) => { save('.seen.json', Buffer.from(JSON.stringify({screen: await page.evaluate(() => document.querySelector('main').dataset.screen), settled: rest.settled}))); }),

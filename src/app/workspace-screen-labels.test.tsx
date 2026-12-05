@@ -26,7 +26,13 @@ it('keeps internal route tokens out of workspace prose and accessible labels, no
     expect(h,path).toContain('data-screen="'+r.screen.code+'"');
     expect(text(h),path).not.toMatch(planning);
     for(const [,label] of h.matchAll(/\baria-label="([^"]*)"/g))expect(label,path).not.toMatch(planning);
-    expect(text(h.match(/<figcaption>(.*?)<\/figcaption>/s)![1]),path).toBe('Heart model '+r.screen.heartState+' / stand-in');
+    // The stage paints no caption: its state is in its accessible name. Only the 36 screens' call claims a stage.
+    const figure=h.match(/<figure\b[^>]*\baria-label="Heart workspace, [^"]*"[\s\S]*?<\/figure>/)![0];
+    expect(figure.match(/\baria-label="([^"]*)"/)![1],path).toBe('Heart workspace, '+r.screen.heartState);
+    expect(figure,path).not.toContain('<figcaption');expect(text(figure),path).toBe('');
+    const claims=r.screen.code!=='IN-2'&&r.screen.code!=='IN-3';
+    expect(/^<figure\b[^>]*\bdata-layout-role="stage"/.test(figure),path).toBe(claims);
+    expect(h.match(/data-layout-role="stage"/g)??[],path).toHaveLength(claims?1:0);
     if(r.patient)expect(text(h),path).toContain(r.patient.id);
     if(r.screen.code==='FI-4'&&r.patient?.slug===demo.slug)expect(text(h)).toContain('34 × 9 mm');
     if(r.screen.code==='PL-7'&&r.patient?.data==='calloway')expect(text(h)).toContain('Record / '+r.patient.patient);
@@ -55,6 +61,13 @@ it.each(['PL-2','PL-5','HO-3'])('names the real Restore button, then dispatches 
   render(<CaseContext.Provider value={{book,dispatch}}><Probe/></CaseContext.Provider>);
   expect(click).toBeTypeOf('function');click!();
   expect(dispatch.mock.calls).toEqual([[{type:'restore',code}]]);
+});
+it('claims no stage by itself: the call site claims',()=>{
+  const bare=render(<Stage code="FI-4" state="wave" useSlot={()=>{}}/>),claimed=render(<Stage mark code="FI-4" state="wave" useSlot={()=>{}}/>);
+  expect(bare).not.toContain('data-layout-role="stage"');expect(bare).not.toContain('<figcaption');expect(text(bare)).toBe('');
+  expect(claimed).toMatch(/^<figure\b[^>]*\baria-label="Heart workspace, wave"[^>]*\bdata-layout-role="stage"/);
+  expect(claimed.match(/data-layout-role="stage"/g)).toHaveLength(1);
+  expect(render(<Stage nativeHero code="S-7" state="lines" useSlot={()=>{}}/>)).not.toContain('data-layout-role');
 });
 it('leaves the existing site stage caption alone',()=>{
   expect(text(render(<Stage nativeHero code="S-7" state="lines" useSlot={()=>{}}/>))).toBe('Scene S-7 lines / stand-in');
