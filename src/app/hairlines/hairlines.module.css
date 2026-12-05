@@ -10,9 +10,10 @@
 .words{position:absolute;inset:0}
 .label,.measure{position:absolute;left:0;top:0;margin:0;padding:0;white-space:pre;font:inherit;font-variant-numeric:tabular-nums;color:inherit;background:none;border:0;box-shadow:none;text-shadow:none}
 .measure{visibility:hidden}
-/* The target of a spot whose label shows only when asked for: a fingertip wide though the dot is small. It paints nothing unless focused.
+/* The target of a spot whose label shows only when asked for: a fingertip wide though the dot is small. It paints nothing unless focused:
+   a finger's tap would otherwise flash the browser's own highlight over the heart.
    A finger that begins on a spot and moves turns the heart, as it does on the tissue beside it.
    Named with the layer so that the room's own rule for every button does not take its place. */
-.spot{position:absolute;left:0;top:0;width:var(--touch);height:var(--touch);margin:calc(var(--touch)/-2) 0 0 calc(var(--touch)/-2);padding:0;border:0;border-radius:50%;background:none;color:inherit;pointer-events:auto;appearance:none}
+.spot{position:absolute;left:0;top:0;width:var(--touch);height:var(--touch);margin:calc(var(--touch)/-2) 0 0 calc(var(--touch)/-2);padding:0;border:0;border-radius:50%;background:none;color:inherit;pointer-events:auto;appearance:none;-webkit-tap-highlight-color:transparent}
 .layer .spot{touch-action:pan-y}
 .spot:focus-visible{outline:1px solid currentColor;outline-offset:0}

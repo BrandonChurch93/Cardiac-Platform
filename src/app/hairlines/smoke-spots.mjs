@@ -232,13 +232,24 @@ try {
     turned = [];
     const returned = await run(90);
     awayRow.facesAgain = {firstFrameSeen: seen(returned, first), labelAtEnd: returned.at(-1).labels[first] ?? 'absent', pressedAtEnd: await pressedOf(first), linesAtEnd: returned.at(-1).lines, samePlaceAsBefore: JSON.stringify(await boxOf(first)) === JSON.stringify(stoodAt), mostLines: Math.max(...returned.map(f => f.lines))};
-    // Away again, and two more selected: three at load and two selected stand, so the limit is reached and the one that is away is let go first.
+    // Away again, and two more selected: three at load and two selected stand, so the limit is reached. The one that is away
+    // stays selected; when it faces again no line is free, and it is let go at that moment.
     turned = [first]; await run(40);
     await page.locator('button[data-hairline-spot="' + second + '"]').focus(); await page.keyboard.press('Enter'); const four = await run(90);
     await page.locator('button[data-hairline-spot="' + extra + '"]').focus(); await page.keyboard.press('Enter'); const five = await run(90);
     turned = [];
     const facing = await run(120);
     awayRow.limitReachedWhileAway = {linesWithOneMore: four.at(-1).lines, linesWithTwoMore: five.at(-1).lines, max: cfg.layout.hairlines.max, afterFacingAgain: {label: facing.at(-1).labels[first] ?? 'absent', everSeen: seen(facing, first) >= 0, pressed: await pressedOf(first), spotInPage: await spotThere(first), lines: facing.at(-1).lines, mostLines: Math.max(...facing.map(f => f.lines)), pressedStanding: [await pressedOf(second), await pressedOf(extra)]}};
+    // The same, but a line comes free before it faces again: it returns. The third of them is let go by hand first, the
+    // first selected again and turned away, the third selected again (five lines stand), then the second let go by hand.
+    const press = async id => { await page.locator('button[data-hairline-spot="' + id + '"]').focus(); await page.keyboard.press('Enter'); return run(90); };
+    await press(extra); await press(first);
+    turned = [first]; await run(40);
+    const full = await press(extra), freed = await press(second);
+    turned = [];
+    const back = await run(120);
+    awayRow.lineCameFree = {linesAtLimitWhileAway: full.at(-1).lines, pressedStandingAtLimit: [await pressedOf(extra)], linesAfterOneLetGo: freed.at(-1).lines,
+      afterFacingAgain: {firstFrameSeen: seen(back, first), label: back.at(-1).labels[first] ?? 'absent', pressed: await pressedOf(first), lines: back.at(-1).lines, mostLines: Math.max(...full.map(f => f.lines), ...freed.map(f => f.lines), ...back.map(f => f.lines))}};
     row.away = awayRow;
     row.pressedWithNothingDrawn = {frames: bare.frames, ofFrames: bare.framesSeen, longestMs: bare.longestMs, ids: [...bare.ids]};
     await context.close();
