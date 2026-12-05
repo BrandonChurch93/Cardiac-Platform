@@ -27,22 +27,26 @@ const record = (plain = tree(), held = tree(), reduced = tree()) => ({load: {tre
 
 // A page that answers what the visit asks of it and keeps the order of the askings.
 function played(answers = {}) {
-  const asked = [];
+  const asked = [], waits = [];
   const page = {evaluate: async what => {
     if (what === levelAsk) { asked.push('level'); return level; }
     if (what === settle) { asked.push('quiet'); return {watching: true, quiet: true, markStands: true, endedAtMs: 900, changes: 5, origin: 7}; }
     if (what === treeSeen) { asked.push('tree'); return {watching: true, nowMs: 1903, since: []}; }
     if (what === restAsk) { asked.push('rest look'); return (answers.look ?? (() => look()))(asked.filter(a => a === 'rest look').length); }
-    if (typeof what === 'string' && what.startsWith('(' + restWait.toString())) { asked.push('rest wait'); return (answers.wait ?? (() => waited()))(asked.filter(a => a === 'rest wait').length); }
+    if (typeof what === 'string' && what.startsWith('(' + restWait.toString())) { asked.push('rest wait'); waits.push(what); return (answers.wait ?? (() => waited()))(asked.filter(a => a === 'rest wait').length); }
     asked.push('clock'); return 1900;
   }, locator: () => ({waitFor: async () => { asked.push('mark'); }})};
-  return {page, asked};
+  return {page, asked, waits};
 }
 
 test('the visit: the wait for the three, the quiet, the level, then the one look last; and the same look first when the reading has ended', async () => {
-  const {page, asked} = played({look: n => look({atMs: 900 + n})});
+  const {page, asked, waits} = played({look: n => look({atMs: 900 + n})});
   const seen = await beforeReading(page, 1000);
   assert.deepEqual(asked, ['rest wait', 'quiet', 'level', 'rest look'], 'the look is the last thing asked of the page before the reading');
+  // The wait is sent with the reader's own bound and its own step: a wait cut to one asking (a bound of 0) is not the judge's.
+  const sent = /, (\d+), (\d+)\)$/.exec(waits[0]);
+  assert.ok(sent && +sent[1] > REST_BOUND_MS - 1000 && +sent[1] <= REST_BOUND_MS, 'the visit\'s wait is sent with the bound of ' + REST_BOUND_MS + ' ms, less only what has passed: ' + (sent ? sent[1] : waits[0].slice(-40)));
+  assert.equal(+sent[2], REST_EVERY_MS);
   assert.deepEqual(seen.rest, {atStart: look({atMs: 901}), atEnd: null, boundMs: 15000, backToTheWait: 0});
   // The record keeps what it held before: the wait under `settled`, and the look under `atReading` where the readout has the word.
   assert.deepEqual(seen.settled, waited()); assert.deepEqual(seen.atReading, look({atMs: 901}));
@@ -66,6 +70,13 @@ test('the visit: a page with no readout is asked the layer\'s word all the same,
   const seen = await beforeReading(back.page, 1000);
   assert.deepEqual(back.asked, ['rest wait', 'quiet', 'level', 'rest look', 'rest wait', 'quiet', 'level', 'rest look']);
   assert.equal(seen.rest.backToTheWait, 1); assert.equal(seen.rest.atStart.layer.word, 'held'); assert.equal(seen.settled.asked, 2);
+  // No element with the word at the look (lead, 10:30 AM MT: "an absent element waits under the same bound"): back to the wait too.
+  const young = played({look: n => look({layer: n === 1 ? {word: null, elements: 0} : {word: 'none', elements: 1}})});
+  const grown = await beforeReading(young.page, 1000);
+  assert.deepEqual(young.asked, ['rest wait', 'quiet', 'level', 'rest look', 'rest wait', 'quiet', 'level', 'rest look']); assert.equal(grown.rest.backToTheWait, 1); assert.equal(grown.rest.atStart.layer.word, 'none');
+  // Two elements with it, or a word that is none of the three: unstated at once, nothing to go back for.
+  const two = played({look: () => look({layer: {word: 'none', elements: 2}})}); await beforeReading(two.page, 1000);
+  assert.deepEqual(two.asked, ['rest wait', 'quiet', 'level', 'rest look']);
   // The mark was down when the wait ended: the mark is waited for again, and the wait is taken from the start.
   const down = played({wait: n => waited(look({markStands: n > 1}))});
   const again = await beforeReading(down.page, 1000);
@@ -201,11 +212,11 @@ test('the judge\'s files use the one reader: the visit, the kit, the judging fro
   assert.equal(cli.slice(0, cli.indexOf("console.log('Audit: '")).includes('label layer\\\'s word is unstated'), true);
 });
 
-test('the fixture pages: every page says a word but the ones that must not, and the five pages of the reader are on the list once', async () => {
+test('the fixture pages: every page says a word but the ones that must not, and the six pages of the reader are on the list once', async () => {
   const page = text('./fixtures/page.html'), {fixtures} = await import('./fixtures/index.mjs');
   assert.ok(page.includes("'data-hairlines'"), 'the page sets the layer\'s word');
-  const five = ['readout-version-2-layer-pending-then-held', 'rest-layer-pending-for-ever', 'rest-layer-no-word', 'readout-version-2-layer-held-then-pending', 'rest-layer-two-elements'];
-  for (const name of five) {
+  const six = ['readout-version-2-layer-pending-then-held', 'rest-layer-pending-for-ever', 'rest-layer-no-word', 'readout-version-2-layer-held-then-pending', 'rest-layer-two-elements', 'readout-version-2-layer-word-comes-late'];
+  for (const name of six) {
     assert.equal(page.includes("'" + name + "': () => {}"), true, 'the page knows the case ' + name);
     assert.equal(fixtures.filter(f => f.path === '/page.html?case=' + name).length, 1, name + ' is on the list once');
   }
@@ -214,8 +225,13 @@ test('the fixture pages: every page says a word but the ones that must not, and 
   assert.equal(by('rest-layer-no-word').says['application-runs'], 'the label layer\'s word is unstated (plain visit): the page has no data-hairlines');
   assert.equal(by('rest-layer-two-elements').says['application-runs'], 'the label layer\'s word is unstated (plain visit): 2 elements of the page have data-hairlines');
   assert.equal(by('readout-version-2-layer-held-then-pending').says['application-runs'], 'the page was at rest when the reading began and not when it ended (plain visit): data-hairlines was "pending"');
+  // An absent element is waited for under the bound (lead, 10:30 AM MT): the page with none for ever is unstated only after the
+  // whole bound, in each visit, and the page whose word comes late is judged, its wait seen to ask four times.
+  assert.equal(by('rest-layer-no-word').listed.some(l => String(l).includes('rest asked \\d\\d+ time\\(s\\) in 15\\d{3} ms')), true, 'the page with no word wants the whole bound in its line');
+  assert.equal(by('readout-version-2-layer-word-comes-late').expect['application-runs'], 'satisfied');
+  assert.equal(by('readout-version-2-layer-word-comes-late').listed.some(l => String(l).includes('label layer: held to held \\(rest asked 4 time\\(s\\)')), true);
   // The page that says frame.atRest false for good is now void by it (lead, 9:51 AM MT: "the 6:04 ruling on that page is superseded").
   assert.equal(by('readout-version-2-not-at-rest').says['application-runs'], 'the page was not at rest inside the 15000 ms it is waited for after the ready mark (provisional figure; plain visit): frame.atRest was false');
   const readme = text('./README.md');
-  for (const words of ['data-hairlines', 'unstated', 'the page was not at rest inside the', 'the page was at rest when the reading began and not when it ended']) assert.equal(readme.includes(words), true, words);
+  for (const words of ['data-hairlines', 'unstated', 'the page was not at rest inside the', 'the page was at rest when the reading began and not when it ended', 'an absent element waits under the same bound']) assert.equal(readme.includes(words), true, words);
 });

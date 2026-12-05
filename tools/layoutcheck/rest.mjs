@@ -10,7 +10,9 @@
 // in one call as the last thing before the reading"; "the same look once more as the first thing after the reading. If any of
 // the three is no longer true there, the reading is void and says which"; the first element with the attribute, and "More
 // than one element with it in the page: `unstated`, with the count said". At 9:51 AM MT: a word that is none of the three is
-// `unstated`, with the word it said.
+// `unstated`, with the word it said. At 10:30 AM MT: "an absent element waits under the same bound and is `unstated` only when
+// the bound ends with none; two elements or a foreign word are `unstated` at once" (a page read before its screen is made has
+// no word yet).
 //
 // WHAT IT SAYS, in one word: `at rest`, `not at rest` (with which of the three), or `unstated`. Only `at rest` is a pass.
 // WHAT IT DOES NOT SAY. That the page will stay at rest: the look after the reading and the caller's own watch say what it did.
@@ -24,7 +26,8 @@ export const LAYER_WORD = 'data-hairlines', LAYER_SAYS = Object.freeze(['none', 
 export const REST_BOUND_MS = 15000, REST_EVERY_MS = 250;
 export const restSays = 'a reading begins only at rest: one look finds frame.settled true, frame.atRest true and the label layer\'s word ' + LAYER_WORD
   + ' held or none; rest is waited for at most ' + REST_BOUND_MS + ' ms after the ready mark, asked every ' + REST_EVERY_MS + ' ms (provisional figures); a page with no readout, or a readout with no '
-  + 'frame.settled, is read by the quiet alone and its layer\'s word is asked all the same; a layer with no word reads unstated and is not a pass';
+  + 'frame.settled, is read by the quiet alone and its layer\'s word is asked all the same; a page with no element that carries the word is waited for under the same bound; '
+  + 'a layer with no word when the bound ends, with the word on more than one element, or with a word that is none of the three, reads unstated and is not a pass';
 
 // IN THE PAGE. One look, in one call: the mark, the layer's word and how many elements carry one, and the readout's two words
 // through the wait's taker (readout.mjs, takeSettled, sent in as text). It stands alone: no name from this file.
@@ -43,6 +46,8 @@ export function restLook(take) {
 //   layer       'none' | 'pending' | 'held' | 'unstated'
 //   unstated    why, in words, or null
 //   quietAlone  the page has no readout, or one with no frame.settled, or one that threw: its two words are not asked for
+//   absent      no element of the page carries the word: it may yet come, so the wait goes on for it as for one of the three
+//               (lead, 10:30 AM MT); it is not `missing`, and where the bound ends with none the word is unstated, not void
 export function restOf(look) {
   const layer = look && look.layer, n = layer ? layer.elements : 0, w = layer ? layer.word : null, stated = n === 1 && (w === 'none' || w === 'pending' || w === 'held');
   const unstated = stated ? null : n === 0 ? 'the page has no data-hairlines' : n > 1 ? n + ' elements of the page have data-hairlines' : 'data-hairlines says ' + JSON.stringify(w) + ', which is none of none, pending, held';
@@ -50,18 +55,18 @@ export function restOf(look) {
   if (!quietAlone && look.settled !== true) missing.push('frame.settled');
   if (!quietAlone && look.atRest !== true) missing.push('frame.atRest');
   if (stated && w === 'pending') missing.push('data-hairlines');
-  return {atRest: missing.length === 0 && stated, missing, layer: stated ? w : 'unstated', unstated, quietAlone};
+  return {atRest: missing.length === 0 && stated, missing, layer: stated ? w : 'unstated', unstated, quietAlone, absent: n === 0};
 }
 
-// IN THE PAGE. The bounded wait: the same look every everyMs until nothing is missing, for boundMs at most. It ends at once
+// IN THE PAGE. The bounded wait: the same look every everyMs until nothing is missing and the layer's element is there, for boundMs at most. It ends at once
 // where the ready mark is down, since a reading begins only while the mark stands. With a bound of 0 it asks once.
 // look, take, of: restLook, the taker and restOf, sent in as text. What comes back is the last look with the wait's own facts.
 export function restWait(look, take, of, boundMs, everyMs) {
   return new Promise(done => {
     const t = window.__layoutcheckTree || null, began = performance.now(), r = v => Math.round(v * 10) / 10; let asked = 0;
     const ask = () => { const seen = look(take), is = of(seen), now = performance.now(); asked++;
-      if (!is.missing.length || !seen.markStands || now - began >= boundMs) return done({...seen, asked, boundMs, everyMs, waitedMs: r(now - began), beganAtMs: r(began), endedAtMs: r(now),
-        endedAfterReadyMs: t && t.ready !== null && t.ready !== undefined ? r(now - t.ready) : null, missing: is.missing});
+      if ((!is.missing.length && !is.absent) || !seen.markStands || now - began >= boundMs) return done({...seen, asked, boundMs, everyMs, waitedMs: r(now - began), beganAtMs: r(began), endedAtMs: r(now),
+        endedAfterReadyMs: t && t.ready !== null && t.ready !== undefined ? r(now - t.ready) : null, missing: is.missing, absent: is.absent});
       setTimeout(ask, everyMs); };
     ask();
   });
@@ -73,7 +78,8 @@ export const restWaitAsk = (boundMs = REST_BOUND_MS, everyMs = REST_EVERY_MS) =>
 // THE READER. page: anything with `evaluate(text)` that runs the text in the page (Playwright's page). The order is the
 // ruled one: the bounded wait; then the caller's own stillness (`quiet`: the judge's is its quiet on the tree and its look at
 // the level; a caller with none passes nothing); then ONE LOOK as the last thing before the reading. A look that is not at
-// rest goes back to the wait under what is left of the same bound; with the bound used up the reader ends and says so.
+// rest, or that finds no element with the layer's word, goes back to the wait under what is left of the same bound; with the
+// bound used up the reader ends and says so.
 // `quiet` may return false: the page must be waited for from the start (the judge: the mark went down and has been waited for
 // again), and the bound begins again. What comes back:
 //   word            'at rest' | 'not at rest' | 'unstated'   (only 'at rest' is a pass)
@@ -87,7 +93,8 @@ export async function readRest(page, {boundMs = REST_BOUND_MS, everyMs = REST_EV
     asked += wait.asked; waitedMs += wait.waitedMs; beganAtMs ??= wait.beganAtMs;
     if (quiet && (await quiet(wait)) === false) { until = now() + boundMs; asked = 0; waitedMs = 0; beganAtMs = null; backToTheWait = 0; startedAgain++; continue; }
     look = await page.evaluate(restAsk);
-    if (!restOf(look).missing.length || now() >= until) break;
+    const seen = restOf(look);
+    if ((!seen.missing.length && !seen.absent) || now() >= until) break;
     backToTheWait++;
   }
   const is = restOf(look);

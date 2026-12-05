@@ -147,11 +147,14 @@ export const fixtures = [
     '"notAtRest":[{"id":"readout-version-2-not-at-rest-wide","visit":"plain","missing":["frame.atRest"]},{"id":"readout-version-2-not-at-rest-wide","visit":"held","missing":["frame.atRest"]},{"id":"readout-version-2-not-at-rest-wide","visit":"reduced","missing":["frame.atRest"]}]',
     /plain: [^|]*frame\.settled: true, and the page not at rest in 15000 ms \(asked \d+ time\(s\); missing frame\.atRest\)/]},
   // THE REST READER (rest.mjs; lead, 5 December 2026, 9:16 AM MT, point 4, and 9:51 AM MT). Every other page of this table says
-  // the label layer's word `none` (fixtures/page.html). Five pages, all at the medium size, so in the second part of the live
+  // the label layer's word `none` (fixtures/page.html). Six pages, all at the medium size, so in the second part of the live
   // fixture test (readings.mjs, fixtureParts):
   //   pending then held: the wait is seen to ask four times in each visit, and the page is then judged;
   //   pending for ever, on a page with no readout: void when the bound runs out, naming data-hairlines;
-  //   no word: unstated, every clause read from the page unproven with the sentence, listed, not void;
+  //   no word, ever: waited for the whole bound in each visit (lead, 10:30 AM MT: "an absent element waits under the same bound and
+  //   is `unstated` only when the bound ends with none"), then unstated, every clause read from the page unproven with the
+  //   sentence, listed, not void. Its wanted line changed with that ruling: it wanted one asking, it wants the bound;
+  //   no word until the third asking of the readout, then held: the wait is seen to ask four times, and the page is then judged;
   //   held when the reading begins and pending before it ends: void, by the look after the reading;
   //   two elements with the word: unstated, with the count said.
   // A word that is none of the three ("unstated, with the word it said") has no page: rest.test.mjs and rest-judge.test.mjs hold it, with no browser.
@@ -161,8 +164,10 @@ export const fixtures = [
     listed: [/plain: [^|]*; frame\.settled: no readout, the quiet alone; label layer: pending to pending \(rest asked \d\d+ time\(s\) in 15\d{3} ms\); level named, no readout \|/, '"quietAlone":["rest-layer-pending-for-ever-medium"]', '"unstated":[]',
       '"notAtRest":[{"id":"rest-layer-pending-for-ever-medium","visit":"plain","missing":["data-hairlines"]},{"id":"rest-layer-pending-for-ever-medium","visit":"held","missing":["data-hairlines"]},{"id":"rest-layer-pending-for-ever-medium","visit":"reduced","missing":["data-hairlines"]}]']},
   {...fx('rest-layer-no-word', 'medium', {[runs]: U}, {[runs]: 'the label layer\'s word is unstated (plain visit): the page has no data-hairlines'}),
-    listed: [/plain: [^|]*; label layer: unstated \(the page has no data-hairlines\) to unstated \(the page has no data-hairlines\) \(rest asked 1 time\(s\) in \d+ ms\); level named, no readout \|/,
+    listed: [/plain: [^|]*; label layer: unstated \(the page has no data-hairlines\) to unstated \(the page has no data-hairlines\) \(rest asked \d\d+ time\(s\) in 15\d{3} ms\); level named, no readout \|/,
       '"unstated":[{"id":"rest-layer-no-word-medium","sentence":"the label layer\'s word is unstated (plain visit): the page has no data-hairlines"}]', '"voided":[]', '"notAtRest":[]']},
+  {...fx('readout-version-2-layer-word-comes-late', 'medium', {[runs]: S}), listed: [/plain: [^|]*\(asked 4 time\(s\)\); at the reading: frame\.settled true, frame\.atRest true; label layer: held to held \(rest asked 4 time\(s\) in \d+ ms\); level named/,
+    /held: [^|]*; label layer: held to held \(rest asked 4 time\(s\)/, /reduced: [^|]*; label layer: held to held \(rest asked 4 time\(s\)/, '"voided":[]', '"notAtRest":[]', '"lostRest":[]', '"unstated":[]']},
   {...fx('readout-version-2-layer-held-then-pending', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the page was at rest when the reading began and not when it ended (plain visit): data-hairlines was "pending"'}),
     listed: [/plain: [^|]*; label layer: held to pending \(rest asked 1 time\(s\) in \d+ ms\); level named/, /held: [^|]*; label layer: held to pending /, /reduced: [^|]*; label layer: held to pending /, '"notAtRest":[]', '"unstated":[]',
       '"lostRest":[{"id":"readout-version-2-layer-held-then-pending-medium","visit":"plain","lost":["data-hairlines"]},{"id":"readout-version-2-layer-held-then-pending-medium","visit":"held","lost":["data-hairlines"]},{"id":"readout-version-2-layer-held-then-pending-medium","visit":"reduced","lost":["data-hairlines"]}]',

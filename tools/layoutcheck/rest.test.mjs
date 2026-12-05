@@ -1,4 +1,4 @@
-// The rest reader (lead, 5 December 2026, 9:01 and 9:16 AM MT; rest.mjs). No browser: the page's functions are run as the text
+// The rest reader (lead, 5 December 2026, 9:01, 9:16 and 10:30 AM MT; rest.mjs). No browser: the page's functions are run as the text
 // that is sent into a page, against a page made here, so that each is seen to stand alone. live.test.mjs shows the same on the
 // fixture pages whose names begin rest-. Runs under `npm test` (Vitest) and under `node --test`.
 const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
@@ -32,24 +32,28 @@ test('the layer\'s word is data-hairlines, one of none, pending, held; the bound
 });
 
 test('at rest is all three in one look: frame.settled true, frame.atRest true, the layer\'s word held or none', () => {
-  assert.deepEqual(R.restOf(look()), {atRest: true, missing: [], layer: 'none', unstated: null, quietAlone: false});
-  assert.deepEqual(R.restOf(look({layer: {word: 'held', elements: 1}})), {atRest: true, missing: [], layer: 'held', unstated: null, quietAlone: false});
+  assert.deepEqual(R.restOf(look()), {atRest: true, missing: [], layer: 'none', unstated: null, quietAlone: false, absent: false});
+  assert.deepEqual(R.restOf(look({layer: {word: 'held', elements: 1}})), {atRest: true, missing: [], layer: 'held', unstated: null, quietAlone: false, absent: false});
   assert.deepEqual(R.restOf(look({layer: {word: 'pending', elements: 1}})).missing, ['data-hairlines']);
   assert.deepEqual(R.restOf(look({settled: false})).missing, ['frame.settled']);
   assert.deepEqual(R.restOf(look({atRest: false})).missing, ['frame.atRest']);
   assert.deepEqual(R.restOf(look({atRest: null})).missing, ['frame.atRest'], 'a readout with frame.settled and no frame.atRest is not at rest');
-  assert.deepEqual(R.restOf(look({settled: false, atRest: false, layer: {word: 'pending', elements: 1}})), {atRest: false, missing: ['frame.settled', 'frame.atRest', 'data-hairlines'], layer: 'pending', unstated: null, quietAlone: false});
+  assert.deepEqual(R.restOf(look({settled: false, atRest: false, layer: {word: 'pending', elements: 1}})), {atRest: false, missing: ['frame.settled', 'frame.atRest', 'data-hairlines'], layer: 'pending', unstated: null, quietAlone: false, absent: false});
   // No readout, a readout with no frame.settled (version 1), a readout that threw: the quiet alone. The layer's word is asked all the same.
   for (const readout of ['no readout', 'no frame.settled', 'the readout threw']) {
-    assert.deepEqual(R.restOf(look({readout, settled: null, atRest: null})), {atRest: true, missing: [], layer: 'none', unstated: null, quietAlone: true});
+    assert.deepEqual(R.restOf(look({readout, settled: null, atRest: null})), {atRest: true, missing: [], layer: 'none', unstated: null, quietAlone: true, absent: false});
     assert.deepEqual(R.restOf(look({readout, settled: null, atRest: null, layer: {word: 'pending', elements: 1}})).missing, ['data-hairlines']); }
   // It stands alone: the wait runs it inside the page.
   assert.deepEqual(new Function('return (' + R.restOf.toString() + ')')()(look({atRest: false})).missing, ['frame.atRest']);
 });
 
-test('no word is unstated, in a word of its own, and is never at rest: no element, more than one, or a word that is none of the three', () => {
+test('no word is unstated, in a word of its own, and is never at rest: no element, more than one, or a word that is none of the three; only the absent element may yet come', () => {
   const none = R.restOf(look({layer: {word: null, elements: 0}}));
-  assert.deepEqual(none, {atRest: false, missing: [], layer: 'unstated', unstated: 'the page has no data-hairlines', quietAlone: false});
+  assert.deepEqual(none, {atRest: false, missing: [], layer: 'unstated', unstated: 'the page has no data-hairlines', quietAlone: false, absent: true});
+  // Lead, 10:30 AM MT: "an absent element waits under the same bound and is `unstated` only when the bound ends with none; two
+  // elements or a foreign word are `unstated` at once". absent says which it is; it is not one of the three that can be missing.
+  assert.equal(R.restOf(look({layer: {word: 'held', elements: 2}})).absent, false); assert.equal(R.restOf(look({layer: {word: 'ready', elements: 1}})).absent, false);
+  assert.equal(R.restOf(look({readout: 'no readout', settled: null, atRest: null, layer: {word: null, elements: 0}})).absent, true);
   assert.equal(R.restOf(look({layer: {word: 'held', elements: 2}})).unstated, '2 elements of the page have data-hairlines');
   assert.equal(R.restOf(look({layer: {word: 'held', elements: 2}})).atRest, false);
   assert.equal(R.restOf(look({layer: {word: 'ready', elements: 1}})).unstated, 'data-hairlines says "ready", which is none of none, pending, held');
@@ -85,9 +89,19 @@ test('the wait asks the same look until the three are true, under its bound, and
   assert.deepEqual((await made({readout: two({atRest: false}), layers: ['held']}).evaluate(R.restWaitAsk(500, 250))).missing, ['frame.atRest']);
   // at rest at once: one asking, no waiting
   const once = await made({readout: two(), layers: ['none']}).evaluate(R.restWaitAsk(15000, 250)); assert.equal(once.asked, 1); assert.equal(once.waitedMs, 0);
-  // no word: nothing of the layer's to wait for; the readout's two are waited for all the same
-  const mute = {readout: two({settled: false}), layers: [], tick: now => { if (now >= 1500) s2(); }}, s2 = () => { mute.readout = two(); };
-  const unsaid = await made(mute).evaluate(R.restWaitAsk(15000, 250)); assert.equal(unsaid.asked, 3); assert.deepEqual(unsaid.missing, []); assert.equal(R.restOf(unsaid).layer, 'unstated');
+  // no element with the word yet (a page read before its screen is made): waited for under the same bound, as pending is
+  const young = {readout: two(), layers: [], tick: now => { if (now >= 1600) young.layers = ['none']; }};
+  const came = await made(young).evaluate(R.restWaitAsk(15000, 250)); assert.equal(came.asked, 4); assert.equal(came.waitedMs, 750); assert.equal(came.absent, false); assert.equal(R.restOf(came).atRest, true);
+  // no element for ever: the bound runs out; none of the three is missing, and the wait says the element was absent
+  const mute = await made({readout: two(), layers: []}).evaluate(R.restWaitAsk(1000, 250));
+  assert.equal(mute.asked, 5); assert.equal(mute.waitedMs, 1000); assert.deepEqual(mute.missing, []); assert.equal(mute.absent, true); assert.equal(R.restOf(mute).layer, 'unstated');
+  // the same with no readout: the quiet alone does not let an absent word through
+  assert.equal((await made({readout: null, layers: []}).evaluate(R.restWaitAsk(500, 250))).asked, 3);
+  // two elements, or a word that is none of the three: nothing to wait for, unstated at once; the readout's two are waited for all the same
+  assert.equal((await made({readout: two(), layers: ['none', 'none']}).evaluate(R.restWaitAsk(15000, 250))).asked, 1);
+  assert.equal((await made({readout: two(), layers: ['ready']}).evaluate(R.restWaitAsk(15000, 250))).asked, 1);
+  const odd = {readout: two({settled: false}), layers: ['ready'], tick: now => { if (now >= 1500) odd.readout = two(); }};
+  const unsaid = await made(odd).evaluate(R.restWaitAsk(15000, 250)); assert.equal(unsaid.asked, 3); assert.deepEqual(unsaid.missing, []); assert.equal(unsaid.absent, false); assert.equal(R.restOf(unsaid).layer, 'unstated');
   // no readout: the layer's word is waited for all the same
   const bare = {readout: null, layers: ['pending'], tick: now => { if (now >= 1250) bare.layers = ['none']; }};
   const alone = await made(bare).evaluate(R.restWaitAsk(15000, 250)); assert.equal(alone.asked, 2); assert.equal(alone.readout, 'no readout'); assert.deepEqual(alone.missing, []);
@@ -114,9 +128,18 @@ test('the reader: the wait, the caller\'s own stillness, then one look as the la
   const out = await R.readRest(never, {boundMs: 1000, now: () => clock, quiet: async () => { clock += 1000; }});
   assert.equal(out.word, 'not at rest'); assert.equal(out.is.atRest, false); assert.deepEqual(out.is.missing, ['frame.atRest', 'data-hairlines']); assert.equal(out.wait.boundMs, 1000);
   assert.deepEqual(never.calls.filter(c => c !== 'readout'), ['wait', 'look'], 'with the bound used up the wait is not taken again');
-  // no word: unstated, in its own word, and not a pass
-  const mute = await R.readRest(made({readout: two(), layers: []}));
-  assert.equal(mute.word, 'unstated'); assert.equal(mute.is.atRest, false); assert.equal(mute.is.unstated, 'the page has no data-hairlines');
+  // a word that is none of the three: unstated at once, in its own word, and not a pass
+  const odd = made({readout: two(), layers: ['ready']}), foreign = await R.readRest(odd);
+  assert.equal(foreign.word, 'unstated'); assert.equal(foreign.is.atRest, false); assert.deepEqual(odd.calls.filter(c => c !== 'readout'), ['wait', 'look']); assert.equal(foreign.wait.asked, 1);
+  // no element with the word, for ever: waited for under the bound, and unstated only when the bound has ended with none; not void's word
+  let tock = 0; const gone = made({readout: two(), layers: []});
+  const mute = await R.readRest(gone, {boundMs: 1000, now: () => tock, quiet: async () => { tock += 1000; }});
+  assert.equal(mute.word, 'unstated'); assert.equal(mute.is.atRest, false); assert.equal(mute.is.unstated, 'the page has no data-hairlines'); assert.equal(mute.wait.asked, 5); assert.deepEqual(mute.is.missing, []);
+  assert.deepEqual(gone.calls.filter(c => c !== 'readout'), ['wait', 'look']);
+  // no element at the look, with the bound not used up: back to the wait, as for pending; the word comes and the page is at rest
+  const y = {readout: two(), layers: ['none']}, young = made(y); let stills = 0;
+  const grew = await R.readRest(young, {quiet: async () => { if (++stills === 1) { y.layers = []; const t0 = young.at(); y.tick = now => { if (now >= t0 + 500) y.layers = ['held']; }; } }});
+  assert.deepEqual(young.calls.filter(c => c !== 'readout'), ['wait', 'look', 'wait', 'look']); assert.equal(grew.backToTheWait, 1); assert.equal(grew.word, 'at rest'); assert.equal(grew.wait.asked, 1 + 3);
   // the caller's stillness may say the page must be waited for from the start (the judge: the mark went down): the bound begins again
   const m = made({readout: two(), layers: ['none']}); let n = 0;
   const twice = await R.readRest(m, {quiet: async () => ++n === 1 ? false : true});
