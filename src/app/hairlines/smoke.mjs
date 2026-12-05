@@ -50,7 +50,8 @@ const frameFor = (slot, index, phase, extra = {}) => {
   const at = (u, v, k) => { const rest = [envelope[0] + w * u, envelope[1] + h * v]; return {rest, screen: [rest[0] + travel * Math.sin(2 * Math.PI * phase + k), rest[1] + travel * Math.cos(2 * Math.PI * phase + k) * 0.6]}; };
   const anchors = [['speed-healthy', 0.34, 0.40], ['speed-channel', 0.56, 0.60], ['wall-thinnest', 0.64, 0.34], ['channel-1', 0.48, 0.72], ['artery-nearest', 0.4, 0.3], ['nerve-breathing', 0.7, 0.5]]
     .map(([id, u, v], k) => ({id, ...at(u, v, k), travel, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
-  return {FIXTURE: true, frame: {index, ...extra}, envelope, anchors};
+  // The labels move by the picture's time on the page's clock: a made-up frame's is its made-up clock.
+  return {FIXTURE: true, frame: {index, ...extra}, pictureMs: extra.timeMs ?? null, envelope, anchors};
 };
 
 const sizes = Object.entries(cfg.layout.sizes);

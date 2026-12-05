@@ -3,8 +3,9 @@
 //
 // This script makes its own build in the folder it is given, with made-up "show": "dwell" lines added to the config
 // in memory (no file in config/ is touched). The scene's own frames are kept from the layer and its wave is held, so
-// the page is still. Made-up frames are then sent to the page on every animation callback, each with the real time
-// since the first as its clock, so the layer runs as it would on a page that draws a picture every callback.
+// the page is still. Made-up frames are then sent to the page on every animation callback, each with the callback's
+// own time on the page's clock as its picture time, so the layer runs as it would on a page that draws a picture every
+// callback. (smoke-answer.mjs reads the answer at the down on the scene's own pictures.)
 //
 // A finger taps a spot (touch down, 40 ms, touch up; the browser's click comes at the lift). Read for each tap:
 // - from the page: the animation callback in which the spot first reads pressed, and the one in which its dot is
@@ -82,7 +83,7 @@ try {
       let i = 0, t0 = null;
       const tick = now => { try { step(now); } catch (e) { window.__pumpError = String(e?.stack ?? e); } };
       const step = now => { if (t0 === null) t0 = now;
-        heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: {FIXTURE: true, frame: {index: i++, timeMs: now - t0}, envelope, anchors}}));
+        heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: {FIXTURE: true, frame: {index: i++, timeMs: now - t0}, pictureMs: now, envelope, anchors}}));
         const entry = {raf: now, done: performance.now()};
         for (const id of ids) entry[id] = {pressed: document.querySelector('button[data-hairline-spot="' + id + '"]')?.getAttribute('aria-pressed') === 'true', dot: !!part(id, 'dot'), line: !!part(id, 'line'), label: !!part(id, 'label')};
         window.__log.push(entry); requestAnimationFrame(tick); };

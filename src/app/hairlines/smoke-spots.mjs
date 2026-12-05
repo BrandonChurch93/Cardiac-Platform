@@ -58,7 +58,7 @@ const frameFor = (slot, index, turned = []) => {
   const anchors = [['speed-healthy', healthy], ['speed-channel', on(0.56, 0.60)], ['wall-thinnest', on(0.64, 0.34)], ['channel-1', on(0.48, 0.72)],
     ['speed-channel-entrance', on(0.3, 0.8)], ['speed-channel-2', second], ['speed-channel-3', [second[0] + 10, second[1]]], ['speed-beside-load', [healthy[0] + 5, healthy[1]]], ['speed-extra', on(0.72, 0.78)]]
     .map(([id, rest], k) => ({id, ...at(rest, k), travel, facing: !turned.includes(id), depth: 0, scenePoint: [0, 0, 0]}));
-  return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
+  return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, pictureMs: index * 1000 / 60, envelope, anchors};
 };
 
 try {

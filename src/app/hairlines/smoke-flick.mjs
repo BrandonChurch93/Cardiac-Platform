@@ -70,7 +70,7 @@ const frameFor = (slot, index) => {
   const envelope = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
   const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v];
   const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel-entrance', on(0.5, 0.62)]].map(([id, rest]) => ({id, rest, screen: rest, travel: 0, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
-  return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
+  return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, pictureMs: index * 1000 / 60, envelope, anchors};
 };
 
 try {
