@@ -459,7 +459,12 @@
   /* The case lists' figure in whole pixels too; each plain line is the fallback. */
   .workmain[data-room]>.directoryStage{right:4%;right:round(4%,1px);width:26%;width:round(26%,1px)}
   .workmain[data-room]>.directoryStage:has(+.caseBoard .caseRail){height:min(57svh,640px);height:round(min(57svh,640px),1px)}
+  /* The kit's depth order: the glass panels stand in front of the hairline labels.
+     The medium rule above already lifts them; this is the same lift at wide. */
+  .workmain>.wings>:not(.stage,[data-hairline-layer]){position:relative;z-index:1}
 }
 @media(min-width:1024px){
   .workmain[data-room]>.directoryStage{margin-top:59px}
+  /* The bottom line stands in front of the labels and of the panels. */
+  .workmain>.waveTransport,.workmain>.beatRow{position:relative;z-index:2}
 }
