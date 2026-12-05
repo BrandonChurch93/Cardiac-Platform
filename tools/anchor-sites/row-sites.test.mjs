@@ -232,15 +232,19 @@ describe('where a row drawn at rest lies',()=>{
   // Ordered by the lead, 9:19 AM MT: where a row is cut at an edge, its line names the box that cuts, which edge, and the px hidden.
   it('says so where an edge cuts the row, with the box that cuts, which edge and the px hidden; the word is still that of its middle',()=>{
     const win='the window';
-    expect(viewOf({box:[10,590,100,20],window,clips:[]})).toEqual({word:OUT,cut:true,cuts:[{edge:'bottom',by:win,px:10,of:20}]});
-    expect(viewOf({box:[10,585,100,20],window,clips:[]})).toEqual({word:IN,cut:true,cuts:[{edge:'bottom',by:win,px:5,of:20}]});
+    expect(viewOf({box:[10,590,100,20],window,clips:[]})).toEqual({word:OUT,cut:true,cuts:[{edge:'bottom',by:win,px:10,of:20,scrolls:'not read'}]});
+    expect(viewOf({box:[10,585,100,20],window,clips:[]})).toEqual({word:IN,cut:true,cuts:[{edge:'bottom',by:win,px:5,of:20,scrolls:'not read'}]});
     // The sheet's lower edge and the window's are one line here: the nearest box that hides the most at that edge is named.
-    expect(viewOf({box:[10,585,100,20],window,clips:[sheet]})).toEqual({word:IN,cut:true,cuts:[{edge:'bottom',by:'div.sheetBody',px:5,of:20}]});
-    expect(viewOf({box:[10,595,100,20],window,clips:[sheet]})).toEqual({word:BOX,cut:true,by:'div.sheetBody',cuts:[{edge:'bottom',by:'div.sheetBody',px:15,of:20}]});
+    expect(viewOf({box:[10,585,100,20],window,clips:[sheet]})).toEqual({word:IN,cut:true,cuts:[{edge:'bottom',by:'div.sheetBody',px:5,of:20,scrolls:'scrolls'}]});
+    expect(viewOf({box:[10,595,100,20],window,clips:[sheet]})).toEqual({word:BOX,cut:true,by:'div.sheetBody',cuts:[{edge:'bottom',by:'div.sheetBody',px:15,of:20,scrolls:'scrolls'}]});
     // A box round the row hides less than the window does at the same edge: the window is named, with the larger number.
-    expect(viewOf({box:[10,590,100,20],window,clips:[{scrolls:true,box:[0,400,800,205],name:'div.tall'}]})).toEqual({word:OUT,cut:true,cuts:[{edge:'bottom',by:win,px:10,of:20}]});
+    expect(viewOf({box:[10,590,100,20],window,clips:[{scrolls:true,box:[0,400,800,205],name:'div.tall'}]})).toEqual({word:OUT,cut:true,cuts:[{edge:'bottom',by:win,px:10,of:20,scrolls:'not read'}]});
     // Two edges at once, each named: top, right, bottom, left in that order.
-    expect(viewOf({box:[-10,395,100,20],window,clips:[sheet]})).toEqual({word:IN,cut:true,cuts:[{edge:'top',by:'div.sheetBody',px:5,of:20},{edge:'left',by:'div.sheetBody',px:10,of:100}]});
+    expect(viewOf({box:[-10,395,100,20],window,clips:[sheet]})).toEqual({word:IN,cut:true,cuts:[{edge:'top',by:'div.sheetBody',px:5,of:20,scrolls:'scrolls'},{edge:'left',by:'div.sheetBody',px:10,of:100,scrolls:'scrolls'}]});
+    // Ordered by the lead, 9:25 AM MT: the line also says of the box that cuts whether it scrolls: "scrolls", "does not scroll" or
+    // "not read". The window's own scrolling is not read by this tool, and a box that does not say is not read either.
+    expect(viewOf({box:[10,95,100,20],window,clips:[fixed]}).cuts).toEqual([{edge:'bottom',by:'div.strip',px:15,of:20,scrolls:'does not scroll'}]);
+    expect(viewOf({box:[10,95,100,20],window,clips:[{box:[0,0,100,100],name:'div.mute'}]}).cuts).toEqual([{edge:'bottom',by:'div.mute',px:15,of:20,scrolls:'not read'}]);
     // A row that no edge cuts, or that is hidden whole, has no such list.
     expect(viewOf({box:[10,10,100,20],window,clips:[]})).toEqual({word:IN,cut:false});
     expect(viewOf({box:[10,900,100,20],window,clips:[sheet]})).toEqual({word:BOX,cut:false,by:'div.sheetBody'});
@@ -259,10 +263,13 @@ describe('where a row drawn at rest lies',()=>{
   const s=surveyOf(config,pages),out=surveyLines(s,{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
   it('is printed at the end of each row\'s line, with the name of the box where a box hides it',()=>{
     const tail=words=>out.find(l=>l.startsWith(`  row "${words}"`)).split('; where it lies at rest: ')[1];
-    expect(['One','Two','Three','Four','Five','Six'].map(tail)).toEqual([IN,BOX+' (the box: div.sheetBody)',BOX+' (the box: div.sheetBody), cut at an edge (the bottom edge of div.sheetBody hides 15.0 px of its 20.0 px height)',OUT,
+    expect(['One','Two','Three','Four','Five','Six'].map(tail)).toEqual([IN,BOX+' (the box: div.sheetBody)',BOX+' (the box: div.sheetBody), cut at an edge (the bottom edge of div.sheetBody (scrolls) hides 15.0 px of its 20.0 px height)',OUT,
       'none of the three: cut off by a box that does not scroll (the box: div.strip)','not read']);
     const two=surveyLines(surveyOf(config,[{...pages[0],rows:[{words:'Wide',value:'1',source:null,at:at([-10,395,100,20],[sheet])}],notDrawn:[]}]),{limits:'x'}).find(l=>l.includes('row "Wide"'));
-    expect(two.split('; where it lies at rest: ')[1]).toBe(IN+', cut at an edge (the top edge of div.sheetBody hides 5.0 px of its 20.0 px height; the left edge of div.sheetBody hides 10.0 px of its 100.0 px width)');
+    expect(two.split('; where it lies at rest: ')[1]).toBe(IN+', cut at an edge (the top edge of div.sheetBody (scrolls) hides 5.0 px of its 20.0 px height; the left edge of div.sheetBody (scrolls) hides 10.0 px of its 100.0 px width)');
+    const low=p=>surveyLines(surveyOf(config,[{...pages[0],rows:[{words:'Low',value:'1',source:null,at:p}],notDrawn:[]}]),{limits:'x'}).find(l=>l.includes('row "Low"')).split(', cut at an edge ')[1];
+    expect(low(at([10,95,100,20],[fixed]))).toBe('(the bottom edge of div.strip (does not scroll) hides 15.0 px of its 20.0 px height)');
+    expect(low(at([10,590,100,20]))).toBe('(the bottom edge of the window (scrolls: not read) hides 10.0 px of its 20.0 px height)');
     // A row that is not drawn is no row at rest and is given no such word.
     expect(out.find(l=>l.includes('"Seven"')).includes('where it lies')).toBe(false);
   });

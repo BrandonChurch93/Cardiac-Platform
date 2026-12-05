@@ -535,6 +535,9 @@ it stands at rest. It presses nothing and moves no pointer.
     the line names the box that cuts (or the window), which edge, and the px of the row hidden there out of the
     row's own height or width. Where more than one box hides the row at the same edge, the one that hides the
     most is named; of equals, the nearest to the row. Ordered by the lead, 5 December 2026, 9:19 AM MT.
+    Of the box that cuts the line also says whether it scrolls: "scrolls" (one of its overflows is `auto` or
+    `scroll`), "does not scroll", or "scrolls: not read". The window's own scrolling is not read, so the window
+    always says "not read". "Scrolls" is the box's style; whether it has more to show is not asked. Ordered 9:25 AM MT.
   - A box round the row counts when it holds the row's place (a row placed out of the flow is cut only by what
     holds its place) and one of its two overflows is not `visible`. It scrolls when one is `auto` or `scroll`.
     What it shows is its inner box as it stands at rest. The nearest box that does not show the row's middle

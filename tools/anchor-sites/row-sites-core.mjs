@@ -111,7 +111,8 @@ export const VIEW={window:'in the window',box:'in a scrolling box but outside wh
  * each as it stands at rest (nothing is moved). The nearest box that does not show the middle gives the word: a box that
  * scrolls, the second word; a box that does not, none of the three. Else the window gives it. cut: an edge shows a part
  * of the row and hides a part; the word is still that of the middle, and cuts lists, edge by edge (top, right, bottom,
- * left), the box that cuts (or "the window"), the px of the row hidden there and the row's own height or width.
+ * left), the box that cuts (or "the window"), whether that box scrolls ("scrolls", "does not scroll", "not read"), the px
+ * of the row hidden there and the row's own height or width.
  * What lies on top of the row is not asked.
  */
 export function viewOf(at){
@@ -128,15 +129,16 @@ export function viewOf(at){
   const cuts=[];
   if(cut)for(const [edge,of,hidden] of [['top',h,b=>b[1]-y],['right',w,b=>x+w-(b[0]+b[2])],['bottom',h,b=>y+h-(b[1]+b[3])],['left',w,b=>b[0]-x]]){
     let most=0,by=null;
-    for(const c of [...clips,{box:win,name:'the window'}]){const px=Math.min(of,hidden(c.box));if(px>most){most=px;by=c.name;}}
-    if(by)cuts.push({edge,by,px:most,of});
+    for(const c of [...clips,{box:win,name:'the window'}]){const px=Math.min(of,hidden(c.box));if(px>most){most=px;by=c;}}
+    // Whether the box that cuts scrolls: its own word when it gives one. The window's own scrolling is not read.
+    if(by)cuts.push({edge,by:by.name,px:most,of,scrolls:by.scrolls===true?'scrolls':by.scrolls===false?'does not scroll':'not read'});
   }
   const more=cut?{cuts}:{},hider=clips.find(c=>!holds(c.box));
   if(hider)return {word:hider.scrolls?VIEW.box:VIEW.none,cut,by:hider.name,...more};
   return {word:holds(win)?VIEW.window:VIEW.outside,cut,...more};
 }
 const viewWords=v=>v.word+(v.by?` (the box: ${v.by})`:'')
-  +(v.cut?`, cut at an edge (${v.cuts.map(c=>`the ${c.edge} edge of ${c.by} hides ${c.px.toFixed(1)} px of its ${c.of.toFixed(1)} px ${c.edge==='top'||c.edge==='bottom'?'height':'width'}`).join('; ')})`:'');
+  +(v.cut?`, cut at an edge (${v.cuts.map(c=>`the ${c.edge} edge of ${c.by} (${c.scrolls==='not read'?'scrolls: not read':c.scrolls}) hides ${c.px.toFixed(1)} px of its ${c.of.toFixed(1)} px ${c.edge==='top'||c.edge==='bottom'?'height':'width'}`).join('; ')})`:'');
 
 /**
  * The survey of the pages read. pages: [{code,address,case,state,ready,anchors:[{id,screen}],marks:[{id,part,kind,state,x1,y1,x2,y2}],
