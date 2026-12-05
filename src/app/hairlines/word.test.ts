@@ -52,7 +52,9 @@ it('stays held while the dots\' ends follow the tissue through three beats: foll
     if (next !== key || !layout) { layout = layOut(scene, layout?.solution ?? null); key = next; }
     pieces = advance(pieces, linesOn(layout, drawn, labels), labels, drawn, now, {calm: 'draw'}).pieces;
     const word = wordFor({scene: true, laidOut: true, owed: true, phases: pieces.map(p => p.life.phase), answering: false});
-    if (said.length || word === 'held') { said.push(word); ends.add(pieces[0].shown!.line[0].map(n => n.toFixed(2)).join(',')); }
+    // A layer that kept no piece would say `held` too (owed, and no place given): the count below is then the red line, not an error here.
+    const end = pieces[0]?.shown?.line[0];
+    if (said.length || word === 'held') { said.push(word); if (end) ends.add(end.map(n => n.toFixed(2)).join(',')); }
   }
   expect(pieces.length).toBeGreaterThan(0);
   // It stood within the first beat, and the dot's end was in many places after that.
