@@ -3,7 +3,7 @@ import {SceneCore} from './SceneCore';
 import type {makeAtlasWith} from '../world/heart/atlas-scene';
 import {createHeartFloor} from '../world/room/heart-floor';
 import {installCaseAtlasSource} from './caseAtlasPreview';
-import {cardsFailed,cardsOwed as cardsAreOwed} from './case-atlas-words';
+import {cardsFailed,cardsOwed as cardsAreOwed,whenCardClaims} from './case-atlas-words';
 import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
@@ -178,16 +178,18 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // `cardsOwed` is the scene's own note that the cards are owed something. It is made
     // - at the first picture, before the mark could be written: a card that stood on the page before the heart is owed from then;
     // - in the call that hears a new ask (`priorbeat:scene`): the page builds a screen's cards before it says the screen;
-    // - when the store asks this scene for the picture (the maker below).
+    // - when the store asks this scene for the picture (the maker below);
+    // - in the call of a card's img's claim that is owed its word (`whenCardClaims`; lead, 5:53 AM MT, 5 December 2026: "the mark
+    //   then comes down with no press and goes up when the imgs are complete: ruled so, that is the truth of the mark."): a card
+    //   that comes with no new ask, the picture already made (the Upcoming button; a window drawn across the phone's width).
     // It is dropped at the first animation callback at which nothing is owed any more, never in the call that brings the last
     // word. The gap between the store's handing out the picture and the imgs' claims is the words' own to know (`toCome` there):
     // the scene does not lean on the page having built its imgs by the callback.
     // AN IMG THAT FAILS is its card's word, and the mark goes up. The scene says it on the element as `data-cards-fault`
     // (ready-waits.ts) at the next animation callback, while a card whose img failed stands on the page. No words on the screen.
     // KNOWN LIMIT (lead, 4:32 AM MT: "a card that begins to watch after the mark with nothing asked anew, is named ... as a
-    // limit"): a card that comes after the mark with no new ask. Where the picture is not made yet, the store's call to the
-    // maker takes the mark off, with no act of the visitor's. Where it is made, the scene is told nothing and the mark stands
-    // while that card's img loads. The paths of the product that do so are listed in the README.
+    // limit"): a card that comes after the mark with no new ask, the picture not made yet. The store's call to the maker takes
+    // the mark off, with no act of the visitor's, some milliseconds after the card came (README).
     // WHAT THE PAGE WAITS FOR (lead, 3:06 AM MT: "while the mark is off the host says what it waits for ... so that a reader
     // that times out prints the cause"): `data-heart-waits`, the words of ready-waits.ts; there only while the mark is off.
     // Written from this scene's own state. The scene never reads it, or its own mark, back.
@@ -213,6 +215,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(waits){delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
       else{delete host.dataset.heartWaits;host.dataset.heartReady='true';}
     };
+    cleanup.push(whenCardClaims(()=>{cardsOwed=true;sayReady();}));
     cleanup.push(()=>{delete host.dataset.heartWaits;delete host.dataset.tissueFault;delete host.dataset.cardsFault;});
     // `data-surface-detail` (surface-detail.ts). A heart that is made whole, with no caller to come after its first picture with
     // more, carries its full surface in that picture, and the scene says so then; it takes the word off when it ends. Where a
@@ -501,7 +504,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       raf=requestAnimationFrame(tick);
     }
     // Back to the front view and the approved size, together. By the key, and under reduced motion, at once; by the page's reset
-    // control in TURN.resetMs (config: motion.interactions, n 11, ms.reset; config has no time of the zoom's own).
+    // control in TURN.resetMs (config: motion.interactions, n 11, ms.reset; config has no time of the zoom's own), or at once when
+    // its message says so (`atOnce:true`, below).
     const reset=(atOnce:boolean,timeMs:number)=>{
       const now=atOnce||reducedMotion(),from=core.azimuth,next=turn.reset(from,timeMs,now),size=zoom.value(),sized=zoom.reset(timeMs,now);
       core.azimuth=next;lastTurn=0;applyZoom();
@@ -509,8 +513,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(((!turn.moving()&&next!==from)||(!zoom.moving()&&sized!==size))&&pictured)draw();
     };
     const control=(event:Event)=>{
-      // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too.
-      if(((event as CustomEvent<unknown>).detail as {view?:unknown}|null)?.view==='reset'){reset(false,event.timeStamp);return;}
+      // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too. With
+      // `atOnce:true` (a press made by a key) it is at once, as the R key is; a word that is not exactly true counts as absent, and
+      // the way back keeps the row's time (lead, 6:20 AM MT, 5 December 2026; kit/02B-SITE-AND-MOTION.md line 84).
+      const detail=(event as CustomEvent<unknown>).detail as {view?:unknown;atOnce?:unknown}|null;
+      if(detail?.view==='reset'){reset(detail.atOnce===true,event.timeStamp);return;}
       // Layer switches are stated on the element: `data-layers-off` lists the layers asked off, in the kit's order, separated by
       // spaces; empty when all are on. The Scar and Channels switches change the drawing (`askLayers`); the scene has no wave yet
       // and no switch for fat or vessels.

@@ -265,6 +265,42 @@ describe('the readout\'s frame.atRest and scene.drawn, in the running scene',()=
   });
 });
 
+/** The reset message's `atOnce` (lead, 6:20 AM MT, 5 December 2026: "{view:'reset',atOnce:true} from a key-made press,
+ * {view:'reset'} from a pointer's"; "with the word true the first drawn event after the message carries turn 0 and atHome true;
+ * without it the way back keeps the row's time; a word that is not exactly true counts as absent").
+ * kit/02B-SITE-AND-MOTION.md line 84: "Keyboard actions and things done hundreds of times a day do not animate. Rows 2, 11 and 28 say
+ * so: by key, instant. The pointer or the drag keeps the row's times." */
+describe('the reset message\'s atOnce, in the running scene',()=>{
+  /** A heart turned by hand, and the turn and `atHome` of every drawn event from here on, in the order sent. */
+  const turned=(search='')=>{
+    const s=setup(search);s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);s.ticks(3);
+    const said:{turn:number;atHome:unknown}[]=[];
+    s.host.addEventListener('priorbeat:drawn',e=>said.push({turn:s.turn(),atHome:(e as CustomEvent<{atHome?:unknown}>).detail.atHome}));
+    expect(s.turn()).toBeCloseTo(.8,9);expect(s.homes.at(-1)).toBe(false);
+    return {...s,said};
+  };
+  for(const search of ['','?studyFrame=7'])
+    it((search?'held':'moving')+': with the word true the first drawn event after the message carries turn 0 and atHome true, and it is drawn in the message\'s own call',()=>{
+      const s=turned(search),pictures=s.draws();
+      s.send({view:'reset',atOnce:true});
+      expect(s.draws()).toBe(pictures+1);expect(s.said).toEqual([{turn:0,atHome:true}]);
+      s.ticks(5);expect(s.turn()).toBe(0);expect(s.said.every(one=>one.turn===0&&one.atHome===true)).toBe(true);
+    });
+  it('without the word the way back keeps the row\'s time: not home before TURN.resetMs, home on the picture that arrives',()=>{
+    const s=turned();s.send({view:'reset'});
+    expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(.8,9);
+    for(let ms=1000/60;ms<TURN.resetMs-1000/60;ms+=1000/60){s.tick();expect(s.turn()).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});}
+    s.ticks(3);expect(s.turn()).toBe(0);expect(s.said.at(-1)).toEqual({turn:0,atHome:true});
+  });
+  for(const word of [1,'true',false,null,{},[true]] as unknown[])
+    it('a word that is not exactly true counts as absent: '+JSON.stringify(word),()=>{
+      const s=turned();s.send({view:'reset',atOnce:word});
+      expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(.8,9);
+      s.tick();s.tick();expect(s.turn()).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});
+      s.ticks(Math.ceil(TURN.resetMs/(1000/60))+2);expect(s.turn()).toBe(0);expect(s.said.at(-1)).toEqual({turn:0,atHome:true});
+    });
+});
+
 /** The drawn event's `atHome` (lead, 4:09 AM MT, 5 December 2026: "atHome: YES ... its own commit"; "home is the screen's own resting
  * view and ... the key speaks only of the visitor's turn and size"). True when the heart is turned as the screen's resting view has
  * it (the front, by the short way) and is as large as that view draws it; said with every picture, of that picture. */
