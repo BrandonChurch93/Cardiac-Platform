@@ -108,7 +108,8 @@ try{
   const placed=JSON.parse(readFileSync(new URL('./placed-cells.json',import.meta.url),'utf8'));
   if(placed.glbSha256!==model.atlas.sha||placed.chart!==M.pin.space)stop('placed-cells.json is not of this heart and chart');
   const cells=layerCells(model.wall,placed,layer);
-  say(`${layer} cells (${cells.ruleWords}): ${cells.count} on the chart (${Object.entries(cells.parts).map(([k,v])=>k+' '+v).join(', ')})`);
+  say(`${layer} cells (${cells.ruleWords}): ${cells.count} on the chart (${Object.entries(cells.parts).map(([k,v])=>k+' '+v).join(', ')})`+
+    (cells.channels?`; by channel: ${Object.entries(cells.channels).map(([k,v])=>k+' '+v).join(', ')}`:''));
   // The look's own numbers, read from the config when they are there. The amount is one number for the whole layer and is not needed.
   const look=M.config.look?.layers,given=look?.[word]?.edgeMm,edgeMm=given??STATED[word]?.edgeMm??null,fadeMm=look?.patchFadeMm??null;
   say(edgeMm===null?`rise: no edge is given for ${layer} (look.layers.${word}.edgeMm is not in the config), so the rise is not judged`
