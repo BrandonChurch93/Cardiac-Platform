@@ -20,7 +20,31 @@ export const SHEET_LINE_GAP_PX = [8, 20];
 export const LINE_EDGE_PX = 1;
 // Report only: the approved picture K1's edges as shares of its width, as the lead gave them (see where they are used).
 export const K1_SHARES = {topLineLeft: 0.0239, topLineRight: 0.9833, topLineLettersRight: 0.9737, leftPanelOuterRim: 0.0437, rightPanelOuterRim: 0.9659};
-const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome', 'popover', 'hairline', 'notice'];
+const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome', 'popover', 'hairline', 'notice', 'stage'];
+// The stage: data-layout-role="stage", the room the heart stands in. The lead's ruling of 5 December 2026, 2:57 AM MT: "stage" is a role
+// of its own kind, neither panel nor line; it covers nothing (census.mjs, marked); "until S1 to S5 are built every view with a marked
+// stage reads unproven on stage/center-and-focal-plane with the sentence that the stage's conditions are not built; never satisfied."
+// And, provisional until the look sample: "the window may cut the stage's box, and so may a clipping box above it. The stage is the
+// room, not a surface; it is left out of the cut-surface check as canvas and main are." Its visible box is "what is left of its box
+// inside the window and inside every clipping box above it"; "the audit prints both boxes for every view with a stage; a stage whose
+// visible box is empty fails (say which clause carries it), it is not unproven." The clause that carries it is this one.
+export const STAGE_NOT_BUILT = "the stage's conditions (S1 to S5, and the centre rules (i) and (ii)) are not built in this judge yet";
+const px1 = v => Math.round(v * 10) / 10;
+// Every element marked stage in a census, in view or not: its whole box and its visible box, [left, top, width, height] in CSS px.
+export const stageBoxes = census => (census?.elements ?? []).filter(e => e.role === 'stage').map(e => ({element: e.desc, i: e.i, box: e.rect, visibleBox: e.visible ?? null}));
+// What the stage clause reads on a view with a marked stage, from what it read without regard to the mark. A view with no stage is untouched.
+export function heldByStage(o, plain, still) {
+  if (!plain.length && !still.length) return o;
+  const say = b => b.element + ': box ' + b.box.map(px1).join(',') + ' px, visible box ' + (b.visibleBox ? b.visibleBox.map(px1).join(',') + ' px' : 'empty');
+  const list = still.length ? still : plain, marked = list.length + ' element(s) marked stage at the ' + (still.length ? 'still' : 'plain') + ' address (' + list.map(say).join('; ') + ')';
+  const facts = {...o.facts, stage: {markedAtThePlainAddress: plain.length, markedAtTheStillAddress: still.length, atThePlainAddress: plain, atTheStillAddress: still,
+    boxes: 'left, top, width, height in CSS px; the visible box is what is left of the box inside the window and inside every clipping box above it', provisional: true}};
+  const empty = [['plain', plain], ['still', still]].flatMap(([w, l]) => l.filter(b => !b.visibleBox).map(b => b.element + ' at the ' + w + ' address'));
+  if (empty.length) return obs(o.limit, o.clause, 'failed', 'a marked stage has an empty visible box, nothing of its box being left inside the window and inside every clipping box above it (provisional): ' + empty.join(', ') + '; ' + marked + (o.result === 'failed' ? '; and: ' + o.reason : ''), facts);
+  if (o.result === 'failed') return obs(o.limit, o.clause, 'failed', o.reason + '; ' + marked, facts);
+  return obs(o.limit, o.clause, 'unproven', marked + '; ' + STAGE_NOT_BUILT + ', so on a view with a marked stage this clause is unproven. Read without regard to the mark it was ' + o.result + ': ' + o.reason,
+    {...facts, ...(o.basis ? {basisWithoutTheMark: o.basis} : {})});
+}
 // Proposed, not ruled: the largest side of a small mark that may be called chrome without being a line (the guide's pointer).
 export const CHROME_MARK_MAX_PX = 64;
 // Where the heart stands, as shares of the window. Ruled by the lead (3:36 PM and 4:45 PM MT, 4 December 2026); the medium range is provisional.
@@ -144,10 +168,11 @@ export function measure(census, tuple) {
   const roleFaults = [], unverified = [], bottomLine = [];
   for (const e of marks) {
     // Each fault names the kind of clause it belongs to: panel, line (chrome and chips), hairline, or unknown.
-    const kind = PANEL.includes(e.role) || e.role === 'popover' || e.role === 'card' ? 'panel' : e.role === 'chrome' || e.role === 'chip' || e.role === 'notice' ? 'line' : e.role === 'hairline' ? 'hairline' : 'unknown';
+    const kind = PANEL.includes(e.role) || e.role === 'popover' || e.role === 'card' ? 'panel' : e.role === 'chrome' || e.role === 'chip' || e.role === 'notice' ? 'line' : e.role === 'hairline' ? 'hairline' : e.role === 'stage' ? 'stage' : 'unknown';
     const b = e.visible, say = why => roleFaults.push({element: e.desc, i: e.i, role: e.role, kind, why, box: b});
     const overCentre = () => centre && b[0] <= centre[0] && centre[0] <= b[0] + b[2] && b[1] <= centre[1] && centre[1] <= b[1] + b[3];
     if (!ROLES.includes(e.role)) { say('unknown role'); continue; }
+    if (e.role === 'stage') continue; // a role of its own kind: nothing is asked of it here (its conditions S1 to S5 are not built)
     if (e.role === 'chrome') {
       if (!flat(e)) say('chrome is turned or tilted');
       let atBottom = b[1] + b[3] >= vh - 1 || e.rect[1] + e.rect[3] + census.scroll[1] >= census.document[1] - 1;
@@ -236,7 +261,8 @@ export function measure(census, tuple) {
   // then printed as "cut by the window by 124.4 px" for a figure that lay wholly inside a scrolling box, out of view.)
   // Only the outermost cut element of a nest is listed. The page's own ground (90 percent of the window or more) is not a surface.
   const painted = e => Object.values(e.paint).some(Boolean);
-  const candidates = census.elements.filter(e => !['canvas', 'main'].includes(e.tag) && !e.target && !e.inTarget && area(e.rect) < 0.9 * vw * vh &&
+  // The stage is the room, not a surface: the window and a clipping box above it may cut its box (lead, 5 December 2026, 2:57 AM MT, provisional).
+  const candidates = census.elements.filter(e => !['canvas', 'main'].includes(e.tag) && e.role !== 'stage' && !e.target && !e.inTarget && area(e.rect) < 0.9 * vw * vh &&
     (e.role !== null || (painted(e) && (holds.has(e.i) || (!e.visible && area(e.rect) >= 44 * 44)))));
   const cutOf = e => {
     const r = e.rect, win = pastWindow(r, e.clippedBy, vw, vh);
@@ -492,7 +518,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
   // The focal plane is not in any picture; it is read from the scene readout and cross-checked (slice 3), so this
   // clause can fail here and cannot yet be satisfied here.
   {
-    const clause = 'center-and-focal-plane', o = still?.outline ?? null, none = noStageHeart[tuple.screen], R = STAGE_RULE, W = tuple.width, H = tuple.height;
+    const clause = 'center-and-focal-plane', o = still?.outline ?? null, none = noStageHeart[tuple.screen], R = STAGE_RULE, W = tuple.width, H = tuple.height, before = out.length;
     const facts = {address: still?.record?.load?.address ?? null, rule: R, topShare: L.phone.heartTopShare, outline: o};
     if (!o) out.push(obs('stage', clause, 'unproven', 'no picture of the still page with its canvases hidden' + (still?.error ? ': ' + still.error : ''), facts));
     else if (none) {
@@ -525,6 +551,8 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
           : obs('stage', clause, 'unproven', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px) stands at ' + cx.toFixed(4) + ', ' + cy.toFixed(4) + ' of the window, inside the range' + how + '; the focal plane is not yet cross-checked in pixels (slice 3)', facts));
       }
     }
+    // A view with a marked stage: unproven with the sentence, never satisfied and never not applicable; an empty visible box fails. Both boxes are printed.
+    for (let k = before; k < out.length; k++) out[k] = heldByStage(out[k], stageBoxes(census), stageBoxes(still?.census));
   }
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
   {

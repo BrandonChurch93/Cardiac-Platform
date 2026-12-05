@@ -85,7 +85,12 @@ export function census(opts) {
     }
     return out;
   };
-  const marked = e => { const m = e.closest('[data-layout-role],[data-hairline-part]'); return m ? index.get(m) : -1; };
+  // The nearest mark at or above an element. The stage covers nothing (lead, 5 December 2026, 2:57 AM MT: "a surface or a text node whose
+  // nearest mark is the stage counts as unmarked"): what stands in a stage with no nearer mark of its own is outside every mark. The
+  // stage itself is no unmarked surface: it answers for itself and for nothing it holds. For a text node, `own` is false: its parent
+  // is where the words are, so words directly in the stage are unmarked.
+  const marked = (e, own = true) => { const m = e.closest('[data-layout-role],[data-hairline-part]');
+    return !m || (m.getAttribute('data-layout-role') === 'stage' && !(own && m === e)) ? -1 : index.get(m); };
   const targetSel = 'a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab],[role=link],[role=slider],' +
     '[role=checkbox],[role=switch],[role=radio],[role=menuitem],[role=option],[tabindex]:not([tabindex="-1"]),[contenteditable=""],[contenteditable=true]';
   const targets = new Set(document.body.querySelectorAll(targetSel));
@@ -162,7 +167,7 @@ export function census(opts) {
       // No part of this text is in view. It is never dropped unseen: it is listed with what hides it.
       const name = text.replace(/\s+/g, ' ').trim().slice(0, 80), h = hiddenBy(parent, r);
       outOfView.push({text: name, in: desc(parent), rect: box(r), fontSize: parseFloat(cs(parent).fontSize), by: h ? (h.scrolls ? 'scrolling box' : 'box that cannot scroll') : 'window', ...(h ? {box: h.desc} : {}),
-        style: styleOf(cs(parent)), order, parent: index.get(parent), ancestors: up(parent), heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'), markedBy: marked(parent)});
+        style: styleOf(cs(parent)), order, parent: index.get(parent), ancestors: up(parent), heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'), markedBy: marked(parent, false)});
       continue;
     }
     const s = cs(parent), digits = {};
@@ -183,7 +188,7 @@ export function census(opts) {
         chars.push([text[k], ...[q.left, q.top, q.width, q.height].map(n => Math.round(n * 100) / 100)]);
       }
     }
-    runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), ...(by.length ? {clippedBy: by} : {}), ...(chars ? {chars, opacity: opacity(parent)} : {}), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent),
+    runs.push({text: text.replace(/\s+/g, ' ').trim(), rect: box(r), ...(by.length ? {clippedBy: by} : {}), ...(chars ? {chars, opacity: opacity(parent)} : {}), visible: c, parent: index.get(parent), parentDesc: desc(parent), markedBy: marked(parent, false),
       inTarget: !!parent.closest(targetSel), transforms: chain(parent).length,
       ancestors: up(parent), order, heading: !!parent.closest('h1,h2,h3,h4,h5,h6,[role=heading]'),
       style: styleOf(s),

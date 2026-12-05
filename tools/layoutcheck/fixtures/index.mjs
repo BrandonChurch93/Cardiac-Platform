@@ -13,6 +13,7 @@ const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: 
 // "APPROVED as you state it (every text node and painted surface inside a marked element, every panel measures flat, then not applicable)").
 const edge = 'inward-edge-ratio-and-text-slant', hover = 'hover-panel-facing', square = 'square-list-or-document', angles = r => ({[edge]: r, [hover]: r, [square]: r});
 const flatSheets = 'every text node and painted surface is inside a marked element, and every panel measures flat';
+const stageNotBuilt = "the stage's conditions (S1 to S5, and the centre rules (i) and (ii)) are not built in this judge yet";
 const zero = {[cap]: 'elements let off as following time: 0'}; // a screen with none says zero
 export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter(([clause, words]) => !observations.some(o => o.clause === clause && o.reason.includes(words)))
   .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
@@ -186,5 +187,18 @@ export const fixtures = [
   fx('mover-unmarked', 'wide', {[cap]: U}, zero),
   fx('follows-words-box-differs', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "words" keeps its box'}),
   fx('follows-unknown-value', 'wide', {[cap]: U}, {[cap]: 'is not one of "place" and "words"'}),
-  fx('follows-marked-at-one-address', 'wide', {[cap]: U}, {[cap]: 'carries the mark at one address only'})
+  fx('follows-marked-at-one-address', 'wide', {[cap]: U}, {[cap]: 'carries the mark at one address only'}),
+  // The stage mark (lead, 5 December 2026, 2:57 AM MT): a role of its own kind that covers nothing. Until its conditions S1 to S5 are
+  // built, a view with a marked stage reads unproven on the stage clause with that sentence, and is never satisfied there. The window
+  // and a clipping box above it may cut the stage's box: it is no cut surface, and both of its boxes are printed. An empty visible box fails.
+  fx('stage-marked', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, {[stage]: stageNotBuilt}),
+  fx('stage-marked', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, {[stage]: stageNotBuilt}),
+  fx('stage-marked', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {[stage]: stageNotBuilt}),
+  fx('stage-holds-words', 'wide', {[stage]: U, [count]: F}, {[stage]: stageNotBuilt, [count]: '1 text node(s) lie outside every marked element'}),
+  fx('stage-holds-words', 'phone', {[stage]: U, [count]: F, ...angles(U)}, {[count]: '1 text node(s) lie outside every marked element'}),
+  fx('stage-cut-by-window', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -192,64,2304,522 px, visible box 0,64,1920,522 px'}),
+  fx('stage-cut-by-window', 'medium', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box -128,64,1536,368 px, visible box 0,64,1280,368 px'}),
+  fx('stage-cut-by-fixed-box', 'wide', {[stage]: U, [runs]: S, [count]: S, [cap]: S}, {[stage]: 'box 526,14,868,622 px, visible box 576,64,768,522 px'}),
+  fx('stage-out-of-view', 'wide', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'}),
+  fx('stage-out-of-view', 'phone', {[stage]: F, [runs]: S, [count]: S}, {[stage]: 'has an empty visible box'})
 ];
