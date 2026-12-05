@@ -1,5 +1,5 @@
-import {Vector3,type PerspectiveCamera} from 'three';
-import {pxPerMm,viewDepth,type HeartSource} from './scene-readout';
+import {Vector3,type Object3D,type PerspectiveCamera} from 'three';
+import {pxPerMm,viewDepth} from './view-scale';
 
 /** How far a hand's drag turns the heart.
  *
@@ -73,7 +73,7 @@ export function grabRadius(grab:Grab):GrabRadius{
 }
 
 /** A point of the heart at rest (the heart's own mm), where it stands in the scene's mm at `seconds` of the beat; null for none. */
-export function inScene(rest:readonly number[]|null,heart:Pick<HeartSource,'organ'|'pointAtTime'>,seconds:number):Vector3|null{
+export function inScene(rest:readonly number[]|null,heart:{organ:Object3D;pointAtTime(p:Vector3,seconds:number,out:Vector3):Vector3},seconds:number):Vector3|null{
   if(!rest)return null;
   const point=new Vector3(rest[0],rest[1],rest[2]);
   heart.pointAtTime(point,seconds,point);

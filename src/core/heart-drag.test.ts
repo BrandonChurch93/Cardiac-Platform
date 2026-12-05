@@ -1,7 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import {PerspectiveCamera,Vector3} from 'three';
 import {dragTurnPerPx,eyeTurnPerPx,grabRadius,type GrabRadius} from './heart-drag';
-import {pxPerMm,viewDepth} from './scene-readout';
+import {pxPerMm,viewDepth} from './view-scale';
 
 /** An eye the way SceneCore stands it: `away` mm from the centre, turned `azimuth` round the upright line through it, lifted `elevation`. */
 function eye(azimuth=0,elevation=0,away=400,center:readonly [number,number,number]=[0,0,0]){
