@@ -103,6 +103,10 @@ when the pointer goes out of the page, and at Escape, wherever there is a scene 
 (lead, 5 December 2026: one rule). The scene draws no picture for the asking on a page held for study, so there the
 word stays `pending` until a picture comes for another reason.
 
+On a page held for study a label whose place changes (the window is resized) is at its new place on the picture that
+names it and the word stays `held` (lead, 5 December 2026): no picture follows by itself there, and a label that left
+first would wait for one. Everywhere else a label leaves its old place before it arrives at the new one.
+
 The page has no word of its own for a scene that could not start. `failed` of `src/bootstrap.ts` makes the heart's
 element a status (`role="status"`) with the words that say so; the layer reads that role and watches it, and
 `index.test.tsx` fails if that file stops writing it. PROVISIONAL (lead, 5 December 2026): the reading of `role="status"`

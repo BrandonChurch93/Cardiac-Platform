@@ -237,3 +237,27 @@ it('does not say pending for a rest that brings nothing: on the spot of a label 
   pictures(1);
   expect(word(p)).toBe('held');
 });
+
+// The lead, 12:30 PM MT, 5 December 2026: "on a page held for study a label takes its new place on the picture that names it."
+// Read BUILT before the mend: the window of a study page made smaller, one picture came, the labels left on it and stayed
+// out, the word `pending`, for as long as no other picture came.
+it('on a page held for study, puts every label at its new place on the one picture that names it: they stand, and the word is held, with no picture after', () => {
+  const p = mount('FI-4', fi4.heartState);
+  const places = () => p.root.querySelectorAll('[data-hairline-part]').filter(el => el.getAttribute('data-hairline-part') === 'label')
+    .map(el => ({id: el.getAttribute('data-hairline-id'), state: el.getAttribute('data-hairline-state'), at: el.style.left + ' ' + el.style.top}));
+  for (let n = 1; n <= 3; n++) rested(p, n * tick, true);
+  const before = places();
+  expect(before.map(l => l.state)).toEqual(['held', 'held', 'held']);
+  expect(word(p)).toBe('held');
+  // As when the window is made smaller: the heart stands elsewhere in the page, in one picture, and none follows it.
+  const raw = drawnFor(f, 0, true), dx = -240, dy = -90;
+  const there = ([x, y]: readonly [number, number]): [number, number] => [x + dx, y + dy];
+  p.send(drawnEvent, {...raw, pictureMs: 1000, frame: {...raw.frame, timeMs: 1000},
+    envelope: [raw.envelope[0] + dx, raw.envelope[1] + dy, raw.envelope[2] + dx, raw.envelope[3] + dy],
+    anchors: raw.anchors.map(a => ({...a, screen: there(a.screen), rest: there(a.rest)}))});
+  const after = places();
+  expect(after.map(l => [l.id, l.state])).toEqual(before.map(l => [l.id, 'held']));
+  // Each at a place it did not have.
+  expect(after.filter((l, i) => l.at === before[i].at).map(l => l.id)).toEqual([]);
+  expect(word(p)).toBe('held');
+});
