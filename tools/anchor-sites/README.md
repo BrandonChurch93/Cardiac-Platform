@@ -18,6 +18,8 @@ Nothing here is placed by eye.
 - `scar-truth.mjs` is the truth instrument for the tissue layers (Scar, Channels), run by hand against the built product.
   `scar-truth-core.mjs` is its judgment, with no browser in it. `scar-truth.test.mjs` tests that judgment;
   `npm test` picks it up. See "The scar's truth instrument" below.
+- `wall-bodies.test.mjs` holds the wall in every body the product loads to the pin. `wall-bodies.mjs` is its reader.
+  `npm test` picks it up. See "The wall in every body" below.
 
 ## The rule for a site
 
@@ -98,13 +100,32 @@ tissue that is not healthy and the ends of the recorded plan lines (v1, v2) fall
 where each site falls, in page px and as a share of the heart's box. These are computed from the model and the measured
 canvas box. The scene draws no wave, scar, channel or plan line on the heart, and reads no site until config holds them.
 
+## The wall in every body
+
+A site is a place on one mesh, the outside wall the registration is pinned to
+(`pin.mesh`, "Fused epicardium and outflow walls", on the muscle layer). The product loads that wall from packed bodies:
+- the embedded body, `src/world/heart/geometry.field`, used by the app. It must unpack to the pinned file, byte for byte;
+- the light body, which the site loads first. It must hold the wall and nothing else;
+- the full body, which the site loads after. It holds the other 65 meshes and must hold no wall of its own:
+  the wall a visitor sees there is still the light body's.
+
+`wall-bodies.test.mjs` makes the light and the full body the way the build does (`bodyParts` in
+`tools/first-heart-assets.mjs`), unpacks all three with the product's own `unpackGeometry`, and holds the wall's
+points and triangles to `pin.positionsSha256` and `pin.indicesSha256`, and every other attribute and mesh to the
+pinned file (`pin.glbSha256`). No browser. It also alters one byte of each body, four ways (how the points are
+packed, the compressed stream, the unpacked points, the unpacked triangles), and holds that each is caught.
+`WALL_BODIES_PRINT=1 npx vitest run tools/anchor-sites/wall-bodies.test.mjs` prints what each altered byte gives.
+The test is stricter than a site needs: a changed normal, or a changed hidden mesh, fails it too.
+
 ## The scar's truth instrument
 
 `scar-truth.mjs` judges the built product, not the source: `npm run build`, then
 `node tools/anchor-sites/scar-truth.mjs`. Options: `--path` (the screen; the key screen FI-4 when left out),
 `--size 1920x1080` (or `wide`, `medium`, `tablet`, `phone`: the config's four sizes), `--frame 0`, `--layer Scar`
 (or `Channels`), `--wait 30` (seconds), `--dist dist`. The browser is `CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`.
-It writes no file. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge".
+It writes no file of its own and removes none. The browser keeps a profile; the instrument gives it one folder that
+stays (`--profile`, or `anchor-sites-scar-truth-profile` in the system's temporary folder) and prints its size in
+bytes. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge".
 
 What it does. It opens the screen held at `?studyFrame=0`. It waits for the page's own word that the scar is in the
 picture: the heart element's `data-tissue-layers` (`scar`, `scar channels`, or empty), written when the picture that
