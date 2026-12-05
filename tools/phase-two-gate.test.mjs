@@ -1103,7 +1103,7 @@ describe('all named lines are enforced',()=>{
     // process.env.NAME stands three times. The private blockout directory, an input, once. NODE_OPTIONS twice: by the gate
     // at the start, to refuse a caller that set it, and inside a child, to see whether it was started with the witness
     // preloaded. The search does not find a read written with a bracket or the whole of process.env taken, and
-    // tools/phase-two-witness.mjs holds one of each. What stands against another of those is the two pins of the gate's code.
+    // tools/phase-two-witness.mjs holds one of each. What stands against another of those is the pin over the gate's five files, which a line of code added to any of the five moves; for tools/phase-two-check.mjs the pin of that file's code moves as well, and for tools/gate.mjs and the other three that one pin alone.
     const reads=['tools/gate.mjs','tools/phase-two-check.mjs','tools/phase-two-witness.mjs','tools/phase-two-blockout.mjs','tools/judged-list.mjs']
       .flatMap(f=>[...readFileSync(f,'utf8').matchAll(/process\.env\.([A-Za-z0-9_]+)/g)].map(m=>m[1]));
     expect(reads.sort()).toEqual(['CARDIAC_PHASE2_BLOCKOUT_DIR','NODE_OPTIONS','NODE_OPTIONS']);
