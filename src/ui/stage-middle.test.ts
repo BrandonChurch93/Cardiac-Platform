@@ -47,7 +47,8 @@ it('keeps the stage of the other screens at the top of its row at its own height
   const [rowMin]=declared('.wings','min-height');
   expect(rowMin).toBeTruthy();
   expect(declared(rest+' .wings>.stage','align-self',wide)).toEqual(['start']);
-  expect(declared(rest+' .wings>.stage','height',wide)).toEqual([rowMin]);
+  // The row's own length first, as the fallback, then the same length in whole pixels.
+  expect(declared(rest+' .wings>.stage','height',wide)).toEqual([rowMin,`round(${rowMin},1px)`]);
 });
 
 // Between the medium and wide breakpoints: one panel at a time, the stage a square
