@@ -24,6 +24,10 @@ Nothing here is placed by eye.
   `npm test` picks it up. See "The page over the canvas" below.
 - `wall-bodies.test.mjs` holds the wall in every body the product loads to the pin. `wall-bodies.mjs` is its reader.
   `npm test` picks it up. See "The wall in every body" below.
+- `row-sites.mjs` is a survey, run by hand against the built product: the rows each screen shows, the site the config
+  names for each, and the line the page draws from it at rest. `row-sites-core.mjs` is its pure part;
+  `row-sites.test.mjs` tests that part, and `npm test` picks it up. It judges nothing.
+  See "The rows and their sites: a survey" below.
 
 ## The rule for a site
 
@@ -320,6 +324,11 @@ config's lines, and the exit code is 2: nothing was judged, and it is no FAIL of
 hold the layer and the page marks none, it FAILS as before. Where the config does not say (no such screen, no
 `heartState`, no list of states), the instrument says so and judges as before. It keeps no table of its own.
 Ruled by the lead, 5 December 2026.
+The config's own sentence on those lists (`heart.layers.about`; line 1373 of `config/showcase.json` at 5294fe8,
+the subject's commit): "What the tissue shows in each state. scar.states and channels.states name the states in
+which the scar, and the channels through it, are drawn; a state in neither list shows the plain tissue. The lists
+only grow as a case builds up: what is found stays found. Every name is one of heart.states. PROVISIONAL until the
+look sample." So the lists, and a "NOT ON THIS SCREEN" read from them, are PROVISIONAL until the look sample.
 
 It FAILS when
 - the page's mark never holds the word `scar` inside the time limit: the scar is not drawn. It still takes the
@@ -459,3 +468,39 @@ One browser (software GL), pixel ratio 1. It writes no file; the browser's profi
 Not test first, said plainly. Two changes to this tool were made with test and code together, after trial runs,
 and not test first: the pointer's stride (8 px a move, where it was 1) and where the pointer may press (room
 asked for each side, where it was the same room on both). Every other change had its test written and seen red first.
+
+## The rows and their sites: a survey
+
+`row-sites.mjs` (its pure part `row-sites-core.mjs`, its tests `row-sites.test.mjs`) is a survey of the BUILT
+product. It judges nothing: every line is headed "survey, nothing judged", it makes no verdict, the exit code is 4
+when the survey was made (2 when it could not be made), and no check hangs on it. Asked by the lead, 5 December 2026.
+
+    npm run build
+    node tools/anchor-sites/row-sites.mjs [--size 1920x1080] [--frame 0] [--wait 30] [--dist dist] [--only FI-4,FI-3] [--profile <folder>]
+
+For each screen of the config (`screens[]`) it opens the screen held at `?studyFrame=<frame>` and reads the page as
+it stands at rest. It presses nothing and moves no pointer.
+
+- A row is an entry of a description list the page shows (its words and its value as written), or any other
+  element the page marks with `data-hairline-source`. A numbered list is not a row; it is counted and said.
+- The config's word on a row: the entries under the page's case (`cases.<case>`, found by the case number) whose
+  `name` or `label` is the row's words as written. Letters' case and runs of blanks apart, no near match is made.
+  The config names a site for the row when such an entry has an `anchor`, or when a site of
+  `cases.<case>.sites.list[]` has the entry (or one of the entry's `values`) as its `value`.
+  A row with no entry by its words is said so; what carries its value is printed apart and names nothing.
+- The page's line from a row: the row's `data-hairline-source` and the hairline layer's line with the id
+  `source:<that word>`. Its end at the heart is the end nearest the site's point in the scene's last
+  `priorbeat:drawn` (listened for, never sent); with no such point, the line's first point, and the line says which.
+- Where that end lies: the tool makes the heart's own picture from the page's readout as the truth instrument does,
+  holds its outline to the page's within 0.5 px, and says whether the pixel is the heart's, which chart cell lies
+  under it, and whether that cell is the Scar layer's own or the Channels layer's own. Where it cannot, it says why.
+- Two lists: rows that draw a line with no site named in the config; sites named in the config (every site of a
+  case's list and every `anchor`) that no row draws to, each with the screens whose drawn event carries it and the
+  screens where a label's line goes to it.
+- NOT READ AT REST: a row the config names a site for, from which the page at rest draws no line. Whether a press
+  or a pointer would show a line there is not read. A row with no site named and no line may also have a line
+  after a press; this survey cannot say, and does not list it.
+
+Limits, printed with it: one size, one frame, the PIN camera (`?studyFrame`), software drawing.
+It writes no file and removes none; the browser's profile stays in one folder
+(`anchor-sites-row-sites-profile` in the temporary folder, or `--profile`), its size printed.

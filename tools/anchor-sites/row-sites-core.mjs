@@ -1,0 +1,138 @@
+// The rows and their sites: the pure part of the survey (row-sites.mjs). It judges nothing.
+//
+// A row is an entry of a list the page shows beside the heart (its words and its value as written). The config may name
+// a site on the heart for it: by an entry's own "anchor", or by a site (cases.<case>.sites.list[]) whose "value" is the
+// entry. The page may draw a line from the row to the heart (the row's data-hairline-source, and the hairline layer's
+// line with the id "source:<that word>"). This file pairs the three and lists what does not pair. No near match is made:
+// a row is found in the config by its words as written (letters' case and runs of blanks apart), and by nothing else.
+
+/** The survey's exit code: nothing was judged (as the diagnoses of scar-truth.mjs leave with 4). */
+export const SURVEY_CODE=4;
+const HEAD='survey, nothing judged: ';
+const flat=s=>String(s??'').replace(/\s+/g,' ').trim().toLowerCase(),tight=s=>flat(s).replace(/ /g,'');
+const isObject=o=>o!==null&&typeof o==='object';
+
+/** Every object under a case, with its path as the config would be read ("cases.wren.channels[0]"), in the config's order. */
+function walk(node,path,visit){
+  if(!isObject(node))return;
+  if(!Array.isArray(node))visit(node,path);
+  for(const [k,v] of Array.isArray(node)?node.entries():Object.entries(node))walk(v,Array.isArray(node)?`${path}[${k}]`:`${path}.${k}`,visit);
+}
+
+/** The config's key of the case a page names by its case number ("c-0417" is cases.wren); null when no case carries it. */
+export function caseKeyOf(config,caseNumber){
+  const want=flat(caseNumber);if(!want)return null;
+  for(const [key,c] of Object.entries(config?.cases??{}))if(isObject(c)&&flat(c.patient?.caseNumber?.value)===want)return key;
+  return null;
+}
+
+/** The entries of a case whose name or label is the row's words as written. */
+export function entriesOf(config,caseKey,words){
+  const want=flat(words),found=[];if(!want||!caseKey)return found;
+  walk(config?.cases?.[caseKey],'cases.'+caseKey,(o,path)=>{
+    const by=typeof o.name==='string'&&flat(o.name)===want?'name':typeof o.label==='string'&&flat(o.label)===want?'label':null;
+    if(by)found.push({path,by,anchor:typeof o.anchor==='string'?o.anchor:null,values:Array.isArray(o.values)?o.values.filter(v=>typeof v==='string'):[]});});
+  return found;
+}
+
+/** The entries of a case whose value, written with its unit, is the row's value as written (blanks apart). Kept apart from the words. */
+export function valueEntriesOf(config,caseKey,value){
+  const want=tight(value),found=[];if(!want||!caseKey)return found;
+  walk(config?.cases?.[caseKey],'cases.'+caseKey,(o,path)=>{
+    if((typeof o.value==='number'||typeof o.value==='string')&&tight(String(o.value)+(typeof o.unit==='string'?o.unit:''))===want)found.push({path});});
+  return found;
+}
+
+/** The sites of a case, as the config lists them. */
+export function sitesOf(config,caseKey){
+  const list=config?.cases?.[caseKey]?.sites?.list;
+  return Array.isArray(list)?list.map((s,i)=>({id:s.id,value:s.value,path:`cases.${caseKey}.sites.list[${i}]`})):[];
+}
+
+/**
+ * Which site the config names for a row. named: by an entry's anchor, or by a site whose value is the entry (or one of the
+ * entry's values). byValue: only for a row with no entry by its words; what carries the row's value, given apart, naming nothing.
+ */
+export function siteOfRow(config,caseKey,row){
+  const entries=entriesOf(config,caseKey,row.words),sites=sitesOf(config,caseKey),named=[],add=n=>{if(!named.some(m=>m.id===n.id))named.push(n);};
+  for(const e of entries){
+    if(e.anchor)add({id:e.anchor,by:e.path+'.anchor',listed:sites.some(s=>s.id===e.anchor)});
+    for(const s of sites)if(s.value===e.path||e.values.includes(s.value))add({id:s.id,by:`${s.path}.value = ${s.value}`,listed:true});
+  }
+  const byValue=entries.length?[]:valueEntriesOf(config,caseKey,row.value).map(e=>({path:e.path,sites:sites.filter(s=>s.value===e.path).map(s=>s.id)}));
+  return {entries,named,byValue};
+}
+
+const pointOf=p=>Array.isArray(p)?[p[0],p[1]]:isObject(p)?[p.x,p.y]:null;
+/**
+ * The line the page draws from a row: the hairline layer's line whose id is "source:" and the row's own source word.
+ * Its end at the heart is the end nearest the site's point in the scene's drawn event when the event carries the site;
+ * otherwise the line's first point, and the words say which.
+ */
+export function lineOfRow(row,marks,anchors=[]){
+  if(!row.source)return {marked:false,drawn:false};
+  const line=(marks??[]).find(m=>m.id==='source:'+row.source&&m.part==='line'&&m.kind==='source');
+  if(!line)return {marked:true,drawn:false};
+  const a=[line.x1,line.y1],b=[line.x2,line.y2],site=pointOf((anchors??[]).find(x=>x.id===row.source)?.screen),far=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+  const swap=site!==null&&far(b,site)<far(a,site);
+  return {marked:true,drawn:true,id:line.id,state:line.state,heartEnd:swap?b:a,rowEnd:swap?a:b,endBy:site!==null?'the end nearest the site\'s point in the drawn event':'the line\'s first point'};
+}
+
+/** Where a line's far end lies, in words: what the pixel under it is, and which layer's own cells the place belongs to. */
+export function endWordsOf(at){
+  if(!at?.px)return 'outside the picture';
+  const px=`(pixel [${at.px.join(', ')}])`;
+  if(!at.onHeart)return 'off the heart\'s own pixels '+px;
+  if(!at.placed)return `on the heart's own pixels ${px}; its chart cell is not found: ${at.reason}; the layer is not said`;
+  const layer=at.scar&&at.channels?'on the Scar layer\'s own cells and on the Channels layer\'s':at.scar?'on the Scar layer\'s own cells, not on the Channels layer\'s'
+    :at.channels?'on the Channels layer\'s own cells, not on the Scar layer\'s':'on neither the Scar layer\'s own cells nor the Channels layer\'s';
+  return `on the heart's own pixels ${px}; chart cell [${at.cell.join(', ')}], ${at.name}; ${layer}`;
+}
+
+/**
+ * The survey of the pages read. pages: [{code,address,case,state,ready,anchors:[{id,screen}],marks:[{id,part,kind,state,x1,y1,x2,y2}],
+ * rows:[{words,value,source}],ends:{<row's number>:words}}]. It makes no verdict.
+ */
+export function surveyOf(config,pages){
+  const screens=pages.map(p=>{const caseKey=caseKeyOf(config,p.case);
+    return {code:p.code,address:p.address,case:p.case||'',caseKey,state:p.state,ready:p.ready,carried:(p.anchors??[]).map(a=>a.id),
+      labelled:(p.marks??[]).filter(m=>m.part==='line'&&m.kind==='label').map(m=>m.id),
+      rows:p.rows.map((row,i)=>({words:row.words,value:row.value,source:row.source??null,site:siteOfRow(config,caseKey,row),line:lineOfRow(row,p.marks,p.anchors),end:p.ends?.[i]??null}))};});
+  const all=screens.flatMap(s=>s.rows.map(r=>({s,r})));
+  const lineNoSite=all.filter(({r})=>r.line.drawn&&!r.site.named.length).map(({s,r})=>({screen:s.code,words:r.words,source:r.source}));
+  // Every site the config names: each case's list of sites, and every "anchor" under the case.
+  const sites=[];
+  for(const [key,c] of Object.entries(config?.cases??{})){if(!isObject(c))continue;
+    const add=id=>{if(!sites.some(x=>x.id===id&&x.case===key))sites.push({id,case:key});};
+    for(const s of sitesOf(config,key))add(s.id);
+    walk(c,'cases.'+key,o=>{if(typeof o.anchor==='string')add(o.anchor);});}
+  const sitesNoRow=sites.filter(x=>!all.some(({s,r})=>r.line.drawn&&r.source===x.id&&(s.caseKey===x.case||s.caseKey===null)))
+    .map(x=>({...x,carried:screens.filter(s=>s.carried.includes(x.id)).map(s=>s.code),labelled:screens.filter(s=>s.labelled.includes(x.id)).map(s=>s.code)}));
+  const notReadAtRest=all.filter(({r})=>r.site.named.length&&!r.line.drawn).map(({s,r})=>({screen:s.code,words:r.words,sites:r.site.named.map(n=>n.id)}));
+  return {screens,lineNoSite,sitesNoRow,notReadAtRest,
+    counts:{screens:screens.length,rows:all.length,lines:all.filter(({r})=>r.line.drawn).length,named:all.filter(({r})=>r.site.named.length).length,notReadAtRest:notReadAtRest.length}};
+}
+
+const xy=p=>`[${p.map(v=>v.toFixed(2)).join(', ')}]`,on=list=>list.length?'on '+list.join(', '):'on no screen';
+/** The survey's lines, every one headed "survey, nothing judged". The first names the limits; the last counts, and says no verdict is made. */
+export function surveyLines(s,{limits}){
+  const out=['limits: '+limits];
+  for(const sc of s.screens){
+    out.push(`${sc.code}, state "${sc.state}", ${sc.case?`case ${sc.case} (${sc.caseKey?'cases.'+sc.caseKey:'not in the config'})`:'no case'}: ${sc.rows.length} rows; the drawn event carries: ${sc.carried.join(', ')||'none'}`);
+    for(const r of sc.rows){
+      const config=r.site.entries.length?r.site.entries.map(e=>`${e.path} (by ${e.by})`).join(', ')
+        :'no entry by these words'+(r.site.byValue.length?'; by its value only: '+r.site.byValue.map(v=>`${v.path} (${v.sites.length?'site '+v.sites.join(', '):'no site'})`).join(', '):'');
+      const named=r.site.named.map(n=>`${n.id} (${n.by}${n.listed?'':'; not in the list of sites'})`).join(', ')||'none';
+      const line=r.line.drawn?`yes, from ${xy(r.line.heartEnd)} at the heart to ${xy(r.line.rowEnd)} at the row (${r.line.endBy}); the heart's end: ${r.end??'not read'}`
+        :'no'+(r.line.marked?' (the row carries the source "'+r.source+'")':'')+(r.site.named.length?'; NOT READ AT REST':'');
+      out.push(`  row "${r.words}" = "${r.value}": config: ${config}; site named: ${named}; line at rest: ${line}`);
+    }
+  }
+  const list=(head,items,show)=>out.push(`${head}: ${items.length}${items.length?': '+items.map(show).join('; '):''}`);
+  list('rows that draw a line with no site named in the config',s.lineNoSite,x=>`${x.screen} "${x.words}" (source ${x.source})`);
+  list('sites named in the config that no row draws to',s.sitesNoRow,x=>`${x.id} (cases.${x.case}; drawn event ${on(x.carried)}; a label's line ${on(x.labelled)})`);
+  list('NOT READ AT REST (the config names a site, the page at rest draws no line; nothing was pressed and no pointer moved)',s.notReadAtRest,x=>`${x.screen} "${x.words}" (${x.sites.join(', ')})`);
+  const c=s.counts;
+  out.push(`${c.screens} screens, ${c.rows} rows, ${c.lines} lines from a row at rest, ${c.named} rows with a site named, ${c.notReadAtRest} NOT READ AT REST. No verdict is made and no check hangs on this`);
+  return out.map(l=>HEAD+l);
+}
