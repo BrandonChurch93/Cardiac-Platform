@@ -35,7 +35,7 @@ const branch=`
       layers={wave?__layerNames.map((name,i)=>({name,icon:<__LayerIcon n={i}/>})):[]} trace={__schematic}
       previous={{href:prev?target(prev):screenPath('IN-2'),label:prev?prev.name:'Cases'}}
       next={{href:s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2'),label:s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}}
-      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s}/>:null} slot={slot} open={open}/>;
+      limits={needsLimits?screenPath('SY-1',p):undefined} tools={tools?<SessionTools screen={s} inPanel/>:null} slot={slot} open={open}/>;
   }
 `;
 const plugin={name:'phone-room-preview',enforce:'pre',transform(code,id){
