@@ -5,28 +5,28 @@ import type {DrawnDetail,ReadoutV1} from './scene-readout';
 
 /** The scene's renderer is replaced by a camera that turns and a draw that only remembers its frame: what the
  * event says is then checked against the readout of the same frame, with no GPU. */
-const state=vi.hoisted(()=>({draws:[] as number[]}));
+const state=vi.hoisted(()=>({draws:[] as number[],made:[] as unknown[][],covered:[] as unknown[],preview:null as null|(()=>Promise<unknown>)}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
-    camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;scene={};fixture:unknown;
-    constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=factory({},{},{},{heavy:false});}
+    camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;scene={};fixture:unknown;coverage:unknown;
+    constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown,...rest:unknown[]){this.fixture=factory({},{},{},{heavy:false});state.made.push(rest);this.coverage=rest[1];}
     setTier(){} setBeat(){} dispose(){}
     size(w:number,h:number){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     setView(){return {center:[0,0,0]};}
     draw(frame:number){
       this.camera.position.set(400*Math.sin(this.azimuth),0,400*Math.cos(this.azimuth));this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld(true);
-      this.lastFrame=frame;state.draws.push(frame);
+      this.lastFrame=frame;state.draws.push(frame);state.covered.push(this.coverage);
     }
   }};
 });
-vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:(source:()=>Promise<unknown>)=>{state.preview=source;return ()=>{};}}));
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
   onkeydown:((e:{key:string;preventDefault():void})=>void)|null=null;
-  setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){}
+  setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){} toBlob(done:(blob:unknown)=>void){done({});}
   getBoundingClientRect(){return {left:100,top:50,width:800,height:400};}
 }
 function heart(){
@@ -59,7 +59,7 @@ function setup(search=''){
   const tick=(now:number)=>{const [id,f]=[...raf][0];raf.delete(id);f(now);};
   return {host,canvas:()=>canvas,events,matches,read,fromReadout,tick,resize,dispose,bubbled:()=>bubbled,ready};
 }
-afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;state.made.length=0;state.covered.length=0;state.preview=null;});
 
 describe('the drawn-frame event',()=>{
   it('fires once on the heart\'s element after each drawn frame, bubbling and not cancelable',()=>{
@@ -119,16 +119,34 @@ describe('the drawn-frame event',()=>{
     // It does not move with the beat: every later frame of this view carries the same box.
     const ready=a.events.filter(e=>e.envelope!==null);
     expect(ready.length).toBeGreaterThan(3);for(const e of ready)expect(e.envelope).toEqual(ready[0].envelope);
-    // A turn: null again until the new view has been worked out, then another box.
-    a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});expect(a.events.at(-1)!.envelope).toBeNull();
+    // A turn, once the heart's shape has been worked through: the turned frame carries its own view's box at once.
+    a.canvas().onkeydown!({key:'ArrowRight',preventDefault(){}});
+    const turned=a.events.at(-1)!.envelope;expect(turned).not.toBeNull();expect(turned).not.toEqual(ready[0].envelope);
     for(let i=41;i<=50;i++)a.tick(i*40);
-    expect(a.events.at(-1)!.envelope).not.toBeNull();expect(a.events.at(-1)!.envelope).not.toEqual(ready[0].envelope);
+    expect(a.events.at(-1)!.envelope).toEqual(turned);
+    a.canvas().onkeydown!({key:'Home',preventDefault(){}});expect(a.events.at(-1)!.envelope).toEqual(ready[0].envelope);
     a.dispose();
   });
   it('is left out, and the scene still mounts and draws, where there is no event to make',()=>{
     vi.stubGlobal('CustomEvent',undefined);
     const a=setup('?studyFrame=3');
     expect(state.draws).toEqual([3]);expect(a.events).toEqual([]);expect(a.read()!.heart.envelope).not.toBeNull();
+    a.dispose();
+  });
+});
+
+describe('the heart over the page',()=>{
+  it('is mounted with coverage alpha and no blend mode on its canvas',()=>{
+    const a=setup('?studyFrame=3');
+    // The scene's third argument is still "not heavy"; the fourth switches coverage on for the product's heart only.
+    expect(state.made).toEqual([[false,true]]);expect(state.covered).toEqual([true]);
+    expect(a.canvas().style.cssText).not.toMatch(/blend/);
+    a.dispose();
+  });
+  it('gives the gallery its opaque picture: coverage is off for that one draw, and on again for the frame put back',async()=>{
+    const a=setup('?studyFrame=3');state.draws.length=0;state.covered.length=0;
+    await state.preview!();
+    expect(state.draws).toEqual([0,3]);expect(state.covered).toEqual([false,true]);
     a.dispose();
   });
 });

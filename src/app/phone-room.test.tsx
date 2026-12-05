@@ -1,0 +1,162 @@
+import React from 'react';
+import {renderToStaticMarkup as render} from 'react-dom/server';
+import {afterEach,expect,it,vi} from 'vitest';
+import {addresses,config,demo} from './routes';
+import {wallBookReducer} from './wallPoint';
+import {emptyBook} from './caseSession';
+import {CaseContext} from './SessionPanels';
+import {phoneKeys} from './phoneKeys';
+import {PhoneHead} from './PhoneHead';
+import {PhoneSheet} from './PhoneSheet';
+import {LayerMarks} from './LayerMarks';
+import {BeatLine,BeatFacts} from './BeatLine';
+import {beatSetup,createBeat} from './beat';
+import {layerNames,schematic} from './Wave';
+import {sheetMotion,springPath,settledWithin} from './phoneMotion';
+
+vi.mock('./useBand',()=>({useBand:()=>'sheet'}));
+const {Workspace}=await import('./Workspace');
+afterEach(()=>{vi.unstubAllGlobals()});
+
+const smoke=['FI-4','PL-2','PL-4','TW-3','HO-3','IN-1','PO-1','SY-3'];
+function screen(code:string){
+  const found=[...addresses.values()].find(r=>r.kind==='screen'&&r.screen.code===code&&(!r.screen.case||r.patient?.slug===demo.slug));
+  if(!found||found.kind!=='screen')throw Error(code);
+  const book=wallBookReducer(emptyBook(),{type:'enter',code});
+  return render(<CaseContext.Provider value={{book,dispatch:()=>{}}}><Workspace screen={found.screen} patient={found.patient}
+    dockedTools={false} slot={()=>{}} open={()=>{}} play={()=>{}} previousStage=""/></CaseContext.Provider>);
+}
+const count=(h:string,re:RegExp)=>[...h.matchAll(re)].length;
+
+it('reads its numbers from config and names a key that is absent',()=>{
+  const k=phoneKeys();
+  expect(k).toEqual({heartTopShare:config.layout.phone.heartTopShare,sheetRestTopShare:config.layout.phone.sheetRestTopShare,
+    heartAimShare:config.layout.phone.heartAimShare,heartMinShare:config.layout.phone.heartMinShare,minTouchPx:config.layout.minTouchPx});
+  expect(()=>phoneKeys({layout:{phone:{heartTopShare:0.55},minTouchPx:44}})).toThrow('layout.phone.sheetRestTopShare');
+  expect(()=>phoneKeys({layout:{phone:{heartTopShare:0.55,sheetRestTopShare:0.7,heartAimShare:0.4},minTouchPx:44}})).toThrow('layout.phone.heartMinShare');
+  expect(()=>phoneKeys({layout:{phone:{heartTopShare:0.55,sheetRestTopShare:0.7,heartAimShare:0.4,heartMinShare:{phone:0.2}},minTouchPx:44}})).toThrow('layout.phone.heartMinShare.tablet');
+});
+it('takes every time and curve of the sheet from the motion table',()=>{
+  const row=(n:number)=>config.motion.interactions.find(r=>r.n===n)!;
+  expect(sheetMotion.rise.ms).toBe((row(1).ms as {open:number}).open);
+  expect(sheetMotion.lower.ms).toBe((row(2).ms as {close:number}).close);
+  expect(sheetMotion.settle.ms).toBe((row(7).ms as {settle:number}).settle);
+  expect(sheetMotion.fadeMs).toBe(config.motion.reduced.fadeMs);
+  expect(sheetMotion.coastHalfLifeMs).toBe(config.motion.tokens['F-coast'].halfLifeMs);
+  expect(sheetMotion.lower.easing).toBe('cubic-bezier('+config.motion.tokens['E-in'].values.join(',')+')');
+  expect(sheetMotion.rise.easing).toMatch(/^linear\(0,/);expect(sheetMotion.rise.easing).toMatch(/,1\)$/);
+  // The panel spring: one slight bounce, then settled.
+  const path=springPath(config.motion.tokens['S-panel'],200);
+  expect(path[0]).toBe(0);expect(path.at(-1)).toBe(1);
+  expect(Math.max(...path)).toBeGreaterThan(1);expect(Math.max(...path)).toBeLessThan(1.05);
+  expect(Math.abs(path.at(-2)!-1)).toBeLessThan(settledWithin*2);
+});
+it('draws the head: brand, the index as a named icon, the name and age over the case number and the Demo data mark',()=>{
+  const stages=['Cases','Twin','Findings','Plan','Handoff'].map(label=>({label,href:'/'+label,current:label==='Findings'}));
+  const views=['Rhythm','Flow','Structure'].map(label=>({label,href:'/'+label,current:label==='Rhythm'}));
+  const h=render(<PhoneHead patient={demo} stages={stages} views={views} open={()=>{}}/>);
+  expect(h).toMatch(/^<header[^>]*data-layout-role="chrome"/);
+  expect(h).toContain('aria-label="'+config.brand.name+' home"');
+  // The index button holds a drawing and no words; its name is for screen readers.
+  expect(h).toMatch(/<button type="button"[^>]*aria-haspopup="dialog" aria-label="Screen index"><svg[^>]*aria-hidden="true">.*?<\/svg><\/button>/);
+  expect(h).toContain('data-head-name="true">'+demo.patient+', '+demo.age+'</span>');
+  expect(h).toContain('data-head-case="true">'+config.cases.demoCase+'</span>');
+  expect(h.indexOf('data-head-name')).toBeLessThan(h.indexOf('data-head-case'));
+  expect(h.indexOf('data-head-case')).toBeLessThan(h.indexOf('data-layout-role="chip"'));
+  expect([...h.matchAll(/<a href="\/(\w+)"( aria-current="(step|page)")?>/g)].map(m=>m[1]+(m[3]?':'+m[3]:''))).toEqual(['Cases','Twin','Findings:step','Plan','Handoff','Rhythm:page','Flow','Structure']);
+  // Without a case there is no name and no case number on the page; without views, no third row.
+  const bare=render(<PhoneHead stages={stages} views={[]} open={()=>{}}/>);
+  expect(bare).not.toContain('data-head-name');expect(bare).not.toContain('data-head-case');expect(bare).not.toContain('Findings views');
+  expect(bare).toContain('data-layout-role="chip"');
+});
+it('draws one mark for each layer the Layers panel lists, in its order, as controls in the room',()=>{
+  const h=render(<LayerMarks layers={layerNames.map(name=>({name,icon:<svg/>}))}/>);
+  expect([...h.matchAll(/<button type="button" aria-pressed="true">.*?<i aria-hidden="true"><\/i>(\w+)<\/span><\/button>/g)].map(m=>m[1])).toEqual(layerNames);
+  expect(h).toMatch(/^<div[^>]*role="group" aria-label="Layers" data-layer-marks="5">/);
+  expect(h).not.toContain('data-layout-role');expect(h).not.toMatch(/<h\d|<section|<aside/);
+});
+it('draws the bottom line in one row on one axis, with the rate only where the record has one',()=>{
+  const beat=createBeat(beatSetup(demo)),w=config.cases.wren;
+  const h=render(<BeatLine beat={beat} trace={schematic}/>);
+  expect(h).toMatch(/^<section[^>]*aria-label="Wave playback" data-beat-line="paused" data-layout-role="chrome"/);
+  expect(h).toContain('aria-label="Play wave"');
+  expect(h).toMatch(new RegExp('<input type="range" min="0" max="'+w.patient.beatLength.value+'" step="1" aria-valuetext="'+w.playhead.position.value+' of '+w.patient.beatLength.value+' ms"'));
+  // The trace and the scrubber share one label box: one time axis.
+  expect(h).toMatch(/<label[^>]*>(?:(?!<\/label>).)*<svg(?:(?!<\/label>).)*<input type="range"(?:(?!<\/label>).)*<\/label>/);
+  expect(h).toContain('data-beat-rate="true">'+w.patient.restingRate.value+' '+w.patient.restingRate.unit+'</span>');
+  expect([...h.matchAll(/<option value="([\d.]+)"/g)].map(m=>+m[1])).toEqual([w.playhead.speed.value,.5,1]);
+  const other=config.cases.list.find(p=>p.data!=='wren')!,plain=createBeat(beatSetup(other));
+  const bare=render(<BeatLine beat={plain} trace={schematic}/>);
+  expect(bare).not.toContain('data-beat-rate');expect(bare).not.toContain('bpm');
+  expect(plain.setup.duration).toBe(Math.round(60000/config.heart.beat.restBpm));
+  expect(render(<BeatLine beat={createBeat(beatSetup())} trace={schematic}/>)).not.toContain('bpm');
+  // What the wide transport says beside its trace stands in the sheet.
+  const facts=render(<BeatFacts beat={beat}/>);
+  for(const words of ['Lead II, schematic',w.playhead.position.value+' ms','0 to '+w.patient.beatLength.value+' ms','Resting rate'])expect(facts).toContain(words);
+  expect(render(<BeatFacts beat={plain}/>)).not.toContain('Resting rate');
+});
+it('sends the scene exactly the four payloads the wave transport sends',()=>{
+  const sent:unknown[]=[];
+  vi.stubGlobal('document',{getElementById:(id:string)=>id==='priorbeat-heart'?{dispatchEvent:(e:CustomEvent)=>{expect(e.type).toBe('priorbeat:controls');expect(e.bubbles).toBe(true);sent.push(e.detail);return true}}:null});
+  vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const beat=createBeat(beatSetup(demo)),w=config.cases.wren;
+  beat.play(true);beat.setSpeed(1);beat.seek(400);beat.seek(99999);beat.stop();
+  expect(sent).toEqual([
+    {transport:'play',positionMs:w.playhead.position.value,speed:w.playhead.speed.value},
+    {speed:1},
+    {transport:'pause',positionMs:w.playhead.position.value,speed:1},{positionMs:400},
+    {transport:'pause',positionMs:400,speed:1},{positionMs:w.patient.beatLength.value},
+  ]);
+  expect(beat.read()).toEqual({position:w.patient.beatLength.value,speed:1,playing:false});
+});
+it('draws the sheet with a handle that is a named button and says whether it is raised',()=>{
+  const sheet=(at:'rest'|'raised')=>render(<PhoneSheet name="Findings" at={at} move={()=>{}} heading={<h1>Wave</h1>} foot={<p>foot</p>}><section>panel</section></PhoneSheet>);
+  const rest=sheet('rest'),id=rest.match(/aria-controls="([^"]+)"/)![1];
+  expect(rest).toMatch(/^<section[^>]*aria-label="Findings sheet" data-phone-sheet="true" data-sheet-at="rest"><button type="button"[^>]*aria-label="Findings sheet" aria-expanded="false"/);
+  expect(rest).toContain('<div id="'+id+'"');
+  expect(sheet('raised')).toMatch(/data-sheet-at="raised"><button[^>]*aria-expanded="true"/);
+  // Heading, then the panel, then the foot, all inside the part that scrolls.
+  expect(rest).toMatch(/data-sheet-body="true"><header[^>]*><h1>Wave<\/h1><\/header><div[^>]*><section>panel<\/section><\/div><footer[^>]*><p>foot<\/p><\/footer><\/div><\/section>$/);
+  // The sheet itself carries no panel marker: the one open panel inside it does.
+  expect(rest).not.toContain('data-layout-role');
+});
+it('hands every smoke screen below the medium breakpoint to the phone room',()=>{
+  for(const code of smoke){
+    const h=screen(code);
+    expect(count(h,/data-phone-room="rest"/g),code).toBe(1);
+    expect(count(h,/<h1\b/g),code).toBe(1);
+    expect(count(h,/data-phone-head=/g),code).toBe(1);expect(count(h,/data-beat-line=/g),code).toBe(1);
+    expect(count(h,/data-phone-sheet="true"/g),code).toBe(1);expect(count(h,/data-layout-role="sheet"/g),code).toBe(1);
+    // The old top line, context row, screen head, wide transport and foot line are absent from the page, not hidden.
+    for(const gone of ['_topline_','_context_','_screenHead_','_bottomline_','_waveTransport_','_workflow_','_viewBar_'])expect(h,code+' '+gone).not.toContain(gone);
+    // The head holds the three rows' content and nothing else of the old head.
+    const head=h.slice(h.indexOf('<header'),h.indexOf('</header>'));
+    for(const gone of [config.cases.hospital,'Model limits','VT ablation','Screen index</'])expect(head,code+' '+gone).not.toContain(gone);
+    expect(head).toContain('aria-label="Screen index"');
+    expect([...head.matchAll(/aria-label="Case stages">(.*?)<\/nav>/g)][0][1].replace(/<[^>]+>/g,' ').trim().split(/\s+/),code).toEqual(['Cases','Twin','Findings','Plan','Handoff']);
+    expect(head.includes('Findings views'),code).toBe(code.startsWith('FI-'));
+    // The sheet holds the heading block, the foot line one touch away, and the workflow links.
+    const sheet=h.slice(h.indexOf('data-phone-sheet'));
+    expect(sheet,code).toContain(config.cases.hospital);
+    expect(sheet,code).toContain('data-foot-line="true">'+config.brand.footLine);
+    expect(sheet,code).toContain('aria-label="Workflow steps"');
+    expect(sheet,code).toContain('data-beat-facts="true"');
+    // The layer marks stand only where the Layers panel is, and no Layers chip beside them.
+    expect(count(h,/data-layer-marks=/g),code).toBe(code==='FI-4'?1:0);
+    if(code==='FI-4')expect(h).not.toMatch(/Layers <span aria-hidden="true">\+<\/span>/);
+    // Every chip fits the chip row; a folded panel is a chip at the stage's corner, outside the sheet.
+    expect(count(h,/data-layout-role="chip"/g),code).toBeLessThanOrEqual(config.layout.chips.max);
+    const stage=h.slice(h.indexOf('data-heart-stage'),h.indexOf('data-phone-sheet'));
+    expect(count(stage,/<button\b[^>]*data-layout-role="chip"[^>]*data-layout-opened=/g),code).toBe(code==='FI-4'?0:1);
+    expect(h,code).toContain('data-heart-stage="'+(code==='FI-4'?'clear':'chips')+'"');
+  }
+});
+it('keeps the name, age and case number in the head and the group line and title in the sheet on the key screen',()=>{
+  const h=screen('FI-4'),head=h.slice(h.indexOf('<header'),h.indexOf('</header>')),sheet=h.slice(h.indexOf('data-phone-sheet'));
+  expect(head).toContain(demo.patient+', '+demo.age);expect(head).toContain('>'+demo.id+'<');
+  expect(sheet).toMatch(/Findings <b>\/<\/b> rhythm<\/div><h1 tabindex="-1">Wave<\/h1>/);
+  expect(sheet).toContain(demo.procedure+' · '+demo.status);
+  // Model limits stays in the sheet: on this screen in the Findings panel's own foot.
+  expect(count(sheet,/>Model limits<\/a>/g)).toBe(1);
+  expect(count(screen('PL-4').slice(screen('PL-4').indexOf('data-phone-sheet')),/>Model limits<\/a>/g)).toBeGreaterThanOrEqual(1);
+});
