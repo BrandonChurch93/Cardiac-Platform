@@ -274,10 +274,10 @@
      The outer aperture extends past it, leaving the room below the tip. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot{flex:none;height:93.2%}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot::before{content:none}
-  /* The drawing surface is 98svh high. Its top is set so that its middle, and with
-     it the heart, stands in the middle of the screen: 5.35 - 9 + 49 = 45.35svh. */
+  /* The drawing surface is 98svh high and hangs 14svh above the stage, as on the
+     approved key screen K1: its middle is at 5.35 - 14 + 49 = 40.35svh. */
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stageSlot>.heart:has(>canvas){
-    top:-9svh;bottom:auto;height:98svh;pointer-events:auto
+    top:-14svh;bottom:auto;height:98svh;pointer-events:auto
   }
   /* On the other screens the stage keeps the height of the row's own minimum and
      stands at the top of the row, so a long panel beside it cannot pull the heart
@@ -302,6 +302,26 @@
   .workmain>.wings>.stage .heart:has(>canvas){pointer-events:auto}
   .workmain>.wings>.stage figcaption{position:absolute;inset:100% 0 auto;border:0;pointer-events:none;justify-content:center;flex-wrap:wrap;gap:0 20px}
   .workmain>.wings>:not(.stage){grid-column:2;position:relative;z-index:1}
+}
+/* Limit "smallerScreens", below the medium breakpoint. The heart keeps the top
+   --heart-share of the screen (config layout.phone.heartTopShare, written on the
+   product root): the stage runs from where the page above it ends to that line.
+   The one open panel is a flat sheet in the rest of the screen, edge to edge,
+   resting on the bottom edge and scrolling inside itself. useSheetFit writes
+   --stage-top and, when the page scrolls inside its own box, --screen, and marks
+   the row; until it has, the heights above stand. A chart opened as its own phone
+   workspace is not a sheet. 110px is the smallest stage already set for a phone. */
+@media(max-width:1023px){
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"])){--room:var(--screen,100svh);gap:0;min-height:0}
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"]))>.stage{height:max(110px,calc(var(--room)*var(--heart-share) - var(--stage-top)))}
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"])) [data-layout-role=sheet]{
+    height:calc(var(--room)*(1 - var(--heart-share)));min-height:0;max-height:none;
+    margin:0 -20px;padding-inline:20px;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;
+    transform:none;border-radius:0;border-width:1px 0 0;align-self:stretch;align-content:start
+  }
+}
+@media(max-width:650px){
+  .workmain>.wings[data-fit]:not(:has([data-wall-workspace="phone"])) [data-layout-role=sheet]{margin-inline:-16px;padding-inline:16px}
 }
 
 @media(min-width:1440px) and (min-height:1080px){
