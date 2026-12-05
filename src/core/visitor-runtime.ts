@@ -22,6 +22,8 @@ import {GLASS_ROLES} from './pointer-light';
 import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './pointer-light-run';
 import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
+import {tissueLayers} from './tissue-layers';
+import {makeLevels,type How} from './tissue-levels';
 
 /** On a moving page the envelope is worked out between animation callbacks, never inside one (lead, 10:20 PM MT, 4 December 2026:
  * "THE ENVELOPE BETWEEN CALLBACKS: YES"). A callback draws its picture and is over; then it asks for the work, which runs in tasks of
@@ -41,6 +43,8 @@ const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIE
  * step down below `perf.minFps`, aim for `perf.targetFps`." (60; lead, 6:42 PM MT, 4 December 2026.) The film's 30 frames a second stay
  * the scene's frame numbers; a picture between two of them is drawn at its own time (`within`), so each of the sixty differs. */
 const PICTURE_MS=1000/config.perf.targetFps;
+/** The ask that shows no layer: no state, no switch, no channel. */
+const NO_LAYERS={state:'',off:[],channel:''} as const;
 /** A drag turns the heart by this many radians for each CSS px the hand moves sideways. */
 export const TURN_RADIANS_PER_PX=.008;
 
@@ -58,11 +62,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
   placed();
   // Kept only so the read-only readout and the frame-rate fallback can reach the objects that draw.
   let heart:HeartSource|undefined,floorPass:ReturnType<typeof visitorFloorPass<ReturnType<typeof createHeartFloor>>>|undefined;
+  // The layers in the tissue (src/core/tissue-layers.ts): their term is put in the muscle's program here, at the heart's making and
+  // before its first picture. Nothing of theirs is loaded until the heart carries a case and has been drawn once.
+  let tissue:ReturnType<typeof tissueLayers>|undefined;
   const core=new SceneCore(canvas,(t,scene,cfg,options)=>{
     const atlas=makeAtlasHeart(t,scene,cfg,options);
     const floor=visitorFloorPass(()=>createHeartFloor(scene,atlas.organ),floorEligible);
-    heart=atlas;floorPass=floor;
-    return {...atlas,beforeSample:floor.beforeSample,dispose:()=>{floor.dispose();atlas.dispose();}};
+    heart=atlas;floorPass=floor;const layers=tissue=tissueLayers(t,atlas.organ);
+    return {...atlas,beforeSample:floor.beforeSample,dispose:()=>{layers.dispose();floor.dispose();atlas.dispose();}};
   },false,true);
   const cleanup:(()=>void)[]=[()=>core.dispose()];
   const dispose=()=>{for(const release of cleanup.splice(0).reverse())release();};
@@ -106,6 +113,28 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // on one step (lead, 6:07 PM MT, 4 December 2026): after time off screen, a hidden tab or a long frame the next picture is where
     // the beat has got to, in step with the page's own beat line, with no new event. Nothing is drawn while off screen, as before.
     const controls=beatControls(BEAT_LENGTH_MS);let followed=false;
+    // THE LAYERS IN THE TISSUE (kit/02-SUBJECT.md lines 32 and 33; lead, 12:58 AM and 1:22 AM MT, 5 December 2026). What is asked is
+    // read from three places: the state the screen asks (`data-heart-state`), the switches that are off (`controls`), and the
+    // channel picked in the list (`channel` in the scene event's detail, or `data-channel`). How strongly each layer shows at a
+    // time is src/core/tissue-levels.ts. A layer comes, goes and is chosen over its own time; under reduced motion as one short
+    // fade; on a held study frame at once. Until the map and the places are in (`tissue.ready()`), nothing is asked: a layer then
+    // comes in from nothing, and never appears whole in one picture on a moving page.
+    // `layersSettled`: the last picture drawn carried the layers where they are going. While it is false a picture is owed, on a
+    // held page too (the seventh case of the list in `tick`).
+    // `data-tissue-layers` on the heart's element: the layers whose strength is above 0 in the last picture drawn, lower case, in
+    // the kit's order, one space between, empty when none. It is written when that picture is drawn, not when it is asked.
+    const levels=makeLevels();let layersSettled=true,channel='';
+    const askLayers=()=>{
+      // A move starts at this moment on the pictures' own clock: never before the picture last drawn (`draw`).
+      const now=Math.max(pictureMs??-Infinity,callback??clock());
+      // Nothing can be drawn yet, or the heart carries another case: no layer is asked, so the next one comes in from nothing.
+      if(!tissue?.ready()){if(levels.ask(NO_LAYERS,now,'at once'))layersSettled=false;return;}
+      const how:How=fixed!==null?'at once':reducedMotion()?'reduced':'moving';
+      if(levels.ask({state:host.dataset.heartState??'',off:controls.state().layersOff,channel},now,how))layersSettled=false;
+    };
+    // The engine's wall, the map and the worker that asks the registration: loaded when the heart carries a case and its first
+    // picture is done (lead, 1:22 AM MT, 5 December 2026), by a download of their own. The site's first picture pays nothing.
+    const prepareLayers=()=>{if(host.dataset.heartReady==='true'&&host.dataset.case)tissue?.prepare(host.dataset.case,askLayers);};
     const within=()=>{if(fixed!==null)return 0;const f=t*config.film.fps;return f-Math.floor(f);};
     // The envelope of the heart for the present view; null from `input` while there is no heart or no camera to read.
     const envelope=heartEnvelope();
@@ -238,7 +267,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // This picture answers every request made before it; one made while it is reported is for the next.
       wanted=false;pictureMs=fixed!==null?fixed*1000/config.film.fps:Math.max(pictureMs??-Infinity,callback??clock());
       if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
+      // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
+      const layersShown=tissue?.show(levels.at(pictureMs),host.dataset.screen)??'';layersSettled=!levels.moving(pictureMs);
       core.draw(frame(),within());lampDirty=false;lampDrawn=clock();
+      if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
       drawn();
@@ -259,7 +291,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // so depends on that shape.
       bound();applyZoom();
       draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;notify(step.queue);}const info=core.info();host.dataset.heartReady='true';
-      host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);};
+      host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);prepareLayers();};
     let priorFloorRoute=floorEligible();
     const refreshFloor=()=>{
       const next=floorEligible();
@@ -267,7 +299,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       priorFloorRoute=next;
       if(host.dataset.heartReady==='true')draw();
     };
-    const beat=()=>{core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState='study';placed();refreshFloor();};
+    // `data-rendered-state` stays "study" (lead, 12:58 AM MT, 5 December 2026): what the tissue shows is said by `data-tissue-layers`.
+    const beat=(event?:Event)=>{
+      core.setBeat(config.heart.beat.restBpm);host.dataset.renderedState='study';placed();refreshFloor();
+      // The channel picked in the list: "1", "2", "3", or "" for none; from the event's detail, or the element's own mark.
+      const picked=((event as CustomEvent<unknown>|undefined)?.detail as {channel?:unknown}|null|undefined)?.channel;
+      channel=typeof picked==='string'?picked:host.dataset.channel??'';
+      prepareLayers();askLayers();
+    };
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
     const ro=new ResizeObserver(fit);cleanup.push(()=>ro.disconnect());ro.observe(host);
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
@@ -287,13 +326,17 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       //   5. the envelope's one picture: the envelope was finished after the picture it belongs to, so that picture is drawn once
       //      more for one event to carry it (`owed`, below);
       //   6. the detail's one picture: the surface's full detail arrived after the first picture, once for each new page
-      //      (`step.dirty()`, src/core/first-detail-step.ts).
+      //      (`step.dirty()`, src/core/first-detail-step.ts);
+      //   7. a layer in the tissue coming, going or being chosen: a picture each time one is due until the layers are where they are
+      //      going, and one when the map and the places first arrive (`layering`; lead, 1:22 AM MT, 5 December 2026). Under a study
+      //      frame the layers are taken at once: one picture.
       // A held page is SETTLED when the heart element's `data-surface-detail` reads "full" and a drawn event has carried an
       // envelope for the present view. From then it draws nothing until one of the first four comes, or the visitor's own hand
       // (a turn, a zoom, a key, a control).
       // A thrown heart coasting, or on its way back to the front: a picture each time one is due, on a held page too (`lastTurn`).
       // The zoom on its way back to the approved view is drawn the same way, with the turn.
-      const turning=turn.moving(),zooming=zoom.moving(),travelling=turning||zooming;
+      // A layer on its way is drawn the same way, a picture each time one is due (`lastTurn` is the time of the last such picture).
+      const turning=turn.moving(),zooming=zoom.moving(),layering=!layersSettled,travelling=turning||zooming||layering;
       // The pointer's light is worked out here, once a callback. On a held page a change in it is drawn as it comes, a picture each time one is due.
       if(light?.frame(now))lampDirty=true;
       // One more picture a layer asked for is drawn here, on a held page too, when one is due after the picture before. A page that
@@ -333,9 +376,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const control=(event:Event)=>{
       // The reset control's payload, {view:'reset'}: the same as a turn by hand, it works on a held study frame too.
       if(((event as CustomEvent<unknown>).detail as {view?:unknown}|null)?.view==='reset'){reset(false,event.timeStamp);return;}
-      // Layer switches are stated on the element and change no drawing: the scene has no wave, scar or channel, and no switch for fat or
-      // vessels. `data-layers-off` lists the layers asked off, in the kit's order, separated by spaces; empty when all are on.
-      const layersOff=()=>{host.dataset.layersOff=controls.state().layersOff.join(' ');};
+      // Layer switches are stated on the element: `data-layers-off` lists the layers asked off, in the kit's order, separated by
+      // spaces; empty when all are on. The Scar and Channels switches change the drawing (`askLayers`); the scene has no wave yet
+      // and no switch for fat or vessels.
+      const layersOff=()=>{host.dataset.layersOff=controls.state().layersOff.join(' ');askLayers();};
       // Under ?studyFrame=N the held frame wins: the controls change nothing, not the clock, not a pixel. One thing is taken of an event
       // there, its layer switch ({layer,enabled}) and nothing else of it (lead, 12:48 AM MT, 5 December 2026: what reads a held frame
       // must be able to ask a layer off). A held frame that is sent no switch is as it was: the element carries no data-layers-off.
