@@ -43,6 +43,11 @@ const ENVELOPE_SLICE_MS=3,ENVELOPE_BETWEEN_MS=8,ENVELOPE_SPARE_MS=2,ENVELOPE_VIE
  * step down below `perf.minFps`, aim for `perf.targetFps`." (60; lead, 6:42 PM MT, 4 December 2026.) The film's 30 frames a second stay
  * the scene's frame numbers; a picture between two of them is drawn at its own time (`within`), so each of the sixty differs. */
 const PICTURE_MS=1000/config.perf.targetFps;
+/** The time a picture says it was drawn at, on the page's clock: the time in hand (its animation callback's, or the clock outside
+ * one); but when that is not later than the picture before, the clock read now, and never earlier than the picture before. */
+export function pictureTime(before:number|null,inHand:number,clock:()=>number):number{
+  return before===null||inHand>before?inHand:Math.max(before,clock());
+}
 /** The ask that shows no layer: no state, no switch, no channel. */
 const NO_LAYERS={state:'',off:[],channel:''} as const;
 /** A drag turns the heart by this many radians for each CSS px the hand moves sideways. */
@@ -192,6 +197,10 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // the time of the animation callback the picture is drawn in (`callback`), or performance.now() outside one, never earlier than
     // the picture before. Under a study frame (?studyFrame=N) the page's clock is not read: the picture's own time is the held
     // frame's time, so the same frame drawn again says the same, whenever it is drawn.
+    // A callback is given the time its frame began. A picture drawn in an event after that, before the callback runs, carries a
+    // later time than the callback's own; the callback's picture would then say the very time of the picture before it. So when
+    // the time in hand is not later than the picture before, the picture takes the clock as it is drawn (`pictureTime`; lead,
+    // 1:22 AM MT, 5 December 2026): two pictures drawn one after the other on a moving page never say one time.
     // `wanted`: a layer has asked for one more picture (the event in drawn-time.ts) since the last one began.
     let pictureMs:number|null=null,callback:number|null=null,wanted=false;
     /** After every drawn frame: one event on the heart's element for the label layer. The product reads the event, never the readout. */
@@ -265,7 +274,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     if(light)cleanup.push(()=>light.dispose());
     const step=visitorDrawStep(),draw=()=>step.draw(()=>{
       // This picture answers every request made before it; one made while it is reported is for the next.
-      wanted=false;pictureMs=fixed!==null?fixed*1000/config.film.fps:Math.max(pictureMs??-Infinity,callback??clock());
+      wanted=false;pictureMs=fixed!==null?fixed*1000/config.film.fps:pictureTime(pictureMs,callback??clock(),clock);
       if(light&&heart)lamp.show(lampLevel,lampPoint,heart.organ,heart.pointAtTime,(frame()+within())/config.film.fps,core.camera);
       // The layers as they stand at this picture's own time. The mark is written after the picture that carries them.
       const layersShown=tissue?.show(levels.at(pictureMs),host.dataset.screen)??'';layersSettled=!levels.moving(pictureMs);
