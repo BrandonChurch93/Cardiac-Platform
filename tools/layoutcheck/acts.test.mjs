@@ -315,9 +315,61 @@ test('every ruling a reason cites stands numbered in ACTS.md, and no reason cite
   assert.equal(cite(4, 24), 'ACTS.md, ruling 4 and ACTS.md, ruling 24');
 });
 
-test('every page of the reading acts is judged as written, in a real browser', {skip, timeout: 900000}, async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-')), browser = await launch(), fx = await serve(fixtureDir), wrong = [], took = [];
+// ONE BROWSER AT A TIME. A test of this file takes its browser through here. It waits until the browser of the test before it
+// has gone; and when its own time runs out (the test's own signal says so) its browser is closed there and then, so that the
+// next test never starts one beside it. Closing the browser also ends whatever the test still waited for from it.
+let gone = Promise.resolve();
+async function withBrowser(t, body, start = launch) {
+  const before = gone; let free; gone = new Promise(r => { free = r; });
+  await before;
+  if (t.signal.aborted) { free(); throw Error('the time of this test ran out before the browser of the test before it had gone: it starts none'); }
+  let browser; try { browser = await start(); } catch (e) { free(); throw e; }
+  let closing = null; const close = () => closing ??= Promise.resolve().then(() => browser.close()).catch(() => {}).then(free);
+  t.signal.addEventListener('abort', close, {once: true});
+  try { return await body(browser); } finally { t.signal.removeEventListener('abort', close); await close(); }
+}
+
+// ONE BROWSER AT A TIME, in this file as in every run. Shown first with browsers that are not browsers (so that it is held in
+// every run, asked for or not), then with the real one on a page of the reading's own whose answer never comes.
+test('no test of this file starts a browser while another stands, and a test whose time runs out closes its own', async () => {
+  const log = [], up = () => log.filter(x => x === 'up').length - log.filter(x => x === 'down').length, pause = ms => new Promise(r => setTimeout(r, ms));
+  const start = async () => { log.push('up'); assert.equal(up(), 1, 'a browser was started while another stood'); return {close: async () => { await pause(20); log.push('down'); }}; };
+  const one = new AbortController(), two = new AbortController(), three = new AbortController();
+  const first = withBrowser({signal: one.signal}, () => new Promise(() => {}), start); // a test whose body never ends
+  const second = withBrowser({signal: two.signal}, async () => { await pause(10); return 'the second ran'; }, start);
+  const third = withBrowser({signal: three.signal}, async () => 'the third ran', start);
+  await pause(60); assert.deepEqual(log, ['up'], 'the second and the third wait while the first stands');
+  one.abort(); // the first test's time runs out
+  assert.equal(await second, 'the second ran'); assert.equal(await third, 'the third ran');
+  assert.deepEqual(log, ['up', 'down', 'up', 'down', 'up', 'down'], 'each began when the one before had gone');
+  // A test whose time ran out while it waited starts no browser at all, and does not keep the next from its turn.
+  const four = new AbortController(), five = new AbortController(), held = withBrowser({signal: four.signal}, () => pause(80), start);
+  const late = withBrowser({signal: five.signal}, async () => 'never', start); five.abort();
+  await assert.rejects(late, /ran out before the browser of the test before it had gone/); await held;
+  assert.equal(await withBrowser({signal: new AbortController().signal}, async () => 'the next ran', start), 'the next ran');
+  assert.equal(log.length, 10); assert.equal(up(), 0);
+  // A body that throws closes its browser too.
+  await assert.rejects(withBrowser({signal: new AbortController().signal}, async () => { throw Error('the body threw'); }, start), /the body threw/); assert.equal(up(), 0);
+});
+test('with the real browser: a page that never answers is ended by the time running out, and the next browser starts only when that one has gone', {skip, timeout: 120000}, async t => {
+  const fx = await serve(fixtureDir), one = new AbortController(); let up = 0, most = 0;
+  const start = async () => { const b = await launch(); up++; most = Math.max(most, up); b.on('disconnected', () => { up--; }); return b; };
   try {
+    // A short time on a page of the reading's own: the page is asked something it never answers.
+    const first = withBrowser({signal: one.signal}, async b => { const page = await b.newPage(); await page.goto(fx.origin + '/acts.html?case=readout-faces', {waitUntil: 'domcontentloaded'}); setTimeout(() => one.abort(), 1500);
+      await page.evaluate(() => new Promise(() => {})); return 'answered'; }, start).then(v => v, e => 'ended: ' + String(e.message ?? e).split('\n')[0]);
+    const second = withBrowser(t, async b => { const stood = up, page = await b.newPage(); await page.goto(fx.origin + '/acts.html?case=readout-faces', {waitUntil: 'domcontentloaded'}); return {stood, title: await page.title()}; }, start);
+    const got = await second;
+    assert.equal(got.stood, 1, 'one browser stood when the second test had its own'); assert.equal(most, 1, 'never two at once');
+    assert.match(await first, /^ended: .*(closed|disconnected)/i, 'the first body was ended by its browser closing');
+    assert.equal(typeof got.title, 'string');
+  } finally { await fx.close(); }
+  assert.equal(up, 0, 'no browser is left standing');
+});
+
+test('every page of the reading acts is judged as written, in a real browser', {skip, timeout: 900000}, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-')), fx = await serve(fixtureDir), wrong = [], took = [];
+  await withBrowser(t, async browser => { try {
     for (const f of actsFixtures) {
       if (only && !only.some(n => f.name.includes(n))) continue;
       const tuple = fixtureTuple(f, config); // the judge owner's: the window and its band (inventory.mjs); the reading makes no band of its own
@@ -337,7 +389,7 @@ test('every page of the reading acts is judged as written, in a real browser', {
         if ((o.facts.glassHalfNotRead === true) !== none || (none && o.result === 'satisfied')) wrong.push(f.name + ' ' + o.clause + ': glassHalfNotRead is ' + o.facts.glassHalfNotRead + ' and the clause reads ' + o.result); }
       for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
     }
-  } finally { await browser.close(); await fx.close(); }
+  } finally { await fx.close(); } });
   if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log(took.join('\n'));
   assert.deepEqual(wrong, []);
 });
@@ -345,11 +397,11 @@ test('every page of the reading acts is judged as written, in a real browser', {
 // The glass half on the reading's own pages, at the live address after the page's own "Pause wave": through the walk the reading
 // is to make (liveGlass), the figures it is to read from the saved pictures (glassRows) and its verdict (glassHalf). The page is
 // opened as every reading's is (reading-kit.mjs `opened`), with no ?studyFrame; its files are read back from the run folder.
-test('the glass half is read as written on every page of its own, at the live address after the page\'s own Pause, in a real browser', {skip, timeout: 900000}, async () => {
+test('the glass half is read as written on every page of its own, at the live address after the page\'s own Pause, in a real browser', {skip, timeout: 900000}, async t => {
   const {liveGlass, glassRows, glassHalf} = await import('./acts.mjs');
   assert.equal(typeof liveGlass, 'function', 'acts.mjs exports liveGlass'); assert.equal(typeof glassRows, 'function', 'acts.mjs exports glassRows'); assert.equal(typeof glassHalf, 'function', 'acts.mjs exports glassHalf');
-  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-glass-')), browser = await launch(), fx = await serve(fixtureDir), wrong = [], took = [];
-  try {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-glass-')), fx = await serve(fixtureDir), wrong = [], took = [];
+  await withBrowser(t, async browser => { try {
     for (const f of actsGlassPages) {
       if (only && !only.some(n => f.name.includes(n))) continue;
       const tuple = fixtureTuple(f, config), id = 'fixture-' + f.name, t0 = Date.now(), presses = []; let live = null;
@@ -379,7 +431,7 @@ test('the glass half is read as written on every page of its own, at the live ad
       // Every picture read says how long its corners took to come steady.
       if (rows.some(r => r.nearPx !== null && !(Array.isArray(r.steadyMs) && r.steadyMs.every(Number.isFinite)))) wrong.push(f.name + ': a picture does not say how long its corners took to come steady');
     }
-  } finally { await browser.close(); await fx.close(); }
+  } finally { await fx.close(); } });
   if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log(took.join('\n'));
   assert.deepEqual(wrong, []);
 });
