@@ -128,4 +128,21 @@ describe('a press that starts on a dwell spot',()=>{
     p.down(at(200,300,{timeStamp:1000}));time=1030;p.move(at(320,300,{timeStamp:1030}));
     expect(p.up(at(320,300,{timeStamp:1400}))).toBe(true);expect(turn.release(azimuth,1400,false)).toBe(false);
   });
+  it('a press given up before it turned turns nothing afterwards, and waits for no click',()=>{
+    let azimuth=0;const turned:number[]=[];
+    const p=spotPress({azimuth:()=>azimuth,turnTo:a=>{azimuth=a;turned.push(a);}},.008);
+    p.down(at(200,300,{timeStamp:1000}));expect(p.drop()).toBe(true);
+    expect(p.move(at(300,300,{timeStamp:1020}))).toBeNull();expect(turned).toEqual([]);
+    expect(p.up(at(300,300,{timeStamp:1040}))).toBe(false);expect(p.swallows({timeStamp:1045,detail:1})).toBe(false);
+    // Nothing to give up twice, or with no press at all.
+    expect(p.drop()).toBe(false);
+  });
+  it('a turn already begun is not given up: it goes on, and its release is still the turn\'s',()=>{
+    let azimuth=0;
+    const p=spotPress({azimuth:()=>azimuth,turnTo:a=>{azimuth=a;}},.008);
+    p.down(at(200,300,{timeStamp:1000}));expect(p.move(at(260,300,{timeStamp:1020}))).toBe('began');
+    expect(p.drop()).toBe(false);expect(p.turning()).toBe(true);
+    const before=azimuth;expect(p.move(at(300,300,{timeStamp:1040}))).toBe('turned');expect(azimuth).toBeGreaterThan(before);
+    expect(p.up(at(300,300,{timeStamp:1060}))).toBe(true);
+  });
 });
