@@ -12,7 +12,7 @@ import config from '../../config/showcase.json';
 
 /** Throw, coast, settle and reset in the running scene: a renderer that only remembers the turn it was asked to draw, a document that
  * hears events, and animation callbacks on a clock the test owns (the same clock the pointer events are stamped on). */
-const state=vi.hoisted(()=>({draws:[] as number[],core:null as null|{azimuth:number;camera:unknown}}));
+const state=vi.hoisted(()=>({draws:[] as number[],measures:0,core:null as null|{azimuth:number;camera:unknown}}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
@@ -29,6 +29,11 @@ vi.mock('./SceneCore',async()=>{
   }};
 });
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+// The one measure of the heart's outline, counted: the scene's own function, called through and not replaced.
+vi.mock('./scene-readout',async original=>{
+  const real=await original<typeof import('./scene-readout')>();
+  return {...real,measureHeart:(...given:Parameters<typeof real.measureHeart>)=>{state.measures++;return real.measureHeart(...given);}};
+});
 // The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
 vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 
@@ -86,7 +91,7 @@ function setup(search=''){
   return {doc,host,homes,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},canvas,page,key,send,hurl,dispose,turn:()=>state.core!.azimuth,draws:()=>state.draws.length,
     screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
-afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.measures=0;state.core=null;});
 
 /** The whole way of a coast, from the rule and config: the speed starts at the release speed, its part above the floor a plain
  * half-life would leave at the end halves every half-life, and it is 0 at the end. */
@@ -150,6 +155,31 @@ describe('a thrown heart, in the running scene',()=>{
     const at=s.turn();expect(at).toBeCloseTo(120*perPx(),9);
     s.page('pointerup',400+PRESS_SLOP_PX+120);s.ticks(60);
     expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
+  });
+  // kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and
+  // settles." The speed kept is the hand's under the radius of the drag it was thrown by, not under some one radius (lead, 8:03 AM
+  // MT, 5 December 2026: "a throw made after the quarter turn where the bound serves, the coast's end figured from that grab's
+  // radius"). Every other throw here is made from the front, where one radius would do.
+  it('keeps the speed of the hand under that drag\'s own radius: a throw made where the bound serves ends where that grab\'s radius puts it',()=>{
+    const s=setup();s.ticks(3);
+    // A quarter turn by hand, held still before it is let go so that nothing is thrown: the box's wide side now faces the eye.
+    const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+    s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
+    const from=s.turn();expect(from).toBeCloseTo(quarter*perPx(),9);
+    // There the bound serves, and its radius is neither the tissue's own there nor the radius of a grab from the front.
+    const here=eyeTurnPerPx(boxOutlineHalfPx(VIEW,from));
+    expect(boxTissuePx(VIEW,from)).toBeLessThan(boxOutlineHalfPx(VIEW,from));expect(here).not.toBeCloseTo(perPx(),4);
+    const at=s.hurl(120),speed=120*here/100;
+    expect(at).toBeCloseTo(from+120*here,9);
+    s.tick();
+    // The first picture after the release: a sixtieth of a second further at very nearly the hand's speed under this grab's radius.
+    expect((s.turn()-at)/(speed*1000/60)).toBeGreaterThan(.96);expect((s.turn()-at)/(speed*1000/60)).toBeLessThan(1);
+    s.ticks(55);
+    expect(s.turn()).toBeCloseTo(at+wholeWay(speed),9);
+    // Not where the front's radius would have put it, nor where the tissue's own radius there would have.
+    expect(s.turn()).not.toBeCloseTo(at+wholeWay(120*perPx()/100),4);
+    expect(s.turn()).not.toBeCloseTo(at+wholeWay(120*eyeTurnPerPx(boxTissuePx(VIEW,from))/100),4);
+    s.ticks(30);expect(s.turn()).toBeCloseTo(at+wholeWay(speed),9);
   });
   it('off screen nothing is drawn; seen again, the heart is where the coast ended',()=>{
     const s=setup();s.ticks(3);s.send({transport:'pause',positionMs:300,speed:1});s.ticks(2);
@@ -285,6 +315,93 @@ describe('bringing the heart back to the front view',()=>{
     const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.canvas('up',500);const at=s.turn();
     s.dispose();s.key('r');expect(s.turn()).toBe(at);
   });
+});
+
+/** The readout's `grab` (lead, 8:36 AM MT, 5 December 2026: "Top level `grab`, last key, as you propose: null until a hand has taken
+ * hold, then the pair `grabRadius` returned for that grab, unaltered. ONE ADDITION: a count beside the pair (which grab of this page
+ * it was, counted from 1), so a script can see that ITS gesture made the grab it reads and that it is not reading the one before."). */
+describe('the readout\'s grab, in the running scene',()=>{
+  const grab=(s:{host:unknown})=>(s.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout().grab;
+  /** The grab read is this one: the word and the count exactly, the radius to the harness's own arithmetic. */
+  const states=(read:ReadoutV2['grab'],radiusPx:number,by:string,count:number)=>{
+    expect(read).not.toBe(null);expect(Object.keys(read!)).toEqual(['radiusPx','by','count']);
+    expect(read!.by).toBe(by);expect(read!.count).toBe(count);expect(read!.radiusPx).toBeCloseTo(radiusPx,9);
+  };
+  it('is null until a hand takes hold; then it states the radius that served, its word and the count, from the taking of hold on',()=>{
+    const s=setup();s.ticks(3);expect(grab(s)).toBe(null);
+    // From the front, on the box: the tissue's own radius serves. Stated as the hand comes down, before it has moved.
+    s.canvas('down',400);states(grab(s),boxTissuePx(VIEW),'tissue',1);
+    s.tick();s.canvas('move',460);
+    // The reading a script makes: the hand's px over the stated radius is the turn it sees, the face going with the hand.
+    expect(s.turn()).toBeCloseTo(0-60/grab(s)!.radiusPx,12);states(grab(s),boxTissuePx(VIEW),'tissue',1);
+    // It stays the last grab's after the let-go, through the coast and at rest.
+    s.canvas('up',460);s.ticks(80);states(grab(s),boxTissuePx(VIEW),'tissue',1);
+  });
+  it('where the hand\'s height meets no tissue it states the stand-in and its word, and the count goes up by one a grab',()=>{
+    const s=setup();s.ticks(3);
+    s.canvas('down',400);s.canvas('up',400);expect(grab(s)!.count).toBe(1);
+    // Above the box's top: a hand at the canvas's upper edge. The scene holds this view's box by now, and the box heart does not
+    // beat: its envelope is its outline, and the word is the envelope's.
+    s.canvas('down',400,CANVAS.top+5);states(grab(s),boxOutlineHalfPx(VIEW),'envelope',2);
+    s.tick();s.canvas('move',460,CANVAS.top+5);expect(s.turn()).toBeCloseTo(0-60/grab(s)!.radiusPx,12);s.canvas('up',460,CANVAS.top+5);
+    // A press that never moves is a grab too: the hand took hold.
+    s.ticks(3);s.canvas('down',300);s.canvas('up',300);expect(grab(s)!.count).toBe(3);
+  });
+  it('where the tissue is met but the bound serves it states the stand-in, with the stand-in\'s word',()=>{
+    const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
+    // A quarter turn by hand, held still before it is let go so that nothing is thrown: the box's wide side now faces the eye.
+    const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+    s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
+    const at=s.turn();expect(boxTissuePx(VIEW,at)).toBeLessThan(boxOutlineHalfPx(VIEW,at));
+    s.canvas('down',400);const read=grab(s)!;states(read,boxOutlineHalfPx(VIEW,at),'envelope',2);
+    s.tick();s.canvas('move',420);expect(s.turn()-at).toBeCloseTo(0-20/read.radiusPx,12);s.canvas('up',420);
+  });
+  it('a pressed spot\'s drag is a grab from where it begins to turn; a press on a spot that never turns is none',()=>{
+    const s=setup();s.ticks(3);s.doc.on='spot';
+    s.page('pointerdown',400);s.tick();expect(grab(s)).toBe(null);s.page('pointerup',400);s.ticks(3);expect(grab(s)).toBe(null);
+    s.page('pointerdown',400);s.tick();s.page('pointermove',400+PRESS_SLOP_PX);states(grab(s),boxTissuePx(VIEW),'tissue',1);
+    s.page('pointermove',400+PRESS_SLOP_PX+30);expect(s.turn()).toBeCloseTo(0-30/grab(s)!.radiusPx,12);s.page('pointerup',400+PRESS_SLOP_PX+30);
+  });
+  it('the arrow keys, the reset key and the reset message write nothing to it',()=>{
+    const s=setup();s.ticks(3);
+    s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});s.key(TURN.resetKey);s.send({view:'reset'});s.ticks(3);expect(grab(s)).toBe(null);
+    s.canvas('down',400);s.tick();s.canvas('move',430);s.canvas('up',430);s.ticks(80);const before=grab(s);expect(before!.count).toBe(1);
+    s.doc.canvas.onkeydown!({key:'ArrowRight',preventDefault(){}});s.key(TURN.resetKey);s.send({view:'reset'});s.ticks(Math.ceil(TURN.resetMs/(1000/60))+3);
+    expect(grab(s)).toEqual(before);
+  });
+  // Lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box; else the last box the scene held, if the
+  // layers are the same; else one measure, as today."; "`envelope` where the present view's box served, `envelope-kept` where the last
+  // held one did, `outline` only for the one measure."
+  describe('the stand-in, from what the scene holds',()=>{
+    /** Half the width of the box the scene holds for the present view, as the readout states that box in CSS px; null where it holds none. */
+    const heldHalf=(s:{host:unknown})=>{const box=(s.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout().heart.envelope;return box?(box[2]-box[0])/2:null;};
+    it('before the scene holds a box the press makes the one measure and says outline',()=>{
+      const s=setup();expect(heldHalf(s)).toBe(null);
+      s.canvas('down',400,CANVAS.top+5);states(grab(s),boxOutlineHalfPx(VIEW),'outline',1);expect(state.measures).toBe(1);
+    });
+    for(const search of ['','?studyFrame=7'])
+      it((search?'held':'moving')+': once the scene holds the present view\'s box the press makes no measure, and says envelope',()=>{
+        const s=setup(search);s.ticks(3);const held=heldHalf(s);expect(held).not.toBe(null);state.measures=0;
+        // Above the box's top: the stand-in is the answer. Half the held box's width, as the readout states that box.
+        s.canvas('down',400,CANVAS.top+5);states(grab(s),held!,'envelope',1);expect(state.measures).toBe(0);s.canvas('up',400,CANVAS.top+5);
+        // On the box, from the front: the tissue's own radius, and still no measure for the bound.
+        s.canvas('down',400);states(grab(s),boxTissuePx(VIEW),'tissue',2);expect(state.measures).toBe(0);
+      });
+    it('the bound is the held box\'s half: from the side it serves, with its word, and no measure is made',()=>{
+      const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
+      const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+      s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
+      const at=s.turn(),held=heldHalf(s);expect(held).not.toBe(null);expect(boxTissuePx(VIEW,at)).toBeLessThan(held!);state.measures=0;
+      s.canvas('down',400);states(grab(s),held!,'envelope',2);expect(state.measures).toBe(0);
+    });
+  });
+  for(const search of ['','?studyFrame=7'])
+    it((search?'held':'moving')+': the grab changes neither frame.settled nor frame.atRest, and is read the same twice',()=>{
+      const s=setup(search);s.ticks(3);const frame=()=>(s.host as {priorbeatReadout():ReadoutV2}).priorbeatReadout().frame;
+      const settled=frame().settled;expect(frame().atRest).toBe(true);
+      s.canvas('down',400);expect(frame().settled).toBe(settled);expect(frame().atRest).toBe(true);
+      expect(grab(s)).toEqual(grab(s));expect(grab(s)!.count).toBe(1);s.canvas('up',400);
+    });
 });
 
 /** The readout, version 2 (lead, 3:37 AM MT, 5 December 2026): "frame.atRest, false while a throw coasts, while the heart travels

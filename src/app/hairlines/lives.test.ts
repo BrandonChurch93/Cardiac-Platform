@@ -325,6 +325,25 @@ describe('a label that takes a new place', () => {
     expect(shots.at(-1)!.piece.life.phase).toBe('held');
     expect(shots.at(-1)!.piece.shown!.rail).toBe('left');
   });
+
+  // The lead, 12:30 PM MT, 5 December 2026: "on a page held for study a label takes its new place on the picture that names it."
+  // No picture follows one on a page held for study: a label that left there and waited for the next would stay out.
+  it('on a frame held for study stands whole at the new place on the picture that names it, and the same on a second look', () => {
+    const pieces = advance([], [at('right')], labels, drawn, 0, {calm: 'instant'}).pieces;
+    const shot = advance(pieces, [at('left')], labels, drawn, 1000, {calm: 'instant'});
+    expect(shot.pieces.map(p => [p.life.phase, p.shown!.rail, p.shown!.box])).toEqual([['held', 'left', at('left').box]]);
+    expect(shot.looks.map(l => [l.dot, l.line, l.number, l.unit])).toEqual([[1, 1, 1, 1]]);
+    const again = advance(shot.pieces, [at('left')], labels, drawn, 1000, {calm: 'instant'});
+    expect(again.pieces).toEqual(shot.pieces);
+    expect(again.looks).toEqual(shot.looks);
+  });
+
+  it('still leaves first and arrives after for a visitor who asked for less motion: only a frame held for study is one picture', () => {
+    let pieces = advance([], [at('right')], labels, drawn, 0, {calm: 'instant'}).pieces;
+    const shot = advance(pieces, [at('left')], labels, drawn, 1000, {calm: 'reduced'});
+    pieces = shot.pieces;
+    expect(pieces.map(p => [p.life.phase, p.shown!.rail])).toEqual([['returning', 'right']]);
+  });
 });
 
 describe('label motion runs on the picture\'s own time on the page\'s clock, never on the wave\'s', () => {

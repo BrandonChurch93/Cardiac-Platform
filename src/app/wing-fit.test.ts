@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {parse,type AtRule,type Rule} from 'postcss';
 import {expect,it} from 'vitest';
 import config from '../../config/showcase.json';
-import {tellWing,wingWidth,wingWidthVar,type Wing} from './wingFit';
+import {tellWing,wingDepthVar,wingMost,wingMostVar,wingTurnDeg,wingWidth,wingWidthVar,type Wing} from './wingFit';
 
 // The lead's terms for the wings of a wave screen (script 3, 5 December 2026): a wing's far edge
 // keeps one ratio to its near edge at every window, so the depth it turns by is a share of its
@@ -104,4 +104,84 @@ it('measures the wings of a wave screen in the row that holds them, before the f
   expect(hook).toMatch(/useLayoutEffect\(/);
   expect(hook).toMatch(/new ResizeObserver\(/);expect(hook).toMatch(/new MutationObserver\(/);
   expect(room).toMatch(/useWingFit\(wings,wave\)/);
+});
+
+// The lead's ruling (5 December 2026, 8:26): a wing never stands taller than its text can bear.
+// A line whose box reaches y from the middle of a turned wing slants by
+// tan(slant) = y * tan(turn) / (depth * width); the limit is the kit's (layout.text.maxSlantDeg),
+// measured to the far edge of the farthest line's box, not to the wing's outline. Above its
+// greatest height the wing does not grow: it keeps it, centred on the row's middle, and what
+// does not fit scrolls inside it as before.
+const rad=Math.PI/180,limit=config.layout.text.maxSlantDeg;
+const sheetDepth=()=>Number(all('.workmain[data-wave] .wings',wide,'--wing-depth')[0]);
+// The slant of a line whose box reaches `fromMiddle` px from the middle of a wing `laid` px wide.
+const slantDeg=(fromMiddle:number,laid:number,depth:number)=>Math.atan(fromMiddle*Math.tan(wingTurnDeg*rad)/(depth*laid))/rad;
+// The right wing of FI-4 at a window 1440 px wide, as read from the build: 332 px laid wide; its
+// own edge is the sheet's 1 px of border and clamp(15px,1.6vw,30px) of padding, where no text is.
+const laid1440=332,edge1440=1+1440*.016;
+
+it('gives a wing a greatest height: the reach of the limit on each side of its middle, and its own edge',()=>{
+  const depth=sheetDepth(),most=wingMost(laid1440,depth,edge1440);
+  expect(wingMostVar).toBe('--wing-most');
+  expect(most).toMatch(/^\d+px$/);
+  const px=Number.parseFloat(most!);
+  // Whole px, never over what the limit allows, and within one px of it.
+  const exact=2*(laid1440*depth*Math.tan(limit*rad)/Math.tan(wingTurnDeg*rad)+edge1440);
+  expect(px).toBeLessThanOrEqual(exact);expect(px).toBeGreaterThan(exact-1);
+  // The limit is the kit's and the turn is the sheet's: nothing else is read.
+  expect(wingMost(laid1440,depth,edge1440,config.layout.text.maxSlantDeg,wingTurnDeg)).toBe(most);
+  expect(Number.parseFloat(wingMost(laid1440,depth,edge1440,limit/2)!)).toBeLessThan(px);
+  // The reach is a share of the wing's width: a wing twice as wide may stand twice as far from its middle.
+  const reach=(laid:number)=>Number.parseFloat(wingMost(laid,depth,0)!)/2;
+  expect(Math.abs(reach(2*laid1440)-2*reach(laid1440))).toBeLessThanOrEqual(1);
+  // No height is guessed for a wing with no box, or where the sheet gives no depth.
+  for(const none of [0,-1,Number.NaN,Number.POSITIVE_INFINITY])expect(wingMost(none,depth,edge1440),String(none)).toBeNull();
+  for(const none of [0,-1,Number.NaN])expect(wingMost(laid1440,none,edge1440),String(none)).toBeNull();
+  expect(wingMost(laid1440,depth,Number.NaN)).toBeNull();expect(wingMost(laid1440,depth,-1)).toBeNull();
+});
+
+it('holds the 1440x1200 wing at or under the limit, and leaves the 1440x940 wing as it stands',()=>{
+  const depth=sheetDepth(),most=Number.parseFloat(wingMost(laid1440,depth,edge1440)!);
+  const stands=(rowPx:number)=>Math.min(rowPx,most);
+  // 1440x1200, as read from the build before this rule: the wing stood 908 px high, and the far
+  // edge of its farthest line's box slanted over the limit.
+  expect(slantDeg(908/2-edge1440,laid1440,depth)).toBeGreaterThan(limit);
+  expect(stands(908)).toBeLessThan(908);
+  expect(slantDeg(stands(908)/2-edge1440,laid1440,depth)).toBeLessThanOrEqual(limit);
+  // 1440x940: 760 px high and under the limit already; the greatest height does not bite.
+  expect(slantDeg(760/2-edge1440,laid1440,depth)).toBeLessThan(limit);
+  expect(stands(760)).toBe(760);
+});
+
+it('tells a wing its greatest height with its width, and takes both away together',()=>{
+  const right=wing(332),settled:Wing[]=[];
+  expect(tellWing(right,w=>settled.push(w),'793px')).toBe(true);
+  expect(right.log).toEqual(['transition=none','--wing-width=332px','--wing-most=793px','-transition']);
+  // The same again: nothing is written.
+  expect(tellWing(right,w=>settled.push(w),'793px')).toBe(false);
+  // A new height alone is news.
+  expect(tellWing(right,w=>settled.push(w),'801px')).toBe(true);
+  expect(right.held.get('--wing-most')).toBe('801px');
+  // A wing that is not laid out keeps neither.
+  right.offsetWidth=0;
+  expect(tellWing(right,w=>settled.push(w),'801px')).toBe(true);
+  expect([...right.held.keys()]).toEqual([]);
+});
+
+it('caps both wings of a wave screen by that height in the sheet, and by the row where none is written',()=>{
+  const selector='.workmain[data-wave][data-room]>.wings>.layerWing,.workmain[data-wave][data-room]>.wings>.rightWing';
+  const rules=pick('.workmain[data-wave][data-room]>.wings>.layerWing',wide);
+  expect(rules).toEqual(pick('.workmain[data-wave][data-room]>.wings>.rightWing',wide));
+  expect(rules.map(d=>flat(d['max-height']??'')),selector).toEqual(['min(100%,var(--wing-most,100%))']);
+  expect(text.match(/--wing-most/g)).toHaveLength(1);
+  // The row sets its wings on its middle, so a wing that keeps its greatest height stands centred.
+  expect(all('.wings',null,'align-items')).toEqual(['center']);
+  // The turn the function reckons with is the sheet's own.
+  for(const s of ['.layerWing','.workmain[data-wave] .rightWing'])
+    expect(all(s,wide,'transform').map(flat),s).toEqual([flat(`perspective(calc(var(--wing-width)*var(--wing-depth))) rotateY(calc(var(--wing-side)*${wingTurnDeg}deg))`)]);
+  // The limit is read from the kit, and the hook reads the depth the sheet holds; no product import from tools.
+  const hook=readFileSync('src/app/wingFit.ts','utf8');
+  expect(hook).toMatch(/config\.layout\.text\.maxSlantDeg/);
+  expect(wingDepthVar).toBe('--wing-depth');expect(hook).toMatch(/getPropertyValue\(wingDepthVar\)/);
+  expect(hook).not.toMatch(/from\s*'[^']*tools\//);
 });

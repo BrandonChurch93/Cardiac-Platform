@@ -75,3 +75,8 @@
 [data-pointer-dim] {
   filter: brightness(calc(1 - var(--pointer-dim, 0)));
 }
+
+/* The page's pointer over the canvas while the scene draws the ring: the dot alone (pointer-image.ts makes this rule, and
+ * pointer-image.test.ts fails when the text here is not what it makes). The product's rule, the dot in its ring, stands in the
+ * shell's inline style. */
+@media (forced-colors:none){[data-pointer-ring] canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25'%3E%3Ccircle cx='12.5' cy='12.5' r='3.25' fill='%230b0a09'/%3E%3Ccircle cx='12.5' cy='12.5' r='2.5' fill='%23fff8f2'/%3E%3C/svg%3E") 12 12,grab!important}}

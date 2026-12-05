@@ -70,10 +70,40 @@ import config from '../../config/showcase.json';
  *   px), onTissue, nearestPanel (the id of the lit panel, or null),
  *   othersDim (the strongest dimming of another panel, 0 to 1). Null on a
  *   page with no pointer light. The lit panel's box is not carried.
+ *   light.ring: the scene's ring (pointer-ring.ts): null when the last
+ *   picture carried none, else {at:[x,y], on:'tissue'|'canvas'}: where its
+ *   middle is, CSS px of the page, and what it lies on.
  * - tissue.layers: the names of the layers the last picture carried, lower
  *   case, in the kit's order; empty when it carried none. tissue.reason:
  *   null when a layer is drawn, else why none is: one code of the closed
  *   list in tissue-reasons.ts. On a moving page and a held one alike.
+ * - grab: null until a hand has taken hold of the heart on this page; then,
+ *   for the LAST taking of hold, `radiusPx` (the radius that served that
+ *   drag, CSS px: the heart turns the hand's px over it, the face going with
+ *   the hand), `by` (where that radius was read from, a closed list of
+ *   five: `tissue`, the tissue the hand met; else the stand-in, half the
+ *   width of a box about the heart as drawn, also where the tissue was met
+ *   but the stand-in is the larger and serves as the bound: `envelope`, the
+ *   box the scene held for the present view (heart.envelope's); `envelope-
+ *   kept`, the last box it held, of the same layers, where the present view
+ *   had none yet; `outline`, one measure of the heart's outline made at the
+ *   press, where the scene held neither; `canvas`, half the canvas, with no
+ *   heart to measure; lead, 8:54 AM MT, 5 December 2026: "`envelope` where
+ *   the present view's box served, `envelope-kept` where the last held one
+ *   did, `outline` only for the one measure") and `count` (which grab of
+ *   this page it was, counted from 1,
+ *   so a reader can tell that its own gesture made the grab it reads). The
+ *   pair is the one heart-drag.ts `grabRadius` returned for that grab,
+ *   unaltered. Written as the hand takes hold: a mouse or a pen that comes
+ *   down on the canvas, the first finger where the heart is the finger's,
+ *   and a pressed spot's drag as it begins to turn. It stays the last
+ *   grab's after the let-go and after a reset; the arrow keys, the reset
+ *   and two fingers' zoom write nothing to it. No part of frame.settled or
+ *   frame.atRest. On a moving page and a held one alike. Added on the
+ *   lead's word of 8:36 AM MT, 5 December 2026 ("Top level `grab`, last
+ *   key ... null until a hand has taken hold, then the pair `grabRadius`
+ *   returned for that grab, unaltered. ONE ADDITION: a count beside the
+ *   pair").
  * - route.screen, route.section, route.heartState: what the scene was
  *   asked, as it took it at its start and at each `priorbeat:scene` event
  *   since (from the event's detail where it carries the word, else from the
@@ -164,13 +194,17 @@ import config from '../../config/showcase.json';
  * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
  *   the scene was mounted, of animation callbacks in which the scene was
  *   animating (clock running, on screen, page visible, sized) and work on
- *   heart.envelope ran since the callback before, or was still to be done.
+ *   heart.envelope ran since the callback before, or was still to be done,
+ *   or the sort of the heart's triangles for the pointer's rays was made
+ *   since the callback before (its ms are taken off that interval too).
  *   They are to be left out of any quoted frame rate: a
  *   frame rate may be quoted only over a stretch of time in which this count
  *   did not rise: read it before and after, and refuse the stretch if it
  *   rose. The fallback's own window does count them. A slice that ended
  *   before the next callback was due takes nothing off; the ms of a slice
- *   worked although none fitted are taken off the interval it fell in. Only the
+ *   worked although none fitted are taken off the interval it fell in; of the
+ *   tasks worked while a callback that was due did not come, the last one's
+ *   ms are. Only the
  *   work's own time is taken off: on a screen with a fixed refresh the work
  *   can also push a callback past a refresh, so in one interval the scene can
  *   look to the fallback faster than it is by up to the work's ms, or slower
@@ -223,6 +257,9 @@ import config from '../../config/showcase.json';
  *   facing is the tissue's normal at the site, moved with the beat, toward
  *   the camera. A site that faces the camera behind other tissue still says
  *   facing; whether it is hidden is `visible`, above.
+ *   visibleThroughBeat is true only if the site is facing now and at every
+ *   frame of the beat, for this picture's camera. It says nothing of tissue
+ *   in front.
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
@@ -266,6 +303,7 @@ export const DRAWN_VERSION=1;
  *
  * THE VERSION'S RULE (lead, 4:09 AM MT, 5 December 2026): the version rises when a key is taken away, renamed, or changes its
  * type, its meaning or its moment; a key added that changes no other key leaves it. atHome was added so: the version STAYS 1.
+ * anchors[].visibleThroughBeat was added so (lead, 11:05 AM MT, 5 December 2026): the version STAYS 1.
  * scene-readout.test.ts pins the list of version 1's keys and their kinds, so a removal or a rename fails until the number
  * rises. */
 export interface DrawnDetail {
@@ -276,8 +314,14 @@ export interface DrawnDetail {
   anchors:Omit<ReadoutAnchor,'scenePoint'>[];
   atHome:boolean;
 }
-/** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried). */
-export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}
+/** The last taking of hold as the readout says it: the radius that served, where it was read from, and which grab of the page it was. */
+export interface ReadoutGrab {radiusPx:number;by:'tissue'|'envelope'|'envelope-kept'|'outline'|'canvas';count:number}
+/** The words a grab's radius can be read from (heart-drag.ts, `GrabRadius`). */
+const GRAB_WORDS:readonly string[]=['tissue','envelope','envelope-kept','outline','canvas'];
+/** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried), and the scene's ring. */
+export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number;ring:ReadoutRing|null}
+/** The scene's ring in the last picture: where its middle is, CSS px of the page, and what it lies on. */
+export interface ReadoutRing {at:[number,number];on:'tissue'|'canvas'}
 /** A site as version 2 says it: version 1's entry, and whether it is seen (null unless the read asks for it). */
 export type ReadoutAnchorV2=ReadoutAnchor&{visible:boolean|null};
 /** THE READ'S ARGUMENT: one object, every key optional. The keys are a closed list; a key that is not on it throws. */
@@ -310,6 +354,7 @@ export interface ReadoutV2 {
   route:{screen:string|null;section:string|null;heartState:string|null;renderedState:string|null};
   scene:{pxPerMmAtHeart:number|null;drawn:number};
   tissue:{layers:string[];reason:LayerReason|null};
+  grab:ReadoutGrab|null;
 }
 /** What the scene was asked: the screen, the section, the heart's state and the case, as it took them at its start and at each
  * scene event since. */
@@ -353,7 +398,9 @@ export interface ReadoutSources {
   /** The layers the last picture carried (names in the kit's order, one space between; '' for none), and why none is drawn. */
   tissue?():{layers:string;reason:LayerReason|null};
   /** The pointer's light as it is applied now; null where the page has none. */
-  light?():ReadoutLight|null;
+  light?():(Omit<ReadoutLight,'ring'>&{ring?:ReadoutRing|null})|null;
+  /** The last taking of hold: the pair heart-drag.ts `grabRadius` returned for it, and which grab of the page it was (from 1); null for none. */
+  grab?():{px:number;by:ReadoutGrab['by'];count:number}|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -487,7 +534,7 @@ export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box
 /** Cheap: it reads no vertex. With sites, a few points of each are moved through one beat. */
 export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
   return {version:DRAWN_VERSION,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
-    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel})),atHome:source.atHome?.()===true};
+    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel,visibleThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat})),atHome:source.atHome?.()===true};
 }
 
 /** The sites as version 2 says them. `visible` is null unless the read asks for it; then it is true for a site that faces the eye
@@ -499,6 +546,12 @@ function anchorsV2(source:ReadoutSources,box:CssBox|null,visible:boolean):Readou
   if(!heart||!camera||timeMs===null)return anchors.map(anchor=>({...anchor,visible:null}));
   const seen=sitesSeen(anchors,{organ:heart.organ,deform:heart.pointAtTime,camera,seconds:timeMs/1000},drawnHeartMeshes(heart.organ));
   return anchors.map((anchor,i)=>({...anchor,visible:seen[i]}));
+}
+/** The scene's last grab as a plain object of the readout's own; null for none, and for a pair that is no pair. */
+function grabFact(source:ReadoutSources):ReadoutGrab|null{
+  const said=source.grab?.();
+  if(!said||!finite(said.px)||!(said.px>0)||!GRAB_WORDS.includes(said.by)||!Number.isInteger(said.count)||said.count<1)return null;
+  return {radiusPx:said.px,by:said.by,count:said.count};
 }
 export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:false}):ReadoutV2{
   const {core,canvas}=source,camera=core.camera,info=core.info?.(),facts=frameFacts(source),index=facts.index;
@@ -512,11 +565,13 @@ export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:
     heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box),depthNear:null,depthFar:null,sizeMm:null},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},
     floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},depthOrder:{room:null,floor:null,heart:null},
-    light:light?{active:light.active,screen:light.screen?[light.screen[0],light.screen[1]]:null,onTissue:light.onTissue,nearestPanel:light.nearestPanel,othersDim:light.othersDim}:null,
+    light:light?{active:light.active,screen:light.screen?[light.screen[0],light.screen[1]]:null,onTissue:light.onTissue,nearestPanel:light.nearestPanel,othersDim:light.othersDim,
+      ring:light.ring?{at:[light.ring.at[0],light.ring.at[1]],on:light.ring.on}:null}:null,
     anchors:anchorsV2(source,box,options.visible),
     route:{screen:text(asked?.screen),section:text(asked?.section),heartState:text(asked?.heartState),renderedState:text(source.renderedState)},
     scene:{pxPerMmAtHeart:null,drawn:Number.isInteger(drawn)&&drawn>0?drawn:0},
-    tissue:{layers:tissue?.layers?tissue.layers.split(' '):[],reason:tissue?tissue.reason:null}};
+    tissue:{layers:tissue?.layers?tissue.layers.split(' '):[],reason:tissue?tissue.reason:null},
+    grab:grabFact(source)};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){
     const bpm=heart.describe().restBpm,count=info?.samples??1,t=(facts.timeMs??0)/1000;

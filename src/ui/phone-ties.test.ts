@@ -78,3 +78,71 @@ describe('phone.module.css against the room\'s rules for a whole kind of element
     expect(ties(phone)).toEqual([]);
   });
 });
+
+// The beat line is drawn in two places: in the phone room below the medium breakpoint
+// (PhoneRoom.tsx) and, from the medium breakpoint up, in the workspace's bottom row
+// (Workspace.tsx), where no phone room stands above it. A rule for one of the line's own
+// parts that hangs on the phone room's root class (`.room`) reaches the line in the first
+// place only. Found on 5 December 2026, read from the build at 1920x1080 and 1280x800: the
+// scrubber stood as a raw native range input 40.375 px high, under the least touch size,
+// and the speed control as a raw boxed select 46.375 px high, on every screen that carries
+// the line. The lead's order of 7:41 AM MT: the line's own class for the room's.
+const beatFile=readFileSync(new URL('../app/BeatLine.tsx',import.meta.url),'utf8'),beatFrom=beatFile.indexOf('export function BeatLine('),beatNext=beatFile.indexOf('\nexport ',beatFrom+1);
+// The classes the BeatLine function itself writes (BeatFacts, further down the file, stands
+// in the phone sheet only, and its rules may hang on the phone room).
+const beatOwn=[...new Set([...beatFile.slice(beatFrom,beatNext<0?undefined:beatNext).matchAll(/css\.(beat\w*)/g)].map(m=>m[1]!))].sort();
+const beatRules=phone.filter(r=>beatOwn.some(c=>new RegExp('\\.'+c+'(?![\\w-])').test(r.selector)));
+const heavier=(a:number[],b:number[])=>{for(let i=0;i<3;i++)if(a[i]!==b[i])return a[i]!>b[i]!;return false};
+
+describe('the beat line\'s own rules, wherever the line stands',()=>{
+  it('is drawn in the phone room and in the workspace\'s bottom row',()=>{
+    // If the line stops being drawn in both places, this test guards nothing: say so.
+    expect(readFileSync(new URL('../app/PhoneRoom.tsx',import.meta.url),'utf8')).toMatch(/<BeatLine\b/);
+    expect(readFileSync(new URL('../app/Workspace.tsx',import.meta.url),'utf8')).toMatch(/<BeatLine\b/);
+    expect(beatFrom).toBeGreaterThan(-1);
+    expect(beatOwn).toEqual(expect.arrayContaining(['beat','beatAxis','beatSpeed']));
+  });
+  it('hangs no rule for the line\'s input, select or any other part on the phone room',()=>{
+    expect(beatRules.length).toBeGreaterThan(0);
+    expect(beatRules.filter(r=>/(^|[\s>+~])\.room(?![\w-])/.test(r.selector)).map(r=>r.selector)).toEqual([]);
+  });
+  it('still outweighs the room\'s rules for every input and every select',()=>{
+    const input=beatRules.filter(r=>/\.beatAxis input$/.test(r.selector)),select=beatRules.filter(r=>/\.beatSpeed select$/.test(r.selector));
+    expect(input.length).toBe(1);expect(select.length).toBe(1);
+    expect(heavier(weight(input[0]!.selector),weight('.product input'))).toBe(true);
+    expect(heavier(weight(select[0]!.selector),weight('.product select'))).toBe(true);
+  });
+});
+
+// The scrubber's thumb. A range input moves its thumb's middle from half a thumb inside one
+// end to half a thumb inside the other, so over a scale as wide as the input a press lands
+// the playhead up to half a thumb off (read on the build, 5 December 2026: 8 px at 8 px in
+// from either end, about 4 px at the quarters, 390x844 and 1280x800). The lead's order of
+// 10:08 AM MT and ruling of 10:13 AM: the thumb keeps a width, typed once as --beat-thumb;
+// the thumb is that width in fact; and the input is one thumb wider than the scale, half at
+// each end, so the thumb's middle runs the scale from end to end.
+describe('the scrubber\'s thumb and the scale it runs',()=>{
+  const css=readFileSync(new URL('./phone.module.css',import.meta.url),'utf8');
+  const input=beatRules.filter(r=>/\.beatAxis input$/.test(r.selector)),thumbs=beatRules.filter(r=>/\.beatAxis input::(-webkit-slider|-moz-range)-thumb$/.test(r.selector));
+  it('types the thumb\'s width once, as a named property on the line',()=>{
+    expect([...css.matchAll(/--beat-thumb\s*:\s*([^;}]+)/g)].map(m=>m[1]!.trim())).toEqual([expect.stringMatching(/^\d+px$/)]);
+    expect(phone.filter(r=>r.decls.has('--beat-thumb')).map(r=>r.selector)).toEqual(['.beat']);
+  });
+  it('makes the thumb that width in both engines, with its native look off',()=>{
+    expect(thumbs.map(r=>r.selector.split('::')[1]).sort()).toEqual(['-moz-range-thumb','-webkit-slider-thumb']);
+    for(const t of thumbs){expect(t.decls.get('width'),t.selector).toBe('var(--beat-thumb)');expect(t.decls.get('border'),t.selector).toBe('0')}
+    expect(thumbs.find(t=>t.selector.endsWith('-webkit-slider-thumb'))!.decls.get('appearance')).toBe('none');
+    expect(input[0]!.decls.get('appearance')).toBe('none');
+    // One rule each: a selector list with a name an engine does not know is dropped whole.
+    expect(thumbs.map(t=>t.line).sort()).toEqual([...new Set(thumbs.map(t=>t.line))].sort());
+  });
+  it('makes the input one thumb wider than the scale, half at each end',()=>{
+    expect(input.length).toBe(1);
+    expect(input[0]!.decls.get('width')).toBe('calc(100% + var(--beat-thumb))');
+    expect(input[0]!.decls.get('inset')).toBe('0 calc(var(--beat-thumb)/-2)');
+    // The room caps every input at its box's width; with the cap on, the input stays as wide as the scale and only
+    // shifts (read on the build, 390x844: input 60 to 222.77 over a scale of 68 to 230.77).
+    expect(room.filter(r=>r.selector==='.product input').map(r=>r.decls.get('max-width'))).toContain('100%');
+    expect(input[0]!.decls.get('max-width')).toBe('none');
+  });
+});

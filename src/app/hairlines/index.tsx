@@ -19,6 +19,9 @@
 // `data-hairline-kind` (label, source) and `data-hairline-state` (out, drawing,
 // held, returning). A part is in the page only while it paints something.
 // On a spot, `data-hairline-press="down"` from the scene's press to its end.
+// And on the layer the layer's word (word.ts): none, pending or held. It is
+// always there; a reader that must not begin while parts are still put in
+// waits for held or none.
 
 import React, {useEffect, useRef} from 'react';
 import {PRESS, PRESS_END, askForPicture} from '../../core/drawn-time';
@@ -35,6 +38,7 @@ import type {Size} from './solver';
 import {inTheWay} from './surfaces';
 import {clipOf, ownShare} from './target';
 import {passWheel} from './wheel';
+import {firstWord, wordAttribute, wordFor, type Word} from './word';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const viewKeys: readonly string[] = (config.motion.interactions.find(i => i.n === 23)!.values as {keys: string[]}).keys;
@@ -53,7 +57,7 @@ const noParts = (): Parts => ({line: null, dot: null, text: null, number: null, 
 type Carried = {code: string, state: string, labels: Label[], byKey: boolean, pieces: Piece[]};
 let carried: Carried | null = null;
 
-function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) {
+export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) {
   let adopted = carried;
   carried = null;
   let pieces: Piece[] = [];
@@ -64,6 +68,12 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
   let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
+  /** For the layer's word: whether the last picture was laid out, whether a row's line is owed, and that picture's time. */
+  let laidOut = false, rowsOwed = false, pictureAt = 0;
+  /** For the layer's word: in the last picture a pointer rested on a spot, its time not yet run out, and that rest will bring its label. */
+  let resting = false;
+  /** A scroll has asked for a picture and none has come since: the word is pending meanwhile. */
+  let askedAtScroll = false;
   let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
   let wasAway: string[] = [];
@@ -183,6 +193,28 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     return out;
   };
 
+  /** Whether a panel row's line is owed where no picture says so: a row is in the page and the band is medium or wider. A page that cannot be asked for its rows owes none. */
+  const rowsInPage = () => typeof document.querySelectorAll === 'function' && (medium ? medium.matches : true) && rows().length > 0;
+  /**
+   * Whether there is a scene to draw from: the heart's element is in the page and has not said that it could not start.
+   * The page has no word of its own for that: where the scene cannot start, `failed` of src/bootstrap.ts makes the
+   * heart's element a status that says so, and that is what is read here (index.test.tsx holds the two together).
+   */
+  const sceneThere = () => { const heart = document.getElementById?.(heartId); return !!heart && heart.getAttribute('role') !== 'status'; };
+  /**
+   * The layer's word (word.ts), written on the layer's own element when it changes and never taken off. `soon`: the
+   * visitor has just asked for something that the next picture will show, so the labels do not stand. A scroll that
+   * has asked for a picture keeps the word pending until that picture has come, whoever has the word said meanwhile.
+   */
+  const say = (soon = false) => {
+    const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: rowsOwed || selected.size > 0 || labels.some(l => l.show === 'load'),
+      phases: pieces.map(p => p.life.phase), answering: [...answers.values()].some(answer => !still(answer, pictureAt)), resting});
+    if (root.getAttribute(wordAttribute) !== word) root.setAttribute(wordAttribute, word);
+  };
+  /** A scene that cannot start says so on the heart's element, in no event: the word is said again when that element's role changes. */
+  const failure = typeof MutationObserver === 'function' && document.documentElement ? new MutationObserver(records => { if (records.some(r => (r.target as Element).id === heartId)) say(); }) : null;
+  failure?.observe(document.documentElement, {attributes: true, attributeFilter: ['role'], subtree: true});
+
   const mark = (el: Element, item: Piece, part: 'line' | 'dot' | 'label') => {
     el.setAttribute('data-hairline-id', item.id);
     el.setAttribute('data-hairline-part', part);
@@ -269,7 +301,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
         b.setAttribute('data-hairline-spot', label.id); b.setAttribute('aria-label', label.text);
         // A click selects by key, or by a pointer after a press on this spot that the scene says ended "lifted". After a
         // press that ended any other way the browser may still send a click, and it opens nothing.
-        b.addEventListener('click', e => { if (!selects(e.detail, lastEnd, label.id)) return; lastEnd = null; toggle(label.id); ask(); });
+        b.addEventListener('click', e => { if (!selects(e.detail, lastEnd, label.id)) return; lastEnd = null; toggle(label.id); say(true); ask(); });
         words.appendChild(b); spots.set(label.id, b);
       }
       b.style.left = px(spot.screen[0]) + 'px'; b.style.top = px(spot.screen[1]) + 'px';
@@ -311,12 +343,16 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     pieces = []; layout = null; key = ''; reachable = [];
     answered.clear(); answerDots(() => null);
     reach();
+    // Nothing is laid out. What is owed is read from the screen's labels and from the rows in the page.
+    laidOut = false; rowsOwed = rowsInPage(); resting = false;
+    say();
   }
   const warn = () => { if (!warned) { warned = true; console.warn('Hairline labels: the drawn frame carries no pictureMs, so nothing is drawn.'); } };
 
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
+    askedAtScroll = false;
     // A frame with no envelope: no part is in the page, and none is drawn from an envelope of an earlier frame.
     const drawn = readDrawn((event as CustomEvent).detail);
     if (!drawn) { afterNoEnvelope = true; blank(); return; }
@@ -392,8 +428,14 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     pieces.forEach((piece, i) => paint(piece, next.looks[i]));
     answerDots(id => { const label = labels.find(l => l.id === id), anchor = label && drawn.anchors.find(a => a.id === label.anchor); return anchor && seen(anchor) ? anchor.screen : null; });
     reach();
-    // While anything of the layer's own is still moving, the next picture is asked for: a held wave draws none by itself.
-    const moving = !frozen && (pieces.some(p => p.life.phase === 'drawing' || p.life.phase === 'returning') || [...answers.values()].some(answer => !still(answer, now))
+    laidOut = true; rowsOwed = wider && sources.length > 0; pictureAt = now;
+    // A rest brings its label when its time has run out; on a page held for study it counts at once (askedFor), and a label open by choice is there already.
+    resting = !frozen && hover.id !== null && !selected.has(hover.id) && now - hover.since < timings.dwell;
+    say();
+    // While anything of the layer's own is still moving, or waits to, the next picture is asked for: a held wave draws none by
+    // itself. A piece that is out and still in the layer's list is wanted and held back for one that is drawing back (lives.ts: one move at a
+    // time); it comes in on a later picture, so that picture is asked for too.
+    const moving = !frozen && (pieces.some(p => p.life.phase !== 'held') || [...answers.values()].some(answer => !still(answer, now))
       || (hover.id !== null && now - hover.since < timings.dwell));
     if (moving) askForPicture(event.target as EventTarget);
   }
@@ -404,6 +446,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     if (!answer) return;
     answers.set(answer.id, answer); lastEnd = null;
     spots.get(answer.id)?.setAttribute('data-hairline-press', 'down');
+    say();
     askForPicture(event.target as EventTarget);
   }
   /** The scene reports the press's end, before the browser's click: how it ended decides whether that click may open the label. */
@@ -414,22 +457,41 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       answers.set(id, over); lastEnd = {id, why: over.why!};
       spots.get(id)?.removeAttribute('data-hairline-press');
     }
+    say();
     askForPicture(event.target as EventTarget);
   }
 
+  /**
+   * The next picture is asked for because of something the visitor did, and until it comes the labels do not stand: the
+   * word is pending from the asking (ruling of the lead, 5 December 2026: everywhere, a page held for study too; one
+   * rule). Where there is no scene, no picture can come and nothing is said.
+   */
+  const soon = () => { if (!sceneThere()) return; say(true); ask(); };
   const onMove = (e: PointerEvent) => {
     pointer = {at: [e.clientX, e.clientY], touch: e.pointerType === 'touch'};
     // On a page whose wave is held nothing is drawn unless asked: a pointer that comes to a spot, or leaves one, needs a picture.
-    if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) ask();
+    if (hover.id !== null || reachable.some(s => Math.hypot(s.screen[0] - e.clientX, s.screen[1] - e.clientY) <= touchRadius)) soon();
   };
   const onDown = (e: PointerEvent) => { lastInputWasKey = closedByKey = false; onMove(e); };
   // A finger lifted rests on nothing.
   const onUp = (e: PointerEvent) => { if (e.pointerType === 'touch') pointer = null; };
-  const onLeave = () => { pointer = null; if (hover.id !== null) ask(); };
+  const onLeave = () => { pointer = null; if (hover.id !== null) soon(); };
   // The pointer left the page altogether: nothing is rested on any more.
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
-  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; ask(); } };
+  const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; soon(); } };
   // A wheel over a spot goes to the heart's canvas, where the scene listens: the layer is the figure's sibling, so it would not get there (wheel.ts).
+  /**
+   * A pane that scrolls moves a row and no picture comes for it on a page whose wave is held: the row's line would stay
+   * where the row was. So a scroll asks for one picture, where a row names a site and the band draws rows' lines; however
+   * many scrolls come, one asking until that picture has come (ruling of the lead, 5 December 2026). The word is
+   * pending from the asking until that picture, whose layout then says it: a reader that waits for `held` is never
+   * handed a line that is off its row. On a page held for study the scene draws none for the asking.
+   */
+  const onScroll = () => {
+    if (askedAtScroll || !sceneThere() || (medium && !medium.matches)) return;
+    if (!pieces.some(p => p.kind === 'source') && !(typeof document.querySelectorAll === 'function' && document.querySelectorAll('[data-hairline-source]').length > 0)) return;
+    askedAtScroll = true; soon();
+  };
   const onWheel = (e: WheelEvent) => { passWheel(e, document.getElementById?.(heartId)?.querySelector?.('canvas'), init => new WheelEvent('wheel', init)); };
 
   fit();
@@ -444,6 +506,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', fit);
+  // A scroll does not travel up from the pane it happens in: heard on its way down.
+  document.addEventListener('scroll', onScroll, {capture: true, passive: true});
   root.addEventListener('wheel', onWheel, {passive: false});
   root.addEventListener('focusin', outline);
   root.addEventListener('focusout', outline);
@@ -456,6 +520,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       }
       adopted = null;
       const next = labelsFor(nextCode, nextState), changed = !first && (nextCode !== code || nextState !== state);
+      // No picture has been laid out for this screen yet.
+      if (changed || first) { laidOut = false; rowsOwed = rowsInPage(); }
       if (changed) {
         const by: Manner = lastInputWasKey ? 'instant' : 'swap';
         const staying = new Set(next.filter(l => labels.some(o => o.id === l.id && o.text === l.text)).map(l => l.id));
@@ -467,9 +533,11 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       code = nextCode; state = nextState; labels = next; first = false; key = '';
       // Another screen may hold the layer otherwise.
       fit();
+      say();
       ask();
     },
     stop() {
+      failure?.disconnect();
       document.removeEventListener(drawnEvent, onDrawn, true);
       document.removeEventListener(PRESS, onPress, true);
       document.removeEventListener(PRESS_END, onPressEnd, true);
@@ -480,6 +548,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', fit);
+      document.removeEventListener('scroll', onScroll, true);
       root.removeEventListener('wheel', onWheel);
       root.removeEventListener('focusin', outline);
       root.removeEventListener('focusout', outline);
@@ -508,7 +577,7 @@ export function HairlineLayer({code, state}: {code: string, state: string}) {
     return () => { made.stop(); layer.current = null; };
   }, []);
   useEffect(() => { layer.current?.show(code, state); }, [code, state]);
-  return <div ref={root} className={css.layer} style={width} data-hairline-layer="">
+  return <div ref={root} className={css.layer} style={width} data-hairline-layer="" data-hairlines={firstWord}>
     <svg ref={svg} className={css.lines} aria-hidden="true" focusable="false" suppressHydrationWarning dangerouslySetInnerHTML={nothing}/>
     <div ref={words} className={css.words} suppressHydrationWarning dangerouslySetInnerHTML={nothing}/>
   </div>;

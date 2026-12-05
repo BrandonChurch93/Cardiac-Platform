@@ -1,21 +1,32 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
-import {forget,pump,waiting} from './between-callbacks.double';
+import {elapse,forget,pump,waiting,waits} from './between-callbacks.double';
 import type {DrawnDetail,ReadoutV2} from './scene-readout';
 
 /** How the envelope of a moving page is worked between its animation callbacks (lead, 10:20 PM MT, 4 December 2026), and how a held
  * page's is not. The envelope's worker is replaced by one that only records the time it was given and is done when told; the
  * renderer by a draw that takes a set time on a clock the test owns; the tasks between callbacks by a queue the test runs by hand
  * (between-callbacks.double.ts). `workMs` is what a piece of work takes on that clock; `wholeBudget` makes it take all it was given. */
-const state=vi.hoisted(()=>({clock:0,drawMs:0,workMs:0,wholeBudget:false,hidden:false,budgets:[] as number[],finishAfter:Infinity,ready:new Set<string>(),order:[] as string[]}));
+const BOX={width:800,height:400};
+const state=vi.hoisted(()=>({clock:0,drawMs:0,workMs:0,wholeBudget:false,hidden:false,budgets:[] as number[],finishAfter:Infinity,ready:new Set<string>(),order:[] as string[],
+  // The host's box in CSS px; every sizing asked of the stand-in SceneCore, as asked; that stand-in's camera; the maker of the cards' picture.
+  // The last box the stand-in envelope says the scene held, and every key it was asked for.
+  kept:null as null|{minX:number;minY:number;maxX:number;maxY:number},keptAsked:[] as string[],worked:[] as string[],
+  box:{width:800,height:400},sizes:[] as [number,number,string|undefined,number|undefined][],camera:null as {aspect:number}|null,preview:null as (()=>Promise<unknown>)|null}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
     camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;lastWithin=0;scene={};fixture:unknown;
-    constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=factory({},{},{},{heavy:false});}
+    canvas:{width:number;height:number};coverage=true;
+    constructor(canvas:{width:number;height:number},factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.canvas=canvas;this.fixture=factory({},{},{},{heavy:false});state.camera=this.camera;}
     setTier(){} setBeat(){} dispose(){}
-    size(w:number,h:number){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
+    setView(){return {center:[0,0,0]};}
+    // As SceneCore.size: the picture's px are w by h; the camera's proportion is the one asked, else w over h (scene-proportion.test.ts
+    // holds SceneCore itself to that).
+    size(w:number,h:number,name?:string,proportion?:number){
+      state.sizes.push([w,h,name,proportion]);this.canvas.width=w;this.canvas.height=h;this.camera.aspect=proportion??w/h;this.camera.updateProjectionMatrix();
+    }
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     draw(frame:number,within=0){
       this.camera.position.set(400*Math.sin(this.azimuth),0,400*Math.cos(this.azimuth));this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld(true);
@@ -23,19 +34,21 @@ vi.mock('./SceneCore',async()=>{
     }
   }};
 });
-vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:(source:()=>Promise<unknown>)=>{state.preview=source;return ()=>{};}}));
 vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 vi.mock('./heart-envelope',async original=>({...await original<typeof import('./heart-envelope')>(),
   heartEnvelope:()=>({
-    work(input:{key:string},budgetMs:number){state.budgets.push(budgetMs);state.order.push('work');state.clock+=state.wholeBudget&&Number.isFinite(budgetMs)?budgetMs:state.workMs;if(budgetMs===Infinity||state.budgets.length>=state.finishAfter)state.ready.add(input.key);return state.ready.has(input.key);},
-    read:(key:string)=>state.ready.has(key)?{l:-.5,t:.5,r:.5,b:-.5}:null,done:(key:string)=>state.ready.has(key),shaped:()=>false,whole:()=>null,cost:()=>({cells:0,times:0,exact:0}),
+    work(input:{key:string},budgetMs:number){state.worked.push(input.key);state.budgets.push(budgetMs);state.order.push('work');state.clock+=state.wholeBudget&&Number.isFinite(budgetMs)?budgetMs:state.workMs;if(budgetMs===Infinity||state.budgets.length>=state.finishAfter)state.ready.add(input.key);return state.ready.has(input.key);},
+    read:(key:string)=>state.ready.has(key)?{l:-.5,t:.5,r:.5,b:-.5}:null,done:(key:string)=>state.ready.has(key),kept:(key:string)=>{state.keptAsked.push(key);return state.kept;},shaped:()=>false,whole:()=>null,cost:()=>({cells:0,times:0,exact:0}),
   })}));
 
 class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
   onkeydown:((e:{key:string;preventDefault():void})=>void)|null=null;
+  onpointerdown:((e:unknown)=>void)|null=null;
   setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){}
-  getBoundingClientRect(){return {left:100,top:50,width:800,height:400};}
+  toBlob(given:(blob:unknown)=>void){given({});}
+  getBoundingClientRect(){return {left:100,top:50,width:state.box.width,height:state.box.height};}
 }
 function heart(){
   const organ=new Group(),tissue=new Mesh(new BoxGeometry(60,100,40,1,1,1),new MeshBasicMaterial());
@@ -48,11 +61,15 @@ function setup(search=''){
   vi.stubGlobal('document',{get hidden(){return state.hidden;},createElement:()=>canvas=new El()});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   let seen:(entries:{isIntersecting:boolean}[])=>void=()=>{};
-  vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});
+  let resized:()=>void=()=>{};
+  vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});
   vi.stubGlobal('IntersectionObserver',class{constructor(f:typeof seen){seen=f;}observe(){}disconnect(){}});
   const host=new El(),events:DrawnDetail[]=[];
   host.addEventListener('priorbeat:drawn',e=>{events.push((e as CustomEvent<DrawnDetail>).detail);state.order.push('event');});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
+  // The sort of the heart's triangles is one task of its own, asked for as the ready mark goes up (tissue-sort-run.test.ts). It is
+  // run here, so that every task counted below is the envelope's. No envelope work is among it: `state.budgets` would say so.
+  pump(1);
   const read=()=>(host as unknown as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
   /** One animation callback of a 120 Hz screen, or one `ms` after the last, and nothing after it. The scene draws sixty pictures a
    * second, so in every second one of a 120 Hz screen. Returns the envelope budgets given INSIDE the callback. */
@@ -62,9 +79,12 @@ function setup(search=''){
   /** A callback and the tasks after it. Returns the budgets given in those tasks. */
   const tick=(ms?:number)=>{callback(ms);return between();};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
-  return {host,canvas:()=>canvas,events,read,tick,callback,between,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}])};
+  /** The wait that stands ends, as it would on a page whose next callback has not come: the clock is moved to its end. */
+  const late=()=>{expect(waits()).toHaveLength(1);state.clock+=waits()[0];return elapse();};
+  return {host,canvas:()=>canvas,events,read,tick,callback,between,late,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}]),resized:()=>resized()};
 }
-afterEach(()=>{vi.unstubAllGlobals();forget();state.clock=0;state.drawMs=0;state.workMs=0;state.wholeBudget=false;state.hidden=false;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.clock=0;state.drawMs=0;state.workMs=0;state.wholeBudget=false;state.hidden=false;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;
+  state.box={...BOX};state.sizes.length=0;state.camera=null;state.preview=null;state.kept=null;state.keptAsked.length=0;state.worked.length=0;});
 
 const again=()=>{state.budgets.length=0;state.ready.clear();forget();};
 describe('the envelope of a moving page is worked between animation callbacks',()=>{
@@ -285,5 +305,178 @@ describe('the frame-rate fallback while the envelope is being worked on',()=>{
     for(let i=0;i<200;i++)held.tick(250);
     expect(ratio(held)).toEqual([]);expect(held.read().quality.callbacksLeftOut).toBe(1);
     held.dispose();
+  });
+});
+
+/** The camera's proportion is the box's, whatever the picture's px (lead, 8:36 AM MT, 5 December 2026: "THE CAMERA'S PROPORTION:
+ * YES, as priced, in SceneCore.size with the optional argument"). The picture's px are whole numbers, so at a step of the fallback
+ * their proportion is not the box's unless the box divides evenly; a camera that took the px' proportion was a new view at every
+ * step, and a new view owes a new envelope: frame.settled dropped and the next events carried none. The envelope's key is the real
+ * one here (the camera's two matrices are in it); only its worker is the stand-in above. */
+describe('the camera\'s proportion across a step of the fallback',()=>{
+  const ODD={width:801,height:401},SLOW_MS=40,MOST=400;
+  const ratio=(a:ReturnType<typeof setup>)=>a.read().quality.log.filter(e=>e.kind==='pixel-ratio').length;
+  /** A page whose envelope is done at once, run until it says it is settled. */
+  const settledPage=(box:{width:number;height:number})=>{
+    state.box={...box};state.finishAfter=1;const a=setup();
+    for(let i=0;i<MOST&&!a.read().frame.settled;i++)a.tick();
+    expect(a.read().frame.settled).toBe(true);return a;
+  };
+  /** Slow callbacks until the fallback has taken `steps` steps of the picture's px; frame.settled is read after every one. */
+  const stepDown=(a:ReturnType<typeof setup>,steps:number)=>{
+    const settled:boolean[]=[];
+    for(let i=0;i<MOST&&ratio(a)<steps;i++){a.tick(SLOW_MS);settled.push(a.read().frame.settled);}
+    expect(ratio(a)).toBe(steps);return settled;
+  };
+  it('a box whose px do not divide evenly: the step changes the picture\'s px and not the camera\'s proportion, asks no envelope work, and frame.settled never drops',()=>{
+    const a=settledPage(ODD),box=ODD.width/ODD.height;
+    expect(state.camera!.aspect).toBe(box);
+    const worked=state.budgets.length,events=a.events.length;
+    for(const steps of [1,2]){
+      const settled=stepDown(a,steps),to=a.read().canvas.pixelRatio!;
+      expect(to).toBeLessThan(1);
+      // The picture's px did change, and are not in the box's proportion.
+      const [w,h,name]=state.sizes.at(-1)!;
+      expect([w,h,name]).toEqual([Math.round(ODD.width*to),Math.round(ODD.height*to),'visitor']);expect(w/h).not.toBe(box);
+      expect(settled.every(Boolean),`step ${steps}`).toBe(true);
+      expect(state.budgets.length,`step ${steps}`).toBe(worked);
+      expect(state.camera!.aspect,`step ${steps}`).toBe(box);
+    }
+    for(let i=0;i<10;i++)a.tick(SLOW_MS);
+    expect(state.budgets.length).toBe(worked);expect(a.read().frame.settled).toBe(true);
+    const since=a.events.slice(events);expect(since.length).toBeGreaterThan(0);expect(since.every(e=>e.envelope!==null)).toBe(true);
+    a.dispose();
+  });
+  it('a box of whole px at device ratio 1 gives the scene the proportion it gave before, to the bit; and after a step it is still that one',()=>{
+    for(const box of [BOX,{width:940,height:1058},{width:448,height:448},{width:834,height:730},{width:390,height:455}]){
+      const a=settledPage(box),whole=Math.round(box.width)/Math.round(box.height);
+      expect(a.read().canvas.pixelRatio).toBe(1);
+      expect(state.sizes.at(-1)!.slice(0,3)).toEqual([box.width,box.height,'visitor']);expect(state.camera!.aspect,`${box.width} by ${box.height}`).toBe(whole);
+      stepDown(a,1);expect(state.camera!.aspect).toBe(whole);
+      a.dispose();again();state.sizes.length=0;
+    }
+  });
+  it('a box that changes is a new proportion: the camera takes the new box\'s, at the stepped px too',()=>{
+    const a=settledPage(ODD);stepDown(a,1);
+    const next={width:600.5,height:301.25};state.box=next;a.resized();
+    expect(state.camera!.aspect).toBe(next.width/next.height);
+    a.dispose();
+  });
+  it('the cards\' picture is drawn at its own proportion and the stage is put back with the box\'s, not with the px\'',async()=>{
+    const a=settledPage(ODD),box=ODD.width/ODD.height;stepDown(a,1);
+    const px=state.sizes.at(-1)!.slice(0,2),worked=state.budgets.length,from=state.sizes.length;
+    expect(state.preview).not.toBeNull();await state.preview!();
+    const during=state.sizes.slice(from);
+    expect(during.map(s=>s[2])).toEqual(['case-preview','visitor']);
+    // The small picture: square, and its camera with it (no proportion is given for it).
+    expect(during[0][0]).toBe(during[0][1]);expect(during[0][3]).toBeUndefined();
+    expect(during[1].slice(0,2)).toEqual(px);expect(state.camera!.aspect).toBe(box);
+    for(let i=0;i<10;i++)a.tick();
+    expect(state.budgets.length).toBe(worked);expect(a.read().frame.settled).toBe(true);
+    a.dispose();
+  });
+});
+
+/** Lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box; else the last box the scene held, if the
+ * layers are the same; else one measure, as today."; "`envelope-kept` where the last held one did". Which box is the last one held, and
+ * for which layers, is the envelope's own (heart-envelope.test.ts, with the envelope itself); here the scene asks it and uses it. */
+describe('the hand\'s grab while the present view has no box',()=>{
+  /** A hand that comes down at the canvas's upper edge, above the heart: no tissue is met, so the stand-in is the answer. */
+  const press=(a:ReturnType<typeof setup>)=>a.canvas().onpointerdown!({type:'pointerdown',pointerId:1,clientX:300,clientY:55,timeStamp:state.clock});
+  it('takes the last box the scene held, asked of the envelope for the present view, and says envelope-kept',()=>{
+    const a=setup();a.tick();expect(a.read().heart.envelope).toBeNull();expect(state.worked.length).toBeGreaterThan(0);
+    state.kept={minX:-.4,minY:-.5,maxX:.3,maxY:.5};press(a);
+    expect(a.read().grab).toEqual({radiusPx:(.3+.4)/2*state.box.width/2,by:'envelope-kept',count:1});
+    // Asked once, with the key of the view on the page: the one the envelope is being worked for.
+    expect(state.keptAsked).toEqual([state.worked[state.worked.length-1]]);
+    a.dispose();
+  });
+  it('with no box held for these layers the press makes the one measure, and says outline',()=>{
+    const a=setup();a.tick();press(a);
+    expect(a.read().grab!.by).toBe('outline');expect(state.keptAsked).toHaveLength(1);
+    a.dispose();
+  });
+});
+
+/** THE ENVELOPE WHEN NO CALLBACK COMES (lead, 10:30 AM MT, 5 December 2026): "The envelope works on in tasks when no callback comes:
+ * build it. Only while the page is visible; each task short enough that a press is not kept waiting (name the bound)."
+ * Measured in the built page (12cf548, software GPU): for 2.1 to 3.1 s after the ready mark the browser sent no animation callback,
+ * and the envelope, asked for at each callback, stood still with them. */
+describe('the envelope works on when the callback that was due does not come',()=>{
+  const SCREEN_MS=1000/60;
+  it('a wait is kept for as long again as the callback was expected in; when it ends with no callback, the work goes on in tasks of 8 ms, each a task of its own, until it is done',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;const a=setup();
+    a.tick(SCREEN_MS);expect(a.tick(SCREEN_MS)).toEqual([8]);
+    // The callback was at the clock's 0 of this interval; the draw took 5.5 and the slice 8. The next was due at 16.67; it is not
+    // coming once 33.33 has passed: 19.83 from here.
+    expect(waiting()).toBe(0);expect(waits()).toHaveLength(1);expect(waits()[0]).toBeCloseTo(2*SCREEN_MS-5.5-8,6);
+    expect(a.late()).toBe(1);expect(waiting()).toBe(1);
+    expect(a.between(1)).toEqual([8]);expect(waiting()).toBe(1);expect(a.between(1)).toEqual([8]);expect(waiting()).toBe(1);
+    const before=a.read().quality.callbacksLeftOut,pictures=a.events.length;
+    state.finishAfter=state.budgets.length+3;
+    expect(a.between()).toEqual([8,8,8]);expect(waiting()).toBe(0);expect(waits()).toEqual([]);
+    // No picture was drawn for it: the next callback's picture carries it, and that callback is counted as one with envelope work before it.
+    expect(a.events.length).toBe(pictures);
+    expect(a.callback(400)).toEqual([]);expect(a.events.at(-1)!.envelope).not.toBeNull();expect(a.read().quality.callbacksLeftOut).toBe(before+1);
+    expect(a.tick(SCREEN_MS)).toEqual([]);expect(waits()).toEqual([]);
+    a.dispose();
+  });
+  it('a callback that does come takes the work back: from there the slices are fitted before the next one, as on any page',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;const a=setup();
+    a.tick(SCREEN_MS);a.tick(SCREEN_MS);a.late();expect(a.between(4)).toEqual([8,8,8,8]);expect(waiting()).toBe(1);
+    // It comes after all, 70 ms after the one before. The task that was asked for is the first slice after it; 70 less the draw and
+    // the 2 kept spare is room for 62.5: seven slices of 8 and one of 6.5. Then a wait again, to 140 ms after this callback.
+    a.callback(70);
+    const given=a.between();
+    expect(given.slice(0,7)).toEqual([8,8,8,8,8,8,8]);expect(given).toHaveLength(8);expect(given[7]).toBeCloseTo(70-5.5-56-2,6);
+    expect(waiting()).toBe(0);expect(waits()).toHaveLength(1);expect(waits()[0]).toBeCloseTo(140-5.5-62.5,6);
+    a.dispose();
+  });
+  it('a slow draw is not a missing callback: the wait is counted from the end of the draw, and one forced slice is all that is worked',()=>{
+    state.wholeBudget=true;
+    for(const drawMs of [20,150]){
+      state.drawMs=drawMs;const a=setup();
+      expect(a.tick(SCREEN_MS),`draw ${drawMs}`).toEqual([3]);
+      expect(waits(),`draw ${drawMs}`).toHaveLength(1);expect(waits()[0],`draw ${drawMs}`).toBeCloseTo(SCREEN_MS-3,6);
+      a.dispose();again();
+    }
+  });
+  it('a hidden page works nothing when the wait ends; seen again, the next callback asks and the work goes on',()=>{
+    state.wholeBudget=true;state.drawMs=5.5;const a=setup();a.tick(SCREEN_MS);a.tick(SCREEN_MS);
+    state.hidden=true;expect(a.late()).toBe(1);expect(a.between()).toEqual([]);expect(waiting()).toBe(0);expect(waits()).toEqual([]);
+    state.hidden=false;expect(a.between()).toEqual([]);expect(waits()).toEqual([]);
+    expect(a.tick(60).length).toBeGreaterThan(0);
+    a.dispose();
+  });
+  it('no wait stands where there is nothing to wait for: a held page, an envelope that is done, a scene taken down',()=>{
+    const held=setup('?studyFrame=19');expect(waits()).toEqual([]);held.callback();held.between();expect(waits()).toEqual([]);held.dispose();again();
+    state.wholeBudget=true;state.drawMs=5.5;state.finishAfter=1;const done=setup();done.tick(SCREEN_MS);done.tick(SCREEN_MS);expect(waits()).toEqual([]);done.dispose();again();
+    state.finishAfter=Infinity;const a=setup();a.tick(SCREEN_MS);expect(waits()).toHaveLength(1);
+    a.dispose();expect(waits()).toEqual([]);expect(elapse()).toBe(0);expect(a.between()).toEqual([]);
+  });
+  const steps=(a:ReturnType<typeof setup>)=>a.read().quality.log.length;
+  /** A page whose callbacks come 10 ms and then `longMs` apart, turn about. After each short one a slice of 8 ms fits; the next
+   * callback is given up 20 ms after the short one, and `tasks` tasks are worked before it comes. */
+  const unevenly=(longMs:number,tasks:number,times:number)=>{
+    const a=setup();a.callback(longMs);
+    for(let i=0;i<times;i++){a.callback(10);a.between();a.late();a.between(tasks);a.callback(longMs);}
+    return a;
+  };
+  it('the tasks worked meanwhile are not what made the callback late: a slow scene still steps, however many were worked',()=>{
+    // 10 and 200 ms apart is 9.5 pictures a second. Twenty tasks of 8 ms are worked in each long wait: taken off whole they would
+    // leave 10 and 40, 40 a second, and nothing would ever be given up.
+    state.workMs=8;const a=unevenly(200,20,60);
+    expect(steps(a)).toBeGreaterThan(0);
+    a.dispose();
+  });
+  it('but the last of them may have held the callback back: its time, and no more, is taken off the interval it fell in',()=>{
+    // 10 and 59.5 ms apart is 28.8 a second, under the rate a step is taken at (29.1). With the last task's 8 ms off it is 32.5.
+    state.workMs=8;const a=unevenly(59.5,4,400);
+    expect(steps(a)).toBe(0);
+    a.dispose();again();
+    // The same callbacks with no task worked in the long wait: the scene itself is at 28.8 a second, and it steps.
+    state.workMs=8;const b=unevenly(59.5,0,400);
+    expect(steps(b)).toBeGreaterThan(0);
+    b.dispose();
   });
 });

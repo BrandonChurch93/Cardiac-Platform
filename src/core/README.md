@@ -174,6 +174,13 @@ Version 2 adds to version 1: `frame.settled`, `frame.atRest`, `heart.depthNear`,
 `camera.depthOfField` (null: the scene has no such pass), `scene.pxPerMmAtHeart`, `scene.drawn`, `floor.screenBox`,
 `anchors[].visible`, `tissue.layers`, `tissue.reason`; `light` is filled where the page has a pointer light; `route` is the
 scene's own record of what it was asked, taken at its start and at each `priorbeat:scene` event.
+Added since without a change of version (a key added that changes no other): `quality.held` and `grab`.
+
+WHAT `frame.settled` DOES NOT SAY (lead, 9:01 AM MT, 5 December 2026). `frame.settled` and `frame.atRest` say only the scene.
+Neither says anything of the page's labels or of anything else outside the scene: what the page puts in on receiving the drawn
+event that carried the envelope comes after `frame.settled` turns true. A page is at rest for a reader only when one reading
+finds `frame.settled` true, `frame.atRest` true and the label layer's own word (`data-hairlines`, the label builder's) `held` or
+`none`.
 
 ## The drawn event: `priorbeat:drawn`, version 1
 
@@ -198,6 +205,16 @@ kit/02-SUBJECT.md line 90 names the quality levels of `perf.tiers`. Today's fall
 level, `balanced`, once when it starts (`visitor-runtime.ts`, `core.setTier`), and never changes it. When the frame rate falls the
 fallback (`rate-fallback.ts`) lowers the pixel ratio and then the size of the floor's reflection, step by step; it does not step
 through the levels. The readout says so: `quality.tier` does not change, and `quality.log` lists the steps taken.
+
+A STEP IS NOT A NEW VIEW (lead, 8:36 AM MT, 5 December 2026). The camera's proportion on a visitor's page is the proportion of
+the host's box in CSS px, not that of the picture's px. The px are whole numbers, so after a step theirs is the box's only where
+the box divides evenly. `SceneCore.size` takes the proportion as an optional fourth argument and `SceneCore.draw` keeps it
+through its samples (three.js would set the px' own there); the visitor's sizing gives the box's, and gives it again when the
+stage is put back after the cards' picture. So a step changes the picture's px and nothing of
+the view: the envelope of the present view stays the one already worked out, `frame.settled` does not drop, and the drawn events
+after the step carry that envelope. A box of whole px at device ratio 1 gets the same proportion as before, to the bit. A box
+with a fraction of a px now gets its own proportion and no longer that of its rounded px. The film and the capture pages call
+`SceneCore.size` without the argument and are as they were.
 
 ## The level by address: `?tier=`
 
@@ -224,15 +241,34 @@ The radius is found once, as the hand takes hold, and kept for that drag (`grabR
 line the tissue stands at the hand's height, in px of the page at that depth. The same holds for a turn that begins on a label
 spot, which is found as the press becomes a turn, at the height the press began at.
 
-THE STAND-IN. Where the hand's height meets no tissue, or meets it on the line or behind it, the radius is half the width of
-the heart's outline as drawn; with no heart to measure, half the canvas's width. The page says nothing of which was used: a
-reading works it out from the turn it measured, the function and the outline.
+THE STAND-IN. Where the hand's height meets no tissue, or meets it on the line or behind it, the radius is half the width of a
+box about the heart as drawn. Which box (lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box;
+else the last box the scene held, if the layers are the same; else one measure, as today."):
+
+- `envelope`: the box the scene holds for the present view, the one the readout states as `heart.envelope`. It holds the heart
+  through its whole beat, so it is as wide as the outline at its widest moment and never narrower than the outline now.
+- `envelope-kept`: where the present view has no box yet (a view just turned to or zoomed to, its box still being worked), the
+  last box the scene held, if the meshes drawn are the same ones. It is the box of that other view: of another turn, another
+  zoom or another beat.
+- `outline`: where the scene holds neither (before a page's first envelope; after a change of the layers), one measure of the
+  heart's outline, made at the press. It walks every vertex of the heart and is the only one of these that costs the press time.
+- `canvas`: with no heart to measure, half the canvas's width.
+
+The first two are reads of what the scene has already worked out. A box of no width, or of no number, is no box.
+
+WHAT THE PAGE SAYS OF IT. The readout's `grab` (top level, last key; lead, 8:36 AM MT, 5 December 2026) is null until a hand has
+taken hold on this page; then it states, for the last taking of hold, `radiusPx` (the radius that served, CSS px), `by` (where it
+was read from: `tissue`, `envelope`, `envelope-kept`, `outline` or `canvas`; the list is closed) and `count` (which grab of this
+page it was, counted from 1). The pair is the one `grabRadius` returned for that grab, unaltered. A reading takes the radius from
+there and does not work it back from the turn it is judging; it reads `count` before and after its own gesture to know the grab
+is its own. The arrow keys, the reset and two fingers' zoom write nothing to it.
 
 THE BOUND. The radius is never less than the stand-in. Where the tissue met stands close to the turn's line (a great vessel at
 the top, the tip at the bottom) its own radius is small, and a small move of the hand would swing the whole heart: the heart
 outrunning the hand, not following it. There the stand-in is the radius, and `grabRadius` answers with the stand-in's own word
-(`outline` or `canvas`); it says `tissue` only where the tissue's own radius is the one given. PROVISIONAL until the look sample
-on a real device.
+(`envelope`, `envelope-kept`, `outline` or `canvas`); it says `tissue` only where the tissue's own radius is the one given. The
+bound's figure is the stand-in's, so it moved with the stand-in: half the envelope's width where it was half the outline's.
+PROVISIONAL until the look sample on a real device, the bound and its figure alike.
 
 PROVISIONAL. The turn is straight in the hand's px and a point on a turning face moves across by the sine of its turn, so on a
 long drag the point that was met falls behind the hand. Not mended.
