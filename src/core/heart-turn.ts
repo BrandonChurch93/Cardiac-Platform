@@ -17,7 +17,8 @@ import config from '../../config/showcase.json';
  *   `values.resetKey` (R) does it at once ("By key, instant.").
  * - under reduced motion there is no coast: the heart stops where it was let go, and every reset is at once (lead, 6:48 PM MT,
  *   4 December 2026).
- * One number is not in config yet: THROW_SAMPLE_MS, the stretch of the hand's last movement the release speed is taken from. A
+ * - a throw has a top speed (`mostThrowSpeed`): a stand-in, THROW_MOST_TURNS, not yet in config.
+ * One more number is not in config yet: THROW_SAMPLE_MS, the stretch of the hand's last movement the release speed is taken from. A
  * hand that has been still for that long before letting go throws nothing. The lead moves it to config (7:02 PM MT).
  *
  * This module turns nothing itself. It is told where the hand put the heart and when, and answers where the heart is at a time.
@@ -25,6 +26,10 @@ import config from '../../config/showcase.json';
 const row=config.motion.interactions.find(r=>r.n===11) as unknown as {ms:{coastMax:number;reset:number};values:{resetKey:string};tokens:{coast:string;reset:string}};
 const tokens=config.motion.tokens as unknown as Record<string,{halfLifeMs?:number;values?:number[]}>;
 export const THROW_SAMPLE_MS=100;
+/** STAND-IN (lead, 10:00 PM MT, 4 December 2026): "no throw carries the heart more than one whole turn." The most a coast may carry
+ * the heart, in whole turns. Its config key comes in one later config edit; the number is Brandon's at the look sample. The hand's
+ * own turning is never limited, only the speed the heart keeps when it is let go. */
+export const THROW_MOST_TURNS=1;
 export const TURN={halfLifeMs:tokens[row.tokens.coast].halfLifeMs!,coastMaxMs:row.ms.coastMax,resetMs:row.ms.reset,resetKey:row.values.resetKey,
   resetEase:tokens[row.tokens.reset].values as [number,number,number,number]};
 
@@ -53,6 +58,12 @@ export function coastWay(release:number,ms:number,numbers:Coast=TURN):number{
   return release*(numbers.halfLifeMs/Math.LN2*(1-2**(-t/numbers.halfLifeMs))-floor*t)/(1-floor);
 }
 
+/** The fastest release, in radians a ms, either way: the one whose whole coast is THROW_MOST_TURNS turns. */
+export function mostThrowSpeed(numbers:Coast=TURN):number{
+  const wayAtOne=coastWay(1,numbers.coastMaxMs,numbers);
+  return wayAtOne>0?THROW_MOST_TURNS*2*Math.PI/wayAtOne:Infinity;
+}
+
 export function heartTurn(numbers:{halfLifeMs:number;coastMaxMs:number;resetMs:number;resetEase:readonly number[]}=TURN){
   const ease=cubicBezier(numbers.resetEase);
   let hand:{t:number;a:number}[]=[];
@@ -78,9 +89,10 @@ export function heartTurn(numbers:{halfLifeMs:number;coastMaxMs:number;resetMs:n
       const base=i===-1?{t:from,a:hand[hand.length-1].a}:i===0?after:{t:from,a:before.a+(after.a-before.a)*(from-before.t)/(after.t-before.t)};
       return timeMs>base.t?(angle-base.a)/(timeMs-base.t):0;
     },
-    /** The hand let go with the heart at this angle. True when a coast begins. Under reduced motion none does. */
+    /** The hand let go with the heart at this angle. True when a coast begins. Under reduced motion none does. A hand faster than
+     * `mostThrowSpeed` throws at that speed: the coast is the same coast, and ends THROW_MOST_TURNS turns on. */
     release(angle:number,timeMs:number,reduced:boolean):boolean{
-      const speed=reduced?0:this.speed(angle,timeMs);hand=[];
+      const most=mostThrowSpeed(numbers),speed=reduced?0:Math.max(-most,Math.min(most,this.speed(angle,timeMs)));hand=[];
       run=speed===0?null:{kind:'coast',t0:timeMs,a0:angle,speed};
       return run!==null;
     },

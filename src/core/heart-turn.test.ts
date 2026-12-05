@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import config from '../../config/showcase.json';
-import {THROW_SAMPLE_MS,TURN,coastSpeed,coastWay,cubicBezier,heartTurn,shortWay} from './heart-turn';
+import {THROW_MOST_TURNS,THROW_SAMPLE_MS,TURN,coastSpeed,coastWay,cubicBezier,heartTurn,mostThrowSpeed,shortWay} from './heart-turn';
 
 /** A hand that turns the heart at a steady speed (radians a ms), a position every `every` ms, from time 1000 for `forMs`. */
 function drag(turn:ReturnType<typeof heartTurn>,speed:number,forMs=200,every=10){
@@ -112,6 +112,47 @@ describe('throw, coast and settle',()=>{
     // Seen from outside: the speed is that of the last 100 ms only.
     turn.track(10,11000);for(let i=1;i<=20;i++)turn.track(10+i*.01,11000+i*5);
     expect(turn.speed(10.2,11100)).toBeCloseTo(.2/100,9);
+  });
+});
+
+/** Lead, 10:00 PM MT, 4 December 2026: "A top speed for a throw: yes, a clamp in src/core/heart-turn.ts. Stand-in: no throw carries
+ * the heart more than one whole turn. A named constant in your file marked stand-in". */
+describe('the most a throw carries the heart',()=>{
+  const whole=2*Math.PI;
+  it('is a stand-in named in one place: one whole turn',()=>{
+    expect(THROW_MOST_TURNS).toBe(1);
+    // The release speed whose whole coast is that far, from the coast's own rule.
+    expect(coastWay(mostThrowSpeed(),TURN.coastMaxMs)).toBeCloseTo(whole,12);expect(wholeWay(mostThrowSpeed())).toBeCloseTo(whole,12);
+  });
+  it('no throw carries the heart more than one whole turn, however fast the hand, either way round',()=>{
+    for(const speed of [.03,.05,.5,5,-.03,-5]){
+      const turn=heartTurn(),a=drag(turn,speed,60,10);
+      expect(turn.release(a.angle,a.t,false),String(speed)).toBe(true);
+      const end=turn.at(a.t+TURN.coastMaxMs)!;
+      expect(end-a.angle,String(speed)).toBeCloseTo(Math.sign(speed)*whole,10);
+      expect(turn.moving()).toBe(false);
+    }
+  });
+  it('a limited throw is still a coast of the same kind: it begins at the limit\'s speed, loses speed all the way, and ends at 900 ms',()=>{
+    const turn=heartTurn(),a=drag(turn,.5,60,10);turn.release(a.angle,a.t,false);
+    const most=mostThrowSpeed();
+    expect(turn.at(a.t+1)!-a.angle).toBeCloseTo(coastWay(most,1),12);
+    let before=a.angle,step=Infinity;
+    for(let ms=50;ms<=850;ms+=50){const now=heartTurn();const b=drag(now,.5,60,10);now.release(b.angle,b.t,false);const at=now.at(b.t+ms)!;expect(at-before).toBeGreaterThan(0);expect(at-before).toBeLessThan(step);step=at-before;before=at;}
+  });
+  it('a throw that would carry it less is not changed, up to the limit itself',()=>{
+    for(const speed of [.0005,.004,.02,mostThrowSpeed()*.999,-.004]){
+      const turn=heartTurn(),a=drag(turn,speed,200,10);turn.release(a.angle,a.t,false);
+      expect(turn.at(a.t+TURN.coastMaxMs)!-a.angle,String(speed)).toBeCloseTo(coastWay(speed,TURN.coastMaxMs),10);
+    }
+  });
+  it('the hand itself is not limited: a drag turns the heart as far and as fast as the hand goes',()=>{
+    const turn=heartTurn(),a=drag(turn,5,200,10);expect(a.angle).toBe(1000);expect(turn.speed(a.angle,a.t)).toBeCloseTo(5,12);
+  });
+  it('takes its limit from the numbers it is given: a longer coast has a lower top speed for the same one turn',()=>{
+    const long={...TURN,coastMaxMs:1800};
+    expect(coastWay(mostThrowSpeed(long),1800,long)).toBeCloseTo(whole,12);expect(mostThrowSpeed(long)).toBeLessThan(mostThrowSpeed());
+    const turn=heartTurn(long),a=drag(turn,5,60,10);turn.release(a.angle,a.t,false);expect(turn.at(a.t+1800)!-a.angle).toBeCloseTo(whole,10);
   });
 });
 
