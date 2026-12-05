@@ -31,8 +31,6 @@ export type Anchor = {
   /** Where the dot is. When `travel` is given this is the dot's resting place, and the dot may be drawn anywhere within `travel` of it. */
   screen: Pt,
   facing: boolean,
-  /** Whether the site is seen. False on a site that faces the visitor behind nearer tissue: nothing points at it, and it is hidden as `behind-tissue`. Absent: `facing` alone decides. */
-  seen?: boolean,
   /** How far, in CSS pixels, the beat can carry the dot from `screen` at this pose. Every rule about the line is then held for the dot anywhere in that circle, so the answer needs no history to stay legal through a beat. */
   travel?: number,
 };
@@ -114,7 +112,7 @@ export type Placement = {
   /** The line: first the dot end, exactly the anchor's screen point; then the label end. */
   line: Seg,
 };
-export type HiddenReason = 'turned-away' | 'behind-tissue' | 'no-size' | 'off-screen' | 'covered' | 'shared-dot' | 'over-limit' | 'no-room';
+export type HiddenReason = 'turned-away' | 'no-size' | 'off-screen' | 'covered' | 'shared-dot' | 'over-limit' | 'no-room';
 export type Solution = {
   shown: Placement[],
   hidden: {id: string, reason: HiddenReason}[],
@@ -290,7 +288,6 @@ export function solve(input: SolveInput, previous?: Solution | null): Solution {
     const size = input.sizes[anchor.id];
     const hide = (reason: HiddenReason) => { hidden.push({id: anchor.id, reason}); };
     if (!anchor.facing) hide('turned-away');
-    else if (anchor.seen === false) hide('behind-tissue');
     else if (!size || !(size.width > 0) || !(size.height > 0)) hide('no-size');
     else if (!isPoint(anchor.screen) || !pointInBox(anchor.screen, screen)) hide('off-screen');
     else if (dotCovered(anchor, input.obstacles)) hide('covered');
@@ -400,7 +397,6 @@ export function audit(input: SolveInput, solution: Solution): string[] {
     ids.add(p.id);
     if (!anchor) { out.push('label with no anchor: ' + p.id); return; }
     if (!anchor.facing) out.push('label on an anchor that faces away: ' + p.id);
-    else if (anchor.seen === false) out.push('label on an anchor behind nearer tissue: ' + p.id);
     if (p.line[0][0] !== anchor.screen[0] || p.line[0][1] !== anchor.screen[1]) out.push('line does not end on its dot: ' + p.id);
     if (!boxInside(p.box, screen)) out.push('label outside the screen: ' + p.id);
     if (!pointInBox(p.line[1], screen)) out.push('line outside the screen: ' + p.id);

@@ -126,3 +126,32 @@ it('asks for a picture for as long as it says pending on a scene that draws noth
   expect(labels()).toEqual([['wall-thinnest', 'held']]);
   expect(word(p)).toBe('held');
 });
+
+// The lead, 11:23 AM MT, 5 December 2026: "the layer owes a part only at a site whose visibleThroughBeat is true; a site where it is
+// false is as a site turned away." Seen in a browser before the scene said the key (wide, after a turn): a row's site whose `facing`
+// changed within every beat made the row's line, and two labels with it, go and come without end, and the word with them.
+it('goes by the scene\'s visibleThroughBeat and not by the facing of the moment: a row\'s site that faces for part of each beat gets no line and the word stands', () => {
+  const p = mount('FI-4', fi4.heartState);
+  // A panel with one row that names a site, on the right as the fixture's main panel stands. The site rests on the heart.
+  const panel = p.body.appendChild(p.make('div', {'data-layout-role': 'main'}, [1338, 86, 1849, 769]));
+  panel.appendChild(p.make('div', {'data-hairline-source': 'row-site'}, [1360, 300, 1830, 340]));
+  const site = f.readout.anchors.find(a => a.id === 'speed-channel')!.screen, at: [number, number] = [site[0] - 60, site[1] - 120];
+  /** A second of pictures; in each the row's site faces for the first third of the beat only. What the scene says of the whole beat is `through`. */
+  const second = (from: number, through: boolean | undefined) => {
+    const said = new Set<string | null>(), lines = new Set<number>();
+    for (let n = 1; n <= 60; n++) {
+      const now = from + n * tick, raw = drawnFor(f, 0);
+      const facing = through === true || n % 60 < 20;
+      p.send(drawnEvent, {...raw, pictureMs: now, frame: {...raw.frame, timeMs: now}, anchors: [...raw.anchors, {id: 'row-site', screen: at, rest: at, travel: 0, facing, ...(through === undefined ? {} : {visibleThroughBeat: through})}]});
+      if (n > 40) { said.add(word(p)); lines.add(p.parts().filter(part => part.kind === 'source' && part.part === 'line').length); }
+    }
+    return {said: [...said], lines: [...lines]};
+  };
+  // Seen through the whole beat: the row's line stands.
+  second(0, true);
+  expect(second(1000, true)).toEqual({said: ['held'], lines: [1]});
+  // Not seen through the whole beat, though it faces now and then: no line at any picture, and the word stands.
+  second(2000, false);
+  expect(second(3000, false)).toEqual({said: ['held'], lines: [0]});
+  expect(second(4000, false)).toEqual({said: ['held'], lines: [0]});
+});
