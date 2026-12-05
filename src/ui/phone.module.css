@@ -155,6 +155,11 @@
 /* Where the open strip's content does not fit, it ends above the control its foot would cut
    (--sheet-row, measured by PhoneSheet.tsx): a control is whole or it is not shown. */
 .sheetStrip:has(details[open]){max-height:var(--sheet-row,none)}
+/* A short window: the room under the heading would show the open strip's summary alone. The
+   heading gives way (data-sheet-heading="away", set by PhoneSheet.tsx from the boxes as they
+   stand): the box above the strip is not drawn and keeps nothing, and the strip takes all the
+   sheet has under its handle. The heading is back when the strip closes. */
+.sheet[data-sheet-heading=away] .sheetBody:has(+.sheetStrip details[open]){min-height:0;padding-bottom:0;visibility:hidden}
 .sheetHead{padding-bottom:10px}
 .groupLine{font-size:var(--text-min);line-height:1.2;color:var(--muted)}
 .groupLine b,.signedLine b{color:var(--faint);margin:0 .45em}

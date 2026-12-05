@@ -2,7 +2,7 @@ import React,{useEffect,useId,useRef} from 'react';
 import css from '../ui/phone.module.css';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {sheetMotion,reducedMotion} from './phoneMotion';
-import {dragged,keyed,offsetAt,other,pressed,released,sheetBox,stripRoom,stripToggled,wholeRows,type SheetAt} from './sheetPosition';
+import {dragged,keyed,offsetAt,openRow,other,pressed,released,sheetBox,stripToggled,type SheetAt} from './sheetPosition';
 import type {Marker} from './panelLayout';
 // The sheet below the medium breakpoint: flat, risen from the bottom, with a
 // handle. It has two positions (sheetPosition.ts) and its height is all that
@@ -13,8 +13,10 @@ import type {Marker} from './panelLayout';
 // reduced motion travel becomes a fade of motion.reduced.fadeMs. Opening its last
 // row raises it, and closing that row returns it to rest unless the visitor had
 // raised it (sheetPosition.ts stripToggled); lowered by the visitor, it closes that row.
-// While that row is open the handle and the sheet's heading stay whole in view: the
-// row takes what the sheet has left below the heading and scrolls for the rest.
+// While that row is open the handle stays whole in view, and so does the sheet's heading
+// wherever the room under it holds the row's summary and one whole control: the row takes
+// what the sheet has left below the heading and scrolls for the rest. Where that room is
+// too small (a short window) the heading gives way until the row is closed (sheetPosition.ts openRow).
 export const sheetOffsetVar='--sheet-offset';
 // The window's bottom safe inset, a length the style sheet registers (phone.module.css).
 export const sheetSafeVar='--safe-inset';
@@ -23,6 +25,8 @@ export const sheetSafeVar='--safe-inset';
 export const sheetKeepVar='--sheet-keep';
 // The height an open last row may take, where its whole content does not fit (phone.module.css reads it).
 export const sheetRowVar='--sheet-row';
+// Set to "away" on the sheet while its heading has given way to an open last row (phone.module.css reads it).
+export const sheetHeadingAttr='data-sheet-heading';
 type How='rise'|'lower'|'settle'|'key';
 type Props={name:string,at:SheetAt,move:(at:SheetAt)=>void,heading:React.ReactNode,children:React.ReactNode,foot:React.ReactNode,panelId?:string,
   // A sheet that stays at the heart's line (the case lists): it has no handle, since it has nowhere to go.
@@ -96,8 +100,9 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     const toggled=(e:Event)=>{
       if(!(e.target instanceof HTMLDetailsElement))return;
       const now=sheet.current!.dataset.sheetAt==='raised'?'raised':'rest',{to,lifted:did}=stripToggled(e.target.open,now,lifted.current);
-      // Open, the row stands right under the heading: the box above it is at its top.
-      if(e.target.open&&body.current)body.current.scrollTop=0;
+      // Open, the row stands right under the heading: the box above it is at its top, and so is the row
+      // (a row squeezed while closed can have scrolled a px under the tap that opens it).
+      if(e.target.open){if(body.current)body.current.scrollTop=0;el.scrollTop=0}
       lifted.current=did;if(to)go(to,to==='raised'?'rise':'lower',true);
     };
     el.addEventListener('toggle',toggled,true);return ()=>el.removeEventListener('toggle',toggled,true);
@@ -105,19 +110,24 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   // What the sheet keeps above an open last row: from the top of its own box to the foot of its heading,
   // read from the two boxes as they stand. And the room that leaves the open row when the sheet is raised:
   // where the row's foot would cut a control in two, the row ends above that control instead, so a control
-  // is whole or it is not shown. Both are read again whenever the head, the sheet or the row changes its box.
+  // is whole or it is not shown. Where that room would show the row's summary alone, the heading gives way
+  // and the row takes all the sheet has under its handle. All read again whenever the head, the sheet or
+  // the row changes its box.
   useEffect(()=>{
     const el=sheet.current,inner=body.current,headEl=head.current,strip=row.current;if(!el||!inner||!headEl||!strip)return;
     const measure=()=>{
       const mark=headEl.querySelector('h1')??headEl,top=inner.getBoundingClientRect().top,keep=mark.getBoundingClientRect().bottom-top+inner.scrollTop;
-      if(!(Number.isFinite(keep)&&keep>0)){el.style.removeProperty(sheetKeepVar);el.style.removeProperty(sheetRowVar);return}
+      if(!(Number.isFinite(keep)&&keep>0)){el.style.removeProperty(sheetKeepVar);el.style.removeProperty(sheetRowVar);el.removeAttribute(sheetHeadingAttr);return}
       el.style.setProperty(sheetKeepVar,keep+'px');
-      const here=el.getBoundingClientRect(),room=stripRoom(here.bottom-box().raisedTop,top-here.top,keep);
-      if(!strip.querySelector('details[open]')||strip.scrollHeight<=room){el.style.removeProperty(sheetRowVar);return}
+      // The row's own box, its top line included, as it would stand whole.
+      const here=el.getBoundingClientRect(),height=here.bottom-box().raisedTop,under=top-here.top,full=strip.scrollHeight+strip.clientTop;
+      if(!strip.querySelector('details[open]')||full<=height-under-keep){el.style.removeProperty(sheetRowVar);el.removeAttribute(sheetHeadingAttr);return}
       const from=strip.getBoundingClientRect().top-strip.scrollTop;
       const controls=[...strip.querySelectorAll<HTMLElement>('summary,button,a,select,input,textarea')].filter(c=>c.getClientRects().length>0)
-        .map(c=>{const r=c.getBoundingClientRect();return {top:r.top-from,bottom:r.bottom-from}});
-      el.style.setProperty(sheetRowVar,wholeRows(room,controls)+'px');
+        .map(c=>{const r=c.getBoundingClientRect();return {top:r.top-from,bottom:r.bottom-from,summary:c.tagName==='SUMMARY'}});
+      const fit=openRow(height,under,keep,controls);
+      if(fit.heading)el.removeAttribute(sheetHeadingAttr);else el.setAttribute(sheetHeadingAttr,'away');
+      el.style.setProperty(sheetRowVar,Math.min(fit.height,full)+'px');
     };
     measure();
     if(typeof ResizeObserver!=='function')return;

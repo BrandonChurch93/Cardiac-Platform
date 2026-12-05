@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,stripRoom,stripToggled,wholeRows} from './sheetPosition';
+import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,openRow,stripRoom,stripToggled,wholeRows} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -92,4 +92,28 @@ it('ends the open row above the first control its foot would cut, and leaves it 
   expect(wholeRows(224,controls)).toBe(224);
   // Two controls side by side are both cut: the row ends above the higher of the two tops.
   expect(wholeRows(200,[{top:182,bottom:226},{top:180,bottom:224}])).toBe(180);
+});
+
+// The lead's ruling of 1:28 AM MT, 5 December 2026: the heading stays whole in view wherever
+// the room under it holds the row's summary and one whole control; where it does not, the
+// heading gives way and the summary and one whole control show. Made-up figures again.
+it('keeps the heading where the room under it holds the summary and one whole control',()=>{
+  const controls=[{top:2,bottom:46,summary:true},{top:110,bottom:154},{top:180,bottom:224}];
+  // 300 high, 45 of handle, 40 of heading: 215 left, cut back to 180; the control to 154 is whole.
+  expect(openRow(300,45,40,controls)).toEqual({heading:true,height:180});
+  // The control ends exactly on the foot: whole, the heading stays.
+  expect(openRow(239,45,40,controls)).toEqual({heading:true,height:154});
+});
+it('lets the heading give way where the room under it would show the summary alone',()=>{
+  const controls=[{top:2,bottom:46,summary:true},{top:110,bottom:154},{top:180,bottom:224}];
+  // 214 high: 129 under the heading, cut back to 110, the summary alone. Without the heading 169: one control whole.
+  expect(openRow(214,45,40,controls)).toEqual({heading:false,height:169});
+  // Without the heading the foot would cut the next control: the row ends above it.
+  expect(openRow(245,45,60,controls)).toEqual({heading:false,height:180});
+});
+it('keeps the heading where the row holds no control but its summary, and gives way to no purpose nowhere',()=>{
+  expect(openRow(214,45,40,[{top:2,bottom:46,summary:true}])).toEqual({heading:true,height:129});
+  // Too short even without the heading: the heading gives way all the same, and the caller can tell (no control whole).
+  const got=openRow(150,45,40,[{top:2,bottom:46,summary:true},{top:110,bottom:154}]);
+  expect(got).toEqual({heading:false,height:105});
 });

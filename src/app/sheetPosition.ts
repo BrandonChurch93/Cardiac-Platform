@@ -65,3 +65,16 @@ export function wholeRows(room:number,controls:readonly {top:number,bottom:numbe
   const cut=controls.filter(c=>c.top<room-0.5&&c.bottom>room+0.5);
   return cut.length?Math.min(...cut.map(c=>c.top)):room;
 }
+
+// The open row and the heading together (the lead, 1:28 AM MT, 5 December 2026). The heading
+// stays whole in view wherever the room under it holds the row's summary and one whole control.
+// Where it does not, the heading gives way: the row takes all the raised sheet has under its
+// handle, so the summary and one whole control show. `height` is what the row may take, ended
+// above a control its foot would cut. A row with no control but its summary gains nothing from
+// the heading's going, so the heading stays.
+export type RowControl={top:number,bottom:number,summary?:boolean};
+export function openRow(sheetHeight:number,bodyTop:number,keep:number,controls:readonly RowControl[]):{heading:boolean,height:number}{
+  const kept=wholeRows(stripRoom(sheetHeight,bodyTop,keep),controls),whole=(c:RowControl)=>c.bottom<=kept+0.5;
+  if(!controls.some(c=>!c.summary)||controls.some(c=>c.summary&&whole(c))&&controls.some(c=>!c.summary&&whole(c)))return {heading:true,height:kept};
+  return {heading:false,height:wholeRows(stripRoom(sheetHeight,bodyTop,0),controls)};
+}

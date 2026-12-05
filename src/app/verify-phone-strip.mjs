@@ -24,6 +24,13 @@
 // goes to the row's summary: it fails when the focus is left on a control that is not drawn.
 // When the keyboard's focus goes from the open row up into the sheet's own box, the row
 // closes and the sheet stays raised, so the focused thing is seen.
+// On a short window the heading gives way (the lead, 1:28 AM MT, 5 December 2026): the handle
+// stays whole in view always; the heading stays whole in view wherever the room under it holds
+// the row's summary and one whole control; where it does not, the heading is not shown and the
+// summary and one whole control show. It fails when an open row shows nothing but its summary,
+// at any size; when the heading has given way where the room under it would have held one whole
+// control; when a heading that gave way is drawn in part; or when the heading is not whole
+// again once the row is closed with the sheet raised.
 // It prints, and does not judge, the gap from the band's rows to the sheet's top.
 import {chromium} from 'playwright-core';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -58,8 +65,8 @@ function read(){
     return {name:(e.getAttribute('aria-label')||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,60),tag:e.tagName.toLowerCase(),box:[r.left,r.top,r.right,r.bottom].map(v=>+v.toFixed(2)),width:+r.width.toFixed(2),height:+r.height.toFixed(2),
       inWindow:r.top>=-0.5&&r.bottom<=H+0.5,inStrip:!!t&&r.top>=t[1]-0.5&&r.bottom<=t[3]+0.5,cut:!!t&&(r.top<Math.min(t[3],H)-0.5&&r.bottom>Math.min(t[3],H)+0.5||r.top<t[1]-0.5&&r.bottom>t[1]+0.5),onTop:!!top&&(top===e||e.contains(top))}}):[];
   return {window:[W,H],screen:q('main[data-screen]')?.getAttribute('data-screen')??null,documentHeight:document.documentElement.scrollHeight,room:b(q('[data-phone-room]')),sheet:s,at:sheet?.dataset.sheetAt??null,held:sheet?.hasAttribute('data-sheet-held')??null,
-    handle:!!sheet?.querySelector(':scope>button'),expanded:sheet?.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,heading:b(sheet?.querySelector('header h1')),headingOnTop:(()=>{const h=sheet?.querySelector('header h1');if(!h)return null;const r=h.getBoundingClientRect(),cy=(r.top+r.bottom)/2,top=cy>=0&&cy<H?document.elementFromPoint((r.left+r.right)/2,cy):null;return !!top&&(top===h||h.contains(top)||top.contains(h))})(),handleBox:b(sheet?.querySelector(':scope>button')),
-    focus:(()=>{const a=document.activeElement;if(!a||a===document.body)return null;const r=a.getBoundingClientRect();return {tag:a.tagName.toLowerCase(),name:(a.getAttribute('aria-label')||a.textContent||'').trim().replace(/\s+/g,' ').slice(0,60),drawn:shown(a),box:[+r.top.toFixed(2),+r.bottom.toFixed(2)],inStrip:!!strip?.contains(a),inBody:!!body?.contains(a)}})(),marks:document.querySelectorAll('[data-layout-role="sheet"]').length,markOnSheet:sheet?.getAttribute('data-layout-role')??null,band,gap:s&&band?+(s[1]-band[3]).toFixed(2):null,
+    handle:!!sheet?.querySelector(':scope>button'),expanded:sheet?.querySelector(':scope>button')?.getAttribute('aria-expanded')??null,heading:b(sheet?.querySelector('header h1')),headingOnTop:(()=>{const h=sheet?.querySelector('header h1');if(!h)return null;const r=h.getBoundingClientRect(),cy=(r.top+r.bottom)/2,top=cy>=0&&cy<H?document.elementFromPoint((r.left+r.right)/2,cy):null;return !!top&&(top===h||h.contains(top)||top.contains(h))})(),handleBox:b(sheet?.querySelector(':scope>button')),headingAway:sheet?.dataset.sheetHeading==='away',bodyDrawn:body?getComputedStyle(body).visibility!=='hidden':null,stripScrollTop:strip?.scrollTop??null,
+    focus:(()=>{const a=document.activeElement;if(!a||a===document.body)return null;const r=a.getBoundingClientRect();return {tag:a.tagName.toLowerCase(),name:(a.getAttribute('aria-label')||a.textContent||'').trim().replace(/\s+/g,' ').slice(0,60),drawn:shown(a),box:[+r.top.toFixed(2),+r.bottom.toFixed(2)],inStrip:!!strip?.contains(a),inBody:!!body?.contains(a),handle:a===sheet?.querySelector(':scope>button')}})(),marks:document.querySelectorAll('[data-layout-role="sheet"]').length,markOnSheet:sheet?.getAttribute('data-layout-role')??null,band,gap:s&&band?+(s[1]-band[3]).toFixed(2):null,
     guide:b(q('aside[aria-label="Guided case"]')),strip:t,stripLast:!!strip&&sheet.lastElementChild===strip,stripOpen:strip?.querySelector('details')?.open??null,stripScroll:strip?[strip.scrollHeight,strip.clientHeight]:null,
     body:b(body),bodyScroll:body?[body.scrollHeight,body.clientHeight]:null,controls,oldAside:!!q('aside[aria-label="Handoff working copy"]')};
 }
@@ -103,6 +110,7 @@ function judge(row){
   if(e&&r.strip){
     if(e.focus==='summary'&&!(r.focus&&r.focus.tag==='summary'&&r.focus.drawn))fail(row,'the focus is not on the strip\'s summary: '+JSON.stringify(r.focus));
     if(e.focus==='body'&&!(r.focus&&r.focus.inBody&&r.focus.drawn&&r.body&&r.focus.box[0]>=r.body[1]-0.5&&r.focus.box[1]<=r.body[3]+0.5))fail(row,'the focused control is not whole in view in the sheet\'s box: '+JSON.stringify(r.focus)+', the box '+JSON.stringify(r.body));
+    if(e.focus==='handle'&&!(r.focus&&r.focus.handle&&r.focus.drawn))fail(row,'the focus is not on the sheet\'s handle: '+JSON.stringify(r.focus));
     if(r.focus&&!r.focus.drawn)fail(row,'the focus is on a control that is not drawn: '+JSON.stringify(r.focus));
     if(r.at!==e.at)fail(row,'the sheet is at '+r.at+', it should be at '+e.at);
     if(e.top!=null&&Math.abs(r.sheet[1]-e.top)>0.5)fail(row,'the sheet\'s top is '+r.sheet[1]+', its '+e.at+' top is '+e.top);
@@ -118,15 +126,27 @@ function judge(row){
       // Both modes: the handle and the heading whole in view while the row is open.
       row.headingShown=headingShown(r);
       if(!r.heading)fail(row,'the sheet has no heading');
+      else if(r.headingAway){
+        // The heading gave way. It is not drawn at all, and the room under it would not have held one whole control.
+        if(r.bodyDrawn)fail(row,'the heading gave way but the box it stands in is still drawn: '+row.headingShown+' px of the heading show');
+        const under=r.sheet[3]-r.heading[3],from=r.strip[1]-r.stripScrollTop,would=r.controls.filter(c=>c.tag!=='summary'&&c.box[3]-from<=under+0.5);
+        row.roomUnderHeading=+under.toFixed(2);
+        if(would.length)fail(row,'the heading gave way, but the '+n(under)+' px under it hold "'+would[0].name+'" whole (it ends '+n(would[0].box[3]-from)+' px into the row)');
+      }
       else if(row.headingShown<r.heading[3]-r.heading[1]-0.5||!r.headingOnTop)fail(row,'the sheet\'s heading is not whole in view: '+row.headingShown+' px of '+n(r.heading[3]-r.heading[1])+' shown, heading '+r.heading[1]+' to '+r.heading[3]+', the box it stands in '+(r.body?r.body[1]+' to '+r.body[3]:'none')+', the strip from '+r.strip[1]+(r.headingOnTop?'':', something lies over it'));
       if(!r.handleBox||r.handleBox[1]<-0.5||r.handleBox[3]>r.strip[1]+0.5||r.handleBox[1]<r.sheet[1]-0.5)fail(row,'the handle is not whole in view: '+JSON.stringify(r.handleBox));
       // The lead's stop: less room than the summary and one whole control.
       if(!buttons.length)fail(row,'the open strip shows less than its summary and one whole control: strip '+r.strip[1]+' to '+r.strip[3]);
     }
+    if(!r.stripOpen){
+      // Closed: the heading is back. Raised, it is whole in view (unless the focus went into the box and scrolled it to the focused thing).
+      if(r.headingAway||r.bodyDrawn===false)fail(row,'the row is closed and the sheet\'s heading is still away');
+      if(r.at==='raised'&&e.focus!=='body'&&r.heading&&(headingShown(r)<r.heading[3]-r.heading[1]-0.5||!r.headingOnTop))fail(row,'the row is closed, the sheet raised, and the heading is not whole in view: '+headingShown(r)+' px of '+n(r.heading[3]-r.heading[1]));
+    }
   }
   const whole=r.controls.filter(c=>c.inWindow&&c.inStrip).length;
   console.log(row.size,row.code,row.mode,row.state+':',r.sheet?'sheet '+r.sheet[1]+' to '+r.sheet[3]+' of '+H+(r.room?' (room ends '+r.room[3]+')':''):'NO SHEET','| at',n(r.at)+(r.held?' held':''),r.at==='rest'||r.held?'| gap above '+n(r.gap):'','| marks',r.marks,r.markOnSheet?'on the sheet':'',
-    r.guide?'| guide bar '+r.guide[1]+' to '+r.guide[3]:'',r.strip?'| strip '+r.strip[1]+' to '+r.strip[3]+' last '+r.stripLast+' open '+r.stripOpen+' scroll '+r.stripScroll.join('/')+' | body '+(r.body?r.body[1]+' to '+r.body[3]:'none')+' | controls '+r.controls.map(c=>'"'+c.name.slice(0,34)+'" '+c.width+'x'+c.height+' at '+c.box[1]+' to '+c.box[3]).join('; ')+' | whole in view before scrolling '+whole+' of '+r.controls.length+', cut '+r.controls.filter(c=>c.cut).length+' | handle says expanded '+r.expanded+' | heading '+(r.heading?r.heading[1]+' to '+r.heading[3]+(r.stripOpen?' shown '+headingShown(r)+' of '+n(r.heading[3]-r.heading[1])+' px':''):'none')+(r.stripOpen||row.expect?.focus?' | focus on '+(r.focus?r.focus.tag+' "'+r.focus.name.slice(0,30)+'"'+(r.focus.drawn?'':' NOT DRAWN'):'nothing'):'')+(row.reach?' | each can be brought whole into view '+row.reach.every(c=>c.whole):''):'',
+    r.guide?'| guide bar '+r.guide[1]+' to '+r.guide[3]:'',r.strip?'| strip '+r.strip[1]+' to '+r.strip[3]+' last '+r.stripLast+' open '+r.stripOpen+' scroll '+r.stripScroll.join('/')+' | body '+(r.body?r.body[1]+' to '+r.body[3]:'none')+' | controls '+r.controls.map(c=>'"'+c.name.slice(0,34)+'" '+c.width+'x'+c.height+' at '+c.box[1]+' to '+c.box[3]).join('; ')+' | whole in view before scrolling '+whole+' of '+r.controls.length+', cut '+r.controls.filter(c=>c.cut).length+' | handle says expanded '+r.expanded+' | heading '+(r.heading?r.heading[1]+' to '+r.heading[3]+(r.stripOpen?(r.headingAway?' GAVE WAY (not drawn: '+(r.bodyDrawn===false)+'; '+n(row.roomUnderHeading)+' px under it)':' shown '+headingShown(r)+' of '+n(r.heading[3]-r.heading[1])+' px'):''):'none')+(r.stripOpen||row.expect?.focus?' | focus on '+(r.focus?r.focus.tag+' "'+r.focus.name.slice(0,30)+'"'+(r.focus.drawn?'':' NOT DRAWN'):'nothing'):'')+(row.reach?' | each can be brought whole into view '+row.reach.every(c=>c.whole):''):'',
     row.failures.length?'| FAIL '+row.failures.join(' ; '):'');
 }
 try{for(const [size,{width,height}] of sizes){
@@ -160,8 +180,12 @@ try{for(const [size,{width,height}] of sizes){
     if(!inside)fail(lowered,'the smoke could not put the focus inside the open strip');
     // 6. The keyboard's focus goes from the open strip's summary back into the sheet's own box: the strip closes,
     // the sheet stays raised and the focused thing is whole in view.
-    await move(page,'End');await summary.focus();await page.keyboard.press('Enter');await still(page);await page.keyboard.press('Shift+Tab');await still(page);
-    await take(page,code,mode,'strip open, then Shift+Tab into the sheet',true,{at:'raised',open:false,top:tops.raised,focus:'body'});
+    await move(page,'End');await summary.focus();await page.keyboard.press('Enter');await still(page);
+    // Where the heading has given way the sheet's own box is not drawn and takes no focus: Shift+Tab goes to the handle, the strip stays open.
+    const away=await page.evaluate(()=>document.querySelector('section[data-phone-sheet]').dataset.sheetHeading==='away');
+    await page.keyboard.press('Shift+Tab');await still(page);
+    if(away)await take(page,code,mode,'strip open and the heading away, then Shift+Tab to the handle',true,{at:'raised',open:true,top:tops.raised,focus:'handle'});
+    else await take(page,code,mode,'strip open, then Shift+Tab into the sheet',true,{at:'raised',open:false,top:tops.raised,focus:'body'});
     await move(page,'End');
   };
   if(part!=='guided')for(const s of [...screens].sort((a,b)=>(b.code==='HO-3')-(a.code==='HO-3'))){ // HO-3 first.
