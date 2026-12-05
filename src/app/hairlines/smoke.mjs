@@ -61,6 +61,8 @@ try {
     const row = report.sizes[name] = {viewport: [width, height], touch};
     for (const [mode, reducedMotion] of [['plain', 'no-preference'], ['reduced', 'reduce']]) {
       const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch, reducedMotion});
+      // One size or mode that fails must not hide the ones after it: its error is kept and the run goes on.
+      try {
       // The scene now sends its own drawn-frame events, with no anchors. A fixture run answers only its own made-up frames.
       await context.addInitScript(() => window.addEventListener('priorbeat:drawn', e => { if (!e.detail?.FIXTURE) e.stopImmediatePropagation(); }, true));
       const page = await context.newPage();
@@ -126,7 +128,7 @@ try {
         // The source line's far end against its panel's outer edge and its row's height.
         const sourceLine = before.find(p => p.part === 'line' && p.kind === 'source');
         row.sourceEnd = sourceLine && row.sourcePanel ? {end: [round(sourceLine.x2), round(sourceLine.y2)], panelEdgeFacingHeart: round(sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]),
-          toPanelEdgePx: round(Math.abs(sourceLine.x2 - (sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]))), toRowMiddlePx: round(Math.abs(sourceLine.y2 - (row.sourceRow[1] + row.sourceRow[3]) / 2)),
+          toPanelEdgePx: round(Math.abs(sourceLine.x2 - (sourceLine.x1 < row.sourcePanel.box[0] ? row.sourcePanel.box[0] : row.sourcePanel.box[2]))), /* Against the middle of the row's box, the box rounded to whole pixels: on a turned panel that is not the row's middle line. smoke-slant.mjs reads the true one. */ toRoundedBoxMiddlePx: round(Math.abs(sourceLine.y2 - (row.sourceRow[1] + row.sourceRow[3]) / 2)),
           changedPixelsInsidePanel: hits.filter(h => h.d >= 8 && h.x + 0.5 > row.sourcePanel.box[0] + 1 && h.x + 0.5 < row.sourcePanel.box[2] - 1 && h.y + 0.5 > row.sourcePanel.box[1] && h.y + 0.5 < row.sourcePanel.box[3]).length} : {drawn: !!sourceLine, panel: !!row.sourcePanel};
         const claimed = hits.filter(h => before.some(p => near(h, p.box, 1.5)));
         row.paintedOutsideParts = hits.length - claimed.length;
@@ -204,8 +206,10 @@ try {
       live.statesSeen = [...new Set(trace.flatMap(f => f.parts.map(p => p.state)))].sort();
       // 3. Leave the screen by its own next link (no reload). The old screen's labels must go, by the view switch's timing.
       const from = await fresh.locator('main[data-screen]').getAttribute('data-screen');
-      // The link to the next screen: beside the heart at the wider sizes, in the sheet (which may lie below the fold) at the narrower.
-      await fresh.evaluate(() => (document.querySelector('main[data-screen] a[class*="next"]') ?? document.querySelector('main[data-screen] a[class*="stepOn"]')).click());
+      // The link to the next screen: beside the heart at the widest size, in the top bar below that, in the sheet (which
+      // may lie below the fold) at the narrower sizes. It is found wherever the page has it.
+      await fresh.evaluate(() => { const link = [...document.querySelectorAll('a[class*="next"], a[class*="stepOn"]')].find(a => a.getClientRects().length);
+        if (!link) throw Error('The smoke found no link to the next screen on this page'); link.click(); });
       await fresh.waitForFunction(code => document.querySelector('main[data-screen]')?.getAttribute('data-screen') !== code, from);
       const heartKept = await fresh.evaluate(() => !!document.getElementById('priorbeat-heart'));
       const after = heartKept ? await fresh.evaluate(({frames}) => { const heart = document.getElementById('priorbeat-heart'); return frames.map(f => { heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f})); return [...document.querySelectorAll('[data-hairline-part]')].map(el => el.getAttribute('data-hairline-state')); }); },
@@ -308,7 +312,8 @@ try {
       }
       await turner.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-turn-end.png')});
       await fresh.screenshot({path: join(out, name + '-FIXTURE-' + mode + '-live-end.png')});
-      await context.close();
+      } catch (e) { report.errors.push(name + ' ' + mode + ': ' + String(e?.stack ?? e)); }
+      finally { await context.close(); }
     }
   }
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
@@ -316,5 +321,7 @@ finally { await browser.close(); await new Promise(r => server.httpServer.close(
 writeFileSync(join(out, 'FIXTURE-report.json'), JSON.stringify(report, null, 1));
 console.log(JSON.stringify(report, null, 1));
 console.log('FIXTURE smoke written to', out);
+// A run with an error has read less than it says: it must not pass for a whole one.
+if (report.errors.length) { console.log('FAILED with', report.errors.length, 'error(s); sizes read whole:', Object.entries(report.sizes).filter(([, r]) => r.reducedNullEnvelope).map(([n]) => n).join(', ') || 'none'); process.exitCode = 1; }
 
 function segDist(p, a, b) { const dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
