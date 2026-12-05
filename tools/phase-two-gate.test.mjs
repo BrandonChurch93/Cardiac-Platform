@@ -976,6 +976,96 @@ describe('all named lines are enforced',()=>{
     r=fakeRun({record:standing,changeIO:io=>{io.testConfig=()=>{throw Error('vite.config.ts imports "./missing.mjs", which is no file of HEAD');};}});
     expect(r.line('test')).toBe(held+'vite.config.ts imports "./missing.mjs", which is no file of HEAD');expect(r.calls.map(c=>c.n)).not.toContain('test');
   });
+  // THE GATE'S OWN SEARCH FOR LOADS, HELD AGAINST THE GRAMMAR IN A TEST (the lead's ruling of December 5, 2026, 7:04 AM MT).
+  // importClosure in tools/phase-two-check.mjs finds the loads of the two configuration files by a search for words, and such a
+  // search passes loads over: eight written forms were measured on 63d7ee2, each a load that node performs and the search does not
+  // see. A file loaded so is outside the table of hashes in the record, and its changes are unseen by the gate's own run. The gate's
+  // code is not changed here. This test holds the search from outside, with the parser the last test of this file names (the
+  // export parseSync of the package vite): every file of the list is parsed, every load the grammar reads in it is taken (import,
+  // export ... from, an import expression, a call of require, and the two TypeScript forms that hold a module's name, since the
+  // search follows them too), and the same loads are written out in the one plain form the search is seen to read in the test
+  // above, one to a line. The gate's own function is then run twice, on the files as they stand and on the plain text, and the
+  // two lists must be the same list. They differ when the search passes a load over, and when it follows words that are no load
+  // (a load written inside a comment): both fail this test until someone has read why. A name that is not one quoted string, a
+  // name that holds a quote mark, a backslash or a line end, and a file the parser does not read are refused.
+  // WHAT THIS DOES NOT HOLD. It runs with the tests, not at the gate's real run: it holds only as long as the suite the gate starts
+  // runs it. What a started program loads is not followed: a file the configuration reads or loads through a function of node or
+  // of a package is not in the list. Packages and parts of node are not followed, as the gate does not follow them.
+  it('the files the test configuration loads, as the gate\'s own search finds them, are the files the grammar reads: a load written in a form the search passes over makes the two lists differ, and on the two configuration files as they stand the lists are the same six',()=>{
+    const kind=/\.(?:[cm]?[jt]s|[jt]sx)$/,lineAt=(text,at)=>text.slice(0,at).split('\n').length;
+    const loadsRead=(file,text)=>{
+      const ending=file.slice(file.lastIndexOf('.')+1),lang=ending==='tsx'||ending==='jsx'?ending:ending.endsWith('ts')?'ts':'js';
+      const parsed=parseSync(file,text,{lang,sourceType:ending.startsWith('c')?'script':'module'});
+      if(parsed.errors.length)throw Error(file+' is not read by the parser: '+parsed.errors[0].message);
+      const loads=[],take=(node,name)=>{
+        if(!(name!==null&&typeof name==='object'&&name.type==='Literal'&&typeof name.value==='string'))throw Error(file+' line '+lineAt(text,node.start)+' loads by a name that is not one quoted string');
+        loads.push({name:name.value,line:lineAt(text,node.start)});
+      };
+      const visit=node=>{
+        if(Array.isArray(node)){node.forEach(visit);return;}
+        if(node===null||typeof node!=='object'||typeof node.type!=='string')return;
+        if(['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type)&&node.source)take(node,node.source);
+        if(node.type==='ImportExpression'||node.type==='TSImportType')take(node,node.source);
+        if(node.type==='TSExternalModuleReference')take(node,node.expression);
+        if(node.type==='CallExpression'&&node.callee.type==='Identifier'&&node.callee.name==='require'){
+          if(node.arguments.length!==1)throw Error(file+' line '+lineAt(text,node.start)+' loads by a name that is not one quoted string');
+          take(node,node.arguments[0]);
+        }
+        for(const value of Object.values(node))visit(value);
+      };
+      visit(parsed.program);return loads;
+    };
+    // The loads the grammar reads, in the plain form: the word import, one space, the name in single quotes, a semicolon, a line end.
+    const plain=(file,text)=>loadsRead(file,text).map(({name,line})=>{
+      if(/['"\\\n\r\u2028\u2029]/.test(name))throw Error(file+' line '+line+' loads '+JSON.stringify(name)+', a name that holds a quote mark, a backslash or a line end');
+      return 'import \''+name+'\';\n';
+    }).join('');
+    const tell=list=>{try{return list().join(' ');}catch(e){return 'refused: '+e.message;}};
+    const lists=(roots,has,read)=>({search:tell(()=>importClosure(roots,has,read)),grammar:tell(()=>importClosure(roots,has,f=>kind.test(f)?plain(f,read(f)):read(f)))});
+    const agree=both=>both.search===both.grammar&&!both.search.startsWith('refused: ');
+    // 1. The stand-in root: vite.config.ts holds one piece of text, vitest.config.ts loads it, and four small files stand beside them.
+    //    Forms 1 to 9 are loads that node performs. The search passes eight of them over; form 5 it refuses, by chance, for a name
+    //    it cut short at the other quote mark, and form 5b shows the chance: with a file of that short name beside it, the search
+    //    follows the wrong file and says nothing. Every one of the ten makes the lists differ. Forms 10 to 12 are the other side.
+    const beside={'vitest.config.ts':'import base from \'./vite.config.ts\';\nexport default base;\n','sixth.mjs':'export const x=1;\n','first.mjs':'export const y=1;\n','six\'th.mjs':'export const z=1;\n'};
+    const standIn=(text,more={})=>{const files=new Map(Object.entries({...beside,...more,'vite.config.ts':text}));return lists(suiteFiles,f=>files.has(f),f=>files.get(f));};
+    const two='vite.config.ts vitest.config.ts',noFile=name=>'refused: vite.config.ts imports "'+name+'", which is no file of HEAD; the gate cannot tell what the test configuration loads';
+    const forms=[
+      ['0. the plain form','import \'./sixth.mjs\';\n',{},{search:'sixth.mjs '+two,grammar:'sixth.mjs '+two},true],
+      ['1. an import that does not start its line','const zz=1;import \'./sixth.mjs\';\n',{},{search:two,grammar:'sixth.mjs '+two},false],
+      ['2. a comment between from and the name','export * from/**/\'./sixth.mjs\';\n',{},{search:two,grammar:'sixth.mjs '+two},false],
+      ['3. a comment between import and the bracket','await import/**/(\'./sixth.mjs\');\n',{},{search:two,grammar:'sixth.mjs '+two},false],
+      ['4. a comment between import and a bare name','import/**/\'./sixth.mjs\';\n',{},{search:two,grammar:'sixth.mjs '+two},false],
+      ['5. a name that holds the other quote mark','export * from "./six\'th.mjs";\n',{},{search:noFile('./six'),grammar:'refused: vite.config.ts line 1 loads "./six\'th.mjs", a name that holds a quote mark, a backslash or a line end'},false],
+      ['5b. the same, with a file of the short name beside it','export * from "./six\'th.mjs";\n',{'six.mjs':'export const w=1;\n'},{search:'six.mjs '+two,grammar:'refused: vite.config.ts line 1 loads "./six\'th.mjs", a name that holds a quote mark, a backslash or a line end'},false],
+      ['6. a name carried over the line\'s end by a backslash','export * from \'./six\\\nth.mjs\';\n',{},{search:two,grammar:'sixth.mjs '+two},false],
+      ['7. a second load on a line whose first is followed','import \'./first.mjs\';import \'./sixth.mjs\';\n',{},{search:'first.mjs '+two,grammar:'first.mjs sixth.mjs '+two},false],
+      ['8. a comment to the line\'s end between from and the name','export * from // words\n\'./sixth.mjs\';\n',{},{search:two,grammar:'sixth.mjs '+two},false],
+      ['9. no space between import and the name','import\'./sixth.mjs\';\n',{},{search:two,grammar:'sixth.mjs '+two},false],
+      ['10. a load inside a comment: the search follows words that are no load','/*\nimport \'./sixth.mjs\';\n*/\n',{},{search:'sixth.mjs '+two,grammar:two},false],
+      ['11. a load by a name made at run time: both refuse','const which=\'./sixth.mjs\';await import(which);\n',{},{search:'refused: vite.config.ts loads a module by a name the gate cannot read ("which"); it cannot tell which file that is',grammar:'refused: vite.config.ts line 1 loads by a name that is not one quoted string'},false],
+      ['12. the TypeScript forms and the older call: both follow them','import type {A} from \'./first.mjs\';\nimport b = require(\'./sixth.mjs\');\nlet c: import(\'./first.mjs\').A;\nexport type {D} from \'./sixth.mjs\';\nconst e=require ( "./first.mjs" );\n',{},{search:'first.mjs sixth.mjs '+two,grammar:'first.mjs sixth.mjs '+two},true],
+      ['13. a form passed over in a file two steps away','import \'./first.mjs\';\n',{'first.mjs':'export const y=1;import\'./sixth.mjs\';\n'},{search:'first.mjs '+two,grammar:'first.mjs sixth.mjs '+two},false],
+      ['14. text the parser does not read','import \'./sixth.mjs\';\nconst =1;\n',{},{search:'sixth.mjs '+two,grammar:'refused: vite.config.ts is not read by the parser: Unexpected token'},false],
+    ];
+    expect(forms.map(([label,text,more])=>{const both=standIn(text,more);return {label,...both,agree:agree(both)};})).toEqual(forms.map(([label,,,both,same])=>({label,...both,agree:same})));
+    expect(forms.filter(([,,,,same])=>same).map(([label])=>label.split('.')[0])).toEqual(['0','12']);
+    // 2. The two configuration files as they stand, read as the gate reads them (the files of HEAD) and from the working tree:
+    //    the search and the grammar give the same six files, the six of the record line in force.
+    const six='tools/first-heart-assets.mjs tools/first-site-document.mjs tools/hosted-heart.mjs tools/pack-heart-fields.mjs vite.config.ts vitest.config.ts';
+    const tracked=new Set(execFileSync('git',['ls-tree','-r','-z','--name-only','HEAD']).toString('utf8').split('\0').filter(Boolean));
+    expect(lists(suiteFiles,f=>tracked.has(f),f=>committedBytes(f).toString('utf8'))).toEqual({search:six,grammar:six});
+    expect(lists(suiteFiles,f=>tracked.has(f),f=>readFileSync(f,'utf8'))).toEqual({search:six,grammar:six});
+    expect(Object.keys(suiteRecord(skippedRecord).config).join(' ')).toBe(six);
+    // The other use of the search, for the layout line: the files vite.config.ts loads.
+    const five=six.replace(' vitest.config.ts','');
+    expect(lists(['vite.config.ts'],f=>tracked.has(f),f=>committedBytes(f).toString('utf8'))).toEqual({search:five,grammar:five});
+    // Each of the six with one passed-over load put at its end: the lists differ, whichever file it is.
+    for(const file of six.split(' ')){
+      const both=lists(suiteFiles,f=>tracked.has(f)||f==='tools/zz-not-in-the-table.mjs',f=>f==='tools/zz-not-in-the-table.mjs'?'export const x=1;\n':readFileSync(f,'utf8')+(f===file?'\nconst zz=1;import \''+(f.startsWith('tools/')?'./':'./tools/')+'zz-not-in-the-table.mjs\';\n':''));
+      expect({file,...both}).toEqual({file,search:six,grammar:six.replace(' vite.config.ts',' tools/zz-not-in-the-table.mjs vite.config.ts')});
+    }
+  });
   it('the old words verify nothing: "Layout evidence: complete" is no longer read by any check',()=>{
     expect(()=>verifyCpuOutput('layoutcheck',oldLayoutLog,head)).toThrow('Not an approved CPU check: layoutcheck');
     const old=readPass({...standInPass(),log:oldLayoutLog});
