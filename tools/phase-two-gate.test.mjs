@@ -1084,7 +1084,16 @@ describe('gate with injectable live-command runner',()=>{
     // The figure is written once: the table reads the constant, and no other line of the gate holds it.
     const text=readFileSync('tools/phase-two-check.mjs','utf8');
     expect(text.match(/layoutLimitMinutes/g)).toHaveLength(3);expect(text).toContain('layoutcheck:layoutLimitMinutes,');
-    expect(text.match(/(?<![\w.])45(?![\w.])/g)).toHaveLength(2);expect(text).not.toMatch(/(?<![\w.])36(?![\w.])/);
+    // The two records hold measured figures of their own (a pass may pass 45 cells), so they are cut out before the count:
+    // each from its opening to its closing bracket, and each must be found exactly once.
+    let rest=text;
+    for(const name of ['layoutRecord','skippedRecord']){
+      const open='export const '+name+'=Object.freeze([\n',parts=rest.split(open);expect({name,found:parts.length-1}).toEqual({name,found:1});
+      const close=parts[1].indexOf('\n]);\n');expect({name,closed:close>=0}).toEqual({name,closed:true});
+      rest=parts[0]+parts[1].slice(close+5);expect(rest).not.toContain(name+'=');
+    }
+    expect(rest.length).toBeLessThan(text.length);expect(rest).toContain('export const layoutLimitMinutes=45;');expect(rest).toContain('export function layoutNeeds(');
+    expect(rest.match(/(?<![\w.])45(?![\w.])/g)).toHaveLength(2);expect(rest).not.toMatch(/(?<![\w.])36(?![\w.])/);
     const r=fakeRun();
     expect(r.prints).toContain('Child time limits in minutes (a timeout is a HOLD): '+commands.map(n=>n+' '+limitMinutes[n]).join(', ')+
       '. Free disk needed before layoutcheck is started (less is a HOLD): 783117274 bytes');
