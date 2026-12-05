@@ -139,7 +139,7 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
   });
   // The guided case. The guide's aim: for a target inside the sheet's scrolling box that the resting
   // box cannot hold whole, the sheet is at its raised top before the event returns. A second aim while
-  // that rise is still drawn ends the drawing, so the guide reads the box where it stays. The guide
+  // that rise is still drawn reads the box where it stays, and the drawing goes on. The guide
   // ended (its mark left the page above the sheet): a sheet the guide raised goes back to rest.
   // One watcher for the sheet's whole life: a watcher made again at every drawing would drop the
   // very change it waits for when the page redraws the sheet as the guide ends.
@@ -149,9 +149,17 @@ export function PhoneSheet({name,at,move,heading,children,foot,panelId,held=fals
     const now=():SheetAt=>el.dataset.sheetAt==='raised'?'raised':'rest';
     const aimed=(e:Event)=>{
       const target=e.target;if(!(target instanceof Element)||!inner.contains(target))return;
-      rising.current?.finish();rising.current=null;
+      // A rise still being drawn is taken off for the read, so the guide reads the box where it stays,
+      // and put back at the same moment of its time before the next frame is drawn: no jump is seen.
+      const drawn=rising.current,since=drawn&&drawn.playState==='running'?drawn.currentTime:null;
+      if(drawn&&since===null)rising.current=null;
+      if(since!==null)drawn!.cancel();
       const {to,byGuide}=guideAimed(now(),target.getBoundingClientRect().height,inner.clientHeight,guided.current);
       if(to)moveNow.current(to,'aim','guide');
+      else if(since!==null)queueMicrotask(()=>{
+        if(rising.current!==drawn)return;
+        try{drawn!.play();drawn!.currentTime=since}catch{rising.current=null}
+      });
       guided.current=byGuide;
     };
     el.addEventListener(guideAim,aimed);

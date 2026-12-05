@@ -33,7 +33,8 @@ const riseMs=cfg.motion.interactions.find(r=>r.n===1).ms.open,fadeMs=cfg.motion.
 const site=await serve();
 const chrome=process.env.CARDIAC_CHROME??(existsSync('/opt/pplx-chromium/chrome')?'/opt/pplx-chromium/chrome':homedir()+'/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome');
 const browser=await chromium.launch({executablePath:chrome,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const receipt={served:site.kind,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),frame:held,rows:[],failures:[]};
+const named=[];
+const receipt={served:site.kind,named,revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),dirty:execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),browser:browser.version(),frame:held,rows:[],failures:[]};
 const fail=(where,what)=>{receipt.failures.push(where+': '+what);console.log('  FAIL '+where+': '+what)};
 const near=(a,b)=>Math.abs(a-b)<=0.6;
 // In the page: watch the guide's aim, and stand in for the page's line where the page has none.
@@ -53,11 +54,40 @@ function watchAims(){
     // What the guide reads on its next statement.
     const sheet=document.querySelector('section[data-phone-sheet]'),body=sheet?.querySelector('[data-sheet-body]'),r=this.getBoundingClientRect(),b=body?.getBoundingClientRect();
     const inBody=!!body&&body.contains(this);
-    window.__aims.push({screen:document.querySelector('main[data-screen]')?.getAttribute('data-screen')??null,
+    const record={screen:document.querySelector('main[data-screen]')?.getAttribute('data-screen')??null,
       target:(this.getAttribute('data-guide-target')??this.tagName.toLowerCase()+(this.getAttribute('aria-label')?'['+this.getAttribute('aria-label')+']':''))+' "'+(this.textContent||'').trim().replace(/\s+/g,' ').slice(0,28)+'"',
       inBody,inSheet:!!sheet&&sheet.contains(this),height:+height.toFixed(2),before,after:state(),box:[r.top,r.bottom].map(v=>+v.toFixed(2)),body:b?[b.top,b.bottom].map(v=>+v.toFixed(2)):null,
       whole:inBody?r.top>=b.top-0.5&&r.bottom<=Math.min(b.bottom,innerHeight)+0.5:r.top>=-0.5&&r.bottom<=innerHeight+0.5,
-      documentHeight:document.documentElement.scrollHeight,at:Math.round(performance.now())});
+      documentHeight:document.documentElement.scrollHeight,at:Math.round(performance.now())};
+    window.__aims.push(record);
+    // What the cue points at, read where the guide reads: the body's box in view, the marked element's
+    // box and the box of the target's first child (a block's heading). The sheet is laid out at its
+    // final top at this moment, whatever is still being drawn.
+    const active=document.querySelector('[data-guide-active]'),lead=this.firstElementChild,lr=lead?.getBoundingClientRect(),mr=active?.getBoundingClientRect();
+    const view=inBody?[b.left,Math.max(b.top,0),b.right,Math.min(b.bottom,innerHeight)]:[0,0,innerWidth,innerHeight];
+    record.view=view.map(v=>+v.toFixed(2));record.marked=mr?[mr.left,mr.top,mr.right,mr.bottom].map(v=>+v.toFixed(2)):null;
+    record.lead=lead?{name:lead.tagName.toLowerCase()+' "'+(lead.textContent||'').trim().replace(/\s+/g,' ').slice(0,28)+'"',box:[lr.top,lr.bottom].map(v=>+v.toFixed(2)),whole:lr.top>=view[1]-0.5&&lr.bottom<=view[3]+0.5}:null;
+    // When the guide's step has run: where the guide's pointer was sent (the middle of its ring).
+    const dot=()=>document.querySelector('aside[aria-label="Guided case"]')?.previousElementSibling;
+    queueMicrotask(()=>{
+      const ring=dot(),sent=ring?.style?.transform??'',m=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(sent);
+      if(!m)return;
+      const x=+m[1],y=+m[2],half=ring.offsetWidth/2;
+      record.pointer={x,y,ring:ring.offsetWidth,whole:x-half>=view[0]-0.5&&x+half<=view[2]+0.5&&y-half>=view[1]-0.5&&y+half<=view[3]+0.5,inView:x>=view[0]&&x<=view[2]&&y>=view[1]&&y<=view[3],onTop:null,onTarget:null};
+      // What is drawn on top at that place, once nothing of the sheet is still being drawn, if the pointer has not been sent on meanwhile.
+      const began=performance.now(),look=()=>{
+        const sheet=document.querySelector('section[data-phone-sheet]');
+        if(dot()?.style?.transform!==sent||!active?.isConnected)return;
+        if(sheet?.getAnimations().some(a=>a.playState==='running')&&performance.now()-began<900){requestAnimationFrame(look);return}
+        const top=document.elementFromPoint(x,y);
+        record.pointer.onTarget=!!top&&(active.contains(top)||this.contains(top));
+        record.pointer.onTop=top?top.tagName.toLowerCase()+(top.getAttribute('data-guide-target')?'['+top.getAttribute('data-guide-target')+']':'')+(top.getAttribute('aria-label')?'['+top.getAttribute('aria-label').slice(0,30)+']':'')+' "'+(top.textContent||'').trim().replace(/\s+/g,' ').slice(0,24)+'"':'nothing';
+      };
+      requestAnimationFrame(look);
+    });
+    // One frame later: where the sheet's top is drawn, and whether a rise is still being drawn.
+    requestAnimationFrame(()=>{const s=document.querySelector('section[data-phone-sheet]');
+      record.next=s?{top:+s.getBoundingClientRect().top.toFixed(2),running:s.getAnimations().filter(a=>a.playState==='running').length}:null});
   };
 }
 const sheetNow=page=>page.evaluate(()=>{const s=document.querySelector('section[data-phone-sheet]');
@@ -109,9 +139,13 @@ try{for(const [size,{width,height}] of sizes){
       // The rise is a spring: it may pass the raised line by a hair before it settles. A hundredth of the travel is allowed and the top is printed.
       if(!(drawn.top>=tops.raised-(tops.rest-tops.raised)/100&&drawn.top<tops.rest+0.6))fail(where,'the drawn rise is not between the two tops two frames in: '+drawn.top);
       if(drawn.documentHeight>height)fail(where,'the page is '+drawn.documentHeight+' px long while the sheet rises');
-      // 3. The guide's second aim (it aims twice a cue) while the rise is drawn: the drawing ends, the box is where it stays.
+      // 3. The guide's second aim (it aims twice a cue) while the rise is drawn: the guide reads the box
+      // where it stays, and the drawing goes on from where it stood.
       const again=say('second aim while rising',await aimAt(page,tall));
       if(again.after.running||!near(again.after.top,tops.raised))fail(where,'the second aim does not read the sheet at its raised top: '+JSON.stringify(again.after));
+      await frames(page,1);
+      const still=say('one frame after the second aim',await sheetNow(page));
+      if(again.before.top-tops.raised>0.6&&!(still.animations.some(a=>a.state==='running'&&a.properties.includes('height'))&&still.top<=again.before.top+0.6))fail(where,'the second aim ended the drawing of the rise: the top stood at '+again.before.top+', one frame later '+still.top+' '+JSON.stringify(still.animations));
     }
     await page.waitForTimeout(riseMs+100);
     // 4. It does not lower between targets of the same screen.
@@ -135,8 +169,28 @@ try{for(const [size,{width,height}] of sizes){
     const low=say('raised by the guide, lowered by the visitor, the guide ended',await sheetNow(page));
     if(low.at!=='rest'||!near(low.top,tops.rest))fail(where,'a sheet the visitor lowered is not at rest after the guide ended: '+JSON.stringify(low));
     if(low.documentHeight>height)fail(where,'the page is '+low.documentHeight+' px long');
+    // 8. How far the rise passes the raised line before it settles: the handle's own rise (a tap), and the
+    // rise drawn for an aim. Every frame's top is read. Noted, and a fault only if it does not settle on the line.
+    let paths=null;
+    if(!reduced){
+      const path=async act=>{
+        await page.evaluate(ms=>{window.__tops=[];const s=document.querySelector('section[data-phone-sheet]'),t0=performance.now();
+          const step=()=>{window.__tops.push(+s.getBoundingClientRect().top.toFixed(2));if(performance.now()-t0<ms)requestAnimationFrame(step)};requestAnimationFrame(step)},riseMs+500);
+        await act();await page.waitForTimeout(riseMs+700);
+        const seen=await page.evaluate(()=>window.__tops);
+        return {frames:seen.length,highest:Math.min(...seen),settled:seen.at(-1),past:+(tops.raised-Math.min(...seen)).toFixed(2)};
+      };
+      const byHandle=await path(()=>page.locator('section[data-phone-sheet]>button').tap());
+      await page.locator('section[data-phone-sheet]>button').focus();await page.keyboard.press('End');await frames(page);
+      await mark(page,true);
+      const byAim=await path(()=>aimAt(page,tall));
+      await mark(page,false);await frames(page);await page.waitForTimeout(riseMs+100);
+      paths=say('how far the rise passes the raised line',{byHandle,byAim});
+      for(const [name,v] of Object.entries(paths))if(!near(v.settled,tops.raised))fail(where,'the rise ('+name+') does not settle on the raised line: '+JSON.stringify(v));
+    }
     if(errors.length)fail(where,'page errors: '+errors.join(' | '));
     row.errors=errors;receipt.rows.push(row);
+    if(paths)console.log(size,code,'the rise against the raised line',+tops.raised.toFixed(2)+': by the handle, highest top',paths.byHandle.highest,'('+paths.byHandle.past+' px past), settles at',paths.byHandle.settled,'in',paths.byHandle.frames,'frames | for an aim, highest top',paths.byAim.highest,'('+paths.byAim.past+' px past), settles at',paths.byAim.settled,'in',paths.byAim.frames,'frames');
     console.log(size,code,reduced?'reduced motion':'motion','double: rest',arrival.top,'| fits ('+small.height+' in '+small.before.room+'): stays',small.after.top,'| does not fit ('+big.height+' in '+big.before.room+'): top at the read',big.after.top,'target',big.box.join(' to '),'body',big.body.join(' to '),
       '| two frames later top',drawn.top,'animations',JSON.stringify(drawn.animations.map(a=>a.duration+' ms '+a.properties.join('+'))),'| next small target: stays',next.after.top,'| guide ended:',ended.at,ended.top,'| moved by the visitor, then the guide ended:',kept.at,kept.top,'| lowered by the visitor, then the guide ended:',low.at,low.top,'| doc',low.documentHeight+'/'+height);
     await context.close();
@@ -199,7 +253,25 @@ try{for(const [size,{width,height}] of sizes){
         if(a.height<=bodyRoom+0.5&&!a.whole)fail(w,'the target is not whole in view when the guide reads: '+a.box.join(' to ')+' in '+a.body.join(' to '));
       }
       if(a.documentHeight>height)fail(w,'the page is '+a.documentHeight+' px long at the aim');
-      if(a.before?.at==='raised'&&a.after&&Math.abs(a.before.top-a.after.top)>0.05)console.log('  (the rise was still drawn at this aim: its top stood at '+a.before.top+'; the aim ended the drawing, '+(a.before.top-a.after.top).toFixed(2)+' px early)');
+      // An aim while the rise is still drawn: the guide reads the sheet at its raised top, and the
+      // drawing goes on from where it stood. It is not ended early, which would show as a jump.
+      if(a.before?.at==='raised'&&a.after&&a.before.top-a.after.top>0.6){
+        const on=!!a.next&&a.next.running>0&&a.next.top<=a.before.top+0.6&&a.next.top>a.after.top+0.05;
+        if(!on)fail(w,'the aim ended the drawing of the rise '+(a.before.top-a.after.top).toFixed(2)+' px early: the top stood at '+a.before.top+', one frame later '+JSON.stringify(a.next));
+        console.log('  (the rise was still drawn at this aim: its top stood at '+a.before.top+'; the guide read it at '+a.after.top+'; one frame later it was drawn at '+a.next?.top+', drawing '+(a.next?.running?'going on':'ended')+')');
+      }
+      // What the cue points at must be whole in view at the guide's read (the lead, 4:40 AM MT, 5 December
+      // 2026): the place where the pointer lands; for a cue that names a whole block, the block's top with its heading.
+      if(a.inBody&&a.pointer){
+        const tallTarget=a.height>a.body[1]-a.body[0]+0.5,chart=/wall-chart|Start u/.test(a.target),place=a.pointer.whole?'whole in':a.pointer.inView?'CUT by':'OUTSIDE';
+        if(tallTarget||!a.pointer.whole)console.log('  ('+(tallTarget?'taller than the body: ':'')+'the pointer lands at '+a.pointer.x+','+a.pointer.y+' (ring '+a.pointer.ring+' px), '+place+' the body in view '+JSON.stringify(a.view)+'; on top there once drawn: '+(a.pointer.onTop??'not read, the pointer had moved on')+(a.pointer.onTarget===null?'':a.pointer.onTarget?', the target':', NOT the target')+'; marked box '+JSON.stringify(a.marked)+'; first child '+(a.lead?a.lead.name+' '+a.lead.box.join(' to ')+(a.lead.whole?' whole':' CUT'):'none')+')');
+        if(!a.pointer.whole||a.pointer.onTarget===false){
+          const what='the pointer lands '+place+' the body in view at '+a.pointer.x+','+a.pointer.y+', view '+JSON.stringify(a.view)+(a.pointer.onTarget===false?', and '+a.pointer.onTop+' is drawn on top there':'');
+          // A chart point's place is the guide's own (entry.tsx, guideActions.ts): named here, proposed to the lead, not the sheet's to mend.
+          if(chart){named.push(w+': '+what);console.log('  NAMED FAULT '+w+': '+what)}else fail(w,what);
+        }
+        if(!chart&&tallTarget&&a.lead&&!a.lead.whole)fail(w,'the block\'s heading is not whole in view at the read: '+a.lead.name+' '+a.lead.box.join(' to ')+' in '+JSON.stringify(a.view));
+      }
       console.log('  '+size,a.screen,a.target,a.inBody?'in the sheet':a.inSheet?'in the sheet\'s last row':'not in the sheet','height',a.height,a.before?'| before '+a.before.at+' '+a.before.top+' room '+a.before.room:'','| at the read '+(a.after?a.after.at+' '+a.after.top:'no sheet'),'target',a.box.join(' to '),a.body?'body '+a.body.join(' to '):'','whole',a.whole);
     }
     // Between the aims: on one screen a sheet that is up stays up while the guide plays.
@@ -217,5 +289,6 @@ try{for(const [size,{width,height}] of sizes){
   writeFileSync(join(out,'guide-receipt.json'),JSON.stringify(receipt,null,1));
   await browser.close();await site.close();
 }
+console.log(named.length?named.length+' named faults that are not the sheet\'s (the guide\'s chart points)':'no named faults');
 console.log(receipt.failures.length?receipt.failures.length+' failures':'no failures');
 process.exitCode=receipt.failures.length?1:0;
