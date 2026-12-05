@@ -9,15 +9,15 @@ const mesh=readPinnedExterior(),reg=await registerExterior(mesh);
 test('pinned indexed exterior: all accepted integer centres round-trip, without silently filling misses',async()=>{
   const r=await inspectRegistration(true);
   assert.equal(r.triangles,149500);assert.equal(r.vertices,74734);
-  assert.equal(r.counts.accepted,2703);assert.equal(r.chartCentres,5120);
-  assert.equal(r.maskSha256,'d99b0adcfb568a13e8471b879992e250b85fbcd9efa2d5920acba7d425bf0141');
+  assert.equal(r.counts.accepted,3035);assert.equal(r.chartCentres,5120);
+  assert.equal(r.maskSha256,'2446969e51fd1d12c549197359c46fbee15a51a37e57be9622dc5a4e6ef89475');
   assert.equal(r.maxTriangleErrorMm,0);assert.ok(r.maxChartRoundTripMm<1e-10&&r.maxRestRoundTripMm<1e-10);
-  assert.deepEqual(r.pacingSitesMapped,[14,15,18,19,22,23]);
+  assert.deepEqual(r.pacingSitesMapped,[7,11,15,19,23]);
   assert.equal(r.acceptedInclusiveURangesByV.flat().reduce((n,[a,b])=>n+1+b-a,0),r.counts.accepted);
 });
 
 test('continuous indexed surface trace differs from straight chart length and point-to-point chord',()=>{
-  for(const [key,expected] of [['v1',[19.245420,19.193728,25.230611]],['v2',[28.945843,18.200550]]]){
+  for(const [key,expected] of [['v1',[19.105849,21.124052,24.214846]],['v2',[29.454807,18.228875]]]){
     fixturePaths(key).forEach((path,j)=>{
       const m=reg.measureStroke(path),a=reg.toSurface(path[0]),b=reg.toSurface(path.at(-1));
       assert.equal(m.complete,true);assert.ok(m.faces>40);
@@ -31,7 +31,7 @@ test('continuous indexed surface trace differs from straight chart length and po
 
 test('fail closed: off-chart, no ray intersection, off-patch, ambiguous, grazing, rear face, non-surface point and invalid indices',()=>{
   for(const [uv,why] of [[[-1,0],'outside-chart'],[[NaN,0],'outside-chart'],[[0,0],'ray-miss'],
-      [[1,0],'outside-patch'],[[49,0],'ambiguous-sheet'],[[32,18],'grazing-face']]){
+      [[30,0],'outside-patch'],[[72,21],'ambiguous-sheet'],[[75,11],'grazing-face']]){
     assert.deepEqual(reg.toSurface(uv),{ok:false,reason:why});
   }
   const anchor=reg.toSurface([48,29]);assert.ok(anchor.ok);
@@ -40,7 +40,7 @@ test('fail closed: off-chart, no ray intersection, off-patch, ambiguous, grazing
   assert.ok(rear);assert.equal(reg.fromFace(999999,[1,0,0]).reason,'invalid-hit');
   assert.equal(reg.fromFace(anchor.faceIndex,[-1,2,0]).reason,'invalid-hit');
   assert.equal(reg.fromFace(anchor.faceIndex,[.4,.4,.4]).reason,'invalid-hit');
-  const stroke=[[31,18],[33,18]];assert.ok(stroke.every(p=>reg.toSurface(p).ok));
+  const stroke=[[71,20],[73,20]];assert.ok(stroke.every(p=>reg.toSurface(p).ok));
   const m=reg.measureStroke(stroke);assert.equal(m.complete,false);assert.equal(m.surfaceMm,null);
   assert.ok(m.coveredChartMm>0&&m.coveredChartMm<m.chartMm&&m.reasons.includes('grazing-face'));
 });
