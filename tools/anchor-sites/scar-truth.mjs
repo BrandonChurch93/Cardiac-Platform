@@ -41,7 +41,9 @@
 // With --rings it gives no verdict either, every line headed the same way, exit code 4: for each part of base it prints
 // each band of strength, and the full band cut again in three rings by how far inside the layer's own edge the place
 // lies (under 2.5 mm, 2.5 to 4 mm, 4 mm and deeper; PROVISIONAL, this tool's own choice), each with its pixels, its mean
-// step and its mean lightness (CIE L*) with the layer on and off. It moves no cut and changes no verdict.
+// step and its mean lightness (CIE L*) with the layer on and off, and the middle value of its pixels' share of light
+// (linear luminance with the layer on over the same with it off; a pixel whose light off is under the light of the
+// grey 10 of 255 is left out and counted; that floor PROVISIONAL, this tool's own choice). It moves no cut and changes no verdict.
 // It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
 import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -54,7 +56,7 @@ import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
 import {SCENE_FILES,VESSEL,loadSceneTerm,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
-import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,edgeCurveOf,edgeDepthOf,lightnessOf,ringLines,ringsOf,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,layerOnScreenOf,notOnScreenLine,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,edgeCurveOf,edgeDepthOf,lightOf,lightnessOf,ringLines,ringsOf,exitCodeOf,fadeCurveOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,layerOnScreenOf,notOnScreenLine,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
@@ -224,7 +226,7 @@ try{
     // No verdict is worked out and none is printed.
     if(edgeMm===null)throw Error('no edge is given for the layer, so there are no bands of strength and no rings to diagnose');
     const strength=strengthField(cells,{edgeMm,fadeMm,fadeCurve:curve.name,edgeCurve:edgeCurve.name});
-    const d=ringLines(ringsOf(raster,carry,cells,strength,edgeDepthOf(cells),stepOf(on,off),{classOf:showPartOf(number),under,lightOn:lightnessOf(on),lightOff:lightnessOf(off)}),{own:`the ${layer} layer`,layer});
+    const d=ringLines(ringsOf(raster,carry,cells,strength,edgeDepthOf(cells),stepOf(on,off),{classOf:showPartOf(number),under,lightOn:lightnessOf(on),lightOff:lightnessOf(off),shareOn:lightOf(on),shareOff:lightOf(off)}),{own:`the ${layer} layer`,layer});
     for(const l of d.slice(0,-1))say(l);verdict=d.at(-1);code=4;
   }else if(diagnosis){
     // No verdict is worked out and none is printed.

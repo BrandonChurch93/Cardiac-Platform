@@ -473,37 +473,63 @@ export const ringNames=(cuts=RINGS.cutsMm)=>[`ring 1 (under ${cuts[0]} mm inside
  * blue read as sRGB (each made linear, weighed 0.2126, 0.7152, 0.0722, then the L* curve).
  */
 export const lightnessOf=picture=>{
+  const light=lightOf(picture);
+  return k=>{const y=light(k);return y<=216/24389?y*24389/27:116*Math.cbrt(y)-16;};
+};
+/**
+ * The light of pixel k of a picture: linear luminance, 0 (black) to 1 (white), from the picture's own red, green
+ * and blue read as sRGB (each made linear, weighed 0.2126, 0.7152, 0.0722). The lightness above is made of it.
+ */
+export const lightOf=picture=>{
   const lin=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;};
-  return k=>{const y=.2126*lin(picture[4*k])+.7152*lin(picture[4*k+1])+.0722*lin(picture[4*k+2]);return y<=216/24389?y*24389/27:116*Math.cbrt(y)-16;};
+  return k=>.2126*lin(picture[4*k])+.7152*lin(picture[4*k+1])+.0722*lin(picture[4*k+2]);
+};
+/**
+ * The share of light: for a pixel, its light with the layer on over its light with the layer off. A light off that
+ * is under the floor is too small to divide by: one step of the picture's 255 would swing the share too far. The
+ * floor is the light of the grey 10 of 255. It is this tool's own choice and PROVISIONAL; it moves no verdict.
+ */
+export const SHARE={floorGrey:10,floor:10/255/12.92,provisional:true};
+/** The middle value of a list of numbers (the mean of the two middle ones when the count is even); null of none. The list is left as it was. */
+export const middleOf=values=>{
+  if(!values.length)return null;const v=Float64Array.from(values).sort(),h=v.length>>1;
+  return v.length%2?v[h]:(v[h-1]+v[h])/2;
 };
 /**
  * A diagnosis, not a verdict: the layer's own pixels by band of computed strength, the full band cut again in the
  * three rings, in every part of base and in all together. Each row holds its pixels, its mean step, and the mean
  * lightness with the layer on (`lightOn`) and off (`lightOff`), each k => a number. The pixels are the rise's own:
  * a pixel under a box of the page (`under`) is left out; one with no class is in "every part together" only.
+ * Given the linear light on and off (`shareOn`, `shareOff`, each k => a number), each row also holds `share`: the
+ * middle value of its pixels' light on over light off, the count of pixels it is of, and the count left out because
+ * their light off is under `floor`. Without them `share` is null.
  */
-export function ringsOf(raster,carry,cells,strength,depth,step,{classOf=null,under=null,lightOn,lightOff,cuts=RINGS.cutsMm}={}){
-  const names=[...BAND_NAMES,...ringNames(cuts).map(n=>'full (1), '+n)];
-  const fresh=()=>names.map(name=>({name,pixels:0,changed:0,sum:0,onSum:0,offSum:0})),all=fresh(),byClass=new Map();
+export function ringsOf(raster,carry,cells,strength,depth,step,{classOf=null,under=null,lightOn,lightOff,shareOn=null,shareOff=null,floor=SHARE.floor,cuts=RINGS.cutsMm}={}){
+  const names=[...BAND_NAMES,...ringNames(cuts).map(n=>'full (1), '+n)],shares=!!(shareOn&&shareOff);
+  const fresh=()=>names.map(name=>({name,pixels:0,changed:0,sum:0,onSum:0,offSum:0,shares:[],left:0})),all=fresh(),byClass=new Map();
   let own=0,unclassed=0;
   for(let k=0;k<raster.face.length;k++){
     if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
     const i=bandIndexOf(strength(c.uv)),d=step(k),on=lightOn(k),off=lightOff(k),rows=i===4?[4,5+ringIndexOf(depth(c.uv),cuts)]:[i];own++;
-    const add=R=>{for(const j of rows){const b=R[j];b.pixels++;b.sum+=d;if(d>0)b.changed++;b.onSum+=on;b.offSum+=off;}};add(all);
+    const ground=shares?shareOff(k):0,share=shares&&ground>=floor?shareOn(k)/ground:null;
+    const add=R=>{for(const j of rows){const b=R[j];b.pixels++;b.sum+=d;if(d>0)b.changed++;b.onSum+=on;b.offSum+=off;if(share!==null)b.shares.push(share);else if(shares)b.left++;}};add(all);
     if(!classOf)continue;
     const name=classOf(k);if(name===null||name===undefined){unclassed++;continue;}
     if(!byClass.has(name))byClass.set(name,fresh());add(byClass.get(name));
   }
-  const hold=R=>R.map(({name,pixels,changed,sum,onSum,offSum})=>({name,pixels,changed,step:pixels?sum/pixels:null,on:pixels?onSum/pixels:null,off:pixels?offSum/pixels:null}));
-  return {own,unclassed,cuts,parts:[{name:'every part together',rows:hold(all)},...[...byClass].sort((a,b)=>String(a[0])<String(b[0])?-1:1).map(([name,R])=>({name,rows:hold(R)}))]};
+  const hold=R=>R.map(({name,pixels,changed,sum,onSum,offSum,shares:list,left})=>({name,pixels,changed,step:pixels?sum/pixels:null,on:pixels?onSum/pixels:null,off:pixels?offSum/pixels:null,
+    share:shares?{middle:middleOf(list),pixels:list.length,left}:null}));
+  return {own,unclassed,cuts,floor:shares?floor:null,parts:[{name:'every part together',rows:hold(all)},...[...byClass].sort((a,b)=>String(a[0])<String(b[0])?-1:1).map(([name,R])=>({name,rows:hold(R)}))]};
 }
 /** The lines of that diagnosis. Every line is headed "diagnosis, not a verdict". No cut is moved by it and no verdict is taken from it. */
 export function ringLines(rings,{own='the layer',layer='the layer'}={}){
   const head='diagnosis, not a verdict: ',[a,b]=rings.cuts,signed=n=>(n>=0?'+':'')+n.toFixed(2);
   const row=(part,x)=>`${head}${part==='every part together'?part:`part "${part}"`}, strength ${x.name}: ${x.pixels} own pixels`+
-    (x.pixels?`, mean step ${x.step.toFixed(2)} of 255, lightness off ${x.off.toFixed(2)}, on ${x.on.toFixed(2)} (${signed(x.on-x.off)})`:'');
+    (x.pixels?`, mean step ${x.step.toFixed(2)} of 255, lightness off ${x.off.toFixed(2)}, on ${x.on.toFixed(2)} (${signed(x.on-x.off)})`+
+      (x.share?`, share of light on over off: ${x.share.middle===null?'no pixel to take it from':`middle value ${x.share.middle.toFixed(3)} over ${x.share.pixels} pixels`}, ${x.share.left} left out`:''):'');
   return [`${head}${rings.own} own pixels of ${own}; the full band (computed strength 1) is cut in three rings by how far inside the layer's own edge the pixel's place lies on the chart, the straight distance: under ${a} mm, ${a} to ${b} mm, ${b} mm and deeper; these cuts are PROVISIONAL and this tool's own choice`,
     `${head}the step is the largest change of red, green or blue between the two pictures, 0 to 255; the lightness is CIE L* (0 black to 100 white) from the picture's own red, green and blue read as sRGB, averaged over the pixels, with ${layer} on and with ${layer} off; in brackets, on less off`,
+    ...(rings.floor===null||rings.floor===undefined?[]:[`${head}the share is, for each pixel, the light of the picture with ${layer} on over its light with ${layer} off, the light being linear luminance from sRGB (0 black to 1 white); each row gives the middle value of its pixels' shares; a pixel whose light with ${layer} off is under ${rings.floor.toFixed(6)}${rings.floor===SHARE.floor?` (the light of the grey ${SHARE.floorGrey} of 255)`:''} is left out of the share and counted; this floor is PROVISIONAL and this tool's own choice`]),
     ...rings.parts.flatMap(p=>p.rows.map(x=>row(p.name,x))),
     `${head}no cut is moved by these figures and no verdict is taken from them`];
 }

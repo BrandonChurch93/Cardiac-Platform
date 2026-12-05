@@ -24,7 +24,7 @@ import cfg from '../../config/showcase.json';
 import {beatSignals,deformPoint} from '../../src/world/heart/beat';
 import * as M from './model.mjs';
 import {coverOf} from './page-boxes.mjs';
-import {BAND_NAMES,EDGE_CURVES,FADE_CURVES,FLOOR,READOUT_PARTS,READOUT_VERSIONS,RINGS,SHOW,STATED,bandIndexOf,boxLimit,carrier,coverage,diagnosisLines,differing,edgeCurveOf,edgeDepthOf,lightnessOf,ringIndexOf,ringLines,ringNames,ringsOf,exitCodeOf,fadeCurveOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,layerOnScreenOf,lines,notOnScreenLine,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rampsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
+import {BAND_NAMES,EDGE_CURVES,FADE_CURVES,FLOOR,READOUT_PARTS,READOUT_VERSIONS,RINGS,SHARE,SHOW,STATED,bandIndexOf,boxLimit,carrier,coverage,diagnosisLines,differing,edgeCurveOf,edgeDepthOf,lightOf,lightnessOf,middleOf,ringIndexOf,ringLines,ringNames,ringsOf,exitCodeOf,fadeCurveOf,floorDepthThrough,floorHeight,floorMirror,judge,layerCells,layerOnScreenOf,lines,notOnScreenLine,muscleShowOf,outlineOf,pointWeightOf,programTermsOf,rampsOf,rasterFaces,readoutVersionOf,riseOf,sceneView,screenVertices,showPartOf,stepOf,strengthField,waitForMark} from './scar-truth-core.mjs';
 
 // The product's own beat at the resting rate and reference strength, as sites.test.mjs takes it.
 const beat=(p,seconds)=>deformPoint(new Vector3(...p),cfg.heart.beat,beatSignals(seconds,cfg.heart.beat)).toArray();
@@ -882,6 +882,73 @@ describe('the rings of the full band, and the lightness beside the change',()=>{
     const none=ringsOf(raster,carry,cells,s,depth,stepOf(on,off),{classOf:()=>'one',under:k=>{const c=carry(k);return c.ok&&cells.isOwn(...c.cell)&&s(c.uv)>=1&&ringIndexOf(depth(c.uv))===2?1:0;},lightOn:lightnessOf(on),lightOff:lightnessOf(off)});
     expect(ringLines(none,{own:'the Scar layer',layer:'Scar'})).toContain(`${HEAD}part "one", strength full (1), ring 3 (4 mm inside the edge and deeper): 0 own pixels`);
     expect(out.at(-1)).toBe(HEAD+'no cut is moved by these figures and no verdict is taken from them');
+  });
+
+  // Asked by the lead, 5 December 2026, 6:37 AM MT: the scar's own strength told from the ground it lies on. For each
+  // pixel the light of the picture with the layer on over its light with the layer off, and the middle value of that
+  // share in every row. A mean lightness cannot tell them apart: with the layer off the ground under the full band is darker.
+  it('reads the light of a pixel as linear luminance from sRGB, the same light the lightness is made of',()=>{
+    const p=Uint8Array.of(0,0,0,255, 255,255,255,255, 119,119,119,255, 255,0,0,255, 0,0,255,255, 10,10,10,255),Y=lightOf(p),L=lightnessOf(p);
+    expect(Y(0)).toBe(0);expect(Y(1)).toBeCloseTo(1,9);expect(Y(2)).toBeCloseTo(.1845,3);expect(Y(3)).toBeCloseTo(.2126,9);expect(Y(4)).toBeCloseTo(.0722,9);
+    for(const k of [1,2,3,4])expect(116*Math.cbrt(Y(k))-16).toBeCloseTo(L(k),9);
+    // The floor: a light too small to divide by. This tool's own choice, PROVISIONAL: the light of the grey 10 of 255.
+    expect(SHARE.provisional).toBe(true);expect(SHARE.floorGrey).toBe(10);expect(SHARE.floor).toBeCloseTo(Y(5),12);expect(SHARE.floor).toBeCloseTo(10/255/12.92,12);
+  });
+
+  it('takes the middle value, which one wild pixel does not move',()=>{
+    expect(middleOf([])).toBe(null);expect(middleOf([3])).toBe(3);expect(middleOf([5,1,3])).toBe(3);expect(middleOf([4,1,3,2])).toBe(2.5);
+    expect(middleOf([2,2,2,2,900])).toBe(2);
+    const v=[3,1,2];middleOf(v);expect(v).toEqual([3,1,2]);
+  });
+
+  it('gives each row the middle share of light on over off, and counts the pixels too dark to divide by',()=>{
+    // The same made-up paint as above: off a grey of 60 on bare pixels and 30 on covered ones; on, the grey lifted.
+    const off=new Uint8Array(blank),on=new Uint8Array(blank);
+    for(const k of own){const base=covered.has(k)?30:60,v=s(carry(k).uv),d=depth(carry(k).uv),lift=v<1?Math.round(100*v):Math.round(100-10*ringIndexOf(d));
+      for(let j=0;j<3;j++){off[4*k+j]=base;on[4*k+j]=base+lift;}}
+    const ask=(on,off,more={})=>ringsOf(raster,carry,cells,s,depth,stepOf(on,off),{classOf,lightOn:lightnessOf(on),lightOff:lightnessOf(off),shareOn:lightOf(on),shareOff:lightOf(off),...more});
+    const r=ask(on,off),Y=g=>lightOf(Uint8Array.of(g,g,g,255))(0),bare=r.parts[1].rows,cov=r.parts[2].rows;
+    expect(r.floor).toBe(SHARE.floor);
+    // In a ring every pixel of a part has one grey off and one on: the middle share is that one share.
+    for(const i of [0,1,2]){
+      expect(bare[5+i].share).toEqual({middle:expect.closeTo(Y(160-10*i)/Y(60),9),pixels:bare[5+i].pixels,left:0});
+      expect(cov[5+i].share.middle).toBeCloseTo(Y(130-10*i)/Y(30),9);
+    }
+    // The same paint on a darker ground is a larger share: the share tells the ground from the paint, the step does not.
+    expect(cov[5].share.middle).toBeGreaterThan(bare[5].share.middle);expect(cov[5].step).toBeCloseTo(bare[5].step,9);
+    // The full band holds its three rings' pixels, and all parts together hold both parts'.
+    expect(bare[4].share.pixels).toBe(bare[5].share.pixels+bare[6].share.pixels+bare[7].share.pixels);
+    expect(r.parts[0].rows[4].share.pixels).toBe(bare[4].share.pixels+cov[4].share.pixels);
+    // One wild pixel does not move the middle; it moves the mean step.
+    const ring1=own.filter(k=>!covered.has(k)&&s(carry(k).uv)>=1&&ringIndexOf(depth(carry(k).uv))===0),wild=new Uint8Array(on);
+    expect(ring1.length).toBeGreaterThan(4);for(let j=0;j<3;j++)wild[4*ring1[0]+j]=255;
+    const w=ask(wild,off).parts[1].rows[5];expect(w.share.middle).toBeCloseTo(bare[5].share.middle,9);expect(w.step).toBeGreaterThan(bare[5].step);
+    // A pixel whose light with the layer off is under the floor is left out of the share and counted; at the floor it is kept.
+    const dark=new Uint8Array(off);for(let j=0;j<3;j++){dark[4*ring1[0]+j]=0;dark[4*ring1[1]+j]=9;dark[4*ring1[2]+j]=10;}
+    const d=ask(on,dark).parts[1].rows[5];
+    expect(d.pixels).toBe(bare[5].pixels);expect(d.share.left).toBe(2);expect(d.share.pixels).toBe(bare[5].pixels-2);
+    expect(Number.isFinite(d.share.middle)).toBe(true);
+    // Another floor can be asked for by name, and none left over is no middle at all.
+    const high=ask(on,off,{floor:2}).parts[1].rows[5];expect(high.share).toEqual({middle:null,pixels:0,left:bare[5].pixels});
+    // Without the two lights no share is made, as before.
+    expect(ringsOf(raster,carry,cells,s,depth,stepOf(on,off),{classOf,lightOn:lightnessOf(on),lightOff:lightnessOf(off)}).parts[1].rows[5].share).toBe(null);
+  });
+
+  it('prints the share beside each row, with the floor named PROVISIONAL and the pixels left out',()=>{
+    const off=new Uint8Array(blank),on=new Uint8Array(blank);
+    for(const k of own)for(let j=0;j<3;j++){off[4*k+j]=60;on[4*k+j]=60+Math.round(100*s(carry(k).uv));}
+    const full=own.filter(k=>s(carry(k).uv)>=1&&ringIndexOf(depth(carry(k).uv))===1&&classOf(k)==='bare');for(let j=0;j<3;j++)off[4*full[0]+j]=0;
+    const r=ringsOf(raster,carry,cells,s,depth,stepOf(on,off),{classOf,lightOn:lightnessOf(on),lightOff:lightnessOf(off),shareOn:lightOf(on),shareOff:lightOf(off)}),out=ringLines(r,{own:'the Scar layer',layer:'Scar'});
+    for(const l of out)expect(l.startsWith(HEAD),l.slice(0,60)).toBe(true);
+    expect(out.length).toBe(3+3*8+1);
+    expect(out[2]).toBe(`${HEAD}the share is, for each pixel, the light of the picture with Scar on over its light with Scar off, the light being linear luminance from sRGB (0 black to 1 white); each row gives the middle value of its pixels' shares; a pixel whose light with Scar off is under ${SHARE.floor.toFixed(6)} (the light of the grey ${SHARE.floorGrey} of 255) is left out of the share and counted; this floor is PROVISIONAL and this tool's own choice`);
+    const x=r.parts[1].rows[6],sign=x.on-x.off>=0?'+':'';
+    expect(x.share.left).toBe(1);
+    expect(out).toContain(`${HEAD}part "bare", strength full (1), ring 2 (2.5 to 4 mm inside the edge): ${x.pixels} own pixels, mean step ${x.step.toFixed(2)} of 255, lightness off ${x.off.toFixed(2)}, on ${x.on.toFixed(2)} (${sign}${(x.on-x.off).toFixed(2)}), share of light on over off: middle value ${x.share.middle.toFixed(3)} over ${x.share.pixels} pixels, 1 left out`);
+    expect(out.at(-1)).toBe(HEAD+'no cut is moved by these figures and no verdict is taken from them');
+    // The instrument hands both lights over.
+    const tool=readFileSync(new URL('./scar-truth.mjs',import.meta.url),'utf8');
+    expect(tool.includes('shareOn:lightOf(on),shareOff:lightOf(off)')).toBe(true);
   });
 
   it('is asked of the instrument with --rings, which gives no verdict and moves nothing in the rise',()=>{

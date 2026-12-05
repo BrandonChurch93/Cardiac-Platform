@@ -303,6 +303,15 @@ CIE L* (0 black to 100 white), from the picture's own red, green and blue read a
 change of red, green or blue; the lightness weighs the three as the eye does, so the two need not move alike.
 It moves no cut and no band, and no verdict is taken from it. Asked for by the lead, 5 December 2026.
 
+The share of light, in the same rows. With the layer off the ground under the full band is not the ground under the
+band before it (MEASURED on the build of 3512f71: 2.5 to 5 L* darker), so a mean lightness cannot tell the layer's
+own strength from the ground it lies on. For each pixel the instrument takes the light of the picture with the layer
+on over its light with the layer off, the light being linear luminance from sRGB (0 black to 1 white, `lightOf`),
+and prints for each row the middle value of those shares (`middleOf`: one wild pixel does not move it) and the count
+of pixels it is of. A pixel whose light off is under the light of the grey 10 of 255 (0.003035) is too dark to divide
+by: it is left out of the share and counted in the row. That floor is PROVISIONAL and this tool's own choice
+(`SHARE`). No cut moves by it and no verdict is taken from it. Asked for by the lead, 5 December 2026.
+
 A layer the screen does not hold. The config of the judged build gives every screen a state (`screens[].heartState`)
 and names the states in which a layer is drawn (`heart.layers.<layer>.states`). The instrument prints what it says for
 the screen in every run. Where the page marks no such layer AND the config says the screen's state does not hold it
