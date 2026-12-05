@@ -74,6 +74,26 @@ import config from '../../config/showcase.json';
  *   case, in the kit's order; empty when it carried none. tissue.reason:
  *   null when a layer is drawn, else why none is: one code of the closed
  *   list in tissue-reasons.ts. On a moving page and a held one alike.
+ * - grab: null until a hand has taken hold of the heart on this page; then,
+ *   for the LAST taking of hold, `radiusPx` (the radius that served that
+ *   drag, CSS px: the heart turns the hand's px over it, the face going with
+ *   the hand), `by` (where that radius was read from: `tissue`, the tissue
+ *   the hand met; `outline`, the stand-in, half the heart's outline as
+ *   drawn, also where the tissue was met but the stand-in is the larger and
+ *   serves as the bound; `canvas`, half the canvas, with no heart to
+ *   measure) and `count` (which grab of this page it was, counted from 1,
+ *   so a reader can tell that its own gesture made the grab it reads). The
+ *   pair is the one heart-drag.ts `grabRadius` returned for that grab,
+ *   unaltered. Written as the hand takes hold: a mouse or a pen that comes
+ *   down on the canvas, the first finger where the heart is the finger's,
+ *   and a pressed spot's drag as it begins to turn. It stays the last
+ *   grab's after the let-go and after a reset; the arrow keys, the reset
+ *   and two fingers' zoom write nothing to it. No part of frame.settled or
+ *   frame.atRest. On a moving page and a held one alike. Added on the
+ *   lead's word of 8:36 AM MT, 5 December 2026 ("Top level `grab`, last
+ *   key ... null until a hand has taken hold, then the pair `grabRadius`
+ *   returned for that grab, unaltered. ONE ADDITION: a count beside the
+ *   pair").
  * - route.screen, route.section, route.heartState: what the scene was
  *   asked, as it took it at its start and at each `priorbeat:scene` event
  *   since (from the event's detail where it carries the word, else from the
@@ -276,6 +296,10 @@ export interface DrawnDetail {
   anchors:Omit<ReadoutAnchor,'scenePoint'>[];
   atHome:boolean;
 }
+/** The last taking of hold as the readout says it: the radius that served, where it was read from, and which grab of the page it was. */
+export interface ReadoutGrab {radiusPx:number;by:'tissue'|'outline'|'canvas';count:number}
+/** The words a grab's radius can be read from (heart-drag.ts, `GrabRadius`). */
+const GRAB_WORDS:readonly string[]=['tissue','outline','canvas'];
 /** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried). */
 export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}
 /** A site as version 2 says it: version 1's entry, and whether it is seen (null unless the read asks for it). */
@@ -310,6 +334,7 @@ export interface ReadoutV2 {
   route:{screen:string|null;section:string|null;heartState:string|null;renderedState:string|null};
   scene:{pxPerMmAtHeart:number|null;drawn:number};
   tissue:{layers:string[];reason:LayerReason|null};
+  grab:ReadoutGrab|null;
 }
 /** What the scene was asked: the screen, the section, the heart's state and the case, as it took them at its start and at each
  * scene event since. */
@@ -354,6 +379,8 @@ export interface ReadoutSources {
   tissue?():{layers:string;reason:LayerReason|null};
   /** The pointer's light as it is applied now; null where the page has none. */
   light?():ReadoutLight|null;
+  /** The last taking of hold: the pair heart-drag.ts `grabRadius` returned for it, and which grab of the page it was (from 1); null for none. */
+  grab?():{px:number;by:'tissue'|'outline'|'canvas';count:number}|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -500,6 +527,12 @@ function anchorsV2(source:ReadoutSources,box:CssBox|null,visible:boolean):Readou
   const seen=sitesSeen(anchors,{organ:heart.organ,deform:heart.pointAtTime,camera,seconds:timeMs/1000},drawnHeartMeshes(heart.organ));
   return anchors.map((anchor,i)=>({...anchor,visible:seen[i]}));
 }
+/** The scene's last grab as a plain object of the readout's own; null for none, and for a pair that is no pair. */
+function grabFact(source:ReadoutSources):ReadoutGrab|null{
+  const said=source.grab?.();
+  if(!said||!finite(said.px)||!(said.px>0)||!GRAB_WORDS.includes(said.by)||!Number.isInteger(said.count)||said.count<1)return null;
+  return {radiusPx:said.px,by:said.by,count:said.count};
+}
 export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:false}):ReadoutV2{
   const {core,canvas}=source,camera=core.camera,info=core.info?.(),facts=frameFacts(source),index=facts.index;
   const box=cssBox(canvas);
@@ -516,7 +549,8 @@ export function readScene(source:ReadoutSources,options:ReadoutOptions={visible:
     anchors:anchorsV2(source,box,options.visible),
     route:{screen:text(asked?.screen),section:text(asked?.section),heartState:text(asked?.heartState),renderedState:text(source.renderedState)},
     scene:{pxPerMmAtHeart:null,drawn:Number.isInteger(drawn)&&drawn>0?drawn:0},
-    tissue:{layers:tissue?.layers?tissue.layers.split(' '):[],reason:tissue?tissue.reason:null}};
+    tissue:{layers:tissue?.layers?tissue.layers.split(' '):[],reason:tissue?tissue.reason:null},
+    grab:grabFact(source)};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){
     const bpm=heart.describe().restBpm,count=info?.samples??1,t=(facts.timeMs??0)/1000;

@@ -29,7 +29,7 @@ const near=(a:readonly number[]|null,b:readonly number[],digits=6)=>{expect(a).n
 describe('the read-only scene readout, version 2: the keys it has had since version 1',()=>{
   it('has exactly the contract\'s keys, as a fresh plain object each time',()=>{
     const {source}=world(),a=readScene(source),b=readScene(source);
-    expect(Object.keys(a)).toEqual(['version','frame','canvas','quality','heart','camera','floor','depthOrder','light','anchors','route','scene','tissue']);
+    expect(Object.keys(a)).toEqual(['version','frame','canvas','quality','heart','camera','floor','depthOrder','light','anchors','route','scene','tissue','grab']);
     expect(a.version).toBe(2);expect(a).toEqual(b);expect(a).not.toBe(b);expect(a.quality.log).not.toBe(b.quality.log);
     expect(Object.keys(a.frame)).toEqual(['index','beatPhase','beatScale','frozen','timeMs','settled','atRest']);
     expect(Object.keys(a.canvas)).toEqual(['backing','cssBox','pixelRatio']);
@@ -55,6 +55,24 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
     expect(readScene({...source,quality:()=>({...source.quality(),held:true})}).quality.held).toBe(true);
     expect(readScene({...source,quality:()=>({...source.quality(),held:false})}).quality.held).toBe(false);
     expect(readScene({...source,quality:()=>({...source.quality(),held:'yes' as unknown as boolean})}).quality.held).toBe(false);
+  });
+  // Lead, 8:36 AM MT, 5 December 2026: "Top level `grab`, last key, as you propose: null until a hand has taken hold, then the pair
+  // `grabRadius` returned for that grab, unaltered. ONE ADDITION: a count beside the pair (which grab of this page it was, counted
+  // from 1)".
+  it('grab is null until the scene says a hand has taken hold, then the radius that served, its word and which grab it was, unaltered',()=>{
+    const {source}=world();
+    expect(readScene(source).grab).toBe(null);expect(readScene({...source,grab:()=>null}).grab).toBe(null);
+    for(const by of ['tissue','outline','canvas'] as const){
+      const said={px:116.21484375,by,count:3},read=readScene({...source,grab:()=>said}).grab;
+      expect(read).toEqual({radiusPx:116.21484375,by,count:3});expect(Object.keys(read!)).toEqual(['radiusPx','by','count']);
+    }
+    // The readout hands out its own copy: a reader that writes into it changes nothing in the scene.
+    const kept={px:40,by:'outline' as const,count:1},first=readScene({...source,grab:()=>kept}).grab!;first.radiusPx=1;
+    expect(kept).toEqual({px:40,by:'outline',count:1});
+    // A pair that is no pair reads as no grab: no radius that is no length, no word but the three, no count but a whole number from 1.
+    const bad=[{px:0,by:'tissue',count:1},{px:-4,by:'tissue',count:1},{px:Number.NaN,by:'tissue',count:1},{px:Infinity,by:'outline',count:1},{px:40,by:'hand',count:1},
+      {px:40,by:'tissue',count:0},{px:40,by:'tissue',count:1.5},{px:40,by:'tissue'},{by:'tissue',count:1}];
+    for(const said of bad)expect(readScene({...source,grab:()=>said as never}).grab).toBe(null);
   });
   it('gives the outline of the drawn tissue only, at the drawn frame\'s one time, in viewport px',()=>{
     // Straight on, 400 mm away, 30 degree field, canvas 800 x 400 at (100, 50). Box 60 x 100 x 40 at half scale.
@@ -121,7 +139,7 @@ describe('the read-only scene readout, version 2: the keys it has had since vers
       quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null,callbacksLeftOut:0,held:false},heart:{outline:null,centre:null,depth:null,envelope:null,depthNear:null,depthFar:null,sizeMm:null},
       camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null,depthOfField:null},floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[],screenBox:null},
       depthOrder:{room:null,floor:null,heart:null},light:null,anchors:[],
-      route:{screen:null,section:null,heartState:null,renderedState:null},scene:{pxPerMmAtHeart:null,drawn:0},tissue:{layers:[],reason:null}});
+      route:{screen:null,section:null,heartState:null,renderedState:null},scene:{pxPerMmAtHeart:null,drawn:0},tissue:{layers:[],reason:null},grab:null});
     const behind=world();behind.camera.position.set(0,0,-5000);behind.camera.lookAt(0,0,-9000);behind.camera.updateMatrixWorld(true);
     const r=readScene(behind.source);expect(r.heart.outline).toBeNull();expect(r.heart.depth).toBeLessThan(0);
   });

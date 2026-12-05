@@ -104,11 +104,11 @@
 .beatTrace{position:absolute;inset:6px 0;width:100%;height:calc(100% - 12px);fill:none;stroke:var(--muted);stroke-width:1.4;vector-effect:non-scaling-stroke;overflow:visible}
 .beatTrace path{vector-effect:non-scaling-stroke}
 .beatHead{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:var(--accent);border-radius:1px;pointer-events:none}
-.room .beatAxis input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.beat .beatAxis input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .beatAxis:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .beatRate{flex:none;font-size:max(14px,var(--text-min));white-space:nowrap}
 .beatSpeed{flex:none;display:block}
-.room .beatSpeed select{height:var(--touch);padding:0 8px;font-size:max(14px,var(--text-min));background:transparent;border:1px solid var(--line);border-radius:22px}
+.beat .beatSpeed select{height:var(--touch);padding:0 8px;font-size:max(14px,var(--text-min));background:transparent;border:1px solid var(--line);border-radius:22px}
 
 /* The sheet. Its bottom is the room's bottom; only its height changes, never a transform. */
 .sheet{--sheet-offset:0px;position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(var(--box) - var(--room)*var(--heart-share) - var(--sheet-offset));display:flex;flex-direction:column;background:var(--bg);border-top:1px solid var(--line);font-weight:var(--weight-glass)}

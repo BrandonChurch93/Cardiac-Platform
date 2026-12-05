@@ -174,6 +174,7 @@ Version 2 adds to version 1: `frame.settled`, `frame.atRest`, `heart.depthNear`,
 `camera.depthOfField` (null: the scene has no such pass), `scene.pxPerMmAtHeart`, `scene.drawn`, `floor.screenBox`,
 `anchors[].visible`, `tissue.layers`, `tissue.reason`; `light` is filled where the page has a pointer light; `route` is the
 scene's own record of what it was asked, taken at its start and at each `priorbeat:scene` event.
+Added since without a change of version (a key added that changes no other): `quality.held` and `grab`.
 
 ## The drawn event: `priorbeat:drawn`, version 1
 
@@ -225,8 +226,14 @@ line the tissue stands at the hand's height, in px of the page at that depth. Th
 spot, which is found as the press becomes a turn, at the height the press began at.
 
 THE STAND-IN. Where the hand's height meets no tissue, or meets it on the line or behind it, the radius is half the width of
-the heart's outline as drawn; with no heart to measure, half the canvas's width. The page says nothing of which was used: a
-reading works it out from the turn it measured, the function and the outline.
+the heart's outline as drawn; with no heart to measure, half the canvas's width.
+
+WHAT THE PAGE SAYS OF IT. The readout's `grab` (top level, last key; lead, 8:36 AM MT, 5 December 2026) is null until a hand has
+taken hold on this page; then it states, for the last taking of hold, `radiusPx` (the radius that served, CSS px), `by` (`tissue`,
+`outline` or `canvas`: where it was read from) and `count` (which grab of this page it was, counted from 1). The pair is the one
+`grabRadius` returned for that grab, unaltered. A reading takes the radius from there and does not work it back from the turn it
+is judging; it reads `count` before and after its own gesture to know the grab is its own. The arrow keys, the reset and two
+fingers' zoom write nothing to it.
 
 THE BOUND. The radius is never less than the stand-in. Where the tissue met stands close to the turn's line (a great vessel at
 the top, the tip at the bottom) its own radius is small, and a small move of the hand would swing the whole heart: the heart

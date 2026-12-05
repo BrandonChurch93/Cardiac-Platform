@@ -17,7 +17,7 @@ import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
 import {SPOT_SELECTOR,spotPress} from './spot-press';
 import {TURN,atFront,heartTurn} from './heart-turn';
-import {eyeTurnPerPx,grabRadius,inScene} from './heart-drag';
+import {eyeTurnPerPx,grabRadius,inScene,type GrabRadius} from './heart-drag';
 import {TOUCH_ACTION,ballsAbout,fieldWidthMm,fingersHoldHeart,fingersOnHeart,heartPlace,heartZoom,nearestWhole,turnReach,wheelZoomsHeart,type TurnReach} from './heart-zoom';
 import {reducedMotion} from './reduced-motion';
 import {betweenCallbacks} from './between-callbacks';
@@ -296,13 +296,16 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(reason!==null&&REASON_CLASS[reason]!=='absent')return false;
       return shown!==null&&envelope.read(shown.key)!==null;
     };
+    // The last taking of hold: the pair heart-drag.ts `grabRadius` gave for it, and which grab of this page it was, counted from 1
+    // (the readout's `grab`; lead, 8:36 AM MT, 5 December 2026). Written where the radius is found (`turnPerPx`), and nowhere else.
+    let lastGrab:(GrabRadius&{count:number})|null=null;
     const sources:ReadoutSources={canvas,core,heart:()=>heart,floor:()=>floorPass?.painter,fps:config.film.fps,
       quality:()=>({pixelRatio:ratio,log:rate.log,minFps:rateConfig.minFps,stepBelowFps:stepBelowFps(rateConfig),callbacksLeftOut:leftOut,held:levelHeld}),frozen:()=>fixed!==null,
       envelope:()=>shown?envelope.read(shown.key):null,
       asked:()=>asked,renderedState:RENDERED_STATE,settled,atRest:()=>!turn.moving()&&!zoom.moving(),drawn:()=>picturesDrawn,
       // The drawn event's `atHome` (scene-readout.ts, `DrawnDetail`): the visitor's turn and size are the resting view's. Not in the readout.
       atHome:()=>atFront(core.azimuth)&&zoom.value()===zoom.farthest,
-      tissue:()=>({layers:layersDrawn,reason:layerReason()}),light:()=>light?light.read():null};
+      tissue:()=>({layers:layersDrawn,reason:layerReason()}),light:()=>light?light.read():null,grab:()=>lastGrab};
     // The nearest the heart may come here and stay whole inside the canvas, at any turn and through the whole beat (lead, 12:02 AM
     // MT, 5 December 2026: "no hard cut edge may ever be shown"; the rule is `turnReach` and `nearestWhole` in heart-zoom.ts). The
     // heart's reach is taken from the envelope's own balls, so it exists once the envelope's shape has been worked out; until then,
@@ -564,7 +567,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const turnPerPx=(clientY:number)=>{
       const r=canvas.getBoundingClientRect(),camera=core.camera,meshes=heart?drawnHeartMeshes(heart.organ):[],seconds=(frame()+within())/config.film.fps;
       const beating=heart,met=beating&&r.width>0&&r.height>0?inScene(lamp.hit(beating.organ,meshes,camera,0,1-(clientY-r.top)/r.height*2),beating,seconds):null;
-      return eyeTurnPerPx(grabRadius({camera,center:core.setView().center,met,canvas:r,outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null}).px);
+      const found=grabRadius({camera,center:core.setView().center,met,canvas:r,outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null});
+      lastGrab={...found,count:(lastGrab?.count??0)+1};
+      return eyeTurnPerPx(found.px);
     };
     let dragPerPx=0;
     const grabTurn=(e:PointerEvent)=>{turn.grab();drag=e.clientX;dragId=e.pointerId;baseAz=core.azimuth;dragPerPx=turnPerPx(e.clientY);turn.track(baseAz,e.timeStamp);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
