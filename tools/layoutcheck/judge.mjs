@@ -226,6 +226,12 @@ export function measure(census, tuple) {
   // Containment on arrival: every measured surface and every marked element whole inside the window.
   // "Cut by the window" is read from what the element's clipping ancestors let through of its own box, so a surface that lies
   // out of view inside a scrolling box is not called cut by the window; "cut by a clipping box" from what is left of it in view.
+  // The window-edge ruling (lead, 5 December 2026, 1:16 AM MT): "Where a scrolling box's edge lies on the window's edge (within half a
+  // pixel), the scrolling box is the cutter; what it holds is judged at the stops; a row out of view inside it is not cut by the
+  // window. A box that cannot scroll, and anything cut by the window outside every scrolling box, fail as before." The census lists
+  // such a box among the element's clipping boxes (census.mjs, clip), so pastWindow reads nothing past the window for what it holds.
+  // (Until then a sheet's own scrolling body that ended on the window's bottom edge was not listed, because it took nothing off what
+  // the window had already taken, and every row below the fold inside it was printed as cut by the window.)
   // (Until 4 December 2026, 6:50 PM MT the window was read against the element's own box: TW-4 at 1280 x 800 on 5f8f38c was
   // then printed as "cut by the window by 124.4 px" for a figure that lay wholly inside a scrolling box, out of view.)
   // Only the outermost cut element of a nest is listed. The page's own ground (90 percent of the window or more) is not a surface.

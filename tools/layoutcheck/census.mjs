@@ -44,18 +44,27 @@ export function census(opts) {
   const clippedOut = e => { for (let n = e; n && n !== document.documentElement; n = n.parentElement) if (nothing(cs(n))) return true; return false; };
   // The size an element is laid out at, before any turn or scale: its box on screen is larger or smaller than this under a transform.
   const laid = n => typeof n.offsetWidth === 'number' ? [n.offsetWidth, n.offsetHeight] : n.clientWidth > 0 && n.clientHeight > 0 ? [n.clientWidth, n.clientHeight] : null;
+  // The window-edge ruling (lead, 5 December 2026, 1:16 AM MT): "Where a scrolling box's edge lies on the window's edge (within half a
+  // pixel), the scrolling box is the cutter; what it holds is judged at the stops; a row out of view inside it is not cut by the window.
+  // A box that cannot scroll, and anything cut by the window outside every scrolling box, fail as before." So a clipping ancestor is
+  // listed as a cutter when it takes more than half a pixel off what the window and the boxes inside it left (as before), or when it
+  // scrolls along that axis, its edge on that side lies within half a pixel of the window's, and it takes more than half a pixel off
+  // what the boxes inside it left of the element's own box (the second running box, [xl, xt, xr, xb], which the window does not trim).
+  const EDGE_PX = 0.5, scrollsX = (n, s) => ['auto', 'scroll'].includes(s.overflowX) && n.scrollWidth > n.clientWidth + 1, scrollsY = (n, s) => ['auto', 'scroll'].includes(s.overflowY) && n.scrollHeight > n.clientHeight + 1;
   const clip = (e, r, own = false) => {
-    let l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom);
+    let l = Math.max(0, r.left), t = Math.max(0, r.top), rt = Math.min(vw, r.right), b = Math.min(vh, r.bottom), xl = r.left, xt = r.top, xr = r.right, xb = r.bottom;
     clippers = [];
     if (nothing(cs(e))) return null;
     for (let n = own ? e : e.parentElement; n && n !== document.documentElement; n = n.parentElement) {
       const s = cs(n);
       if (nothing(s)) return null;
       if (s.overflowX !== 'visible' || s.overflowY !== 'visible') {
-        const q = n.getBoundingClientRect(), was = [l, t, rt, b];
-        if (s.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); }
-        if (s.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); }
-        if (l - was[0] > 0.5 || t - was[1] > 0.5 || was[2] - rt > 0.5 || was[3] - b > 0.5) clippers.push({i: index.get(n), desc: desc(n), scrolls: scrolls(n, s), box: [q.left, q.top, q.right, q.bottom].map(v => Math.round(v * 1000) / 1000), clips: [s.overflowX !== 'visible', s.overflowY !== 'visible'], laid: laid(n)});
+        const q = n.getBoundingClientRect(), was = [l, t, rt, b], near = (a, c) => Math.abs(a - c) <= EDGE_PX;
+        const edge = (scrollsX(n, s) && ((near(q.left, 0) && q.left - xl > EDGE_PX) || (near(q.right, vw) && xr - q.right > EDGE_PX))) ||
+          (scrollsY(n, s) && ((near(q.top, 0) && q.top - xt > EDGE_PX) || (near(q.bottom, vh) && xb - q.bottom > EDGE_PX)));
+        if (s.overflowX !== 'visible') { l = Math.max(l, q.left); rt = Math.min(rt, q.right); xl = Math.max(xl, q.left); xr = Math.min(xr, q.right); }
+        if (s.overflowY !== 'visible') { t = Math.max(t, q.top); b = Math.min(b, q.bottom); xt = Math.max(xt, q.top); xb = Math.min(xb, q.bottom); }
+        if (edge || l - was[0] > 0.5 || t - was[1] > 0.5 || was[2] - rt > 0.5 || was[3] - b > 0.5) clippers.push({i: index.get(n), desc: desc(n), scrolls: scrolls(n, s), box: [q.left, q.top, q.right, q.bottom].map(v => Math.round(v * 1000) / 1000), clips: [s.overflowX !== 'visible', s.overflowY !== 'visible'], laid: laid(n), ...(edge ? {onWindowEdge: true} : {})});
       }
     }
     return rt - l > 0 && b - t > 0 ? [l, t, rt - l, b - t].map(n => Math.round(n * 1000) / 1000) : null;

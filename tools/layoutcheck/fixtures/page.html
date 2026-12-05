@@ -62,6 +62,11 @@
     if (child !== null) e.append(el('i', {style: 'position:absolute;left:' + child + 'px;top:0;width:8px;height:4px;background:#7a2c22'}));
     main.querySelector('.bottom').append(e);
   };
+  // For the window-edge ruling: the sheet's own body, filling the sheet down to its bottom edge, which is the window's.
+  const rows = n => Array.from({length: n}, (_, k) => '<div style="height:44px;border:1px solid #777">Row ' + (k + 1) + '</div>').join('');
+  const edgeBody = (overflow, html) => { first.style.cssText += ';display:flex;flex-direction:column;align-items:stretch;padding-bottom:0;border-bottom:0'; first.querySelector('button').style.alignSelf = 'flex-start';
+    const s = el('div', {style: 'flex:1 1 auto;min-height:0;' + overflow}, html); first.append(s); return s; };
+  const edgeRail = overflow => { const s = el('div', {style: 'display:flex;gap:12px;margin-right:-17px;' + overflow}, [1, 2, 3].map(k => '<div style="flex:0 0 269px;height:60px;box-sizing:border-box;border:1px solid #777">Card ' + k + '</div>').join('')); first.append(s); return s; };
   const faults = {
     'ok': () => {},
     'unmarked-panel': () => first.removeAttribute('data-layout-role'),
@@ -152,6 +157,28 @@
     'layer-hidden-by-fixed-box': () => { document.head.append(el('style', {}, '.byLayer{position:relative;z-index:0}.byLayer::before{content:"";position:absolute;inset:-1px;z-index:-1;background:#2b3a4a}'));
       first.append(el('div', {style: 'height:20px;overflow:hidden'}, '<div style="height:20px"></div><div class="byLayer" style="height:60px"></div>')); },
     'cut-by-fixed-box': () => { const s = el('div', {style: 'height:50px;overflow:hidden'}, '<div style="height:44px;border:1px solid #777">Row 1</div><div style="height:44px;border:1px solid #777">Row 2</div>'); first.append(s); },
+    // The window-edge ruling (lead, 5 December 2026, 1:16 AM MT): "Where a scrolling box's edge lies on the window's edge (within half
+    // a pixel), the scrolling box is the cutter; what it holds is judged at the stops; a row out of view inside it is not cut by the
+    // window. A box that cannot scroll, and anything cut by the window outside every scrolling box, fail as before."
+    // The sheet's own body scrolls and ends exactly on the window's bottom edge; its rows run on below. Every row is reached by scrolling.
+    'sheet-body-on-window-edge': () => { edgeBody('overflow:auto', rows(8)); },
+    // The same, the sheet standing 0.4 px above the window's bottom edge: still on the edge.
+    'sheet-body-0.4-above-window-edge': () => { edgeBody('overflow:auto', rows(8)); first.style.bottom = '0.4px'; },
+    // The same body, but it cannot scroll: its lower rows are never shown.
+    'fixed-body-on-window-edge': () => { edgeBody('overflow:hidden', rows(8)); },
+    // The body scrolls, but its own bottom edge lies 28 px or so below the window's: the window cuts the box itself, and its last rows with it.
+    'sheet-body-past-window-edge': () => { const s = edgeBody('overflow:auto', rows(8)); s.style.flex = '0 0 auto'; s.style.height = '200px'; },
+    // A figure and a foot with a control, below the window's edge inside the sheet's scrolling body: each is whole at some stop.
+    'whole-kinds-in-sheet-body-on-window-edge': () => { edgeBody('overflow:auto', rows(4) + '<figure style="margin:0;height:80px;background:#2b3a4a;border:1px solid #777"><figcaption>Slice 4</figcaption></figure><footer style="border:1px solid #777"><button>Send</button></footer>'); },
+    // The sheet's body on the window's edge, and beside it, outside every scrolling box, a painted block that the window cuts on the right.
+    'cut-beside-sheet-body-on-window-edge': () => { edgeBody('overflow:auto', rows(8)); first.insertBefore(el('div', {style: 'width:600px;flex:0 0 30px;background:#2b3a4a;border:1px solid #777'}, 'Wide block'), first.lastChild); },
+    // The body scrolls down only (it clips sideways and cannot scroll sideways), its right and bottom edges on the window's. Its last row, below the
+    // window's edge, is 600 px wide and paints its far end: scrolling down reaches the row, and nothing ever shows its right part.
+    'wide-row-in-sheet-body-on-window-edge': () => { const s = edgeBody('overflow-x:hidden;overflow-y:auto', rows(7) + '<div style="width:600px;height:44px;box-sizing:border-box;border:1px solid #777;display:flex;justify-content:space-between"><span>Row 8</span><span>Far end</span></div>'); s.style.marginRight = '-17px'; },
+    // A rail that scrolls sideways and ends on the window's right edge: its second card is cut there on arrival.
+    'rail-on-window-edge': () => { edgeRail('overflow-x:auto;overflow-y:hidden'); },
+    // The same rail, but it cannot scroll.
+    'fixed-rail-on-window-edge': () => { edgeRail('overflow:hidden'); },
     'page-longer': () => { document.documentElement.style.overflow = 'auto'; document.body.style.overflow = 'visible'; document.body.style.height = 'auto'; main.style.height = '120vh'; },
     'no-capitals': () => { p.textContent = 'all in lower case, no figures'; },
     'no-capitals-small': () => { p.textContent = 'all in lower case, no figures'; p.style.fontSize = '11px'; },
