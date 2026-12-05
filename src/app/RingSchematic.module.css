@@ -5,7 +5,7 @@
   margin: 0;
   padding-block-start: .875rem;
   color: var(--muted);
-  font-size: .875rem;
+  font-size:max(.875rem,var(--text-min));
 }
 .schematic figcaption { display: grid; gap: .125rem; }
 .schematic strong { color: var(--ink); font-weight: 550; }
