@@ -103,6 +103,7 @@ const readingOf = ({handed, lifted, pictures, firstWith, control, pictureControl
   else if (firstWith !== null && firstWith - handed <= feedbackMs) return {reading: 'PASS', by: 'B', why: 'a captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down was handed, at or under ' + feedbackMs};
   const by = exception ? 'A\'s exception, then C' : 'C', c = (reading, why) => ({reading, by, why: (exception ?? '') + why});
   if (control === null) return c('FAIL', (firstWith === null ? 'no captured picture holds the answer' : 'the first captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down') + ', and the capture control was not measured');
+  // Closed at the limit (lead, 4:32 PM MT, 5 December 2026): a capture stamped exactly at it is inside the window (NOT SHOWN); a press held exactly to it has covered the whole of it (FAIL where no capture holds the answer).
   const latest = answering.done + control, said = 'the scene\'s first answering picture (' + ms(answering.done) + ' ms after the down) plus the capture control (' + tenth(control) + ' ms): ' + ms(latest) + ' ms after the down';
   if (firstWith !== null) return firstWith <= latest ? c('NOT SHOWN', 'the first captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down, no later than ' + said)
     : c('FAIL', 'the first captured picture holding the answer is stamped ' + ms(firstWith) + ' ms after the down, later than ' + said);
