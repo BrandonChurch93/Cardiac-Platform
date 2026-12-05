@@ -100,7 +100,9 @@ export function census(opts) {
     const part = e.getAttribute('data-hairline-part');
     const role = e.getAttribute('data-layout-role') ?? (part !== null ? 'hairline' : null), isTarget = targets.has(e), [p, layerPaint, paintsOfItsOwn] = paint(e), painted = Object.values(p).some(Boolean);
     // Figures, pictures and charts are listed whether or not they paint a fill of their own: each must be seen whole (see judge.mjs).
-    if (role === null && !isTarget && !painted && !['CANVAS', 'MAIN', 'FIGURE', 'IMG', 'PICTURE', 'SVG', 'VIDEO'].includes(e.tagName.toUpperCase())) continue;
+    // An element that claims to follow time is listed whatever it paints: the claim is measured at both addresses (ink.mjs, sameLayout).
+    const followsTime = e.getAttribute('data-follows-time');
+    if (role === null && followsTime === null && !isTarget && !painted && !['CANVAS', 'MAIN', 'FIGURE', 'IMG', 'PICTURE', 'SVG', 'VIDEO'].includes(e.tagName.toUpperCase())) continue;
     const s = cs(e); let r = e.getBoundingClientRect();
     // The box of a drawn SVG shape leaves out its stroke, so a level or upright line has a box of no height or width.
     // Its box here is widened by half the stroke on every side: the stroke's own box, taken with square ends.
@@ -113,7 +115,8 @@ export function census(opts) {
       markedBy: marked(e), parent: e.parentElement ? index.get(e.parentElement) ?? -1 : -1, paint: p, ...(Object.keys(layerPaint).length ? {paintFromLayers: layerPaint, paintsOfItsOwn} : {}), transforms: chain(e), opacity: Math.round(opacity(e) * 1000) / 1000,
       pointerEvents: s.pointerEvents, ...(by.length ? {clippedBy: by} : {}), ...(part !== null ? {hairline: {part, kind: e.getAttribute('data-hairline-kind'), state: (e.closest('[data-hairline-state]') ?? e).getAttribute('data-hairline-state'),
         id: (e.closest('[data-hairline-id]') ?? e).getAttribute('data-hairline-id'), inLayer: !!e.closest('[data-hairline-layer]'), alsoLayoutRole: e.getAttribute('data-layout-role')}} : {}),
-      position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: []};
+      position: s.position, inTarget: !!(e.parentElement && e.parentElement.closest(targetSel)), ancestors: [],
+      ...(followsTime !== null ? {followsTime, holdsText: (e.textContent ?? '').trim() !== ''} : {})};
     for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) row.ancestors.push(index.get(n));
     if (isTarget) {
       const cx = c ? c[0] + c[2] / 2 : -1, cy = c ? c[1] + c[3] / 2 : -1, hit = c ? document.elementFromPoint(cx, cy) : null;

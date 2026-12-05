@@ -55,6 +55,13 @@
     }
     return layer;
   };
+  // One element in the bottom line, placed by hand: a 4 px bar, or a box of words 96 px wide when it is given text.
+  const follower = (mark, {left, width = 40, text = '', child = null}) => {
+    const e = el('div', {class: 'follower', style: 'position:absolute;left:' + left + 'px;top:' + (text ? 12 : 26) + 'px;width:' + (text ? 96 : width) + 'px;height:' + (text ? 20 : 4) + 'px;' + (text ? 'line-height:20px' : 'background:#f3f0e9')}, text);
+    if (mark !== null) e.setAttribute('data-follows-time', mark);
+    if (child !== null) e.append(el('i', {style: 'position:absolute;left:' + child + 'px;top:0;width:8px;height:4px;background:#7a2c22'}));
+    main.querySelector('.bottom').append(e);
+  };
   const faults = {
     'ok': () => {},
     'unmarked-panel': () => first.removeAttribute('data-layout-role'),
@@ -178,7 +185,19 @@
     'readout-agrees': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
-    'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}
+    'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {},
+    // Elements that follow time: in the bottom line, standing differently at the still address (?studyFrame) than at the plain one.
+    // A bar marked "place" may stand elsewhere; it may not hold text and may not change size. A box marked "words" may hold other
+    // words; its box may not change. The mark lets off only the element that carries it, and only while it keeps its condition.
+    'follows-place': () => follower('place', {left: held ? 300 : 360}),
+    'follows-place-with-text': () => follower('place', {left: held ? 300 : 360, text: 'Now'}),
+    'follows-place-size-differs': () => follower('place', {left: held ? 300 : 360, width: held ? 40 : 64}),
+    'follows-place-child-moves': () => follower('place', {left: 300, child: held ? 4 : 12}),
+    'mover-unmarked': () => follower(null, {left: held ? 300 : 360}),
+    'follows-words': () => follower('words', {left: 300, text: held ? '0.0 s' : '1.4 s'}),
+    'follows-words-box-differs': () => follower('words', {left: held ? 300 : 360, text: held ? '0.0 s' : '1.4 s'}),
+    'follows-unknown-value': () => follower('time', {left: held ? 300 : 360}),
+    'follows-marked-at-one-address': () => follower(held ? 'place' : null, {left: held ? 300 : 360})
   };
   if (!faults[q]) throw Error('unknown fixture case ' + q);
   faults[q]();

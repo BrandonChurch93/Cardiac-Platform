@@ -288,6 +288,14 @@ export function measure(census, tuple) {
       counts: Object.fromEntries(ROLES.map(r => [r, role(r).length]))}};
 }
 
+// One sentence for a screen: how many elements were let off as following time, each by name. Zero is said as zero.
+export function followsTimeSentence(layout) {
+  const f = layout?.followsTime; if (!f) return 'elements let off as following time: not read';
+  const names = v => f.named.filter(n => n.value === v).map(n => n.element).join(', ');
+  return 'elements let off as following time: ' + (f.place + f.words) + (f.place + f.words ? ' (' + [f.place ? f.place + ' marked place: ' + names('place') : '', f.words ? f.words + ' marked words: ' + names('words') : ''].filter(Boolean).join('; ') + ')' : '') +
+    (f.broken.length ? '; marked but not let off: ' + f.broken.length + ' (' + f.broken.map(b => b.element + ', marked ' + b.value + ': ' + b.condition).join(' | ').slice(0, 600) + ')' : '') + (f.notRead ? '; ' + f.notRead : '');
+}
+
 // Words written in capitals pass only if the config itself writes them so.
 export function caseFaults(text, configText) {
   const out = [], words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? [];
@@ -604,6 +612,9 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
         : open.scrollCut ? obs('text', clause, 'unproven', open.scrollCut + ' of ' + (rows.length + away.length) + ' node(s) are cut by a scrolling box or scrolled out of view in one, and the judge\'s scrolling of that box did not settle them: ' + (cutExamples[0]?.afterScrolling ?? 'not scrolled'), facts)
         : !rows.length ? obs('text', clause, 'unproven', 'no text found', facts)
         : obs('text', clause, 'satisfied', (rows.length + away.length) + ' text node(s)' + (scrolledWhole ? ' (' + scrolledWhole + ' of them brought whole into view by scrolling their box)' : '') + ': every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px; ' + fontCapOnly + ' node(s) with no capital or digit judged by the font capital height and ink alone', facts));
+      // Lead, 4 December 2026, 8:45 PM MT: the elements let off as following time are counted and named for every screen; a screen
+      // with none says zero. An element that carries the mark and breaks its own condition is named with the condition.
+      const said = out[out.length - 1]; said.reason += '; ' + followsTimeSentence(still.layout); said.facts.followsTime = still.layout?.followsTime ?? null;
     }
   }
   // hairlines, the part the page's own boxes can show: every part measures as a hairline part, and no more lines than the maximum.

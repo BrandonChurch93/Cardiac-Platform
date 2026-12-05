@@ -13,7 +13,7 @@ import {judgeFromDisk} from './disk.mjs';
 import {acrossScreens} from './judge.mjs';
 import {serve} from './serve.mjs';
 import {browserFlags, browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
-import {fixtures, fixtureDir} from './fixtures/index.mjs';
+import {fixtures, fixtureDir, unsaid} from './fixtures/index.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -56,7 +56,7 @@ async function main() {
       const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis});
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
-        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
+        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
       selfTest.push({fixture: f.name, size: f.size, expected: f.expect, ok: !wrong.length, wrong, files: record.files});
     }
     const broken = selfTest.filter(t => !t.ok);

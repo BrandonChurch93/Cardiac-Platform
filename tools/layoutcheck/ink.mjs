@@ -69,10 +69,40 @@ export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floo
 }
 
 // Does the still page lay out exactly as the plain one? Elements by tag, name and box; text by words and box.
+//
+// Elements that follow time (lead, 4 December 2026, 8:45 PM MT). data-follows-time="place": "no text in it or in any child, equal
+// width and height at both addresses; its place may differ." data-follows-time="words": "its words may differ; its box (left, top,
+// width, height) may not. An element carrying the mark that breaks its own condition is a finding that names the condition."
+// The mark is a claim. Only the element that carries it is let off, and only while it keeps its condition at both addresses: for
+// "place" its own left and top, for "words" the text nodes inside it. Everything else, and everything inside it, is compared as ever.
+export const FOLLOWS_TIME = ['place', 'words'];
 export function sameLayout(plain, still) {
-  const sig = c => [...c.elements.map(e => e.desc + ' ' + e.rect.join(',')), ...c.runs.map(r => 'text ' + r.text + ' ' + r.rect.join(','))];
-  const p = sig(plain), s = sig(still);
-  if (p.length !== s.length) return {equal: false, why: p.length + ' items at the plain address, ' + s.length + ' at the still one'};
-  for (let i = 0; i < p.length; i++) if (p[i] !== s[i]) return {equal: false, why: 'plain: ' + p[i].slice(0, 120) + ' | still: ' + s[i].slice(0, 120), differing: p.filter((x, k) => x !== s[k]).length};
-  return {equal: true, items: p.length};
+  const follows = {place: 0, words: 0, named: [], broken: []}, pe = plain.elements, se = still.elements;
+  const placeOff = new Set(), wordsPlain = new Set(), wordsStill = new Set();
+  const under = (c, i) => c.runs.filter(r => (r.ancestors ?? []).includes(i)).map(r => r.text).join(' | ');
+  // The marks can be read only where the two addresses hold the same elements in the same order.
+  if (pe.length === se.length && pe.every((e, k) => e.desc === se[k].desc)) {
+    for (const [k, a] of pe.entries()) {
+      const b = se[k], va = a.followsTime ?? null, vb = b.followsTime ?? null;
+      if (va === null && vb === null) continue;
+      const size = r => r[2] + ' x ' + r[3], sameBox = a.rect.join() === b.rect.join();
+      const fail = condition => follows.broken.push({element: a.desc, value: va ?? vb, condition, plain: a.rect, still: b.rect});
+      if (va !== vb) fail('it carries the mark at one address only (plain ' + JSON.stringify(va) + ', still ' + JSON.stringify(vb) + ')');
+      else if (!FOLLOWS_TIME.includes(va)) fail('the value ' + JSON.stringify(va) + ' is not one of "place" and "words"');
+      else if (va === 'place') {
+        if (a.holdsText || b.holdsText) fail('an element marked "place" holds no text, in it or in any child; this one holds text');
+        else if (a.rect[2] !== b.rect[2] || a.rect[3] !== b.rect[3]) fail('an element marked "place" keeps its width and height; this one is ' + size(a.rect) + ' px at the plain address and ' + size(b.rect) + ' px at the still one');
+        else { placeOff.add(k); follows.place++; follows.named.push({element: a.desc, value: va, placeDiffers: !sameBox, plain: a.rect, still: b.rect}); }
+      } else if (!sameBox) fail('an element marked "words" keeps its box (left, top, width, height); this one is ' + a.rect.join(', ') + ' at the plain address and ' + b.rect.join(', ') + ' at the still one');
+      else { wordsPlain.add(a.i); wordsStill.add(b.i); follows.words++; follows.named.push({element: a.desc, value: va, wordsDiffer: under(plain, a.i) !== under(still, b.i), plain: a.rect, still: b.rect}); }
+    }
+  } else if ([...pe, ...se].some(e => (e.followsTime ?? null) !== null)) follows.notRead = 'the two addresses do not hold the same elements in the same order, so no mark was read';
+  const sig = (c, words) => [...c.elements.map((e, k) => e.desc + ' ' + (placeOff.has(k) ? 'size ' + e.rect[2] + ',' + e.rect[3] : e.rect.join(','))),
+    ...c.runs.filter(r => !(r.ancestors ?? []).some(i => words.has(i))).map(r => 'text ' + r.text + ' ' + r.rect.join(','))];
+  const p = sig(plain, wordsPlain), s = sig(still, wordsStill), f = follows.broken[0];
+  const finding = f ? f.element + ' carries data-follows-time=' + JSON.stringify(f.value) + ' and breaks its own condition: ' + f.condition : null;
+  if (p.length !== s.length) return {equal: false, why: (finding ? finding + '; ' : '') + p.length + ' items at the plain address, ' + s.length + ' at the still one', followsTime: follows};
+  for (let i = 0; i < p.length; i++) if (p[i] !== s[i]) return {equal: false, why: (finding ? finding + '; ' : '') + 'plain: ' + p[i].slice(0, 120) + ' | still: ' + s[i].slice(0, 120), differing: p.filter((x, k) => x !== s[k]).length, followsTime: follows};
+  if (finding) return {equal: false, why: finding, differing: 0, followsTime: follows};
+  return {equal: true, items: p.length, followsTime: follows};
 }

@@ -7,13 +7,17 @@ export const fixtureDir = fileURLToPath(new URL('./', import.meta.url));
 const S = 'satisfied', F = 'failed', U = 'unproven';
 const count = 'open-main-and-supporting-caps-excluding-cards-and-chips', one = 'one-panel-at-a-time', sheets = 'bottom-flat-sheets-and-top-heart-share',
   chips = 'flat-chrome-chip-position-and-maximum', text = 'glass-weight-case-tabular-figures', runs = 'application-runs', touch = 'minimum-touch-targets', wings = 'wide-wings', cap = 'painted-cap-height', stage = 'center-and-focal-plane', hair = 'inventory-width-count-and-crossings';
-const fx = (name, size, expect) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect});
+// A fourth argument: words that the reason of a named clause must hold, so what the judge prints is itself held to a fixture.
+const fx = (name, size, expect, says) => ({name: name + '-' + size, size, path: '/page.html?case=' + name, expect, ...(says ? {says} : {})});
+const zero = {[cap]: 'elements let off as following time: 0'}; // a screen with none says zero
+export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter(([clause, words]) => !observations.some(o => o.clause === clause && o.reason.includes(words)))
+  .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
 
 export const fixtures = [
-  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}),
-  fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}),
-  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}),
-  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}),
+  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
+  fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
+  fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}, zero),
+  fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S}, zero),
   fx('unmarked-panel', 'wide', {[count]: F, [chips]: U, [wings]: U}),
   fx('unmarked-text', 'wide', {[count]: F}),
   fx('too-many-supporting', 'wide', {[count]: F}),
@@ -148,5 +152,17 @@ export const fixtures = [
   fx('page-error', 'wide', {[runs]: F}),
   fx('console-error', 'medium', {[runs]: F}),
   fx('missing-file', 'phone', {[runs]: F}),
-  fx('outside-request', 'tablet', {[runs]: F})
+  fx('outside-request', 'tablet', {[runs]: F}),
+  // Elements that follow time (data-follows-time), measured at the plain address and the still one. Each screen says how many were let off.
+  fx('follows-place', 'wide', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('follows-place', 'phone', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('follows-words', 'wide', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked words: div.follower)'}),
+  fx('follows-words', 'medium', {[cap]: S}, {[cap]: 'elements let off as following time: 1 (1 marked words: div.follower)'}),
+  fx('follows-place-with-text', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "place" holds no text'}),
+  fx('follows-place-size-differs', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "place" keeps its width and height'}),
+  fx('follows-place-child-moves', 'wide', {[cap]: U}, {[cap]: 'elements let off as following time: 1 (1 marked place: div.follower)'}),
+  fx('mover-unmarked', 'wide', {[cap]: U}, zero),
+  fx('follows-words-box-differs', 'wide', {[cap]: U}, {[cap]: 'breaks its own condition: an element marked "words" keeps its box'}),
+  fx('follows-unknown-value', 'wide', {[cap]: U}, {[cap]: 'is not one of "place" and "words"'}),
+  fx('follows-marked-at-one-address', 'wide', {[cap]: U}, {[cap]: 'carries the mark at one address only'})
 ];
