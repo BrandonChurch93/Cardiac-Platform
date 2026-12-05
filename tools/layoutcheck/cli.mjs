@@ -15,7 +15,7 @@ import {serve} from './serve.mjs';
 import {browserFlags, browserPath, launch} from './visit.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {fixtureRow, listing, verdictOf} from './listing.mjs';
-import {allFixtures, checkReadings, readings, visitAll} from './readings.mjs';
+import {allFixtures, checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -59,11 +59,11 @@ async function main() {
       const tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...config.layout.sizes[f.size],
         band: config.layout.sizes[f.size].width >= config.layout.breakpoints.wide ? 'wide' : config.layout.sizes[f.size].width >= config.layout.breakpoints.medium ? 'medium' : 'sheets'};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-      const record = await visitAll(browser, at);
-      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens: f.tokens}); // a fixture's own tokens reach its own view and no other
+      const asked = readingsFor(f), record = await visitAll(browser, at, asked); // a reading is asked on the fixture pages that name it, and no other
+      const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens: f.tokens, asked}); // a fixture's own tokens reach its own view and no other
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
         .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
-      selfTest.push(fixtureRow(f, record, wrong));
+      selfTest.push(fixtureRow(f, record, wrong, readings.length ? asked : undefined));
     }
     const broken = selfTest.filter(t => !t.ok);
     if (broken.length) {

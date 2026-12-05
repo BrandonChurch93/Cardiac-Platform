@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {inventory, settle} from './inventory.mjs';
 import {fixtures} from './fixtures/index.mjs';
 import {fixtureRow, listing} from './listing.mjs';
-import {allFixtures, checkReadings, foldParts, isFixtureView, judgeReadings, readings} from './readings.mjs';
+import {allFixtures, checkReadings, foldParts, holdAsked, isFixtureView, judgeReadings, readings, readingsFor} from './readings.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {spawnSync} from 'node:child_process';
 
@@ -298,4 +298,32 @@ test('a reading that asks for a file by an ending two of its files share is stop
   await assert.rejects(ask(asks('.json'), {dir, record}), refused('2 files of its visit end with .json'));
   assert.deepEqual((await ask(asks('.colour.json'), {dir, record})).map(o => o.result), ['satisfied']);
   assert.deepEqual((await ask(asks('.census.json'), {dir, record})).map(o => o.result), ['failed']);
+});
+
+// WHICH READINGS A FIXTURE PAGE NAMES (lead, 5 December 2026, 2:29 AM MT).
+test('in the self-test a reading is asked only on the fixture pages that name it: its own, and any whose expect or says names a clause it owns or holds a part of', async () => {
+  const colour = good(), action = parted(), list = [colour, action];
+  assert.deepEqual(readingsFor(colour.fixtures[0], list), [colour]); assert.deepEqual(readingsFor(partPages[1], list), [action]);
+  // one of the judge's own pages that expects nothing of theirs names neither
+  const plain = {name: 'ok-wide', size: 'wide', path: '/page.html?case=ok', expect: {'open-main-and-supporting-caps-excluding-cards-and-chips': 'satisfied'}};
+  assert.deepEqual(readingsFor(plain, list), []);
+  // a page of the judge's own, or of another reading, that expects a clause one of them owns or holds a part of names it
+  assert.deepEqual(readingsFor({...plain, expect: {...plain.expect, [T]: 'failed'}}, list), [action]);
+  assert.deepEqual(readingsFor({...plain, expect: {'red-confined-to-heart': 'failed'}}, list), [colour]);
+  assert.deepEqual(readingsFor({...plain, says: {'red-confined-to-heart': 'red'}}, list), [colour]);
+  assert.deepEqual(readingsFor({...partPages[0], expect: {[T]: 'satisfied', 'red-confined-to-heart': 'satisfied'}}, list), [colour, action]);
+  // a page of the same name is the same page; one that only shares a clause's limit is not named
+  assert.deepEqual(readingsFor({...plain, name: 'red-on-heart-wide'}, list), [colour]);
+  assert.deepEqual(readingsFor({...plain, expect: {'other-panels-dim': 'failed'}}, list), []);
+  // every page of the committed list: the judge's own name no reading while none is registered
+  for (const f of fixtures) assert.deepEqual(readingsFor(f), readings.filter(r => Object.keys(f.expect).some(id => [...r.clauses, ...(r.parts ?? []).map(x => x.clause)].some(c => c.split('/')[1] === id))));
+  // on a screen the list is never narrowed: the door the command line uses refuses it before a file is opened
+  const why = refused('which is not a fixture view: on a screen every registered reading is asked');
+  assert.throws(() => holdAsked(tuple, []), why); assert.throws(() => holdAsked(phone, readings), why);
+  await assert.rejects(judgeFromDisk({dir: join(tmpdir(), 'no-such-folder-of-the-judge'), record: {files: []}, tuple, config, configText: '', basis: () => null, asked: []}), why);
+  assert.doesNotThrow(() => holdAsked(tuple, undefined)); assert.doesNotThrow(() => holdAsked(fixtureView, readings.slice(0, 0)));
+  assert.throws(() => holdAsked(fixtureView, [colour]), refused('are not all of the registered list')); // a reading never registered cannot be slipped in through the self-test
+  // the audit names who was asked on a fixture page when any reading is registered, and keeps its shape when none is
+  assert.deepEqual(fixtureRow(plain, {files: [], still: null, reduced: null}, [], [action]).readingsAsked, ['action']);
+  assert.equal('readingsAsked' in fixtureRow(plain, {files: [], still: null, reduced: null}, []), false);
 });

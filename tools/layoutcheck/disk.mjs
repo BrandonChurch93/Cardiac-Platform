@@ -6,13 +6,13 @@ import {join} from 'node:path';
 import {decode, inkOf, sameLayout} from './ink.mjs';
 import {outlineOf, changedIn} from './outline.mjs';
 import {judgeTuple} from './judge.mjs';
-import {foldParts, holdTokens, judgeReadings} from './readings.mjs';
+import {foldParts, holdAsked, holdTokens, judgeReadings} from './readings.mjs';
 import {mergeStops} from './scroll.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
-export async function judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens}) {
+export async function judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens, asked}) {
   // A fixture's own tokens bind to a fixture view: offered for any other view they stop the run here, before a file is opened.
-  holdTokens(tuple, fixtureTokens);
+  holdTokens(tuple, fixtureTokens); holdAsked(tuple, asked); // and the self-test's narrowed list of readings binds to a fixture view too
   const reader = rec => suffix => {
     const f = rec.files.find(x => x.name.endsWith(suffix)); if (!f) return null;
     const bytes = readFileSync(join(dir, f.name));
@@ -79,6 +79,6 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const beat = {plain: await beatOf(record, '.beat'), reduced: await beatOf(record.reduced, '.reduced.beat')};
   const judged = judgeTuple({tuple, config, configText, visit: record, census, probe: p && JSON.parse(p), picture, basis, still, beat});
   // The readings registered in readings.mjs speak after judge.mjs, each for the clauses it owns and no other.
-  const more = await judgeReadings({dir, record, tuple, config, configText, basis, census, still, judged: judged.observations, fixtureTokens});
+  const more = await judgeReadings({dir, record, tuple, config, configText, basis, census, still, judged: judged.observations, fixtureTokens}, asked);
   return more.length ? {...judged, observations: foldParts(judged.observations, more)} : judged;
 }

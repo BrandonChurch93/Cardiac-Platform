@@ -122,6 +122,18 @@ export function checkReadings(list, known, own = fixtures) {
 
 // Every fixture page of a pass: the judge's own, then each reading's.
 export const allFixtures = (list = readings) => [...fixtures, ...list.flatMap(r => r.fixtures)];
+// WHICH READINGS A FIXTURE PAGE NAMES (lead, 5 December 2026, 2:29 AM MT). In the self-test a reading is asked (its visit made
+// and its judge called) only on the fixture pages that name it: its own pages, and any page whose `expect` or `says` names a
+// clause it owns or holds a part of. Every other fixture page goes by without it, and the clauses it owns have no observation
+// there. On the product's screens nothing changes: every registered reading is asked on every view, and a narrowed list offered
+// for a view that is not a fixture view stops the run.
+export const readingsFor = (f, list = readings) => list.filter(r => r.fixtures.some(g => g === f || g.name === f.name) ||
+  [...Object.keys(f.expect ?? {}), ...Object.keys(f.says ?? {})].some(id => [...r.clauses, ...(r.parts ?? []).map(x => x.clause)].some(c => c.split('/')[1] === id)));
+export function holdAsked(tuple, asked) {
+  if (asked === undefined) return;
+  if (!isFixtureView(tuple)) refuse('the readings asked were narrowed for ' + tuple?.id + ', which is not a fixture view: on a screen every registered reading is asked');
+  if (!Array.isArray(asked) || asked.some(r => !readings.includes(r))) refuse('the readings asked on ' + tuple.id + ' are not all of the registered list');
+}
 
 // The visits of one tuple: the judge's three, as before, then each reading's own. A reading's visit that throws is a visit with a fault.
 export async function visitAll(browser, at, list = readings) {
