@@ -6,8 +6,10 @@
 //   (a) each label of the screen: in the page or not, and for one that is not, the solver's own reason. The reason is
 //       not printed by the product, so the layer's own code (frame.ts, labels.ts, surfaces.ts, bundled as they stand
 //       into the output folder) is run here on what the BUILT page gives: the last drawn event that carries an
-//       envelope, the marked surfaces, the rows, the measured words. The answer counts only where the same run gives
-//       the labels the page shows, each within 0.5 px of where the page shows it; the script prints which it met;
+//       envelope, the marked surfaces, the rows (each with its panel's box and its middle line, asked of the page by
+//       the layer's own rowMiddle, as the layer asks), the measured words. The answer counts only where the same run gives
+//       the labels the page shows, each within 0.5 px of where the page shows it, and the rows' lines the page shows,
+//       each ending within 0.5 px of where the page ends it; the script prints which it met;
 //   (b) on the moving page, when the first picture came, when the first picture with an envelope came, and when the
 //       first part of a label came into the page: so, whether labels stand in the first picture or wait for the first
 //       envelope;
@@ -43,6 +45,12 @@ const entry = join(out, 'layer-entry.mjs'), here = p => JSON.stringify(resolve(p
 writeFileSync(entry, `export * from ${here('src/app/hairlines/frame.ts')};\nexport {labelsFor} from ${here('src/app/hairlines/labels.ts')};\nexport {inTheWay} from ${here('src/app/hairlines/surfaces.ts')};\nexport {resolveSpacing} from ${here('src/app/hairlines/solver.ts')};\n`);
 await build({input: entry, platform: 'node', logLevel: 'silent', output: {file: join(out, 'layer.mjs'), format: 'esm'}});
 const layer = await import(pathToFileURL(join(out, 'layer.mjs')).href);
+// The layer's own `rowMiddle`, as it stands, for the page: the layer asks the page which pixels a row touches, so that question
+// is asked in the page here too. A row given to the solver without its panel and its middle is not the row the page gave it.
+const entryInPage = join(out, 'layer-in-page-entry.mjs');
+writeFileSync(entryInPage, `export {rowMiddle} from ${here('src/app/hairlines/frame.ts')};\n`);
+await build({input: entryInPage, platform: 'browser', logLevel: 'silent', output: {file: join(out, 'layer-in-page.js'), format: 'iife', name: '__hairlineInPage'}});
+const rowMiddleForPage = readFileSync(join(out, 'layer-in-page.js'), 'utf8') + '\n;globalThis.__hairlineInPage = __hairlineInPage;';
 
 const server = await preview({logLevel: 'error', preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
@@ -88,6 +96,7 @@ try {
         for (const end = Date.now() + 40000; Date.now() < end;) { const a = await partsNow(); await wait(2000); const b = await partsNow(); if (a !== null && a === b) { settled = b; break; } }
         if (settled === null) fault(where, 'the labels did not come to rest in 40 s');
 
+        await page.evaluate(rowMiddleForPage);
         const read = await page.evaluate(([mediumQuery, texts]) => {
           const boxOf = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
           const layerEl = document.querySelector('[data-hairline-layer]');
@@ -100,7 +109,10 @@ try {
           // The words measured as the layer measures them: a copy of a label that stands, with the other words in it.
           const model = layerEl?.querySelector('[data-hairline-part="label"]'), measured = {};
           if (model) for (const [id, text] of texts) { const m = model.cloneNode(false); m.removeAttribute('data-hairline-part'); m.removeAttribute('data-hairline-id'); m.style.visibility = 'hidden'; m.style.left = '0px'; m.style.top = '0px'; m.textContent = text; model.parentElement.appendChild(m); const b = m.getBoundingClientRect(); measured[id] = {width: Math.ceil(b.width), height: Math.ceil(b.height)}; m.remove(); }
-          const sourceRows = [...document.querySelectorAll('[data-hairline-source]')].map(el => ({anchor: el.getAttribute('data-hairline-source'), box: boxOf(el)}));
+          // Each row that names a source, as the layer reads it (index.tsx): its box, its panel's box, what clips it, and two points on its middle line.
+          const sourceRows = [...document.querySelectorAll('[data-hairline-source]')].map(el => { const box = boxOf(el), panel = el.closest('[data-layout-role]');
+            return {anchor: el.getAttribute('data-hairline-source'), box, panel: panel ? boxOf(panel) : null, panelHidden: panel?.getAttribute('aria-hidden') === 'true', clips: clippers(el).map(boxOf),
+              middle: window.__hairlineInPage.rowMiddle(box, (x, y) => document.elementsFromPoint(x, y).some(hit => el.contains(hit)))}; });
           const findings = [...document.querySelectorAll('section[aria-label="Wave findings"] dl > div')].map(el => { const panel = el.closest('[data-layout-role]'); return {name: el.querySelector('dt')?.textContent, highlight: el.getAttribute('data-highlight'), box: boxOf(el), panel: panel ? boxOf(panel) : null, panelHidden: panel?.getAttribute('aria-hidden') === 'true', clips: clippers(el).map(boxOf)}; });
           const host = document.getElementById('priorbeat-heart'), time = ask => { const t = performance.now(); const got = host.priorbeatReadout?.(ask); return {ms: performance.now() - t, got}; };
           const plain = [1, 2, 3, 4, 5].map(() => time(undefined).ms), asked = [1, 2, 3, 4, 5].map(() => time({visible: true}));
@@ -133,14 +145,21 @@ try {
 
         // (a) the layer's own code on the page's inputs.
         const panels = read.surfaces.filter(s => layer.inTheWay(s.role));
-        const sourceRows = read.sourceRows.map(r => ({anchor: r.anchor, box: r.box}));
+        // The rows as the layer gives them to its solver: only those a visitor can see, each with its panel's box and its middle line.
+        const sourceRows = read.sourceRows.filter(r => !r.panelHidden && layer.rowSeen(r.box, [...(r.panel ? [r.panel] : []), ...r.clips])).map(r => ({anchor: r.anchor, box: r.box, panel: r.panel, middle: r.panel ? r.middle : null}));
         const scene = rows => ({viewport: read.viewport, drawn, labels, sizes: read.measured, panels, rows, spots: [], touch: layer.touchSize(read.wider, read.coarse), mediumOrWider: read.wider});
         const solved = layer.layOut(scene(sourceRows));
         const inPage = read.parts.filter(p => p.part === 'label').map(p => p.id).sort(), shown = solved.solution.shown.map(s => s.id).sort();
         const far = solved.solution.shown.map(s => { const p = read.parts.find(x => x.part === 'label' && x.id === s.id); return p ? Math.max(Math.abs(p.box[0] - s.box[0]), Math.abs(p.box[1] - s.box[1])) : Infinity; });
-        const agrees = read.hasModel && JSON.stringify(inPage) === JSON.stringify(shown) && far.every(d => d <= 0.5);
+        // The rows' lines: the same lines in the page as from the code, each ending on its row within 0.5 px (the other end follows the tissue).
+        const number = (html, name) => Number(html?.match(new RegExp(' ' + name + '="([^"]*)"'))?.[1] ?? NaN);
+        const rowLines = solved.sources.map(s => { const p = read.parts.find(x => x.part === 'line' && x.id === s.id); return {id: s.id, code: s.line[1], page: p ? [number(p.html, 'x2'), number(p.html, 'y2')] : null}; });
+        const linesInPage = read.parts.filter(p => p.part === 'line' && p.kind === 'source').map(p => p.id).sort();
+        const rowsAgree = JSON.stringify(linesInPage) === JSON.stringify(rowLines.map(l => l.id).sort()) && rowLines.every(l => l.page && Math.abs(l.page[0] - l.code[0]) <= 0.5 && Math.abs(l.page[1] - l.code[1]) <= 0.5);
+        const agrees = read.hasModel && JSON.stringify(inPage) === JSON.stringify(shown) && far.every(d => d <= 0.5) && rowsAgree;
         console.log('   (a) in the page: ' + JSON.stringify(inPage) + ' | the layer\'s code on the page\'s inputs shows ' + JSON.stringify(solved.solution.shown.map(s => s.id + ' on the ' + s.rail + ' rail')) + ' and hides ' + JSON.stringify(solved.solution.hidden.map(h => h.id + ': ' + h.reason))
-          + ' | the two agree (same labels, each within 0.5 px): ' + agrees + (agrees ? '' : ' (farthest ' + JSON.stringify(far.map(r1)) + ', words measured ' + read.hasModel + ')'));
+          + ' | the two agree (same labels, each within 0.5 px): ' + agrees + (agrees ? '' : ' (farthest ' + JSON.stringify(far.map(r1)) + ', words measured ' + read.hasModel + ')')
+          + ' | rows\' lines in the page ' + JSON.stringify(linesInPage) + ', each row\'s end from the code and in the page ' + JSON.stringify(rowLines.map(l => [l.id, l.code.map(r1), l.page && l.page.map(r1)])) + ', agree: ' + rowsAgree);
         if (!agrees) fault(where, 'the layer\'s code run here does not give what the page shows: its reasons are not to be relied on');
         for (const label of labels) {
           if (inPage.includes(label.id)) continue;
