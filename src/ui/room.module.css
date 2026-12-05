@@ -41,6 +41,8 @@
 .workmain{position:relative;min-height:calc(100svh - 193px);padding-top:clamp(8px,2vh,32px);padding-bottom:20px;max-width:2300px;margin:auto}
 .screenHead,.boardHead{display:flex;justify-content:space-between;gap:1.5rem;align-items:flex-end}
 .eyebrow,.instrument,.cardMeta,.stage figcaption,.guideSteps{font-size:max(clamp(11px,.78vw,15px),var(--text-min));font-weight:610;letter-spacing:.13em;text-transform:uppercase}
+/* The case lists' heading line is text on glass: sentence case at every size. */
+.boardHead .eyebrow{text-transform:none}
 .eyebrow,.instrument,.stage figcaption{color:var(--muted)}
 .eyebrow .light{margin-right:8px;vertical-align:middle}
 .screenHead h1{font-size:clamp(34px,3.2vw,68px);font-weight:470;letter-spacing:-.065em;line-height:1.04;margin-top:8px;max-width:22ch;text-wrap:balance}
@@ -281,6 +283,10 @@
   .workmain[data-screen^="FI-"][data-wave] .viewBar{left:clamp(20px,3.8vw,82px);top:160px;width:max-content}
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{
     position:absolute;inset:5.35svh 0 auto;margin:0 auto;width:min(49vw,1080px);height:79.6svh;min-height:0;
+    /* Whole pixels where round() is known; the line above stands where it is not.
+       Equal whole offsets left and right keep the figure centred. */
+    top:round(5.35svh,1px);left:round(calc((100% - min(49vw,1080px))/2),1px);right:round(calc((100% - min(49vw,1080px))/2),1px);
+    width:calc(100% - 2*round(calc((100% - min(49vw,1080px))/2),1px));height:round(79.6svh,1px);
     pointer-events:none;overflow:clip
   }
   .workmain:is([data-screen^="FI-"],[data-screen^="PL-"]) .stage figcaption{
@@ -298,7 +304,7 @@
   /* On the other screens the stage keeps the height of the row's own minimum and
      stands at the top of the row, so a long panel beside it cannot pull the heart
      down the page. */
-  .workmain:not([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{align-self:start;height:min(56vh,820px)}
+  .workmain:not([data-screen^="FI-"],[data-screen^="PL-"]) .wings>.stage{align-self:start;height:min(56vh,820px);height:round(min(56vh,820px),1px)}
 }
 
 /* Between the medium and wide breakpoints one panel is open at a time. The stage is
@@ -449,7 +455,10 @@
    title, 96px) and the two gaps between them; the case lists' heart, which hangs
    from the main area's top, comes down by the context row's height at both sizes. */
 @media(min-width:1440px){
-  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px))}
+  .workmain[data-room]:not([data-screen^="FI-"],[data-screen^="PL-"])>.wings>.stage{margin-top:calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px));margin-top:round(calc(155px + clamp(8px,2vh,32px) + clamp(14px,2vh,32px)),1px)}
+  /* The case lists' figure in whole pixels too; each plain line is the fallback. */
+  .workmain[data-room]>.directoryStage{right:4%;right:round(4%,1px);width:26%;width:round(26%,1px)}
+  .workmain[data-room]>.directoryStage:has(+.caseBoard .caseRail){height:min(57svh,640px);height:round(min(57svh,640px),1px)}
 }
 @media(min-width:1024px){
   .workmain[data-room]>.directoryStage{margin-top:59px}
