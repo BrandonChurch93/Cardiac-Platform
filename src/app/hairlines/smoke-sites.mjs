@@ -78,7 +78,7 @@ const read = () => ({
     return {id: a('data-hairline-id'), part: a('data-hairline-part'), kind: a('data-hairline-kind'), state: a('data-hairline-state'), box: [r.left, r.top, r.right, r.bottom], text: el.tagName === 'SPAN' ? el.textContent : null,
       line: el.tagName === 'line' ? [+a('x1'), +a('y1'), +a('x2'), +a('y2')] : null}; }),
   spots: [...document.querySelectorAll('button[data-hairline-spot]')].map(b => { const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2], top = document.elementFromPoint(c[0], c[1]);
-    return {id: b.getAttribute('data-hairline-spot'), box: [r.left, r.top, r.right, r.bottom], middle: c, reach: b.getAttribute('data-hairline-reach'), selected: b.getAttribute('aria-pressed') === 'true',
+    return {id: b.getAttribute('data-hairline-spot'), box: [r.left, r.top, r.right, r.bottom], middle: c, target: b.style.clipPath !== '' ? 'cut' : 'whole', selected: b.getAttribute('aria-pressed') === 'true',
       onTopAtItsMiddle: top === b ? 'itself' : top?.getAttribute?.('data-hairline-spot') ?? top?.tagName?.toLowerCase() ?? null}; }),
   panels: [...document.querySelectorAll('[data-layout-role]')].filter(e => e.getAttribute('aria-hidden') !== 'true').map(e => { const r = e.getBoundingClientRect(); return {role: e.getAttribute('data-layout-role'), box: [r.left, r.top, r.right, r.bottom]}; }).filter(p => p.box[2] > p.box[0] && p.box[3] > p.box[1]),
   window: [innerWidth, innerHeight], envelope: window.__envelope, notWritten: !!window.__notWritten,
@@ -109,7 +109,7 @@ function judge(page, at, ids) {
 }
 function targets(page, at, ids) {
   const mine = sites.filter(s => ids.includes(s.id));
-  const spots = mine.map(s => { const b = page.spots.find(x => x.id === s.id); return b ? {site: s.name, box: b.box.map(v => round(v)), widthPx: round(b.box[2] - b.box[0]), heightPx: round(b.box[3] - b.box[1]), reach: b.reach, onTopAtItsMiddle: b.onTopAtItsMiddle === 'itself' ? 'itself' : sites.find(x => x.id === b.onTopAtItsMiddle)?.name ?? b.onTopAtItsMiddle, middleToSitePx: round(Math.hypot(b.middle[0] - at[s.id][0], b.middle[1] - at[s.id][1]), 100)} : {site: s.name, spot: null, note: 'no spot in the page'}; });
+  const spots = mine.map(s => { const b = page.spots.find(x => x.id === s.id); return b ? {site: s.name, box: b.box.map(v => round(v)), widthPx: round(b.box[2] - b.box[0]), heightPx: round(b.box[3] - b.box[1]), target: b.target, onTopAtItsMiddle: b.onTopAtItsMiddle === 'itself' ? 'itself' : sites.find(x => x.id === b.onTopAtItsMiddle)?.name ?? b.onTopAtItsMiddle, middleToSitePx: round(Math.hypot(b.middle[0] - at[s.id][0], b.middle[1] - at[s.id][1]), 100)} : {site: s.name, spot: null, note: 'no spot in the page'}; });
   const pairs = [];
   mine.forEach((a, i) => mine.forEach((b, j) => { if (j <= i) return; const d = Math.hypot(at[a.id][0] - at[b.id][0], at[a.id][1] - at[b.id][1]), A = page.spots.find(x => x.id === a.id), B = page.spots.find(x => x.id === b.id);
     const boxes = !!A && !!B && A.box[0] < B.box[2] && B.box[0] < A.box[2] && A.box[1] < B.box[3] && B.box[1] < A.box[3];
