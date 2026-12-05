@@ -130,8 +130,8 @@ export const watchTree = page => page.addInitScript(listenForTree, {styles: [hid
 // readout's own word that the page owes its picture nothing more (tree.mjs, settledWait: bounded, and at once where there is no
 // readout or the readout has no such word); then the quiet. A mark that is down at either wait's end sends the visit back to
 // the mark, and both waits are taken again.
-// from: only after a press made through the kit (reading-kit.mjs, act): the moment just before it, from which the quiet is
-// counted at the earliest (tree.mjs, settle).
+// from: only after a press made through the kit (reading-kit.mjs, act): the moment the press's function returned, from which
+// the quiet is counted at the earliest (tree.mjs, settle).
 // THE LEVEL (lead, 5 December 2026, 8:11 AM MT; readout.mjs, THE LEVEL): when the quiet has been had, which is when the reading
 // begins, the page is looked at once for whether its address names the level, quality.held, canvas.pixelRatio and the length
 // of quality.log (tree.mjs, levelSeen); afterReading looks once more. The two looks go into the record as

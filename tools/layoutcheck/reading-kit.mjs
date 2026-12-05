@@ -10,9 +10,10 @@
 // THE WATCH ROUND THE WORK (lead, 5 December 2026, 6:34 AM MT; tree.mjs, workWatch and readingVoid). The work is handed
 // {rest, quiet, act, load}. A reading that does anything to the page does it through these two, and through nothing else:
 //   act(name, press)   name: what is done, in words. press: async page => the one thing done to the page (a click, a key, a
-//                      drag). The kit looks at the watch just before, runs the press, then takes the waits before a reading
-//                      again (the mark, frame.settled, the quiet with its animations), and gives back {changes,
-//                      replacedTheDocument, settled, quiet, atReading}. What changed in between is the act's own.
+//                      drag: one act for one gesture, however many inputs make it). The kit looks at the watch just
+//                      before, runs the press, then takes the waits before a reading again (the mark, frame.settled, the
+//                      quiet with its animations, counted from the moment the press's function returned), and gives back
+//                      {changes, replacedTheDocument, settled, quiet, atReading}. What changed in between is the act's own.
 //   load(path, {code}) a second load of a page of the same origin: closes what went before, opens the address in the same page
 //                      and waits as the first load did. code: the screen's code where it is another screen's. Gives back
 //                      {rest, quiet}.

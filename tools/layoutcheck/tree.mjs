@@ -92,10 +92,12 @@ export function listenForTree({styles, mark}) {
 // for its running animations (CSS animations, CSS transitions and those a script makes with Element.animate) at every look;
 // one whose timing has an end holds the wait. An endless one does not: it never ends, and the older rest wait (visit.mjs,
 // atRest) records it. Motion a script draws frame by frame is not an animation the page can be asked for, and is not seen here.
-// AFTER A PRESS (the watch round a reading's work, below): `from` is {atMs, origin}, the moment just before the press on the
-// clock of the document it was made on. The quiet is then counted from that moment at the earliest, so a press whose effect
-// comes a little after it (a frame later, a timer, an answer from the server) is waited for as long as a change would be. On
-// another document (the press went elsewhere) the moment means nothing and is not used.
+// AFTER A PRESS (the watch round a reading's work, below): `from` is {atMs, origin}, the moment the function that made the
+// press returned, on the clock of the document the page then showed (lead, 5 December 2026, 8:36 AM MT; before that ruling it
+// was the moment just before the press, and a gesture longer than the quiet had no quiet after it). The quiet is counted
+// from that moment at the earliest, so a press whose effect comes a little after its last input (a frame later, a timer, an
+// answer from the server) is waited for as long as a change would be. A moment of another document than the one the wait
+// runs on means nothing and is not used.
 export function settle([quietMs, boundMs, from = null]) {
   return new Promise(done => {
     const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
@@ -268,7 +270,7 @@ export function voidOf(record) {
 // mark, frame.settled, the quiet with its animations. Changes are counted by the watch's own count, never by the rows it kept.
 //   first    what the waits before the reading returned (visit.mjs, beforeReading)
 //   see      async sinceMs => what the watch has seen (treeSeen in the page)
-//   wait     async from => the waits, taken again (beforeReading on the page), the quiet counted from the press at the earliest
+//   wait     async from => the waits, taken again (beforeReading on the page), the quiet counted from the press's end at the earliest
 // Returns act, close and reopen, and `work`, which goes into the visit's record as load.tree.work: steps, in the order they
 // were taken: {kind: 'act' | 'load' | 'stray' | 'replaced', ...}.
 // THREE LIMITS (README). A change the page makes by itself inside an act's window is taken as the act's. An effect of a press
@@ -297,7 +299,11 @@ export function workWatch(first, see, wait, level = null) {
     if (!left) await look();
     const before = await close('the act ' + name);
     await press();
-    const tree = await wait({atMs: before.nowMs, origin: before.origin}), replaced = tree.quiet.origin !== before.origin, rows = (await see(replaced ? null : before.nowMs)).since ?? [];
+    // THE QUIET AFTER IT is counted from the moment the press's function returned, as the page's own clock has it at the look
+    // taken here (lead, 5 December 2026, 8:36 AM MT): a gesture may be longer than the quiet, and what its last input does may
+    // begin after it. The act's window still begins just before the press.
+    const after = await see(null);
+    const tree = await wait({atMs: after.nowMs, origin: after.origin}), replaced = tree.quiet.origin !== before.origin, rows = (await see(replaced ? null : before.nowMs)).since ?? [];
     const step = {kind: 'act', name, beganAtMs: before.nowMs, endedAtMs: tree.quiet.endedAtMs, changes: replaced ? tree.quiet.changes : tree.quiet.changes - before.changes,
       first: rows.slice(0, 3), replacedTheDocument: replaced, settled: tree.settled, quiet: tree.quiet, atReading: tree.atReading};
     if (replaced) { step.fallback = tree.fallback ?? null; doc = step; left = false; }
