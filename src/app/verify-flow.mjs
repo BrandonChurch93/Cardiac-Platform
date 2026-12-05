@@ -25,13 +25,28 @@ try{
   // What the page did since the loop's last goto, in the order it came, each with its ms since that goto.
   const seen=[];let t0=Date.now(),where={tier:null,size:null,code:null,address:null};
   const note=(kind,text)=>seen.push({kind,line:'+'+(Date.now()-t0)+' ms '+kind+': '+text});
-  page.on('request',req=>{if(req.isNavigationRequest()&&req.frame()===page.mainFrame())note('navigation asked',req.url())});
+  // Every request as this script heard of it: when it was begun, its kind, the status of its answer if one came, how it ended.
+  const asked=new Map(),against=at=>at>=t0?(at-t0)+' ms after the goto':(t0-at)+' ms before the goto';let lastGoto=t0;
+  page.on('request',req=>{asked.set(req,{at:Date.now(),kind:req.resourceType(),url:req.url(),status:null,end:null});if(req.isNavigationRequest()&&req.frame()===page.mainFrame())note('navigation asked',req.url())});
+  page.on('requestfinished',req=>{const a=asked.get(req);if(a)a.end='finished'});
   page.on('framenavigated',f=>{if(f===page.mainFrame())note('navigated',f.url())});
   page.on('domcontentloaded',()=>note('DOM content loaded',page.url()));page.on('load',()=>note('load',page.url()));page.on('crash',()=>note('page crashed',page.url()));
   page.on('pageerror',e=>note('page error',String(e)));
   page.on('console',m=>{if(m.type()==='error'||m.type()==='warning'||m.text().startsWith('[vite]'))note('console '+m.type(),m.text())});
-  page.on('requestfailed',req=>note('request failed',req.url()+' ('+(req.failure()?.errorText??'no reason given')+')'));
-  page.on('response',res=>{if(res.status()>=400)note('response '+res.status(),res.url())});
+  page.on('requestfailed',req=>{const a=asked.get(req);if(a)a.end='failed';
+    note('request failed',req.url()+' ('+(req.failure()?.errorText??'no reason given')+'); '+(a?'begun '+against(a.at)+'; kind '+a.kind+'; its answer: '+(a.status===null?'none came':'status '+a.status):'its beginning was not heard'))});
+  page.on('response',res=>{const a=asked.get(res.request());if(a)a.status=res.status();if(res.status()>=400)note('response '+res.status(),res.url())});
+  // A session to the browser, if one is at hand: its own words on the frames' loading. It listens only; it sends the page nothing.
+  let session='not at hand';
+  try{
+    const cdp=await page.context().newCDPSession(page);await cdp.send('Page.enable');const main=(await cdp.send('Page.getFrameTree')).frameTree.frame.id;
+    const frame=id=>id===main?'the main frame':'frame '+id;
+    cdp.on('Page.frameRequestedNavigation',e=>note('browser session: a navigation was requested',frame(e.frameId)+', reason "'+e.reason+'", disposition "'+e.disposition+'", to '+e.url));
+    cdp.on('Page.frameStartedLoading',e=>note('browser session: started loading',frame(e.frameId)));
+    cdp.on('Page.frameStoppedLoading',e=>note('browser session: stopped loading',frame(e.frameId)));
+    cdp.on('Page.frameNavigated',e=>note('browser session: navigated',frame(e.frame.id)+', type "'+e.type+'", to '+e.frame.url));
+    session='at hand; its words are in the list in order, each headed "browser session"';
+  }catch(e){session='not at hand: '+String(e).split('\n')[0]}
   const within=(work,ms)=>{let timer;return Promise.race([work.then(v=>({ok:true,v}),e=>({ok:false,why:'it threw: '+String(e).split('\n')[0]})),
     new Promise(done=>{timer=setTimeout(()=>done({ok:false,why:'no answer within '+ms/1000+' s'}),ms)})]).finally(()=>clearTimeout(timer))};
   const reading=async waited=>{
@@ -41,13 +56,32 @@ try{
     say('a trivial evaluate (1+1), given 5 s: '+(alive.ok?'answered '+alive.v+' after '+(Date.now()-began)+' ms':'NOT answered: '+alive.why));
     const dom=await within(page.evaluate(()=>({mains:[...document.querySelectorAll('main')].map(m=>({screen:m.getAttribute('data-screen'),drawn:m.checkVisibility?m.checkVisibility():null,box:(b=>[b.x,b.y,b.width,b.height].map(v=>Math.round(v)))(m.getBoundingClientRect())})),
       heart:(h=>h?{screen:h.getAttribute('data-screen'),state:h.getAttribute('data-heart-state'),caseSlug:h.getAttribute('data-case')}:null)(document.querySelector('#priorbeat-heart')),
+      came:performance.getEntriesByType('navigation').map(e=>({type:e.type,name:e.name,status:e.responseStatus??null})),resources:performance.getEntriesByType('resource').length,
+      scripts:[...document.scripts].map(x=>({type:x.type,src:x.getAttribute('src'),inline:x.textContent.length})),
       ready:document.readyState,rootChildren:document.getElementById('root')?.childElementCount??null,title:document.title,size:[innerWidth,innerHeight]})),5000);
     if(!dom.ok)say('the page\'s mains were NOT read: '+dom.why);
     else{
       list('main elements present',dom.v.mains.map(m=>'data-screen "'+m.screen+'", '+(m.drawn===null?'drawn: not asked':m.drawn?'drawn':'not drawn')+', box [x, y, w, h] '+JSON.stringify(m.box)));
       say('the heart: '+(dom.v.heart?'data-screen "'+dom.v.heart.screen+'", data-heart-state "'+dom.v.heart.state+'", data-case "'+dom.v.heart.caseSlug+'"':'none in the page')
         +'. document.readyState "'+dom.v.ready+'"; elements under #root: '+dom.v.rootChildren+'; title "'+dom.v.title+'"; the window '+dom.v.size.join('x'));
+      list('how the document came, by the page\'s own performance record (navigation entries)',dom.v.came.map(e=>'type "'+e.type+'", '+e.name+', status '+(e.status===null?'not given':e.status)));
+      say('resources the page\'s own performance record holds for this document: '+dom.v.resources);
+      list('script tags the document holds',dom.v.scripts.map(x=>'type "'+x.type+'", src '+(x.src===null?'none (inline, '+x.inline+' characters)':x.src)));
     }
+    const workers=page.workers(),service=page.context().serviceWorkers();
+    list('workers in the page',workers.map(w=>w.url()));list('service workers in the browser\'s context',service.map(w=>w.url()));
+    // What was asked for after the goto, as this script heard of it. "Before the page navigated" is before the first "navigated" noted since the goto.
+    const now=Date.now(),mine=[...asked.values()].filter(a=>a.at>=t0),navigated=seen.find(x=>x.kind==='navigated'),navigatedAt=navigated?t0+Number(navigated.line.match(/^\+(\d+) ms/)[1]):null;
+    const kinds=items=>Object.entries(items.reduce((sum,a)=>({...sum,[a.kind]:(sum[a.kind]??0)+1}),{})).map(([k,n])=>n+' '+k).join(', ')||'none';
+    const done=mine.filter(a=>a.end==='finished'),lost=mine.filter(a=>a.end==='failed'),open=mine.filter(a=>a.end===null);
+    say('asked for after the goto: '+mine.length+' requests'+(navigatedAt===null?'':' ('+mine.filter(a=>a.at<navigatedAt).length+' of them before the page navigated)')+': '+done.length+' finished ('+kinds(done)+'), '+lost.length+' failed ('+kinds(lost)+'), '+open.length+' still unanswered at the timeout ('+kinds(open)+')');
+    const row=a=>a.url+' (kind '+a.kind+'; begun '+against(a.at)+'; its answer: '+(a.status===null?'none came':'status '+a.status)+')';
+    list('finished, of those asked for after the goto'+(done.length>40?', the first 40 of '+done.length:''),done.slice(0,40).map(row));
+    list('answers of 400 and over, of those asked for after the goto',mine.filter(a=>a.status>=400).map(row));
+    list('still unanswered at the timeout, of those asked for after the goto, with their ages',open.map(a=>row(a)+', age '+(now-a.at)+' ms'));
+    const before=[...asked.values()].filter(a=>a.at<t0&&a.at>=lastGoto&&a.end!=='finished');
+    list('asked for before the goto (by the page before) and not finished',before.map(a=>row(a)+', '+(a.end===null?'still unanswered':'failed')));
+    say('a session to the browser: '+session);
     list('page errors, the script\'s own list, since the script began',errors);
     list('outside requests, the script\'s own list, since the script began',outside);
     const last=seen.map(x=>x.kind).lastIndexOf('navigation asked'),after=seen.slice(last<0?0:last);
@@ -63,7 +97,7 @@ try{
   for(const [tier,size] of Object.entries(cfg.layout.sizes)){
     await page.setViewportSize(size);
     for(const {s,path,p} of all){
-      where={tier,size,code:s.code,address:base+path};seen.length=0;t0=Date.now();
+      where={tier,size,code:s.code,address:base+path};seen.length=0;for(const [req,a] of asked)if(a.at<t0)asked.delete(req);lastGoto=t0;t0=Date.now();
       await page.goto(base+path);await at(s.code);
       assert.equal(await page.locator('#priorbeat-heart').getAttribute('data-heart-state'),s.heartState);
       assert.equal(await page.locator('#priorbeat-heart').getAttribute('data-case'),p?.slug??'');
