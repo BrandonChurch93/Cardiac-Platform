@@ -12,27 +12,43 @@ import {engine, fixturePaths} from '../src/engine/index.mjs';
 // paints a viewport, or claims that two passages fit in a phone screenshot.
 const enter = (book: WallBook, code: string) => reduce(book, {type: 'enter', code});
 const rowPairs = (s: string) => Object.fromEntries([...s.matchAll(/<dt>([^<]+)<\/dt><dd>([^<]+)<\/dd>/g)].map(m => [m[1], m[2]]));
+// Where the calculation stands. On this screen, PL-4, it is the pane's first block since
+// 5 December 2026 (the lead's orders of 12:13 and 12:36 AM MT: the answer stands first, the
+// Before line directly above it), no longer the last part of the study section. The reader
+// finds it by its own hooks wherever it stands: the Before line, then the result's card or
+// the line that says none is saved. The record is what stands before the study section,
+// without those.
+const calcParts = /<p data-guide-target="computed-before">[^<]*<\/p>|<div data-computed-study[^>]*>[\s\S]*?<\/p><\/div>|<p>No calculation saved for this selection\.[\s\S]*?<\/p>/g;
 function compare(book: WallBook, checkpoint: string) {
   const html = renderToStaticMarkup(<CaseContext.Provider value={{
     book: enter(book, 'PL-4'), dispatch: () => { throw Error('Static read dispatched an action'); }, phoneChart: true,
   }}><Workspace screen={byCode('PL-4')} patient={demo} dockedTools={false} slot={() => {}} open={() => {}} play={() => {}} previousStage="Plan"/></CaseContext.Provider>);
   const local = /<section\b[^>]*aria-label="Local wall study"[^>]*>([\s\S]*?)<\/section>/.exec(html);
   if (!local) throw Error('No local wall study on the comparison screen');
-  const beforeLocal = html.slice(0, local.index);
+  const found = html.match(calcParts) ?? [], results = found.filter(part => !part.startsWith('<p data-guide-target='));
+  // One result, the card or the line, never both; at most one Before line, directly above the result.
+  expect(results.length).toBe(1); expect(found.length - results.length).toBeLessThanOrEqual(1);
+  expect(html).toContain(found.join(''));
+  const calc = found.join(''), beforeLocal = html.slice(0, local.index).replace(calcParts, '');
+  // The hooks took the calculation and nothing more: the record still holds the state line
+  // and the plan select, and the study section keeps its own heading.
+  expect(beforeLocal).toMatch(/<div class="_state_[^"]*">[^<]+<b>\/<\/b>/);
+  expect(beforeLocal).toContain('data-guide-target="plan-version"');
+  expect(local[1].replace(calcParts, '')).toMatch(/^<h3>Local wall study<\/h3>/);
   const option = /<option\b[^>]*\bselected=""[^>]*>([^<]+)<\/option>/.exec(beforeLocal);
   const view = {
-    selection: option?.[1], recorded: rowPairs(beforeLocal), calculated: rowPairs(local[1]),
-    recordedCaption: beforeLocal.includes('The plan details above are recorded values.'),
+    selection: option?.[1], recorded: rowPairs(beforeLocal), calculated: rowPairs(calc),
+    recordedCaption: beforeLocal.includes('The plan details directly above are recorded values.'),
     sketchCaption: beforeLocal.includes('No recorded plan values apply.'),
-    noSaved: local[1].includes('No calculation saved for this selection.'),
+    noSaved: calc.includes('No calculation saved for this selection.'),
     // Read the result's own heading, not any heading elsewhere in the panel.
-    calcHeading: /<div data-computed-study[^>]*>\s*<h3>([^<]+)<\/h3>/.exec(local[1])?.[1] ?? null,
-    before: /data-guide-target="computed-before">([^<]+)<\/p>/.exec(local[1])?.[1] ?? null,
+    calcHeading: /<div data-computed-study[^>]*>\s*<h3>([^<]+)<\/h3>/.exec(calc)?.[1] ?? null,
+    before: /data-guide-target="computed-before">([^<]+)<\/p>/.exec(calc)?.[1] ?? null,
   };
   // Optional evidence output, from the panel under test, not the expected rows.
   // A rendered string is neither a browser visit nor evidence of visible fit.
   if (process.env.CARDIAC_COMPARE_ROWS === '1') {
-    const note = /<p>(User sketch · [^<]+|The plan details above are recorded values\.)<\/p>/.exec(beforeLocal)?.[1] ?? null;
+    const note = /<p>(User sketch · [^<]+|The plan details directly above are recorded values\.)<\/p>/.exec(beforeLocal)?.[1] ?? null;
     console.info('CARDIAC_COMPARE_ROW ' + JSON.stringify({checkpoint, ...view, selectionNote: note}));
   }
   return view;
