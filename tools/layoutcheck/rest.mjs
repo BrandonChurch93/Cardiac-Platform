@@ -1,0 +1,129 @@
+// THE REST READER. One reader of when a page is at rest, for every reader of the page: the judge's visits, a reading's own
+// visit (so the acts), and, written to be used the same way, the survey and the film's capture.
+//
+// Lead (5 December 2026, 9:01 AM MT): "The label layer says its own word on its own element, always there: `data-hairlines` =
+// `none` | `pending` | `held`. A page is AT REST for a reader when one reading finds frame.settled true, frame.atRest true, and
+// the layer's word `held` or `none`. A reading begins only then. No fixed wait. The watch after the start is not loosened."
+// And at 9:16 AM MT: a page with no readout, or a readout of version 1, is read by the quiet alone, listed, not void, and "the
+// layer's word asked all the same: `pending` waits under the bound, `held` or `none` begins, no word is `unstated`"; the asking
+// is bounded, and "the bound running out voids and names which of the three was missing"; the quiet after it; "then one look
+// in one call as the last thing before the reading"; "the same look once more as the first thing after the reading. If any of
+// the three is no longer true there, the reading is void and says which"; the first element with the attribute, and "More
+// than one element with it in the page: `unstated`, with the count said". At 9:51 AM MT: a word that is none of the three is
+// `unstated`, with the word it said.
+//
+// WHAT IT SAYS, in one word: `at rest`, `not at rest` (with which of the three), or `unstated`. Only `at rest` is a pass.
+// WHAT IT DOES NOT SAY. That the page will stay at rest: the look after the reading and the caller's own watch say what it did.
+// That the layer's word is true: the word is the layer's own claim of its own state (STATED by the page), and nothing here
+// looks at a line. That the three were true at one instant of the page: one look is one call of the page, in which the page's
+// script does not run between the three, and no more than that. Pure but for the page it is handed: no file, no browser of its own.
+import {inPage, takeSettled} from './readout.mjs';
+
+export const LAYER_WORD = 'data-hairlines', LAYER_SAYS = Object.freeze(['none', 'pending', 'held']);
+// The bound of the wait and how often it asks. Provisional: the figures the wait on frame.settled had, not lengthened.
+export const REST_BOUND_MS = 15000, REST_EVERY_MS = 250;
+export const restSays = 'a reading begins only at rest: one look finds frame.settled true, frame.atRest true and the label layer\'s word ' + LAYER_WORD
+  + ' held or none; rest is waited for at most ' + REST_BOUND_MS + ' ms after the ready mark, asked every ' + REST_EVERY_MS + ' ms (provisional figures); a page with no readout, or a readout with no '
+  + 'frame.settled, is read by the quiet alone and its layer\'s word is asked all the same; a layer with no word reads unstated and is not a pass';
+
+// IN THE PAGE. One look, in one call: the mark, the layer's word and how many elements carry one, and the readout's two words
+// through the wait's taker (readout.mjs, takeSettled, sent in as text). It stands alone: no name from this file.
+export function restLook(take) {
+  const atMs = Math.round(performance.now() * 10) / 10, h = document.getElementById('priorbeat-heart'), markStands = !!h && h.getAttribute('data-heart-ready') === 'true';
+  const layers = document.querySelectorAll('[data-hairlines]'), layer = {word: layers.length ? layers[0].getAttribute('data-hairlines') : null, elements: layers.length};
+  const none = {version: null, settled: null, atRest: null, reason: null};
+  if (!h || typeof h.priorbeatReadout !== 'function') return {atMs, markStands, layer, readout: 'no readout', ...none};
+  let got; try { got = take(h.priorbeatReadout()); } catch (e) { return {atMs, markStands, layer, readout: 'the readout threw', ...none, error: String(e).slice(0, 200)}; }
+  return {atMs, markStands, layer, readout: got.settled === null ? 'no frame.settled' : 'frame.settled', ...got};
+}
+
+// What one look comes to. Pure, and it stands alone: the wait runs it inside the page.
+//   atRest      true only where nothing is missing and the layer's word is stated
+//   missing     which of the three is not true: 'frame.settled', 'frame.atRest', 'data-hairlines' (the word is pending)
+//   layer       'none' | 'pending' | 'held' | 'unstated'
+//   unstated    why, in words, or null
+//   quietAlone  the page has no readout, or one with no frame.settled, or one that threw: its two words are not asked for
+export function restOf(look) {
+  const layer = look && look.layer, n = layer ? layer.elements : 0, w = layer ? layer.word : null, stated = n === 1 && (w === 'none' || w === 'pending' || w === 'held');
+  const unstated = stated ? null : n === 0 ? 'the page has no data-hairlines' : n > 1 ? n + ' elements of the page have data-hairlines' : 'data-hairlines says ' + JSON.stringify(w) + ', which is none of none, pending, held';
+  const quietAlone = !look || look.readout !== 'frame.settled', missing = [];
+  if (!quietAlone && look.settled !== true) missing.push('frame.settled');
+  if (!quietAlone && look.atRest !== true) missing.push('frame.atRest');
+  if (stated && w === 'pending') missing.push('data-hairlines');
+  return {atRest: missing.length === 0 && stated, missing, layer: stated ? w : 'unstated', unstated, quietAlone};
+}
+
+// IN THE PAGE. The bounded wait: the same look every everyMs until nothing is missing, for boundMs at most. It ends at once
+// where the ready mark is down, since a reading begins only while the mark stands. With a bound of 0 it asks once.
+// look, take, of: restLook, the taker and restOf, sent in as text. What comes back is the last look with the wait's own facts.
+export function restWait(look, take, of, boundMs, everyMs) {
+  return new Promise(done => {
+    const t = window.__layoutcheckTree || null, began = performance.now(), r = v => Math.round(v * 10) / 10; let asked = 0;
+    const ask = () => { const seen = look(take), is = of(seen), now = performance.now(); asked++;
+      if (!is.missing.length || !seen.markStands || now - began >= boundMs) return done({...seen, asked, boundMs, everyMs, waitedMs: r(now - began), beganAtMs: r(began), endedAtMs: r(now),
+        endedAfterReadyMs: t && t.ready !== null && t.ready !== undefined ? r(now - t.ready) : null, missing: is.missing});
+      setTimeout(ask, everyMs); };
+    ask();
+  });
+}
+// The two expressions for a page: `await page.evaluate(restAsk)` is one look; `await page.evaluate(restWaitAsk(...))` the wait.
+export const restAsk = inPage(restLook, takeSettled);
+export const restWaitAsk = (boundMs = REST_BOUND_MS, everyMs = REST_EVERY_MS) => inPage(restWait, restLook, takeSettled, restOf, boundMs, everyMs);
+
+// THE READER. page: anything with `evaluate(text)` that runs the text in the page (Playwright's page). The order is the
+// ruled one: the bounded wait; then the caller's own stillness (`quiet`: the judge's is its quiet on the tree and its look at
+// the level; a caller with none passes nothing); then ONE LOOK as the last thing before the reading. A look that is not at
+// rest goes back to the wait under what is left of the same bound; with the bound used up the reader ends and says so.
+// `quiet` may return false: the page must be waited for from the start (the judge: the mark went down and has been waited for
+// again), and the bound begins again. What comes back:
+//   word            'at rest' | 'not at rest' | 'unstated'   (only 'at rest' is a pass)
+//   is              restOf(look)
+//   look            the one look, to keep: the same look is owed once more as the first thing after the reading (restAsk)
+//   wait            the last wait's record, with the askings and the waiting of every wait since the bound began
+export async function readRest(page, {boundMs = REST_BOUND_MS, everyMs = REST_EVERY_MS, quiet = null, now = Date.now} = {}) {
+  let until = now() + boundMs, wait, look, asked = 0, waitedMs = 0, beganAtMs = null, backToTheWait = 0, startedAgain = 0;
+  for (;;) {
+    wait = await page.evaluate(restWaitAsk(Math.max(0, until - now()), everyMs));
+    asked += wait.asked; waitedMs += wait.waitedMs; beganAtMs ??= wait.beganAtMs;
+    if (quiet && (await quiet(wait)) === false) { until = now() + boundMs; asked = 0; waitedMs = 0; beganAtMs = null; backToTheWait = 0; startedAgain++; continue; }
+    look = await page.evaluate(restAsk);
+    if (!restOf(look).missing.length || now() >= until) break;
+    backToTheWait++;
+  }
+  const is = restOf(look);
+  return {word: is.missing.length ? 'not at rest' : is.unstated ? 'unstated' : 'at rest', is, look, wait: {...wait, asked, waitedMs: Math.round(waitedMs * 10) / 10, boundMs, beganAtMs}, backToTheWait, startedAgain};
+}
+
+// ---- Words. Pure. ----
+
+// What each named one of the three said at a look.
+const SAID = {
+  'frame.settled': x => x.readout === 'frame.settled' ? 'frame.settled was ' + x.settled : 'frame.settled was not given (' + x.readout + ')',
+  'frame.atRest': x => x.readout !== 'frame.settled' ? 'frame.atRest was not given (' + x.readout + ')' : x.atRest === null || x.atRest === undefined ? 'frame.atRest was not given' : 'frame.atRest was ' + x.atRest,
+  'data-hairlines': x => x.layer.elements === 0 ? 'data-hairlines was not there' : x.layer.elements > 1 ? 'data-hairlines was on ' + x.layer.elements + ' elements' : 'data-hairlines was ' + JSON.stringify(x.layer.word),
+};
+export const saidOf = (look, names) => names.map(n => SAID[n](look)).join(', ');
+// The layer's word at a look, for a view's line.
+export const layerWord = look => { if (!look) return 'not looked at'; const is = restOf(look); return is.unstated ? 'unstated (' + is.unstated + ')' : is.layer; };
+// Which of the three were true at the look before the reading and are not at the look after it.
+const TRUE = {
+  'frame.settled': x => x.readout === 'frame.settled' && x.settled === true,
+  'frame.atRest': x => x.readout === 'frame.settled' && x.atRest === true,
+  'data-hairlines': x => x.layer.elements === 1 && (x.layer.word === 'held' || x.layer.word === 'none'),
+};
+export const restLost = (atStart, atEnd) => !atStart || !atEnd ? [] : Object.keys(TRUE).filter(n => TRUE[n](atStart) && !TRUE[n](atEnd));
+// The look before the reading was not at rest: the bound ran out. leaveOut: names another sentence has spoken for.
+export function notAtRestSentence(where, look, boundMs, leaveOut = []) {
+  const names = look ? restOf(look).missing.filter(n => !leaveOut.includes(n)) : [];
+  return names.length ? 'the page was not at rest inside the ' + boundMs + ' ms it is waited for after the ready mark (provisional figure; ' + where + '): ' + saidOf(look, names) : null;
+}
+// The look after the reading: what was true before it and is no longer.
+export function lostRestSentence(where, atStart, atEnd) {
+  const names = restLost(atStart, atEnd);
+  return names.length ? 'the page was at rest when the reading began and not when it ended (' + where + '): ' + saidOf(atEnd, names) : null;
+}
+// The layer had no word at the look before the reading.
+export function unstatedSentence(where, look) {
+  const why = look ? restOf(look).unstated : null;
+  return why ? 'the label layer\'s word is unstated (' + where + '): ' + why : null;
+}

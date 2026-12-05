@@ -131,7 +131,8 @@ test('the readout is asked once more when the reading begins, through the same w
 // whole to takeActs, which it has from readout.mjs and sends into the page with inPage.
 // The judge's own are five from 8:11 AM MT on the same day: the look at the level (tree.mjs, levelSeen) is the second in tree.mjs
 // (lead: "It saves canvas.pixelRatio and the length of quality.log at the start and end of every reading").
-const OWN_CALLS = [['tree.mjs', ''], ['tree.mjs', ''], ['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']], ACTS = 'acts.mjs';
+// And six from 9:01 AM MT: the rest reader's one look (rest.mjs, restLook; lead: "one reader of that rest under tools").
+const OWN_CALLS = [['rest.mjs', ''], ['tree.mjs', ''], ['tree.mjs', ''], ['visit.mjs', ''], ['visit.mjs', ''], ['visit.mjs', '']], ACTS = 'acts.mjs';
 function readoutCallFaults(texts) {
   const faults = [], calls = [], acts = texts.find(([f]) => f === ACTS);
   for (const [f, text] of texts) for (const m of text.matchAll(/priorbeatReadout\s*\(([^)]*)\)/g)) calls.push([f, m[1]]);
@@ -145,7 +146,7 @@ function readoutCallFaults(texts) {
   return faults;
 }
 
-test('the readout is called in five places, with no argument, and its parts leave the page through the list alone', () => {
+test('the readout is called in six places, with no argument, and its parts leave the page through the list alone', () => {
   const dir = new URL('./', import.meta.url), files = readdirSync(dir).filter(f => f.endsWith('.mjs') && !f.endsWith('.test.mjs') && !f.endsWith('.node-test.mjs')).sort();
   // Version 2 throws a TypeError for an argument that is not an object, or an object with a key but `visible`. The judge passes none.
   // Three in the visits; the fourth is the wait on frame.settled (tree.mjs, settledWait); the fifth is the look at the level (tree.mjs, levelSeen).
@@ -162,7 +163,7 @@ test('the readout is called in five places, with no argument, and its parts leav
 });
 
 test('the reading that acts is the one caller beside the judge, through takeActs; any other caller and any other key is a fault', () => {
-  const own = [['tree.mjs', 'h.priorbeatReadout() h.priorbeatReadout()'], ['visit.mjs', 'h.priorbeatReadout() h.priorbeatReadout() h.priorbeatReadout()']];
+  const own = [['rest.mjs', 'h.priorbeatReadout()'], ['tree.mjs', 'h.priorbeatReadout() h.priorbeatReadout()'], ['visit.mjs', 'h.priorbeatReadout() h.priorbeatReadout() h.priorbeatReadout()']];
   const good = "import {inPage, takeActs} from './readout.mjs';\nconst ask = inPage(take => { const h = document.getElementById('priorbeat-heart');\n"
     + "  try { return take(h.priorbeatReadout()); } catch (e) { return {error: String(e)}; } }, takeActs);\nconst held = still?.readout?.before?.frame?.frozen === true || said.atRest;";
   assert.deepEqual(readoutCallFaults(own), []); // this branch: the file is not in the folder
