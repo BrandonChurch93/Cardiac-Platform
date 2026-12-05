@@ -140,6 +140,27 @@ A reading's file exports `reading`:
 
 A reading imports from `reading-kit.mjs`, `visit.mjs`, `census.mjs`, `ink.mjs`, `outline.mjs` and `basis.mjs`. It does not import `readings.mjs`, and it changes no file but its own and its one line in the list. Markers on the page are claims for a reading as for the judge: no reading passes a clause on a mark alone. A number with no kit source prints the word provisional. `readings.test.mjs` holds these rules with no browser; `live.test.mjs` runs a reading made in the test through a real page.
 
+## The subject's behaviours (a list beside the limits)
+
+Lead, 5 December 2026, 6:25 AM MT: "they are the subject's behaviours, not layout limits, and I stretch no limit to hold them. They get a list of their own in the inventory, beside the limits: two entries, the drag (line 50) and the reset (line 73), each with its kit line... The refusal of an unknown clause stays."
+
+The list is `behaviours` in `inventory.mjs`, fixed there as the clauses of the limits are:
+
+- `behaviours/drag-follows-the-hand-coasts-and-settles`: `kit/02-SUBJECT.md` line 50, "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and settles."
+- `behaviours/reset-control-or-key-brings-it-back`: `kit/02-SUBJECT.md` line 73, "Press the reset control or `R` to bring it back."
+
+`behaviours.test.mjs` holds each entry's words to the line of the kit it names. The judge reads the kit there and never changes it.
+
+What the list is and is not:
+
+- It is in no cell and no count of the cells. The config's limits stay eleven; the cells stay screens × sizes × limits; the line of the cells' counts is as it was.
+- A reading may own a behaviour by its name, whole, as it owns a clause (`clauses: ['behaviours/reset-control-or-key-brings-it-back']`), with a fixture page that must be judged satisfied or not applicable and one that must be judged failed. It returns one observation of it for a view, `{limit: 'behaviours', clause, result, reason, facts}`. `satisfied` and `not-applicable` speak for the whole behaviour on that view; a behaviour proven in one half and open in the other is `unproven`, and its reason says which half is which. `judge.mjs` speaks for no behaviour.
+- A name that is not on the list is refused as any unknown clause is: before the pass for a reading that names it (exit 2), and in the pass for an observation of it (exit 2).
+- The pass keeps a row for each behaviour on each view visited (`behaviours.rows` in the audit, with the counts): passed, failed, unproven or not applicable. A behaviour no reading spoke for on a view is unproven there, and the row says so. Today no reading is registered, so both are unproven on every view.
+- The command prints the list with each kit line and its counts, every failure whole, and the unproven a reading spoke for by their reasons. The lines stand after the cells' counts and before the two last lines, which are unchanged.
+- NOT RULED, the judge's own choice until the lead rules: a behaviour failed or unproven on a view visited keeps the pass from reading `complete` (exit 1), as a cell does. It changes no cell. A partial run stays a partial run.
+- No reading measures the drag (line 50). It stands on the list unproven until one does.
+
 ## Records command (older stored evidence; not a verdict)
 
 Everything below this heading describes `node tools/layoutcheck/records.mjs`, which reads stored receipts. `npm run layoutcheck` does not import it and no record can change a cell of the live judgement.

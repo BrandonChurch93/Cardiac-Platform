@@ -6,7 +6,7 @@ import {writeFileSync, readdirSync, statSync} from 'node:fs';
 import {availableParallelism} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-import {bandRule, fixtureTuple, inventory, settle, summarize} from './inventory.mjs';
+import {bandRule, behaviourLines, behavioursOf, fixtureTuple, inventory, knownClauses, settle, summarize} from './inventory.mjs';
 import {distFingerprint, newOutput, root, sha, subject} from './bind.mjs';
 import {quoteFinder} from './basis.mjs';
 import {judgeFromDisk} from './disk.mjs';
@@ -41,7 +41,7 @@ async function main() {
   const cells = inventory(config), tuples = new Map();
   // The readings registered beside the judge (readings.mjs) are held to the inventory before anything is visited: a reading that
   // is not whole refuses the pass (exit 2), it does not colour a verdict.
-  checkReadings(readings, new Set(cells.flatMap(c => c.clauses.map(k => c.limit + '/' + k.id))));
+  checkReadings(readings, knownClauses(cells)); // the clauses of the limits, and the subject's behaviours, which stand beside them (inventory.mjs)
   const fixtures = allFixtures();
   for (const c of cells) if (!tuples.has(c.screen + '/' + c.size)) tuples.set(c.screen + '/' + c.size, {id: c.screen + '/' + c.size, screen: c.screen, size: c.size, path: c.path, width: c.width, height: c.height, band: c.band});
   let chosen = [...tuples.values()];
@@ -98,8 +98,10 @@ async function main() {
   for (const [n, t] of chosen.entries()) judged.push({tuple: t, ...await judgeFromDisk({dir, record: records[n], tuple: t, config, configText, basis})});
   // What is judged across the screens of one size (the content edges of the top and the bottom line), among the tuples of this run.
   const across = acrossScreens(judged);
+  // What was said of the subject's behaviours goes to a list of its own (inventory.mjs): it reaches no cell and no count of the cells.
+  const behaved = behavioursOf(judged);
   for (const [n, t] of chosen.entries()) {
-    const j = judged[n];
+    const j = behaved.forCells[n];
     for (const o of j.observations) {
       const cell = cells.find(c => c.screen === t.screen && c.size === t.size && c.limit === o.limit), rule = cell?.clauses.find(c => c.id === o.clause);
       if (!rule) throw Error('observation for an unknown clause ' + o.limit + '/' + o.clause);
@@ -120,7 +122,7 @@ async function main() {
   // The watch on the tree, for the record: the numbers are provisional and say so. A void reading makes the pass INCOMPLETE.
   const watched = chosen.map((t, n) => ({id: t.id, record: records[n]}));
   const treeWatch = {provisional: true, quietMs: QUIET_MS, boundMs: QUIET_BOUND_MS, says: quietSays, settledBoundMs: SETTLED_BOUND_MS, settledEveryMs: SETTLED_EVERY_MS, settledSays, lines: watched.map(w => treeLine(w.id, w.record)), ...treeLists(watched)};
-  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, voided: treeWatch.voided.length});
+  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, voided: treeWatch.voided.length, behaviours: behaved});
   const clauseCounts = {};
   for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
   const report = {schema: 'cardiac-layout-live/1', scope: 'live layout judgement of committed source; not overall Phase 2 acceptance',
@@ -131,7 +133,8 @@ async function main() {
     browser: {path: browserPath(), version, flags: browserFlags, deviceScaleFactor: 1, jobs}, machine: {cores: availableParallelism(), platform: process.platform, node: process.version},
     ...(readings.length ? {readings: readings.map(r => ({name: r.name, clauses: r.clauses, ...(r.parts ? {parts: r.parts} : {}), bands: r.bands ?? ['wide', 'medium', 'sheets'], visit: !!r.visit, fixtures: r.fixtures.length}))} : {}),
     output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
-    limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
+    limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells,
+    behaviours: {list: behaved.list, views: behaved.views, counts: behaved.counts, failed: behaved.failed, unproven: behaved.unproven, note: behaved.note, rows: behaved.rows}};
   report.treeWatch = treeWatch;
   // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
   const written = readdirSync(dir).map(f => statSync(join(dir, f))).filter(st => st.isFile());
@@ -148,6 +151,7 @@ async function main() {
     // The result stands on a line of its own so that a caller can match the whole line.
     console.log(counts.passed + ' passed; ' + counts.failed + ' failed; ' + counts.unproven + ' unproven; ' + counts.notApplicable + ' not applicable.');
     for (const [k, c] of Object.entries(clauseCounts)) if (c.passed || c.failed) console.log('  ' + k + ': ' + c.passed + ' passed, ' + c.failed + ' failed, ' + c.unproven + ' unproven, ' + c.notApplicable + ' outside this size by the inventory or not applicable');
+    for (const line of behaviourLines(report.behaviours)) console.log(line);
     if (faulted.length) console.log('Load faults: ' + faulted.join(', '));
     if (!asListed) console.log('Files not as the audit lists them: ' + listed.inTheFolderAndNotListed.length + ' in the folder and not listed, ' + listed.listedAndNotInTheFolder.length + ' listed and not in the folder, ' + listed.listedTwice.length + ' listed twice.');
     if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
