@@ -1,0 +1,149 @@
+// FIXTURE smoke for one thing: a one-move flick that begins on a spot, by finger, run many times at one size.
+// Not product evidence and not the judge.
+//
+// Why: one run in three of the drag smoke's flick case once showed almost no heart pixels changed. This script runs the
+// same flick over and over and reads, for each run, what the page heard and what the heart did WHILE it coasted as well
+// as where it came to rest: a heart thrown hard can go whole turns round and stop facing as it began, and a picture
+// taken only at rest cannot tell that from a turn that was lost.
+//
+// It makes its own build in the folder it is given, with made-up "show": "dwell" lines added to the config in memory
+// (no file in config/ is touched) and made-up anchors sent to the page as the drawn-frame event, so that a spot exists.
+// The scene's numbers are imported by name through the repo's build tool. One is not exported (the radians a pixel of
+// travel turns the heart); it is read from the scene's text for the forecast alone, and the forecast is left out if it
+// cannot be read.
+//
+// Run from the repo root, with nothing else running on the machine:
+//   node src/app/hairlines/smoke-flick.mjs <new folder outside the repo>
+//   HAIRLINE_FLICK_RUNS=20 HAIRLINE_FLICK_SIZE=tablet HAIRLINE_FLICK_GAP_MS=8 are the defaults. The gap is the wait between
+//   the down, the one move and the lift; it sets how hard the heart is thrown, and so where it comes to rest.
+//   HAIRLINE_FLICK_DOWN_TO_UP_MS=18.6 writes the time on each event sent, so that the down-to-up time is the one asked for.
+import {build, createServer, preview} from 'vite';
+import {chromium} from 'playwright-core';
+import sharp from 'sharp';
+import {existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {execFileSync} from 'node:child_process';
+
+const out = resolve(process.argv[2] ?? '');
+if (!process.argv[2] || existsSync(out) || out.startsWith(resolve('.') + '/')) throw Error('Give a new folder outside the repo');
+mkdirSync(out, {recursive: true});
+const cfg = JSON.parse(readFileSync('config/showcase.json', 'utf8'));
+const path = code => cfg.routes.app + cfg.screens.find(s => s.code === code).address;
+// The scene's own thresholds, imported by name from its module (a plain node script cannot import a .ts file, so the
+// repo's build tool loads it).
+const reader = await createServer({logLevel: 'error', configFile: false, appType: 'custom', server: {middlewareMode: true, hmr: false, ws: false, watch: null}, optimizeDeps: {noDiscovery: true}});
+const {PRESS_SLOP_TOUCH_PX: slopFinger, CLICK_AFTER_TURN_MS: afterTurnMs} = await reader.ssrLoadModule('/src/core/spot-press.ts');
+const {coastWay, TURN} = await reader.ssrLoadModule('/src/core/heart-turn.ts');
+await reader.close();
+if (![slopFinger, afterTurnMs].every(Number.isFinite) || typeof coastWay !== 'function' || !Number.isFinite(TURN?.coastMaxMs)) throw Error('the scene does not export the names this smoke reads');
+const perPx = Number(/TURN_RADIANS_PER_PX=([.\d]+)/.exec(readFileSync('src/core/visitor-runtime.ts', 'utf8'))?.[1] ?? NaN);
+
+const fixtureLabels = {'FI-4': [
+  {id: 'speed-healthy', anchor: 'speed-healthy', value: 'cases.wren.speeds.healthyMuscle'},
+  {id: 'speed-channel-entrance', anchor: 'speed-channel-entrance', value: 'cases.wren.speeds.channel1Entrance', show: 'dwell'},
+]};
+const dist = join(out, 'dist');
+await build({logLevel: 'error', build: {outDir: dist}, plugins: [{name: 'fixture-dwell-labels', enforce: 'pre', transform(code, id) {
+  if (!id.split('?')[0].endsWith('/config/showcase.json')) return null;
+  const c = JSON.parse(code); c.layout.hairlines.labels = fixtureLabels; return JSON.stringify(c);
+}}]});
+mkdirSync(join(dist, 'credits'));
+symlinkSync(resolve('config'), join(out, 'config'));
+execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cwd: out});
+const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
+const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+const runs = Number(process.env.HAIRLINE_FLICK_RUNS ?? 20), sizeName = process.env.HAIRLINE_FLICK_SIZE ?? 'tablet', travel = 120, gap = Number(process.env.HAIRLINE_FLICK_GAP_MS ?? 8),
+  stamped = process.env.HAIRLINE_FLICK_DOWN_TO_UP_MS ? Number(process.env.HAIRLINE_FLICK_DOWN_TO_UP_MS) : null;
+const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), size: sizeName, travelPx: travel, gapMs: gap, downToUpMsAsked: stamped,
+  fromTheScene: {slopFinger, afterTurnMs, coastMaxMs: TURN.coastMaxMs, halfLifeMs: TURN.halfLifeMs, radiansPerPxReadFromText: Number.isFinite(perPx) ? perPx : null}, runs: [], errors: []};
+const round = (n, to = 100) => Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
+const spot = 'speed-channel-entrance';
+/** Where the scene's own rule puts the heart after this flick, in whole turns: the travel past the slop, and the coast from the speed it gives. */
+const forecast = downToUpMs => { if (!Number.isFinite(perPx) || !(downToUpMs > 0)) return null; const turned = (travel - slopFinger) * perPx; return (turned + coastWay(turned / downToUpMs, TURN.coastMaxMs)) / (2 * Math.PI); };
+
+const frameFor = (slot, index) => {
+  const h = Math.min(slot.height * 0.62, slot.width * 0.7), w = h * 0.86, cx = slot.left + slot.width / 2, cy = slot.top + slot.height / 2;
+  const envelope = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+  const on = (u, v) => [envelope[0] + w * u, envelope[1] + h * v];
+  const anchors = [['speed-healthy', on(0.34, 0.40)], ['speed-channel-entrance', on(0.5, 0.62)]].map(([id, rest]) => ({id, rest, screen: rest, travel: 0, facing: true, depth: 0, scenePoint: [0, 0, 0]}));
+  return {FIXTURE: true, frame: {index, timeMs: index * 1000 / 60}, envelope, anchors};
+};
+
+try {
+  const size = cfg.layout.sizes[sizeName]; if (!size) throw Error('No size named ' + sizeName);
+  const [width, height] = Array.isArray(size) ? size : [size.width, size.height];
+  const context = await browser.newContext({viewport: {width, height}, deviceScaleFactor: 1, hasTouch: true, isMobile: width < 1000});
+  report.viewport = [width, height];
+  // The scene's own pictures are kept from the layer (a fixture run answers only its made-up frames) and each is read as
+  // it is drawn: a small copy of the heart's canvas, so that two pictures can be told apart without a screenshot.
+  await context.addInitScript(() => { window.__pics = []; window.__hand = [];
+    const small = document.createElement('canvas'); small.width = small.height = 48; const pen = small.getContext('2d', {willReadFrequently: true});
+    window.addEventListener('priorbeat:drawn', e => { if (e.detail?.FIXTURE) return; e.stopImmediatePropagation();
+      const canvas = document.querySelector('#priorbeat-heart canvas'); let cells = null;
+      try { pen.clearRect(0, 0, 48, 48); pen.drawImage(canvas, 0, 0, 48, 48); cells = pen.getImageData(0, 0, 48, 48).data; } catch { cells = null; }
+      window.__pics.push({t: performance.now(), cells}); }, true);
+    for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click']) window.addEventListener(type, e => { window.__hand.push({type, t: e.timeStamp, x: Math.round(e.clientX), kind: e.pointerType ?? ''}); }, true); });
+  const page = await context.newPage(), cdp = await context.newCDPSession(page);
+  page.on('pageerror', e => report.errors.push(e.message));
+  await page.goto(base + path('FI-4'));
+  await page.locator('#priorbeat-heart[data-heart-ready="true"] canvas').waitFor({timeout: 30000});
+  await page.locator('[data-hairline-layer]').waitFor({state: 'attached'});
+  const slot = await page.evaluate(() => { const r = document.getElementById('priorbeat-heart').getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height}; });
+  let index = 0;
+  const run = async n => { const frames = Array.from({length: n}, () => frameFor(slot, index++)); return page.evaluate(({frames, spot}) => {
+    const heart = document.getElementById('priorbeat-heart'); for (const f of frames) heart.dispatchEvent(new CustomEvent('priorbeat:drawn', {detail: f}));
+    return document.querySelector('button[data-hairline-spot="' + spot + '"]')?.getAttribute('aria-pressed') ?? null; }, {frames, spot}); };
+  await run(60);
+  const at = await page.evaluate(spot => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, spot);
+  if (!at) throw Error('no spot in the page');
+  const [x, y] = at;
+  report.waveHeld = await page.evaluate(() => { const b = document.querySelector('button[aria-label="Pause wave"]'); if (!b) return false; b.click(); return true; });
+  await wait(1500);
+  const clip = {x: Math.max(0, Math.floor(slot.left)), y: Math.max(0, Math.floor(slot.top)), width: Math.floor(Math.min(width, slot.left + slot.width) - Math.max(0, slot.left)), height: Math.floor(Math.min(height, slot.top + slot.height) - Math.max(0, slot.top))};
+  report.heartPixels = clip.width * clip.height;
+  const shot = async () => { const style = await page.addStyleTag({content: '[data-hairline-layer]{visibility:hidden!important}'}); const png = await page.screenshot({clip}); await style.evaluate(el => el.remove());
+    return (await sharp(png).ensureAlpha().raw().toBuffer({resolveWithObject: true})).data; };
+  const differ = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) > 8 || Math.abs(a[i + 1] - b[i + 1]) > 8 || Math.abs(a[i + 2] - b[i + 2]) > 8) n++; return n; };
+  const touch = (type, px, py, stamp) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}], ...(stamp === undefined ? {} : {timestamp: stamp})});
+  { const a = await shot(); await wait(400); report.changedWithNoHand = differ(a, await shot()); }
+
+  for (let n = 1; n <= runs; n++) {
+    const before = await shot(), mark = await page.evaluate(() => ({pics: window.__pics.length, hand: window.__hand.length}));
+    // Sent `gap` ms apart (8 unless told) without waiting for the page to answer each one, as a quick hand is.
+    // When a down-to-up time is asked for, each event is sent with its own time written on it (seconds since 1970), so the
+    // time between the down and the lift is the asked one and not what the timers of this script happened to give.
+    const t0 = Date.now() / 1000, stamp = part => stamped === null ? undefined : t0 + stamped * part / 1000;
+    const sent = [touch('touchStart', x, y, stamp(0))]; await wait(gap); sent.push(touch('touchMove', x + travel, y, stamp(0.5))); await wait(gap); sent.push(touch('touchEnd', 0, 0, stamp(1)));
+    await Promise.all(sent);
+    await wait(TURN.coastMaxMs + 600);
+    const pressed = await run(20), settled = await shot(); await wait(300); const later = await shot();
+    const seen = await page.evaluate(m => {
+      const hand = window.__hand.slice(m.hand), down = hand.find(h => h.type === 'pointerdown'), up = hand.find(h => h.type === 'pointerup'), moves = hand.filter(h => h.type === 'pointermove');
+      const still = window.__pics[m.pics - 1]?.cells ?? null, pics = window.__pics.slice(m.pics);
+      const cellsOff = cells => { if (!still || !cells) return null; let n = 0; for (let i = 0; i < cells.length; i += 4) if (Math.abs(cells[i] - still[i]) > 8 || Math.abs(cells[i + 1] - still[i + 1]) > 8 || Math.abs(cells[i + 2] - still[i + 2]) > 8) n++; return n; };
+      const lit = still ? (() => { let n = 0; for (let i = 0; i < still.length; i += 4) if (still[i] + still[i + 1] + still[i + 2] > 24) n++; return n; })() : null;
+      const after = up ? pics.filter(p => p.t > up.t) : [];
+      return {hand: hand.map(h => h.type.replace('pointer', '') + '@' + (up ? Math.round((h.t - up.t) * 10) / 10 : Math.round(h.t)) + ':' + h.x).join(' '), kinds: [...new Set(hand.map(h => h.kind).filter(Boolean))].join(','),
+        movesHeard: moves.length, cancels: hand.filter(h => h.type === 'pointercancel').length, clicks: hand.filter(h => h.type === 'click').length,
+        downToMoveMs: down && moves[0] ? moves[0].t - down.t : null, downToUpMs: down && up ? up.t - down.t : null,
+        picturesFromDownToRelease: up && down ? pics.filter(p => p.t >= down.t && p.t <= up.t).length : null, picturesAfterRelease: after.length, lastPictureMsAfterRelease: after.length ? Math.round(after.at(-1).t - up.t) : null,
+        cellsOfTheSmallCopyThatHoldTheHeart: lit, cellsChangedInEachPictureAfterTheDown: pics.map(p => cellsOff(p.cells)), };
+    }, mark);
+    const cells = seen.cellsChangedInEachPictureAfterTheDown.filter(c => c !== null), turns = forecast(seen.downToUpMs);
+    report.runs.push({run: n, heartPixelsChangedAtRest: differ(before, settled), heartPixelsChangedAfterRest: differ(settled, later), movesHeard: seen.movesHeard, picturesAfterRelease: seen.picturesAfterRelease,
+      lastPictureMsAfterRelease: seen.lastPictureMsAfterRelease, picturesFromDownToRelease: seen.picturesFromDownToRelease, mostCellsChangedInAnyPictureWhileItTurned: cells.length ? Math.max(...cells) : null,
+      cellsChangedInTheLastPicture: cells.length ? cells.at(-1) : null, cellsOfTheSmallCopyThatHoldTheHeart: seen.cellsOfTheSmallCopyThatHoldTheHeart, cellsChangedInEachPicture: seen.cellsChangedInEachPictureAfterTheDown,
+      downToMoveMs: seen.downToMoveMs === null ? null : round(seen.downToMoveMs), downToUpMs: seen.downToUpMs === null ? null : round(seen.downToUpMs),
+      forecastWholeTurns: turns === null ? null : round(turns, 1000), forecastDegreesFromWhereItBegan: turns === null ? null : round(Math.abs(turns - Math.round(turns)) * 360, 10),
+      cancels: seen.cancels, clicks: seen.clicks, pointerKinds: seen.kinds, spotPressedAfter: pressed, hand: seen.hand});
+    await wait(afterTurnMs + 200);
+  }
+  await page.screenshot({path: join(out, sizeName + '-FIXTURE-flick-end.png')});
+  await context.close();
+} catch (e) { report.errors.push(String(e?.stack ?? e)); }
+finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
+writeFileSync(join(out, 'FIXTURE-flick-report.json'), JSON.stringify(report, null, 1));
+console.log('==', sizeName, JSON.stringify({viewport: report.viewport, gapMs: gap, downToUpMsAsked: stamped, waveHeld: report.waveHeld, heartPixels: report.heartPixels, changedWithNoHand: report.changedWithNoHand, fromTheScene: report.fromTheScene}));
+for (const r of report.runs) { const {cellsChangedInEachPicture, hand, ...line} = r; console.log('   run', JSON.stringify(line)); console.log('      hand', hand, '| cells changed in each picture', JSON.stringify(cellsChangedInEachPicture)); }
+console.log('errors', JSON.stringify(report.errors));
+console.log('FIXTURE flick smoke written to', out);
