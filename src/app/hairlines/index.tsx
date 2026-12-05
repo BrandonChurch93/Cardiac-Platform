@@ -72,7 +72,7 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   let laidOut = false, rowsOwed = false, pictureAt = 0;
   /** For the layer's word: in the last picture a pointer rested on a spot, its time not yet run out, and that rest will bring its label. */
   let resting = false;
-  /** A scroll has asked for a picture and none has come since. */
+  /** A scroll has asked for a picture and none has come since: the word is pending meanwhile. */
   let askedAtScroll = false;
   let ring: HTMLElement | null = null;
   /** The selections that were away after the last layout: one of them that faces again gives way if no line is free. */
@@ -203,10 +203,11 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   const sceneThere = () => { const heart = document.getElementById?.(heartId); return !!heart && heart.getAttribute('role') !== 'status'; };
   /**
    * The layer's word (word.ts), written on the layer's own element when it changes and never taken off. `soon`: the
-   * visitor has just asked for something that the next picture will show, so the labels do not stand.
+   * visitor has just asked for something that the next picture will show, so the labels do not stand. A scroll that
+   * has asked for a picture keeps the word pending until that picture has come, whoever has the word said meanwhile.
    */
   const say = (soon = false) => {
-    const word: Word = soon ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: rowsOwed || selected.size > 0 || labels.some(l => l.show === 'load'),
+    const word: Word = soon || (askedAtScroll && sceneThere()) ? 'pending' : wordFor({scene: sceneThere(), laidOut, owed: rowsOwed || selected.size > 0 || labels.some(l => l.show === 'load'),
       phases: pieces.map(p => p.life.phase), answering: [...answers.values()].some(answer => !still(answer, pictureAt)), resting});
     if (root.getAttribute(wordAttribute) !== word) root.setAttribute(wordAttribute, word);
   };
@@ -482,13 +483,14 @@ export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivEl
   /**
    * A pane that scrolls moves a row and no picture comes for it on a page whose wave is held: the row's line would stay
    * where the row was. So a scroll asks for one picture, where a row names a site and the band draws rows' lines; however
-   * many scrolls come, one asking until that picture has come (ruling of the lead, 5 December 2026). The word is not
-   * changed here: what the picture finds says it. On a page held for study the scene draws none for the asking.
+   * many scrolls come, one asking until that picture has come (ruling of the lead, 5 December 2026). The word is
+   * pending from the asking until that picture, whose layout then says it: a reader that waits for `held` is never
+   * handed a line that is off its row. On a page held for study the scene draws none for the asking.
    */
   const onScroll = () => {
     if (askedAtScroll || !sceneThere() || (medium && !medium.matches)) return;
     if (!pieces.some(p => p.kind === 'source') && !(typeof document.querySelectorAll === 'function' && document.querySelectorAll('[data-hairline-source]').length > 0)) return;
-    askedAtScroll = true; ask();
+    askedAtScroll = true; soon();
   };
   const onWheel = (e: WheelEvent) => { passWheel(e, document.getElementById?.(heartId)?.querySelector?.('canvas'), init => new WheelEvent('wheel', init)); };
 

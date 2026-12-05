@@ -109,9 +109,10 @@ first would wait for one. Everywhere else a label leaves its old place before it
 
 A pane that scrolls moves a row and brings no picture on a page whose wave is held, so the layer asks for one at a
 scroll, where a row names a site and the band draws rows' lines: one asking until that picture has come, however many
-scroll events come before it (lead, 5 December 2026). The word is not changed at the scroll; the picture's layout says
-it. A NAMED LIMIT: on a page held for study the scene draws no picture for the asking, so there a row's line does not
-follow a scroll until a picture comes for another reason.
+scroll events come before it (lead, 5 December 2026). The word is `pending` from that asking until the picture has
+come, and then the picture's layout says it; a scroll that asks for nothing does not change the word. A NAMED LIMIT: on
+a page held for study the scene draws no picture for the asking, so there a row's line does not follow a scroll, and
+the word stays `pending` after it, until a picture comes for another reason.
 
 The page has no word of its own for a scene that could not start. `failed` of `src/bootstrap.ts` makes the heart's
 element a status (`role="status"`) with the words that say so; the layer reads that role and watches it, and

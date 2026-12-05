@@ -312,6 +312,26 @@ describe('when a pane scrolls on a page whose wave is held', () => {
     expect(word(p)).toBe('held');
   });
 
+  // The lead, 12:56 PM MT, 5 December 2026: "the word says `pending` from the scroll's asking until the picture it asked
+  // for has come; then that picture's layout says the word… a reader that waits for `held` is never handed a line that is
+  // off its row, not for one frame."
+  it('says pending from the scroll\'s asking until the picture it asked for has come, whatever else has the word said in between', () => {
+    const {p, panel, row, shot} = withRow();
+    let now = 0;
+    for (let n = 0; n < 60; n++) shot(now += tick);
+    expect(word(p)).toBe('held');
+    row.box = [1360, 270, 1830, 310];
+    p.send('scroll', undefined, panel);
+    expect(word(p)).toBe('pending');
+    // The end of a press that is nobody's has the word said again before the picture: the row's line is still off its row.
+    p.send(PRESS_END, {pointerId: 7, spot: '', pageMs: now, why: 'up'});
+    expect(word(p)).toBe('pending');
+    p.send('scroll', undefined, panel);
+    expect(word(p)).toBe('pending');
+    shot(now += tick);
+    expect(word(p)).toBe('held');
+  });
+
   it('asks for nothing at a scroll where no row names a site', () => {
     const p = mount('FI-4', fi4.heartState);
     let now = 0;
@@ -320,5 +340,7 @@ describe('when a pane scrolls on a page whose wave is held', () => {
     const before = p.asked();
     for (let n = 0; n < 5; n++) p.send('scroll', undefined, p.body);
     expect(p.asked() - before).toBe(0);
+    // And the word does not change.
+    expect(word(p)).toBe('held');
   });
 });
