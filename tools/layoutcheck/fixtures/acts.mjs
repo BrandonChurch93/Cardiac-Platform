@@ -78,3 +78,28 @@ export const actsFixtures = [
   fx('asks-download', 'medium', {[fold]: N}, {[fold]: '1 press asked for a download, which was refused'}),
   fx('moves-address', 'medium', {[fold]: N}, {[fold]: '1 press changed the address'})
 ];
+
+// THE GLASS HALF of light/pointer-light-on-tissue-and-nearest-glass, read at the live address (the same page with no
+// ?studyFrame) after the page's own "Pause wave" (ACTS.md, rulings 30 to 33): the pointer resting in an open panel lights that
+// panel's nearest edge. Until the seam's read of the scene's readout is in the tree the reading's own visit does not go to the
+// live address, so these pages are held by the reading's own browser test (acts.test.mjs), through the same walk (liveGlass),
+// the same figures (glassRows) and the same verdict (glassHalf) the reading is to use, and by no test of the judge owner's.
+// glass: what the half must read, or 'none' where no panel is open at rest. says: words its reason must hold. turns: whether a
+// panel must have turned under the pointer (true) or none may have (false).
+const gx = (name, size, glass, says, more = {}) => ({name: 'acts-glass-' + name + '-' + size, size, path: at(name), glass, says, ...more});
+export const actsGlassPages = [
+  gx('faces', 'wide', S, 'never against the picture at rest', {turns: true}),
+  gx('faces', 'medium', S, 'brighter along'),
+  // The two the lead asked for by name: a panel with the light and no turn reads satisfied; a panel that turns to the pointer
+  // with no light reads failed.
+  gx('flat', 'wide', S, 'brighter along', {turns: false}),
+  gx('light-tissue-only', 'wide', F, 'the nearest edge of glass did not light', {turns: true}),
+  gx('flat-light-tissue-only', 'wide', F, 'the nearest edge of glass did not light', {turns: false}),
+  gx('glass-far-edge', 'wide', F, 'the nearest edge of glass did not light'),
+  gx('glass-all-edges', 'medium', F, 'the nearest edge of glass did not light'),
+  gx('glass-crawls', 'wide', U, 'the page changes by itself'),
+  gx('panel-through', 'wide', U, 'no pair of opposite points is on top'),
+  gx('panel-restless', 'wide', U, 'never came steady'),
+  gx('no-pause', 'wide', U, 'no "Pause wave" control'),
+  gx('no-panel', 'wide', 'none', 'no panel is open at rest')
+];

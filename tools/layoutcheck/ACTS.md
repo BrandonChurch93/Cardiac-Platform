@@ -57,6 +57,59 @@ are left free. 21 and after are his later rulings on this reading, numbered by t
     proven by nobody, and the pass says so.
 29. After the reset key the heart's outline is read against the outline at rest, at once and again 600 ms later, and both are
     printed. It decides nothing until the lead has seen the figures.
+30. The light is read at the live address, after the page's own "Pause wave", in two halves (kit/02-SUBJECT.md line 41;
+    kit/04-LOOK.md line 44): the pointer on tissue lights the tissue; the pointer resting in an open panel lights that panel's
+    nearest edge. A view with no such control reads unproven and says so. A page stopped by its own Pause is live: there, no
+    light at the pointer is a failure. Light read under reduced motion without Pause is unproven (kit/02-SUBJECT.md line 84).
+    The still address keeps the facing, the dimming, the fold chain, the drag and the reset key. The control is found by its
+    name, exactly "Pause wave" (the builder's choice of how to find it; the lead has not yet ruled on it).
+31. A view with an open panel at rest and no glass reading is unproven, never satisfied. A view with no open panel at rest says
+    so in its reason and is judged on the tissue half alone: the kit asks the edge only over glass. The list of the views whose
+    glass half was not read stays printed from the audit.
+32. The glass half. The pointer rests in turn a quarter of the panel's shorter side inside the middle of each edge. Every edge
+    whose point and whose opposite point are on top is read. Satisfied when every edge read is brighter along 16 px or more
+    against the picture with the pointer at the opposite point. Failed when one edge read is not. Unproven when no pair of
+    opposite points is on top, when a picture never came steady in 2,000 ms, or when the unmoved pair alone reaches 8 levels
+    along 16 px on that edge ("the page changes by itself"). The far edge's figure is printed and decides nothing. Never
+    against the picture at rest: on the panels that turn to the pointer the edge differed from rest along 198 to 429 px with
+    the measure laid on the window (build ac070a5, live, after Pause), light or no light. The quarter is the builder's.
+    The place is laid from the panel's corners at rest, and laid again from its corners as they stand once the pointer is in
+    it (a panel that turns to the pointer lies otherwise then); an edge whose point, or whose opposite point, is not on top or
+    lies nearer another edge as the panel is then drawn is not read; nor is an edge that did not lie wholly in its pictures
+    (the window cut it): what was not seen is not called dark. The lead has ruled both: such an edge is unproven, never
+    failed. His conditions: the measure prints for every view the count of edges read and the count unproven, with the reason
+    of each; a view with one unproven edge does not read as passed for the glass; unproven is no place for a failure to hide,
+    so one dark edge read fails the half whatever else is unproven, and the page `light-tissue-only` (wide) must still read
+    failed: a panel that turns to the pointer, an edge that lies wholly inside its pictures and does not light. An edge whose
+    point or opposite point is not on top at rest is counted apart and printed; by this ruling's second sentence it is not
+    read, and where another pair of the view was read it does not by itself keep the half from satisfied.
+33. The unmoved pair: beside each figure, the same measure between two pictures with the pointer unmoved, apart by the time that
+    stood between the two pictures it sits beside (measured in that run, printed) and by no less than 1,000 ms. 1,000 is
+    PROVISIONAL. Each picture is measured in the band inside its own panel edge, as its own corners lay it. Where the unmoved
+    pair alone reaches the rule the half reads unproven, "the page changes by itself"; the same holds on the tissue.
+34. Held means the readout's `frame.frozen` true, and nothing else. On a held frame the light clause is never failed and never
+    satisfied: unproven, with the words and the source, whatever the pixels read. If a held frame's picture changes with the
+    pointer, the figures are printed as EXTRA.
+35. At the live address the heart's box comes from the readout, read through the judge owner's entry and saved in the reading's
+    own file, digest listed. A point is taken only where it lies inside the box read before the picture and the box read after
+    it, and the pixel test says tissue; else unproven, with both boxes printed.
+36. The reset by key: after the key, the page's own word is waited for, `frame.atRest` on two reads that agree; then the outline
+    is compared with the outline at rest on a held page. Equal is satisfied; not equal is failed; never at rest inside 2,000 ms
+    (read every 100 ms, PROVISIONAL), or no `frame.atRest` in the readout, is unproven, saying which. Running out is never a
+    failure. `frame.atRest` proves nothing by itself (it is true of a heart that stands turned and still): the outline's
+    equality is what proves the return. The 600 ms of ruling 29 stays printed and decides nothing. A drag that did not move
+    the outline leaves the reset unproven (the builder's guard, so that an equal outline never rests on nothing; the lead has
+    not yet ruled on it).
+37. The reset and the drag are not among the eleven limits. They are printed as belonging to no clause until the judge owner's
+    list names them, and the reset's verdict never turns the light's. The words: "Press the reset control or R to bring it
+    back" (kit/02-SUBJECT.md line 73). The control half reads unproven, "no reset control on the page".
+38. Every run prints, for each picture, how long the corners took to come steady after the pointer came.
+
+What of rulings 30 to 38 is built: the measures and the verdict tables (`edgePoints`, `nearestEdge`, `edgeBrighter`,
+`unmovedGapMs`, `glassHalf`, `tissueHalf`, `lightClause`, `inBoth`, `resetByKey`, `resetByControl`), the walk of the glass at
+the live address (`liveGlass`, `glassRows`), and their pages and tests. They are NOT yet joined to the reading: until the judge
+owner's entry for the readout is in the tree, the reading named `acts` still judges the light at the still address, by rulings
+10, 26 and 28, and its observations say what those rulings say. Nothing above changes an observation of a pass today.
 
 ## The heart's box, and a held frame
 

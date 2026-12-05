@@ -13,7 +13,9 @@ import {judgeFromDisk} from './disk.mjs';
 import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {ACTS, capsOf, chainVerdict, changedPx, edgeRatio, glassAt, inkCore, inkIn, lightAt, quadOff, tissueOf} from './acts.mjs';
 import {glassHalfUnread, lines} from './acts-unread.mjs';
-import {actsFixtures, dim, light} from './fixtures/acts.mjs';
+import {actsFixtures, actsGlassPages, dim, light} from './fixtures/acts.mjs';
+import {decode} from './ink.mjs';
+import {opened} from './reading-kit.mjs';
 import {fixtureTuple, inventory} from './inventory.mjs';
 import {checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
@@ -37,6 +39,10 @@ test('the reading acts is on the list, owns its four clauses, and each is bitten
   assert.ok(html.includes("readout: named.startsWith('readout-')"), 'the page gives a readout where its address says case=readout-, and nowhere else');
   assert.ok(!/\breadout: (true|false)\b/.test(html), 'no case of the page sets the readout by itself');
   assert.equal(config.motion.interactions.find(x => x.n === 11).values.resetKey, 'R'); // the key fixtures/acts.html answers; a changed config changes the page
+  // The glass half's pages: the same page at the live address, each a case the page knows; the half is bitten both ways.
+  for (const f of actsGlassPages) { assert.match(f.path, /^\/acts\.html\?case=readout-[a-z0-9-]+$/); assert.ok(html.includes("'" + f.path.split('case=readout-')[1] + "': {"), 'fixtures/acts.html knows no case ' + f.path); }
+  assert.deepEqual([...new Set(actsGlassPages.map(f => f.glass))].sort(), ['failed', 'none', 'satisfied', 'unproven']);
+  assert.ok(html.includes("'aria-label', held ? 'Play wave' : 'Pause wave'"), 'the page carries its own Pause wave control at the live address');
 });
 
 // ---- no browser: the reading's own arithmetic ----
@@ -142,6 +148,133 @@ test('ink and change: the text of a box is what differs once the text is hidden;
   assert.equal(changedPx(shown, hidden, [0, 0, 40, 20]), 50); assert.equal(changedPx(shown, shown, [0, 0, 40, 20]), 0);
 });
 
+// ---- the glass half, the tissue half, the clause from its halves, the box, the reset: the tables, with no browser ----
+// A panel painted by hand: `quad` is its corners as drawn, `body` its glass, `lit` the edge (0 top, 1 right, 2 bottom, 3 left)
+// that carries a band of light 4 px deep inside it, 'all' for every edge, null for none.
+const corners = q => [0, 1, 2, 3].map(i => [q[2 * i], q[2 * i + 1]]);
+const inQuad = (q, x, y) => { const v = corners(q); return v.every((a, k) => { const b = v[(k + 1) % 4]; return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= 0; }); };
+const offEdge = (q, k, x, y) => { const v = corners(q), a = v[k], b = v[(k + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
+const glassPic = (quad, lit, body = 34, by = 60) => picture(400, 200, (x, y) => { const cx = x + 0.5, cy = y + 0.5; if (!inQuad(quad, cx, cy)) return ground;
+  const on = lit === 'all' ? [0, 1, 2, 3].some(k => offEdge(quad, k, cx, cy) <= 4) : lit !== null && offEdge(quad, lit, cx, cy) <= 4; return on ? [body + by, body + by, body + by] : [body, body, body]; });
+const cut = (p, x0, y0, w, h) => { const data = new Uint8Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set(p.data.subarray(((y + y0) * p.width + x + x0) * 3, ((y + y0) * p.width + x + x0) * 3 + 3), (y * w + x) * 3); return {data, width: w, height: h, x: x0, y: y0}; };
+test('the glass is measured in each picture\'s own band: an edge is brighter than in the picture with the pointer at the opposite point, never than at rest', async () => {
+  const {edgeBrighter, nearestEdge, edgePoints} = await import('./acts.mjs');
+  assert.equal(typeof edgeBrighter, 'function', 'acts.mjs exports edgeBrighter'); assert.equal(typeof nearestEdge, 'function', 'acts.mjs exports nearestEdge'); assert.equal(typeof edgePoints, 'function', 'acts.mjs exports edgePoints');
+  const rule = ACTS.light, Q = square(100, 40, 200, 100);
+  // The pointer's four places: a quarter of the shorter side inside the middle of each edge; each is nearest its own edge.
+  assert.deepEqual(edgePoints(Q), [[200, 65], [275, 90], [200, 115], [125, 90]]);
+  assert.deepEqual(edgePoints(Q).map(p => nearestEdge(Q, p).edge), ['top', 'right', 'bottom', 'left']);
+  assert.deepEqual(nearestEdge(Q, [275, 90]), {k: 1, edge: 'right', d: 25});
+  // A flat panel with the light: the right edge lit with the pointer by it, the left one with the pointer at the opposite point.
+  const A = {pic: glassPic(Q, 1), quad: Q}, B = {pic: glassPic(Q, 3), quad: Q}, none = {pic: glassPic(Q, null), quad: Q};
+  assert.deepEqual(edgeBrighter(A, B, 1), {litAlongPx: 100, edgePx: 100, seenAlongPx: 100, mostLevels: 60});
+  assert.equal(edgeBrighter(A, B, 3).litAlongPx, 0);                                  // the far edge is the darker one
+  assert.equal(edgeBrighter(none, none, 1).litAlongPx, 0);                            // no light at either place
+  assert.equal(edgeBrighter({pic: glassPic(Q, 'all'), quad: Q}, {pic: glassPic(Q, 'all'), quad: Q}, 1).litAlongPx, 0); // every edge lit wherever the pointer is: the nearest is no brighter
+  assert.equal(edgeBrighter({pic: glassPic(Q, 1, 34, rule.levels - 1), quad: Q}, B, 1).litAlongPx, 0); // one level short
+  assert.equal(edgeBrighter({pic: glassPic(Q, 1, 34, rule.levels), quad: Q}, B, 1).litAlongPx, 100);
+  // A panel that turns to the pointer with no light. At rest it stands turned and darker; under the pointer, at either place, it
+  // faces and its glass is brighter all over. Against the opposite place nothing is brighter; against rest the turn itself reads
+  // as light along the whole edge, which is why the measure is never taken against rest.
+  const T = [100, 40, 290, 50, 290, 130, 100, 140], atRest = {pic: glassPic(T, null, 34), quad: T}, facedA = {pic: glassPic(Q, null, 60), quad: Q}, facedB = {pic: glassPic(Q, null, 60), quad: Q};
+  assert.equal(edgeBrighter(facedA, facedB, 1).litAlongPx, 0);
+  assert.equal(edgeBrighter(facedA, atRest, 1).litAlongPx >= rule.acrossPx, true);
+  // Each picture's own corners: the panel stands 6 px farther right in one picture than in the other. With each band laid from
+  // its own picture's edge the light is found; laid on the same pixels of the window for both, it is missed.
+  const Q6 = square(106, 40, 200, 100), moved = {pic: glassPic(Q6, 1), quad: Q6};
+  assert.equal(edgeBrighter(moved, B, 1).litAlongPx, 100);
+  assert.equal(edgeBrighter({pic: moved.pic, quad: Q}, B, 1).litAlongPx, 0);
+  // A picture cut from the window is laid where it was cut.
+  assert.deepEqual(edgeBrighter({pic: cut(A.pic, 90, 30, 220, 120), quad: Q}, {pic: cut(B.pic, 80, 20, 240, 140), quad: Q}, 1), {litAlongPx: 100, edgePx: 100, seenAlongPx: 100, mostLevels: 60});
+  // An edge that does not lie in its picture is not seen there, and says along how much of itself it was seen: unseen is not dark.
+  assert.deepEqual(edgeBrighter({pic: cut(A.pic, 90, 30, 150, 120), quad: Q}, B, 1), {litAlongPx: 0, edgePx: 100, seenAlongPx: 0, mostLevels: 0});
+  assert.deepEqual(edgeBrighter({pic: cut(A.pic, 90, 30, 220, 60), quad: Q}, B, 1), {litAlongPx: 50, edgePx: 100, seenAlongPx: 50, mostLevels: 60});
+  assert.equal(edgeBrighter(A, {pic: cut(B.pic, 90, 30, 150, 120), quad: Q}, 1).seenAlongPx, 0);
+});
+test('the glass half: every edge read is brighter along 16 px against the opposite place, or it failed; nothing read, a picture never steady, or a page that changes by itself, is unproven', async () => {
+  const {glassHalf, unmovedGapMs} = await import('./acts.mjs');
+  assert.equal(typeof glassHalf, 'function', 'acts.mjs exports glassHalf'); assert.equal(typeof unmovedGapMs, 'function', 'acts.mjs exports unmovedGapMs');
+  const px = ACTS.light.acrossPx, row = (panel, edge, more = {}) => ({panel, edge, onTop: true, oppositeOnTop: true, steady: true, nearPx: 180, edgePx: 186, seenPx: 186, farPx: 0, unmovedPx: 0, gapMs: 1730, unmovedMs: 1730, steadyMs: [12, 9], ...more});
+  const four = (more = {}) => ['top', 'right', 'bottom', 'left'].map(e => row('Findings', e, more));
+  const none = glassHalf([]); assert.equal(none.result, 'none'); assert.match(none.why, /no panel is open at rest/);
+  const good = glassHalf(four()); assert.equal(good.result, 'satisfied'); assert.equal(good.read, 4);
+  assert.match(good.why, /never against the picture at rest/); assert.match(good.why, /provisional until the look sample/);
+  assert.match(good.why, /"Findings"/); assert.match(good.why, /1730 ms/); // each figure with the time that stood between its two pictures
+  assert.equal(glassHalf(four({nearPx: px})).result, 'satisfied');
+  // Every verdict says how many edges were read, how many are unproven and how many had a point not on top, and the reason prints the counts.
+  assert.deepEqual([good.read, good.unproven, good.notOnTop], [4, 0, 0]); assert.match(good.why, /edges read 4, unproven 0, with a point not on top 0/);
+  const dark = glassHalf([...four().slice(1), row('Findings', 'top', {nearPx: px - 1})]); assert.equal(dark.result, 'failed'); assert.match(dark.why, /the nearest edge of glass did not light/);
+  assert.equal(glassHalf(four({farPx: 400})).result, 'satisfied');                    // the far edge is printed and decides nothing
+  assert.match(glassHalf(four({farPx: 400})).why, /400 px/);
+  // No pair of opposite points on top: nothing is read.
+  const covered = glassHalf(four({onTop: false, oppositeOnTop: false, nearPx: null})); assert.equal(covered.result, 'unproven'); assert.equal(covered.read, 0); assert.match(covered.why, /no pair of opposite points is on top/);
+  const onePair = glassHalf([row('Findings', 'top', {oppositeOnTop: false, nearPx: null}), row('Findings', 'bottom', {onTop: false, nearPx: null}), row('Findings', 'left'), row('Findings', 'right')]);
+  assert.equal(onePair.result, 'satisfied'); assert.deepEqual([onePair.read, onePair.unproven, onePair.notOnTop], [2, 0, 2]); // one pair is read, and it lit; the other is counted apart and named
+  assert.deepEqual([covered.read, covered.unproven, covered.notOnTop], [0, 0, 4]);
+  // A picture that never came steady is no reading; an edge read and dark beside it fails all the same.
+  const moving = glassHalf([...four().slice(1), row('Findings', 'top', {steady: false})]); assert.equal(moving.result, 'unproven'); assert.match(moving.why, /never came steady/);
+  assert.deepEqual([moving.read, moving.unproven, moving.notOnTop], [3, 1, 0]); assert.match(moving.why, /edges read 3, unproven 1, with a point not on top 0/);
+  // One unproven edge, whatever its reason, and the glass is not passed, though every other edge lit.
+  for (const more of [{steady: false}, {misplaced: true}, {seenPx: 185}, {unmovedPx: px}]) { const one = glassHalf([...four().slice(1), row('Findings', 'top', more)]); assert.equal(one.result, 'unproven', JSON.stringify(more)); assert.equal(one.unproven, 1, JSON.stringify(more)); }
+  // Unproven hides no failure: a dark edge read fails beside an unproven one, whatever made that one unproven.
+  for (const more of [{steady: false}, {misplaced: true}, {seenPx: 185}, {unmovedPx: px}]) { const both = glassHalf([row('Findings', 'top', more), row('Findings', 'right', {nearPx: 0}), ...four().slice(2)]); assert.equal(both.result, 'failed', JSON.stringify(more)); assert.deepEqual([both.read, both.unproven], [3, 1], JSON.stringify(more)); }
+  assert.equal(glassHalf([row('Findings', 'top', {steady: false}), row('Findings', 'right', {nearPx: 0}), ...four().slice(2)]).result, 'failed');
+  // An edge that did not lie wholly in its pictures is not read, lit or dark: what was not seen is not called dark.
+  const unseen = glassHalf([...four().slice(1), row('Findings', 'top', {nearPx: 0, seenPx: 185})]); assert.equal(unseen.result, 'unproven'); assert.match(unseen.why, /did not lie wholly in its pictures/);
+  assert.equal(glassHalf([...four().slice(1), row('Findings', 'top', {seenPx: 0, nearPx: 0})]).result, 'unproven');
+  assert.equal(glassHalf([...four().slice(1), row('Findings', 'top', {seenPx: undefined})]).result, 'unproven');
+  // The unmoved pair alone reaches the rule on an edge: the page changes by itself there, lit or dark.
+  const self = glassHalf([...four().slice(1), row('Findings', 'top', {unmovedPx: px})]); assert.equal(self.result, 'unproven'); assert.match(self.why, /the page changes by itself/);
+  assert.equal(glassHalf([...four().slice(1), row('Findings', 'top', {unmovedPx: px, nearPx: 0})]).result, 'unproven');
+  assert.equal(glassHalf([...four().slice(1), row('Findings', 'top', {unmovedPx: px - 1})]).result, 'satisfied');
+  // The unmoved pair stands apart by the time between the two pictures it sits beside, and by no less than 1,000 ms.
+  assert.equal(ACTS.glass.unmovedLeastMs, 1000); assert.equal(unmovedGapMs(400), 1000); assert.equal(unmovedGapMs(1730), 1730);
+});
+test('the tissue half and the clause: a held frame is unproven whatever the pixels read; live, one half failed fails, one unproven is unproven', async () => {
+  const {tissueHalf, lightClause, inBoth} = await import('./acts.mjs');
+  assert.equal(typeof tissueHalf, 'function', 'acts.mjs exports tissueHalf'); assert.equal(typeof lightClause, 'function', 'acts.mjs exports lightClause'); assert.equal(typeof inBoth, 'function', 'acts.mjs exports inBoth');
+  const px = ACTS.light.acrossPx, lit = (more = {}) => ({acrossPx: 120, nearerItsOwnPoint: true, unmovedAcrossPx: 0, ...more});
+  assert.equal(tissueHalf([lit(), lit()]).result, 'satisfied');
+  assert.equal(tissueHalf([lit(), lit({acrossPx: px - 1})]).result, 'failed'); assert.match(tissueHalf([lit(), lit({acrossPx: 0})]).why, /no light crossed the tissue/);
+  assert.equal(tissueHalf([lit(), lit({nearerItsOwnPoint: false})]).result, 'failed'); assert.match(tissueHalf([lit(), lit({nearerItsOwnPoint: false})]).why, /did not follow/);
+  for (const more of [{unmovedAcrossPx: px}, {unmovedAcrossPx: px, acrossPx: 0}]) { const t = tissueHalf([lit(), lit(more)]); assert.equal(t.result, 'unproven'); assert.match(t.why, /the page changes by itself/); }
+  assert.equal(tissueHalf([lit(), lit({unmovedAcrossPx: px - 1})]).result, 'satisfied');
+  // The clause from its halves.
+  const S = 'satisfied', F = 'failed', U = 'unproven';
+  for (const tissue of [S, F, U]) for (const glass of [S, F, U, 'none']) assert.equal(lightClause({held: true, tissue, glass}), U, 'held, tissue ' + tissue + ', glass ' + glass);
+  const live = (tissue, glass) => lightClause({held: false, tissue, glass});
+  assert.equal(live(S, S), S); assert.equal(live(S, 'none'), S); // no panel open at rest: judged on the tissue half alone
+  assert.equal(live(F, S), F); assert.equal(live(S, F), F); assert.equal(live(F, 'none'), F); assert.equal(live(F, U), F); assert.equal(live(U, F), F);
+  assert.equal(live(S, U), U); assert.equal(live(U, S), U); assert.equal(live(U, 'none'), U); // an open panel and no glass reading: never satisfied
+  assert.throws(() => lightClause({held: null, tissue: S, glass: S}), /held/); // held is the readout's frame.frozen, true or false, and nothing else
+  // A point is taken only where it lies inside the box read before the picture and the box read after it.
+  assert.equal(inBoth([150, 100], [100, 50, 300, 150], [100, 50, 300, 150]), true);
+  assert.equal(inBoth([150, 100], [100, 50, 300, 150], [160, 50, 360, 150]), false); assert.equal(inBoth([150, 100], [160, 50, 360, 150], [100, 50, 300, 150]), false);
+  assert.equal(inBoth([150, 100], [100, 50, 300, 150], null), false); assert.equal(inBoth([150, 100], null, [100, 50, 300, 150]), false);
+});
+test('the reset by key: the page\'s own word that it is at rest, twice, then its outline against the outline at rest; by control, unproven', async () => {
+  const {resetByKey, resetByControl} = await import('./acts.mjs');
+  assert.equal(typeof resetByKey, 'function', 'acts.mjs exports resetByKey'); assert.equal(typeof resetByControl, 'function', 'acts.mjs exports resetByControl');
+  const home = [768.5841591565052, 382.7543629888788, 1081.0577209281143, 786.5192948791396], away = [752.8532466444155, 384.72151492347484, 1094.6039404608405, 778.8132539173018];
+  const read = (ms, atRest, outline) => ({ms, atRest, outline}), ask = reads => resetByKey({rest: home, held: away, reads});
+  const back = ask([read(21, true, home), read(121, true, home)]); assert.equal(back.result, 'satisfied'); assert.equal(back.atMs, 121); assert.match(back.why, /equal to the outline at rest/);
+  // At rest before the key too, where it stood turned and still: the word proves nothing by itself; the outline decides.
+  const dead = ask([read(21, true, away), read(121, true, away)]); assert.equal(dead.result, 'failed'); assert.match(dead.why, /is not the outline at rest/);
+  assert.equal(ask([read(21, true, home.map((v, i) => i ? v : v + 1e-9)), read(121, true, home.map((v, i) => i ? v : v + 1e-9))]).result, 'failed'); // equal is equal: no number of the judge's decides
+  // On its way back: not at rest until it is there; read at once it would not be home.
+  const slow = ask([read(20, false, away), read(120, false, [760, 383, 1088, 782]), read(220, true, home), read(320, true, home)]); assert.equal(slow.result, 'satisfied'); assert.equal(slow.atMs, 320);
+  assert.equal(ask([read(20, true, away), read(120, false, away), read(220, true, home), read(320, true, home)]).atMs, 320); // two reads that agree, one after the other
+  const never = ask(Array.from({length: 21}, (_, k) => read(k * 100, false, home))); assert.equal(never.result, 'unproven'); assert.match(never.why, /never at rest inside 2000 ms/); assert.match(never.why, /provisional/i);
+  const once = ask([...Array.from({length: 20}, (_, k) => read(k * 100, false, home)), read(2000, true, home)]); assert.equal(once.result, 'unproven'); // one read at rest is not two
+  for (const reads of [[read(21, undefined, home), read(121, undefined, home)], [read(21, null, home), read(121, null, home)]]) { const v1 = ask(reads); assert.equal(v1.result, 'unproven'); assert.match(v1.why, /no frame\.atRest in the readout/); }
+  assert.equal(ask([]).result, 'unproven'); assert.match(resetByKey({rest: null, held: away, reads: [read(21, true, home), read(121, true, home)]}).why, /no outline at rest/);
+  // A drag that did not move the outline leaves nothing for a reset to bring back: equal to rest would rest on nothing.
+  const still = resetByKey({rest: home, held: home, reads: [read(21, true, home), read(121, true, home)]}); assert.equal(still.result, 'unproven'); assert.match(still.why, /the drag did not move the heart's outline/);
+  // The 600 ms asked of ruling 29 stays printed and decides nothing: it is no argument here.
+  assert.equal(resetByControl([]).result, 'unproven'); assert.equal(resetByControl(['Pause wave', 'Open notes']).why, 'no reset control on the page');
+  const named = resetByControl(['Pause wave', 'Reset view']); assert.equal(named.result, 'unproven'); assert.match(named.why, /"Reset view"/); assert.match(named.why, /does not press it/);
+});
+
 test('the ink is read at every known opacity, flat and turned: pages of 0.5, 0.8 and 1 each way, each held to its own figure', () => {
   // The fixture page's own cases (fixtures/acts.html): `turned: false` is flat, `dim` is the opacity the other panels take; 0.8 where unsaid.
   const page = readFileSync(join(fixtureDir, 'acts.html'), 'utf8'), known = [];
@@ -203,6 +336,48 @@ test('every page of the reading acts is judged as written, in a real browser', {
       for (const o of got.observations.filter(o => o.clause === light && o.facts?.reading === 'acts')) { const none = f.name.includes('no-panel');
         if ((o.facts.glassHalfNotRead === true) !== none || (none && o.result === 'satisfied')) wrong.push(f.name + ' ' + o.clause + ': glassHalfNotRead is ' + o.facts.glassHalfNotRead + ' and the clause reads ' + o.result); }
       for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
+    }
+  } finally { await browser.close(); await fx.close(); }
+  if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log(took.join('\n'));
+  assert.deepEqual(wrong, []);
+});
+
+// The glass half on the reading's own pages, at the live address after the page's own "Pause wave": through the walk the reading
+// is to make (liveGlass), the figures it is to read from the saved pictures (glassRows) and its verdict (glassHalf). The page is
+// opened as every reading's is (reading-kit.mjs `opened`), with no ?studyFrame; its files are read back from the run folder.
+test('the glass half is read as written on every page of its own, at the live address after the page\'s own Pause, in a real browser', {skip, timeout: 900000}, async () => {
+  const {liveGlass, glassRows, glassHalf} = await import('./acts.mjs');
+  assert.equal(typeof liveGlass, 'function', 'acts.mjs exports liveGlass'); assert.equal(typeof glassRows, 'function', 'acts.mjs exports glassRows'); assert.equal(typeof glassHalf, 'function', 'acts.mjs exports glassHalf');
+  const dir = mkdtempSync(join(tmpdir(), 'layout-acts-glass-')), browser = await launch(), fx = await serve(fixtureDir), wrong = [], took = [];
+  try {
+    for (const f of actsGlassPages) {
+      if (only && !only.some(n => f.name.includes(n))) continue;
+      const tuple = fixtureTuple(f, config), id = 'fixture-' + f.name, t0 = Date.now(), presses = []; let live = null;
+      const rec = await opened(browser, {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id, dir, readyMs: 20000}, 'actsglass', async (page, save) => { live = await liveGlass(page, save, {where: {viewport: tuple}, config, press: async (x, y) => { presses.push([x, y]); await page.mouse.click(x, y); }}); });
+      took.push(f.name + ' ' + (Date.now() - t0) + ' ms');
+      if (rec.faults.length || !live) { wrong.push(f.name + ': the visit had a fault: ' + (rec.faults.join('; ') || 'nothing came back')); continue; }
+      if (!rec.load.address.endsWith(f.path) || rec.load.address.includes('studyFrame')) wrong.push(f.name + ': not read at the live address: ' + rec.load.address);
+      const png = async (suffix, clip) => { const file = rec.files.find(x => x.name === id + '.actsglass' + suffix); return file ? {...await decode(readFileSync(join(dir, file.name))), x: clip?.x ?? 0, y: clip?.y ?? 0} : null; };
+      const rows = live.glass ? await glassRows(live.glass, png) : [];
+      const half = !live.pause.pressed ? {result: 'unproven', why: live.pause.why} : glassHalf(rows);
+      if (half.result !== f.glass) wrong.push(f.name + ': wanted ' + f.glass + ', got ' + half.result + ' (' + half.why + ')');
+      if (!half.why.includes(f.says)) wrong.push(f.name + ': wanted a reason holding: ' + f.says + ', got ' + half.why);
+      if (!/ACTS\.md, ruling /.test(half.why) || /AM MT/.test(half.why)) wrong.push(f.name + ': the reason cites no ruling of ACTS.md, or cites a minute: ' + half.why);
+      // The walk presses nothing itself: the one press is the one handed in, on the page's own Pause, and none where there is no such control.
+      if (presses.length !== (live.pause.pressed ? 1 : 0)) wrong.push(f.name + ': wanted ' + (live.pause.pressed ? 'one press' : 'no press') + ' through the press handed in, got ' + presses.length);
+      // The reason prints the counts; a view with one unproven edge is not passed for the glass.
+      if (live.pause.pressed && rows.length && !/edges read \d+, unproven \d+, with a point not on top \d+/.test(half.why)) wrong.push(f.name + ': the reason does not print the counts of edges read and unproven: ' + half.why);
+      if (half.result === 'satisfied' && half.unproven !== 0) wrong.push(f.name + ': satisfied with ' + half.unproven + ' edge(s) unproven');
+      // A page that must fail fails on an edge that was read whole: on top, in place, steady, wholly inside its pictures, the pointer
+      // unmoved quiet on it, and dark. Where the panel turns to the pointer, that edge stood turned from rest in its picture.
+      if (f.glass === 'failed') { const dark = rows.filter(r => r.onTop && r.oppositeOnTop && r.steady && !r.misplaced && r.seenPx === r.edgePx && r.unmovedPx < ACTS.light.acrossPx && r.nearPx < ACTS.light.acrossPx);
+        if (!dark.length) wrong.push(f.name + ': failed, and no edge read whole was dark');
+        if (f.turns && !dark.some(r => r.fromRestPx > ACTS.settle.withinPx)) wrong.push(f.name + ': failed, and no dark edge stood turned from rest in its picture'); }
+      // Whether a panel turned under the pointer, by the corners read beside each picture against the corners at rest.
+      const turned = rows.some(r => r.fromRestPx > ACTS.settle.withinPx);
+      if (f.turns !== undefined && turned !== f.turns) wrong.push(f.name + ': wanted a panel ' + (f.turns ? 'turned' : 'not turned') + ' under the pointer, got corners ' + rows.map(r => r.fromRestPx).join(', ') + ' px from rest');
+      // Every picture read says how long its corners took to come steady.
+      if (rows.some(r => r.nearPx !== null && !(Array.isArray(r.steadyMs) && r.steadyMs.every(Number.isFinite)))) wrong.push(f.name + ': a picture does not say how long its corners took to come steady');
     }
   } finally { await browser.close(); await fx.close(); }
   if (process.env.LAYOUTCHECK_ACTS_TIMES) console.log(took.join('\n'));

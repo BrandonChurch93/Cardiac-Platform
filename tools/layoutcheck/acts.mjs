@@ -49,7 +49,8 @@ export const ACTS = {
   light: {levels: 8, acrossPx: 16, bandPx: 4, ringPx: 24, cornerPx: 1}, // R8 and R9; cornerPx is the builder's own figure, printed provisional (ruling 25)
   turn: {share: 1 / 8, steps: 8, againMs: 600},               // R11: one eighth of the width, in 8 steps; ruling 29: the outline is asked again 600 ms after the reset key
   chain: {openings: 5, chipPresses: 2},                       // R1: the chain as bound
-  pointerRestMs: 300, afterActMs: 100, inkFloor: 2000         // the builder's own waits, and the least ink (summed levels) a panel must show to be read
+  pointerRestMs: 300, afterActMs: 100, inkFloor: 2000,        // the builder's own waits, and the least ink (summed levels) a panel must show to be read
+  glass: {unmovedLeastMs: 1000, clipPx: 24}                   // ruling 33: the unmoved pair stands no less than 1,000 ms apart; clipPx: how far round a panel its pictures reach (no verdict rests on it)
 };
 const prov = (...n) => 'provisional until the look sample; ' + cite(...n);
 export const FINGER = 'a mouse at a finger size; the kit names no hover for a finger'; // R12
@@ -252,6 +253,108 @@ export function changedPx(a, b, box) {
   return n;
 }
 
+// ---- the glass half: the pointer resting in an open panel lights that panel's nearest edge (ACTS.md, rulings 30 to 33) ----
+// Pure: pictures and corners in, figures and a verdict out. A picture here is {pic, quad}: the pixels, and the panel's corners as
+// drawn, read beside that picture. The edges of a quad are numbered as its corners run: 0 top, 1 right, 2 bottom, 3 left.
+const SIDES = ['top', 'right', 'bottom', 'left'];
+const middle = v => [(v[0][0] + v[1][0] + v[2][0] + v[3][0]) / 4, (v[0][1] + v[1][1] + v[2][1] + v[3][1]) / 4];
+export function nearestEdge(quad, point) {
+  const v = pts(quad); let best = null;
+  for (let k = 0; k < 4; k++) { const d = toSegment(point, v[k], v[(k + 1) % 4]).d; if (!best || d < best.d) best = {k, edge: SIDES[k], d}; }
+  return best;
+}
+// The pointer's four places in a panel: from the middle of each edge toward the panel's middle, by a quarter of its shorter side.
+export function edgePoints(quad) {
+  const v = pts(quad), c = middle(v), len = k => dist(v[k], v[(k + 1) % 4]), inward = Math.min((len(0) + len(2)) / 2, (len(1) + len(3)) / 2) / 4;
+  return [0, 1, 2, 3].map(k => { const m = [(v[k][0] + v[(k + 1) % 4][0]) / 2, (v[k][1] + v[(k + 1) % 4][1]) / 2], d = dist(c, m) || 1; return [Math.round(m[0] + (c[0] - m[0]) * inward / d), Math.round(m[1] + (c[1] - m[1]) * inward / d)]; });
+}
+// Along how many px of its edge k picture a is brighter than picture b, by `levels` or more in any channel, in the band of
+// `bandPx` inside the edge. The band is laid in each picture from that picture's own corners: a place is so far along the edge
+// (a share of it) and so many px inside it, and the same place is looked up in both. So a panel that stands elsewhere in the
+// second picture, turned or moved, is compared edge to edge and not pixel of the window to pixel of the window. seenAlongPx:
+// along how many px of the edge the whole band lay inside both pictures; a place outside a picture is not seen, and not dark.
+export function edgeBrighter(a, b, k, rule = ACTS.light) {
+  const place = (quad, t, d) => { const v = pts(quad), p = v[k], q = v[(k + 1) % 4], c = middle(v), l = dist(p, q) || 1; let n = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l];
+    if ((c[0] - p[0]) * n[0] + (c[1] - p[1]) * n[1] < 0) n = [-n[0], -n[1]]; return [Math.floor(p[0] + t * (q[0] - p[0]) + d * n[0]), Math.floor(p[1] + t * (q[1] - p[1]) + d * n[1])]; };
+  const v = pts(a.quad), L = Math.round(dist(v[k], v[(k + 1) % 4])); let lit = 0, most = 0, seen = 0;
+  for (let s = 0; s < L; s++) { let on = false, whole = true;
+    for (let d = 0.5; d < rule.bandPx; d++) { const pa = place(a.quad, (s + 0.5) / L, d), pb = place(b.quad, (s + 0.5) / L, d), i = at(a.pic, pa[0], pa[1]), j = at(b.pic, pb[0], pb[1]); if (i < 0 || j < 0) { whole = false; continue; }
+      const up = Math.max(a.pic.data[i] - b.pic.data[j], a.pic.data[i + 1] - b.pic.data[j + 1], a.pic.data[i + 2] - b.pic.data[j + 2]); if (up > most) most = up; if (up >= rule.levels) on = true; }
+    if (whole) seen++; if (on) lit++; }
+  return {litAlongPx: lit, edgePx: L, seenAlongPx: seen, mostLevels: most};
+}
+// The unmoved pair stands apart by the time that stood between the two pictures it sits beside, and by no less than 1,000 ms.
+export const unmovedGapMs = betweenMs => Math.max(betweenMs, ACTS.glass.unmovedLeastMs);
+// The verdict of the glass half, from one row for every edge of every open panel (glassRows). An edge is READ where its point
+// and the opposite point are on top, every picture of it came steady, it lay wholly in its pictures, and the unmoved pair is
+// quiet on it. Every edge read
+// brighter along `acrossPx` or more against the opposite place, and no edge unproven: satisfied. One edge read that is not:
+// failed, whatever else is unproven (unproven hides no failure). Else unproven: one edge with a picture never steady or a point
+// out of place, not wholly in its pictures, or changing by itself; or no pair of opposite points on top. An edge whose point or
+// opposite point is not on top is counted apart (notOnTop) and is not an unproven one: the ruling reads the pairs that are on
+// top. No row: no panel is open. The reason prints the three counts and every edge with its own word and figures.
+export function glassHalf(rows, rule = ACTS.light) {
+  const S = ACTS.settle, how = ' Each edge is read against the picture with the pointer at the opposite point of the same panel, each picture in the band of ' + rule.bandPx + ' px inside its own edge as its own corners lay it, and never against the picture at rest: a panel that turns to the pointer differs from rest along its whole edge with no light at all (' + cite(32) + '; brighter by ' + rule.levels + ' levels along ' + rule.acrossPx + ' px: ' + prov(8) + '). Beside each figure stands the same measure between two pictures with the pointer unmoved, as far apart as the two pictures of the figure and no less than ' + ACTS.glass.unmovedLeastMs + ' ms (' + prov(33) + '). A picture is steady where the corners read before it and after it agree within ' + S.withinPx + ' px; it is taken again every ' + S.everyMs + ' ms, for ' + S.boundMs + ' ms at most (' + prov(6) + ').';
+  if (!rows.length) return {result: 'none', read: 0, unproven: 0, notOnTop: 0, why: 'no panel is open at rest, so the pointer has no glass to rest in and no edge to light; the kit asks the edge only over glass (' + cite(31) + ')'};
+  // What each edge is: its point or the opposite one not on top; else unproven (not pictured, unsteady or out of place, not wholly seen, or changing by itself); else read.
+  const state = r => !(r.onTop && r.oppositeOnTop) ? 'covered' : r.nearPx === null ? 'unpictured' : !r.steady || r.misplaced ? 'unsteady' : r.seenPx !== r.edgePx ? 'unseen' : r.unmovedPx >= rule.acrossPx ? 'self' : 'read';
+  const is = name => rows.filter(r => state(r) === name), read = is('read'), dark = read.filter(r => r.nearPx < rule.acrossPx), covered = is('covered'), unproven = rows.length - read.length - covered.length, q = n => '"' + n + '"', names = list => list.map(r => r.edge + ' of ' + q(r.panel)).join(', ');
+  const word = {covered: 'not read', unpictured: 'UNPROVEN, not pictured', unsteady: 'UNPROVEN', unseen: 'UNPROVEN, it did not lie wholly in its pictures', self: 'UNPROVEN, the page changes by itself there', read: 'read'};
+  const says = r => 'the ' + r.edge + ' edge of ' + q(r.panel) + ', ' + word[state(r)] + ': ' + (!r.onTop ? 'its point is not on top' : !r.oppositeOnTop ? 'the opposite point is not on top' : r.nearPx === null ? 'a picture of it was not kept'
+    : (r.misplaced ? 'as the panel was drawn with the pointer in it, its point or the opposite one was not on top or lay nearer another edge; ' : '') + (!r.steady ? 'a picture never came steady in ' + S.boundMs + ' ms; ' : '') + (r.seenPx !== r.edgePx ? 'seen along ' + (r.seenPx ?? 'no known') + ' px of it only; ' : '') + 'brighter along ' + r.nearPx + ' px of ' + r.edgePx + ' (the two pictures ' + r.gapMs + ' ms apart; the far edge ' + r.farPx + ' px, which decides nothing; pointer unmoved, ' + r.unmovedMs + ' ms apart: ' + r.unmovedPx + ' px; corners ' + r.fromRestPx + ' px from rest, steady ' + (r.steadyMs ?? []).join(', ') + ' ms after the pointer came)');
+  const all = ' Of ' + rows.length + ' edges: edges read ' + read.length + ', unproven ' + unproven + ', with a point not on top ' + covered.length + '. ' + rows.map(says).join('; ') + '.' + how;
+  const out = (result, head) => ({result, read: read.length, unproven, notOnTop: covered.length, why: head + '.' + all});
+  if (dark.length) return out('failed', 'the nearest edge of glass did not light (' + names(dark) + ')');
+  if (is('self').length) return out('unproven', 'the page changes by itself: with the pointer unmoved, two pictures alone differ by the rule\'s ' + rule.levels + ' levels along ' + rule.acrossPx + ' px or more (' + names(is('self')) + '), so nothing is read of the pointer there');
+  if (is('unsteady').length) return out('unproven', 'a picture of the glass never came steady in ' + S.boundMs + ' ms, or a point of it was not on top or lay nearer another edge as the panel was drawn (' + names(is('unsteady')) + '), so that edge was not read');
+  if (is('unseen').length) return out('unproven', 'an edge did not lie wholly in its pictures (' + names(is('unseen')) + '), so it was not read: what was not seen is not called dark');
+  if (is('unpictured').length) return out('unproven', 'a picture of an edge was not kept (' + names(is('unpictured')) + '), so it was not read');
+  if (!read.length) return out('unproven', 'no pair of opposite points is on top in any open panel, so there is no glass reading; an open panel at rest with no glass reading is never satisfied (' + cite(31) + ')');
+  return out('satisfied', 'with the pointer resting in the glass, every edge read (' + read.length + ') was brighter along ' + rule.acrossPx + ' px or more than with the pointer at the opposite point, and no edge is unproven');
+}
+// The tissue half, from one row for each of the pointer's two places on the tissue: lightAt's figures against the picture with
+// the pointer parked, and unmovedAcrossPx, the same measure between two pictures with the pointer unmoved.
+export function tissueHalf(points, rule = ACTS.light) {
+  if (points.some(p => p.unmovedAcrossPx >= rule.acrossPx)) return {result: 'unproven', why: 'the page changes by itself: with the pointer unmoved on the tissue, two pictures alone differ by a body ' + Math.max(...points.map(p => p.unmovedAcrossPx)) + ' px across, and ' + rule.acrossPx + ' px is the rule, so nothing is read of the pointer there (' + prov(33) + ')'};
+  if (!points.every(p => p.acrossPx >= rule.acrossPx)) return {result: 'failed', why: 'no light crossed the tissue'};
+  if (!points.every(p => p.nearerItsOwnPoint)) return {result: 'failed', why: 'the light on the tissue did not follow the pointer'};
+  return {result: 'satisfied', why: 'the pointer carried a light across the tissue, and it followed'};
+}
+// The clause from its two halves. held is the readout's frame.frozen, true or false, and nothing else: on a held frame the
+// clause is unproven whatever the pixels read (ruling 34). Live, a half that failed fails it; else a half unproven leaves it
+// unproven; glass 'none' (no panel open at rest) leaves it to the tissue half alone (ruling 31).
+export function lightClause({held, tissue, glass}) {
+  if (typeof held !== 'boolean') throw Error('held is the readout\'s frame.frozen, true or false; where the readout does not say, the clause is not judged by this table');
+  if (held) return 'unproven';
+  return [tissue, glass].includes('failed') ? 'failed' : [tissue, glass].includes('unproven') ? 'unproven' : 'satisfied';
+}
+// A point is taken only where it lies inside the box read before the picture and the box read after it (ruling 35).
+const four = o => Array.isArray(o) && o.length === 4 && o.every(v => typeof v === 'number' && Number.isFinite(v));
+export const inBoth = (point, before, after) => [before, after].every(b => four(b) && point[0] >= b[0] && point[0] < b[2] && point[1] >= b[1] && point[1] < b[3]);
+
+// ---- the reset, which belongs to no clause until the judge owner's list names it (ACTS.md, rulings 36 and 37) ----
+// By key. rest: heart.outline at rest on the held page; held: heart.outline while the drag was held; reads: what the readout
+// said after the key, in order, {ms, atRest, outline}. The page's own word is waited for: frame.atRest true on two reads, one
+// after the other. That word proves nothing by itself (it is true of a heart that stands turned and still); the outline then
+// decides, and equal is equal: no number of the judge's stands between.
+export function resetByKey({rest, held, reads}) {
+  const S = ACTS.settle, same = (a, b) => four(a) && four(b) && a.every((v, i) => v === b[i]), show = o => JSON.stringify(o ?? null), U = why => ({result: 'unproven', atMs: null, why: why + ' (' + cite(36) + ')'});
+  if (!four(rest)) return U('no outline at rest was read on the held page (' + show(rest) + '), so there is nothing to compare with');
+  if (!four(held)) return U('no outline was read while the drag was held (' + show(held) + '), so it is not known that the heart left its place');
+  if (same(held, rest)) return U('the drag did not move the heart\'s outline (' + show(held) + ' held and at rest), so there was nothing for the key to bring back and an outline equal to rest would rest on nothing');
+  if (!reads.length) return U('the readout was not asked after the key');
+  if (reads.some(r => typeof r.atRest !== 'boolean')) return U('no frame.atRest in the readout, so the page does not say when it is at rest');
+  for (let k = 1; k < reads.length; k++) if (reads[k - 1].atRest && reads[k].atRest) { const r = reads[k], head = 'the page said it was at rest (frame.atRest on two reads, the second ' + r.ms + ' ms after the key) and its outline ' + show(r.outline);
+    return same(r.outline, rest) ? {result: 'satisfied', atMs: r.ms, why: head + ' is equal to the outline at rest (' + cite(36) + ')'} : {result: 'failed', atMs: r.ms, why: head + ' is not the outline at rest ' + show(rest) + ' (' + cite(36) + ')'}; }
+  return {result: 'unproven', atMs: null, why: 'the page was never at rest inside ' + S.boundMs + ' ms after the key by its own word (frame.atRest, ' + reads.length + ' reads, one every ' + S.everyMs + ' ms; ' + S.boundMs + ' ms is ' + prov(36) + ')'};
+}
+// By control. Until the control is in the build this half reads unproven, in these words; a control whose name says reset is
+// named, and is not pressed for the reset by this reading yet.
+export function resetByControl(names) {
+  const named = names.filter(n => /reset/i.test(n));
+  return {result: 'unproven', why: named.length ? 'a control named "' + named[0] + '" is on the page and this reading does not press it for the reset yet' : 'no reset control on the page'};
+}
+
 // ---- the visit ----
 // Inside the page: a point of the window that is on no panel, chip, control or canvas, for the pointer to rest on between acts.
 function parkPoint() {
@@ -432,6 +535,94 @@ async function work(page, save, where, config) {
   rec.tookMs.chain = Date.now() - t; rec.tookMs.all = Date.now() - t0;
   await Promise.race([Promise.all(asked), new Promise(r => setTimeout(r, 2000))]);
   keep('.record.json', rec);
+}
+
+// ---- the live address: the page's own Pause, then the glass (ACTS.md, rulings 30 to 33) ----
+// Inside the page: the controls whose name (aria-label, else their text) is exactly this, each with its middle and whether it is on top there.
+function controlNamed(name) { return [...document.querySelectorAll('button,[role="button"]')].filter(e => ((e.getAttribute('aria-label') ?? e.textContent) || '').trim() === name).map(e => { const r = e.getBoundingClientRect(), c = [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)], hit = document.elementFromPoint(c[0], c[1]);
+  return {at: c, reached: !!hit && (hit === e || e.contains(hit))}; }); }
+// Inside the page: for each point, whether the element of that census index, or something it holds, is on top there.
+function onTopOf({i, points}) { const e = document.body.querySelectorAll('*')[i]; return points.map(([x, y]) => { const hit = document.elementFromPoint(x, y); return !!e && !!hit && (hit === e || e.contains(hit)); }); }
+export const PAUSE = 'Pause wave';
+// The page is at the live address (no ?studyFrame). Its own "Pause wave" is pressed, by the press handed in, press(x, y): this
+// walk makes no press of its own. With no such control on top nothing more is
+// done, and `pause.why` says so. Then, for every open panel of the census taken there, the pointer rests at four places, a
+// quarter of the panel's shorter side inside the middle of each edge, in pairs of opposite places (top and bottom, right and
+// left), each pair only where both places are on top:
+//   q   the pointer at the second place of the pair;
+//   a   the pointer at the first place;       a2  the pointer unmoved there, as long after `a` as `a` came after `q`, and no less than 1,000 ms;
+//   b   the pointer at the second place again; b2  the pointer unmoved there, as long after `b` as `b` came after `a2`, and no less than 1,000 ms.
+// The first edge is read as `a` against `q`, the second as `b` against `a2`; each unmoved pair sits beside its own figure. The
+// pointer is parked between places, and after it comes to a place the config's dwell and turn are waited out. A panel that
+// turns to the pointer then lies otherwise than at rest: the place is laid again from the corners as they stand, and the pointer
+// goes there inside the panel (so that "nearest edge" is said of the panel as drawn, not as it lay before the pointer came). Every picture is
+// cut round the panel as it lies then, and the panel's corners are read just before it and just after it: where they differ by more than
+// 0.5 px the picture is taken again, every 100 ms, for 2,000 ms at most; the last one is kept and says whether it was steady.
+export async function liveGlass(page, keep, {where, config, press, cdp = null}) {
+  if (typeof press !== 'function') throw Error('liveGlass presses nothing itself: the press is handed in, press(x, y)');
+  const vw = where.viewport.width, vh = where.viewport.height, ms = config.motion.interactions.find(x => x.n === 3).ms, S = ACTS.settle, t0 = Date.now();
+  if (/[?&]studyFrame=/.test(page.url())) throw Error('the glass is read at the live address, and this page stands at a still one: ' + page.url());
+  const live = {address: page.url(), pause: {control: PAUSE, found: 0, pressed: false, why: null}, park: null, glass: null, tookMs: null};
+  const found = await page.evaluate(controlNamed, PAUSE), control = found.find(x => x.reached); live.pause.found = found.length;
+  if (!control) { live.pause.why = 'no "' + PAUSE + '" control ' + (found.length ? 'is on top' : 'stands') + ' on the page at the live address, so the page could not be stopped by its own control and the light was not read (' + cite(30) + ')'; live.tookMs = Date.now() - t0; return live; }
+  await press(control.at[0], control.at[1]); await page.waitForTimeout(ACTS.pointerRestMs);
+  Object.assign(live.pause, {pressed: true, at: control.at, stillSoNamed: (await page.evaluate(controlNamed, PAUSE)).length});
+  const park = live.park = await page.evaluate(parkPoint);
+  if (!park) throw Error('no point of the window is clear of every panel, chip, control and canvas: the pointer cannot be parked');
+  const toPark = async () => { await page.mouse.move(park[0], park[1], {steps: 2}); await page.waitForTimeout(ms.back); };
+  await toPark(); await page.waitForTimeout(ACTS.afterActMs);
+  const c = await page.evaluate(census, {}), s = stateOf(c); keep('.live.census.json', Buffer.from(JSON.stringify(c)));
+  const session = cdp ?? await page.context().newCDPSession(page), idx = await page.evaluate(marked), {root} = await session.send('DOM.getDocument', {depth: 0}), {nodeIds} = await session.send('DOM.querySelectorAll', {nodeId: root.nodeId, selector: '[data-layout-role]'});
+  if (nodeIds.length !== idx.length) throw Error('the page changed while its marked elements were being read');
+  const quadOf = async nodeId => (await session.send('DOM.getBoxModel', {nodeId})).model.border.map(r3), from = Date.now();
+  const glass = live.glass = {used: {dwellMs: ms.dwell, turnMs: ms.turn, backMs: ms.back, settle: S, unmovedLeastMs: ACTS.glass.unmovedLeastMs}, panels: []};
+  for (const [n, p] of s.panels.entries()) {
+    const node = nodeIds[idx.indexOf(p.i)], row = {i: p.i, name: p.name, role: p.role, rest: null, clip: null, points: null, onTop: null, pairs: []}; glass.panels.push(row);
+    try { row.rest = await quadOf(node); } catch { continue; } // not drawn
+    // A picture is cut round the panel as it lay at rest and as it lies just before the picture, with clipPx to spare, inside the window.
+    const round = quad => { const x = boxOf(quad), m = ACTS.glass.clipPx, l = Math.max(0, Math.floor(Math.min(x[0], box[0]) - m)), t = Math.max(0, Math.floor(Math.min(x[1], box[1]) - m)), r = Math.min(vw, Math.ceil(Math.max(x[2], box[2]) + m)), b = Math.min(vh, Math.ceil(Math.max(x[3], box[3]) + m));
+      return r - l < 1 || b - t < 1 ? null : {x: l, y: t, width: r - l, height: b - t}; };
+    const box = boxOf(row.rest); row.clip = round(row.rest); if (!row.clip) continue;
+    row.points = edgePoints(row.rest); row.onTop = await page.evaluate(onTopOf, {i: p.i, points: row.points});
+    // One picture. came: when the pointer came to its place. The corners are read before and after every take.
+    const take = async (suffix, came) => { const began = Date.now();
+      for (let tries = 1; ; tries++) { const first = Date.now(), before = await quadOf(node), clip = round(before) ?? row.clip, bytes = await page.screenshot({type: 'png', caret: 'initial', clip}), at = Date.now(), after = await quadOf(node), steady = quadOff(before, after) <= S.withinPx;
+        if (steady || at - began >= S.boundMs) { keep(suffix, bytes); return {file: suffix, clip, quad: after, steady, tries, steadyMs: first - came, at: at - from}; }
+        await page.waitForTimeout(S.everyMs); } };
+    // The corners as they stand once two reads, one every 100 ms, agree within 0.5 px, for 2,000 ms at most.
+    const drawn = async () => { const began = Date.now(); let a = await quadOf(node);
+      for (;;) { await page.waitForTimeout(S.everyMs); const b2 = await quadOf(node), steady = quadOff(a, b2) <= S.withinPx; if (steady || Date.now() - began >= S.boundMs) return {quad: b2, steady}; a = b2; } };
+    // The pointer comes to place k as the panel lay at rest; a panel that turns to the pointer then lies otherwise, so the place
+    // is laid again from the corners as they stand with the pointer in it, and the pointer goes there without leaving the panel.
+    const rest = async (k, suffix) => { const first = row.points[k]; await page.mouse.move(first[0], first[1], {steps: 3}); const came = Date.now(); await page.waitForTimeout(ms.dwell + ms.turn);
+      const now = await drawn(), want = edgePoints(now.quad)[k]; let point = first;
+      if (now.steady && dist(want, first) >= 1 && withinQuad(want, now.quad)) { await page.mouse.move(want[0], want[1], {steps: 3}); point = want; await page.waitForTimeout(ms.turn); }
+      const [onTop] = await page.evaluate(onTopOf, {i: p.i, points: [point]});
+      return {...await take(suffix, came), came: came - from, point, cameTo: first, onTop}; };
+    const again = async (shot, sinceMs, suffix) => { await page.waitForTimeout(Math.max(0, shot.at + unmovedGapMs(sinceMs) - (Date.now() - from))); return {...await take(suffix, shot.came + from), came: shot.came, point: shot.point, cameTo: shot.cameTo, onTop: shot.onTop}; };
+    for (const [a, b2] of [[0, 2], [1, 3]]) { if (!row.onTop[a] || !row.onTop[b2]) continue;
+      const tag = '.glass-' + n + '-' + a + b2 + '-', pair = {edges: [a, b2]};
+      pair.q = await rest(b2, tag + 'q.png'); await toPark();
+      pair.a = await rest(a, tag + 'a.png'); pair.a2 = await again(pair.a, pair.a.at - pair.q.at, tag + 'a2.png'); await toPark();
+      pair.b = await rest(b2, tag + 'b.png'); pair.b2 = await again(pair.b, pair.b.at - pair.a2.at, tag + 'b2.png'); await toPark();
+      row.pairs.push(pair); }
+  }
+  live.tookMs = Date.now() - t0; return live;
+}
+// The figures of the glass, from what liveGlass kept: one row for every edge of every open panel. png(suffix, clip) gives the
+// picture saved under that suffix, laid where it was cut, or null. An edge is read only where it lay wholly in its pictures.
+export async function glassRows(glass, png, rule = ACTS.light) {
+  const rows = [];
+  for (const p of glass.panels) for (let k = 0; k < 4; k++) {
+    const row = {panel: p.name, edge: SIDES[k], at: p.points?.[k] ?? null, onTop: !!p.onTop?.[k], oppositeOnTop: !!p.onTop?.[(k + 2) % 4], steady: false, misplaced: false, nearPx: null, edgePx: null, seenPx: null, mostLevels: null, farPx: null, unmovedPx: null, gapMs: null, unmovedMs: null, steadyMs: null, fromRestPx: null};
+    rows.push(row); const pair = p.pairs.find(x => x.edges.includes(k)); if (!pair) continue;
+    const first = pair.edges[0] === k, mine = first ? pair.a : pair.b, again = first ? pair.a2 : pair.b2, other = first ? pair.q : pair.a2;
+    const [A, A2, O] = await Promise.all([mine, again, other].map(async x => ({pic: await png(x.file, x.clip), quad: x.quad}))); if (!A.pic || !A2.pic || !O.pic) continue;
+    const near = edgeBrighter(A, O, k, rule), far = edgeBrighter(A, O, (k + 2) % 4, rule), later = edgeBrighter(A2, A, k, rule), earlier = edgeBrighter(A, A2, k, rule);
+    Object.assign(row, {at: mine.point, steady: mine.steady && again.steady && other.steady, misplaced: !mine.onTop || !other.onTop || nearestEdge(mine.quad, mine.point).k !== k || nearestEdge(other.quad, other.point).k !== (k + 2) % 4, nearPx: near.litAlongPx, edgePx: near.edgePx, seenPx: Math.min(near.seenAlongPx, later.seenAlongPx, earlier.seenAlongPx), mostLevels: near.mostLevels, farPx: far.litAlongPx,
+      unmovedPx: Math.max(later.litAlongPx, earlier.litAlongPx), unmovedMostLevels: Math.max(later.mostLevels, earlier.mostLevels), gapMs: mine.at - other.at, unmovedMs: again.at - mine.at, steadyMs: [other.steadyMs, mine.steadyMs, again.steadyMs], fromRestPx: r3(quadOff(mine.quad, p.rest))});
+  }
+  return rows;
 }
 
 // ---- the judge: from the visit's own files, each read back against its digest ----
