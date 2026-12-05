@@ -130,6 +130,9 @@ export const fixtures = [
   fx('fill-changes-under-judge', 'wide', {[cap]: U}),
   fx('readout-agrees', 'wide', {[stage]: U}),
   fx('readout-agrees', 'phone', {[stage]: U}),
+  // The version guard (readout.mjs). This page's readout says version 2, which the judge has not read the keys of: the judge
+  // must refuse the page with these words, and judges nothing on it. A pass in which it does not stops at the self-test.
+  {...fx('readout-version-2', 'wide', {}), refuses: 'says version 2; this judge knows 1'},
   fx('readout-off-by-ten', 'wide', {[stage]: F}, {[stage]: 'disagree by more than 2 px (provisional)'}),
   fx('readout-on-dark-canvas', 'wide', {[stage]: F}),
   fx('readout-heart-joined-to-reflection', 'wide', {[stage]: F}),
