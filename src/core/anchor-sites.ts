@@ -1,5 +1,4 @@
 import {Vector3,type Object3D,type PerspectiveCamera} from 'three';
-import type {ReadoutAnchor} from './scene-readout';
 
 /** The anchor reader (lead, 10:55 PM MT, 4 December 2026): where each site a case names in config is drawn.
  *
@@ -10,7 +9,8 @@ import type {ReadoutAnchor} from './scene-readout';
  * A site that is not whole (no id, a point or a normal that is not three numbers, a normal of no length, an id already used) is
  * left out. Nothing is guessed.
  *
- * What is said of a site is the readout's `ReadoutAnchor` (scene-readout.ts):
+ * What is said of a site is `ReadoutAnchor`, written here and given on by the readout (scene-readout.ts) under the same name.
+ * This file takes nothing from the readout's module: only the file that installs the readout imports it.
  * - screen: the site moved as the beat moves it at the picture's time, then by the heart's place in the room, then through the
  *   eye; CSS px of the page, as heart.outline is. Null behind the eye.
  * - depth: mm in front of the eye along its view axis, the unit of heart.depth. Under 0 behind the eye.
@@ -21,6 +21,9 @@ import type {ReadoutAnchor} from './scene-readout';
  *   along the surface are moved by the beat, and the normal is what stands on the three. NAMED LIMIT (lead): a site that faces
  *   the eye behind other tissue still says facing; "not hidden" is not built. */
 export interface AnchorSite {id:string;restMm:[number,number,number];normal:[number,number,number]}
+/** What the scene says of one site (the readout's `anchors`, and the drawn event's without `scenePoint`). */
+export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
+  rest:[number,number]|null;travel:number|null}
 /** How far from the site the two points stand that the moved normal is felt with, in mm. A stand-in, named here only. */
 export const NORMAL_STEP_MM=.5;
 

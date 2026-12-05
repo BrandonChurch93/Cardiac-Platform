@@ -1,7 +1,7 @@
 import {Matrix4,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import type {FallbackKind} from './rate-fallback';
 import {beatTimes,type NdcBox} from './heart-envelope';
-import {anchorsOf,anchorsUnknown,caseSites,type AnchorSite} from './anchor-sites';
+import {anchorsOf,anchorsUnknown,caseSites,type AnchorSite,type ReadoutAnchor} from './anchor-sites';
 import config from '../../config/showcase.json';
 
 /** The read-only scene readout, contract version 1.
@@ -145,8 +145,9 @@ import config from '../../config/showcase.json';
  * for a scene that is broken. */
 
 export interface ReadoutLogEntry {step:number;kind:FallbackKind;from:number;to:number;atFrame:number}
-export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
-  rest:[number,number]|null;travel:number|null}
+// What is said of an anchor site is written where it is worked out (anchor-sites.ts), so that file takes nothing from this one:
+// only the file that installs the readout imports this module.
+export type {ReadoutAnchor};
 /** The drawn-frame event: what the scene says after each drawn frame, for the label layer.
  *
  * Event `priorbeat:drawn` on the heart's element (`#priorbeat-heart`); it bubbles and cannot be cancelled. It is sent
