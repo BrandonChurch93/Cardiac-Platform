@@ -41,7 +41,7 @@ import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
-import {SCENE_FILES,VESSEL,loadSceneTerm,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
+import {SCENE_FILES,VESSEL,loadSceneTerm,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
 import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,exitCodeOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
@@ -177,11 +177,14 @@ try{
     const vessel=vesselLeftOf(raster,model.ext,vesselField(root)),pale=[1,3,5].map(i=>parseInt(L.scar.color.slice(i,i+2),16));
     const ramps=rampsOf(cells,{edgeMm,fadeMm}),strength=strengthField(cells,{edgeMm,fadeMm}),measured=stepOf(on,off);
     const valuesOf=k=>{const two=ramps(carry(k).uv),f=factors(k),show=number(k),v=vessel(k),left=show*v,far=Math.max(...[0,1,2].map(j=>Math.abs(pale[j]-off[4*k+j])));
-      return {own:f.own,depth:f.depth,patch:f.patch,term:f.term,edge:two.edge,fade:two.fade,strength:two.edge*two.fade,show,vessel:v,left,far,foretold:f.term*left*far,step:measured(k)};};
+      return {own:f.own,depth:f.depth,patch:f.patch,term:f.term,edge:two.edge,fade:two.fade,strength:two.edge*two.fade,show,vessel:v,left,far,foretold:f.term*left*far,step:measured(k),
+        mm:f.mm,rimFace:f.rim,fading:f.patch<1?1:0,whole:f.patch<1&&two.fade>=1?1:0};};
     const d=splitLines(splitOf(raster,carry,cells,strength,{classOf:showPartOf(number),valuesOf,under}),{layer,
       words:{own:'the scene\'s own-cell factor',depth:'its depth factor (where own)',patch:'its patch-fade',term:`the term (own x depth x patch-fade x amount ${L.scar.amount})`,
         edge:'this tool\'s edge ramp',fade:'this tool\'s fade ramp',strength:'this tool\'s strength (edge ramp x fade ramp)',show:'left by weight (fat, crown, region)',vessel:'left by the vessel picture',left:'left by both',
-        far:'levels from the pale to the picture with the layer off',foretold:'step foretold',step:'step measured'},
+        far:'levels from the pale to the picture with the layer off',foretold:'step foretold',step:'step measured',
+        mm:'the scene\'s way in from its rim, mm',rimFace:'pixels on a face that touches the scene\'s rim',fading:'pixels where the scene\'s patch-fade is under 1',whole:'of them, where this tool\'s fade ramp is 1'},
+      counts:['rimFace','fading','whole'],
       digits:{far:2,foretold:2,step:2},
       notes:[`the scene's factors are worked by the scene's own code (${SCENE_FILES.join(', ')}), bundled in memory; the place is the pixel's place on the heart at rest, on the scene's own chart`,
         `bands: this tool's strength, an edge ramp over ${edgeMm} mm times a fade ramp over ${fadeMm} mm, both straight; parts: how much of the muscle shows by weight; both are the verdict's own cuts`,
@@ -189,6 +192,7 @@ try{
         'the step foretold is the term times what both coverings leave times those levels, worked at each pixel, then averaged; it takes the light, the tone curve and the screen\'s curve as straight, which they are not: a rough figure',
         'NOT READ, the missing factors: the connective film (tissue.ts lines 75 to 78), the grain in the fat weight (line 59) and the septa (line 79); by the program\'s own numbers the film leaves 0.575 of the muscle or more and the septa 0.72 or more',
         'the vessel picture is read at its full size (tissue.ts lines 56, 57, 67 to 69); the page reads a smaller copy where it is small on the screen']});
+    for(const l of rimLines(rimOf(scene,{mesh:model.ext,reg:model.reg,cells})))say(l);
     for(const l of d.slice(0,-1))say(l);verdict=d.at(-1);code=4;
   }else if(diagnosis){
     // No verdict is worked out and none is printed.

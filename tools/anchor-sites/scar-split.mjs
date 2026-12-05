@@ -45,10 +45,11 @@ export function splitOf(raster,carry,cells,strength,{classOf,valuesOf,under=null
     classes:[...byClass].sort((a,b)=>String(a[0])<String(b[0])?-1:1).map(([name,B])=>({name,pixels:B.reduce((n,b)=>n+b.pixels,0),bands:done(B)}))};
 }
 
-/** The lines of a split, every one headed "diagnosis, not a verdict". `words` names each figure; `digits` its places (3 unless said); `notes` are said first. */
-export function splitLines(split,{layer,words,digits={},notes=[]}){
-  const figure=(n,x)=>`${words[n]??n} ${x===null?'none':x.toFixed(digits[n]??3)}`;
-  const row=(what,b)=>`${HEAD}${what}, strength ${b.name}: ${b.pixels} own pixels`+(b.pixels?'; '+split.names.map(n=>figure(n,b.means[n])).join('; '):'');
+/** The lines of a split, every one headed "diagnosis, not a verdict". `words` names each figure; `digits` its places (3 unless said); `counts` names the figures printed as counts; `notes` are said first. */
+export function splitLines(split,{layer,words,digits={},counts=[],notes=[]}){
+  // A figure named in `counts` is 1 or 0 at a pixel, and is printed as the count of pixels where it is 1.
+  const figure=(n,x,pixels)=>`${words[n]??n} ${x===null?'none':counts.includes(n)?Math.round(x*pixels):x.toFixed(digits[n]??3)}`;
+  const row=(what,b)=>`${HEAD}${what}, strength ${b.name}: ${b.pixels} own pixels`+(b.pixels?'; '+split.names.map(n=>figure(n,b.means[n],b.pixels)).join('; '):'');
   return [`${HEAD}the split of the ${layer} layer's step, ${split.own} own pixels; each figure is the mean over the band's pixels`,
     ...notes.map(n=>HEAD+n),
     ...split.all.map(b=>row('every part together',b)),
@@ -126,7 +127,9 @@ export async function loadSceneTerm(root,{exists=existsSync,build}){
  *   own    1 where the scene's chart cell under the pixel is a scar cell of the scene's own map, else 0;
  *   depth  the scene's rise from the scar's own edge there (its term with the patch-fade at 1); null where own is 0;
  *   patch  the scene's patch-fade there, from how far inside the patch the triangle's corners are;
- *   term   own times depth times patch times the look's amount: how far the muscle's colour goes to the pale.
+ *   term   own times depth times patch times the look's amount: how far the muscle's colour goes to the pale;
+ *   mm     how far inside the scene's patch the pixel is, in mm along the mesh's edges from the scene's rim (its `insideMm`);
+ *   rim    1 where the pixel's triangle has a corner on the scene's rim or off its patch (a corner at nought), else 0.
  * The place is the pixel's place on the heart at rest, carried to the chart by the scene's own frame.
  * The product of the three is held to the scene's own term at every pixel; a term that is not their product throws.
  * `look` is the config's look.layers.
@@ -141,5 +144,58 @@ export function sceneFactorsOf(scene,{raster,mesh,reg,caseId,look}){
     const own=map.member(0,...scene.cellOf(place))?1:0,patch=scene.patchFade(mm,fadeMm),depth=own?scene.termAt(map,place,full,edges).scar:null;
     const whole=scene.termAt(map,place,mm,edges).scar,made=own?depth*patch:0;
     if(Math.abs(whole-made)>1e-9)throw Error(`the scene's term (${whole}) is not the product of its own-cell, depth and patch-fade factors (${made}) at pixel ${k}`);
-    return {own,depth,patch,term:look.scar.amount*made};};
+    return {own,depth,patch,term:look.scar.amount*made,mm,rim:inside[i0]>0&&inside[i1]>0&&inside[i2]>0?0:1};};
+}
+
+/**
+ * How far inside this tool's patch a place of the chart is, in mm: the straight distance to the nearest cell with no
+ * place (or beyond the chart), the fade ramp's own measure (scar-truth-core.mjs, `rampsOf`), `limitMm` at most.
+ * null on a cell with no place and beyond the chart.
+ */
+export function patchDepthOf(cells,limitMm){
+  const {nx,ny,has}=cells,reach=Math.ceil(limitMm)+1;
+  return ([x,y])=>{
+    const u0=Math.round(x),v0=Math.round(y);if(u0<0||v0<0||u0>=nx||v0>=ny||!has[u0+nx*v0])return null;
+    let best=limitMm;
+    for(let v=v0-reach;v<=v0+reach;v++)for(let u=u0-reach;u<=u0+reach;u++){
+      if(u>=0&&v>=0&&u<nx&&v<ny&&has[u+nx*v])continue;
+      const d=Math.hypot(Math.max(Math.abs(x-u)-.5,0),Math.max(Math.abs(y-v)-.5,0));if(d<best)best=d;
+    }
+    return best;
+  };
+}
+const DEPTHS=[[0,1,'under 1 mm'],[1,2,'1 to 2 mm'],[2,3,'2 to 3 mm'],[3,6,'3 to 6 mm'],[6,Infinity,'6 mm or more']];
+/**
+ * THE SCENE'S RIM AGAINST THIS TOOL'S PLACED CELLS. A diagnosis, not a verdict.
+ * The scene asks the registration of each point of the mesh whether it has a place (`placedVertices`), and its rim is
+ * every point of a face that has one or two placed corners (src/core/tissue-place.ts, `insideMm`): its patch-fade is
+ * nought there and rises along the mesh's edges from it. This tool's patch is the cells with a place
+ * (src/core/placed-cells.json), and its fade ramp rises from where they end.
+ * Each rim point is carried to the chart by the scene's own frame and asked how far inside this tool's patch it lies.
+ * For the rim points with a place and for those without: how many, how many on this tool's placed cells and off them,
+ * those on by depth, the least and the deepest. `reasons`: why the registration gives the rim points without a place
+ * that lie on this tool's placed cells no place, by its own word.
+ */
+export function rimOf(scene,{mesh,reg,cells,limitMm=12}){
+  const P=mesh.positions,I=mesh.indices,n=P.length/3,placed=scene.placedVertices(reg,P),frame=scene.chartFrame(),rim=new Uint8Array(n),depth=patchDepthOf(cells,limitMm);
+  for(let f=0;f<I.length;f+=3){const a=I[f],b=I[f+1],c=I[f+2],count=placed[a]+placed[b]+placed[c];if(count>0&&count<3){rim[a]=1;rim[b]=1;rim[c]=1;}}
+  const fresh=()=>({count:0,on:0,off:0,byDepth:DEPTHS.map(()=>0),least:null,deepest:null}),kinds={placed:fresh(),unplaced:fresh()},reasons={};
+  let withPlace=0;
+  for(let i=0;i<n;i++){
+    withPlace+=placed[i];if(!rim[i])continue;
+    const p=[P[3*i],P[3*i+1],P[3*i+2]],k=placed[i]?kinds.placed:kinds.unplaced,d=depth(scene.chartPlace(frame,p));k.count++;
+    if(d===null){k.off++;continue;}
+    k.on++;k.byDepth[DEPTHS.findIndex(([a,b])=>d>=a&&d<b)]++;if(k.least===null||d<k.least)k.least=d;if(k.deepest===null||d>k.deepest)k.deepest=d;
+    if(!placed[i]){const a=reg.fromRest(p),why=a.ok?'outside the pin\'s box':a.reason??'no reason given';reasons[why]=(reasons[why]??0)+1;}
+  }
+  return {vertices:n,placed:withPlace,unplaced:n-withPlace,limitMm,rim:kinds,reasons:Object.fromEntries(Object.entries(reasons).sort(([a],[b])=>a<b?-1:1))};
+}
+/** The lines of that count, every one headed "diagnosis, not a verdict". */
+export function rimLines(r){
+  const row=(what,k)=>`${HEAD}${what}: ${k.count}; on this tool's placed cells ${k.on}, off them ${k.off}`+(k.on?`; of those on, by how far inside this tool's patch: ${DEPTHS.map(([,,name],i)=>name+' '+k.byDepth[i]).join(', ')}; least ${k.least.toFixed(2)} mm, deepest ${k.deepest.toFixed(2)} mm`:'');
+  const why=Object.entries(r.reasons);
+  return [`${HEAD}the scene's rim against this tool's placed cells: ${r.vertices} points of the mesh, ${r.placed} with a place by the scene, ${r.unplaced} without`,
+    `${HEAD}the rim is every point of a face that has one or two placed corners; how far inside is the straight distance on the chart to the nearest cell with no place, ${r.limitMm} mm at most`,
+    row('rim points with a place',r.rim.placed),row('rim points without a place',r.rim.unplaced),
+    ...(why.length?[`${HEAD}why the registration gives those on this tool's placed cells no place: ${why.map(([k,v])=>k+' '+v).join(', ')}`]:[])];
 }

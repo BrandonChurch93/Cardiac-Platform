@@ -3,7 +3,7 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {rampsOf,strengthField} from './scar-truth-core.mjs';
-import {SCENE_FILES,VESSEL,loadSceneTerm,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
+import {SCENE_FILES,VESSEL,loadSceneTerm,patchDepthOf,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
 
 const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
 // Eight pixels, each its own triangle corner: pixel k shows triangle k at its first corner.
@@ -51,6 +51,9 @@ describe('the split diagnosis',()=>{
     expect(out).toContain('diagnosis, not a verdict: every part together, strength 0 to 0.25: 0 own pixels');
     expect(out.at(-1)).toBe('diagnosis, not a verdict: no cut is moved by these figures and no verdict is taken from them');
     expect(out.length).toBe(2+5+5+1);
+    // A figure named in `counts` is printed as a count of pixels: its mean times the band's pixels.
+    const c=splitOf(raster,carry,cells,()=>1,{classOf:()=>'one',valuesOf:k=>({marked:k<3?1:0})});
+    expect(splitLines(c,{layer:'Scar',words:{marked:'pixels marked'},counts:['marked']})).toContain('diagnosis, not a verdict: part "one", strength full (1): 4 own pixels; pixels marked 3');
   });
 
   it('reads what the vessel picture leaves of the muscle at a pixel, by the program\'s own lines',()=>{
@@ -87,6 +90,37 @@ describe('the split diagnosis',()=>{
     expect([f.w,f.h,f.a.length]).toEqual([1536,768,4*1536*768]);
   });
 
+  it('measures how far inside this tool\'s patch a place is, as the fade ramp does',()=>{
+    const nx=20,ny=15,cells={nx,ny,own:new Uint8Array(nx*ny).fill(1),has:Uint8Array.from({length:nx*ny},(_,i)=>i%nx?1:0)};
+    const depth=patchDepthOf(cells,12);
+    expect(depth([3.5,7])).toBe(3);expect(rampsOf(cells,{edgeMm:1.5,fadeMm:6})([3.5,7]).fade).toBe(3/6);
+    expect(depth([10,7])).toBe(7.5);        // the chart's own edge, above and below: the cell beyond begins 7.5 away
+    expect(depth([0,7])).toBe(null);expect(depth([25,7])).toBe(null);   // on a cell with no place; beyond the chart
+    expect(patchDepthOf(cells,5)([10,7])).toBe(5);
+  });
+
+  it('counts the scene\'s rim against this tool\'s placed cells',()=>{
+    // A chart of 20 by 20, every cell with a place. Nine points; two have no place by the scene: the third and the seventh.
+    const nx=20,cells={nx,ny:20,has:new Uint8Array(400).fill(1)};
+    const at=[[10,10],[11,10],[10,11],[3,10],[2.25,10],[3,11],[30,30],[19,10],[19,11]],placed=Uint8Array.of(1,1,0,1,1,1,0,1,1);
+    const mesh={positions:Float32Array.from(at.flatMap(([x,y])=>[x,y,0])),indices:Uint32Array.of(0,1,2, 3,4,5, 7,8,6)};
+    const scene={placedVertices:()=>placed,chartFrame:()=>'frame',chartPlace:(f,rest)=>[rest[0],rest[1]],cellOf:p=>[Math.floor(p[0]+.5),Math.floor(p[1]+.5)]};
+    const reg={fromRest:p=>p[0]===10&&p[1]===11?{ok:false,reason:'different-face'}:{ok:true}};
+    const r=rimOf(scene,{mesh,reg,cells,limitMm:12});
+    expect([r.vertices,r.placed,r.unplaced]).toEqual([9,7,2]);
+    // The rim: every point of a face that has one or two placed corners. The second face is whole and is no rim.
+    expect(r.rim.placed).toEqual({count:4,on:4,off:0,byDepth:[2,0,0,0,2],least:.5,deepest:9.5});
+    expect(r.rim.unplaced).toEqual({count:2,on:1,off:1,byDepth:[0,0,0,0,1],least:8.5,deepest:8.5});
+    expect(r.reasons).toEqual({'different-face':1});
+    const out=rimLines(r);for(const l of out)expect(l.startsWith('diagnosis, not a verdict: ')).toBe(true);
+    expect(out[0]).toBe('diagnosis, not a verdict: the scene\'s rim against this tool\'s placed cells: 9 points of the mesh, 7 with a place by the scene, 2 without');
+    expect(out).toContain('diagnosis, not a verdict: rim points without a place: 2; on this tool\'s placed cells 1, off them 1; of those on, by how far inside this tool\'s patch: under 1 mm 0, 1 to 2 mm 0, 2 to 3 mm 0, 3 to 6 mm 0, 6 mm or more 1; least 8.50 mm, deepest 8.50 mm');
+    expect(out).toContain('diagnosis, not a verdict: why the registration gives those on this tool\'s placed cells no place: different-face 1');
+    // A rim with no point on the placed cells has no least and no deepest.
+    const none=rimOf(scene,{mesh,reg,cells:{...cells,has:new Uint8Array(400)},limitMm:12});
+    expect(none.rim.placed).toEqual({count:4,on:0,off:4,byDepth:[0,0,0,0,0],least:null,deepest:null});
+  });
+
   it('says which of the scene\'s files a tree lacks, and loads nothing then',async()=>{
     expect(SCENE_FILES).toEqual(['src/core/tissue-term.ts','src/core/tissue-place.ts','src/core/tissue-wall.ts','src/core/tissue-chart.ts']);
     expect(sceneFilesIn('/made-up',p=>!p.endsWith('tissue-wall.ts'))).toEqual({missing:['src/core/tissue-wall.ts']});
@@ -109,10 +143,10 @@ describe('the split diagnosis',()=>{
     const look={scar:{amount:.7,edgeMm:1.5},channels:{edgeMm:1},patchFadeMm:6};
     const at=sceneFactorsOf(scene,{raster,mesh,reg:{},caseId:'c-1',look});
     expect(calls).toEqual(['c-1']);
-    expect(at(0)).toEqual({own:1,depth:1,patch:0,term:0});                       // inside is nought: on the rim, nothing is drawn
+    expect(at(0)).toEqual({own:1,depth:1,patch:0,term:0,mm:0,rim:1});                       // inside is nought: on the rim, nothing is drawn
     const one=at(1);expect(one.own).toBe(1);expect(one.depth).toBeCloseTo(ss(0,1.5,.5),9);expect(one.patch).toBeCloseTo(.5,9);expect(one.term).toBeCloseTo(.7*ss(0,1.5,.5)*.5,9);
     expect(at(2).patch).toBe(1);expect(at(2).term).toBeCloseTo(.7*ss(0,1.5,.75),9);
-    expect(at(3)).toEqual({own:1,depth:1,patch:1,term:.7});
+    expect(at(3)).toEqual({own:1,depth:1,patch:1,term:.7,mm:6,rim:0});expect([at(1).mm,at(1).rim]).toEqual([3,0]);
     // A scene whose term is not the product of its factors is not split by this tool: it throws.
     const odd={...scene,termAt:(m,p,inside,e)=>({scar:scene.termAt(m,p,inside,e).scar*(inside<e.patchFadeMm?.9:1)})};
     expect(()=>sceneFactorsOf(odd,{raster,mesh,reg:{},caseId:'c-1',look})(1)).toThrow(/not the product/);

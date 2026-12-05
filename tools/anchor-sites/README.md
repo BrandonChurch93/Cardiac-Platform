@@ -265,7 +265,13 @@ own cuts; none is moved). Each figure is the mean over the band's pixels:
 - the levels from the pale (`look.layers.scar.color`) to the picture with the layer off, the largest of red, green
   and blue, as the step is;
 - the step foretold: the term times what both coverings leave times those levels, at each pixel, then averaged;
-- the step measured.
+- the step measured;
+- the scene's way in from its rim in mm, and three counts of pixels: on a face that touches the scene's rim, where
+  the scene's patch-fade is under 1, and of those where this tool's fade ramp is 1.
+
+Before the bands it counts the scene's rim against this tool's placed cells (`rimOf`): the rim points with a place
+and without, how many lie on the placed cells, how far inside this tool's patch, the least and the deepest, and
+the registration's own word for why a rim point on a placed cell has no place.
 
 Its limits, printed in every run. NOT READ: the connective film (lines 75 to 78), the grain the program adds to
 the fat weight (line 59) and the septa (line 79); they are made from a noise volume and a second picture laid
