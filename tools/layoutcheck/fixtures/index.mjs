@@ -151,7 +151,7 @@ export const fixtures = [
   // than the order's two) states it and lets quality.log grow all the same: the reading is void and the sentence names the step.
   {...fx('readout-version-2-level-held', 'wide', {[stage]: U}), listed: [/plain: [^|]*; level named, quality\.held true; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/,
     /held: [^|]*; level not named, quality\.held false; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/, /reduced: [^|]*; level named, quality\.held true; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1$/m, '"voided":[]']},
-  {...fx('readout-version-2-level-not-held', 'wide', {}), refuses: 'does not say quality.held true at an address that names the level (tier=balanced), plain visit, when the reading began: it says false'},
+  {...fx('readout-version-2-level-not-held', 'wide', {}), refuses: 'does not say quality.held true at an address that names the level (tier=balanced), plain visit at /page.html?case=readout-version-2-level-not-held&tier=balanced, when the reading began: it says false'},
   {...fx('readout-version-2-level-steps', 'wide', {[stage]: U, [runs]: U}, {[runs]: 'the scene\'s frame-rate fallback took a step during the reading (plain visit): quality.log grew from '}),
     listed: [/plain: [^|]*; level named, quality\.held true; quality\.log \d+ to \d+, canvas\.pixelRatio 1 to 1 \|/, /held: [^|]*; level not named, quality\.held false; quality\.log 0 to 0, canvas\.pixelRatio 1 to 1 \|/,
       /"voided":\[\{"id":"readout-version-2-level-steps-wide","sentence":"the scene's frame-rate fallback took a step during the reading \(plain visit\): quality\.log grew from \d+ to \d+ entries, canvas\.pixelRatio stayed 1"\}\]/]},

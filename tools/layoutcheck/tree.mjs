@@ -153,9 +153,9 @@ export function settledWait(take, boundMs, everyMs) {
 // the level (word=value) at this look. readout: 'said', 'no readout' or 'the readout threw'.
 export function levelSeen(take, word, value) {
   const h = document.getElementById('priorbeat-heart'), atMs = Math.round(performance.now() * 10) / 10, named = new URLSearchParams(location.search).get(word) === value;
-  const none = {pixelRatio: null, logLength: null, held: null};
-  if (!h || typeof h.priorbeatReadout !== 'function') return {atMs, named, readout: 'no readout', ...none};
-  try { return {atMs, named, readout: 'said', ...take(h.priorbeatReadout())}; } catch (e) { return {atMs, named, readout: 'the readout threw', error: String(e).slice(0, 200), ...none}; }
+  const none = {pixelRatio: null, logLength: null, held: null}, path = location.pathname + location.search; // the address the page stood at, for the refusal's line
+  if (!h || typeof h.priorbeatReadout !== 'function') return {atMs, path, named, readout: 'no readout', ...none};
+  try { return {atMs, path, named, readout: 'said', ...take(h.priorbeatReadout())}; } catch (e) { return {atMs, path, named, readout: 'the readout threw', error: String(e).slice(0, 200), ...none}; }
 }
 
 // Runs in the page, as the last thing a visit does: all the watch has seen, and what it saw after `sinceMs` of the page's own

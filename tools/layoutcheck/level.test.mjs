@@ -11,7 +11,7 @@ import * as R from './readout.mjs';
 import {levelSeen, levelWord, readingVoid, treeLine, voidOf, workWatch} from './tree.mjs';
 
 const text = f => readFileSync(new URL(f, import.meta.url), 'utf8');
-const at = (over = {}) => ({atMs: 905, named: true, readout: 'said', pixelRatio: 1, logLength: 0, held: true, ...over});
+const at = (over = {}) => ({atMs: 905, path: '/app/sign-in/?tier=balanced', named: true, readout: 'said', pixelRatio: 1, logLength: 0, held: true, ...over});
 const fb = (start = {}, end = {}) => ({atStart: at(start), atEnd: at({atMs: 1901, ...end})});
 // One visit's tree with nothing in it that voids, and the level's two looks.
 const tree = (fallback, end = {}) => ({settled: null, quiet: {watching: true, quiet: true, quietMs: 200, boundMs: 5000, changes: 5, origin: 7, endedAtMs: 900}, atReading: null,
@@ -40,16 +40,16 @@ test('the level takes three keys of the readout through its own taker: canvas.pi
 
 test('the level is looked at in the page: whether the address names it, whether there is a readout, and the three', () => {
   const g = globalThis, keep = {document: g.document, location: g.location};
-  const look = (search, host) => { g.document = {getElementById: () => host}; g.location = {search};
+  const look = (search, host) => { g.document = {getElementById: () => host}; g.location = {pathname: '/app/sign-in/', search};
     try { return levelSeen(R.takeLevel, 'tier', 'balanced'); } finally { g.document = keep.document; g.location = keep.location; } };
   const says = q => ({priorbeatReadout: () => q});
   const one = look('?case=x&tier=balanced', says({canvas: {pixelRatio: 1}, quality: {log: [], held: true}}));
-  assert.deepEqual({...one, atMs: 0}, {atMs: 0, named: true, readout: 'said', pixelRatio: 1, logLength: 0, held: true}); assert.equal(typeof one.atMs, 'number');
+  assert.deepEqual({...one, atMs: 0}, {atMs: 0, path: '/app/sign-in/?case=x&tier=balanced', named: true, readout: 'said', pixelRatio: 1, logLength: 0, held: true}); assert.equal(typeof one.atMs, 'number');
   assert.equal(look('?tier=high', says({})).named, false); assert.equal(look('?studyFrame=0', says({})).named, false);
-  assert.deepEqual({...look('?tier=balanced', {}), atMs: 0}, {atMs: 0, named: true, readout: 'no readout', pixelRatio: null, logLength: null, held: null});
-  assert.deepEqual({...look('?tier=balanced', null), atMs: 0}, {atMs: 0, named: true, readout: 'no readout', pixelRatio: null, logLength: null, held: null});
+  assert.deepEqual({...look('?tier=balanced', {}), atMs: 0}, {atMs: 0, path: '/app/sign-in/?tier=balanced', named: true, readout: 'no readout', pixelRatio: null, logLength: null, held: null});
+  assert.deepEqual({...look('?tier=balanced', null), atMs: 0}, {atMs: 0, path: '/app/sign-in/?tier=balanced', named: true, readout: 'no readout', pixelRatio: null, logLength: null, held: null});
   const threw = look('?tier=balanced', {priorbeatReadout: () => { throw Error('no'); }});
-  assert.deepEqual([threw.readout, threw.held], ['the readout threw', null]);
+  assert.deepEqual([threw.readout, threw.held, threw.path], ['the readout threw', null, '/app/sign-in/?tier=balanced']);
 });
 
 test('a visit whose address names the level and whose readout does not say quality.held true is refused, as an unknown version is', () => {
@@ -58,14 +58,16 @@ test('a visit whose address names the level and whose readout does not say quali
   assert.equal(R.readoutRefusal(record(tree(fb({readout: 'no readout', held: null, pixelRatio: null, logLength: null}, {readout: 'no readout', held: null}))), 'fixture/ok'), null);
   assert.equal(R.readoutRefusal(record(tree(fb()), tree(fb({named: false, held: false}, {named: false, held: false}))), 'IN-1/wide'), null);
   const said = 'cannot judge: the scene\'s readout on IN-1/wide does not say quality.held true at an address that names the level (tier=balanced), ';
-  assert.equal(R.readoutRefusal(record(tree(fb({held: false}, {held: false}))), 'IN-1/wide'), said + 'plain visit, when the reading began: it says false');
-  assert.equal(R.readoutRefusal(record(tree(fb({held: null}, {held: null}))), 'IN-1/wide'), said + 'plain visit, when the reading began: it has no such word');
-  assert.equal(R.readoutRefusal(record(tree(fb({}, {held: false}))), 'IN-1/wide'), said + 'plain visit, when the reading ended: it says false');
-  assert.equal(R.readoutRefusal(record(tree(fb()), undefined, tree(fb({held: false}, {held: false}))), 'IN-1/wide'), said + 'reduced visit, when the reading began: it says false');
-  assert.equal(R.readoutRefusal(record(tree(fb({readout: 'the readout threw', held: null}, {}))), 'IN-1/wide'), said + 'plain visit, when the reading began: the readout threw');
+  assert.equal(R.readoutRefusal(record(tree(fb({held: false}, {held: false}))), 'IN-1/wide'), said + 'plain visit at /app/sign-in/?tier=balanced, when the reading began: it says false');
+  assert.equal(R.readoutRefusal(record(tree(fb({held: null}, {held: null}))), 'IN-1/wide'), said + 'plain visit at /app/sign-in/?tier=balanced, when the reading began: it has no such word');
+  assert.equal(R.readoutRefusal(record(tree(fb({}, {held: false}))), 'IN-1/wide'), said + 'plain visit at /app/sign-in/?tier=balanced, when the reading ended: it says false');
+  assert.equal(R.readoutRefusal(record(tree(fb()), undefined, tree(fb({held: false}, {held: false}))), 'IN-1/wide'), said + 'reduced visit at /app/sign-in/?tier=balanced, when the reading began: it says false');
+  assert.equal(R.readoutRefusal(record(tree(fb({readout: 'the readout threw', held: null}, {}))), 'IN-1/wide'), said + 'plain visit at /app/sign-in/?tier=balanced, when the reading began: the readout threw');
   // A reading's own visit, and a second load it made through the kit.
-  const own = {...record(), readings: {acts: {reading: 'acts', load: {tree: {...tree(fb({named: false}, {named: false})), work: {steps: [{kind: 'load', what: 'the load of /app/x/', fallback: fb({held: false}, {held: false})}]}}}}}};
-  assert.equal(R.readoutRefusal(own, 'IN-1/wide'), said + 'the visit of the reading acts, the load of /app/x/, when the reading began: it says false');
+  const own = {...record(), readings: {acts: {reading: 'acts', load: {tree: {...tree(fb({named: false}, {named: false})), work: {steps: [{kind: 'load', what: 'the load of /app/x/', fallback: fb({held: false, path: '/app/x/?tier=balanced'}, {held: false, path: '/app/x/?tier=balanced'})}]}}}}}};
+  assert.equal(R.readoutRefusal(own, 'IN-1/wide'), said + 'the visit of the reading acts, the load of /app/x/ at /app/x/?tier=balanced, when the reading began: it says false');
+  // A look saved without its address (a record of 6acebfd or older) is refused in the same words, less the address.
+  assert.equal(R.readoutRefusal(record(tree(fb({held: false, path: undefined}, {held: false}))), 'IN-1/wide'), said + 'plain visit, when the reading began: it says false');
   // The version is still asked first.
   assert.match(R.readoutRefusal({...record(tree(fb({held: false}))), load: {readoutVersions: [3], tree: tree(fb({held: false}))}}, 'IN-1/wide'), /says version 3/);
 });

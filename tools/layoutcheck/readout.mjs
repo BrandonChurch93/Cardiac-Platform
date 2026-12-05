@@ -85,11 +85,13 @@ export function readoutSaid(answers) {
 
 // What one look at the level says against the guard, or null: asked only where the page's own address named the level when
 // it was looked at, and not of a page with no readout (such a page is not refused, as ever).
+// The words begin with the address the page stood at when it was looked at (lead, 5 December 2026, 8:36 AM MT: "The refusal's
+// line names the key and the address it visited").
 const LOOKS = [['atStart', 'when the reading began'], ['atEnd', 'when the reading ended']];
 function notHeld(fallback) {
   for (const [key, when] of LOOKS) { const a = fallback?.[key];
     if (!a || !a.named || a.readout === 'no readout' || a.held === true) continue;
-    return when + ': ' + (a.readout === 'the readout threw' ? 'the readout threw' : a.held === false ? 'it says false' : 'it has no such word'); }
+    return (typeof a.path === 'string' ? ' at ' + a.path : '') + ', ' + when + ': ' + (a.readout === 'the readout threw' ? 'the readout threw' : a.held === false ? 'it says false' : 'it has no such word'); }
   return null;
 }
 
@@ -104,6 +106,6 @@ export function readoutRefusal(record, view) {
     documents.push([who + ', the first load', x?.load?.tree?.fallback]);
     for (const s of x?.load?.tree?.work?.steps ?? []) if (s.fallback) documents.push([who + ', ' + (s.kind === 'load' ? s.what : 'the document after the act ' + s.name), s.fallback]); }
   for (const [who, fallback] of documents) { const said = notHeld(fallback);
-    if (said) return "cannot judge: the scene's readout on " + view + ' does not say quality.held true at an address that names the level (' + LEVEL.word + '=' + LEVEL.value + '), ' + who + ', ' + said; }
+    if (said) return "cannot judge: the scene's readout on " + view + ' does not say quality.held true at an address that names the level (' + LEVEL.word + '=' + LEVEL.value + '), ' + who + said; }
   return null;
 }
