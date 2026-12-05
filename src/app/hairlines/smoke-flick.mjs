@@ -14,9 +14,12 @@
 //
 // Run from the repo root, with nothing else running on the machine:
 //   node src/app/hairlines/smoke-flick.mjs <new folder outside the repo>
-//   HAIRLINE_FLICK_RUNS=20 HAIRLINE_FLICK_SIZE=tablet HAIRLINE_FLICK_GAP_MS=8 are the defaults. The gap is the wait between
-//   the down, the one move and the lift; it sets how hard the heart is thrown, and so where it comes to rest.
-//   HAIRLINE_FLICK_DOWN_TO_UP_MS=18.6 writes the time on each event sent, so that the down-to-up time is the one asked for.
+//   HAIRLINE_FLICK_RUNS=20 (for each time) HAIRLINE_FLICK_SIZE=tablet HAIRLINE_FLICK_DOWN_TO_UP_MS=60,17 are the defaults.
+//   The times are from the down to the lift: 60 is a hand's flick (120 px in 60 ms); 17 is far faster than a hand and shows
+//   the scene's rule (let go, the heart keeps its speed), which carries the heart whole turns round. Each event is sent with
+//   its own time written on it, so the time is the one named and a run can be made again: 18.6 brings the heart to rest
+//   0.2 degrees from where it began. The word `timers` in place of a time leaves the times to this script's own timers,
+//   HAIRLINE_FLICK_GAP_MS (8) apart, as the first runs were made.
 import {build, createServer, preview} from 'vite';
 import {chromium} from 'playwright-core';
 import sharp from 'sharp';
@@ -53,8 +56,9 @@ execFileSync(process.execPath, [resolve('tools/route-files.mjs'), '--emit'], {cw
 const server = await preview({logLevel: 'error', build: {outDir: dist}, preview: {host: '127.0.0.1', port: 0}}), base = 'http://127.0.0.1:' + server.httpServer.address().port;
 const browser = await chromium.launch({executablePath: process.env.CARDIAC_CHROME ?? '/opt/pplx-chromium/chrome', args: ['--disable-dev-shm-usage', '--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const runs = Number(process.env.HAIRLINE_FLICK_RUNS ?? 20), sizeName = process.env.HAIRLINE_FLICK_SIZE ?? 'tablet', travel = 120, gap = Number(process.env.HAIRLINE_FLICK_GAP_MS ?? 8),
-  stamped = process.env.HAIRLINE_FLICK_DOWN_TO_UP_MS ? Number(process.env.HAIRLINE_FLICK_DOWN_TO_UP_MS) : null;
-const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), size: sizeName, travelPx: travel, gapMs: gap, downToUpMsAsked: stamped,
+  asked = (process.env.HAIRLINE_FLICK_DOWN_TO_UP_MS ?? '60,17').split(',').map(v => v.trim() === 'timers' ? null : Number(v));
+if (!asked.every(v => v === null || v > 0)) throw Error('HAIRLINE_FLICK_DOWN_TO_UP_MS takes times in ms, or the word timers');
+const report = {FIXTURE: true, commit: execFileSync('git', ['rev-parse', 'HEAD'], {encoding: 'utf8'}).trim(), size: sizeName, travelPx: travel, gapMs: gap, downToUpMsAsked: asked,
   fromTheScene: {slopFinger, afterTurnMs, coastMaxMs: TURN.coastMaxMs, halfLifeMs: TURN.halfLifeMs, radiansPerPxReadFromText: Number.isFinite(perPx) ? perPx : null}, runs: [], errors: []};
 const round = (n, to = 100) => Math.round(n * to) / to, wait = ms => new Promise(r => setTimeout(r, ms));
 const spot = 'speed-channel-entrance';
@@ -107,13 +111,14 @@ try {
   const touch = (type, px, py, stamp) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints: type === 'touchEnd' ? [] : [{x: px, y: py, id: 1, radiusX: 1, radiusY: 1, force: 1}], ...(stamp === undefined ? {} : {timestamp: stamp})});
   { const a = await shot(); await wait(400); report.changedWithNoHand = differ(a, await shot()); }
 
-  for (let n = 1; n <= runs; n++) {
+  for (const stamped of asked) for (let n = 1; n <= runs; n++) {
     const before = await shot(), mark = await page.evaluate(() => ({pics: window.__pics.length, hand: window.__hand.length}));
-    // Sent `gap` ms apart (8 unless told) without waiting for the page to answer each one, as a quick hand is.
+    // Sent without waiting for the page to answer each one, as a quick hand is.
     // When a down-to-up time is asked for, each event is sent with its own time written on it (seconds since 1970), so the
     // time between the down and the lift is the asked one and not what the timers of this script happened to give.
     const t0 = Date.now() / 1000, stamp = part => stamped === null ? undefined : t0 + stamped * part / 1000;
-    const sent = [touch('touchStart', x, y, stamp(0))]; await wait(gap); sent.push(touch('touchMove', x + travel, y, stamp(0.5))); await wait(gap); sent.push(touch('touchEnd', 0, 0, stamp(1)));
+    const pause = stamped === null ? gap : stamped / 2;
+    const sent = [touch('touchStart', x, y, stamp(0))]; await wait(pause); sent.push(touch('touchMove', x + travel, y, stamp(0.5))); await wait(pause); sent.push(touch('touchEnd', 0, 0, stamp(1)));
     await Promise.all(sent);
     await wait(TURN.coastMaxMs + 600);
     const pressed = await run(20), settled = await shot(); await wait(300); const later = await shot();
@@ -130,7 +135,7 @@ try {
         cellsOfTheSmallCopyThatHoldTheHeart: lit, cellsChangedInEachPictureAfterTheDown: pics.map(p => cellsOff(p.cells)), };
     }, mark);
     const cells = seen.cellsChangedInEachPictureAfterTheDown.filter(c => c !== null), turns = forecast(seen.downToUpMs);
-    report.runs.push({run: n, heartPixelsChangedAtRest: differ(before, settled), heartPixelsChangedAfterRest: differ(settled, later), movesHeard: seen.movesHeard, picturesAfterRelease: seen.picturesAfterRelease,
+    report.runs.push({downToUpMsAsked: stamped ?? 'timers', run: n, heartPixelsChangedAtRest: differ(before, settled), heartPixelsChangedAfterRest: differ(settled, later), movesHeard: seen.movesHeard, picturesAfterRelease: seen.picturesAfterRelease,
       lastPictureMsAfterRelease: seen.lastPictureMsAfterRelease, picturesFromDownToRelease: seen.picturesFromDownToRelease, mostCellsChangedInAnyPictureWhileItTurned: cells.length ? Math.max(...cells) : null,
       cellsChangedInTheLastPicture: cells.length ? cells.at(-1) : null, cellsOfTheSmallCopyThatHoldTheHeart: seen.cellsOfTheSmallCopyThatHoldTheHeart, cellsChangedInEachPicture: seen.cellsChangedInEachPictureAfterTheDown,
       downToMoveMs: seen.downToMoveMs === null ? null : round(seen.downToMoveMs), downToUpMs: seen.downToUpMs === null ? null : round(seen.downToUpMs),
@@ -143,7 +148,7 @@ try {
 } catch (e) { report.errors.push(String(e?.stack ?? e)); }
 finally { await browser.close(); await new Promise(r => server.httpServer.close(r)); }
 writeFileSync(join(out, 'FIXTURE-flick-report.json'), JSON.stringify(report, null, 1));
-console.log('==', sizeName, JSON.stringify({viewport: report.viewport, gapMs: gap, downToUpMsAsked: stamped, waveHeld: report.waveHeld, heartPixels: report.heartPixels, changedWithNoHand: report.changedWithNoHand, fromTheScene: report.fromTheScene}));
+console.log('==', sizeName, JSON.stringify({viewport: report.viewport, gapMs: gap, downToUpMsAsked: asked, waveHeld: report.waveHeld, heartPixels: report.heartPixels, changedWithNoHand: report.changedWithNoHand, fromTheScene: report.fromTheScene}));
 for (const r of report.runs) { const {cellsChangedInEachPicture, hand, ...line} = r; console.log('   run', JSON.stringify(line)); console.log('      hand', hand, '| cells changed in each picture', JSON.stringify(cellsChangedInEachPicture)); }
 console.log('errors', JSON.stringify(report.errors));
 console.log('FIXTURE flick smoke written to', out);
