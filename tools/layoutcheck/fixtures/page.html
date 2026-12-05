@@ -122,12 +122,15 @@
     'small-capitals': () => { p.style.fontSize = '11px'; },
     'heart-low': () => { host.style.height = '70vh'; },
     'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
-    'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {}
+    'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
+    // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
+    'readout-agrees': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {}
   };
   if (!faults[q]) throw Error('unknown fixture case ' + q);
   faults[q]();
   const g = canvas.getContext('2d'); canvas.width = Math.max(1, Math.round(host.clientWidth)); canvas.height = Math.max(1, Math.round(host.clientHeight));
-  g.fillStyle = '#070605'; g.fillRect(0, 0, canvas.width, canvas.height);
+  const said = q.startsWith('readout-');
+  if (!said || q === 'readout-on-dark-canvas') { g.fillStyle = '#070605'; g.fillRect(0, 0, canvas.width, canvas.height); }
   // The heart: an ellipse. At wide and medium its centre stands at 0.411 of the window's height; on sheets, in the middle of the canvas.
   let e = {cx: canvas.width / 2, cy: canvas.height / 2, rx: canvas.width * .22, ry: canvas.height * .4};
   if (band !== 'sheets') { e.cy = innerHeight * .411 - host.getBoundingClientRect().top; e.ry = Math.min(e.cy, canvas.height - e.cy) - 6; }
@@ -139,6 +142,14 @@
   };
   if (hearts[q]) hearts[q]();
   if (e) { g.fillStyle = '#7a2c22'; g.beginPath(); g.ellipse(e.cx, e.cy, e.rx, e.ry, 0, 0, 7); g.fill(); }
+  if (said) {
+    // The reflection: dim, under the heart, 6 px clear of it unless the case joins them.
+    const gap = q === 'readout-heart-joined-to-reflection' ? 0 : 6, top = e.cy + e.ry + gap;
+    g.fillStyle = '#2a211c'; g.fillRect(e.cx - e.rx * .6, top, e.rx * 1.2, Math.max(0, Math.min(18, canvas.height - top)));
+    const at = host.getBoundingClientRect(), off = q === 'readout-off-by-ten' ? 10 : 0; let calls = 0;
+    host.priorbeatReadout = () => ({version: 1, frame: {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0},
+      heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry]}});
+  }
   host.dataset.heartReady = 'true';
 </script>
 </body>

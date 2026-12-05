@@ -43,3 +43,24 @@ test('a pixel that changed outside every canvas joins no body and is counted apa
   assert.equal(o.changedOutsideEveryCanvas, 5);
   assert.equal(outlineOf({b, c}).bodies, 2);
 });
+
+test('with a readout the heart is the largest joined body of changed pixels and must be the readout\'s box', async () => {
+  const {againstReadout} = await import('./outline.mjs');
+  const b = picture(60, 60, [20, 19, 17]), c = picture(60, 60, [20, 19, 17]);
+  paint(b, [20, 10, 40, 40], [122, 44, 34]);  // the heart, 20 x 30
+  paint(b, [22, 15, 30, 25], [40, 14, 12]);   // a dark part of the heart: under the brightness rule, still heart
+  paint(b, [24, 46, 36, 52], [42, 33, 28]);   // the reflection, 6 rows under it
+  const o = outlineOf({b, c, canvases: [[0, 0, 60, 60]]});
+  assert.deepEqual(o.drawn.largest, {pixels: 600, box: [20, 10, 40, 40]});
+  assert.equal(o.drawn.bodies, 2);
+  const ok = againstReadout({drawn: o.drawn, box: [19.6, 10.2, 40.4, 39.7], width: 60, height: 60, tolerance: 2});
+  assert.equal(ok.agrees, true);
+  assert.equal(againstReadout({drawn: o.drawn, box: [29.6, 10.2, 50.4, 39.7], width: 60, height: 60, tolerance: 2}).agrees, false);
+  assert.equal(againstReadout({drawn: o.drawn, box: null, width: 60, height: 60, tolerance: 2}).agrees, false);
+  // a readout box that runs past the window is compared after clipping to the window
+  assert.equal(againstReadout({drawn: {largest: {pixels: 1, box: [0, 10, 40, 60]}}, box: [-30, 10.5, 40, 75], width: 60, height: 60, tolerance: 2}).agrees, true);
+  // joined to its reflection, the body no longer ends where the readout says
+  paint(b, [24, 40, 36, 46], [42, 33, 28]);
+  const joined = outlineOf({b, c, canvases: [[0, 0, 60, 60]]});
+  assert.equal(againstReadout({drawn: joined.drawn, box: [20, 10, 40, 40], width: 60, height: 60, tolerance: 2}).agrees, false);
+});

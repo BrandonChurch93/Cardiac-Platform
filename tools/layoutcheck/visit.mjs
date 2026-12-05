@@ -119,6 +119,11 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     const u = new URL(page.url()); load.finalPath = u.pathname + u.search;
     const seen = await page.evaluate(census, {chars: true}); seen.rest = rest;
     save('.still.census.json', Buffer.from(JSON.stringify(seen)));
+    // What the scene says of itself, read before the first picture and again after the last. A claim: the judge checks it against its pictures.
+    const readout = () => page.evaluate(() => { const h = document.getElementById('priorbeat-heart');
+      if (!h || typeof h.priorbeatReadout !== 'function') return null;
+      try { const q = h.priorbeatReadout(); return {version: q.version ?? null, frame: q.frame ?? null, heart: q.heart ?? null, camera: q.camera ?? null, floor: q.floor ?? null, canvas: q.canvas ?? null}; } catch (e) { return {error: String(e).slice(0, 200)}; } });
+    const said = {before: await readout(), after: null};
     save('.still.a1.png', await page.screenshot({type: 'png'}));
     await page.waitForTimeout(300);
     save('.still.a2.png', await page.screenshot({type: 'png'}));
@@ -133,6 +138,8 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     await textStyle.evaluate(n => n.remove()); await canvasStyle.evaluate(n => n.remove());
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.a3.png', await page.screenshot({type: 'png'}));
+    said.after = await readout();
+    save('.still.readout.json', Buffer.from(JSON.stringify(said)));
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
   return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas};

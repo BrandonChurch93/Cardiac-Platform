@@ -8,6 +8,7 @@
 // element; (ii) each role must measure as that role; (iii) the open order is
 // checked in a visit where the judge opens the panels itself (slice 2).
 import {noStageHeart, notApplicableRules} from './basis.mjs';
+import {againstReadout} from './outline.mjs';
 
 export const EPS = 0.02;           // CSS px. Chrome lays out in 1/64 px; values are saved to 0.001.
 const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip', 'chrome', 'popover', 'hairline'];
@@ -15,6 +16,8 @@ const PANEL = ['main', 'supporting', 'sheet'], ROLES = [...PANEL, 'card', 'chip'
 export const CHROME_MARK_MAX_PX = 64;
 // Where the heart stands, as shares of the window. Ruled by the lead (3:36 PM and 4:45 PM MT, 4 December 2026); the medium range is provisional.
 export const STAGE_RULE = {middleX: 0.5, toleranceX: 0.05, wideY: 0.411, toleranceY: 0.05, mediumY: [0.361, 0.55]};
+// Provisional, no kit source: how far the scene's readout and the judge's pictures may differ, in CSS px.
+export const READOUT_PX = 2;
 const area = b => b ? b[2] * b[3] : 0;
 const obs = (limit, clause, result, reason, facts = {}, basis) => ({limit, clause, result, reason, facts, ...(basis ? {basis} : {})});
 
@@ -239,22 +242,37 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     const facts = {address: still?.record?.load?.address ?? null, rule: R, topShare: L.phone.heartTopShare, outline: o};
     if (!o) out.push(obs('stage', clause, 'unproven', 'no picture of the still page with its canvases hidden' + (still?.error ? ': ' + still.error : ''), facts));
     else if (none) {
-      const b = basis(none.file, none.sentence), seen = o.heart ? o.bodies + ' drawn bodies, the largest ' + (o.heart.box[2] - o.heart.box[0]) + ' x ' + (o.heart.box[3] - o.heart.box[1]) + ' px at ' + o.heart.box.slice(0, 2).join(',') : 'no drawn body in any canvas';
-      out.push(o.heart ? obs('stage', clause, 'unproven', 'a canvas stands on ' + tuple.screen + ' with a drawn body in it (' + seen + '), so "no stage heart" is not shown by this run; the kit sentence is ' + b.file + ' line ' + b.line + ': "' + b.quote + '"', {...facts, proposedBasis: b})
+      const b = basis(none.file, none.sentence), big = o.drawn?.largest ?? o.heart, seen = big ? (o.drawn?.bodies ?? o.bodies) + ' drawn bodies, the largest ' + (big.box[2] - big.box[0]) + ' x ' + (big.box[3] - big.box[1]) + ' px at ' + big.box.slice(0, 2).join(',') : 'no pixel changed inside any canvas when the canvases were hidden';
+      out.push(big ? obs('stage', clause, 'unproven', 'a canvas stands on ' + tuple.screen + ' with a drawn body in it (' + seen + '), so "no stage heart" is not shown by this run; the kit sentence is ' + b.file + ' line ' + b.line + ': "' + b.quote + '"', {...facts, proposedBasis: b})
         : none.approved ? obs('stage', clause, 'not-applicable', 'no stage heart on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '"); measured in this run: ' + seen, facts, b)
         : obs('stage', clause, 'unproven', 'would be not applicable (no stage heart), but this rule is not approved yet', {...facts, proposedBasis: b}));
     }
-    else if (!o.heart) out.push(obs('stage', clause, 'failed', 'no drawn body in any canvas: no pixel both changed when the canvases were hidden and was brighter than ' + o.bodySum + ' (sum of three channels)', facts));
     else {
-      const [l, t, r, b] = o.heart.box, cx = (l + r) / 2 / W, cy = (t + b) / 2 / H, bad = [];
-      if (Math.abs(cx - R.middleX) > R.toleranceX + 1e-9) bad.push('its centre is at ' + cx.toFixed(4) + ' of the width, outside ' + R.middleX + ' +/- ' + R.toleranceX);
-      if (tuple.band === 'wide' && Math.abs(cy - R.wideY) > R.toleranceY + 1e-9) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.wideY + ' +/- ' + R.toleranceY);
-      if (tuple.band === 'medium' && (cy < R.mediumY[0] - 1e-9 || cy > R.mediumY[1] + 1e-9)) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.mediumY.join(' to '));
-      if (tuple.band === 'sheets' && b / H > L.phone.heartTopShare + 1e-9) bad.push('it ends at ' + (b / H).toFixed(4) + ' of the height, below the top ' + L.phone.heartTopShare);
-      if (l <= 0 || t <= 0 || r >= W || b >= H) bad.push('it touches the edge of the window, so it is cut or larger than the window');
-      Object.assign(facts, {heartBoxPx: o.heart.box, centreShare: [cx, cy], bottomShare: b / H});
-      out.push(bad.length ? obs('stage', clause, 'failed', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px): ' + bad.join('; '), facts)
-        : obs('stage', clause, 'unproven', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px) stands at ' + cx.toFixed(4) + ', ' + cy.toFixed(4) + ' of the window, inside the range; the focal plane waits on the scene readout (slice 3)', facts));
+      // With a readout the heart is the largest joined body of changed pixels, of any brightness, and it must be the readout's box.
+      // Without one the brightness rule stands alone.
+      const said = still?.readout ?? null, q = said?.before ?? null, box = q?.heart?.outline ?? null, same = JSON.stringify(said?.before ?? null) === JSON.stringify(said?.after ?? null);
+      const cross = q && !q.error ? againstReadout({drawn: o.drawn, box, width: W, height: H, tolerance: READOUT_PX}) : null;
+      Object.assign(facts, {readout: said, readoutSameBeforeAndAfterThePictures: said ? same : null, readoutAgainstPixels: cross});
+      const body = cross ? o.drawn.largest : o.heart;
+      if (!body) out.push(obs('stage', clause, 'failed', cross ? 'no pixel changed inside any canvas when the canvases were hidden, so nothing is drawn there' : 'no drawn body in any canvas: no pixel both changed when the canvases were hidden and was brighter than ' + o.bodySum + ' (sum of three channels)', facts));
+      else if (q?.error) out.push(obs('stage', clause, 'unproven', 'the scene readout threw: ' + q.error, facts));
+      else if (cross && !same) out.push(obs('stage', clause, 'unproven', 'the scene readout changed between the first and the last still picture, so the pictures and the readout are not of one frame', facts));
+      else if (cross && q.frame?.frozen !== true) out.push(obs('stage', clause, 'unproven', 'the scene readout does not say the frame is frozen at the still address (frame.frozen is ' + JSON.stringify(q.frame?.frozen) + ')', facts));
+      else if (cross && !cross.agrees) out.push(obs('stage', clause, 'failed', 'the scene readout and the pictures disagree by more than ' + READOUT_PX + ' px: ' + cross.why, facts));
+      else {
+        const [l, t, r, b] = body.box, cx = (l + r) / 2 / W, cy = (t + b) / 2 / H, bad = [];
+        if (Math.abs(cx - R.middleX) > R.toleranceX + 1e-9) bad.push('its centre is at ' + cx.toFixed(4) + ' of the width, outside ' + R.middleX + ' +/- ' + R.toleranceX);
+        if (tuple.band === 'wide' && Math.abs(cy - R.wideY) > R.toleranceY + 1e-9) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.wideY + ' +/- ' + R.toleranceY);
+        if (tuple.band === 'medium' && (cy < R.mediumY[0] - 1e-9 || cy > R.mediumY[1] + 1e-9)) bad.push('its centre is at ' + cy.toFixed(4) + ' of the height, outside ' + R.mediumY.join(' to '));
+        if (tuple.band === 'sheets' && b / H > L.phone.heartTopShare + 1e-9) bad.push('it ends at ' + (b / H).toFixed(4) + ' of the height, below the top ' + L.phone.heartTopShare);
+        if (l <= 0 || t <= 0 || r >= W || b >= H) bad.push('it touches the edge of the window, so it is cut or larger than the window');
+        const cv = o.canvases ?? [];
+        if (cross && !cv.some(c => box[0] >= c[0] - READOUT_PX && box[1] >= c[1] - READOUT_PX && box[2] <= c[0] + c[2] + READOUT_PX && box[3] <= c[1] + c[3] + READOUT_PX)) bad.push('the readout\'s heart box ' + box.map(v => v.toFixed(1)).join(',') + ' is not whole inside any canvas, so the heart is cut by its canvas');
+        Object.assign(facts, {heartBoxPx: body.box, centreShare: [cx, cy], bottomShare: b / H, heartFoundBy: cross ? 'largest joined body of changed pixels, equal to the readout\'s heart.outline within ' + READOUT_PX + ' px' : 'brightness rule alone (no readout on this page)'});
+        const how = cross ? ', and is the readout\'s heart box within ' + READOUT_PX + ' px (sides differ by ' + cross.sides.join(', ') + ' px)' : '; no readout on this page, so heart and reflection are split by brightness alone, which proves no split';
+        out.push(bad.length ? obs('stage', clause, 'failed', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px): ' + bad.join('; '), facts)
+          : obs('stage', clause, 'unproven', 'the largest drawn body (' + (r - l) + ' x ' + (b - t) + ' px) stands at ' + cx.toFixed(4) + ', ' + cy.toFixed(4) + ' of the window, inside the range' + how + '; the focal plane is not yet cross-checked in pixels (slice 3)', facts));
+      }
     }
   }
   // depthLayers: flat top and bottom line, chips under the right end of the top line, no more than the maximum.
