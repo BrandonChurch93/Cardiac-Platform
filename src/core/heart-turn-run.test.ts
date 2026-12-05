@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
-import {mountVisitor} from './visitor-runtime';
+import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
 import {TURN} from './heart-turn';
 import {PRESS_SLOP_PX} from './spot-press';
 
@@ -136,6 +136,17 @@ describe('a thrown heart, in the running scene',()=>{
     s.screen(true);s.tick();
     expect(s.draws()).toBe(drawn+1);expect(s.turn()).toBeCloseTo(at+wholeWay(120*.008/100),9);
     s.ticks(10);expect(s.draws()).toBe(drawn+1);
+  });
+});
+
+/** Lead, 10:00 PM MT, 4 December 2026: "TURN_RADIANS_PER_PX exported by name: yes". */
+describe('the hand\'s turn, in the running scene',()=>{
+  it('a drag turns the heart by TURN_RADIANS_PER_PX for each px across, read by name by whoever needs it',()=>{
+    expect(TURN_RADIANS_PER_PX).toBe(.008);
+    for(const px of [1,37,250,-90]){
+      const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+px);
+      expect(s.turn()).toBeCloseTo(px*TURN_RADIANS_PER_PX,12);s.dispose();state.draws.length=0;
+    }
   });
 });
 
