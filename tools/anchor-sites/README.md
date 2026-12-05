@@ -593,6 +593,11 @@ pressed, and no key.
 - One press and one fresh load for each row inside: the screen is loaded fresh after each such row, and the line
   says so. Nothing read after an opening is carried to a row at rest. A focus, where such a row takes one, is
   given on the same load, after the press, since a fresh load would close the disclosure over it.
+- The press on the head leaves the focus on the head. The press on a row inside then takes that focus, and it goes
+  to the body. The row's line says: "the press took the focus the opening had left on the head, as a press on any
+  thing that takes no focus does; not the row's answer". It is neither the row's answer nor the opening's (ruled
+  by the lead, 5 December 2026, 8:26 AM MT), and it is not counted as a press that changed the page. A press that
+  sends the focus anywhere else is the row's.
 - The instrument's own proof names the openings too: on how many the page heard the pointer-down on the head and
   the disclosure stood open after it.
 

@@ -202,16 +202,18 @@ describe('a row inside a closed disclosure',()=>{
     // "Mon 10:12": the opening alone drew a line; the row is laid beside the page after the opening, and answered by its own pointer.
     expect(r.answered.map(x=>x.words)).toEqual(['Mon 10:12']);
     expect(r.answered[0].did.slice(2,5)).toEqual(['pointer over: line source:x came (held)','pointer away: as it stood with the disclosure open','press: nothing']);
-    // "Friday": the opening changed the focus and what stands open; that is the opening's, and the row did nothing.
+    // "Friday": the opening changed the focus and what stands open; that is not the row's answer, and the row did nothing.
     expect(r.rows.find(x=>x.words==='Friday').answered).toBe(false);
     expect(r.counts).toEqual({screens:1,rows:5,notDrawn:4,tried:4,answered:1,nothing:3,notReached:1,afterScroll:1,afterOpening:3,openings:4,pressesChangedPage:0,focused:0});
   });
-  it('does not count as the row\'s what the opening left behind: the focus leaving the head, where the opening had put it, for the body',()=>{
+  it('does not count as the row\'s answer, nor as the opening\'s, the press taking the focus the opening had left on the head',()=>{
     // Seen in a real browser on BUILT 5294fe8: the press on the head leaves the focus on the head; the next press, on a row, sends it to the body.
     const left={rest:open,over:open,away:open,press:{...open,focus:'body'}};
     const one=inputOf([{code:'SY-2',atRest:rest,rows:[row('Friday',left,{before:hidden,opening}),row('Mon 10:12',{...left,press:{...open,focus:'a "Scar"'}},{before:hidden,opening})]}]);
     expect(one.rows[0].answered).toBe(false);
-    expect(one.rows[0].did.at(-2)).toBe('press: nothing; the focus left the disclosure\'s head, where the opening had put it, for the body: that is the opening\'s, and is not counted as the row\'s');
+    expect(one.rows[0].did.at(-2)).toBe('press: nothing; the press took the focus the opening had left on the head, as a press on any thing that takes no focus does; not the row\'s answer');
+    // Ruled by the lead, 5 December 2026, 8:26 AM MT: it is neither the row's answer nor the opening's.
+    expect(one.rows[0].did.join(' | ')).not.toContain('that is the opening');
     // A press that sends the focus anywhere else is the row's.
     expect(one.rows[1].answered).toBe(true);
     expect(one.rows[1].did.at(-2)).toBe('press: nothing in the lines, dots, sites or address; the page changed: the focus moved from summary "Recorded case clock" to a "Scar"; the screen was loaded fresh after it');

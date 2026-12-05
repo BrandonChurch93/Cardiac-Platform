@@ -119,13 +119,14 @@ function rowOf(row){
   const over=changesOf(s.rest,s.over);if(over.length)answered=true;
   did.push('pointer over: '+(over.join('; ')||'nothing'));
   back('pointer away',s.away);
-  // What the opening left behind is the opening's: the press on the head leaves the focus on the head, and the next press on
-  // anything that takes no focus sends it to the body. That is not the row answering, and is said apart.
+  // The press on the head leaves the focus on the head, and the next press on any thing that takes no focus takes it from
+  // whatever held it (it goes to the body). That is neither the row's answer nor the opening's, and is said apart.
+  // Ruled by the lead, 5 December 2026, 8:26 AM MT.
   const left=!!o&&s.rest.focus!=='body'&&s.rest.focus===o.opened.focus&&s.press.focus==='body';
   const press=changesOf(s.rest,s.press),page=pageChangeOf(s.rest,s.press).filter(x=>!(left&&x.startsWith('the focus moved')));
   if(press.length||page.length)answered=true;pagePress=page.length>0;
   did.push('press: '+(press.join('; ')||(page.length?'nothing in the lines, dots, sites or address':'nothing'))+(page.length?`; the page changed: ${page.join(', ')}; the screen was loaded fresh after it`:'')+
-    (left?'; the focus left the disclosure\'s head, where the opening had put it, for the body: that is the opening\'s, and is not counted as the row\'s':''));
+    (left?'; the press took the focus the opening had left on the head, as a press on any thing that takes no focus does; not the row\'s answer':''));
   if(s.pressAway)back('pointer away after the press',s.pressAway);
   if(s.focus){const f=changesOf(s.rest,s.focus);if(f.length)answered=true;did.push(`focus on ${row.takesFocus}: ${f.join('; ')||'nothing'}`);}
   did.push(...fresh);
