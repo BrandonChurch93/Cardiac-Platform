@@ -57,7 +57,7 @@ const noParts = (): Parts => ({line: null, dot: null, text: null, number: null, 
 type Carried = {code: string, state: string, labels: Label[], byKey: boolean, pieces: Piece[]};
 let carried: Carried | null = null;
 
-function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) {
+export function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) {
   let adopted = carried;
   carried = null;
   let pieces: Piece[] = [];
