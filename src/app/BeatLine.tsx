@@ -20,7 +20,7 @@ export function BeatLine({beat,trace}:{beat:Beat,trace:string}){
     <label className={css.beatAxis}>
       <span className={css.sr}>Scrub wave time in milliseconds</span>
       <svg className={css.beatTrace} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true"><path d={trace}/></svg>
-      <i className={css.beatHead} aria-hidden="true" style={{left:share*100+'%'}}/>
+      <i className={css.beatHead} aria-hidden="true" data-follows-time="place" style={{left:share*100+'%'}}/>
       <input type="range" min="0" max={figure(duration)} step="1" value={Math.round(position)} aria-valuetext={figure(position)+' of '+figure(duration)+' ms'}
         onChange={e=>beat.seek(Number(e.target.value))}/>
     </label>
