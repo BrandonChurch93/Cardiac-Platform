@@ -57,13 +57,15 @@ that an answer breaks, and the tests judge the search by the audit.
 ## Sites that are seen
 
 A label, a row's line and a spot go to a site only while the site is seen (`seen` in `frame.ts`), asked of each frame
-alone. The scene's word for it is `visibleThroughBeat` on each anchor of the drawn event: true when the site faces the
-eye and is unhidden at every frame time of the beat for the present view, false when not, null while that answer is not
-worked out. The layer reads the word when it is true or false; where it is null or absent, `facing` stands in.
+alone. The scene's word for it is `visibleThroughBeat` on each anchor of the drawn event: true only if the site faces
+the eye now and at every frame of the beat, for the picture's eye; false when not. It says nothing of tissue in front.
+The layer reads the word when it is true or false; where it is null or absent, `facing` stands in.
 
-A label on a site that is not seen leaves with one of two reasons (`HiddenReason` in `solver.ts`): `turned-away` when
-the site does not face the eye, `behind-tissue` when it faces the eye and nearer tissue stands before it. Either way a
-selected label keeps its selection and comes back when its site is seen again.
+A label on a site that is not seen leaves with one reason (`HiddenReason` in `solver.ts`): `turned-away`. It means: the
+site does not face the eye at every frame of the beat. The site may face at the moment and be turned away at another
+frame of the same beat; that is `turned-away` too (lead, 5 December 2026: the layer is told nothing of tissue, so it
+names none). A selected label keeps its selection and comes back when its site is seen again. No reason is shown or
+spoken to a visitor: the reasons are read by the layer's own code and by its smokes.
 
 A named limit: the solver keeps a line clear of other labels' dots, of surfaces and of rows' lines, not of bare sites.
 A site with no label and no row's line paints nothing of this layer's, so a line may pass over its place.

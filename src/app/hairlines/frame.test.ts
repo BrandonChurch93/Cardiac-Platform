@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, behindTissue, calmFor, seen, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsAtRest, spotsFor, mediumQuery, touchSize, type Scene, type SourceRow, onWindow} from './frame';
+import {askedFor, away, calmFor, seen, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsAtRest, spotsFor, mediumQuery, touchSize, type Scene, type SourceRow, onWindow} from './frame';
 import {bandQueries} from '../panelLayout';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
@@ -616,9 +616,10 @@ describe('what the layout tells the solver about spots and touch', () => {
 });
 
 // Rulings of the lead (5:46 and 6:25 AM MT, 5 December 2026): a label goes by the scene's word on whether its site is seen,
-// not by `facing`. The word is `visibleThroughBeat`: true when the site faces the eye and is unhidden at every frame time of
-// the beat for the present view, false when not, null while that answer is not worked out. A site that faces the visitor
-// behind nearer tissue is not seen: no label, no line of a row, no spot; and it leaves with a reason of its own.
+// not by `facing`. The word is `visibleThroughBeat`: true only if the site faces the eye now and at every frame of the beat,
+// for the picture's eye; false when not; null where the scene gave none. It says nothing of tissue in front (the scene's own
+// words, src/core/anchor-sites.ts). A site where it is false is as a site turned away: no label, no line of a row, no spot,
+// and ONE reason, `turned-away` (lead, 11:33 AM MT, 5 December 2026): the layer is told nothing of tissue and names none.
 describe('a site the scene says is not seen', () => {
   const name: SizeName = 'wide';
   const raw = (word?: unknown, facing = true, key = 'visibleThroughBeat') => ({frame: {index: 3, frozen: false, timeMs: 100}, pictureMs: 5, envelope: [10, 20, 110, 220],
@@ -650,19 +651,18 @@ describe('a site the scene says is not seen', () => {
     expect(seen({facing: false})).toBe(false);
   });
 
-  it('calls a site behind tissue when it faces the eye and is not seen, and at no other time', () => {
-    expect(behindTissue({facing: true, visibleThroughBeat: false})).toBe(true);
-    expect(behindTissue({facing: false, visibleThroughBeat: false})).toBe(false);
-    for (const word of [true, null, undefined]) for (const facing of [true, false]) expect(behindTissue({facing, visibleThroughBeat: word})).toBe(false);
-  });
-
-  it('shows no label on it, though its tissue faces the visitor; the label leaves with behind-tissue, not turned-away', () => {
+  it('shows no label on it, though its tissue faces the visitor at the moment; the label leaves as turned-away, the one reason', () => {
     const open = layOut(said(true)), hidden = layOut(said(false));
     expect(open.solution.shown.length).toBeGreaterThan(0);
     expect(hidden.solution.shown).toEqual([]);
     expect(said(false).drawn.anchors.every(a => a.facing)).toBe(true);
-    expect(hidden.solution.hidden.map(h => h.reason)).toEqual(open.solution.shown.map(() => 'behind-tissue'));
+    expect(hidden.solution.hidden.map(h => h.reason)).toEqual(open.solution.shown.map(() => 'turned-away'));
     expect(linesOn(hidden, said(false).drawn, said(false).labels).filter(l => l.kind === 'label')).toEqual([]);
+  });
+
+  it('has no word of tissue anywhere: not a reason, not a question, not a branch', () => {
+    for (const file of ['src/app/hairlines/frame.ts', 'src/app/hairlines/solver.ts', 'src/app/hairlines/index.tsx', 'src/app/hairlines/lives.ts', 'src/app/hairlines/word.ts'])
+      expect(readFileSync(file, 'utf8').match(/behind-tissue|behindTissue|behind nearer tissue|nearer tissue/g) ?? [], file).toEqual([]);
   });
 
   it('keeps turned-away for a site that does not face the eye, whatever the word, unless the word is true', () => {
@@ -677,9 +677,11 @@ describe('a site the scene says is not seen', () => {
     expect(layOut(said(null)).solution).toEqual(layOut(said(true)).solution);
   });
 
-  it('counts a selected label behind tissue as away: its selection is kept and it blocks no new line', () => {
-    expect(away({shown: [], hidden: [{id: 'p0', reason: 'behind-tissue'}], kept: 0}, ['p0'])).toEqual(['p0']);
-    expect(crowdedOut({shown: [], hidden: [{id: 'p0', reason: 'behind-tissue'}], kept: 0}, ['p0'])).toEqual([]);
+  it('counts a selected label on it as away, as on any site turned away: its selection is kept and it blocks no new line', () => {
+    const hidden = layOut({...said(false), labels: said(false).labels}), ids = hidden.solution.hidden.map(h => h.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(away(hidden.solution, ids)).toEqual(ids);
+    expect(crowdedOut(hidden.solution, ids)).toEqual([]);
   });
 
   it('draws no line of a row to it', () => {
@@ -703,9 +705,9 @@ describe('a site the scene says is not seen', () => {
     expect(layOut(said(false))).toEqual(between);
   });
 
-  it('is where the layer asks, and nowhere else: beside the two questions (seen, behind tissue) no line of the layer reads facing', () => {
+  it('is where the layer asks, and nowhere else: beside the one question (seen) no line of the layer reads facing', () => {
     for (const file of ['src/app/hairlines/frame.ts', 'src/app/hairlines/index.tsx']) {
-      const code = readFileSync(file, 'utf8').split('\n').filter(line => !/^\s*(\*|\/\/|\/\*)/.test(line) && !/^export const (seen|behindTissue)\b/.test(line));
+      const code = readFileSync(file, 'utf8').split('\n').filter(line => !/^\s*(\*|\/\/|\/\*)/.test(line) && !/^export const seen\b/.test(line));
       expect(code.filter(line => /\b(a|anchor|x)\.facing\b/.test(line)), file).toEqual([]);
     }
   });
