@@ -137,6 +137,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // The frame-rate fallback. `ratioCap` only ever falls; `ratio` is what the last sizing applied.
     let ratioCap=Infinity,ratio:number|null=null;
+    // The proportion of the host's box at the last sizing (width over height, CSS px): what the camera is given, and given again
+    // when the stage is put back after the cards' picture. Undefined until the first sizing: SceneCore then takes the px' own.
+    let boxProportion:number|undefined;
     const frame=()=>fixed??Math.floor(t*config.film.fps);
     // The time controls (play and pause, scrub, speed). kit/02-SUBJECT.md line 49: "The heart never disappears, never jumps in size and
     // never stops beating, with three exceptions: it starts beating only when whole on the build screen, the time scrubber can hold it
@@ -428,7 +431,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;
       const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id===LEVEL)!.pixelRatioMax,ratioCap);
       ratio=dpr;rate.restart();light?.stale();
-      core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');boxW=r.width;boxH=r.height;
+      // The camera's proportion is the box's, not the px': the px are whole numbers, and at a step of the fallback theirs is not
+      // the box's unless the box divides evenly. A camera that took the px' was a new view at every step, with a new envelope owed
+      // (lead, 8:36 AM MT, 5 December 2026). A box of whole px at ratio 1 gives the same proportion either way, to the bit.
+      boxProportion=r.width/r.height;
+      core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor',boxProportion);boxW=r.width;boxH=r.height;
       // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
       // so depends on that shape.
       bound();applyZoom();
@@ -712,7 +719,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         // visitor's zoom; the zoom is put back with the stage.
         core.coverage=false;core.azimuth=0;askWidth(null);core.size(192,192,'case-preview');core.draw(0);
         canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gallery preview unavailable')),'image/png');
-      }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor');applyZoom();core.draw(f,part)}
+      }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor',boxProportion);applyZoom();core.draw(f,part)}
       });
       return made;
     });

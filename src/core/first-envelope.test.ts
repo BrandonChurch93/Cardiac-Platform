@@ -8,14 +8,22 @@ import type {DrawnDetail,ReadoutV2} from './scene-readout';
  * page's is not. The envelope's worker is replaced by one that only records the time it was given and is done when told; the
  * renderer by a draw that takes a set time on a clock the test owns; the tasks between callbacks by a queue the test runs by hand
  * (between-callbacks.double.ts). `workMs` is what a piece of work takes on that clock; `wholeBudget` makes it take all it was given. */
-const state=vi.hoisted(()=>({clock:0,drawMs:0,workMs:0,wholeBudget:false,hidden:false,budgets:[] as number[],finishAfter:Infinity,ready:new Set<string>(),order:[] as string[]}));
+const BOX={width:800,height:400};
+const state=vi.hoisted(()=>({clock:0,drawMs:0,workMs:0,wholeBudget:false,hidden:false,budgets:[] as number[],finishAfter:Infinity,ready:new Set<string>(),order:[] as string[],
+  // The host's box in CSS px; every sizing asked of the stand-in SceneCore, as asked; that stand-in's camera; the maker of the cards' picture.
+  box:{width:800,height:400},sizes:[] as [number,number,string|undefined,number|undefined][],camera:null as {aspect:number}|null,preview:null as (()=>Promise<unknown>)|null}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
     camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;lastWithin=0;scene={};fixture:unknown;
-    constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=factory({},{},{},{heavy:false});}
+    canvas:{width:number;height:number};coverage=true;
+    constructor(canvas:{width:number;height:number},factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.canvas=canvas;this.fixture=factory({},{},{},{heavy:false});state.camera=this.camera;}
     setTier(){} setBeat(){} dispose(){}
-    size(w:number,h:number){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
+    // As SceneCore.size: the picture's px are w by h; the camera's proportion is the one asked, else w over h (scene-proportion.test.ts
+    // holds SceneCore itself to that).
+    size(w:number,h:number,name?:string,proportion?:number){
+      state.sizes.push([w,h,name,proportion]);this.canvas.width=w;this.canvas.height=h;this.camera.aspect=proportion??w/h;this.camera.updateProjectionMatrix();
+    }
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     draw(frame:number,within=0){
       this.camera.position.set(400*Math.sin(this.azimuth),0,400*Math.cos(this.azimuth));this.camera.lookAt(0,0,0);this.camera.updateMatrixWorld(true);
@@ -23,7 +31,7 @@ vi.mock('./SceneCore',async()=>{
     }
   }};
 });
-vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
+vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:(source:()=>Promise<unknown>)=>{state.preview=source;return ()=>{};}}));
 vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
 vi.mock('./heart-envelope',async original=>({...await original<typeof import('./heart-envelope')>(),
   heartEnvelope:()=>({
@@ -35,7 +43,8 @@ class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
   onkeydown:((e:{key:string;preventDefault():void})=>void)|null=null;
   setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){}
-  getBoundingClientRect(){return {left:100,top:50,width:800,height:400};}
+  toBlob(given:(blob:unknown)=>void){given({});}
+  getBoundingClientRect(){return {left:100,top:50,width:state.box.width,height:state.box.height};}
 }
 function heart(){
   const organ=new Group(),tissue=new Mesh(new BoxGeometry(60,100,40,1,1,1),new MeshBasicMaterial());
@@ -48,7 +57,8 @@ function setup(search=''){
   vi.stubGlobal('document',{get hidden(){return state.hidden;},createElement:()=>canvas=new El()});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   let seen:(entries:{isIntersecting:boolean}[])=>void=()=>{};
-  vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});
+  let resized:()=>void=()=>{};
+  vi.stubGlobal('ResizeObserver',class{constructor(f:()=>void){resized=f;}observe(){}disconnect(){}});
   vi.stubGlobal('IntersectionObserver',class{constructor(f:typeof seen){seen=f;}observe(){}disconnect(){}});
   const host=new El(),events:DrawnDetail[]=[];
   host.addEventListener('priorbeat:drawn',e=>{events.push((e as CustomEvent<DrawnDetail>).detail);state.order.push('event');});
@@ -62,9 +72,10 @@ function setup(search=''){
   /** A callback and the tasks after it. Returns the budgets given in those tasks. */
   const tick=(ms?:number)=>{callback(ms);return between();};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
-  return {host,canvas:()=>canvas,events,read,tick,callback,between,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}])};
+  return {host,canvas:()=>canvas,events,read,tick,callback,between,dispose,send,screen:(on:boolean)=>seen([{isIntersecting:on}]),resized:()=>resized()};
 }
-afterEach(()=>{vi.unstubAllGlobals();forget();state.clock=0;state.drawMs=0;state.workMs=0;state.wholeBudget=false;state.hidden=false;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;});
+afterEach(()=>{vi.unstubAllGlobals();forget();state.clock=0;state.drawMs=0;state.workMs=0;state.wholeBudget=false;state.hidden=false;state.budgets.length=0;state.finishAfter=Infinity;state.ready.clear();state.order.length=0;
+  state.box={...BOX};state.sizes.length=0;state.camera=null;state.preview=null;});
 
 const again=()=>{state.budgets.length=0;state.ready.clear();forget();};
 describe('the envelope of a moving page is worked between animation callbacks',()=>{
@@ -285,5 +296,74 @@ describe('the frame-rate fallback while the envelope is being worked on',()=>{
     for(let i=0;i<200;i++)held.tick(250);
     expect(ratio(held)).toEqual([]);expect(held.read().quality.callbacksLeftOut).toBe(1);
     held.dispose();
+  });
+});
+
+/** The camera's proportion is the box's, whatever the picture's px (lead, 8:36 AM MT, 5 December 2026: "THE CAMERA'S PROPORTION:
+ * YES, as priced, in SceneCore.size with the optional argument"). The picture's px are whole numbers, so at a step of the fallback
+ * their proportion is not the box's unless the box divides evenly; a camera that took the px' proportion was a new view at every
+ * step, and a new view owes a new envelope: frame.settled dropped and the next events carried none. The envelope's key is the real
+ * one here (the camera's two matrices are in it); only its worker is the stand-in above. */
+describe('the camera\'s proportion across a step of the fallback',()=>{
+  const ODD={width:801,height:401},SLOW_MS=40,MOST=400;
+  const ratio=(a:ReturnType<typeof setup>)=>a.read().quality.log.filter(e=>e.kind==='pixel-ratio').length;
+  /** A page whose envelope is done at once, run until it says it is settled. */
+  const settledPage=(box:{width:number;height:number})=>{
+    state.box={...box};state.finishAfter=1;const a=setup();
+    for(let i=0;i<MOST&&!a.read().frame.settled;i++)a.tick();
+    expect(a.read().frame.settled).toBe(true);return a;
+  };
+  /** Slow callbacks until the fallback has taken `steps` steps of the picture's px; frame.settled is read after every one. */
+  const stepDown=(a:ReturnType<typeof setup>,steps:number)=>{
+    const settled:boolean[]=[];
+    for(let i=0;i<MOST&&ratio(a)<steps;i++){a.tick(SLOW_MS);settled.push(a.read().frame.settled);}
+    expect(ratio(a)).toBe(steps);return settled;
+  };
+  it('a box whose px do not divide evenly: the step changes the picture\'s px and not the camera\'s proportion, asks no envelope work, and frame.settled never drops',()=>{
+    const a=settledPage(ODD),box=ODD.width/ODD.height;
+    expect(state.camera!.aspect).toBe(box);
+    const worked=state.budgets.length,events=a.events.length;
+    for(const steps of [1,2]){
+      const settled=stepDown(a,steps),to=a.read().canvas.pixelRatio!;
+      expect(to).toBeLessThan(1);
+      // The picture's px did change, and are not in the box's proportion.
+      const [w,h,name]=state.sizes.at(-1)!;
+      expect([w,h,name]).toEqual([Math.round(ODD.width*to),Math.round(ODD.height*to),'visitor']);expect(w/h).not.toBe(box);
+      expect(settled.every(Boolean),`step ${steps}`).toBe(true);
+      expect(state.budgets.length,`step ${steps}`).toBe(worked);
+      expect(state.camera!.aspect,`step ${steps}`).toBe(box);
+    }
+    for(let i=0;i<10;i++)a.tick(SLOW_MS);
+    expect(state.budgets.length).toBe(worked);expect(a.read().frame.settled).toBe(true);
+    const since=a.events.slice(events);expect(since.length).toBeGreaterThan(0);expect(since.every(e=>e.envelope!==null)).toBe(true);
+    a.dispose();
+  });
+  it('a box of whole px at device ratio 1 gives the scene the proportion it gave before, to the bit; and after a step it is still that one',()=>{
+    for(const box of [BOX,{width:940,height:1058},{width:448,height:448},{width:834,height:730},{width:390,height:455}]){
+      const a=settledPage(box),whole=Math.round(box.width)/Math.round(box.height);
+      expect(a.read().canvas.pixelRatio).toBe(1);
+      expect(state.sizes.at(-1)!.slice(0,3)).toEqual([box.width,box.height,'visitor']);expect(state.camera!.aspect,`${box.width} by ${box.height}`).toBe(whole);
+      stepDown(a,1);expect(state.camera!.aspect).toBe(whole);
+      a.dispose();again();state.sizes.length=0;
+    }
+  });
+  it('a box that changes is a new proportion: the camera takes the new box\'s, at the stepped px too',()=>{
+    const a=settledPage(ODD);stepDown(a,1);
+    const next={width:600.5,height:301.25};state.box=next;a.resized();
+    expect(state.camera!.aspect).toBe(next.width/next.height);
+    a.dispose();
+  });
+  it('the cards\' picture is drawn at its own proportion and the stage is put back with the box\'s, not with the px\'',async()=>{
+    const a=settledPage(ODD),box=ODD.width/ODD.height;stepDown(a,1);
+    const px=state.sizes.at(-1)!.slice(0,2),worked=state.budgets.length,from=state.sizes.length;
+    expect(state.preview).not.toBeNull();await state.preview!();
+    const during=state.sizes.slice(from);
+    expect(during.map(s=>s[2])).toEqual(['case-preview','visitor']);
+    // The small picture: square, and its camera with it (no proportion is given for it).
+    expect(during[0][0]).toBe(during[0][1]);expect(during[0][3]).toBeUndefined();
+    expect(during[1].slice(0,2)).toEqual(px);expect(state.camera!.aspect).toBe(box);
+    for(let i=0;i<10;i++)a.tick();
+    expect(state.budgets.length).toBe(worked);expect(a.read().frame.settled).toBe(true);
+    a.dispose();
   });
 });
