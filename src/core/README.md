@@ -31,7 +31,19 @@ it will owe.
 - A visitor who comes back to the cards, the picture already made: the page builds the cards and then says the screen. An
   img that has not answered by then takes the mark off from that call until it has. In the built page every img is complete
   already at that call (measured at d91fe98, software GL, the four sizes: 8 of 8 complete, each with a natural width), so each
-  has answered at its claim and the mark stands through the coming back.
+  has answered at its claim and the mark stands through the coming back. Coming back need not take the mark down when nothing
+  is owed (lead, 5:23 AM MT).
+- WHAT THE MARK DOES NOT SAY: that the scene has drawn a new picture since a change of screen. By source
+  (`visitor-runtime.ts`, `sayReady`, lines 206 to 215): it waits for the picture only until the heart's first one (`pictured`,
+  never set back), for the cards while they are owed, and for the layers on a held page alone. The call that hears an ask
+  (`beat`, lines 431 to 439) places the heart and the floor for the new screen and asks the layers; on a moving page with no
+  card owed it takes nothing off, and the mark stands over a picture drawn for the screen before. Measured at d91fe98: the mark
+  stood through 36 comings back.
+- ASSUMPTION, React's refs: the mark leans on React attaching all the refs of one commit in one synchronous run. Every card's
+  `img` makes its claim in its ref (`src/app/CaseRail.tsx` line 15), and after the picture is handed out the words stop
+  waiting for claims still to come at the first claim (`case-atlas-words.ts`, `toCome`). Were React to attach the refs of one
+  commit over more than one task, an animation callback could fall between two cards' claims and the mark go up with a card's
+  img not yet counted. Held by construction and STATED for React's half; no test of this repo shows it.
 - On a held page (`?studyFrame=N`) it waits for the tissue's layers as well.
 - On a moving page it does not wait for the layers. KNOWN LIMIT: an instrument on a moving page reads a heart whose layers may
   not be drawn yet (measured 2.6 to 3.9 s after the mark, software GL).
@@ -49,6 +61,12 @@ it will owe.
      layout effect (`src/app/entry.tsx` line 105), and the rail begins to watch after it, in React's own effect of
      `useSyncExternalStore`. So the mark is not taken off in the call that hears the ask but in the store's ask for the picture
      that follows it.
+
+  NAMED LIMIT (lead, 5:23 AM MT), as measured in the built page at d91fe98 under software GL at the four sizes. Path 1: the
+  imgs loaded 52.2 to 58.1 ms after they were put in, and the mark stood throughout. Path 2: not measured. Path 3: the mark
+  came off 3.8 to 5.8 ms after the call that says the screen had ended, inside one animation frame, and went up once after
+  the imgs' loads.
+  THE RULE FOR A READER: after a change of screen or a press, wait two animation frames before trusting the mark.
 
 ## `data-cards-fault`
 
@@ -104,10 +122,11 @@ The layers the last picture carried, written when that picture is drawn; empty w
 
 WHERE A LAYER IS DRAWN (lead, 4:54 AM MT, 5 December 2026; `tissue-place.ts`). A layer of the patch (scar, channels) is drawn
 only where the tissue has a place. Its strength at a place is what the chart holds there, risen from the layer's own edge over
-`edgeMm`, times the patch's fade. The fade is nought at a cell with no place and full at `patchFadeMm` or more of straight
+`edgeMm` by the curve its `edgeCurve` names (lead, 5:23 AM MT), times the patch's fade. The fade is nought at a cell with no place and full at `patchFadeMm` or more of straight
 distance on the chart from the nearest cell with no place, whether that cell lies at the patch's edge or inside the patch;
-beyond the chart no cell has a place. The curve between is the one config names (`look.layers.patchFadeCurve`: `"smoothstep"`
-or `"linear"`); with a name that is not known, or none, no layer is drawn and the reason is `no-term`. The cells with no place
+beyond the chart no cell has a place. The curve between is the one config names (`look.layers.patchFadeCurve`). The names
+known for each of the three curves are `"smoothstep"` and `"linear"`; with a name that is not known, or none, for any of them,
+no layer is drawn and the reason is `no-term`. All three are PROVISIONAL until the look sample. The cells with no place
 are one list for the scene and the surveyor's instrument: `src/core/placed-cells.json`, read in `tissue-cells.ts` alone.
 
 KNOWN LIMIT of this way. The fade is worked at the mesh's points and read between them. Where the registration refuses a point
