@@ -4,18 +4,23 @@ import {beforeEach,expect,it,vi} from 'vitest';
 import {addresses,config} from './routes';
 import {emptyBook} from './caseSession';
 import {wallBookReducer} from './wallPoint';
-import {arrange,bandOf,chipRoom,raise,settle,type Band,type Open} from './panelLayout';
+import {arrange,bandOf,chipRoom,focusOpened,placeId,raise,settle,type Band,type Open} from './panelLayout';
 
 let band:Band='wide';
+// Set to draw a screen as it stands after its folded left panel's chip is pressed: the
+// two panels a screen starts with (supporting, then main) are handed to it the other
+// way round, which is what raise() makes of them. Nothing else's state is touched.
+let leftRaised=false;
+const startsWithBoth=(v:unknown):v is [Open,Open]=>Array.isArray(v)&&v.length===2&&v[0]?.kind==='supporting'&&v[1]?.kind==='main'&&typeof v[0].id==='string';
 vi.mock('./useBand',()=>({useBand:()=>band}));
 vi.mock('react',async original=>{
   const react=await original<typeof import('react')>();
-  return {...react,useSyncExternalStore:<T,>(subscribe:(cb:()=>void)=>()=>void,read:()=>T,server?:()=>T)=>
+  return {...react,useState:(first:unknown)=>react.useState(leftRaised&&startsWithBoth(first)?raise(first,first[0].id):first),useSyncExternalStore:<T,>(subscribe:(cb:()=>void)=>()=>void,read:()=>T,server?:()=>T)=>
     react.useSyncExternalStore(subscribe,read,server??read)};
 });
 const {Workspace}=await import('./Workspace');
 const {CaseContext}=await import('./SessionPanels');
-beforeEach(()=>{band='wide'});
+beforeEach(()=>{band='wide';leftRaised=false});
 
 const caps=config.layout.panels,bp=config.layout.breakpoints,cap=config.layout.chips.max;
 const open=(...kinds:Open['kind'][]):Open[]=>kinds.map((kind,i)=>({id:'p'+(i+1),kind}));
@@ -137,6 +142,41 @@ it('has each fold chip say its panel is closed and name the place that panel ope
     }
     // No fold chip at wide, and so no such attribute on one.
     expect(wide,path).not.toMatch(/<button\b[^>]*data-layout-role="chip"[^>]*aria-controls=/);
+  }
+  expect(seen).toBeGreaterThan(30);
+});
+it('moves keyboard focus to the heading of the panel a chip opened',()=>{
+  // The lead's ruling, 8:28 PM MT, 4 December 2026: a pressed chip is gone from the next
+  // picture, and focus must not fall to the page's body. This suite has no page to press
+  // in, so it holds two things: the function that picks the target, against a stand-in
+  // page; and that the place of whichever panel is open at medium begins with the panel
+  // head, whose h1 takes focus without being a tab stop.
+  const calls:unknown[]=[],asked:string[]=[];
+  const heading={focus:(o:unknown)=>{calls.push(o)}};
+  const page={getElementById:(id:string)=>{asked.push(id);return id==='panel-views'?{querySelector:(q:string)=>{asked.push(q);return heading}}:null}};
+  expect(placeId('views')).toBe('panel-views');
+  expect(focusOpened(page,'views')).toBe(true);
+  expect(asked).toEqual(['panel-views','h1']);expect(calls).toEqual([{preventScroll:true}]);
+  expect(focusOpened(page,'working')).toBe(false);expect(calls.length).toBe(1);
+  expect(focusOpened({getElementById:()=>({querySelector:()=>null})},'views')).toBe(false);
+  let seen=0;
+  for(const [path,r] of addresses){
+    if(r.kind!=='screen'||['IN-2','IN-3'].includes(r.screen.code))continue;
+    band='medium';
+    const before=screen(path);leftRaised=true;const after=screen(path);leftRaised=false;
+    const chip=(h:string)=>[...h.matchAll(/<button\b[^>]*data-layout-role="chip"[^>]*aria-controls="(panel-[a-z]+)"/g)].map(m=>m[1]);
+    const place=(h:string)=>[...h.matchAll(/<(?:div|aside)\b[^>]*\bid="(panel-[a-z]+)"[^>]*>(<div class="[^"]*_panelHead_[^"]*">.*?<h1 tabindex="-1">)?/g)];
+    // Before the press the right panel is open and the left one is the chip; after it, the other way round.
+    expect(chip(before).length,path).toBe(1);expect(chip(after).length,path).toBe(1);
+    expect(place(before).length,path).toBe(1);expect(place(after).length,path).toBe(1);
+    expect(place(after)[0][1],path).toBe(chip(before)[0]);expect(chip(after)[0],path).toBe(place(before)[0][1]);
+    // The open place begins with the panel head and its h1, in both states, and the page has one h1.
+    for(const h of [before,after]){
+      expect(place(h)[0][2],path).toBeTruthy();
+      expect(place(h)[0][2],path).not.toMatch(/<\/div><\/div>|<section|<aside|<figure/);
+      expect(h.match(/<h1\b/g)?.length,path).toBe(1);
+    }
+    seen++;
   }
   expect(seen).toBeGreaterThan(30);
 });
