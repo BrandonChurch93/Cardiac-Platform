@@ -35,9 +35,16 @@ try{
     await page.goto(base+wave+'?studyFrame=19');await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.screenshot({path:join(out,phase+'-'+w+'x'+h+'.png')});
     const measurement={direct:await page.evaluate(inspect),hits:{}};
     await page.getByRole('button',{name:'Demo data',exact:true}).tap();await page.getByRole('dialog',{name:'Demo data'}).waitFor();await page.getByRole('button',{name:'Close dialog'}).tap();
+    assert.equal(measurement.direct.pageHeight,h);assert.equal(measurement.direct.viewport[1],h);assert.equal(measurement.direct.scrollY,0);
     const touch=(type,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:Math.round(w*.5),y}]});
     const start=Math.round(h*.88);await touch('touchStart',start);for(let n=1;n<=6;n++)await touch('touchMove',start-n*22);await touch('touchEnd',0);
-    await page.waitForFunction(()=>window.scrollY>0);measurement.touchScrolledPx=await page.evaluate(()=>scrollY);
+    // The window does not scroll below the medium breakpoint: the document is as tall as the window (claimed here, at
+    // every size, before the finger moves), so the finger's six moves on the sheet's body move the body and the window
+    // stays where it is. The wait that stood here, for window.scrollY to rise, could only time out.
+    await page.waitForFunction(()=>document.querySelector('[data-sheet-body]').scrollTop>0);
+    measurement.touchScrolledPx=await page.evaluate(()=>document.querySelector('[data-sheet-body]').scrollTop);
+    measurement.windowAfterTouch=await page.evaluate(()=>({documentHeight:document.documentElement.scrollHeight,windowHeight:innerHeight,scrollY}));
+    assert.equal(measurement.windowAfterTouch.documentHeight,h);assert.equal(measurement.windowAfterTouch.windowHeight,h);assert.equal(measurement.windowAfterTouch.scrollY,0);
     for(const [id,el] of [['chip',page.getByRole('button',{name:'Demo data',exact:true})],['limits',page.getByRole('link',{name:'Model limits',exact:true})],['wavePlay',page.getByRole('button',{name:'Play wave',exact:true})],['next',page.getByRole('link',{name:'Rhythm: wall',exact:true}).last()]]){
       await el.evaluate(e=>e.scrollIntoView({block:'center'}));measurement.hits[id]=await hit(el);
     }
@@ -49,7 +56,10 @@ try{
       await page.goto(base+cfg.routes.app+'cases/?studyFrame=19');await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor();await page.clock.install();
       await page.getByRole('button',{name:'Play the case'}).click();await page.locator('main[data-screen="TW-3"]').waitFor();
       const steps=cfg.guidedCase.steps.flatMap(s=>s.screens.map(code=>({code,ms:Math.ceil(s.seconds*1000/s.screens.length)})));
-      for(let i=0;steps[i].code!=='FI-4';i++){await page.clock.fastForward(steps[i].ms+10);await page.locator('main[data-screen="'+steps[i+1].code+'"]').waitFor()}
+      // The clock is run, not jumped: a jump fires each due timer once and out of the order the guide's cues need, and the
+      // guide then stops itself on TW-4 ("This step changed or its calculation did not finish."). src/app/verify-flow.mjs
+      // walks the same case by running the clock.
+      for(let i=0;steps[i].code!=='FI-4';i++){await page.clock.runFor(steps[i].ms+10);await page.locator('main[data-screen="'+steps[i+1].code+'"]').waitFor()}
       await page.getByRole('button',{name:'Pause',exact:true}).click();
       measurement.guided=await page.evaluate(inspect);await page.screenshot({path:join(out,phase+'-guided-'+w+'x'+h+'.png')});
       const after=measurement.guided;assert(after.labelAndValueHit);assert(after.visibleClearancePx>=0);assert.equal(after.dockOverlapPx2,0);
