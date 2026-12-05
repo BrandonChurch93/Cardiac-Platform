@@ -5,6 +5,7 @@ import {config,guide,byCode,demo,resolveRoute,screens,sections,screenPath,word,t
 import {Story} from '../site/Story';
 import {Workspace} from './Workspace';
 import {Dialog} from '../ui/chrome';
+import {signed} from '../copy/record';
 import {CaseContext,SessionTools} from './SessionPanels';
 import {emptyBook,type Book} from './caseSession';
 import {wallBookReducer} from './wallPoint';
@@ -168,7 +169,7 @@ export function Product({hooks,firstSite=false}:{hooks:ProductHooks,firstSite?:b
     </div>
     {handoffTools&&<aside aria-label="Handoff working copy" className={css.handoffTools}><SessionTools screen={handoffTools}/></aside>}
     {guideIndex>=0&&<><span aria-hidden="true" ref={pointer} className={css.guidePointer} {...fixed('chrome')}/><aside aria-label="Guided case" className={css.guide} {...fixed('chrome')}><div className={css.guideSteps}>{config.guidedCase.steps.map(s=><i key={s.n} data-complete={s.n<=guide[guideIndex].step.n}/>)}</div><span className={css.guideWords}>{guide[guideIndex].step.caption}<small>{playing?word('take-over'):issue||'You have control.'}</small></span><button onClick={()=>playing?setPlaying(false):issue?restoreStep():resume()}>{playing?'Pause':issue?'Restore step':word('resume')}</button><button aria-label="Exit guided case" onClick={()=>{setPlaying(false);setGuideIndex(-1);setIssue('')}}>×</button></aside></>}
-    {dialog&&<Dialog close={dismissDialog} title={dialog.kind==='demo'?word('demo-data'):'Screen index'}>{dialog.kind==='demo'?<><p>{config.brand.footLine}</p><p>The case record is invented. Your sketch is tested for electrical loops in a simplified heart wall model. The result does not predict patient outcomes.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div></>}</Dialog>}
+    {dialog&&<Dialog close={dismissDialog} title={dialog.kind==='demo'?word('demo-data'):'Screen index'}>{dialog.kind==='demo'?<><p>{config.brand.footLine}</p><p data-case-line="true">{config.cases.hospital} <b>/</b> {route.kind==='screen'&&route.patient?<>Invented case <b>/</b> {route.patient.id}</>:'Demo workspace'}</p><p>The case record is invented. Your sketch is tested for electrical loops in a simplified heart wall model. The result does not predict patient outcomes.</p><a className={css.creditLink} href="/credits/">Credits and licences <span aria-hidden="true">→</span></a></>:<><p>Jump to a screen in its featured demo case.</p><div className={css.indexGrid}>{config.groups.map(g=><section key={g.code}><h3>{g.code} / {byCode(g.code+'-1').name}</h3>{screens.filter(s=>s.group===g.code).map(s=><a href={screenPath(s.code)} key={s.code}><span>{s.code}</span> {s.name}</a>)}</section>)}</div><p data-signed-in="true">{signed.name} <b>/</b> {signed.role}</p></>}</Dialog>}
   </div></CaseContext.Provider>;
 }
 export function mountProduct(container:HTMLElement,hooks:ProductHooks={}) {

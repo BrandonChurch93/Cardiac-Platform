@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {BoxGeometry,Mesh,MeshBasicMaterial,PerspectiveCamera,SphereGeometry,Vector3,type BufferGeometry} from 'three';
-import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput,type NdcBox} from './heart-envelope';
+import {beatTimes,envelopeKey,envelopeOfEveryVertex,heartEnvelope,shapeKey,type EnvelopeInput,type NdcBox} from './heart-envelope';
 import {beatSignals,deformPoint} from '../world/heart/beat';
 import config from '../../config/showcase.json';
 
@@ -32,7 +32,8 @@ function outline(meshes:readonly Mesh<BufferGeometry>[],deform:typeof swell,seco
   return box;
 }
 const union=(boxes:NdcBox[]):NdcBox=>({minX:Math.min(...boxes.map(b=>b.minX)),minY:Math.min(...boxes.map(b=>b.minY)),maxX:Math.max(...boxes.map(b=>b.maxX)),maxY:Math.max(...boxes.map(b=>b.maxY))});
-const input=(camera=view(),meshes=body(),deform=swell,times=beatTimes(30,72).times):EnvelopeInput=>({key:envelopeKey(meshes,camera,'72'),meshes,deform,times,camera});
+const input=(camera=view(),meshes=body(),deform=swell,times=beatTimes(30,72).times):EnvelopeInput=>({key:envelopeKey(meshes,camera,deform,times),meshes,deform,times,camera});
+const beat=(p:Vector3,seconds:number,out:Vector3)=>deformPoint(p,config.heart.beat,beatSignals(seconds,config.heart.beat),out);
 const whole=(i:EnvelopeInput)=>{const e=heartEnvelope();expect(e.work(i,Infinity)).toBe(true);return e.read(i.key)!;};
 
 describe('the frames of one beat',()=>{
@@ -62,7 +63,6 @@ describe('the heart\'s envelope',()=>{
     expect(box.maxX-box.minX).toBeGreaterThan(each[0].maxX-each[0].minX+1e-3);
   });
   it('holds the outline of the product\'s own beat formula at every frame',()=>{
-    const beat=(p:Vector3,seconds:number,out:Vector3)=>deformPoint(p,config.heart.beat,beatSignals(seconds,config.heart.beat),out);
     const i=input(view(),body(),beat),box=whole(i);
     for(const t of i.times){
       const o=outline(i.meshes,beat,t,i.camera);
@@ -86,19 +86,54 @@ describe('the heart\'s envelope',()=>{
     let deforms=0;const counted={...b,deform:(p:Vector3,s:number,o:Vector3)=>{deforms++;return swell(p,s,o);}};
     expect(e.work(counted,Infinity)).toBe(true);expect(deforms).toBe(0);
   });
-  it('has a key that follows the view, the window\'s shape, the meshes and where they stand',()=>{
-    const meshes=body(),camera=view(),key=envelopeKey(meshes,camera,'72');
-    expect(envelopeKey(meshes,camera,'72')).toBe(key);expect(envelopeKey(meshes,camera,'80')).not.toBe(key);
-    expect(envelopeKey(meshes,view({aspect:.5}),'72')).not.toBe(key);expect(envelopeKey(meshes,view({distance:300}),'72')).not.toBe(key);
-    expect(envelopeKey(meshes.slice(0,1),camera,'72')).not.toBe(key);
-    meshes[1].position.x+=1;meshes[1].updateMatrixWorld(true);expect(envelopeKey(meshes,camera,'72')).not.toBe(key);
+  it('is the same box as every vertex at every frame, for five views, two beats and a turned mesh',()=>{
+    for(const deform of [swell,beat])for(const camera of [view(),view({azimuth:1.2}),view({azimuth:-2.4,aspect:.46}),view({azimuth:3,distance:170}),view({azimuth:.7,distance:900,aspect:2.4})]){
+      const meshes=body();meshes[1].rotation.set(.4,.2,-.3);meshes[1].updateMatrixWorld(true);
+      const i=input(camera,meshes,deform),plain=envelopeOfEveryVertex(i)!,e=heartEnvelope();
+      expect(e.work(i,Infinity)).toBe(true);
+      // Not close: the same four numbers. A skipped vertex is proven inside, and the rest go through the same arithmetic.
+      expect(e.read(i.key)).toEqual(plain);
+      // And it holds the outline at each of the 25 frames, taken one at a time.
+      for(const t of i.times){
+        const o=outline(i.meshes,deform,t,camera);
+        expect(plain.minX).toBeLessThanOrEqual(o.minX+1e-12);expect(plain.maxX).toBeGreaterThanOrEqual(o.maxX-1e-12);
+        expect(plain.minY).toBeLessThanOrEqual(o.minY+1e-12);expect(plain.maxY).toBeGreaterThanOrEqual(o.maxY-1e-12);
+      }
+    }
   });
-  it('works each shape of the beat once',()=>{
+  it('works only the edge of the outline vertex by vertex, and a second view of the same shape not at all through the beat\'s whole',()=>{
     let deforms=0;const meshes=body(),count=meshes.reduce((n,m)=>n+m.geometry.getAttribute('position').count,0);
-    const i=input(view(),meshes,(p,s,o)=>{deforms++;return swell(p,s,o);});
-    whole(i);
-    // 25 frames, of which the first five are one shape: 21 shapes. 3 probes for each of the 25 times tell them apart.
-    expect(deforms).toBe(21*count+25*3);
+    const counted=(p:Vector3,s:number,o:Vector3)=>{deforms++;return swell(p,s,o);};
+    const a=input(view(),meshes,counted),e=heartEnvelope();
+    e.work(a,Infinity);
+    // The shape costs every vertex at each of the 21 shapes of this beat (25 frames, the first five alike), once.
+    const shape=deforms;expect(shape).toBeGreaterThanOrEqual(21*count);
+    expect(e.cost().times).toBe(21);expect(e.cost().exact).toBeLessThan(.35*21*count);
+    // Another view of the same shape: only cells at the edge.
+    deforms=0;const b={...input(view({azimuth:2}),meshes,counted)};
+    expect(e.shaped(b.key)).toBe(true);expect(e.done(b.key)).toBe(false);
+    e.work(b,Infinity);
+    expect(deforms).toBeLessThan(.35*21*count);expect(e.read(b.key)).toEqual(envelopeOfEveryVertex(b));
+    // The same view again: nothing.
+    deforms=0;expect(e.work(b,Infinity)).toBe(true);expect(deforms).toBe(0);
+  });
+  it('starts the shape again when the beat changes, though the view and the meshes do not',()=>{
+    const meshes=body(),camera=view(),a=input(camera,meshes,swell),e=heartEnvelope();
+    e.work(a,Infinity);
+    const stronger=(p:Vector3,s:number,o:Vector3)=>swell(p,s,o).multiplyScalar(1.1),b=input(camera,meshes,stronger);
+    expect(b.key).not.toBe(a.key);expect(e.shaped(b.key)).toBe(false);expect(e.read(b.key)).toBeNull();
+    e.work(b,Infinity);expect(e.read(b.key)).toEqual(envelopeOfEveryVertex(b));expect(e.read(b.key)).not.toEqual(envelopeOfEveryVertex(a));
+  });
+  it('has a key that follows the view, the window\'s shape, the meshes, where they stand, and the beat',()=>{
+    const meshes=body(),camera=view(),times=beatTimes(30,72).times,key=envelopeKey(meshes,camera,swell,times);
+    expect(envelopeKey(meshes,camera,swell,times)).toBe(key);expect(envelopeKey(meshes,camera,beat,times)).not.toBe(key);
+    expect(envelopeKey(meshes,camera,swell,beatTimes(30,70).times)).not.toBe(key);
+    expect(envelopeKey(meshes,view({aspect:.5}),swell,times)).not.toBe(key);expect(envelopeKey(meshes,view({distance:300}),swell,times)).not.toBe(key);
+    expect(envelopeKey(meshes.slice(0,1),camera,swell,times)).not.toBe(key);
+    // The shape's part of the key is the same from every view and wherever the meshes stand.
+    const shape=shapeKey(meshes,swell,times);expect(key.startsWith(shape+'@')).toBe(true);expect(envelopeKey(meshes,view({azimuth:2}),swell,times).startsWith(shape+'@')).toBe(true);
+    meshes[1].position.x+=1;meshes[1].updateMatrixWorld(true);
+    expect(envelopeKey(meshes,camera,swell,times)).not.toBe(key);expect(shapeKey(meshes,swell,times)).toBe(shape);
   });
   it('leaves out what is behind the camera, and is null when nothing is in front of it',()=>{
     const meshes=body(),camera=view({distance:20}),i=input(camera,meshes),box=whole(i);
