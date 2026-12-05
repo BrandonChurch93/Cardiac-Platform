@@ -41,14 +41,28 @@ export function organTriangles(organ:Object3D,meshes:readonly Mesh<BufferGeometr
 }
 
 export function pointerLightScene(scene:Scene){
-  let lamp:PointLight|null=null,grid:TissueGrid|null=null,gridKey='';
+  // `grid`: undefined until the triangles are sorted; null when the sort found none.
+  let lamp:PointLight|null=null,grid:TissueGrid|null|undefined,gridKey='';
+  /** What tells one set of drawn meshes from another. */
+  const sortKey=(meshes:readonly Mesh<BufferGeometry>[])=>meshes.map(m=>m.uuid+':'+(m.geometry.index?.count??m.geometry.attributes.position?.count??0)).join(' ');
   const origin=new Vector3(),through=new Vector3(),toOrgan=new Matrix4(),spot=new Vector3(),eye=new Vector3();
+  /** Sorts the drawn triangles for these meshes, if they are not sorted for them already. True when it sorted. The scene asks for
+   * it away from the hand (lead, 8:54 AM MT, 5 December 2026: "once between callbacks after the ready mark and after each change
+   * of the drawn meshes"); a ray that comes before then sorts for itself (`hit`). */
+  const sort=(organ:Object3D,meshes:readonly Mesh<BufferGeometry>[]):boolean=>{
+    const key=sortKey(meshes);
+    if(grid!==undefined&&key===gridKey)return false;
+    gridKey=key;grid=tissueGrid(organTriangles(organ,meshes));
+    return true;
+  };
   return {
-    /** The point of the heart at rest under the view point (x and y from -1 to 1, y up), or null. The triangles are sorted the first
-     * time, and again only when the drawn meshes change. */
+    /** True when the triangles are sorted for these drawn meshes. */
+    sorted:(meshes:readonly Mesh<BufferGeometry>[])=>grid!==undefined&&sortKey(meshes)===gridKey,
+    sort,
+    /** The point of the heart at rest under the view point (x and y from -1 to 1, y up), or null. The triangles are sorted first
+     * if they are not sorted for these meshes (`sort`). */
     hit(organ:Object3D,meshes:readonly Mesh<BufferGeometry>[],camera:PerspectiveCamera,x:number,y:number):Point|null{
-      const key=meshes.map(m=>m.uuid+':'+(m.geometry.index?.count??m.geometry.attributes.position?.count??0)).join(' ');
-      if(key!==gridKey){gridKey=key;grid=tissueGrid(organTriangles(organ,meshes));}
+      sort(organ,meshes);
       if(!grid)return null;
       camera.updateMatrixWorld();organ.updateWorldMatrix(true,false);
       toOrgan.copy(organ.matrixWorld).invert();
@@ -69,6 +83,6 @@ export function pointerLightScene(scene:Scene){
     },
     /** For tests and the smoke: the lamp as it stands. */
     lamp:()=>lamp,
-    dispose(){if(lamp){scene.remove(lamp);lamp.dispose();lamp=null;}grid=null;gridKey='';}
+    dispose(){if(lamp){scene.remove(lamp);lamp.dispose();lamp=null;}grid=undefined;gridKey='';}
   };
 }

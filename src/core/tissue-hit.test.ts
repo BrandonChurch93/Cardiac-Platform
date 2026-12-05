@@ -72,6 +72,29 @@ describe('the pointer\'s lamp in the scene',()=>{
     expect(hit[2]).toBeCloseTo(30,3);expect(Math.abs(hit[0])).toBeLessThan(1e-3);expect(Math.abs(hit[1])).toBeLessThan(1e-3);
     expect(lamp.hit(organ,meshes,view(),.99,.99)).toBeNull();
   });
+  // Lead, 8:54 AM MT, 5 December 2026: "THE SORT off the press: YES, own commit, after (b): once between callbacks after the ready
+  // mark and after each change of the drawn meshes." Here: the sort can be asked for by itself, and a hit after it sorts nothing.
+  it('sorts the drawn triangles when asked, once for the same meshes; a hit after that sorts nothing and finds the same point',()=>{
+    const {scene,organ,meshes}=heart(),lamp=pointerLightScene(scene);
+    expect(lamp.sorted(meshes)).toBe(false);
+    expect(lamp.sort(organ,meshes)).toBe(true);expect(lamp.sorted(meshes)).toBe(true);
+    expect(lamp.sort(organ,meshes)).toBe(false);
+    const hit=lamp.hit(organ,meshes,view(),0,0)!;expect(hit[2]).toBeCloseTo(30,3);
+    expect(lamp.sort(organ,meshes)).toBe(false);
+    // The same point as a lamp that was never asked to sort and sorted at its first hit.
+    const plain=heart(),other=pointerLightScene(plain.scene);expect(other.hit(plain.organ,plain.meshes,view(),0,0)).toEqual(hit);
+    expect(other.sorted(plain.meshes)).toBe(true);expect(other.sort(plain.organ,plain.meshes)).toBe(false);
+  });
+  it('is sorted for the meshes it was given and no others: a mesh more, or another in its place, is to be sorted again',()=>{
+    const {scene,organ,meshes}=heart(),lamp=pointerLightScene(scene);lamp.sort(organ,meshes);
+    const more=new Mesh(new BoxGeometry(20,20,20));more.position.set(0,0,60);organ.add(more);scene.updateMatrixWorld(true);
+    expect(lamp.sorted([...meshes,more])).toBe(false);expect(lamp.sorted([more])).toBe(false);expect(lamp.sorted(meshes)).toBe(true);
+    expect(lamp.sort(organ,[...meshes,more])).toBe(true);expect(lamp.sorted([...meshes,more])).toBe(true);expect(lamp.sorted(meshes)).toBe(false);
+    // The new mesh stands in front of the old one's face: it is the one met now.
+    expect(lamp.hit(organ,[...meshes,more],view(),0,0)![2]).toBeCloseTo(70,3);
+    // Taken down, nothing is sorted.
+    lamp.dispose();expect(lamp.sorted([...meshes,more])).toBe(false);
+  });
   it('adds no lamp to the scene until it is first lit, and hides it from the renderer at level 0',()=>{
     const {scene,organ}=heart(),lamp=pointerLightScene(scene),before=scene.children.length;
     lamp.show(0,[0,0,30],organ,still,0,view());

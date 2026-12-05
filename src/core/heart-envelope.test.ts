@@ -171,3 +171,48 @@ describe('the balls that hold the heart through the whole beat',()=>{
     expect(e.whole(input(view({azimuth:1.2}),i.meshes).key)).toEqual(balls);
   });
 });
+
+/** Lead, 8:54 AM MT, 5 December 2026, of the hand's grab: "What serves at the press: the present view's box; else the last box the
+ * scene held, if the layers are the same; else one measure, as today." `kept` is that second box. */
+describe('the last box held',()=>{
+  it('is none before any view is finished, and none while the first is being worked',()=>{
+    const a=input(),e=heartEnvelope();let now=0;
+    expect(e.kept(a.key)).toBeNull();
+    expect(e.work(a,1,()=>now+=10)).toBe(false);expect(e.kept(a.key)).toBeNull();
+  });
+  it('is the finished view\'s own box, and stays that box while another view of the same meshes is worked',()=>{
+    const a=input(view({azimuth:.3})),b=input(view({azimuth:1.2}),a.meshes),e=heartEnvelope();
+    e.work(a,Infinity);const first=whole(a);expect(e.kept(a.key)).toEqual(first);
+    let now=0;expect(e.work(b,1,()=>now+=10)).toBe(false);
+    // The new view has no box yet; the last one held is still given, for either key: the meshes are the same.
+    expect(e.read(b.key)).toBeNull();expect(e.read(a.key)).toBeNull();expect(e.kept(b.key)).toEqual(first);expect(e.kept(a.key)).toEqual(first);
+    // And when the new view is finished, it is the last one held.
+    e.work(b,Infinity);expect(e.kept(b.key)).toEqual(whole(b));expect(e.kept(b.key)).not.toEqual(first);
+  });
+  it('is not given for other meshes: a layer more, a layer fewer or another mesh in its place',()=>{
+    const meshes=body(),camera=view(),a=input(camera,meshes),e=heartEnvelope();
+    e.work(a,Infinity);expect(e.kept(a.key)).not.toBeNull();
+    const more=[...meshes,new Mesh<BufferGeometry>(new BoxGeometry(8,8,8),new MeshBasicMaterial())];more[2].updateMatrixWorld(true);
+    for(const other of [more,[meshes[0]],[meshes[0],more[2]]])expect(e.kept(input(camera,other).key)).toBeNull();
+    // Nor after the work for the other meshes has begun, nor once they have their own.
+    const b=input(camera,more);let now=0;expect(e.work(b,1,()=>now+=10)).toBe(false);expect(e.kept(b.key)).toBeNull();
+    e.work(b,Infinity);expect(e.kept(b.key)).toEqual(whole(b));expect(e.kept(a.key)).toBeNull();
+  });
+  it('is given across a change of the beat alone: the layers are the same',()=>{
+    const meshes=body(),camera=view(),a=input(camera,meshes,swell),e=heartEnvelope();
+    e.work(a,Infinity);
+    const stronger=(p:Vector3,s:number,o:Vector3)=>swell(p,s,o).multiplyScalar(1.1),b=input(camera,meshes,stronger);
+    expect(e.read(b.key)).toBeNull();expect(e.kept(b.key)).toEqual(whole(a));
+  });
+  it('a view with nothing in front of the eye leaves the last box held as it was',()=>{
+    const meshes=body(),a=input(view(),meshes),e=heartEnvelope();
+    e.work(a,Infinity);const first=whole(a);
+    const behind=new PerspectiveCamera(30,1.6,10,3000);behind.position.set(0,0,400);behind.lookAt(0,0,800);behind.updateMatrixWorld(true);
+    const b=input(behind,meshes);e.work(b,Infinity);
+    expect(e.done(b.key)).toBe(true);expect(e.read(b.key)).toBeNull();expect(e.kept(b.key)).toEqual(first);
+  });
+  it('is a copy: writing to what was given changes nothing kept',()=>{
+    const a=input(),e=heartEnvelope();e.work(a,Infinity);
+    const given=e.kept(a.key)!;given.minX=99;expect(e.kept(a.key)).toEqual(whole(a));
+  });
+});
