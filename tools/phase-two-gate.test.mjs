@@ -1370,7 +1370,7 @@ describe('gate with injectable live-command runner',()=>{
   });
   for(const name of commands)it('cannot pass when '+name+' exits non-zero, and still attempts the rest',()=>{
     const r=fakeRun({change:(n,p)=>{if(n===name)p.status=1;}});
-    expect(r.ok).toBe(false);expect(r.calls).toHaveLength(8);expect(r.prints.some(s=>s.startsWith('HOLD: '+name+' —'))).toBe(true);
+    expect(r.ok).toBe(false);expect(r.calls.map(c=>c.n).sort(),'the checks started after '+name+' exited 1').toEqual([...commands].sort());expect(r.prints.some(s=>s.startsWith('HOLD: '+name+' —'))).toBe(true); // The eight by name, each once, in no order: no order after a failure is claimed.
   });
   it('does not accept a missing child, browser, disk admission, signal or output not written in this run',()=>{
     for(const v of [{pid:0,error:Error('spawn ENOENT')},{pid:undefined},{status:1,stderr:"browserType.launch: Executable doesn't exist"},
