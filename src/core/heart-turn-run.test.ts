@@ -1,3 +1,4 @@
+import {readFileSync,readdirSync} from 'node:fs';
 import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
@@ -51,7 +52,9 @@ function setup(search=''){
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
   let seen:(entries:{isIntersecting:boolean}[])=>void=()=>{};
   vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{constructor(f:typeof seen){seen=f;}observe(){}disconnect(){}});
-  const host=new El(),dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
+  /** `atHome` of every drawn event, in the order sent. Heard from before the scene is mounted: the first picture is drawn in the mount. */
+  const host=new El(),homes:unknown[]=[];host.addEventListener('priorbeat:drawn',e=>homes.push((e as CustomEvent<{atHome?:unknown}>).detail.atHome));
+  const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   /** One animation callback, a sixtieth of a second later unless another wait is given in ms. */
   const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   const stamped=<T extends Event>(e:T,more:Record<string,unknown>={})=>{Object.assign(e,more);Object.defineProperty(e,'timeStamp',{value:now});return e;};
@@ -67,7 +70,7 @@ function setup(search=''){
     for(let i=1;i<=steps;i++){tick();canvas('move',from+px*i/steps);}
     const at=state.core!.azimuth;canvas('up',from+px);return at;
   };
-  return {doc,host,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},canvas,page,key,send,hurl,dispose,turn:()=>state.core!.azimuth,draws:()=>state.draws.length,
+  return {doc,host,homes,tick,ticks:(n:number,after?:number)=>{for(let i=0;i<n;i++)tick(after);},canvas,page,key,send,hurl,dispose,turn:()=>state.core!.azimuth,draws:()=>state.draws.length,
     screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
 afterEach(()=>{vi.unstubAllGlobals();forget();state.draws.length=0;state.core=null;});
@@ -259,5 +262,70 @@ describe('the readout\'s frame.atRest and scene.drawn, in the running scene',()=
     s.send({transport:'pause',positionMs:100,speed:1});rises();s.ticks(30);rises();
     s.host.dispatchEvent(new CustomEvent('priorbeat:scene'));rises();s.send({view:'reset'});rises();s.send({transport:'play',positionMs:100,speed:1});s.ticks(5);rises();
     expect(before).toBe(s.draws());
+  });
+});
+
+/** The drawn event's `atHome` (lead, 4:09 AM MT, 5 December 2026: "atHome: YES ... its own commit"; "home is the screen's own resting
+ * view and ... the key speaks only of the visitor's turn and size"). True when the heart is turned as the screen's resting view has
+ * it (the front, by the short way) and is as large as that view draws it; said with every picture, of that picture. */
+describe('the drawn event\'s atHome, in the running scene',()=>{
+  const arrow=(s:{doc:Doc},key:string)=>s.doc.canvas.onkeydown!({key,preventDefault(){}});
+  for(const search of ['','?studyFrame=7'])
+    it((search?'held':'moving')+': true from the first picture; false with the first picture of a turn; true again in the one picture of the R key',()=>{
+      const s=setup(search);expect(s.homes).toEqual([true]);s.ticks(3);expect(s.homes.every(home=>home===true)).toBe(true);
+      s.canvas('down',400);s.tick();const before=s.homes.length;s.canvas('move',500);
+      expect(s.homes.length).toBe(before+1);expect(s.homes.at(-1)).toBe(false);
+      s.ticks(10);s.canvas('up',500);s.ticks(3);expect(s.homes.slice(before).every(home=>home===false)).toBe(true);
+      const turned=s.homes.length;s.key(TURN.resetKey);
+      expect(s.turn()).toBe(0);expect(s.homes.length).toBe(turned+1);expect(s.homes.at(-1)).toBe(true);
+    });
+  it('every event carries it as true or false, never left out',()=>{
+    const s=setup();s.ticks(5);s.hurl(120);s.ticks(70);s.send({view:'reset'});s.ticks(40);
+    expect(s.homes.length).toBeGreaterThan(100);expect(s.homes.every(home=>home===true||home===false)).toBe(true);
+  });
+  it('the reset control: false on every picture of the way back, true on the picture that arrives and on those after',()=>{
+    const s=setup();s.ticks(3);for(let i=0;i<8;i++)arrow(s,'ArrowRight');
+    expect(s.turn()).toBeGreaterThan(.5);expect(s.homes.at(-1)).toBe(false);
+    s.send({view:'reset'});const from=s.homes.length;
+    while(s.turn()!==0){s.tick();expect(s.homes.at(-1)).toBe(s.turn()===0);}
+    // The way back took its pictures, and the one that arrived said home.
+    expect(s.homes.length-from).toBeGreaterThan(20);expect(s.homes.at(-1)).toBe(true);
+    s.ticks(10);expect(s.homes.slice(-10).every(home=>home===true)).toBe(true);
+  });
+  it('a coast is not home, and where it ends is not home',()=>{
+    const s=setup();s.ticks(3);s.hurl(120);s.ticks(Math.ceil(TURN.coastMaxMs/(1000/60))+4);
+    expect(s.turn()).not.toBe(0);expect(s.homes.at(-1)).toBe(false);
+  });
+  it('the arrow keys leave home; the Home key on the heart comes back to it',()=>{
+    const s=setup();s.ticks(3);arrow(s,'ArrowLeft');expect(s.homes.at(-1)).toBe(false);arrow(s,'Home');expect(s.turn()).toBe(0);expect(s.homes.at(-1)).toBe(true);
+  });
+  it('a whole round by hand is the same view, and is home: the angle is taken the short way',()=>{
+    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+2*Math.PI/TURN_RADIANS_PER_PX);
+    expect(s.turn()).toBeCloseTo(2*Math.PI,9);expect(s.homes.at(-1)).toBe(true);
+    s.canvas('move',400+(2*Math.PI+.3)/TURN_RADIANS_PER_PX);expect(s.homes.at(-1)).toBe(false);s.canvas('up',0);
+  });
+  /** The guide's aim (src/app/guideAim.ts; lead, 4:09 AM MT: "state, with a test, what the key reads while a guide's aim ... holds
+   * the heart turned, and where a reset returns to then"). By the source the guide's aim turns nothing: it is a word said on a frame of
+   * the interface before a scroll, and the scene does not listen for it. So the key reads what the visitor's own turn and size
+   * make it, and a reset goes where it always goes: the front, at the size of the screen's resting view. */
+  describe('and the guide\'s aim',()=>{
+    const word=/export const guideAim='([^']+)'/.exec(readFileSync('src/app/guideAim.ts','utf8'))?.[1]??'';
+    const said=(s:{host:El;doc:Doc})=>{for(const on of [s.host,s.doc])on.dispatchEvent(new CustomEvent(word,{bubbles:true}));};
+    it('is a word the scene does not listen for: no file of the scene names it',()=>{
+      expect(word).not.toBe('');
+      const files=readdirSync('src/core').filter(name=>/\.(ts|tsx|css)$/.test(name)&&!/\.test\./.test(name));
+      expect(files.length).toBeGreaterThan(20);
+      expect(files.filter(name=>readFileSync('src/core/'+name,'utf8').includes(word))).toEqual([]);
+    });
+    it('said at home, it draws nothing and the heart stays home',()=>{
+      const s=setup('?studyFrame=7');s.ticks(3);const pictures=s.draws(),events=s.homes.length;
+      said(s);s.ticks(5);expect(s.draws()).toBe(pictures);expect(s.homes.length).toBe(events);expect(s.turn()).toBe(0);expect(s.homes.at(-1)).toBe(true);
+    });
+    it('said over a heart the visitor has turned, it turns nothing: the key stays false, and a reset returns to the front',()=>{
+      const s=setup('?studyFrame=7');s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);s.ticks(3);
+      const at=s.turn(),pictures=s.draws();expect(at).toBeCloseTo(.8,9);expect(s.homes.at(-1)).toBe(false);
+      said(s);s.ticks(5);expect(s.turn()).toBe(at);expect(s.draws()).toBe(pictures);expect(s.homes.at(-1)).toBe(false);
+      s.send({view:'reset'});s.ticks(Math.ceil(TURN.resetMs/(1000/60))+2);expect(s.turn()).toBe(0);expect(s.homes.at(-1)).toBe(true);
+    });
   });
 });
