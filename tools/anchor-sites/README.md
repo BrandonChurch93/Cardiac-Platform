@@ -18,6 +18,8 @@ Nothing here is placed by eye.
 - `scar-truth.mjs` is the truth instrument for the tissue layers (Scar, Channels), run by hand against the built product.
   `scar-truth-core.mjs` is its judgment, with no browser in it. `scar-truth.test.mjs` tests that judgment;
   `npm test` picks it up. See "The scar's truth instrument" below.
+- `page-boxes.mjs` finds the page's boxes over the canvas for that instrument. `page-boxes.test.mjs` tests it;
+  `npm test` picks it up. See "The page over the canvas" below.
 - `wall-bodies.test.mjs` holds the wall in every body the product loads to the pin. `wall-bodies.mjs` is its reader.
   `npm test` picks it up. See "The wall in every body" below.
 
@@ -198,5 +200,42 @@ than that fails, and the print says how many cells from the layer's own cells th
 
 Also printed, not part of the verdict: of the layer's own cells in sight, how many have a changed pixel.
 
-Limits. One browser (software GL). Pixel ratio 1 only. The picture is the page's, so words or lines the page lays over
-the canvas are in it: one that changes with the layer is a changed pixel like any other. `scar-truth.test.mjs` proves, with pictures made in the test, that the judgment passes and fails each way listed above.
+### The page over the canvas
+
+The picture is the page's, so a label, a line or a panel that the page lays over the canvas is in it. Under such a
+box the picture shows the page and not the scene. `page-boxes.mjs` finds those places:
+- `readPage` runs inside the page and only reads. It looks at every element that is not the heart's canvas nor one of
+  the canvas's own parents, can be seen, and lies in or near the canvas box.
+- `paintedShapes` says what paints: words (each line of them), a ground that is not fully see-through, a background
+  image, a border (its four strips), an outline, a shadow (with its reach), a blur of what is behind, a picture or a
+  form field, a part made with `::before` or `::after`, a line's stroke (along the stroke, not its frame), a filled
+  shape. A box with none of these is no shape: the bare button of a spot, an empty layer, a box fully see-through.
+- `coverOf` says which pixels are under a shape: by the pixel's own centre, with one pixel of grace.
+
+The instrument reads the boxes before the first picture and after the last, and counts both readings: a box may come
+or go with the switch. Then:
+- a changed pixel under a box is counted apart and does not fail, on the heart or off it;
+- a pixel under a box that differs between the two pictures of the layer on is counted apart too;
+- the rise, and the count of cells in sight, leave pixels under boxes out;
+- a change that is all under boxes or in the mirror FAILS: "not seen on the heart".
+
+The limit is printed on every run: how many of the heart's pixels are under boxes, which boxes (the twelve largest),
+and how many of the layer's own cells in sight are wholly or partly under them. Those cells are not judged. A PASS
+says nothing about them.
+
+What `page-boxes.mjs` does not work out, so it errs towards "under a box":
+- whether a box is in front of the canvas or behind it: every box that paints is counted as over it;
+- what a parent cuts off: a box is counted whole;
+- where a `::before` or `::after` part lies: the element's own box is taken for it.
+
+What it does not see at all: the reach of a `filter` (a drop shadow made that way), a mask, a clip path, a box that
+mixes with what is behind it without painting any of the things above. A change from one of these is judged as the
+scene's and fails.
+
+`page-boxes.test.mjs` tests the rules on made-up records, and the reading in a real browser on a page made in the
+test: every pixel the boxes change is found, a box that paints nothing is not, a slanted line is found along its
+stroke. The browser part runs only where a browser is found (`CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`);
+elsewhere it is skipped. Its browser profile stays in `anchor-sites-page-boxes-test-profile` in the system's
+temporary folder; nothing is removed.
+
+Limits. One browser (software GL). Pixel ratio 1 only. `scar-truth.test.mjs` proves, with pictures made in the test, that the judgment passes and fails each way listed above.

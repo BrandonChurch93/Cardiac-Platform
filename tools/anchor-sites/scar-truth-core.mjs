@@ -248,11 +248,12 @@ const BANDS=[[0,.25],[.25,.5],[.5,.75],[.75,1],[1,Infinity]],bandName=i=>i===4?'
  * is lower than that of a weaker judged band by more than `slack` of the largest mean, or when the
  * strongest judged band does not step more than the weakest. With fewer than two judged bands, or with no
  * changed pixel on the layer's cells, it is not judged.
+ * `under` (k => a number, 0 for none) names the pixels under a box of the page; they are left out.
  */
-export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15}={}){
+export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,under=null}={}){
   const bands=BANDS.map((_,i)=>({name:bandName(i),pixels:0,changed:0,sum:0}));
   for(let k=0;k<raster.face.length;k++){
-    if(raster.face[k]<0)continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
+    if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
     const s=strength(c.uv),b=bands[s>=1?4:Math.min(3,Math.floor(s*4))],d=step(k);b.pixels++;b.sum+=d;if(d>0)b.changed++;
   }
   for(const b of bands)b.mean=b.pixels?b.sum/b.pixels:null;
@@ -277,8 +278,12 @@ const KIND={own:0,other:1,noPlace:2,off:3};
  * when the page draws no floor. A changed pixel that is off the heart and in the mirror is counted apart and
  * does not fail. `marked` says whether the page marked the layer as drawn before the first picture; `stillMarked`
  * whether it still marks it after it was asked off. `rise` is `riseOf`'s answer, or null when no rise is given.
+ * `under` (k => a number, 0 for none; page-boxes.mjs, coverOf's `at`) names the pixels under a box of the page:
+ * a label, a line, a panel laid over the canvas. There the picture shows the page and not the scene, so a
+ * changed pixel there is counted apart and does not fail, on the heart or off it; neither does an unsteady one.
+ * A change that is all under boxes or in the mirror is not a layer seen on the heart, and fails.
  */
-export function judge({changed,unsteady,switched,carry,raster,cells,mirror=null,marked=true,stillMarked=false,markLimitMs=null,rise=null}){
+export function judge({changed,unsteady,switched,carry,raster,cells,mirror=null,marked=true,stillMarked=false,markLimitMs=null,rise=null,under=null}){
   const {width,height}=raster,{nx,ny,layer,word}=cells,is=word.endsWith('s')?'are':'is';
   const kindOf=c=>c.face<0?KIND.off:!c.ok||!cells.placedAt(...c.cell)?KIND.noPlace:cells.isOwn(...c.cell)?KIND.own:KIND.other;
   const count={changed:changed.length,own:0,byNeighbour:0,other:0,noPlace:0,offHeart:0,mirror:0},byPart={},byOther={},reasons={},worst=[];
@@ -289,7 +294,10 @@ export function judge({changed,unsteady,switched,carry,raster,cells,mirror=null,
   const farFromOwn=(u,v)=>{for(let r=1;r<Math.max(nx,ny);r++)for(let y=Math.max(0,v-r);y<=Math.min(ny-1,v+r);y++)for(let x=Math.max(0,u-r);x<=Math.min(nx-1,u+r);x++)
     if(Math.max(Math.abs(x-u),Math.abs(y-v))===r&&cells.isOwn(x,y))return r;return Infinity;};
   const far={1:0,2:0,more:0};
+  const boxes=under?{changed:0,onHeart:0,unsteady:0}:null,steady=under?unsteady.filter(k=>!under(k)):unsteady;
+  if(boxes)boxes.unsteady=unsteady.length-steady.length;
   for(const k of changed){
+    if(under&&under(k)){boxes.changed++;if(carry(k).face>=0)boxes.onHeart++;continue;}
     const x=k%width,y=(k-x)/width;let c=carry(k),kind=kindOf(c),mine=true;
     if(kind!==KIND.own)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
       const X=x+dx,Y=y+dy;if((!dx&&!dy)||X<0||Y<0||X>=width||Y>=height)continue;
@@ -309,26 +317,46 @@ export function judge({changed,unsteady,switched,carry,raster,cells,mirror=null,
   if(!marked)fails.push(`the ${word} ${is} not drawn: the page did not mark it as drawn (data-tissue-layers holds no "${word}")`+(markLimitMs===null?'':` in ${markLimitMs/1000} s`));
   if(!switched)fails.push(`the switch was not taken: the page does not say the ${layer} layer is off after it was asked`);
   if(stillMarked)fails.push(`the switch was not taken: the page still marks the ${word} as drawn (data-tissue-layers) after it was asked off`);
-  if(unsteady.length)fails.push(`the picture is not steady: ${unsteady.length} pixels differ between two pictures of the same state`);
+  if(steady.length)fails.push(`the picture is not steady: ${steady.length} pixels differ between two pictures of the same state`);
   if(!changed.length)fails.push(`the ${word} ${is} not drawn: no pixel changed between ${layer} on and ${layer} off`);
   else if(count.mirror===changed.length)fails.push(`the ${word} ${is} not drawn on the heart: all ${count.mirror} changed pixels are in the heart's mirror on the floor`);
+  else if(boxes&&count.mirror+boxes.changed===changed.length)fails.push(`the ${word} ${is} not seen on the heart: all ${changed.length} changed pixels are under the page's boxes or in the heart's mirror on the floor`);
   const bad=count.other+count.noPlace+count.offHeart;
   if(bad)fails.push(`${bad} changed pixels are not ${word}: ${count.other} on placed cells that are not the layer's own`+(count.other?` (${list(byOther)})`:'')+`, ${count.noPlace} on tissue with no place on the chart, ${count.offHeart} off the heart`);
   if(rise?.judged&&!rise.ok)fails.push(`the ${word} ${is==='are'?'do':'does'} not rise inward from ${is==='are'?'their':'its'} own edge: mean step by computed strength, ${riseWords(rise)}`);
-  return {pass:!fails.length,fails,count,byPart,byOther,reasons,cellsFromOwn:far,examples:worst,cellsChanged:cellsChanged.size,unsteady:unsteady.length,switched,
+  return {pass:!fails.length,fails,count,byPart,byOther,reasons,cellsFromOwn:far,examples:worst,cellsChanged:cellsChanged.size,unsteady:steady.length,boxes,switched,
     inMirror,floor:mirror?{pixels:mirror.pixels,reachPx:mirror.reachPx}:null,marked,stillMarked,rise,layer,word,ownWords:cells.ownWords};
 }
 const list=o=>Object.entries(o).map(([k,v])=>`${k} ${v}`).join(', ');
 const riseWords=rise=>rise.bands.filter(b=>b.pixels).map(b=>`${b.name}: ${b.mean.toFixed(2)}`).join('; ');
 
-/** Of the layer's own cells that can be seen in this picture, how many have a changed pixel. A figure, not part of the verdict. */
-export function coverage(raster,carry,changed,cells){
+/** Of the layer's own cells that can be seen in this picture, how many have a changed pixel. A figure, not part of the verdict. Pixels under a box of the page (`under`) are left out. */
+export function coverage(raster,carry,changed,cells,under=null){
   const seen=new Map(),hit=new Set(changed);
-  for(let k=0;k<raster.face.length;k++){if(raster.face[k]<0)continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
+  for(let k=0;k<raster.face.length;k++){if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
     const id=c.cell[0]+cells.nx*c.cell[1],s=seen.get(id)??{part:cells.nameOf(...c.cell),pixels:0,changed:0};s.pixels++;if(hit.has(k))s.changed++;seen.set(id,s);}
   const by={};
   for(const s of seen.values()){const t=by[s.part]??={cellsInSight:0,cellsChanged:0,pixels:0,pixelsChanged:0};t.cellsInSight++;if(s.changed)t.cellsChanged++;t.pixels+=s.pixels;t.pixelsChanged+=s.changed;}
   return by;
+}
+
+/**
+ * The limit of what was judged: how much of the heart, and of the layer's own cells in sight, lies under the
+ * page's boxes (`under`: k => a number, 0 for none). A cell is wholly under when every one of its pixels is,
+ * partly when some are. A figure with its words; not part of the verdict.
+ */
+export function boxLimit(raster,carry,cells,under){
+  const seen=new Map(),heart={pixels:0,under:0},pixels={own:0,under:0};
+  for(let k=0;k<raster.face.length;k++){
+    if(raster.face[k]<0)continue;const u=under(k)?1:0;heart.pixels++;heart.under+=u;
+    const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
+    const id=c.cell[0]+cells.nx*c.cell[1],s=seen.get(id)??{pixels:0,under:0};s.pixels++;s.under+=u;seen.set(id,s);pixels.own++;pixels.under+=u;
+  }
+  const count={inSight:seen.size,wholly:0,partly:0};
+  for(const s of seen.values())if(s.under===s.pixels)count.wholly++;else if(s.under)count.partly++;
+  const own=cells.word.endsWith('s')?cells.word+"'":cells.word+"'s";
+  return {cells:count,pixels,heart,
+    words:`the ${own} own cells under the page's boxes: ${count.wholly} wholly, ${count.partly} partly, of ${count.inSight} in sight; ${pixels.under} of their ${pixels.own} pixels. These are not judged.`};
 }
 
 /** The closing lines, plain words. The last line is the verdict. */
@@ -342,17 +370,20 @@ export function lines(result,cover=null){
   const m=result.inMirror;
   out.push(result.floor?`  in the heart's mirror on the floor, counted apart, not judged: ${c.mirror}`+(c.mirror?` (the mirrored point is on one of the ${own} own cells: ${m.own}; on a placed cell that is not: ${m.other}; on tissue with no place: ${m.noPlace}; within the mirror's blur only: ${m.blurOnly})`:'')
     :`  in the heart's mirror on the floor: the page draws no floor, so no pixel off the heart is let through`);
+  const b=result.boxes;
+  if(b)out.push(`  under the page's boxes, counted apart, not judged: ${b.changed}`+(b.changed?` (on the heart: ${b.onHeart}; off it: ${b.changed-b.onHeart})`:''));
   for(const e of result.examples)out.push('  example: pixel ['+e.pixel.join(',')+']'+(e.cell?` cell [${e.cell.join(',')}], ${e.what}, ${e.cellsFromOwn} cells from the nearest own cell`:' '+e.why));
   const r=result.rise;
   if(r){
     for(const b of r.bands)out.push(`rise, computed strength ${b.name}: ${b.pixels} pixels, ${b.changed} changed`+(b.pixels?`, mean step ${b.mean.toFixed(2)} of 255`:''));
     out.push(r.judged?`the change rises inward from the ${own} own edge: ${r.ok?'yes':'no'}`:`the rise is not judged: ${r.why}`);
   }
-  out.push(`pixels that differ between two pictures of ${layer} on: ${result.unsteady}`);
+  out.push(`pixels that differ between two pictures of ${layer} on: ${result.unsteady}`+(b?.unsteady?` (and ${b.unsteady} under the page's boxes, counted apart)`:''));
   out.push(`the page marked the ${word} as drawn before the first picture: ${result.marked?'yes':'no'}`);
   out.push(`the page says ${layer} is off after it was asked: ${result.switched?'yes':'no'}`);
   if(result.stillMarked)out.push(`the page still marks the ${word} as drawn after it was asked off: yes`);
   if(cover)for(const [t,v] of Object.entries(cover))out.push(`in sight, ${t}: ${v.cellsInSight} cells, ${v.cellsChanged} with a changed pixel; ${v.pixels} pixels, ${v.pixelsChanged} changed`);
-  out.push(result.pass?`PASS: every changed pixel `+(c.mirror?'on the heart ':'')+`is on ${result.ownWords}`+(r?.judged?', and the change rises inward':'')+(c.mirror?`; ${c.mirror} in the heart's mirror on the floor were counted apart`:''):'FAIL: '+result.fails.join('; '));
+  out.push(result.pass?`PASS: every changed pixel `+(c.mirror?'on the heart ':'')+(b?.changed?'that is not under a box of the page ':'')+`is on ${result.ownWords}`+(r?.judged?', and the change rises inward':'')+(c.mirror?`; ${c.mirror} in the heart's mirror on the floor were counted apart`:'')+
+    (b?.changed?`; ${b.changed} under the page's boxes were counted apart`:''):'FAIL: '+result.fails.join('; '));
   return out;
 }
