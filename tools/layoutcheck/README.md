@@ -59,6 +59,21 @@ Everything else is reported unproven. Nothing is passed by default. "Not applica
 
 `ink.test.mjs` checks the ink reading on pictures made in the test. `source.test.mjs` reads the product source as text and fails if anything but the place that installs it mentions `priorbeatReadout` in code or imports the readout's module; a name assembled at run time would not be found, so this proves less than "nothing reads it". `live.test.mjs` runs every fixture through a real browser and checks that an altered saved file is refused. It runs under `npm test` and under `node --test tools/layoutcheck/live.test.mjs`; without the browser it is skipped and says so.
 
+## Readings beside the judge (the seam)
+
+A reading that is not written inside `judge.mjs` is a file of its own, registered by one line in `readings.mjs` and nowhere else (lead, 5 December 2026, 1:33 AM MT). `cli.mjs`, `disk.mjs` and the live test call `readings.mjs`; they name no reading. With no reading registered the judge visits, judges and writes what it did before, and the audit has the shape it had.
+
+A reading's file exports `reading`:
+
+- `name`: lower-case letters and digits. Its files are `<tuple>.<name>.<suffix>`.
+- `clauses`: the clauses it owns, each `limit/clause` as `inventory.mjs` names them. A clause has one owner: `judge.mjs` or one reading. On a tuple where `judge.mjs` speaks for a clause, a reading that speaks for it too stops the run (exit 2).
+- `bands` (optional): the bands it judges (`wide`, `medium`, `sheets`).
+- `visit` (optional): one visit of its own kind, made after the judge's three, through `opened` in `reading-kit.mjs`: the same refusal of outside addresses, the same record of errors, the same wait, every file written once and named with its bytes and SHA-256. The audit lists those files (`selfTest[].readings`, `tuples[].readings`) and a file that is in the folder and not listed makes the pass INCOMPLETE, as for the judge's own.
+- `judge`: takes the tuple, the config, the census and the still record the judge itself read back from disk, `saved(which, suffix)`, which gives the bytes of a file the judge's own visits wrote for the tuple (`plain`, `still` or `reduced`; the whole of the name after the tuple's, for example `saved('still', '.still.b.png')`), its own visit's record, and `read(suffix)` for its own files. Every file is checked against its digest as it is read, and a file altered after the visit stops the run. It returns observations `{limit, clause, result, reason, facts, basis?}`. `satisfied` and `not-applicable` speak for the whole clause; a part of a clause can only fail it or leave it unproven. `not-applicable` needs a basis found by `basis.mjs`. A reading that throws, or whose visit had a fault, leaves its clauses unproven.
+- `fixtures`: its own pages under `fixtures/`, written as `fixtures/index.mjs` writes them. For every clause it owns there must be one page that must be judged satisfied or not applicable and one that must be judged failed; a reading without both is refused before the pass starts. Its pages are judged in the self-test of every pass, after the judge's own.
+
+A reading imports from `reading-kit.mjs`, `visit.mjs`, `census.mjs`, `ink.mjs`, `outline.mjs` and `basis.mjs`. It does not import `readings.mjs`, and it changes no file but its own and its one line in the list. Markers on the page are claims for a reading as for the judge: no reading passes a clause on a mark alone. A number with no kit source prints the word provisional. `readings.test.mjs` holds these rules with no browser; `live.test.mjs` runs a reading made in the test through a real page.
+
 ## Records command (older stored evidence; not a verdict)
 
 Everything below this heading describes `node tools/layoutcheck/records.mjs`, which reads stored receipts. `npm run layoutcheck` does not import it and no record can change a cell of the live judgement.

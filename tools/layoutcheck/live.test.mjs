@@ -13,13 +13,15 @@ import {join} from 'node:path';
 import {quoteFinder} from './basis.mjs';
 import {root} from './bind.mjs';
 import {judgeFromDisk} from './disk.mjs';
-import {fixtures, fixtureDir, unsaid} from './fixtures/index.mjs';
+import {fixtureDir, unsaid} from './fixtures/index.mjs';
+import {opened} from './reading-kit.mjs';
+import {allFixtures, judgeReadings, visitAll} from './readings.mjs';
 import {serve} from './serve.mjs';
-import {browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
+import {browserPath, launch} from './visit.mjs';
 
 const configText = readFileSync(join(root, 'config/showcase.json'), 'utf8'), config = JSON.parse(configText);
 const bandOf = w => w >= config.layout.breakpoints.wide ? 'wide' : w >= config.layout.breakpoints.medium ? 'medium' : 'sheets';
-const have = existsSync(browserPath());
+const have = existsSync(browserPath()), fixtures = allFixtures(); // the judge's own pages, then each registered reading's
 const asked = process.env.LAYOUTCHECK_LIVE_FIXTURES === '1';
 const skip = !asked ? 'not asked for: set LAYOUTCHECK_LIVE_FIXTURES=1; every pass of the judge begins with the fixture pages and records them in audit.json' : have ? false : 'no browser at ' + browserPath();
 
@@ -29,7 +31,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
     for (const f of fixtures) {
       const size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-      const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
+      const record = await visitAll(browser, at);
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)});
       for (const [clause, want] of Object.entries(f.expect)) {
         const seen = got.observations.filter(o => o.clause === clause);
@@ -46,7 +48,7 @@ test('a saved file that is altered after the visit is refused', {skip, timeout: 
   try {
     const f = fixtures[0], size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
     const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-    const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
+    const record = await visitAll(browser, at);
     const file = join(dir, record.files.find(x => x.name.endsWith('.census.json')).name);
     writeFileSync(file, readFileSync(file, 'utf8').replace('"main"', '"chrome"'));
     await assert.rejects(judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)}), /file changed after it was written/);
@@ -54,5 +56,36 @@ test('a saved file that is altered after the visit is refused', {skip, timeout: 
     writeFileSync(file, readFileSync(file, 'utf8').replace('"chrome"', '"main"')); // put the census back as it was
     writeFileSync(picture, readFileSync(join(dir, record.still.files.find(x => x.name.endsWith('.still.a1.png')).name)));
     await assert.rejects(judgeFromDisk({dir, record, tuple, config, configText, basis: quoteFinder(root)}), /file changed after it was written/);
+  } finally { await browser.close(); await fx.close(); }
+});
+
+// The seam (readings.mjs), in the browser: a reading made here, never registered, visits a fixture page through the judge's own
+// opening of a page, saves a file, and reads it back by its digest. Its visit is one more record beside the judge's three.
+test('a reading\'s own visit runs after the judge\'s three, under the same guards, and its files are named, listed and read back', {skip, timeout: 120000}, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'layout-reading-')), browser = await launch(), fx = await serve(fixtureDir);
+  try {
+    const f = fixtures[0], size = config.layout.sizes[f.size], tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...size, band: bandOf(size.width)};
+    const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
+    const reading = {name: 'probe', clauses: ['accentColor/red-confined-to-heart'], fixtures: [],
+      visit: (b, where) => opened(b, where, 'probe', async (page, save, {rest}) => { save('.seen.json', Buffer.from(JSON.stringify({screen: await page.evaluate(() => document.querySelector('main').dataset.screen), settled: rest.settled}))); }),
+      judge: ({read, census, visit}) => { const said = JSON.parse(read('.seen.json'));
+        return [{limit: 'accentColor', clause: 'red-confined-to-heart', result: 'unproven', reason: 'the page says ' + said.screen + '; the census holds ' + (census.elements.length > 0 ? 'elements' : 'nothing'), facts: {...said, files: visit.files.map(x => x.name)}}]; }};
+    const record = await visitAll(browser, at, [reading]), own = record.readings.probe;
+    assert.deepEqual(own.faults, []); assert.equal(own.load.http, 200); assert.deepEqual(own.load.outsideRequests, []);
+    assert.deepEqual(own.files.map(x => x.name), ['fixture-' + f.name + '.probe.seen.json']);
+    assert.equal(record.files.length > 0 && record.still.files.length > 0 && record.reduced.files.length > 0, true); // the judge's three were made as before
+    const census = JSON.parse(readFileSync(join(dir, record.files.find(x => x.name.endsWith('.census.json')).name), 'utf8'));
+    const ask = () => judgeReadings({dir, record, tuple, config, configText, basis: quoteFinder(root), census, still: null, judged: []}, [reading]);
+    assert.deepEqual(await ask(), [{limit: 'accentColor', clause: 'red-confined-to-heart', result: 'unproven', reason: 'the page says FX-1; the census holds elements',
+      facts: {screen: 'FX-1', settled: true, files: ['fixture-' + f.name + '.probe.seen.json'], reading: 'probe'}}]);
+    writeFileSync(join(dir, own.files[0].name), '{"screen":"FI-4","settled":true}');
+    await assert.rejects(ask(), /file changed after it was written/);
+    // a visit that names a file as another visit's is refused: every file of a reading carries the reading's name
+    const thief = {...reading, name: 'thief', visit: async (b, where) => ({...await opened(b, where, 'thief', async () => {}), files: [{name: 'fixture-' + f.name + '.png', bytes: 1, sha256: 'x'}]})};
+    await assert.rejects(visitAll(browser, {...at, dir: mkdtempSync(join(tmpdir(), 'layout-reading-'))}, [thief]), /a file of its visit is not named/);
+    // a save that would write over a file is refused by the file system, and the visit then carries the fault
+    const twice = {...reading, name: 'twice', visit: (b, where) => opened(b, where, 'twice', async (page, save) => { save('.a.json', Buffer.from('1')); save('.a.json', Buffer.from('2')); })};
+    const again = await visitAll(browser, {...at, dir: mkdtempSync(join(tmpdir(), 'layout-reading-'))}, [twice]);
+    assert.equal(again.readings.twice.faults.length, 1); assert.match(again.readings.twice.faults[0], /EEXIST/);
   } finally { await browser.close(); await fx.close(); }
 });

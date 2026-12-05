@@ -12,9 +12,10 @@ import {quoteFinder} from './basis.mjs';
 import {judgeFromDisk} from './disk.mjs';
 import {acrossScreens} from './judge.mjs';
 import {serve} from './serve.mjs';
-import {browserFlags, browserPath, launch, reducedVisit, stillVisit, visit} from './visit.mjs';
-import {fixtures, fixtureDir, unsaid} from './fixtures/index.mjs';
+import {browserFlags, browserPath, launch} from './visit.mjs';
+import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {fixtureRow, listing, verdictOf} from './listing.mjs';
+import {allFixtures, checkReadings, readings, visitAll} from './readings.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -33,6 +34,10 @@ async function main() {
   if (!Number.isInteger(jobs) || jobs < 1 || jobs > 16) throw Error('--jobs must be a whole number from 1 to 16');
   const started = new Date(), s = subject(), {config} = s, configText = s.configBytes.toString('utf8');
   const cells = inventory(config), tuples = new Map();
+  // The readings registered beside the judge (readings.mjs) are held to the inventory before anything is visited: a reading that
+  // is not whole refuses the pass (exit 2), it does not colour a verdict.
+  checkReadings(readings, new Set(cells.flatMap(c => c.clauses.map(k => c.limit + '/' + k.id))));
+  const fixtures = allFixtures();
   for (const c of cells) if (!tuples.has(c.screen + '/' + c.size)) tuples.set(c.screen + '/' + c.size, {id: c.screen + '/' + c.size, screen: c.screen, size: c.size, path: c.path, width: c.width, height: c.height, band: c.band});
   let chosen = [...tuples.values()];
   if (v.only !== undefined) {
@@ -50,11 +55,11 @@ async function main() {
     // The judge first judges its own small pages in this browser on this machine.
     // A fixture that is not judged as written stops the run: exit 2, no verdict.
     selfTest = [];
-    for (const f of fixtures) {
+    for (const f of fixtures) { // the judge's own pages, then each registered reading's
       const tuple = {id: 'fixture/' + f.name, screen: 'FX-1', size: f.size, path: f.path, ...config.layout.sizes[f.size],
         band: config.layout.sizes[f.size].width >= config.layout.breakpoints.wide ? 'wide' : config.layout.sizes[f.size].width >= config.layout.breakpoints.medium ? 'medium' : 'sheets'};
       const at = {origin: fx.origin, path: f.path, code: 'FX-1', viewport: tuple, id: 'fixture-' + f.name, dir, readyMs: 20000};
-      const record = await visit(browser, at); record.still = await stillVisit(browser, at); record.reduced = await reducedVisit(browser, at);
+      const record = await visitAll(browser, at);
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis});
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
         .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
@@ -68,8 +73,7 @@ async function main() {
     say('Judge self-test: ' + selfTest.length + ' fixture pages judged as written.');
     let done = 0;
     records = await pool(chosen, jobs, async t => {
-      const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visit(browser, at);
-      r.still = await stillVisit(browser, at); r.reduced = await reducedVisit(browser, at);
+      const at = {origin: site.origin, path: t.path, code: t.screen, viewport: t, id: t.id, dir}, r = await visitAll(browser, at);
       if (!v.json && (++done % 10 === 0 || done === chosen.length)) console.log('visited ' + done + ' of ' + chosen.length);
       return r;
     });
@@ -88,7 +92,8 @@ async function main() {
       cell.observations.push({clause: o.clause, result: o.result, reason: o.reason, facts: o.facts, ...(o.basis ? {basis: o.basis} : {}), address: o.facts?.address ?? records[n].load.address});
     }
     tupleRows.push({...t, started: records[n].started, ended: records[n].ended, load: records[n].load, faults: j.faults, files: records[n].files, still: {address: records[n].still.load.address, started: records[n].still.started, ended: records[n].still.ended, load: records[n].still.load, faults: records[n].still.faults, files: records[n].still.files},
-      reduced: {address: records[n].reduced.load.address, started: records[n].reduced.started, ended: records[n].reduced.ended, load: records[n].reduced.load, faults: records[n].reduced.faults, files: records[n].reduced.files}, census: j.brief});
+      reduced: {address: records[n].reduced.load.address, started: records[n].reduced.started, ended: records[n].reduced.ended, load: records[n].reduced.load, faults: records[n].reduced.faults, files: records[n].reduced.files}, census: j.brief,
+      ...(records[n].readings ? {readings: Object.fromEntries(Object.entries(records[n].readings).map(([name, x]) => [name, {address: x.load.address, started: x.started, ended: x.ended, load: x.load, faults: x.faults, files: x.files}]))} : {})});
   }
   cells.forEach(settle);
   const distAfter = distFingerprint(dist), again = subject(), ended = new Date();
@@ -106,6 +111,7 @@ async function main() {
     dist: {before: distBefore, after: distAfter, unchanged: distAfter === distBefore, note: 'this command does not build; it shows the dist was the same before and after the pass'},
     window: {started: started.toISOString(), ended: ended.toISOString(), seconds: (ended - started) / 1000},
     browser: {path: browserPath(), version, flags: browserFlags, deviceScaleFactor: 1, jobs}, machine: {cores: availableParallelism(), platform: process.platform, node: process.version},
+    ...(readings.length ? {readings: readings.map(r => ({name: r.name, clauses: r.clauses, bands: r.bands ?? ['wide', 'medium', 'sheets'], visit: !!r.visit, fixtures: r.fixtures.length}))} : {}),
     output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
     limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
   // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
