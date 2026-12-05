@@ -20,11 +20,11 @@ export function LayerIcon({n}:{n:number}) {
   ];
   return <svg className={css.layerIcon} viewBox="0 0 44 36" aria-hidden="true"><path d={paths[n]}/></svg>;
 }
-export function Layers({layout}:{layout:Marker}){
+export function Layers({layout}:{layout?:Marker}){
   const [values,setValues]=useState(layerNames.map(()=>true));
   return <section className={css.layers} aria-label="Layer switches" {...layout}><div className={css.instrument}><i className={css.light}/> Display study</div><h2>Layers</h2>{layerNames.map((name,i)=><button key={name} type="button" aria-pressed={values[i]} onClick={()=>{const val=values.map((v,j)=>j===i?!v:v);setValues(val);control({layer:name,enabled:val[i]})}}><LayerIcon n={i}/><span>{name}</span><i/></button>)}</section>;
 }
-export function Findings({patient,layout}:{patient:Case,layout:Marker}) {
+export function Findings({patient,layout}:{patient:Case,layout?:Marker}) {
   const channel=w.channels[0];
   const items=[
     ['Pumping strength',display(w.patient.pumpingStrength)],['Scar',display(w.scar.total)],['Dense scar',display(w.scar.denseScar)],['Border zone',display(w.scar.borderZone)],
