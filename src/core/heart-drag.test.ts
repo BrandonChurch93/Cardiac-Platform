@@ -14,6 +14,8 @@ function eye(azimuth=0,elevation=0,away=400,center:readonly [number,number,numbe
 const acrossPx=(point:Vector3,camera:PerspectiveCamera,width:number)=>(point.clone().project(camera).x+1)/2*width;
 const CANVAS={width:800,height:400};
 const none=()=>null;
+/** An outline thinner than any radius the tissue gives in these tests: the bound (below) is out of the way. */
+const thin=()=>({minX:-.01,maxX:.01});
 
 describe('the drag\'s rule',()=>{
   it('is one turn of a radian for each radius of hand, signed with the hand',()=>{
@@ -31,7 +33,7 @@ describe('the drag\'s rule',()=>{
 describe('the radius found at the grab',()=>{
   it('is how far in front of the turn\'s upright line the tissue was met, in px of the page at its depth',()=>{
     const camera=eye(),met=new Vector3(0,-25,20);
-    const found=grabRadius({camera,center:[0,0,0],met,canvas:CANVAS,outline:none});
+    const found=grabRadius({camera,center:[0,0,0],met,canvas:CANVAS,outline:thin});
     expect(found.by).toBe('tissue');
     expect(found.px).toBeCloseTo(20*pxPerMm(camera,viewDepth(met,camera),CANVAS.height)!,9);
   });
@@ -40,7 +42,7 @@ describe('the radius found at the grab',()=>{
       const camera=eye(azimuth,elevation,400,center),level=new Vector3(Math.sin(azimuth),0,Math.cos(azimuth));
       // 18 mm toward the eye, level; 9 mm to the side and 31 mm up change nothing of how far in front it is.
       const met=new Vector3(...center).addScaledVector(level,18).add(new Vector3(0,31,0)).addScaledVector(new Vector3(level.z,0,-level.x),9);
-      const found=grabRadius({camera,center,met,canvas:CANVAS,outline:none});
+      const found=grabRadius({camera,center,met,canvas:CANVAS,outline:thin});
       expect(found.by).toBe('tissue');
       expect(found.px).toBeCloseTo(18*pxPerMm(camera,viewDepth(met,camera),CANVAS.height)!,9);
     }
@@ -49,7 +51,7 @@ describe('the radius found at the grab',()=>{
     for(const [azimuth,elevation,ahead,up] of [[0,0,20,-25],[.7,.3,34,10],[-1.9,.12,8,40]] as const){
       const camera=eye(azimuth,elevation),level=new Vector3(Math.sin(azimuth),0,Math.cos(azimuth));
       const met=new Vector3(0,up,0).addScaledVector(level,ahead);
-      const found=grabRadius({camera,center:[0,0,0],met,canvas:CANVAS,outline:none});
+      const found=grabRadius({camera,center:[0,0,0],met,canvas:CANVAS,outline:thin});
       for(const hand of [1,-1]){
         const turned=eye(azimuth+hand*eyeTurnPerPx(found.px),elevation);
         const moved=acrossPx(met,turned,CANVAS.width)-acrossPx(met,camera,CANVAS.width);
@@ -71,10 +73,39 @@ describe('the radius found at the grab',()=>{
       expect(found).toEqual<GrabRadius>({px:.8/2*CANVAS.width/2,by:'outline'});
     }
   });
-  it('asks for the outline only when it is needed',()=>{
-    let asked=0;
-    grabRadius({camera:eye(),center:[0,0,0],met:new Vector3(0,0,20),canvas:CANVAS,outline:()=>{asked++;return null;}});
-    expect(asked).toBe(0);
+  // Lead, 7:41 AM MT, 5 December 2026: "The radius is never less than the stand-in (half the outline's drawn width; with no outline,
+  // half the canvas)"; "when the bound serves, the function's answer says so with the stand-in's own word ('outline' or 'canvas')".
+  it('is never less than the stand-in: tissue met nearer the line than half the outline\'s width gives the outline\'s half, and says outline',()=>{
+    const camera=eye(),outline=()=>({minX:-.3,maxX:.3}),standIn=.6/2*CANVAS.width/2;
+    for(const ahead of [.5,3,20,50]){
+      const met=new Vector3(0,10,ahead),tissue=ahead*pxPerMm(camera,viewDepth(met,camera),CANVAS.height)!;
+      expect(tissue).toBeLessThan(standIn);
+      expect(grabRadius({camera,center:[0,0,0],met,canvas:CANVAS,outline}),String(ahead)).toEqual<GrabRadius>({px:standIn,by:'outline'});
+    }
+    // And tissue that stands farther out than the stand-in keeps its own radius and its own word.
+    const far=new Vector3(0,10,90),own=90*pxPerMm(camera,viewDepth(far,camera),CANVAS.height)!;
+    expect(own).toBeGreaterThan(standIn);
+    expect(grabRadius({camera,center:[0,0,0],met:far,canvas:CANVAS,outline})).toEqual<GrabRadius>({px:own,by:'tissue'});
+  });
+  it('with no outline the bound is half the canvas, and the answer says canvas',()=>{
+    const camera=eye(),met=new Vector3(0,0,20);
+    expect(20*pxPerMm(camera,viewDepth(met,camera),CANVAS.height)!).toBeLessThan(CANVAS.width/2);
+    expect(grabRadius({camera,center:[0,0,0],met,canvas:CANVAS,outline:none})).toEqual<GrabRadius>({px:CANVAS.width/2,by:'canvas'});
+  });
+  it('no radius it answers is less than the stand-in, whatever was met',()=>{
+    const camera=eye(.4,.2),outline=()=>({minX:-.2,maxX:.25}),standIn=grabRadius({camera,center:[0,0,0],met:null,canvas:CANVAS,outline}).px;
+    for(let ahead=-40;ahead<=120;ahead+=4){
+      const met=new Vector3(Math.sin(.4)*ahead,7,Math.cos(.4)*ahead),found=grabRadius({camera,center:[0,0,0],met,canvas:CANVAS,outline});
+      expect(found.px,String(ahead)).toBeGreaterThanOrEqual(standIn);
+      expect(found.by==='tissue',String(ahead)).toBe(found.px>standIn);
+    }
+  });
+  it('asks for the outline once at each grab, tissue or none',()=>{
+    for(const met of [new Vector3(0,0,20),null]){
+      let asked=0;
+      grabRadius({camera:eye(),center:[0,0,0],met,canvas:CANVAS,outline:()=>{asked++;return null;}});
+      expect(asked).toBe(1);
+    }
   });
   it('with no heart to measure takes half the canvas, and says so; a canvas with no width turns nothing',()=>{
     expect(grabRadius({camera:eye(),center:[0,0,0],met:null,canvas:CANVAS,outline:none})).toEqual<GrabRadius>({px:CANVAS.width/2,by:'canvas'});

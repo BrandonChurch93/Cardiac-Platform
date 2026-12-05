@@ -27,8 +27,9 @@ export function eyeTurnPerPx(radiusPx:number):number{
   return 0-dragTurnPerPx(radiusPx);
 }
 
-/** The radius of one grab in CSS px, and where it was read from: the `tissue` that was met; else the heart's `outline`; else,
- * with no heart to measure, the `canvas`. */
+/** The radius of one grab in CSS px, and where it was read from: the `tissue` that was met; else the stand-in, the heart's
+ * `outline` or, with no heart to measure, the `canvas`. The stand-in's word is given too where the tissue was met but the
+ * stand-in is the larger and serves as the bound. */
 export interface GrabRadius {px:number;by:'tissue'|'outline'|'canvas'}
 
 export interface Grab {
@@ -42,7 +43,7 @@ export interface Grab {
   /** The canvas's box on the page, CSS px. */
   canvas:{width:number;height:number};
   /** The heart's outline across the view as drawn (-1 at the canvas's left edge, 1 at its right); null with no heart. Asked
-   * only where no tissue serves. */
+   * once at each grab. */
   outline():{minX:number;maxX:number}|null;
 }
 
@@ -55,18 +56,29 @@ export interface Grab {
  *
  * THE STAND-IN (the ruling: "wherever the stand-in was used (the ray met no tissue) the reading says so"): where no tissue
  * was met, or what was met lies on the line or behind it (it would run against the hand), the radius is half the width of the
- * heart's outline as drawn; `by` says so. With no outline either, half the canvas's width. */
+ * heart's outline as drawn; `by` says so. With no outline either, half the canvas's width.
+ *
+ * THE BOUND (lead, 7:41 AM MT, 5 December 2026: "The radius is never less than the stand-in (half the outline's drawn width;
+ * with no outline, half the canvas)"; "when the bound serves, the function's answer says so with the stand-in's own word"):
+ * where the tissue met stands close to the turn's line (a great vessel at the top, the tip at the bottom), its own radius is
+ * small and a small move of the hand would swing the whole heart: the heart outrunning the hand, not following it. There the
+ * stand-in is the radius, and `by` is the stand-in's word. `by` is `tissue` only where the tissue's own radius is the one
+ * given. PROVISIONAL until the look sample on a real device. */
 export function grabRadius(grab:Grab):GrabRadius{
-  const {camera,center,met,canvas}=grab,e=camera.matrixWorld.elements;
+  const {camera,center,met,canvas}=grab,e=camera.matrixWorld.elements,least=standIn(grab);
   const x=e[12]-center[0],z=e[14]-center[2],level=Math.hypot(x,z);
   if(met&&level>0){
     const ahead=((met.x-center[0])*x+(met.z-center[2])*z)/level,per=pxPerMm(camera,viewDepth(met,camera),canvas.height);
-    if(ahead>0&&per!==null&&Number.isFinite(ahead*per))return {px:ahead*per,by:'tissue'};
+    if(ahead>0&&per!==null&&Number.isFinite(ahead*per)&&ahead*per>least.px)return {px:ahead*per,by:'tissue'};
   }
-  const outline=grab.outline();
-  if(outline){
+  return least;
+}
+/** The stand-in: half the width of the heart's outline as drawn; with no outline, half the canvas's width. */
+function standIn({canvas,outline}:Grab):GrabRadius{
+  const drawn=outline();
+  if(drawn){
     // The outline runs from -1 to 1 across the canvas: half the canvas's width for each 1, and half of that for a radius.
-    const px=(outline.maxX-outline.minX)/2*canvas.width/2;
+    const px=(drawn.maxX-drawn.minX)/2*canvas.width/2;
     if(px>0&&Number.isFinite(px))return {px,by:'outline'};
   }
   return {px:canvas.width/2,by:'canvas'};

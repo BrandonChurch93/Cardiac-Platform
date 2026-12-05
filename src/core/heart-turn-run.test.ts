@@ -3,7 +3,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3,type PerspectiveCamera} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import {dragTurnPerPx,eyeTurnPerPx} from './heart-drag';
-import {boxPerPx,boxRadiusPx,type BoxView} from './drag-box.double';
+import {boxOutlineHalfPx,boxPerPx,boxRadiusPx,boxTissuePx,type BoxView} from './drag-box.double';
 import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
 import type {ReadoutV2} from './scene-readout';
@@ -40,8 +40,10 @@ class El extends EventTarget{
   getBoundingClientRect(){return CANVAS;}
 }
 /** The harness's own measures: the eye's distance from the heart's centre and its lens (the SceneCore above), the canvas's box on
- * the page (El), and the heart, a box (`heart` below), half as wide, as high and as deep as these. */
-const EYE_MM=400,LENS_DEG=30,CANVAS={left:100,top:50,width:800,height:400},HALF_WIDTH_MM=30,HALF_HEIGHT_MM=50,HALF_DEPTH_MM=20;
+ * the page (El), and the heart, a box (`heart` below), half as wide, as high and as deep as these. The box is deeper than it is wide:
+ * from the front its near wall stands farther in front of the turn's line than half its outline is wide, so the tissue's own radius
+ * serves there; from the side it does not, and the bound serves. */
+const EYE_MM=400,LENS_DEG=30,CANVAS={left:100,top:50,width:800,height:400},HALF_WIDTH_MM=20,HALF_HEIGHT_MM=50,HALF_DEPTH_MM=30;
 const VIEW:BoxView={eyeMm:EYE_MM,lensDeg:LENS_DEG,canvasHeightPx:CANVAS.height,halfWidthMm:HALF_WIDTH_MM,halfDepthMm:HALF_DEPTH_MM};
 /** The radius the rule is given for a grab on the box with the eye at `azimuth`, and the eye's turn for one px of hand to the right. */
 const radiusPx=(azimuth=0)=>boxRadiusPx(VIEW,azimuth),perPx=(azimuth=0)=>boxPerPx(VIEW,azimuth);
@@ -201,10 +203,26 @@ describe('the hand\'s turn, in the running scene',()=>{
     // The outline as the eye draws it: the box's eight corners across the page.
     const corners=[-1,1].flatMap(x=>[-1,1].flatMap(y=>[-1,1].map(z=>acrossPx(new Vector3(x*HALF_WIDTH_MM,y*HALF_HEIGHT_MM,z*HALF_DEPTH_MM)))));
     const standIn=(Math.max(...corners)-Math.min(...corners))/2;
-    expect(standIn).toBeGreaterThan(radiusPx());
+    expect(standIn).toBeCloseTo(boxOutlineHalfPx(VIEW),9);expect(standIn).toBeLessThan(radiusPx());
     // Above the box's top: a hand at the canvas's upper edge.
     s.canvas('down',400,CANVAS.top+5);s.tick();s.canvas('move',460,CANVAS.top+5);
     expect(s.turn()).toBeCloseTo(60*eyeTurnPerPx(standIn),9);s.canvas('up',460,CANVAS.top+5);
+  });
+  // Lead, 7:41 AM MT, 5 December 2026: "The radius is never less than the stand-in (half the outline's drawn width; with no outline, half
+  // the canvas)."
+  it('the radius is never less than the stand-in: from the front the tissue\'s own radius serves, from the side the outline\'s half',()=>{
+    // From the front the near wall stands farther out than half the outline: the tissue's own.
+    expect(boxTissuePx(VIEW)).toBeGreaterThan(boxOutlineHalfPx(VIEW));expect(radiusPx()).toBe(boxTissuePx(VIEW));
+    const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
+    // A quarter turn by hand, held still before it is let go so that nothing is thrown: the box's wide side now faces the eye.
+    const quarter=Math.round(Math.PI/2/Math.abs(perPx()));
+    s.canvas('down',400);s.tick();s.canvas('move',400+quarter);s.ticks(10);s.canvas('up',400+quarter);s.ticks(3);
+    const at=s.turn();expect(at).toBeCloseTo(quarter*perPx(),9);
+    // There the wall met stands nearer the line than half the outline is wide: the tissue's own radius would turn the heart faster.
+    expect(boxTissuePx(VIEW,at)).toBeLessThan(boxOutlineHalfPx(VIEW,at));
+    s.canvas('down',400);s.tick();s.canvas('move',423);
+    expect(s.turn()).toBeCloseTo(at+23*eyeTurnPerPx(boxOutlineHalfPx(VIEW,at)),9);
+    expect(Math.abs(s.turn()-at)).toBeLessThan(23/boxTissuePx(VIEW,at));s.canvas('up',423);
   });
 });
 

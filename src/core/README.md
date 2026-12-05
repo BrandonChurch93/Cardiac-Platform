@@ -214,6 +214,12 @@ THE STAND-IN. Where the hand's height meets no tissue, or meets it on the line o
 the heart's outline as drawn; with no heart to measure, half the canvas's width. The page says nothing of which was used: a
 reading works it out from the turn it measured, the function and the outline.
 
+THE BOUND. The radius is never less than the stand-in. Where the tissue met stands close to the turn's line (a great vessel at
+the top, the tip at the bottom) its own radius is small, and a small move of the hand would swing the whole heart: the heart
+outrunning the hand, not following it. There the stand-in is the radius, and `grabRadius` answers with the stand-in's own word
+(`outline` or `canvas`); it says `tissue` only where the tissue's own radius is the one given. PROVISIONAL until the look sample
+on a real device.
+
 PROVISIONAL. The turn is straight in the hand's px and a point on a turning face moves across by the sine of its turn, so on a
 long drag the point that was met falls behind the hand. Not mended.
 
