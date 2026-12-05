@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {flushSync} from 'react-dom';
 import {config,screenPath,type Case} from './routes';
 import {display} from '../copy/record';
 import css from '../ui/room.module.css';
@@ -35,6 +36,19 @@ export function Findings({patient,layout}:{patient:Case,layout:Marker}) {
 }
 // A deliberately schematic signal, not a medical trace or a simulated case result.
 export const schematic='M0 33 C32 32 41 36 66 33 S107 33 132 32 C148 31 150 24 160 26 S172 36 182 32 L202 32 210 37 217 25 223 42 233 4 240 51 245 37 255 33 C283 34 301 36 320 32 S348 19 365 23 S389 33 411 33 S462 35 493 32 S550 34 585 32 S637 33 669 33 S731 32 766 33 S880 33 1000 32';
+// One time per drawn event (lead, 8:05 PM MT, 4 December 2026): the scene publishes the time it drew the heart with, in the detail
+// of `priorbeat:drawn` (`frame.timeMs`, not wrapped), and this line shows that time as a place in the beat. It keeps no clock of its own.
+/** The place in the beat, in ms, of the picture a `priorbeat:drawn` event reports; null when the event carries no time. */
+export function drawnBeatMs(detail:unknown):number|null{
+  const ms=(detail as {frame?:{timeMs?:unknown}}|null|undefined)?.frame?.timeMs;
+  if(typeof ms!=='number'||!Number.isFinite(ms))return null;
+  const place=ms%BEAT_LENGTH_MS;return place<0?place+BEAT_LENGTH_MS:place;
+}
+/** Hands `show` the heart's time inside each drawn event, before the event returns. Returns the way to stop. */
+export function followDrawn(host:Pick<EventTarget,'addEventListener'|'removeEventListener'>,show:(ms:number)=>void):()=>void{
+  const heard=(event:Event)=>{const ms=drawnBeatMs((event as CustomEvent<unknown>).detail);if(ms!==null)show(ms)};
+  host.addEventListener('priorbeat:drawn',heard);return()=>host.removeEventListener('priorbeat:drawn',heard);
+}
 export function WaveTransport() {
   const duration=w.patient.beatLength.value;const [position,setPosition]=useState(Number(w.playhead.position.value)),[speed,setSpeed]=useState(Number(w.playhead.speed.value)),[playing,setPlaying]=useState(()=>!beatHeld());
   const time=useRef(position);time.current=position;
@@ -55,12 +69,12 @@ export function WaveTransport() {
   },[]);
   const percent=position/duration*100;
   useEffect(()=>{
-    if(!playing)return;let raf=0;mark.current=0;
-    // The speed is read where it is used, so a speed change while playing does not
-    // restart this loop and drop the time since the last callback.
-    const tick=(now:number)=>{if(mark.current){time.current=(time.current+(now-mark.current)*live.current.speed)%BEAT_LENGTH_MS;setPosition(time.current)}mark.current=now;raf=requestAnimationFrame(tick)};
-    raf=requestAnimationFrame(tick);return()=>cancelAnimationFrame(raf)
-  },[playing]);
+    // The number, the marker and the scrubber show the time of the heart's last drawn picture, written to the page inside that
+    // drawn event (flushSync), so that no picture of the page holds a number and a heart from two times. Not where the line is held.
+    if(beatHeld())return;
+    const host=document.getElementById('priorbeat-heart');if(!host)return;
+    return followDrawn(host,ms=>flushSync(()=>setPosition(ms)));
+  },[]);
   function setPlay(v:boolean){setPlaying(v);control({transport:v?'play':'pause',positionMs:Math.round(time.current),speed})}
   return <section className={css.waveTransport} aria-label="Wave playback study" {...fixed('chrome')}><div className={css.rate}><span>{w.patient.restingRate.value}</span> {w.patient.restingRate.unit}<small>Resting rate</small></div>
     <div className={css.signal}><div className={css.signalTitle}><span>Lead II <b>/</b> schematic trace</span><span>{Math.round(position)} ms</span></div>
