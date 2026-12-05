@@ -291,7 +291,9 @@ export function layerCells(wall,placed,layer){
  * distance to the nearest cell with no place (or beyond the chart) over fadeMm, 1 at most.
  * The look's amount is one number over the whole layer; it scales every pixel alike and is left out.
  */
-export function strengthField(cells,{edgeMm,fadeMm=null}){
+export function strengthField(cells,given){const ramps=rampsOf(cells,given);return place=>{const r=ramps(place);return r?r.edge*r.fade:0;};}
+/** The two ramps of that strength apart, at a point of the chart: {edge, fade} (fade 1 when no `fadeMm` is given), or null off the layer's own cells. */
+export function rampsOf(cells,{edgeMm,fadeMm=null}){
   const {nx,ny,own,has}=cells,reach=Math.ceil(Math.max(edgeMm,fadeMm??0))+1;
   const away=(x,y,mask,limit)=>{
     const u0=Math.round(x),v0=Math.round(y);let best=limit;
@@ -303,13 +305,14 @@ export function strengthField(cells,{edgeMm,fadeMm=null}){
   };
   return ([x,y])=>{
     const u=Math.round(x),v=Math.round(y);
-    if(u<0||v<0||u>=nx||v>=ny||!own[u+nx*v])return 0;
-    const rise=Math.min(1,away(x,y,own,edgeMm)/edgeMm);
-    return fadeMm>0?rise*Math.min(1,away(x,y,has,fadeMm)/fadeMm):rise;
+    if(u<0||v<0||u>=nx||v>=ny||!own[u+nx*v])return null;
+    return {edge:Math.min(1,away(x,y,own,edgeMm)/edgeMm),fade:fadeMm>0?Math.min(1,away(x,y,has,fadeMm)/fadeMm):1};
   };
 }
 
 const BANDS=[[0,.25],[.25,.5],[.5,.75],[.75,1],[1,Infinity]],bandName=i=>i===4?'full (1)':`${BANDS[i][0]} to ${BANDS[i][1]}`;
+/** The bands of strength, for a figure that is to stand beside the rise: their names in order, and the band a strength falls in. One list, read by the rise too. */
+export const BAND_NAMES=BANDS.map((_,i)=>bandName(i)),bandIndexOf=s=>s>=1?4:Math.min(3,Math.floor(s*4));
 /**
  * Does the change rise inward? Every pixel of the heart whose own centre is on one of the layer's cells is
  * put in a band by its computed strength (`strength`, of the pixel's own place on the chart), and the
@@ -345,7 +348,7 @@ export function riseOf(raster,carry,cells,strength,step,{least=20,slack=.15,unde
   let own=0,unclassed=0;
   for(let k=0;k<raster.face.length;k++){
     if(raster.face[k]<0||(under&&under(k)))continue;const c=carry(k);if(!c.ok||!cells.isOwn(...c.cell))continue;
-    const s=strength(c.uv),i=s>=1?4:Math.min(3,Math.floor(s*4)),d=step(k);own++;
+    const s=strength(c.uv),i=bandIndexOf(s),d=step(k);own++;
     const x=numberOf?numberOf(k):null;
     const add=b=>{b.pixels++;b.sum+=d;if(d>0)b.changed++;if(x!==null&&x!==undefined){b.numberSum+=x;b.numbered++;}};add(bands[i]);
     if(!classOf)continue;

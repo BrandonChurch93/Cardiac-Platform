@@ -137,7 +137,7 @@ It writes no file of its own and removes none. The browser keeps a profile; the 
 stays (`--profile`, or `anchor-sites-scar-truth-profile` in the system's temporary folder) and prints its size in
 bytes. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge", 3 is UNPROVEN
 (no check failed, but too much of the layer was not judged for the rise; see "The rise on like base"), 4 is a
-diagnosis asked for with `--diagnosis`, which is no verdict.
+diagnosis asked for with `--diagnosis` or `--split`, which is no verdict.
 
 What it does. It opens the screen held at `?studyFrame=0`. It waits for the page's own word that the scar is in the
 picture: the heart element's `data-tissue-layers` (`scar`, `scar channels`, or empty), written when the picture that
@@ -250,6 +250,28 @@ not the verdict", and a fall inside a part is printed as a FINDING.
 A diagnosis. `--diagnosis` gives no verdict. Every line is headed "diagnosis, not a verdict". It prints, for each
 part and each band of strength, the count of own pixels, the mean of the number and the mean step. Exit code 4.
 No cut is moved by it and no verdict is taken from it.
+
+The split diagnosis. `--split` (Scar only) gives no verdict either: every line headed the same way, exit code 4.
+It sets the scene's own factors beside the step measured, for each part and each band of strength (the verdict's
+own cuts; none is moved). Each figure is the mean over the band's pixels:
+- the scene's own-cell factor, its depth factor and its patch-fade, worked by the scene's own code
+  (`src/core/tissue-term.ts`, `tissue-place.ts`, `tissue-wall.ts`, `tissue-chart.ts`), bundled in memory by the
+  repo's own vite. Their product is held to the scene's own term at every pixel;
+- the term they make with the look's amount (`look.layers.scar.amount`; the layer's level is 1 on a held page);
+- this tool's own two straight ramps, the edge ramp and the fade ramp, and their product, the strength;
+- what the later coverings leave of the muscle: by weight (fat, crown, region: the number of the like base) and
+  by the vessel picture (`src/world/heart/vascular.field`, by the program's lines 56, 57 and 67 to 69, which
+  `scar-split.test.mjs` holds to `src/world/heart/tissue.ts`);
+- the levels from the pale (`look.layers.scar.color`) to the picture with the layer off, the largest of red, green
+  and blue, as the step is;
+- the step foretold: the term times what both coverings leave times those levels, at each pixel, then averaged;
+- the step measured.
+
+Its limits, printed in every run. NOT READ: the connective film (lines 75 to 78), the grain the program adds to
+the fat weight (line 59) and the septa (line 79); they are made from a noise volume and a second picture laid
+three ways. The step foretold takes the light, the tone curve and the screen's curve as straight, which they are
+not. The vessel picture is read at its full size. The scene's files are on the scene's branch: in a tree without
+them the run says so, starts no browser and stops with exit code 2. Nothing of it goes into the product.
 
 It FAILS when
 - the page's mark never holds the word `scar` inside the time limit: the scar is not drawn. It still takes the
