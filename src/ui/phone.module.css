@@ -112,8 +112,9 @@
 /* The reset control, the last in the line: its words from the medium breakpoint up, its glyph below it, in the stroke of the play
    glyph; the target is the touch size at least either way. Disabled it looks as the room's other controls do (room.module.css,
    .railControls), but it says so with aria-disabled and stays in the tab order, so the look hangs on that attribute.
-   Its border must beat `.product button{border:0}` (room.module.css): the line's own class before its own does that. */
-.beat .beatReset{flex:none;display:grid;place-items:center;min-width:var(--touch);height:var(--touch);padding:0 12px;border:1px solid var(--line);border-radius:22px;font-size:max(14px,var(--text-min));white-space:nowrap}
+   Its border must beat `.product button{border:0}` (room.module.css): the line's own class before its own does that.
+   It names no size for its words: they take the page's own for a button (`.product button{font:inherit}`). */
+.beat .beatReset{flex:none;display:grid;place-items:center;min-width:var(--touch);height:var(--touch);padding:0 12px;border:1px solid var(--line);border-radius:22px;white-space:nowrap}
 .beatReset svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .beatReset[aria-disabled="true"]{opacity:.35;cursor:default}
 

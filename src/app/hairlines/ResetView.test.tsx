@@ -185,6 +185,10 @@ it('takes its border from a selector of the stylesheet\'s own kind, not from !im
   expect(rules.length).toBe(3);
   for (const rule of rules) expect(rule).not.toMatch(/!important/);
   expect(rules[0]).toMatch(/^\.beat \.beatReset\{[^}]*;border:1px solid var\(--line\);/);
+  // The words' size is the page's own for a button (`.product button{font:inherit}`), as it was while the weaker selector lost to
+  // that rule: the stronger selector must not bring a size of its own with it.
+  expect(strip(room)).toMatch(/\.product button,[^{]*\{font:inherit;/);
+  for (const rule of rules) expect(rule).not.toMatch(/font(?:-size)?:/);
 });
 
 it('keeps its rules for the wide transport in one block at the end of the room\'s stylesheet', () => {
