@@ -2,10 +2,17 @@ import {useEffect,useMemo,useSyncExternalStore} from 'react';
 import {config,type Case} from './routes';
 import {control,heartHostId} from './sceneControls';
 import {BEAT_LENGTH_MS} from '../core/beat-length';
+import {followDrawn} from '../core/drawn-time';
 // The bottom line's one time axis: where the beat is, how fast it plays, whether
 // it runs. The trace, the scrubber, the play control and the readout in the sheet
 // all read this one state, and every change goes to the scene as the same event
 // the wave transport sends.
+// Whose clock (the lead's order of 5 December 2026, 8:48 AM MT). Where a heart's host
+// stands on the page, the line keeps no clock of its own: while it plays, its place is
+// the time of the picture last drawn, read from the scene's drawn event. A hand on the
+// line (press, scrub, keys) moves it at once and the scene follows the hand. Where no
+// heart's host stands, and where the line is held, it runs on its own clock, as before.
+// Never both on one page.
 export type BeatState={position:number,speed:number,playing:boolean};
 export type BeatSetup={duration:number,start:number,speed:number,speeds:number[],rate?:{value:number,unit:string}};
 export type Beat=ReturnType<typeof createBeat>;
@@ -38,6 +45,8 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
   // On an ordinary visit the line runs from the moment it mounts, so it reads as
   // running from its first picture; `start` sets it going and tells the scene.
   let state:BeatState={position:setup.start,speed:setup.speed,playing:!held},frame=0,last=0,started=false,unhear=()=>{};
+  // True from the mount on a page where a heart's host stands: the pictures' times, no clock here.
+  let follows=false;
   const heard=new Set<()=>void>();
   const set=(next:Partial<BeatState>)=>{state={...state,...next};heard.forEach(tell=>tell())};
   const tick=(now:number)=>{
@@ -50,7 +59,7 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
   const tell=()=>control({transport:state.playing?'play':'pause',positionMs:Math.round(state.position),speed:state.speed});
   const play=(on:boolean)=>{
     halt();set({playing:on});
-    if(on&&typeof requestAnimationFrame==='function')frame=requestAnimationFrame(tick);
+    if(on&&!follows&&typeof requestAnimationFrame==='function')frame=requestAnimationFrame(tick);
     tell();
   };
   // Called once, by the line when it mounts. Held, it does nothing. Otherwise it
@@ -58,14 +67,23 @@ export function createBeat(setup:BeatSetup,held:boolean=beatHeld()){
   // may not be listening yet: the line says where it is once more when the heart is
   // first drawn, with the same payload.
   const start=()=>{
-    if(started||held)return;started=true;play(true);
+    if(started||held)return;started=true;
     const host=typeof document==='undefined'?null:document.getElementById(heartHostId);
-    if(host&&host.dataset?.heartReady!=='true'&&typeof host.addEventListener==='function'){
-      // Sent through `play`, which starts the line's own mark afresh: the scene starts
-      // its clock at the next animation callback after a transport event, and so does this.
-      const again=()=>play(state.playing);
-      host.addEventListener('priorbeat:drawn',again,{once:true});unhear=()=>host.removeEventListener('priorbeat:drawn',again);
-    }
+    // No heart's host on this page: the line's own clock.
+    if(!host||typeof host.addEventListener!=='function'){play(true);return}
+    follows=true;play(true);
+    // Has the scene heard where the line is? A scene that is ready at mount has, just now.
+    let told=host.dataset?.heartReady==='true';
+    // While the line plays, each picture's time is the line's place. A stopped line stands
+    // where the hand or the Pause left it: the scene holds that place, and a picture drawn
+    // there (the heart turned, a layer on its way) moves nothing. A picture drawn before the
+    // scene heard the line carries the scene's own time from before, and is not taken.
+    const unfollow=followDrawn(host,ms=>{if(told&&state.playing)set({position:ms})});
+    if(told){unhear=unfollow;return}
+    // Heard after the one above, so the first picture is passed over there and answered
+    // here. The scene draws its answer at once, at the line's own place.
+    const again=()=>{told=true;play(state.playing)};
+    host.addEventListener('priorbeat:drawn',again,{once:true});unhear=()=>{unfollow();host.removeEventListener('priorbeat:drawn',again)};
   };
   return {
     setup,held,start,

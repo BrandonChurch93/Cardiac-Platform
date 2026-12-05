@@ -22,8 +22,12 @@ import {Matrix4,Vector3,type BufferGeometry,type Mesh,type PerspectiveCamera} fr
  *    so the box is the same box.
  *
  * Both parts can be done in slices: `work(input, budgetMs)` does a little
- * and says whether the box for that view is ready. Nothing here starts a
- * timer, draws, or touches the page. */
+ * and says whether the box for that view is ready. It looks at the clock
+ * after every cell (lead, 10:56 AM MT, 5 December 2026: "A named bound must
+ * hold. A clock read at every cell"), so a slice runs past its budget by one
+ * cell's work at most; no cell is split. Two steps are not cells and are not
+ * split either: sorting one mesh's vertices into cells, and the first four
+ * cells of a view. Nothing here starts a timer, draws, or touches the page. */
 
 /** Normalised device coordinates, x right and y up. */
 export interface NdcBox {minX:number;minY:number;maxX:number;maxY:number}
@@ -64,6 +68,8 @@ const geometryKey=(mesh:Mesh<BufferGeometry>)=>{
 export function shapeKey(meshes:readonly Mesh<BufferGeometry>[],deform:Deform,times:readonly number[]):string{
   return meshes.map(geometryKey).join('|')+'#'+times.map(t=>mark(deform,t)).join('/');
 }
+/** The part of a key that names the meshes drawn (the layers), and nothing of the beat or the view. */
+const layersOf=(key:string)=>key.slice(0,key.indexOf('#'));
 /** One string for everything the envelope depends on: the shape, the view (both camera matrices) and where the meshes
  * stand. The canvas box is not part of it: the box is in units of the canvas, not px. */
 export function envelopeKey(meshes:readonly Mesh<BufferGeometry>[],camera:PerspectiveCamera,deform:Deform,times:readonly number[]):string{
@@ -140,6 +146,8 @@ export function heartEnvelope(){
   let exactWork=0;
   const rest=new Vector3(),moved=new Vector3(),matrix=new Matrix4();
   let scratch=new Float64Array(3*64);
+  // The last box a finished view had, and the layers it was of (`kept`).
+  let last:{box:NdcBox;layers:string}|null=null;
 
   /** One cell, every time: its balls. */
   function ballsOf(input:EnvelopeInput,m:number,c:number){
@@ -205,7 +213,7 @@ export function heartEnvelope(){
           const {count}=cells[shapeMesh];
           while(shapeCell<count){
             ballsOf(input,shapeMesh,shapeCell++);
-            if((shapeCell&7)===0&&spent())return false;
+            if(spent())return false;
           }
         }
         shaped=true;
@@ -227,20 +235,28 @@ export function heartEnvelope(){
           }
           for(const c of new Set([left,right,low,high]))if(c>=0)for(let t=0;t<T;t++)exact(input,mesh,c,t,e);
           seeded=true;
+          if(spent())return false;
         }
         while(cell<count){
           const c=cell++;
           if(reaches(whole,4*c,e,nx,ny,nw))for(let t=0;t<T;t++)if(reaches(balls,(c*T+t)*4,e,nx,ny,nw))exact(input,mesh,c,t,e);
-          if((cell&63)===0&&spent())return false;
+          if(spent())return false;
         }
       }
       ready=true;
+      if([minX,minY,maxX,maxY].every(Number.isFinite))last={box:{minX,minY,maxX,maxY},layers:layersOf(input.key)};
       return true;
     },
     /** The box for this view, or null: not ready, another view, or no vertex in front of the camera. Changes nothing. */
     read(forKey:string):NdcBox|null{
       if(!ready||forKey!==key||![minX,minY,maxX,maxY].every(Number.isFinite))return null;
       return {minX,minY,maxX,maxY};
+    },
+    /** The last box a finished view had (this view's own, once it is finished), where the meshes drawn are the ones `forKey` names:
+     * another view of the same layers, or another beat of them. Null before any view is finished, and for other layers. A view
+     * that finished with no box leaves it as it was. Changes nothing; what is given is the caller's own copy. */
+    kept(forKey:string):NdcBox|null{
+      return last&&layersOf(forKey)===last.layers?{...last.box}:null;
     },
     /** True when the work for this view is finished, box or no box. */
     done:(forKey:string)=>ready&&forKey===key,

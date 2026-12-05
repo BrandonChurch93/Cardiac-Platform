@@ -113,3 +113,36 @@ describe('the beat line\'s own rules, wherever the line stands',()=>{
     expect(heavier(weight(select[0]!.selector),weight('.product select'))).toBe(true);
   });
 });
+
+// The scrubber's thumb. A range input moves its thumb's middle from half a thumb inside one
+// end to half a thumb inside the other, so over a scale as wide as the input a press lands
+// the playhead up to half a thumb off (read on the build, 5 December 2026: 8 px at 8 px in
+// from either end, about 4 px at the quarters, 390x844 and 1280x800). The lead's order of
+// 10:08 AM MT and ruling of 10:13 AM: the thumb keeps a width, typed once as --beat-thumb;
+// the thumb is that width in fact; and the input is one thumb wider than the scale, half at
+// each end, so the thumb's middle runs the scale from end to end.
+describe('the scrubber\'s thumb and the scale it runs',()=>{
+  const css=readFileSync(new URL('./phone.module.css',import.meta.url),'utf8');
+  const input=beatRules.filter(r=>/\.beatAxis input$/.test(r.selector)),thumbs=beatRules.filter(r=>/\.beatAxis input::(-webkit-slider|-moz-range)-thumb$/.test(r.selector));
+  it('types the thumb\'s width once, as a named property on the line',()=>{
+    expect([...css.matchAll(/--beat-thumb\s*:\s*([^;}]+)/g)].map(m=>m[1]!.trim())).toEqual([expect.stringMatching(/^\d+px$/)]);
+    expect(phone.filter(r=>r.decls.has('--beat-thumb')).map(r=>r.selector)).toEqual(['.beat']);
+  });
+  it('makes the thumb that width in both engines, with its native look off',()=>{
+    expect(thumbs.map(r=>r.selector.split('::')[1]).sort()).toEqual(['-moz-range-thumb','-webkit-slider-thumb']);
+    for(const t of thumbs){expect(t.decls.get('width'),t.selector).toBe('var(--beat-thumb)');expect(t.decls.get('border'),t.selector).toBe('0')}
+    expect(thumbs.find(t=>t.selector.endsWith('-webkit-slider-thumb'))!.decls.get('appearance')).toBe('none');
+    expect(input[0]!.decls.get('appearance')).toBe('none');
+    // One rule each: a selector list with a name an engine does not know is dropped whole.
+    expect(thumbs.map(t=>t.line).sort()).toEqual([...new Set(thumbs.map(t=>t.line))].sort());
+  });
+  it('makes the input one thumb wider than the scale, half at each end',()=>{
+    expect(input.length).toBe(1);
+    expect(input[0]!.decls.get('width')).toBe('calc(100% + var(--beat-thumb))');
+    expect(input[0]!.decls.get('inset')).toBe('0 calc(var(--beat-thumb)/-2)');
+    // The room caps every input at its box's width; with the cap on, the input stays as wide as the scale and only
+    // shifts (read on the build, 390x844: input 60 to 222.77 over a scale of 68 to 230.77).
+    expect(room.filter(r=>r.selector==='.product input').map(r=>r.decls.get('max-width'))).toContain('100%');
+    expect(input[0]!.decls.get('max-width')).toBe('none');
+  });
+});

@@ -77,11 +77,18 @@ import config from '../../config/showcase.json';
  * - grab: null until a hand has taken hold of the heart on this page; then,
  *   for the LAST taking of hold, `radiusPx` (the radius that served that
  *   drag, CSS px: the heart turns the hand's px over it, the face going with
- *   the hand), `by` (where that radius was read from: `tissue`, the tissue
- *   the hand met; `outline`, the stand-in, half the heart's outline as
- *   drawn, also where the tissue was met but the stand-in is the larger and
- *   serves as the bound; `canvas`, half the canvas, with no heart to
- *   measure) and `count` (which grab of this page it was, counted from 1,
+ *   the hand), `by` (where that radius was read from, a closed list of
+ *   five: `tissue`, the tissue the hand met; else the stand-in, half the
+ *   width of a box about the heart as drawn, also where the tissue was met
+ *   but the stand-in is the larger and serves as the bound: `envelope`, the
+ *   box the scene held for the present view (heart.envelope's); `envelope-
+ *   kept`, the last box it held, of the same layers, where the present view
+ *   had none yet; `outline`, one measure of the heart's outline made at the
+ *   press, where the scene held neither; `canvas`, half the canvas, with no
+ *   heart to measure; lead, 8:54 AM MT, 5 December 2026: "`envelope` where
+ *   the present view's box served, `envelope-kept` where the last held one
+ *   did, `outline` only for the one measure") and `count` (which grab of
+ *   this page it was, counted from 1,
  *   so a reader can tell that its own gesture made the grab it reads). The
  *   pair is the one heart-drag.ts `grabRadius` returned for that grab,
  *   unaltered. Written as the hand takes hold: a mouse or a pen that comes
@@ -184,13 +191,17 @@ import config from '../../config/showcase.json';
  * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
  *   the scene was mounted, of animation callbacks in which the scene was
  *   animating (clock running, on screen, page visible, sized) and work on
- *   heart.envelope ran since the callback before, or was still to be done.
+ *   heart.envelope ran since the callback before, or was still to be done,
+ *   or the sort of the heart's triangles for the pointer's rays was made
+ *   since the callback before (its ms are taken off that interval too).
  *   They are to be left out of any quoted frame rate: a
  *   frame rate may be quoted only over a stretch of time in which this count
  *   did not rise: read it before and after, and refuse the stretch if it
  *   rose. The fallback's own window does count them. A slice that ended
  *   before the next callback was due takes nothing off; the ms of a slice
- *   worked although none fitted are taken off the interval it fell in. Only the
+ *   worked although none fitted are taken off the interval it fell in; of the
+ *   tasks worked while a callback that was due did not come, the last one's
+ *   ms are. Only the
  *   work's own time is taken off: on a screen with a fixed refresh the work
  *   can also push a callback past a refresh, so in one interval the scene can
  *   look to the fallback faster than it is by up to the work's ms, or slower
@@ -243,6 +254,9 @@ import config from '../../config/showcase.json';
  *   facing is the tissue's normal at the site, moved with the beat, toward
  *   the camera. A site that faces the camera behind other tissue still says
  *   facing; whether it is hidden is `visible`, above.
+ *   visibleThroughBeat is true only if the site is facing now and at every
+ *   frame of the beat, for this picture's camera. It says nothing of tissue
+ *   in front.
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
@@ -286,6 +300,7 @@ export const DRAWN_VERSION=1;
  *
  * THE VERSION'S RULE (lead, 4:09 AM MT, 5 December 2026): the version rises when a key is taken away, renamed, or changes its
  * type, its meaning or its moment; a key added that changes no other key leaves it. atHome was added so: the version STAYS 1.
+ * anchors[].visibleThroughBeat was added so (lead, 11:05 AM MT, 5 December 2026): the version STAYS 1.
  * scene-readout.test.ts pins the list of version 1's keys and their kinds, so a removal or a rename fails until the number
  * rises. */
 export interface DrawnDetail {
@@ -297,9 +312,9 @@ export interface DrawnDetail {
   atHome:boolean;
 }
 /** The last taking of hold as the readout says it: the radius that served, where it was read from, and which grab of the page it was. */
-export interface ReadoutGrab {radiusPx:number;by:'tissue'|'outline'|'canvas';count:number}
+export interface ReadoutGrab {radiusPx:number;by:'tissue'|'envelope'|'envelope-kept'|'outline'|'canvas';count:number}
 /** The words a grab's radius can be read from (heart-drag.ts, `GrabRadius`). */
-const GRAB_WORDS:readonly string[]=['tissue','outline','canvas'];
+const GRAB_WORDS:readonly string[]=['tissue','envelope','envelope-kept','outline','canvas'];
 /** The pointer's light as the readout says it (pointer-light-run.ts, `read`; its panel's box is not carried). */
 export interface ReadoutLight {active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}
 /** A site as version 2 says it: version 1's entry, and whether it is seen (null unless the read asks for it). */
@@ -380,7 +395,7 @@ export interface ReadoutSources {
   /** The pointer's light as it is applied now; null where the page has none. */
   light?():ReadoutLight|null;
   /** The last taking of hold: the pair heart-drag.ts `grabRadius` returned for it, and which grab of the page it was (from 1); null for none. */
-  grab?():{px:number;by:'tissue'|'outline'|'canvas';count:number}|null;
+  grab?():{px:number;by:ReadoutGrab['by'];count:number}|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -514,7 +529,7 @@ export function anchorFacts(source:ReadoutSources,cases:unknown=config.cases,box
 /** Cheap: it reads no vertex. With sites, a few points of each are moved through one beat. */
 export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
   return {version:DRAWN_VERSION,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
-    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel})),atHome:source.atHome?.()===true};
+    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel,visibleThroughBeat})=>({id,screen,depth,facing,rest,travel,visibleThroughBeat})),atHome:source.atHome?.()===true};
 }
 
 /** The sites as version 2 says them. `visible` is null unless the read asks for it; then it is true for a site that faces the eye

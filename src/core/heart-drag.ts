@@ -27,10 +27,14 @@ export function eyeTurnPerPx(radiusPx:number):number{
   return 0-dragTurnPerPx(radiusPx);
 }
 
-/** The radius of one grab in CSS px, and where it was read from: the `tissue` that was met; else the stand-in, the heart's
- * `outline` or, with no heart to measure, the `canvas`. The stand-in's word is given too where the tissue was met but the
- * stand-in is the larger and serves as the bound. */
-export interface GrabRadius {px:number;by:'tissue'|'outline'|'canvas'}
+/** The radius of one grab in CSS px, and where it was read from: the `tissue` that was met; else the stand-in, which is the box
+ * the scene holds for the present view (`envelope`), else the last box it held of the same layers (`envelope-kept`), else one
+ * measure of the heart's outline (`outline`) or, with no heart to measure, the `canvas`. The stand-in's word is given too where
+ * the tissue was met but the stand-in is the larger and serves as the bound. The list is closed. */
+export interface GrabRadius {px:number;by:'tissue'|'envelope'|'envelope-kept'|'outline'|'canvas'}
+
+/** A box's reach across the view: -1 at the canvas's left edge, 1 at its right. */
+export interface Across {minX:number;maxX:number}
 
 export interface Grab {
   /** The eye as the last picture left it. */
@@ -42,9 +46,15 @@ export interface Grab {
   met:Vector3|null;
   /** The canvas's box on the page, CSS px. */
   canvas:{width:number;height:number};
-  /** The heart's outline across the view as drawn (-1 at the canvas's left edge, 1 at its right); null with no heart. Asked
-   * once at each grab. */
-  outline():{minX:number;maxX:number}|null;
+  /** The box the scene already holds for the present view (the heart through its whole beat); null where it holds none. A
+   * read: nothing is worked out for it. Asked once at each grab. */
+  envelope():Across|null;
+  /** The last box the scene held, where the layers drawn are the same; null where there is none. A read too. Asked only where
+   * `envelope` gave none. */
+  kept():Across|null;
+  /** The heart's outline across the view as drawn, measured now; null with no heart. The one that costs: asked only where
+   * the scene holds no box that serves, and then once. */
+  outline():Across|null;
 }
 
 /** The radius found at the grab.
@@ -55,11 +65,16 @@ export interface Grab {
  * depth, is the radius.
  *
  * THE STAND-IN (the ruling: "wherever the stand-in was used (the ray met no tissue) the reading says so"): where no tissue
- * was met, or what was met lies on the line or behind it (it would run against the hand), the radius is half the width of the
- * heart's outline as drawn; `by` says so. With no outline either, half the canvas's width.
+ * was met, or what was met lies on the line or behind it (it would run against the hand), the radius is half the width of a
+ * box about the heart as drawn; `by` says which. Lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present
+ * view's box; else the last box the scene held, if the layers are the same; else one measure, as today."; "`envelope` where the
+ * present view's box served, `envelope-kept` where the last held one did, `outline` only for the one measure." The first two
+ * are read from what the scene has already worked out and cost the press nothing; the one measure walks every vertex of the
+ * heart. With no box of any kind, half the canvas's width.
  *
  * THE BOUND (lead, 7:41 AM MT, 5 December 2026: "The radius is never less than the stand-in (half the outline's drawn width;
- * with no outline, half the canvas)"; "when the bound serves, the function's answer says so with the stand-in's own word"):
+ * with no outline, half the canvas)"; "when the bound serves, the function's answer says so with the stand-in's own word"; and
+ * 8:54 AM MT: "The bound's figure moves with it: PROVISIONAL, as the bound is."):
  * where the tissue met stands close to the turn's line (a great vessel at the top, the tip at the bottom), its own radius is
  * small and a small move of the hand would swing the whole heart: the heart outrunning the hand, not following it. There the
  * stand-in is the radius, and `by` is the stand-in's word. `by` is `tissue` only where the tissue's own radius is the one
@@ -73,14 +88,17 @@ export function grabRadius(grab:Grab):GrabRadius{
   }
   return least;
 }
-/** The stand-in: half the width of the heart's outline as drawn; with no outline, half the canvas's width. */
-function standIn({canvas,outline}:Grab):GrabRadius{
-  const drawn=outline();
-  if(drawn){
-    // The outline runs from -1 to 1 across the canvas: half the canvas's width for each 1, and half of that for a radius.
-    const px=(drawn.maxX-drawn.minX)/2*canvas.width/2;
-    if(px>0&&Number.isFinite(px))return {px,by:'outline'};
-  }
+/** The stand-in: half the width of the first of these the scene can give: the present view's box, the last box held of the
+ * same layers, one measure of the outline; with none, half the canvas's width. A box of no width, or of no number, is no box. */
+function standIn({canvas,envelope,kept,outline}:Grab):GrabRadius{
+  // A box runs from -1 to 1 across the canvas: half the canvas's width for each 1, and half of that for a radius.
+  const half=(box:Across|null)=>{const px=box?(box.maxX-box.minX)/2*canvas.width/2:0;return px>0&&Number.isFinite(px)?px:null;};
+  let px=half(envelope());
+  if(px!==null)return {px,by:'envelope'};
+  px=half(kept());
+  if(px!==null)return {px,by:'envelope-kept'};
+  px=half(outline());
+  if(px!==null)return {px,by:'outline'};
   return {px:canvas.width/2,by:'canvas'};
 }
 

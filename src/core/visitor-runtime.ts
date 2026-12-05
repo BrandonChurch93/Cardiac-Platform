@@ -20,7 +20,7 @@ import {TURN,atFront,heartTurn} from './heart-turn';
 import {eyeTurnPerPx,grabRadius,inScene,type GrabRadius} from './heart-drag';
 import {TOUCH_ACTION,ballsAbout,fieldWidthMm,fingersHoldHeart,fingersOnHeart,heartPlace,heartZoom,nearestWhole,turnReach,wheelZoomsHeart,type TurnReach} from './heart-zoom';
 import {reducedMotion} from './reduced-motion';
-import {betweenCallbacks} from './between-callbacks';
+import {betweenCallbacks,waitThen} from './between-callbacks';
 import {GLASS_ROLES} from './pointer-light';
 import {pointerLightRun,settingsFrom,type GlassLight,type LivePanel} from './pointer-light-run';
 import {pointerLightScene} from './pointer-light-scene';
@@ -38,8 +38,14 @@ import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-le
  *   before it (a picture's length, PICTURE_MS, when there is none before);
  * - when less than ENVELOPE_SLICE_MS would be left for it, nothing more is worked until the next callback has asked again;
  * - but the first slice after a callback is never shorter than ENVELOPE_SLICE_MS, however slow the draw, so the envelope always goes
- *   on. Such a forced slice is the only one that can hold a callback back; its time is taken off the interval the frame-rate
- *   fallback measures. A slice that fits takes nothing off: it lengthens no interval.
+ *   on. Such a forced slice can hold a callback back; its time is taken off the interval the frame-rate fallback measures. A slice
+ *   that fits takes nothing off: it lengthens no interval;
+ * - WHEN NO CALLBACK COMES (lead, 10:30 AM MT, 5 December 2026: "The envelope works on in tasks when no callback comes ... Only
+ *   while the page is visible; each task short enough that a press is not kept waiting (name the bound)."): the next callback is
+ *   waited for, from when it was due or from the end of this callback's own work if that is later, for as long again as it was
+ *   expected in. If none has come by then the work goes on, one task after another, each at most ENVELOPE_BETWEEN_MS (the bound a
+ *   press can be kept waiting by: one task), until the envelope is done or a callback comes and takes the work back. Those tasks
+ *   did not make the callback late. Only the last of them can have held it back: its time, and no more, is taken off the interval.
  * A hidden page works nothing. Once the heart's shape has been worked through (once for a page), a new view is small work, and up to
  * ENVELOPE_VIEW_MS of it is done with the draw itself, so that a turned frame can carry its envelope. Held pages (?studyFrame=N) do the
  * whole of it before their first event, as before; nothing here runs for them. The four numbers are named here and nowhere else. */
@@ -137,6 +143,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // The frame-rate fallback. `ratioCap` only ever falls; `ratio` is what the last sizing applied.
     let ratioCap=Infinity,ratio:number|null=null;
+    // The proportion of the host's box at the last sizing (width over height, CSS px): what the camera is given, and given again
+    // when the stage is put back after the cards' picture. Undefined until the first sizing: SceneCore then takes the px' own.
+    let boxProportion:number|undefined;
     const frame=()=>fixed??Math.floor(t*config.film.fps);
     // The time controls (play and pause, scrub, speed). kit/02-SUBJECT.md line 49: "The heart never disappears, never jumps in size and
     // never stops beating, with three exceptions: it starts beating only when whole on the build screen, the time scrubber can hold it
@@ -215,6 +224,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const fault=cardsFailed()>0;if(fault===saidCardsFault)return;
       saidCardsFault=fault;if(fault)host.dataset.cardsFault=CARDS_FAULT_IMAGE;else delete host.dataset.cardsFault;
     };
+    // `marked`: the ready mark stands. `sortIfDue`: set below, where the pointer's lamp is made (THE SORT OFF THE PRESS).
+    let marked=false,sortIfDue:(meshes?:EnvelopeInput['meshes'])=>void=()=>{};
     const sayReady=()=>{
       const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason],fault=kind==='fault'&&reason!==null?reason:undefined;
       if(fault!==saidFault){saidFault=fault;if(fault)host.dataset.tissueFault=fault;else delete host.dataset.tissueFault;}
@@ -222,8 +233,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(fixed!==null)layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
       const waits=waitsFor(pictured?null:WAITS_PICTURE,cardsOwed?WAITS_CARDS:null,layer);
       if(waits===said)return;said=waits;
-      if(waits){delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
-      else{delete host.dataset.heartWaits;host.dataset.heartReady='true';}
+      if(waits){marked=false;delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
+      else{marked=true;delete host.dataset.heartWaits;host.dataset.heartReady='true';sortIfDue();}
     };
     cleanup.push(whenCardClaims(()=>{cardsOwed=true;sayReady();}));
     cleanup.push(()=>{delete host.dataset.heartWaits;delete host.dataset.tissueFault;delete host.dataset.cardsFault;});
@@ -265,25 +276,38 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
     let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,worked=false;
-    // `leftOut`: animated callbacks with envelope work in the interval before them, or still to do at them (the readout's
-    // quality.callbacksLeftOut). `envelopeMs`: the time of the envelope work that could hold a callback back (with the draw itself, or
-    // in a forced slice) since the animation callback before last began; the fallback takes it off the interval it fell in.
+    // `leftOut`: animated callbacks with envelope work in the interval before them, or still to do at them, or with the sort of the
+    // heart's triangles in that interval (the readout's quality.callbacksLeftOut). `envelopeMs`: the time of the work that could hold
+    // a callback back and that no lower level would spare (envelope work with the draw itself or in a forced slice; the sort's task)
+    // since the animation callback before last began; the fallback takes it off the interval it fell in (lead, 10:30 AM MT,
+    // 5 December 2026: "The rule: the fallback counts only time a lower level would spare."). `sortedBetween`: the sort was made
+    // since the last callback.
     // `owed`: an envelope was finished on a held clock, where nothing more is drawn by itself, so no event has carried it yet.
     // `due`: when the next animation callback is expected. `sliced`: a slice has been worked since the last callback.
     // `workedBetween`: envelope work has run between callbacks since the last one.
-    let leftOut=0,owed=false,envelopeMs=0,due=0,sliced=false,workedBetween=false,callbackBefore=0;
+    let leftOut=0,owed=false,envelopeMs=0,due=0,sliced=false,workedBetween=false,sortedBetween=false,callbackBefore=0;
     const clock=()=>performance.now();
     const envelopeWork=(input:EnvelopeInput,budgetMs:number)=>{const from=clock(),done=envelope.work(input,budgetMs);envelopeMs+=clock()-from;return done;};
-    // One slice of the envelope, in a task between two animation callbacks. It asks for the next one itself while one fits.
+    // One slice of the envelope, in a task between two animation callbacks. It asks for the next one itself while one fits. When
+    // none fits any more it waits (`late`) until the next callback is given up (`givenUpAt`); from then each task works and asks
+    // for the next, until a callback comes. `expected`: the time the next callback was expected in, from the last one.
+    // `lateMs`: the time of the last task worked after the callback was given up.
+    let expected=PICTURE_MS,givenUpAt:number|null=null,lateMs=0;
     const between=betweenCallbacks(()=>{
       if(!unfinished||fixed!==null||document.hidden)return;
-      const fits=Math.min(ENVELOPE_BETWEEN_MS,due-clock()-ENVELOPE_SPARE_MS),forced=!sliced&&fits<ENVELOPE_SLICE_MS;
-      if(fits<ENVELOPE_SLICE_MS&&!forced)return;
+      // The first task after a callback: the page is free again. Never at once, so the first slice is the forced one or one that fits.
+      if(givenUpAt===null)givenUpAt=Math.max(due,clock())+expected;
+      const fits=Math.min(ENVELOPE_BETWEEN_MS,due-clock()-ENVELOPE_SPARE_MS),forced=!sliced&&fits<ENVELOPE_SLICE_MS,givenUp=clock()>=givenUpAt;
+      if(fits<ENVELOPE_SLICE_MS&&!forced&&!givenUp){late.wait(givenUpAt-clock());return;}
       sliced=workedBetween=true;
-      if(forced?envelopeWork(unfinished,ENVELOPE_SLICE_MS):envelope.work(unfinished,fits)){unfinished=null;owed=!controls.playing();}
+      let done:boolean;
+      if(givenUp){const from=clock();done=envelope.work(unfinished,ENVELOPE_BETWEEN_MS);lateMs=clock()-from;}
+      else done=forced?envelopeWork(unfinished,ENVELOPE_SLICE_MS):envelope.work(unfinished,fits);
+      if(done){unfinished=null;owed=!controls.playing();}
       else between.ask();
     });
-    cleanup.push(()=>between.close());
+    const late=waitThen(()=>between.ask());
+    cleanup.push(()=>{between.close();late.close();});
     // THE READOUT'S frame.settled (lead, 3:37 AM MT, 5 December 2026): true only while the page owes its picture nothing more, on a
     // moving page and a held one alike: the first picture is drawn; the cards' picture is not owed; the surface carries its full
     // detail (`wholeSurface`); the layers are where they are going and no layer is waited for or at fault (a state that asks none,
@@ -355,6 +379,18 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // (?studyFrame=N) is never lit: its picture stays the same whatever the pointer does. On the page it states `data-pointer-lit` (on
     // the heart's element: "tissue"; on a panel: the lit edge's name) and `data-pointer-dim` (on each dimmed panel).
     const lamp=pointerLightScene(core.scene);cleanup.push(()=>lamp.dispose());
+    // THE SORT OFF THE PRESS (lead, 8:54 AM MT, 5 December 2026: "THE SORT off the press: YES ... once between callbacks after the
+    // ready mark and after each change of the drawn meshes."). The heart's drawn triangles are sorted for the rays that meet the
+    // tissue (tissue-hit.ts), in one task between two animation callbacks (between-callbacks.ts). It is asked for when the mark
+    // goes up and after any picture drawn while the mark stands whose meshes are not the ones sorted; never before the mark. A
+    // ray that comes before the task has run sorts for itself, as every first ray did before (`lamp.hit`). The task's time is not
+    // the scene's load: it is taken off the interval the fallback measures, and the callback after it is counted as left out.
+    const sorting=betweenCallbacks(()=>{
+      if(!heart)return;
+      const from=clock();
+      if(lamp.sort(heart.organ,drawnHeartMeshes(heart.organ))){envelopeMs+=clock()-from;sortedBetween=true;}
+    });cleanup.push(()=>sorting.close());
+    sortIfDue=meshes=>{if(marked&&heart&&!lamp.sorted(meshes??drawnHeartMeshes(heart.organ)))sorting.ask();};
     let lampLevel=0,lampPoint:readonly [number,number,number]|null=null,lampDirty=false,lampDrawn=0,lampAzimuth=core.azimuth,lampWidth:number|null=null;
     const page=typeof document.querySelectorAll==='function'&&!!document.body;
     const light=page?pointerLightRun<HTMLElement>(settingsFrom(config.motion,0),(()=>{
@@ -415,7 +451,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
-      drawn();sayReady();
+      drawn();sayReady();sortIfDue(shown?.meshes);
     });
     const reflection=()=>{const painter=floorPass?.painter;return painter?.enabled?painter.resolution:null;};
     const rateConfig={minFps:config.perf.minFps,probeFrames:config.perf.probeFrames,ladder:ladderFrom(config.perf)};
@@ -428,7 +464,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const fit=()=>{const r=host.getBoundingClientRect();if(r.width<2||r.height<2)return;
       const dpr=Math.min(devicePixelRatio,config.perf.tiers.find(t=>t.id===LEVEL)!.pixelRatioMax,ratioCap);
       ratio=dpr;rate.restart();light?.stale();
-      core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor');boxW=r.width;boxH=r.height;
+      // The camera's proportion is the box's, not the px': the px are whole numbers, and at a step of the fallback theirs is not
+      // the box's unless the box divides evenly. A camera that took the px' was a new view at every step, with a new envelope owed
+      // (lead, 8:36 AM MT, 5 December 2026). A box of whole px at ratio 1 gives the same proportion either way, to the bit.
+      boxProportion=r.width/r.height;
+      core.size(Math.round(r.width*dpr),Math.round(r.height*dpr),'visitor',boxProportion);boxW=r.width;boxH=r.height;
       // The heart stays as many times larger as it was, where it is still whole in the picture's new shape: the width that shows it
       // so depends on that shape.
       bound();applyZoom();
@@ -460,7 +500,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const io=new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;last=0;rate.restart();});cleanup.push(()=>io.disconnect());io.observe(canvas);
     function tick(now:number){
       // The envelope's work since the callback before this one began: it fell in the interval that ends at this callback.
-      const envelopeBefore=envelopeMs;envelopeMs=0;callback=now;controls.frame(now);
+      const envelopeBefore=envelopeMs+lateMs;envelopeMs=lateMs=0;callback=now;controls.frame(now);late.cancel();
       // Nothing is owed to the cards any more: the picture is published, or given up, and every img put in has loaded or failed.
       if(cardsOwed&&!cardsAreOwed()){cardsOwed=false;sayReady();}
       sayCardsFault();
@@ -505,14 +545,14 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The envelope is not worked here. While one is unfinished this callback asks for it, to be worked in tasks of its own before the
       // next callback is due. A callback with envelope work before it, or still to do, is counted for the readout.
       const slicing=unfinished!==null||workedBetween;workedBetween=false;
-      if(unfinished){due=now+(callbackBefore?now-callbackBefore:PICTURE_MS);sliced=false;between.ask();}
+      if(unfinished){expected=callbackBefore?now-callbackBefore:PICTURE_MS;due=now+expected;givenUpAt=null;sliced=false;between.ask();}
       callbackBefore=now;
       // A visitor's Pause before the envelope existed: the held frame is drawn once more, the same picture, so that one event carries
       // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.
       if(owed&&onScreen&&!document.hidden){owed=false;draw();}
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
-      const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
-      if(animating&&enveloping)leftOut++;
+      const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked,sorted=sortedBetween;sortedBetween=false;
+      if(animating&&(enveloping||sorted))leftOut++;
       // Where the address named the level, no callback is one the fallback measures: no window, no decision, no step, no log.
       rate.frame(now,animating&&!levelHeld,envelopeBefore);worked=false;callback=null;
       raf=requestAnimationFrame(tick);
@@ -567,7 +607,12 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     const turnPerPx=(clientY:number)=>{
       const r=canvas.getBoundingClientRect(),camera=core.camera,meshes=heart?drawnHeartMeshes(heart.organ):[],seconds=(frame()+within())/config.film.fps;
       const beating=heart,met=beating&&r.width>0&&r.height>0?inScene(lamp.hit(beating.organ,meshes,camera,0,1-(clientY-r.top)/r.height*2),beating,seconds):null;
-      const found=grabRadius({camera,center:core.setView().center,met,canvas:r,outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null});
+      // The stand-in's box (lead, 8:54 AM MT, 5 December 2026: "What serves at the press: the present view's box; else the last box
+      // the scene held, if the layers are the same; else one measure, as today."). The view is read as it stands at the press, so
+      // a box is the present one only if nothing has changed since it was worked.
+      const view=envelopeInput();
+      const found=grabRadius({camera,center:core.setView().center,met,canvas:r,envelope:()=>view?envelope.read(view.key):null,kept:()=>view?envelope.kept(view.key):null,
+        outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null});
       lastGrab={...found,count:(lastGrab?.count??0)+1};
       return eyeTurnPerPx(found.px);
     };
@@ -712,7 +757,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         // visitor's zoom; the zoom is put back with the stage.
         core.coverage=false;core.azimuth=0;askWidth(null);core.size(192,192,'case-preview');core.draw(0);
         canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gallery preview unavailable')),'image/png');
-      }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor');applyZoom();core.draw(f,part)}
+      }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor',boxProportion);applyZoom();core.draw(f,part)}
       });
       return made;
     });

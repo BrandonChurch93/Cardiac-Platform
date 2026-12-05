@@ -97,14 +97,22 @@
 .marks button[aria-pressed=false] .markName i{background:transparent;border-color:var(--faint)}
 
 /* The bottom line in one row. */
-.beat{display:flex;align-items:center;gap:8px;min-height:var(--touch)}
+/* The scrubber's thumb is this wide, typed here once (the lead's ruling, 5 December 2026, 10:13 AM MT). */
+.beat{display:flex;align-items:center;gap:8px;min-height:var(--touch);--beat-thumb:16px}
 .beatPlay{flex:none;display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;border:1px solid var(--line)!important;border-radius:50%;color:var(--accent)}
 .beatPlay svg{width:18px;height:18px;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .beatAxis{position:relative;flex:1 1 0;min-width:0;height:var(--touch);display:block}
 .beatTrace{position:absolute;inset:6px 0;width:100%;height:calc(100% - 12px);fill:none;stroke:var(--muted);stroke-width:1.4;vector-effect:non-scaling-stroke;overflow:visible}
 .beatTrace path{vector-effect:non-scaling-stroke}
 .beatHead{position:absolute;top:2px;bottom:2px;width:2px;margin-left:-1px;background:var(--accent);border-radius:1px;pointer-events:none}
-.beat .beatAxis input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y}
+/* A range input runs its thumb's middle from half a thumb inside one end to half a thumb inside the other. So the
+   input is one thumb wider than the scale, half at each end, and the thumb's middle runs the scale from end to end:
+   the playhead comes to stand under the press. The thumb is --beat-thumb wide in fact, its native look off. One rule
+   for each engine's thumb: a list that holds a name an engine does not know is dropped whole. The room caps every
+   input at its box's width (room.module.css, `.product input{max-width:100%}`); this one is let past it. */
+.beat .beatAxis input{position:absolute;inset:0 calc(var(--beat-thumb)/-2);width:calc(100% + var(--beat-thumb));max-width:none;height:100%;margin:0;padding:0;border:0;background:transparent;opacity:0;cursor:ew-resize;touch-action:pan-y;-webkit-appearance:none;appearance:none}
+.beat .beatAxis input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:var(--beat-thumb);height:var(--touch);border:0;border-radius:0;background:transparent}
+.beat .beatAxis input::-moz-range-thumb{width:var(--beat-thumb);height:var(--touch);border:0;border-radius:0;background:transparent}
 .beatAxis:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .beatRate{flex:none;font-size:max(14px,var(--text-min));white-space:nowrap}
 .beatSpeed{flex:none;display:block}

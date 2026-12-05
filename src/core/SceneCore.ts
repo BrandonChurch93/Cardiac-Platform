@@ -29,6 +29,8 @@ export class SceneCore {
   private quad:THREE.Mesh;
   private fixture:Fixture;
   private w=1;private h=1;
+  /** The camera's proportion where the last `size` was given one; undefined where it was not, and the camera takes the px' own. */
+  private proportion:number|undefined;
   private fieldWidthMm:number|null=null;
   private center=new THREE.Vector3();
   private viewElevation=0;
@@ -59,10 +61,13 @@ export class SceneCore {
       uniforms:this.present.uniforms,depthTest:false,depthWrite:false,toneMapped:true});
     this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),this.accumulate);this.quad.frustumCulled=false;this.stage.add(this.quad);
   }
-  size(w:number,h:number,name='custom'){
-    this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;
+  /** The picture's px, and the camera's proportion. Without `proportion` the camera takes the px' own, w over h, as the film and
+   * the capture pages have it. A caller whose picture is stretched to a box the px do not divide evenly (the visitor's page at a
+   * step of the fallback) gives the box's proportion, so that the view is the same view whatever the px. `draw` keeps it. */
+  size(w:number,h:number,name='custom',proportion?:number){
+    this.w=Math.max(1,Math.floor(w));this.h=Math.max(1,Math.floor(h));this.format=name;this.proportion=proportion;
     this.renderer.setSize(this.w,this.h,false);this.target.setSize(this.w,this.h);this.sum.setSize(this.w,this.h);
-    this.camera.aspect=this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
+    this.camera.aspect=proportion??this.w/this.h;this.camera.updateProjectionMatrix();this.fixture.resize(this.camera.aspect);
     this.present.uniforms.texel.value.set(1/this.w,1/this.h);
   }
   setFormat(name:keyof typeof cfg.formats){const f=cfg.formats[name];if(!f)throw Error('Unknown format');this.size(f.width,f.height,name);}
@@ -96,6 +101,9 @@ export class SceneCore {
     this.camera.position.set(ring*Math.sin(this.azimuth),z*Math.sin(this.viewElevation),ring*Math.cos(this.azimuth)).add(this.center);this.camera.lookAt(this.center);
     for (const s of records){
       this.camera.setViewOffset(this.w,this.h,s.x,s.y,this.w,this.h);
+      // three.js sets the camera's proportion to the px it is given here. Where `size` was given one, that one is put back: the
+      // sample is still moved by its own part of a px. Where it was not (the film, the capture pages) nothing is touched.
+      if(this.proportion!==undefined){this.camera.aspect=this.proportion;this.camera.updateProjectionMatrix();}
       this.fixture.update(within?s.t+within/cfg.film.fps:s.t);
       // The painter receives the actual sub-sample pose and off-axis camera.
       // It must restore its renderer state before the ordinary scene draw.
