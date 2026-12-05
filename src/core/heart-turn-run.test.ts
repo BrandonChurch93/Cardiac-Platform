@@ -1,7 +1,9 @@
 import {readFileSync,readdirSync} from 'node:fs';
 import {afterEach,describe,expect,it,vi} from 'vitest';
-import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
-import {TURN_RADIANS_PER_PX,mountVisitor} from './visitor-runtime';
+import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3,type PerspectiveCamera} from 'three';
+import {mountVisitor} from './visitor-runtime';
+import {dragTurnPerPx,eyeTurnPerPx} from './heart-drag';
+import {boxPerPx,boxRadiusPx,type BoxView} from './drag-box.double';
 import {forget,pump} from './between-callbacks.double';
 import {TURN} from './heart-turn';
 import type {ReadoutV2} from './scene-readout';
@@ -10,13 +12,14 @@ import config from '../../config/showcase.json';
 
 /** Throw, coast, settle and reset in the running scene: a renderer that only remembers the turn it was asked to draw, a document that
  * hears events, and animation callbacks on a clock the test owns (the same clock the pointer events are stamped on). */
-const state=vi.hoisted(()=>({draws:[] as number[],core:null as null|{azimuth:number}}));
+const state=vi.hoisted(()=>({draws:[] as number[],core:null as null|{azimuth:number;camera:unknown}}));
 vi.mock('./SceneCore',async()=>{
   const {PerspectiveCamera}=await import('three');
   return {SceneCore:class{
     camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;lastWithin=0;scene={};fixture:unknown;coverage:unknown;
     constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=factory({},{},{},{heavy:false});state.core=this;}
     setTier(){} setBeat(){} dispose(){}
+    setView(){return {center:[0,0,0]};}
     size(w:number,h:number){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     draw(frame:number,within=0){
@@ -34,15 +37,23 @@ class El extends EventTarget{
   children:El[]=[];style:Record<string,string>={};dataset:Record<string,string>={screen:'FI-4',section:''};tabIndex=-1;width=1600;height=800;
   onpointerdown:Handler=null;onpointermove:Handler=null;onpointerup:Handler=null;onpointercancel:Handler=null;onkeydown:Handler=null;
   setAttribute(){} prepend(e:El){this.children.unshift(e);} remove(){} setPointerCapture(){}
-  getBoundingClientRect(){return {left:100,top:50,width:800,height:400};}
+  getBoundingClientRect(){return CANVAS;}
 }
+/** The harness's own measures: the eye's distance from the heart's centre and its lens (the SceneCore above), the canvas's box on
+ * the page (El), and the heart, a box (`heart` below), half as wide, as high and as deep as these. */
+const EYE_MM=400,LENS_DEG=30,CANVAS={left:100,top:50,width:800,height:400},HALF_WIDTH_MM=30,HALF_HEIGHT_MM=50,HALF_DEPTH_MM=20;
+const VIEW:BoxView={eyeMm:EYE_MM,lensDeg:LENS_DEG,canvasHeightPx:CANVAS.height,halfWidthMm:HALF_WIDTH_MM,halfDepthMm:HALF_DEPTH_MM};
+/** The radius the rule is given for a grab on the box with the eye at `azimuth`, and the eye's turn for one px of hand to the right. */
+const radiusPx=(azimuth=0)=>boxRadiusPx(VIEW,azimuth),perPx=(azimuth=0)=>boxPerPx(VIEW,azimuth);
+/** The way the eye's angle goes for a hand going right. */
+const WAY=Math.sign(perPx());
 class Doc extends EventTarget{
   hidden=false;reduced=false;documentElement={hasAttribute:()=>this.reduced};canvas!:El;on:'spot'|'page'|'field'='page';
   createElement(){return this.canvas=new El();}
   closest(selector:string){return this.on==='spot'&&selector.includes('data-hairline-spot')?{}:this.on==='field'&&selector.includes('input')?{}:null;}
 }
 function heart(){
-  const organ=new Group(),tissue=new Mesh(new BoxGeometry(60,100,40,2,2,2),new MeshBasicMaterial());
+  const organ=new Group(),tissue=new Mesh(new BoxGeometry(2*HALF_WIDTH_MM,2*HALF_HEIGHT_MM,2*HALF_DEPTH_MM,2,2,2),new MeshBasicMaterial());
   tissue.userData.restSpace='heart-local millimetres';tissue.userData.layer='muscle';organ.add(tissue);organ.updateMatrixWorld(true);
   return {organ,pointAtTime:(p:Vector3,_seconds:number,out:Vector3)=>out.copy(p),describe:()=>({restBpm:72}),dispose(){}};
 }
@@ -59,7 +70,7 @@ function setup(search=''){
   const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   const stamped=<T extends Event>(e:T,more:Record<string,unknown>={})=>{Object.assign(e,more);Object.defineProperty(e,'timeStamp',{value:now});return e;};
   /** A pointer event on the canvas, stamped with the clock's time. */
-  const canvas=(type:'down'|'move'|'up'|'cancel',clientX:number)=>doc.canvas[`onpointer${type}`]!({type:'pointer'+type,pointerId:1,clientX,clientY:300,timeStamp:now});
+  const canvas=(type:'down'|'move'|'up'|'cancel',clientX:number,clientY=300)=>doc.canvas[`onpointer${type}`]!({type:'pointer'+type,pointerId:1,clientX,clientY,timeStamp:now});
   /** A pointer event that reaches the document (a press on a spot of the label layer). */
   const page=(type:string,clientX:number)=>doc.dispatchEvent(stamped(new Event(type,{cancelable:true}),{pointerId:1,pointerType:'mouse',isPrimary:true,button:0,clientX,clientY:300}));
   const key=(k:string,more:Record<string,unknown>={})=>doc.dispatchEvent(stamped(new Event('keydown',{cancelable:true}),{key:k,ctrlKey:false,metaKey:false,altKey:false,...more}));
@@ -82,13 +93,13 @@ const wholeWay=(release:number)=>{const floor=2**(-TURN.coastMaxMs/TURN.halfLife
 describe('a thrown heart, in the running scene',()=>{
   it('keeps its speed when let go, coasts, and has settled 900 ms later',()=>{
     const s=setup();s.ticks(3);
-    const at=s.hurl(120),speed=120*.008/100;
-    expect(at).toBeCloseTo(.96,9);
+    const at=s.hurl(120),speed=120*perPx()/100;
+    expect(at).toBeCloseTo(120*perPx(),9);
     s.tick();
     // The first picture after the release: a sixtieth of a second further at very nearly the hand's speed.
     expect((s.turn()-at)/(speed*1000/60)).toBeGreaterThan(.96);expect((s.turn()-at)/(speed*1000/60)).toBeLessThan(1);
     let before=s.turn();
-    for(let i=0;i<52;i++){s.tick();expect(s.turn()).toBeGreaterThan(before);before=s.turn();}
+    for(let i=0;i<52;i++){s.tick();expect((s.turn()-before)*WAY).toBeGreaterThan(0);before=s.turn();}
     s.ticks(3);
     const end=at+wholeWay(speed);
     expect(s.turn()).toBeCloseTo(end,9);
@@ -99,7 +110,7 @@ describe('a thrown heart, in the running scene',()=>{
     const held=s.draws();s.ticks(10);expect(s.draws()).toBe(held);
     const at=s.hurl(120);const drawn=s.draws();
     s.ticks(54);
-    expect(s.draws()-drawn).toBe(54);expect(s.turn()).toBeGreaterThan(at+.5);
+    expect(s.draws()-drawn).toBe(54);expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
     const settled=s.draws(),end=s.turn();s.ticks(30);expect(s.draws()).toBe(settled);expect(s.turn()).toBe(end);
   });
   it('never draws more than sixty pictures a second while coasting: every second callback of a 120 Hz screen, held page or moving',()=>{
@@ -134,27 +145,66 @@ describe('a thrown heart, in the running scene',()=>{
     const s=setup();s.ticks(3);s.doc.on='spot';
     s.page('pointerdown',400);s.tick();s.page('pointermove',400+PRESS_SLOP_PX);
     for(let i=1;i<=6;i++){s.tick();s.page('pointermove',400+PRESS_SLOP_PX+i*20);}
-    const at=s.turn();expect(at).toBeCloseTo(120*.008,9);
+    const at=s.turn();expect(at).toBeCloseTo(120*perPx(),9);
     s.page('pointerup',400+PRESS_SLOP_PX+120);s.ticks(60);
-    expect(s.turn()).toBeCloseTo(at+wholeWay(120*.008/100),9);
+    expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
   });
   it('off screen nothing is drawn; seen again, the heart is where the coast ended',()=>{
     const s=setup();s.ticks(3);s.send({transport:'pause',positionMs:300,speed:1});s.ticks(2);
     const at=s.hurl(120);s.screen(false);const drawn=s.draws();s.ticks(120);expect(s.draws()).toBe(drawn);
     s.screen(true);s.tick();
-    expect(s.draws()).toBe(drawn+1);expect(s.turn()).toBeCloseTo(at+wholeWay(120*.008/100),9);
+    expect(s.draws()).toBe(drawn+1);expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
     s.ticks(10);expect(s.draws()).toBe(drawn+1);
   });
 });
 
-/** Lead, 10:00 PM MT, 4 December 2026: "TURN_RADIANS_PER_PX exported by name: yes". */
+/** kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and settles."
+ * Lead, 6:20 AM MT, 5 December 2026: "turn = hand px over the radius found at the grab, the face going WITH the hand"; "the rule is
+ * one exported pure function (radius in px in; radians a px out, signed with the hand), so a test or a smoke takes its figure from the
+ * function and the outline, never from a constant"; "wherever the stand-in was used (the ray met no tissue) the reading says so". */
 describe('the hand\'s turn, in the running scene',()=>{
-  it('a drag turns the heart by TURN_RADIANS_PER_PX for each px across, read by name by whoever needs it',()=>{
-    expect(TURN_RADIANS_PER_PX).toBe(.008);
+  /** Where a point of the scene is drawn across the page, CSS px, by the eye as the last picture left it. */
+  const acrossPx=(point:Vector3)=>CANVAS.left+(point.clone().project(state.core!.camera as PerspectiveCamera).x+1)/2*CANVAS.width;
+  /** The point of the box's near wall straight in front of the turn's line, at the height of a hand at clientY 300. */
+  const middle=()=>new Vector3(0,(1-(300-CANVAS.top)/CANVAS.height*2)*Math.tan(LENS_DEG*Math.PI/360)*(EYE_MM-HALF_DEPTH_MM),HALF_DEPTH_MM);
+  it('a drag turns the eye by the rule\'s turn for the radius found at the grab, for each px across',()=>{
+    expect(perPx()).toBe(0-dragTurnPerPx(radiusPx()));
     for(const px of [1,37,250,-90]){
       const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+px);
-      expect(s.turn()).toBeCloseTo(px*TURN_RADIANS_PER_PX,12);s.dispose();state.draws.length=0;
+      expect(s.turn()).toBeCloseTo(px*perPx(),12);s.dispose();state.draws.length=0;
     }
+  });
+  it('the middle of the near face goes with the hand, a px for a px',()=>{
+    for(const px of [1,-1,3]){
+      const s=setup();s.ticks(3);const from=acrossPx(middle());
+      s.canvas('down',400);s.tick();s.canvas('move',400+px);
+      const moved=acrossPx(middle())-from;
+      expect(Math.sign(moved)).toBe(Math.sign(px));expect(Math.abs(moved-px)).toBeLessThan(.01);
+      s.dispose();state.draws.length=0;
+    }
+  });
+  it('the radius is found once, at the grab, and kept for that drag',()=>{
+    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();
+    // The box shows a nearer corner on the way: a radius read again at each move would turn it otherwise.
+    for(const x of [430,520,610,650]){s.canvas('move',x);expect(s.turn()).toBeCloseTo((x-400)*perPx(),12);}
+    s.canvas('up',650);
+  });
+  it('the next grab finds its own radius, with the heart as it then stands',()=>{
+    const s=setup();s.send({transport:'pause',positionMs:300,speed:1});s.ticks(3);
+    s.canvas('down',400);s.tick();s.canvas('move',430);s.ticks(10);s.canvas('up',430);s.ticks(3);
+    const at=s.turn();expect(at).toBeCloseTo(30*perPx(),12);expect(radiusPx(at)).not.toBeCloseTo(radiusPx(),3);
+    s.canvas('down',400);s.tick();s.canvas('move',417);
+    expect(s.turn()).toBeCloseTo(at+17*perPx(at),9);s.canvas('up',417);
+  });
+  it('where the hand\'s height meets no tissue the radius is half the width of the heart\'s outline',()=>{
+    const s=setup();s.ticks(3);
+    // The outline as the eye draws it: the box's eight corners across the page.
+    const corners=[-1,1].flatMap(x=>[-1,1].flatMap(y=>[-1,1].map(z=>acrossPx(new Vector3(x*HALF_WIDTH_MM,y*HALF_HEIGHT_MM,z*HALF_DEPTH_MM)))));
+    const standIn=(Math.max(...corners)-Math.min(...corners))/2;
+    expect(standIn).toBeGreaterThan(radiusPx());
+    // Above the box's top: a hand at the canvas's upper edge.
+    s.canvas('down',400,CANVAS.top+5);s.tick();s.canvas('move',460,CANVAS.top+5);
+    expect(s.turn()).toBeCloseTo(60*eyeTurnPerPx(standIn),9);s.canvas('up',460,CANVAS.top+5);
   });
 });
 
@@ -162,7 +212,7 @@ describe('bringing the heart back to the front view',()=>{
   it('the R key: at once, in one picture, upper or lower case',()=>{
     for(const k of ['r','R']){
       const s=setup();s.ticks(3);s.send({transport:'pause',positionMs:300,speed:1});s.ticks(2);
-      s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);expect(s.turn()).toBeCloseTo(.8,9);
+      s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);expect(s.turn()).toBeCloseTo(100*perPx(),9);
       const drawn=s.draws();s.key(k);
       expect(s.turn()).toBe(0);expect(s.draws()).toBe(drawn+1);s.ticks(10);expect(s.draws()).toBe(drawn+1);
       // Already at the front: nothing is drawn.
@@ -191,7 +241,7 @@ describe('bringing the heart back to the front view',()=>{
   });
   it('the reset control, {view:\'reset\'}: back in 500 ms, never past the front, the short way round',()=>{
     const s=setup();s.ticks(3);
-    s.canvas('down',400);s.tick();s.canvas('move',400+Math.round((2*Math.PI+1)/.008));s.ticks(10);s.canvas('up',0);
+    s.canvas('down',400);s.tick();s.canvas('move',400+Math.round((2*Math.PI+1)/perPx()));s.ticks(10);s.canvas('up',0);
     expect(s.turn()).toBeGreaterThan(2*Math.PI);
     s.send({view:'reset'});
     // The same view, the short way: about one radian to go, not seven.
@@ -209,7 +259,7 @@ describe('bringing the heart back to the front view',()=>{
   });
   it('on a held study frame the heart can be thrown and brought back like anywhere else',()=>{
     const s=setup('?studyFrame=7');s.ticks(3);
-    const at=s.hurl(120);s.ticks(60);expect(s.turn()).toBeGreaterThan(at+.5);
+    const at=s.hurl(120);s.ticks(60);expect(s.turn()).toBeCloseTo(at+wholeWay(120*perPx()/100),9);
     s.send({view:'reset'});s.ticks(32);expect(s.turn()).toBe(0);
     const settled=s.draws();s.ticks(20);expect(s.draws()).toBe(settled);
   });
@@ -276,7 +326,7 @@ describe('the reset message\'s atOnce, in the running scene',()=>{
     const s=setup(search);s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);s.ticks(3);
     const said:{turn:number;atHome:unknown}[]=[];
     s.host.addEventListener('priorbeat:drawn',e=>said.push({turn:s.turn(),atHome:(e as CustomEvent<{atHome?:unknown}>).detail.atHome}));
-    expect(s.turn()).toBeCloseTo(.8,9);expect(s.homes.at(-1)).toBe(false);
+    expect(s.turn()).toBeCloseTo(100*perPx(),9);expect(s.homes.at(-1)).toBe(false);
     return {...s,said};
   };
   for(const search of ['','?studyFrame=7'])
@@ -288,15 +338,15 @@ describe('the reset message\'s atOnce, in the running scene',()=>{
     });
   it('without the word the way back keeps the row\'s time: not home before TURN.resetMs, home on the picture that arrives',()=>{
     const s=turned();s.send({view:'reset'});
-    expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(.8,9);
-    for(let ms=1000/60;ms<TURN.resetMs-1000/60;ms+=1000/60){s.tick();expect(s.turn()).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});}
+    expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(100*perPx(),9);
+    for(let ms=1000/60;ms<TURN.resetMs-1000/60;ms+=1000/60){s.tick();expect(s.turn()*WAY).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});}
     s.ticks(3);expect(s.turn()).toBe(0);expect(s.said.at(-1)).toEqual({turn:0,atHome:true});
   });
   for(const word of [1,'true',false,null,{},[true]] as unknown[])
     it('a word that is not exactly true counts as absent: '+JSON.stringify(word),()=>{
       const s=turned();s.send({view:'reset',atOnce:word});
-      expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(.8,9);
-      s.tick();s.tick();expect(s.turn()).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});
+      expect(s.said).toEqual([]);expect(s.turn()).toBeCloseTo(100*perPx(),9);
+      s.tick();s.tick();expect(s.turn()*WAY).toBeGreaterThan(0);expect(s.said.at(-1)).toMatchObject({atHome:false});
       s.ticks(Math.ceil(TURN.resetMs/(1000/60))+2);expect(s.turn()).toBe(0);expect(s.said.at(-1)).toEqual({turn:0,atHome:true});
     });
 });
@@ -336,9 +386,9 @@ describe('the drawn event\'s atHome, in the running scene',()=>{
     const s=setup();s.ticks(3);arrow(s,'ArrowLeft');expect(s.homes.at(-1)).toBe(false);arrow(s,'Home');expect(s.turn()).toBe(0);expect(s.homes.at(-1)).toBe(true);
   });
   it('a whole round by hand is the same view, and is home: the angle is taken the short way',()=>{
-    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+2*Math.PI/TURN_RADIANS_PER_PX);
+    const s=setup();s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',400+2*Math.PI/perPx());
     expect(s.turn()).toBeCloseTo(2*Math.PI,9);expect(s.homes.at(-1)).toBe(true);
-    s.canvas('move',400+(2*Math.PI+.3)/TURN_RADIANS_PER_PX);expect(s.homes.at(-1)).toBe(false);s.canvas('up',0);
+    s.canvas('move',400+(2*Math.PI+.3)/perPx());expect(s.homes.at(-1)).toBe(false);s.canvas('up',0);
   });
   /** The guide's aim (src/app/guideAim.ts; lead, 4:09 AM MT: "state, with a test, what the key reads while a guide's aim ... holds
    * the heart turned, and where a reset returns to then"). By the source the guide's aim turns nothing: it is a word said on a frame of
@@ -359,7 +409,7 @@ describe('the drawn event\'s atHome, in the running scene',()=>{
     });
     it('said over a heart the visitor has turned, it turns nothing: the key stays false, and a reset returns to the front',()=>{
       const s=setup('?studyFrame=7');s.ticks(3);s.canvas('down',400);s.tick();s.canvas('move',500);s.ticks(10);s.canvas('up',500);s.ticks(3);
-      const at=s.turn(),pictures=s.draws();expect(at).toBeCloseTo(.8,9);expect(s.homes.at(-1)).toBe(false);
+      const at=s.turn(),pictures=s.draws();expect(at).toBeCloseTo(100*perPx(),9);expect(s.homes.at(-1)).toBe(false);
       said(s);s.ticks(5);expect(s.turn()).toBe(at);expect(s.draws()).toBe(pictures);expect(s.homes.at(-1)).toBe(false);
       s.send({view:'reset'});s.ticks(Math.ceil(TURN.resetMs/(1000/60))+2);expect(s.turn()).toBe(0);expect(s.homes.at(-1)).toBe(true);
     });

@@ -2,6 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
+import {boxPerPx,type BoxView} from './drag-box.double';
 import {PRESS,PRESS_END,type PressDetail,type PressEndDetail} from './drawn-time';
 import {PRESS_SLOP_PX,PRESS_SLOP_TOUCH_PX} from './spot-press';
 
@@ -16,6 +17,7 @@ vi.mock('./SceneCore',async()=>{
     camera=new PerspectiveCamera(30,2,10,3000);azimuth=0;lastFrame=Number.NaN;lastWithin=0;scene={};fixture:unknown;coverage:unknown;
     constructor(_canvas:unknown,factory:(t:unknown,scene:unknown,cfg:unknown,options:{heavy:boolean})=>unknown){this.fixture=factory({},{},{},{heavy:false});state.core=this;}
     setTier(){} setBeat(){} dispose(){}
+    setView(){return {center:[0,0,0]};}
     size(w:number,h:number){this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
     info(){return {fixture:{id:'CPU'},frame:this.lastFrame,samples:1,visitorTier:'balanced'};}
     draw(frame:number,within=0){
@@ -24,6 +26,10 @@ vi.mock('./SceneCore',async()=>{
     }
   }};
 });
+/** The harness's own measures (the SceneCore above, the canvas's box, the heart's box below): what the drag's rule is given here. */
+const VIEW:BoxView={eyeMm:400,lensDeg:30,canvasHeightPx:400,halfWidthMm:30,halfDepthMm:20};
+/** The eye's turn for one px of hand to the right (heart-drag.ts), for a grab with the eye at `azimuth`. */
+const perPx=(azimuth=0)=>boxPerPx(VIEW,azimuth);
 vi.mock('./caseAtlasPreview',()=>({installCaseAtlasSource:()=>()=>{}}));
 // The envelope's tasks between animation callbacks are held in a queue and run by hand, after each callback (between-callbacks.double.ts).
 vi.mock('./between-callbacks',async()=>(await import('./between-callbacks.double')).double);
@@ -136,7 +142,7 @@ describe('its letting go is reported once, before what follows from it',()=>{
     const s=setup();s.pointer('pointerdown',400);s.pointer('pointermove',402);const at=s.pointer('pointermove',400+PRESS_SLOP_PX+20);
     expect(s.heard).toEqual(['press 1 sinus-node mouse','end 1 turned','picture']);
     // When the end is heard the heart is where it was; the picture after it is the first of the turn.
-    expect(s.turnAt[1]).toBe(0);expect(s.turnAt[2]).toBeCloseTo(20*.008,12);
+    expect(s.turnAt[1]).toBe(0);expect(s.turnAt[2]).toBeCloseTo(20*perPx(),12);
     expect(s.reports[1]).toMatchObject({pointerId:1,why:'turned',pageMs:at});
     // The turn goes on and is let go: nothing more is reported for this press.
     s.pointer('pointermove',480);s.pointer('pointerup',480);s.click();
@@ -208,7 +214,7 @@ describe('the pairing, in the running scene',()=>{
   });
   it('a turn already begun is not stopped by the capture the spot loses when the canvas takes the pointer',()=>{
     const s=setup();s.pointer('pointerdown',400);s.pointer('pointermove',430);s.send('lostpointercapture',{pointerId:1});
-    const before=s.turn();s.pointer('pointermove',470);expect(s.turn()).toBeGreaterThan(before);
+    const before=s.turn();s.pointer('pointermove',470);expect(s.turn()).toBeCloseTo(before+40*perPx(),12);
     expect(s.heard.filter(h=>h.startsWith('end'))).toEqual(['end 1 turned']);
   });
   it('a page that is hidden ends the open press as cancelled; one that is only told it is seen does not',()=>{

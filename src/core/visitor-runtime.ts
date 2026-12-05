@@ -9,7 +9,7 @@ import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-de
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
 import {ladderFrom,stepBelowFps,type FallbackStep} from './rate-fallback';
 import {fallbackRun} from './fallback-run';
-import {drawnDetail,drawnHeartMeshes,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutSources} from './scene-readout';
+import {drawnDetail,drawnHeartMeshes,measureHeart,readScene,readoutOptions,type Asked,type HeartSource,type ReadoutSources} from './scene-readout';
 import {PICTURE_REQUEST,REQUESTED_PICTURE_MS} from './drawn-time';
 import {pointerKind,pressReport} from './spot-report';
 import {beatTimes,envelopeKey,heartEnvelope,type EnvelopeInput} from './heart-envelope';
@@ -17,6 +17,7 @@ import {beatControls} from './beat-controls';
 import {BEAT_LENGTH_MS} from './beat-length';
 import {SPOT_SELECTOR,spotPress} from './spot-press';
 import {TURN,atFront,heartTurn} from './heart-turn';
+import {eyeTurnPerPx,grabRadius,inScene} from './heart-drag';
 import {TOUCH_ACTION,ballsAbout,fieldWidthMm,fingersHoldHeart,fingersOnHeart,heartPlace,heartZoom,nearestWhole,turnReach,wheelZoomsHeart,type TurnReach} from './heart-zoom';
 import {reducedMotion} from './reduced-motion';
 import {betweenCallbacks} from './between-callbacks';
@@ -54,8 +55,6 @@ export function pictureTime(before:number|null,inHand:number,clock:()=>number):n
 }
 /** The ask that shows no layer: no state, no switch, no channel. */
 const NO_LAYERS={state:'',off:[],channel:''} as const;
-/** A drag turns the heart by this many radians for each CSS px the hand moves sideways. */
-export const TURN_RADIANS_PER_PX=.008;
 
 /** What the scene draws, in its own word: `data-rendered-state` and the readout's route.renderedState (lead, 12:58 AM MT, 5 December
  * 2026: it stays as it is; what the tissue shows is said by `data-tissue-layers`). */
@@ -545,7 +544,18 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // its handle." A mouse or a pen drags the heart everywhere, as before. A finger is the heart's only where `place` says so; there
     // the first turns it, and a second stops the turn where it is, with no throw, and the two zoom (`fingersOnHeart`).
     const isFinger=(e:{pointerType?:string})=>e.pointerType==='touch';
-    const grabTurn=(e:PointerEvent)=>{turn.grab();drag=e.clientX;dragId=e.pointerId;baseAz=core.azimuth;turn.track(baseAz,e.timeStamp);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
+    // kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and settles."
+    // The eye's turn for one px of hand, for a hand that takes hold at the height `clientY` of the page (heart-drag.ts; lead, 6:20 AM MT,
+    // 5 December 2026: "turn = hand px over the radius found at the grab, the face going WITH the hand"). Found once as the hand takes
+    // hold and kept for that drag. The tissue is met by the ray that crosses the turn's upright line at the hand's height: the middle
+    // of the view across, since the eye looks at the point it turns about.
+    const turnPerPx=(clientY:number)=>{
+      const r=canvas.getBoundingClientRect(),camera=core.camera,meshes=heart?drawnHeartMeshes(heart.organ):[],seconds=(frame()+within())/config.film.fps;
+      const beating=heart,met=beating&&r.width>0&&r.height>0?inScene(lamp.hit(beating.organ,meshes,camera,0,1-(clientY-r.top)/r.height*2),beating,seconds):null;
+      return eyeTurnPerPx(grabRadius({camera,center:core.setView().center,met,canvas:r,outline:()=>beating?measureHeart(meshes,beating.pointAtTime,seconds,camera).ndc:null}).px);
+    };
+    let dragPerPx=0;
+    const grabTurn=(e:PointerEvent)=>{turn.grab();drag=e.clientX;dragId=e.pointerId;baseAz=core.azimuth;dragPerPx=turnPerPx(e.clientY);turn.track(baseAz,e.timeStamp);canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';};
     // `stopSpotTurn` ends a press that began on a label spot (below), when there is one.
     let stopSpotTurn=()=>{};
     /** A first finger has come down on the page: no other finger is down, so any the heart still knows of lifted unheard. */
@@ -573,7 +583,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     canvas.onpointermove=e=>{
       if(isFinger(e))fingerMoved(e);
-      if(drag!==null&&e.pointerId===dragId){core.azimuth=baseAz+(e.clientX-drag)*TURN_RADIANS_PER_PX;turn.track(core.azimuth,e.timeStamp);draw();}
+      if(drag!==null&&e.pointerId===dragId){core.azimuth=baseAz+(e.clientX-drag)*dragPerPx;turn.track(core.azimuth,e.timeStamp);draw();}
     };
     // Let go: the heart keeps the hand's speed and coasts. A gesture the browser took away throws nothing.
     canvas.onpointercancel=canvas.onpointerup=e=>{
@@ -605,7 +615,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // drawn-time.ts). The end is sent before what follows from it: here, before the first picture of the turn.
       const report=pressReport((name,detail)=>{if(typeof CustomEvent==='function'&&typeof host.dispatchEvent==='function')host.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));});
       let pressed:{contains?(other:unknown):boolean}|null=null;
-      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{const id=report.open();if(id!==null)report.end(id,'turned',spotTime);turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},TURN_RADIANS_PER_PX);
+      const spots=spotPress({azimuth:()=>core.azimuth,begin:since=>{const id=report.open();if(id!==null)report.end(id,'turned',spotTime);turn.grab();turn.track(core.azimuth,since);},turnTo:a=>{core.azimuth=a;turn.track(a,spotTime);draw();}},press=>turnPerPx(press.clientY));
       type Spot={getAttribute?(name:string):string|null;contains?(other:unknown):boolean};
       const spotOf=(e:Event):Spot|null=>{const target=e.target as {closest?(selector:string):unknown}|null;return typeof target?.closest==='function'?(target.closest(SPOT_SELECTOR) as Spot|null)??null:null;};
       const onSpot=(e:Event)=>spotOf(e)!==null;

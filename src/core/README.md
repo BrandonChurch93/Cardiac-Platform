@@ -198,3 +198,23 @@ kit/02-SUBJECT.md line 90 names the quality levels of `perf.tiers`. Today's fall
 level, `balanced`, once when it starts (`visitor-runtime.ts`, `core.setTier`), and never changes it. When the frame rate falls the
 fallback (`rate-fallback.ts`) lowers the pixel ratio and then the size of the floor's reflection, step by step; it does not step
 through the levels. The readout says so: `quality.tier` does not change, and `quality.log` lists the steps taken.
+
+## The hand's drag
+
+kit/02-SUBJECT.md line 50: "A dragged heart follows the hand one to one and keeps its speed when let go, then coasts and
+settles." The rule is one pure function, `dragTurnPerPx` in `src/core/heart-drag.ts`: radians the near face turns for one CSS px
+of hand, signed with the hand, 1 over a radius in CSS px. The scene turns the eye and not the heart, so its angle goes the other
+way (`eyeTurnPerPx`). A test or a smoke takes its figure from that function and the heart's outline; there is no constant.
+
+The radius is found once, as the hand takes hold, and kept for that drag (`grabRadius`): how far in front of the turn's upright
+line the tissue stands at the hand's height, in px of the page at that depth. The same holds for a turn that begins on a label
+spot, which is found as the press becomes a turn, at the height the press began at.
+
+THE STAND-IN. Where the hand's height meets no tissue, or meets it on the line or behind it, the radius is half the width of
+the heart's outline as drawn; with no heart to measure, half the canvas's width. The page says nothing of which was used: a
+reading works it out from the turn it measured, the function and the outline.
+
+PROVISIONAL. The turn is straight in the hand's px and a point on a turning face moves across by the sine of its turn, so on a
+long drag the point that was met falls behind the hand. Not mended.
+
+The arrow keys on the heart are as they were: a fixed step, the right arrow turning the eye right.
