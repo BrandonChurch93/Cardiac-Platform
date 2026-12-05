@@ -130,6 +130,14 @@ The limit of each child is a table in `tools/phase-two-check.mjs` (`limitMinutes
 
 Every child is started as the leader of a process group of its own. When the time limit cuts a child off, the gate sends SIGKILL to that whole group, waits until the group has no member left (up to 10 seconds), and puts the outcome in the HOLD line: `process group <pid> ended; no member left`, or that a member is still there. This stops processes; it removes no file. Two limits. A process that leaves the group on purpose (a new session of its own) is not reached. Chromium's two crash handlers do that; in a stand-in measured on December 4 (a script that starts the kit browser and waits, cut off after 8 seconds) they were the only two of fourteen processes outside the group, and both were gone once the group had been ended. And because the child is in a group of its own, an interrupt sent to the gate (Ctrl-C) no longer reaches the child: the gate ends and the child it was waiting for runs on. Let the gate finish, or expect the next run in that clone to find the earlier child still working.
 
+After an interrupt the caller must end what the gate left behind, before anything else is run in that clone. The group to end is the one led by the `npm` process the gate was waiting for (for the parts check, the `node` process); its group number is that process's own number. The gate gives every child `HOME=<checkout>/out/work/gate-two-<run>/home/<check>`, so from the top of the checkout this lists what is left, with the process group in the first column:
+
+```
+ps eww -eo pgid=,pid=,args= | grep -F "HOME=$PWD/out/work/gate-two" | grep -v 'grep -F'
+```
+
+For each different number in the first column run `kill -KILL -- -<number>`, then give the first command again and go on until it prints nothing. These two commands stop processes; they remove no file, and the run directory stays. Measured on December 4 with a stand-in (the gate's own `startChild` waiting for a script that starts the kit browser, then SIGINT to the gate's group): the gate was gone, sixteen processes were still alive, and the list showed five lines in three groups, the child's own and one for each of Chromium's two crash handlers. The browser's other processes do not show the variable in that list, but they were in the child's group. After the three groups had been ended the list was empty and no process of the stand-in was left. This is for Linux (`ps` with `e`). `ps` shows the environment only of the caller's own processes, and the gate's children are the caller's.
+
 ## Layout
 
 No stored audit can turn the layout line green: the environment input that used to name one has been removed. The gate runs the repository's `layoutcheck` script as it stands. Until that script itself runs a live judge and prints `complete` for HEAD with zero failed and zero unproven, the layout line is a HOLD on every real run. That is intended.
