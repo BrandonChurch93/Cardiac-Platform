@@ -237,6 +237,23 @@ it('lets the band the line stands in carry the mark: in a band the line carries 
   expect(line()).toMatch(/^<section[^>]*data-beat-line="playing" data-layout-role="chrome"/);
   expect(line(true)).toMatch(/^<section[^>]*data-beat-line="playing">/);expect(line(true)).not.toContain('data-layout-role');
 });
+// The lead's ruling of 4 December, 10:00 PM: the layer names belong to the bottom
+// band; one "chrome" mark on an inner box that holds the rows that are painted (the
+// line, and the layer row where there is one), not on the empty band; the line
+// inside carries none.
+it('marks the painted rows of the bottom band once, on the box that holds them',()=>{
+  for(const code of smoke){
+    const h=screen(code),band=/<div class="[^"]*_low_[^"]*"[^>]*><div class="[^"]*_band_[^"]*" data-band-rows="true" data-layout-role="chrome">([\s\S]*?<\/section>)<\/div><\/div><section/.exec(h);
+    expect(band,code).not.toBeNull();
+    expect(band![1],code).not.toContain('data-layout-role');
+    expect(count(band![1],/data-beat-line=/g),code).toBe(1);
+    expect(count(band![1],/data-layer-marks=/g),code).toBe(code==='FI-4'?1:0);
+    // The band itself, which is mostly empty room, carries no mark.
+    expect(h,code).not.toMatch(/<div class="[^"]*_low_[^"]*"[^>]*data-layout-role/);
+  }
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  expect(rules).toMatch(/\.band\{display:flex;flex-direction:column;gap:8px\}/);
+});
 it('hands every smoke screen below the medium breakpoint to the phone room',()=>{
   for(const code of smoke){
     const h=screen(code);

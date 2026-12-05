@@ -4,7 +4,7 @@ import {signed} from '../copy/record';
 import {Arrow} from '../ui/chrome';
 import {HairlineLayer} from './hairlines';
 import css from '../ui/phone.module.css';
-import {type Marker} from './panelLayout';
+import {fixed,type Marker} from './panelLayout';
 import {phoneKeys,type PhoneKeys} from './phoneKeys';
 import {PhoneHead,type HeadLink} from './PhoneHead';
 import {PhoneSheet} from './PhoneSheet';
@@ -67,8 +67,11 @@ export function PhoneRoom({screen:s,patient:p,stages,views,group,title,panelName
         {chips.length>0&&<div className={css.folds}>{chips.map(c=><button key={c.id} type="button" className={css.fold} {...c.marker} aria-controls={panelId} aria-expanded={false} onClick={c.open}>{c.name} <span aria-hidden="true">+</span></button>)}</div>}
       </div>
       <div className={css.low} inert={raised}>
-        {layers.length>0&&<LayerMarks layers={layers}/>}
-        <BeatLine beat={beat} trace={trace}/>
+        {/* The band's painted rows in one box, which carries the band's one mark; the line inside carries none. */}
+        <div className={css.band} data-band-rows="true" {...fixed('chrome')}>
+          {layers.length>0&&<LayerMarks layers={layers}/>}
+          <BeatLine beat={beat} trace={trace} inBand/>
+        </div>
       </div>
       <PhoneSheet name={panelName} at={at} move={setAt} keys={keys} panelId={panelId} held={list} mark={sheetMark} strip={strip}
         heading={<>
