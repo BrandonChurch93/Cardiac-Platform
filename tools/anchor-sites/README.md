@@ -526,6 +526,21 @@ it stands at rest. It presses nothing and moves no pointer.
 - NOT READ AT REST: a row the config names a site for, from which the page at rest draws no line. Whether a press
   or a pointer would show a line there is not read. A row with no site named and no line may also have a line
   after a press; this survey cannot say, and does not list it.
+- Where each row drawn at rest lies. "Drawn" is the browser's word and does not mean "in view". Each row is given
+  one of three words, at the end of its line: "in the window"; "in a scrolling box but outside what that box shows
+  at rest" (with the box's name: its tag, id and first class); "outside the window". One line near the end counts them.
+  - The row's own box is its words and its value together (the `dt` and its `dd`; for a marked element, itself).
+    The word is that of the box's middle. Where an edge shows a part of the row and hides a part, the line says
+    "cut at an edge" and the count line counts it; the word is still that of the middle.
+  - A box round the row counts when it holds the row's place (a row placed out of the flow is cut only by what
+    holds its place) and one of its two overflows is not `visible`. It scrolls when one is `auto` or `scroll`.
+    What it shows is its inner box as it stands at rest. The nearest box that does not show the row's middle
+    gives the word. The page's two outer elements are left out; the window stands for them.
+  - A box that cuts the row off and does not scroll gives "none of the three", said and counted. A row whose box
+    could not be read is "not read". Neither is put under one of the three words.
+  - Nothing is moved to find it out: no scroll, no press, no pointer. What lies on top of a row is not asked.
+  - It moves no other count: "rows drawn at rest" is what it was. Ordered by the lead, 5 December 2026, 9:00 AM MT,
+    after the rows of the bottom sheet's foot were found below what the sheet shows (BUILT efa3a01, 834x1194).
 - The scene's picture when each screen was read: the steps its frame-rate fallback had taken (their count, each
   step as the scene logs it), the tier and the pixel ratio, from the scene's own readout (`quality.fallbackStep`,
   `quality.log`, `quality.tier`, `canvas.pixelRatio`). Printed under each screen and in one line near the end.

@@ -102,9 +102,34 @@ export function pictureOf(readout){
 }
 const pictureWords=p=>!p.read?'not read (the page gave no readout that says)':`${p.steps} steps${p.steps?` (${p.log.join(', ')})`:''}, tier "${p.tier}", pixel ratio ${p.pixelRatio}`;
 
+/** The three words for where a row drawn at rest lies. "Drawn" is the browser's word and does not mean "in view". */
+export const VIEW={window:'in the window',box:'in a scrolling box but outside what that box shows at rest',outside:'outside the window',
+  none:'none of the three: cut off by a box that does not scroll',notRead:'not read'};
+/**
+ * Where a row drawn at rest lies, by the middle of its own box. at: {box:[x,y,w,h] (the row's words and its value together),
+ * window:[w,h], clips:[{scrolls,box:[x,y,w,h],name}]}: the boxes round the row that cut what lies outside them, nearest first,
+ * each as it stands at rest (nothing is moved). The nearest box that does not show the middle gives the word: a box that
+ * scrolls, the second word; a box that does not, none of the three. Else the window gives it. cut: an edge shows a part
+ * of the row and hides a part; the word is still that of the middle. What lies on top of the row is not asked.
+ */
+export function viewOf(at){
+  const ok=b=>Array.isArray(b)&&b.every(Number.isFinite);
+  if(!at||!ok(at.box)||at.box.length!==4||!(at.box[2]>0&&at.box[3]>0)||!ok(at.window)||at.window.length!==2)return {word:VIEW.notRead};
+  const [x,y,w,h]=at.box,mid=[x+w/2,y+h/2],holds=b=>mid[0]>=b[0]&&mid[0]<b[0]+b[2]&&mid[1]>=b[1]&&mid[1]<b[1]+b[3];
+  const clips=at.clips??[],win=[0,0,at.window[0],at.window[1]];
+  // The part of the row that every box round it, and the window, lets through.
+  let left=x,top=y,right=x+w,bottom=y+h;
+  for(const b of [...clips.map(c=>c.box),win]){left=Math.max(left,b[0]);top=Math.max(top,b[1]);right=Math.min(right,b[0]+b[2]);bottom=Math.min(bottom,b[1]+b[3]);}
+  const part=Math.max(0,right-left)*Math.max(0,bottom-top),cut=part>0&&part<w*h;
+  const hider=clips.find(c=>!holds(c.box));
+  if(hider)return {word:hider.scrolls?VIEW.box:VIEW.none,cut,by:hider.name};
+  return {word:holds(win)?VIEW.window:VIEW.outside,cut};
+}
+const viewWords=v=>v.word+(v.by?` (the box: ${v.by})`:'')+(v.cut?', cut at an edge':'');
+
 /**
  * The survey of the pages read. pages: [{code,address,case,state,ready,anchors:[{id,screen}],marks:[{id,part,kind,state,x1,y1,x2,y2}],
- * rows:[{words,value,source}],picture (what pictureOf gives; a page without it counts as not read),notDrawn:[{words,value,source,hiddenBy}] (rows in the page that are not drawn; absent when none),
+ * rows:[{words,value,source,at:{box,clips} (for viewOf; a row without it is "not read")}],window:[w,h],picture (what pictureOf gives; a page without it counts as not read),notDrawn:[{words,value,source,hiddenBy}] (rows in the page that are not drawn; absent when none),
  * ends:{<row's number>:words}}]. A row at rest is a row the page draws; a row that is not drawn is listed apart and counted apart.
  * It makes no verdict.
  */
@@ -112,7 +137,8 @@ export function surveyOf(config,pages){
   const screens=pages.map(p=>{const caseKey=caseKeyOf(config,p.case);
     return {code:p.code,address:p.address,case:p.case||'',caseKey,state:p.state,ready:p.ready,carried:(p.anchors??[]).map(a=>a.id),picture:p.picture?.read?p.picture:{read:false},
       labelled:(p.marks??[]).filter(m=>m.part==='line'&&m.kind==='label').map(m=>m.id),
-      rows:p.rows.map((row,i)=>({words:row.words,value:row.value,source:row.source??null,site:siteOfRow(config,caseKey,row),line:lineOfRow(row,p.marks,p.anchors),end:p.ends?.[i]??null})),
+      rows:p.rows.map((row,i)=>({words:row.words,value:row.value,source:row.source??null,site:siteOfRow(config,caseKey,row),line:lineOfRow(row,p.marks,p.anchors),end:p.ends?.[i]??null,
+        view:viewOf(row.at?{...row.at,window:p.window}:undefined)})),
       // A row that is in the page and not drawn (inside a closed disclosure, say): listed apart with what hides it. It is no row at rest.
       notDrawn:(p.notDrawn??[]).map(row=>({words:row.words,value:row.value,source:row.source??null,hiddenBy:row.hiddenBy,site:siteOfRow(config,caseKey,row)}))};});
   const all=screens.flatMap(s=>s.rows.map(r=>({s,r})));
@@ -131,7 +157,10 @@ export function surveyOf(config,pages){
   const picture={read:screens.filter(s=>s.picture.read).length,
     stepped:screens.filter(s=>s.picture.read&&s.picture.steps>0).map(s=>({screen:s.code,steps:s.picture.steps,log:s.picture.log,pixelRatio:s.picture.pixelRatio})),
     notStepped:screens.filter(s=>s.picture.read&&s.picture.steps===0).map(s=>s.code),notRead:screens.filter(s=>!s.picture.read).map(s=>s.code)};
-  return {screens,lineNoSite,sitesNoRow,notReadAtRest,notDrawn,picture,
+  // Where the rows drawn at rest lie. It moves no other count.
+  const lies=word=>all.filter(({r})=>r.view.word===word).length;
+  const view={rows:all.length,inWindow:lies(VIEW.window),inBox:lies(VIEW.box),outside:lies(VIEW.outside),none:lies(VIEW.none),notRead:lies(VIEW.notRead),cut:all.filter(({r})=>r.view.cut).length};
+  return {screens,lineNoSite,sitesNoRow,notReadAtRest,notDrawn,picture,view,
     counts:{screens:screens.length,rows:all.length,notDrawn:notDrawn.length,lines:all.filter(({r})=>r.line.drawn).length,named:all.filter(({r})=>r.site.named.length).length,notReadAtRest:notReadAtRest.length}};
 }
 
@@ -148,7 +177,7 @@ export function surveyLines(s,{limits}){
       const named=r.site.named.map(n=>`${n.id} (${n.by}${n.listed?'':'; not in the list of sites'})`).join(', ')||'none';
       const line=r.line.drawn?`yes, from ${xy(r.line.heartEnd)} at the heart to ${xy(r.line.rowEnd)} at the row (${r.line.endBy}); the heart's end: ${r.end??'not read'}`
         :'no'+(r.line.marked?' (the row carries the source "'+r.source+'")':'')+(r.site.named.length?'; NOT READ AT REST':'');
-      out.push(`  row "${r.words}" = "${r.value}": config: ${config}; site named: ${named}; line at rest: ${line}`);
+      out.push(`  row "${r.words}" = "${r.value}": config: ${config}; site named: ${named}; line at rest: ${line}; where it lies at rest: ${viewWords(r.view)}`);
     }
     for(const r of sc.notDrawn)out.push(`  not drawn, and not counted as a row at rest: "${r.words}" = "${r.value}": hidden by${r.hiddenBy.startsWith('not found')?': ':' '}${r.hiddenBy}; site named: ${r.site.named.map(n=>n.id).join(', ')||'none'}`);
   }
@@ -161,6 +190,8 @@ export function surveyLines(s,{limits}){
   out.push(`the scene's picture when each screen was read (the scene's own readout, the steps of its frame-rate fallback): stepped down on ${pic.stepped.length} of ${s.screens.length} screens`
     +(pic.stepped.length?': '+pic.stepped.map(x=>`${x.screen} (${x.steps} steps: ${x.log.join(', ')}; pixel ratio then ${x.pixelRatio})`).join(', '):'')
     +`; not stepped down on ${pic.notStepped.length}${codes(pic.notStepped)}; not read on ${pic.notRead.length}${pic.notRead.length?' (the page gave no readout that says)':''}${codes(pic.notRead)}`);
+  const v=s.view;
+  out.push(`where the ${v.rows} rows drawn at rest lie (each row's own box, its words and its value together, by its middle; what lies on top of it is not asked): ${v.inWindow} ${VIEW.window}; ${v.inBox} ${VIEW.box}; ${v.outside} ${VIEW.outside}; ${v.none} none of the three; ${v.notRead} not read; an edge cuts ${v.cut} of the ${v.rows}`);
   const c=s.counts;
   out.push(`${c.screens} screens, ${c.rows} rows drawn at rest and ${c.notDrawn} not drawn (${c.rows+c.notDrawn} in the page), ${c.lines} lines from a row at rest, ${c.named} rows with a site named, ${c.notReadAtRest} NOT READ AT REST. No verdict is made and no check hangs on this`);
   return out.map(l=>HEAD+l);

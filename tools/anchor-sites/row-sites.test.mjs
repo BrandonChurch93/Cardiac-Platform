@@ -2,7 +2,7 @@
 // Asked by the lead, 5 December 2026, 6:51 and 6:58 AM MT.
 import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
-import {SURVEY_CODE,caseKeyOf,endWordsOf,entriesOf,lineOfRow,pictureOf,siteOfRow,sitesOf,surveyLines,surveyOf,valueEntriesOf} from './row-sites-core.mjs';
+import {SURVEY_CODE,caseKeyOf,endWordsOf,entriesOf,lineOfRow,pictureOf,siteOfRow,sitesOf,surveyLines,surveyOf,valueEntriesOf,viewOf} from './row-sites-core.mjs';
 
 const config={cases:{about:'words',wren:{
   patient:{caseNumber:{value:'C-0417',label:'Case'},pumpingStrength:{value:32,unit:'%',label:'Pumping strength now'}},
@@ -118,10 +118,10 @@ describe('the survey',()=>{
     expect(SURVEY_CODE).toBe(4);
     expect(out[0]).toBe('survey, nothing judged: limits: one size, frame 0, PIN camera, software drawing');
     expect(out).toContain('survey, nothing judged: FI-4, state "wave", case c-0417 (cases.wren): 4 rows; the drawn event carries: speed-healthy, entrance');
-    expect(out).toContain('survey, nothing judged:   row "Channel 1" = "34 × 9 mm": config: cases.wren.channels[0] (by name); site named: entrance (cases.wren.channels[0].anchor); line at rest: yes, from [10.00, 10.00] at the heart to [90.00, 20.00] at the row (the end nearest the site\'s point in the drawn event); the heart\'s end: on the heart\'s own pixels; made-up words');
-    expect(out).toContain('survey, nothing judged:   row "Thinnest wall" = "2.1 mm": config: cases.wren.wall.thinnest (by label); site named: wall-thinnest (cases.wren.sites.list[3].value = cases.wren.wall.thinnest); line at rest: no; NOT READ AT REST');
-    expect(out).toContain('survey, nothing judged:   row "Speed in channel" = "0.29 m/s": config: no entry by these words; by its value only: cases.wren.speeds.channel1 (site speed-channel); site named: none; line at rest: no');
-    expect(out).toContain('survey, nothing judged:   row "Odd row" = "1": config: no entry by these words; site named: none; line at rest: yes, from [30.00, 30.00] at the heart to [90.00, 40.00] at the row (the line\'s first point); the heart\'s end: not read');
+    expect(out).toContain('survey, nothing judged:   row "Channel 1" = "34 × 9 mm": config: cases.wren.channels[0] (by name); site named: entrance (cases.wren.channels[0].anchor); line at rest: yes, from [10.00, 10.00] at the heart to [90.00, 20.00] at the row (the end nearest the site\'s point in the drawn event); the heart\'s end: on the heart\'s own pixels; made-up words; where it lies at rest: not read');
+    expect(out).toContain('survey, nothing judged:   row "Thinnest wall" = "2.1 mm": config: cases.wren.wall.thinnest (by label); site named: wall-thinnest (cases.wren.sites.list[3].value = cases.wren.wall.thinnest); line at rest: no; NOT READ AT REST; where it lies at rest: not read');
+    expect(out).toContain('survey, nothing judged:   row "Speed in channel" = "0.29 m/s": config: no entry by these words; by its value only: cases.wren.speeds.channel1 (site speed-channel); site named: none; line at rest: no; where it lies at rest: not read');
+    expect(out).toContain('survey, nothing judged:   row "Odd row" = "1": config: no entry by these words; site named: none; line at rest: yes, from [30.00, 30.00] at the heart to [90.00, 40.00] at the row (the line\'s first point); the heart\'s end: not read; where it lies at rest: not read');
     expect(out).toContain('survey, nothing judged: IN-2, state "rest", no case: 0 rows; the drawn event carries: none');
     expect(out).toContain('survey, nothing judged: rows that draw a line with no site named in the config: 1: FI-4 "Odd row" (source loose)');
     expect(out).toContain('survey, nothing judged: sites named in the config that no row draws to: 3: speed-healthy (cases.wren; drawn event on FI-3, FI-4; a label\'s line on FI-4); speed-channel (cases.wren; drawn event on no screen; a label\'s line on no screen); wall-thinnest (cases.wren; drawn event on no screen; a label\'s line on no screen)');
@@ -189,7 +189,7 @@ describe('the scene\'s picture when a screen was read',()=>{
     const pages=[page('A',none),page('B',two),page('C',null),page('D',none),page('E')];
     const s=surveyOf(config,pages),out=surveyLines(s,{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
     expect(s.picture).toEqual({read:3,stepped:[{screen:'B',steps:2,log:['reflection-size 1024 to 512 at frame 181','pixel-ratio 1 to 0.75 at frame 362'],pixelRatio:.75}],notStepped:['A','D'],notRead:['C','E']});
-    expect(out.at(-2)).toBe('the scene\'s picture when each screen was read (the scene\'s own readout, the steps of its frame-rate fallback): stepped down on 1 of 5 screens: B (2 steps: reflection-size 1024 to 512 at frame 181, pixel-ratio 1 to 0.75 at frame 362; pixel ratio then 0.75); not stepped down on 2: A, D; not read on 2 (the page gave no readout that says): C, E');
+    expect(out.at(-3)).toBe('the scene\'s picture when each screen was read (the scene\'s own readout, the steps of its frame-rate fallback): stepped down on 1 of 5 screens: B (2 steps: reflection-size 1024 to 512 at frame 181, pixel-ratio 1 to 0.75 at frame 362; pixel ratio then 0.75); not stepped down on 2: A, D; not read on 2 (the page gave no readout that says): C, E');
     expect(out.at(-1)).toBe('5 screens, 0 rows drawn at rest and 0 not drawn (0 in the page), 0 lines from a row at rest, 0 rows with a site named, 0 NOT READ AT REST. No verdict is made and no check hangs on this');
     expect(out).toContain('A, state "rest", no case: 0 rows; the drawn event carries: none');
     // Ordered by the lead, 9:00 AM MT: per screen, the steps (their count, and the tier) are printed with the reading.
@@ -200,10 +200,69 @@ describe('the scene\'s picture when a screen was read',()=>{
     expect(under('E')).toBe('  the scene\'s picture when this screen was read: not read (the page gave no readout that says)');
     expect(s.screens.map(x=>x.picture.read)).toEqual([true,true,false,true,false]);
     const clean=surveyLines(surveyOf(config,[page('A',none),page('D',none)]),{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
-    expect(clean.at(-2)).toBe('the scene\'s picture when each screen was read (the scene\'s own readout, the steps of its frame-rate fallback): stepped down on 0 of 2 screens; not stepped down on 2: A, D; not read on 0');
+    expect(clean.at(-3)).toBe('the scene\'s picture when each screen was read (the scene\'s own readout, the steps of its frame-rate fallback): stepped down on 0 of 2 screens; not stepped down on 2: A, D; not read on 0');
   });
   it('is carried from the page by the instrument: the readout\'s quality, kept with the screen',()=>{
     const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
     for(const word of ['quality:r.quality','picture:pictureOf(read.readout)'])expect(tool.includes(word),word).toBe(true);
+  });
+});
+
+// Ordered by the lead, 5 December 2026, 9:00 AM MT: for each row drawn at rest, one of three words: in the window; in a scrolling
+// box but outside what that box shows at rest; outside the window. And one count line. Why: "drawn at rest" is the browser's word
+// and does not mean "in view" (on BUILT efa3a01 at 834x1194 the rows of the bottom sheet's foot lie below what the sheet shows).
+describe('where a row drawn at rest lies',()=>{
+  const window=[800,600],sheet={scrolls:true,box:[0,400,800,200],name:'div.sheetBody'},fixed={scrolls:false,box:[0,0,100,100],name:'div.strip'};
+  const IN='in the window',BOX='in a scrolling box but outside what that box shows at rest',OUT='outside the window';
+  it('is one of three words, by the middle of the row\'s own box',()=>{
+    expect(viewOf({box:[10,10,100,20],window,clips:[]})).toEqual({word:IN,cut:false});
+    expect(viewOf({box:[10,700,100,20],window,clips:[]})).toEqual({word:OUT,cut:false});
+    expect(viewOf({box:[900,10,100,20],window,clips:[]})).toEqual({word:OUT,cut:false});
+    // Inside a scrolling box, and inside what the box shows: in the window.
+    expect(viewOf({box:[10,450,100,20],window,clips:[sheet]})).toEqual({word:IN,cut:false});
+    // Inside a scrolling box and below what it shows. It is also below the window; the box is named first, since the box is what a visitor would move.
+    expect(viewOf({box:[10,900,100,20],window,clips:[sheet]})).toEqual({word:BOX,cut:false,by:'div.sheetBody'});
+    // Below what the box shows and still inside the window's own edges: the box hides it all the same.
+    expect(viewOf({box:[10,300,100,20],window,clips:[sheet]})).toEqual({word:BOX,cut:false,by:'div.sheetBody'});
+    // The box shows it, and the box itself hangs out of the window there.
+    expect(viewOf({box:[10,650,100,20],window,clips:[{scrolls:true,box:[0,400,800,400],name:'div.tall'}]})).toEqual({word:OUT,cut:false});
+    // The nearest box that hides it is named.
+    expect(viewOf({box:[10,900,100,20],window,clips:[{scrolls:true,box:[0,850,800,20],name:'div.inner'},sheet]})).toEqual({word:BOX,cut:false,by:'div.inner'});
+  });
+  it('says so where an edge cuts the row; the word is still that of its middle',()=>{
+    expect(viewOf({box:[10,590,100,20],window,clips:[]})).toEqual({word:OUT,cut:true});
+    expect(viewOf({box:[10,585,100,20],window,clips:[]})).toEqual({word:IN,cut:true});
+    expect(viewOf({box:[10,585,100,20],window,clips:[sheet]})).toEqual({word:IN,cut:true});
+    expect(viewOf({box:[10,595,100,20],window,clips:[sheet]})).toEqual({word:BOX,cut:true,by:'div.sheetBody'});
+  });
+  it('gives none of the three where it cannot: a box that cuts the row off and does not scroll, or no box read',()=>{
+    expect(viewOf({box:[10,300,100,20],window,clips:[fixed]})).toEqual({word:'none of the three: cut off by a box that does not scroll',cut:false,by:'div.strip'});
+    expect(viewOf(undefined)).toEqual({word:'not read'});
+    expect(viewOf({box:[10,10,0,0],window,clips:[]})).toEqual({word:'not read'});
+    expect(viewOf({box:[10,10,100,20],clips:[]})).toEqual({word:'not read'});
+  });
+  const at=(box,clips=[])=>({box,clips});
+  const pages=[{code:'A',address:'x/',case:'',state:'rest',ready:true,anchors:[],marks:[],window,
+    rows:[{words:'One',value:'1',source:null,at:at([10,10,100,20])},{words:'Two',value:'2',source:null,at:at([10,900,100,20],[sheet])},{words:'Three',value:'3',source:null,at:at([10,595,100,20],[sheet])},
+      {words:'Four',value:'4',source:null,at:at([10,700,100,20])},{words:'Five',value:'5',source:null,at:at([10,300,100,20],[fixed])},{words:'Six',value:'6',source:null}],
+    notDrawn:[{words:'Seven',value:'7',source:null,hiddenBy:'a closed disclosure ("Head")'}]}];
+  const s=surveyOf(config,pages),out=surveyLines(s,{limits:'x'}).map(l=>l.slice('survey, nothing judged: '.length));
+  it('is printed at the end of each row\'s line, with the name of the box where a box hides it',()=>{
+    const tail=words=>out.find(l=>l.startsWith(`  row "${words}"`)).split('; where it lies at rest: ')[1];
+    expect(['One','Two','Three','Four','Five','Six'].map(tail)).toEqual([IN,BOX+' (the box: div.sheetBody)',BOX+' (the box: div.sheetBody), cut at an edge',OUT,
+      'none of the three: cut off by a box that does not scroll (the box: div.strip)','not read']);
+    // A row that is not drawn is no row at rest and is given no such word.
+    expect(out.find(l=>l.includes('"Seven"')).includes('where it lies')).toBe(false);
+  });
+  it('is counted in one line, and moves no other count',()=>{
+    expect(s.view).toEqual({rows:6,inWindow:1,inBox:2,outside:1,none:1,notRead:1,cut:1});
+    expect(out.at(-2)).toBe('where the 6 rows drawn at rest lie (each row\'s own box, its words and its value together, by its middle; what lies on top of it is not asked): 1 in the window; 2 in a scrolling box but outside what that box shows at rest; 1 outside the window; 1 none of the three; 1 not read; an edge cuts 1 of the 6');
+    expect(out.at(-1)).toBe('1 screens, 6 rows drawn at rest and 1 not drawn (7 in the page), 0 lines from a row at rest, 0 rows with a site named, 0 NOT READ AT REST. No verdict is made and no check hangs on this');
+    expect(s.counts).toEqual({screens:1,rows:6,notDrawn:1,lines:0,named:0,notReadAtRest:0});
+  });
+  it('is read by the instrument from the page as it stands: each row\'s box, the boxes round it that cut, the window; nothing is moved',()=>{
+    const tool=readFileSync(new URL('./row-sites.mjs',import.meta.url),'utf8');
+    for(const word of ['at:atOf(','window:read.window','overflowX','overflowY','clientWidth','clientHeight'])expect(tool.includes(word),word).toBe(true);
+    for(const word of ['.click(','.hover(','mouse.','keyboard.','.tap(','dispatchEvent','scrollTo','scrollBy','scrollIntoView','scrollTop=','scrollLeft=','.wheel('])expect(tool.includes(word),word).toBe(false);
   });
 });

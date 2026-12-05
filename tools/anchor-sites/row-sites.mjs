@@ -8,7 +8,10 @@
 //   the rows: every entry of a description list the page shows (its words and its value as written), and any other
 //     element the page marks as the source of a hairline (data-hairline-source). A row at rest is a row the page
 //     draws: the browser is asked (checkVisibility). A row that has a box and is not drawn (inside a closed
-//     disclosure) is listed apart with the name of what hides it, and is not counted as a row at rest;
+//     disclosure) is listed apart with the name of what hides it, and is not counted as a row at rest.
+//     "Drawn" does not mean "in view": each row drawn at rest is given one of three words for where it lies (in the
+//     window; in a scrolling box but outside what that box shows at rest; outside the window), by the middle of its own
+//     box, and one line counts them. Nothing is moved to find it out;
 //   the lines: the hairline layer's own marks (data-hairline-id, -part, -kind, -state and the line's two ends);
 //   the sites the scene says it drew: the last "priorbeat:drawn" the page heard (listened for, never sent);
 //   the scene's picture at that moment: the steps its frame-rate fallback had taken, and the tier, from the scene's own
@@ -90,12 +93,35 @@ try{
       const drawn=el=>typeof el.checkVisibility!=='function'||el.checkVisibility({contentVisibilityAuto:true,opacityProperty:true,visibilityProperty:true});
       const hiddenBy=el=>{const shut=el.closest('details:not([open])'),head=shut?.querySelector(':scope > summary');
         return shut&&!(head&&head.contains(el))?`a closed disclosure ("${text(head).slice(0,40)||'no words on its head'}")`:'not found: the browser says it is not drawn';};
-      const rows=[],hidden=[],notDrawn=[],seen=new Set(),put=(el,row)=>!shown(el)?hidden.push(row):drawn(el)?rows.push(row):notDrawn.push({...row,hiddenBy:hiddenBy(el)});
+      // Where a row lies, for the core's three words (viewOf): its own box (its words and its value together) and the boxes
+      // round it that cut what lies outside them, nearest first, each as it stands. Nothing is moved. A box counts when it
+      // holds the row's place (a row placed out of the flow is cut only by what holds its place) and one of its two
+      // overflows is not "visible"; it scrolls when one is "auto" or "scroll". Its inner box (inside its borders) is what
+      // it shows. The page's own two outer elements are left out: the window stands for them.
+      const name=el=>el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(el.classList.length?'.'+el.classList[0]:'');
+      const atOf=(el,also)=>{
+        const a=el.getBoundingClientRect(),b=also?.getBoundingClientRect(),FAR=1e9;
+        const box=b&&b.width>=1&&b.height>=1?[Math.min(a.left,b.left),Math.min(a.top,b.top),Math.max(a.right,b.right)-Math.min(a.left,b.left),Math.max(a.bottom,b.bottom)-Math.min(a.top,b.top)]:[a.left,a.top,a.width,a.height];
+        const clips=[];let placed=getComputedStyle(el).position;
+        for(let up=el.parentElement;up&&up!==document.body&&up!==document.documentElement;up=up.parentElement){
+          const cs=getComputedStyle(up);
+          const holdsFixed=cs.transform!=='none'||cs.filter!=='none'||cs.perspective!=='none'||(cs.backdropFilter??'none')!=='none'||/paint|layout|strict|content/.test(cs.contain)||/transform|filter|perspective/.test(cs.willChange);
+          if(placed==='fixed'&&!holdsFixed)continue;
+          if(placed==='absolute'&&!holdsFixed&&cs.position==='static')continue;
+          placed=cs.position;
+          if(cs.overflowX==='visible'&&cs.overflowY==='visible')continue;
+          const r=up.getBoundingClientRect(),x=r.left+up.clientLeft,y=r.top+up.clientTop;
+          clips.push({scrolls:/auto|scroll/.test(cs.overflowX+' '+cs.overflowY),name:name(up),
+            box:[cs.overflowX==='visible'?-FAR:x,cs.overflowY==='visible'?-FAR:y,cs.overflowX==='visible'?2*FAR:up.clientWidth,cs.overflowY==='visible'?2*FAR:up.clientHeight]});
+        }
+        return {box,clips};
+      };
+      const rows=[],hidden=[],notDrawn=[],seen=new Set(),put=(el,row,also)=>!shown(el)?hidden.push(row):drawn(el)?rows.push({...row,at:atOf(el,also)}):notDrawn.push({...row,hiddenBy:hiddenBy(el)});
       for(const dt of document.querySelectorAll('dl dt')){
         const dl=dt.closest('dl'),holder=dt.closest('[data-hairline-source]'),own=holder&&dl.contains(holder)?holder:null;
         let dd=dt.nextElementSibling;while(dd&&dd.tagName!=='DD'&&dd.tagName!=='DT')dd=dd.nextElementSibling;
         if(own)seen.add(own);
-        put(dt,{words:text(dt),value:dd&&dd.tagName==='DD'?text(dd):'',source:own?own.getAttribute('data-hairline-source'):null});
+        put(dt,{words:text(dt),value:dd&&dd.tagName==='DD'?text(dd):'',source:own?own.getAttribute('data-hairline-source'):null},dd&&dd.tagName==='DD'?dd:null);
       }
       // A source mark on anything that is not a row of a description list: read as a row too, by its own words.
       for(const el of document.querySelectorAll('[data-hairline-source]'))if(!seen.has(el)&&!el.querySelector('dt')&&!el.closest('dt,dd'))
@@ -105,10 +131,11 @@ try{
         state:el.getAttribute('data-hairline-state'),x1:num(el,'x1'),y1:num(el,'y1'),x2:num(el,'x2'),y2:num(el,'y2'),cx:num(el,'cx'),cy:num(el,'cy'),r:num(el,'r'),tag:el.tagName.toLowerCase()}));
       const layer=document.querySelector('[data-hairline-layer]'),lb=layer?.getBoundingClientRect(),d=window.__rowSitesDrawn,r=h?.priorbeatReadout?.();
       return {screen:h?.dataset.screen??null,case:h?.dataset.case??'',state:h?.dataset.heartState??null,rows,hidden,notDrawn,marks,layerAt:lb?[lb.x,lb.y]:null,viewBox:layer?.getAttribute('viewBox')??null,
+        window:[document.documentElement.clientWidth,document.documentElement.clientHeight],
         lists:{ol:document.querySelectorAll('main ol > li, aside ol > li').length},
         anchors:d?.anchors?.map(a=>({id:a.id,screen:a.screen,facing:a.facing}))??[],
         readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,quality:r.quality}:null};});
-    const p={code:screen.code,address:screen.address,case:read.case,state:read.state,ready,anchors:read.anchors,marks:read.marks,rows:read.rows,notDrawn:read.notDrawn,picture:pictureOf(read.readout),ends:{}};
+    const p={code:screen.code,address:screen.address,case:read.case,state:read.state,ready,anchors:read.anchors,marks:read.marks,rows:read.rows,notDrawn:read.notDrawn,picture:pictureOf(read.readout),window:read.window,ends:{}};
     if(read.screen!==screen.code)say(`${screen.code}: the page names itself "${read.screen}"`);
     if(!ready)say(`${screen.code}: the heart did not say it was ready within ${waitS} s; the page is read as it stood`);
     if(read.hidden.length)say(`${screen.code}: ${read.hidden.length} rows are in the page and not shown (${read.hidden.map(r=>'"'+r.words+'"').join(', ')}); left out`);
