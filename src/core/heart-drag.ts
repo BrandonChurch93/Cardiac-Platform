@@ -173,10 +173,12 @@ export function takeHold(grab:Grab,radius:GrabRadius,handAcross:number):Hold{
   const a0=row(ACROSS,center[0],center[1]+high,center[2],1),a1=mm*row(ACROSS,right.x,0,right.z,0),a2=mm*row(ACROSS,ahead.x,0,ahead.z,0);
   const b0=row(DIVIDE,center[0],center[1]+high,center[2],1),b1=mm*row(DIVIDE,right.x,0,right.z,0),b2=mm*row(DIVIDE,ahead.x,0,ahead.z,0);
   /** Where the point stands across the view at angle `t`, and how fast that changes with the angle. */
-  const place=(t:number)=>(a0+a1*Math.sin(t)+a2*Math.cos(t))/(b0+b1*Math.sin(t)+b2*Math.cos(t));
-  const pace=(t:number)=>{const over=a0+a1*Math.sin(t)+a2*Math.cos(t),under=b0+b1*Math.sin(t)+b2*Math.cos(t);return ((a1*Math.cos(t)-a2*Math.sin(t))*under-over*(b1*Math.cos(t)-b2*Math.sin(t)))/(under*under);};
+  const under=(t:number)=>b0+b1*Math.sin(t)+b2*Math.cos(t);
+  const place=(t:number)=>(a0+a1*Math.sin(t)+a2*Math.cos(t))/under(t);
+  const pace=(t:number)=>{const over=a0+a1*Math.sin(t)+a2*Math.cos(t),below=under(t);return ((a1*Math.cos(t)-a2*Math.sin(t))*below-over*(b1*Math.cos(t)-b2*Math.sin(t)))/(below*below);};
   const limit=ARC_LIMIT_DEG*Math.PI/HALF_TURN_DEG,edges=[place(-limit),place(limit)],paces=[pace(-limit),pace(limit)];
-  if(![...edges,...paces].every(Number.isFinite)||!(edges[1]>edges[0])||!(paces[0]>0)||!(paces[1]>0))return plain;
+  // A circle that is in front of the eye from one limit to the other, and crosses the view left to right all that way; else none.
+  if(![...edges,...paces].every(Number.isFinite)||![0-limit,0,limit].every(t=>under(t)>0)||!(edges[1]>edges[0])||!(paces[0]>0)||!(paces[1]>0))return plain;
   const past=(across:number)=>!(across>=edges[0]&&across<=edges[1]);
   /** The point's angle for a hand at `across`: on the arc within the limit, straight on past it. */
   const angle=(across:number)=>{

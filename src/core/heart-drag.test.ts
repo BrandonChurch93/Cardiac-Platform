@@ -249,4 +249,13 @@ describe('a long drag',()=>{
     expect(hold.turn(across(460))).toBeCloseTo(60*dragTurnPerPx(150),12);expect(hold.fromDeg).toBe(0);expect(hold.straight(across(460))).toBe(true);
     const none0=takeHold(grab,{px:0,by:'canvas'},across(400));expect(none0.turn(across(460))).toBe(0);
   });
+  it('a circle that passes behind the eye inside the limit is no circle to follow: the straight rule, all the way',()=>{
+    // 400 mm from the line, the eye; the point met stands 100 mm in front of the line and 700 mm to the side: its circle, 48 degrees
+    // round from face-on, lies 473 mm toward the eye, behind it.
+    const camera=shifted(0,0,0),met=point(0,[0,0,0],100,700,0);
+    expect(Math.hypot(100,700)*Math.cos(ARC_LIMIT_DEG*Math.PI/180)).toBeGreaterThan(400);
+    const hold=takeHold({camera,center:[0,0,0],met,canvas:CANVAS,envelope:none,kept:none,outline:none},{px:900,by:'tissue'},across(700));
+    for(const px of [-200,640,760,3000]){expect(hold.turn(across(px))).toBeCloseTo((px-700)*dragTurnPerPx(900),12);expect(hold.straight(across(px))).toBe(true);}
+    expect(hold.fromDeg).toBe(0);
+  });
 });
