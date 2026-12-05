@@ -191,7 +191,9 @@ import config from '../../config/showcase.json';
  * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
  *   the scene was mounted, of animation callbacks in which the scene was
  *   animating (clock running, on screen, page visible, sized) and work on
- *   heart.envelope ran since the callback before, or was still to be done.
+ *   heart.envelope ran since the callback before, or was still to be done,
+ *   or the sort of the heart's triangles for the pointer's rays was made
+ *   since the callback before (its ms are taken off that interval too).
  *   They are to be left out of any quoted frame rate: a
  *   frame rate may be quoted only over a stretch of time in which this count
  *   did not rise: read it before and after, and refuse the stretch if it

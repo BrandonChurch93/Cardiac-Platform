@@ -270,13 +270,16 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     };
     // `shown` is the view of the frame drawn last; `unfinished` is that view while its envelope is still being worked out.
     let shown:EnvelopeInput|null=null,unfinished:EnvelopeInput|null=null,worked=false;
-    // `leftOut`: animated callbacks with envelope work in the interval before them, or still to do at them (the readout's
-    // quality.callbacksLeftOut). `envelopeMs`: the time of the envelope work that could hold a callback back (with the draw itself, or
-    // in a forced slice) since the animation callback before last began; the fallback takes it off the interval it fell in.
+    // `leftOut`: animated callbacks with envelope work in the interval before them, or still to do at them, or with the sort of the
+    // heart's triangles in that interval (the readout's quality.callbacksLeftOut). `envelopeMs`: the time of the work that could hold
+    // a callback back and that no lower level would spare (envelope work with the draw itself or in a forced slice; the sort's task)
+    // since the animation callback before last began; the fallback takes it off the interval it fell in (lead, 10:30 AM MT,
+    // 5 December 2026: "The rule: the fallback counts only time a lower level would spare."). `sortedBetween`: the sort was made
+    // since the last callback.
     // `owed`: an envelope was finished on a held clock, where nothing more is drawn by itself, so no event has carried it yet.
     // `due`: when the next animation callback is expected. `sliced`: a slice has been worked since the last callback.
     // `workedBetween`: envelope work has run between callbacks since the last one.
-    let leftOut=0,owed=false,envelopeMs=0,due=0,sliced=false,workedBetween=false,callbackBefore=0;
+    let leftOut=0,owed=false,envelopeMs=0,due=0,sliced=false,workedBetween=false,sortedBetween=false,callbackBefore=0;
     const clock=()=>performance.now();
     const envelopeWork=(input:EnvelopeInput,budgetMs:number)=>{const from=clock(),done=envelope.work(input,budgetMs);envelopeMs+=clock()-from;return done;};
     // One slice of the envelope, in a task between two animation callbacks. It asks for the next one itself while one fits.
@@ -364,8 +367,13 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // ready mark and after each change of the drawn meshes."). The heart's drawn triangles are sorted for the rays that meet the
     // tissue (tissue-hit.ts), in one task between two animation callbacks (between-callbacks.ts). It is asked for when the mark
     // goes up and after any picture drawn while the mark stands whose meshes are not the ones sorted; never before the mark. A
-    // ray that comes before the task has run sorts for itself, as every first ray did before (`lamp.hit`).
-    const sorting=betweenCallbacks(()=>{if(heart)lamp.sort(heart.organ,drawnHeartMeshes(heart.organ));});cleanup.push(()=>sorting.close());
+    // ray that comes before the task has run sorts for itself, as every first ray did before (`lamp.hit`). The task's time is not
+    // the scene's load: it is taken off the interval the fallback measures, and the callback after it is counted as left out.
+    const sorting=betweenCallbacks(()=>{
+      if(!heart)return;
+      const from=clock();
+      if(lamp.sort(heart.organ,drawnHeartMeshes(heart.organ))){envelopeMs+=clock()-from;sortedBetween=true;}
+    });cleanup.push(()=>sorting.close());
     sortIfDue=meshes=>{if(marked&&heart&&!lamp.sorted(meshes??drawnHeartMeshes(heart.organ)))sorting.ask();};
     let lampLevel=0,lampPoint:readonly [number,number,number]|null=null,lampDirty=false,lampDrawn=0,lampAzimuth=core.azimuth,lampWidth:number|null=null;
     const page=typeof document.querySelectorAll==='function'&&!!document.body;
@@ -527,8 +535,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // the envelope (lead, 6:14 PM MT, 4 December 2026). Not while off screen or hidden: then when the heart is next seen.
       if(owed&&onScreen&&!document.hidden){owed=false;draw();}
       // Measured on every animation callback of an unbroken animated run, drawn or not: the screen's own cadence under this scene's load.
-      const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked;
-      if(animating&&enveloping)leftOut++;
+      const animating=moving&&onScreen&&!document.hidden&&ratio!==null,enveloping=slicing||worked,sorted=sortedBetween;sortedBetween=false;
+      if(animating&&(enveloping||sorted))leftOut++;
       // Where the address named the level, no callback is one the fallback measures: no window, no decision, no step, no log.
       rate.frame(now,animating&&!levelHeld,envelopeBefore);worked=false;callback=null;
       raf=requestAnimationFrame(tick);
