@@ -2,7 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import {forget,pump} from './between-callbacks.double';
-import type {DrawnDetail,ReadoutV1} from './scene-readout';
+import type {DrawnDetail,ReadoutV2} from './scene-readout';
 import {followDrawn} from './drawn-time';
 
 /** A move of the scrubber while the wave plays stops it AT THE PLACE PRESSED (lead, 9:19 PM MT, 4 December 2026).
@@ -51,7 +51,7 @@ function setup(search='',reduced=false){
   const host=new El(),events:DrawnDetail[]=[];
   host.addEventListener('priorbeat:drawn',e=>events.push((e as CustomEvent<DrawnDetail>).detail));
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
-  const read=()=>(host as unknown as {priorbeatReadout():ReadoutV1}).priorbeatReadout();
+  const read=()=>(host as unknown as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
   /** One animation callback: a sixtieth of a second later, as on a 60 Hz screen, unless another wait is given in ms. */
   const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);pump();};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));

@@ -1,7 +1,7 @@
 // The truth instrument for the tissue layers (Scar, Channels), run against the BUILT product (dist/), in one headless Chromium.
 //
 //   npm run build
-//   node tools/anchor-sites/scar-truth.mjs [--path /app/case/c-0417/findings/rhythm/wave/] [--size 1920x1080|wide|medium|tablet|phone] [--frame 0] [--layer Scar|Channels] [--wait 30] [--dist dist] [--diagnosis]
+//   node tools/anchor-sites/scar-truth.mjs [--path /app/case/c-0417/findings/rhythm/wave/] [--size 1920x1080|wide|medium|tablet|phone] [--frame 0] [--layer Scar|Channels] [--wait 30] [--dist dist] [--diagnosis] [--split]
 //
 // It opens the screen held at ?studyFrame=<frame> and waits, up to --wait seconds, for the page's own word that
 // the layer is in the picture (the heart element's data-tissue-layers; the place of the tissue comes from a
@@ -20,11 +20,16 @@
 // The picture is the page's, so a box of the page laid over the canvas (a label, a line, a panel) is in it.
 // The instrument reads which boxes paint there (page-boxes.mjs), before the first picture and after the last,
 // counts the changed pixels under them apart, and prints how much of the layer lay under them: its limit.
+// It reads the readout's version first, prints it, and cannot judge a version whose keys it has not read (1 and 2 today).
 // It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
 // The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge, 3 UNPROVEN.
 // With --diagnosis it gives no verdict: every line it prints is headed "diagnosis, not a verdict", it prints for
 // each part of base and each band of strength the count of own pixels, the mean of the number and the mean step,
 // and the exit code is 4.
+// With --split (Scar only) it gives no verdict either, every line headed the same way, exit code 4: for each part of
+// base and each band of strength it prints the mean of each factor the scene multiplies there, by the scene's own code
+// (scar-split.mjs), what the later coverings leave, the step those foretell and the step measured. It runs only in a
+// tree that holds the scene's term; in any other it says so and stops (exit code 2).
 // It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
 import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -36,17 +41,22 @@ import {build} from 'vite';
 import {serve} from '../layoutcheck/serve.mjs';
 import * as M from './model.mjs';
 import {readPage,paintedShapes,coverOf} from './page-boxes.mjs';
-import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,exitCodeOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf} from './scar-truth-core.mjs';
+import {SCENE_FILES,VESSEL,loadSceneTerm,rimLines,rimOf,sceneFactorsOf,sceneFilesIn,splitLines,splitOf,vesselField,vesselLeftOf,vesselPinOf} from './scar-split.mjs';
+import {boxLimit,sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,diagnosisLines,lines,FLOOR,SHOW,STATED,exitCodeOf,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,rampsOf,riseOf,stepOf,muscleShowOf,showPartOf,programTermsOf,readoutVersionOf} from './scar-truth-core.mjs';
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
 const sizeArg=arg('size','1920x1080'),named=M.config.layout.sizes[sizeArg];
 const path=arg('path','/app/case/c-0417/findings/rhythm/wave/'),[vw,vh]=named?[named.width,named.height]:sizeArg.split('x').map(Number),frame=Number(arg('frame','0')),layer=arg('layer','Scar'),waitS=Number(arg('wait','30')),dist=resolve(root,arg('dist','dist'));
-const diagnosis=process.argv.includes('--diagnosis'),HEAD='diagnosis, not a verdict: ';
-const say=s=>console.log(diagnosis&&!s.startsWith(HEAD)?HEAD+s:s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);};
+const diagnosis=process.argv.includes('--diagnosis'),split=process.argv.includes('--split'),HEAD='diagnosis, not a verdict: ';
+const say=s=>console.log((diagnosis||split)&&!s.startsWith(HEAD)?HEAD+s:s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);};
 if(!existsSync(resolve(dist,'index.html')))stop('no built product at '+dist+' (run npm run build)');
 if(!(vw>0&&vh>0&&Number.isInteger(frame)&&frame>=0&&waitS>=0))stop('bad --size, --frame or --wait');
 if(!['Scar','Channels'].includes(layer))stop(`no rule says which cells the ${layer} layer paints (Scar or Channels)`);
+if(split&&diagnosis)stop('--split and --diagnosis are two diagnoses; ask for one');
+if(split&&layer!=='Scar')stop('the split is of the Scar layer\'s step only');
+// The split runs the scene's own term. It is on the scene's branch; a tree without it is not diagnosed, and no browser is started.
+if(split&&sceneFilesIn(root).missing.length)stop('the split cannot be made: the scene\'s term is not in this tree (not here: '+sceneFilesIn(root).missing.join(', ')+')');
 
 /** The product's own beat (src/world/heart/beat.ts), made runnable here by the repo's own vite, in memory. */
 async function productBeat(){
@@ -75,7 +85,7 @@ try{
   const picture=async()=>{const {data,info}=await sharp(await page.screenshot()).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     if(info.width!==vw||info.height!==vh)stop(`the picture is ${info.width}x${info.height}, not ${vw}x${vh}`);return data;};
   const facts=()=>page.evaluate(()=>{const h=document.getElementById('priorbeat-heart'),r=h.priorbeatReadout?.();
-    return {layersOff:h.dataset.layersOff??'',screen:h.dataset.screen,renderedState:h.dataset.renderedState,readout:r?{canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,floor:r.floor}:null};});
+    return {layersOff:h.dataset.layersOff??'',screen:h.dataset.screen,renderedState:h.dataset.renderedState,readout:r?{version:r.version,canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,floor:r.floor}:null};});
   // The page's own word for what the tissue shows; null when the heart element carries no such mark at all.
   const mark=()=>page.evaluate(()=>document.getElementById('priorbeat-heart').getAttribute('data-tissue-layers')),word=layer.toLowerCase(),show=m=>m===null?'not there':'"'+m+'"';
   const ask=enabled=>page.evaluate(([layer,enabled])=>{document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail:{layer,enabled}}));},[layer,enabled]);
@@ -85,6 +95,10 @@ try{
   if(drawn.ok)await settle();
   const before=await facts();
   if(!before.readout?.heart?.outline||!before.readout.canvas?.cssBox)stop('the page gives no readout of the heart (priorbeatReadout)');
+  // The readout's version: printed, and a version whose keys nobody here has read stops the run before any picture.
+  const version=readoutVersionOf(before.readout);
+  if(!version.known)stop(version.words);
+  say(version.words);
   if(before.layersOff.split(' ').includes(layer))stop(`the page starts with ${layer} already off`);
   // The page's boxes over the canvas, read before the first picture and again after the last: a box may come or go with the switch.
   const cb=before.readout.canvas.cssBox,within=[Math.max(0,cb[0]),Math.max(0,cb[1]),Math.min(vw,cb[0]+cb[2]),Math.min(vh,cb[1]+cb[3])];
@@ -146,14 +160,41 @@ try{
   say(limit.words+' Whether a box is in front of the canvas or behind it is not worked out: every box that paints is counted as over it.');
   const changed=differing(on,off,vw,vh,box),unsteady=differing(on,again,vw,vh,box);
   // Like base: how much of the muscle shows at a pixel, by weight, in equal parts. The program's lines are held to the pin first.
-  const program=programTermsOf(readFileSync(new URL('../../src/world/heart/tissue.ts',import.meta.url),'utf8'));
+  const programText=readFileSync(new URL('../../src/world/heart/tissue.ts',import.meta.url),'utf8'),program=programTermsOf(programText);
   if(program.sha256!==SHOW.programSha256)stop('the heart\'s program (src/world/heart/tissue.ts, from "float sept=" to "diffuseColor.rgb=") is not the one the muscle\'s show by weight was made for; scar-truth.test.mjs says what to do');
   const decide=layer==='Scar';
   say(`like base: how much of the muscle shows at a pixel, by weight (the heart's program fed with the heart file's weights only; the grain, the vessel picture, the film and the septa are left out), in ${SHOW.parts} equal parts; `+
     (decide?'the rise is judged inside each part, and the pooled figure is printed, not the verdict':'the pooled measure is the verdict for this layer, and the parts are printed as figures'));
   const number=muscleShowOf(raster,model.ext);
   const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm}),stepOf(on,off),{under,classOf:showPartOf(number),classesDecide:decide,numberOf:diagnosis?number:null});
-  if(diagnosis){
+  if(split){
+    // No verdict is worked out and none is printed.
+    const L=M.config.look?.layers;
+    if(edgeMm===null||!(L?.scar?.amount>0&&L.scar.edgeMm>0&&L.channels?.edgeMm>0&&L.patchFadeMm>=0)||!/^#[0-9a-f]{6}$/i.test(L.scar.color??''))
+      stop('the split needs the look\'s own numbers (config look.layers: scar.color, scar.amount, scar.edgeMm, channels.edgeMm, patchFadeMm)');
+    if(JSON.stringify(vesselPinOf(programText))!==JSON.stringify(VESSEL))stop('the heart\'s program does not hold the vessel picture\'s lines as scar-split.mjs has them; scar-split.test.mjs says what to do');
+    const scene=await loadSceneTerm(root,{build}),factors=sceneFactorsOf(scene,{raster,mesh:model.ext,reg:model.reg,caseId:M.caseId,look:L});
+    const vessel=vesselLeftOf(raster,model.ext,vesselField(root)),pale=[1,3,5].map(i=>parseInt(L.scar.color.slice(i,i+2),16));
+    const ramps=rampsOf(cells,{edgeMm,fadeMm}),strength=strengthField(cells,{edgeMm,fadeMm}),measured=stepOf(on,off);
+    const valuesOf=k=>{const two=ramps(carry(k).uv),f=factors(k),show=number(k),v=vessel(k),left=show*v,far=Math.max(...[0,1,2].map(j=>Math.abs(pale[j]-off[4*k+j])));
+      return {own:f.own,depth:f.depth,patch:f.patch,term:f.term,edge:two.edge,fade:two.fade,strength:two.edge*two.fade,show,vessel:v,left,far,foretold:f.term*left*far,step:measured(k),
+        mm:f.mm,rimFace:f.rim,fading:f.patch<1?1:0,whole:f.patch<1&&two.fade>=1?1:0};};
+    const d=splitLines(splitOf(raster,carry,cells,strength,{classOf:showPartOf(number),valuesOf,under}),{layer,
+      words:{own:'the scene\'s own-cell factor',depth:'its depth factor (where own)',patch:'its patch-fade',term:`the term (own x depth x patch-fade x amount ${L.scar.amount})`,
+        edge:'this tool\'s edge ramp',fade:'this tool\'s fade ramp',strength:'this tool\'s strength (edge ramp x fade ramp)',show:'left by weight (fat, crown, region)',vessel:'left by the vessel picture',left:'left by both',
+        far:'levels from the pale to the picture with the layer off',foretold:'step foretold',step:'step measured',
+        mm:'the scene\'s way in from its rim, mm',rimFace:'pixels on a face that touches the scene\'s rim',fading:'pixels where the scene\'s patch-fade is under 1',whole:'of them, where this tool\'s fade ramp is 1'},
+      counts:['rimFace','fading','whole'],
+      digits:{far:2,foretold:2,step:2},
+      notes:[`the scene's factors are worked by the scene's own code (${SCENE_FILES.join(', ')}), bundled in memory; the place is the pixel's place on the heart at rest, on the scene's own chart`,
+        `bands: this tool's strength, an edge ramp over ${edgeMm} mm times a fade ramp over ${fadeMm} mm, both straight; parts: how much of the muscle shows by weight; both are the verdict's own cuts`,
+        `the pale is ${L.scar.color}, levels ${pale.join(', ')}; in the program's own count ${scene.linearColor(L.scar.color).map(x=>x.toFixed(4)).join(', ')}; the levels from it are the largest of red, green and blue, as the step is`,
+        'the step foretold is the term times what both coverings leave times those levels, worked at each pixel, then averaged; it takes the light, the tone curve and the screen\'s curve as straight, which they are not: a rough figure',
+        'NOT READ, the missing factors: the connective film (tissue.ts lines 75 to 78), the grain in the fat weight (line 59) and the septa (line 79); by the program\'s own numbers the film leaves 0.575 of the muscle or more and the septa 0.72 or more',
+        'the vessel picture is read at its full size (tissue.ts lines 56, 57, 67 to 69); the page reads a smaller copy where it is small on the screen']});
+    for(const l of rimLines(rimOf(scene,{mesh:model.ext,reg:model.reg,cells})))say(l);
+    for(const l of d.slice(0,-1))say(l);verdict=d.at(-1);code=4;
+  }else if(diagnosis){
     // No verdict is worked out and none is printed.
     if(!rise)throw Error('no edge is given for the layer, so there are no bands of strength to diagnose');
     const d=diagnosisLines(rise,`the ${layer} layer`);for(const l of d.slice(0,-1))say(l);verdict=d.at(-1);code=4;

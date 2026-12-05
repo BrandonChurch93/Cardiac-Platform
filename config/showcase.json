@@ -1369,6 +1369,28 @@
       "sent",
       "after"
     ],
+    "layers": {
+      "about": "What the tissue shows in each state. scar.states and channels.states name the states in which the scar, and the channels through it, are drawn; a state in neither list shows the plain tissue. The lists only grow as a case builds up: what is found stays found. Every name is one of heart.states. PROVISIONAL until the look sample.",
+      "scar": {
+        "states": [
+          "scar",
+          "channels",
+          "wave",
+          "lines",
+          "run",
+          "split"
+        ]
+      },
+      "channels": {
+        "states": [
+          "channels",
+          "wave",
+          "lines",
+          "run",
+          "split"
+        ]
+      }
+    },
     "bake": {
       "views": [
         {
@@ -3857,6 +3879,15 @@
     "reduced": {
       "fadeMs": 150
     },
+    "layers": {
+      "about": "The layers in the tissue. A layer comes and goes, by a change of state or by its switch, in row 23's ms.surface on its token. ms.choose is the time in which the chosen channel brightens and the others dim, on tokens.choose. PROVISIONAL until the look sample.",
+      "ms": {
+        "choose": 240
+      },
+      "tokens": {
+        "choose": "E-std"
+      }
+    },
     "tokens": {
       "E-out": {
         "type": "cubic-bezier",
@@ -5214,6 +5245,24 @@
       "structure": {
         "name": "bone white",
         "color": "#e2ded1"
+      }
+    },
+    "layers": {
+      "about": "How the layers in the tissue look. Every value is PROVISIONAL until the look sample. scar.color is the pale of the scar and scar.amount how far the muscle's own color goes to it where the scar is full. edgeMm is the width in millimetres over which a layer rises from its own edge. patchFadeMm is the width over which every layer fades to nothing where the wall's chart runs off its patch of the heart. channels.glow is the light a channel gives in the view's accent at level 1. channels.level is how lit a channel is: unpicked when none is chosen, chosen for the chosen one, others for the rest while one is chosen.",
+      "scar": {
+        "color": "#d8c2ad",
+        "amount": 0.7,
+        "edgeMm": 1.5
+      },
+      "patchFadeMm": 6,
+      "channels": {
+        "edgeMm": 1,
+        "glow": 0.6,
+        "level": {
+          "unpicked": 0.45,
+          "chosen": 1,
+          "others": 0.18
+        }
       }
     },
     "light": null,

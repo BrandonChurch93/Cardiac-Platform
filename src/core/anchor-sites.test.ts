@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three';
-import {NORMAL_STEP_MM,caseSites,type AnchorSite} from './anchor-sites';
+import {NORMAL_STEP_MM,SEEN_SLACK_MM,caseSites,sitesSeen,type AnchorSite} from './anchor-sites';
 import {anchorFacts,drawnDetail,readScene,type ReadoutSources} from './scene-readout';
 
 /** The anchor reader (lead, 10:55 PM MT, 4 December 2026). Every site here is made up, in this test's own config: the product's
@@ -25,11 +25,11 @@ function world({azimuth=0,frame=45,squeeze=.9,slug='c-1',deform=null as null|((p
   // Squeezes along the long axis at odd frames' times only, so a wrong time is visible.
   const pointAtTime=deform??((p:Vector3,seconds:number,out:Vector3)=>out.set(p.x,p.y*(Math.round(seconds*30)%2?squeeze:1),p.z));
   const dataset:Record<string,string|undefined>={screen:'FI-4',section:'',case:slug};
-  const source:ReadoutSources={host:{dataset},canvas:{width:1600,height:800,getBoundingClientRect:()=>({left:100,top:50,width:800,height:400})},
+  const source:ReadoutSources={asked:()=>({screen:dataset.screen,section:dataset.section,heartState:undefined,caseId:dataset.case}),canvas:{width:1600,height:800,getBoundingClientRect:()=>({left:100,top:50,width:800,height:400})},
     core:{camera,lastFrame:frame,info:()=>({samples:1,visitorTier:'balanced'}),setView:()=>({center:centre.toArray()})},
     heart:()=>({organ,pointAtTime,describe:()=>({restBpm:72})}),floor:()=>undefined,
     quality:()=>({pixelRatio:2,log:[],minFps:30,stepBelowFps:29.126}),frozen:()=>false,fps:30};
-  return {source,camera,organ,dataset};
+  return {source,camera,organ,tissue,pointAtTime,dataset};
 }
 /** Where a point of the room is drawn, by hand, for the eye at azimuth 0: CSS px of the page. */
 const drawn=(x:number,y:number,z:number):[number,number]=>{const depth=400-z;return [100+(x/(HALF*2*depth)+1)/2*800,50+(1-(y-5)/(HALF*depth))/2*400];};
@@ -130,9 +130,58 @@ describe('what the scene says of each site',()=>{
   it('the readout and the drawn event say the same of every site; the event leaves scenePoint out',()=>{
     const {source}=world(),sites:AnchorSite[]=caseSites(cases,'c-1');source.sites=()=>sites;
     const read=readScene(source),event=drawnDetail(source);
-    expect(read.anchors).toHaveLength(3);expect(read.anchors).toEqual(anchorFacts(source,cases));
+    expect(read.anchors).toHaveLength(3);expect(read.anchors).toEqual(anchorFacts(source,cases).map(a=>({...a,visible:null})));
     expect(event.anchors).toEqual(read.anchors.map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel})));
     for(const a of event.anchors)expect(Object.keys(a)).toEqual(['id','screen','depth','facing','rest','travel']);
     expect(Object.keys(event)).toEqual(['version','frame','pictureMs','envelope','anchors']);
+  });
+});
+
+describe('which sites are seen: the readout\'s anchors[].visible, worked only when the read asks for it',()=>{
+  /** A thin bar of tissue across the eye's line to the front site as it stands with the heart at rest, nine tenths of the way
+   * from the eye: the site in the room is (15, 25, 10), the eye (0, 5, 400), so the line is there at (13.5, 23, 49). */
+  const bar=(organ:Group)=>{
+    const wall=new Mesh(new BoxGeometry(10,2,2),new MeshBasicMaterial());wall.userData.restSpace='heart-local millimetres';wall.userData.layer='muscle';
+    wall.position.set(27,46,98);organ.add(wall);organ.updateMatrixWorld(true);return wall;
+  };
+  const seen=(source:ReadoutSources)=>readScene(source,{visible:true}).anchors.map(a=>a.visible);
+  const withSites=(w:ReturnType<typeof world>)=>{const sites=caseSites(cases,'c-1');w.source.sites=()=>sites;return w;};
+  it('is null on an ordinary read, and the rest of each entry is the same whether it is asked or not',()=>{
+    const {source}=withSites(world()),plain=readScene(source),asked=readScene(source,{visible:true});
+    expect(plain.anchors.map(a=>a.visible)).toEqual([null,null,null]);
+    for(const a of plain.anchors)expect(Object.keys(a)).toEqual(['id','scenePoint','screen','depth','facing','rest','travel','visible']);
+    expect(asked.anchors.map(a=>({...a,visible:null}))).toEqual(plain.anchors);
+  });
+  it('is true for a site that faces the eye with nothing before it, and false for one that faces away',()=>{
+    // Front faces the eye; back faces away; side faces along x, away from an eye straight in front.
+    expect(seen(withSites(world()).source)).toEqual([true,false,false]);
+    // From the side the side site is seen, and the front one, which faces along z, is not.
+    expect(seen(withSites(world({azimuth:Math.PI/2-.01})).source)).toEqual([false,false,true]);
+  });
+  it('is false for a site that faces the eye behind other tissue of the heart, and facing still says true',()=>{
+    const w=withSites(world({frame:44}));bar(w.organ);
+    const [front]=readScene(w.source,{visible:true}).anchors;
+    expect(front.facing).toBe(true);expect(front.visible).toBe(false);
+  });
+  it('only drawn tissue of the heart hides: not tissue that is hidden, nor an object that is not tissue',()=>{
+    const hidden=withSites(world({frame:44}));bar(hidden.organ).visible=false;expect(seen(hidden.source)[0]).toBe(true);
+    const other=withSites(world({frame:44}));delete bar(other.organ).userData.layer;expect(seen(other.source)[0]).toBe(true);
+  });
+  it('is asked at the picture\'s own time: the beat that moves the site off the line behind the bar shows it',()=>{
+    // At frame 45 the beat squeezes the heart along y: the site is drawn at (15, 22.5, 10), and the line to it passes under the bar.
+    const w=withSites(world({frame:45}));bar(w.organ);expect(seen(w.source)[0]).toBe(true);
+  });
+  it('tissue less than SEEN_SLACK_MM nearer than the site does not hide it: the site\'s own surface is met at the site',()=>{
+    // Sites on the eye's own axis (heart y 10 is room y 5), under the front face (heart z 20, room z 10) by .4 and by 1.5 room mm.
+    const {camera,organ,tissue,pointAtTime}=world({frame:44}),view={organ,deform:pointAtTime,camera,seconds:44/30};
+    const under=(mm:number)=>({scenePoint:[0,10,20-2*mm] as [number,number,number],facing:true});
+    expect(SEEN_SLACK_MM).toBe(1);
+    expect(sitesSeen([under(0),under(.4),under(1.5)],view,[tissue])).toEqual([true,true,false]);
+    // A site that does not face the eye is not seen, whatever stands before it; no tissue at all hides nothing.
+    expect(sitesSeen([{...under(0),facing:false}],view,[tissue])).toEqual([false]);expect(sitesSeen([under(1.5)],view,[])).toEqual([true]);
+  });
+  it('is null where there is no heart, no eye or no picture to ask it of',()=>{
+    const {source}=withSites(world());
+    expect(seen({...source,heart:()=>undefined})).toEqual([null,null,null]);expect(seen({...source,core:{}})).toEqual([null,null,null]);
   });
 });
