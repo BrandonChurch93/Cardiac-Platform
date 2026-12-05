@@ -10,6 +10,8 @@
 //   1. a finger straight up 150 px          4. a finger 60 px across
 //   2. a finger straight down 120 px        5. a mouse up 150 px, let go off the spot
 //   3. a finger 9 px across with 120 px up  6. a mouse up 100 px, then 30 px across
+// and one control, beside the spot's rule: 7. a finger that begins on the tissue beside the spot (a fingertip's width
+// to the left of its middle, off its target) and moves straight up 150 px.
 // Read for each: every press and press-end the scene sent, with its `why`; the pointer events the page was handed;
 // whether the browser sent a click; whether the spot reads selected afterwards; how far the page scrolled; and the
 // heart's turn at the lift and after the coast, beside what the scene's own numbers give for the travel across.
@@ -20,6 +22,7 @@
 // Run from the repo root:
 //   node src/app/hairlines/smoke-gestures.mjs <new folder outside the repo>
 // Sizes: wide and phone, or those named in HAIRLINE_SMOKE_SIZES (wide,medium,tablet,phone).
+// Gestures: all, or those numbered in HAIRLINE_SMOKE_GESTURES (1,7).
 
 import {build, createServer, preview} from 'vite';
 import {chromium} from 'playwright-core';
@@ -69,7 +72,8 @@ const gestures = [
   {name: '4. finger 60 px across', by: 'touch', way: [[60, 0]]},
   {name: '5. mouse up 150 px, let go off the spot', by: 'mouse', way: [[0, -150]]},
   {name: '6. mouse up 100 px, then 30 px across', by: 'mouse', way: [[0, -100], [30, -100]]},
-];
+  {name: '7. CONTROL: finger on the tissue beside the spot, straight up 150 px', by: 'touch', from: [-cfg.layout.minTouchPx, 0], way: [[0, -150]]},
+].filter(g => !process.env.HAIRLINE_SMOKE_GESTURES || process.env.HAIRLINE_SMOKE_GESTURES.split(',').includes(g.name[0]));
 const stepPx = 10, stepMs = 16;
 /** The points a hand passes on its way, a step apart. */
 const pointsOf = way => { const pts = []; let from = [0, 0]; for (const to of way) { const n = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / stepPx));
@@ -113,10 +117,12 @@ try {
         line.waveHeld = await page.evaluate(() => { const b = document.querySelector('button[aria-label="Pause wave"]'); if (!b) return false; b.click(); return true; });
         await wait(1200);
         const at = await page.evaluate(spot => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); if (!b) return null; const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2];
-          return {c, box: [r.left, r.top, r.right, r.bottom], reach: b.getAttribute('data-hairline-reach'), onTop: document.elementFromPoint(c[0], c[1]) === b}; }, spot);
+          return {c, box: [r.left, r.top, r.right, r.bottom], target: b.style.clipPath !== '' ? 'cut' : 'whole', onTop: document.elementFromPoint(c[0], c[1]) === b}; }, spot);
         if (!at || !at.onTop) { line.error = 'the spot is not in the page or is covered: ' + JSON.stringify(at); continue; }
-        const [x, y] = at.c, pts = pointsOf(gesture.way), last = pts.at(-1);
-        line.spot = {middle: at.c.map(v => round(v, 10)), box: at.box.map(v => round(v, 10)), reach: at.reach};
+        const [x, y] = [at.c[0] + (gesture.from?.[0] ?? 0), at.c[1] + (gesture.from?.[1] ?? 0)], pts = pointsOf(gesture.way), last = pts.at(-1);
+        line.beganOn = await page.evaluate(([px, py]) => { const t = document.elementFromPoint(px, py); return t?.closest?.('button[data-hairline-spot]') ? 'the spot' : t?.tagName === 'CANVAS' && t.closest('#priorbeat-heart') ? 'the heart\'s canvas' : (t?.tagName ?? 'nothing').toLowerCase(); }, [x, y]);
+        line.beganAt = [round(x, 10), round(y, 10)];
+        line.spot = {middle: at.c.map(v => round(v, 10)), box: at.box.map(v => round(v, 10)), target: at.target};
         line.endsOffTheSpot = !(x + last[0] >= at.box[0] && x + last[0] <= at.box[2] && y + last[1] >= at.box[1] && y + last[1] <= at.box[3]);
         const readTurn = () => page.evaluate(() => { const r = document.getElementById('priorbeat-heart')?.priorbeatReadout?.(); return {azimuth: r?.camera?.azimuth ?? null, scroll: [window.scrollX, window.scrollY, ...[...document.querySelectorAll('*')].filter(e => e.scrollTop > 0).map(e => e.scrollTop)]}; });
         // Only what the page is handed from here on belongs to the gesture (the click that held the wave does not).

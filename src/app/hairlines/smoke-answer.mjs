@@ -135,7 +135,7 @@ try {
         if (kind.held) { line.waveHeld = await page.evaluate(() => { const b = document.querySelector('button[aria-label="Pause wave"]'); if (!b) return false; b.click(); return true; }); }
         // The spot comes with the first picture that has an envelope; a held page draws one when the layer asks.
         await page.evaluate(() => document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:picture')));
-        await page.locator('button[data-hairline-spot="' + spot + '"][data-hairline-reach="pointer"]').waitFor({state: 'attached', timeout: 30000});
+        await page.locator('button[data-hairline-spot="' + spot + '"]').waitFor({state: 'attached', timeout: 30000});
         // Let the load label finish arriving and the page come to rest.
         await wait(kind.held ? 2500 : 1500);
         const at = await page.evaluate(spot => { const b = document.querySelector('button[data-hairline-spot="' + spot + '"]'); if (!b) return null; const r = b.getBoundingClientRect(), c = [r.left + r.width / 2, r.top + r.height / 2];
