@@ -227,3 +227,29 @@ describe('a pressed spot whose label must wait for one that is leaving', () => {
     expect(step(unborn, 0, {wanted: true, manner: 'draw', mayEnter: false, dotFirst: false}).phase).toBe('out');
   });
 });
+
+describe('a label opened by a press, whose dot the press has already put there whole', () => {
+  it('begins with the dot\'s time spent: the dot whole at once and the line drawing from the first picture', () => {
+    const life = step(unborn, 1000, {wanted: true, manner: 'draw', mayEnter: true, dotStands: true});
+    expect(life).toMatchObject({phase: 'drawing', since: 1000 - timings.dot});
+    expect(lookAt(life, 1000)).toMatchObject({dot: 1, grow: 1, line: 0, number: 0});
+    expect(lookAt(life, 1000 + 1000 / 60).line).toBeGreaterThan(0);
+    // The whole arrival is then the line's time and the number's, and no more.
+    expect(step(life, 1000 + timings.line + timings.number - 1, {wanted: true, manner: 'draw'}).phase).toBe('drawing');
+    expect(step(life, 1000 + timings.line + timings.number, {wanted: true, manner: 'draw'}).phase).toBe('held');
+  });
+  it('shows that whole dot at once while its line must wait for a label that is leaving, and draws the line as soon as it is let in', () => {
+    const waiting = step(unborn, 1000, {wanted: true, manner: 'draw', mayEnter: false, dotFirst: true, dotStands: true});
+    expect(waiting.waits).toBe(true);
+    expect(lookAt(waiting, 1000)).toMatchObject({dot: 1, grow: 1, line: 0, number: 0});
+    const letIn = step(waiting, 1100, {wanted: true, manner: 'draw', mayEnter: true, dotFirst: true, dotStands: true});
+    expect(letIn).toMatchObject({phase: 'drawing', since: 1100 - timings.dot});
+  });
+  it('changes nothing for a label no press opened', () => {
+    expect(step(unborn, 1000, {wanted: true, manner: 'draw', mayEnter: true}).since).toBe(1000);
+    expect(step(unborn, 1000, {wanted: true, manner: 'draw', mayEnter: true, dotStands: false}).since).toBe(1000);
+  });
+  it('fades in as it always does for a visitor who asked for less motion: the answer\'s own dot stands meanwhile', () => {
+    expect(step(unborn, 1000, {wanted: true, manner: 'reduced', mayEnter: true, dotStands: true})).toMatchObject({phase: 'drawing', since: 1000, manner: 'reduced'});
+  });
+});
