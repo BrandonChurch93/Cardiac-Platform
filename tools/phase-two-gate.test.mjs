@@ -1895,3 +1895,61 @@ describe('a fixture row with a fourth argument',()=>{
     expect(judgeFixtures.filter(f=>f.says).length).toBe(rows.filter(l=>/\}, (?:zero|\{.*\})\),?$/.test(l)).length);
   });
 });
+
+// G7's first return (the reviewer, December 5, 2026; the lead's ruling of 1:38 AM MT). No test held the record's figures:
+// with every figure of both lines in force made wrong at once the four gate files still passed, the gate then asked for
+// 20000 minutes and accepted 36 tests, and code placed inside a record passed too. A record is evidence someone measured;
+// it changes only with a new line and a reason, and from here every change of a record forces a change of this test.
+describe('the record in force is stated in a test',()=>{
+  const source=readFileSync('tools/phase-two-check.mjs','utf8');
+  const blockOf=(t,name)=>{
+    const parts=t.split('export const '+name+'=Object.freeze([\n');expect({name,found:parts.length-1}).toEqual({name,found:1});
+    const close=parts[1].indexOf('\n]);\n');expect({name,closed:close>0}).toEqual({name,closed:true});return parts[1].slice(0,close);
+  };
+  const keys={layoutRecord:['judge','head','auditSha256','auditBytes','fileBytes','windowSeconds','wallSeconds','cores','platform','node','judgePin','passPin','passed','failed','unproven','notApplicable','reason'],
+    skippedRecord:['skipped','ran','commit','script','config','reason']};
+  // What is left of a record's source when everything a record may hold is taken out: lines of Object.freeze({key:value}),
+  // a value being a string in single quotes, a number written the one way JavaScript prints it, or the frozen table of
+  // hashes. Anything left is code, a key the record does not have, or a number spelled another way.
+  const left=(block,name)=>block.replace(/'(?:[^'\\\n]|\\.)*'/g,'\'\'')
+    .replace(new RegExp('(?<![\\w$.])(?:'+keys[name].join('|')+')(?=:)','g'),'')
+    .replace(/(?<![\w$.])\d+(?:\.\d+)?(?![\w$.])/g,n=>String(Number(n))===n?'':n)
+    .replace(/Object\.freeze\(\{|\}\)|''|[,:\s]/g,'');
+  it('the two lines in force field by field with no other key, both records by the digest of their source, and a record holds data only: a changed figure, an added key or code in a record fails here',()=>{
+    // The layout line in force.
+    const layout=layoutRecord.at(-1),{reason:layoutReason,...layoutFigures}=layout;
+    expect(layoutRecord).toHaveLength(3);
+    expect(layoutFigures).toStrictEqual({judge:'8896e311798a581adc7e0acc98c99d874828f925',head:'ba60f02f5c84a1d9f5939a71fd559939a5caf88b',
+      auditSha256:'da7b0104f9da2320e153c8f93bc867e5993637254558cc933d7bd65daf24f5e6',auditBytes:5300202,fileBytes:574564075,
+      windowSeconds:3589.785,wallSeconds:3590.693,cores:4,platform:'linux',node:'v20.20.2',
+      judgePin:'eab29dee487535db27c7dcd4ebd66ea3b59add29938174e1dfb48f47568af45f',
+      passed:45,failed:191,unproven:1436,notApplicable:0});
+    expect({bytes:layoutReason.length,sha256:sha256(layoutReason)}).toEqual({bytes:3313,sha256:'844d19791954cde8a80365f17285a6c373dbc10e6e2f93456eb9ff639ac87025'});
+    // The test line in force.
+    const test=skippedRecord.at(-1),{reason:testReason,config,...testFigures}=test;
+    expect(skippedRecord).toHaveLength(5);
+    expect(testFigures).toStrictEqual({skipped:95,ran:1309,commit:'504efe973b82c5e501bb6b7fece2f16fca917ced',script:'vitest run'});
+    expect({...config}).toStrictEqual({
+      'tools/first-heart-assets.mjs':'c659cccd0c8f775fa7afb283810ac17b1602c4fb88599b4f47bf8b4329a737d3',
+      'tools/first-site-document.mjs':'ce7d68ab5b8fa90a072c99dc82dca87a6c70459e16287171c624e4347d60084d',
+      'tools/hosted-heart.mjs':'df4967454cdca42af21b12e5757b6e2cfd5a0a4c656bb946eda3a42746f1b154',
+      'tools/pack-heart-fields.mjs':'1efa7fd4c795003d9286a04cb620068b54697168b549e35ba43a2236c70ec855',
+      'vite.config.ts':'3828c3b18f95303a0fb88a78ec4746bf3d065fdb5d803bbda3f02be17efbd92e',
+      'vitest.config.ts':'884c474c47d65e13269b1e21d3d5d503b1254478dc8fe7073605d223d7ca27eb'});
+    expect({bytes:testReason.length,sha256:sha256(testReason)}).toEqual({bytes:1322,sha256:'493e57cb50764ce4f25c34e3f40b7aacb5c7ed3413b5092022560235de70273e'});
+    // What those figures make the gate ask and accept.
+    const needs=layoutNeeds(layoutRecord,{cores:4,platform:'linux'});
+    expect({minutes:needs.minutes,bytes:needs.bytes,skipped:skippedLimit(skippedRecord),ran:suiteRecord(skippedRecord).ran}).toEqual({minutes:120,bytes:1159728554,skipped:95,ran:1309});
+    // A record holds data only.
+    for(const name of ['layoutRecord','skippedRecord'])expect({name,left:left(blockOf(source,name),name)}).toEqual({name,left:''});
+    // Every line of both records, the earlier ones too, by the digest of the source between the record's brackets.
+    expect({layoutRecord:sha256(blockOf(source,'layoutRecord')),skippedRecord:sha256(blockOf(source,'skippedRecord'))}).toEqual({
+      layoutRecord:'407a957571ae676a6abd05a75e442ed65ccefb93da38807f3396f27782182540',
+      skippedRecord:'963844a5c21f216ec525dac93c85980e9e01b006020494aa622a38bbff76268a'});
+    // The reading of "data only" bites: each of these, put in place of the passed cells of the layout line in force, leaves something.
+    const real=blockOf(source,'layoutRecord'),was='passed:45,',at=real.lastIndexOf(was);expect(at).toBeGreaterThan(0);
+    for(const cheat of ['passed:45+0,','passed:45.0,','passed:0x2d,','passed:(45),','passed:[45][0],','passed:45,extra:1,','get passed(){return 45;},','passed:Number(\'45\'),',
+      'passed:\'45\'-0,','passed:`45`,','passed:"45",','passed:45/*x*/,','passed:45,...more,','passed:failed,','passed:1e2,'])
+      expect({cheat,left:left(real.slice(0,at)+cheat+real.slice(at+was.length),'layoutRecord')!==''}).toEqual({cheat,left:true});
+  });
+});
