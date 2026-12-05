@@ -31,7 +31,7 @@ export const settledSays = 'provisional: frame.settled waited for at most ' + SE
 
 // Set before any script of the page runs. styles: the exact text of each style tag the judge itself puts in.
 export function listenForTree({styles, mark}) {
-  const log = {ready: null, up: false, n: 0, last: null, rows: [], dropped: 0, mark: [], notCounted: {attributes: 0, characters: 0, hiddenText: 0}};
+  const log = {ready: null, atReady: null, up: false, n: 0, last: null, rows: [], dropped: 0, mark: [], notCounted: {attributes: 0, characters: 0, hiddenText: 0}};
   Object.defineProperty(window, '__layoutcheckTree', {value: log, enumerable: false});
   const KEEP = 400, HOST = 'priorbeat-heart', READY = 'data-heart-ready', WAITS = 'data-heart-waits';
   const say = n => n.nodeType === 1 ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className.trim() ? '.' + n.className.trim().split(/\s+/)[0] : '')
@@ -51,7 +51,7 @@ export function listenForTree({styles, mark}) {
   // Every rise and fall of the ready mark. The first rise is the mark the visits wait for; a fall is a counted change.
   const turn = (at, up) => { if (up === log.up) return; log.up = up;
     const w = waits(); log.mark.push({at, to: up ? 'up' : 'down', waits: w});
-    if (up) { if (log.ready === null) log.ready = at; } else put(at, 'ready mark withdrawn', 'data-heart-waits: ' + (w === null ? 'not there' : '"' + w + '"')); };
+    if (up) { if (log.ready === null) { log.ready = at; log.atReady = log.n; } } else put(at, 'ready mark withdrawn', 'data-heart-waits: ' + (w === null ? 'not there' : '"' + w + '"')); };
   new MutationObserver(list => {
     const at = performance.now(), marks = [];
     for (const m of list) {
@@ -154,9 +154,12 @@ export function treeSeen(sinceMs) {
   if (!t) return {watching: false, origin: performance.timeOrigin};
   const after = t.ready === null ? [] : t.rows.filter(x => x.at > t.ready), since = sinceMs === null ? [] : t.rows.filter(x => x.at > sinceMs);
   const row = x => ({atMs: r(x.at), afterReadyMs: t.ready === null ? null : r(x.at - t.ready), kind: x.kind, what: x.what, ...(x.where ? {where: x.where} : {})});
+  // After the mark, by the watch's own count (atReady: the count as it stood when the mark first rose): the rows it keeps are
+  // bounded, and a change that came after they were full is in the count and not among them. The first is told only from a row.
+  const counted = t.ready === null ? 0 : Math.max(after.length, typeof t.atReady === 'number' ? t.n - t.atReady : 0), lastAfter = counted && t.last !== null && t.last > t.ready ? r(t.last - t.ready) : null;
   return {watching: true, origin: performance.timeOrigin, nowMs: r(performance.now()), readyAtMs: r(t.ready), markStands: t.up,
     mark: t.mark.map(m => ({atMs: r(m.at), to: m.to, waits: m.waits})),
-    changes: t.n, changesAfterReady: after.length, firstChangeAfterReadyMs: after.length ? r(after[0].at - t.ready) : null, lastChangeAfterReadyMs: after.length ? r(after[after.length - 1].at - t.ready) : null,
+    changes: t.n, changesAfterReady: counted, firstChangeAfterReadyMs: after.length ? r(after[0].at - t.ready) : null, lastChangeAfterReadyMs: lastAfter,
     afterReady: after.slice(0, 6).map(row), sinceMs, changesSince: since.length, since: since.slice(0, 12).map(row),
     notCounted: {...t.notCounted}, rowsKept: t.rows.length, rowsDropped: t.dropped};
 }

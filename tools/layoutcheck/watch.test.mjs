@@ -209,3 +209,16 @@ test('a pass with a reading\'s own visit voided is not complete, and the command
   const cli = readFileSync(new URL('./cli.mjs', import.meta.url), 'utf8');
   assert.ok(cli.includes('readingsVoided: treeWatch.readingsVoided.length, voided: treeWatch.voided.length, behaviours: behaved})'));
 });
+
+test('changes after the mark are counted by the watch\'s own count, so the line does not say none where the kept rows were full before the mark', async () => {
+  const {treeSeen, listenForTree} = await import('./tree.mjs');
+  assert.match(String(listenForTree), /if \(log\.ready === null\) \{ log\.ready = at; log\.atReady = log\.n; \}/); // the count as it stood when the mark first rose
+  // The function runs in a page; played here: 400 rows kept before the mark, three more changes after it and not kept.
+  const g = globalThis, keep = g.window, rows = Array.from({length: 400}, (_, k) => ({at: 10 + k / 10, kind: 'element put in', what: 'span'}));
+  g.window = {__layoutcheckTree: {ready: 100, atReady: 400, up: true, n: 403, last: 1500, rows, dropped: 3, mark: [{at: 100, to: 'up', waits: null}], notCounted: {attributes: 0, characters: 0, hiddenText: 0}}};
+  let end; try { end = treeSeen(1000); } finally { g.window = keep; }
+  assert.equal(end.changesAfterReady, 3); assert.equal(end.lastChangeAfterReadyMs, 1400); assert.equal(end.firstChangeAfterReadyMs, null); assert.deepEqual(end.afterReady, []);
+  const record = {load: {tree: {quiet: {watching: true, quiet: true, changes: 400, origin: end.origin, endedAtMs: 1000}, reading: {beganAtMs: 1000, endedAtMs: 1200}, end, openAfterReadingMs: 1}}, still: {load: {}}, reduced: {load: {}}};
+  assert.match(treeLine('X-1/wide', record), /plain: mark up 100; 3 counted change\(s\) after the mark, the last 1400 ms after it/);
+  assert.deepEqual(treeLists([{id: 'X-1/wide', record}]).changedAfterReady, ['X-1/wide']);
+});
