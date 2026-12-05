@@ -125,6 +125,11 @@ test('the waits are taken again after each act; one that runs out voids the read
     await watch.close('the end of the reading');
     assert.equal(readingVoid(visited(first, watch.work)).sentence, sentence);
   }
+  // An animation that had ended and was never heard of when the bound ran out (lead, 1:37 PM MT): the same, with its own sentence.
+  { const p = played(), {first, watch} = begin(p), keep = wait(p);
+    const untold = workWatch(first, see(p), async from => { const w = await keep(from); w.quiet.animations.withAnEnd.endedUntold = {count: 1, names: ['fx-silent on p']}; return w; });
+    await untold.act('open', async () => { p.now += 5; row(p); }); await untold.close('the end of the reading');
+    assert.equal(readingVoid(visited(first, untold.work)).sentence, '1 animation(s) with an end had ended, and no finish or cancel of theirs had been heard, when the 5000 ms the judge waits before a reading ran out (provisional figure; the visit of the reading probe, after the act open): fx-silent on p'); }
   // and before the reading: the first waits of the reading's own visit void it as they void a view
   const p = played({running: ['fx-too-long on p']}), {first, watch} = begin(p); await watch.close('the end of the reading');
   assert.equal(readingVoid(visited(first, watch.work)).sentence, '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; the visit of the reading probe, before the reading): fx-too-long on p');
@@ -240,6 +245,63 @@ test('after a press the quiet is counted from the press at the earliest, and onl
   assert.equal(plain.waitedMs < 30 && plain.countedFromMs === null, true, JSON.stringify(plain));       // quiet already: it ends at once
   assert.equal(pressed.waitedMs >= 55 && pressed.quiet === true && typeof pressed.countedFromMs === 'number', true, JSON.stringify(pressed)); // counted from the press
   assert.equal(elsewhere.waitedMs < 30 && elsewhere.countedFromMs === null, true, JSON.stringify(elsewhere)); // another document's moment is not used
+});
+
+// THE END OF AN ANIMATION AND THE PAGE'S BEING TOLD OF IT (lead, 5 December 2026, 1:37 PM MT: "A judge whose wait can end between
+// an animation's end and the page's being told of it will one day read a product page before its end-work"). An animation
+// says 'finished' as soon as the timeline's time is past its end; the page is told (the finished promise, then the finish
+// event) when the browser next services its animations. Played here with the real settle: an animation that says 'finished'
+// at one moment and tells the page at a later one, the page's own change made at the telling. No browser, so the order is
+// certain: the wait must not end between the two.
+const playedAnimation = ({id = 'fx', endsAt, says = 'finished', runsAgain = null, began = performance.now()}) => {
+  const ears = [], at = () => performance.now() - began;
+  const a = {id, effect: {target: {tagName: 'P', id: ''}, getComputedTiming: () => ({endTime: 700})}, ears, told: 0,
+    get playState() { const t = at(); return runsAgain && t >= runsAgain[0] && t < runsAgain[1] ? 'running' : t >= endsAt ? says : 'running'; },
+    addEventListener: (kind, f) => { ears.push([kind, f]); }, removeEventListener: (kind, f) => { const i = ears.findIndex(e => e[0] === kind && e[1] === f); if (i >= 0) ears.splice(i, 1); },
+    tell: kind => { a.told++; for (const [k, f] of [...ears]) if (k === kind) f({type: kind, target: a, currentTarget: a}); }};
+  return a;
+};
+const playedWait = async (animations, {quietMs = 60, boundMs = 2000, tellings = []} = {}) => {
+  const {settle} = await import('./tree.mjs'), g = globalThis, keep = {window: g.window, document: g.document}, began = performance.now(), timers = [];
+  const tree = {last: began - 500, n: 3, ready: 0};
+  g.window = {__layoutcheckTree: tree}; g.document = {images: [], getElementById: () => ({getAttribute: () => 'true'}), getAnimations: () => animations};
+  // each telling: the page is told at that moment, and what the page does at the telling is one counted change
+  for (const [atMs, a, kind] of tellings) timers.push(setTimeout(() => { tree.n++; tree.last = performance.now(); a.tell(kind); }, atMs));
+  try { return {...await settle([quietMs, boundMs, null]), ears: animations.map(a => a.ears.length)}; } finally { timers.forEach(clearTimeout); g.window = keep.window; g.document = keep.document; }
+};
+
+test('the quiet does not end between an animation\'s end and the page\'s being told of it', async () => {
+  // It says finished at 100 ms and the page is told at 260 ms, where the page makes its one change. The wait ends after the
+  // telling and after the quiet that follows the change, and holds that change in its count.
+  const a = playedAnimation({endsAt: 100}), got = await playedWait([a], {tellings: [[260, a, 'finish']]});
+  assert.equal(got.changes, 4, 'the change made at the telling is inside the wait: ' + JSON.stringify(got));
+  assert.equal(got.waitedMs >= 260 + 55 && got.quiet === true, true, JSON.stringify(got));
+  assert.deepEqual(got.animations.withAnEnd, {waitedFor: 1, names: ['fx on p'], stillRunning: 0, stillRunningNames: [], endedUntold: {count: 0, names: []}});
+  assert.deepEqual(got.ears, [0], 'the judge takes its two listeners off when the wait ends');
+});
+
+test('an ended animation is heard of by its cancel too, and one that runs again must be heard of again', async () => {
+  // Told by cancel while it still says finished: the wait takes that as the telling.
+  const c = playedAnimation({endsAt: 100}), byCancel = await playedWait([c], {tellings: [[260, c, 'cancel']]});
+  assert.equal(byCancel.changes === 4 && byCancel.waitedMs >= 260 + 55 && byCancel.waitedMs < 1000, true, JSON.stringify(byCancel));
+  assert.deepEqual(byCancel.animations.withAnEnd.endedUntold, {count: 0, names: []});
+  // It ends and is told at 120 ms, runs again from 160 ms (inside the 60 ms quiet that follows the telling's change) to
+  // 300 ms, and its second end is told at 460 ms: the first telling does not stand for the second end.
+  const r = playedAnimation({endsAt: 100, runsAgain: [160, 300]}), again = await playedWait([r], {tellings: [[120, r, 'finish'], [460, r, 'finish']]});
+  assert.equal(again.changes === 5 && again.waitedMs >= 460 + 55, true, JSON.stringify(again));
+  // One that was running and is paused, or idle, has not ended: nothing is to be heard of, and it holds nothing.
+  for (const says of ['paused', 'idle']) { const held = await playedWait([playedAnimation({endsAt: 100, says})]);
+    assert.equal(held.waitedMs >= 100 && held.waitedMs < 1000, true, says + ' ' + JSON.stringify(held)); assert.deepEqual(held.animations.withAnEnd.endedUntold, {count: 0, names: []}); }
+  // One the wait never saw running is not waited for: it ended before the wait began, and the page was told then.
+  const old = playedAnimation({endsAt: 0, began: performance.now() - 1000}), past = await playedWait([old]);
+  assert.equal(past.waitedMs < 40 && past.animations.withAnEnd.waitedFor === 0, true, JSON.stringify(past));
+});
+
+test('an ended animation never heard of holds the wait to its bound, which is not lengthened, and is counted with its name', async () => {
+  const a = playedAnimation({id: 'fx-silent', endsAt: 100}), got = await playedWait([a], {boundMs: 400});
+  assert.equal(got.waitedMs >= 400 && got.waitedMs < 1000, true, JSON.stringify(got)); // 2000 ms is this file's other bound
+  assert.deepEqual(got.animations.withAnEnd, {waitedFor: 1, names: ['fx-silent on p'], stillRunning: 0, stillRunningNames: [], endedUntold: {count: 1, names: ['fx-silent on p']}});
+  assert.deepEqual(got.ears, [0]);
 });
 
 test('the README names the three limits of the watch round a reading\'s work, and no longer says it voids nothing', () => {

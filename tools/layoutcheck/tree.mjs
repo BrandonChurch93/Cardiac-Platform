@@ -103,6 +103,14 @@ export function listenForTree({styles, mark}) {
 // for its running animations (CSS animations, CSS transitions and those a script makes with Element.animate) at every look;
 // one whose timing has an end holds the wait. An endless one does not: it never ends, and the older rest wait (visit.mjs,
 // atRest) records it. Motion a script draws frame by frame is not an animation the page can be asked for, and is not seen here.
+// THE END AND THE TELLING (lead, 5 December 2026, 1:37 PM MT: "at the first look that sees a running animation with an end, listen
+// on that animation for its finish and cancel; the wait is held while any animation it saw says finished and has not been
+// heard. The 5,000 ms bound stays; run out on an ended animation never heard of, it is a new count with names and one new
+// void sentence"). An animation says 'finished' once the timeline's time is past its end; the page is told (the finished
+// promise, then the finish event) when the browser next services its animations, and what the page does at the telling is
+// the end-work of the animation. A look can fall between the two. The listeners here hear the finish event itself, which
+// comes after the promise's reactions; the look that ends the wait is a later timer task. An animation seen running again
+// must be heard of again. The listeners are taken off when the wait ends.
 // AFTER A PRESS (the watch round a reading's work, below): `from` is {atMs, origin}, the moment the function that made the
 // press returned, on the clock of the document the page then showed (lead, 5 December 2026, 8:36 AM MT; before that ruling it
 // was the moment just before the press, and a gesture longer than the quiet had no quiet after it). The quiet is counted
@@ -118,15 +126,20 @@ export function settle([quietMs, boundMs, from = null]) {
       return String(a.animationName || a.transitionProperty || a.id || 'unnamed').slice(0, 60) + ' on ' + (on ? on.tagName.toLowerCase() + (on.id ? '#' + on.id : '') + (a.effect.pseudoElement || '') : 'no element'); };
     const press = from && from.origin === performance.timeOrigin && typeof from.atMs === 'number' ? from.atMs : -Infinity;
     const seen = new Map(); // each animation with an end seen running at a look of this wait, and its name
+    const heard = new Set(), ears = []; // those whose finish or cancel was heard since they last ran; the listeners, to take off
+    const hear = a => { const told = () => heard.add(a); for (const kind of ['finish', 'cancel']) { a.addEventListener(kind, told); ears.push([a, kind, told]); } };
     const look = () => {
       const now = performance.now(), imgs = [...document.images], open = imgs.filter(i => !i.complete), since = now - Math.max(t && t.last !== null ? t.last : -Infinity, press);
       const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
       const run = document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(timing(a).endTime));
-      for (const a of run) if (!seen.has(a)) seen.set(a, nameOf(a));
-      if (!((since >= quietMs && !open.length && up && !run.length) || now - began >= boundMs)) return setTimeout(look, 20);
+      for (const a of run) { if (!seen.has(a)) { seen.set(a, nameOf(a)); hear(a); } heard.delete(a); }
+      const untold = [...seen.keys()].filter(a => a.playState === 'finished' && !heard.has(a));
+      if (!((since >= quietMs && !open.length && up && !run.length && !untold.length) || now - began >= boundMs)) return setTimeout(look, 20);
+      for (const [a, kind, told] of ears) a.removeEventListener(kind, told);
       // changes: the watch's own count of counted changes when the wait ended; origin: this document's own start on the machine's
       // clock, by which a later look tells whether it is still the same document (the watch round a reading's work, below).
-      done({animations: {withAnEnd: {waitedFor: seen.size, names: [...seen.values()].slice(0, 20), stillRunning: run.length, stillRunningNames: run.slice(0, 20).map(nameOf)}},
+      done({animations: {withAnEnd: {waitedFor: seen.size, names: [...seen.values()].slice(0, 20), stillRunning: run.length, stillRunningNames: run.slice(0, 20).map(nameOf),
+        endedUntold: {count: untold.length, names: untold.slice(0, 20).map(a => seen.get(a))}}},
         changes: t ? t.n : null, layerChanges: t && t.layer ? t.layer.n : null, origin: performance.timeOrigin, countedFromMs: press === -Infinity ? null : r(press), watching: !!t, quietMs, boundMs, waitedMs: r(now - began), quiet: since >= quietMs, markStands: up, sinceLastChangeMs: since === Infinity ? null : r(since),
         beganAtMs: r(began), endedAtMs: r(now), beganAfterReadyMs: t && t.ready !== null ? r(began - t.ready) : null,
         imgs: {inTheDocument: imgs.length, notComplete: open.map(address), completeWithNoNaturalSize: imgs.filter(i => i.complete && !(i.naturalWidth > 0)).map(address)}});
@@ -205,6 +218,10 @@ function waitVoids(where, s, q, rest = null) {
   const an = q?.animations?.withAnEnd;
   if (an && an.stillRunning > 0) out.push(an.stillRunning + ' animation(s) with an end still ran when the ' + q.boundMs
     + ' ms the judge waits before a reading ran out (provisional figure; ' + where + '): ' + an.stillRunningNames.join(', '));
+  // One that had ended, with the page not yet told of it, when the bound ran out (lead, 1:37 PM MT): what the page does at
+  // the telling was still to come. A record made before this was asked holds no such count and reads as it did.
+  if (an?.endedUntold?.count > 0) out.push(an.endedUntold.count + ' animation(s) with an end had ended, and no finish or cancel of theirs had been heard, when the ' + q.boundMs
+    + ' ms the judge waits before a reading ran out (provisional figure; ' + where + '): ' + an.endedUntold.names.join(', '));
   return out;
 }
 // A STEP OF THE FRAME-RATE FALLBACK INSIDE A READING (lead, 5 December 2026, 8:11 AM MT: "a reading with a step inside it is void

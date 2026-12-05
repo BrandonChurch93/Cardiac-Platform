@@ -136,6 +136,14 @@
     // The press begins an animation with an end, by script, 700 ms long, and an element is put in when it ends: the quiet waits
     // for the animation, so the element is the press's own.
     'act-animates': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act', duration: 700}).finished.then(() => document.body.append(el('span', {hidden: ''}))); }),
+    // THE END AND THE TELLING (tree.mjs, settle; lead, 5 December 2026, 1:37 PM MT). The same press and the same 700 ms animation,
+    // and this one object answers 'finished' from 550 ms on, 150 ms before its real end, by a property of its own. The element
+    // is put in when the page is told of the real end. Every look in those 150 ms sees nothing running: a wait that asks no
+    // more than that ends there, before the element. This widens the gap by the page's own hand; it stands in for the browser's
+    // own gap between an animation's end and the telling, which no one has measured on purpose.
+    'act-animates-told-late': () => first.querySelector('button').addEventListener('click', () => { const a = window.__fxToldLate = p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act-told-late', duration: 700}), from = performance.now();
+      Object.defineProperty(a, 'playState', {get: () => performance.now() - from >= 550 ? 'finished' : 'running'});
+      a.finished.then(() => document.body.append(el('span', {hidden: ''}))); }),
     // The press begins one that runs 60 s: the quiet's bound runs out on it.
     'act-animates-too-long': () => first.querySelector('button').addEventListener('click', () => { p.animate([{opacity: .2}, {opacity: 1}], {id: 'fx-act-long', duration: 60000}); }),
     // The link in the top line goes to this page with case=ok: the press puts another document in the page's place.

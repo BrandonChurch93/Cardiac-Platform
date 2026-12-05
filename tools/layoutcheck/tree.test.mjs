@@ -240,6 +240,17 @@ test('an animation with an end still running when the quiet\'s bound runs out vo
   assert.deepEqual(voidOf(record(both)).voids.map(x => x.sentence.slice(0, 22)), ['the page was not quiet', '1 animation(s) with an']);
 });
 
+test('an animation that had ended and was not heard of when the quiet\'s bound ran out voids the reading, with the count and the names', () => {
+  const untold = (n, names, of = ran(n, names)) => ({withAnEnd: {...of.withAnEnd, endedUntold: {count: n, names}}});
+  const v = voidOf(record(tree(), tree({}, {quiet: quietWith(untold(2, ['fx-silent on p', 'fade on canvas#priorbeat-heart']))})));
+  assert.equal(v.sentence, '2 animation(s) with an end had ended, and no finish or cancel of theirs had been heard, when the 5000 ms the judge waits before a reading ran out (provisional figure; held visit): fx-silent on p, fade on canvas#priorbeat-heart');
+  assert.deepEqual(treeLists([{id: 'IN-2/wide', record: record(tree(), tree({}, {quiet: quietWith(untold(1, ['x on p']))}))}]).voided.map(x => x.id), ['IN-2/wide']);
+  // Heard of inside the bound: nothing. And both grounds are said where one still ran and another had ended unheard.
+  assert.equal(voidOf(record(tree({}, {quiet: quietWith(untold(0, [], ran(1, ['x on p'])))}))), null);
+  const both = {withAnEnd: {...runsOn(1, ['y on p']).withAnEnd, endedUntold: {count: 1, names: ['x on p']}}};
+  assert.deepEqual(voidOf(record(tree({}, {quiet: quietWith(both)}))).voids.map(x => x.sentence.slice(0, 40)), ['1 animation(s) with an end still ran whe', '1 animation(s) with an end had ended, an']);
+});
+
 test('an animation that ended inside the bound voids nothing; the line says what the quiet waited for', () => {
   const waited = tree({}, {quiet: quietWith(ran(1, ['fx-late on p']))});
   assert.equal(voidOf(record(waited)), null);
