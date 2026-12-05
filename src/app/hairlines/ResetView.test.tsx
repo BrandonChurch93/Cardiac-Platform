@@ -177,6 +177,16 @@ it('hangs the disabled look on aria-disabled="true" in both stylesheets, and on 
   for (const sheet of [phone, strip(room)]) expect(sheet).not.toMatch(/\.(?:beatReset|resetView)[^{,]*:disabled/);
 });
 
+it('takes its border from a selector of the stylesheet\'s own kind, not from !important', () => {
+  // The rule it must beat: `.product button{…border:0}` in room.module.css, one class and one element. Two classes beat it.
+  expect(strip(room)).toMatch(/\.product button\{[^}]*border:0[^}]*\}/);
+  expect(phone).toMatch(/(?:^|\n)\.beat\{/);
+  const rules = phone.match(/[^\n{}]*\.beatReset[^{]*\{[^}]*\}/g) ?? [];
+  expect(rules.length).toBe(3);
+  for (const rule of rules) expect(rule).not.toMatch(/!important/);
+  expect(rules[0]).toMatch(/^\.beat \.beatReset\{[^}]*;border:1px solid var\(--line\);/);
+});
+
 it('keeps its rules for the wide transport in one block at the end of the room\'s stylesheet', () => {
   const at = room.indexOf('/* The reset control');
   expect(at).toBeGreaterThan(0);
