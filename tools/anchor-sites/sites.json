@@ -132,6 +132,31 @@
             0.4313,
             0.416
           ]
+        },
+        {
+          "id": "wall-thinnest",
+          "value": "cases.wren.wall.thinnest",
+          "chart": [
+            27,
+            41
+          ],
+          "holdsWithinMm": 2,
+          "face": 48340,
+          "bary": [
+            0.7330548138908463,
+            0.13541515987541247,
+            0.13153002623374124
+          ],
+          "restMm": [
+            24.5035,
+            -41.4759,
+            39.537
+          ],
+          "normal": [
+            0.5815,
+            -0.1136,
+            0.8056
+          ]
         }
       ]
     },
@@ -164,6 +189,11 @@
           "anchor": "speed-channel-3",
           "value": "cases.wren.speeds.channel3",
           "show": "dwell"
+        },
+        {
+          "id": "wall-thinnest",
+          "anchor": "wall-thinnest",
+          "value": "cases.wren.wall.thinnest"
         }
       ],
       "PL-5": []
@@ -195,6 +225,10 @@
           "speed-channel-3": {
             "facingCos": 0.7463,
             "clearLineOfSight": true
+          },
+          "wall-thinnest": {
+            "facingCos": 0.9644,
+            "clearLineOfSight": true
           }
         },
         "note": "Rest pose. Not a product view: no screen has its own camera pose in config today."
@@ -204,7 +238,8 @@
         "speed-channel": false,
         "speed-channel-entrance": false,
         "speed-channel-2": false,
-        "speed-channel-3": false
+        "speed-channel-3": false,
+        "wall-thinnest": false
       },
       "camera": {
         "fovDeg": 30,
@@ -1536,6 +1571,36 @@
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
+        "productCameraTurns": {
+          "azimuthDeg": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48
+          ],
+          "leastFacingCos": [
+            0.4776,
+            0.5628,
+            0.6335,
+            0.6873,
+            0.7069,
+            0.6937,
+            0.661
+          ],
+          "inSightAtEveryFrame": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "note": "In sight: at every one of the 25 frames the site faces the eye and the straight line to the eye is clear of the moved outside mesh."
+        },
         "onScreen": {
           "FI-4 1920x1080": {
             "restScreenPx": [
@@ -1664,6 +1729,36 @@
           "mostFacingCos": 0.4528,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
+        },
+        "productCameraTurns": {
+          "azimuthDeg": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48
+          ],
+          "leastFacingCos": [
+            0.416,
+            0.5444,
+            0.6626,
+            0.7671,
+            0.8543,
+            0.9212,
+            0.9654
+          ],
+          "inSightAtEveryFrame": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "note": "In sight: at every one of the 25 frames the site faces the eye and the straight line to the eye is clear of the moved outside mesh."
         },
         "onScreen": {
           "FI-4 1920x1080": {
@@ -1794,6 +1889,36 @@
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
+        "productCameraTurns": {
+          "azimuthDeg": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48
+          ],
+          "leastFacingCos": [
+            0.3378,
+            0.4712,
+            0.5955,
+            0.7069,
+            0.8019,
+            0.8771,
+            0.9174
+          ],
+          "inSightAtEveryFrame": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "note": "In sight: at every one of the 25 frames the site faces the eye and the straight line to the eye is clear of the moved outside mesh."
+        },
         "onScreen": {
           "FI-4 1920x1080": {
             "restScreenPx": [
@@ -1922,6 +2047,36 @@
           "mostFacingCos": 0.7353,
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
+        },
+        "productCameraTurns": {
+          "azimuthDeg": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48
+          ],
+          "leastFacingCos": [
+            0.6783,
+            0.7828,
+            0.8697,
+            0.9358,
+            0.9787,
+            0.9969,
+            0.9748
+          ],
+          "inSightAtEveryFrame": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "note": "In sight: at every one of the 25 frames the site faces the eye and the straight line to the eye is clear of the moved outside mesh."
         },
         "onScreen": {
           "FI-4 1920x1080": {
@@ -2052,6 +2207,36 @@
           "facesCameraAtEveryFrame": true,
           "clearLineOfSightFrames": 25
         },
+        "productCameraTurns": {
+          "azimuthDeg": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48
+          ],
+          "leastFacingCos": [
+            0.3168,
+            0.4353,
+            0.5471,
+            0.6489,
+            0.7378,
+            0.8106,
+            0.8649
+          ],
+          "inSightAtEveryFrame": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "note": "In sight: at every one of the 25 frames the site faces the eye and the straight line to the eye is clear of the moved outside mesh."
+        },
         "onScreen": {
           "FI-4 1920x1080": {
             "restScreenPx": [
@@ -2114,6 +2299,228 @@
             ]
           }
         }
+      },
+      "wall-thinnest": {
+        "screen": "FI-4",
+        "show": "load",
+        "label": 2.1,
+        "unit": "mm",
+        "modelValue": 2.1,
+        "difference": 0,
+        "tolerance": 0.05,
+        "tissueCode": 0,
+        "cellsOfThisTissueOnTheHeart": 1533,
+        "nearestChamberMm": {
+          "LV": 6.54,
+          "RV": 17.48,
+          "RA": 71.78,
+          "LA": 58.23
+        },
+        "normal": [
+          0.5815,
+          -0.1136,
+          0.8056
+        ],
+        "facingCosAtDefaultView": 0.7335,
+        "facesDefaultCamera": true,
+        "facingCosOverBeat": [
+          0.643,
+          0.7335
+        ],
+        "facesDefaultCameraAtAnyMomentOfTheBeat": true,
+        "travelFromRestMm": 7.533,
+        "travelSpanMm": 7.533,
+        "facingAzimuthDeg": [
+          [
+            -45,
+            117
+          ]
+        ],
+        "screens": {
+          "1920x1080": {
+            "facesCamera": true,
+            "restScreenPx": [
+              1120.3,
+              707.4
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 6.544,
+            "travelSpanPx": 49.3
+          },
+          "390x844": {
+            "facesCamera": true,
+            "restScreenPx": [
+              264,
+              416.2
+            ],
+            "insideCanvas": true,
+            "pxPerMm": 2.814,
+            "travelSpanPx": 21.2
+          }
+        },
+        "frames": {
+          "count": 25,
+          "fps": 30,
+          "leastFacingCos": 0.6437,
+          "mostFacingCos": 0.7335,
+          "facesCameraAtEveryFrame": true,
+          "clearLineOfSightFrames": 25
+        },
+        "productCameraTurns": {
+          "azimuthDeg": [
+            0,
+            8,
+            16,
+            24,
+            32,
+            40,
+            48
+          ],
+          "leastFacingCos": [
+            0.6437,
+            0.7532,
+            0.846,
+            0.9189,
+            0.9659,
+            0.9636,
+            0.9361
+          ],
+          "inSightAtEveryFrame": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "note": "In sight: at every one of the 25 frames the site faces the eye and the straight line to the eye is clear of the moved outside mesh."
+        },
+        "onScreen": {
+          "FI-4 1920x1080": {
+            "restScreenPx": [
+              1120.3,
+              707.4
+            ],
+            "shareOfHeartBox": [
+              0.797,
+              0.857
+            ]
+          },
+          "FI-4 390x844": {
+            "restScreenPx": [
+              264,
+              416.2
+            ],
+            "shareOfHeartBox": [
+              0.797,
+              0.857
+            ]
+          },
+          "PL-4 1920x1080": {
+            "restScreenPx": [
+              1120.3,
+              707.4
+            ],
+            "shareOfHeartBox": [
+              0.797,
+              0.857
+            ]
+          },
+          "PL-4 390x844": {
+            "restScreenPx": [
+              264,
+              416.2
+            ],
+            "shareOfHeartBox": [
+              0.797,
+              0.857
+            ]
+          },
+          "PL-5 1920x1080": {
+            "restScreenPx": [
+              1120.3,
+              707.4
+            ],
+            "shareOfHeartBox": [
+              0.797,
+              0.857
+            ]
+          },
+          "PL-5 390x844": {
+            "restScreenPx": [
+              264,
+              416.2
+            ],
+            "shareOfHeartBox": [
+              0.797,
+              0.857
+            ]
+          }
+        },
+        "place": {
+          "rule": "The scar's site. Among the cells that are dead, have a place, lie over the main chamber and are in sight of the product's camera at its first stand at every frame of one beat with a facing cosine of 0.3 or more: the one farthest from the nearest of a cell that is not dead, a cell with no place, a cell over the right chamber, the chart's edge. Straight line on the chart, 1 mm a cell. Ties go to the cell nearest the middle of the dead cells that have a place.",
+          "distanceMm": 4,
+          "nearestBound": "a cell that is not dead",
+          "nearestBoundCell": [
+            23,
+            41
+          ],
+          "tiedCells": 1,
+          "deadCellsOverTheMainChamber": 1533,
+          "ofTheseInSightAndFacing": 606,
+          "deadCellsWithAPlace": 2034,
+          "middleOfDeadCellsWithAPlace": [
+            48.602,
+            32.716
+          ],
+          "chartRows": 64,
+          "chartColumns": 80
+        },
+        "recorded": "The 2.1 mm is a recorded number. The engine has one thickness for the whole chart, so the number holds at this cell as at every other; the place is the rule's, not a thinnest point that was measured.",
+        "drawnWallAtTheSiteMm": {
+          "toTheMainChambersShell": 6.54,
+          "toTheRightChambersShell": 17.484,
+          "note": "The drawn heart's own wall at the site: the shortest distance, at rest, from the site to each chamber's shell in the GLB."
+        },
+        "engine": {
+          "thicknessMm": 2.1,
+          "sameAtEveryCell": true,
+          "note": "src/engine/grid.mjs sets the layer spacing from cases.wren.wall.thinnest for the whole chart. It is one number, not a map: no cell is thinner than another, and healthy muscle gets the same 2.1 mm."
+        },
+        "drawnHeart": {
+          "mainChamber": {
+            "thinnestMm": 5.571,
+            "outsidePointMm": [
+              25.0591,
+              -29.9166,
+              40.7887
+            ],
+            "chamberPointMm": [
+              22.0548,
+              -29.621,
+              36.1063
+            ],
+            "vertex": 30859
+          },
+          "rightChamber": {
+            "thinnestMm": 2.346,
+            "outsidePointMm": [
+              -22.0711,
+              -39.9573,
+              15.0638
+            ],
+            "chamberPointMm": [
+              -20.7088,
+              -38.0684,
+              14.7791
+            ],
+            "vertex": 6976
+          },
+          "note": "Shortest distance from each outside vertex to the chamber shell in the GLB. Sampled at the vertices of the outside mesh."
+        },
+        "drawnWallDifference": 3.471,
+        "drawnWall": "No place on the drawn wall of the main pumping chamber is 2.1 mm thick. Its thinnest drawn wall is 5.571 mm."
       }
     },
     "cellsFacingTheDefaultCamera": {
@@ -2136,6 +2543,10 @@
       "speed-channel-3": {
         "onTheHeart": 85,
         "facingDefaultCamera": 85
+      },
+      "wall-thinnest": {
+        "onTheHeart": 2034,
+        "facingDefaultCamera": 1643
       }
     },
     "arteries": {
@@ -2149,49 +2560,6 @@
     }
   },
   "unplaced": {
-    "wall-thinnest": {
-      "label": 2.1,
-      "unit": "mm",
-      "tolerance": 0.05,
-      "engine": {
-        "thicknessMm": 2.1,
-        "sameAtEveryCell": true,
-        "note": "src/engine/grid.mjs sets the layer spacing from cases.wren.wall.thinnest for the whole chart. It is one number, not a map: no cell is thinner than another, and healthy muscle gets the same 2.1 mm."
-      },
-      "drawnHeart": {
-        "mainChamber": {
-          "thinnestMm": 5.571,
-          "outsidePointMm": [
-            25.0591,
-            -29.9166,
-            40.7887
-          ],
-          "chamberPointMm": [
-            22.0548,
-            -29.621,
-            36.1063
-          ],
-          "vertex": 30859
-        },
-        "rightChamber": {
-          "thinnestMm": 2.346,
-          "outsidePointMm": [
-            -22.0711,
-            -39.9573,
-            15.0638
-          ],
-          "chamberPointMm": [
-            -20.7088,
-            -38.0684,
-            14.7791
-          ],
-          "vertex": 6976
-        },
-        "note": "Shortest distance from each outside vertex to the chamber shell in the GLB. Sampled at the vertices of the outside mesh."
-      },
-      "difference": 3.471,
-      "why": "No place on the wall of the main pumping chamber is 2.1 mm thick. Its thinnest drawn wall is 5.571 mm."
-    },
     "artery-nearest": {
       "label": 11,
       "unit": "mm",

@@ -12,8 +12,10 @@ Nothing here is placed by eye.
   has no place for.
 - `sites.json` is the survey's output. `config` holds the exact lines proposed for `config/showcase.json`.
   `measured` and `unplaced` hold the measurements.
+- `placed-cells.json` is the registration's cells as data: for every cell of the chart, whether it has a place
+  on the drawn heart and which chamber it lies over. See "The placed cells" below.
 - `sites.test.mjs` is the test. `npm test` picks it up.
-- `scar-truth.mjs` is the truth instrument for the scar layer, run by hand against the built product.
+- `scar-truth.mjs` is the truth instrument for the tissue layers (Scar, Channels), run by hand against the built product.
   `scar-truth-core.mjs` is its judgment, with no browser in it. `scar-truth.test.mjs` tests that judgment;
   `npm test` picks it up. See "The scar's truth instrument" below.
 
@@ -23,6 +25,25 @@ For a speed label: among the chart cells of that tissue that the registration pu
 farthest (in whole cells, any direction) from a cell of another tissue or a cell with no place on the heart.
 Ties go to the cell nearest that tissue's centre, then the lowest v, then the lowest u.
 `holdsWithinMm` is that distance: the label's number holds for every cell that near the site.
+
+For the thinnest wall (`wall-thinnest`) the place is the lead's rule of 5 December 2026, not a measurement. Among the
+cells that are dead, have a place, lie over the main chamber, and are in sight of the product's camera at its first
+stand at every one of the 25 frames of a beat with a facing cosine of 0.3 or more: the cell farthest from the nearest
+of a cell that is not dead, a cell with no place, a cell over the right chamber, and the chart's edge. Distance is a
+straight line on the chart, 1 mm a cell; the edge lies one cell beyond the last row or column. Ties go to the cell
+nearest the middle of the dead cells that have a place. Today that is cell [27,41], 4 mm from the nearest bound.
+Its number is recorded, not measured: the engine has one thickness (2.1 mm) for the whole chart. The drawn heart's
+own wall at the site is in `measured.sites.wall-thinnest.drawnWallAtTheSiteMm`.
+
+## The placed cells
+
+`placed-cells.json` holds one letter for each cell of the chart, `rows[v][u]`: `.` no place, `M` a place over the
+main pumping chamber, `R` a place over the right chamber. "Has a place" is the registration's own answer
+(`toSurface(...).ok`). A placed cell lies over the main chamber when its place, at rest, is nearer the main
+chamber's shell (the GLB's cavity mesh `LV`) than the right chamber's (`RV`). Today 3,035 cells have a place:
+2,494 over the main chamber, 541 over the right. The test works the file out again from the model, cell by cell,
+and pins the counts. A reader that needs "over the main chamber" takes it from this file and writes no chamber
+test of its own.
 
 ## The tolerance
 
@@ -46,6 +67,10 @@ On the surface means within 0.001 mm of the outside mesh: the sites are written 
 - A site does not face the default camera at one of the 25 frames of a beat (30 frames a second, 72 beats a
   minute), has no clear line of sight to it at one of them, or is nearer the right chamber's shell than the
   main chamber's. The test prints each site's least facing cosine over the 25 frames.
+- `placed-cells.json` is not what the model gives, cell by cell, or its counts are not 2,494 and 541.
+- The thinnest wall's site is not the rule's cell: not dead, not over the main chamber, not in sight, or a scar cell
+  in sight lies farther from the bounds. Or it is not in sight at all 25 frames with a least facing cosine of 0.3 or
+  more at one of the product camera's turns 0, 8, 16, 24, 32, 40, 48 degrees.
 
 It reads the sites from `cases.wren.sites` in config once they are there, and from `sites.json` until then.
 
@@ -77,31 +102,76 @@ canvas box. The scene draws no wave, scar, channel or plan line on the heart, an
 
 `scar-truth.mjs` judges the built product, not the source: `npm run build`, then
 `node tools/anchor-sites/scar-truth.mjs`. Options: `--path` (the screen; the key screen FI-4 when left out),
-`--size 1920x1080`, `--frame 0`, `--layer Scar`, `--dist dist`. The browser is `CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`.
+`--size 1920x1080` (or `wide`, `medium`, `tablet`, `phone`: the config's four sizes), `--frame 0`, `--layer Scar`
+(or `Channels`), `--wait 30` (seconds), `--dist dist`. The browser is `CARDIAC_CHROME`, or `/opt/pplx-chromium/chrome`.
 It writes no file. The last line it prints is the verdict; exit code 0 is PASS, 1 is FAIL, 2 is "cannot judge".
 
-What it does. It opens the screen held at `?studyFrame=0` and takes the picture twice with the layer on. It asks the
+What it does. It opens the screen held at `?studyFrame=0`. It waits for the page's own word that the scar is in the
+picture: the heart element's `data-tissue-layers` (`scar`, `scar channels`, or empty), written when the picture that
+carries it is drawn. The place of the tissue comes from a worker, so the first picture does not hold it. The wait has
+a time limit (`--wait`). Then it takes the picture twice with the layer on. It asks the
 layer off the way the page's own controls do (`priorbeat:controls`, `{layer:'Scar',enabled:false}`) and takes the
 picture again. Every pixel of the canvas that changed is carried back: pixel, to the triangle of the heart's outside
-drawn there, to its place on the chart (the registration's `fromFace`), to the engine's tissue byte of that cell.
+drawn there, to its place on the chart (the registration's `fromFace`), to its cell, to what that cell is.
+
+Every layer paints its own cells only (PROVISIONAL, for the look sample). What a cell is comes from the engine's
+tissue byte and from `placed-cells.json`, never from the scene's code:
+- Scar: its own cells are dead, have a place and lie over the main chamber (1,533 today);
+- Channels: its own cells are of channel 1, 2 or 3 and have a place.
+
+Every other placed cell must not change: healthy, a channel (for Scar), an entrance, weak, an alive path through
+the scar, a dead cell over the right chamber, a scar cell (for Channels). The print names what the failing pixels
+are on.
+
+The rise. Inside its own cells the layer's strength rises inward from the layer's own edge over
+`look.layers.<layer>.edgeMm`. The instrument works the strength out itself for every pixel of the heart that is on
+one of the layer's cells: the edge is the border of the layer's own cells (each cell the 1 mm square about its
+whole-number point), the strength is the straight distance from the pixel's own place on the chart to that border
+over `edgeMm`, 1 at most; then, when `look.layers.patchFadeMm` is in the config, times the fade where the placed
+cells end (the distance to the nearest cell with no place, or to the chart's edge, over `patchFadeMm`, 1 at most).
+The look's amount is one number for the whole layer and is left out. The pixels are put in five bands of strength
+(0 to 0.25, 0.25 to 0.5, 0.5 to 0.75, 0.75 to 1, full) and the mean step between the two pictures is printed for
+each. The rise fails when a stronger band steps less than a weaker one by more than 15% of the largest mean, or when
+the strongest band does not step more than the weakest. A band with fewer than 20 pixels is not judged; with fewer
+than two judged bands, or with no changed pixel on the layer's cells, the rise is not judged, and the print says so. Until the config holds `look.layers.scar.edgeMm`
+the instrument takes the lead's stated 1.5 mm and prints that it is stated. With no edge for a layer (Channels today)
+the rise is not judged.
 
 It FAILS when
+- the page's mark never holds the word `scar` inside the time limit: the scar is not drawn. It still takes the
+  pictures and prints the counts;
 - no pixel changed: the scar is not drawn. No change is never a pass;
-- a changed pixel is on a healthy cell, on tissue with no place on the chart, or off the heart;
-- the page does not say the layer is off after it was asked (`data-layers-off`);
+- a changed pixel is on a placed cell that is not the layer's own, on tissue with no place on the chart, or off
+  the heart and not in the heart's mirror on the floor;
+- the change does not rise inward from the layer's own edge;
+- every changed pixel is in the mirror and none is on the heart;
+- the page does not say the layer is off after it was asked (`data-layers-off`), or a page that marked the scar
+  as drawn still marks it after it was asked off;
 - two pictures of the same state differ.
 
 It CANNOT JUDGE (and says why) when there is no built product, no readout, or when it does not see the heart where
 the page draws it: it works out the box of the moved vertices itself and holds it against the page's `heart.outline`,
-to half a pixel, before it trusts a single pixel.
+to half a pixel, before it trusts a single pixel. The same for the floor: it works out the floor's depth under the
+heart's lowest point and holds it against the page's `floor.planeDepthAtHeart`.
+
+The heart's mirror on the floor. The floor draws the heart's lowest band again (`src/world/room/heart-floor.ts`), so
+tissue that changes there changes in the mirror too. Changed pixels inside the heart's mirrored outline are counted
+apart and printed, and do not fail. The outline is worked out here, not asked of the page: the moved vertices are
+turned over about the floor and drawn the way the heart is; only tissue that rises less than 11 mm above the floor
+is kept, as the floor keeps it; and the outline is widened by the reach of the floor's blur (2.4 texels of its own
+target, and half a texel more) in page px, plus one. The print says how many of the counted pixels have their mirrored
+point on one of the layer's own cells, on a placed cell that is not, on tissue with no place, or lie in the blur's
+reach only.
+When the page draws no floor, nothing off the heart is let through. The numbers copied from the scene file (gap,
+rise, widest tap) are held to it by the test, which reads the file.
 
 How a pixel finds its triangle. The page is not asked. `scar-truth-core.mjs` moves the outside mesh by the product's own
 beat to the frame's time and draws it into a depth buffer with the camera the readout reports. A pixel is judged by its
 centre. A pixel that fails by its centre is given to the best of its eight neighbours, because the page's picture is an
-average of sub-samples about a pixel wide; the count of such pixels is printed. A soft edge wider than that fails, and the
-print says how many cells from the scar the failing pixels lie.
+average of sub-samples about a pixel wide (one pixel of grace); the count of such pixels is printed. A soft edge wider
+than that fails, and the print says how many cells from the layer's own cells the failing pixels lie.
 
-Also printed, not part of the verdict: of the cells that are not healthy and in sight, how many have a changed pixel.
+Also printed, not part of the verdict: of the layer's own cells in sight, how many have a changed pixel.
 
-Limits. One browser (software GL). Pixel ratio 1 only. A scar seen again in the floor's mirror is "off the heart" and
-fails. `scar-truth.test.mjs` proves, with pictures made in the test, that the judgment passes and fails each way listed above.
+Limits. One browser (software GL). Pixel ratio 1 only. The picture is the page's, so words or lines the page lays over
+the canvas are in it: one that changes with the layer is a changed pixel like any other. `scar-truth.test.mjs` proves, with pictures made in the test, that the judgment passes and fails each way listed above.

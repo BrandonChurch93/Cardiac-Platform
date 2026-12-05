@@ -146,6 +146,114 @@ export function deepestCell(model,code){
   return {u:best.u,v:best.v,depthCells:best.depthCells,cells:n,centre:[cu,cv]};
 }
 
+/**
+ * Which chamber each chart cell lies over. A cell with a place on the heart lies over the main pumping chamber
+ * when its place, at rest, is nearer the main chamber's shell (the GLB's cavity mesh "LV") than the right
+ * chamber's (cavity mesh "RV"); otherwise over the right chamber. One value a cell, beside "has a place":
+ * 0 no place, 1 main, 2 right. Published as placed-cells.json; sites.test.mjs pins it.
+ */
+export const NO_PLACE=0,MAIN=1,RIGHT=2;
+export function chambers(model){
+  const {nx,ny,reg,atlas}=model,shell=name=>surface(atlas.meshes.find(x=>x.name===name&&x.layer==='cavity'),4),lv=shell('LV'),rv=shell('RV');
+  const over=new Uint8Array(nx*ny),mainMm=new Float64Array(nx*ny).fill(NaN),rightMm=new Float64Array(nx*ny).fill(NaN),count={noPlace:0,main:0,right:0};
+  for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){
+    const h=reg.toSurface([u,v]),k=u+nx*v;if(!h.ok){count.noPlace++;continue;}
+    const a=lv.nearest(h.rest).distance,b=rv.nearest(h.rest).distance;mainMm[k]=a;rightMm[k]=b;
+    if(a<b){over[k]=MAIN;count.main++;}else{over[k]=RIGHT;count.right++;}
+  }
+  return {over,mainMm,rightMm,count,at:(u,v)=>over[u+nx*v]};
+}
+
+/**
+ * Is each of `cells` ([u,v], with a place) in sight of the product's camera through one beat? For every frame of
+ * the beat at the film's rate and every camera turn in `turnsDeg` (the scene's azimuth: the eye stands at
+ * (z sin a, 0, z cos a), level), the outside mesh is moved by the beat and each cell's point is asked two things:
+ * the cosine between its triangle's normal and the line to the eye, and whether that line is clear of the mesh.
+ * Returns, a cell: leastCos[turn] and clear[turn] (true when the line is clear, and the cosine above 0, at every frame).
+ * The line test is exact (the same crossing test as surface().blocked). To keep it short, the triangles are first
+ * sorted into a grid over the picture seen from the eye, and a line is tested against the triangles of its own square.
+ */
+export function sightOverBeat(model,beat,cells,turnsDeg,frames,fps){
+  const P=model.ext.positions,I=model.ext.indices,nv=P.length/3,nf=I.length/3,z=defaultCamera().position[2],G=160;
+  const eyes=turnsDeg.map(d=>[z*Math.sin(d*Math.PI/180),0,z*Math.cos(d*Math.PI/180)]);
+  const list=cells.map(([u,v])=>{const h=model.reg.toSurface([u,v]);if(!h.ok)throw Error(`chart ${u},${v} has no place on the heart`);
+    return {u,v,face:h.faceIndex,bary:[...h.bary],leastCos:turnsDeg.map(()=>Infinity),clear:turnsDeg.map(()=>true),at:null,n:null};});
+  const W=new Float64Array(P.length),px=new Float64Array(nv),py=new Float64Array(nv),V=i=>[W[3*i],W[3*i+1],W[3*i+2]];
+  for(let i=0;i<frames;i++){
+    for(let j=0;j<nv;j++){const q=beat([P[3*j],P[3*j+1],P[3*j+2]],i/fps);W[3*j]=q[0];W[3*j+1]=q[1];W[3*j+2]=q[2];}
+    for(const c of list){const A=V(I[3*c.face]),B=V(I[3*c.face+1]),C=V(I[3*c.face+2]);
+      c.at=[0,1,2].map(k=>c.bary[0]*A[k]+c.bary[1]*B[k]+c.bary[2]*C[k]);c.n=unit(cross(sub(B,A),sub(C,A)));}
+    eyes.forEach((E,k)=>{
+      let need=false;
+      for(const c of list){const cos=dot(c.n,unit(sub(E,c.at)));if(cos<c.leastCos[k])c.leastCos[k]=cos;if(!(cos>0))c.clear[k]=false;if(c.clear[k])need=true;}
+      if(!need)return;
+      const fw=unit(mul(E,-1)),rt=unit(cross(fw,[0,1,0])),up=cross(rt,fw);
+      const flat=p=>{const q=sub(p,E),d=dot(q,fw);return [dot(q,rt)/d,dot(q,up)/d];};
+      let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+      for(let j=0;j<nv;j++){const q=flat(V(j));px[j]=q[0];py[j]=q[1];if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1];}
+      const sx=G/(x1-x0+1e-12),sy=G/(y1-y0+1e-12),bx=x=>Math.max(0,Math.min(G-1,Math.floor((x-x0)*sx))),by=y=>Math.max(0,Math.min(G-1,Math.floor((y-y0)*sy)));
+      const start=new Int32Array(G*G+1),span=new Int32Array(nf*4);
+      for(let f=0;f<nf;f++){const a=I[3*f],b=I[3*f+1],d=I[3*f+2];
+        const ax=bx(Math.min(px[a],px[b],px[d])),zx=bx(Math.max(px[a],px[b],px[d])),ay=by(Math.min(py[a],py[b],py[d])),zy=by(Math.max(py[a],py[b],py[d]));
+        span[4*f]=ax;span[4*f+1]=zx;span[4*f+2]=ay;span[4*f+3]=zy;for(let x=ax;x<=zx;x++)for(let y=ay;y<=zy;y++)start[x+G*y+1]++;}
+      for(let b=0;b<G*G;b++)start[b+1]+=start[b];
+      const fill=start.slice(0,G*G),inSquare=new Int32Array(start[G*G]);
+      for(let f=0;f<nf;f++)for(let x=span[4*f];x<=span[4*f+1];x++)for(let y=span[4*f+2];y<=span[4*f+3];y++)inSquare[fill[x+G*y]++]=f;
+      for(const c of list){
+        if(!c.clear[k])continue;
+        const q=flat(c.at),square=bx(q[0])+G*by(q[1]),a=c.at,d=sub(E,a);
+        for(let m=start[square];m<start[square+1];m++){
+          const f=inSquare[m];if(f===c.face)continue;
+          const p0=V(I[3*f]),e1=sub(V(I[3*f+1]),p0),e2=sub(V(I[3*f+2]),p0),h=cross(d,e2),det=dot(e1,h);if(Math.abs(det)<1e-12)continue;
+          const s=sub(a,p0),uu=dot(s,h)/det;if(uu<0||uu>1)continue;
+          const qq=cross(s,e1),vv=dot(d,qq)/det;if(vv<0||uu+vv>1)continue;
+          const t=dot(e2,qq)/det;if(t>1e-6&&t<1-1e-6){c.clear[k]=false;break;}
+        }
+      }
+    });
+  }
+  return list.map(({u,v,leastCos,clear})=>({u,v,leastCos,clear}));
+}
+
+/** The least facing cosine a scar site must keep through the beat (the lead's rule of 5 December 2026, 1:01 AM). */
+export const scarSiteLeastCos=.3;
+/**
+ * The scar's site, by the lead's rule of 5 December 2026 (1:01 AM, picked 1:16 AM): among the cells that are dead
+ * (tissue code 0), have a place, lie over the main chamber, and are in sight of the product's camera at its first
+ * stand (azimuth 0) at every frame of one beat with a facing cosine of 0.3 or more, the one that lies farthest from
+ * the nearest of: a cell that is not dead, a cell with no place, a cell over the right chamber, the chart's edge.
+ * Distance is a straight line on the chart, cell centre to cell centre, 1 mm a cell; the edge lies one cell beyond
+ * the last row or column. Ties go to the cell nearest the middle of the dead cells that have a place, then the
+ * lowest v, then the lowest u. `sight` is sightOverBeat's answer for azimuth 0 (at index `turn`) for the dead
+ * cells over the main chamber. `holdsCells` is how far, in whole cells any way, every cell is dead, placed and over
+ * the main chamber.
+ */
+export function scarSite(model,chamber,sight,turn=0){
+  const {nx,ny,tissueAt}=model,inScar=(u,v)=>u>=0&&v>=0&&u<nx&&v<ny&&tissueAt(u,v)===0&&chamber.at(u,v)===MAIN,bounds=[];
+  let n=0,cu=0,cv=0;
+  for(let v=0;v<ny;v++)for(let u=0;u<nx;u++){
+    if(tissueAt(u,v)===0&&chamber.at(u,v)!==NO_PLACE){n++;cu+=u;cv+=v;}
+    if(!inScar(u,v))bounds.push([u,v,tissueAt(u,v)!==0?'a cell that is not dead':chamber.at(u,v)===NO_PLACE?'a cell with no place':'a cell over the right chamber']);
+  }
+  if(!n)return null;
+  cu/=n;cv/=n;
+  let best=null,ties=0,candidates=0,cells=0;
+  for(let v=0;v<ny;v++)for(let u=0;u<nx;u++)if(inScar(u,v))cells++;
+  for(const c of sight){
+    if(!inScar(c.u,c.v)||!c.clear[turn]||!(c.leastCos[turn]>=scarSiteLeastCos))continue;
+    candidates++;
+    let d=Math.min(c.u+1,c.v+1,nx-c.u,ny-c.v),to='the chart\'s edge',near=null;
+    for(const [x,y,what] of bounds){const q=Math.hypot(x-c.u,y-c.v);if(q<d){d=q;to=what;near=[x,y];}}
+    const far=Math.hypot(c.u-cu,c.v-cv),better=!best||d>best.d+1e-9||(Math.abs(d-best.d)<=1e-9&&(far<best.far-1e-9||(Math.abs(far-best.far)<=1e-9&&(c.v<best.v||(c.v===best.v&&c.u<best.u)))));
+    if(best&&Math.abs(d-best.d)<=1e-9)ties++;else if(!best||d>best.d)ties=1;
+    if(better)best={u:c.u,v:c.v,d,to,near,far,leastCos:c.leastCos[turn]};
+  }
+  if(!best)return null;
+  let r=0;
+  grow:for(;;r++)for(let dv=-r-1;dv<=r+1;dv++)for(let du=-r-1;du<=r+1;du++)if(!inScar(best.u+du,best.v+dv))break grow;
+  return {u:best.u,v:best.v,distanceMm:best.d,nearestBound:best.to,nearestBoundCell:best.near,tiedCells:ties,holdsCells:r,cells,candidates,deadCellsWithAPlace:n,middle:[cu,cv]};
+}
+
 /** The camera the visitor's scene stands at before anyone turns the heart (src/core/SceneCore.ts, draw). */
 export function defaultCamera(){
   const fov=config.camera.fovDeg.max,z=290*Math.tan(35*Math.PI/360)/Math.tan(fov*Math.PI/360);
