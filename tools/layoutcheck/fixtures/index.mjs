@@ -63,6 +63,8 @@ export const fixtures = [
   fx('cut-by-fixed-box', 'wide', {[runs]: F, [cap]: F}),
   fx('text-below-window', 'wide', {[cap]: F}),
   fx('text-below-window', 'phone', {[cap]: F}),
+  fx('line-wider-than-window', 'phone', {[runs]: F, [cap]: F}),
+  fx('line-wider-than-window-clipped', 'phone', {[runs]: F, [cap]: F}),
   fx('text-hidden-in-fixed-box', 'wide', {[cap]: F}),
   fx('text-scrolled-out', 'wide', {[cap]: U}),
   fx('text-in-closed-box', 'wide', {[cap]: S}),
