@@ -1,0 +1,127 @@
+// The truth instrument for the tissue layers (Scar, Channels), run against the BUILT product (dist/), in one headless Chromium.
+//
+//   npm run build
+//   node tools/anchor-sites/scar-truth.mjs [--path /app/case/c-0417/findings/rhythm/wave/] [--size 1920x1080|wide|medium|tablet|phone] [--frame 0] [--layer Scar|Channels] [--wait 30] [--dist dist]
+//
+// It opens the screen held at ?studyFrame=<frame> and waits, up to --wait seconds, for the page's own word that
+// the layer is in the picture (the heart element's data-tissue-layers; the place of the tissue comes from a
+// worker, so the first picture does not hold it). It takes the picture twice with the layer on, asks the
+// layer off the way the page's own controls do (the `priorbeat:controls` event, {layer,enabled:false}),
+// takes the picture again, and carries every changed pixel back to its cell (scar-truth-core.mjs).
+// What a cell is to the layer is worked out here: the engine's tissue byte and placed-cells.json (has a place;
+// over which chamber). Every layer paints its own cells only; inside them the change must rise inward from
+// the layer's own edge over look.layers.<layer>.edgeMm, by this instrument's own computation.
+// If the word does not come in time it still takes the pictures and prints the counts, and the verdict is FAIL.
+// It writes no file of its own and removes none; the browser's profile stays in one folder, its size printed.
+// The last line it prints is the verdict. Exit code: 0 PASS, 1 FAIL, 2 the instrument could not judge.
+// It is a check of the scene, kept apart from the scene: it reads the page only through its picture and its readout.
+import {existsSync,mkdirSync,readdirSync,readFileSync,statSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {chromium} from 'playwright-core';
+import sharp from 'sharp';
+import {build} from 'vite';
+import {serve} from '../layoutcheck/serve.mjs';
+import * as M from './model.mjs';
+import {sceneView,screenVertices,outlineOf,rasterFaces,differing,carrier,judge,coverage,lines,FLOOR,STATED,floorHeight,floorDepthThrough,floorMirror,waitForMark,layerCells,strengthField,riseOf,stepOf} from './scar-truth-core.mjs';
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
+const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0&&process.argv[i+1]!==undefined?process.argv[i+1]:fallback;};
+const sizeArg=arg('size','1920x1080'),named=M.config.layout.sizes[sizeArg];
+const path=arg('path','/app/case/c-0417/findings/rhythm/wave/'),[vw,vh]=named?[named.width,named.height]:sizeArg.split('x').map(Number),frame=Number(arg('frame','0')),layer=arg('layer','Scar'),waitS=Number(arg('wait','30')),dist=resolve(root,arg('dist','dist'));
+const say=s=>console.log(s),stop=why=>{say('CANNOT JUDGE: '+why);process.exit(2);};
+if(!existsSync(resolve(dist,'index.html')))stop('no built product at '+dist+' (run npm run build)');
+if(!(vw>0&&vh>0&&Number.isInteger(frame)&&frame>=0&&waitS>=0))stop('bad --size, --frame or --wait');
+if(!['Scar','Channels'].includes(layer))stop(`no rule says which cells the ${layer} layer paints (Scar or Channels)`);
+
+/** The product's own beat (src/world/heart/beat.ts), made runnable here by the repo's own vite, in memory. */
+async function productBeat(){
+  const built=await build({configFile:false,logLevel:'silent',root,build:{write:false,target:'es2022',minify:false,lib:{entry:'src/world/heart/beat.ts',formats:['es'],fileName:'beat'},rollupOptions:{external:['three']}}});
+  const B=await import('data:text/javascript;base64,'+Buffer.from((Array.isArray(built)?built[0]:built).output[0].code).toString('base64')),c=M.config.heart.beat;
+  const point=p=>({x:p[0],y:p[1],z:p[2],set:(x,y,z)=>[x,y,z]});
+  return (p,seconds)=>B.deformPoint(point(p),c,B.beatSignals(seconds,c),point(p));
+}
+
+const server=await serve(dist);
+// The browser keeps a profile. It is given one folder that stays, so that nothing is removed when the browser
+// closes (a browser started without one makes a folder of its own and removes it). Its size is printed at the end.
+const profile=resolve(arg('profile',join(tmpdir(),'anchor-sites-scar-truth-profile')));
+mkdirSync(profile,{recursive:true});
+const bytesIn=dir=>readdirSync(dir,{withFileTypes:true}).reduce((n,e)=>{
+  try{return n+(e.isDirectory()?bytesIn(join(dir,e.name)):e.isFile()?statSync(join(dir,e.name)).size:0);}catch{return n;}},0);
+const browser=await chromium.launchPersistentContext(profile,{executablePath:process.env.CARDIAC_CHROME||'/opt/pplx-chromium/chrome',headless:true,
+  args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'],
+  viewport:{width:vw,height:vh},deviceScaleFactor:1});
+let code=2,verdict='CANNOT JUDGE';
+try{
+  const page=await browser.newPage();
+  await page.goto(server.origin+path+'?studyFrame='+frame,{waitUntil:'load',timeout:60000});
+  await page.locator('#priorbeat-heart[data-heart-ready="true"]').waitFor({timeout:90000});
+  const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,700)))));
+  const picture=async()=>{const {data,info}=await sharp(await page.screenshot()).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    if(info.width!==vw||info.height!==vh)stop(`the picture is ${info.width}x${info.height}, not ${vw}x${vh}`);return data;};
+  const facts=()=>page.evaluate(()=>{const h=document.getElementById('priorbeat-heart'),r=h.priorbeatReadout?.();
+    return {layersOff:h.dataset.layersOff??'',screen:h.dataset.screen,renderedState:h.dataset.renderedState,readout:r?{canvas:r.canvas,heart:r.heart,camera:r.camera,frame:r.frame,floor:r.floor}:null};});
+  // The page's own word for what the tissue shows; null when the heart element carries no such mark at all.
+  const mark=()=>page.evaluate(()=>document.getElementById('priorbeat-heart').getAttribute('data-tissue-layers')),word=layer.toLowerCase(),show=m=>m===null?'not there':'"'+m+'"';
+  const ask=enabled=>page.evaluate(([layer,enabled])=>{document.getElementById('priorbeat-heart').dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail:{layer,enabled}}));},[layer,enabled]);
+
+  await settle();await settle();
+  const drawn=await waitForMark(mark,word,{limitMs:waitS*1000});
+  if(drawn.ok)await settle();
+  const before=await facts();
+  if(!before.readout?.heart?.outline||!before.readout.canvas?.cssBox)stop('the page gives no readout of the heart (priorbeatReadout)');
+  if(before.layersOff.split(' ').includes(layer))stop(`the page starts with ${layer} already off`);
+  const on=await picture();await settle();const again=await picture();
+  await ask(false);await settle();
+  // The mark is written with the picture that carries it, so a page that drew the layer must drop the word. Only asked of a page that had it.
+  const gone=drawn.ok?await waitForMark(mark,word,{want:false,limitMs:waitS*1000}):null;
+  if(gone?.ok)await settle();
+  const after=await facts(),off=await picture();
+  const switched=after.layersOff.split(' ').includes(layer);
+
+  const r=before.readout,box=r.canvas.cssBox,view=sceneView(r.camera,box),beat=await productBeat(),seconds=(r.frame.timeMs??0)/1000;
+  const model=await M.loadModel(),S=screenVertices(model.ext,view,p=>beat(p,seconds)),mine=outlineOf(S),theirs=r.heart.outline;
+  const apart=Math.max(...mine.map((v,i)=>Math.abs(v-theirs[i])));
+  say(`screen ${before.screen}, state drawn "${before.renderedState}", ${vw}x${vh}, study frame ${r.frame.index} at ${r.frame.timeMs} ms, canvas box [${box.join(',')}], pixel ratio ${r.canvas.pixelRatio}`);
+  say(`camera: azimuth ${r.camera.azimuth}, elevation ${r.camera.elevation}, field of view ${r.camera.fovDeg}`);
+  say(`heart outline, the page: [${theirs.map(v=>v.toFixed(2)).join(', ')}]; this instrument: [${mine.map(v=>v.toFixed(2)).join(', ')}]; farthest apart ${apart.toFixed(2)} px`);
+  if(!(apart<=.5))stop('this instrument does not see the heart where the page draws it (more than 0.5 px apart), so it cannot carry a pixel back');
+  if(r.canvas.pixelRatio!==1||after.readout?.frame?.index!==r.frame.index||after.readout.frame.timeMs!==r.frame.timeMs||JSON.stringify(after.readout.camera)!==JSON.stringify(r.camera))
+    stop('the frame, the camera or the pixel ratio is not the same for the two pictures');
+  say(`the page's mark of what the tissue shows (data-tissue-layers): ${show(drawn.mark)} after ${(drawn.waitedMs/1000).toFixed(1)} s`+(drawn.ok?'':` (time limit ${waitS} s)`)+(gone?`; after ${layer} was asked off: ${show(gone.mark)} after ${(gone.waitedMs/1000).toFixed(1)} s`:''));
+  // The floor: the page says whether it drew one; where it lies is worked out here and held to the page's own depth of it.
+  let mirror=null;
+  const f=r.floor;
+  if(f?.enabled&&f.targetSize){
+    const move=p=>beat(p,seconds),planeY=floorHeight(model.ext);
+    let low=0;for(let i=0;i<S.length;i+=3)if(S[i+1]>S[low+1])low=i;
+    const tip=move([0,1,2].map(j=>model.ext.positions[low+j])),depth=floorDepthThrough(view,tip,planeY);
+    say(`floor: drawn by the page (${f.drawn.join(', ')||'nothing'} on a ${f.targetSize.join('x')} target); its depth under the heart's lowest point, the page: ${f.planeDepthAtHeart?.toFixed(3)}; this instrument: ${depth?.toFixed(3)}`);
+    if(!(Math.abs(depth-f.planeDepthAtHeart)<=.05))stop('this instrument does not find the floor where the page draws it, so it cannot tell the heart\'s mirror from the rest');
+    mirror=floorMirror(model.ext,view,move,planeY,vw,vh,box,f.targetSize);
+    mirror.carry=carrier(mirror.raster,model.reg,model.wall);
+    say(`the heart's mirror on the floor: ${mirror.pixels} pixels of mirrored tissue (the lowest ${FLOOR.riseMm} mm), let through with a reach of ${mirror.reachPx} px for the floor's blur`);
+  }else say('floor: the page draws none on this frame');
+  // What each cell is to this layer: the registration's own data (placed-cells.json) and the engine's tissue.
+  const placed=JSON.parse(readFileSync(new URL('./placed-cells.json',import.meta.url),'utf8'));
+  if(placed.glbSha256!==model.atlas.sha||placed.chart!==M.pin.space)stop('placed-cells.json is not of this heart and chart');
+  const cells=layerCells(model.wall,placed,layer);
+  say(`${layer} cells (${cells.ruleWords}): ${cells.count} on the chart (${Object.entries(cells.parts).map(([k,v])=>k+' '+v).join(', ')})`);
+  // The look's own numbers, read from the config when they are there. The amount is one number for the whole layer and is not needed.
+  const look=M.config.look?.layers,given=look?.[word]?.edgeMm,edgeMm=given??STATED[word]?.edgeMm??null,fadeMm=look?.patchFadeMm??null;
+  say(edgeMm===null?`rise: no edge is given for ${layer} (look.layers.${word}.edgeMm is not in the config), so the rise is not judged`
+    :`rise: from the ${word.endsWith('s')?word+"'":word+"'s"} own edge over ${edgeMm} mm (look.layers.${word}.edgeMm: ${given===undefined?'not in the config yet; the figure is the lead\'s, stated':'from the config'}); fade where the placed cells end: ${fadeMm===null?'look.layers.patchFadeMm is not in the config yet, so it is left out of the computed strength':'over '+fadeMm+' mm, from the config'}`);
+  const raster=rasterFaces(model.ext,S,vw,vh),carry=carrier(raster,model.reg,model.wall);
+  const changed=differing(on,off,vw,vh,box),unsteady=differing(on,again,vw,vh,box);
+  const rise=edgeMm===null?null:riseOf(raster,carry,cells,strengthField(cells,{edgeMm,fadeMm}),stepOf(on,off));
+  const result=judge({changed,unsteady,switched,carry,raster,cells,mirror,marked:drawn.ok,stillMarked:gone?!gone.ok:false,markLimitMs:waitS*1000,rise});
+  const out=lines(result,changed.length?coverage(raster,carry,changed,cells):null);
+  for(const l of out.slice(0,-1))say(l);
+  verdict=out.at(-1);code=result.pass?0:1;
+}catch(e){verdict='CANNOT JUDGE: '+String(e.message??e).split('\n')[0];code=2;}
+finally{await browser.close();await server.close();}
+say('left in place, not removed: the browser\'s profile at '+profile+', '+bytesIn(profile)+' bytes');
+say(verdict);
+process.exit(code);

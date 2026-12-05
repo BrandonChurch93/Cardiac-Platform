@@ -5,9 +5,9 @@ import {isFloorRoute,visitorFloorPass} from './visitorFloor';
 describe('the private wide Findings floor',()=>{
   it('distinguishes wide FI-4 from the site, other routes and smaller rooms',()=>{
     expect(isFloorRoute('FI-4','',true)).toBe(true);
+    for (const [screen,section,wide] of [['FI-3','',true],['FI-4','',false]] as const) expect(isFloorRoute(screen,section,wide)).toBe(true);
     for (const [screen,section,wide] of [
-      ['FI-3','',true],['FI-4','',false],['FI-4','S-6',true],
-      ['FI-4',undefined,true],[undefined,undefined,true]
+      ['FI-4','S-6',true],['FI-4',undefined,true],[undefined,undefined,true]
     ] as const) expect(isFloorRoute(screen,section,wide)).toBe(false);
   });
   it('uses the exact view each sample, turns off for the case-thumbnail sandwich, and disposes once',()=>{

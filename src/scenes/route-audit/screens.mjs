@@ -7,7 +7,8 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
-import {shortPhone,startPhone,checkFold} from './phone-fold.mjs';
+import {shortPhone,startPhone,checkFold,sweepFigures,touchLine} from './phone-fold.mjs';
+import {readOpeningNotice,settleChip,noticeSelector,noticeWording} from './opening-notice.mjs';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 const cfg=JSON.parse(readFileSync('config/showcase.json')), root=resolve('dist');
@@ -72,9 +73,9 @@ for(const p of appPaths){
 }
 meta.addresses=addresses;
 function save(){
-  const n=rows.filter(r=>r.png).length,clean=rows.filter(r=>!r.faults.length&&r.png).length;
-  const status={...meta,at:new Date().toISOString(),expected:meta.expected,attempted:rows.length,captured:n,clean,
-    passed:n===meta.expected&&clean===meta.expected&&errors.length===0,sheets,errors,rows};
+  // Three states: clear, fault, unproven. An unproven row is not clean, and any one stops the sweep passing.
+  const {captured,clean,unproven,passed}=sweepFigures(rows,meta.expected,errors);
+  const status={...meta,at:new Date().toISOString(),expected:meta.expected,attempted:rows.length,captured,clean,unproven,passed,sheets,errors,rows};
   writeFileSync(join(out,'audit.json'),JSON.stringify(status,null,2)+'\n');return status;
 }
 const escape=s=>s.replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[x]));
@@ -175,7 +176,7 @@ try{
       await page.locator('#priorbeat-heart[data-heart-ready="true"][data-fixture="phase-1-atlas-heart"] canvas').waitFor({state:'attached',timeout:30000});
       await page.evaluate(()=>{window.__routeAuditCanvas=document.querySelector('#priorbeat-heart canvas');});
       for(const [i,t] of sequence.slice(0,limit).entries()){
-        const row={size,viewport,code:t.code,path:t.path,faults:[...addresses[t.path.split('#')[0]].failures]};rows.push(row);
+        const row={size,viewport,code:t.code,path:t.path,faults:[...addresses[t.path.split('#')[0]].failures],unproven:[]};rows.push(row);
         try {
           if(i>0&&t.kind==='site'){
             const link=page.locator('[data-section="'+targets[i-1].code+'"] a[href="'+t.path+'"]').last();
@@ -193,6 +194,8 @@ try{
           if((url.pathname+url.hash)!==t.path)row.faults.push('Actual path: '+url.pathname+url.hash);
           if(!await page.evaluate(()=>window.__routeAuditCanvas===document.querySelector('#priorbeat-heart canvas')))row.faults.push('Canvas was remounted');
           const g=await page.evaluate(geometry,{target:t,brand:cfg.brand.name,chip:cfg.cases.wording.find(w=>w.id==='demo-data').text});
+          if(t.code==='S-1')g.notice=await page.evaluate(readOpeningNotice,{selector:noticeSelector,wording:noticeWording(cfg)});
+          g.faults=settleChip(t.code,g.faults,g.notice);
           row.faults.push(...g.faults);delete g.faults;row.geometry=g;
           const prior=inputDir?previous.rows.find(r=>r.size===size&&r.code===t.code):null;
           const png=inputDir?readFileSync(join(inputDir,prior.png)):await page.screenshot({type:'png',timeout:25000});
@@ -204,7 +207,8 @@ try{
             assert.deepEqual(row.geometry.canvasBox,prior.geometry.canvasBox);assert.deepEqual(row.geometry.canvasPixels,prior.geometry.canvasPixels);
             assert.deepEqual(row.geometry.atlas,prior.geometry.atlas);
           }
-          if(mobile&&t.code==='FI-4'){row.firstFold=await checkFold(page,cdp,png,viewport,cfg);row.faults.push(...row.firstFold.faults);}
+          if(mobile&&t.code==='FI-4'){row.firstFold=await checkFold(page,cdp,png,viewport,cfg);row.faults.push(...row.firstFold.faults);row.unproven.push(...row.firstFold.unproven);}
+          if(row.firstFold?.touch?.settles)console.log(touchLine(size,row.firstFold.touch));
           if(prior?.firstFold){for(const k of ['term','definition'])assert.deepEqual(row.firstFold[k].lines,prior.firstFold[k].lines);}
           if(g.canvasBox){const b=g.canvasBox, left=Math.ceil(b.left),top=Math.ceil(b.top),width=Math.floor(b.right)-left,height=Math.floor(b.bottom)-top;
             if(width>1&&height>1){const stats=await sharp(png).extract({left,top,width,height}).resize(64,64,{fit:'fill'}).removeAlpha().raw().toBuffer();
@@ -213,9 +217,9 @@ try{
               row.atlasCrop={samples:4096,tissueColored:tissue,redRange:hi-lo};if(tissue<10||hi-lo<24)row.faults.push('Atlas crop lacks expected visible tissue contrast');}}
         }catch(e){row.faults.push(String(e.message).split('\n').slice(0,3).join(' '));}
         row.faults.push(...severity.splice(0));save();
-        console.log(size,t.code,row.png?'captured':'missing',row.faults.length?row.faults.join(' | '):'clear');
+        console.log(size,t.code,row.png?'captured':'missing',row.faults.length?row.faults.join(' | '):row.unproven.length?'UNPROVEN '+row.unproven.map(u=>u.check+' after '+u.after+': '+u.reason).join(' | '):'clear');
       }
     }catch(e){errors.push({size,error:String(e)});}
     finally{errors.push(...severity.map(error=>({size,error})));await context.close();if(!inputDir)await sheet(size);save();}
   }
-}finally{await browser?.close();await new Promise(ok=>server.close(ok));const s=save();console.log(JSON.stringify({expected:s.expected,captured:s.captured,clean:s.clean,passed:s.passed,errors:s.errors}));if(!s.passed)process.exitCode=1;}
+}finally{await browser?.close();await new Promise(ok=>server.close(ok));const s=save();console.log(JSON.stringify({expected:s.expected,captured:s.captured,clean:s.clean,unproven:s.unproven,passed:s.passed,errors:s.errors}));if(!s.passed)process.exitCode=1;}

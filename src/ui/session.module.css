@@ -1,4 +1,4 @@
-.panel{min-width:0}.panel h3{margin:16px 0 7px;font-size:15px;font-weight:580}
+.panel{min-width:0}.panel h3{margin:16px 0 7px;font-size:max(15px,var(--text-min));font-weight:580}
 .panel dl+dl,.panel details+dl{margin-top:9px}
 /* Ordinary wide PL-4, when a calculation exists. Pair neighboring facts on
    the same baseline band; keep each term with its value in source order.
@@ -9,24 +9,29 @@
   main[data-screen="PL-4"]:not([data-guided] *) .panel:has(> .study > [data-computed-study]){padding-block:12px}
   [data-screen="PL-4"] .panel:has([data-computed-study]) dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
   [data-screen="PL-4"] .panel:has([data-computed-study]) dl>div{grid-template-columns:minmax(0,1fr);gap:2px;padding:5px 0}
-  [data-screen="PL-4"] .panel:has([data-computed-study]) dl dt{font-size:16px}
+  /* Label size: at least the text floor. tools/pl4-opening-layout.test.ts reads plain
+     px sizes from this block; with no size on `dl dt` it budgets the label at the
+     pane's own 1.03vw, which is larger than what this rule paints. */
+  [data-screen="PL-4"] .panel:has([data-computed-study]) dl>div>dt{font-size:max(16px,var(--text-min))}
   [data-screen="PL-4"] .panel:has([data-computed-study]) dl dd{text-align:start;font-variant-numeric:tabular-nums}
   [data-screen="PL-4"] .panel:has([data-computed-study]) p{margin-block:8px 0}
   [data-screen="PL-4"] .panel:has([data-computed-study]) .study{margin-block-start:12px}
   [data-screen="PL-4"] .panel:has([data-computed-study]) .study h3{margin-block:8px 6px}
   [data-screen="PL-4"] .panel:has([data-computed-study]) [data-computed-study]>h3{font-size:18px;line-height:1.25}
+  /* The same 18px on a 1080-high screen; follows the text floor on a taller one. */
+  [data-screen="PL-4"] .panel:has([data-computed-study]) [data-computed-study]>h3:is(h3){font-size:max(18px,var(--text-min))}
 }
-.field{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--muted)}
-.field input,.field select{min-height:var(--touch);min-width:0;width:100%;font-size:16px;color:var(--ink);padding:8px 10px}
-.panel .state{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:14px}.state b{color:var(--faint)}
+.field{display:grid;gap:6px;margin:12px 0;font-size:max(14px,var(--text-min));color:var(--muted)}
+.field input,.field select{min-height:var(--touch);min-width:0;width:100%;font-size:max(16px,var(--text-min));color:var(--ink);padding:8px 10px}
+.panel .state{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:max(14px,var(--text-min))}.state b{color:var(--faint)}
 .panel .action,.tools button{min-height:var(--touch);border:1px solid var(--line);border-radius:5px;padding:8px 12px;color:var(--ink);margin:8px 0}
 .actionLink,.receipt a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent)!important}
 .receipt{display:grid;gap:4px;padding:12px 0 0;margin-top:12px;border-top:1px solid var(--line)}
-.receipt strong{font-size:16px;font-weight:550;color:var(--accent)}.receipt span{color:var(--muted);font-size:14px}
+.receipt strong{font-size:max(16px,var(--text-min));font-weight:550;color:var(--accent)}.receipt span{color:var(--muted);font-size:max(14px,var(--text-min))}
 .form{margin-top:15px}.form button{margin-top:5px}.alert{border-left:2px solid var(--accent);padding-left:9px;color:var(--ink)!important}
 .disclosure{margin-top:8px}.disclosure summary,.tools summary{min-height:var(--touch);cursor:pointer;line-height:1.35;padding:12px 0}
-.tools{border-top:1px solid var(--line);margin:16px 0 0;color:var(--muted);font-size:14px}.tools summary{color:var(--ink)}
-.tools summary span{color:var(--muted);padding-left:10px;font-size:13px}.tools>div{display:flex;gap:8px;flex-wrap:wrap}.tools p{max-width:65ch}
+.tools{border-top:1px solid var(--line);margin:16px 0 0;color:var(--muted);font-size:max(14px,var(--text-min))}.tools summary{color:var(--ink)}
+.tools summary span{color:var(--muted);padding-left:10px;font-size:max(13px,var(--text-min))}.tools>div{display:flex;gap:8px;flex-wrap:wrap}.tools p{max-width:65ch}
 .tools button:disabled,.panel button:disabled{opacity:.5;cursor:default}
 @media(min-width:1440px) and (min-height:1080px){
   /* Let the existing help sentence use the spare width before the action row.
@@ -34,6 +39,12 @@
   main[data-screen="PL-5"]:not([data-guided] *)>.tools[open]>summary+p{max-width:none}
 }
 .study{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}.study progress{display:block;width:100%;height:4px;accent-color:var(--accent)}.study a{display:inline-flex;align-items:center;min-height:var(--touch);color:var(--accent)}.study ul{padding-left:20px;font-variant-numeric:tabular-nums}
+/* PL-4, the answer first (the lead's orders of 12:13 and 12:36 AM MT, 5 December 2026): the
+   result's holder is the pane's first block. Nothing stands above it but the pane's own
+   padding, so the holder's line and the space over and under it go from its head; the same
+   line, with the same space, stands at its foot, over the state line. No number of its own. */
+[data-screen="PL-4"] .panel>.study.study:has(+.state){border-top:0;margin-top:0;padding-top:0}
+[data-screen="PL-4"] .panel>.study+.state{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}
 .chart{display:block;width:100%;height:auto;margin:12px 0;background:#292722;border:1px solid var(--line);border-radius:4px;touch-action:manipulation}.coordinates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.coordinates .field{margin:8px 0}.study .action+.action{margin-left:5px}
 /* Keep the entire interaction available above the independent guide dock;
    the diagram scales uniformly via the SVG viewBox, not the input type. */
@@ -71,7 +82,7 @@
 .chartKey summary::before{content:'+';margin-right:6px}.chartKey[open] summary::before{content:'−'}
 .chartKey summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .chartFooter{min-height:54px;border-top:1px solid var(--line);padding:4px 0}
-.chartFooter span{font-size:13px;color:var(--muted)}
+.chartFooter span{font-size:max(13px,var(--text-min));color:var(--muted)}
 .study .testSketch{flex-shrink:0;justify-content:center;min-height:var(--touch);border:1px solid var(--accent);border-radius:100px;padding:0 14px;color:var(--accent)}
 @media(min-width:350px) and (max-width:650px){
   [data-screen="HO-3"] .receipt{padding-top:8px}
@@ -119,4 +130,4 @@
   dialog:has(.choiceDialog) .choiceDialog{grid-column:1/-1;gap:6px;margin:0}
   dialog:has(.choiceDialog) .choiceDialog button{padding-inline:6px}
 }
-.sliceFrame{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:5px;background:#1a1916}.sliceFrame>div,.sliceButtons{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sliceFrame>div{color:var(--muted);font-size:12px;margin-bottom:8px}.sliceFrame strong{font-size:10px;letter-spacing:.13em;color:var(--ink)}.sliceFrame canvas{display:block;width:min(100%,250px);aspect-ratio:1;margin:auto;image-rendering:pixelated}.sliceFrame figcaption{font-size:13px;color:var(--muted);margin:7px 0}.sliceButtons{justify-content:flex-start}.sliceButtons button{border:1px solid var(--line);border-radius:4px;min-height:var(--touch);padding:6px 10px}.proposed{color:#e7a26e}.reference{color:#a9ead7}.flagLog{padding-left:21px;font-size:14px}.flagLog li{padding:4px 0}
+.sliceFrame{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:5px;background:#1a1916}.sliceFrame>div,.sliceButtons{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.sliceFrame>div{color:var(--muted);font-size:max(12px,var(--text-min));margin-bottom:8px}.sliceFrame strong{font-size:max(10px,var(--text-min));letter-spacing:.13em;color:var(--ink)}.sliceFrame canvas{display:block;width:min(100%,250px,var(--picture-side,100%));aspect-ratio:1;margin:auto;image-rendering:pixelated}.sliceFrame figcaption{font-size:max(13px,var(--text-min));color:var(--muted);margin:7px 0}.sliceButtons{justify-content:flex-start}.sliceButtons button{border:1px solid var(--line);border-radius:4px;min-height:var(--touch);padding:6px 10px}.proposed{color:#e7a26e}.reference{color:#a9ead7}.flagLog{padding-left:21px;font-size:max(14px,var(--text-min))}.flagLog li{padding:4px 0}

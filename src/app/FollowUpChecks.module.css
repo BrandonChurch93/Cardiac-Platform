@@ -2,7 +2,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(.9375rem, 1.03vw, 1.25rem);
+  font-size:max(clamp(.9375rem, 1.03vw, 1.25rem),var(--text-min));
   line-height: 1.35;
 }
 .checks > li {

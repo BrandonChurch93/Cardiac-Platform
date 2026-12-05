@@ -1,0 +1,21 @@
+Cardiac Platform UI (CardiacPlatformUI-Variable.woff2)
+
+This is a MODIFIED copy of Inter Variable 4.1. It is not the upstream font
+and it is not offered as Inter.
+
+Original: Inter Variable 4.1, upright, WOFF2
+  https://raw.githubusercontent.com/rsms/inter/e3a3d4c57d5ecc01453a575621882a384c1995a3/docs/font-files/InterVariable.woff2
+  SHA-256 693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3
+  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+  Inter UI and Inter is a trademark of rsms.
+
+Licence: SIL Open Font License, Version 1.1. The full, unchanged text is in
+OFL.txt beside this file. This modified copy is under the same licence.
+
+What was changed, by pipeline/fonts/subset.py in the Cardiac Platform repo:
+  - glyphs cut from 2937 to 488 (characters from 2852 to 234)
+  - weight axis cut from 100-900 to 400-700; optical size axis kept, 14-32
+  - layout features kept: calt, case, cpsp, dnom, frac, kern, locl, numr, subs, sups, tnum, zero
+  - family and PostScript names changed; no outline was redrawn
+
+Result: 55632 bytes, SHA-256 82aea4277f6ed3f0c045008316d23cbb6fa65235168a20b03ff7753c7bafeac9

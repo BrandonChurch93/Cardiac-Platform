@@ -3,6 +3,7 @@ import cfg from '../config/showcase.json';
 import {SceneCore} from './core/SceneCore';
 import {makeTimingFixture} from './core/timing-fixture';
 import {filmState} from './film/timeline';
+import {reducedMotion} from './core/reduced-motion';
 const params=new URLSearchParams(location.search);
 const mode=params.get('mode')??'live',capture=mode==='capture';
 const isTiming=params.get('fixture')==='timing';
@@ -12,7 +13,7 @@ const fallback=document.querySelector<HTMLElement>('#fallback')!, play=document.
 const turn=document.querySelector<HTMLInputElement>('#turn')!,reset=document.querySelector<HTMLButtonElement>('#reset')!;
 const sources=import.meta.glob('./scenes/proof/index.ts');
 let core:SceneCore;
-let cursor=0,prior:number|undefined,running=!capture&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cursor=0,prior:number|undefined,running=!capture&&!reducedMotion();
 const seek=(f:number)=>{core.draw(f);cursor=f;return core.info();};
 const ready=(async()=>{
   const source=sources['./scenes/proof/index.ts'];
