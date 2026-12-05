@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {coast,dragged,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
+import {coast,dragged,guideAimed,guideLeft,heightAt,keyed,offsetAt,other,pressed,released,sheetBox,openRow,restHolds,stripRoom,stripToggled,wholeRows} from './sheetPosition';
 import {config} from './routes';
 import {phoneKeys} from './phoneKeys';
 
@@ -131,4 +131,33 @@ it('shows the closed last row at rest only where the resting sheet holds it whol
   // MEASURED on HO-3 in the guided case: 390x844 holds it, 375x667 does not.
   expect(restHolds(137.8,45,42.63,46)).toBe(true);
   expect(restHolds(93.41,45,39.42,46)).toBe(false);
+});
+
+// The guided case on a phone (the lead, 1:28 AM MT, 5 December 2026, item 4). A step is one
+// pointed target. The sheet rises before the aim for a target that does not fit whole in the
+// resting sheet's body; it does not lower between targets of the same screen; it lowers when
+// the guide leaves that screen or ends, unless the visitor moved it meanwhile.
+it('rises before the guide\'s aim for a target the resting sheet\'s body cannot hold whole, and remembers that the guide did it',()=>{
+  expect(guideAimed('rest',300,167,false)).toEqual({to:'raised',byGuide:true});
+  // Half a px is an edge on an edge, not a cut.
+  expect(guideAimed('rest',167.4,167,false)).toEqual({to:null,byGuide:false});
+  expect(guideAimed('rest',167.6,167,false)).toEqual({to:'raised',byGuide:true});
+});
+it('stays at rest for a target that fits whole in the resting sheet\'s body',()=>{
+  expect(guideAimed('rest',44,167,false)).toEqual({to:null,byGuide:false});
+  expect(guideAimed('rest',167,167,false)).toEqual({to:null,byGuide:false});
+});
+it('does not lower between targets of the same screen, and keeps who raised it',()=>{
+  // Raised by the guide for a tall target; the next target is small: the sheet stays.
+  expect(guideAimed('raised',44,167,true)).toEqual({to:null,byGuide:true});
+  expect(guideAimed('raised',300,167,true)).toEqual({to:null,byGuide:true});
+  // Raised by the visitor: the guide moves nothing and takes no credit.
+  expect(guideAimed('raised',44,167,false)).toEqual({to:null,byGuide:false});
+  expect(guideAimed('raised',300,167,false)).toEqual({to:null,byGuide:false});
+});
+it('lowers when the guide leaves or ends only if the guide raised it and the visitor has not moved it since',()=>{
+  expect(guideLeft('raised',true)).toBe('rest');
+  expect(guideLeft('raised',false)).toBeNull();
+  expect(guideLeft('rest',true)).toBeNull();
+  expect(guideLeft('rest',false)).toBeNull();
 });
