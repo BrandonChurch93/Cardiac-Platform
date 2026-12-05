@@ -83,17 +83,31 @@ export function listenForTree({styles, mark}) {
   document.addEventListener('error', img('img failed'), true);
 }
 
-// Runs in the page, before a reading: waits until the mark stands, nothing counted has changed for quietMs and every img in the
-// document is complete, or for boundMs, and says which. It proves nothing about what is still to come (README).
+// Runs in the page, before a reading: waits until the mark stands, nothing counted has changed for quietMs, every img in the
+// document is complete and no animation with an end is running, or for boundMs, and says which. It proves nothing about what
+// is still to come (README).
+// ANIMATIONS WITH AN END (lead, 5 December 2026, 6:34 AM MT: "The product pass is not made on a judge that can begin a reading
+// while an animation that started after the rest wait still runs... A bound that runs out voids the view and prints the count
+// and the names of what ran... The bound is not lengthened and no animation is excepted without my word"). The page is asked
+// for its running animations (CSS animations, CSS transitions and those a script makes with Element.animate) at every look;
+// one whose timing has an end holds the wait. An endless one does not: it never ends, and the older rest wait (visit.mjs,
+// atRest) records it. Motion a script draws frame by frame is not an animation the page can be asked for, and is not seen here.
 export function settle([quietMs, boundMs]) {
   return new Promise(done => {
     const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
     const address = i => String(i.currentSrc || i.src || '(no address)').slice(0, 200);
+    const timing = a => { try { return a.effect.getComputedTiming(); } catch { return {}; } };
+    const nameOf = a => { const on = a.effect && a.effect.target;
+      return String(a.animationName || a.transitionProperty || a.id || 'unnamed').slice(0, 60) + ' on ' + (on ? on.tagName.toLowerCase() + (on.id ? '#' + on.id : '') + (a.effect.pseudoElement || '') : 'no element'); };
+    const seen = new Map(); // each animation with an end seen running at a look of this wait, and its name
     const look = () => {
       const now = performance.now(), imgs = [...document.images], open = imgs.filter(i => !i.complete), since = t && t.last !== null ? now - t.last : Infinity;
       const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
-      if (!((since >= quietMs && !open.length && up) || now - began >= boundMs)) return setTimeout(look, 20);
-      done({watching: !!t, quietMs, boundMs, waitedMs: r(now - began), quiet: since >= quietMs, markStands: up, sinceLastChangeMs: since === Infinity ? null : r(since),
+      const run = document.getAnimations().filter(a => a.playState === 'running' && Number.isFinite(timing(a).endTime));
+      for (const a of run) if (!seen.has(a)) seen.set(a, nameOf(a));
+      if (!((since >= quietMs && !open.length && up && !run.length) || now - began >= boundMs)) return setTimeout(look, 20);
+      done({animations: {withAnEnd: {waitedFor: seen.size, names: [...seen.values()].slice(0, 20), stillRunning: run.length, stillRunningNames: run.slice(0, 20).map(nameOf)}},
+        watching: !!t, quietMs, boundMs, waitedMs: r(now - began), quiet: since >= quietMs, markStands: up, sinceLastChangeMs: since === Infinity ? null : r(since),
         beganAtMs: r(began), endedAtMs: r(now), beganAfterReadyMs: t && t.ready !== null ? r(began - t.ready) : null,
         imgs: {inTheDocument: imgs.length, notComplete: open.map(address), completeWithNoNaturalSize: imgs.filter(i => i.complete && !(i.naturalWidth > 0)).map(address)}});
     };
@@ -163,6 +177,12 @@ export function voidOf(record) {
     // The quiet not reached inside its bound (Q1): the reading was begun on a page that had not stopped changing.
     if (q?.watching && q.quiet === false) voids.push({visit, changes: null, first: null, sentence: 'the page was not quiet for ' + q.quietMs + ' ms inside the ' + q.boundMs
       + ' ms the judge waits before a reading (provisional figures; ' + visit + ' visit): its last counted change came ' + ms(q.sinceLastChangeMs) + ' before the wait ended'});
+    // An animation with an end still running when the quiet's bound ran out (lead, 6:34 AM MT: "A bound that runs out voids the
+    // view and prints the count and the names of what ran"): the reading was begun on a page that was still moving. Asked of the
+    // page itself, so it holds with no watch on the tree too.
+    const an = q?.animations?.withAnEnd;
+    if (an && an.stillRunning > 0) voids.push({visit, changes: null, first: null, sentence: an.stillRunning + ' animation(s) with an end still ran when the ' + q.boundMs
+      + ' ms the judge waits before a reading ran out (provisional figure; ' + visit + ' visit): ' + an.stillRunningNames.join(', ')});
     if (!end?.watching || !(end.changesSince > 0) || began === null || began === undefined) continue;
     const first = end.since[0], after = ended !== null && ended !== undefined && first.atMs > ended;
     voids.push({visit, changes: end.changesSince, first, sentence: 'the page changed ' + (after ? 'after the reading ended' : 'during the reading') + ' (' + visit + ' visit): '
@@ -209,7 +229,10 @@ export function treeLine(id, record) {
     const mark = end.mark.length ? end.mark.map(m => m.to + ' ' + Math.round(m.atMs) + (m.to === 'down' ? ' (data-heart-waits: ' + (m.waits === null ? 'not there' : '"' + m.waits + '"') + ')' : '')).join(', ') : 'never up';
     const n = end.notCounted, restless = tree.quiet && tree.quiet.quiet === false ? 'quiet not reached in ' + tree.quiet.boundMs + ' ms; ' : '';
     const again = tree.quiet?.waitedForTheMarkAgain ? 'waited for the mark again ' + tree.quiet.waitedForTheMarkAgain + ' time(s); ' : '';
-    return visit + ': ' + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
+    // What the quiet waited for of the page's animations with an end, or what still ran when its bound ran out (and voids the view).
+    const an = tree.quiet?.animations?.withAnEnd, moved = !an ? '' : an.stillRunning > 0 ? an.stillRunning + ' animation(s) with an end still ran at the quiet\'s bound of ' + tree.quiet.boundMs + ' ms (' + an.stillRunningNames.join(', ') + '); '
+      : an.waitedFor > 0 ? 'the quiet waited for ' + an.waitedFor + ' animation(s) with an end (' + an.names.join(', ') + '); ' : '';
+    return visit + ': ' + moved + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
       + '; not counted after the mark: ' + n.attributes + ' attribute(s), ' + n.characters + ' character change(s), ' + n.hiddenText + ' hidden text node(s)'
       + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading' + (tree.settled ? '; frame.settled: ' + settledWord(tree.settled) : '')
       + (tree.atReading ? '; at the reading: ' + atReadingWord(tree.atReading) : '');
@@ -220,12 +243,14 @@ export function treeLine(id, record) {
 // The end-of-pass lists: views whose tree changed after their own ready mark, views whose mark did anything but rise once,
 // views with a void reading, and imgs that were not complete with a natural size when a reading began.
 export function treeLists(rows) { // rows: [{id, record}]
-  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [], settledNotAtRest = [], notSettledAtReading = [];
+  const changed = [], marks = [], voided = [], imgs = [], unsettled = [], quietAlone = [], settledNotAtRest = [], notSettledAtReading = [], animationsOutlastedTheQuiet = [];
   for (const {id, record} of rows) {
     const trees = treesOf(record).filter(x => x.tree?.end?.watching);
     if (trees.some(x => x.tree.end.changesAfterReady > 0)) changed.push(id);
     if (trees.some(x => x.tree.end.mark.length !== 1 || x.tree.end.mark[0].to !== 'up')) marks.push(id);
     const v = voidOf(record); if (v) voided.push({id, sentence: v.sentence});
+    // Each visit whose quiet ran out with an animation with an end still running: voided above, and named here with the count and the names.
+    for (const {visit, tree} of treesOf(record)) { const an = tree?.quiet?.animations?.withAnEnd; if (an && an.stillRunning > 0) animationsOutlastedTheQuiet.push({id, visit, count: an.stillRunning, names: an.stillRunningNames}); }
     const waits = treesOf(record).filter(x => x.tree?.settled);
     for (const {visit, tree} of waits) if (tree.settled.readout === 'frame.settled' && tree.settled.settled === false) unsettled.push({id, visit, reason: tree.settled.reason});
     if (waits.some(x => ALONE.includes(x.tree.settled.readout))) quietAlone.push(id);
@@ -239,7 +264,7 @@ export function treeLists(rows) { // rows: [{id, record}]
       for (const a of q.notComplete) imgs.push({id, visit, address: a, state: 'not loaded when the wait ended'});
       for (const a of q.completeWithNoNaturalSize) imgs.push({id, visit, address: a, state: 'complete with no natural size'}); }
   }
-  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone, settledNotAtRest, notSettledAtReading};
+  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs, unsettled, quietAlone, settledNotAtRest, notSettledAtReading, animationsOutlastedTheQuiet};
 }
 
 // A fixture page may name words (or patterns) that its own line and lists must hold: `listed`. What is missing comes back.

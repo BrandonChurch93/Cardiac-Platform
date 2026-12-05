@@ -255,7 +255,7 @@
     'heart-small-in-tall-canvas': () => { host.style.height = '70vh'; },
     'heart-too-high': () => {}, 'heart-off-middle': () => {}, 'no-heart': () => {},
     // A scene that says where its heart is (readout), on a canvas that is clear outside the heart, with a faint reflection under it.
-    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
+    'readout-agrees': () => {}, 'readout-version-2': () => {}, 'readout-version-3': () => {}, 'readout-version-2-settles-late': () => {}, 'readout-version-2-never-settles': () => {}, 'readout-version-2-not-at-rest': () => {}, 'readout-version-2-animation-after-the-rest-wait': () => {}, 'readout-version-2-animation-outlasts-the-quiet': () => {}, 'readout-off-by-ten': () => {}, 'readout-on-dark-canvas': () => {}, 'readout-changes': () => {}, 'readout-not-frozen': () => {}, 'readout-heart-joined-to-reflection': () => {},
     // The beating check (see the end of this script): what the page does at its plain address, untouched.
     'beat-time-stands': () => {}, 'beat-no-events': () => {}, 'beat-picture-stands': () => {}, 'beat-outside-heart-only': () => {}, 'beat-held-at-plain': () => {},
     'beat-stops-under-reduced-motion': () => {}, 'page-error-under-reduced-motion': () => {}, 'readout-one-arrival': () => {},
@@ -318,12 +318,18 @@
     // 'readout-version-2-not-at-rest' says version 2, frame.settled true and frame.atRest false, always: the judge prints it and lists the
     // view, and judges the page as the page of version 2 is judged (frame.atRest decides nothing).
     const restless = q === 'readout-version-2-not-at-rest';
-    const two = version >= 2 || lateMs > 0 || restless, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
+    // ANIMATIONS IN THE QUIET. These two say version 2 and frame.settled true, and at the first asking of the readout (the judge's wait on
+    // frame.settled, which comes after its older rest wait) begin an animation with an end on the paragraph, by script, once: 1,200 ms
+    // on the first, 60 s on the second. Begun by the asking and not by the clock, so it starts after the rest wait on any machine.
+    // An animation made this way changes nothing in the tree, so the watch on the tree does not see it.
+    const moves = q === 'readout-version-2-animation-after-the-rest-wait' ? {id: 'fx-late', duration: 1200} : q === 'readout-version-2-animation-outlasts-the-quiet' ? {id: 'fx-too-long', duration: 60000} : null;
+    const two = version >= 2 || lateMs > 0 || restless || !!moves, more = two ? {camera: {azimuth: 0, elevation: 0, focusDepth: 420, depthOfField: null}, floor: {screenBox: null}, canvas: {cssBox: [at.left, at.top, at.right, at.bottom]},
       scene: {pxPerMmAtHeart: 2.4, drawn: 2}, anchors: [], light: {active: false, screen: null, onTissue: false, nearestPanel: null, othersDim: 0}, tissue: {layers: [], reason: 'not-asked'},
       route: {screen: 'fixture', section: null, heartState: 'whole', renderedState: 'whole'}} : {};
     host.priorbeatReadout = (...given) => {
       if (two && given.length && (given[0] === null || typeof given[0] !== 'object' || Object.keys(given[0]).some(k => k !== 'visible'))) throw new TypeError('priorbeatReadout: the argument is not one of the list');
-      return {version: lateMs || restless ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
+      if (moves && !moves.begun) { moves.begun = true; p.animate([{opacity: .2}, {opacity: 1}], moves); }
+      return {version: lateMs || restless || moves ? 2 : version, frame: {...(held ? {index: q === 'readout-changes' ? calls++ : 0, frozen: q !== 'readout-not-frozen', timeMs: 0} : {index: Math.floor(sceneMs() * 30 / 1000), frozen: false, timeMs: sceneMs()}), ...(two ? {settled: !owes(), atRest: !restless} : {})},
         heart: {outline: [at.left + e.cx - e.rx + off, at.top + e.cy - e.ry, at.left + e.cx + e.rx + off, at.top + e.cy + e.ry], ...(two ? {depthNear: 380, depthFar: 470, sizeMm: [90, 120, 80]} : {})}, ...more,
         ...(lateMs ? {tissue: {layers: [], reason: owes() ? (lateMs === Infinity ? 'worker-failed' : 'loading') : 'not-asked'}} : {})}; };
     // One arrival, and no beat (lead, 5 December 2026, 3:37 AM MT: "a heart that stands with one arrival"). The judge asks the readout

@@ -149,6 +149,18 @@ export const fixtures = [
   // is unproven with that word in the sentence, and the view is listed. A page with no readout (ok-wide) says so.
   {...fx('readout-version-2-settles-late', 'wide', {[stage]: U}), listed: [/plain: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting, \d+ ms after the mark \(asked ([2-9]|\d\d) time\(s\)\)/,
     /held: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, /reduced: [^|]*frame\.settled: true after [1-9]\d{2,} ms of waiting/, '"unsettled":[]', '"quietAlone":[]', '"voided":[]', /plain: [^|]*at the reading: frame\.settled true, frame\.atRest true/]},
+  // ANIMATIONS WITH AN END, IN THE QUIET (lead, 5 December 2026, 6:34 AM MT). Both pages begin an animation with an end, by script,
+  // at the judge's first asking of the readout: after the older rest wait, which found nothing running, and so in the wait on
+  // frame.settled, on any machine. It changes nothing in the tree. On the first it lasts 1,200 ms: the quiet must be seen to wait
+  // for it in all three visits, and the page is judged as it stands afterwards. On the second it lasts 60 s: the quiet's bound
+  // runs out, the view is voided with the count and the name, and it is listed.
+  // (On the judge before this wait the first page's painted cap height read unproven, "1 moving ... inside a running animation": the reading was begun in it.)
+  {...fx('readout-version-2-animation-after-the-rest-wait', 'wide', {[stage]: U, [runs]: S, [cap]: S}), listed: [/plain: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/,
+    /held: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/, /reduced: the quiet waited for 1 animation\(s\) with an end \(fx-late on p\); mark up/, '"voided":[]', '"animationsOutlastedTheQuiet":[]']},
+  {...fx('readout-version-2-animation-outlasts-the-quiet', 'medium', {[runs]: U, [stage]: U}, {[runs]: '1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; plain visit): fx-too-long on p'}),
+    listed: [/plain: 1 animation\(s\) with an end still ran at the quiet's bound of 5000 ms \(fx-too-long on p\); mark up/,
+      '"animationsOutlastedTheQuiet":[{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"plain","count":1,"names":["fx-too-long on p"]},{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"held","count":1,"names":["fx-too-long on p"]},{"id":"readout-version-2-animation-outlasts-the-quiet-medium","visit":"reduced","count":1,"names":["fx-too-long on p"]}]',
+      '"voided":[{"id":"readout-version-2-animation-outlasts-the-quiet-medium","sentence":"1 animation(s) with an end still ran when']},
   {...fx('readout-version-2-never-settles', 'medium', {[runs]: U, [stage]: U}, {[runs]: 'the scene\'s readout did not say frame.settled true inside the 15000 ms the judge waits for it after the ready mark (provisional figure; plain visit): its tissue.reason was "worker-failed"',
     [stage]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
     listed: [/plain: [^|]*frame\.settled: not true in 15000 ms \(asked \d+ time\(s\); tissue\.reason "worker-failed"\)/, '"unsettled":[{"id":"readout-version-2-never-settles-medium","visit":"plain","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"held","reason":"worker-failed"},{"id":"readout-version-2-never-settles-medium","visit":"reduced","reason":"worker-failed"}]',
@@ -175,7 +187,8 @@ export const fixtures = [
   fx('no-capitals-small', 'wide', {[cap]: F}),
   fx('slow-opening', 'wide', {[cap]: S, [runs]: S}),
   fx('never-rests', 'medium', {[cap]: U, [runs]: S}),
-  fx('opening-too-long', 'medium', {[cap]: U, [runs]: U}),
+  // An animation with an end that runs from load for 60 s outlasts the older rest wait and the quiet's bound alike: the view is voided, and what the voided reading said is kept.
+  {...fx('opening-too-long', 'medium', {[cap]: U, [runs]: U}, {[runs]: 'The voided reading said unproven: the page did not come to rest within 5000 ms'}), listed: ['"voided":[{"id":"opening-too-long-medium","sentence":"1 animation(s) with an end still ran when the 5000 ms the judge waits before a reading ran out (provisional figure; plain visit): fx-in on p']},
   fx('cut-by-window', 'medium', {[cap]: F}),
   fx('span-rule', 'wide', {[cap]: S, [text]: S}),
   fx('closed-details', 'medium', {[cap]: S}),
