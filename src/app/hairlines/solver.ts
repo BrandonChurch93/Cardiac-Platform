@@ -37,10 +37,15 @@ export type Anchor = {
 export type Obstacle = {role: string, box: Box};
 export type Size = {width: number, height: number};
 
-/** Distances in CSS pixels. Each default is a share of the label's own height, so nothing here is a fixed pixel count. */
+/** Distances in CSS pixels. Each default but `outlineClear` is a share of the label's own height, so nothing else here is a fixed pixel count. */
 export type Spacing = {
-  /** Between the heart's outline box and a fresh label. A kept label only has to stay off the outline, so this is also how far the outline may travel in a beat before a label gives way. */
+  /** Between the heart's outline box and a fresh label. A kept label only has to stay `outlineClear` off the outline, so the difference is how far the outline may travel in a beat before a label gives way. */
   gap: number,
+  /**
+   * Between the heart's outline box and any label, fresh or kept. A count of pixels and not a share (ruling of the lead:
+   * "keep your labels 1 px clear"): between whole frames the heart may pass the box the scene reports by a part of a pixel.
+   */
+  outlineClear: number,
   /** The step of the slot ladder. */
   pitch: number,
   /** Between a label and a panel, another label or the screen's edge. */
@@ -103,7 +108,7 @@ const NODE_LIMIT = 20000;
 export function resolveSpacing(input: Pick<SolveInput, 'sizes' | 'spacing' | 'anchors'>): Spacing {
   let h = 0;
   for (const a of input.anchors) { const s = input.sizes[a.id]; if (s && Number.isFinite(s.height) && s.height > h) h = s.height; }
-  return {gap: h / 4, pitch: h / 2, clearance: h / 4, lineClearance: h / 4, pad: h / 4, dotSeparation: h / 3, stickiness: h, slope: 0.4, ...input.spacing};
+  return {gap: h / 4, outlineClear: 1, pitch: h / 2, clearance: h / 4, lineClearance: h / 4, pad: h / 4, dotSeparation: h / 3, stickiness: h, slope: 0.4, ...input.spacing};
 }
 
 /** Where the line meets a label on a rail: beside the middle of the edge that faces the heart. */
@@ -139,7 +144,7 @@ function slotCost(rail: Rail, anchor: Pt, attach: Pt, slope: number): number {
 function allowedAlone(c: {box: Box, line: Seg, travel: number}, input: SolveInput, sp: Spacing, slack: 0 | 1): boolean {
   const screen: Box = [0, 0, input.viewport.width, input.viewport.height];
   if (!boxInside(c.box, inflate(screen, -sp.clearance * slack))) return false;
-  if (boxesOverlap(c.box, inflate(input.heart.outline, slack ? sp.gap - 1e-6 : 0))) return false;
+  if (boxesOverlap(c.box, inflate(input.heart.outline, (slack ? Math.max(sp.gap, sp.outlineClear) : sp.outlineClear) - 1e-6))) return false;
   if (segmentHitsBox(c.line, c.box)) return false;
   for (const o of input.obstacles) {
     const grown = inflate(o.box, sp.clearance * slack);
@@ -317,7 +322,7 @@ export function audit(input: SolveInput, solution: Solution): string[] {
     if (p.line[0][0] !== anchor.screen[0] || p.line[0][1] !== anchor.screen[1]) out.push('line does not end on its dot: ' + p.id);
     if (!boxInside(p.box, screen)) out.push('label outside the screen: ' + p.id);
     if (!pointInBox(p.line[1], screen)) out.push('line outside the screen: ' + p.id);
-    if (boxesOverlap(p.box, input.heart.outline)) out.push('label over the heart: ' + p.id);
+    if (boxesOverlap(p.box, inflate(input.heart.outline, resolveSpacing(input).outlineClear - 1e-6))) out.push('label over the heart: ' + p.id);
     if (segmentHitsBox(p.line, p.box)) out.push('line through its own label: ' + p.id);
     for (const o of input.obstacles) {
       if (boxesOverlap(p.box, o.box)) out.push('label under ' + o.role + ': ' + p.id);

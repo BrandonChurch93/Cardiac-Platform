@@ -158,6 +158,30 @@ describe('the rules, one at a time', () => {
   });
 });
 
+describe('a label stays one pixel clear of the heart', () => {
+  const f = fixture('wide'), input = inputFor(f), good = solve(input);
+  const right = good.shown.find(p => p.rail === 'right')!;
+  /** The same frame with the heart's right edge `px` short of that label. */
+  const edgeAt = (px: number): SolveInput => ({...input, heart: {...input.heart, outline: [input.heart.outline[0], input.heart.outline[1], right.box[0] - px, input.heart.outline[3]]}});
+
+  it('keeps a label in its slot while the outline is a pixel or more away', () => {
+    expect(resolveSpacing(input).outlineClear).toBe(1);
+    for (const px of [1, 1.5, 4]) {
+      const answer = solve(edgeAt(px), good);
+      expect(audit(edgeAt(px), answer)).toEqual([]);
+      expect(answer.shown.find(p => p.id === right.id)!.box).toEqual(right.box);
+    }
+  });
+  it('moves or hides a kept label the outline has come nearer than a pixel to, and the audit names one left there', () => {
+    for (const px of [0.9, 0.5, 0]) {
+      const answer = solve(edgeAt(px), good), now = answer.shown.find(p => p.id === right.id);
+      expect(audit(edgeAt(px), answer)).toEqual([]);
+      if (now) expect(now.box).not.toEqual(right.box);
+      expect(audit(edgeAt(px), good)).toContain('label over the heart: ' + right.id);
+    }
+  });
+});
+
 describe('the audit is a judge of its own', () => {
   const f = fixture('wide'), input = inputFor(f), good = solve(input);
   const change = (i: number, with_: Partial<Placement>): Solution => ({...good, shown: good.shown.map((p, j) => j === i ? {...p, ...with_} : p)});
