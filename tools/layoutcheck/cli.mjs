@@ -17,6 +17,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {fixtureRow, listing, verdictOf} from './listing.mjs';
 import {allFixtures, checkReadings, readings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
+import {QUIET_MS, QUIET_BOUND_MS, quietSays, treeLine, treeLists, unlisted} from './tree.mjs';
 
 const usage = 'npm run layoutcheck -- [--only SCREEN/size[,SCREEN/size...]] [--out NEW_DIRECTORY] [--jobs N] [--json]';
 
@@ -73,7 +74,8 @@ async function main() {
       }
       const got = await judgeFromDisk({dir, record, tuple, config, configText, basis, fixtureTokens: f.tokens, asked}); // a fixture's own tokens reach its own view and no other
       const wrong = Object.entries(f.expect).filter(([clause, want]) => !got.observations.some(o => o.clause === clause && o.result === want))
-        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations));
+        .map(([clause, want]) => ({clause, want, got: got.observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)})).concat(unsaid(f, got.observations))
+        .concat(unlisted(f, record).map(u => ({clause: 'tree watch', want: 'the view\'s line and lists to hold ' + u.want, got: [u.got]})));
       selfTest.push(fixtureRow(f, record, wrong, readings.length ? asked : undefined));
     }
     const broken = selfTest.filter(t => !t.ok);
@@ -115,7 +117,10 @@ async function main() {
   // Every file in the output folder is named in the audit with its bytes and SHA-256, and every file named is there, once.
   // A mismatch is written into the audit and printed, and the pass is then INCOMPLETE whatever the cells say (see verdictOf).
   const listed = listing({selfTest, tuples: tupleRows}, readdirSync(dir).filter(n => statSync(join(dir, n)).isFile()));
-  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed});
+  // The watch on the tree, for the record: the numbers are provisional and say so. A void reading makes the pass INCOMPLETE.
+  const watched = chosen.map((t, n) => ({id: t.id, record: records[n]}));
+  const treeWatch = {provisional: true, quietMs: QUIET_MS, boundMs: QUIET_BOUND_MS, says: quietSays, lines: watched.map(w => treeLine(w.id, w.record)), ...treeLists(watched)};
+  const {complete, verdict, asListed} = verdictOf({partial, bound, loadFaults: faulted.length, counts, listed, voided: treeWatch.voided.length});
   const clauseCounts = {};
   for (const c of cells) for (const k of c.clauses) { const row = clauseCounts[c.limit + '/' + k.id] ??= {passed: 0, failed: 0, unproven: 0, notApplicable: 0}; row[k.status]++; }
   const report = {schema: 'cardiac-layout-live/1', scope: 'live layout judgement of committed source; not overall Phase 2 acceptance',
@@ -127,6 +132,7 @@ async function main() {
     ...(readings.length ? {readings: readings.map(r => ({name: r.name, clauses: r.clauses, ...(r.parts ? {parts: r.parts} : {}), bands: r.bands ?? ['wide', 'medium', 'sheets'], visit: !!r.visit, fixtures: r.fixtures.length}))} : {}),
     output: dir, selfTest, tuplesExpected: tuples.size, tuplesVisited: chosen.length, tuplesWithFaults: faulted, counts, clauseCounts, acrossScreens: across,
     limits: config.layout.limits, sizes: config.layout.sizes, breakpoints: config.layout.breakpoints, tuples: tupleRows, cells};
+  report.treeWatch = treeWatch;
   // What the pass wrote, for the gate's free-disk figure: every file in the output folder but the audit, then the audit itself.
   const written = readdirSync(dir).map(f => statSync(join(dir, f))).filter(st => st.isFile());
   report.written = {filesBeforeTheAudit: written.length, bytesBeforeTheAudit: written.reduce((n, st) => n + st.size, 0), note: 'the audit file itself is one file more; its bytes are printed at the end of the pass', ...listed, asListed,
@@ -145,6 +151,16 @@ async function main() {
     if (faulted.length) console.log('Load faults: ' + faulted.join(', '));
     if (!asListed) console.log('Files not as the audit lists them: ' + listed.inTheFolderAndNotListed.length + ' in the folder and not listed, ' + listed.listedAndNotInTheFolder.length + ' listed and not in the folder, ' + listed.listedTwice.length + ' listed twice.');
     if (partial) console.log('PARTIAL RUN, NOT A VERDICT: only the tuples named with --only were visited.');
+    // The watch on the tree, as a record (tree.mjs): one line a view, then the views by name. Printed before the two last lines,
+    // which stay as they are.
+    console.log('Tree watch (' + quietSays + '), per view and visit: the ready mark\'s rises and falls in ms of the page\'s own clock, counted changes after the mark, what was seen and not counted, and how long the page stayed open after the reading.');
+    for (const line of report.treeWatch.lines) console.log('  ' + line);
+    const tw = report.treeWatch;
+    console.log('Views whose tree changed after their own ready mark: ' + (tw.changedAfterReady.length ? tw.changedAfterReady.length + ': ' + tw.changedAfterReady.join(', ') : 'none'));
+    console.log('Views whose ready mark did other than rise once: ' + (tw.markNotOnceUp.length ? tw.markNotOnceUp.length + ': ' + tw.markNotOnceUp.join(', ') : 'none'));
+    console.log('Imgs not complete with a natural size when a reading began: ' + (tw.imgs.length ? tw.imgs.length + ': ' + tw.imgs.map(i => i.id + ' ' + i.visit + ' ' + i.address + ' (' + i.state + ')').join('; ') : 'none'));
+    console.log('Readings voided, their views unproven: ' + (tw.voided.length ? tw.voided.length : 'none'));
+    for (const x of tw.voided) console.log('  ' + x.id + ': ' + x.sentence);
     console.log('Audit: ' + join(dir, 'audit.json') + ' sha256 ' + sha(auditBytes));
     console.log('Written: ' + (report.written.filesBeforeTheAudit + 1) + ' files, ' + (report.written.bytesBeforeTheAudit + auditBytes.length) + ' bytes, in ' + report.window.seconds.toFixed(1) + ' s.');
   }

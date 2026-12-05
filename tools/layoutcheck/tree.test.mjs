@@ -1,0 +1,105 @@
+// The tree watch's parts that need no browser: what voids a reading, what a void does to a view's clauses, and the lists printed
+// at the end of a pass. Runs under `npm test` (Vitest) and under `node --test`. The watch itself, the quiet wait and the img
+// rule are proven on the judge's own pages in a real browser (fixtures/index.mjs, names beginning tree-).
+const {test} = process.env.VITEST_WORKER_ID ? await import('vitest') : await import('node:test');
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {QUIET_MS, QUIET_BOUND_MS, OWN_MARK, quietSays, voidOf, applyVoid, treeLine, treeLists, unlisted} from './tree.mjs';
+
+const end = (over = {}) => ({watching: true, nowMs: 5000, readyAtMs: 1000, markStands: true, mark: [{atMs: 1000, to: 'up', waits: null}], changes: 40, changesAfterReady: 0,
+  firstChangeAfterReadyMs: null, lastChangeAfterReadyMs: null, afterReady: [], sinceMs: 1500, changesSince: 0, since: [], notCounted: {attributes: 12, characters: 3, hiddenText: 6}, rowsKept: 40, rowsDropped: 0, ...over});
+const tree = (over = {}, more = {}) => ({quiet: {watching: true, quiet: true, markStands: true, waitedMs: 200, imgs: {inTheDocument: 0, notComplete: [], completeWithNoNaturalSize: []}}, reading: {beganAtMs: 1500, endedAtMs: 4990}, openAfterReadingMs: 10, end: end(over), ...more});
+const record = (plain = tree(), held = tree(), reduced = tree()) => ({load: {tree: plain}, still: {load: {tree: held}}, reduced: {load: {tree: reduced}}});
+const swap = {atMs: 3545, afterReadyMs: 2545, kind: 'element put in', what: 'img', where: 'span.slot'};
+
+test('the quiet numbers are provisional and are printed with the word', () => {
+  assert.deepEqual([QUIET_MS, QUIET_BOUND_MS, OWN_MARK], [200, 5000, 'data-layoutcheck']);
+  assert.equal(quietSays, 'provisional: quiet 200 ms, bound 5000 ms');
+});
+
+test('a reading on a page that stayed as it was is not void', () => {
+  assert.equal(voidOf(record()), null);
+  // A change before the reading began voids nothing, however long after the ready mark it came.
+  assert.equal(voidOf(record(tree({changesAfterReady: 16, lastChangeAfterReadyMs: 300, afterReady: [swap]}))), null);
+  // A visit that was not watched, or that never came to its reading, has nothing to void.
+  assert.equal(voidOf({load: {}, still: {load: {tree: {quiet: null, reading: null, end: {watching: false}}}}, reduced: null}), null);
+});
+
+test('a counted change seen while the reading was taken voids it, with what changed and when', () => {
+  const v = voidOf(record(tree({changesAfterReady: 16, lastChangeAfterReadyMs: 2550, changesSince: 16, since: [swap]})));
+  assert.equal(v.sentence, 'the page changed during the reading (plain visit): element put in (img in span.slot) 2545 ms after the ready mark, and 15 more change(s), the last 2550 ms after it');
+  assert.deepEqual(v.voids.map(x => [x.visit, x.changes]), [['plain', 16]]);
+});
+
+test('a counted change seen after the reading ended and before the page was closed voids it too, and says so', () => {
+  const late = {atMs: 4995, afterReadyMs: 3995, kind: 'ready mark withdrawn', what: 'data-heart-waits: "cards"'};
+  const v = voidOf(record(tree(), tree({changesAfterReady: 1, lastChangeAfterReadyMs: 3995, changesSince: 1, since: [late]})));
+  assert.equal(v.sentence, 'the page changed after the reading ended (held visit): ready mark withdrawn (data-heart-waits: "cards") 3995 ms after the ready mark');
+});
+
+test('a quiet that was not reached inside its bound voids the reading, with the figures and the word provisional', () => {
+  // Lead, 4:09 AM MT, Q1: "its clauses read unproven with the sentence, the pass goes on, the view is listed at the end".
+  const restless = tree({}, {quiet: {watching: true, quiet: false, markStands: true, quietMs: 200, boundMs: 5000, waitedMs: 5012, sinceLastChangeMs: 31, imgs: {inTheDocument: 0, notComplete: [], completeWithNoNaturalSize: []}}});
+  const v = voidOf(record(tree(), restless));
+  assert.equal(v.sentence, 'the page was not quiet for 200 ms inside the 5000 ms the judge waits before a reading (provisional figures; held visit): its last counted change came 31 ms before the wait ended');
+  assert.equal(treeLists([{id: 'IN-2/wide', record: record(tree(), restless)}]).voided[0].id, 'IN-2/wide');
+  // An img that is not complete at the bound does not void: the reading is taken and the img is printed (the img rule).
+  const img = tree({}, {quiet: {watching: true, quiet: true, markStands: true, quietMs: 200, boundMs: 5000, waitedMs: 5012, sinceLastChangeMs: 4000, imgs: {inTheDocument: 1, notComplete: ['http://x/a.png'], completeWithNoNaturalSize: []}}});
+  assert.equal(voidOf(record(img)), null);
+});
+
+test('every visit that is void is named in the facts; the first speaks', () => {
+  const one = tree({changesSince: 1, since: [swap], changesAfterReady: 1, lastChangeAfterReadyMs: 2545});
+  const v = voidOf(record(tree(), one, one));
+  assert.deepEqual(v.voids.map(x => x.visit), ['held', 'reduced']);
+  assert.ok(v.sentence.includes('(held visit)'));
+});
+
+test('a void makes every clause the reading spoke for unproven and keeps what the reading said; not applicable stays', () => {
+  const v = voidOf(record(tree({changesSince: 1, since: [swap], changesAfterReady: 1, lastChangeAfterReadyMs: 2545})));
+  const out = applyVoid([{limit: 'a', clause: 'x', result: 'satisfied', reason: 'fine', facts: {n: 1}}, {limit: 'a', clause: 'y', result: 'failed', reason: 'bad'},
+    {limit: 'a', clause: 'z', result: 'not-applicable', reason: 'below the breakpoint', basis: {}}, {limit: 'a', clause: 'w', result: 'unproven', reason: 'open'}], v);
+  assert.deepEqual(out.map(o => o.result), ['unproven', 'unproven', 'not-applicable', 'unproven']);
+  assert.ok(out[0].reason.startsWith('the page changed during the reading (plain visit): element put in (img in span.slot) 2545 ms after the ready mark. No reading is taken again yet, so the clause is unproven. The voided reading said satisfied: fine'));
+  assert.ok(out[1].reason.endsWith('The voided reading said failed: bad'));
+  assert.deepEqual(out[0].facts, {n: 1, voided: {by: [v.sentence], said: 'satisfied'}});
+  assert.equal(out[2].reason, 'below the breakpoint');
+  assert.deepEqual(applyVoid([{result: 'satisfied', reason: 'fine'}], null), [{result: 'satisfied', reason: 'fine'}]);
+});
+
+test('the line of a view: the mark, the last counted change, what was not counted, how long the page stayed open', () => {
+  const twice = tree({mark: [{atMs: 884.2, to: 'up', waits: null}, {atMs: 2600, to: 'down', waits: 'cards'}, {atMs: 4919, to: 'up', waits: null}], changesAfterReady: 17, lastChangeAfterReadyMs: 2550});
+  const line = treeLine('IN-2/wide', record(twice, tree(), tree({}, {quiet: null, reading: null, openAfterReadingMs: null})));
+  assert.equal(line, 'IN-2/wide | plain: mark up 884, down 2600 (data-heart-waits: "cards"), up 4919; 17 counted change(s) after the mark, the last 2550 ms after it; not counted after the mark: 12 attribute(s), 3 character change(s), 6 hidden text node(s); open 10 ms after the reading'
+    + ' | held: mark up 1000; no counted change after the mark; not counted after the mark: 12 attribute(s), 3 character change(s), 6 hidden text node(s); open 10 ms after the reading'
+    + ' | reduced: mark up 1000; no counted change after the mark; not counted after the mark: 12 attribute(s), 3 character change(s), 6 hidden text node(s); open unknown after the reading');
+  assert.ok(treeLine('X/wide', {load: {}, still: null, reduced: {load: {tree: tree({mark: []})}}}).startsWith('X/wide | plain: not watched | held: not watched | reduced: mark never up;'));
+  const restless = tree(); restless.quiet.quiet = false; restless.quiet.boundMs = 5000;
+  assert.ok(treeLine('X/wide', record(restless)).includes('plain: quiet not reached in 5000 ms; mark up 1000'));
+});
+
+test('the lists at the end of a pass name the views, and nothing is listed for a view that stood still', () => {
+  const moved = tree({changesAfterReady: 16, lastChangeAfterReadyMs: 2550, changesSince: 16, since: [swap]});
+  const twice = tree({mark: [{atMs: 884, to: 'up', waits: null}, {atMs: 2600, to: 'down', waits: 'cards'}, {atMs: 4919, to: 'up', waits: null}]});
+  const slow = tree(); slow.quiet.imgs = {inTheDocument: 2, notComplete: ['http://127.0.0.1:1/never.png'], completeWithNoNaturalSize: ['http://127.0.0.1:1/broken.png']};
+  const lists = treeLists([{id: 'IN-1/wide', record: record()}, {id: 'IN-2/wide', record: record(moved)}, {id: 'IN-2/phone', record: record(tree(), twice)}, {id: 'IN-3/phone', record: record(tree(), tree(), slow)}]);
+  assert.deepEqual(lists.changedAfterReady, ['IN-2/wide']);
+  assert.deepEqual(lists.markNotOnceUp, ['IN-2/phone']);
+  assert.deepEqual(lists.voided.map(x => x.id), ['IN-2/wide']);
+  assert.ok(lists.voided[0].sentence.startsWith('the page changed during the reading (plain visit)'));
+  assert.deepEqual(lists.imgs, [{id: 'IN-3/phone', visit: 'reduced', address: 'http://127.0.0.1:1/never.png', state: 'not loaded when the wait ended'}, {id: 'IN-3/phone', visit: 'reduced', address: 'http://127.0.0.1:1/broken.png', state: 'complete with no natural size'}]);
+});
+
+test('a fixture page can name words its own line and lists must hold; a missing one is said', () => {
+  const r = record(tree({mark: [{atMs: 884, to: 'up', waits: null}, {atMs: 2600, to: 'down', waits: 'things'}]}));
+  assert.deepEqual(unlisted({name: 'p', listed: ['down 2600 (data-heart-waits: "things")', /[1-9]\d* hidden text node\(s\)/]}, r), []);
+  const miss = unlisted({name: 'p', listed: ['down 9999', /\b0 attribute\(s\)/]}, r);
+  assert.deepEqual(miss.map(m => m.want), ['down 9999', '/\\b0 attribute\\(s\\)/']);
+  assert.ok(miss[0].got.startsWith('p | plain: mark up 884, down 2600'));
+  assert.deepEqual(unlisted({name: 'p'}, r), []);
+});
+
+test("the judge's own measuring span carries the judge's mark, so the watch does not count it", () => {
+  const census = readFileSync(new URL('./census.mjs', import.meta.url), 'utf8');
+  assert.ok(census.includes("setAttribute('" + OWN_MARK + "'") || census.includes(OWN_MARK + '="figure-probe"'), 'census.mjs marks its figure probe');
+});

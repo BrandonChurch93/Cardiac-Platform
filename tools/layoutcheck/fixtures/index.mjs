@@ -21,7 +21,7 @@ export const unsaid = (f, observations) => Object.entries(f.says ?? {}).filter((
   .map(([clause, words]) => ({clause, want: 'reason holding: ' + words, got: observations.filter(o => o.clause === clause).map(o => o.result + ': ' + o.reason)}));
 
 export const fixtures = [
-  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, zero),
+  fx('ok', 'wide', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [chips]: S, [text]: S, [touch]: U, [wings]: U}, {...zero, [runs]: 'changed twice: '}),
   fx('ok', 'medium', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [one]: S, [chips]: S, [text]: S}, zero),
   fx('ok', 'phone', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets, [hover]: flatSheets, [square]: flatSheets}),
   fx('ok', 'tablet', {[stage]: U, [cap]: S, [runs]: S, [count]: S, [sheets]: S, [chips]: S, [text]: S, ...angles(N)}, {...zero, [edge]: flatSheets}),
@@ -178,9 +178,36 @@ export const fixtures = [
   fx('beat-held-at-plain', 'medium', {[runs]: F}),
   fx('beat-stops-under-reduced-motion', 'wide', {[runs]: F}),
   fx('beat-stops-under-reduced-motion', 'tablet', {[runs]: F}),
+  // The change is to be seen twice (lead, 5 December 2026, 3:37 AM MT). One arrival inside the heart after the first picture, then
+  // nothing: read as a beat before that ruling. The beating page is `ok`, whose reason must name two pairs.
+  fx('readout-one-arrival', 'wide', {[runs]: F}, {[runs]: 'changed once (a to b1 by '}),
+  fx('readout-one-arrival', 'phone', {[runs]: F}, {[runs]: 'and then stood for '}),
   fx('page-error-under-reduced-motion', 'medium', {[runs]: F}),
   fx('page-error', 'wide', {[runs]: F}),
   fx('console-error', 'medium', {[runs]: F}),
+  // THE TREE WATCH, the quiet wait and the img rule (tree.mjs). `listed`: words or patterns that the view's own line and lists
+  // at the end of a pass must hold (tree.mjs, unlisted).
+  // A page that changes while it is read: the reading is void and every clause of the view is unproven, with what changed.
+  fx('tree-changes-during', 'wide', {[runs]: U, [count]: U, [chips]: U, [text]: U, [cap]: U}, {[runs]: 'the page changed during the reading', [count]: 'No reading is taken again yet, so the clause is unproven. The voided reading said '}),
+  {...fx('tree-changes-during', 'phone', {[runs]: U, ...angles(N)}, {[runs]: 'element put in (span in body)'}), listed: ['"voided":[{"id":"tree-changes-during-phone","sentence":"the page changed during the reading']},
+  // A page that never stays still for the quiet count: the wait is bounded, says that it was not reached, and the reading is void.
+  {...fx('tree-never-still', 'medium', {[runs]: U}, {[runs]: 'the page was not quiet for 200 ms inside the 5000 ms the judge waits before a reading (provisional figures; plain visit)'}), listed: ['quiet not reached in 5000 ms', '"voided":[{"id":"tree-never-still-medium","sentence":"the page was not quiet for 200 ms']},
+  // The ready mark taken down under the reading: a change by name, with what the page said it waited for.
+  {...fx('tree-mark-withdrawn', 'wide', {[runs]: U}, {[runs]: 'ready mark withdrawn (data-heart-waits: "things")'}), listed: [/mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+/, '"markNotOnceUp":["tree-mark-withdrawn-wide"]']},
+  // The mark taken down before the reading and standing again later: the judge waits for it again, reads then, and nothing is
+  // void. The fall is still a counted change after the mark, and the view is listed for it.
+  {...fx('tree-mark-down-before-reading', 'medium', {[runs]: S, [count]: S}), listed: [/waited for the mark again 1 time\(s\); mark up \d+, down \d+ \(data-heart-waits: "things"\), up \d+; 1 counted change\(s\) after the mark/, '"voided":[]', '"changedAfterReady":["tree-mark-down-before-reading-medium"]']},
+  // A canvas given another width under the reading.
+  fx('tree-canvas-resized', 'wide', {[runs]: U}, {[runs]: 'canvas width changed (canvas from '}),
+  // Attributes, characters and hidden text nodes change all the time, as on a beating page of the product: nothing is counted,
+  // nothing is void, and the totals are in the record.
+  {...fx('tree-not-counted', 'wide', {[runs]: S, [count]: S}), listed: [/plain: mark up \d+; no counted change after the mark; not counted after the mark: [1-9]\d* attribute\(s\), [1-9]\d* character change\(s\), [1-9]\d* hidden text node\(s\)/, '"changedAfterReady":[]', '"voided":[]']},
+  {...fx('tree-not-counted', 'phone', {[runs]: S}), listed: [/held: mark up \d+; no counted change after the mark; not counted after the mark: [1-9]\d* attribute\(s\)/]},
+  // An img not complete at the mark is waited for: the reading is of the page with the img in it.
+  {...fx('tree-img-late', 'wide', {[runs]: F}), listed: ['"imgs":[]', '"voided":[]']},
+  {...fx('tree-img-late', 'phone', {[runs]: F}), listed: ['"imgs":[]', '"voided":[]']},
+  // An img that never loads: the wait ends at its bound, the reading is taken, and the img is printed by its address.
+  {...fx('tree-img-never', 'medium', {[runs]: S}), listed: [/"visit":"plain","address":"http:\/\/127\.0\.0\.1:\d+\/tall\.svg","state":"not loaded when the wait ended"/, /"visit":"held","address":"http:\/\/127\.0\.0\.1:\d+\/tall\.svg","state":"not loaded when the wait ended"/]},
   fx('missing-file', 'phone', {[runs]: F}),
   fx('outside-request', 'tablet', {[runs]: F}),
   // Elements that follow time (data-follows-time), measured at the plain address and the still one. Each screen says how many were let off.

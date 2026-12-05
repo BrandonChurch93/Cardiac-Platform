@@ -224,6 +224,7 @@ export function figureProbe(parents) {
     const parent = all[i]; if (!parent) { out.push({parent: i, error: 'gone'}); continue; }
     const span = document.createElement('span');
     span.setAttribute('aria-hidden', 'true');
+    span.setAttribute('data-layoutcheck', 'figure-probe'); // the judge's own node: the watch on the tree (tree.mjs, OWN_MARK) does not count it
     span.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap;pointer-events:none;text-transform:none';
     parent.appendChild(span);
     const a = getComputedStyle(parent), b = getComputedStyle(span), widths = [];

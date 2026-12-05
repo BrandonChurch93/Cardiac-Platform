@@ -1,0 +1,182 @@
+// The watch on a page's tree: what was put into the document or taken out of it, and when, from before the page's first script.
+// It changes nothing the page reads. README: "The watch on the tree".
+//
+// WHAT COUNTS AS A CHANGE (lead, 5 December 2026, 4:09 and 4:17 AM MT):
+//   - an element put into the document or taken out of it;
+//   - a text node with ink in it (any character that is not white space) put in or taken out, unless it stands under an
+//     ancestor whose computed style is visibility hidden or display none when the record is read;
+//   - an img's load or error;
+//   - a canvas's width or height attribute given another value ("it changes the picture and names no part of the product");
+//   - the ready mark taken down, by name, with its time and what data-heart-waits says then.
+// WHAT IS SEEN AND NOT COUNTED, kept as totals from the ready mark on, for the record: every other changed attribute, changed characters of a text
+// node that stays, and the hidden text nodes above. Measured on the built product of 3d97994, 5 December 2026: a beating page
+// changes five attributes about every 350 ms for as long as it is open (the name, type, value and aria-valuetext of a range
+// input and the style of the beat's marker: 162 changes in 8.0 s on IN-1 and TW-1, 258 on PL-1), and the characters of one text
+// node as often on IN-2 at phone size and on FI-4; it put in and took out no element and no text node in 8 s on IN-1, TW-1 and
+// PL-1. Counting attributes or characters would make every beating page restless.
+// Not seen at all: the judge's own nodes. Its style tags are known by their exact text, its measuring spans by OWN_MARK.
+
+// Provisional, no kit source (lead, 5 December 2026, 3:48 AM MT: "The quiet count before the reading stays short; propose the
+// number from your figures"; 4:09 AM MT: "200 ms and 5 s: yes, provisional, printed with the word"). Every burst measured on
+// the built product was whole inside 1 ms and its imgs loaded 2 to 11 ms later.
+export const QUIET_MS = 200, QUIET_BOUND_MS = 5000, OWN_MARK = 'data-layoutcheck';
+export const quietSays = 'provisional: quiet ' + QUIET_MS + ' ms, bound ' + QUIET_BOUND_MS + ' ms';
+
+// Set before any script of the page runs. styles: the exact text of each style tag the judge itself puts in.
+export function listenForTree({styles, mark}) {
+  const log = {ready: null, up: false, n: 0, last: null, rows: [], dropped: 0, mark: [], notCounted: {attributes: 0, characters: 0, hiddenText: 0}};
+  Object.defineProperty(window, '__layoutcheckTree', {value: log, enumerable: false});
+  const KEEP = 400, HOST = 'priorbeat-heart', READY = 'data-heart-ready', WAITS = 'data-heart-waits';
+  const say = n => n.nodeType === 1 ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (typeof n.className === 'string' && n.className.trim() ? '.' + n.className.trim().split(/\s+/)[0] : '')
+    : n.nodeType === 3 ? 'text "' + (n.nodeValue || '').trim().slice(0, 24) + '"' : 'node of type ' + n.nodeType;
+  const mine = n => n.nodeType === 1 && (n.hasAttribute(mark) || (n.tagName === 'STYLE' && styles.includes(n.textContent)));
+  const inMine = n => n.nodeType === 1 && !!n.closest('[' + mark + ']'), ours = new WeakSet();
+  // Under an ancestor that is visibility hidden or display none, as the styles stand when the record is read.
+  const hidden = el => { if (!el || el.nodeType !== 1 || !el.isConnected) return false;
+    if (getComputedStyle(el).visibility === 'hidden') return true;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) if (getComputedStyle(e).display === 'none') return true;
+    return false; };
+  // What is seen and not counted is totalled from the ready mark on: before it the page is still being made.
+  const pass = (at, key) => { if (log.ready !== null && at > log.ready) log.notCounted[key]++; };
+  const put = (at, kind, what, where) => { log.n++; log.last = at; if (log.rows.length < KEEP) log.rows.push({at, kind, what, ...(where ? {where} : {})}); else log.dropped++; };
+  const host = () => document.getElementById(HOST), isUp = () => { const h = host(); return !!h && h.getAttribute(READY) === 'true'; };
+  const waits = () => { const h = host(); return h ? h.getAttribute(WAITS) : null; };
+  // Every rise and fall of the ready mark. The first rise is the mark the visits wait for; a fall is a counted change.
+  const turn = (at, up) => { if (up === log.up) return; log.up = up;
+    const w = waits(); log.mark.push({at, to: up ? 'up' : 'down', waits: w});
+    if (up) { if (log.ready === null) log.ready = at; } else put(at, 'ready mark withdrawn', 'data-heart-waits: ' + (w === null ? 'not there' : '"' + w + '"')); };
+  new MutationObserver(list => {
+    const at = performance.now(), marks = [];
+    for (const m of list) {
+      if (m.type === 'childList') {
+        // What the judge's own measuring span holds is the judge's as well. The span is gone again by the time this is told, so
+        // its text nodes are remembered here: a change of their characters is the judge's, not the page's.
+        if (inMine(m.target)) { for (const n of m.addedNodes) if (n.nodeType === 3) ours.add(n); continue; }
+        const under = hidden(m.target);
+        for (const n of m.removedNodes) { if (n.nodeType === 1) { if (!mine(n)) put(at, 'element taken out', say(n), say(m.target)); }
+          else if (n.nodeType === 3 && /\S/.test(n.nodeValue || '')) { if (under) pass(at, 'hiddenText'); else put(at, 'text taken out', say(n), say(m.target)); } }
+        for (const n of m.addedNodes) { if (n.nodeType === 1) { if (!mine(n)) put(at, 'element put in', say(n), say(m.target)); }
+          else if (n.nodeType === 3 && /\S/.test(n.nodeValue || '')) { if (under) pass(at, 'hiddenText'); else put(at, 'text put in', say(n), say(m.target)); } }
+      } else if (m.type === 'characterData') { if (!ours.has(m.target) && !(m.target.parentElement && inMine(m.target.parentElement))) pass(at, 'characters'); }
+      else if (m.type === 'attributes') {
+        const t = m.target, name = m.attributeName;
+        if (mine(t) || inMine(t)) continue;
+        if (t.id === HOST && name === READY) { marks.push(m.oldValue === 'true'); continue; }
+        const now = t.getAttribute(name);
+        if (t.tagName === 'CANVAS' && (name === 'width' || name === 'height') && m.oldValue !== now) put(at, 'canvas ' + name + ' changed', say(t) + ' from ' + m.oldValue + ' to ' + now);
+        else pass(at, 'attributes');
+      }
+    }
+    // The mark's values in this delivery, in order: what it was before each record, then what it is now.
+    for (const [k, was] of marks.entries()) { turn(at, was); if (k === marks.length - 1) turn(at, isUp()); }
+    if (!marks.length) turn(at, isUp()); // the heart's element put in or taken out with the mark on it
+  }).observe(document, {subtree: true, childList: true, attributes: true, attributeOldValue: true, characterData: true});
+  const img = kind => e => { const i = e.target; if (i && i.tagName === 'IMG' && !mine(i)) put(performance.now(), kind, String(i.currentSrc || i.src || '(no address)').slice(0, 200)); };
+  document.addEventListener('load', img('img loaded'), true);
+  document.addEventListener('error', img('img failed'), true);
+}
+
+// Runs in the page, before a reading: waits until the mark stands, nothing counted has changed for quietMs and every img in the
+// document is complete, or for boundMs, and says which. It proves nothing about what is still to come (README).
+export function settle([quietMs, boundMs]) {
+  return new Promise(done => {
+    const t = window.__layoutcheckTree || null, began = performance.now(), r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
+    const address = i => String(i.currentSrc || i.src || '(no address)').slice(0, 200);
+    const look = () => {
+      const now = performance.now(), imgs = [...document.images], open = imgs.filter(i => !i.complete), since = t && t.last !== null ? now - t.last : Infinity;
+      const h = document.getElementById('priorbeat-heart'), up = !!h && h.getAttribute('data-heart-ready') === 'true';
+      if (!((since >= quietMs && !open.length && up) || now - began >= boundMs)) return setTimeout(look, 20);
+      done({watching: !!t, quietMs, boundMs, waitedMs: r(now - began), quiet: since >= quietMs, markStands: up, sinceLastChangeMs: since === Infinity ? null : r(since),
+        beganAtMs: r(began), endedAtMs: r(now), beganAfterReadyMs: t && t.ready !== null ? r(began - t.ready) : null,
+        imgs: {inTheDocument: imgs.length, notComplete: open.map(address), completeWithNoNaturalSize: imgs.filter(i => i.complete && !(i.naturalWidth > 0)).map(address)}});
+    };
+    look();
+  });
+}
+
+// Runs in the page, as the last thing a visit does: all the watch has seen, and what it saw after `sinceMs` of the page's own
+// clock (the moment the reading began; null where the visit took no quiet wait).
+export function treeSeen(sinceMs) {
+  const t = window.__layoutcheckTree || null, r = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
+  if (!t) return {watching: false};
+  const after = t.ready === null ? [] : t.rows.filter(x => x.at > t.ready), since = sinceMs === null ? [] : t.rows.filter(x => x.at > sinceMs);
+  const row = x => ({atMs: r(x.at), afterReadyMs: t.ready === null ? null : r(x.at - t.ready), kind: x.kind, what: x.what, ...(x.where ? {where: x.where} : {})});
+  return {watching: true, nowMs: r(performance.now()), readyAtMs: r(t.ready), markStands: t.up,
+    mark: t.mark.map(m => ({atMs: r(m.at), to: m.to, waits: m.waits})),
+    changes: t.n, changesAfterReady: after.length, firstChangeAfterReadyMs: after.length ? r(after[0].at - t.ready) : null, lastChangeAfterReadyMs: after.length ? r(after[after.length - 1].at - t.ready) : null,
+    afterReady: after.slice(0, 6).map(row), sinceMs, changesSince: since.length, since: since.slice(0, 12).map(row),
+    notCounted: {...t.notCounted}, rowsKept: t.rows.length, rowsDropped: t.dropped};
+}
+
+// ---- Outside the page. Pure: no browser, no file. ----
+
+const VISITS = [['plain', r => r], ['held', r => r.still], ['reduced', r => r.reduced]];
+export const treesOf = record => VISITS.map(([visit, of]) => ({visit, tree: of(record)?.load?.tree ?? null}));
+const ms = v => v === null || v === undefined ? 'unknown' : Math.round(v) + ' ms';
+const change = c => c.kind + ' (' + c.what + (c.where ? ' in ' + c.where : '') + ') ' + ms(c.afterReadyMs) + ' after the ready mark';
+
+// A reading is void when a counted change was seen after it began: while it was taken, or after it ended and before the page
+// was closed (lead, 5 December 2026, 4:09 AM MT, Q2: "it voids the reading. Until a read-again exists, a voided reading is
+// unproven with "the page changed after the reading ended" and what changed and when, and the view is listed"). The first
+// visit of the three that is void speaks; the others are in the facts. A reading begun when the quiet was not reached inside
+// its bound is void the same way (Q1: "its clauses read unproven with the sentence, the pass goes on, the view is listed").
+export function voidOf(record) {
+  const voids = [];
+  for (const {visit, tree} of treesOf(record)) {
+    const end = tree?.end, began = tree?.reading?.beganAtMs, ended = tree?.reading?.endedAtMs, q = tree?.quiet;
+    // The quiet not reached inside its bound (Q1): the reading was begun on a page that had not stopped changing.
+    if (q?.watching && q.quiet === false) voids.push({visit, changes: null, first: null, sentence: 'the page was not quiet for ' + q.quietMs + ' ms inside the ' + q.boundMs
+      + ' ms the judge waits before a reading (provisional figures; ' + visit + ' visit): its last counted change came ' + ms(q.sinceLastChangeMs) + ' before the wait ended'});
+    if (!end?.watching || !(end.changesSince > 0) || began === null || began === undefined) continue;
+    const first = end.since[0], after = ended !== null && ended !== undefined && first.atMs > ended;
+    voids.push({visit, changes: end.changesSince, first, sentence: 'the page changed ' + (after ? 'after the reading ended' : 'during the reading') + ' (' + visit + ' visit): '
+      + change(first) + (end.changesSince > 1 ? ', and ' + (end.changesSince - 1) + ' more change(s), the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : '')});
+  }
+  return voids.length ? {sentence: voids[0].sentence, voids} : null;
+}
+
+// What a void does to a view's observations: every clause the reading spoke for reads unproven with the sentence, and what the
+// voided reading said is kept beside it. A clause that is not applicable by the config's own words was never read from the page.
+export function applyVoid(observations, v) {
+  if (!v) return observations;
+  return observations.map(o => o.result === 'not-applicable' ? o
+    : {...o, result: 'unproven', reason: v.sentence + '. No reading is taken again yet, so the clause is unproven. The voided reading said ' + o.result + ': ' + o.reason, facts: {...(o.facts ?? {}), voided: {by: v.voids.map(x => x.sentence), said: o.result}}});
+}
+
+// One line of the end-of-pass list for a view: per visit, the mark's rises and falls, the last counted change after the mark,
+// what was seen and not counted, and how long the page stayed open after the reading ended.
+export function treeLine(id, record) {
+  const parts = treesOf(record).map(({visit, tree}) => {
+    const end = tree?.end;
+    if (!end?.watching) return visit + ': not watched';
+    const mark = end.mark.length ? end.mark.map(m => m.to + ' ' + Math.round(m.atMs) + (m.to === 'down' ? ' (data-heart-waits: ' + (m.waits === null ? 'not there' : '"' + m.waits + '"') + ')' : '')).join(', ') : 'never up';
+    const n = end.notCounted, restless = tree.quiet && tree.quiet.quiet === false ? 'quiet not reached in ' + tree.quiet.boundMs + ' ms; ' : '';
+    const again = tree.quiet?.waitedForTheMarkAgain ? 'waited for the mark again ' + tree.quiet.waitedForTheMarkAgain + ' time(s); ' : '';
+    return visit + ': ' + restless + again + 'mark ' + mark + '; ' + (end.changesAfterReady ? end.changesAfterReady + ' counted change(s) after the mark, the last ' + ms(end.lastChangeAfterReadyMs) + ' after it' : 'no counted change after the mark')
+      + '; not counted after the mark: ' + n.attributes + ' attribute(s), ' + n.characters + ' character change(s), ' + n.hiddenText + ' hidden text node(s)'
+      + '; open ' + ms(tree.openAfterReadingMs) + ' after the reading';
+  });
+  return id + ' | ' + parts.join(' | ');
+}
+
+// The end-of-pass lists: views whose tree changed after their own ready mark, views whose mark did anything but rise once,
+// views with a void reading, and imgs that were not complete with a natural size when a reading began.
+export function treeLists(rows) { // rows: [{id, record}]
+  const changed = [], marks = [], voided = [], imgs = [];
+  for (const {id, record} of rows) {
+    const trees = treesOf(record).filter(x => x.tree?.end?.watching);
+    if (trees.some(x => x.tree.end.changesAfterReady > 0)) changed.push(id);
+    if (trees.some(x => x.tree.end.mark.length !== 1 || x.tree.end.mark[0].to !== 'up')) marks.push(id);
+    const v = voidOf(record); if (v) voided.push({id, sentence: v.sentence});
+    for (const {visit, tree} of trees) { const q = tree.quiet?.imgs; if (!q) continue;
+      for (const a of q.notComplete) imgs.push({id, visit, address: a, state: 'not loaded when the wait ended'});
+      for (const a of q.completeWithNoNaturalSize) imgs.push({id, visit, address: a, state: 'complete with no natural size'}); }
+  }
+  return {changedAfterReady: changed, markNotOnceUp: marks, voided, imgs};
+}
+
+// A fixture page may name words (or patterns) that its own line and lists must hold: `listed`. What is missing comes back.
+export function unlisted(f, record) {
+  const text = treeLine(f.name, record) + '\n' + JSON.stringify(treeLists([{id: f.name, record}]));
+  return (f.listed ?? []).filter(w => typeof w === 'string' ? !text.includes(w) : !w.test(text)).map(w => ({want: String(w), got: text}));
+}

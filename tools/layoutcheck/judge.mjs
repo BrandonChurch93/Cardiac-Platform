@@ -8,7 +8,7 @@
 // element; (ii) each role must measure as that role; (iii) the open order is
 // checked in a visit where the judge opens the panels itself (slice 2).
 import {noStageHeart, notApplicableRules} from './basis.mjs';
-import {againstReadout} from './outline.mjs';
+import {againstReadout, seenTwice, stoodFrom, BEAT_MIN_PX, BEAT_STILL_MS} from './outline.mjs';
 import {textAfterScroll, elementAfterScroll} from './scroll.mjs';
 
 export const EPS = 0.02;           // CSS px. Chrome lays out in 1/64 px; values are saved to 0.001.
@@ -97,7 +97,7 @@ const flat = e => e.transforms.every(t => flatTransform(t.transform) && (!t.rota
 // the limit) is the size's edge; a screen away from it fails the flat-chrome clause. Where no edge has more than half,
 // every screen of that size fails. A screen with no such line is left as it was judged. Observations are changed in place.
 export function acrossScreens(judged, clause = 'flat-chrome-chip-position-and-maximum') {
-  const rows = judged.map(j => ({j, o: j.observations.find(o => o.clause === clause)})).filter(x => x.o?.facts?.lineEdges), report = {};
+  const rows = judged.map(j => ({j, o: j.observations.find(o => o.clause === clause)})).filter(x => x.o?.facts?.lineEdges && !x.o.facts.voided), report = {}; // a void reading's edges are no measure (tree.mjs)
   for (const size of new Set(rows.map(x => x.j.tuple.size))) {
     const here = rows.filter(x => x.j.tuple.size === size), faults = new Map(here.map(x => [x, []]));
     for (const line of ['top', 'bottom']) for (const side of ['left', 'right']) {
@@ -117,10 +117,12 @@ export function acrossScreens(judged, clause = 'flat-chrome-chip-position-and-ma
 }
 // The beating check. Lead's ruling 14 (4 December 2026, 5:46 PM MT): the heart beats from load on a page nobody has touched,
 // with reduced motion on as well. Proof asked: two drawn events with different frame.timeMs within the bound, and pixels
-// that changed inside the heart's box between a picture before them and a picture after them.
+// that changed inside the heart's box twice: between two pictures, and again between two pictures no earlier than those
+// (lead, 5 December 2026, 3:37 AM MT). One change alone can be something arriving on the page; followed by BEAT_STILL_MS of
+// scene time with no other, it fails.
 // Provisional, no kit source: how many pixels must change inside the box for the judge to say the drawn heart moved, and
 // how long the scene's time must have run with no such change before the judge says the heart stands (a heart rests between beats).
-export const BEAT_MIN_PX = 16, BEAT_STILL_MS = 1500;
+export {BEAT_MIN_PX, BEAT_STILL_MS};
 export function beatVerdict(x, label) {
   const un = why => ({result: 'unproven', why: label + ': ' + why}), bad = why => ({result: 'failed', why: label + ': ' + why});
   if (!x) return un('no visit was made for the beating check');
@@ -134,9 +136,22 @@ export function beatVerdict(x, label) {
     : un('only ' + n + ' drawn event(s) came in the ' + p.boundMs + ' ms after the first picture on this machine; two are needed' + (p.end?.events ? '' : ' (no priorbeat:drawn event at all since the page loaded)'));
   if (x.error) return un('the pictures could not be compared: ' + x.error);
   if (!x.box || x.changed.length !== later.length) return un('frame.timeMs moved on from ' + t1 + ', but there is no heart box to compare the pictures inside (no readout outline, and no heart measured in the still pictures)');
-  const moved = x.changed.find(c => c.pixels >= BEAT_MIN_PX), last = x.changed[x.changed.length - 1], ran = t1 === null || last.sceneMs === null ? null : last.sceneMs - t1;
-  if (moved) return {result: 'satisfied', why: label + ': frame.timeMs moved from ' + t1 + ' to ' + moved.sceneMs + ' and ' + moved.pixels + ' pixels changed inside the heart\'s box'};
-  const most = Math.max(...x.changed.map(c => c.pixels));
+  const pairs = x.pairs, last = x.changed[x.changed.length - 1], ran = t1 === null || last.sceneMs === null ? null : last.sceneMs - t1;
+  if (!Array.isArray(pairs) || pairs.length !== later.length * (later.length + 1) / 2) return un('frame.timeMs moved on from ' + t1 + ', but this record does not hold the pictures compared pair by pair, so a change cannot be said to have come twice');
+  // The change seen twice (lead, 5 December 2026, 3:37 AM MT): one change between two pictures can be an arrival (a layer that is
+  // published after the first picture); a beat shows again. Two pairs that do not overlap in time, BEAT_MIN_PX or more each.
+  const name = i => i ? 'b' + i : 'a', before = i => (i ? later[i - 1].before?.last?.timeMs : p.a?.before?.last?.timeMs) ?? null, after = i => (i ? later[i - 1].after?.last?.timeMs : t1) ?? null;
+  const all = ' (all pairs: ' + pairs.map(q => name(q.from) + '-' + name(q.to) + ' ' + q.pixels).join(', ') + ')', says = q => name(q.from) + ' to ' + name(q.to) + ' by ' + q.pixels + ' pixels';
+  const twice = seenTwice(pairs, BEAT_MIN_PX);
+  if (twice) return {result: 'satisfied', why: label + ': frame.timeMs moved from ' + t1 + ' to ' + before(twice[1].to) + ' and the picture inside the heart\'s box changed twice: ' + says(twice[0]) + ', then ' + says(twice[1]) + all};
+  const once = pairs.filter(q => q.pixels >= BEAT_MIN_PX).sort((q, r) => q.to - r.to || q.from - r.from)[0];
+  if (once) {
+    const from = stoodFrom(pairs, later.length + 1, BEAT_MIN_PX), t = [after(from), before(later.length)], stood = t.includes(null) ? null : Math.max(0, Math.round(t[1] - t[0]));
+    return stood !== null && stood >= BEAT_STILL_MS
+      ? bad('the picture inside the heart\'s box changed once (' + says(once) + ') and then stood for ' + stood + ' ms of scene time (' + name(from) + ' to ' + name(later.length) + '), ' + BEAT_STILL_MS + ' or more: one change is an arrival, not a beat' + all)
+      : un('the picture inside the heart\'s box changed once (' + says(once) + ') and only ' + (stood === null ? 'an unknown stretch' : stood + ' ms') + ' of scene time were watched after it: a second change would show a beat, ' + BEAT_STILL_MS + ' ms with none would show that the heart stands' + all);
+  }
+  const most = Math.max(...pairs.map(c => c.pixels));
   return ran !== null && ran >= BEAT_STILL_MS ? bad('frame.timeMs ran on by ' + Math.round(ran) + ' ms (from ' + t1 + ') and at most ' + most + ' pixel(s) changed inside the heart\'s box in ' + later.length + ' later picture(s), under ' + BEAT_MIN_PX + ': the time moves and the drawn heart does not')
     : un('frame.timeMs ran on by ' + (ran === null ? 'an unknown time' : Math.round(ran) + ' ms') + ' within the ' + p.boundMs + ' ms bound and at most ' + most + ' pixel(s) changed inside the heart\'s box; ' + BEAT_STILL_MS + ' ms of scene time with no change are needed to say the heart stands');
 }

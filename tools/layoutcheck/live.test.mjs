@@ -18,6 +18,7 @@ import {fixtureDir, unsaid} from './fixtures/index.mjs';
 import {opened} from './reading-kit.mjs';
 import {allFixtures, judgeReadings, readingsFor, visitAll} from './readings.mjs';
 import {readoutRefusal} from './readout.mjs';
+import {unlisted} from './tree.mjs';
 import {serve} from './serve.mjs';
 import {browserPath, launch} from './visit.mjs';
 
@@ -46,6 +47,7 @@ test('every fixture page is judged as written, in a real browser', {skip, timeou
         if (seen.length !== 1 || seen[0].result !== want) wrong.push(f.name + ' ' + clause + ': wanted ' + want + ', got ' + (seen.map(o => o.result + ' (' + o.reason + ')').join(' | ') || 'nothing'));
       }
       for (const u of unsaid(f, got.observations)) wrong.push(f.name + ' ' + u.clause + ': wanted a ' + u.want + ', got ' + (u.got.join(' | ') || 'nothing'));
+      for (const u of unlisted(f, record)) wrong.push(f.name + ' tree watch: wanted the view\'s line and lists to hold ' + u.want + ', got ' + u.got);
     }
   } finally { await browser.close(); await fx.close(); }
   assert.deepEqual(wrong, []);

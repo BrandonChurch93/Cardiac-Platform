@@ -32,8 +32,8 @@ export function listing(report, namesInFolder) {
 // of the three kinds: in the folder and not listed, listed and not in the folder, listed twice. Reason: a verdict stands on its
 // evidence, and there the evidence is not what the audit says it is. The cells' counts are still printed in full."
 // A listing that was not made, or that lacks one of its three lists, is not a listing that agrees.
-export function verdictOf({partial, bound, loadFaults, counts, listed}) {
+export function verdictOf({partial, bound, loadFaults, counts, listed, voided = 0}) {
   const asListed = ['inTheFolderAndNotListed', 'listedAndNotInTheFolder', 'listedTwice'].every(k => Array.isArray(listed?.[k]) && listed[k].length === 0);
-  const complete = !partial && bound && asListed && !loadFaults && counts.unproven === 0 && counts.failed === 0;
+  const complete = !partial && bound && asListed && !loadFaults && !voided && counts.unproven === 0 && counts.failed === 0; // voided: views whose reading was void (tree.mjs)
   return {complete, verdict: partial ? 'PARTIAL RUN, NOT A VERDICT' : complete ? 'complete' : 'INCOMPLETE', asListed};
 }
