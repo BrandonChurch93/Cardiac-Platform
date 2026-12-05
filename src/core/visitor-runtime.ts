@@ -3,6 +3,7 @@ import {SceneCore} from './SceneCore';
 import type {makeAtlasWith} from '../world/heart/atlas-scene';
 import {createHeartFloor} from '../world/room/heart-floor';
 import {installCaseAtlasSource} from './caseAtlasPreview';
+import {cardsFailed,cardsOwed as cardsAreOwed} from './case-atlas-words';
 import {isFloorRoute, visitorFloorPass} from './visitorFloor';
 import {SURFACE_DETAIL, saySurfaceDetail, unsaySurfaceDetail} from './surface-detail';
 import {visitorDrawStep,type DrawChange} from './first-detail-step';
@@ -25,7 +26,7 @@ import {pointerLightScene} from './pointer-light-scene';
 import './pointer-light.css';
 import {tissueLayers} from './tissue-layers';
 import {REASON_CLASS,type LayerReason} from './tissue-reasons';
-import {WAITS_CARDS,WAITS_PICTURE,waitsFor} from './ready-waits';
+import {CARDS_FAULT_IMAGE,WAITS_CARDS,WAITS_PICTURE,waitsFor} from './ready-waits';
 import {makeLevels,shownNames,wanted as layersWanted,type How} from './tissue-levels';
 
 /** On a moving page the envelope is worked out between animation callbacks, never inside one (lead, 10:20 PM MT, 4 December 2026:
@@ -167,16 +168,25 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // mark is taken off in the same call that receives the ask, until that picture is drawn.
     // KNOWN LIMIT (lead, 3:06 AM MT): on a moving page the mark does not wait for the layers; an instrument that waits for the
     // mark on a moving page reads a heart whose layers may not be drawn yet (measured on software GL: 2.6 to 3.9 s after the mark).
-    // THE READY MARK AND THE CARDS' PICTURE (lead, 2:57 AM MT, 5 December 2026: "On a screen that shows the case cards, the page
-    // does not call itself ready before the cards' picture is published (\"ready\" or \"unavailable\")."). The store asks this scene
-    // for that picture only when a card on the page is watching for it (caseAtlasPreview.ts), so its call to the maker below is the
-    // news that a card stands on the page with the word in it: `cardsOwed`, on any page, moving or held; no screen is named here.
-    // `cardsAnswered`: the browser has given the picture, or none, or the making failed. The store publishes that and the page
-    // puts the picture in the card in microtasks, so the mark is written at the first animation callback after the answer
-    // (`tick`), never before them. The mark speaks for the picture's publication, not for the loading of the card's own img.
-    // KNOWN LIMIT: when a card is on the page before the heart, the first picture writes the mark and the store's call takes it
-    // off in a microtask of the same task: no animation callback, timer, paint or reader from outside comes between, but a
-    // MutationObserver inside the page whose turn falls between the two can read "true" there.
+    // THE READY MARK AND THE CARDS (lead, 2:57 AM MT, 5 December 2026: "On a screen that shows the case cards, the page does not
+    // call itself ready before the cards' picture is published (\"ready\" or \"unavailable\")."; and 4:32 AM MT: "on a first
+    // load the mark goes up once. It may not stand while the page owes a thing it can know it will owe ... And the mark waits for
+    // the imgs' load, not only for their being put in." "The mark speaks for what is asked. It comes down only when what is asked
+    // changes (the screen, the state, a switch, the case), by whoever's hand ... While what is asked stands, it goes up once.").
+    // What the cards are owed is kept in case-atlas-words.ts: the picture, while a card watches and it is not published; and the
+    // word of every img that a card has put in, loaded or failed. The scene asks that file, never the page; no screen is named.
+    // `cardsOwed` is the scene's own note that the cards are owed something. It is made
+    // - at the first picture, before the mark could be written: a card that stood on the page before the heart is owed from then;
+    // - in the call that hears a new ask (`priorbeat:scene`): the page builds a screen's cards before it says the screen;
+    // - when the store asks this scene for the picture (the maker below).
+    // It is dropped at the first animation callback at which nothing is owed any more, never in the call that brings the last
+    // word: the store publishes and the page puts the imgs in in microtasks, and their claims must be in before the scene looks.
+    // AN IMG THAT FAILS is its card's word, and the mark goes up. The scene says it on the element as `data-cards-fault`
+    // (ready-waits.ts) at the next animation callback, while a card whose img failed stands on the page. No words on the screen.
+    // KNOWN LIMIT (lead, 4:32 AM MT: "a card that begins to watch after the mark with nothing asked anew, is named ... as a
+    // limit"): a card that comes after the mark with no new ask. Where the picture is not made yet, the store's call to the
+    // maker takes the mark off, with no act of the visitor's. Where it is made, the scene is told nothing and the mark stands
+    // while that card's img loads.
     // WHAT THE PAGE WAITS FOR (lead, 3:06 AM MT: "while the mark is off the host says what it waits for ... so that a reader
     // that times out prints the cause"): `data-heart-waits`, the words of ready-waits.ts; there only while the mark is off.
     // Written from this scene's own state. The scene never reads it, or its own mark, back.
@@ -187,7 +197,11 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // otherwise. Written with the ready mark, from the same reason; the scene never reads it back.
     // KNOWN LIMIT: on a moving page a fault changes nothing the visitor sees or is told: the heart is drawn plain and the mark
     // stays. The words on the screen are the interface's and are not built.
-    let cardsOwed=false,cardsAnswered=false,said:string|undefined,saidFault:LayerReason|undefined;
+    let cardsOwed=false,said:string|undefined,saidFault:LayerReason|undefined,saidCardsFault=false;
+    const sayCardsFault=()=>{
+      const fault=cardsFailed()>0;if(fault===saidCardsFault)return;
+      saidCardsFault=fault;if(fault)host.dataset.cardsFault=CARDS_FAULT_IMAGE;else delete host.dataset.cardsFault;
+    };
     const sayReady=()=>{
       const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason],fault=kind==='fault'&&reason!==null?reason:undefined;
       if(fault!==saidFault){saidFault=fault;if(fault)host.dataset.tissueFault=fault;else delete host.dataset.tissueFault;}
@@ -198,7 +212,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(waits){delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
       else{delete host.dataset.heartWaits;host.dataset.heartReady='true';}
     };
-    cleanup.push(()=>{delete host.dataset.heartWaits;delete host.dataset.tissueFault;});
+    cleanup.push(()=>{delete host.dataset.heartWaits;delete host.dataset.tissueFault;delete host.dataset.cardsFault;});
     // `data-surface-detail` (surface-detail.ts). A heart that is made whole, with no caller to come after its first picture with
     // more, carries its full surface in that picture, and the scene says so then; it takes the word off when it ends. Where a
     // caller does come after (the site's opening, first-heart.ts), the word is the caller's and the scene writes nothing.
@@ -400,7 +414,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       draw();if(afterDraw){const notify=afterDraw;afterDraw=undefined;
         notify(change=>step.queue({apply:()=>change.apply(),presented:()=>{change.presented();wholeSurface=true;},failed:()=>change.failed()}));}
       else if(madeWhole&&!pictured){saySurfaceDetail(host,SURFACE_DETAIL.full);wholeSurface=true;}
-      const info=core.info();pictured=true;sayReady();
+      const info=core.info();if(!pictured&&cardsAreOwed())cardsOwed=true;pictured=true;sayReady();
       host.dataset.fixture=String(info.fixture.id);host.dataset.frame=String(info.frame);host.dataset.triangles=String(info.fixture.triangles??0);prepareLayers();};
     let priorFloorRoute=floorEligible();
     const refreshFloor=()=>{
@@ -416,6 +430,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       // The channel picked in the list: "1", "2", "3", or "" for none; from the event's detail, or the element's own mark.
       const picked=((event as CustomEvent<unknown>|undefined)?.detail as {channel?:unknown}|null|undefined)?.channel;
       channel=typeof picked==='string'?picked:host.dataset.channel??'';
+      if(cardsAreOwed())cardsOwed=true;
       prepareLayers();askLayers();
     };
     host.addEventListener('priorbeat:scene',beat);cleanup.push(()=>host.removeEventListener('priorbeat:scene',beat));beat();
@@ -424,8 +439,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     function tick(now:number){
       // The envelope's work since the callback before this one began: it fell in the interval that ends at this callback.
       const envelopeBefore=envelopeMs;envelopeMs=0;callback=now;controls.frame(now);
-      // The cards' picture was answered since the callback before: it is published and in its card by now, so the page may say it is ready.
-      if(cardsOwed&&cardsAnswered){cardsOwed=false;sayReady();}
+      // Nothing is owed to the cards any more: the picture is published, or given up, and every img put in has loaded or failed.
+      if(cardsOwed&&!cardsAreOwed()){cardsOwed=false;sayReady();}
+      sayCardsFault();
       // Reduced motion does not stop this clock (kit/02-SUBJECT.md, "Reduced motion": "The heart still beats and the wave
       // still runs, because they are the content."). Nothing here travels, flies or turns by itself. Only a fixed study frame, or the visitor's own Pause or scrub, holds it still.
       // `moving` is a clock that advances: not a fixed study frame, and not held by the visitor's Pause or scrub.
@@ -643,11 +659,9 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     }
     canvas.tabIndex=0;
     canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','Home'].includes(e.key))return;e.preventDefault();turn.grab();core.azimuth=e.key==='Home'?0:core.azimuth+(e.key==='ArrowRight'?.09:-.09);draw();};
-    // The maker of the cards' picture is installed before the first picture is drawn, so that when a card is already watching, the
-    // store's call (a microtask) is queued before the first picture's mark is written, and takes the mark off again in the same task:
-    // no animation callback, timer or paint comes between. The picture itself is drawn after the first picture, as it was.
+    // The maker of the cards' picture. The picture itself is drawn after the first picture, in a microtask, as it was.
     const removePreview=installCaseAtlasSource(()=>{
-      cardsOwed=true;cardsAnswered=false;sayReady();
+      cardsOwed=true;sayReady();
       const made=new Promise<Blob>((resolve,reject)=>{
       // Same renderer, atlas fixture, camera and material pipeline. Draw a
       // straight-on frame-zero study once, never from tick. Restore the stage
@@ -660,7 +674,6 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
         canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Gallery preview unavailable')),'image/png');
       }finally{core.coverage=true;core.azimuth=az;core.size(w,h,'visitor');applyZoom();core.draw(f,part)}
       });
-      const answered=()=>{cardsAnswered=true;};made.then(answered,answered);
       return made;
     });
     cleanup.push(removePreview);
