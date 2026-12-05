@@ -2,6 +2,7 @@ import {afterEach,describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,Vector3} from 'three';
 import {mountVisitor} from './visitor-runtime';
 import type {DrawnDetail,ReadoutV1} from './scene-readout';
+import {BEAT_LENGTH_MS} from './beat-length';
 
 /** The visitor's runtime with a renderer that only remembers what it was asked to draw (whole frame, and the part of a frame past it), and
  * a heart whose width follows continuous time. What is "drawn" is then read from the readout of that frame: its time and its outline. */
@@ -40,17 +41,21 @@ function setup(search='',reduced=false){
   vi.stubGlobal('location',{search});vi.stubGlobal('devicePixelRatio',1);vi.stubGlobal('matchMedia',()=>({matches:reduced}));
   vi.stubGlobal('document',{hidden:false,createElement:()=>canvas=new El(),documentElement:{hasAttribute:()=>false}});
   vi.stubGlobal('requestAnimationFrame',(f:FrameRequestCallback)=>{raf.set(++seq,f);return seq;});vi.stubGlobal('cancelAnimationFrame',(id:number)=>raf.delete(id));
-  vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});vi.stubGlobal('IntersectionObserver',class{observe(){}disconnect(){}});
+  let seen:(entries:{isIntersecting:boolean}[])=>void=()=>{};
+  vi.stubGlobal('ResizeObserver',class{observe(){}disconnect(){}});
+  vi.stubGlobal('IntersectionObserver',class{constructor(f:typeof seen){seen=f;}observe(){}disconnect(){}});
   const host=new El(),events:DrawnDetail[]=[];
   host.addEventListener('priorbeat:drawn',e=>events.push((e as CustomEvent<DrawnDetail>).detail));
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
   const read=()=>(host as unknown as {priorbeatReadout():ReadoutV1}).priorbeatReadout();
-  /** One animation callback of a 60 Hz screen: a sixtieth of a second later. */
-  const tick=()=>{now+=1000/60;const [id,f]=[...raf][0];raf.delete(id);f(now);};
+  /** One animation callback: a sixtieth of a second later, as on a 60 Hz screen, unless another wait is given in ms. */
+  const tick=(after=1000/60)=>{now+=after;const [id,f]=[...raf][0];raf.delete(id);f(now);};
   const send=(detail:unknown)=>host.dispatchEvent(new CustomEvent('priorbeat:controls',{bubbles:true,detail}));
   /** The scene time of the frame drawn last, in ms. */
   const timeMs=()=>events.at(-1)!.frame.timeMs!;
-  return {host,canvas:()=>canvas,events,read,tick,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},send,timeMs,dispose,draws:()=>state.draws.length};
+  return {host,canvas:()=>canvas,events,read,tick,ticks:(n:number)=>{for(let i=0;i<n;i++)tick();},send,timeMs,dispose,draws:()=>state.draws.length,
+    /** The heart comes on to or goes off the screen. */
+    screen:(on:boolean)=>seen([{isIntersecting:on}])};
 }
 afterEach(()=>{vi.unstubAllGlobals();state.draws.length=0;});
 
@@ -88,7 +93,7 @@ describe('the time controls on the visitor\'s heart',()=>{
     expect(new Set(seen.map(o=>JSON.stringify(o))).size).toBe(5);expect(seen[3]).not.toEqual(seen[2]);
     a.ticks(60);expect(a.timeMs()).toBeCloseTo(833,9);
     // Past the ends is the ends.
-    a.send({positionMs:-40});expect(a.timeMs()).toBe(0);a.send({positionMs:9000});expect(a.timeMs()).toBeCloseTo(833,9);
+    a.send({positionMs:-40});expect(a.timeMs()).toBe(0);a.send({positionMs:9000});expect(a.timeMs()).toBeCloseTo(BEAT_LENGTH_MS,9);
     a.dispose();
   });
   it('speed slows the beat: a quarter and a half of real time',()=>{
@@ -98,7 +103,34 @@ describe('the time controls on the visitor\'s heart',()=>{
       a.dispose();state.draws.length=0;
     }
     const a=setup();a.send({positionMs:0});a.send({speed:.5});a.ticks(31);const half=a.timeMs();a.send({speed:.25});a.ticks(31);
-    expect(half).toBeCloseTo(250,6);expect(a.timeMs()-half).toBeCloseTo(125,6);
+    // A new speed counts from the last callback before it, as the page's beat line applies it: 31 callbacks at a quarter speed.
+    expect(half).toBeCloseTo(250,6);expect(a.timeMs()-half).toBeCloseTo(31*1000/60*.25,6);
+    a.dispose();
+  });
+  it('after three seconds off screen the next picture is where the beat has got to: 212 ms at a quarter speed is 129 ms of the next beat',()=>{
+    const a=setup();a.send({transport:'play',positionMs:212,speed:.25});a.tick();
+    expect(a.timeMs()).toBeCloseTo(212,9);
+    a.screen(false);const draws=a.draws();a.ticks(179);
+    // Nothing is drawn while the heart is off screen.
+    expect(a.draws()).toBe(draws);
+    a.screen(true);a.tick();
+    // Three seconds after the clock started: 212 + 750 = 962 ms, which is 128.67 ms into the next beat, 129 in whole ms.
+    expect(a.draws()).toBe(draws+1);expect(a.timeMs()).toBeCloseTo(962,6);
+    expect(a.timeMs()%BEAT_LENGTH_MS).toBeCloseTo(962-BEAT_LENGTH_MS,6);expect(Math.round(a.timeMs()%BEAT_LENGTH_MS)).toBe(129);
+    a.dispose();
+  });
+  it('one callback three seconds late (a hidden tab, a long frame) lands in the same place: no step is cut short',()=>{
+    const a=setup();a.send({transport:'play',positionMs:212,speed:.25});a.tick();
+    a.tick(3000);
+    expect(a.timeMs()).toBeCloseTo(962,6);
+    // And at full speed, where the old limit of a fifth of a second a step would have lost 2.8 of the 3 seconds.
+    const b=setup();b.send({transport:'play',positionMs:0,speed:1});b.tick();b.tick(3000);
+    expect(b.timeMs()).toBeCloseTo(3000,6);
+    a.dispose();b.dispose();
+  });
+  it('before any control the heart\'s own clock is unchanged: a step of three seconds still counts as a fifth of one',()=>{
+    const a=setup();a.ticks(3);const before=state.draws.at(-1)![0];a.tick(3000);
+    expect(state.draws.at(-1)![0]-before).toBe(6);
     a.dispose();
   });
   it('at a quarter speed the shape changes on every drawn frame, not in 25 steps a beat',()=>{
