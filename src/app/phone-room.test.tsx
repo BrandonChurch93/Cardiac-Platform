@@ -212,6 +212,31 @@ it('draws the sheet with a handle that is a named button and says whether it is 
   // The sheet itself carries no panel marker: the one open panel inside it does.
   expect(rest).not.toContain('data-layout-role');
 });
+// Agreed with the integrator, 4 December, 10:13 PM, and ruled by the lead at 10:20 PM:
+// below the medium breakpoint the sheet is the one surface and carries the one mark;
+// the room hands it down and the sheet spreads what it is handed, nothing of its own.
+it('spreads the mark it is handed on the sheet itself, and none when handed none',()=>{
+  const sheet=(mark?:{'data-layout-role':'sheet','data-layout-opened'?:number})=>render(<PhoneSheet name="Findings" at="rest" move={()=>{}} heading={<h1>Wave</h1>} foot={<p>foot</p>} mark={mark}><section>panel</section></PhoneSheet>);
+  expect(sheet({'data-layout-role':'sheet','data-layout-opened':3})).toMatch(/^<section[^>]*data-phone-sheet="true"[^>]*data-layout-role="sheet" data-layout-opened="3"/);
+  // A case list's sheet has no open panel: the role alone, no opening number.
+  const list=sheet({'data-layout-role':'sheet'});
+  expect(list).toMatch(/^<section[^>]*data-layout-role="sheet"/);expect(list).not.toContain('data-layout-opened');
+  expect(sheet()).not.toContain('data-layout-role');
+});
+it('draws a strip as the sheet\'s last row, under the box that scrolls, and no row when handed none',()=>{
+  const sheet=(strip?:React.ReactNode)=>render(<PhoneSheet name="Handoff" at="rest" move={()=>{}} heading={<h1>Handoff</h1>} foot={<p>foot</p>} strip={strip}><section>panel</section></PhoneSheet>);
+  const h=sheet(<details><summary>Working copy</summary></details>);
+  expect(h).toMatch(/<\/footer><\/div><div class="[^"]*_sheetStrip_[^"]*" data-sheet-strip="true"><details><summary>Working copy<\/summary><\/details><\/div><\/section>$/);
+  expect(sheet()).not.toContain('data-sheet-strip');expect(sheet(null)).not.toContain('data-sheet-strip');
+  const rules=readFileSync(new URL('../ui/phone.module.css',import.meta.url),'utf8');
+  // It keeps its own height and never more than the sheet has: what does not fit scrolls inside it.
+  expect(rules).toMatch(/\.sheetStrip\{flex:0 1 auto;min-height:var\(--touch\);overflow-y:auto;/);
+});
+it('lets the band the line stands in carry the mark: in a band the line carries none',()=>{
+  const line=(inBand?:boolean)=>render(<BeatLine beat={createBeat(beatSetup(demo))} trace={schematic} inBand={inBand}/>);
+  expect(line()).toMatch(/^<section[^>]*data-beat-line="playing" data-layout-role="chrome"/);
+  expect(line(true)).toMatch(/^<section[^>]*data-beat-line="playing">/);expect(line(true)).not.toContain('data-layout-role');
+});
 it('hands every smoke screen below the medium breakpoint to the phone room',()=>{
   for(const code of smoke){
     const h=screen(code);

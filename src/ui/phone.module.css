@@ -132,6 +132,12 @@
 .room .handle:focus-visible{outline-offset:-4px}
 .handle i{width:calc(var(--touch)*1);height:4px;border-radius:2px;background:var(--faint)}
 .sheetBody{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 16px calc(16px + var(--sheet-under))}
+/* A last row that stays put under the box that scrolls: it keeps its own height,
+   never more than the sheet has left, and what does not fit scrolls inside it. */
+.sheetStrip{flex:0 1 auto;min-height:var(--touch);overflow-y:auto;overscroll-behavior:contain;padding:0 16px var(--sheet-under);border-top:1px solid var(--line)}
+.sheetStrip>details{margin:0}
+/* The strip stands over the safe inset then, so the box above it does not. */
+.sheetBody:has(+.sheetStrip){padding-bottom:16px}
 .sheetHead{padding-bottom:10px}
 .groupLine{font-size:var(--text-min);line-height:1.2;color:var(--muted)}
 .groupLine b,.signedLine b{color:var(--faint);margin:0 .45em}
