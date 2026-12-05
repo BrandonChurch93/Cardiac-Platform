@@ -1,5 +1,6 @@
 import {Matrix4,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import type {FallbackKind} from './rate-fallback';
+import type {NdcBox} from './heart-envelope';
 
 /** The read-only scene readout, contract version 1.
  *
@@ -10,10 +11,28 @@ import type {FallbackKind} from './rate-fallback';
  *
  * Units. Positions: CSS px in viewport coordinates. Depths: mm from the camera
  * along the view axis. Buffer sizes: device px. Angles: degrees.
+ * - heart.envelope [l,t,r,b]: the box that holds heart.outline at every frame
+ *   of one beat, for the view and the window as they are now. It depends on
+ *   the view and the window only, not on the beat: it does not move with the
+ *   beat. It is made from the same vertices by the same beat formula as
+ *   heart.outline, at the time of every frame of one beat (25 frames: 30
+ *   frames a second, 72 beats a minute), so it is never smaller than the
+ *   outline at any frame, and it exceeds the union of the outlines of those
+ *   frames by no more than 0.01 CSS px (rounding in the arithmetic only). It
+ *   is null until it has been worked out for the present view: on a moving
+ *   page that work is done in slices after the first frames and starts again
+ *   when the view, the window or the drawn meshes change; under
+ *   ?studyFrame=N it is done whole before the frame is reported.
  * - camera.azimuth: 0 is the front view; positive moves the camera to the
  *   viewer's right (+x). camera.elevation: positive is above the heart.
  *   camera.focusDepth: depth of the point the camera is aimed at.
  * - frame.beatPhase: fraction of the beat cycle at the drawn frame's time.
+ * - frame.timeMs: the scene time the drawn frame was computed for, in ms. A
+ *   fact about this scene: it never draws from wall time. Every draw is of a
+ *   whole frame number, and that frame is computed for the time
+ *   index / fps seconds, where fps is `film.fps` in config/showcase.json
+ *   (30). So timeMs is index * 1000 / fps. Under ?studyFrame=N it is
+ *   N * 1000 / fps and does not change.
  * - frame.beatScale: RECOMPUTED BY THE PRODUCT FROM ITS BEAT FORMULA. It is
  *   not a read of the drawn frame. It is recomputed on the CPU from a copy of
  *   the beat formula; the copy and the shader text are compared by test; what
@@ -71,21 +90,44 @@ import type {FallbackKind} from './rate-fallback';
  * - depthOrder.room: null means the scene holds no room object. If one is
  *   ever added, the value is its view depth in the unit of heart.depth.
  *   depthOrder.floor is null on a frame where the floor pass did not run.
+ * - anchors: one entry for each anchor site named in config; an empty list
+ *   while config names none. scenePoint is the site in heart mm at rest.
+ *   screen is where it is drawn in the frame last drawn (null behind the
+ *   camera); rest is where it would be drawn with the heart at rest, same
+ *   view; travel is the greatest distance in CSS px between screen and rest
+ *   over the frames of one beat, same view.
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
 export interface ReadoutLogEntry {step:number;kind:FallbackKind;from:number;to:number;atFrame:number}
+export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
+  rest:[number,number]|null;travel:number|null}
+/** The drawn-frame event: what the scene says after each drawn frame, for the label layer.
+ *
+ * Event `priorbeat:drawn` on the heart's element (`#priorbeat-heart`); it bubbles and cannot be cancelled. It is sent
+ * in the same call that drew the frame, straight after the draw and before the scene marks itself ready
+ * (`data-heart-ready`, `data-frame`), so a listener has the frame's payload before anything reports the frame as drawn.
+ * `detail` is this object, fresh each time. frame.index, frame.frozen and frame.timeMs are the readout's; envelope is
+ * the readout's heart.envelope; anchors are the readout's without scenePoint. The same functions fill both, so for the
+ * same frame they are equal (drawn-event.test.ts). While the envelope is not ready the event is still sent, with
+ * envelope null. A held frame drawn again sends the same payload again, byte for byte. */
+export interface DrawnDetail {
+  version:1;
+  frame:{index:number|null;frozen:boolean;timeMs:number|null};
+  envelope:[number,number,number,number]|null;
+  anchors:Omit<ReadoutAnchor,'scenePoint'>[];
+}
 export interface ReadoutV1 {
   version:1;
-  frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean};
+  frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean;timeMs:number|null};
   canvas:{backing:[number,number]|null;cssBox:[number,number,number,number]|null;pixelRatio:number|null};
   quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null};
-  heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null};
+  heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null;envelope:[number,number,number,number]|null};
   camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null};
   floor:{enabled:boolean;planeDepthAtHeart:number|null;targetSize:[number,number]|null;drawn:string[]};
   depthOrder:{room:null;floor:number|null;heart:number|null};
   light:{active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}|null;
-  anchors:{id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean}[]|null;
+  anchors:ReadoutAnchor[];
   route:{screen:string|null;section:string|null;heartState:string|null;renderedState:string|null};
 }
 
@@ -106,6 +148,8 @@ export interface ReadoutSources {
   quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null};
   frozen():boolean;
   fps:number;
+  /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
+  envelope?():NdcBox|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -177,20 +221,44 @@ export function cameraAngles(camera:PerspectiveCamera){
     position:new Vector3(e[12],e[13],e[14])};
 }
 const text=(value:string|undefined)=>typeof value==='string'?value:null;
+type CssBox=[number,number,number,number];
+function cssBox(canvas:ReadoutSources['canvas']):CssBox|null{
+  const rect=canvas.getBoundingClientRect();
+  return [rect.left,rect.top,rect.width,rect.height].every(finite)?[rect.left,rect.top,rect.width,rect.height]:null;
+}
+const toCss=(n:NdcBox,[l,top,w,h]:CssBox):[number,number,number,number]=>[l+(n.minX+1)/2*w,top+(1-n.maxY)/2*h,l+(n.maxX+1)/2*w,top+(1-n.minY)/2*h];
+
+/** The three parts the drawn-frame event and the readout share. Each is one function, used by both. */
+export function frameFacts(source:ReadoutSources){
+  const index=finite(source.core.lastFrame)?source.core.lastFrame:null;
+  return {index,frozen:source.frozen(),timeMs:index!==null&&source.fps>0?index*1000/source.fps:null};
+}
+export function envelopeFact(source:ReadoutSources,box?:CssBox|null){
+  const ndc=source.envelope?.()??null;
+  if(!ndc)return null;
+  box??=cssBox(source.canvas);
+  return box?toCss(ndc,box):null;
+}
+/** No anchor site is named in config yet (lead, 3:58 PM MT, 4 December 2026: "report anchors as an empty list; do not invent points"). */
+export function anchorFacts(_source:ReadoutSources):ReadoutAnchor[]{return [];}
+/** Cheap: it reads no vertex. */
+export function drawnDetail(source:ReadoutSources):DrawnDetail{
+  return {version:1,frame:frameFacts(source),envelope:envelopeFact(source),
+    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))};
+}
 
 export function readScene(source:ReadoutSources):ReadoutV1{
-  const {core,host,canvas}=source,camera=core.camera,info=core.info?.(),index=finite(core.lastFrame)?core.lastFrame:null;
-  const rect=canvas.getBoundingClientRect(),box:[number,number,number,number]|null=
-    [rect.left,rect.top,rect.width,rect.height].every(finite)?[rect.left,rect.top,rect.width,rect.height]:null;
+  const {core,host,canvas}=source,camera=core.camera,info=core.info?.(),facts=frameFacts(source),index=facts.index;
+  const box=cssBox(canvas);
   const quality=source.quality(),log=quality.log.map(entry=>({...entry}));
-  const heart=source.heart(),frozen=source.frozen();
+  const heart=source.heart();
   const out:ReadoutV1={version:1,
-    frame:{index,beatPhase:null,beatScale:null,frozen},
+    frame:{index,beatPhase:null,beatScale:null,frozen:facts.frozen,timeMs:facts.timeMs},
     canvas:{backing:finite(canvas.width)&&finite(canvas.height)?[canvas.width,canvas.height]:null,cssBox:box,pixelRatio:quality.pixelRatio},
     quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps},
-    heart:{outline:null,centre:null,depth:null},
+    heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box)},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},
-    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:null,
+    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source),
     route:{screen:text(host.dataset.screen),section:text(host.dataset.section),heartState:text(host.dataset.heartState),renderedState:text(host.dataset.renderedState)}};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){
@@ -200,8 +268,7 @@ export function readScene(source:ReadoutSources):ReadoutV1{
       const measured=measureHeart(drawnHeartMeshes(heart.organ),heart.pointAtTime,t,camera);lowest=measured.lowest;
       out.frame.beatScale=measured.scale;out.heart.depth=measured.depth;
       if(measured.ndc&&box){
-        const [l,top,w,h]=box,n=measured.ndc;
-        out.heart.outline=[l+(n.minX+1)/2*w,top+(1-n.maxY)/2*h,l+(n.maxX+1)/2*w,top+(1-n.minY)/2*h];
+        out.heart.outline=toCss(measured.ndc,box);
         out.heart.centre=[(out.heart.outline[0]+out.heart.outline[2])/2,(out.heart.outline[1]+out.heart.outline[3])/2];
       }
     }

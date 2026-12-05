@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from 'vitest';
 import {BoxGeometry,Group,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from 'three';
-import {cameraAngles,drawnHeartMeshes,measureHeart,planeDepthAlongRay,readScene,viewDepth,type ReadoutSources} from './scene-readout';
+import {anchorFacts,cameraAngles,drawnDetail,drawnHeartMeshes,envelopeFact,frameFacts,measureHeart,planeDepthAlongRay,readScene,viewDepth,type ReadoutSources} from './scene-readout';
 
 /** A heart-shaped stand-in is not needed: a box with known corners gives an outline that can be worked out by hand. */
 function world({azimuth=0,elevation=0,distance=400,fov=30,aspect=2,samples=1,frame=45,squeeze=.9}={}){
@@ -31,10 +31,10 @@ describe('the read-only scene readout, version 1',()=>{
     const {source}=world(),a=readScene(source),b=readScene(source);
     expect(Object.keys(a)).toEqual(['version','frame','canvas','quality','heart','camera','floor','depthOrder','light','anchors','route']);
     expect(a.version).toBe(1);expect(a).toEqual(b);expect(a).not.toBe(b);expect(a.quality.log).not.toBe(b.quality.log);
-    expect(Object.keys(a.frame)).toEqual(['index','beatPhase','beatScale','frozen']);
+    expect(Object.keys(a.frame)).toEqual(['index','beatPhase','beatScale','frozen','timeMs']);
     expect(Object.keys(a.canvas)).toEqual(['backing','cssBox','pixelRatio']);
     expect(Object.keys(a.quality)).toEqual(['tier','samples','fallbackStep','log','minFps','stepBelowFps']);
-    expect(Object.keys(a.heart)).toEqual(['outline','centre','depth']);
+    expect(Object.keys(a.heart)).toEqual(['outline','centre','depth','envelope']);expect(a.anchors).toEqual([]);
     expect(Object.keys(a.camera)).toEqual(['fovDeg','azimuth','elevation','focusDepth']);
     expect(Object.keys(a.route)).toEqual(['screen','section','heartState','renderedState']);
     expect(Object.keys(a.floor)).toEqual(['enabled','planeDepthAtHeart','targetSize','drawn']);expect(Object.keys(a.depthOrder)).toEqual(['room','floor','heart']);
@@ -102,23 +102,23 @@ describe('the read-only scene readout, version 1',()=>{
   it('tells the truth of a broken scene with nulls, not with numbers',()=>{
     const {source}=world();
     const noHeart=readScene({...source,heart:()=>undefined});
-    expect(noHeart.heart).toEqual({outline:null,centre:null,depth:null});expect(noHeart.frame).toMatchObject({index:45,beatPhase:null,beatScale:null});
+    expect(noHeart.heart).toEqual({outline:null,centre:null,depth:null,envelope:null});expect(noHeart.frame).toMatchObject({index:45,beatPhase:null,beatScale:null});
     expect(noHeart.camera.fovDeg).toBe(30);
     const hidden=world();hidden.tissue.visible=false;
-    expect(readScene(hidden.source).heart).toEqual({outline:null,centre:null,depth:null});
+    expect(readScene(hidden.source).heart).toEqual({outline:null,centre:null,depth:null,envelope:null});
     const bare=readScene({...source,core:{},canvas:{width:Number.NaN,height:0,getBoundingClientRect:()=>({left:Number.NaN,top:0,width:0,height:0})},
       host:{dataset:{}},quality:()=>({pixelRatio:null,log:[],minFps:null,stepBelowFps:null}),frozen:()=>true});
-    expect(bare).toEqual({version:1,frame:{index:null,beatPhase:null,beatScale:null,frozen:true},canvas:{backing:null,cssBox:null,pixelRatio:null},
-      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null},heart:{outline:null,centre:null,depth:null},
+    expect(bare).toEqual({version:1,frame:{index:null,beatPhase:null,beatScale:null,frozen:true,timeMs:null},canvas:{backing:null,cssBox:null,pixelRatio:null},
+      quality:{tier:null,samples:null,fallbackStep:0,log:[],minFps:null,stepBelowFps:null},heart:{outline:null,centre:null,depth:null,envelope:null},
       camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},
-      depthOrder:{room:null,floor:null,heart:null},light:null,anchors:null,
+      depthOrder:{room:null,floor:null,heart:null},light:null,anchors:[],
       route:{screen:null,section:null,heartState:null,renderedState:null}});
     const behind=world();behind.camera.position.set(0,0,-5000);behind.camera.lookAt(0,0,-9000);behind.camera.updateMatrixWorld(true);
     const r=readScene(behind.source);expect(r.heart.outline).toBeNull();expect(r.heart.depth).toBeLessThan(0);
   });
   it('gives no outline for a frame blended from more than one shutter sample',()=>{
     const r=readScene(world({samples:2}).source);
-    expect(r.quality.samples).toBe(2);expect(r.heart).toEqual({outline:null,centre:null,depth:null});expect(r.frame.beatScale).toBeNull();
+    expect(r.quality.samples).toBe(2);expect(r.heart).toEqual({outline:null,centre:null,depth:null,envelope:null});expect(r.frame.beatScale).toBeNull();
   });
   const floorOf=(over:Partial<{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[]}>={})=>
     ()=>({describe:()=>({enabled:true,visible:true,planeY:-30,target:[384,192],drawn:['Tissue'],...over})});
@@ -172,5 +172,34 @@ describe('the read-only scene readout, version 1',()=>{
     const {camera}=world();
     expect(viewDepth(new Vector3(300,5,0),camera)).toBeCloseTo(400,9);
     const m=measureHeart([],(p,_s,out)=>out.copy(p),0,camera);expect(m).toEqual({ndc:null,centre:null,depth:null,lowest:null,scale:null,vertices:0});
+  });
+});
+
+describe('the parts the readout shares with the drawn-frame event',()=>{
+  it('gives the frame\'s time as index * 1000 / fps: the scene draws whole frames and never from wall time',()=>{
+    expect(readScene(world({frame:45}).source).frame.timeMs).toBe(1500);expect(readScene(world({frame:0}).source).frame.timeMs).toBe(0);
+    expect(readScene({...world({frame:7}).source,fps:24}).frame.timeMs).toBeCloseTo(7000/24,12);
+    expect(readScene({...world().source,core:{}}).frame.timeMs).toBeNull();expect(readScene({...world().source,fps:0}).frame.timeMs).toBeNull();
+  });
+  it('puts the envelope it is given in viewport px, and works none out itself',()=>{
+    const {source}=world();
+    expect(readScene(source).heart.envelope).toBeNull();
+    const r=readScene({...source,envelope:()=>({minX:-.5,minY:-.25,maxX:.5,maxY:1})});
+    // The canvas is 800 by 400 CSS px at (100, 50); y is up in the scene and down on the page.
+    expect(r.heart.envelope).toEqual([300,50,700,300]);
+    expect(readScene({...source,envelope:()=>null}).heart.envelope).toBeNull();
+    const broken={...source,envelope:()=>({minX:-.5,minY:-.25,maxX:.5,maxY:1}),canvas:{width:0,height:0,getBoundingClientRect:()=>({left:Number.NaN,top:0,width:0,height:0})}};
+    expect(readScene(broken).heart.envelope).toBeNull();
+  });
+  it('makes the event\'s payload from the same three parts',()=>{
+    const source={...world({frame:45}).source,envelope:()=>({minX:-.5,minY:-.25,maxX:.5,maxY:1}),frozen:()=>true},r=readScene(source);
+    expect(drawnDetail(source)).toEqual({version:1,frame:{index:45,frozen:true,timeMs:1500},envelope:r.heart.envelope,anchors:[]});
+    expect(frameFacts(source)).toEqual({index:r.frame.index,frozen:r.frame.frozen,timeMs:r.frame.timeMs});
+    expect(envelopeFact(source)).toEqual(r.heart.envelope);expect(anchorFacts(source)).toEqual(r.anchors);
+  });
+  it('reads no vertex to make the payload',()=>{
+    const {source,tissue}=world(),spy=vi.spyOn(tissue.geometry,'getAttribute');
+    drawnDetail({...source,envelope:()=>({minX:-.5,minY:-.25,maxX:.5,maxY:1})});
+    expect(spy).not.toHaveBeenCalled();
   });
 });
