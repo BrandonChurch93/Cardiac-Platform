@@ -225,6 +225,45 @@ describe('the ring, in the running scene',()=>{
     expect(state.draws.length-drawn).toBeLessThanOrEqual(RING_RATE.pictures);
     expect(state.draws.every(d=>!d.ring)).toBe(true);expect(s.mark()).toBeUndefined();expect(s.ring()).toBeNull();
   });
+  // Lead, 12:20 PM MT: "a stopped page is measured again from the pictures it draws anyway. No picture is drawn for the measure's sake."
+  /** The hand on a stopped page: moves over bare canvas, which the page draws nothing for once the measure is held; then moves on
+   * the tissue, each of which the page draws for the tissue's light. True once the scene has the ring. */
+  const stoppedHand=(s:ReturnType<typeof setup>)=>{
+    const drawn=state.draws.length;
+    for(let i=0;i<RING_RATE.pictures*2;i++){s.pointer('pointermove',BESIDE[0]+i,BESIDE[1]);s.run(1000/60*2);}
+    expect(state.draws.length,'no picture for the measure\'s sake').toBe(drawn);expect(s.mark()).toBeUndefined();
+    for(let i=0;i<RING_RATE.pictures*2&&s.mark()===undefined;i++){s.pointer('pointermove',MIDDLE[0]+i,MIDDLE[1]+(i%2));s.run(1000/60*2);}
+    s.run(row.ms.in+60);
+    return s.mark()==='';
+  };
+  it('a stopped page measured under the rate is measured again by the pictures it draws anyway: inside the rate, the ring is allowed again',()=>{
+    // Under the rate while it played; stopped; then its pictures cost nothing.
+    const s=setup({costMs:40});s.run(1500);s.send({transport:'pause',positionMs:212,speed:1});s.run(600);
+    expect(s.mark()).toBeUndefined();state.costMs=0;
+    expect(stoppedHand(s)).toBe(true);
+    expect(last().ring).toBe(true);expect(last().opacity).toBe(1);expect(s.ring()!.on).toBe('tissue');
+    // And over the bare canvas now: the ring, a picture as the pointer moves.
+    s.pointer('pointermove',...BESIDE);s.run(row.ms.out+60);expect(last().ring).toBe(true);expect(s.ring()!.on).toBe('canvas');
+  });
+  it('a page that starts stopped with its first gaps over the rate, then pictures inside it: the same',()=>{
+    const s=setup({costMs:40});s.send({transport:'pause',positionMs:212,speed:1});s.run(600);
+    // Its first gaps, from the move to its picture, each over the rate.
+    for(let i=0;i<RING_RATE.pictures*3;i++){s.pointer('pointermove',BESIDE[0]+i,BESIDE[1]+40);s.run(100);}
+    expect(state.draws.every(d=>!d.ring)).toBe(true);expect(s.mark()).toBeUndefined();state.costMs=0;
+    expect(stoppedHand(s)).toBe(true);
+    expect(last().ring).toBe(true);expect(last().opacity).toBe(1);expect(s.ring()!.on).toBe('tissue');
+  });
+  it('on a stopped page a picture long after the pointer last moved gives no gap: the ring is not lost to a wait',()=>{
+    const s=taken();s.send({transport:'pause',positionMs:212,speed:1});s.run(400);
+    s.pointer('pointermove',...MIDDLE);s.run(row.ms.in+60);expect(s.mark()).toBe('');
+    // The pointer rests far longer than any gap the rate allows, and then leaves the window: the light goes out, in pictures.
+    for(let i=0;i<RING_RATE.pictures+2;i++){
+      s.run(5000);const drawn=state.draws.length;
+      s.pointer('pointerout',-1,250);s.run(row.ms.out+60);expect(state.draws.length).toBeGreaterThan(drawn);
+      s.pointer('pointermove',MIDDLE[0]+i,MIDDLE[1]);s.run(row.ms.in+60);
+      expect(last().ring,String(i)).toBe(true);expect(s.mark(),String(i)).toBe('');
+    }
+  });
   it('during a drag the ring is drawn at each picture, and only inside the picture',()=>{
     const s=taken();s.pointer('pointermove',...MIDDLE);s.run(row.ms.in+60);
     s.pointer('pointerdown',...MIDDLE);
