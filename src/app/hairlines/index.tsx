@@ -18,7 +18,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, ranked, readDrawnKeeping, rowMiddle, separationOf, sourceLines, spotsFor, type Hover, type Kept, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, ranked, readDrawn, rowMiddle, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
@@ -51,7 +51,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   let cap = 0, ratio = 0, key = '', layout: Layout | null = null;
   let pointer: {at: Pt, touch: boolean} | null = null, lastInputWasKey = false, closedByKey = false;
   let hover: Hover = {id: null, since: 0};
-  let reachable: Spot[] = [], warned = false, kept: Kept | null = null;
+  let reachable: Spot[] = [], warned = false, afterNoEnvelope = false;
   const selected = new Set<string>();
   const reduced = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const measure = document.createElement('span');
@@ -244,10 +244,9 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   function onDrawn(event: Event) {
     if ((event.target as Element | null)?.id !== heartId) return;
     const viewport = {width: document.documentElement.clientWidth, height: document.documentElement.clientHeight};
-    // A frame with no envelope of its own goes on with the last one reported at this page size; with none, nothing is drawn.
-    const read = readDrawnKeeping((event as CustomEvent).detail, kept, viewport), drawn = read.drawn;
-    kept = read.kept;
-    if (!drawn) { blank(); return; }
+    // A frame with no envelope: no part is in the page, and none is drawn from an envelope of an earlier frame.
+    const drawn = readDrawn((event as CustomEvent).detail);
+    if (!drawn) { afterNoEnvelope = true; blank(); return; }
     const frozen = drawn.frame.frozen;
     // The frame's own clock, or none: a frame held for study needs no clock, and any other frame without one is not drawn,
     // because a clock of the page's own could not be played again.
@@ -288,7 +287,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       layout = layOut(scene, before);
       // Pressed always means shown: a selected label whose dot another now shares, or that has no slot, lets go. The
       // newest selection stands, so pressing a spot beside a selected one takes its place. And the limit holds at
-      // every moment: when a new line would pass it, the oldest selected label lets go.
+      // every moment: when a new line would pass it, the oldest selected label lets go; a selection whose tissue is
+      // turned away goes before that, as soon as the limit is reached.
       const out = givingWay(layout.solution, asked, [...selected], sourced.length);
       if (out.length) {
         release(out);
@@ -298,7 +298,12 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       }
       key = nextKey;
     }
-    const calm: Manner = frozen ? 'instant' : reduced?.matches ? 'reduced' : 'draw';
+    // A selected label whose tissue has turned away leaves in the unpin time. It stays selected.
+    const gone = away(layout.solution, [...selected]);
+    if (gone.length) pieces = pieces.map(p => gone.includes(p.id) && p.by !== 'unpin' ? {...p, by: 'unpin' as Manner} : p);
+    // When the envelope arrives after frames that had none, the labels come in as a fade.
+    const calm: Manner = calmFor(frozen, !!reduced?.matches, afterNoEnvelope);
+    afterNoEnvelope = false;
     const next = advance(pieces, linesOn(layout, drawn, asked), asked, drawn, now, {calm, closedByKey});
     pieces = next.pieces;
     for (const id of next.left) clear(id);

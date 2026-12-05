@@ -55,6 +55,16 @@ it('lets every press through to the heart except on a spot that can be selected'
   expect(sheet).toMatch(/\.spot\{[^}]*width:var\(--touch\);height:var\(--touch\)[^}]*pointer-events:auto/);
 });
 
+it('lets a finger that begins on a spot and moves sideways turn the heart, and names it so that the room\'s rule for buttons does not win', () => {
+  expect(sheet.match(/touch-action/g)).toHaveLength(1);
+  expect(sheet).toMatch(/\.layer \.spot\{touch-action:pan-y\}/);
+});
+
+it('draws nothing from a frame that has no envelope and remembers no envelope', () => {
+  expect(source).toMatch(/const drawn = readDrawn\(\(event as CustomEvent\)\.detail\);\s*if \(!drawn\) \{ afterNoEnvelope = true; blank\(\); return; \}/);
+  expect(source).not.toMatch(/kept|Keeping|lastEnvelope/);
+});
+
 it('holds no timing or size of its own: they come from config and the measured still', () => {
   // Numbers allowed in the layer: rounding to hundredths, the canvas probe's 100 px and its sanity bounds, array indices.
   const numbers = (source.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').match(/(?<![\w.'\[])\d+(?:\.\d+)?(?![\w'\]])/g) ?? []).filter(n => !['0', '1', '2', '3', '100', '0.3', '0.01', '23'].includes(n));

@@ -30,12 +30,15 @@ const number = (v: unknown): v is number => typeof v === 'number' && Number.isFi
 const box = (v: unknown): v is Box => Array.isArray(v) && v.length === 4 && isBox(v as unknown as Box);
 const point = (v: unknown): v is Pt => Array.isArray(v) && v.length === 2 && isPoint(v as unknown as Pt);
 
-/** The payload of a drawn-frame event, checked. Null when it is not one. A missing envelope falls back to the outline. */
+/**
+ * The payload of a drawn-frame event, checked. Null when it is not one, and null when it carries no envelope: the scene
+ * sends none until it has worked out the view's (the first frames of a moving page, and a while after every turn), and
+ * with no envelope nothing is drawn (ruling of the lead). No other box is taken in its place and none is remembered.
+ */
 export function readDrawn(detail: unknown): Drawn | null {
-  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, envelope?: unknown, outline?: unknown, heart?: {envelope?: unknown, outline?: unknown}, anchors?: unknown};
-  if (!d || typeof d !== 'object' || !Array.isArray(d.anchors)) return null;
-  const envelope = [d.envelope, d.heart?.envelope, d.outline, d.heart?.outline].find(box);
-  if (!envelope) return null;
+  const d = detail as {frame?: {index?: unknown, frozen?: unknown, timeMs?: unknown}, envelope?: unknown, anchors?: unknown};
+  if (!d || typeof d !== 'object' || !Array.isArray(d.anchors) || !box(d.envelope)) return null;
+  const envelope = d.envelope;
   const anchors: DrawnAnchor[] = [];
   let steady = true;
   for (const raw of d.anchors as {id?: unknown, screen?: unknown, rest?: unknown, travel?: unknown, facing?: unknown}[]) {
@@ -50,21 +53,13 @@ export function readDrawn(detail: unknown): Drawn | null {
   };
 }
 
-/** The envelope the scene reported last, and the page size it was reported at. */
-export type Kept = {envelope: Box, width: number, height: number};
-
 /**
- * The scene sends no envelope for a while after every turn, until it has worked out the new view's. Meanwhile the labels
- * go on following the tissue against the envelope reported last at this page size. With none to go on (the first frames
- * of a moving page, or a page that has changed size) the answer is null and nothing is drawn. A frame held for study
- * always carries its own. Nothing is read but what is passed in, so a run of frames played again gives the same again.
+ * The manner of whatever begins to move on this frame. A frame held for study has no motion. A visitor who asked for
+ * less motion gets fades. And on the first frame that carries an envelope after frames that carried none, the labels
+ * come in as a fade of `motion.reduced.fadeMs` and are not drawn out one part after another (ruling of the lead).
  */
-export function readDrawnKeeping(detail: unknown, kept: Kept | null, viewport: Size): {drawn: Drawn | null, kept: Kept | null} {
-  const own = readDrawn(detail);
-  if (own) return {drawn: own, kept: {envelope: own.envelope, width: viewport.width, height: viewport.height}};
-  if (!kept || kept.width !== viewport.width || kept.height !== viewport.height || !detail || typeof detail !== 'object') return {drawn: null, kept: null};
-  const drawn = readDrawn({...detail, envelope: kept.envelope, outline: undefined, heart: undefined});
-  return {drawn, kept: drawn ? kept : null};
+export function calmFor(frozen: boolean, reducedMotion: boolean, afterNoEnvelope: boolean): 'instant' | 'reduced' | 'draw' {
+  return frozen ? 'instant' : reducedMotion || afterNoEnvelope ? 'reduced' : 'draw';
 }
 
 /**
@@ -274,15 +269,26 @@ export function crowdedOut(solution: Solution, selected: readonly string[]): str
 }
 
 /**
- * The selected labels that let go after a layout, so that pressed always means shown and the limit holds. First those
- * whose place another dot holds or that have no slot; then, of the labels that could otherwise stand, the oldest
- * selected for each line past the limit. In that order: a label that gives its place to a newer one beside it is not a
- * line, so it does not cost an older selection its place.
+ * The selected labels that cannot be pointed at on this frame: their tissue has turned away, or their dot lies off the
+ * screen or under a panel. Such a label leaves in the unpin time and its selection is kept, so it comes back when the
+ * tissue faces again (ruling of the lead). While away it is no line.
+ */
+export function away(solution: Solution, selected: readonly string[]): string[] {
+  return selected.filter(id => solution.hidden.some(h => h.id === id && (h.reason === 'turned-away' || h.reason === 'off-screen' || h.reason === 'covered')));
+}
+
+/**
+ * The selected labels that let go after a layout, so that pressed always means shown and the limit holds. First, when
+ * the lines that stand have reached the limit, every selection that is away: it is no line, and it is the first to be
+ * let go (ruling of the lead). Then those whose place another dot holds or that have no slot. Then, of the labels that
+ * could otherwise stand, the oldest selected for each line past the limit. In that order: a label that gives its place
+ * to a newer one beside it is not a line, so it does not cost an older selection its place.
  */
 export function givingWay(solution: Solution, asked: readonly Label[], selected: readonly string[], sources: number, max = config.layout.hairlines.max): string[] {
   const crowded = crowdedOut(solution, selected);
   const standing = asked.filter(l => !crowded.includes(l.id) && !solution.hidden.some(h => h.id === l.id && h.reason !== 'over-limit'));
-  return [...crowded, ...letGo(standing, selected.filter(id => !crowded.includes(id)), sources, max)];
+  const gone = standing.length + sources >= Math.floor(max) ? away(solution, selected) : [];
+  return [...gone, ...crowded, ...letGo(standing, selected.filter(id => !crowded.includes(id) && !gone.includes(id)), sources, max)];
 }
 
 /**
