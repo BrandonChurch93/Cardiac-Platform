@@ -37,10 +37,8 @@ export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[],
   for (const target of targets) {
     if (!all.some(p => p.id === target.id)) all.push({id: target.id, kind: target.kind, label: labels.find(l => l.id === target.id) ?? null, life: unborn, shown: null, by: null});
   }
-  // Nothing new draws out while something is still drawing back: one move at a time.
-  const mayEnter = !all.some(p => p.life.phase === 'returning');
-  const out: Piece[] = [], looks: Look[] = [], left: string[] = [];
-  for (const piece of all) {
+  // What each piece is asked to do on this frame, before any of them moves.
+  const plans = all.map(piece => {
     const target = targets.find(t => t.id === piece.id) ?? null;
     let shown = piece.shown;
     // A panel row's line follows its row. A label takes a new place only while it is out.
@@ -52,6 +50,14 @@ export function advance(pieces: readonly Piece[], targets: readonly DrawnLine[],
       if (dot) shown = {...shown, line: [dot, shown.line[1]]};
     }
     const manner: Manner = wish.calm !== 'draw' ? wish.calm : piece.by ?? (piece.kind !== 'source' ? 'draw' : !target && wish.closedByKey ? 'instant' : 'source');
+    return {piece, target, shown, same, manner};
+  });
+  // Nothing new draws out while something is drawing back, or begins to on this very frame: one move at a time, so a
+  // label that is leaving its old place is never met there by one that is arriving.
+  const leaving = (phase: Life['phase']) => phase === 'drawing' || phase === 'held';
+  const mayEnter = !plans.some(p => p.piece.life.phase === 'returning' || (leaving(p.piece.life.phase) && !p.same && p.manner !== 'instant'));
+  const out: Piece[] = [], looks: Look[] = [], left: string[] = [];
+  for (const {piece, target, shown, same, manner} of plans) {
     const life = step(piece.life, now, {wanted: same, manner, mayEnter, keepDot: !!target && !same});
     const look = lookAt(life, now);
     if (!target && life.phase === 'out' && gone(look)) { left.push(piece.id); continue; }

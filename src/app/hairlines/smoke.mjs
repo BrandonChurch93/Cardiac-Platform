@@ -231,7 +231,7 @@ try {
         const lines = parts.filter(p => p.part === 'line'), labels = parts.filter(p => p.part === 'label'), dots = parts.filter(p => p.part === 'dot');
         turn.mostLines = Math.max(turn.mostLines, new Set(lines.map(l => l.id)).size);
         lines.forEach((a, j) => lines.forEach((b, k) => { if (k > j && cross(a.seg, b.seg)) turn.crossings++; }));
-        labels.forEach((a, j) => { labels.forEach((b, k) => { if (k > j && hit(a.box, b.box)) turn.labelOnLabel++; }); if (turned.panels.some(p => hit(a.box, p))) turn.labelOnPanel++; if (a.box[0] < 0 || a.box[1] < 0 || a.box[2] > width || a.box[3] > height) turn.labelOffScreen++; turn.labelsEverShown.add(a.id); });
+        labels.forEach((a, j) => { labels.forEach((b, k) => { if (k > j && hit(a.box, b.box)) { turn.labelOnLabel++; (turn.labelOnLabelSample ??= []).push({frame: i, a: [a.id, a.state, a.box.map(round)], b: [b.id, b.state, b.box.map(round)]}); } }); if (turned.panels.some(p => hit(a.box, p))) turn.labelOnPanel++; if (a.box[0] < 0 || a.box[1] < 0 || a.box[2] > width || a.box[3] > height) turn.labelOffScreen++; turn.labelsEverShown.add(a.id); });
         for (const d of dots) { const a = turnFrames[i].anchors.find(x => x.id === d.id); if (Math.hypot(d.c[0] - a.screen[0], d.c[1] - a.screen[1]) > 0.02) turn.dotOffAnchor++; if (!a.facing && d.state === 'held') turn.lineToHidden++; }
         const now = new Map();
         for (const l of labels) { const before = last.get(l.id), line = lines.find(x => x.id === l.id); now.set(l.id, {box: l.box, end: line ? [line.seg[2], line.seg[3]] : null, state: l.state});

@@ -143,6 +143,23 @@ describe.each(sizeNames)('labels on a heart that turns once round, at %s', (name
     }
   });
 
+  it.each(['draw', 'reduced'] as const)('starts no arrival on a frame where anything is leaving or begins to leave, so no label meets another, when the manner is %s', calm => {
+    const run = calm === 'draw' ? shots : play(scenes, () => ({calm}));
+    let together = 0, overlaps = 0, crossings = 0, arrivals = 0;
+    run.forEach((shot, i) => {
+      const now = scenes[i].drawn.frame.timeMs, arriving = shot.pieces.filter(p => p.life.phase === 'drawing' && p.life.since === now).length;
+      arrivals += arriving;
+      if (arriving && shot.pieces.some(p => p.life.phase === 'returning')) together++;
+      const lines = shot.pieces.map((p, k) => painted(p, shot.looks[k])).filter((s): s is Seg => !!s);
+      // Every label with any ink at all, however faint.
+      const boxes = shot.pieces.filter((p, k) => p.shown?.box && (shot.looks[k].number > 0 || shot.looks[k].unit > 0)).map(p => p.shown!.box!);
+      lines.forEach((a, j) => lines.forEach((b, k) => { if (k > j && segmentsMeet(a, b)) crossings++; }));
+      boxes.forEach((a, j) => boxes.forEach((b, k) => { if (k > j && boxesOverlap(a, b)) overlaps++; }));
+    });
+    expect(arrivals).toBeGreaterThan(0);
+    expect({together, overlaps, crossings}).toEqual({together: 0, overlaps: 0, crossings: 0});
+  });
+
   it('puts a label away when its spot turns from the visitor, within the leaving time, and forgets it', () => {
     const hiddenAt = scenes.findIndex((s, i) => i > 60 && s.drawn.anchors.some(a => !a.facing && scenes[i - 1].drawn.anchors.find(b => b.id === a.id)!.facing));
     expect(hiddenAt).toBeGreaterThan(0);
