@@ -112,9 +112,8 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
   }
   // At the medium breakpoint and wider the room is the window: the top line carries
   // the view, the patient, the case number and the Demo data chip; the title is the
-  // heading of the open main panel and the links stand in its foot. Below medium
-  // the older rows stand until the phone sheet replaces them.
-  const roomy=band!=='sheet';
+  // heading of the open main panel and the links stand in its foot. (Below medium
+  // the branch above has already returned the phone room.)
   const stages=<nav aria-label="Case stages">{navStage.map(([label,group])=>{
       const link=group==='IN'?byCode('IN-2'):screens.find(x=>chosen.screens.includes(x.code)&&(x.group===group||(group==='HO'&&x.group==='PO')));
       return link&&<a key={group} href={screenPath(link.code,link.case?chosen:undefined)} aria-current={label===lit?'step':undefined}>{label}</a>})}</nav>;
@@ -128,35 +127,26 @@ export function Workspace({screen:s,patient:p,dockedTools,slot,open,play,previou
         <a className={css.next} href={s.code==='IN-1'?screenPath('IN-2'):next?target(next):screenPath('IN-2')}>{s.code==='IN-1'?'Enter workspace':next?next.name:'Return to cases'}<Arrow/></a></div>;
   // The open main panel's place carries the heading and the foot, outside the panel's
   // own section; with one panel open, that one's place does.
-  const panelHead=roomy?<div className={css.panelHead}>{title}{p&&<small>{p.procedure} · {p.status}</small>}</div>:undefined;
-  const panelFoot=roomy?<div className={css.panelFoot}>{links}{limits}{tools&&<SessionTools screen={s}/>}</div>:undefined;
-  const onLeft=roomy&&!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
+  const panelHead=<div className={css.panelHead}>{title}{p&&<small>{p.procedure} · {p.status}</small>}</div>;
+  const panelFoot=<div className={css.panelFoot}>{links}{limits}{tools&&<SessionTools screen={s}/>}</div>;
+  const onLeft=!rightShown,leftHead=onLeft?panelHead:undefined,leftFoot=onLeft?panelFoot:undefined;
   return <>
-    <header className={css.topline} data-room={roomy?'true':undefined} {...fixed('chrome')}><Mark/>{stages}
-      {roomy&&views}
-      {roomy&&<div className={css.context} {...fixed('chrome')}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>}
+    <header className={css.topline} data-room="true" {...fixed('chrome')}><Mark/>{stages}
+      {views}
+      <div className={css.context} {...fixed('chrome')}>{p&&<><span>{p.patient}</span><span>Case {p.id}</span></>}<DemoChip open={chip=>open('demo',chip)}/></div>
       {index}
-      {roomy&&folds.length>0&&<div className={css.folds}>{folds}</div>}
+      {folds.length>0&&<div className={css.folds}>{folds}</div>}
     </header>
-    {!roomy&&<div className={css.context} {...fixed('chrome')}><span>{config.cases.hospital} <b>/</b> {p?p.id:'Workspace'}</span>
-      {limits}
-      {folds}
-      <DemoChip open={chip=>open('demo',chip)}/></div>}
-    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room={roomy?'true':undefined}>
-      {!roomy&&<div className={css.screenHead}><div>{title}</div>
-      {p&&<div className={css.identity}><span>{p.patient}</span><small>{p.procedure} · {p.status}</small></div>}</div>}
-      {!roomy&&views}
+    <main className={css.workmain} data-screen={s.code} data-wave={wave?'true':undefined} data-room="true">
       {isList?<><div className={css.directoryStage}><Stage useSlot={slot} code={s.code} state={s.heartState}/></div><Cases key={s.code} find={s.code==='IN-3'} play={play} head={panelHead}/></>:
       <div className={css.wings} ref={setWings}>
         {leftShown&&(wave?<div className={css.layerWing} data-panel-place={onLeft?'true':undefined}>{leftHead}<Layers layout={leftShown}/>{leftFoot}</div>:<aside className={css.leftWing} data-panel-place={onLeft?'true':undefined} {...leftShown}>{leftHead}<div className={css.eyebrow}>Workspace views</div><div className={css.wingHeading}>{sentence(s.view??groupTitles[s.group])}</div>
           <div className={css.navList}>{groupLinks.map(x=><a href={target(x)} key={x.code} aria-current={x.code===s.code?'page':undefined}><i aria-hidden="true"/><span>{sentence(x.name.split(': ').at(-1)!)}</span></a>)}</div>
         {leftFoot}</aside>)}
         <Stage useSlot={slot} code={s.code} state={s.heartState}/>
-        {rightShown&&<div className={css.rightWing} data-panel-place={roomy?'true':undefined}>{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
+        {rightShown&&<div className={css.rightWing} data-panel-place="true">{panelHead}{wave?<Findings patient={p!} layout={rightShown}/>:working?<SessionPanel screen={s} layout={rightShown}/>:<RecordPane key={s.code+(p?.slug??'')} screen={s} patient={p} layout={rightShown}/>}{panelFoot}</div>}
       </div>}
-      {wave?<WaveTransport/>:roomy&&<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
-      {!roomy&&links}
-      {!roomy&&tools&&<SessionTools screen={s}/>}
+      {wave?<WaveTransport/>:<div className={css.beatRow}><BeatLine beat={beat} trace={schematic}/></div>}
     </main>
     <footer className={css.bottomline} {...fixed('chrome')}><span><i/> {p?<>Invented case <b>/</b> {p.id}</>:'Demo workspace'}</span><span>{signed.name} <b>/</b> {signed.role}</span></footer>
   </>;
