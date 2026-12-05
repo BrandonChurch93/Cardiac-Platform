@@ -67,6 +67,9 @@ function setup(search=''){
   const host=new El(),events:DrawnDetail[]=[];
   host.addEventListener('priorbeat:drawn',e=>{events.push((e as CustomEvent<DrawnDetail>).detail);state.order.push('event');});
   const dispose=mountVisitor(host as unknown as HTMLElement,heart as never);
+  // The sort of the heart's triangles is one task of its own, asked for as the ready mark goes up (tissue-sort-run.test.ts). It is
+  // run here, so that every task counted below is the envelope's. No envelope work is among it: `state.budgets` would say so.
+  pump(1);
   const read=()=>(host as unknown as {priorbeatReadout():ReadoutV2}).priorbeatReadout();
   /** One animation callback of a 120 Hz screen, or one `ms` after the last, and nothing after it. The scene draws sixty pictures a
    * second, so in every second one of a 120 Hz screen. Returns the envelope budgets given INSIDE the callback. */

@@ -218,6 +218,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       const fault=cardsFailed()>0;if(fault===saidCardsFault)return;
       saidCardsFault=fault;if(fault)host.dataset.cardsFault=CARDS_FAULT_IMAGE;else delete host.dataset.cardsFault;
     };
+    // `marked`: the ready mark stands. `sortIfDue`: set below, where the pointer's lamp is made (THE SORT OFF THE PRESS).
+    let marked=false,sortIfDue:(meshes?:EnvelopeInput['meshes'])=>void=()=>{};
     const sayReady=()=>{
       const reason=layerReason(),kind=reason===null?null:REASON_CLASS[reason],fault=kind==='fault'&&reason!==null?reason:undefined;
       if(fault!==saidFault){saidFault=fault;if(fault)host.dataset.tissueFault=fault;else delete host.dataset.tissueFault;}
@@ -225,8 +227,8 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       if(fixed!==null)layer=kind==='waiting'||kind==='fault'?reason:layersSettled?null:'not-drawn-yet';
       const waits=waitsFor(pictured?null:WAITS_PICTURE,cardsOwed?WAITS_CARDS:null,layer);
       if(waits===said)return;said=waits;
-      if(waits){delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
-      else{delete host.dataset.heartWaits;host.dataset.heartReady='true';}
+      if(waits){marked=false;delete host.dataset.heartReady;host.dataset.heartWaits=waits;}
+      else{marked=true;delete host.dataset.heartWaits;host.dataset.heartReady='true';sortIfDue();}
     };
     cleanup.push(whenCardClaims(()=>{cardsOwed=true;sayReady();}));
     cleanup.push(()=>{delete host.dataset.heartWaits;delete host.dataset.tissueFault;delete host.dataset.cardsFault;});
@@ -358,6 +360,13 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
     // (?studyFrame=N) is never lit: its picture stays the same whatever the pointer does. On the page it states `data-pointer-lit` (on
     // the heart's element: "tissue"; on a panel: the lit edge's name) and `data-pointer-dim` (on each dimmed panel).
     const lamp=pointerLightScene(core.scene);cleanup.push(()=>lamp.dispose());
+    // THE SORT OFF THE PRESS (lead, 8:54 AM MT, 5 December 2026: "THE SORT off the press: YES ... once between callbacks after the
+    // ready mark and after each change of the drawn meshes."). The heart's drawn triangles are sorted for the rays that meet the
+    // tissue (tissue-hit.ts), in one task between two animation callbacks (between-callbacks.ts). It is asked for when the mark
+    // goes up and after any picture drawn while the mark stands whose meshes are not the ones sorted; never before the mark. A
+    // ray that comes before the task has run sorts for itself, as every first ray did before (`lamp.hit`).
+    const sorting=betweenCallbacks(()=>{if(heart)lamp.sort(heart.organ,drawnHeartMeshes(heart.organ));});cleanup.push(()=>sorting.close());
+    sortIfDue=meshes=>{if(marked&&heart&&!lamp.sorted(meshes??drawnHeartMeshes(heart.organ)))sorting.ask();};
     let lampLevel=0,lampPoint:readonly [number,number,number]|null=null,lampDirty=false,lampDrawn=0,lampAzimuth=core.azimuth,lampWidth:number|null=null;
     const page=typeof document.querySelectorAll==='function'&&!!document.body;
     const light=page?pointerLightRun<HTMLElement>(settingsFrom(config.motion,0),(()=>{
@@ -418,7 +427,7 @@ export function mountVisitor(host:HTMLElement,makeAtlasHeart:Atlas,afterDraw?:(q
       layersDrawn=layersShown;if(host.dataset.tissueLayers!==layersShown)host.dataset.tissueLayers=layersShown;
       // The heart turned or was zoomed under a pointer that stood still: the point under it is looked for again at the next callback.
       if(light&&(core.azimuth!==lampAzimuth||widthAsked!==lampWidth)){lampAzimuth=core.azimuth;lampWidth=widthAsked;light.sceneMoved();}
-      drawn();sayReady();
+      drawn();sayReady();sortIfDue(shown?.meshes);
     });
     const reflection=()=>{const painter=floorPass?.painter;return painter?.enabled?painter.resolution:null;};
     const rateConfig={minFps:config.perf.minFps,probeFrames:config.perf.probeFrames,ladder:ladderFrom(config.perf)};
