@@ -14,6 +14,7 @@ const path=code=>cfg.routes.app+cfg.screens.find(s=>s.code===code).address, hash
 const server=await preview({logLevel:'error',preview:{host:'127.0.0.1',port:0}}),base='http://127.0.0.1:'+server.httpServer.address().port;
 const r={revision:rev,started:new Date().toISOString(),viewport:cfg.layout.sizes.wide,passed:false,errors:[],outside:[],workers:[],downloads:[],steps:[],captures:[],results:{}};
 let browser;const started=[]; // the address of every worker the page started, in order, as the browser gave it
+const pageLoads=1; // the one page.goto below; every later step is a click in the same document
 try{
   browser=await chromium.launch({executablePath:'/opt/pplx-chromium/chrome',headless:true,args:['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking']});
   r.browser=browser.version();const ctx=await browser.newContext({viewport:r.viewport,screen:r.viewport,deviceScaleFactor:1,reducedMotion:'reduce'}),page=await ctx.newPage();page.setDefaultTimeout(7500);
@@ -66,7 +67,7 @@ try{
   }
   r.sameCanvas=await page.evaluate(()=>window.__witnessWorkerCanvas===document.querySelector('#priorbeat-heart canvas'));assert(r.sameCanvas);
   // The judgement and its reasons: worker-flow-workers.mjs (tested in worker-flow-workers.test.mjs).
-  const workerFaults=workerFlowFaults(started,{base,inDist:path=>existsSync(join('dist',path))});
+  const workerFaults=workerFlowFaults(started,{base,inDist:path=>existsSync(join('dist',path)),pageLoads});
   assert.deepEqual(workerFaults,[],'Not the built module worker: '+workerFaults.join('; '));
   r.workerModuleHashes=Object.fromEntries([...new Set(r.workers)].map(path=>[path,hash(readFileSync(join('dist',path)))]));
   assert.deepEqual(r.downloads,[]);assert.deepEqual(r.outside,[]);assert.deepEqual(r.errors,[]);r.passed=true;
