@@ -15,28 +15,31 @@ try{for(const [width,height]of (noGpu?[[375,667]]:[[375,667],[390,844]])){
  const body=p.locator('[data-sheet-body]'),place=()=>body.evaluate(e=>({window:scrollY,scroll:e.scrollTop,sheet:e.closest('[data-phone-sheet]').dataset.sheetAt}));
  // Where the ring-dropping tap lands: the middle of the case number in the phone head. It is text, in no link and
  // no control (the brand mark at the head's left is a link to the site's first page).
- const free=async()=>{const at=await p.locator('[data-head-case]').evaluate(e=>{const b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,hit=document.elementFromPoint(x,y);return{x,y,free:!!hit&&e.contains(hit)&&!hit.closest('a,button,input,select,summary,label'),path:location.pathname+location.hash}});
-  assert(at.free,'The tap\'s point is not free text of the head: '+JSON.stringify(at));await p.touchscreen.tap(at.x,at.y);await settle();assert.equal(await p.evaluate(()=>location.pathname+location.hash),at.path,'The tap left the page')};
+ const free=async()=>{const at=await p.locator('[data-head-case]').evaluate(e=>{const b=e.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,hit=document.elementFromPoint(x,y);return{x,y,free:!!hit&&e.contains(hit)&&!hit.closest('a,button,input,select,summary,label'),path:location.pathname+location.search+location.hash}});
+  assert(at.free,'The tap\'s point is not free text of the head: '+JSON.stringify(at));await p.touchscreen.tap(at.x,at.y);await settle();assert.equal(await p.evaluate(()=>location.pathname+location.search+location.hash),at.path,'The tap left the page')};
+ // The reader's place in a pose: the window's scroll, the body's scrollTop and the sheet's state, all as after the first Escape.
+ const stays=(s,pose)=>assert.deepEqual({window:s.window,scroll:s.scroll,sheet:s.sheet},z.docked,'The reader\'s place moved in the pose '+pose);
  const tab=async el=>{for(let n=0;n<100;n++){if(await el.evaluate(e=>document.activeElement===e))return n;await key('Tab')}throw Error('Control unreachable by Tab')};
  const z={width,height,poses:[],decisions:[]};r.runs.push(z);
  try{await inset(20);await p.goto(base+'/app/');await l(/Tobias Vellquern/).tap();await l(/Review this case’s scan series/).tap();await b('Start new MRI intake in this tab').tap();await l(/Read case brief/).tap();await l(/Reconstruct a synthetic slice/).tap();await b('Open recorded review').tap();await l(/Continue to twin review/).tap();await p.locator('[data-guide-target="review-item"]:enabled').waitFor();
   // Closing the dialog leaves the reader where he was. The body is first moved by a real wheel, so that the place held
-  // is not its top and the control stands whole in it; the tap then moves nothing. Where the body cannot scroll, that
-  // is printed and the moved place is not claimed.
+  // is not its top and the control stands whole in it; the tap then moves nothing. The body scrolls at each size this
+  // is run at, or the smoke is red: a place that could not move shows nothing. The sheet is at rest before the tap:
+  // only there does a focus raise it, and raised held against raised would show nothing either.
   {const box=await body.boundingBox(),[end,by]=await body.evaluate((e,c)=>[e.scrollHeight-e.clientHeight,c.getBoundingClientRect().top-e.getBoundingClientRect().top-8],await choices.elementHandle());z.bodyScrolls=end>0;
-   if(z.bodyScrolls){await p.mouse.move(box.x+box.width/2,box.y+box.height/4);await p.mouse.wheel(0,by);await p.waitForFunction(w=>document.querySelector('[data-sheet-body]').scrollTop===w,Math.round(Math.min(by,end)))}
-   else console.log(width,'the sheet\'s body cannot scroll on this screen: its place is its top, and a moved place is not shown')}
-  z.dock=await place();if(z.bodyScrolls)assert(z.dock.scroll>0);
+   assert(z.bodyScrolls,'The sheet\'s body cannot scroll at '+width+'x'+height+': '+JSON.stringify({end,by}));
+   await p.mouse.move(box.x+box.width/2,box.y+box.height/4);await p.mouse.wheel(0,by);await p.waitForFunction(w=>document.querySelector('[data-sheet-body]').scrollTop===w,Math.round(Math.min(by,end)))}
+  z.dock=await place();assert(z.dock.scroll>0);assert.equal(z.dock.sheet,'rest','The sheet is not at rest before the tap that opens the dialog');
   await choices.tap();await p.getByRole('dialog',{name:'Other outline decisions'}).waitFor();assert.deepEqual(await place(),z.dock);await key('Escape');await settle();assert(await choices.evaluate(e=>document.activeElement===e));z.docked=await place();z.dockScroll=z.docked.scroll;assert.equal(z.docked.window,0);assert.equal(z.dockScroll,z.dock.scroll);assert.equal(z.docked.sheet,z.dock.sheet);
   if(noGpu){assert.equal(await p.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')),false);assert((await p.locator('#priorbeat-heart').innerText()).includes('could not start'))}
   await chip.evaluate(e=>window.__invoker=e);
   for(const top of (noGpu?[20]:[20,0,36])){
-   await inset(top);await free();const touch=await shot(top+'-pointer'),tabs=await tab(chip),keyboard=await shot(top+'-key');assert(!touch.focusVisible&&keyboard.focusVisible&&keyboard.same&&keyboard.hits.every(Boolean));assert.deepEqual(keyboard.chip,touch.chip);assert.deepEqual(keyboard.label,touch.label);assert.equal(keyboard.scroll,z.dockScroll);assert.equal(touch.raster,keyboard.raster);
+   await inset(top);await free();const touch=await shot(top+'-pointer'),tabs=await tab(chip),keyboard=await shot(top+'-key');stays(touch,top+'-pointer');stays(keyboard,top+'-key');assert(!touch.focusVisible&&keyboard.focusVisible&&keyboard.same&&keyboard.hits.every(Boolean));assert.deepEqual(keyboard.chip,touch.chip);assert.deepEqual(keyboard.label,touch.label);assert.equal(keyboard.scroll,z.dockScroll);assert.equal(touch.raster,keyboard.raster);
    const [q,k]=await Promise.all(['pointer','key'].map(n=>sharp(join(dest,top+'-'+n+'.png')).removeAlpha().raw().toBuffer()));let count=0,unsafe=0,first=height,last=-1,ink=0,inkBad=0;const [x,y,w,h]=keyboard.chip,[lx,ly,lw,lh]=keyboard.label;
    for(let j=Math.max(0,Math.floor(y)-8);j<y+h+8;j++)for(let i=Math.floor(x)-8;i<x+w+8;i++){const o=3*(width*j+i);if([231,188,119].every((v,c)=>k[o+c]===v)&&[0,1,2].some(c=>q[o+c]!==k[o+c])){count++;if(j<top)unsafe++;first=Math.min(first,j);last=Math.max(last,j)}if(i>=Math.floor(lx)&&i<Math.ceil(lx+lw)&&j>=Math.floor(ly)&&j<Math.ceil(ly+lh)&&[243,240,233].every((v,c)=>Math.abs(k[o+c]-v)<=65)){ink++;if(j<top)inkBad++}}
    assert(ink>150&&!inkBad&&count>150);assert.equal(h,44);assert(y>=top);if(mode==='fixed')assert.equal(unsafe,0);else if(top===20)assert.equal(unsafe,250);
-   await key('Enter');const dialog=p.getByRole('dialog',{name:'Demo data'});await dialog.waitFor();assert((await dialog.innerText()).includes(cfg.brand.footLine));await key('Escape');const escaped=await shot(top+'-escaped');assert(escaped.same&&escaped.focusVisible);assert.equal(escaped.scroll,z.dockScroll);
-   await free();await chip.tap();await dialog.waitFor();await b('Close dialog').tap();await settle();const actualClose=await state();assert(actualClose.same&&!actualClose.focusVisible&&actualClose.scroll===z.dockScroll);assert.equal(await flag.inputValue(),'A');
+   await key('Enter');const dialog=p.getByRole('dialog',{name:'Demo data'});await dialog.waitFor();assert((await dialog.innerText()).includes(cfg.brand.footLine));await key('Escape');const escaped=await shot(top+'-escaped');assert(escaped.same&&escaped.focusVisible);assert.equal(escaped.scroll,z.dockScroll);stays(escaped,top+'-escaped');
+   await free();await chip.tap();await dialog.waitFor();await b('Close dialog').tap();await settle();const actualClose=await state();assert(actualClose.same&&!actualClose.focusVisible&&actualClose.scroll===z.dockScroll);stays(actualClose,top+'-closed');assert.equal(await flag.inputValue(),'A');
    z.poses.push({top,tabs,touch,keyboard,escaped,ring:{count,unsafe,rows:[first,last]},ink,inkBad});console.log(width,top,z.dockScroll,keyboard.png,count,unsafe,first,last);
   }
   // Tab presses come here faster than a drawn frame (no wait between them). The control they end on must stand whole in
