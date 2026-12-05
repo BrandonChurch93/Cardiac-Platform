@@ -1,5 +1,6 @@
 import {Matrix4,Vector3,type BufferGeometry,type Mesh,type Object3D,type PerspectiveCamera} from 'three';
 import type {FallbackKind} from './rate-fallback';
+import type {NdcBox} from './heart-envelope';
 
 /** The read-only scene readout, contract version 1.
  *
@@ -10,10 +11,45 @@ import type {FallbackKind} from './rate-fallback';
  *
  * Units. Positions: CSS px in viewport coordinates. Depths: mm from the camera
  * along the view axis. Buffer sizes: device px. Angles: degrees.
+ * - heart.envelope [l,t,r,b]: the box that holds heart.outline at every frame
+ *   of one beat, for the view and the window as they are now. It depends on
+ *   the view and the window only, not on the beat: it does not move with the
+ *   beat. It is made from the same vertices by the same beat formula as
+ *   heart.outline, at the time of every frame of one beat (25 frames: 30
+ *   frames a second, 72 beats a minute), so it is never smaller than the
+ *   outline at any frame, and it exceeds the union of the outlines of those
+ *   frames by no more than 0.01 CSS px (rounding in the arithmetic only). It
+ *   is null until it has been worked out for the present view: on a moving
+ *   page that work is done in slices from the first animation callback on
+ *   (the first envelope of a page in larger slices than later ones) and
+ *   starts again when the view, the window or the drawn meshes change; under
+ *   ?studyFrame=N it is done whole before the frame is reported.
+ *   A moving page draws the heart at the time of each picture, so between
+ *   whole frames too, and there heart.outline can pass this box. Stated
+ *   margin for that case: 0.25 CSS px on any side. Measured, not proved: a
+ *   sweep of one beat on FI-4, front view, every 2 ms at 1920x1080 gave at
+ *   most 0.093 CSS px and every 1 ms at 390x844 at most 0.025 CSS px, both on
+ *   the left side only and both 0.00016 of the box's width. Turned views
+ *   were not swept. Where frame.timeMs is a whole frame's time, as it always
+ *   is under ?studyFrame=N, the outline is never outside the box (margin 0).
  * - camera.azimuth: 0 is the front view; positive moves the camera to the
  *   viewer's right (+x). camera.elevation: positive is above the heart.
  *   camera.focusDepth: depth of the point the camera is aimed at.
  * - frame.beatPhase: fraction of the beat cycle at the drawn frame's time.
+ * - frame.timeMs: the scene time the drawn frame was computed for, in ms.
+ *   frame.index is the whole frame at or before it
+ *   (floor(timeMs * fps / 1000)), where fps is `film.fps` in
+ *   config/showcase.json (30). Under ?studyFrame=N timeMs is N * 1000 / fps
+ *   and does not change. A moving page draws at most `perf.targetFps`
+ *   pictures a second (60; kit/02-SUBJECT.md line 90, lead's order of
+ *   6:42 PM MT, 4 December 2026), each at its own time, so there timeMs is
+ *   a whole frame's time only by chance. Until the visitor's first play,
+ *   pause, scrub or speed choice on the page's time controls timeMs is the
+ *   heart's own clock: the sum of the times between its drawn pictures, none
+ *   counted as more than 200 ms. From that first choice on (lead's ruling of
+ *   5:44 PM MT, 4 December 2026) it is the controls' time, worked from real
+ *   time since the last control event. heart.outline, frame.beatPhase and
+ *   frame.beatScale are worked at timeMs in every case.
  * - frame.beatScale: RECOMPUTED BY THE PRODUCT FROM ITS BEAT FORMULA. It is
  *   not a read of the drawn frame. It is recomputed on the CPU from a copy of
  *   the beat formula; the copy and the shader text are compared by test; what
@@ -26,7 +62,9 @@ import type {FallbackKind} from './rate-fallback';
  *   canvas box and the meshes are the live ones; the beat is the copy.
  * - frame.frozen: true while the scene's clock does not advance: a fixed
  *   study frame (?studyFrame=N). It is false under reduced motion, where the
- *   beat and the wave run on the same clock as in moving mode.
+ *   beat and the wave run on the same clock as in moving mode. It is also
+ *   false while the visitor's own Pause or scrub holds the heart still: that
+ *   is the visitor's hand on the time controls, not a study frame.
  * - heart.outline [l,t,r,b]: the box around every drawn heart vertex at ONE
  *   time, that of the frame last drawn to the canvas. It is not clipped to
  *   the canvas or the viewport. It is null when that frame was blended from
@@ -45,8 +83,26 @@ import type {FallbackKind} from './rate-fallback';
  *   interval of one window of animation callbacks. A window is
  *   `perf.probeFrames` (90) intervals, or 3000 ms with at least 5 intervals,
  *   whichever comes first; a new window starts after every step and whenever
- *   the scene is hidden, off screen, resized or still. Both keys were added
- *   on the lead's condition of 3:53 PM MT, 4 December 2026.
+ *   the scene is hidden, off screen, resized or still. A step is taken only
+ *   after `perf.fallback.confirmWindows` (2) windows in a row were under the
+ *   rate; a new start of the window for any of those reasons starts that
+ *   count again. Both keys were added on the lead's condition of 3:53 PM MT,
+ *   4 December 2026.
+ * - quality.callbacksLeftOut: a whole number, 0 or more. The count, since
+ *   the scene was mounted, of animation callbacks in which the scene was
+ *   animating (clock running, on screen, page visible, sized) and work on
+ *   heart.envelope ran. They are to be left out of any quoted frame rate: a
+ *   frame rate may be quoted only over a stretch of time in which this count
+ *   did not rise: read it before and after, and refuse the stretch if it
+ *   rose. The fallback's own window does count them, with the ms of envelope
+ *   work in a callback taken off the interval that follows it. Only the
+ *   work's own time is taken off: on a screen with a fixed refresh the work
+ *   can also push a callback past a refresh, so in one interval the scene can
+ *   look to the fallback faster than it is by up to the work's ms, or slower
+ *   by up to one refresh. It is 0 on a page whose clock does not advance. It
+ *   only ever rises. Added on the lead's condition of 5:44 PM MT, 4 December
+ *   2026; the fallback's use of these callbacks on the lead's order of 6:42
+ *   PM MT.
  * - quality.tier is the level from `perf.tiers` the scene runs at. The
  *   fallback does not change it.
  * - floor.enabled: the floor's mirror pass ran for the frame last drawn, and
@@ -71,21 +127,56 @@ import type {FallbackKind} from './rate-fallback';
  * - depthOrder.room: null means the scene holds no room object. If one is
  *   ever added, the value is its view depth in the unit of heart.depth.
  *   depthOrder.floor is null on a frame where the floor pass did not run.
+ * - anchors: one entry for each anchor site named in config; an empty list
+ *   while config names none. scenePoint is the site in heart mm at rest.
+ *   screen is where it is drawn in the frame last drawn (null behind the
+ *   camera); rest is where it would be drawn with the heart at rest, same
+ *   view; travel is the greatest distance in CSS px between screen and rest
+ *   over the frames of one beat, same view.
  * A part that does not exist is null, or false, or empty. Nothing is invented
  * for a scene that is broken. */
 
 export interface ReadoutLogEntry {step:number;kind:FallbackKind;from:number;to:number;atFrame:number}
+export interface ReadoutAnchor {id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean;
+  rest:[number,number]|null;travel:number|null}
+/** The drawn-frame event: what the scene says after each drawn frame, for the label layer.
+ *
+ * Event `priorbeat:drawn` on the heart's element (`#priorbeat-heart`); it bubbles and cannot be cancelled. It is sent
+ * in the same call that drew the frame, straight after the draw and before the scene marks itself ready
+ * (`data-heart-ready`, `data-frame`), so a listener has the frame's payload before anything reports the frame as drawn.
+ * `detail` is this object, fresh each time. frame.index, frame.frozen and frame.timeMs are the readout's; envelope is
+ * the readout's heart.envelope; anchors are the readout's without scenePoint. The same functions fill both, so for the
+ * same frame they are equal (drawn-event.test.ts). While the envelope is not ready the event is still sent, with
+ * envelope null.
+ *
+ * Two times, each read once for the picture and the same for every reader of the event (lead, 8:28 PM MT, 4 December 2026):
+ * - frame.timeMs, the wave's time: the time the heart and the wave were drawn with. It stands still while the visitor's Pause or
+ *   scrub holds the page, and under a study frame.
+ * - pictureMs, the picture's own time on the page's clock, in ms: the time the browser gave the animation callback the picture was
+ *   drawn in (the argument of requestAnimationFrame's callback), or performance.now() for a picture drawn outside one (a turn by
+ *   hand, a scrub, a resize); never earlier than the picture before. It goes on while the wave is held. Motion of a layer on the page
+ *   runs on this one. Under a study frame (?studyFrame=N) the page's clock is not read: pictureMs is the held frame's time, equal
+ *   to frame.timeMs. It is not in the readout. null only where no picture has been drawn.
+ * A study frame drawn again sends the same payload again, byte for byte. A frame held by the visitor's Pause, drawn again, sends
+ * the same but for pictureMs. */
+export interface DrawnDetail {
+  version:1;
+  frame:{index:number|null;frozen:boolean;timeMs:number|null};
+  pictureMs:number|null;
+  envelope:[number,number,number,number]|null;
+  anchors:Omit<ReadoutAnchor,'scenePoint'>[];
+}
 export interface ReadoutV1 {
   version:1;
-  frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean};
+  frame:{index:number|null;beatPhase:number|null;beatScale:number|null;frozen:boolean;timeMs:number|null};
   canvas:{backing:[number,number]|null;cssBox:[number,number,number,number]|null;pixelRatio:number|null};
-  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null};
-  heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null};
+  quality:{tier:string|null;samples:number|null;fallbackStep:number;log:ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut:number};
+  heart:{outline:[number,number,number,number]|null;centre:[number,number]|null;depth:number|null;envelope:[number,number,number,number]|null};
   camera:{fovDeg:number|null;azimuth:number|null;elevation:number|null;focusDepth:number|null};
   floor:{enabled:boolean;planeDepthAtHeart:number|null;targetSize:[number,number]|null;drawn:string[]};
   depthOrder:{room:null;floor:number|null;heart:number|null};
   light:{active:boolean;screen:[number,number]|null;onTissue:boolean;nearestPanel:string|null;othersDim:number}|null;
-  anchors:{id:string;scenePoint:[number,number,number];screen:[number,number]|null;depth:number|null;facing:boolean}[]|null;
+  anchors:ReadoutAnchor[];
   route:{screen:string|null;section:string|null;heartState:string|null;renderedState:string|null};
 }
 
@@ -93,7 +184,7 @@ type Deform=(p:Vector3,seconds:number,out:Vector3)=>Vector3;
 export interface HeartSource {organ:Object3D;pointAtTime:Deform;describe():{restBpm?:number}}
 export interface FloorSource {describe():{enabled:boolean;visible:boolean;planeY:number;target:number[];drawn:string[]}}
 export interface CoreSource {
-  camera?:PerspectiveCamera;lastFrame?:number;
+  camera?:PerspectiveCamera;lastFrame?:number;lastWithin?:number;
   info?():{samples?:number;visitorTier?:string;fps?:number};
   setView?():{center:number[]};
 }
@@ -103,9 +194,11 @@ export interface ReadoutSources {
   core:CoreSource;
   heart():HeartSource|undefined;
   floor():FloorSource|undefined;
-  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null};
+  quality():{pixelRatio:number|null;log:readonly ReadoutLogEntry[];minFps:number|null;stepBelowFps:number|null;callbacksLeftOut?:number};
   frozen():boolean;
   fps:number;
+  /** The envelope already worked out for the present view, or null. A read; it works nothing out. */
+  envelope?():NdcBox|null;
 }
 
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
@@ -177,31 +270,54 @@ export function cameraAngles(camera:PerspectiveCamera){
     position:new Vector3(e[12],e[13],e[14])};
 }
 const text=(value:string|undefined)=>typeof value==='string'?value:null;
+type CssBox=[number,number,number,number];
+function cssBox(canvas:ReadoutSources['canvas']):CssBox|null{
+  const rect=canvas.getBoundingClientRect();
+  return [rect.left,rect.top,rect.width,rect.height].every(finite)?[rect.left,rect.top,rect.width,rect.height]:null;
+}
+const toCss=(n:NdcBox,[l,top,w,h]:CssBox):[number,number,number,number]=>[l+(n.minX+1)/2*w,top+(1-n.maxY)/2*h,l+(n.maxX+1)/2*w,top+(1-n.minY)/2*h];
+
+/** The three parts the drawn-frame event and the readout share. Each is one function, used by both. */
+export function frameFacts(source:ReadoutSources){
+  const index=finite(source.core.lastFrame)?source.core.lastFrame:null,within=finite(source.core.lastWithin)?source.core.lastWithin:0;
+  return {index,frozen:source.frozen(),timeMs:index!==null&&source.fps>0?(index+within)*1000/source.fps:null};
+}
+export function envelopeFact(source:ReadoutSources,box?:CssBox|null){
+  const ndc=source.envelope?.()??null;
+  if(!ndc)return null;
+  box??=cssBox(source.canvas);
+  return box?toCss(ndc,box):null;
+}
+/** No anchor site is named in config yet (lead, 3:58 PM MT, 4 December 2026: "report anchors as an empty list; do not invent points"). */
+export function anchorFacts(_source:ReadoutSources):ReadoutAnchor[]{return [];}
+/** Cheap: it reads no vertex. */
+export function drawnDetail(source:ReadoutSources,pictureMs:number|null=null):DrawnDetail{
+  return {version:1,frame:frameFacts(source),pictureMs:finite(pictureMs)?pictureMs:null,envelope:envelopeFact(source),
+    anchors:anchorFacts(source).map(({id,screen,depth,facing,rest,travel})=>({id,screen,depth,facing,rest,travel}))};
+}
 
 export function readScene(source:ReadoutSources):ReadoutV1{
-  const {core,host,canvas}=source,camera=core.camera,info=core.info?.(),index=finite(core.lastFrame)?core.lastFrame:null;
-  const rect=canvas.getBoundingClientRect(),box:[number,number,number,number]|null=
-    [rect.left,rect.top,rect.width,rect.height].every(finite)?[rect.left,rect.top,rect.width,rect.height]:null;
+  const {core,host,canvas}=source,camera=core.camera,info=core.info?.(),facts=frameFacts(source),index=facts.index;
+  const box=cssBox(canvas);
   const quality=source.quality(),log=quality.log.map(entry=>({...entry}));
-  const heart=source.heart(),frozen=source.frozen();
+  const heart=source.heart();
   const out:ReadoutV1={version:1,
-    frame:{index,beatPhase:null,beatScale:null,frozen},
+    frame:{index,beatPhase:null,beatScale:null,frozen:facts.frozen,timeMs:facts.timeMs},
     canvas:{backing:finite(canvas.width)&&finite(canvas.height)?[canvas.width,canvas.height]:null,cssBox:box,pixelRatio:quality.pixelRatio},
-    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps},
-    heart:{outline:null,centre:null,depth:null},
+    quality:{tier:info?.visitorTier??null,samples:info?.samples??null,fallbackStep:log.length,log,minFps:quality.minFps,stepBelowFps:quality.stepBelowFps,callbacksLeftOut:quality.callbacksLeftOut??0},
+    heart:{outline:null,centre:null,depth:null,envelope:envelopeFact(source,box)},
     camera:{fovDeg:null,azimuth:null,elevation:null,focusDepth:null},
-    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:null,
+    floor:{enabled:false,planeDepthAtHeart:null,targetSize:null,drawn:[]},depthOrder:{room:null,floor:null,heart:null},light:null,anchors:anchorFacts(source),
     route:{screen:text(host.dataset.screen),section:text(host.dataset.section),heartState:text(host.dataset.heartState),renderedState:text(host.dataset.renderedState)}};
   let lowest:Vector3|null=null;
   if(index!==null&&heart){
-    const bpm=heart.describe().restBpm,count=info?.samples??1,t=index/source.fps;
+    const bpm=heart.describe().restBpm,count=info?.samples??1,t=(facts.timeMs??0)/1000;
     if(finite(bpm)){const cycles=t*bpm/60;out.frame.beatPhase=cycles-Math.floor(cycles);}
     if(camera&&count===1){
       const measured=measureHeart(drawnHeartMeshes(heart.organ),heart.pointAtTime,t,camera);lowest=measured.lowest;
       out.frame.beatScale=measured.scale;out.heart.depth=measured.depth;
       if(measured.ndc&&box){
-        const [l,top,w,h]=box,n=measured.ndc;
-        out.heart.outline=[l+(n.minX+1)/2*w,top+(1-n.maxY)/2*h,l+(n.maxX+1)/2*w,top+(1-n.minY)/2*h];
+        out.heart.outline=toCss(measured.ndc,box);
         out.heart.centre=[(out.heart.outline[0]+out.heart.outline[2])/2,(out.heart.outline[1]+out.heart.outline[3])/2];
       }
     }

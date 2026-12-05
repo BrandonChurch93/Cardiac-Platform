@@ -22,14 +22,14 @@ export function Dialog({title,close,children,describedBy,onShow}:{title:string,c
   </dialog>;
 }
 export function DemoChip({open}:{open:(invoker:HTMLButtonElement)=>void}) {
-  return <button className={css.demo} {...fixed('chip')} aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}><i aria-hidden="true"/>{word('demo-data')}</button>;
+  return <button className={css.demo} {...fixed('notice')} aria-haspopup="dialog" onClick={e=>open(e.currentTarget)}><i aria-hidden="true"/>{word('demo-data')}</button>;
 }
 // React owns the slot, never the canvas subtree. Stable across Story updates.
 const imperativeChildren={__html:''};
 export function Stage({useSlot,code,state,nativeHero=false}:{useSlot:(el:HTMLElement|null)=>void,code:string,state:string,nativeHero?:boolean}) {
-  return <figure className={css.stage} aria-label={'Heart workspace, '+state}>
+  return <><figure className={css.stage} aria-label={'Heart workspace, '+state}>
     {nativeHero?<div className={css.stageSlot} data-first-heart-slot={css.heart} ref={useSlot} suppressHydrationWarning dangerouslySetInnerHTML={imperativeChildren}/>:<div className={css.stageSlot} ref={useSlot}/>}
-    <HairlineLayer code={code} state={state}/>
     <figcaption><span>{nativeHero?<>Scene {code}</>:'Heart model'}</span><span>{state} <b> / </b> stand-in</span></figcaption>
-  </figure>;
+  </figure>
+  <HairlineLayer code={code} state={state}/></>;
 }

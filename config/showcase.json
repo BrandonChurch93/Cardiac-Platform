@@ -5044,7 +5044,7 @@
     ]
   },
   "layout": {
-    "about": "limits are the layout rules in words; keys names the numbers each is measured by. panel.farEdgeRatio is the allowed range, lowest then highest, of a side panel's far edge over its near edge. text.minCapShare is the height of a capital letter as a share of the screen's height. sizes are the fixed sizes every screen is checked at, in CSS pixels. A width at or above breakpoints.wide is wide; from breakpoints.medium up to that is medium; below it panels are flat sheets.",
+    "about": "limits are the layout rules in words; keys names the numbers each is measured by. panel.farEdgeRatio is the allowed range, lowest then highest, of a side panel's far edge over its near edge. text.minCapShare is the height of a capital letter as a share of the screen's height. sizes are the fixed sizes every screen is checked at, in CSS pixels. A width at or above breakpoints.wide is wide; from breakpoints.medium up to that is medium; below it panels are flat sheets. text.capitalWords are the only words the product writes wholly in capitals; any other word in capitals is a fault. breakpoints.wideMinHeight is a stand-in: a window at least breakpoints.wide across but shorter than this many pixels takes the medium arrangement; 940 keeps a window of K1's size, 1672 by 941, wide.",
     "limits": [
       {
         "id": "stage",
@@ -5141,7 +5141,17 @@
     "text": {
       "maxSlantDeg": 6,
       "minCapShare": 0.01,
-      "weightOnGlass": 500
+      "weightOnGlass": 500,
+      "capitalWords": [
+        "AF",
+        "CT",
+        "ID",
+        "II",
+        "JSON",
+        "MRI",
+        "PB",
+        "VT"
+      ]
     },
     "hairlines": {
       "max": 5,
@@ -5156,10 +5166,17 @@
     },
     "breakpoints": {
       "wide": 1440,
-      "medium": 1024
+      "medium": 1024,
+      "wideMinHeight": 940
     },
     "phone": {
-      "heartTopShare": 0.55
+      "heartTopShare": 0.55,
+      "sheetRestTopShare": 0.749,
+      "heartAimShare": 0.416,
+      "heartMinShare": {
+        "phone": 0.229,
+        "tablet": 0.268
+      }
     },
     "sizes": {
       "wide": {
@@ -5394,7 +5411,7 @@
     "probeFrames": 90,
     "minFps": 30,
     "targetFps": 60,
-    "fallback": {"about": "What the scene gives up, in this order, when its measured frame rate stays under minFps for one window of probeFrames frames: each pixel ratio below the one in use, highest first; then each reflection size below the one in use, largest first (long side of the floor reflection's buffer in device px). Lower only; a reflection still exists at the last step; text is never part of it. minIntervals is the fewest frame intervals a window ended by time may hold. toleranceMs is the timer slack on the frame interval, the same 1 ms the draw loop already allows.", "pixelRatios": [1, 0.75, 0.5], "reflectionPx": [256, 192, 128], "minIntervals": 5, "toleranceMs": 1},
+    "fallback": {"about": "What the scene gives up, in this order, when its measured frame rate stays under minFps for one window of probeFrames frames: each pixel ratio below the one in use, highest first; then each reflection size below the one in use, largest first (long side of the floor reflection's buffer in device px). Lower only; a reflection still exists at the last step; text is never part of it. minIntervals is the fewest frame intervals a window ended by time may hold. toleranceMs is the timer slack on the frame interval, the same 1 ms the draw loop already allows.", "pixelRatios": [1, 0.75, 0.5], "reflectionPx": [256, 192, 128], "minIntervals": 5, "toleranceMs": 1, "confirmWindows": 2},
     "tiers": [
       {
         "id": "low",
