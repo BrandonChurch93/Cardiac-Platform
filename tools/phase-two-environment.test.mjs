@@ -1,7 +1,7 @@
 // What every child of the Phase 2 gate is started with, tested with real
 // children: npm running a toy package, and git in throwaway repositories.
 // Nothing here runs a product check, a browser or a network request.
-import {describe,it,expect,vi} from 'vitest';
+import {afterEach,describe,it,expect,vi} from 'vitest';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {chmodSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -426,9 +426,16 @@ describe('a script cut off by the time limit leaves no process behind',()=>{
   const read=s=>readFileSync(s.pids,'utf8').trim().split('\n').map(Number);
   // A process is gone when the system has no entry for it. A zombie still has one and would count as alive here.
   const alive=pid=>existsSync('/proc/'+pid);
+  // A failed expect must not leave the script's processes running (the lead's order of December 5, 2026, 6:25 AM MT: with the
+  // first expect of the first test made to fail, the five processes of the toy script were left alive). Each test names the
+  // group it started as soon as it has the number. After each test of this block, passed or failed, every group named is ended
+  // with the gate's own call, which sends nothing when the group has no member left. It stops processes; it removes no file.
+  const groups=[];
+  afterEach(()=>{for(const pid of groups.splice(0))if(Number.isInteger(pid)&&pid>1)endGroup(pid);});
   it('the hole is real: started as at 7665da6, every process of the script is alive after the time limit; the gate\'s group call then ends them',()=>{
     const s=slow(),r=spawnSync(programs.node,[programs.npm,...npmFlags(s.run),'run','build'],{cwd:s.dir,encoding:'utf8',timeout:5000,detached:true,
       env:{...childEnv(programs),...homeVariables(makeChildHome(s.run,'build'))}});
+    groups.push(r.pid);
     expect(r.error?.code).toBe('ETIMEDOUT');
     // In order: two sleeps the shell put in the background, the shell, a sleep the node process started, the node process.
     // npm passes the ending signal on to its shell, so the shell may or may not be gone by now; the other four are alive.
@@ -445,7 +452,7 @@ describe('a script cut off by the time limit leaves no process behind',()=>{
       prepare:()=>({}),prepareReceipts:()=>({}),readReceipts:()=>'stand-in',prepareBuild:()=>({}),readBuild:()=>{throw Error('unreachable');},fingerprint:()=>'c'.repeat(64),read:()=>'stand-in',
       ledger:()=>'## Judged list\n\n'+l.block+'\n',list:()=>l,parts:()=>'stand-in',film:()=>'stand-in',publication:()=>'stand-in'};
     // The gate's own limit is 15 minutes; this runner hands the real launcher 5 seconds so that the test ends.
-    const runner=(cmd,args)=>args[1]==='build'?child=startChild(programs,childEnv(programs),cmd,args,{runDir:s.run,timeout:5000,cwd:s.dir,home:makeChildHome(s.run,'build')})
+    const runner=(cmd,args)=>args[1]==='build'?(child=startChild(programs,childEnv(programs),cmd,args,{runDir:s.run,timeout:5000,cwd:s.dir,home:makeChildHome(s.run,'build')}),groups.push(child.pid),child)
       :{pid:1,status:0,signal:null,stdout:'',stderr:''};
     expect(checkPhaseTwo({runner,io,print:t=>prints.push(t),record:standInSuite})).toBe(false);
     expect(child.error?.code).toBe('ETIMEDOUT');expect(child.group).toBe('process group '+child.pid+' ended; no member of the group left');
