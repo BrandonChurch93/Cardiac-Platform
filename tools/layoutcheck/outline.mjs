@@ -5,15 +5,21 @@
 // in b add up to more than `bodySum`. Bodies are joined by sides and corners; the
 // heart is the largest. Pixels that changed and add up to 64..bodySum are counted as
 // "between": they are neither clearly empty room nor clearly tissue.
+// PROVISIONAL: the brightness split is ruled to give way to the readout's heart.outline once the canvas is transparent outside the heart.
 export const STAGE = {differ: 8, bodySum: 80, roomSum: 63};
 
-export function outlineOf({b, c, differ = STAGE.differ, bodySum = STAGE.bodySum, roomSum = STAGE.roomSum}) {
-  const W = b.width, H = b.height;
+// `canvases` are the boxes of the page's canvases as laid out ([left, top, width, height]). A pixel that changed outside
+// every one of them did not change because a canvas was hidden: it is counted apart and never joins a body.
+export function outlineOf({b, c, canvases = null, differ = STAGE.differ, bodySum = STAGE.bodySum, roomSum = STAGE.roomSum}) {
+  const W = b.width, H = b.height, inside = canvases && new Uint8Array(W * H);
+  if (canvases) for (const [x, y, w, h] of canvases) for (let py = Math.max(0, Math.floor(y)); py < Math.min(H, Math.ceil(y + h)); py++) inside.fill(1, py * W + Math.max(0, Math.floor(x)), py * W + Math.max(Math.max(0, Math.floor(x)), Math.min(W, Math.ceil(x + w))));
+  let outside = 0;
   if (c.width !== W || c.height !== H) throw Error('the two pictures are not one size');
   const lit = new Uint8Array(W * H); let changed = 0, between = 0;
   for (let i = 0, p = 0; i < W * H; i++, p += 3) {
     const d = Math.max(Math.abs(b.data[p] - c.data[p]), Math.abs(b.data[p + 1] - c.data[p + 1]), Math.abs(b.data[p + 2] - c.data[p + 2]));
     if (d < differ) continue;
+    if (inside && !inside[i]) { outside++; continue; }
     changed++;
     const s = b.data[p] + b.data[p + 1] + b.data[p + 2];
     if (s > bodySum) lit[i] = 1; else if (s > roomSum) between++;
@@ -34,6 +40,6 @@ export function outlineOf({b, c, differ = STAGE.differ, bodySum = STAGE.bodySum,
     bodies.push({pixels: n, box: [l, t, r + 1, bt + 1]}); // left, top, right, bottom; right and bottom are the first pixel outside
   }
   bodies.sort((p, q) => q.pixels - p.pixels);
-  return {differ, bodySum, roomSum, changedPixels: changed, betweenPixels: between, bodies: bodies.length,
+  return {differ, bodySum, roomSum, canvases, changedPixels: changed, changedOutsideEveryCanvas: canvases ? outside : null, betweenPixels: between, bodies: bodies.length,
     heart: bodies[0] ?? null, nextBodies: bodies.slice(1, 6), pixelsOutsideHeart: bodies.slice(1).reduce((s, x) => s + x.pixels, 0)};
 }

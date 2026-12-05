@@ -21,12 +21,12 @@ export async function judgeFromDisk({dir, record, tuple, config, configText, bas
   const census = c && JSON.parse(c);
   let still = null;
   if (record.still) {
-    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png'), c = r('.still.c.png');
+    const r = reader(record.still), sc = r('.still.census.json'), a1 = r('.still.a1.png'), a2 = r('.still.a2.png'), b = r('.still.b.png'), c = r('.still.c.png'), a3 = r('.still.a3.png');
     still = {record: record.still, census: sc && JSON.parse(sc), ink: null, layout: null, outline: null, error: null};
     try {
       const B = b && await decode(b);
-      if (still.census && a1 && a2 && B) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), b: B, census: still.census});
-      if (B && c) still.outline = outlineOf({b: B, c: await decode(c)});
+      if (still.census && a1 && a2 && a3 && B) still.ink = inkOf({a1: await decode(a1), a2: await decode(a2), a3: await decode(a3), b: B, census: still.census});
+      if (B && c && still.census) still.outline = outlineOf({b: B, c: await decode(c), canvases: still.census.elements.filter(e => e.tag === 'canvas' && e.rect && e.rect[2] > 0 && e.rect[3] > 0).map(e => e.rect)});
       if (still.census && census) still.layout = sameLayout(census, still.census);
     } catch (e) { still.error = String(e.message ?? e).slice(0, 200); }
   }

@@ -32,3 +32,14 @@ test('bodies that touch only at a corner are one body; no body gives no heart', 
 test('pictures of different sizes are refused', () => {
   assert.throws(() => outlineOf({b: picture(4, 4, [0, 0, 0]), c: picture(4, 5, [0, 0, 0])}), /not one size/);
 });
+
+test('a pixel that changed outside every canvas joins no body and is counted apart', () => {
+  const b = picture(12, 8, [20, 19, 17]), c = picture(12, 8, [20, 19, 17]);
+  for (const [x, y] of [[2, 2], [3, 2], [2, 3], [3, 3]]) b.data.set([200, 90, 80], (y * 12 + x) * 3);   // inside the canvas
+  for (const [x, y] of [[9, 5], [10, 5], [9, 6], [10, 6], [8, 5]]) b.data.set([120, 110, 90], (y * 12 + x) * 3); // outside it
+  const o = outlineOf({b, c, canvases: [[1, 1, 5, 5]]});
+  assert.deepEqual(o.heart, {pixels: 4, box: [2, 2, 4, 4]});
+  assert.equal(o.bodies, 1);
+  assert.equal(o.changedOutsideEveryCanvas, 5);
+  assert.equal(outlineOf({b, c}).bodies, 2);
+});

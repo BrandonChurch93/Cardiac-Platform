@@ -240,7 +240,8 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
     if (!o) out.push(obs('stage', clause, 'unproven', 'no picture of the still page with its canvases hidden' + (still?.error ? ': ' + still.error : ''), facts));
     else if (none) {
       const b = basis(none.file, none.sentence), seen = o.heart ? o.bodies + ' drawn bodies, the largest ' + (o.heart.box[2] - o.heart.box[0]) + ' x ' + (o.heart.box[3] - o.heart.box[1]) + ' px at ' + o.heart.box.slice(0, 2).join(',') : 'no drawn body in any canvas';
-      out.push(none.approved ? obs('stage', clause, 'not-applicable', 'no stage heart on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '"); measured in this run: ' + seen, facts, b)
+      out.push(o.heart ? obs('stage', clause, 'unproven', 'a canvas stands on ' + tuple.screen + ' with a drawn body in it (' + seen + '), so "no stage heart" is not shown by this run; the kit sentence is ' + b.file + ' line ' + b.line + ': "' + b.quote + '"', {...facts, proposedBasis: b})
+        : none.approved ? obs('stage', clause, 'not-applicable', 'no stage heart on ' + tuple.screen + ' (' + b.file + ' line ' + b.line + ': "' + b.quote + '"); measured in this run: ' + seen, facts, b)
         : obs('stage', clause, 'unproven', 'would be not applicable (no stage heart), but this rule is not approved yet', {...facts, proposedBasis: b}));
     }
     else if (!o.heart) out.push(obs('stage', clause, 'failed', 'no drawn body in any canvas: no pixel both changed when the canvases were hidden and was brighter than ' + o.bodySum + ' (sum of three channels)', facts));
@@ -317,8 +318,8 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
         else if (p.cap < limit - 1e-9) bad.metric.push({...where, fontCapPx: p.cap});
         if (!r.colourRead) { open.colour++; continue; }
         if (animated.size && stillRuns[r.run]?.ancestors.some(a => animated.has(a))) { open.moving++; if (movingExamples.length < 5) movingExamples.push({...where, why: 'inside an element with a running animation'}); continue; }
-        if (r.noInk) bad.noInk.push({...where, charactersWithNoInk: r.noInk, of: r.characters, examples: r.noInkExamples});
-        if (r.witnesses && r.paintedCapPx < limit - 1e-9) bad.painted.push({...where, paintedCapPx: r.paintedCapPx, character: r.smallestWitness});
+        if (!r.moving && r.noInk) bad.noInk.push({...where, charactersWithNoInk: r.noInk, of: r.characters, examples: r.noInkExamples});
+        if (!r.moving && r.witnesses && r.paintedCapPx < limit - 1e-9) bad.painted.push({...where, paintedCapPx: r.paintedCapPx, character: r.smallestWitness});
         if (r.cut || r.clipped) {
           // Cut by the window, or by a box that cannot scroll: failed. Cut by a scrolling box: to be measured after scrolling.
           const run = stillRuns[r.run], q = run?.rect, byWindow = !!q && (q[0] < -0.5 || q[1] < -0.5 || q[0] + q[2] > tuple.width + 0.5 || q[1] + q[3] > tuple.height + 0.5);
@@ -326,7 +327,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
           if (byWindow || fixed) bad.cut.push(row); else { open.scrollCut++; if (cutExamples.length < 5) cutExamples.push(row); }
         }
         if (r.paintedXHeightPx !== null) smallestX = Math.min(smallestX, r.paintedXHeightPx);
-        if (r.moving) { open.moving++; if (movingExamples.length < 5) movingExamples.push({...where, why: r.moving + ' pixel(s) in its character boxes changed between the two still pictures'}); }
+        if (r.moving) { open.moving++; if (movingExamples.length < 5) movingExamples.push({...where, why: r.moving + ' pixel(s) in its character boxes changed between the still pictures taken with the text shown (first, 300 ms later, and last)'}); }
         if (!r.witnesses && r.characters) fontCapOnly++;
       }
       // Text with no part in view is not in the rows above; the census lists it with what hides it. It is judged by the same rule as cut text.
@@ -347,7 +348,7 @@ export function judgeTuple({tuple, config, configText, visit, census, probe, pic
       out.push(n ? obs('text', clause, 'failed', bad.metric.length + ' node(s) whose font capital height is under ' + limit.toFixed(2) + ' px, ' + bad.noInk.length + ' with character(s) that paint no ink, ' + bad.painted.length + ' whose painted capital is under the limit, ' + bad.cut.length + ' cut by the window or by a box that cannot scroll (' + (awayBy.window + awayBy['box that cannot scroll']) + ' of them with no part in view)', facts)
         : sf.length ? obs('text', clause, 'unproven', 'still visit: ' + sf.join('; '), facts)
         : !still.layout?.equal ? obs('text', clause, 'unproven', 'the still address does not lay out as the plain one: ' + (still.layout?.why ?? 'not compared'), facts)
-        : open.metric || open.colour || open.moving ? obs('text', clause, 'unproven', open.metric + ' node(s) with no font capital height read, ' + open.colour + ' with a colour not read, ' + open.moving + ' moving (over pixels that changed between the two still pictures, or inside a running animation)', facts)
+        : open.metric || open.colour || open.moving ? obs('text', clause, 'unproven', open.metric + ' node(s) with no font capital height read, ' + open.colour + ' with a colour not read, ' + open.moving + ' moving (over pixels that changed between the still pictures taken with the text shown, or inside a running animation)', facts)
         : open.scrollCut ? obs('text', clause, 'unproven', open.scrollCut + ' of ' + (rows.length + away.length) + ' node(s) are cut by a scrolling box or scrolled out of view in one; they are to be measured after scrolling that box (slice 2)', facts)
         : !rows.length ? obs('text', clause, 'unproven', 'no text found', facts)
         : obs('text', clause, 'satisfied', rows.length + ' text node(s): every character paints ink, font capital height and painted capital both at least ' + limit.toFixed(2) + ' px; ' + fontCapOnly + ' node(s) with no capital or digit judged by the font capital height and ink alone', facts));

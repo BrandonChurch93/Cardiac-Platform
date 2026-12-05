@@ -122,12 +122,17 @@ export async function stillVisit(browser, {origin, path, code, viewport, id, dir
     save('.still.a1.png', await page.screenshot({type: 'png'}));
     await page.waitForTimeout(300);
     save('.still.a2.png', await page.screenshot({type: 'png'}));
-    await page.addStyleTag({content: hideText});
+    const textStyle = await page.addStyleTag({content: hideText});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.b.png', await page.screenshot({type: 'png'}));
-    await page.addStyleTag({content: hideCanvas});
+    const canvasStyle = await page.addStyleTag({content: hideCanvas});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     save('.still.c.png', await page.screenshot({type: 'png'}));
+    // Last, both styles of the judge's own are taken away again. On a page that holds still this picture equals the first;
+    // where it does not, what was read there between the pictures proves nothing.
+    await textStyle.evaluate(n => n.remove()); await canvasStyle.evaluate(n => n.remove());
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+    save('.still.a3.png', await page.screenshot({type: 'png'}));
   } catch (e) { faults.push(String(e.message ?? e).split('\n')[0].slice(0, 300)); }
   finally { await page.close().catch(() => {}); }
   return {id, code, path: address, frame, viewport, started, ended: new Date().toISOString(), load, files, faults, hideText, hideCanvas};

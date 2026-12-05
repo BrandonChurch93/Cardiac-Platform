@@ -3,8 +3,9 @@
 // after the fill of all text was made transparent. Inside the box of a character,
 // a pixel is ink when a1 differs from b there by at least `strength` of the
 // difference between the text's declared colour and what is behind it (b), and by
-// at least `floor` levels of 255. A pixel that differs between a1 and a2 is moving
-// and proves nothing. Every number is recomputed here from the saved pictures.
+// at least `floor` levels of 255. a3 is the page once more with the text shown,
+// taken last. A pixel that differs between a1 and a2, or between a1 and a3, is moving
+// and proves nothing: a node with any such pixel is neither passed nor failed on its ink. Every number is recomputed here from the saved pictures.
 import sharp from 'sharp';
 
 export const INK = {strength: 0.25, floor: 8, still: 2};
@@ -25,9 +26,9 @@ export const witness = ch => /[A-IK-PR-Z0-9]/.test(ch);
 // Letters as tall as the x-height and no taller, with nothing below the line. Recorded, not judged.
 export const xWitness = ch => /[acemnorsuvwxz]/.test(ch);
 
-export function inkOf({a1, a2, b, census, strength = INK.strength, floor = INK.floor}) {
+export function inkOf({a1, a2, a3 = a2, b, census, strength = INK.strength, floor = INK.floor}) {
   const W = a1.width, H = a1.height, same = p => p.width === W && p.height === H;
-  if (!same(a2) || !same(b)) throw Error('the three pictures are not one size');
+  if (!same(a2) || !same(a3) || !same(b)) throw Error('the pictures are not one size');
   const out = [];
   for (const [n, run] of census.runs.entries()) {
     const c = colour(run.style.color), row = {run: n, text: run.text.slice(0, 60), in: run.parentDesc, style: run.style, characters: 0, clipped: 0, cut: 0, noInk: 0, noInkExamples: [],
@@ -47,7 +48,7 @@ export function inkOf({a1, a2, b, census, strength = INK.strength, floor = INK.f
         let inkHere = false;
         for (let px = x0; px < x1; px++) {
           const i = (py * W + px) * 3; let d = 0, e = 0, s = 0;
-          for (let k = 0; k < 3; k++) { d = Math.max(d, Math.abs(a1.data[i + k] - b.data[i + k])); e = Math.max(e, Math.abs(c[k] - b.data[i + k]) * alpha); s = Math.max(s, Math.abs(a1.data[i + k] - a2.data[i + k])); }
+          for (let k = 0; k < 3; k++) { d = Math.max(d, Math.abs(a1.data[i + k] - b.data[i + k])); e = Math.max(e, Math.abs(c[k] - b.data[i + k]) * alpha); s = Math.max(s, Math.abs(a1.data[i + k] - a2.data[i + k]), Math.abs(a1.data[i + k] - a3.data[i + k])); }
           if (s > INK.still) { moving++; continue; }
           if (d >= floor && d >= strength * e) inkHere = true;
         }
