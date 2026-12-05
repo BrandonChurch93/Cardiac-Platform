@@ -26,7 +26,7 @@ import {config} from '../routes';
 import {capRatio} from '../../ui/text-floor';
 import css from './hairlines.module.css';
 import type {Box, Pt} from './geometry';
-import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, pageTime, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, capHeight, dotRadius, drawnEvent, givingWay, heartId, hoverAt, layOut, layoutKey, linesOn, onPanel, onWindow, pageTime, ranked, readDrawn, rowMiddle, rowSeen, separationOf, sourceLines, spotsFor, type Hover, type Spot, type Layout, type PanelBox, type Scene, type SourceRow} from './frame';
 import {countAt, labelsFor, type Label} from './labels';
 import {advance, type Piece} from './lives';
 import {timings, unborn, type Look, type Manner} from './motion';
@@ -77,22 +77,24 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   words.appendChild(measure);
 
   /**
-   * Keep the layer's box on the viewport, so its units are the viewport's CSS pixels and a part's numbers are where it
-   * paints. A fixed box is placed from the viewport unless something above it tilts or holds perspective, as the
-   * workspace does below the wide size; then it is placed from that element and has to be moved back.
+   * The layer's box is the window's from its mount: its units are then the window's CSS pixels and a part's numbers are
+   * where it paints, and the page lays out alike before and after the first picture. The style sheet places a fixed box
+   * from the window unless something above it holds fixed boxes, as a room that holds perspective does; then it is
+   * placed from that element and is moved back here. Done at mount, at a resize of the window and at a change of
+   * screen; never in the handler of a drawn frame, which moves only what is inside the box. A page that cannot tell
+   * where a box stands has none to fit.
    */
   let shift: Pt = [0, 0], fitted = '';
-  const align = (viewport: Size) => {
-    const box = root.getBoundingClientRect();
-    // A browser places a box in steps finer than a hundredth of a pixel, but not endlessly fine. A box that close is in
-    // place: moving it again would only step it to and fro, frame after frame.
-    const placed = Math.abs(box.left) < 0.01 && Math.abs(box.top) < 0.01;
-    const next: Pt = placed ? shift : [shift[0] - box.left, shift[1] - box.top], fit = px(next[0]) + ',' + px(next[1]) + ',' + viewport.width + ',' + viewport.height;
-    if (fit === fitted) return;
-    shift = next; fitted = fit;
-    root.style.left = next[0] + 'px'; root.style.top = next[1] + 'px';
+  const fit = () => {
+    const page = document.documentElement;
+    if (!page || typeof root.getBoundingClientRect !== 'function') return;
+    const box = root.getBoundingClientRect(), next = onWindow(shift, [box.left, box.top], {width: page.clientWidth, height: page.clientHeight});
+    const text = px(next.shift[0]) + ',' + px(next.shift[1]) + ',' + next.width + ',' + next.height;
+    if (text === fitted) return;
+    shift = next.shift; fitted = text;
+    root.style.left = shift[0] + 'px'; root.style.top = shift[1] + 'px';
     root.style.right = root.style.bottom = 'auto';
-    root.style.width = viewport.width + 'px'; root.style.height = viewport.height + 'px';
+    root.style.width = next.width + 'px'; root.style.height = next.height + 'px';
   };
 
   /** The share of the font size a capital paints, measured in the face the browser really uses here. */
@@ -298,7 +300,6 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
     // the layer keeps no clock of its own. A frame held for study needs none; any other frame without one is not drawn.
     const now = pageTime(drawn);
     if (now === null) { warn(); blank(); return; }
-    align(viewport);
 
     const wantCap = capHeight(viewport.height, drawn.envelope[3] - drawn.envelope[1]);
     if (wantCap !== cap) {
@@ -400,6 +401,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   const onOut = (e: PointerEvent) => { if (!e.relatedTarget) onLeave(); };
   const onKey = (e: KeyboardEvent) => { if (viewKeys.includes(e.key)) lastInputWasKey = true; if (e.key === 'Escape') { closedByKey = true; ask(); } };
 
+  fit();
   // The capture phase on the document reaches the event whenever the heart's element is made and whether or not the event bubbles.
   document.addEventListener(drawnEvent, onDrawn, true);
   document.addEventListener(PRESS, onPress, true);
@@ -410,6 +412,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
   window.addEventListener('pointercancel', onLeave, {passive: true});
   window.addEventListener('pointerout', onOut, {passive: true});
   window.addEventListener('keydown', onKey, true);
+  window.addEventListener('resize', fit);
 
   return {
     /** The screen and heart state changed. Labels of the old view leave and those of the new arrive as the view switch says. */
@@ -428,6 +431,8 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       }
       pieces = pieces.map(p => { const l = next.find(x => x.id === p.id); return l ? {...p, label: l} : p; });
       code = nextCode; state = nextState; labels = next; first = false; key = '';
+      // Another screen may hold the layer otherwise.
+      fit();
       ask();
     },
     stop() {
@@ -440,6 +445,7 @@ function start(root: HTMLDivElement, svg: SVGSVGElement, words: HTMLDivElement) 
       window.removeEventListener('pointercancel', onLeave);
       window.removeEventListener('pointerout', onOut);
       window.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('resize', fit);
       const mine: Carried = {code, state, labels, byKey: lastInputWasKey, pieces};
       carried = mine;
       queueMicrotask(() => { if (carried === mine) carried = null; });

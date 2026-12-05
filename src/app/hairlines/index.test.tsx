@@ -123,3 +123,13 @@ it('asks nothing of a page that cannot name the heart: mounted where there is no
   // tools/early-hero-hydrate.test.tsx mounts the stage on a document with no getElementById.
   expect(source).toMatch(/const ask = \(\) => \{ const heart = document\.getElementById\?\.\(heartId\); if \(heart\) askForPicture\(heart\); \};/);
 });
+
+it('takes the window\'s box at mount, on a resize and at a change of screen, and never in the handler of a drawn frame', () => {
+  const handler = source.match(/function onDrawn\(event: Event\) \{[\s\S]*?\n  \}\n/)![0];
+  expect(handler).not.toMatch(/\balign\(|\bfit\(|root\.style\.(left|top|right|bottom|width|height)/);
+  // At mount: before the layer listens for anything.
+  expect(source).toMatch(/\n  fit\(\);\n[\s\S]*?document\.addEventListener\(drawnEvent, onDrawn, true\)/);
+  expect(source).toMatch(/window\.addEventListener\('resize', fit\)/);
+  expect(source).toMatch(/window\.removeEventListener\('resize', fit\)/);
+  expect(source).toMatch(/show\(nextCode: string, nextState: string\) \{[\s\S]*?\n      fit\(\);[\s\S]*?\n    \},/);
+});

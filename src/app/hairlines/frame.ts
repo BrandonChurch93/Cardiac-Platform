@@ -57,6 +57,19 @@ export function readDrawn(detail: unknown): Drawn | null {
   };
 }
 
+
+/**
+ * Where the layer has to stand so that its box is the window's. The layer is a fixed box: it is placed from the
+ * window unless an element above it holds fixed boxes (a perspective, a transform), and then from that element.
+ * `shift` is where its style puts it now and `at` is where its box then stands in the window; the answer moves it
+ * back by that, at the window's own size. A browser places a box in steps finer than a hundredth of a pixel, but not
+ * endlessly fine: a box that close is in place, and moving it again would only step it to and fro.
+ */
+export function onWindow(shift: Pt, at: Pt, viewport: Size): {shift: Pt, width: number, height: number} {
+  const placed = Math.abs(at[0]) < 0.01 && Math.abs(at[1]) < 0.01;
+  return {shift: placed ? shift : [shift[0] - at[0], shift[1] - at[1]], width: viewport.width, height: viewport.height};
+}
+
 /**
  * The time a frame's labels move by: the picture's own, on the page's clock. A wave that is held, slowed or sped up does
  * not hold, slow or hurry a label. A frame held for study has no motion and needs no time. Any other frame without a

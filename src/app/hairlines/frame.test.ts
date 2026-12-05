@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import config from '../../../config/showcase.json';
 import {drawnFor, fixture, labelSize, sizeNames, type SizeName} from './fixtures';
-import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow} from './frame';
+import {askedFor, away, calmFor, crowdedOut, givingWay, hoverAt, capHeight, dotRadius, k1, layOut, layoutKey, letGo, linesOn, pageTime, ranked, readDrawn, onPanel, rowEnd, rowMiddle, rowSeen, separationOf, sourceLines, spotAt, spotsFor, type Scene, type SourceRow, onWindow} from './frame';
 import type {Label} from './labels';
 import {audit, follow, type SolveInput} from './solver';
 
@@ -500,5 +500,23 @@ describe('a frame the scene sends with no envelope, as it does for a while after
     // A frame held for study has no motion at all, whatever came before it.
     expect(calmFor(true, false, true)).toBe('instant');
     expect(calmFor(true, true, false)).toBe('instant');
+  });
+});
+
+describe('the layer\'s box on the window', () => {
+  // The layer is a fixed box. Where an element above it holds fixed boxes it is placed from that element, and has to be
+  // moved back by where it stands; its size is the window's whatever holds it.
+  it('is the window\'s box at 1920x1080 where a holder stands at 73,72, and stays there once placed', () => {
+    const wide = {width: 1920, height: 1080};
+    const first = onWindow([0, 0], [73, 72], wide);
+    expect(first).toEqual({shift: [-73, -72], width: 1920, height: 1080});
+    expect(onWindow(first.shift, [0, 0], wide)).toEqual(first);
+  });
+  it('is the window\'s box at 1280x800 where nothing holds it', () => {
+    expect(onWindow([0, 0], [0, 0], {width: 1280, height: 800})).toEqual({shift: [0, 0], width: 1280, height: 800});
+  });
+  it('comes back when the holder lets go, and does not step to and fro over less than a hundredth of a pixel', () => {
+    expect(onWindow([-73, -72], [-73, -72], {width: 1280, height: 800})).toEqual({shift: [0, 0], width: 1280, height: 800});
+    expect(onWindow([-73, -72], [0.004, -0.004], {width: 1920, height: 1080}).shift).toEqual([-73, -72]);
   });
 });
